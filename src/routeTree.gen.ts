@@ -10,33 +10,145 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
+import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
+import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index'
+import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print'
+import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
+import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
+import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
+import { Route as ProjectsIdEmployeesRouteImport } from './routes/projects.$id.employees'
+import { Route as ProjectsIdCompaniesRouteImport } from './routes/projects.$id.companies'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectsIdRoute = ProjectsIdRouteImport.update({
+  id: '/projects/$id',
+  path: '/projects/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckinTokenRoute = CheckinTokenRouteImport.update({
+  id: '/checkin/$token',
+  path: '/checkin/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsIdIndexRoute = ProjectsIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdPrintRoute = ProjectsIdPrintRouteImport.update({
+  id: '/print',
+  path: '/print',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdLiveRoute = ProjectsIdLiveRouteImport.update({
+  id: '/live',
+  path: '/live',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdInspectionRoute = ProjectsIdInspectionRouteImport.update({
+  id: '/inspection',
+  path: '/inspection',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdHistoryRoute = ProjectsIdHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdEmployeesRoute = ProjectsIdEmployeesRouteImport.update({
+  id: '/employees',
+  path: '/employees',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdCompaniesRoute = ProjectsIdCompaniesRouteImport.update({
+  id: '/companies',
+  path: '/companies',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/checkin/$token': typeof CheckinTokenRoute
+  '/projects/$id': typeof ProjectsIdRouteWithChildren
+  '/projects/$id/companies': typeof ProjectsIdCompaniesRoute
+  '/projects/$id/employees': typeof ProjectsIdEmployeesRoute
+  '/projects/$id/history': typeof ProjectsIdHistoryRoute
+  '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
+  '/projects/$id/live': typeof ProjectsIdLiveRoute
+  '/projects/$id/print': typeof ProjectsIdPrintRoute
+  '/projects/$id/': typeof ProjectsIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/checkin/$token': typeof CheckinTokenRoute
+  '/projects/$id/companies': typeof ProjectsIdCompaniesRoute
+  '/projects/$id/employees': typeof ProjectsIdEmployeesRoute
+  '/projects/$id/history': typeof ProjectsIdHistoryRoute
+  '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
+  '/projects/$id/live': typeof ProjectsIdLiveRoute
+  '/projects/$id/print': typeof ProjectsIdPrintRoute
+  '/projects/$id': typeof ProjectsIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/checkin/$token': typeof CheckinTokenRoute
+  '/projects/$id': typeof ProjectsIdRouteWithChildren
+  '/projects/$id/companies': typeof ProjectsIdCompaniesRoute
+  '/projects/$id/employees': typeof ProjectsIdEmployeesRoute
+  '/projects/$id/history': typeof ProjectsIdHistoryRoute
+  '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
+  '/projects/$id/live': typeof ProjectsIdLiveRoute
+  '/projects/$id/print': typeof ProjectsIdPrintRoute
+  '/projects/$id/': typeof ProjectsIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/checkin/$token'
+    | '/projects/$id'
+    | '/projects/$id/companies'
+    | '/projects/$id/employees'
+    | '/projects/$id/history'
+    | '/projects/$id/inspection'
+    | '/projects/$id/live'
+    | '/projects/$id/print'
+    | '/projects/$id/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/checkin/$token'
+    | '/projects/$id/companies'
+    | '/projects/$id/employees'
+    | '/projects/$id/history'
+    | '/projects/$id/inspection'
+    | '/projects/$id/live'
+    | '/projects/$id/print'
+    | '/projects/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/checkin/$token'
+    | '/projects/$id'
+    | '/projects/$id/companies'
+    | '/projects/$id/employees'
+    | '/projects/$id/history'
+    | '/projects/$id/inspection'
+    | '/projects/$id/live'
+    | '/projects/$id/print'
+    | '/projects/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CheckinTokenRoute: typeof CheckinTokenRoute
+  ProjectsIdRoute: typeof ProjectsIdRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,12 +160,111 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projects/$id': {
+      id: '/projects/$id'
+      path: '/projects/$id'
+      fullPath: '/projects/$id'
+      preLoaderRoute: typeof ProjectsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkin/$token': {
+      id: '/checkin/$token'
+      path: '/checkin/$token'
+      fullPath: '/checkin/$token'
+      preLoaderRoute: typeof CheckinTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$id/': {
+      id: '/projects/$id/'
+      path: '/'
+      fullPath: '/projects/$id/'
+      preLoaderRoute: typeof ProjectsIdIndexRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
+    '/projects/$id/print': {
+      id: '/projects/$id/print'
+      path: '/print'
+      fullPath: '/projects/$id/print'
+      preLoaderRoute: typeof ProjectsIdPrintRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
+    '/projects/$id/live': {
+      id: '/projects/$id/live'
+      path: '/live'
+      fullPath: '/projects/$id/live'
+      preLoaderRoute: typeof ProjectsIdLiveRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
+    '/projects/$id/inspection': {
+      id: '/projects/$id/inspection'
+      path: '/inspection'
+      fullPath: '/projects/$id/inspection'
+      preLoaderRoute: typeof ProjectsIdInspectionRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
+    '/projects/$id/history': {
+      id: '/projects/$id/history'
+      path: '/history'
+      fullPath: '/projects/$id/history'
+      preLoaderRoute: typeof ProjectsIdHistoryRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
+    '/projects/$id/employees': {
+      id: '/projects/$id/employees'
+      path: '/employees'
+      fullPath: '/projects/$id/employees'
+      preLoaderRoute: typeof ProjectsIdEmployeesRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
+    '/projects/$id/companies': {
+      id: '/projects/$id/companies'
+      path: '/companies'
+      fullPath: '/projects/$id/companies'
+      preLoaderRoute: typeof ProjectsIdCompaniesRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
   }
 }
 
+interface ProjectsIdRouteChildren {
+  ProjectsIdCompaniesRoute: typeof ProjectsIdCompaniesRoute
+  ProjectsIdEmployeesRoute: typeof ProjectsIdEmployeesRoute
+  ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
+  ProjectsIdInspectionRoute: typeof ProjectsIdInspectionRoute
+  ProjectsIdLiveRoute: typeof ProjectsIdLiveRoute
+  ProjectsIdPrintRoute: typeof ProjectsIdPrintRoute
+  ProjectsIdIndexRoute: typeof ProjectsIdIndexRoute
+}
+
+const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
+  ProjectsIdCompaniesRoute: ProjectsIdCompaniesRoute,
+  ProjectsIdEmployeesRoute: ProjectsIdEmployeesRoute,
+  ProjectsIdHistoryRoute: ProjectsIdHistoryRoute,
+  ProjectsIdInspectionRoute: ProjectsIdInspectionRoute,
+  ProjectsIdLiveRoute: ProjectsIdLiveRoute,
+  ProjectsIdPrintRoute: ProjectsIdPrintRoute,
+  ProjectsIdIndexRoute: ProjectsIdIndexRoute,
+}
+
+const ProjectsIdRouteWithChildren = ProjectsIdRoute._addFileChildren(
+  ProjectsIdRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CheckinTokenRoute: CheckinTokenRoute,
+  ProjectsIdRoute: ProjectsIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
