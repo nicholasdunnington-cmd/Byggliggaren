@@ -1,120 +1,120 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { AppShell } from "@/components/AppShell";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { fetchProjects } from "@/lib/queries";
-import { supabase } from "@/integrations/supabase/client";
-import { Plus, MapPin, ArrowRight } from "lucide-react";
-import { toast } from "sonner";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { HardHat, Check, ArrowRight, ShieldCheck, Zap, Wallet } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Personalliggare — Projekt" },
-      { name: "description", content: "Digital personalliggare för byggarbetsplatser." },
+      { title: "Personalliggare för mindre byggprojekt – 199 kr/mån" },
+      { name: "description", content: "Sveriges smidigaste och mest prisvärda personalliggare. Skapa projekt, generera QR-kod och uppfyll Skatteverkets krav på under fem minuter." },
+      { property: "og:title", content: "Personalliggare – enkel, snabb, 199 kr/mån" },
+      { property: "og:description", content: "Digital personalliggare för mindre byggprojekt. Uppfyller Skatteverkets krav. 199 kr/mån per projekt." },
     ],
   }),
-  component: Index,
+  component: Landing,
 });
 
-function Index() {
-  const { data: projects, refetch, isLoading } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
-  const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
-
-  async function onCreate(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const payload = {
-      name: String(f.get("name") || "").trim(),
-      address: String(f.get("address") || "").trim(),
-      byggherre: String(f.get("byggherre") || "").trim(),
-      huvudentreprenor: String(f.get("huvudentreprenor") || "").trim(),
-      org_nr: String(f.get("org_nr") || "").trim(),
-      skv_id: String(f.get("skv_id") || "").trim(),
-      start_date: (f.get("start_date") as string) || null,
-      end_date: (f.get("end_date") as string) || null,
-    };
-    if (!payload.name) return toast.error("Projektnamn krävs");
-    const { data, error } = await supabase.from("projects").insert(payload).select().single();
-    if (error) return toast.error(error.message);
-    setOpen(false);
-    await refetch();
-    navigate({ to: "/projects/$id", params: { id: data.id } });
-  }
-
+function Landing() {
   return (
-    <AppShell>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold">Projekt</h1>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button><Plus className="h-4 w-4 mr-1.5" />Nytt projekt</Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-lg">
-            <DialogHeader><DialogTitle>Nytt projekt</DialogTitle></DialogHeader>
-            <form onSubmit={onCreate} className="space-y-3">
-              <Field name="name" label="Projektnamn" required />
-              <Field name="address" label="Adress" />
-              <div className="grid grid-cols-2 gap-3">
-                <Field name="byggherre" label="Byggherre" />
-                <Field name="huvudentreprenor" label="Huvudentreprenör" />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <Field name="org_nr" label="Org.nummer" />
-                <Field name="skv_id" label="SKV ID" />
-              </div>
-              <div className="grid grid-cols-2 gap-3">
-                <Field name="start_date" label="Startdatum" type="date" />
-                <Field name="end_date" label="Slutdatum" type="date" />
-              </div>
-              <DialogFooter className="pt-2">
-                <Button type="submit">Skapa projekt</Button>
-              </DialogFooter>
-            </form>
-          </DialogContent>
-        </Dialog>
-      </div>
-
-      {isLoading ? (
-        <p className="text-muted-foreground text-sm">Laddar…</p>
-      ) : !projects || projects.length === 0 ? (
-        <div className="border border-dashed border-border rounded-md p-12 text-center">
-          <p className="text-muted-foreground">Inga projekt än.</p>
-          <p className="text-sm text-muted-foreground mt-1">Skapa ditt första projekt för att börja.</p>
+    <div className="h-screen flex flex-col bg-background">
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto max-w-6xl px-4 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <HardHat className="h-5 w-5 text-primary" strokeWidth={2} />
+            <span className="font-semibold tracking-tight">Personalliggare</span>
+          </div>
+          <nav className="flex items-center gap-4 text-sm">
+            <Link to="/krav" className="text-muted-foreground hover:text-foreground">Lagkrav</Link>
+            <Link to="/om-oss" className="text-muted-foreground hover:text-foreground">Om oss</Link>
+            <Link
+              to="/projekt"
+              className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground px-3 py-1.5 rounded-md font-medium hover:bg-primary/90"
+            >
+              Logga in
+            </Link>
+          </nav>
         </div>
-      ) : (
-        <ul className="divide-y divide-border border border-border rounded-md bg-card">
-          {projects.map((p) => (
-            <li key={p.id}>
-              <Link to="/projects/$id" params={{ id: p.id }} className="flex items-center justify-between px-4 py-3.5 hover:bg-surface transition-colors">
-                <div>
-                  <div className="font-medium">{p.name}</div>
-                  {p.address && (
-                    <div className="text-sm text-muted-foreground flex items-center gap-1 mt-0.5">
-                      <MapPin className="h-3.5 w-3.5" />{p.address}
-                    </div>
-                  )}
-                </div>
-                <ArrowRight className="h-4 w-4 text-muted-foreground" />
+      </header>
+
+      <main className="flex-1 flex items-center">
+        <div className="mx-auto max-w-6xl w-full px-4 grid md:grid-cols-2 gap-10 items-center">
+          <div>
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-5">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Uppfyller Skatteverkets krav
+            </div>
+            <h1 className="text-4xl md:text-5xl font-semibold tracking-tight leading-[1.05]">
+              Sveriges smidigaste personalliggare för mindre byggprojekt.
+            </h1>
+            <p className="mt-5 text-lg text-muted-foreground leading-relaxed">
+              Skapa ett projekt, sätt upp QR-koden på arbetsplatsen och låt arbetarna checka in på under fem sekunder med mobilen. Inga appar att installera. Ingen krånglig konfiguration.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link
+                to="/projekt"
+                className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90"
+              >
+                Starta ett projekt
+                <ArrowRight className="h-4 w-4" />
               </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </AppShell>
+              <Link to="/krav" className="text-sm font-medium text-primary hover:underline">
+                Se Skatteverkets krav →
+              </Link>
+            </div>
+
+            <p className="mt-5 text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">199 kr/månad per projekt.</span> Inga uppstartsavgifter. Säg upp när du vill.
+            </p>
+          </div>
+
+          <div className="border border-border rounded-lg bg-card p-7">
+            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Varför viktigt?</h2>
+            <ul className="mt-4 space-y-3.5">
+              <Feature icon={<ShieldCheck className="h-5 w-5" />} title="Lagkrav från Skatteverket">
+                Krav på alla byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Vite vid kontroll utan elektronisk liggare.
+              </Feature>
+              <Feature icon={<Zap className="h-5 w-5" />} title="Igång på fem minuter">
+                Skapa projektet, lägg till företag och personer, skriv ut QR-koden. Klart.
+              </Feature>
+              <Feature icon={<Wallet className="h-5 w-5" />} title="199 kr per projekt och månad">
+                Endast aktiva projekt kostar. Du betalar bara för det som faktiskt pågår.
+              </Feature>
+            </ul>
+            <div className="mt-5 pt-5 border-t border-border space-y-2">
+              <Row text="Obegränsat antal personer och företag" />
+              <Row text="Live-vy över vilka som är på plats" />
+              <Row text="Export till CSV och PDF vid inspektion" />
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer className="border-t border-border py-3 text-center text-xs text-muted-foreground">
+        © {new Date().getFullYear()} Personalliggare ·{" "}
+        <Link to="/krav" className="hover:text-foreground">Lagkrav</Link> ·{" "}
+        <Link to="/om-oss" className="hover:text-foreground">Om oss</Link>
+      </footer>
+    </div>
   );
 }
 
-function Field({ name, label, type = "text", required }: { name: string; label: string; type?: string; required?: boolean }) {
+function Feature({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={name}>{label}{required && " *"}</Label>
-      <Input id={name} name={name} type={type} required={required} />
+    <li className="flex gap-3">
+      <div className="text-primary mt-0.5 shrink-0">{icon}</div>
+      <div>
+        <div className="font-medium text-sm">{title}</div>
+        <div className="text-sm text-muted-foreground leading-snug">{children}</div>
+      </div>
+    </li>
+  );
+}
+
+function Row({ text }: { text: string }) {
+  return (
+    <div className="flex items-center gap-2 text-sm">
+      <Check className="h-4 w-4 text-success shrink-0" />
+      <span>{text}</span>
     </div>
   );
 }
