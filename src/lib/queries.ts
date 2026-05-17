@@ -18,7 +18,7 @@ export async function fetchProject(id: string) {
 export async function fetchProjectByToken(token: string) {
   const { data, error } = await supabase
     .from("projects")
-    .select("id, name, address, qr_token")
+    .select("id, name, address, qr_token, active")
     .eq("qr_token", token)
     .single();
   if (error) throw error;
