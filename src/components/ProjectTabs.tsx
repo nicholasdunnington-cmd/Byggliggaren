@@ -2,11 +2,11 @@ import { Link } from "@tanstack/react-router";
 
 const tabs = [
   { to: "/projects/$id", label: "Översikt", exact: true },
-  { to: "/projects/$id/companies", label: "Företag" },
-  { to: "/projects/$id/employees", label: "Anställda" },
-  { to: "/projects/$id/live", label: "På plats" },
-  { to: "/projects/$id/history", label: "Historik" },
-  { to: "/projects/$id/inspection", label: "Inspektion" },
+  { to: "/projects/$id/companies", label: "Företag", exact: false },
+  { to: "/projects/$id/employees", label: "Anställda", exact: false },
+  { to: "/projects/$id/live", label: "På plats", exact: false },
+  { to: "/projects/$id/history", label: "Historik", exact: false },
+  { to: "/projects/$id/inspection", label: "Inspektion", exact: false },
 ] as const;
 
 export function ProjectTabs({ id }: { id: string }) {
