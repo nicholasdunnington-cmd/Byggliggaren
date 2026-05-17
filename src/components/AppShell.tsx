@@ -6,7 +6,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card no-print">
         <div className="mx-auto max-w-5xl px-4 py-3 flex items-center gap-3">
-          <Link to="/" className="flex items-center gap-2 text-foreground">
+          <Link to="/projekt" className="flex items-center gap-2 text-foreground">
             <HardHat className="h-5 w-5 text-primary" strokeWidth={2} />
             <span className="font-semibold tracking-tight">Personalliggare</span>
           </Link>

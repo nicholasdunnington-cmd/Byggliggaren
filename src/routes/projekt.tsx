@@ -1,0 +1,134 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { AppShell } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { fetchProjects } from "@/lib/queries";
+import { supabase } from "@/integrations/supabase/client";
+import { Plus, MapPin, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/projekt")({
+  head: () => ({
+    meta: [
+      { title: "Projekt – Personalliggare" },
+      { name: "description", content: "Hantera dina byggprojekt och personalliggare." },
+    ],
+  }),
+  component: ProjectsList,
+});
+
+function ProjectsList() {
+  const { data: projects, refetch, isLoading } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
+  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
+
+  async function onCreate(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const payload = {
+      name: String(f.get("name") || "").trim(),
+      address: String(f.get("address") || "").trim(),
+      byggherre: String(f.get("byggherre") || "").trim(),
+      huvudentreprenor: String(f.get("huvudentreprenor") || "").trim(),
+      org_nr: String(f.get("org_nr") || "").trim(),
+      skv_id: String(f.get("skv_id") || "").trim(),
+      start_date: (f.get("start_date") as string) || null,
+      end_date: (f.get("end_date") as string) || null,
+    };
+    if (!payload.name) return toast.error("Projektnamn krävs");
+    const { data, error } = await supabase.from("projects").insert(payload).select().single();
+    if (error) return toast.error(error.message);
+    setOpen(false);
+    await refetch();
+    navigate({ to: "/projects/$id", params: { id: data.id } });
+  }
+
+  return (
+    <AppShell>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-semibold">Projekt</h1>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button><Plus className="h-4 w-4 mr-1.5" />Nytt projekt</Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-lg">
+            <DialogHeader><DialogTitle>Nytt projekt</DialogTitle></DialogHeader>
+            <form onSubmit={onCreate} className="space-y-3">
+              <Field name="name" label="Projektnamn" required />
+              <Field name="address" label="Adress" />
+              <div className="grid grid-cols-2 gap-3">
+                <Field name="byggherre" label="Byggherre" />
+                <Field name="huvudentreprenor" label="Huvudentreprenör" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <Field name="org_nr" label="Org.nummer" />
+                <Field name="skv_id" label="SKV ID" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <Field name="start_date" label="Startdatum" type="date" />
+                <Field name="end_date" label="Slutdatum" type="date" />
+              </div>
+              <p className="text-xs text-muted-foreground pt-1">
+                Projektet skapas inaktivt. Aktivera för 199 kr/mån för att börja registrera incheckningar.
+              </p>
+              <DialogFooter className="pt-2">
+                <Button type="submit">Skapa projekt</Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {isLoading ? (
+        <p className="text-muted-foreground text-sm">Laddar…</p>
+      ) : !projects || projects.length === 0 ? (
+        <div className="border border-dashed border-border rounded-md p-12 text-center">
+          <p className="text-muted-foreground">Inga projekt än.</p>
+          <p className="text-sm text-muted-foreground mt-1">Skapa ditt första projekt för att börja.</p>
+        </div>
+      ) : (
+        <ul className="divide-y divide-border border border-border rounded-md bg-card">
+          {projects.map((p) => (
+            <li key={p.id}>
+              <Link to="/projects/$id" params={{ id: p.id }} className="flex items-center justify-between px-4 py-3.5 hover:bg-surface transition-colors">
+                <div className="min-w-0">
+                  <div className="font-medium flex items-center gap-2">
+                    {p.name}
+                    {p.active ? (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success">
+                        <CheckCircle2 className="h-3 w-3" /> Aktiv
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                        <AlertCircle className="h-3 w-3" /> Inaktiv
+                      </span>
+                    )}
+                  </div>
+                  {p.address && (
+                    <div className="text-sm text-muted-foreground flex items-center gap-1 mt-0.5">
+                      <MapPin className="h-3.5 w-3.5" />{p.address}
+                    </div>
+                  )}
+                </div>
+                <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </AppShell>
+  );
+}
+
+function Field({ name, label, type = "text", required }: { name: string; label: string; type?: string; required?: boolean }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={name}>{label}{required && " *"}</Label>
+      <Input id={name} name={name} type={type} required={required} />
+    </div>
+  );
+}

@@ -9,20 +9,25 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as KravRouteImport } from './routes/krav'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index'
+import { Route as ProjectsIdTeamRouteImport } from './routes/projects.$id.team'
 import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print'
 import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
 import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
-import { Route as ProjectsIdEmployeesRouteImport } from './routes/projects.$id.employees'
-import { Route as ProjectsIdCompaniesRouteImport } from './routes/projects.$id.companies'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
+const ProjektRoute = ProjektRouteImport.update({
+  id: '/projekt',
+  path: '/projekt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OmOssRoute = OmOssRouteImport.update({
   id: '/om-oss',
   path: '/om-oss',
@@ -53,6 +58,11 @@ const ProjectsIdIndexRoute = ProjectsIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdTeamRoute = ProjectsIdTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdPrintRoute = ProjectsIdPrintRouteImport.update({
   id: '/print',
   path: '/print',
@@ -73,16 +83,6 @@ const ProjectsIdHistoryRoute = ProjectsIdHistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
-const ProjectsIdEmployeesRoute = ProjectsIdEmployeesRouteImport.update({
-  id: '/employees',
-  path: '/employees',
-  getParentRoute: () => ProjectsIdRoute,
-} as any)
-const ProjectsIdCompaniesRoute = ProjectsIdCompaniesRouteImport.update({
-  id: '/companies',
-  path: '/companies',
-  getParentRoute: () => ProjectsIdRoute,
-} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -94,14 +94,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/krav': typeof KravRoute
   '/om-oss': typeof OmOssRoute
+  '/projekt': typeof ProjektRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
-  '/projects/$id/companies': typeof ProjectsIdCompaniesRoute
-  '/projects/$id/employees': typeof ProjectsIdEmployeesRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
+  '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
@@ -109,13 +109,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/krav': typeof KravRoute
   '/om-oss': typeof OmOssRoute
+  '/projekt': typeof ProjektRoute
   '/checkin/$token': typeof CheckinTokenRoute
-  '/projects/$id/companies': typeof ProjectsIdCompaniesRoute
-  '/projects/$id/employees': typeof ProjectsIdEmployeesRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
+  '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id': typeof ProjectsIdIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
@@ -124,14 +124,14 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/krav': typeof KravRoute
   '/om-oss': typeof OmOssRoute
+  '/projekt': typeof ProjektRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
-  '/projects/$id/companies': typeof ProjectsIdCompaniesRoute
-  '/projects/$id/employees': typeof ProjectsIdEmployeesRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
+  '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
@@ -141,14 +141,14 @@ export interface FileRouteTypes {
     | '/'
     | '/krav'
     | '/om-oss'
+    | '/projekt'
     | '/checkin/$token'
     | '/projects/$id'
-    | '/projects/$id/companies'
-    | '/projects/$id/employees'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
     | '/projects/$id/print'
+    | '/projects/$id/team'
     | '/projects/$id/'
     | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -156,13 +156,13 @@ export interface FileRouteTypes {
     | '/'
     | '/krav'
     | '/om-oss'
+    | '/projekt'
     | '/checkin/$token'
-    | '/projects/$id/companies'
-    | '/projects/$id/employees'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
     | '/projects/$id/print'
+    | '/projects/$id/team'
     | '/projects/$id'
     | '/api/public/payments/webhook'
   id:
@@ -170,14 +170,14 @@ export interface FileRouteTypes {
     | '/'
     | '/krav'
     | '/om-oss'
+    | '/projekt'
     | '/checkin/$token'
     | '/projects/$id'
-    | '/projects/$id/companies'
-    | '/projects/$id/employees'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
     | '/projects/$id/print'
+    | '/projects/$id/team'
     | '/projects/$id/'
     | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
@@ -186,6 +186,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   KravRoute: typeof KravRoute
   OmOssRoute: typeof OmOssRoute
+  ProjektRoute: typeof ProjektRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
   ProjectsIdRoute: typeof ProjectsIdRouteWithChildren
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
@@ -193,6 +194,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/projekt': {
+      id: '/projekt'
+      path: '/projekt'
+      fullPath: '/projekt'
+      preLoaderRoute: typeof ProjektRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/om-oss': {
       id: '/om-oss'
       path: '/om-oss'
@@ -235,6 +243,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdIndexRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/team': {
+      id: '/projects/$id/team'
+      path: '/team'
+      fullPath: '/projects/$id/team'
+      preLoaderRoute: typeof ProjectsIdTeamRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/print': {
       id: '/projects/$id/print'
       path: '/print'
@@ -263,20 +278,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdHistoryRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
-    '/projects/$id/employees': {
-      id: '/projects/$id/employees'
-      path: '/employees'
-      fullPath: '/projects/$id/employees'
-      preLoaderRoute: typeof ProjectsIdEmployeesRouteImport
-      parentRoute: typeof ProjectsIdRoute
-    }
-    '/projects/$id/companies': {
-      id: '/projects/$id/companies'
-      path: '/companies'
-      fullPath: '/projects/$id/companies'
-      preLoaderRoute: typeof ProjectsIdCompaniesRouteImport
-      parentRoute: typeof ProjectsIdRoute
-    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -288,22 +289,20 @@ declare module '@tanstack/react-router' {
 }
 
 interface ProjectsIdRouteChildren {
-  ProjectsIdCompaniesRoute: typeof ProjectsIdCompaniesRoute
-  ProjectsIdEmployeesRoute: typeof ProjectsIdEmployeesRoute
   ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
   ProjectsIdInspectionRoute: typeof ProjectsIdInspectionRoute
   ProjectsIdLiveRoute: typeof ProjectsIdLiveRoute
   ProjectsIdPrintRoute: typeof ProjectsIdPrintRoute
+  ProjectsIdTeamRoute: typeof ProjectsIdTeamRoute
   ProjectsIdIndexRoute: typeof ProjectsIdIndexRoute
 }
 
 const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
-  ProjectsIdCompaniesRoute: ProjectsIdCompaniesRoute,
-  ProjectsIdEmployeesRoute: ProjectsIdEmployeesRoute,
   ProjectsIdHistoryRoute: ProjectsIdHistoryRoute,
   ProjectsIdInspectionRoute: ProjectsIdInspectionRoute,
   ProjectsIdLiveRoute: ProjectsIdLiveRoute,
   ProjectsIdPrintRoute: ProjectsIdPrintRoute,
+  ProjectsIdTeamRoute: ProjectsIdTeamRoute,
   ProjectsIdIndexRoute: ProjectsIdIndexRoute,
 }
 
@@ -315,6 +314,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   KravRoute: KravRoute,
   OmOssRoute: OmOssRoute,
+  ProjektRoute: ProjektRoute,
   CheckinTokenRoute: CheckinTokenRoute,
   ProjectsIdRoute: ProjectsIdRouteWithChildren,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
@@ -322,3 +322,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
