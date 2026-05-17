@@ -22,8 +22,7 @@ async function applySubscription(subscription: any) {
     return;
   }
   const isActive = ACTIVE_STATUSES.has(subscription.status);
-  await getSupabase()
-    .from("projects")
+  await (getSupabase().from("projects") as any)
     .update({
       active: isActive,
       stripe_subscription_id: subscription.id,
@@ -35,8 +34,7 @@ async function applySubscription(subscription: any) {
 async function handleSubscriptionDeleted(subscription: any) {
   const projectId = subscription.metadata?.projectId;
   if (!projectId) return;
-  await getSupabase()
-    .from("projects")
+  await (getSupabase().from("projects") as any)
     .update({ active: false })
     .eq("id", projectId);
 }
