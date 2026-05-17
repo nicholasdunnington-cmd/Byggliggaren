@@ -1,0 +1,215 @@
+import { createFileRoute, useParams } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { fetchCompanies, fetchEmployees } from "@/lib/queries";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Plus, Trash2, Building2, User } from "lucide-react";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/projects/$id/team")({
+  component: Team,
+});
+
+function Team() {
+  const { id } = useParams({ from: "/projects/$id/team" });
+  const { data: companies, refetch: refetchCompanies, isLoading: loadingCompanies } = useQuery({
+    queryKey: ["companies", id],
+    queryFn: () => fetchCompanies(id),
+  });
+  const { data: employees, refetch: refetchEmployees, isLoading: loadingEmployees } = useQuery({
+    queryKey: ["employees", id],
+    queryFn: () => fetchEmployees(id),
+  });
+
+  const [companyOpen, setCompanyOpen] = useState(false);
+  const [personOpen, setPersonOpen] = useState(false);
+  const [companyId, setCompanyId] = useState<string>("");
+
+  async function addCompany(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const payload = {
+      project_id: id,
+      name: String(f.get("name") || "").trim(),
+      org_nr: String(f.get("org_nr") || "").trim(),
+      contact_person: String(f.get("contact_person") || "").trim(),
+      phone: String(f.get("phone") || "").trim(),
+      type: "under",
+    };
+    if (!payload.name) return toast.error("Företagsnamn krävs");
+    const { error } = await supabase.from("companies").insert(payload);
+    if (error) return toast.error(error.message);
+    setCompanyOpen(false);
+    refetchCompanies();
+  }
+
+  async function addPerson(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    if (!companyId) return toast.error("Välj företag");
+    const payload = {
+      company_id: companyId,
+      name: String(f.get("name") || "").trim(),
+      personal_number: String(f.get("personal_number") || "").trim(),
+      phone: String(f.get("phone") || "").trim(),
+      role: String(f.get("role") || "").trim(),
+    };
+    if (!payload.name) return toast.error("Namn krävs");
+    const { error } = await supabase.from("employees").insert(payload);
+    if (error) return toast.error(error.message);
+    setPersonOpen(false);
+    setCompanyId("");
+    refetchEmployees();
+  }
+
+  async function deleteCompany(cid: string) {
+    if (!confirm("Ta bort företaget och alla personer?")) return;
+    const { error } = await supabase.from("companies").delete().eq("id", cid);
+    if (error) return toast.error(error.message);
+    refetchCompanies();
+    refetchEmployees();
+  }
+
+  async function deletePerson(eid: string) {
+    if (!confirm("Ta bort person?")) return;
+    const { error } = await supabase.from("employees").delete().eq("id", eid);
+    if (error) return toast.error(error.message);
+    refetchEmployees();
+  }
+
+  return (
+    <div className="space-y-8">
+      {/* Companies */}
+      <section>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-semibold flex items-center gap-2">
+            <Building2 className="h-4 w-4 text-muted-foreground" />
+            Företag
+          </h2>
+          <Dialog open={companyOpen} onOpenChange={setCompanyOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" variant="outline"><Plus className="h-4 w-4 mr-1.5" />Lägg till företag</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader><DialogTitle>Nytt företag</DialogTitle></DialogHeader>
+              <form onSubmit={addCompany} className="space-y-3">
+                <div className="space-y-1.5"><Label>Företagsnamn *</Label><Input name="name" required /></div>
+                <div className="space-y-1.5"><Label>Org.nummer</Label><Input name="org_nr" /></div>
+                <div className="space-y-1.5"><Label>Kontaktperson</Label><Input name="contact_person" /></div>
+                <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" /></div>
+                <DialogFooter><Button type="submit">Spara</Button></DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        {loadingCompanies ? (
+          <p className="text-sm text-muted-foreground">Laddar…</p>
+        ) : !companies || companies.length === 0 ? (
+          <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">
+            Inga företag än. Lägg till huvudentreprenör och underentreprenörer som arbetar på projektet.
+          </p>
+        ) : (
+          <div className="border border-border rounded-md bg-card overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2.5">Namn</th>
+                  <th className="px-4 py-2.5">Org.nr</th>
+                  <th className="px-4 py-2.5">Kontakt</th>
+                  <th className="px-4 py-2.5 text-right">Åtgärd</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {companies.map((c) => (
+                  <tr key={c.id}>
+                    <td className="px-4 py-3 font-medium">{c.name}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{c.org_nr || "—"}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{c.contact_person || "—"}</td>
+                    <td className="px-4 py-3 text-right">
+                      <Button variant="ghost" size="sm" onClick={() => deleteCompany(c.id)}><Trash2 className="h-4 w-4" /></Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* People */}
+      <section>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="text-base font-semibold flex items-center gap-2">
+            <User className="h-4 w-4 text-muted-foreground" />
+            Personer
+          </h2>
+          <Dialog open={personOpen} onOpenChange={setPersonOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" disabled={!companies?.length}><Plus className="h-4 w-4 mr-1.5" />Lägg till person</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader><DialogTitle>Ny person</DialogTitle></DialogHeader>
+              <form onSubmit={addPerson} className="space-y-3">
+                <div className="space-y-1.5">
+                  <Label>Företag *</Label>
+                  <Select value={companyId} onValueChange={setCompanyId}>
+                    <SelectTrigger><SelectValue placeholder="Välj företag" /></SelectTrigger>
+                    <SelectContent>
+                      {companies?.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5"><Label>Namn *</Label><Input name="name" required /></div>
+                <div className="space-y-1.5"><Label>Personnummer</Label><Input name="personal_number" /></div>
+                <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" /></div>
+                <div className="space-y-1.5"><Label>Roll</Label><Input name="role" placeholder="t.ex. Snickare" /></div>
+                <DialogFooter><Button type="submit">Spara</Button></DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        {!companies?.length ? (
+          <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">
+            Lägg till företag först innan du registrerar personer.
+          </p>
+        ) : loadingEmployees ? (
+          <p className="text-sm text-muted-foreground">Laddar…</p>
+        ) : !employees || employees.length === 0 ? (
+          <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">Inga personer än.</p>
+        ) : (
+          <div className="border border-border rounded-md bg-card overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2.5">Namn</th>
+                  <th className="px-4 py-2.5">Roll</th>
+                  <th className="px-4 py-2.5">Företag</th>
+                  <th className="px-4 py-2.5 text-right">Åtgärd</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {employees.map((e: any) => (
+                  <tr key={e.id}>
+                    <td className="px-4 py-3 font-medium">{e.name}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{e.role || "—"}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{e.companies?.name}</td>
+                    <td className="px-4 py-3 text-right">
+                      <Button variant="ghost" size="sm" onClick={() => deletePerson(e.id)}><Trash2 className="h-4 w-4" /></Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

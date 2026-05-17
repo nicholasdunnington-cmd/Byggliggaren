@@ -63,6 +63,19 @@ function Checkin() {
       </div>
     );
   }
+  if (!project.active) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6">
+        <div className="text-center max-w-sm">
+          <HardHat className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+          <h1 className="text-xl font-semibold">Projektet är inte aktivt</h1>
+          <p className="text-muted-foreground mt-2 text-sm">
+            Personalliggaren för <span className="font-medium text-foreground">{project.name}</span> är pausad. Kontakta projektansvarig för att aktivera den.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (done) {
     return (
