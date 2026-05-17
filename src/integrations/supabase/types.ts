@@ -14,7 +14,166 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      check_ins: {
+        Row: {
+          employee_id: string
+          id: string
+          project_id: string
+          ts: string
+          type: string
+        }
+        Insert: {
+          employee_id: string
+          id?: string
+          project_id: string
+          ts?: string
+          type: string
+        }
+        Update: {
+          employee_id?: string
+          id?: string
+          project_id?: string
+          ts?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "check_ins_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "check_ins_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      companies: {
+        Row: {
+          contact_person: string
+          created_at: string
+          id: string
+          name: string
+          org_nr: string
+          phone: string
+          project_id: string
+          type: string
+        }
+        Insert: {
+          contact_person?: string
+          created_at?: string
+          id?: string
+          name: string
+          org_nr?: string
+          phone?: string
+          project_id: string
+          type?: string
+        }
+        Update: {
+          contact_person?: string
+          created_at?: string
+          id?: string
+          name?: string
+          org_nr?: string
+          phone?: string
+          project_id?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "companies_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      employees: {
+        Row: {
+          company_id: string
+          created_at: string
+          id: string
+          name: string
+          personal_number: string
+          phone: string
+          role: string
+        }
+        Insert: {
+          company_id: string
+          created_at?: string
+          id?: string
+          name: string
+          personal_number?: string
+          phone?: string
+          role?: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          personal_number?: string
+          phone?: string
+          role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "employees_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          address: string
+          byggherre: string
+          created_at: string
+          end_date: string | null
+          huvudentreprenor: string
+          id: string
+          name: string
+          org_nr: string
+          qr_token: string
+          skv_id: string
+          start_date: string | null
+        }
+        Insert: {
+          address?: string
+          byggherre?: string
+          created_at?: string
+          end_date?: string | null
+          huvudentreprenor?: string
+          id?: string
+          name: string
+          org_nr?: string
+          qr_token?: string
+          skv_id?: string
+          start_date?: string | null
+        }
+        Update: {
+          address?: string
+          byggherre?: string
+          created_at?: string
+          end_date?: string | null
+          huvudentreprenor?: string
+          id?: string
+          name?: string
+          org_nr?: string
+          qr_token?: string
+          skv_id?: string
+          start_date?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
