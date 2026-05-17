@@ -134,6 +134,7 @@ export type Database = {
       }
       projects: {
         Row: {
+          active: boolean
           address: string
           byggherre: string
           created_at: string
@@ -145,8 +146,11 @@ export type Database = {
           qr_token: string
           skv_id: string
           start_date: string | null
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
         }
         Insert: {
+          active?: boolean
           address?: string
           byggherre?: string
           created_at?: string
@@ -158,8 +162,11 @@ export type Database = {
           qr_token?: string
           skv_id?: string
           start_date?: string | null
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
         }
         Update: {
+          active?: boolean
           address?: string
           byggherre?: string
           created_at?: string
@@ -171,6 +178,8 @@ export type Database = {
           qr_token?: string
           skv_id?: string
           start_date?: string | null
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
         }
         Relationships: []
       }
