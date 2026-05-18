@@ -10,11 +10,10 @@ function uuid() {
 
 function getVisitorId(): string {
   try {
-    let v = localStorage.getItem(VISITOR_KEY);
-    if (!v) {
-      v = uuid();
-      localStorage.setItem(VISITOR_KEY, v);
-    }
+    const existing = localStorage.getItem(VISITOR_KEY);
+    if (existing) return existing;
+    const v = uuid();
+    localStorage.setItem(VISITOR_KEY, v);
     return v;
   } catch {
     return "anon";
@@ -82,7 +81,7 @@ export async function trackEvent(eventName: string, target?: string, meta?: Reco
     path,
     event_name: eventName,
     target: target ?? null,
-    meta: meta ?? null,
+    meta: (meta ?? null) as any,
     session_id: getSessionId(),
     visitor_id: getVisitorId(),
     user_id,
