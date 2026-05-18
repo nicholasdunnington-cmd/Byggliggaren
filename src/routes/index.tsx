@@ -26,7 +26,7 @@ function Landing() {
             <Link to="/krav" className="text-muted-foreground hover:text-foreground">Lagkrav</Link>
             <Link to="/om-oss" className="text-muted-foreground hover:text-foreground">Om oss</Link>
             <Link
-              to="/projekt"
+              to="/login"
               className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground px-3 py-1.5 rounded-md font-medium hover:bg-primary/90"
             >
               Logga in
