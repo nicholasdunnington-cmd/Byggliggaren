@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { HardHat, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { MarketingHeader } from "@/components/MarketingHeader";
 
 export const Route = createFileRoute("/om-oss")({
   head: () => ({
@@ -16,14 +17,7 @@ export const Route = createFileRoute("/om-oss")({
 function OmOssPage() {
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto max-w-3xl px-4 h-14 flex items-center gap-3">
-          <Link to="/" className="flex items-center gap-2 text-foreground">
-            <HardHat className="h-5 w-5 text-primary" strokeWidth={2} />
-            <span className="font-semibold tracking-tight">Personalliggare</span>
-          </Link>
-        </div>
-      </header>
+      <MarketingHeader maxWidth="max-w-3xl" />
 
       <main className="mx-auto max-w-3xl px-4 py-10">
         <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-6">
