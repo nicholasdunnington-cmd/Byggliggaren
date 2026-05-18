@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ExternalLink, AlertTriangle, ShieldCheck, Clock, FileWarning } from "lucide-react";
-import logo from "@/assets/logo.jpeg";
+import { MarketingHeader } from "@/components/MarketingHeader";
 
 export const Route = createFileRoute("/krav")({
   head: () => ({
@@ -17,14 +17,7 @@ export const Route = createFileRoute("/krav")({
 function KravPage() {
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto max-w-3xl px-4 h-14 flex items-center justify-between">
-          <Link to="/" className="flex items-center">
-            <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
-          </Link>
-          <Link to="/login" className="text-sm font-medium text-primary hover:underline">Logga in</Link>
-        </div>
-      </header>
+      <MarketingHeader maxWidth="max-w-3xl" />
 
       <main className="mx-auto max-w-3xl px-4 py-8">
         <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-5">

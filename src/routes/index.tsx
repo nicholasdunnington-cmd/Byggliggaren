@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ArrowRight, ShieldCheck, Zap, Wallet } from "lucide-react";
-import logo from "@/assets/logo.jpeg";
+import { MarketingHeader } from "@/components/MarketingHeader";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -17,23 +17,7 @@ export const Route = createFileRoute("/")({
 function Landing() {
   return (
     <div className="h-screen flex flex-col bg-background">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-4 h-14 flex items-center justify-between">
-          <Link to="/" className="flex items-center">
-            <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
-          </Link>
-          <nav className="flex items-center gap-4 text-sm">
-            <Link to="/krav" className="text-muted-foreground hover:text-foreground">Lagkrav</Link>
-            <Link to="/om-oss" className="text-muted-foreground hover:text-foreground">Om oss</Link>
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground px-3 py-1.5 rounded-md font-medium hover:bg-primary/90"
-            >
-              Logga in
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <MarketingHeader />
 
       <main className="flex-1 flex items-center overflow-hidden">
         <div className="mx-auto max-w-6xl w-full px-4 py-4 grid md:grid-cols-2 gap-6 md:gap-10 items-center">
