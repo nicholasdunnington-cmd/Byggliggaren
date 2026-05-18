@@ -1,10 +1,11 @@
-import { createFileRoute, Outlet, useParams, useSearch } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useParams, useSearch, redirect } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ProjectTabs } from "@/components/ProjectTabs";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { fetchProject } from "@/lib/queries";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
@@ -17,6 +18,10 @@ export const Route = createFileRoute("/projects/$id")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     checkout: typeof s.checkout === "string" ? s.checkout : undefined,
   }),
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) throw redirect({ to: "/login" });
+  },
   component: ProjectLayout,
 });
 

@@ -132,6 +132,27 @@ export type Database = {
           },
         ]
       }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string | null
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
       projects: {
         Row: {
           active: boolean
@@ -143,6 +164,7 @@ export type Database = {
           id: string
           name: string
           org_nr: string
+          owner_id: string | null
           qr_token: string
           skv_id: string
           start_date: string | null
@@ -159,6 +181,7 @@ export type Database = {
           id?: string
           name: string
           org_nr?: string
+          owner_id?: string | null
           qr_token?: string
           skv_id?: string
           start_date?: string | null
@@ -175,6 +198,7 @@ export type Database = {
           id?: string
           name?: string
           org_nr?: string
+          owner_id?: string | null
           qr_token?: string
           skv_id?: string
           start_date?: string | null

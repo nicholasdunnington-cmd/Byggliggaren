@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as OmOssRouteImport } from './routes/om-oss'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as KravRouteImport } from './routes/krav'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
@@ -31,6 +32,11 @@ const ProjektRoute = ProjektRouteImport.update({
 const OmOssRoute = OmOssRouteImport.update({
   id: '/om-oss',
   path: '/om-oss',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KravRoute = KravRouteImport.update({
@@ -93,6 +99,7 @@ const ApiPublicPaymentsWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/krav': typeof KravRoute
+  '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/krav': typeof KravRoute
+  '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/krav': typeof KravRoute
+  '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -140,6 +149,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/krav'
+    | '/login'
     | '/om-oss'
     | '/projekt'
     | '/checkin/$token'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/krav'
+    | '/login'
     | '/om-oss'
     | '/projekt'
     | '/checkin/$token'
@@ -169,6 +180,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/krav'
+    | '/login'
     | '/om-oss'
     | '/projekt'
     | '/checkin/$token'
@@ -185,6 +197,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   KravRoute: typeof KravRoute
+  LoginRoute: typeof LoginRoute
   OmOssRoute: typeof OmOssRoute
   ProjektRoute: typeof ProjektRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
@@ -206,6 +219,13 @@ declare module '@tanstack/react-router' {
       path: '/om-oss'
       fullPath: '/om-oss'
       preLoaderRoute: typeof OmOssRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/krav': {
@@ -313,6 +333,7 @@ const ProjectsIdRouteWithChildren = ProjectsIdRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   KravRoute: KravRoute,
+  LoginRoute: LoginRoute,
   OmOssRoute: OmOssRoute,
   ProjektRoute: ProjektRoute,
   CheckinTokenRoute: CheckinTokenRoute,
@@ -322,13 +343,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
