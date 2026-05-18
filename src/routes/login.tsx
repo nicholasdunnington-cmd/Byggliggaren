@@ -5,7 +5,8 @@ import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { HardHat, Mail, ArrowLeft } from "lucide-react";
+import { Mail } from "lucide-react";
+import { MarketingHeader } from "@/components/MarketingHeader";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
@@ -61,15 +62,7 @@ function LoginPage() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <header className="border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-4 h-14 flex items-center">
-          <Link to="/" className="flex items-center gap-2 text-foreground">
-            <ArrowLeft className="h-4 w-4" />
-            <HardHat className="h-5 w-5 text-primary" />
-            <span className="font-semibold tracking-tight">Personalliggare</span>
-          </Link>
-        </div>
-      </header>
+      <MarketingHeader maxWidth="max-w-sm" />
 
       <main className="flex-1 flex items-center justify-center px-4 py-10">
         <div className="w-full max-w-sm">
