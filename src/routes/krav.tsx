@@ -5,10 +5,57 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 export const Route = createFileRoute("/krav")({
   head: () => ({
     meta: [
-      { title: "Lagkrav på elektronisk personalliggare – undvik vite" },
-      { name: "description", content: "Elektronisk personalliggare är lag på byggarbetsplatser över fyra prisbasbelopp. Skatteverket gör oannonserade kontroller och tar ut vite vid brister." },
-      { property: "og:title", content: "Lagkrav på elektronisk personalliggare" },
-      { property: "og:description", content: "Sammanfattning av Skatteverkets krav och vitesbelopp vid bristande personalliggare." },
+      { title: "Lagkrav på elektronisk personalliggare bygg | Skatteverket | Byggliggaren" },
+      {
+        name: "description",
+        content:
+          "Elektronisk personalliggare är ett krav på byggarbetsplatser över fyra prisbasbelopp. Skatteverket tar ut 12 500 kr i kontrollavgift vid brist — så uppfyller du kraven.",
+      },
+      {
+        name: "keywords",
+        content:
+          "personalliggare skatteverket, krav på personalliggare bygg, elektronisk personalliggare, byggpersonalliggare, personalliggare byggarbetsplats, skatteverket personalliggare bygg, vad säger skatteverket om personalliggare, kontrollavgift personalliggare",
+      },
+      { property: "og:title", content: "Lagkrav på elektronisk personalliggare – undvik vite" },
+      { property: "og:description", content: "Skatteverkets krav på elektronisk personalliggare i byggbranschen — vad gäller och vad kostar det om liggaren saknas." },
+      { property: "og:url", content: "https://byggliggaren.lovable.app/krav" },
+      { property: "og:type", content: "article" },
+    ],
+    links: [{ rel: "canonical", href: "https://byggliggaren.lovable.app/krav" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "När krävs elektronisk personalliggare?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "På byggarbetsplatser där den totala byggkostnaden överstiger fyra prisbasbelopp (cirka 234 000 kr 2025).",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Vad kostar det om personalliggaren saknas?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Skatteverket tar ut 12 500 kr per kontroll om liggare saknas, plus 2 500 kr per oregistrerad person på plats.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Vem ansvarar för personalliggaren?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Byggherren ansvarar för att liggaren finns på arbetsplatsen. Varje entreprenör ansvarar för att registrera sina egna anställda.",
+              },
+            },
+          ],
+        }),
+      },
     ],
   }),
   component: KravPage,

@@ -5,10 +5,86 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Personalliggare för mindre byggprojekt – 199 kr/mån" },
-      { name: "description", content: "Sveriges smidigaste och mest prisvärda personalliggare. Skapa projekt, generera QR-kod och uppfyll Skatteverkets krav på under fem minuter." },
-      { property: "og:title", content: "Personalliggare – enkel, snabb, 199 kr/mån" },
-      { property: "og:description", content: "Digital personalliggare för mindre byggprojekt. Uppfyller Skatteverkets krav. 199 kr/mån per projekt." },
+      { title: "Digital personalliggare för byggbranschen | Byggliggaren" },
+      {
+        name: "description",
+        content:
+          "Enkel och billig digital personalliggare för byggföretag och entreprenörer. Uppfyll Skatteverkets krav direkt i mobilen — ingen app, ingen installation. 199 kr/mån per projekt.",
+      },
+      {
+        name: "keywords",
+        content:
+          "digital personalliggare, personalliggare bygg, elektronisk personalliggare, byggpersonalliggare, personalliggare skatteverket, digital byggliggare, personalliggare byggarbetsplats, personalliggare entreprenad, personalliggare app, personalliggare online, id06 personalliggare, närvaroregistrering bygg, personalliggare för byggföretag, molnbaserad personalliggare, personalliggare i mobilen",
+      },
+      { property: "og:title", content: "Digital personalliggare för byggbranschen | Byggliggaren" },
+      {
+        property: "og:description",
+        content:
+          "Enkel och billig digital personalliggare för byggföretag. Uppfyll Skatteverkets krav på under fem minuter — direkt i mobilen.",
+      },
+      { property: "og:url", content: "https://byggliggaren.lovable.app/" },
+    ],
+    links: [{ rel: "canonical", href: "https://byggliggaren.lovable.app/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: "Byggliggaren",
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Web, iOS, Android",
+          description:
+            "Digital personalliggare för byggbranschen. Webbaserad personalliggare som uppfyller Skatteverkets krav. Incheckning via QR-kod i mobilen — ingen installation.",
+          offers: {
+            "@type": "Offer",
+            price: "199",
+            priceCurrency: "SEK",
+            description: "199 kr per månad och projekt",
+          },
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "Vad är en digital personalliggare?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "En digital personalliggare är en elektronisk närvarolista för byggarbetsplatser. Alla på plats checkar in och ut digitalt, och uppgifterna sparas så att Skatteverket kan kontrollera dem.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Är elektronisk personalliggare ett krav?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Ja. Skatteverket kräver elektronisk personalliggare på byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Saknas liggaren tas kontrollavgift ut direkt på plats.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Vad kostar Byggliggaren?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "199 kr per månad och aktivt projekt. Obegränsat antal personer och företag ingår. Säg upp när du vill.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Behöver jag installera en app?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Nej. Byggliggaren är en webbaserad tjänst. Arbetarna checkar in genom att skanna en QR-kod med mobilen — ingen app behövs.",
+              },
+            },
+          ],
+        }),
+      },
     ],
   }),
   component: Landing,
@@ -27,10 +103,10 @@ function Landing() {
               Uppfyller Skatteverkets krav
             </div>
             <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.05]">
-              Sveriges smidigaste personalliggare för mindre byggprojekt.
+              Digital personalliggare för byggbranschen.
             </h1>
             <p className="mt-3 md:mt-5 text-base md:text-lg text-muted-foreground leading-snug">
-              Uppfyll Skatteverkets krav utan krångel — QR-kod på plats, incheckning på fem sekunder via mobilen.
+              Sveriges smidigaste elektroniska personalliggare för mindre byggprojekt. Uppfyll Skatteverkets krav direkt i mobilen — QR-kod på plats, incheckning på fem sekunder.
             </p>
 
             <div className="mt-4 md:mt-6 flex flex-wrap items-center gap-3">
@@ -74,7 +150,7 @@ function Landing() {
       </main>
 
       <footer className="border-t border-border py-3 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} Personalliggare ·{" "}
+        © {new Date().getFullYear()} Byggliggaren · Digital personalliggare för byggbranschen ·{" "}
         <Link to="/krav" className="hover:text-foreground">Lagkrav</Link> ·{" "}
         <Link to="/om-oss" className="hover:text-foreground">Om oss</Link>
       </footer>
