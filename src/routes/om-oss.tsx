@@ -5,11 +5,14 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 export const Route = createFileRoute("/om-oss")({
   head: () => ({
     meta: [
-      { title: "Om oss – Personalliggare" },
-      { name: "description", content: "Vi bygger en personalliggare som är gjord för verkligheten på små och medelstora byggprojekt." },
-      { property: "og:title", content: "Om oss – Personalliggare" },
+      { title: "Om Byggliggaren – digital personalliggare för byggbranschen" },
+      { name: "description", content: "Byggliggaren är en svensk molnbaserad personalliggare byggd för små och medelstora byggprojekt. Enkel, billig och uppfyller Skatteverkets krav." },
+      { name: "keywords", content: "byggliggaren, digital personalliggare, personalliggare för små byggföretag, svensk personalliggare, molnbaserad personalliggare" },
+      { property: "og:title", content: "Om Byggliggaren – digital personalliggare för byggbranschen" },
       { property: "og:description", content: "Personalliggare byggd för verkligheten på små byggprojekt. Enkel, snabb och prisvärd." },
+      { property: "og:url", content: "https://byggliggaren.lovable.app/om-oss" },
     ],
+    links: [{ rel: "canonical", href: "https://byggliggaren.lovable.app/om-oss" }],
   }),
   component: OmOssPage,
 });
