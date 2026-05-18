@@ -150,7 +150,7 @@ function Landing() {
       </main>
 
       <footer className="border-t border-border py-3 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} Personalliggare ·{" "}
+        © {new Date().getFullYear()} Byggliggaren · Digital personalliggare för byggbranschen ·{" "}
         <Link to="/krav" className="hover:text-foreground">Lagkrav</Link> ·{" "}
         <Link to="/om-oss" className="hover:text-foreground">Om oss</Link>
       </footer>
