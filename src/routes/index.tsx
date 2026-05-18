@@ -103,10 +103,10 @@ function Landing() {
               Uppfyller Skatteverkets krav
             </div>
             <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.05]">
-              Sveriges smidigaste personalliggare för mindre byggprojekt.
+              Digital personalliggare för byggbranschen.
             </h1>
             <p className="mt-3 md:mt-5 text-base md:text-lg text-muted-foreground leading-snug">
-              Uppfyll Skatteverkets krav utan krångel — QR-kod på plats, incheckning på fem sekunder via mobilen.
+              Sveriges smidigaste elektroniska personalliggare för mindre byggprojekt. Uppfyll Skatteverkets krav direkt i mobilen — QR-kod på plats, incheckning på fem sekunder.
             </p>
 
             <div className="mt-4 md:mt-6 flex flex-wrap items-center gap-3">
