@@ -35,21 +35,21 @@ function Landing() {
         </div>
       </header>
 
-      <main className="flex-1 flex items-center">
-        <div className="mx-auto max-w-6xl w-full px-4 grid md:grid-cols-2 gap-10 items-center">
+      <main className="flex-1 flex items-center overflow-hidden">
+        <div className="mx-auto max-w-6xl w-full px-4 py-4 grid md:grid-cols-2 gap-6 md:gap-10 items-center">
           <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-5">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-3">
               <ShieldCheck className="h-3.5 w-3.5" />
               Uppfyller Skatteverkets krav
             </div>
-            <h1 className="text-4xl md:text-5xl font-semibold tracking-tight leading-[1.05]">
+            <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.05]">
               Sveriges smidigaste personalliggare för mindre byggprojekt.
             </h1>
-            <p className="mt-5 text-lg text-muted-foreground leading-relaxed">
-              Skapa ett projekt, sätt upp QR-koden på arbetsplatsen och låt arbetarna checka in på under fem sekunder med mobilen. Inga appar att installera. Ingen krånglig konfiguration.
+            <p className="mt-3 md:mt-5 text-base md:text-lg text-muted-foreground leading-snug">
+              Uppfyll Skatteverkets krav utan krångel — QR-kod på plats, incheckning på fem sekunder via mobilen.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-4 md:mt-6 flex flex-wrap items-center gap-3">
               <Link
                 to="/login"
                 className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90"
@@ -62,12 +62,12 @@ function Landing() {
               </Link>
             </div>
 
-            <p className="mt-5 text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">199 kr/månad per projekt.</span> Inga uppstartsavgifter. Säg upp när du vill.
+            <p className="mt-3 md:mt-5 text-sm text-muted-foreground">
+              <span className="font-semibold text-foreground">199 kr/månad per projekt.</span> Säg upp när du vill.
             </p>
           </div>
 
-          <div className="border border-border rounded-lg bg-card p-7">
+          <div className="hidden md:block border border-border rounded-lg bg-card p-7">
             <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Varför viktigt?</h2>
             <ul className="mt-4 space-y-3.5">
               <Feature icon={<ShieldCheck className="h-5 w-5" />} title="Lagkrav från Skatteverket">
