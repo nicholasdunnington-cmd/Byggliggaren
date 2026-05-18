@@ -4,6 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { fetchProject } from "@/lib/queries";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import logo from "@/assets/logo.jpeg";
 
 export const Route = createFileRoute("/projects/$id/print")({
   component: Print,
