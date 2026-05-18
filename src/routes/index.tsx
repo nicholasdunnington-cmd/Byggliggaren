@@ -149,12 +149,7 @@ function Landing() {
         </div>
       </main>
 
-      <footer className="border-t border-border py-4 text-center text-xs text-muted-foreground space-y-1">
-        <div>
-          © {new Date().getFullYear()} Byggliggaren · Digital personalliggare för byggbranschen ·{" "}
-          <Link to="/krav" className="hover:text-foreground">Lagkrav</Link> ·{" "}
-          <Link to="/om-oss" className="hover:text-foreground">Om oss</Link>
-        </div>
+      <footer className="border-t border-border py-4 text-center text-xs text-muted-foreground">
         <div>Valverick AB · 559573-1869 · Stockholm, Sverige</div>
       </footer>
     </div>
