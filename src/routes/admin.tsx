@@ -1,0 +1,75 @@
+import { createFileRoute, Outlet, Link, redirect, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import logo from "@/assets/logo.jpeg";
+import { LogOut, LayoutDashboard, CreditCard, BarChart3 } from "lucide-react";
+
+export const Route = createFileRoute("/admin")({
+  head: () => ({ meta: [{ title: "Admin – Byggliggaren" }, { name: "robots", content: "noindex" }] }),
+  beforeLoad: async () => {
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData.session) throw redirect({ to: "/login" });
+    const { data: role } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", sessionData.session.user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!role) throw redirect({ to: "/projekt" });
+  },
+  component: AdminLayout,
+});
+
+function AdminLayout() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState<string | null>(null);
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
+  }, []);
+  async function logout() {
+    await supabase.auth.signOut();
+    navigate({ to: "/" });
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border bg-card">
+        <div className="mx-auto max-w-6xl px-4 py-3 flex items-center gap-3">
+          <Link to="/admin" className="flex items-center gap-2">
+            <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-primary border border-primary/30 rounded px-1.5 py-0.5">Admin</span>
+          </Link>
+          <nav className="ml-4 flex items-center gap-1 text-sm">
+            <NavItem to="/admin" icon={<LayoutDashboard className="h-4 w-4" />}>Projekt</NavItem>
+            <NavItem to="/admin/betalningar" icon={<CreditCard className="h-4 w-4" />}>Betalningar</NavItem>
+            <NavItem to="/admin/analytics" icon={<BarChart3 className="h-4 w-4" />}>Besökare</NavItem>
+          </nav>
+          <div className="ml-auto flex items-center gap-3 text-sm">
+            {email && <span className="text-muted-foreground hidden sm:inline truncate max-w-[200px]">{email}</span>}
+            <button onClick={logout} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground" aria-label="Logga ut">
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Logga ut</span>
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className="mx-auto max-w-6xl px-4 py-6">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+function NavItem({ to, icon, children }: { to: string; icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <Link
+      to={to}
+      activeOptions={{ exact: true }}
+      activeProps={{ className: "bg-surface text-foreground" }}
+      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-surface"
+    >
+      {icon}
+      {children}
+    </Link>
+  );
+}

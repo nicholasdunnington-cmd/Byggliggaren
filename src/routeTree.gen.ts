@@ -13,9 +13,13 @@ import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as KravRouteImport } from './routes/krav'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
+import { Route as AdminBetalningarRouteImport } from './routes/admin.betalningar'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index'
 import { Route as ProjectsIdTeamRouteImport } from './routes/projects.$id.team'
 import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print'
@@ -44,10 +48,20 @@ const KravRoute = KravRouteImport.update({
   path: '/krav',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
 } as any)
 const ProjectsIdRoute = ProjectsIdRouteImport.update({
   id: '/projects/$id',
@@ -58,6 +72,16 @@ const CheckinTokenRoute = CheckinTokenRouteImport.update({
   id: '/checkin/$token',
   path: '/checkin/$token',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AdminBetalningarRoute = AdminBetalningarRouteImport.update({
+  id: '/betalningar',
+  path: '/betalningar',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => AdminRoute,
 } as any)
 const ProjectsIdIndexRoute = ProjectsIdIndexRouteImport.update({
   id: '/',
@@ -98,12 +122,16 @@ const ApiPublicPaymentsWebhookRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/krav': typeof KravRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/betalningar': typeof AdminBetalningarRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
+  '/admin/': typeof AdminIndexRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -118,7 +146,10 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/betalningar': typeof AdminBetalningarRoute
   '/checkin/$token': typeof CheckinTokenRoute
+  '/admin': typeof AdminIndexRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -130,12 +161,16 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/krav': typeof KravRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/betalningar': typeof AdminBetalningarRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
+  '/admin/': typeof AdminIndexRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -148,12 +183,16 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/krav'
     | '/login'
     | '/om-oss'
     | '/projekt'
+    | '/admin/analytics'
+    | '/admin/betalningar'
     | '/checkin/$token'
     | '/projects/$id'
+    | '/admin/'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
@@ -168,7 +207,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/om-oss'
     | '/projekt'
+    | '/admin/analytics'
+    | '/admin/betalningar'
     | '/checkin/$token'
+    | '/admin'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
@@ -179,12 +221,16 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/krav'
     | '/login'
     | '/om-oss'
     | '/projekt'
+    | '/admin/analytics'
+    | '/admin/betalningar'
     | '/checkin/$token'
     | '/projects/$id'
+    | '/admin/'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
@@ -196,6 +242,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   KravRoute: typeof KravRoute
   LoginRoute: typeof LoginRoute
   OmOssRoute: typeof OmOssRoute
@@ -235,12 +282,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KravRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/projects/$id': {
       id: '/projects/$id'
@@ -255,6 +316,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/checkin/$token'
       preLoaderRoute: typeof CheckinTokenRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/admin/betalningar': {
+      id: '/admin/betalningar'
+      path: '/betalningar'
+      fullPath: '/admin/betalningar'
+      preLoaderRoute: typeof AdminBetalningarRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof AdminRoute
     }
     '/projects/$id/': {
       id: '/projects/$id/'
@@ -308,6 +383,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminBetalningarRoute: typeof AdminBetalningarRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminBetalningarRoute: AdminBetalningarRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 interface ProjectsIdRouteChildren {
   ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
   ProjectsIdInspectionRoute: typeof ProjectsIdInspectionRoute
@@ -332,6 +421,7 @@ const ProjectsIdRouteWithChildren = ProjectsIdRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   KravRoute: KravRoute,
   LoginRoute: LoginRoute,
   OmOssRoute: OmOssRoute,

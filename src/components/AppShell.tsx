@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { LogOut, Shield } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo.jpeg";
@@ -7,9 +7,21 @@ import logo from "@/assets/logo.jpeg";
 export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const [email, setEmail] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
+    supabase.auth.getUser().then(async ({ data }) => {
+      setEmail(data.user?.email ?? null);
+      if (data.user) {
+        const { data: role } = await supabase
+          .from("user_roles")
+          .select("role")
+          .eq("user_id", data.user.id)
+          .eq("role", "admin")
+          .maybeSingle();
+        setIsAdmin(!!role);
+      }
+    });
   }, []);
 
   async function logout() {
@@ -25,6 +37,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
           </Link>
           <div className="ml-auto flex items-center gap-3 text-sm">
+            {isAdmin && (
+              <Link to="/admin" className="inline-flex items-center gap-1.5 text-primary hover:underline">
+                <Shield className="h-4 w-4" />
+                <span className="hidden sm:inline">Admin</span>
+              </Link>
+            )}
             {email && <span className="text-muted-foreground hidden sm:inline truncate max-w-[180px]">{email}</span>}
             <button
               onClick={logout}

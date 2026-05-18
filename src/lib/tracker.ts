@@ -1,0 +1,108 @@
+import { supabase } from "@/integrations/supabase/client";
+
+const SESSION_KEY = "bl_session_id";
+const VISITOR_KEY = "bl_visitor_id";
+const SESSION_TTL_MS = 30 * 60 * 1000;
+
+function uuid() {
+  return (crypto as any).randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+function getVisitorId(): string {
+  try {
+    const existing = localStorage.getItem(VISITOR_KEY);
+    if (existing) return existing;
+    const v = uuid();
+    localStorage.setItem(VISITOR_KEY, v);
+    return v;
+  } catch {
+    return "anon";
+  }
+}
+
+function getSessionId(): string {
+  try {
+    const raw = sessionStorage.getItem(SESSION_KEY);
+    const now = Date.now();
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.ts && now - parsed.ts < SESSION_TTL_MS) {
+        parsed.ts = now;
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(parsed));
+        return parsed.id;
+      }
+    }
+    const id = uuid();
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id, ts: now }));
+    return id;
+  } catch {
+    return "anon";
+  }
+}
+
+async function getUserId(): Promise<string | null> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    return data.session?.user?.id ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function shouldSkip(path: string): boolean {
+  return path.startsWith("/admin") || path.startsWith("/api");
+}
+
+let lastTrackedPath = "";
+
+export async function trackPageView(path: string) {
+  if (typeof window === "undefined") return;
+  if (shouldSkip(path)) return;
+  if (path === lastTrackedPath) return;
+  lastTrackedPath = path;
+
+  const user_id = await getUserId();
+  await supabase.from("page_views").insert({
+    path,
+    session_id: getSessionId(),
+    visitor_id: getVisitorId(),
+    referrer: document.referrer || null,
+    user_agent: navigator.userAgent,
+    user_id,
+  });
+}
+
+export async function trackEvent(eventName: string, target?: string, meta?: Record<string, unknown>) {
+  if (typeof window === "undefined") return;
+  const path = window.location.pathname;
+  if (shouldSkip(path)) return;
+  const user_id = await getUserId();
+  await supabase.from("page_events").insert({
+    path,
+    event_name: eventName,
+    target: target ?? null,
+    meta: (meta ?? null) as any,
+    session_id: getSessionId(),
+    visitor_id: getVisitorId(),
+    user_id,
+  });
+}
+
+export function initClickTracking() {
+  if (typeof window === "undefined") return;
+  if ((window as any).__bl_click_init) return;
+  (window as any).__bl_click_init = true;
+
+  document.addEventListener("click", (e) => {
+    const el = (e.target as HTMLElement | null)?.closest("a,button,[role=button]") as HTMLElement | null;
+    if (!el) return;
+    const path = window.location.pathname;
+    if (shouldSkip(path)) return;
+    const label =
+      el.getAttribute("aria-label") ||
+      (el as HTMLAnchorElement).innerText?.trim().slice(0, 80) ||
+      el.tagName.toLowerCase();
+    const href = (el as HTMLAnchorElement).href || null;
+    void trackEvent("click", label, href ? { href } : undefined);
+  }, { capture: true });
+}

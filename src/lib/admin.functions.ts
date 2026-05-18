@@ -1,0 +1,142 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { createStripeClient, type StripeEnv } from "@/lib/stripe.server";
+
+async function assertAdmin(supabase: any, userId: string) {
+  const { data, error } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  if (error || !data) throw new Error("Forbidden");
+}
+
+export const adminListProjects = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const { data: projects, error } = await supabaseAdmin
+      .from("projects")
+      .select("id,name,address,owner_id,active,start_date,end_date,created_at,stripe_subscription_id")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+
+    const ownerIds = [...new Set((projects ?? []).map((p) => p.owner_id).filter(Boolean))] as string[];
+    let ownersMap: Record<string, { email: string | null; full_name: string | null }> = {};
+    if (ownerIds.length) {
+      const { data: owners } = await supabaseAdmin
+        .from("profiles")
+        .select("id,email,full_name")
+        .in("id", ownerIds);
+      ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email, full_name: o.full_name }]));
+    }
+
+    return (projects ?? []).map((p) => ({
+      ...p,
+      owner: p.owner_id ? ownersMap[p.owner_id] ?? null : null,
+    }));
+  });
+
+export const adminListSubscriptions = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { environment: StripeEnv }) => {
+    if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Bad env");
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const { data: projects, error } = await supabaseAdmin
+      .from("projects")
+      .select("id,name,owner_id,stripe_subscription_id,stripe_customer_id,active")
+      .not("stripe_subscription_id", "is", null);
+    if (error) throw new Error(error.message);
+
+    const ownerIds = [...new Set((projects ?? []).map((p) => p.owner_id).filter(Boolean))] as string[];
+    let ownersMap: Record<string, { email: string | null }> = {};
+    if (ownerIds.length) {
+      const { data: owners } = await supabaseAdmin
+        .from("profiles")
+        .select("id,email")
+        .in("id", ownerIds);
+      ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email }]));
+    }
+
+    const stripe = createStripeClient(data.environment);
+    const results = await Promise.all(
+      (projects ?? []).map(async (p) => {
+        let sub: {
+          status: string | null;
+          current_period_end: number | null;
+          amount: number | null;
+          currency: string | null;
+          interval: string | null;
+          cancel_at_period_end: boolean | null;
+        } = {
+          status: null,
+          current_period_end: null,
+          amount: null,
+          currency: null,
+          interval: null,
+          cancel_at_period_end: null,
+        };
+        try {
+          const s: any = await stripe.subscriptions.retrieve(p.stripe_subscription_id!);
+          const item = s.items?.data?.[0];
+          sub = {
+            status: s.status,
+            current_period_end: item?.current_period_end ?? s.current_period_end ?? null,
+            amount: item?.price?.unit_amount ?? null,
+            currency: item?.price?.currency ?? null,
+            interval: item?.price?.recurring?.interval ?? null,
+            cancel_at_period_end: s.cancel_at_period_end ?? false,
+          };
+        } catch {
+          /* unreachable subscription — skip */
+        }
+        return {
+          project_id: p.id,
+          project_name: p.name,
+          active: p.active,
+          owner_email: p.owner_id ? ownersMap[p.owner_id]?.email ?? null : null,
+          ...sub,
+        };
+      })
+    );
+    return results;
+  });
+
+export const adminAnalytics = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { days: number }) => ({ days: Math.min(Math.max(data.days, 1), 90) }))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const since = new Date(Date.now() - data.days * 24 * 60 * 60 * 1000).toISOString();
+
+    const [viewsRes, eventsRes] = await Promise.all([
+      supabaseAdmin
+        .from("page_views")
+        .select("path,session_id,visitor_id,referrer,user_agent,ts")
+        .gte("ts", since)
+        .order("ts", { ascending: false })
+        .limit(10000),
+      supabaseAdmin
+        .from("page_events")
+        .select("path,event_name,target,session_id,visitor_id,ts,meta")
+        .gte("ts", since)
+        .order("ts", { ascending: false })
+        .limit(10000),
+    ]);
+
+    if (viewsRes.error) throw new Error(viewsRes.error.message);
+    if (eventsRes.error) throw new Error(eventsRes.error.message);
+
+    return { views: viewsRes.data ?? [], events: eventsRes.data ?? [] };
+  });

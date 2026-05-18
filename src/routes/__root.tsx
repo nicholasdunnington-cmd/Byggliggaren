@@ -10,6 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { trackPageView, initClickTracking } from "@/lib/tracker";
 
 import appCss from "../styles.css?url";
 
@@ -126,6 +127,15 @@ function RootComponent() {
     });
     return () => subscription.unsubscribe();
   }, [router, queryClient]);
+
+  useEffect(() => {
+    initClickTracking();
+    void trackPageView(window.location.pathname);
+    const unsub = router.subscribe("onResolved", ({ toLocation }) => {
+      void trackPageView(toLocation.pathname);
+    });
+    return () => unsub();
+  }, [router]);
 
   return (
     <QueryClientProvider client={queryClient}>
