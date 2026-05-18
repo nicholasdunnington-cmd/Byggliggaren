@@ -33,7 +33,10 @@ function ProjectsList() {
   async function onCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return toast.error("Du måste vara inloggad");
     const payload = {
+      owner_id: user.id,
       name: String(f.get("name") || "").trim(),
       address: String(f.get("address") || "").trim(),
       byggherre: String(f.get("byggherre") || "").trim(),
