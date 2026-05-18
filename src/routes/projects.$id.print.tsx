@@ -27,6 +27,7 @@ function Print() {
         <Button variant="outline" onClick={() => window.print()}>Skriv ut</Button>
       </div>
       <div className="text-center max-w-xl w-full border-2 border-black p-10">
+        <img src={logo} alt="Byggliggaren" className="h-12 w-auto mx-auto mb-3" />
         <div className="text-xs uppercase tracking-widest mb-2">Personalliggare</div>
         <h1 className="text-4xl font-bold mb-1">{project.name}</h1>
         {project.address && <p className="text-lg mb-8">{project.address}</p>}
