@@ -1,7 +1,43 @@
 import { createServerFn } from "@tanstack/react-start";
 import { type StripeEnv, createStripeClient } from "@/lib/stripe.server";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+async function resolveOrCreateCustomer(
+  stripe: ReturnType<typeof createStripeClient>,
+  options: { email?: string; userId?: string },
+): Promise<string> {
+  if (options.userId && !/^[a-zA-Z0-9_-]+$/.test(options.userId)) {
+    throw new Error("Invalid userId");
+  }
+  if (options.userId) {
+    const found = await stripe.customers.search({
+      query: `metadata['userId']:'${options.userId}'`,
+      limit: 1,
+    });
+    if (found.data.length) return found.data[0].id;
+  }
+  if (options.email) {
+    const existing = await stripe.customers.list({ email: options.email, limit: 1 });
+    if (existing.data.length) {
+      const customer = existing.data[0];
+      if (options.userId && customer.metadata?.userId !== options.userId) {
+        await stripe.customers.update(customer.id, {
+          metadata: { ...customer.metadata, userId: options.userId },
+        });
+      }
+      return customer.id;
+    }
+  }
+  const created = await stripe.customers.create({
+    ...(options.email && { email: options.email }),
+    ...(options.userId && { metadata: { userId: options.userId } }),
+  });
+  return created.id;
+}
 
 export const createProjectCheckoutSession = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: {
     priceId: string;
     projectId: string;
@@ -12,8 +48,27 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
     return data;
   })
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
     const stripe = createStripeClient(data.environment);
+
+    // Verify ownership via RLS
+    const { data: project, error: projErr } = await supabase
+      .from("projects")
+      .select("id, owner_id")
+      .eq("id", data.projectId)
+      .maybeSingle();
+    if (projErr || !project) throw new Error("Project not found");
+
+    // Fetch user email from profile
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("email")
+      .eq("id", userId)
+      .maybeSingle();
+    const email = (profile?.email as string | undefined) ?? undefined;
+
+    const customerId = await resolveOrCreateCustomer(stripe, { email, userId });
 
     const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
     if (!prices.data.length) throw new Error("Price not found");
@@ -24,9 +79,60 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       mode: "subscription",
       ui_mode: "embedded_page",
       return_url: data.returnUrl,
-      metadata: { projectId: data.projectId },
-      subscription_data: { metadata: { projectId: data.projectId } },
+      customer: customerId,
+      customer_update: { address: "auto", name: "auto" },
+      metadata: { projectId: data.projectId, userId },
+      subscription_data: { metadata: { projectId: data.projectId, userId } },
     });
 
     return session.client_secret;
+  });
+
+export const createBillingPortalSession = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { projectId: string; returnUrl: string; environment: StripeEnv }) => {
+    if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: project, error } = await supabase
+      .from("projects")
+      .select("stripe_customer_id")
+      .eq("id", data.projectId)
+      .maybeSingle();
+    if (error || !project?.stripe_customer_id) {
+      throw new Error("No subscription found for this project");
+    }
+
+    const stripe = createStripeClient(data.environment);
+    const portal = await stripe.billingPortal.sessions.create({
+      customer: project.stripe_customer_id as string,
+      return_url: data.returnUrl,
+    });
+    return portal.url;
+  });
+
+export const reactivateProjectSubscription = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { projectId: string; environment: StripeEnv }) => {
+    if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: project, error } = await supabase
+      .from("projects")
+      .select("stripe_subscription_id")
+      .eq("id", data.projectId)
+      .maybeSingle();
+    if (error || !project?.stripe_subscription_id) {
+      throw new Error("No subscription found for this project");
+    }
+
+    const stripe = createStripeClient(data.environment);
+    await stripe.subscriptions.update(project.stripe_subscription_id as string, {
+      cancel_at_period_end: false,
+    });
+    return { success: true };
   });
