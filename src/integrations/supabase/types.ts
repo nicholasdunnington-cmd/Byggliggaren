@@ -233,8 +233,10 @@ export type Database = {
           active: boolean
           address: string
           byggherre: string
+          cancel_at_period_end: boolean
           city: string
           created_at: string
+          current_period_end: string | null
           end_date: string | null
           huvudentreprenor: string
           id: string
@@ -251,8 +253,10 @@ export type Database = {
           active?: boolean
           address?: string
           byggherre?: string
+          cancel_at_period_end?: boolean
           city?: string
           created_at?: string
+          current_period_end?: string | null
           end_date?: string | null
           huvudentreprenor?: string
           id?: string
@@ -269,8 +273,10 @@ export type Database = {
           active?: boolean
           address?: string
           byggherre?: string
+          cancel_at_period_end?: boolean
           city?: string
           created_at?: string
+          current_period_end?: string | null
           end_date?: string | null
           huvudentreprenor?: string
           id?: string
