@@ -8,6 +8,13 @@ import logo from "@/assets/logo.jpeg";
 
 export const Route = createFileRoute("/projects/$id/print")({
   component: Print,
+  head: () => ({
+    styles: [
+      {
+        children: `@page { size: A4 portrait; margin: 0; } @media print { html, body { width: 210mm; height: 297mm; } }`,
+      },
+    ],
+  }),
 });
 
 function Print() {
@@ -26,16 +33,24 @@ function Print() {
       <div className="no-print fixed top-4 right-4">
         <Button variant="outline" onClick={() => window.print()}>Skriv ut</Button>
       </div>
-      <div className="text-center max-w-xl w-full border-2 border-black p-10">
-        <img src={logo} alt="Byggliggaren" className="h-12 w-auto mx-auto mb-3" />
-        <div className="text-xs uppercase tracking-widest mb-2">Personalliggare</div>
-        <h1 className="text-4xl font-bold mb-1">{project.name}</h1>
-        {project.address && <p className="text-lg mb-8">{project.address}</p>}
-        <div className="flex justify-center my-6">
-          <QRCodeSVG value={url} size={360} level="M" />
+      <div
+        className="text-center border-2 border-black flex flex-col items-center justify-center bg-white print:border-2"
+        style={{
+          width: "210mm",
+          height: "297mm",
+          padding: "20mm",
+          boxSizing: "border-box",
+        }}
+      >
+        <img src={logo} alt="Byggliggaren" className="h-20 w-auto mb-6" />
+        <div className="text-sm uppercase tracking-widest mb-3">Personalliggare</div>
+        <h1 className="text-5xl font-bold mb-2">{project.name}</h1>
+        {project.address && <p className="text-2xl mb-8">{project.address}</p>}
+        <div className="flex justify-center my-8">
+          <QRCodeSVG value={url} size={500} level="M" />
         </div>
-        <p className="text-xl font-semibold mt-6">Skanna för in-/utcheckning</p>
-        {project.skv_id && <p className="text-sm mt-4">SKV ID: {project.skv_id}</p>}
+        <p className="text-3xl font-semibold mt-6">Skanna för in-/utcheckning</p>
+        {project.skv_id && <p className="text-base mt-6">SKV ID: {project.skv_id}</p>}
       </div>
     </div>
   );
