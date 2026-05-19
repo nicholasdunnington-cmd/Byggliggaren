@@ -102,21 +102,21 @@ function Landing() {
             <img
               src={heroQrCheckin}
               alt="Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren"
-              className="mb-4 w-full rounded-lg border border-border object-cover aspect-[16/9]"
+              className="mb-2 w-full rounded-lg border border-border object-cover aspect-[16/9]"
               loading="eager"
             />
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-3">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-2">
               <ShieldCheck className="h-3.5 w-3.5" />
               Uppfyller Skatteverkets krav
             </div>
             <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.05]">
               Digital personalliggare för byggbranschen.
             </h1>
-            <p className="mt-3 md:mt-5 text-base md:text-lg text-muted-foreground leading-snug">
+            <p className="mt-2 md:mt-4 text-base md:text-lg text-muted-foreground leading-snug">
               Sveriges smidigaste elektroniska personalliggare för mindre byggprojekt. Uppfyll Skatteverkets krav direkt i mobilen — QR-kod på plats, incheckning på fem sekunder.
             </p>
 
-            <div className="mt-4 md:mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-3 md:mt-5 flex flex-wrap items-center gap-3">
               <Link
                 to="/login"
                 className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90"
@@ -129,9 +129,10 @@ function Landing() {
               </Link>
             </div>
 
-            <p className="mt-3 md:mt-5 text-sm text-muted-foreground">
+            <p className="mt-2 md:mt-4 text-sm text-muted-foreground">
               <span className="font-semibold text-foreground">199 kr/månad per projekt.</span> Säg upp när du vill.
             </p>
+
           </div>
 
           <div className="hidden md:block border border-border rounded-lg bg-card p-7">
@@ -156,9 +157,11 @@ function Landing() {
         </div>
       </main>
 
-      <footer className="border-t border-border py-4 text-center text-xs text-muted-foreground">
+      <footer className="border-t border-border py-3 text-center text-xs text-muted-foreground">
+        <blockquote className="italic text-sm text-foreground mb-1">”Den enkla och smidiga personalliggaren”</blockquote>
         <div>Valverick AB · 559573-1869 · Stockholm, Sverige</div>
       </footer>
+
     </div>
   );
 }
