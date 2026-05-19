@@ -157,9 +157,11 @@ function Landing() {
         </div>
       </main>
 
-      <footer className="border-t border-border py-4 text-center text-xs text-muted-foreground">
+      <footer className="border-t border-border py-3 text-center text-xs text-muted-foreground">
+        <blockquote className="italic text-sm text-foreground mb-1">”Den enkla och smidiga personalliggaren”</blockquote>
         <div>Valverick AB · 559573-1869 · Stockholm, Sverige</div>
       </footer>
+
     </div>
   );
 }
