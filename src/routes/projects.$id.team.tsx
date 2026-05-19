@@ -8,12 +8,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2, Building2, User } from "lucide-react";
+import { Plus, Trash2, Building2, User, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/projects/$id/team")({
   component: Team,
 });
+
+type CompanyRow = { id: string; name: string; org_nr: string; contact_person: string; phone: string };
+type EmployeeRow = { id: string; name: string; role: string; personal_number: string; phone: string; company_id: string; companies?: { name: string } };
 
 function Team() {
   const { id } = useParams({ from: "/projects/$id/team" });
@@ -29,6 +32,8 @@ function Team() {
   const [companyOpen, setCompanyOpen] = useState(false);
   const [personOpen, setPersonOpen] = useState(false);
   const [companyId, setCompanyId] = useState<string>("");
+  const [editCompany, setEditCompany] = useState<CompanyRow | null>(null);
+  const [editPerson, setEditPerson] = useState<EmployeeRow | null>(null);
 
   async function addCompany(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -48,6 +53,23 @@ function Team() {
     refetchCompanies();
   }
 
+  async function saveEditCompany(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!editCompany) return;
+    const f = new FormData(e.currentTarget);
+    const payload = {
+      name: String(f.get("name") || "").trim(),
+      org_nr: String(f.get("org_nr") || "").trim(),
+      contact_person: String(f.get("contact_person") || "").trim(),
+      phone: String(f.get("phone") || "").trim(),
+    };
+    if (!payload.name) return toast.error("Företagsnamn krävs");
+    const { error } = await supabase.from("companies").update(payload).eq("id", editCompany.id);
+    if (error) return toast.error(error.message);
+    setEditCompany(null);
+    refetchCompanies();
+  }
+
   async function addPerson(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -64,6 +86,24 @@ function Team() {
     if (error) return toast.error(error.message);
     setPersonOpen(false);
     setCompanyId("");
+    refetchEmployees();
+  }
+
+  async function saveEditPerson(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!editPerson) return;
+    const f = new FormData(e.currentTarget);
+    const payload = {
+      name: String(f.get("name") || "").trim(),
+      personal_number: String(f.get("personal_number") || "").trim(),
+      phone: String(f.get("phone") || "").trim(),
+      role: String(f.get("role") || "").trim(),
+      company_id: String(f.get("company_id") || editPerson.company_id),
+    };
+    if (!payload.name) return toast.error("Namn krävs");
+    const { error } = await supabase.from("employees").update(payload).eq("id", editPerson.id);
+    if (error) return toast.error(error.message);
+    setEditPerson(null);
     refetchEmployees();
   }
 
@@ -132,7 +172,8 @@ function Team() {
                     <td className="px-4 py-3 text-muted-foreground">{c.org_nr || "—"}</td>
                     <td className="px-4 py-3 text-muted-foreground">{c.contact_person || "—"}</td>
                     <td className="px-4 py-3 text-right">
-                      <Button variant="ghost" size="sm" onClick={() => deleteCompany(c.id)}><Trash2 className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="sm" onClick={() => setEditCompany(c as CompanyRow)} aria-label="Redigera"><Pencil className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="sm" onClick={() => deleteCompany(c.id)} aria-label="Ta bort"><Trash2 className="h-4 w-4" /></Button>
                     </td>
                   </tr>
                 ))}
@@ -201,7 +242,8 @@ function Team() {
                     <td className="px-4 py-3 text-muted-foreground">{e.role || "—"}</td>
                     <td className="px-4 py-3 text-muted-foreground">{e.companies?.name}</td>
                     <td className="px-4 py-3 text-right">
-                      <Button variant="ghost" size="sm" onClick={() => deletePerson(e.id)}><Trash2 className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="sm" onClick={() => setEditPerson(e as EmployeeRow)} aria-label="Redigera"><Pencil className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="sm" onClick={() => deletePerson(e.id)} aria-label="Ta bort"><Trash2 className="h-4 w-4" /></Button>
                     </td>
                   </tr>
                 ))}
@@ -210,6 +252,48 @@ function Team() {
           </div>
         )}
       </section>
+
+      {/* Edit company dialog */}
+      <Dialog open={!!editCompany} onOpenChange={(o) => !o && setEditCompany(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Redigera företag</DialogTitle></DialogHeader>
+          {editCompany && (
+            <form onSubmit={saveEditCompany} className="space-y-3">
+              <div className="space-y-1.5"><Label>Företagsnamn *</Label><Input name="name" defaultValue={editCompany.name} required /></div>
+              <div className="space-y-1.5"><Label>Org.nummer</Label><Input name="org_nr" defaultValue={editCompany.org_nr ?? ""} /></div>
+              <div className="space-y-1.5"><Label>Kontaktperson</Label><Input name="contact_person" defaultValue={editCompany.contact_person ?? ""} /></div>
+              <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" defaultValue={editCompany.phone ?? ""} /></div>
+              <DialogFooter><Button type="submit">Spara</Button></DialogFooter>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit person dialog */}
+      <Dialog open={!!editPerson} onOpenChange={(o) => !o && setEditPerson(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Redigera person</DialogTitle></DialogHeader>
+          {editPerson && (
+            <form onSubmit={saveEditPerson} className="space-y-3">
+              <div className="space-y-1.5">
+                <Label>Företag</Label>
+                <Select name="company_id" defaultValue={editPerson.company_id} onValueChange={() => {}}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {companies?.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                <input type="hidden" name="company_id" defaultValue={editPerson.company_id} />
+              </div>
+              <div className="space-y-1.5"><Label>Namn *</Label><Input name="name" defaultValue={editPerson.name} required /></div>
+              <div className="space-y-1.5"><Label>Personnummer</Label><Input name="personal_number" defaultValue={editPerson.personal_number ?? ""} /></div>
+              <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" defaultValue={editPerson.phone ?? ""} /></div>
+              <div className="space-y-1.5"><Label>Roll</Label><Input name="role" defaultValue={editPerson.role ?? ""} /></div>
+              <DialogFooter><Button type="submit">Spara</Button></DialogFooter>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

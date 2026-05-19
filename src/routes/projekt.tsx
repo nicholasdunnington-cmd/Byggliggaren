@@ -39,6 +39,7 @@ function ProjectsList() {
       owner_id: user.id,
       name: String(f.get("name") || "").trim(),
       address: String(f.get("address") || "").trim(),
+      city: String(f.get("city") || "").trim(),
       byggherre: String(f.get("byggherre") || "").trim(),
       huvudentreprenor: String(f.get("huvudentreprenor") || "").trim(),
       org_nr: String(f.get("org_nr") || "").trim(),
@@ -66,7 +67,10 @@ function ProjectsList() {
             <DialogHeader><DialogTitle>Nytt projekt</DialogTitle></DialogHeader>
             <form onSubmit={onCreate} className="space-y-3">
               <Field name="name" label="Projektnamn" required />
-              <Field name="address" label="Adress" />
+              <div className="grid grid-cols-2 gap-3">
+                <Field name="address" label="Adress" />
+                <Field name="city" label="Ort" />
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 <Field name="byggherre" label="Byggherre" />
                 <Field name="huvudentreprenor" label="Huvudentreprenör" />

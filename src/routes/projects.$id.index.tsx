@@ -1,9 +1,15 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { fetchProject } from "@/lib/queries";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Printer } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Pencil, Printer } from "lucide-react";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/projects/$id/")({
   component: Dashboard,
@@ -11,11 +17,35 @@ export const Route = createFileRoute("/projects/$id/")({
 
 function Dashboard() {
   const { id } = useParams({ from: "/projects/$id/" });
+  const qc = useQueryClient();
   const { data: project, isLoading } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
+  const [open, setOpen] = useState(false);
 
   if (isLoading || !project) return <p className="text-sm text-muted-foreground">Laddar…</p>;
 
   const checkinUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/checkin/${project.qr_token}`;
+
+  async function onSave(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const payload = {
+      name: String(f.get("name") || "").trim(),
+      address: String(f.get("address") || "").trim(),
+      city: String(f.get("city") || "").trim(),
+      byggherre: String(f.get("byggherre") || "").trim(),
+      huvudentreprenor: String(f.get("huvudentreprenor") || "").trim(),
+      org_nr: String(f.get("org_nr") || "").trim(),
+      skv_id: String(f.get("skv_id") || "").trim(),
+      start_date: (f.get("start_date") as string) || null,
+      end_date: (f.get("end_date") as string) || null,
+    };
+    if (!payload.name) return toast.error("Projektnamn krävs");
+    const { error } = await supabase.from("projects").update(payload).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success("Sparat");
+    setOpen(false);
+    qc.invalidateQueries({ queryKey: ["project", id] });
+  }
 
   return (
     <div className="grid md:grid-cols-2 gap-6">
@@ -23,12 +53,44 @@ function Dashboard() {
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">Projektinformation</h2>
         <Row label="Projektnamn" value={project.name} />
         <Row label="Adress" value={project.address} />
+        <Row label="Ort" value={project.city} />
         <Row label="Byggherre" value={project.byggherre} />
         <Row label="Huvudentreprenör" value={project.huvudentreprenor} />
         <Row label="Org.nummer" value={project.org_nr} />
         <Row label="SKV ID" value={project.skv_id} />
         <Row label="Startdatum" value={project.start_date} />
         <Row label="Slutdatum" value={project.end_date} />
+
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <button className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
+              <Pencil className="h-3 w-3" /> Redigera projekt
+            </button>
+          </DialogTrigger>
+          <DialogContent className="max-w-lg">
+            <DialogHeader><DialogTitle>Redigera projekt</DialogTitle></DialogHeader>
+            <form onSubmit={onSave} className="space-y-3">
+              <Field name="name" label="Projektnamn" defaultValue={project.name} required />
+              <Field name="address" label="Adress" defaultValue={project.address ?? ""} />
+              <Field name="city" label="Ort" defaultValue={project.city ?? ""} />
+              <div className="grid grid-cols-2 gap-3">
+                <Field name="byggherre" label="Byggherre" defaultValue={project.byggherre ?? ""} />
+                <Field name="huvudentreprenor" label="Huvudentreprenör" defaultValue={project.huvudentreprenor ?? ""} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <Field name="org_nr" label="Org.nummer" defaultValue={project.org_nr ?? ""} />
+                <Field name="skv_id" label="SKV ID" defaultValue={project.skv_id ?? ""} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <Field name="start_date" label="Startdatum" type="date" defaultValue={project.start_date ?? ""} />
+                <Field name="end_date" label="Slutdatum" type="date" defaultValue={project.end_date ?? ""} />
+              </div>
+              <DialogFooter className="pt-2">
+                <Button type="submit">Spara</Button>
+              </DialogFooter>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
 
       <div className="border border-border rounded-md bg-card p-6 flex flex-col items-center">
@@ -50,6 +112,15 @@ function Row({ label, value }: { label: string; value: string | null | undefined
     <div className="flex justify-between py-2 border-b border-border last:border-0 gap-4">
       <span className="text-sm text-muted-foreground">{label}</span>
       <span className="text-sm font-medium text-right">{value || "—"}</span>
+    </div>
+  );
+}
+
+function Field({ name, label, type = "text", required, defaultValue }: { name: string; label: string; type?: string; required?: boolean; defaultValue?: string }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={name}>{label}{required && " *"}</Label>
+      <Input id={name} name={name} type={type} required={required} defaultValue={defaultValue} />
     </div>
   );
 }
