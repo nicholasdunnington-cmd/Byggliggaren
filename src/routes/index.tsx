@@ -97,7 +97,7 @@ function Landing() {
       <MarketingHeader />
 
       <main className="flex-1 flex items-center overflow-hidden">
-        <div className="mx-auto max-w-6xl w-full px-4 py-4 grid md:grid-cols-2 gap-6 md:gap-10 items-center">
+        <div className="mx-auto max-w-6xl w-full px-4 py-1 grid md:grid-cols-2 gap-6 md:gap-10 items-center">
           <div>
             <img
               src={heroQrCheckin}
