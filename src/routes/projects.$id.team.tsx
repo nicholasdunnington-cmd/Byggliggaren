@@ -286,3 +286,34 @@ function Team() {
     </div>
   );
 }
+
+function EditPersonForm({
+  employee,
+  companies,
+  onSubmit,
+}: {
+  employee: EmployeeRow;
+  companies: { id: string; name: string }[];
+  onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+}) {
+  const [companyId, setCompanyId] = useState(employee.company_id);
+  return (
+    <form onSubmit={onSubmit} className="space-y-3">
+      <div className="space-y-1.5">
+        <Label>Företag</Label>
+        <Select value={companyId} onValueChange={setCompanyId}>
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {companies.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <input type="hidden" name="company_id" value={companyId} readOnly />
+      </div>
+      <div className="space-y-1.5"><Label>Namn *</Label><Input name="name" defaultValue={employee.name} required /></div>
+      <div className="space-y-1.5"><Label>Personnummer</Label><Input name="personal_number" defaultValue={employee.personal_number ?? ""} /></div>
+      <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" defaultValue={employee.phone ?? ""} /></div>
+      <div className="space-y-1.5"><Label>Roll</Label><Input name="role" defaultValue={employee.role ?? ""} /></div>
+      <DialogFooter><Button type="submit">Spara</Button></DialogFooter>
+    </form>
+  );
+}
