@@ -13,6 +13,7 @@ import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as KravRouteImport } from './routes/krav'
+import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as BloggRouteImport } from './routes/blogg'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
@@ -47,6 +48,11 @@ const LoginRoute = LoginRouteImport.update({
 const KravRoute = KravRouteImport.update({
   id: '/krav',
   path: '/krav',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GdprRoute = GdprRouteImport.update({
+  id: '/gdpr',
+  path: '/gdpr',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BloggRoute = BloggRouteImport.update({
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/blogg': typeof BloggRoute
+  '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/blogg': typeof BloggRoute
+  '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/blogg': typeof BloggRoute
+  '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/blogg'
+    | '/gdpr'
     | '/krav'
     | '/login'
     | '/om-oss'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/blogg'
+    | '/gdpr'
     | '/krav'
     | '/login'
     | '/om-oss'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/blogg'
+    | '/gdpr'
     | '/krav'
     | '/login'
     | '/om-oss'
@@ -256,6 +268,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   BloggRoute: typeof BloggRoute
+  GdprRoute: typeof GdprRoute
   KravRoute: typeof KravRoute
   LoginRoute: typeof LoginRoute
   OmOssRoute: typeof OmOssRoute
@@ -293,6 +306,13 @@ declare module '@tanstack/react-router' {
       path: '/krav'
       fullPath: '/krav'
       preLoaderRoute: typeof KravRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gdpr': {
+      id: '/gdpr'
+      path: '/gdpr'
+      fullPath: '/gdpr'
+      preLoaderRoute: typeof GdprRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blogg': {
@@ -443,6 +463,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   BloggRoute: BloggRoute,
+  GdprRoute: GdprRoute,
   KravRoute: KravRoute,
   LoginRoute: LoginRoute,
   OmOssRoute: OmOssRoute,
