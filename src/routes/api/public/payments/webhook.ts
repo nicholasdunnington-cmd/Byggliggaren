@@ -22,11 +22,15 @@ async function applySubscription(subscription: any) {
     return;
   }
   const isActive = ACTIVE_STATUSES.has(subscription.status);
+  const item = subscription.items?.data?.[0];
+  const periodEnd = item?.current_period_end ?? subscription.current_period_end;
   await (getSupabase().from("projects") as any)
     .update({
       active: isActive,
       stripe_subscription_id: subscription.id,
       stripe_customer_id: subscription.customer,
+      cancel_at_period_end: subscription.cancel_at_period_end ?? false,
+      current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
     })
     .eq("id", projectId);
 }
@@ -35,7 +39,7 @@ async function handleSubscriptionDeleted(subscription: any) {
   const projectId = subscription.metadata?.projectId;
   if (!projectId) return;
   await (getSupabase().from("projects") as any)
-    .update({ active: false })
+    .update({ active: false, cancel_at_period_end: false })
     .eq("id", projectId);
 }
 
