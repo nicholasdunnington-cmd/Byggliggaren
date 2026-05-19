@@ -96,7 +96,7 @@ function Landing() {
     <div className="h-screen flex flex-col bg-background">
       <MarketingHeader />
 
-      <main className="flex-1 flex items-start md:items-center overflow-hidden">
+      <main className="md:flex-1 flex items-start md:items-center overflow-hidden">
         <div className="mx-auto max-w-6xl w-full px-4 pt-2 pb-1 md:py-1 grid md:grid-cols-2 gap-6 md:gap-10 md:items-center">
           <div>
             <img
@@ -160,7 +160,13 @@ function Landing() {
       <footer className="border-t border-border py-3 text-center text-xs text-muted-foreground">
         <blockquote className="italic text-sm text-foreground mb-1">”Den enkla och smidiga personalliggaren”</blockquote>
         <div>Valverick AB · 559573-1869 · Stockholm, Sverige</div>
+        <div className="mt-1 flex justify-center gap-3 text-[11px] text-muted-foreground/70">
+          <Link to="/gdpr" className="hover:text-foreground hover:underline">GDPR</Link>
+          <span>·</span>
+          <Link to="/terms" className="hover:text-foreground hover:underline">Användarvillkor</Link>
+        </div>
       </footer>
+
 
     </div>
   );

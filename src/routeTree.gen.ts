@@ -9,10 +9,13 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as KravRouteImport } from './routes/krav'
+import { Route as GdprRouteImport } from './routes/gdpr'
+import { Route as BloggRouteImport } from './routes/blogg'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -28,6 +31,11 @@ import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjektRoute = ProjektRouteImport.update({
   id: '/projekt',
   path: '/projekt',
@@ -46,6 +54,16 @@ const LoginRoute = LoginRouteImport.update({
 const KravRoute = KravRouteImport.update({
   id: '/krav',
   path: '/krav',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GdprRoute = GdprRouteImport.update({
+  id: '/gdpr',
+  path: '/gdpr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BloggRoute = BloggRouteImport.update({
+  id: '/blogg',
+  path: '/blogg',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -123,10 +141,13 @@ const ApiPublicPaymentsWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/blogg': typeof BloggRoute
+  '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
+  '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -142,10 +163,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/blogg': typeof BloggRoute
+  '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
+  '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -162,10 +186,13 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/blogg': typeof BloggRoute
+  '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
+  '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -184,10 +211,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/blogg'
+    | '/gdpr'
     | '/krav'
     | '/login'
     | '/om-oss'
     | '/projekt'
+    | '/terms'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/checkin/$token'
@@ -203,10 +233,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/blogg'
+    | '/gdpr'
     | '/krav'
     | '/login'
     | '/om-oss'
     | '/projekt'
+    | '/terms'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/checkin/$token'
@@ -222,10 +255,13 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/blogg'
+    | '/gdpr'
     | '/krav'
     | '/login'
     | '/om-oss'
     | '/projekt'
+    | '/terms'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/checkin/$token'
@@ -243,10 +279,13 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  BloggRoute: typeof BloggRoute
+  GdprRoute: typeof GdprRoute
   KravRoute: typeof KravRoute
   LoginRoute: typeof LoginRoute
   OmOssRoute: typeof OmOssRoute
   ProjektRoute: typeof ProjektRoute
+  TermsRoute: typeof TermsRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
   ProjectsIdRoute: typeof ProjectsIdRouteWithChildren
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
@@ -254,6 +293,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projekt': {
       id: '/projekt'
       path: '/projekt'
@@ -280,6 +326,20 @@ declare module '@tanstack/react-router' {
       path: '/krav'
       fullPath: '/krav'
       preLoaderRoute: typeof KravRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gdpr': {
+      id: '/gdpr'
+      path: '/gdpr'
+      fullPath: '/gdpr'
+      preLoaderRoute: typeof GdprRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blogg': {
+      id: '/blogg'
+      path: '/blogg'
+      fullPath: '/blogg'
+      preLoaderRoute: typeof BloggRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -422,10 +482,13 @@ const ProjectsIdRouteWithChildren = ProjectsIdRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  BloggRoute: BloggRoute,
+  GdprRoute: GdprRoute,
   KravRoute: KravRoute,
   LoginRoute: LoginRoute,
   OmOssRoute: OmOssRoute,
   ProjektRoute: ProjektRoute,
+  TermsRoute: TermsRoute,
   CheckinTokenRoute: CheckinTokenRoute,
   ProjectsIdRoute: ProjectsIdRouteWithChildren,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
