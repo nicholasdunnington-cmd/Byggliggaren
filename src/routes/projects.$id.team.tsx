@@ -211,6 +211,7 @@ function Team() {
                 <div className="space-y-1.5"><Label>Personnummer</Label><Input name="personal_number" /></div>
                 <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" /></div>
                 <div className="space-y-1.5"><Label>Roll</Label><Input name="role" placeholder="t.ex. Snickare" /></div>
+                <a href="https://ccv.id06.se/card" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06</a>
                 <DialogFooter><Button type="submit">Spara</Button></DialogFooter>
               </form>
             </DialogContent>
