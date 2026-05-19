@@ -6,7 +6,7 @@ import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Digital personalliggare för byggbranschen | Byggliggaren" },
+      { title: "Byggliggaren - Den enkla och smidiga personalliggaren" },
       {
         name: "description",
         content:
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
         content:
           "digital personalliggare, personalliggare bygg, elektronisk personalliggare, byggpersonalliggare, personalliggare skatteverket, digital byggliggare, personalliggare byggarbetsplats, personalliggare entreprenad, personalliggare app, personalliggare online, id06 personalliggare, närvaroregistrering bygg, personalliggare för byggföretag, molnbaserad personalliggare, personalliggare i mobilen",
       },
-      { property: "og:title", content: "Digital personalliggare för byggbranschen | Byggliggaren" },
+      { property: "og:title", content: "Byggliggaren - Den enkla och smidiga personalliggaren" },
       {
         property: "og:description",
         content:
