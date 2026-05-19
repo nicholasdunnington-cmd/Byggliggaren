@@ -13,6 +13,7 @@ import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as KravRouteImport } from './routes/krav'
+import { Route as BloggRouteImport } from './routes/blogg'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -46,6 +47,11 @@ const LoginRoute = LoginRouteImport.update({
 const KravRoute = KravRouteImport.update({
   id: '/krav',
   path: '/krav',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BloggRoute = BloggRouteImport.update({
+  id: '/blogg',
+  path: '/blogg',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminRoute = AdminRouteImport.update({
@@ -123,6 +129,7 @@ const ApiPublicPaymentsWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/blogg': typeof BloggRoute
   '/krav': typeof KravRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/blogg': typeof BloggRoute
   '/krav': typeof KravRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
@@ -162,6 +170,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/blogg': typeof BloggRoute
   '/krav': typeof KravRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/blogg'
     | '/krav'
     | '/login'
     | '/om-oss'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/blogg'
     | '/krav'
     | '/login'
     | '/om-oss'
@@ -222,6 +233,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/blogg'
     | '/krav'
     | '/login'
     | '/om-oss'
@@ -243,6 +255,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  BloggRoute: typeof BloggRoute
   KravRoute: typeof KravRoute
   LoginRoute: typeof LoginRoute
   OmOssRoute: typeof OmOssRoute
@@ -280,6 +293,13 @@ declare module '@tanstack/react-router' {
       path: '/krav'
       fullPath: '/krav'
       preLoaderRoute: typeof KravRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blogg': {
+      id: '/blogg'
+      path: '/blogg'
+      fullPath: '/blogg'
+      preLoaderRoute: typeof BloggRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -422,6 +442,7 @@ const ProjectsIdRouteWithChildren = ProjectsIdRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  BloggRoute: BloggRoute,
   KravRoute: KravRoute,
   LoginRoute: LoginRoute,
   OmOssRoute: OmOssRoute,
