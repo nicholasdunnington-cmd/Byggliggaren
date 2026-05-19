@@ -233,6 +233,7 @@ export type Database = {
           active: boolean
           address: string
           byggherre: string
+          city: string
           created_at: string
           end_date: string | null
           huvudentreprenor: string
@@ -250,6 +251,7 @@ export type Database = {
           active?: boolean
           address?: string
           byggherre?: string
+          city?: string
           created_at?: string
           end_date?: string | null
           huvudentreprenor?: string
@@ -267,6 +269,7 @@ export type Database = {
           active?: boolean
           address?: string
           byggherre?: string
+          city?: string
           created_at?: string
           end_date?: string | null
           huvudentreprenor?: string
@@ -279,6 +282,51 @@ export type Database = {
           start_date?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
+        }
+        Relationships: []
+      }
+      receipts: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          period_end: string | null
+          period_start: string | null
+          project_id: string
+          project_name: string
+          stripe_hosted_invoice_url: string | null
+          stripe_invoice_id: string | null
+          stripe_pdf_url: string | null
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          period_end?: string | null
+          period_start?: string | null
+          project_id: string
+          project_name?: string
+          stripe_hosted_invoice_url?: string | null
+          stripe_invoice_id?: string | null
+          stripe_pdf_url?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          period_end?: string | null
+          period_start?: string | null
+          project_id?: string
+          project_name?: string
+          stripe_hosted_invoice_url?: string | null
+          stripe_invoice_id?: string | null
+          stripe_pdf_url?: string | null
+          user_id?: string
         }
         Relationships: []
       }
