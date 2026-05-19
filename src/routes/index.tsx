@@ -96,7 +96,7 @@ function Landing() {
     <div className="h-screen flex flex-col bg-background">
       <MarketingHeader />
 
-      <main className="flex-1 flex items-start md:items-center overflow-hidden">
+      <main className="md:flex-1 flex items-start md:items-center overflow-hidden">
         <div className="mx-auto max-w-6xl w-full px-4 pt-2 pb-1 md:py-1 grid md:grid-cols-2 gap-6 md:gap-10 md:items-center">
           <div>
             <img
