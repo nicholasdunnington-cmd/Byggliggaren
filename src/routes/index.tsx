@@ -129,7 +129,7 @@ function Landing() {
               </Link>
             </div>
 
-            <p className="mt-2 md:mt-4 text-sm text-muted-foreground">
+            <p className="mt-1 md:mt-2 text-sm text-muted-foreground">
               <span className="font-semibold text-foreground">199 kr/månad per projekt.</span> Säg upp när du vill.
             </p>
 
