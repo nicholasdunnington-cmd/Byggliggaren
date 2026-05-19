@@ -99,6 +99,12 @@ function Landing() {
       <main className="flex-1 flex items-center overflow-hidden">
         <div className="mx-auto max-w-6xl w-full px-4 py-4 grid md:grid-cols-2 gap-6 md:gap-10 items-center">
           <div>
+            <img
+              src={heroQrCheckin}
+              alt="Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren"
+              className="mb-4 w-full rounded-lg border border-border object-cover aspect-[16/9]"
+              loading="eager"
+            />
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-3">
               <ShieldCheck className="h-3.5 w-3.5" />
               Uppfyller Skatteverkets krav
