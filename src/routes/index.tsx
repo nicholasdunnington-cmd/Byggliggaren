@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ArrowRight, ShieldCheck, Zap, Wallet } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
