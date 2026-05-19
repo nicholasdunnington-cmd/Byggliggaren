@@ -13,6 +13,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as KvittonRouteImport } from './routes/kvitton'
 import { Route as KravRouteImport } from './routes/krav'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as BloggRouteImport } from './routes/blogg'
@@ -49,6 +50,11 @@ const OmOssRoute = OmOssRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KvittonRoute = KvittonRouteImport.update({
+  id: '/kvitton',
+  path: '/kvitton',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KravRoute = KravRouteImport.update({
@@ -144,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/blogg': typeof BloggRoute
   '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
+  '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
@@ -166,6 +173,7 @@ export interface FileRoutesByTo {
   '/blogg': typeof BloggRoute
   '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
+  '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
@@ -189,6 +197,7 @@ export interface FileRoutesById {
   '/blogg': typeof BloggRoute
   '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
+  '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
@@ -214,6 +223,7 @@ export interface FileRouteTypes {
     | '/blogg'
     | '/gdpr'
     | '/krav'
+    | '/kvitton'
     | '/login'
     | '/om-oss'
     | '/projekt'
@@ -236,6 +246,7 @@ export interface FileRouteTypes {
     | '/blogg'
     | '/gdpr'
     | '/krav'
+    | '/kvitton'
     | '/login'
     | '/om-oss'
     | '/projekt'
@@ -258,6 +269,7 @@ export interface FileRouteTypes {
     | '/blogg'
     | '/gdpr'
     | '/krav'
+    | '/kvitton'
     | '/login'
     | '/om-oss'
     | '/projekt'
@@ -282,6 +294,7 @@ export interface RootRouteChildren {
   BloggRoute: typeof BloggRoute
   GdprRoute: typeof GdprRoute
   KravRoute: typeof KravRoute
+  KvittonRoute: typeof KvittonRoute
   LoginRoute: typeof LoginRoute
   OmOssRoute: typeof OmOssRoute
   ProjektRoute: typeof ProjektRoute
@@ -319,6 +332,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kvitton': {
+      id: '/kvitton'
+      path: '/kvitton'
+      fullPath: '/kvitton'
+      preLoaderRoute: typeof KvittonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/krav': {
@@ -485,6 +505,7 @@ const rootRouteChildren: RootRouteChildren = {
   BloggRoute: BloggRoute,
   GdprRoute: GdprRoute,
   KravRoute: KravRoute,
+  KvittonRoute: KvittonRoute,
   LoginRoute: LoginRoute,
   OmOssRoute: OmOssRoute,
   ProjektRoute: ProjektRoute,

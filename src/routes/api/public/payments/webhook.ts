@@ -39,6 +39,35 @@ async function handleSubscriptionDeleted(subscription: any) {
     .eq("id", projectId);
 }
 
+async function handleInvoicePaid(invoice: any) {
+  const sb = getSupabase();
+  // Resolve project via subscription_id
+  const subId = invoice.subscription;
+  if (!subId) return;
+  const { data: project } = await (sb.from("projects") as any)
+    .select("id, owner_id, name")
+    .eq("stripe_subscription_id", subId)
+    .maybeSingle();
+  if (!project?.owner_id) return;
+
+  const line = invoice.lines?.data?.[0];
+  await (sb.from("receipts") as any).upsert(
+    {
+      user_id: project.owner_id,
+      project_id: project.id,
+      project_name: project.name ?? "",
+      amount: invoice.amount_paid ?? invoice.total ?? 0,
+      currency: (invoice.currency ?? "sek").toLowerCase(),
+      stripe_invoice_id: invoice.id,
+      stripe_hosted_invoice_url: invoice.hosted_invoice_url ?? null,
+      stripe_pdf_url: invoice.invoice_pdf ?? null,
+      period_start: line?.period?.start ? new Date(line.period.start * 1000).toISOString() : null,
+      period_end: line?.period?.end ? new Date(line.period.end * 1000).toISOString() : null,
+    },
+    { onConflict: "stripe_invoice_id" }
+  );
+}
+
 async function handleWebhook(req: Request, env: StripeEnv) {
   const event = await verifyWebhook(req, env);
   switch (event.type) {
@@ -48,6 +77,10 @@ async function handleWebhook(req: Request, env: StripeEnv) {
       break;
     case "customer.subscription.deleted":
       await handleSubscriptionDeleted(event.data.object);
+      break;
+    case "invoice.paid":
+    case "invoice.payment_succeeded":
+      await handleInvoicePaid(event.data.object);
       break;
     default:
       console.log("Unhandled event:", event.type);

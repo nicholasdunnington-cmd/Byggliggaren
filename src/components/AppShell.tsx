@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { LogOut, Shield } from "lucide-react";
+import { LogOut, Shield, Plus, Receipt } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo.jpeg";
@@ -37,13 +37,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
           </Link>
           <div className="ml-auto flex items-center gap-3 text-sm">
+            <Link
+              to="/projekt"
+              className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+              aria-label="Nytt projekt"
+            >
+              <Plus className="h-4 w-4" />
+              <span className="hidden sm:inline">Nytt projekt</span>
+            </Link>
+            <Link
+              to="/kvitton"
+              className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+              aria-label="Betalningshistorik"
+            >
+              <Receipt className="h-4 w-4" />
+              <span className="hidden sm:inline">Kvitton</span>
+            </Link>
             {isAdmin && (
               <Link to="/admin" className="inline-flex items-center gap-1.5 text-primary hover:underline">
                 <Shield className="h-4 w-4" />
                 <span className="hidden sm:inline">Admin</span>
               </Link>
             )}
-            {email && <span className="text-muted-foreground hidden sm:inline truncate max-w-[180px]">{email}</span>}
+            {email && <span className="text-muted-foreground hidden md:inline truncate max-w-[180px]">{email}</span>}
             <button
               onClick={logout}
               className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"

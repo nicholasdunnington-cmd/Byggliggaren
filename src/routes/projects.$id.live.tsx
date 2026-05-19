@@ -1,6 +1,6 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { fetchCheckIns } from "@/lib/queries";
 import { computeLivePresence, formatTime } from "@/lib/presence";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +8,79 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/projects/$id/live")({
   component: Live,
 });
+
+type Row = {
+  id: string;
+  employee_id: string;
+  type: string;
+  ts: string;
+  employees?: { name: string; role: string | null; companies?: { name: string } | null } | null;
+};
+
+function startOfMonth(d = new Date()) {
+  return new Date(d.getFullYear(), d.getMonth(), 1);
+}
+
+function formatHours(ms: number) {
+  const totalMin = Math.max(0, Math.round(ms / 60000));
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  return `${h}h ${m.toString().padStart(2, "0")}m`;
+}
+
+/**
+ * Pairs in/out check-ins per employee. Any unmatched IN today is paired with now.
+ * Returns ms accumulated this calendar month per employee + per company.
+ */
+function computeMonthlyTotals(rows: Row[]) {
+  const monthStart = startOfMonth().getTime();
+  const now = Date.now();
+  // sort ascending by ts
+  const sorted = [...rows].sort((a, b) => a.ts.localeCompare(b.ts));
+  const openIn: Record<string, number> = {};
+  const perEmployee: Record<string, { name: string; company: string; ms: number }> = {};
+  const perCompany: Record<string, number> = {};
+
+  function addSpan(eid: string, name: string, company: string, startTs: number, endTs: number) {
+    const s = Math.max(startTs, monthStart);
+    const e = Math.min(endTs, now);
+    if (e <= s) return;
+    const ms = e - s;
+    if (!perEmployee[eid]) perEmployee[eid] = { name, company, ms: 0 };
+    perEmployee[eid].ms += ms;
+    perCompany[company || "—"] = (perCompany[company || "—"] || 0) + ms;
+  }
+
+  for (const r of sorted) {
+    const t = new Date(r.ts).getTime();
+    const eid = r.employee_id;
+    const name = r.employees?.name ?? "—";
+    const company = r.employees?.companies?.name ?? "—";
+    if (r.type === "in") {
+      openIn[eid] = t;
+    } else if (r.type === "out") {
+      if (openIn[eid]) {
+        addSpan(eid, name, company, openIn[eid], t);
+        delete openIn[eid];
+      }
+    }
+  }
+  // open ones still on site → count up to now
+  for (const eid of Object.keys(openIn)) {
+    const lastRow = [...sorted].reverse().find((r) => r.employee_id === eid && r.type === "in");
+    const name = lastRow?.employees?.name ?? "—";
+    const company = lastRow?.employees?.companies?.name ?? "—";
+    addSpan(eid, name, company, openIn[eid], now);
+  }
+
+  const employees = Object.entries(perEmployee)
+    .map(([id, v]) => ({ id, ...v }))
+    .sort((a, b) => b.ms - a.ms);
+  const companies = Object.entries(perCompany)
+    .map(([name, ms]) => ({ name, ms }))
+    .sort((a, b) => b.ms - a.ms);
+  return { employees, companies };
+}
 
 function Live() {
   const { id } = useParams({ from: "/projects/$id/live" });
@@ -21,32 +94,102 @@ function Live() {
     return () => { supabase.removeChannel(ch); };
   }, [id, refetch]);
 
-  const onSite = computeLivePresence(data ?? []);
+  const rows = (data ?? []) as Row[];
+  const onSite = computeLivePresence(rows);
+  const totals = useMemo(() => computeMonthlyTotals(rows), [rows]);
+
+  const monthLabel = new Date().toLocaleDateString("sv-SE", { month: "long", year: "numeric" });
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold">På plats</h2>
-        <span className="text-sm text-muted-foreground">{onSite.length} person{onSite.length === 1 ? "" : "er"}</span>
+    <div className="grid lg:grid-cols-2 gap-6">
+      {/* På plats */}
+      <div>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="text-lg font-semibold">På plats</h2>
+          <span className="text-sm text-muted-foreground">{onSite.length} person{onSite.length === 1 ? "" : "er"}</span>
+        </div>
+        {onSite.length === 0 ? (
+          <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-8 text-center">Ingen incheckad just nu.</p>
+        ) : (
+          <ul className="border border-border rounded-md bg-card divide-y divide-border">
+            {onSite.map((p) => (
+              <li key={p.id} className="px-4 py-3 flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <div className="font-medium truncate">{p.name}</div>
+                  <div className="text-sm text-muted-foreground truncate">{p.company} · {p.role || "—"}</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-xs text-muted-foreground">IN</div>
+                  <div className="text-sm font-mono">{formatTime(p.inTime)}</div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
-      {onSite.length === 0 ? (
-        <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-8 text-center">Ingen incheckad just nu.</p>
-      ) : (
-        <ul className="border border-border rounded-md bg-card divide-y divide-border">
-          {onSite.map((p) => (
-            <li key={p.id} className="px-4 py-3 flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <div className="font-medium truncate">{p.name}</div>
-                <div className="text-sm text-muted-foreground truncate">{p.company} · {p.role || "—"}</div>
-              </div>
-              <div className="text-right">
-                <div className="text-xs text-muted-foreground">IN</div>
-                <div className="text-sm font-mono">{formatTime(p.inTime)}</div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+
+      {/* Ackumulerad tid */}
+      <div className="space-y-6">
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-semibold">Tid per anställd</h2>
+            <span className="text-xs text-muted-foreground capitalize">{monthLabel}</span>
+          </div>
+          {totals.employees.length === 0 ? (
+            <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">Ingen registrerad tid denna månad.</p>
+          ) : (
+            <div className="border border-border rounded-md bg-card overflow-hidden">
+              <table className="w-full text-sm">
+                <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
+                  <tr>
+                    <th className="px-3 py-2">Namn</th>
+                    <th className="px-3 py-2">Företag</th>
+                    <th className="px-3 py-2 text-right">Tid</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {totals.employees.map((e) => (
+                    <tr key={e.id}>
+                      <td className="px-3 py-2 font-medium">{e.name}</td>
+                      <td className="px-3 py-2 text-muted-foreground">{e.company}</td>
+                      <td className="px-3 py-2 text-right font-mono">{formatHours(e.ms)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-semibold">Tid per företag</h2>
+            <span className="text-xs text-muted-foreground capitalize">{monthLabel}</span>
+          </div>
+          {totals.companies.length === 0 ? (
+            <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">—</p>
+          ) : (
+            <div className="border border-border rounded-md bg-card overflow-hidden">
+              <table className="w-full text-sm">
+                <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
+                  <tr>
+                    <th className="px-3 py-2">Företag</th>
+                    <th className="px-3 py-2 text-right">Tid</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {totals.companies.map((c) => (
+                    <tr key={c.name}>
+                      <td className="px-3 py-2 font-medium">{c.name}</td>
+                      <td className="px-3 py-2 text-right font-mono">{formatHours(c.ms)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
