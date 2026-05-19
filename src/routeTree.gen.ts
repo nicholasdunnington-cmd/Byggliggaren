@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as LoginRouteImport } from './routes/login'
@@ -30,6 +31,11 @@ import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjektRoute = ProjektRouteImport.update({
   id: '/projekt',
   path: '/projekt',
@@ -141,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
+  '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
+  '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/projekt': typeof ProjektRoute
+  '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -208,6 +217,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/om-oss'
     | '/projekt'
+    | '/terms'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/checkin/$token'
@@ -229,6 +239,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/om-oss'
     | '/projekt'
+    | '/terms'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/checkin/$token'
@@ -250,6 +261,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/om-oss'
     | '/projekt'
+    | '/terms'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/checkin/$token'
@@ -273,6 +285,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OmOssRoute: typeof OmOssRoute
   ProjektRoute: typeof ProjektRoute
+  TermsRoute: typeof TermsRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
   ProjectsIdRoute: typeof ProjectsIdRouteWithChildren
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
@@ -280,6 +293,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projekt': {
       id: '/projekt'
       path: '/projekt'
@@ -468,6 +488,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OmOssRoute: OmOssRoute,
   ProjektRoute: ProjektRoute,
+  TermsRoute: TermsRoute,
   CheckinTokenRoute: CheckinTokenRoute,
   ProjectsIdRoute: ProjectsIdRouteWithChildren,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
