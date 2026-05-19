@@ -274,23 +274,12 @@ function Team() {
         <DialogContent>
           <DialogHeader><DialogTitle>Redigera person</DialogTitle></DialogHeader>
           {editPerson && (
-            <form onSubmit={saveEditPerson} className="space-y-3">
-              <div className="space-y-1.5">
-                <Label>Företag</Label>
-                <Select name="company_id" defaultValue={editPerson.company_id} onValueChange={() => {}}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    {companies?.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-                <input type="hidden" name="company_id" defaultValue={editPerson.company_id} />
-              </div>
-              <div className="space-y-1.5"><Label>Namn *</Label><Input name="name" defaultValue={editPerson.name} required /></div>
-              <div className="space-y-1.5"><Label>Personnummer</Label><Input name="personal_number" defaultValue={editPerson.personal_number ?? ""} /></div>
-              <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" defaultValue={editPerson.phone ?? ""} /></div>
-              <div className="space-y-1.5"><Label>Roll</Label><Input name="role" defaultValue={editPerson.role ?? ""} /></div>
-              <DialogFooter><Button type="submit">Spara</Button></DialogFooter>
-            </form>
+            <EditPersonForm
+              key={editPerson.id}
+              employee={editPerson}
+              companies={companies ?? []}
+              onSubmit={saveEditPerson}
+            />
           )}
         </DialogContent>
       </Dialog>
