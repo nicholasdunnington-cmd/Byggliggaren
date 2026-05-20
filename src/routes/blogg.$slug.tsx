@@ -1,0 +1,79 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { MarketingHeader } from "@/components/MarketingHeader";
+import { getPost, formatDate, type BlogPost } from "@/lib/blog-posts";
+
+export const Route = createFileRoute("/blogg/$slug")({
+  loader: ({ params }) => {
+    const post = getPost(params.slug);
+    if (!post) throw notFound();
+    return { post };
+  },
+  head: ({ loaderData }) => {
+    const post = loaderData?.post;
+    if (!post) return {};
+    return {
+      meta: [
+        { title: `${post.title} | Byggliggaren` },
+        { name: "description", content: post.excerpt },
+        { property: "og:title", content: post.title },
+        { property: "og:description", content: post.excerpt },
+        { property: "article:published_time", content: post.date },
+      ],
+      links: [{ rel: "canonical", href: `https://byggliggaren.lovable.app/blogg/${post.slug}` }],
+    };
+  },
+  component: BlogPostPage,
+  notFoundComponent: () => (
+    <div className="min-h-screen flex flex-col bg-background">
+      <MarketingHeader />
+      <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-12">
+        <h1 className="text-3xl font-semibold">Inlägget hittades inte</h1>
+        <Link to="/blogg" className="mt-4 inline-block text-primary hover:underline">
+          ← Tillbaka till bloggen
+        </Link>
+      </main>
+    </div>
+  ),
+  errorComponent: ({ error }) => (
+    <div className="min-h-screen flex flex-col bg-background">
+      <MarketingHeader />
+      <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-12">
+        <h1 className="text-3xl font-semibold">Något gick fel</h1>
+        <p className="mt-2 text-muted-foreground">{error.message}</p>
+      </main>
+    </div>
+  ),
+});
+
+function BlogPostPage() {
+  const { post } = Route.useLoaderData();
+  return (
+    <div className="min-h-screen flex flex-col bg-background">
+      <MarketingHeader />
+      <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-12">
+        <Link to="/blogg" className="text-sm text-muted-foreground hover:text-primary">
+          ← Tillbaka till bloggen
+        </Link>
+        <article className="mt-6">
+          <time className="text-xs uppercase tracking-wide text-muted-foreground">
+            {formatDate(post.date)}
+          </time>
+          <h1 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">
+            {post.title}
+          </h1>
+          <div className="mt-8 space-y-6 text-base leading-relaxed text-foreground">
+            {post.content.map((block: BlogPost["content"][number], i: number) =>
+              block.type === "h2" ? (
+                <h2 key={i} className="text-xl font-semibold tracking-tight">
+                  {block.text}
+                </h2>
+              ) : (
+                <p key={i}>{block.text}</p>
+              )
+            )}
+          </div>
+        </article>
+      </main>
+    </div>
+  );
+}

@@ -22,6 +22,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
+import { Route as BloggSlugRouteImport } from './routes/blogg.$slug'
 import { Route as AdminBetalningarRouteImport } from './routes/admin.betalningar'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index'
@@ -97,6 +98,11 @@ const CheckinTokenRoute = CheckinTokenRouteImport.update({
   path: '/checkin/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BloggSlugRoute = BloggSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => BloggRoute,
+} as any)
 const AdminBetalningarRoute = AdminBetalningarRouteImport.update({
   id: '/betalningar',
   path: '/betalningar',
@@ -147,7 +153,7 @@ const ApiPublicPaymentsWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
-  '/blogg': typeof BloggRoute
+  '/blogg': typeof BloggRouteWithChildren
   '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
@@ -157,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
+  '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
   '/admin/': typeof AdminIndexRoute
@@ -170,7 +177,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/blogg': typeof BloggRoute
+  '/blogg': typeof BloggRouteWithChildren
   '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
@@ -180,6 +187,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
+  '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/admin': typeof AdminIndexRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
@@ -194,7 +202,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
-  '/blogg': typeof BloggRoute
+  '/blogg': typeof BloggRouteWithChildren
   '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
@@ -204,6 +212,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
+  '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
   '/admin/': typeof AdminIndexRoute
@@ -230,6 +239,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin/analytics'
     | '/admin/betalningar'
+    | '/blogg/$slug'
     | '/checkin/$token'
     | '/projects/$id'
     | '/admin/'
@@ -253,6 +263,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin/analytics'
     | '/admin/betalningar'
+    | '/blogg/$slug'
     | '/checkin/$token'
     | '/admin'
     | '/projects/$id/history'
@@ -276,6 +287,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/admin/analytics'
     | '/admin/betalningar'
+    | '/blogg/$slug'
     | '/checkin/$token'
     | '/projects/$id'
     | '/admin/'
@@ -291,7 +303,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
-  BloggRoute: typeof BloggRoute
+  BloggRoute: typeof BloggRouteWithChildren
   GdprRoute: typeof GdprRoute
   KravRoute: typeof KravRoute
   KvittonRoute: typeof KvittonRoute
@@ -397,6 +409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckinTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blogg/$slug': {
+      id: '/blogg/$slug'
+      path: '/$slug'
+      fullPath: '/blogg/$slug'
+      preLoaderRoute: typeof BloggSlugRouteImport
+      parentRoute: typeof BloggRoute
+    }
     '/admin/betalningar': {
       id: '/admin/betalningar'
       path: '/betalningar'
@@ -477,6 +496,16 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface BloggRouteChildren {
+  BloggSlugRoute: typeof BloggSlugRoute
+}
+
+const BloggRouteChildren: BloggRouteChildren = {
+  BloggSlugRoute: BloggSlugRoute,
+}
+
+const BloggRouteWithChildren = BloggRoute._addFileChildren(BloggRouteChildren)
+
 interface ProjectsIdRouteChildren {
   ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
   ProjectsIdInspectionRoute: typeof ProjectsIdInspectionRoute
@@ -502,7 +531,7 @@ const ProjectsIdRouteWithChildren = ProjectsIdRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
-  BloggRoute: BloggRoute,
+  BloggRoute: BloggRouteWithChildren,
   GdprRoute: GdprRoute,
   KravRoute: KravRoute,
   KvittonRoute: KvittonRoute,

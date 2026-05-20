@@ -1,5 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { BLOG_POSTS, formatDate } from "@/lib/blog-posts";
 
 export const Route = createFileRoute("/blogg")({
   head: () => ({
@@ -21,8 +22,37 @@ function BloggPage() {
       <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-12">
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Blogg</h1>
         <p className="mt-4 text-muted-foreground">
-          Snart hittar du här artiklar om digital personalliggare, Skatteverkets krav och tips för byggbranschen.
+          Artiklar om digital personalliggare, Skatteverkets krav och tips för byggbranschen.
         </p>
+
+        <ul className="mt-10 space-y-8">
+          {BLOG_POSTS.map((post) => (
+            <li key={post.slug} className="border-b border-border pb-8 last:border-b-0">
+              <article>
+                <time className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {formatDate(post.date)}
+                </time>
+                <h2 className="mt-2 text-xl md:text-2xl font-semibold tracking-tight">
+                  <Link
+                    to="/blogg/$slug"
+                    params={{ slug: post.slug }}
+                    className="hover:text-primary transition-colors"
+                  >
+                    {post.title}
+                  </Link>
+                </h2>
+                <p className="mt-3 text-muted-foreground">{post.excerpt}</p>
+                <Link
+                  to="/blogg/$slug"
+                  params={{ slug: post.slug }}
+                  className="mt-4 inline-block text-sm font-medium text-primary hover:underline"
+                >
+                  Läs mer →
+                </Link>
+              </article>
+            </li>
+          ))}
+        </ul>
       </main>
     </div>
   );
