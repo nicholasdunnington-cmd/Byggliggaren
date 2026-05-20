@@ -1,9 +1,11 @@
-import { createFileRoute, Outlet, useParams, redirect, useSearch } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useParams, redirect, useSearch, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ProjectTabs } from "@/components/ProjectTabs";
-import { fetchProject } from "@/lib/queries";
+import { fetchProject, fetchProjects } from "@/lib/queries";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ChevronsUpDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -30,8 +32,10 @@ export const Route = createFileRoute("/projects/$id")({
 function ProjectLayout() {
   const { id } = useParams({ from: "/projects/$id" });
   const search = useSearch({ from: "/projects/$id" });
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
+  const { data: projects } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [waitingForActivation, setWaitingForActivation] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
@@ -101,7 +105,23 @@ function ProjectLayout() {
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl font-semibold">{project?.name ?? "…"}</h1>
+            {projects && projects.length > 1 ? (
+              <Select value={id} onValueChange={(val) => navigate({ to: "/projects/$id", params: { id: val } })}>
+                <SelectTrigger className="h-auto border-none px-0 py-0 text-2xl font-semibold gap-2 hover:opacity-80 focus:ring-0 shadow-none [&>svg]:hidden w-auto">
+                  <SelectValue>{project?.name ?? "…"}</SelectValue>
+                  <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
+                </SelectTrigger>
+                <SelectContent>
+                  {projects.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name} {p.active ? "" : "(inaktiv)"}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <h1 className="text-2xl font-semibold">{project?.name ?? "…"}</h1>
+            )}
             {project && (
               project.active ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-success/10 text-success">
