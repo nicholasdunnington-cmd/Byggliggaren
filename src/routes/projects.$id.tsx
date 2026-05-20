@@ -32,8 +32,10 @@ export const Route = createFileRoute("/projects/$id")({
 function ProjectLayout() {
   const { id } = useParams({ from: "/projects/$id" });
   const search = useSearch({ from: "/projects/$id" });
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
+  const { data: projects } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [waitingForActivation, setWaitingForActivation] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
