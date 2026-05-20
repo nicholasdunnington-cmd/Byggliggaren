@@ -191,7 +191,71 @@ function Checkin() {
               )) : <div className="px-3 py-2 text-sm text-muted-foreground">Inga anställda registrerade</div>}
             </SelectContent>
           </Select>
+          <button
+            type="button"
+            onClick={() => setRegOpen(true)}
+            className="mt-3 inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+          >
+            <UserPlus className="h-4 w-4" /> Jag finns inte i listan
+          </button>
         </div>
+
+        <Dialog open={regOpen} onOpenChange={(o) => { setRegOpen(o); if (!o) resetReg(); }}>
+          <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Registrera dig</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-3">
+              <div>
+                <label className="block text-sm font-medium mb-1">Företag</label>
+                <Select value={regCompanyId} onValueChange={setRegCompanyId}>
+                  <SelectTrigger><SelectValue placeholder="Välj företag…" /></SelectTrigger>
+                  <SelectContent>
+                    {companies?.map((c: any) => (
+                      <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                    ))}
+                    <SelectItem value="__new__">+ Lägg till nytt företag</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {regCompanyId === "__new__" && (
+                <div className="space-y-3 border-l-2 border-border pl-3">
+                  <div>
+                    <label className="block text-sm font-medium mb-1">Företagsnamn *</label>
+                    <Input value={regNewCompany} onChange={(e) => setRegNewCompany(e.target.value)} />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium mb-1">Organisationsnummer</label>
+                    <Input value={regOrgNr} onChange={(e) => setRegOrgNr(e.target.value)} placeholder="556677-8899" />
+                  </div>
+                </div>
+              )}
+              <div>
+                <label className="block text-sm font-medium mb-1">Namn *</label>
+                <Input value={regName} onChange={(e) => setRegName(e.target.value)} autoComplete="name" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Personnummer</label>
+                <Input value={regPnr} onChange={(e) => setRegPnr(e.target.value)} placeholder="ÅÅÅÅMMDD-XXXX" inputMode="numeric" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Telefon</label>
+                <Input value={regPhone} onChange={(e) => setRegPhone(e.target.value)} inputMode="tel" autoComplete="tel" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Roll / Yrke</label>
+                <Input value={regRole} onChange={(e) => setRegRole(e.target.value)} placeholder="t.ex. Snickare" />
+              </div>
+            </div>
+            <DialogFooter className="gap-2">
+              <Button variant="outline" onClick={() => { setRegOpen(false); resetReg(); }}>Avbryt</Button>
+              <Button onClick={submitRegistration} disabled={regBusy}>
+                {regBusy ? "Sparar…" : "Registrera & välj mig"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
 
         <div className="grid grid-cols-1 gap-3 mt-auto">
           <Button
