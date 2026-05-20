@@ -1,13 +1,14 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchProjectByToken } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { LogIn, LogOut, CheckCircle2, HardHat, UserPlus } from "lucide-react";
+import { LogIn, LogOut, CheckCircle2, HardHat, UserPlus, Languages } from "lucide-react";
+import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 
 export const Route = createFileRoute("/checkin/$token")({
   component: Checkin,
@@ -16,6 +17,18 @@ export const Route = createFileRoute("/checkin/$token")({
 function Checkin() {
   const { token } = useParams({ from: "/checkin/$token" });
   const qc = useQueryClient();
+
+  const [lang, setLang] = useState<Lang>("sv");
+  useEffect(() => { setLang(detectLang()); }, []);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem("checkin-lang", lang);
+    const isRtl = RTL_LANGS.includes(lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = isRtl ? "rtl" : "ltr";
+  }, [lang]);
+  const t = DICTS[lang];
+
   const { data: project, isLoading, isError } = useQuery({
     queryKey: ["project-by-token", token],
     queryFn: () => fetchProjectByToken(token),
@@ -71,9 +84,9 @@ function Checkin() {
 
   async function submitRegistration() {
     if (!project) return;
-    if (!regName.trim()) return alert("Ange ditt namn");
+    if (!regName.trim()) return alert(t.enterName);
     const usingNewCompany = regCompanyId === "__new__" || !regCompanyId;
-    if (usingNewCompany && !regNewCompany.trim()) return alert("Ange företagsnamn");
+    if (usingNewCompany && !regNewCompany.trim()) return alert(t.enterCompany);
     setRegBusy(true);
     try {
       let companyId = regCompanyId;
@@ -109,7 +122,7 @@ function Checkin() {
       setRegOpen(false);
       resetReg();
     } catch (e: any) {
-      alert(e?.message ?? "Kunde inte registrera");
+      alert(e?.message ?? t.couldNotRegister);
     } finally {
       setRegBusy(false);
     }
@@ -129,28 +142,45 @@ function Checkin() {
     setTimeout(() => { setDone(null); setEmployeeId(""); }, 2500);
   }
 
+  const LangPicker = (
+    <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
+      <SelectTrigger className="h-9 w-auto gap-1.5 border-0 bg-transparent text-sm focus:ring-0">
+        <Languages className="h-4 w-4" />
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent align="end">
+        {LANGUAGES.map((l) => (
+          <SelectItem key={l.code} value={l.code}>
+            <span className="mr-2">{l.flag}</span>{l.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+
   if (isLoading) {
-    return <div className="min-h-screen flex items-center justify-center text-muted-foreground">Laddar…</div>;
+    return <div className="min-h-screen flex items-center justify-center text-muted-foreground">{t.loading}</div>;
   }
   if (isError || !project) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6">
         <div className="text-center">
-          <h1 className="text-xl font-semibold">Ogiltig QR-kod</h1>
-          <p className="text-muted-foreground mt-1">Projektet hittades inte.</p>
+          <h1 className="text-xl font-semibold">{t.invalidQr}</h1>
+          <p className="text-muted-foreground mt-1">{t.projectNotFound}</p>
         </div>
       </div>
     );
   }
   if (!project.active) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6">
-        <div className="text-center max-w-sm">
-          <HardHat className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-          <h1 className="text-xl font-semibold">Projektet är inte aktivt</h1>
-          <p className="text-muted-foreground mt-2 text-sm">
-            Personalliggaren för <span className="font-medium text-foreground">{project.name}</span> är pausad. Kontakta projektansvarig för att aktivera den.
-          </p>
+      <div className="min-h-screen flex flex-col bg-background">
+        <div className="flex justify-end p-2">{LangPicker}</div>
+        <div className="flex-1 flex items-center justify-center p-6">
+          <div className="text-center max-w-sm">
+            <HardHat className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+            <h1 className="text-xl font-semibold">{t.notActiveTitle}</h1>
+            <p className="text-muted-foreground mt-2 text-sm">{t.notActiveBody(project.name)}</p>
+          </div>
         </div>
       </div>
     );
@@ -161,8 +191,8 @@ function Checkin() {
       <div className="min-h-screen flex items-center justify-center p-6 bg-background">
         <div className="text-center">
           <CheckCircle2 className="h-20 w-20 text-success mx-auto mb-4" strokeWidth={2} />
-          <h1 className="text-3xl font-semibold">Registrerat</h1>
-          <p className="text-muted-foreground mt-2">{done === "in" ? "Incheckad" : "Utcheckad"}</p>
+          <h1 className="text-3xl font-semibold">{t.registered}</h1>
+          <p className="text-muted-foreground mt-2">{done === "in" ? t.checkedIn : t.checkedOut}</p>
         </div>
       </div>
     );
@@ -170,25 +200,28 @@ function Checkin() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <header className="border-b border-border px-4 py-4 text-center">
-        <div className="flex items-center justify-center gap-2 text-muted-foreground text-xs uppercase tracking-widest">
-          <HardHat className="h-3.5 w-3.5" />Personalliggare
+      <header className="border-b border-border px-4 pt-2 pb-4">
+        <div className="flex justify-end">{LangPicker}</div>
+        <div className="text-center mt-1">
+          <div className="flex items-center justify-center gap-2 text-muted-foreground text-xs uppercase tracking-widest">
+            <HardHat className="h-3.5 w-3.5" />{t.staffLog}
+          </div>
+          <h1 className="text-xl font-semibold mt-1">{project.name}</h1>
+          {project.address && <p className="text-sm text-muted-foreground">{project.address}</p>}
         </div>
-        <h1 className="text-xl font-semibold mt-1">{project.name}</h1>
-        {project.address && <p className="text-sm text-muted-foreground">{project.address}</p>}
       </header>
 
       <main className="flex-1 flex flex-col p-5 max-w-md mx-auto w-full">
         <div className="mb-5">
-          <label className="block text-sm font-medium mb-2">Välj namn</label>
+          <label className="block text-sm font-medium mb-2">{t.selectName}</label>
           <Select value={employeeId} onValueChange={setEmployeeId}>
-            <SelectTrigger className="h-12 text-base"><SelectValue placeholder="Välj…" /></SelectTrigger>
+            <SelectTrigger className="h-12 text-base"><SelectValue placeholder={t.selectPlaceholder} /></SelectTrigger>
             <SelectContent>
               {employees?.length ? employees.map((e: any) => (
                 <SelectItem key={e.id} value={e.id} className="text-base py-3">
                   {e.name} {e.role ? <span className="text-muted-foreground">· {e.role}</span> : null}
                 </SelectItem>
-              )) : <div className="px-3 py-2 text-sm text-muted-foreground">Inga anställda registrerade</div>}
+              )) : <div className="px-3 py-2 text-sm text-muted-foreground">{t.noEmployees}</div>}
             </SelectContent>
           </Select>
           <button
@@ -196,66 +229,65 @@ function Checkin() {
             onClick={() => setRegOpen(true)}
             className="mt-3 inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
           >
-            <UserPlus className="h-4 w-4" /> Jag finns inte i listan
+            <UserPlus className="h-4 w-4" /> {t.notInList}
           </button>
         </div>
 
         <Dialog open={regOpen} onOpenChange={(o) => { setRegOpen(o); if (!o) resetReg(); }}>
           <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Registrera dig</DialogTitle>
+              <DialogTitle>{t.register}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
               <div>
-                <label className="block text-sm font-medium mb-1">Företag</label>
+                <label className="block text-sm font-medium mb-1">{t.company}</label>
                 <Select value={regCompanyId} onValueChange={setRegCompanyId}>
-                  <SelectTrigger><SelectValue placeholder="Välj företag…" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={t.selectCompany} /></SelectTrigger>
                   <SelectContent>
                     {companies?.map((c: any) => (
                       <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                     ))}
-                    <SelectItem value="__new__">+ Lägg till nytt företag</SelectItem>
+                    <SelectItem value="__new__">{t.addNewCompany}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               {regCompanyId === "__new__" && (
                 <div className="space-y-3 border-l-2 border-border pl-3">
                   <div>
-                    <label className="block text-sm font-medium mb-1">Företagsnamn *</label>
+                    <label className="block text-sm font-medium mb-1">{t.companyName}</label>
                     <Input value={regNewCompany} onChange={(e) => setRegNewCompany(e.target.value)} />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-1">Organisationsnummer</label>
-                    <Input value={regOrgNr} onChange={(e) => setRegOrgNr(e.target.value)} placeholder="556677-8899" />
+                    <label className="block text-sm font-medium mb-1">{t.orgNumber}</label>
+                    <Input value={regOrgNr} onChange={(e) => setRegOrgNr(e.target.value)} />
                   </div>
                 </div>
               )}
               <div>
-                <label className="block text-sm font-medium mb-1">Namn *</label>
+                <label className="block text-sm font-medium mb-1">{t.name}</label>
                 <Input value={regName} onChange={(e) => setRegName(e.target.value)} autoComplete="name" />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Personnummer</label>
-                <Input value={regPnr} onChange={(e) => setRegPnr(e.target.value)} placeholder="ÅÅÅÅMMDD-XXXX" inputMode="numeric" />
+                <label className="block text-sm font-medium mb-1">{t.personalNumber}</label>
+                <Input value={regPnr} onChange={(e) => setRegPnr(e.target.value)} inputMode="numeric" />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Telefon</label>
+                <label className="block text-sm font-medium mb-1">{t.phone}</label>
                 <Input value={regPhone} onChange={(e) => setRegPhone(e.target.value)} inputMode="tel" autoComplete="tel" />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Roll / Yrke</label>
-                <Input value={regRole} onChange={(e) => setRegRole(e.target.value)} placeholder="t.ex. Snickare" />
+                <label className="block text-sm font-medium mb-1">{t.role}</label>
+                <Input value={regRole} onChange={(e) => setRegRole(e.target.value)} placeholder={t.rolePlaceholder} />
               </div>
             </div>
             <DialogFooter className="gap-2">
-              <Button variant="outline" onClick={() => { setRegOpen(false); resetReg(); }}>Avbryt</Button>
+              <Button variant="outline" onClick={() => { setRegOpen(false); resetReg(); }}>{t.cancel}</Button>
               <Button onClick={submitRegistration} disabled={regBusy}>
-                {regBusy ? "Sparar…" : "Registrera & välj mig"}
+                {regBusy ? t.saving : t.save}
               </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
-
 
         <div className="grid grid-cols-1 gap-3 mt-auto">
           <Button
@@ -263,7 +295,7 @@ function Checkin() {
             onClick={() => act("in")}
             className="h-20 text-xl font-semibold bg-success hover:bg-success/90 text-success-foreground"
           >
-            <LogIn className="h-6 w-6 mr-2" />CHECKA IN
+            <LogIn className="h-6 w-6 mr-2" />{t.checkIn}
           </Button>
           <Button
             disabled={!employeeId || busy}
@@ -271,7 +303,7 @@ function Checkin() {
             variant="destructive"
             className="h-20 text-xl font-semibold"
           >
-            <LogOut className="h-6 w-6 mr-2" />CHECKA UT
+            <LogOut className="h-6 w-6 mr-2" />{t.checkOut}
           </Button>
         </div>
       </main>
