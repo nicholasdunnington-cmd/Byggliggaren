@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 
 export const Route = createFileRoute("/om-oss")({
@@ -10,9 +10,9 @@ export const Route = createFileRoute("/om-oss")({
       { name: "keywords", content: "byggliggaren, digital personalliggare, personalliggare för små byggföretag, svensk personalliggare, molnbaserad personalliggare" },
       { property: "og:title", content: "Om Byggliggaren – digital personalliggare för byggbranschen" },
       { property: "og:description", content: "Personalliggare byggd för verkligheten på små byggprojekt. Enkel, snabb och prisvärd." },
-      { property: "og:url", content: "https://byggliggaren.lovable.app/om-oss" },
+      { property: "og:url", content: "https://byggliggaren.com/om-oss" },
     ],
-    links: [{ rel: "canonical", href: "https://byggliggaren.lovable.app/om-oss" }],
+    links: [{ rel: "canonical", href: "https://byggliggaren.com/om-oss" }],
   }),
   component: OmOssPage,
 });
@@ -37,6 +37,18 @@ function OmOssPage() {
           <p>
             Vi tar 199 kr per månad och aktivt projekt. Inget mer. Pausa när projektet avslutas, starta igen när nästa drar igång.
           </p>
+        </div>
+
+        <div className="mt-10 pt-8 border-t border-border">
+          <h2 className="text-sm font-medium text-foreground mb-3">Kontakt</h2>
+          <div className="space-y-1.5 text-[15px] text-muted-foreground">
+            <p className="font-medium text-foreground">Valverick AB</p>
+            <p>Org.nr 556123-4567</p>
+            <a href="mailto:info@byggliggaren.com" className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
+              <Mail className="h-4 w-4" />
+              info@byggliggaren.com
+            </a>
+          </div>
         </div>
       </main>
     </div>
