@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
-import { getPost, formatDate } from "@/lib/blog-posts";
+import { getPost, formatDate, type BlogPost } from "@/lib/blog-posts";
 
 export const Route = createFileRoute("/blogg/$slug")({
   loader: ({ params }) => {
@@ -62,7 +62,7 @@ function BlogPostPage() {
             {post.title}
           </h1>
           <div className="mt-8 space-y-6 text-base leading-relaxed text-foreground">
-            {post.content.map((block, i) =>
+            {post.content.map((block: BlogPost["content"][number], i: number) =>
               block.type === "h2" ? (
                 <h2 key={i} className="text-xl font-semibold tracking-tight">
                   {block.text}
