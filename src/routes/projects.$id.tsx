@@ -4,14 +4,12 @@ import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ProjectTabs } from "@/components/ProjectTabs";
 import { fetchProject, fetchProjects } from "@/lib/queries";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ChevronsUpDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
-import { CheckCircle2, AlertCircle, Settings, Loader2, RotateCcw } from "lucide-react";
+import { Settings, Loader2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { createBillingPortalSession, reactivateProjectSubscription } from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
@@ -104,9 +102,8 @@ function ProjectLayout() {
       <PaymentTestModeBanner />
 
       {projects && projects.length > 1 && (
-        <div className="mb-4 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
+        <div className="mb-3 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
           <div className="flex items-center gap-2 pb-1">
-            <span className="text-xs uppercase tracking-wider text-muted-foreground mr-1 shrink-0">Projekt:</span>
             {projects.map((p) => {
               const isCurrent = p.id === id;
               return (
@@ -131,35 +128,30 @@ function ProjectLayout() {
               type="button"
               onClick={() => navigate({ to: "/projekt" })}
               className="shrink-0 inline-flex items-center px-3 py-1.5 rounded-full text-sm border border-dashed border-border text-muted-foreground hover:bg-muted"
+              aria-label="Nytt projekt"
             >
-              + Nytt projekt
+              +
             </button>
           </div>
         </div>
       )}
 
-      <div className="mb-4 flex items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl font-semibold">{project?.name ?? "…"}</h1>
-            {project && (
-              project.active ? (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-success/10 text-success">
-                  <CheckCircle2 className="h-3 w-3" /> Aktiv
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-muted text-muted-foreground">
-                  <AlertCircle className="h-3 w-3" /> Inaktiv
-                </span>
-              )
-            )}
-          </div>
-          {project?.address && <p className="text-sm text-muted-foreground mt-0.5">{project.address}</p>}
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold truncate">{project?.name ?? "…"}</h1>
+          {project?.address && <p className="text-sm text-muted-foreground mt-0.5 truncate">{project.address}</p>}
         </div>
         {project?.active && (
-          <Button variant="outline" size="sm" onClick={openPortal} disabled={portalLoading}>
-            {portalLoading ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Settings className="h-4 w-4 mr-1.5" />}
-            Hantera prenumeration
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={openPortal}
+            disabled={portalLoading}
+            aria-label="Hantera prenumeration"
+            title="Hantera prenumeration"
+            className="shrink-0"
+          >
+            {portalLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Settings className="h-4 w-4" />}
           </Button>
         )}
       </div>
