@@ -18,10 +18,10 @@ export const Route = createFileRoute("/krav")({
       },
       { property: "og:title", content: "Lagkrav på elektronisk personalliggare – undvik vite" },
       { property: "og:description", content: "Skatteverkets krav på elektronisk personalliggare i byggbranschen — vad gäller och vad kostar det om liggaren saknas." },
-      { property: "og:url", content: "https://byggliggaren.lovable.app/krav" },
+      { property: "og:url", content: "https://byggliggaren.com/krav" },
       { property: "og:type", content: "article" },
     ],
-    links: [{ rel: "canonical", href: "https://byggliggaren.lovable.app/krav" }],
+    links: [{ rel: "canonical", href: "https://byggliggaren.com/krav" }],
     scripts: [
       {
         type: "application/ld+json",

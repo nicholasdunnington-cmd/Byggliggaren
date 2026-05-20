@@ -23,9 +23,9 @@ export const Route = createFileRoute("/")({
         content:
           "Enkel och billig digital personalliggare för byggföretag. Uppfyll Skatteverkets krav på under fem minuter — direkt i mobilen.",
       },
-      { property: "og:url", content: "https://byggliggaren.lovable.app/" },
+      { property: "og:url", content: "https://byggliggaren.com/" },
     ],
-    links: [{ rel: "canonical", href: "https://byggliggaren.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://byggliggaren.com/" }],
     scripts: [
       {
         type: "application/ld+json",
