@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ProjektRouteImport } from './routes/projekt'
+import { Route as PersonalliggareByggRouteImport } from './routes/personalliggare-bygg'
+import { Route as PersonalliggareRouteImport } from './routes/personalliggare'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as KvittonRouteImport } from './routes/kvitton'
@@ -41,6 +43,16 @@ const TermsRoute = TermsRouteImport.update({
 const ProjektRoute = ProjektRouteImport.update({
   id: '/projekt',
   path: '/projekt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareByggRoute = PersonalliggareByggRouteImport.update({
+  id: '/personalliggare-bygg',
+  path: '/personalliggare-bygg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareRoute = PersonalliggareRouteImport.update({
+  id: '/personalliggare',
+  path: '/personalliggare',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OmOssRoute = OmOssRouteImport.update({
@@ -159,6 +171,8 @@ export interface FileRoutesByFullPath {
   '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
+  '/personalliggare': typeof PersonalliggareRoute
+  '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/projekt': typeof ProjektRoute
   '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -183,6 +197,8 @@ export interface FileRoutesByTo {
   '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
+  '/personalliggare': typeof PersonalliggareRoute
+  '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/projekt': typeof ProjektRoute
   '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -208,6 +224,8 @@ export interface FileRoutesById {
   '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
+  '/personalliggare': typeof PersonalliggareRoute
+  '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/projekt': typeof ProjektRoute
   '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -235,6 +253,8 @@ export interface FileRouteTypes {
     | '/kvitton'
     | '/login'
     | '/om-oss'
+    | '/personalliggare'
+    | '/personalliggare-bygg'
     | '/projekt'
     | '/terms'
     | '/admin/analytics'
@@ -259,6 +279,8 @@ export interface FileRouteTypes {
     | '/kvitton'
     | '/login'
     | '/om-oss'
+    | '/personalliggare'
+    | '/personalliggare-bygg'
     | '/projekt'
     | '/terms'
     | '/admin/analytics'
@@ -283,6 +305,8 @@ export interface FileRouteTypes {
     | '/kvitton'
     | '/login'
     | '/om-oss'
+    | '/personalliggare'
+    | '/personalliggare-bygg'
     | '/projekt'
     | '/terms'
     | '/admin/analytics'
@@ -309,6 +333,8 @@ export interface RootRouteChildren {
   KvittonRoute: typeof KvittonRoute
   LoginRoute: typeof LoginRoute
   OmOssRoute: typeof OmOssRoute
+  PersonalliggareRoute: typeof PersonalliggareRoute
+  PersonalliggareByggRoute: typeof PersonalliggareByggRoute
   ProjektRoute: typeof ProjektRoute
   TermsRoute: typeof TermsRoute
   BloggSlugRoute: typeof BloggSlugRoute
@@ -331,6 +357,20 @@ declare module '@tanstack/react-router' {
       path: '/projekt'
       fullPath: '/projekt'
       preLoaderRoute: typeof ProjektRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-bygg': {
+      id: '/personalliggare-bygg'
+      path: '/personalliggare-bygg'
+      fullPath: '/personalliggare-bygg'
+      preLoaderRoute: typeof PersonalliggareByggRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare': {
+      id: '/personalliggare'
+      path: '/personalliggare'
+      fullPath: '/personalliggare'
+      preLoaderRoute: typeof PersonalliggareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/om-oss': {
@@ -528,6 +568,8 @@ const rootRouteChildren: RootRouteChildren = {
   KvittonRoute: KvittonRoute,
   LoginRoute: LoginRoute,
   OmOssRoute: OmOssRoute,
+  PersonalliggareRoute: PersonalliggareRoute,
+  PersonalliggareByggRoute: PersonalliggareByggRoute,
   ProjektRoute: ProjektRoute,
   TermsRoute: TermsRoute,
   BloggSlugRoute: BloggSlugRoute,
@@ -538,13 +580,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
