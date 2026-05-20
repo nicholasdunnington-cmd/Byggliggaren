@@ -15,6 +15,7 @@ export const Route = createFileRoute("/checkin/$token")({
 
 function Checkin() {
   const { token } = useParams({ from: "/checkin/$token" });
+  const qc = useQueryClient();
   const { data: project, isLoading, isError } = useQuery({
     queryKey: ["project-by-token", token],
     queryFn: () => fetchProjectByToken(token),
@@ -33,10 +34,86 @@ function Checkin() {
     },
     enabled: !!project,
   });
+  const { data: companies } = useQuery({
+    queryKey: ["checkin-companies", project?.id],
+    queryFn: async () => {
+      if (!project) return [];
+      const { data, error } = await supabase
+        .from("companies")
+        .select("id, name")
+        .eq("project_id", project.id)
+        .order("name");
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!project,
+  });
 
   const [employeeId, setEmployeeId] = useState<string>("");
   const [done, setDone] = useState<null | "in" | "out">(null);
   const [busy, setBusy] = useState(false);
+
+  // Self-registration state
+  const [regOpen, setRegOpen] = useState(false);
+  const [regName, setRegName] = useState("");
+  const [regPnr, setRegPnr] = useState("");
+  const [regPhone, setRegPhone] = useState("");
+  const [regRole, setRegRole] = useState("");
+  const [regCompanyId, setRegCompanyId] = useState<string>("");
+  const [regNewCompany, setRegNewCompany] = useState("");
+  const [regOrgNr, setRegOrgNr] = useState("");
+  const [regBusy, setRegBusy] = useState(false);
+
+  function resetReg() {
+    setRegName(""); setRegPnr(""); setRegPhone(""); setRegRole("");
+    setRegCompanyId(""); setRegNewCompany(""); setRegOrgNr("");
+  }
+
+  async function submitRegistration() {
+    if (!project) return;
+    if (!regName.trim()) return alert("Ange ditt namn");
+    const usingNewCompany = regCompanyId === "__new__" || !regCompanyId;
+    if (usingNewCompany && !regNewCompany.trim()) return alert("Ange företagsnamn");
+    setRegBusy(true);
+    try {
+      let companyId = regCompanyId;
+      if (usingNewCompany) {
+        const { data: newCo, error: coErr } = await supabase
+          .from("companies")
+          .insert({
+            project_id: project.id,
+            name: regNewCompany.trim(),
+            org_nr: regOrgNr.trim(),
+            type: "under",
+          })
+          .select("id")
+          .single();
+        if (coErr) throw coErr;
+        companyId = newCo.id;
+      }
+      const { data: newEmp, error: empErr } = await supabase
+        .from("employees")
+        .insert({
+          company_id: companyId,
+          name: regName.trim(),
+          personal_number: regPnr.trim(),
+          phone: regPhone.trim(),
+          role: regRole.trim(),
+        })
+        .select("id")
+        .single();
+      if (empErr) throw empErr;
+      await qc.invalidateQueries({ queryKey: ["checkin-employees", project.id] });
+      await qc.invalidateQueries({ queryKey: ["checkin-companies", project.id] });
+      setEmployeeId(newEmp.id);
+      setRegOpen(false);
+      resetReg();
+    } catch (e: any) {
+      alert(e?.message ?? "Kunde inte registrera");
+    } finally {
+      setRegBusy(false);
+    }
+  }
 
   async function act(type: "in" | "out") {
     if (!employeeId || !project) return;
