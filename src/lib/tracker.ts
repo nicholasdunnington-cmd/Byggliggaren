@@ -50,7 +50,29 @@ async function getUserId(): Promise<string | null> {
 }
 
 function shouldSkip(path: string): boolean {
-  return path.startsWith("/admin") || path.startsWith("/api");
+  if (path.startsWith("/admin") || path.startsWith("/api")) return true;
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    // Exkludera trafik från Lovable preview/editor och Stripe-domäner
+    if (
+      host.endsWith("lovable.app") ||
+      host.endsWith("lovable.dev") ||
+      host.includes("lovableproject.com") ||
+      host.includes("stripe.com")
+    ) {
+      return true;
+    }
+    // Exkludera referrer från Stripe (t.ex. checkout-retur)
+    try {
+      if (document.referrer) {
+        const refHost = new URL(document.referrer).hostname;
+        if (refHost.includes("stripe.com")) return true;
+      }
+    } catch {
+      // ignorera
+    }
+  }
+  return false;
 }
 
 let lastTrackedPath = "";
