@@ -102,26 +102,46 @@ function ProjectLayout() {
   return (
     <AppShell>
       <PaymentTestModeBanner />
+
+      {projects && projects.length > 1 && (
+        <div className="mb-4 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
+          <div className="flex items-center gap-2 pb-1">
+            <span className="text-xs uppercase tracking-wider text-muted-foreground mr-1 shrink-0">Projekt:</span>
+            {projects.map((p) => {
+              const isCurrent = p.id === id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => !isCurrent && navigate({ to: "/projects/$id", params: { id: p.id } })}
+                  className={
+                    "shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border transition-colors " +
+                    (isCurrent
+                      ? "bg-primary text-primary-foreground border-primary cursor-default"
+                      : "bg-background text-foreground border-border hover:bg-muted")
+                  }
+                  aria-current={isCurrent ? "page" : undefined}
+                >
+                  <span className={"h-1.5 w-1.5 rounded-full " + (p.active ? "bg-success" : "bg-muted-foreground/50")} />
+                  <span className="truncate max-w-[160px]">{p.name}</span>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => navigate({ to: "/projekt" })}
+              className="shrink-0 inline-flex items-center px-3 py-1.5 rounded-full text-sm border border-dashed border-border text-muted-foreground hover:bg-muted"
+            >
+              + Nytt projekt
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            {projects && projects.length > 1 ? (
-              <Select value={id} onValueChange={(val) => navigate({ to: "/projects/$id", params: { id: val } })}>
-                <SelectTrigger className="h-auto border-none px-0 py-0 text-2xl font-semibold gap-2 hover:opacity-80 focus:ring-0 shadow-none [&>svg]:hidden w-auto">
-                  <SelectValue>{project?.name ?? "…"}</SelectValue>
-                  <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
-                </SelectTrigger>
-                <SelectContent>
-                  {projects.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.name} {p.active ? "" : "(inaktiv)"}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <h1 className="text-2xl font-semibold">{project?.name ?? "…"}</h1>
-            )}
+            <h1 className="text-2xl font-semibold">{project?.name ?? "…"}</h1>
             {project && (
               project.active ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-success/10 text-success">
@@ -143,6 +163,7 @@ function ProjectLayout() {
           </Button>
         )}
       </div>
+
 
       {waitingForActivation && (
         <div className="mb-6 border border-border bg-surface rounded-md p-4 flex items-center gap-3">
