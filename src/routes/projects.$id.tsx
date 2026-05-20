@@ -105,7 +105,23 @@ function ProjectLayout() {
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-2xl font-semibold">{project?.name ?? "…"}</h1>
+            {projects && projects.length > 1 ? (
+              <Select value={id} onValueChange={(val) => navigate({ to: "/projects/$id", params: { id: val } })}>
+                <SelectTrigger className="h-auto border-none px-0 py-0 text-2xl font-semibold gap-2 hover:opacity-80 focus:ring-0 shadow-none [&>svg]:hidden w-auto">
+                  <SelectValue>{project?.name ?? "…"}</SelectValue>
+                  <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
+                </SelectTrigger>
+                <SelectContent>
+                  {projects.map((p) => (
+                    <SelectItem key={p.id} value={p.id}>
+                      {p.name} {p.active ? "" : "(inaktiv)"}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : (
+              <h1 className="text-2xl font-semibold">{project?.name ?? "…"}</h1>
+            )}
             {project && (
               project.active ? (
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-success/10 text-success">
