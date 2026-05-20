@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /projects/
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
+
+Sitemap: https://byggliggaren.com/sitemap.xml
