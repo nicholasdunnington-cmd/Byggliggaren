@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { getPost, formatDate, type BlogPost } from "@/lib/blog-posts";
 
-export const Route = createFileRoute("/blogg/$slug")({
+export const Route = createFileRoute("/blogg_/$slug")({
   loader: ({ params }) => {
     const post = getPost(params.slug);
     if (!post) throw notFound();
