@@ -1,6 +1,7 @@
 export type Lang =
   | "sv" | "no" | "da" | "en" | "de" | "fr" | "es" | "pt" | "ru" | "pl"
-  | "hu" | "it" | "et" | "lv" | "lt" | "hr" | "bs" | "ar" | "tr";
+  | "hu" | "it" | "et" | "lv" | "lt" | "hr" | "bs" | "ar" | "tr"
+  | "uk" | "el" | "be";
 
 export const LANGUAGES: { code: Lang; label: string; flag: string }[] = [
   { code: "sv", label: "Svenska", flag: "🇸🇪" },
@@ -12,9 +13,12 @@ export const LANGUAGES: { code: Lang; label: string; flag: string }[] = [
   { code: "es", label: "Español", flag: "🇪🇸" },
   { code: "pt", label: "Português", flag: "🇵🇹" },
   { code: "ru", label: "Русский", flag: "🇷🇺" },
+  { code: "uk", label: "Українська", flag: "🇺🇦" },
+  { code: "be", label: "Беларуская", flag: "🇧🇾" },
   { code: "pl", label: "Polski", flag: "🇵🇱" },
   { code: "hu", label: "Magyar", flag: "🇭🇺" },
   { code: "it", label: "Italiano", flag: "🇮🇹" },
+  { code: "el", label: "Ελληνικά", flag: "🇬🇷" },
   { code: "et", label: "Eesti", flag: "🇪🇪" },
   { code: "lv", label: "Latviešu", flag: "🇱🇻" },
   { code: "lt", label: "Lietuvių", flag: "🇱🇹" },
