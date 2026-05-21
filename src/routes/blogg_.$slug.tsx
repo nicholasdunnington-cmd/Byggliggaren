@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingFooter } from "@/components/MarketingFooter";
 import { getPost, formatDate, type BlogPost } from "@/lib/blog-posts";
 
 export const Route = createFileRoute("/blogg_/$slug")({
@@ -74,6 +75,7 @@ function BlogPostPage() {
           </div>
         </article>
       </main>
+      <MarketingFooter />
     </div>
   );
 }

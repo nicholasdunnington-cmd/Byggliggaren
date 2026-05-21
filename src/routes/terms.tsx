@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingFooter } from "@/components/MarketingFooter";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
@@ -39,6 +40,7 @@ function TermsPage() {
         <h2 className="mt-8 text-xl font-semibold">Kontakt</h2>
         <p className="mt-2 text-muted-foreground">info@byggliggaren.com</p>
       </main>
+      <MarketingFooter />
     </div>
   );
 }

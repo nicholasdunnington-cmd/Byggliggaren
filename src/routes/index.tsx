@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, ArrowRight, ShieldCheck, Zap, Wallet } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingFooter } from "@/components/MarketingFooter";
 import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
 
 export const Route = createFileRoute("/")({
@@ -157,17 +158,7 @@ function Landing() {
         </div>
       </main>
 
-      <footer className="border-t border-border py-3 text-center text-xs text-muted-foreground">
-        <blockquote className="italic text-sm text-foreground mb-1">”Den enkla och smidiga personalliggaren”</blockquote>
-        <div>Valverick AB · 559573-1869 · Stockholm, Sverige</div>
-        <div className="mt-1 flex justify-center gap-3 text-[11px] text-muted-foreground/70">
-          <Link to="/gdpr" className="hover:text-foreground hover:underline">GDPR</Link>
-          <span>·</span>
-          <Link to="/terms" className="hover:text-foreground hover:underline">Användarvillkor</Link>
-        </div>
-      </footer>
-
-
+      <MarketingFooter />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingFooter } from "@/components/MarketingFooter";
 
 export const Route = createFileRoute("/gdpr")({
   head: () => ({
@@ -39,6 +40,7 @@ function GdprPage() {
           info@byggliggaren.com.
         </p>
       </main>
+      <MarketingFooter />
     </div>
   );
 }

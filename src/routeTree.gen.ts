@@ -18,6 +18,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as KvittonRouteImport } from './routes/kvitton'
 import { Route as KravRouteImport } from './routes/krav'
 import { Route as GdprRouteImport } from './routes/gdpr'
+import { Route as FunktionRouteImport } from './routes/funktion'
 import { Route as BloggRouteImport } from './routes/blogg'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
@@ -78,6 +79,11 @@ const KravRoute = KravRouteImport.update({
 const GdprRoute = GdprRouteImport.update({
   id: '/gdpr',
   path: '/gdpr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FunktionRoute = FunktionRouteImport.update({
+  id: '/funktion',
+  path: '/funktion',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BloggRoute = BloggRouteImport.update({
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/blogg': typeof BloggRoute
+  '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
@@ -192,6 +199,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/blogg': typeof BloggRoute
+  '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
@@ -219,6 +227,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/blogg': typeof BloggRoute
+  '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/blogg'
+    | '/funktion'
     | '/gdpr'
     | '/krav'
     | '/kvitton'
@@ -274,6 +284,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/blogg'
+    | '/funktion'
     | '/gdpr'
     | '/krav'
     | '/kvitton'
@@ -300,6 +311,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/blogg'
+    | '/funktion'
     | '/gdpr'
     | '/krav'
     | '/kvitton'
@@ -328,6 +340,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   BloggRoute: typeof BloggRoute
+  FunktionRoute: typeof FunktionRoute
   GdprRoute: typeof GdprRoute
   KravRoute: typeof KravRoute
   KvittonRoute: typeof KvittonRoute
@@ -406,6 +419,13 @@ declare module '@tanstack/react-router' {
       path: '/gdpr'
       fullPath: '/gdpr'
       preLoaderRoute: typeof GdprRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/funktion': {
+      id: '/funktion'
+      path: '/funktion'
+      fullPath: '/funktion'
+      preLoaderRoute: typeof FunktionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blogg': {
@@ -563,6 +583,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   BloggRoute: BloggRoute,
+  FunktionRoute: FunktionRoute,
   GdprRoute: GdprRoute,
   KravRoute: KravRoute,
   KvittonRoute: KvittonRoute,
