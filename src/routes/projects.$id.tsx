@@ -6,12 +6,12 @@ import { ProjectTabs } from "@/components/ProjectTabs";
 import { fetchProject, fetchProjects } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
-import { Settings, Loader2, RotateCcw } from "lucide-react";
+import { Settings, Loader2, RotateCcw, PowerOff } from "lucide-react";
 import { toast } from "sonner";
-import { createBillingPortalSession, reactivateProjectSubscription } from "@/utils/payments.functions";
+import { createBillingPortalSession, reactivateProjectSubscription, cancelProjectSubscription } from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 
 type Search = { checkout?: string };
@@ -38,6 +38,8 @@ function ProjectLayout() {
   const [waitingForActivation, setWaitingForActivation] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const [reactivating, setReactivating] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
   // Poll for activation after Stripe checkout returns
   useEffect(() => {
@@ -90,6 +92,28 @@ function ProjectLayout() {
       toast.error(e?.message ?? "Kunde inte återaktivera");
     } finally {
       setReactivating(false);
+    }
+  }
+
+  async function onCancel() {
+    if (cancelling) return;
+    setCancelling(true);
+    try {
+      const res = await cancelProjectSubscription({
+        data: { projectId: id, environment: getStripeEnvironment() },
+      });
+      const date = res.cancelAt ? new Date(res.cancelAt).toLocaleDateString("sv-SE") : null;
+      toast.success(
+        date
+          ? `Projektet avslutas ${date}. Ingen ytterligare debitering görs.`
+          : "Projektet kommer avslutas vid periodens slut.",
+      );
+      setCancelOpen(false);
+      await qc.invalidateQueries({ queryKey: ["project", id] });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte inaktivera projektet");
+    } finally {
+      setCancelling(false);
     }
   }
 
