@@ -75,6 +75,7 @@ function BlogPostPage() {
           </div>
         </article>
       </main>
+      <MarketingFooter />
     </div>
   );
 }

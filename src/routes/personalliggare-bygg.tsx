@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ShieldCheck, Check } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingFooter } from "@/components/MarketingFooter";
 
 export const Route = createFileRoute("/personalliggare-bygg")({
   head: () => ({
@@ -136,9 +137,7 @@ function PersonalliggareByggPage() {
           </div>
         </article>
       </main>
-      <footer className="border-t border-border py-4 text-center text-xs text-muted-foreground">
-        Valverick AB · 559573-1869 · Stockholm, Sverige
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }
