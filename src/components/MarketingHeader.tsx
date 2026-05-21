@@ -9,7 +9,7 @@ export function MarketingHeader({ maxWidth = "max-w-6xl" }: { maxWidth?: string 
           <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
         </Link>
         <nav className="flex items-center gap-4 text-sm">
-          <Link to="/funktion" className="hidden sm:inline text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+          <Link to="/funktion" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
             Funktion
           </Link>
           <Link to="/blogg" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
