@@ -166,17 +166,29 @@ function ProjectLayout() {
           {project?.address && <p className="text-sm text-muted-foreground mt-0.5 truncate">{project.address}</p>}
         </div>
         {project?.active && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={openPortal}
-            disabled={portalLoading}
-            aria-label="Hantera prenumeration"
-            title="Hantera prenumeration"
-            className="shrink-0"
-          >
-            {portalLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Settings className="h-4 w-4" />}
-          </Button>
+          <div className="flex items-center gap-1 shrink-0">
+            {!project.cancel_at_period_end && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setCancelOpen(true)}
+                aria-label="Inaktivera projekt"
+                title="Inaktivera projekt"
+              >
+                <PowerOff className="h-4 w-4" />
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={openPortal}
+              disabled={portalLoading}
+              aria-label="Hantera prenumeration"
+              title="Hantera prenumeration"
+            >
+              {portalLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Settings className="h-4 w-4" />}
+            </Button>
+          </div>
         )}
       </div>
 
@@ -228,6 +240,46 @@ function ProjectLayout() {
               <StripeEmbeddedCheckoutForm priceId="project_monthly" projectId={id} />
             )}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
+        <DialogContent className="max-w-2xl p-0 overflow-hidden">
+          <DialogHeader className="px-6 pt-6">
+            <DialogTitle>Aktivera projekt – 199 kr/mån (exkl moms)</DialogTitle>
+          </DialogHeader>
+          <div className="p-4">
+            {checkoutOpen && (
+              <StripeEmbeddedCheckoutForm priceId="project_monthly" projectId={id} />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Inaktivera projekt?</DialogTitle>
+            <DialogDescription className="pt-2 space-y-2">
+              <span className="block">
+                Projektet kommer fortsätta vara aktivt fram till slutet av innevarande
+                betalperiod{cancelDate ? <> (<span className="font-medium text-foreground">{cancelDate}</span>)</> : null}.
+              </span>
+              <span className="block">
+                <span className="font-medium text-foreground">Ingen ytterligare debitering</span> görs för detta projekt.
+                All data och historik finns kvar och du kan när som helst återaktivera projektet.
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" onClick={() => setCancelOpen(false)} disabled={cancelling}>
+              Avbryt
+            </Button>
+            <Button variant="destructive" onClick={onCancel} disabled={cancelling}>
+              {cancelling ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <PowerOff className="h-4 w-4 mr-1.5" />}
+              Inaktivera
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
