@@ -155,9 +155,9 @@ export const cancelProjectSubscription = createServerFn({ method: "POST" })
     }
 
     const stripe = createStripeClient(data.environment);
-    const sub = await stripe.subscriptions.update(project.stripe_subscription_id as string, {
+    const sub = (await stripe.subscriptions.update(project.stripe_subscription_id as string, {
       cancel_at_period_end: true,
-    });
+    })) as unknown as { current_period_end?: number };
     return {
       success: true,
       cancelAt: sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null,
