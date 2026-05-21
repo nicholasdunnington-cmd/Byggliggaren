@@ -51,9 +51,6 @@ function FunktionPage() {
           <h2 className="text-xl md:text-2xl font-semibold text-center">
             Så här ser det ut i praktiken
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground text-center max-w-lg mx-auto">
-            Två exempel: QR-skylten som sätts upp på arbetsplatsen och incheckningsskärmen som arbetaren möts av.
-          </p>
 
           <div className="mt-8 grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
             <div className="border border-border rounded-xl bg-muted/30 p-6 flex flex-col items-center">
@@ -138,7 +135,7 @@ function FunktionPage() {
             to="/login"
             className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-md font-semibold hover:bg-primary/90"
           >
-            Prova gratis
+            Starta ett projekt
             <ArrowRight className="h-4 w-4" />
           </Link>
           <span className="text-sm text-muted-foreground">
