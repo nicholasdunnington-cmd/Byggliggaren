@@ -47,6 +47,92 @@ function FunktionPage() {
           />
         </div>
 
+        <section className="mt-16">
+          <h2 className="text-xl md:text-2xl font-semibold text-center">
+            Så här ser det ut i praktiken
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground text-center max-w-lg mx-auto">
+            Två exempel: QR-skylten som sätts upp på arbetsplatsen och incheckningsskärmen som arbetaren möts av.
+          </p>
+
+          <div className="mt-8 grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
+            <div className="border border-border rounded-xl bg-muted/30 p-6 flex flex-col items-center">
+              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
+                QR-skylt på arbetsplatsen
+              </div>
+              <div className="w-full max-w-[200px] aspect-[3/4] bg-white rounded-lg shadow-sm border border-border flex flex-col items-center justify-between p-4">
+                <div className="text-[10px] font-bold tracking-wider text-primary">
+                  BYGGLIGGAREN.COM
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="w-28 h-28 grid grid-cols-8 grid-rows-8 gap-[2px]"
+                >
+                  {Array.from({ length: 64 }).map((_, i) => {
+                    const on = ((i * 37 + 13) % 7) % 2 === 0;
+                    return (
+                      <div
+                        key={i}
+                        className={on ? "bg-foreground" : "bg-transparent"}
+                      />
+                    );
+                  })}
+                </div>
+                <div className="text-[10px] font-semibold tracking-wide text-foreground">
+                  PERSONALLIGGARE
+                </div>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground text-center">
+                Skrivs ut i A4 och sätts upp synligt vid entré.
+              </p>
+            </div>
+
+            <div className="border border-border rounded-xl bg-muted/30 p-6 flex flex-col items-center">
+              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
+                Incheckningsskärm
+              </div>
+              <div className="w-[180px] h-[320px] bg-foreground rounded-[28px] p-2 shadow-sm">
+                <div className="w-full h-full bg-background rounded-[20px] flex flex-col">
+                  <div className="h-5 flex items-center justify-center">
+                    <div className="w-12 h-1 rounded-full bg-muted-foreground/30" />
+                  </div>
+                  <div className="flex-1 px-4 py-3 flex flex-col">
+                    <div className="text-[10px] font-bold tracking-wider text-primary">
+                      BYGGLIGGAREN
+                    </div>
+                    <div className="mt-2 text-[13px] font-semibold leading-tight text-foreground">
+                      Projekt Vasagatan 12
+                    </div>
+                    <div className="text-[10px] text-muted-foreground">
+                      Byggherre: Acme AB
+                    </div>
+
+                    <div className="mt-3 rounded-md border border-border p-2">
+                      <div className="text-[9px] uppercase tracking-wide text-muted-foreground">
+                        Namn
+                      </div>
+                      <div className="text-[11px] font-medium">Erik Andersson</div>
+                    </div>
+                    <div className="mt-2 rounded-md border border-border p-2">
+                      <div className="text-[9px] uppercase tracking-wide text-muted-foreground">
+                        Personnummer
+                      </div>
+                      <div className="text-[11px] font-medium">19•• •• •• ••••</div>
+                    </div>
+
+                    <div className="mt-auto bg-primary text-primary-foreground text-[11px] font-semibold rounded-md py-2 text-center">
+                      Checka in
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground text-center">
+                Öppnas i mobilen direkt via QR-koden — ingen app behövs.
+              </p>
+            </div>
+          </div>
+        </section>
+
         <div className="mt-14 flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             to="/login"
