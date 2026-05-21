@@ -23,6 +23,7 @@ import { Route as BloggRouteImport } from './routes/blogg'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as SkvIdRouteImport } from './routes/skv.$id'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
@@ -106,6 +107,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
+const SkvIdRoute = SkvIdRouteImport.update({
+  id: '/skv/$id',
+  path: '/skv/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsIdRoute = ProjectsIdRouteImport.update({
   id: '/projects/$id',
   path: '/projects/$id',
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
+  '/skv/$id': typeof SkvIdRoute
   '/admin/': typeof AdminIndexRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByTo {
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
+  '/skv/$id': typeof SkvIdRoute
   '/admin': typeof AdminIndexRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
@@ -242,6 +250,7 @@ export interface FileRoutesById {
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
+  '/skv/$id': typeof SkvIdRoute
   '/admin/': typeof AdminIndexRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
@@ -272,6 +281,7 @@ export interface FileRouteTypes {
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/projects/$id'
+    | '/skv/$id'
     | '/admin/'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
@@ -298,6 +308,7 @@ export interface FileRouteTypes {
     | '/admin/betalningar'
     | '/blogg/$slug'
     | '/checkin/$token'
+    | '/skv/$id'
     | '/admin'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
@@ -326,6 +337,7 @@ export interface FileRouteTypes {
     | '/blogg_/$slug'
     | '/checkin/$token'
     | '/projects/$id'
+    | '/skv/$id'
     | '/admin/'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
@@ -353,6 +365,7 @@ export interface RootRouteChildren {
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
   ProjectsIdRoute: typeof ProjectsIdRouteWithChildren
+  SkvIdRoute: typeof SkvIdRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
 
@@ -455,6 +468,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/skv/$id': {
+      id: '/skv/$id'
+      path: '/skv/$id'
+      fullPath: '/skv/$id'
+      preLoaderRoute: typeof SkvIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/projects/$id': {
       id: '/projects/$id'
@@ -596,8 +616,19 @@ const rootRouteChildren: RootRouteChildren = {
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,
   ProjectsIdRoute: ProjectsIdRouteWithChildren,
+  SkvIdRoute: SkvIdRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

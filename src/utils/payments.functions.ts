@@ -136,3 +136,30 @@ export const reactivateProjectSubscription = createServerFn({ method: "POST" })
     });
     return { success: true };
   });
+
+export const cancelProjectSubscription = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { projectId: string; environment: StripeEnv }) => {
+    if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: project, error } = await supabase
+      .from("projects")
+      .select("stripe_subscription_id")
+      .eq("id", data.projectId)
+      .maybeSingle();
+    if (error || !project?.stripe_subscription_id) {
+      throw new Error("No subscription found for this project");
+    }
+
+    const stripe = createStripeClient(data.environment);
+    const sub = await stripe.subscriptions.update(project.stripe_subscription_id as string, {
+      cancel_at_period_end: true,
+    });
+    return {
+      success: true,
+      cancelAt: sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null,
+    };
+  });
