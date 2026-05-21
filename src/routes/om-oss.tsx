@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Mail } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingFooter } from "@/components/MarketingFooter";
 
 export const Route = createFileRoute("/om-oss")({
   head: () => ({
@@ -51,6 +52,7 @@ function OmOssPage() {
           </div>
         </div>
       </main>
+      <MarketingFooter />
     </div>
   );
 }
