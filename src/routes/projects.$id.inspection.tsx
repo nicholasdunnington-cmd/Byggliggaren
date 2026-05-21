@@ -1,10 +1,23 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { fetchProject, fetchCheckIns } from "@/lib/queries";
 import { computeLivePresence, formatTime, formatDateTime } from "@/lib/presence";
 import { Button } from "@/components/ui/button";
-import { Download, Eye } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import { Download, Eye, FileCode2, Share2, Copy, Loader2 } from "lucide-react";
 import { exportCsv, exportPdf } from "@/lib/export";
+import { buildSkvXml, downloadXml } from "@/lib/skv-xml";
+import { createSkvShare } from "@/utils/skv.functions";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/projects/$id/inspection")({
   component: Inspection,
@@ -14,9 +27,52 @@ function Inspection() {
   const { id } = useParams({ from: "/projects/$id/inspection" });
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   const { data: checkIns } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id) });
+  const createShare = useServerFn(createSkvShare);
+
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareLoading, setShareLoading] = useState(false);
+  const [share, setShare] = useState<{ url: string; password: string; expiresAt: string } | null>(null);
 
   const onSite = computeLivePresence(checkIns ?? []);
   const recent = (checkIns ?? []).slice(0, 50);
+
+  const filenameBase = `personalliggare-${(project?.name ?? "projekt").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "projekt"}-${new Date().toISOString().slice(0, 10)}`;
+
+  function onExportXml() {
+    if (!project) return;
+    const xml = buildSkvXml(project as any, (checkIns ?? []) as any);
+    downloadXml(`${filenameBase}.xml`, xml);
+  }
+
+  async function onShare() {
+    if (!project || shareLoading) return;
+    setShareLoading(true);
+    try {
+      const xml = buildSkvXml(project as any, (checkIns ?? []) as any);
+      const filename = `${filenameBase}.xml`;
+      const res = await createShare({ data: { projectId: id, xml, filename } });
+      const origin = typeof window !== "undefined" ? window.location.origin : "";
+      setShare({
+        url: `${origin}/skv/${res.id}`,
+        password: res.password,
+        expiresAt: res.expiresAt,
+      });
+      setShareOpen(true);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte skapa delningslänk");
+    } finally {
+      setShareLoading(false);
+    }
+  }
+
+  async function copyText(text: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`${label} kopierad`);
+    } catch {
+      toast.error("Kunde inte kopiera");
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -39,6 +95,31 @@ function Inspection() {
           </div>
         </section>
       )}
+
+      <section className="border border-border rounded-md bg-card p-5">
+        <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-1">
+          Skatteverket
+        </h3>
+        <p className="text-sm text-muted-foreground mb-4">
+          Exportera personalliggaren enligt Skatteverkets schema, eller dela en
+          tillfällig länk med Skatteverket som skyddas av ett kort lösenord du
+          ger muntligen.
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={onExportXml} variant="outline">
+            <FileCode2 className="h-4 w-4 mr-1.5" />
+            Exportera XML (SKV)
+          </Button>
+          <Button onClick={onShare} disabled={shareLoading}>
+            {shareLoading ? (
+              <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+            ) : (
+              <Share2 className="h-4 w-4 mr-1.5" />
+            )}
+            Dela med Skatteverket
+          </Button>
+        </div>
+      </section>
 
       <section>
         <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-3">På plats nu ({onSite.length})</h3>
@@ -86,6 +167,56 @@ function Inspection() {
           </div>
         )}
       </section>
+
+      <Dialog open={shareOpen} onOpenChange={setShareOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delningslänk till Skatteverket</DialogTitle>
+            <DialogDescription>
+              Skicka länken till Skatteverket och meddela lösenordet muntligen.
+              Länken är giltig i 14 dagar.
+            </DialogDescription>
+          </DialogHeader>
+          {share && (
+            <div className="space-y-3">
+              <div>
+                <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Länk</div>
+                <div className="flex gap-2">
+                  <input
+                    readOnly
+                    value={share.url}
+                    className="flex-1 min-w-0 px-3 py-2 text-sm border border-border rounded-md bg-surface font-mono"
+                    onFocus={(e) => e.currentTarget.select()}
+                  />
+                  <Button variant="outline" size="icon" onClick={() => copyText(share.url, "Länk")}>
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+              <div>
+                <div className="text-xs uppercase tracking-wide text-muted-foreground mb-1">Lösenord (säg muntligen)</div>
+                <div className="flex gap-2">
+                  <input
+                    readOnly
+                    value={share.password}
+                    className="flex-1 min-w-0 px-3 py-2 text-lg border border-border rounded-md bg-surface font-mono tracking-[0.3em] text-center"
+                    onFocus={(e) => e.currentTarget.select()}
+                  />
+                  <Button variant="outline" size="icon" onClick={() => copyText(share.password, "Lösenord")}>
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Går ut {new Date(share.expiresAt).toLocaleDateString("sv-SE")}.
+              </p>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShareOpen(false)}>Stäng</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

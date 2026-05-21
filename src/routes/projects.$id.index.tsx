@@ -47,6 +47,10 @@ function Dashboard() {
     qc.invalidateQueries({ queryKey: ["project", id] });
   }
 
+  const lastActiveDate = project.cancel_at_period_end && project.current_period_end
+    ? new Date(project.current_period_end).toLocaleDateString("sv-SE")
+    : null;
+
   return (
     <div className="grid md:grid-cols-2 gap-6">
       <div className="border border-border rounded-md bg-card p-6">
@@ -60,6 +64,7 @@ function Dashboard() {
         <Row label="SKV ID" value={project.skv_id} />
         <Row label="Startdatum" value={project.start_date} />
         <Row label="Slutdatum" value={project.end_date} />
+        {lastActiveDate && <Row label="Aktiv till och med" value={lastActiveDate} />}
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>

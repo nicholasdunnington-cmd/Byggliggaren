@@ -6,12 +6,12 @@ import { ProjectTabs } from "@/components/ProjectTabs";
 import { fetchProject, fetchProjects } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
-import { Settings, Loader2, RotateCcw } from "lucide-react";
+import { Settings, Loader2, RotateCcw, PowerOff } from "lucide-react";
 import { toast } from "sonner";
-import { createBillingPortalSession, reactivateProjectSubscription } from "@/utils/payments.functions";
+import { createBillingPortalSession, reactivateProjectSubscription, cancelProjectSubscription } from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 
 type Search = { checkout?: string };
@@ -38,6 +38,8 @@ function ProjectLayout() {
   const [waitingForActivation, setWaitingForActivation] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const [reactivating, setReactivating] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
   // Poll for activation after Stripe checkout returns
   useEffect(() => {
@@ -93,6 +95,28 @@ function ProjectLayout() {
     }
   }
 
+  async function onCancel() {
+    if (cancelling) return;
+    setCancelling(true);
+    try {
+      const res = await cancelProjectSubscription({
+        data: { projectId: id, environment: getStripeEnvironment() },
+      });
+      const date = res.cancelAt ? new Date(res.cancelAt).toLocaleDateString("sv-SE") : null;
+      toast.success(
+        date
+          ? `Projektet avslutas ${date}. Ingen ytterligare debitering görs.`
+          : "Projektet kommer avslutas vid periodens slut.",
+      );
+      setCancelOpen(false);
+      await qc.invalidateQueries({ queryKey: ["project", id] });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte inaktivera projektet");
+    } finally {
+      setCancelling(false);
+    }
+  }
+
   const cancelDate = project?.current_period_end
     ? new Date(project.current_period_end).toLocaleDateString("sv-SE")
     : null;
@@ -142,17 +166,29 @@ function ProjectLayout() {
           {project?.address && <p className="text-sm text-muted-foreground mt-0.5 truncate">{project.address}</p>}
         </div>
         {project?.active && (
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={openPortal}
-            disabled={portalLoading}
-            aria-label="Hantera prenumeration"
-            title="Hantera prenumeration"
-            className="shrink-0"
-          >
-            {portalLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Settings className="h-4 w-4" />}
-          </Button>
+          <div className="flex items-center gap-1 shrink-0">
+            {!project.cancel_at_period_end && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setCancelOpen(true)}
+                aria-label="Inaktivera projekt"
+                title="Inaktivera projekt"
+              >
+                <PowerOff className="h-4 w-4" />
+              </Button>
+            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={openPortal}
+              disabled={portalLoading}
+              aria-label="Hantera prenumeration"
+              title="Hantera prenumeration"
+            >
+              {portalLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Settings className="h-4 w-4" />}
+            </Button>
+          </div>
         )}
       </div>
 
@@ -204,6 +240,46 @@ function ProjectLayout() {
               <StripeEmbeddedCheckoutForm priceId="project_monthly" projectId={id} />
             )}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
+        <DialogContent className="max-w-2xl p-0 overflow-hidden">
+          <DialogHeader className="px-6 pt-6">
+            <DialogTitle>Aktivera projekt – 199 kr/mån (exkl moms)</DialogTitle>
+          </DialogHeader>
+          <div className="p-4">
+            {checkoutOpen && (
+              <StripeEmbeddedCheckoutForm priceId="project_monthly" projectId={id} />
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Inaktivera projekt?</DialogTitle>
+            <DialogDescription className="pt-2 space-y-2">
+              <span className="block">
+                Projektet kommer fortsätta vara aktivt fram till slutet av innevarande
+                betalperiod{cancelDate ? <> (<span className="font-medium text-foreground">{cancelDate}</span>)</> : null}.
+              </span>
+              <span className="block">
+                <span className="font-medium text-foreground">Ingen ytterligare debitering</span> görs för detta projekt.
+                All data och historik finns kvar och du kan när som helst återaktivera projektet.
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" onClick={() => setCancelOpen(false)} disabled={cancelling}>
+              Avbryt
+            </Button>
+            <Button variant="destructive" onClick={onCancel} disabled={cancelling}>
+              {cancelling ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <PowerOff className="h-4 w-4 mr-1.5" />}
+              Inaktivera
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
