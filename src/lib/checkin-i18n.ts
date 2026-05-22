@@ -64,9 +64,37 @@ export type Dict = {
   enterCompany: string;
   couldNotRegister: string;
   language: string;
+  whyTitle: string;
+  whyPoints: [string, string];
+  gdpr: string;
 };
 
-const en: Dict = {
+export const WHY_POINTS: Record<Lang, { title: string; points: [string, string]; gdpr: string }> = {
+  sv: { title: "Varför är det viktigt?", points: ["Glöm inte checka in – missar kan ge dryga böter från Skatteverket.", "Checka alltid ut när du går – annars syns du som kvar och kostnader kan dras."], gdpr: "Integritetspolicy" },
+  no: { title: "Hvorfor er det viktig?", points: ["Glem ikke å sjekke inn – manglende registrering kan gi store bøter.", "Sjekk alltid ut når du går – ellers står du som på plass og det kan koste."], gdpr: "Personvern" },
+  da: { title: "Hvorfor er det vigtigt?", points: ["Glem ikke at tjekke ind – manglende registrering kan give store bøder.", "Tjek altid ud, når du går – ellers tæller du som på pladsen og det kan koste."], gdpr: "Privatlivspolitik" },
+  en: { title: "Why this matters", points: ["Forgetting to check in can trigger heavy fines from the tax authority.", "Always check out when you leave – otherwise you count as on site and fees can apply."], gdpr: "Privacy policy" },
+  de: { title: "Warum ist das wichtig?", points: ["Vergessenes Einchecken kann hohe Bußgelder vom Finanzamt auslösen.", "Beim Verlassen immer auschecken – sonst giltst du als anwesend und es können Gebühren anfallen."], gdpr: "Datenschutz" },
+  fr: { title: "Pourquoi c'est important", points: ["Oublier de pointer à l'entrée peut entraîner de lourdes amendes du fisc.", "Pointe toujours à la sortie – sinon tu es compté sur site et des frais peuvent s'appliquer."], gdpr: "Confidentialité" },
+  es: { title: "Por qué es importante", points: ["Olvidar registrar la entrada puede generar multas elevadas de Hacienda.", "Registra siempre la salida – si no, cuentas como presente y pueden aplicarse cargos."], gdpr: "Privacidad" },
+  pt: { title: "Porque é importante", points: ["Esquecer a entrada pode dar multas pesadas da autoridade fiscal.", "Regista sempre a saída – senão contas como presente e podem aplicar-se taxas."], gdpr: "Privacidade" },
+  ru: { title: "Почему это важно", points: ["Забытый вход может привести к крупным штрафам от налоговой.", "Всегда отмечай выход – иначе ты числишься на объекте и могут начисляться сборы."], gdpr: "Конфиденциальность" },
+  pl: { title: "Dlaczego to ważne", points: ["Brak zameldowania może skutkować wysokimi karami od urzędu skarbowego.", "Zawsze się wymelduj – inaczej liczysz się jako na miejscu i mogą naliczyć opłaty."], gdpr: "Prywatność" },
+  hu: { title: "Miért fontos?", points: ["A bejelentkezés elmulasztása súlyos adóhivatali bírságot vonhat maga után.", "Mindig jelentkezz ki – különben jelenlévőnek számítasz és díj kerülhet felszámításra."], gdpr: "Adatvédelem" },
+  it: { title: "Perché è importante", points: ["Dimenticare l'entrata può comportare pesanti multe del fisco.", "Registra sempre l'uscita – altrimenti risulti in cantiere e possono scattare costi."], gdpr: "Privacy" },
+  et: { title: "Miks see on oluline", points: ["Sissemärkimata jätmine võib tuua maksuametilt suuri trahve.", "Lahkudes märgi alati välja – muidu loed kohal olevaks ja võivad tekkida tasud."], gdpr: "Privaatsus" },
+  lv: { title: "Kāpēc tas ir svarīgi", points: ["Aizmirsta ieiešana var radīt lielus VID sodus.", "Vienmēr piereģistrē iziešanu – citādi tu skaities objektā un var rasties izmaksas."], gdpr: "Privātums" },
+  lt: { title: "Kodėl tai svarbu", points: ["Neužregistruotas atvykimas gali užtraukti dideles mokesčių inspekcijos baudas.", "Visada užregistruok išvykimą – kitaip skaityk kaip esąs objekte ir gali būti taikomi mokesčiai."], gdpr: "Privatumas" },
+  hr: { title: "Zašto je važno", points: ["Zaboravljena prijava može donijeti visoke kazne porezne uprave.", "Uvijek se odjavi kad odlaziš – inače se vodiš na gradilištu i mogu nastati troškovi."], gdpr: "Privatnost" },
+  bs: { title: "Zašto je važno", points: ["Zaboravljena prijava može donijeti visoke kazne porezne uprave.", "Uvijek se odjavi kad odlaziš – inače se vodiš na gradilištu i mogu nastati troškovi."], gdpr: "Privatnost" },
+  ar: { title: "لماذا هذا مهم", points: ["نسيان تسجيل الدخول قد يؤدي إلى غرامات كبيرة من مصلحة الضرائب.", "سجّل الخروج دائمًا عند المغادرة – وإلا ستُعدّ موجودًا في الموقع وقد تُفرض رسوم."], gdpr: "الخصوصية" },
+  tr: { title: "Bu neden önemli", points: ["Girişi unutmak vergi dairesinden ağır cezalara yol açabilir.", "Çıkarken mutlaka çıkış yap – yoksa sahada sayılırsın ve ücret doğabilir."], gdpr: "Gizlilik" },
+  uk: { title: "Чому це важливо", points: ["Незареєстрований вхід може спричинити великі штрафи від податкової.", "Завжди фіксуй вихід – інакше ти числишся на об'єкті й можуть нараховуватись збори."], gdpr: "Конфіденційність" },
+  el: { title: "Γιατί έχει σημασία", points: ["Η μη καταγραφή εισόδου μπορεί να επιφέρει βαριά πρόστιμα από την εφορία.", "Πάντα να καταγράφεις την έξοδο – αλλιώς μετράς ως παρών και μπορεί να επιβληθούν χρεώσεις."], gdpr: "Απόρρητο" },
+  be: { title: "Чаму гэта важна", points: ["Незарэгістраваны ўваход можа прывесці да вялікіх штрафаў ад падатковай.", "Заўсёды адзначай выхад – інакш ты лічышся на аб'екце і могуць налічвацца зборы."], gdpr: "Прыватнасць" },
+};
+
+const en = {
   staffLog: "Staff log",
   selectName: "Select your name",
   selectPlaceholder: "Choose…",
@@ -81,7 +109,7 @@ const en: Dict = {
   invalidQr: "Invalid QR code",
   projectNotFound: "Project not found.",
   notActiveTitle: "Project is not active",
-  notActiveBody: (n) => `The staff log for ${n} is paused. Contact the project manager to activate it.`,
+  notActiveBody: (n: string) => `The staff log for ${n} is paused. Contact the project manager to activate it.`,
   register: "Register",
   company: "Company",
   selectCompany: "Select company…",
@@ -102,7 +130,7 @@ const en: Dict = {
   language: "Language",
 };
 
-const sv: Dict = {
+const sv = {
   staffLog: "Personalliggare",
   selectName: "Välj namn",
   selectPlaceholder: "Välj…",
@@ -117,7 +145,7 @@ const sv: Dict = {
   invalidQr: "Ogiltig QR-kod",
   projectNotFound: "Projektet hittades inte.",
   notActiveTitle: "Projektet är inte aktivt",
-  notActiveBody: (n) => `Personalliggaren för ${n} är pausad. Kontakta projektansvarig för att aktivera den.`,
+  notActiveBody: (n: string) => `Personalliggaren för ${n} är pausad. Kontakta projektansvarig för att aktivera den.`,
   register: "Registrera dig",
   company: "Företag",
   selectCompany: "Välj företag…",
@@ -138,7 +166,7 @@ const sv: Dict = {
   language: "Språk",
 };
 
-const no: Dict = {
+const no = {
   staffLog: "Mannskapsliste",
   selectName: "Velg navn",
   selectPlaceholder: "Velg…",
@@ -153,7 +181,7 @@ const no: Dict = {
   invalidQr: "Ugyldig QR-kode",
   projectNotFound: "Prosjektet ble ikke funnet.",
   notActiveTitle: "Prosjektet er ikke aktivt",
-  notActiveBody: (n) => `Mannskapslisten for ${n} er satt på pause. Kontakt prosjektleder.`,
+  notActiveBody: (n: string) => `Mannskapslisten for ${n} er satt på pause. Kontakt prosjektleder.`,
   register: "Registrer deg",
   company: "Selskap",
   selectCompany: "Velg selskap…",
@@ -174,7 +202,7 @@ const no: Dict = {
   language: "Språk",
 };
 
-const da: Dict = {
+const da = {
   staffLog: "Mandskabsliste",
   selectName: "Vælg navn",
   selectPlaceholder: "Vælg…",
@@ -189,7 +217,7 @@ const da: Dict = {
   invalidQr: "Ugyldig QR-kode",
   projectNotFound: "Projektet blev ikke fundet.",
   notActiveTitle: "Projektet er ikke aktivt",
-  notActiveBody: (n) => `Mandskabslisten for ${n} er pauset. Kontakt projektlederen.`,
+  notActiveBody: (n: string) => `Mandskabslisten for ${n} er pauset. Kontakt projektlederen.`,
   register: "Registrér dig",
   company: "Virksomhed",
   selectCompany: "Vælg virksomhed…",
@@ -210,7 +238,7 @@ const da: Dict = {
   language: "Sprog",
 };
 
-const de: Dict = {
+const de = {
   staffLog: "Personalliste",
   selectName: "Name auswählen",
   selectPlaceholder: "Wählen…",
@@ -225,7 +253,7 @@ const de: Dict = {
   invalidQr: "Ungültiger QR-Code",
   projectNotFound: "Projekt nicht gefunden.",
   notActiveTitle: "Projekt ist nicht aktiv",
-  notActiveBody: (n) => `Die Personalliste für ${n} ist pausiert. Bitte den Projektleiter kontaktieren.`,
+  notActiveBody: (n: string) => `Die Personalliste für ${n} ist pausiert. Bitte den Projektleiter kontaktieren.`,
   register: "Registrieren",
   company: "Unternehmen",
   selectCompany: "Unternehmen wählen…",
@@ -246,7 +274,7 @@ const de: Dict = {
   language: "Sprache",
 };
 
-const fr: Dict = {
+const fr = {
   staffLog: "Registre du personnel",
   selectName: "Sélectionnez votre nom",
   selectPlaceholder: "Choisir…",
@@ -261,7 +289,7 @@ const fr: Dict = {
   invalidQr: "QR code invalide",
   projectNotFound: "Projet introuvable.",
   notActiveTitle: "Le projet n'est pas actif",
-  notActiveBody: (n) => `Le registre du personnel pour ${n} est en pause. Contactez le chef de projet.`,
+  notActiveBody: (n: string) => `Le registre du personnel pour ${n} est en pause. Contactez le chef de projet.`,
   register: "S'enregistrer",
   company: "Entreprise",
   selectCompany: "Choisir l'entreprise…",
@@ -282,7 +310,7 @@ const fr: Dict = {
   language: "Langue",
 };
 
-const es: Dict = {
+const es = {
   staffLog: "Registro de personal",
   selectName: "Selecciona tu nombre",
   selectPlaceholder: "Elegir…",
@@ -297,7 +325,7 @@ const es: Dict = {
   invalidQr: "Código QR no válido",
   projectNotFound: "Proyecto no encontrado.",
   notActiveTitle: "El proyecto no está activo",
-  notActiveBody: (n) => `El registro de ${n} está pausado. Contacta al responsable del proyecto.`,
+  notActiveBody: (n: string) => `El registro de ${n} está pausado. Contacta al responsable del proyecto.`,
   register: "Regístrate",
   company: "Empresa",
   selectCompany: "Elige empresa…",
@@ -318,7 +346,7 @@ const es: Dict = {
   language: "Idioma",
 };
 
-const pt: Dict = {
+const pt = {
   staffLog: "Registo de pessoal",
   selectName: "Seleciona o teu nome",
   selectPlaceholder: "Escolher…",
@@ -333,7 +361,7 @@ const pt: Dict = {
   invalidQr: "QR inválido",
   projectNotFound: "Projeto não encontrado.",
   notActiveTitle: "O projeto não está ativo",
-  notActiveBody: (n) => `O registo de ${n} está pausado. Contacta o responsável do projeto.`,
+  notActiveBody: (n: string) => `O registo de ${n} está pausado. Contacta o responsável do projeto.`,
   register: "Regista-te",
   company: "Empresa",
   selectCompany: "Escolher empresa…",
@@ -354,7 +382,7 @@ const pt: Dict = {
   language: "Idioma",
 };
 
-const ru: Dict = {
+const ru = {
   staffLog: "Журнал персонала",
   selectName: "Выберите имя",
   selectPlaceholder: "Выбрать…",
@@ -369,7 +397,7 @@ const ru: Dict = {
   invalidQr: "Неверный QR-код",
   projectNotFound: "Проект не найден.",
   notActiveTitle: "Проект неактивен",
-  notActiveBody: (n) => `Журнал ${n} приостановлен. Свяжитесь с руководителем проекта.`,
+  notActiveBody: (n: string) => `Журнал ${n} приостановлен. Свяжитесь с руководителем проекта.`,
   register: "Зарегистрироваться",
   company: "Компания",
   selectCompany: "Выберите компанию…",
@@ -390,7 +418,7 @@ const ru: Dict = {
   language: "Язык",
 };
 
-const pl: Dict = {
+const pl = {
   staffLog: "Lista personelu",
   selectName: "Wybierz imię",
   selectPlaceholder: "Wybierz…",
@@ -405,7 +433,7 @@ const pl: Dict = {
   invalidQr: "Nieprawidłowy QR",
   projectNotFound: "Nie znaleziono projektu.",
   notActiveTitle: "Projekt nieaktywny",
-  notActiveBody: (n) => `Lista personelu dla ${n} jest wstrzymana. Skontaktuj się z kierownikiem.`,
+  notActiveBody: (n: string) => `Lista personelu dla ${n} jest wstrzymana. Skontaktuj się z kierownikiem.`,
   register: "Zarejestruj się",
   company: "Firma",
   selectCompany: "Wybierz firmę…",
@@ -426,7 +454,7 @@ const pl: Dict = {
   language: "Język",
 };
 
-const hu: Dict = {
+const hu = {
   staffLog: "Munkavállalói napló",
   selectName: "Válaszd ki a neved",
   selectPlaceholder: "Választás…",
@@ -441,7 +469,7 @@ const hu: Dict = {
   invalidQr: "Érvénytelen QR",
   projectNotFound: "Projekt nem található.",
   notActiveTitle: "A projekt nem aktív",
-  notActiveBody: (n) => `A(z) ${n} naplója szünetel. Vedd fel a kapcsolatot a projektvezetővel.`,
+  notActiveBody: (n: string) => `A(z) ${n} naplója szünetel. Vedd fel a kapcsolatot a projektvezetővel.`,
   register: "Regisztráció",
   company: "Cég",
   selectCompany: "Válassz céget…",
@@ -462,7 +490,7 @@ const hu: Dict = {
   language: "Nyelv",
 };
 
-const it: Dict = {
+const it = {
   staffLog: "Registro del personale",
   selectName: "Seleziona il tuo nome",
   selectPlaceholder: "Scegli…",
@@ -477,7 +505,7 @@ const it: Dict = {
   invalidQr: "QR non valido",
   projectNotFound: "Progetto non trovato.",
   notActiveTitle: "Il progetto non è attivo",
-  notActiveBody: (n) => `Il registro di ${n} è in pausa. Contatta il responsabile del progetto.`,
+  notActiveBody: (n: string) => `Il registro di ${n} è in pausa. Contatta il responsabile del progetto.`,
   register: "Registrati",
   company: "Azienda",
   selectCompany: "Scegli azienda…",
@@ -498,7 +526,7 @@ const it: Dict = {
   language: "Lingua",
 };
 
-const et: Dict = {
+const et = {
   staffLog: "Personali nimekiri",
   selectName: "Vali oma nimi",
   selectPlaceholder: "Vali…",
@@ -513,7 +541,7 @@ const et: Dict = {
   invalidQr: "Vigane QR-kood",
   projectNotFound: "Projekti ei leitud.",
   notActiveTitle: "Projekt pole aktiivne",
-  notActiveBody: (n) => `${n} nimekiri on peatatud. Võta ühendust projektijuhiga.`,
+  notActiveBody: (n: string) => `${n} nimekiri on peatatud. Võta ühendust projektijuhiga.`,
   register: "Registreeru",
   company: "Ettevõte",
   selectCompany: "Vali ettevõte…",
@@ -534,7 +562,7 @@ const et: Dict = {
   language: "Keel",
 };
 
-const lv: Dict = {
+const lv = {
   staffLog: "Personāla žurnāls",
   selectName: "Izvēlies vārdu",
   selectPlaceholder: "Izvēlies…",
@@ -549,7 +577,7 @@ const lv: Dict = {
   invalidQr: "Nederīgs QR",
   projectNotFound: "Projekts nav atrasts.",
   notActiveTitle: "Projekts nav aktīvs",
-  notActiveBody: (n) => `${n} žurnāls ir apturēts. Sazinies ar projekta vadītāju.`,
+  notActiveBody: (n: string) => `${n} žurnāls ir apturēts. Sazinies ar projekta vadītāju.`,
   register: "Reģistrēties",
   company: "Uzņēmums",
   selectCompany: "Izvēlies uzņēmumu…",
@@ -570,7 +598,7 @@ const lv: Dict = {
   language: "Valoda",
 };
 
-const lt: Dict = {
+const lt = {
   staffLog: "Personalo žurnalas",
   selectName: "Pasirink vardą",
   selectPlaceholder: "Pasirinkti…",
@@ -585,7 +613,7 @@ const lt: Dict = {
   invalidQr: "Netinkamas QR",
   projectNotFound: "Projektas nerastas.",
   notActiveTitle: "Projektas neaktyvus",
-  notActiveBody: (n) => `${n} žurnalas sustabdytas. Susisiek su projekto vadovu.`,
+  notActiveBody: (n: string) => `${n} žurnalas sustabdytas. Susisiek su projekto vadovu.`,
   register: "Registruotis",
   company: "Įmonė",
   selectCompany: "Pasirink įmonę…",
@@ -606,7 +634,7 @@ const lt: Dict = {
   language: "Kalba",
 };
 
-const hr: Dict = {
+const hr = {
   staffLog: "Evidencija osoblja",
   selectName: "Odaberi ime",
   selectPlaceholder: "Odaberi…",
@@ -621,7 +649,7 @@ const hr: Dict = {
   invalidQr: "Neispravan QR",
   projectNotFound: "Projekt nije pronađen.",
   notActiveTitle: "Projekt nije aktivan",
-  notActiveBody: (n) => `Evidencija za ${n} je pauzirana. Kontaktiraj voditelja projekta.`,
+  notActiveBody: (n: string) => `Evidencija za ${n} je pauzirana. Kontaktiraj voditelja projekta.`,
   register: "Registriraj se",
   company: "Tvrtka",
   selectCompany: "Odaberi tvrtku…",
@@ -642,7 +670,7 @@ const hr: Dict = {
   language: "Jezik",
 };
 
-const bs: Dict = {
+const bs = {
   staffLog: "Evidencija osoblja",
   selectName: "Odaberi ime",
   selectPlaceholder: "Odaberi…",
@@ -657,7 +685,7 @@ const bs: Dict = {
   invalidQr: "Neispravan QR",
   projectNotFound: "Projekat nije pronađen.",
   notActiveTitle: "Projekat nije aktivan",
-  notActiveBody: (n) => `Evidencija za ${n} je pauzirana. Kontaktiraj voditelja projekta.`,
+  notActiveBody: (n: string) => `Evidencija za ${n} je pauzirana. Kontaktiraj voditelja projekta.`,
   register: "Registruj se",
   company: "Firma",
   selectCompany: "Odaberi firmu…",
@@ -678,7 +706,7 @@ const bs: Dict = {
   language: "Jezik",
 };
 
-const ar: Dict = {
+const ar = {
   staffLog: "سجل العاملين",
   selectName: "اختر اسمك",
   selectPlaceholder: "اختر…",
@@ -693,7 +721,7 @@ const ar: Dict = {
   invalidQr: "رمز QR غير صالح",
   projectNotFound: "المشروع غير موجود.",
   notActiveTitle: "المشروع غير نشط",
-  notActiveBody: (n) => `سجل ${n} متوقف. يرجى الاتصال بمسؤول المشروع.`,
+  notActiveBody: (n: string) => `سجل ${n} متوقف. يرجى الاتصال بمسؤول المشروع.`,
   register: "سجل نفسك",
   company: "الشركة",
   selectCompany: "اختر الشركة…",
@@ -714,7 +742,7 @@ const ar: Dict = {
   language: "اللغة",
 };
 
-const tr: Dict = {
+const tr = {
   staffLog: "Personel kaydı",
   selectName: "Adını seç",
   selectPlaceholder: "Seç…",
@@ -729,7 +757,7 @@ const tr: Dict = {
   invalidQr: "Geçersiz QR",
   projectNotFound: "Proje bulunamadı.",
   notActiveTitle: "Proje aktif değil",
-  notActiveBody: (n) => `${n} kaydı duraklatıldı. Proje sorumlusu ile iletişime geçin.`,
+  notActiveBody: (n: string) => `${n} kaydı duraklatıldı. Proje sorumlusu ile iletişime geçin.`,
   register: "Kayıt ol",
   company: "Şirket",
   selectCompany: "Şirket seç…",
@@ -750,7 +778,7 @@ const tr: Dict = {
   language: "Dil",
 };
 
-const uk: Dict = {
+const uk = {
   staffLog: "Журнал персоналу",
   selectName: "Виберіть ім'я",
   selectPlaceholder: "Вибрати…",
@@ -765,7 +793,7 @@ const uk: Dict = {
   invalidQr: "Недійсний QR-код",
   projectNotFound: "Проєкт не знайдено.",
   notActiveTitle: "Проєкт неактивний",
-  notActiveBody: (n) => `Журнал ${n} призупинено. Зв'яжіться з керівником проєкту.`,
+  notActiveBody: (n: string) => `Журнал ${n} призупинено. Зв'яжіться з керівником проєкту.`,
   register: "Зареєструватися",
   company: "Компанія",
   selectCompany: "Виберіть компанію…",
@@ -786,7 +814,7 @@ const uk: Dict = {
   language: "Мова",
 };
 
-const el: Dict = {
+const el = {
   staffLog: "Μητρώο προσωπικού",
   selectName: "Επιλέξτε όνομα",
   selectPlaceholder: "Επιλογή…",
@@ -801,7 +829,7 @@ const el: Dict = {
   invalidQr: "Μη έγκυρο QR",
   projectNotFound: "Το έργο δεν βρέθηκε.",
   notActiveTitle: "Το έργο δεν είναι ενεργό",
-  notActiveBody: (n) => `Το μητρώο του ${n} είναι σε παύση. Επικοινωνήστε με τον υπεύθυνο έργου.`,
+  notActiveBody: (n: string) => `Το μητρώο του ${n} είναι σε παύση. Επικοινωνήστε με τον υπεύθυνο έργου.`,
   register: "Εγγραφή",
   company: "Εταιρεία",
   selectCompany: "Επιλέξτε εταιρεία…",
@@ -822,7 +850,7 @@ const el: Dict = {
   language: "Γλώσσα",
 };
 
-const be: Dict = {
+const be = {
   staffLog: "Журнал персаналу",
   selectName: "Выберыце імя",
   selectPlaceholder: "Выбраць…",
@@ -837,7 +865,7 @@ const be: Dict = {
   invalidQr: "Несапраўдны QR-код",
   projectNotFound: "Праект не знойдзены.",
   notActiveTitle: "Праект неактыўны",
-  notActiveBody: (n) => `Журнал ${n} прыпынены. Звяжыцеся з кіраўніком праекта.`,
+  notActiveBody: (n: string) => `Журнал ${n} прыпынены. Звяжыцеся з кіраўніком праекта.`,
   register: "Зарэгістравацца",
   company: "Кампанія",
   selectCompany: "Выберыце кампанію…",
@@ -858,9 +886,10 @@ const be: Dict = {
   language: "Мова",
 };
 
-export const DICTS: Record<Lang, Dict> = {
-  sv, no, da, en, de, fr, es, pt, ru, pl, hu, it, et, lv, lt, hr, bs, ar, tr, uk, el, be,
-};
+const BASE = { sv, no, da, en, de, fr, es, pt, ru, pl, hu, it, et, lv, lt, hr, bs, ar, tr, uk, el, be };
+export const DICTS: Record<Lang, Dict> = Object.fromEntries(
+  (Object.keys(BASE) as Lang[]).map((k) => [k, { ...BASE[k], whyTitle: WHY_POINTS[k].title, whyPoints: WHY_POINTS[k].points, gdpr: WHY_POINTS[k].gdpr }])
+) as Record<Lang, Dict>;
 
 export function detectLang(): Lang {
   if (typeof window === "undefined") return "sv";

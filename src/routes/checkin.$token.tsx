@@ -66,6 +66,13 @@ function Checkin() {
   const [done, setDone] = useState<null | "in" | "out">(null);
   const [busy, setBusy] = useState(false);
 
+  // Remember last user on this device, per project
+  useEffect(() => {
+    if (!project) return;
+    const stored = window.localStorage.getItem(`checkin-default:${project.id}`);
+    if (stored) setEmployeeId(stored);
+  }, [project?.id]);
+
   // Self-registration state
   const [regOpen, setRegOpen] = useState(false);
   const [regName, setRegName] = useState("");
@@ -138,8 +145,9 @@ function Checkin() {
     });
     setBusy(false);
     if (error) return alert(error.message);
+    window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
     setDone(type);
-    setTimeout(() => { setDone(null); setEmployeeId(""); }, 2500);
+    setTimeout(() => { setDone(null); }, 2500);
   }
 
   const LangPicker = (
@@ -306,7 +314,19 @@ function Checkin() {
             <LogOut className="h-6 w-6 mr-2" />{t.checkOut}
           </Button>
         </div>
+
+        <section className="mt-8 rounded-lg border border-border bg-muted/40 p-4">
+          <h2 className="text-sm font-semibold mb-2">{t.whyTitle}</h2>
+          <ul className="text-sm text-muted-foreground space-y-1.5 list-disc pl-5">
+            <li>{t.whyPoints[0]}</li>
+            <li>{t.whyPoints[1]}</li>
+          </ul>
+        </section>
       </main>
+
+      <footer className="py-4 text-center text-xs text-muted-foreground">
+        <a href="/gdpr" className="hover:text-foreground hover:underline">{t.gdpr}</a>
+      </footer>
     </div>
   );
 }
