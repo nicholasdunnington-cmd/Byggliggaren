@@ -59,9 +59,8 @@ function FunktionPage() {
                 QR-skylt på arbetsplatsen
               </div>
               <div className="w-full max-w-[200px] aspect-[3/4] bg-white rounded-lg shadow-sm border border-border flex flex-col items-center justify-between p-4">
-                <div className="text-[10px] font-bold tracking-wider text-primary">
-                  BYGGLIGGAREN.COM
-                </div>
+                <img src={logo} alt="Byggliggaren" className="h-5 w-auto" />
+
                 <div
                   aria-hidden="true"
                   className="w-28 h-28 grid grid-cols-8 grid-rows-8 gap-[2px]"
