@@ -64,6 +64,34 @@ export type Dict = {
   enterCompany: string;
   couldNotRegister: string;
   language: string;
+  whyTitle: string;
+  whyPoints: [string, string];
+  gdpr: string;
+};
+
+export const WHY_POINTS: Record<Lang, { title: string; points: [string, string]; gdpr: string }> = {
+  sv: { title: "Varför är det viktigt?", points: ["Glöm inte checka in – missar kan ge dryga böter från Skatteverket.", "Checka alltid ut när du går – annars syns du som kvar och kostnader kan dras."], gdpr: "Integritetspolicy" },
+  no: { title: "Hvorfor er det viktig?", points: ["Glem ikke å sjekke inn – manglende registrering kan gi store bøter.", "Sjekk alltid ut når du går – ellers står du som på plass og det kan koste."], gdpr: "Personvern" },
+  da: { title: "Hvorfor er det vigtigt?", points: ["Glem ikke at tjekke ind – manglende registrering kan give store bøder.", "Tjek altid ud, når du går – ellers tæller du som på pladsen og det kan koste."], gdpr: "Privatlivspolitik" },
+  en: { title: "Why this matters", points: ["Forgetting to check in can trigger heavy fines from the tax authority.", "Always check out when you leave – otherwise you count as on site and fees can apply."], gdpr: "Privacy policy" },
+  de: { title: "Warum ist das wichtig?", points: ["Vergessenes Einchecken kann hohe Bußgelder vom Finanzamt auslösen.", "Beim Verlassen immer auschecken – sonst giltst du als anwesend und es können Gebühren anfallen."], gdpr: "Datenschutz" },
+  fr: { title: "Pourquoi c'est important", points: ["Oublier de pointer à l'entrée peut entraîner de lourdes amendes du fisc.", "Pointe toujours à la sortie – sinon tu es compté sur site et des frais peuvent s'appliquer."], gdpr: "Confidentialité" },
+  es: { title: "Por qué es importante", points: ["Olvidar registrar la entrada puede generar multas elevadas de Hacienda.", "Registra siempre la salida – si no, cuentas como presente y pueden aplicarse cargos."], gdpr: "Privacidad" },
+  pt: { title: "Porque é importante", points: ["Esquecer a entrada pode dar multas pesadas da autoridade fiscal.", "Regista sempre a saída – senão contas como presente e podem aplicar-se taxas."], gdpr: "Privacidade" },
+  ru: { title: "Почему это важно", points: ["Забытый вход может привести к крупным штрафам от налоговой.", "Всегда отмечай выход – иначе ты числишься на объекте и могут начисляться сборы."], gdpr: "Конфиденциальность" },
+  pl: { title: "Dlaczego to ważne", points: ["Brak zameldowania może skutkować wysokimi karami od urzędu skarbowego.", "Zawsze się wymelduj – inaczej liczysz się jako na miejscu i mogą naliczyć opłaty."], gdpr: "Prywatność" },
+  hu: { title: "Miért fontos?", points: ["A bejelentkezés elmulasztása súlyos adóhivatali bírságot vonhat maga után.", "Mindig jelentkezz ki – különben jelenlévőnek számítasz és díj kerülhet felszámításra."], gdpr: "Adatvédelem" },
+  it: { title: "Perché è importante", points: ["Dimenticare l'entrata può comportare pesanti multe del fisco.", "Registra sempre l'uscita – altrimenti risulti in cantiere e possono scattare costi."], gdpr: "Privacy" },
+  et: { title: "Miks see on oluline", points: ["Sissemärkimata jätmine võib tuua maksuametilt suuri trahve.", "Lahkudes märgi alati välja – muidu loed kohal olevaks ja võivad tekkida tasud."], gdpr: "Privaatsus" },
+  lv: { title: "Kāpēc tas ir svarīgi", points: ["Aizmirsta ieiešana var radīt lielus VID sodus.", "Vienmēr piereģistrē iziešanu – citādi tu skaities objektā un var rasties izmaksas."], gdpr: "Privātums" },
+  lt: { title: "Kodėl tai svarbu", points: ["Neužregistruotas atvykimas gali užtraukti dideles mokesčių inspekcijos baudas.", "Visada užregistruok išvykimą – kitaip skaityk kaip esąs objekte ir gali būti taikomi mokesčiai."], gdpr: "Privatumas" },
+  hr: { title: "Zašto je važno", points: ["Zaboravljena prijava može donijeti visoke kazne porezne uprave.", "Uvijek se odjavi kad odlaziš – inače se vodiš na gradilištu i mogu nastati troškovi."], gdpr: "Privatnost" },
+  bs: { title: "Zašto je važno", points: ["Zaboravljena prijava može donijeti visoke kazne porezne uprave.", "Uvijek se odjavi kad odlaziš – inače se vodiš na gradilištu i mogu nastati troškovi."], gdpr: "Privatnost" },
+  ar: { title: "لماذا هذا مهم", points: ["نسيان تسجيل الدخول قد يؤدي إلى غرامات كبيرة من مصلحة الضرائب.", "سجّل الخروج دائمًا عند المغادرة – وإلا ستُعدّ موجودًا في الموقع وقد تُفرض رسوم."], gdpr: "الخصوصية" },
+  tr: { title: "Bu neden önemli", points: ["Girişi unutmak vergi dairesinden ağır cezalara yol açabilir.", "Çıkarken mutlaka çıkış yap – yoksa sahada sayılırsın ve ücret doğabilir."], gdpr: "Gizlilik" },
+  uk: { title: "Чому це важливо", points: ["Незареєстрований вхід може спричинити великі штрафи від податкової.", "Завжди фіксуй вихід – інакше ти числишся на об'єкті й можуть нараховуватись збори."], gdpr: "Конфіденційність" },
+  el: { title: "Γιατί έχει σημασία", points: ["Η μη καταγραφή εισόδου μπορεί να επιφέρει βαριά πρόστιμα από την εφορία.", "Πάντα να καταγράφεις την έξοδο – αλλιώς μετράς ως παρών και μπορεί να επιβληθούν χρεώσεις."], gdpr: "Απόρρητο" },
+  be: { title: "Чаму гэта важна", points: ["Незарэгістраваны ўваход можа прывесці да вялікіх штрафаў ад падатковай.", "Заўсёды адзначай выхад – інакш ты лічышся на аб'екце і могуць налічвацца зборы."], gdpr: "Прыватнасць" },
 };
 
 const en: Dict = {
