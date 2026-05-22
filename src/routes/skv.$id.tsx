@@ -5,7 +5,8 @@ import { downloadSkvShare } from "@/utils/skv.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FileDown, Lock } from "lucide-react";
+import { FileDown, Lock, Check } from "lucide-react";
+import logo from "@/assets/logo.jpeg";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/skv/$id")({
