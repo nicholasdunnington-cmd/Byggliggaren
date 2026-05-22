@@ -1,0 +1,15 @@
+# Byggliggaren
+
+> Sveriges enklaste digitala personalliggare för byggbranschen. Skapa projekt, skriv ut QR-kod och låt arbetarna checka in med mobilen — ingen app, ingen installation. Uppfyller Skatteverkets krav på elektronisk personalliggare för 199 kr per månad och aktivt projekt.
+
+## Pages
+
+- [/](/): Startsida — översikt av tjänsten, pris, och kom-igång-knapp.
+- [/personalliggare](/personalliggare): Vad är en personalliggare, lagkrav, och varför Byggliggaren uppfyller Skatteverkets regler.
+- [/personalliggare-bygg](/personalliggare-bygg): Fokus på personalliggare i byggbranschen — krav, process och pris.
+- [/funktion](/funktion): Så fungerar tjänsten i fyra steg — skapa projekt, QR-kod, incheckning, live-vy och export.
+- [/krav](/krav): Sammanfattning av Skatteverkets lagkrav på elektronisk personalliggare, kontrollavgifter och ansvar.
+- [/om-oss](/om-oss): Om företaget bakom Byggliggaren, kontaktuppgifter och affärsidé.
+- [/blogg](/blogg): Artiklar om digital personalliggare, Skatteverkets krav och tips för byggbranschen.
+- [/gdpr](/gdpr): Integritetspolicy och GDPR-information.
+- [/terms](/terms): Användarvillkor för tjänsten.
