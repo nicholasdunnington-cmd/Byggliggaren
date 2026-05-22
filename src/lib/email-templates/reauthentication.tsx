@@ -1,58 +1,26 @@
-import * as React from 'react'
+import * as React from "react";
+import { Heading, Text } from "@react-email/components";
 
-import {
-  Body,
-  Container,
-  Head,
-  Heading,
-  Html,
-  Preview,
-  Text,
-} from '@react-email/components'
+import { styles } from "./_brand";
+import { BrandLayout } from "./_layout";
 
 interface ReauthenticationEmailProps {
-  token: string
+  token: string;
 }
 
-export const ReauthenticationEmail = ({ token }: ReauthenticationEmailProps) => (
-  <Html lang="en" dir="ltr">
-    <Head />
-    <Preview>Your verification code</Preview>
-    <Body style={main}>
-      <Container style={container}>
-        <Heading style={h1}>Confirm reauthentication</Heading>
-        <Text style={text}>Use the code below to confirm your identity:</Text>
-        <Text style={codeStyle}>{token}</Text>
-        <Text style={footer}>
-          This code will expire shortly. If you didn't request this, you can
-          safely ignore this email.
-        </Text>
-      </Container>
-    </Body>
-  </Html>
-)
+export const ReauthenticationEmail = ({
+  token,
+}: ReauthenticationEmailProps) => (
+  <BrandLayout preview="Din verifieringskod för Byggliggaren">
+    <Heading style={styles.h1}>Bekräfta din identitet</Heading>
+    <Text style={styles.text}>
+      Använd koden nedan för att bekräfta din identitet:
+    </Text>
+    <Text style={styles.code}>{token}</Text>
+    <Text style={styles.smallNote}>
+      Koden gäller en kort stund. Begärde du inte detta kan du ignorera mejlet.
+    </Text>
+  </BrandLayout>
+);
 
-export default ReauthenticationEmail
-
-const main = { backgroundColor: '#ffffff', fontFamily: 'Arial, sans-serif' }
-const container = { padding: '20px 25px' }
-const h1 = {
-  fontSize: '22px',
-  fontWeight: 'bold' as const,
-  color: '#000000',
-  margin: '0 0 20px',
-}
-const text = {
-  fontSize: '14px',
-  color: '#55575d',
-  lineHeight: '1.5',
-  margin: '0 0 25px',
-}
-const codeStyle = {
-  fontFamily: 'Courier, monospace',
-  fontSize: '22px',
-  fontWeight: 'bold' as const,
-  color: '#000000',
-  margin: '0 0 30px',
-}
-const footer = { fontSize: '12px', color: '#999999', margin: '30px 0 0' }
+export default ReauthenticationEmail;
