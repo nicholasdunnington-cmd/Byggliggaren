@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { LogIn, LogOut, CheckCircle2, HardHat, UserPlus, Languages } from "lucide-react";
 import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
+import logo from "@/assets/logo.jpeg";
 
 export const Route = createFileRoute("/checkin/$token")({
   component: Checkin,
@@ -230,7 +231,7 @@ function Checkin() {
     <div className="min-h-screen flex flex-col bg-background">
       <header className="border-b border-border px-4 pt-2 pb-3">
         <div className="flex items-center justify-between">
-          <img src="/logo.jpeg" alt="Byggliggaren" className="h-8 w-auto rounded" />
+          <img src={logo} alt="Byggliggaren" className="h-8 w-auto rounded" />
           {LangPicker}
         </div>
         <div className="text-center mt-1">
