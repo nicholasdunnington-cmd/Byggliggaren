@@ -8,7 +8,7 @@ export const Route = createFileRoute("/terms")({
       { title: "Användarvillkor | Byggliggaren" },
       { name: "description", content: "Villkor för att använda Byggliggaren." },
     ],
-    links: [{ rel: "canonical", href: "https://byggliggaren.lovable.app/terms" }],
+    links: [{ rel: "canonical", href: "https://byggliggaren.com/terms" }],
   }),
   component: TermsPage,
 });
