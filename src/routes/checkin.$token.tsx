@@ -66,6 +66,25 @@ function Checkin() {
   const [done, setDone] = useState<null | "in" | "out">(null);
   const [busy, setBusy] = useState(false);
 
+  const { data: myStatus } = useQuery({
+    queryKey: ["checkin-my-status", employeeId, project?.id],
+    queryFn: async () => {
+      if (!employeeId || !project) return null;
+      const { data, error } = await supabase
+        .from("check_ins")
+        .select("type, ts")
+        .eq("employee_id", employeeId)
+        .eq("project_id", project.id)
+        .order("ts", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!employeeId && !!project,
+    refetchInterval: 30000,
+  });
+
   // Remember last user on this device, per project
   useEffect(() => {
     if (!project) return;
@@ -146,6 +165,7 @@ function Checkin() {
     setBusy(false);
     if (error) return alert(error.message);
     window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
+    await qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, project.id] });
     setDone(type);
     setTimeout(() => { setDone(null); }, 2500);
   }
@@ -242,6 +262,29 @@ function Checkin() {
           >
             <UserPlus className="h-4 w-4" /> {t.notInList}
           </button>
+          {employeeId && (
+            <div className="mt-3">
+              {myStatus?.type === "in" ? (
+                <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm text-success-foreground">
+                  <CheckCircle2 className="h-4 w-4 text-success" />
+                  <span className="font-medium text-foreground">{t.checkedIn}</span>
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    {new Date(myStatus.ts).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })}
+                  </span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-sm">
+                  <LogOut className="h-4 w-4 text-muted-foreground" />
+                  <span className="font-medium">{t.checkedOut}</span>
+                  {myStatus?.ts && (
+                    <span className="ml-auto text-xs text-muted-foreground">
+                      {new Date(myStatus.ts).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })}
+                    </span>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <Dialog open={regOpen} onOpenChange={(o) => { setRegOpen(o); if (!o) resetReg(); }}>
