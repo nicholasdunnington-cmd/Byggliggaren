@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListProjects } from "@/lib/admin.functions";
+import { adminListProjects, adminSetProjectActive } from "@/lib/admin.functions";
 import { CheckCircle2, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/")({
   component: AdminProjects,
@@ -21,7 +23,19 @@ function daysBetween(a: string | null, b: string | null) {
 
 function AdminProjects() {
   const fn = useServerFn(adminListProjects);
+  const setActiveFn = useServerFn(adminSetProjectActive);
+  const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ["admin", "projects"], queryFn: () => fn() });
+
+  const mutation = useMutation({
+    mutationFn: (vars: { projectId: string; active: boolean; freeMonth?: boolean }) =>
+      setActiveFn({ data: vars }),
+    onSuccess: (_d, vars) => {
+      toast.success(vars.active ? "Projekt aktiverat" : "Projekt inaktiverat");
+      qc.invalidateQueries({ queryKey: ["admin", "projects"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
 
   const total = data?.length ?? 0;
   const active = data?.filter((p) => p.active).length ?? 0;
@@ -56,11 +70,13 @@ function AdminProjects() {
                   <th className="text-left px-4 py-2.5">Slut</th>
                   <th className="text-left px-4 py-2.5">Löptid</th>
                   <th className="text-left px-4 py-2.5">Skapad</th>
+                  <th className="text-right px-4 py-2.5">Åtgärder</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {data.map((p) => {
                   const dur = daysBetween(p.start_date, p.end_date);
+                  const busy = mutation.isPending && mutation.variables?.projectId === p.id;
                   return (
                     <tr key={p.id}>
                       <td className="px-4 py-2.5">
@@ -79,6 +95,34 @@ function AdminProjects() {
                       <td className="px-4 py-2.5">{fmtDate(p.end_date)}</td>
                       <td className="px-4 py-2.5">{dur != null ? `${dur} dgr` : "–"}</td>
                       <td className="px-4 py-2.5 text-muted-foreground">{fmtDate(p.created_at)}</td>
+                      <td className="px-4 py-2.5">
+                        <div className="flex justify-end gap-2">
+                          {p.active ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={busy}
+                              onClick={() => {
+                                if (confirm(`Inaktivera ${p.name}?`))
+                                  mutation.mutate({ projectId: p.id, active: false });
+                              }}
+                            >
+                              Inaktivera
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              disabled={busy}
+                              onClick={() => {
+                                if (confirm(`Aktivera ${p.name} kostnadsfritt i en månad?`))
+                                  mutation.mutate({ projectId: p.id, active: true, freeMonth: true });
+                              }}
+                            >
+                              Aktivera 1 mån gratis
+                            </Button>
+                          )}
+                        </div>
+                      </td>
                     </tr>
                   );
                 })}
