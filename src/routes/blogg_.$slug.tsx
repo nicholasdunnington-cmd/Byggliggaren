@@ -12,17 +12,36 @@ export const Route = createFileRoute("/blogg_/$slug")({
   head: ({ loaderData }) => {
     const post = loaderData?.post;
     if (!post) return {};
+    const url = `https://byggliggaren.com/blogg/${post.slug}`;
     return {
       meta: [
         { title: `${post.title} | Byggliggaren` },
         { name: "description", content: post.excerpt },
         { property: "og:title", content: post.title },
         { property: "og:description", content: post.excerpt },
+        { property: "og:type", content: "article" },
+        { property: "og:url", content: url },
         { property: "article:published_time", content: post.date },
       ],
-      links: [{ rel: "canonical", href: `https://byggliggaren.lovable.app/blogg/${post.slug}` }],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: post.title,
+            description: post.excerpt,
+            datePublished: post.date,
+            author: { "@type": "Organization", name: "Byggliggaren" },
+            publisher: { "@type": "Organization", name: "Byggliggaren", url: "https://byggliggaren.com" },
+            mainEntityOfPage: url,
+          }),
+        },
+      ],
     };
   },
+
   component: BlogPostPage,
   notFoundComponent: () => (
     <div className="min-h-screen flex flex-col bg-background">
