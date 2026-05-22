@@ -392,6 +392,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_project_by_token: {
+        Args: { _token: string }
+        Returns: {
+          active: boolean
+          address: string
+          id: string
+          name: string
+          qr_token: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
