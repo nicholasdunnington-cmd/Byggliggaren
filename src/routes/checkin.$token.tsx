@@ -145,8 +145,9 @@ function Checkin() {
     });
     setBusy(false);
     if (error) return alert(error.message);
+    window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
     setDone(type);
-    setTimeout(() => { setDone(null); setEmployeeId(""); }, 2500);
+    setTimeout(() => { setDone(null); }, 2500);
   }
 
   const LangPicker = (
