@@ -88,14 +88,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Byggliggaren" },
       { property: "og:locale", content: "sv_SE" },
       { name: "twitter:card", content: "summary_large_image" },
-      { title: "Byggliggaren - Den enkla och smidiga personalliggaren" },
-      { property: "og:title", content: "Byggliggaren - Den enkla och smidiga personalliggaren" },
-      { name: "twitter:title", content: "Byggliggaren - Den enkla och smidiga personalliggaren" },
+      { title: "Byggliggaren" },
+      { property: "og:title", content: "Byggliggaren" },
+      { name: "twitter:title", content: "Byggliggaren" },
       { name: "description", content: "Den enkla och smidiga personalliggaren för mindre byggprojekt" },
       { property: "og:description", content: "Den enkla och smidiga personalliggaren för mindre byggprojekt" },
       { name: "twitter:description", content: "Den enkla och smidiga personalliggaren för mindre byggprojekt" },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/kGFEuS2X4GRbYwHUA8JU5MmWhKA2/social-images/social-1779300096319-IMG_6493.webp" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/kGFEuS2X4GRbYwHUA8JU5MmWhKA2/social-images/social-1779300096319-IMG_6493.webp" },
+
     ],
     links: [
       { rel: "stylesheet", href: appCss },
