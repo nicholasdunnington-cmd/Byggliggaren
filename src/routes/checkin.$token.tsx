@@ -300,7 +300,7 @@ function Checkin() {
           </DialogContent>
         </Dialog>
 
-        <div className="grid grid-cols-1 gap-3 mt-auto">
+        <div className="grid grid-cols-1 gap-3">
           <Button
             disabled={!employeeId || busy}
             onClick={() => act("in")}
