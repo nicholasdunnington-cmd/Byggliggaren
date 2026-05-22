@@ -94,7 +94,7 @@ export const WHY_POINTS: Record<Lang, { title: string; points: [string, string];
   be: { title: "Чаму гэта важна", points: ["Незарэгістраваны ўваход можа прывесці да вялікіх штрафаў ад падатковай.", "Заўсёды адзначай выхад – інакш ты лічышся на аб'екце і могуць налічвацца зборы."], gdpr: "Прыватнасць" },
 };
 
-const en: Dict = {
+const en = {
   staffLog: "Staff log",
   selectName: "Select your name",
   selectPlaceholder: "Choose…",
@@ -130,7 +130,7 @@ const en: Dict = {
   language: "Language",
 };
 
-const sv: Dict = {
+const sv = {
   staffLog: "Personalliggare",
   selectName: "Välj namn",
   selectPlaceholder: "Välj…",
@@ -166,7 +166,7 @@ const sv: Dict = {
   language: "Språk",
 };
 
-const no: Dict = {
+const no = {
   staffLog: "Mannskapsliste",
   selectName: "Velg navn",
   selectPlaceholder: "Velg…",
@@ -202,7 +202,7 @@ const no: Dict = {
   language: "Språk",
 };
 
-const da: Dict = {
+const da = {
   staffLog: "Mandskabsliste",
   selectName: "Vælg navn",
   selectPlaceholder: "Vælg…",
@@ -238,7 +238,7 @@ const da: Dict = {
   language: "Sprog",
 };
 
-const de: Dict = {
+const de = {
   staffLog: "Personalliste",
   selectName: "Name auswählen",
   selectPlaceholder: "Wählen…",
@@ -274,7 +274,7 @@ const de: Dict = {
   language: "Sprache",
 };
 
-const fr: Dict = {
+const fr = {
   staffLog: "Registre du personnel",
   selectName: "Sélectionnez votre nom",
   selectPlaceholder: "Choisir…",
@@ -310,7 +310,7 @@ const fr: Dict = {
   language: "Langue",
 };
 
-const es: Dict = {
+const es = {
   staffLog: "Registro de personal",
   selectName: "Selecciona tu nombre",
   selectPlaceholder: "Elegir…",
@@ -346,7 +346,7 @@ const es: Dict = {
   language: "Idioma",
 };
 
-const pt: Dict = {
+const pt = {
   staffLog: "Registo de pessoal",
   selectName: "Seleciona o teu nome",
   selectPlaceholder: "Escolher…",
@@ -382,7 +382,7 @@ const pt: Dict = {
   language: "Idioma",
 };
 
-const ru: Dict = {
+const ru = {
   staffLog: "Журнал персонала",
   selectName: "Выберите имя",
   selectPlaceholder: "Выбрать…",
@@ -418,7 +418,7 @@ const ru: Dict = {
   language: "Язык",
 };
 
-const pl: Dict = {
+const pl = {
   staffLog: "Lista personelu",
   selectName: "Wybierz imię",
   selectPlaceholder: "Wybierz…",
@@ -454,7 +454,7 @@ const pl: Dict = {
   language: "Język",
 };
 
-const hu: Dict = {
+const hu = {
   staffLog: "Munkavállalói napló",
   selectName: "Válaszd ki a neved",
   selectPlaceholder: "Választás…",
@@ -490,7 +490,7 @@ const hu: Dict = {
   language: "Nyelv",
 };
 
-const it: Dict = {
+const it = {
   staffLog: "Registro del personale",
   selectName: "Seleziona il tuo nome",
   selectPlaceholder: "Scegli…",
@@ -526,7 +526,7 @@ const it: Dict = {
   language: "Lingua",
 };
 
-const et: Dict = {
+const et = {
   staffLog: "Personali nimekiri",
   selectName: "Vali oma nimi",
   selectPlaceholder: "Vali…",
@@ -562,7 +562,7 @@ const et: Dict = {
   language: "Keel",
 };
 
-const lv: Dict = {
+const lv = {
   staffLog: "Personāla žurnāls",
   selectName: "Izvēlies vārdu",
   selectPlaceholder: "Izvēlies…",
@@ -598,7 +598,7 @@ const lv: Dict = {
   language: "Valoda",
 };
 
-const lt: Dict = {
+const lt = {
   staffLog: "Personalo žurnalas",
   selectName: "Pasirink vardą",
   selectPlaceholder: "Pasirinkti…",
@@ -634,7 +634,7 @@ const lt: Dict = {
   language: "Kalba",
 };
 
-const hr: Dict = {
+const hr = {
   staffLog: "Evidencija osoblja",
   selectName: "Odaberi ime",
   selectPlaceholder: "Odaberi…",
@@ -670,7 +670,7 @@ const hr: Dict = {
   language: "Jezik",
 };
 
-const bs: Dict = {
+const bs = {
   staffLog: "Evidencija osoblja",
   selectName: "Odaberi ime",
   selectPlaceholder: "Odaberi…",
@@ -706,7 +706,7 @@ const bs: Dict = {
   language: "Jezik",
 };
 
-const ar: Dict = {
+const ar = {
   staffLog: "سجل العاملين",
   selectName: "اختر اسمك",
   selectPlaceholder: "اختر…",
@@ -742,7 +742,7 @@ const ar: Dict = {
   language: "اللغة",
 };
 
-const tr: Dict = {
+const tr = {
   staffLog: "Personel kaydı",
   selectName: "Adını seç",
   selectPlaceholder: "Seç…",
@@ -778,7 +778,7 @@ const tr: Dict = {
   language: "Dil",
 };
 
-const uk: Dict = {
+const uk = {
   staffLog: "Журнал персоналу",
   selectName: "Виберіть ім'я",
   selectPlaceholder: "Вибрати…",
@@ -814,7 +814,7 @@ const uk: Dict = {
   language: "Мова",
 };
 
-const el: Dict = {
+const el = {
   staffLog: "Μητρώο προσωπικού",
   selectName: "Επιλέξτε όνομα",
   selectPlaceholder: "Επιλογή…",
@@ -850,7 +850,7 @@ const el: Dict = {
   language: "Γλώσσα",
 };
 
-const be: Dict = {
+const be = {
   staffLog: "Журнал персаналу",
   selectName: "Выберыце імя",
   selectPlaceholder: "Выбраць…",
