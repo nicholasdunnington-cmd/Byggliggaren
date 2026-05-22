@@ -79,6 +79,17 @@ function ProjectsList() {
                 <Field name="org_nr" label="Org.nummer" />
                 <Field name="skv_id" label="SKV ID" />
               </div>
+              <p className="text-xs text-muted-foreground -mt-1">
+                Saknar du SKV ID?{" "}
+                <a
+                  href="https://auth.funktionstjanster.se/web/app/v2/68a6db1b897fa1039c3b3d40/67dace697e15efe89cf3d575/?lang=sv&fetchForCustomer=true&returnUrl=https://sso.skatteverket.se/ms/ms_web/login.do?id%3Dforetag.byggliggare&returnIdParam=providerid&refId=odxlg0osj#/ds/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  Registrera projekt hos Skatteverket
+                </a>
+              </p>
               <div className="grid grid-cols-2 gap-3">
                 <Field name="start_date" label="Startdatum" type="date" />
                 <Field name="end_date" label="Slutdatum" type="date" />
