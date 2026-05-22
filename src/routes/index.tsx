@@ -11,8 +11,9 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Enkel och billig digital personalliggare för byggföretag och entreprenörer. Uppfyll Skatteverkets krav direkt i mobilen — ingen app, ingen installation. 199 kr/mån per projekt.",
+          "Digital personalliggare för byggföretag. Uppfyll Skatteverkets krav direkt i mobilen — ingen app, 199 kr/mån per projekt.",
       },
+
       {
         name: "keywords",
         content:
