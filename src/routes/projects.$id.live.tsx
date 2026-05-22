@@ -94,9 +94,16 @@ function Live() {
     return () => { supabase.removeChannel(ch); };
   }, [id, refetch]);
 
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const i = setInterval(() => setTick((n) => n + 1), 30000);
+    return () => clearInterval(i);
+  }, []);
+
   const rows = (data ?? []) as Row[];
   const onSite = computeLivePresence(rows);
-  const totals = useMemo(() => computeMonthlyTotals(rows), [rows]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const totals = useMemo(() => computeMonthlyTotals(rows), [rows, tick]);
 
   const monthLabel = new Date().toLocaleDateString("sv-SE", { month: "long", year: "numeric" });
 
