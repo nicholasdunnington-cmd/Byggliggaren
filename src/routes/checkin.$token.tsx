@@ -165,6 +165,7 @@ function Checkin() {
     setBusy(false);
     if (error) return alert(error.message);
     window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
+    await qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, project.id] });
     setDone(type);
     setTimeout(() => { setDone(null); }, 2500);
   }
