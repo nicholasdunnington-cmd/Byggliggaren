@@ -103,7 +103,7 @@ function Dashboard() {
         <div className="bg-white p-4 border border-border rounded-sm">
           <QRCodeSVG value={checkinUrl} size={220} level="M" />
         </div>
-        <p className="text-xs text-muted-foreground mt-3 break-all text-center">{checkinUrl}</p>
+        <a href={checkinUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline mt-3 break-all text-center">{checkinUrl}</a>
         <Link to="/projects/$id/print" params={{ id }} className="mt-4 w-full">
           <Button variant="outline" className="w-full"><Printer className="h-4 w-4 mr-2" />Skriv ut QR-skylt</Button>
         </Link>
