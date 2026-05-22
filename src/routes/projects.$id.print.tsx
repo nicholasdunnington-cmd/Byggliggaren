@@ -49,7 +49,10 @@ function Print() {
         <div className="flex justify-center my-8">
           <QRCodeSVG value={url} size={500} level="M" />
         </div>
-        <p className="text-3xl font-semibold mt-6">Skanna för in-/utcheckning</p>
+        <a href={url} className="text-xl text-blue-700 underline break-all max-w-full mb-4">
+          {url}
+        </a>
+        <p className="text-3xl font-semibold mt-2">Skanna för in-/utcheckning</p>
         {project.skv_id && <p className="text-base mt-6">SKV ID: {project.skv_id}</p>}
       </div>
     </div>
