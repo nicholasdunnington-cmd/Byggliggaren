@@ -231,7 +231,7 @@ function Checkin() {
     <div className="min-h-screen flex flex-col bg-background">
       <header className="border-b border-border px-4 pt-2 pb-3">
         <div className="flex items-center justify-between">
-          <img src="/logo.jpeg" alt="Byggliggaren" className="h-8 w-auto rounded" />
+          <img src={logo} alt="Byggliggaren" className="h-8 w-auto rounded" />
           {LangPicker}
         </div>
         <div className="text-center mt-1">
