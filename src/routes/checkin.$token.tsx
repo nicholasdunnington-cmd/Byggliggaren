@@ -222,8 +222,8 @@ function Checkin() {
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col p-5 max-w-md mx-auto w-full">
-        <div className="mb-5">
+      <main className="flex-1 flex flex-col p-4 max-w-md mx-auto w-full">
+        <div className="mb-4">
           <label className="block text-sm font-medium mb-2">{t.selectName}</label>
           <Select value={employeeId} onValueChange={setEmployeeId}>
             <SelectTrigger className="h-12 text-base"><SelectValue placeholder={t.selectPlaceholder} /></SelectTrigger>
