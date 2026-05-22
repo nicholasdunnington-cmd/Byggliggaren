@@ -6,7 +6,7 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 export const Route = createFileRoute("/personalliggare-bygg")({
   head: () => ({
     meta: [
-      { title: "Personalliggare bygg – elektronisk personalliggare för byggarbetsplatser" },
+      { title: "Personalliggare bygg – elektronisk lösning" },
       {
         name: "description",
         content:
