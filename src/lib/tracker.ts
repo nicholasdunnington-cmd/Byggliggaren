@@ -80,7 +80,7 @@ function shouldSkip(path: string): boolean {
     } catch {
       // ignorera
     }
-    // Exkludera referrer från Stripe eller Lovable
+    // Exkludera referrer från Stripe, Lovable eller Google-inloggning
     try {
       if (document.referrer) {
         const refHost = new URL(document.referrer).hostname;
@@ -88,7 +88,8 @@ function shouldSkip(path: string): boolean {
           refHost.includes("stripe.com") ||
           refHost.endsWith("lovable.app") ||
           refHost.endsWith("lovable.dev") ||
-          refHost.includes("lovableproject.com")
+          refHost.includes("lovableproject.com") ||
+          refHost.includes("accounts.google")
         ) return true;
       }
     } catch {
