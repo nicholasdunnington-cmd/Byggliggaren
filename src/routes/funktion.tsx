@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import funktionSteps from "@/assets/funktion-steps.png";
+import logo from "@/assets/logo.jpeg";
 
 export const Route = createFileRoute("/funktion")({
   head: () => ({
