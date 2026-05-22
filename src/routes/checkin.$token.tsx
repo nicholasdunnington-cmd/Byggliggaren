@@ -66,6 +66,25 @@ function Checkin() {
   const [done, setDone] = useState<null | "in" | "out">(null);
   const [busy, setBusy] = useState(false);
 
+  const { data: myStatus } = useQuery({
+    queryKey: ["checkin-my-status", employeeId, project?.id],
+    queryFn: async () => {
+      if (!employeeId || !project) return null;
+      const { data, error } = await supabase
+        .from("check_ins")
+        .select("type, ts")
+        .eq("employee_id", employeeId)
+        .eq("project_id", project.id)
+        .order("ts", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!employeeId && !!project,
+    refetchInterval: 30000,
+  });
+
   // Remember last user on this device, per project
   useEffect(() => {
     if (!project) return;
