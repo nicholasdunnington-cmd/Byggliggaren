@@ -51,7 +51,7 @@ export const adminSetProjectActive = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
 
-    const update: Record<string, unknown> = { active: data.active };
+    const update: { active: boolean; current_period_end?: string; cancel_at_period_end?: boolean } = { active: data.active };
     if (data.active && data.freeMonth) {
       const end = new Date();
       end.setMonth(end.getMonth() + 1);
