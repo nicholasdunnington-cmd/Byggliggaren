@@ -6,12 +6,13 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 export const Route = createFileRoute("/krav")({
   head: () => ({
     meta: [
-      { title: "Lagkrav på elektronisk personalliggare bygg | Skatteverket | Byggliggaren" },
+      { title: "Lagkrav på elektronisk personalliggare bygg | Byggliggaren" },
       {
         name: "description",
         content:
-          "Elektronisk personalliggare är ett krav på byggarbetsplatser över fyra prisbasbelopp. Skatteverket tar ut 12 500 kr i kontrollavgift vid brist — så uppfyller du kraven.",
+          "Elektronisk personalliggare krävs på byggen över 4 prisbasbelopp. Skatteverket tar 12 500 kr i kontrollavgift vid brist.",
       },
+
       {
         name: "keywords",
         content:

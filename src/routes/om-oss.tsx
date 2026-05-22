@@ -6,7 +6,7 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 export const Route = createFileRoute("/om-oss")({
   head: () => ({
     meta: [
-      { title: "Om Byggliggaren – digital personalliggare för byggbranschen" },
+      { title: "Om Byggliggaren – digital personalliggare" },
       { name: "description", content: "Byggliggaren är en svensk molnbaserad personalliggare byggd för små och medelstora byggprojekt. Enkel, billig och uppfyller Skatteverkets krav." },
       { name: "keywords", content: "byggliggaren, digital personalliggare, personalliggare för små byggföretag, svensk personalliggare, molnbaserad personalliggare" },
       { property: "og:title", content: "Om Byggliggaren – digital personalliggare för byggbranschen" },
@@ -14,7 +14,22 @@ export const Route = createFileRoute("/om-oss")({
       { property: "og:url", content: "https://byggliggaren.com/om-oss" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/om-oss" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Valverick AB",
+          alternateName: "Byggliggaren",
+          url: "https://byggliggaren.com",
+          email: "info@byggliggaren.com",
+          description: "Svensk molnbaserad personalliggare för små och medelstora byggprojekt.",
+        }),
+      },
+    ],
   }),
+
   component: OmOssPage,
 });
 

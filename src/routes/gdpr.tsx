@@ -8,7 +8,7 @@ export const Route = createFileRoute("/gdpr")({
       { title: "GDPR & Integritetspolicy | Byggliggaren" },
       { name: "description", content: "Så hanterar Byggliggaren personuppgifter i enlighet med GDPR." },
     ],
-    links: [{ rel: "canonical", href: "https://byggliggaren.lovable.app/gdpr" }],
+    links: [{ rel: "canonical", href: "https://byggliggaren.com/gdpr" }],
   }),
   component: GdprPage,
 });

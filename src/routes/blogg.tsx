@@ -10,9 +10,29 @@ export const Route = createFileRoute("/blogg")({
       { name: "description", content: "Artiklar och nyheter om digital personalliggare, Skatteverkets krav och byggbranschen." },
       { property: "og:title", content: "Blogg | Byggliggaren" },
       { property: "og:description", content: "Artiklar om digital personalliggare och byggbranschen." },
+      { property: "og:url", content: "https://byggliggaren.com/blogg" },
     ],
-    links: [{ rel: "canonical", href: "https://byggliggaren.lovable.app/blogg" }],
+    links: [{ rel: "canonical", href: "https://byggliggaren.com/blogg" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Blog",
+          name: "Byggliggaren blogg",
+          url: "https://byggliggaren.com/blogg",
+          description: "Artiklar om digital personalliggare, Skatteverkets krav och byggbranschen.",
+          blogPost: BLOG_POSTS.map((post) => ({
+            "@type": "BlogPosting",
+            headline: post.title,
+            datePublished: post.date,
+            url: `https://byggliggaren.com/blogg/${post.slug}`,
+          })),
+        }),
+      },
+    ],
   }),
+
   component: BloggPage,
 });
 
