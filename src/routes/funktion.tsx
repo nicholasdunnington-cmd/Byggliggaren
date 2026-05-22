@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import funktionSteps from "@/assets/funktion-steps.png";
+import logo from "@/assets/logo.jpeg";
 
 export const Route = createFileRoute("/funktion")({
   head: () => ({
@@ -58,9 +59,8 @@ function FunktionPage() {
                 QR-skylt på arbetsplatsen
               </div>
               <div className="w-full max-w-[200px] aspect-[3/4] bg-white rounded-lg shadow-sm border border-border flex flex-col items-center justify-between p-4">
-                <div className="text-[10px] font-bold tracking-wider text-primary">
-                  BYGGLIGGAREN.COM
-                </div>
+                <img src={logo} alt="Byggliggaren" className="h-5 w-auto" />
+
                 <div
                   aria-hidden="true"
                   className="w-28 h-28 grid grid-cols-8 grid-rows-8 gap-[2px]"
@@ -94,9 +94,8 @@ function FunktionPage() {
                     <div className="w-12 h-1 rounded-full bg-muted-foreground/30" />
                   </div>
                   <div className="flex-1 px-4 py-3 flex flex-col">
-                    <div className="text-[10px] font-bold tracking-wider text-primary">
-                      BYGGLIGGAREN
-                    </div>
+                    <img src={logo} alt="Byggliggaren" className="h-4 w-auto" />
+
                     <div className="mt-2 text-[13px] font-semibold leading-tight text-foreground">
                       Projekt Vasagatan 12
                     </div>
