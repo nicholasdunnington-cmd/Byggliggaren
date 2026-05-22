@@ -19,13 +19,11 @@ export async function fetchProject(id: string) {
 }
 
 export async function fetchProjectByToken(token: string) {
-  const { data, error } = await supabase
-    .from("projects")
-    .select("id, name, address, qr_token, active")
-    .eq("qr_token", token)
-    .single();
+  const { data, error } = await supabase.rpc("get_project_by_token", { _token: token });
   if (error) throw error;
-  return data;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw new Error("Project not found");
+  return row;
 }
 
 export async function fetchCompanies(projectId: string) {
