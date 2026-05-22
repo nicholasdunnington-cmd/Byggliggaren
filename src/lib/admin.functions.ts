@@ -41,6 +41,32 @@ export const adminListProjects = createServerFn({ method: "GET" })
     }));
   });
 
+export const adminSetProjectActive = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { projectId: string; active: boolean; freeMonth?: boolean }) => {
+    if (!data.projectId) throw new Error("Missing projectId");
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const update: { active: boolean; current_period_end?: string; cancel_at_period_end?: boolean } = { active: data.active };
+    if (data.active && data.freeMonth) {
+      const end = new Date();
+      end.setMonth(end.getMonth() + 1);
+      update.current_period_end = end.toISOString();
+      update.cancel_at_period_end = true;
+    }
+
+    const { error } = await supabaseAdmin
+      .from("projects")
+      .update(update)
+      .eq("id", data.projectId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 export const adminListSubscriptions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { environment: StripeEnv }) => {
