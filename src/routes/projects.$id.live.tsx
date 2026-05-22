@@ -1,6 +1,6 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fetchCheckIns } from "@/lib/queries";
 import { computeLivePresence, formatTime } from "@/lib/presence";
 import { supabase } from "@/integrations/supabase/client";
