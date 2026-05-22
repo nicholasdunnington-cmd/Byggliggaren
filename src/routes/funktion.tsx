@@ -59,7 +59,7 @@ function FunktionPage() {
                 QR-skylt på arbetsplatsen
               </div>
               <div className="w-full max-w-[200px] aspect-[3/4] bg-white rounded-lg shadow-sm border border-border flex flex-col items-center justify-between p-4">
-                <img src={logo} alt="Byggliggaren" className="h-5 w-auto" />
+                <img src={logo} alt="Byggliggaren" className="h-6 w-auto object-contain" />
 
                 <div
                   aria-hidden="true"
@@ -94,7 +94,7 @@ function FunktionPage() {
                     <div className="w-12 h-1 rounded-full bg-muted-foreground/30" />
                   </div>
                   <div className="flex-1 px-4 py-3 flex flex-col">
-                    <img src={logo} alt="Byggliggaren" className="h-4 w-auto" />
+                    <img src={logo} alt="Byggliggaren" className="h-5 w-auto object-contain self-start" />
 
                     <div className="mt-2 text-[13px] font-semibold leading-tight text-foreground">
                       Projekt Vasagatan 12
