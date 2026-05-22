@@ -94,9 +94,8 @@ function FunktionPage() {
                     <div className="w-12 h-1 rounded-full bg-muted-foreground/30" />
                   </div>
                   <div className="flex-1 px-4 py-3 flex flex-col">
-                    <div className="text-[10px] font-bold tracking-wider text-primary">
-                      BYGGLIGGAREN
-                    </div>
+                    <img src={logo} alt="Byggliggaren" className="h-4 w-auto" />
+
                     <div className="mt-2 text-[13px] font-semibold leading-tight text-foreground">
                       Projekt Vasagatan 12
                     </div>
