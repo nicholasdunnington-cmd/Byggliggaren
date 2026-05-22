@@ -66,6 +66,13 @@ function Checkin() {
   const [done, setDone] = useState<null | "in" | "out">(null);
   const [busy, setBusy] = useState(false);
 
+  // Remember last user on this device, per project
+  useEffect(() => {
+    if (!project) return;
+    const stored = window.localStorage.getItem(`checkin-default:${project.id}`);
+    if (stored) setEmployeeId(stored);
+  }, [project?.id]);
+
   // Self-registration state
   const [regOpen, setRegOpen] = useState(false);
   const [regName, setRegName] = useState("");
