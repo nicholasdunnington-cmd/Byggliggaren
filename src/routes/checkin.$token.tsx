@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { LogIn, LogOut, CheckCircle2, HardHat, UserPlus, Languages } from "lucide-react";
 import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
+import logo from "@/assets/logo.jpeg";
 
 export const Route = createFileRoute("/checkin/$token")({
   component: Checkin,
