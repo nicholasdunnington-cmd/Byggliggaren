@@ -62,11 +62,34 @@ function shouldSkip(path: string): boolean {
     ) {
       return true;
     }
-    // Exkludera referrer från Stripe (t.ex. checkout-retur)
+    // Exkludera om sidan körs i en iframe (Lovable-editor/preview)
+    try {
+      if (window.self !== window.top) return true;
+    } catch {
+      return true;
+    }
+    // Opt-out per device via localStorage (sätt med ?notrack=1, ta bort med ?notrack=0)
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("notrack") === "1") {
+        localStorage.setItem("bl_no_track", "1");
+      } else if (params.get("notrack") === "0") {
+        localStorage.removeItem("bl_no_track");
+      }
+      if (localStorage.getItem("bl_no_track") === "1") return true;
+    } catch {
+      // ignorera
+    }
+    // Exkludera referrer från Stripe eller Lovable
     try {
       if (document.referrer) {
         const refHost = new URL(document.referrer).hostname;
-        if (refHost.includes("stripe.com")) return true;
+        if (
+          refHost.includes("stripe.com") ||
+          refHost.endsWith("lovable.app") ||
+          refHost.endsWith("lovable.dev") ||
+          refHost.includes("lovableproject.com")
+        ) return true;
       }
     } catch {
       // ignorera
