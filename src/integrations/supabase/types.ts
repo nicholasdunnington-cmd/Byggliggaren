@@ -45,13 +45,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "check_ins_employee_id_fkey"
-            columns: ["employee_id"]
-            isOneToOne: false
-            referencedRelation: "employees_public"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "check_ins_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
@@ -396,23 +389,7 @@ export type Database = {
       }
     }
     Views: {
-      employees_public: {
-        Row: {
-          company_id: string | null
-          id: string | null
-          name: string | null
-          role: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "employees_company_id_fkey"
-            columns: ["company_id"]
-            isOneToOne: false
-            referencedRelation: "companies"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
+      [_ in never]: never
     }
     Functions: {
       has_role: {
