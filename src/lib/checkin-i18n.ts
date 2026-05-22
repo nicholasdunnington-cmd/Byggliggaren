@@ -886,9 +886,10 @@ const be = {
   language: "Мова",
 };
 
-export const DICTS: Record<Lang, Dict> = {
-  sv, no, da, en, de, fr, es, pt, ru, pl, hu, it, et, lv, lt, hr, bs, ar, tr, uk, el, be,
-};
+const BASE = { sv, no, da, en, de, fr, es, pt, ru, pl, hu, it, et, lv, lt, hr, bs, ar, tr, uk, el, be };
+export const DICTS: Record<Lang, Dict> = Object.fromEntries(
+  (Object.keys(BASE) as Lang[]).map((k) => [k, { ...BASE[k], whyTitle: WHY_POINTS[k].title, whyPoints: WHY_POINTS[k].points, gdpr: WHY_POINTS[k].gdpr }])
+) as Record<Lang, Dict>;
 
 export function detectLang(): Lang {
   if (typeof window === "undefined") return "sv";
