@@ -6,7 +6,7 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 export const Route = createFileRoute("/om-oss")({
   head: () => ({
     meta: [
-      { title: "Om Byggliggaren – digital personalliggare för byggbranschen" },
+      { title: "Om Byggliggaren – digital personalliggare" },
       { name: "description", content: "Byggliggaren är en svensk molnbaserad personalliggare byggd för små och medelstora byggprojekt. Enkel, billig och uppfyller Skatteverkets krav." },
       { name: "keywords", content: "byggliggaren, digital personalliggare, personalliggare för små byggföretag, svensk personalliggare, molnbaserad personalliggare" },
       { property: "og:title", content: "Om Byggliggaren – digital personalliggare för byggbranschen" },
