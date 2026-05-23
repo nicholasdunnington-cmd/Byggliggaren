@@ -64,7 +64,7 @@ function LoginPage() {
     <div className="min-h-screen bg-background flex flex-col">
       <MarketingHeader maxWidth="max-w-sm" />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-10">
+      <main className="flex-1 flex justify-center px-4 pt-12 pb-16 sm:pt-20">
         <div className="w-full max-w-sm">
           <h1 className="text-2xl font-semibold tracking-tight">Logga in</h1>
           <p className="text-sm text-muted-foreground mt-1.5">
