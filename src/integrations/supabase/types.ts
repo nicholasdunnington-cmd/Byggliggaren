@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      check_in_audits: {
+        Row: {
+          check_in_id: string
+          created_at: string
+          edited_by: string
+          id: string
+          new_ts: string
+          new_type: string
+          old_ts: string
+          old_type: string
+          project_id: string
+          reason: string
+        }
+        Insert: {
+          check_in_id: string
+          created_at?: string
+          edited_by: string
+          id?: string
+          new_ts: string
+          new_type: string
+          old_ts: string
+          old_type: string
+          project_id: string
+          reason?: string
+        }
+        Update: {
+          check_in_id?: string
+          created_at?: string
+          edited_by?: string
+          id?: string
+          new_ts?: string
+          new_type?: string
+          old_ts?: string
+          old_type?: string
+          project_id?: string
+          reason?: string
+        }
+        Relationships: []
+      }
       check_ins: {
         Row: {
           employee_id: string
@@ -506,6 +545,27 @@ export type Database = {
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
+      }
+      edit_check_in: {
+        Args: {
+          _check_in_id: string
+          _new_ts: string
+          _new_type: string
+          _reason: string
+        }
+        Returns: {
+          employee_id: string
+          id: string
+          project_id: string
+          ts: string
+          type: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "check_ins"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
