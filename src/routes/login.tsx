@@ -2,11 +2,11 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { CtaPill } from "@/components/CtaPill";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
@@ -104,9 +104,9 @@ function LoginPage() {
                     placeholder="namn@foretag.se"
                   />
                 </div>
-                <Button type="submit" disabled={loading} className="w-full">
+                <CtaPill type="submit" disabled={loading} className="w-full">
                   {loading ? "Skickar…" : "Skicka inloggningslänk"}
-                </Button>
+                </CtaPill>
               </form>
 
               <div className="my-5 flex items-center gap-3">
@@ -115,15 +115,16 @@ function LoginPage() {
                 <div className="h-px flex-1 bg-border" />
               </div>
 
-              <Button
+              <CtaPill
                 type="button"
                 variant="outline"
                 onClick={onGoogle}
                 disabled={loading}
                 className="w-full"
+                leftIcon={<GoogleIcon />}
               >
-                <GoogleIcon /> Fortsätt med Google
-              </Button>
+                Fortsätt med Google
+              </CtaPill>
 
               <p className="text-xs text-muted-foreground mt-6 text-center">
                 Genom att fortsätta godkänner du våra villkor.

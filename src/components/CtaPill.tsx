@@ -3,7 +3,7 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "ghost";
+type Variant = "primary" | "outline" | "ghost";
 type Size = "default" | "sm" | "lg";
 
 const sizes: Record<Size, { pad: string; text: string; circle: string; icon: string; gap: string }> = {
@@ -17,12 +17,14 @@ type Props = {
   variant?: Variant;
   size?: Size;
   className?: string;
+  leftIcon?: React.ReactNode;
 } & (
   | ({ to: LinkProps["to"] } & Omit<LinkProps, "to" | "children" | "className">)
   | { href: string; to?: never }
+  | { onClick?: () => void; type?: "button" | "submit"; disabled?: boolean; to?: never; href?: never }
 );
 
-export function CtaPill({ children, variant = "primary", size = "default", className, ...rest }: Props) {
+export function CtaPill({ children, variant = "primary", size = "default", className, leftIcon, ...rest }: Props) {
   const s = sizes[size];
 
   if (variant === "ghost") {
@@ -37,21 +39,32 @@ export function CtaPill({ children, variant = "primary", size = "default", class
     if ("href" in rest && rest.href) {
       return <a href={rest.href} className="inline-flex">{content}</a>;
     }
+    if ("type" in rest || ("onClick" in rest && rest.onClick)) {
+      return <button type={rest.type || "button"} onClick={rest.onClick} disabled={rest.disabled} className="inline-flex">{content}</button>;
+    }
     return <Link {...(rest as LinkProps)}>{content}</Link>;
   }
 
+  const isOutline = variant === "outline";
   const inner = (
     <span
       className={cn(
-        "group inline-flex items-center rounded-full bg-primary text-primary-foreground font-semibold shadow-sm hover:bg-primary/90 transition-colors",
+        "group inline-flex items-center rounded-full font-semibold shadow-sm transition-colors",
+        isOutline
+          ? "bg-transparent text-foreground border-2 border-border hover:bg-muted hover:border-muted-foreground/30"
+          : "bg-primary text-primary-foreground hover:bg-primary/90",
         s.pad,
         s.text,
         s.gap,
         className,
       )}
     >
-      <span className={cn("inline-flex items-center justify-center rounded-full bg-primary-foreground/15 group-hover:bg-primary-foreground/25 transition-colors", s.circle)}>
-        <ArrowRight className={s.icon} />
+      <span className={cn(
+        "inline-flex items-center justify-center rounded-full transition-colors",
+        isOutline ? "bg-muted text-foreground group-hover:bg-muted-foreground/20" : "bg-primary-foreground/15 group-hover:bg-primary-foreground/25",
+        s.circle,
+      )}>
+        {leftIcon ?? <ArrowRight className={s.icon} />}
       </span>
       <span>{children}</span>
     </span>
@@ -59,6 +72,13 @@ export function CtaPill({ children, variant = "primary", size = "default", class
 
   if ("href" in rest && rest.href) {
     return <a href={rest.href} className="inline-flex">{inner}</a>;
+  }
+  if ("type" in rest || ("onClick" in rest && rest.onClick)) {
+    return (
+      <button type={rest.type || "button"} onClick={rest.onClick} disabled={rest.disabled} className="inline-flex">
+        {inner}
+      </button>
+    );
   }
   return <Link {...(rest as LinkProps)}>{inner}</Link>;
 }
