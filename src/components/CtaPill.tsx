@@ -1,0 +1,64 @@
+import * as React from "react";
+import { Link, type LinkProps } from "@tanstack/react-router";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+type Variant = "primary" | "ghost";
+type Size = "default" | "sm" | "lg";
+
+const sizes: Record<Size, { pad: string; text: string; circle: string; icon: string; gap: string }> = {
+  sm: { pad: "pl-1.5 pr-5 py-1.5", text: "text-sm", circle: "h-7 w-7", icon: "h-3.5 w-3.5", gap: "gap-2.5" },
+  default: { pad: "pl-2 pr-6 py-2", text: "text-base", circle: "h-9 w-9", icon: "h-4 w-4", gap: "gap-3" },
+  lg: { pad: "pl-2.5 pr-8 py-2.5", text: "text-lg", circle: "h-11 w-11", icon: "h-5 w-5", gap: "gap-4" },
+};
+
+type Props = {
+  children: React.ReactNode;
+  variant?: Variant;
+  size?: Size;
+  className?: string;
+} & (
+  | ({ to: LinkProps["to"] } & Omit<LinkProps, "to" | "children" | "className">)
+  | { href: string; to?: never }
+);
+
+export function CtaPill({ children, variant = "primary", size = "default", className, ...rest }: Props) {
+  const s = sizes[size];
+
+  if (variant === "ghost") {
+    const content = (
+      <span className={cn("inline-flex items-center gap-1.5 font-semibold text-foreground/80 hover:text-foreground", s.text, className)}>
+        {children}
+        <span className="inline-flex items-center justify-center h-6 w-6 rounded-md bg-muted text-foreground/70">
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </span>
+      </span>
+    );
+    if ("href" in rest && rest.href) {
+      return <a href={rest.href} className="inline-flex">{content}</a>;
+    }
+    return <Link {...(rest as LinkProps)}>{content}</Link>;
+  }
+
+  const inner = (
+    <span
+      className={cn(
+        "group inline-flex items-center rounded-full bg-primary text-primary-foreground font-semibold shadow-sm hover:bg-primary/90 transition-colors",
+        s.pad,
+        s.text,
+        s.gap,
+        className,
+      )}
+    >
+      <span className={cn("inline-flex items-center justify-center rounded-full bg-primary-foreground/15 group-hover:bg-primary-foreground/25 transition-colors", s.circle)}>
+        <ArrowRight className={s.icon} />
+      </span>
+      <span>{children}</span>
+    </span>
+  );
+
+  if ("href" in rest && rest.href) {
+    return <a href={rest.href} className="inline-flex">{inner}</a>;
+  }
+  return <Link {...(rest as LinkProps)}>{inner}</Link>;
+}

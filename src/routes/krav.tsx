@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ExternalLink, AlertTriangle, ShieldCheck, Clock, FileWarning } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
+import { CtaPill } from "@/components/CtaPill";
 
 export const Route = createFileRoute("/krav")({
   head: () => ({
@@ -104,12 +105,7 @@ function KravPage() {
         </section>
 
         <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-border pt-6">
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-2.5 rounded-md font-semibold hover:bg-primary/90"
-          >
-            Starta ett projekt — 199 kr/mån
-          </Link>
+          <CtaPill to="/login">Starta ett projekt — 199 kr/mån</CtaPill>
           <a
             href="https://www.skatteverket.se/foretag/skatterochavdrag/personalliggare/byggbranschen.4.361dc8c15312eff6fd1f7cd.html"
             target="_blank"

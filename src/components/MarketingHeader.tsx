@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import logo from "@/assets/logo.jpeg";
+import { CtaPill } from "@/components/CtaPill";
 
 export function MarketingHeader({ maxWidth = "max-w-6xl" }: { maxWidth?: string }) {
   return (
@@ -15,12 +16,7 @@ export function MarketingHeader({ maxWidth = "max-w-6xl" }: { maxWidth?: string 
           <Link to="/blogg" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
             Blogg
           </Link>
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-1.5 bg-primary text-primary-foreground px-3 py-1.5 rounded-md font-medium hover:bg-primary/90"
-          >
-            Logga in
-          </Link>
+          <CtaPill to="/login" variant="ghost" size="sm">Logga in</CtaPill>
         </nav>
       </div>
     </header>

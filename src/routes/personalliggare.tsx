@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ShieldCheck, Check } from "lucide-react";
+import { ShieldCheck, Check } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
+import { CtaPill } from "@/components/CtaPill";
 
 export const Route = createFileRoute("/personalliggare")({
   head: () => ({
@@ -79,11 +80,8 @@ function PersonalliggarePage() {
             personalliggare. Ingen app, ingen installation — arbetarna checkar in via QR-kod direkt i mobilen.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Link to="/login" className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90">
-              Starta ett projekt
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <CtaPill to="/login">Starta ett projekt</CtaPill>
             <Link to="/krav" className="text-sm font-medium text-primary hover:underline">
               Se Skatteverkets krav →
             </Link>
@@ -131,10 +129,9 @@ function PersonalliggarePage() {
             <p className="mt-2 text-muted-foreground">
               Skapa ditt första projekt på under fem minuter. Du betalar bara för aktiva projekt.
             </p>
-            <Link to="/login" className="mt-4 inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90">
-              Starta ett projekt
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="mt-4">
+              <CtaPill to="/login">Starta ett projekt</CtaPill>
+            </div>
           </div>
         </article>
       </main>
