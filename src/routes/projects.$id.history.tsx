@@ -62,8 +62,9 @@ function History() {
     <div>
       <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
         <h2 className="text-lg font-semibold">Historik</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-auto" />
+          <Button variant="outline" size="sm" onClick={() => setAdding(true)}><Plus className="h-4 w-4 mr-1.5" />Lägg till</Button>
           <Button variant="outline" size="sm" onClick={() => exportCsv(rows)}><Download className="h-4 w-4 mr-1.5" />CSV</Button>
           <Button variant="outline" size="sm" onClick={() => exportPdf(rows)}><Download className="h-4 w-4 mr-1.5" />PDF</Button>
         </div>
