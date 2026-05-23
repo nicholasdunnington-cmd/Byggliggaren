@@ -659,6 +659,10 @@ export type Database = {
         Args: { _project: string; _user: string }
         Returns: boolean
       }
+      is_project_owner: {
+        Args: { _project: string; _user: string }
+        Returns: boolean
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -675,6 +679,10 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      user_has_project_membership: {
+        Args: { _project: string; _user: string }
+        Returns: boolean
       }
     }
     Enums: {
