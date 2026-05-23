@@ -111,7 +111,7 @@ function AdminProjects() {
                               Inaktivera
                             </Button>
                           ) : (
-                            <CtaPill
+                            <Button
                               size="sm"
                               disabled={busy}
                               onClick={() => {
@@ -120,7 +120,8 @@ function AdminProjects() {
                               }}
                             >
                               Aktivera 1 mån gratis
-                            </CtaPill>
+                            </Button>
+
                           )}
                         </div>
                       </td>
