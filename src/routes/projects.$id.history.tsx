@@ -1,11 +1,11 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { fetchCheckIns } from "@/lib/queries";
+import { fetchCheckIns, fetchEmployees } from "@/lib/queries";
 import { formatDateTime } from "@/lib/presence";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, Pencil, History as HistoryIcon } from "lucide-react";
+import { Download, Pencil, Plus, History as HistoryIcon } from "lucide-react";
 import { exportCsv, exportPdf } from "@/lib/export";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
