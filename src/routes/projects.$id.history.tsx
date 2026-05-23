@@ -1,26 +1,59 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { fetchCheckIns } from "@/lib/queries";
 import { formatDateTime } from "@/lib/presence";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
+import { Download, Pencil, History as HistoryIcon } from "lucide-react";
 import { exportCsv, exportPdf } from "@/lib/export";
+import { supabase } from "@/integrations/supabase/client";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/projects/$id/history")({
   component: History,
 });
 
+type Row = {
+  id: string;
+  ts: string;
+  type: "in" | "out";
+  employee_id: string;
+  employees?: { name: string; role: string | null; companies?: { name: string } | null } | null;
+};
+
+type Audit = {
+  id: string;
+  edited_by: string;
+  old_ts: string;
+  new_ts: string;
+  old_type: string;
+  new_type: string;
+  reason: string;
+  created_at: string;
+};
+
+function toLocalInput(iso: string) {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 function History() {
   const { id } = useParams({ from: "/projects/$id/history" });
+  const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id) });
   const [date, setDate] = useState("");
+  const [editing, setEditing] = useState<Row | null>(null);
 
   const rows = useMemo(() => {
-    const list = data ?? [];
+    const list = (data ?? []) as Row[];
     if (!date) return list;
-    return list.filter((r: any) => r.ts.startsWith(date));
+    return list.filter((r) => r.ts.startsWith(date));
   }, [data, date]);
 
   return (
@@ -40,10 +73,16 @@ function History() {
         <div className="border border-border rounded-md bg-card overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
-              <tr><th className="px-4 py-2.5">Tid</th><th className="px-4 py-2.5">Namn</th><th className="px-4 py-2.5">Företag</th><th className="px-4 py-2.5">Typ</th></tr>
+              <tr>
+                <th className="px-4 py-2.5">Tid</th>
+                <th className="px-4 py-2.5">Namn</th>
+                <th className="px-4 py-2.5">Företag</th>
+                <th className="px-4 py-2.5">Typ</th>
+                <th className="px-4 py-2.5 w-12"></th>
+              </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {rows.map((r: any) => (
+              {rows.map((r) => (
                 <tr key={r.id}>
                   <td className="px-4 py-2.5 font-mono text-xs">{formatDateTime(r.ts)}</td>
                   <td className="px-4 py-2.5">{r.employees?.name}</td>
@@ -53,12 +92,139 @@ function History() {
                       {r.type === "in" ? "IN" : "UT"}
                     </span>
                   </td>
+                  <td className="px-4 py-2.5">
+                    <button
+                      onClick={() => setEditing(r)}
+                      className="text-muted-foreground hover:text-foreground inline-flex items-center"
+                      aria-label="Justera"
+                      title="Justera"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
+
+      {editing && (
+        <EditDialog
+          row={editing}
+          onClose={() => setEditing(null)}
+          onSaved={() => {
+            qc.invalidateQueries({ queryKey: ["checkins", id] });
+            setEditing(null);
+          }}
+        />
+      )}
     </div>
+  );
+}
+
+function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; onSaved: () => void }) {
+  const [ts, setTs] = useState(toLocalInput(row.ts));
+  const [type, setType] = useState<"in" | "out">(row.type);
+  const [reason, setReason] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const { data: audits } = useQuery({
+    queryKey: ["checkin-audits", row.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("check_in_audits" as any)
+        .select("*")
+        .eq("check_in_id", row.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as unknown as Audit[];
+    },
+  });
+
+  async function save() {
+    if (!reason.trim()) {
+      toast.error("Ange en anledning för revisionsspår.");
+      return;
+    }
+    setSaving(true);
+    const newIso = new Date(ts).toISOString();
+    const { error } = await supabase.rpc("edit_check_in" as any, {
+      _check_in_id: row.id,
+      _new_ts: newIso,
+      _new_type: type,
+      _reason: reason.trim(),
+    });
+    setSaving(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Stämpling uppdaterad.");
+    onSaved();
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Justera stämpling</DialogTitle>
+          <DialogDescription>
+            {row.employees?.name ?? "Anställd"} – {row.employees?.companies?.name ?? ""}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="ts">Tidpunkt</Label>
+            <Input id="ts" type="datetime-local" value={ts} onChange={(e) => setTs(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="type">Typ</Label>
+            <Select value={type} onValueChange={(v) => setType(v as "in" | "out")}>
+              <SelectTrigger id="type"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="in">IN</SelectItem>
+                <SelectItem value="out">UT</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="reason">Anledning <span className="text-destructive">*</span></Label>
+            <Textarea
+              id="reason"
+              placeholder="T.ex. glömd utstämpling, fel typ vald, ..."
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={2}
+            />
+          </div>
+
+          {audits && audits.length > 0 && (
+            <div className="border border-border rounded-md p-3 bg-surface">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground uppercase mb-2">
+                <HistoryIcon className="h-3.5 w-3.5" /> Revisionslogg ({audits.length})
+              </div>
+              <ul className="space-y-2 text-xs max-h-40 overflow-y-auto">
+                {audits.map((a) => (
+                  <li key={a.id} className="border-l-2 border-border pl-2">
+                    <div className="font-mono text-[11px] text-muted-foreground">{formatDateTime(a.created_at)}</div>
+                    <div>
+                      {formatDateTime(a.old_ts)} ({a.old_type.toUpperCase()}) → <strong>{formatDateTime(a.new_ts)} ({a.new_type.toUpperCase()})</strong>
+                    </div>
+                    {a.reason && <div className="text-muted-foreground italic">"{a.reason}"</div>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={saving}>Avbryt</Button>
+          <Button onClick={save} disabled={saving}>{saving ? "Sparar..." : "Spara"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
