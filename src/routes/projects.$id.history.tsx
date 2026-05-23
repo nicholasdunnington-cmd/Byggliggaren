@@ -122,6 +122,17 @@ function History() {
           }}
         />
       )}
+
+      {adding && (
+        <AddDialog
+          projectId={id}
+          onClose={() => setAdding(false)}
+          onSaved={() => {
+            qc.invalidateQueries({ queryKey: ["checkins", id] });
+            setAdding(false);
+          }}
+        />
+      )}
     </div>
   );
 }
