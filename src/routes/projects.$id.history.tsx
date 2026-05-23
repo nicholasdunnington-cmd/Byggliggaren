@@ -1,11 +1,11 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { fetchCheckIns } from "@/lib/queries";
+import { fetchCheckIns, fetchEmployees } from "@/lib/queries";
 import { formatDateTime } from "@/lib/presence";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Download, Pencil, History as HistoryIcon } from "lucide-react";
+import { Download, Pencil, Plus, History as HistoryIcon } from "lucide-react";
 import { exportCsv, exportPdf } from "@/lib/export";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
@@ -29,11 +29,12 @@ type Row = {
 type Audit = {
   id: string;
   edited_by: string;
-  old_ts: string;
+  old_ts: string | null;
   new_ts: string;
-  old_type: string;
+  old_type: string | null;
   new_type: string;
   reason: string;
+  action: "edit" | "create";
   created_at: string;
 };
 
@@ -49,6 +50,7 @@ function History() {
   const { data } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id) });
   const [date, setDate] = useState("");
   const [editing, setEditing] = useState<Row | null>(null);
+  const [adding, setAdding] = useState(false);
 
   const rows = useMemo(() => {
     const list = (data ?? []) as Row[];
@@ -60,8 +62,9 @@ function History() {
     <div>
       <div className="flex items-center justify-between mb-4 gap-3 flex-wrap">
         <h2 className="text-lg font-semibold">Historik</h2>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-auto" />
+          <Button variant="outline" size="sm" onClick={() => setAdding(true)}><Plus className="h-4 w-4 mr-1.5" />Lägg till</Button>
           <Button variant="outline" size="sm" onClick={() => exportCsv(rows)}><Download className="h-4 w-4 mr-1.5" />CSV</Button>
           <Button variant="outline" size="sm" onClick={() => exportPdf(rows)}><Download className="h-4 w-4 mr-1.5" />PDF</Button>
         </div>
@@ -116,6 +119,17 @@ function History() {
           onSaved={() => {
             qc.invalidateQueries({ queryKey: ["checkins", id] });
             setEditing(null);
+          }}
+        />
+      )}
+
+      {adding && (
+        <AddDialog
+          projectId={id}
+          onClose={() => setAdding(false)}
+          onSaved={() => {
+            qc.invalidateQueries({ queryKey: ["checkins", id] });
+            setAdding(false);
           }}
         />
       )}
@@ -210,7 +224,9 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
                   <li key={a.id} className="border-l-2 border-border pl-2">
                     <div className="font-mono text-[11px] text-muted-foreground">{formatDateTime(a.created_at)}</div>
                     <div>
-                      {formatDateTime(a.old_ts)} ({a.old_type.toUpperCase()}) → <strong>{formatDateTime(a.new_ts)} ({a.new_type.toUpperCase()})</strong>
+                      {a.old_ts && a.old_type
+                        ? <>{formatDateTime(a.old_ts)} ({a.old_type.toUpperCase()}) → <strong>{formatDateTime(a.new_ts)} ({a.new_type.toUpperCase()})</strong></>
+                        : <><span className="text-muted-foreground">Skapad: </span><strong>{formatDateTime(a.new_ts)} ({a.new_type.toUpperCase()})</strong></>}
                     </div>
                     {a.reason && <div className="text-muted-foreground italic">"{a.reason}"</div>}
                   </li>
@@ -223,6 +239,106 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={saving}>Avbryt</Button>
           <Button onClick={save} disabled={saving}>{saving ? "Sparar..." : "Spara"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+type Employee = { id: string; name: string; companies?: { name: string } | null };
+
+function AddDialog({ projectId, onClose, onSaved }: { projectId: string; onClose: () => void; onSaved: () => void }) {
+  const [ts, setTs] = useState(toLocalInput(new Date().toISOString()));
+  const [type, setType] = useState<"in" | "out">("in");
+  const [reason, setReason] = useState("");
+  const [employeeId, setEmployeeId] = useState<string>("");
+  const [saving, setSaving] = useState(false);
+
+  const { data: employees } = useQuery({
+    queryKey: ["employees", projectId],
+    queryFn: () => fetchEmployees(projectId) as Promise<Employee[]>,
+  });
+
+  async function save() {
+    if (!employeeId) {
+      toast.error("Välj en person.");
+      return;
+    }
+    if (!reason.trim()) {
+      toast.error("Ange en anledning för revisionsspår.");
+      return;
+    }
+    setSaving(true);
+    const iso = new Date(ts).toISOString();
+    const { error } = await supabase.rpc("add_check_in" as any, {
+      _project_id: projectId,
+      _employee_id: employeeId,
+      _ts: iso,
+      _type: type,
+      _reason: reason.trim(),
+    });
+    setSaving(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Stämpling tillagd.");
+    onSaved();
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Lägg till stämpling i efterhand</DialogTitle>
+          <DialogDescription>
+            Endast projektägare/admin. Åtgärden loggas i revisionsspåret.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="emp">Person</Label>
+            <Select value={employeeId} onValueChange={setEmployeeId}>
+              <SelectTrigger id="emp"><SelectValue placeholder="Välj person" /></SelectTrigger>
+              <SelectContent>
+                {(employees ?? []).map((e) => (
+                  <SelectItem key={e.id} value={e.id}>
+                    {e.name}{e.companies?.name ? ` — ${e.companies.name}` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ts2">Tidpunkt</Label>
+            <Input id="ts2" type="datetime-local" value={ts} onChange={(e) => setTs(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="type2">Typ</Label>
+            <Select value={type} onValueChange={(v) => setType(v as "in" | "out")}>
+              <SelectTrigger id="type2"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="in">IN</SelectItem>
+                <SelectItem value="out">UT</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="reason2">Anledning <span className="text-destructive">*</span></Label>
+            <Textarea
+              id="reason2"
+              placeholder="T.ex. glömd stämpling, manuell justering, ..."
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={2}
+            />
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={saving}>Avbryt</Button>
+          <Button onClick={save} disabled={saving}>{saving ? "Sparar..." : "Lägg till"}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
