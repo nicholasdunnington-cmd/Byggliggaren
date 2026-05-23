@@ -16,38 +16,41 @@ export type Database = {
     Tables: {
       check_in_audits: {
         Row: {
+          action: string
           check_in_id: string
           created_at: string
           edited_by: string
           id: string
           new_ts: string
           new_type: string
-          old_ts: string
-          old_type: string
+          old_ts: string | null
+          old_type: string | null
           project_id: string
           reason: string
         }
         Insert: {
+          action?: string
           check_in_id: string
           created_at?: string
           edited_by: string
           id?: string
           new_ts: string
           new_type: string
-          old_ts: string
-          old_type: string
+          old_ts?: string | null
+          old_type?: string | null
           project_id: string
           reason?: string
         }
         Update: {
+          action?: string
           check_in_id?: string
           created_at?: string
           edited_by?: string
           id?: string
           new_ts?: string
           new_type?: string
-          old_ts?: string
-          old_type?: string
+          old_ts?: string | null
+          old_type?: string | null
           project_id?: string
           reason?: string
         }
@@ -542,6 +545,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_check_in: {
+        Args: {
+          _employee_id: string
+          _project_id: string
+          _reason: string
+          _ts: string
+          _type: string
+        }
+        Returns: {
+          employee_id: string
+          id: string
+          project_id: string
+          ts: string
+          type: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "check_ins"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
