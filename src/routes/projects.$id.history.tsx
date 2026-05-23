@@ -50,6 +50,7 @@ function History() {
   const { data } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id) });
   const [date, setDate] = useState("");
   const [editing, setEditing] = useState<Row | null>(null);
+  const [adding, setAdding] = useState(false);
 
   const rows = useMemo(() => {
     const list = (data ?? []) as Row[];
