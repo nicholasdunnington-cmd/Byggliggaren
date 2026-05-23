@@ -6,7 +6,9 @@ const tabs = [
   { to: "/projects/$id/live", label: "På plats", exact: false },
   { to: "/projects/$id/history", label: "Historik", exact: false },
   { to: "/projects/$id/inspection", label: "Inspektion", exact: false },
+  { to: "/projects/$id/access", label: "Behörigheter", exact: false },
 ] as const;
+
 
 export function ProjectTabs({ id }: { id: string }) {
   return (

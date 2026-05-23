@@ -35,6 +35,7 @@ import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print
 import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
 import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
+import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -170,6 +171,11 @@ const ProjectsIdHistoryRoute = ProjectsIdHistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdAccessRoute = ProjectsIdAccessRouteImport.update({
+  id: '/access',
+  path: '/access',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const LovableEmailQueueProcessRoute =
   LovableEmailQueueProcessRouteImport.update({
     id: '/lovable/email/queue/process',
@@ -214,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id': typeof ProjectsIdRouteWithChildren
   '/skv/$id': typeof SkvIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -244,6 +251,7 @@ export interface FileRoutesByTo {
   '/checkin/$token': typeof CheckinTokenRoute
   '/skv/$id': typeof SkvIdRoute
   '/admin': typeof AdminIndexRoute
+  '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -277,6 +285,7 @@ export interface FileRoutesById {
   '/projects/$id': typeof ProjectsIdRouteWithChildren
   '/skv/$id': typeof SkvIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -311,6 +320,7 @@ export interface FileRouteTypes {
     | '/projects/$id'
     | '/skv/$id'
     | '/admin/'
+    | '/projects/$id/access'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
@@ -341,6 +351,7 @@ export interface FileRouteTypes {
     | '/checkin/$token'
     | '/skv/$id'
     | '/admin'
+    | '/projects/$id/access'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
@@ -373,6 +384,7 @@ export interface FileRouteTypes {
     | '/projects/$id'
     | '/skv/$id'
     | '/admin/'
+    | '/projects/$id/access'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
@@ -593,6 +605,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdHistoryRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/access': {
+      id: '/projects/$id/access'
+      path: '/access'
+      fullPath: '/projects/$id/access'
+      preLoaderRoute: typeof ProjectsIdAccessRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/lovable/email/queue/process': {
       id: '/lovable/email/queue/process'
       path: '/lovable/email/queue/process'
@@ -639,6 +658,7 @@ const AdminRouteChildren: AdminRouteChildren = {
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface ProjectsIdRouteChildren {
+  ProjectsIdAccessRoute: typeof ProjectsIdAccessRoute
   ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
   ProjectsIdInspectionRoute: typeof ProjectsIdInspectionRoute
   ProjectsIdLiveRoute: typeof ProjectsIdLiveRoute
@@ -648,6 +668,7 @@ interface ProjectsIdRouteChildren {
 }
 
 const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
+  ProjectsIdAccessRoute: ProjectsIdAccessRoute,
   ProjectsIdHistoryRoute: ProjectsIdHistoryRoute,
   ProjectsIdInspectionRoute: ProjectsIdInspectionRoute,
   ProjectsIdLiveRoute: ProjectsIdLiveRoute,
