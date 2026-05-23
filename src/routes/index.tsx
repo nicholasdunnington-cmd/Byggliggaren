@@ -108,16 +108,18 @@ function Landing() {
               className="mb-2 w-full rounded-lg border border-border object-cover aspect-[16/9]"
               loading="eager"
             />
-            <div className="inline-flex items-center gap-3 pl-3 pr-4 py-2.5 rounded-md bg-background border border-border border-l-4 border-l-[hsl(var(--accent-gold,45_90%_55%))] text-xs md:text-sm font-semibold tracking-[0.12em] uppercase text-foreground mb-4">
-              <Check className="h-4 w-4" strokeWidth={3} />
-              Uppfyller Skatteverkets krav
-            </div>
             <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05]">
-              Skatteverkets krav —{" "}
-              <span className="inline-block bg-primary text-primary-foreground px-3 py-0.5 rounded-md">löst</span>.
+              Skatteverkets krav — <span className="inline-block bg-primary text-primary-foreground px-3 py-1 rounded-md">löst</span>
             </h1>
             <p className="mt-3 md:mt-5 text-base md:text-lg text-muted-foreground leading-snug">
-              Digital personalliggare för byggprojekt. QR-kod på plats, incheckning på fem sekunder.
+              Digital personalliggare för byggprojekt.
+              <br />
+              QR-kod på plats, incheckning på fem sekunder.
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              <Link to="/krav" className="underline hover:text-foreground transition-colors">
+                Vad kräver Skatteverket?
+              </Link>
             </p>
 
             <div className="mt-6 md:mt-8 flex flex-col items-center text-center gap-2">
