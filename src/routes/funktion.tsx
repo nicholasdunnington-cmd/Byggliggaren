@@ -100,7 +100,7 @@ function FunktionPage() {
                       Projekt Vasagatan 12
                     </div>
                     <div className="text-[10px] text-muted-foreground">
-                      Byggherre: Acme AB
+                      Byggherre: Erik Larsson
                     </div>
 
                     <div className="mt-3 rounded-md border border-border p-2">
@@ -116,8 +116,13 @@ function FunktionPage() {
                       <div className="text-[11px] font-medium">19•• •• •• ••••</div>
                     </div>
 
-                    <div className="mt-auto bg-primary text-primary-foreground text-[11px] font-semibold rounded-md py-2 text-center">
-                      Checka in
+                    <div className="mt-auto grid grid-cols-1 gap-1.5">
+                      <div className="bg-success text-success-foreground text-[11px] font-semibold rounded-md py-2 text-center">
+                        Checka in
+                      </div>
+                      <div className="bg-destructive text-destructive-foreground text-[11px] font-semibold rounded-md py-2 text-center">
+                        Checka ut
+                      </div>
                     </div>
                   </div>
                 </div>
