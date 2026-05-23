@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { fetchProject, fetchCheckIns } from "@/lib/queries";
 import { computeLivePresence, formatTime, formatDateTime } from "@/lib/presence";
 import { Button } from "@/components/ui/button";
+import { CtaPill } from "@/components/CtaPill";
 import {
   Dialog,
   DialogContent,
@@ -110,14 +111,14 @@ function Inspection() {
             <FileCode2 className="h-4 w-4 mr-1.5" />
             Exportera XML (SKV)
           </Button>
-          <Button onClick={onShare} disabled={shareLoading}>
-            {shareLoading ? (
-              <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
-            ) : (
-              <Share2 className="h-4 w-4 mr-1.5" />
-            )}
+          <CtaPill
+            onClick={onShare}
+            disabled={shareLoading}
+            size="sm"
+            leftIcon={shareLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Share2 className="h-3.5 w-3.5" />}
+          >
             Dela med Skatteverket
-          </Button>
+          </CtaPill>
         </div>
       </section>
 

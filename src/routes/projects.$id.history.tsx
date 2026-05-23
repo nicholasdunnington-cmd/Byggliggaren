@@ -5,6 +5,7 @@ import { fetchCheckIns, fetchEmployees } from "@/lib/queries";
 import { formatDateTime } from "@/lib/presence";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { CtaPill } from "@/components/CtaPill";
 import { Download, Pencil, Plus, History as HistoryIcon } from "lucide-react";
 import { exportCsv, exportPdf } from "@/lib/export";
 import { supabase } from "@/integrations/supabase/client";
@@ -238,7 +239,7 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={saving}>Avbryt</Button>
-          <Button onClick={save} disabled={saving}>{saving ? "Sparar..." : "Spara"}</Button>
+          <CtaPill onClick={save} disabled={saving} size="sm">{saving ? "Sparar..." : "Spara"}</CtaPill>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -338,7 +339,7 @@ function AddDialog({ projectId, onClose, onSaved }: { projectId: string; onClose
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={saving}>Avbryt</Button>
-          <Button onClick={save} disabled={saving}>{saving ? "Sparar..." : "Lägg till"}</Button>
+          <CtaPill onClick={save} disabled={saving} size="sm">{saving ? "Sparar..." : "Lägg till"}</CtaPill>
         </DialogFooter>
       </DialogContent>
     </Dialog>
