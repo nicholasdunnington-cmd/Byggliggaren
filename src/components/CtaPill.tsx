@@ -39,7 +39,7 @@ export function CtaPill({ children, variant = "primary", size = "default", class
     if ("href" in rest && rest.href) {
       return <a href={rest.href} className="inline-flex">{content}</a>;
     }
-    if ("onClick" in rest && rest.onClick) {
+    if ("type" in rest || ("onClick" in rest && rest.onClick)) {
       return <button type={rest.type || "button"} onClick={rest.onClick} disabled={rest.disabled} className="inline-flex">{content}</button>;
     }
     return <Link {...(rest as LinkProps)}>{content}</Link>;
