@@ -84,7 +84,7 @@ export const CtaPill = React.forwardRef<HTMLElement, Props>(function CtaPill(
   if (!("to" in rest) || !(rest as { to?: unknown }).to) {
     const btnProps = rest as React.ButtonHTMLAttributes<HTMLButtonElement>;
     return (
-      <button ref={ref as React.Ref<HTMLButtonElement>} type={btnProps.type ?? "button"} {...btnProps} className={wrapperCls}>
+      <button ref={ref as React.Ref<HTMLButtonElement>} {...btnProps} type={btnProps.type ?? "button"} className={wrapperCls}>
         {inner}
       </button>
     );
