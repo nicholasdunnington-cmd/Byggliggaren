@@ -17,6 +17,7 @@ type Props = {
   variant?: Variant;
   size?: Size;
   className?: string;
+  leftIcon?: React.ReactNode;
 } & (
   | ({ to: LinkProps["to"] } & Omit<LinkProps, "to" | "children" | "className">)
   | { href: string; to?: never }
