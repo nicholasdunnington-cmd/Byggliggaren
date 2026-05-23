@@ -104,9 +104,9 @@ function LoginPage() {
                     placeholder="namn@foretag.se"
                   />
                 </div>
-                <Button type="submit" disabled={loading} className="w-full">
+                <CtaPill type="submit" disabled={loading} className="w-full">
                   {loading ? "Skickar…" : "Skicka inloggningslänk"}
-                </Button>
+                </CtaPill>
               </form>
 
               <div className="my-5 flex items-center gap-3">
@@ -115,15 +115,16 @@ function LoginPage() {
                 <div className="h-px flex-1 bg-border" />
               </div>
 
-              <Button
+              <CtaPill
                 type="button"
                 variant="outline"
                 onClick={onGoogle}
                 disabled={loading}
                 className="w-full"
+                leftIcon={<GoogleIcon />}
               >
-                <GoogleIcon /> Fortsätt med Google
-              </Button>
+                Fortsätt med Google
+              </CtaPill>
 
               <p className="text-xs text-muted-foreground mt-6 text-center">
                 Genom att fortsätta godkänner du våra villkor.
