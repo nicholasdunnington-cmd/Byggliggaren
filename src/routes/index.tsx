@@ -108,19 +108,16 @@ function Landing() {
               className="mb-2 w-full rounded-lg border border-border object-cover aspect-[16/9]"
               loading="eager"
             />
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-2">
-              <ShieldCheck className="h-3.5 w-3.5" />
+            <div className="inline-flex items-center gap-3 pl-3 pr-4 py-2.5 rounded-md bg-background border border-border border-l-4 border-l-[hsl(var(--accent-gold,45_90%_55%))] text-xs md:text-sm font-semibold tracking-[0.12em] uppercase text-foreground mb-4">
+              <Check className="h-4 w-4" strokeWidth={3} />
               Uppfyller Skatteverkets krav
             </div>
-            <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.05]">
-              Digital personalliggare för byggbranschen.
+            <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05]">
+              Skatteverkets krav —{" "}
+              <span className="inline-block bg-primary text-primary-foreground px-3 py-0.5 rounded-md">löst</span>.
             </h1>
-            <p className="mt-2 md:mt-4 text-base md:text-lg text-muted-foreground leading-snug">
-              Sveriges smidigaste elektroniska personalliggare för mindre byggprojekt. {" "}
-              <Link to="/krav" className="font-medium text-primary hover:underline">
-                Uppfyll Skatteverkets krav
-              </Link>{" "}
-              direkt i mobilen — QR-kod uppsatt på plats och incheckning på fem sekunder.
+            <p className="mt-3 md:mt-5 text-base md:text-lg text-muted-foreground leading-snug">
+              Digital personalliggare för byggprojekt. QR-kod på plats, incheckning på fem sekunder.
             </p>
 
             <div className="mt-6 md:mt-8 flex flex-col items-center text-center gap-2">
