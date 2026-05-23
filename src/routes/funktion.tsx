@@ -128,7 +128,7 @@ function FunktionPage() {
                 </div>
               </div>
               <p className="mt-4 text-xs text-muted-foreground text-center">
-                Öppnas i mobilen direkt via QR-koden — ingen app behövs.
+                Öppnas i mobilen direkt via QR-koden — hantverkare behöver ingen app och stöd finns på 25 olika språk
               </p>
             </div>
           </div>
