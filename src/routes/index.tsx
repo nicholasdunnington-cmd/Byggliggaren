@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ArrowRight, ShieldCheck, Zap, Wallet } from "lucide-react";
+import { Check, ShieldCheck, Zap, Wallet } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
+import { CtaPill } from "@/components/CtaPill";
 import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
 
 export const Route = createFileRoute("/")({
@@ -118,14 +119,8 @@ function Landing() {
               Sveriges smidigaste elektroniska personalliggare för mindre byggprojekt. Uppfyll Skatteverkets krav direkt i mobilen — QR-kod på plats, incheckning på fem sekunder.
             </p>
 
-            <div className="mt-3 md:mt-5 flex flex-wrap items-center gap-3">
-              <Link
-                to="/login"
-                className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90"
-              >
-                Starta ett projekt
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+            <div className="mt-3 md:mt-5 flex flex-wrap items-center gap-4">
+              <CtaPill to="/login" size="default">Starta ett projekt</CtaPill>
               <Link to="/krav" className="text-sm font-medium text-primary hover:underline">
                 Se Skatteverkets krav →
               </Link>

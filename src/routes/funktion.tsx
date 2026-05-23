@@ -1,7 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
+import { CtaPill } from "@/components/CtaPill";
 import funktionSteps from "@/assets/funktion-steps.png";
 import logo from "@/assets/logo.jpeg";
 
@@ -135,13 +135,7 @@ function FunktionPage() {
         </section>
 
         <div className="mt-14 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-md font-semibold hover:bg-primary/90"
-          >
-            Starta ett projekt
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+          <CtaPill to="/login" size="lg">Starta ett projekt</CtaPill>
           <span className="text-sm text-muted-foreground">
             199 kr/månad per projekt · säg upp när du vill
           </span>
