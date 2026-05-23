@@ -3,7 +3,7 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Variant = "primary" | "ghost";
+type Variant = "primary" | "outline" | "ghost";
 type Size = "default" | "sm" | "lg";
 
 const sizes: Record<Size, { pad: string; text: string; circle: string; icon: string; gap: string }> = {
