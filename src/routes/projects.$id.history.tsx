@@ -29,11 +29,12 @@ type Row = {
 type Audit = {
   id: string;
   edited_by: string;
-  old_ts: string;
+  old_ts: string | null;
   new_ts: string;
-  old_type: string;
+  old_type: string | null;
   new_type: string;
   reason: string;
+  action: "edit" | "create";
   created_at: string;
 };
 
