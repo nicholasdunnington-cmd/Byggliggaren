@@ -212,7 +212,9 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
                   <li key={a.id} className="border-l-2 border-border pl-2">
                     <div className="font-mono text-[11px] text-muted-foreground">{formatDateTime(a.created_at)}</div>
                     <div>
-                      {formatDateTime(a.old_ts)} ({a.old_type.toUpperCase()}) → <strong>{formatDateTime(a.new_ts)} ({a.new_type.toUpperCase()})</strong>
+                      {a.old_ts && a.old_type
+                        ? <>{formatDateTime(a.old_ts)} ({a.old_type.toUpperCase()}) → <strong>{formatDateTime(a.new_ts)} ({a.new_type.toUpperCase()})</strong></>
+                        : <><span className="text-muted-foreground">Skapad: </span><strong>{formatDateTime(a.new_ts)} ({a.new_type.toUpperCase()})</strong></>}
                     </div>
                     {a.reason && <div className="text-muted-foreground italic">"{a.reason}"</div>}
                   </li>
