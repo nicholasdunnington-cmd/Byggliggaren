@@ -116,19 +116,19 @@ function Landing() {
               Digital personalliggare för byggbranschen.
             </h1>
             <p className="mt-2 md:mt-4 text-base md:text-lg text-muted-foreground leading-snug">
-              Sveriges smidigaste elektroniska personalliggare för mindre byggprojekt. Uppfyll Skatteverkets krav direkt i mobilen — QR-kod på plats, incheckning på fem sekunder.
+              Sveriges smidigaste elektroniska personalliggare för mindre byggprojekt. {" "}
+              <Link to="/krav" className="font-medium text-primary hover:underline">
+                Uppfyll Skatteverkets krav
+              </Link>{" "}
+              direkt i mobilen — QR-kod uppsatt på plats och incheckning på fem sekunder.
             </p>
 
-            <div className="mt-3 md:mt-5 flex flex-wrap items-center gap-4">
+            <div className="mt-6 md:mt-8 flex flex-col items-center text-center gap-2">
               <CtaPill to="/login" size="default">Starta ett projekt</CtaPill>
-              <Link to="/krav" className="text-sm font-medium text-primary hover:underline">
-                Se Skatteverkets krav →
-              </Link>
+              <p className="text-sm text-muted-foreground">
+                199 kr/månad per projekt · säg upp när du vill
+              </p>
             </div>
-
-            <p className="mt-1 md:mt-2 text-sm text-muted-foreground">
-              <span className="font-semibold text-foreground">199 kr/månad per projekt.</span> Säg upp när du vill.
-            </p>
 
           </div>
 
