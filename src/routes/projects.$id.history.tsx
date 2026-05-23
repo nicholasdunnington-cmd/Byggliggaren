@@ -244,3 +244,103 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
     </Dialog>
   );
 }
+
+type Employee = { id: string; name: string; companies?: { name: string } | null };
+
+function AddDialog({ projectId, onClose, onSaved }: { projectId: string; onClose: () => void; onSaved: () => void }) {
+  const [ts, setTs] = useState(toLocalInput(new Date().toISOString()));
+  const [type, setType] = useState<"in" | "out">("in");
+  const [reason, setReason] = useState("");
+  const [employeeId, setEmployeeId] = useState<string>("");
+  const [saving, setSaving] = useState(false);
+
+  const { data: employees } = useQuery({
+    queryKey: ["employees", projectId],
+    queryFn: () => fetchEmployees(projectId) as Promise<Employee[]>,
+  });
+
+  async function save() {
+    if (!employeeId) {
+      toast.error("Välj en person.");
+      return;
+    }
+    if (!reason.trim()) {
+      toast.error("Ange en anledning för revisionsspår.");
+      return;
+    }
+    setSaving(true);
+    const iso = new Date(ts).toISOString();
+    const { error } = await supabase.rpc("add_check_in" as any, {
+      _project_id: projectId,
+      _employee_id: employeeId,
+      _ts: iso,
+      _type: type,
+      _reason: reason.trim(),
+    });
+    setSaving(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Stämpling tillagd.");
+    onSaved();
+  }
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Lägg till stämpling i efterhand</DialogTitle>
+          <DialogDescription>
+            Endast projektägare/admin. Åtgärden loggas i revisionsspåret.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="emp">Person</Label>
+            <Select value={employeeId} onValueChange={setEmployeeId}>
+              <SelectTrigger id="emp"><SelectValue placeholder="Välj person" /></SelectTrigger>
+              <SelectContent>
+                {(employees ?? []).map((e) => (
+                  <SelectItem key={e.id} value={e.id}>
+                    {e.name}{e.companies?.name ? ` — ${e.companies.name}` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="ts2">Tidpunkt</Label>
+            <Input id="ts2" type="datetime-local" value={ts} onChange={(e) => setTs(e.target.value)} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="type2">Typ</Label>
+            <Select value={type} onValueChange={(v) => setType(v as "in" | "out")}>
+              <SelectTrigger id="type2"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="in">IN</SelectItem>
+                <SelectItem value="out">UT</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="reason2">Anledning <span className="text-destructive">*</span></Label>
+            <Textarea
+              id="reason2"
+              placeholder="T.ex. glömd stämpling, manuell justering, ..."
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={2}
+            />
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={saving}>Avbryt</Button>
+          <Button onClick={save} disabled={saving}>{saving ? "Sparar..." : "Lägg till"}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
