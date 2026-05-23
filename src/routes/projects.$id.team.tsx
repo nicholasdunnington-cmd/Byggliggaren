@@ -4,6 +4,7 @@ import { useState } from "react";
 import { fetchCompanies, fetchEmployees } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
@@ -143,7 +144,7 @@ function Team() {
                 <div className="space-y-1.5"><Label>Kontaktperson</Label><Input name="contact_person" /></div>
                 <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" /></div>
                 <a href="https://id06.se/vara-tjanster/foretagskoll/" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>
-                <DialogFooter><Button type="submit">Spara</Button></DialogFooter>
+                <DialogFooter><CtaPill type="submit" size="sm">Spara</CtaPill></DialogFooter>
               </form>
             </DialogContent>
           </Dialog>
@@ -193,7 +194,7 @@ function Team() {
           </h2>
           <Dialog open={personOpen} onOpenChange={setPersonOpen}>
             <DialogTrigger asChild>
-              <Button size="sm" disabled={!companies?.length}><Plus className="h-4 w-4 mr-1.5" />Lägg till person</Button>
+              <CtaPill size="sm" disabled={!companies?.length} leftIcon={<Plus className="h-3.5 w-3.5" />}>Lägg till person</CtaPill>
             </DialogTrigger>
             <DialogContent>
               <DialogHeader><DialogTitle>Ny person</DialogTitle></DialogHeader>
@@ -212,7 +213,7 @@ function Team() {
                 <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" /></div>
                 <div className="space-y-1.5"><Label>Roll</Label><Input name="role" placeholder="t.ex. Snickare" /></div>
                 <a href="https://ccv.id06.se/card" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>
-                <DialogFooter><Button type="submit">Spara</Button></DialogFooter>
+                <DialogFooter><CtaPill type="submit" size="sm">Spara</CtaPill></DialogFooter>
               </form>
             </DialogContent>
           </Dialog>
@@ -265,7 +266,7 @@ function Team() {
               <div className="space-y-1.5"><Label>Org.nummer</Label><Input name="org_nr" defaultValue={editCompany.org_nr ?? ""} /></div>
               <div className="space-y-1.5"><Label>Kontaktperson</Label><Input name="contact_person" defaultValue={editCompany.contact_person ?? ""} /></div>
               <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" defaultValue={editCompany.phone ?? ""} /></div>
-              <DialogFooter><Button type="submit">Spara</Button></DialogFooter>
+              <DialogFooter><CtaPill type="submit" size="sm">Spara</CtaPill></DialogFooter>
             </form>
           )}
         </DialogContent>
@@ -315,7 +316,7 @@ function EditPersonForm({
       <div className="space-y-1.5"><Label>Personnummer</Label><Input name="personal_number" defaultValue={employee.personal_number ?? ""} /></div>
       <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" defaultValue={employee.phone ?? ""} /></div>
       <div className="space-y-1.5"><Label>Roll</Label><Input name="role" defaultValue={employee.role ?? ""} /></div>
-      <DialogFooter><Button type="submit">Spara</Button></DialogFooter>
+      <DialogFooter><CtaPill type="submit" size="sm">Spara</CtaPill></DialogFooter>
     </form>
   );
 }

@@ -5,6 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { fetchProject } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
@@ -91,7 +92,7 @@ function Dashboard() {
                 <Field name="end_date" label="Slutdatum" type="date" defaultValue={project.end_date ?? ""} />
               </div>
               <DialogFooter className="pt-2">
-                <Button type="submit">Spara</Button>
+                <CtaPill type="submit" size="sm">Spara</CtaPill>
               </DialogFooter>
             </form>
           </DialogContent>

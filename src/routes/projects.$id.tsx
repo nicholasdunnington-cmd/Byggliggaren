@@ -6,6 +6,7 @@ import { ProjectTabs } from "@/components/ProjectTabs";
 import { fetchProject, fetchProjects } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
+import { CtaPill } from "@/components/CtaPill";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
@@ -226,7 +227,7 @@ function ProjectLayout() {
               Incheckning via QR är pausad tills projektet är aktivt. Säg upp när du vill.
             </p>
           </div>
-          <Button onClick={() => setCheckoutOpen(true)}>Aktivera projekt</Button>
+          <CtaPill onClick={() => setCheckoutOpen(true)} size="sm">Aktivera projekt</CtaPill>
         </div>
       )}
 

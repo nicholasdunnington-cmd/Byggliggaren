@@ -20,16 +20,19 @@ type Props = {
   leftIcon?: React.ReactNode;
 } & (
   | ({ to: LinkProps["to"] } & Omit<LinkProps, "to" | "children" | "className">)
-  | { href: string; to?: never }
-  | { onClick?: () => void; type?: "button" | "submit"; disabled?: boolean; to?: never; href?: never }
+  | ({ href: string; to?: never } & React.AnchorHTMLAttributes<HTMLAnchorElement>)
+  | ({ to?: never; href?: never } & React.ButtonHTMLAttributes<HTMLButtonElement>)
 );
 
-export function CtaPill({ children, variant = "primary", size = "default", className, leftIcon, ...rest }: Props) {
+export const CtaPill = React.forwardRef<HTMLElement, Props>(function CtaPill(
+  { children, variant = "primary", size = "default", className, leftIcon, ...rest },
+  ref,
+) {
   const s = sizes[size];
 
   if (variant === "ghost") {
     const content = (
-      <span className={cn("inline-flex items-center gap-1.5 font-semibold text-foreground/80 hover:text-foreground", s.text, className)}>
+      <span className={cn("inline-flex items-center gap-1.5 font-semibold text-foreground/80 hover:text-foreground", s.text)}>
         {children}
         <span className="inline-flex items-center justify-center h-6 w-6 rounded-md bg-muted text-foreground/70">
           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -37,12 +40,16 @@ export function CtaPill({ children, variant = "primary", size = "default", class
       </span>
     );
     if ("href" in rest && rest.href) {
-      return <a href={rest.href} className="inline-flex">{content}</a>;
+      return <a ref={ref as React.Ref<HTMLAnchorElement>} {...(rest as React.AnchorHTMLAttributes<HTMLAnchorElement>)} className={cn("inline-flex", className)}>{content}</a>;
     }
-    if ("type" in rest || ("onClick" in rest && rest.onClick)) {
-      return <button type={rest.type || "button"} onClick={rest.onClick} disabled={rest.disabled} className="inline-flex">{content}</button>;
+    if (!("to" in rest) || !(rest as { to?: unknown }).to) {
+      return (
+        <button ref={ref as React.Ref<HTMLButtonElement>} type="button" {...(rest as React.ButtonHTMLAttributes<HTMLButtonElement>)} className={cn("inline-flex", className)}>
+          {content}
+        </button>
+      );
     }
-    return <Link {...(rest as LinkProps)}>{content}</Link>;
+    return <Link ref={ref as React.Ref<HTMLAnchorElement>} {...(rest as LinkProps)} className={cn("inline-flex", className)}>{content}</Link>;
   }
 
   const isOutline = variant === "outline";
@@ -56,7 +63,6 @@ export function CtaPill({ children, variant = "primary", size = "default", class
         s.pad,
         s.text,
         s.gap,
-        className,
       )}
     >
       <span className={cn(
@@ -70,15 +76,18 @@ export function CtaPill({ children, variant = "primary", size = "default", class
     </span>
   );
 
+  const wrapperCls = cn("inline-flex disabled:opacity-50 disabled:pointer-events-none", className);
+
   if ("href" in rest && rest.href) {
-    return <a href={rest.href} className="inline-flex">{inner}</a>;
+    return <a ref={ref as React.Ref<HTMLAnchorElement>} {...(rest as React.AnchorHTMLAttributes<HTMLAnchorElement>)} className={wrapperCls}>{inner}</a>;
   }
-  if ("type" in rest || ("onClick" in rest && rest.onClick)) {
+  if (!("to" in rest) || !(rest as { to?: unknown }).to) {
+    const btnProps = rest as React.ButtonHTMLAttributes<HTMLButtonElement>;
     return (
-      <button type={rest.type || "button"} onClick={rest.onClick} disabled={rest.disabled} className="inline-flex">
+      <button ref={ref as React.Ref<HTMLButtonElement>} {...btnProps} type={btnProps.type ?? "button"} className={wrapperCls}>
         {inner}
       </button>
     );
   }
-  return <Link {...(rest as LinkProps)}>{inner}</Link>;
-}
+  return <Link ref={ref as React.Ref<HTMLAnchorElement>} {...(rest as LinkProps)} className={wrapperCls}>{inner}</Link>;
+});

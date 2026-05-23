@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { adminListProjects, adminSetProjectActive } from "@/lib/admin.functions";
 import { CheckCircle2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CtaPill } from "@/components/CtaPill";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/")({
@@ -110,7 +111,7 @@ function AdminProjects() {
                               Inaktivera
                             </Button>
                           ) : (
-                            <Button
+                            <CtaPill
                               size="sm"
                               disabled={busy}
                               onClick={() => {
@@ -119,7 +120,7 @@ function AdminProjects() {
                               }}
                             >
                               Aktivera 1 mån gratis
-                            </Button>
+                            </CtaPill>
                           )}
                         </div>
                       </td>

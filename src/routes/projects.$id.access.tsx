@@ -4,6 +4,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchProject } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
+import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ShieldCheck, Trash2, UserPlus, Mail, Check, Clock } from "lucide-react";
@@ -105,10 +106,9 @@ function Access() {
                 required
               />
             </div>
-            <Button type="submit" disabled={submitting}>
-              <UserPlus className="h-4 w-4 mr-1.5" />
+            <CtaPill type="submit" disabled={submitting} size="sm" leftIcon={<UserPlus className="h-3.5 w-3.5" />}>
               {submitting ? "Bjuder in…" : "Bjud in"}
-            </Button>
+            </CtaPill>
           </form>
         ) : (
           <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-4 mb-6">
