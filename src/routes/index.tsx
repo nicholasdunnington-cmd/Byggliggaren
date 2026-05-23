@@ -112,11 +112,11 @@ function Landing() {
               Skatteverkets krav — <span className="inline-block bg-primary text-primary-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">löst</span>
             </h1>
             <p className="mt-3 md:mt-5 text-base md:text-lg text-muted-foreground leading-snug">
-              Sätt upp en QR-kod på arbetsplatsen.
+              En QR-kod på arbetsplatsen räcker.
               <br />
-              Hantverkare checkar in och ut på under 5 sekunder — på 25+ språk.
+              Hantverkare checkar in och ut på under fem sekunder, oavsett vilket av våra 25+ språk de föredrar.
               <br />
-              Redo för Skatteverket när det behövs.
+              All data är strukturerad och exportklar – precis som Skatteverket vill ha det.
             </p>
             <p className="mt-4 md:mt-5 text-sm text-muted-foreground">
               <Link to="/krav" className="underline hover:text-foreground transition-colors">
