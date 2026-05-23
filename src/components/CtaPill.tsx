@@ -24,7 +24,7 @@ type Props = {
   | { onClick: () => void; type?: "button" | "submit"; disabled?: boolean; to?: never; href?: never }
 );
 
-export function CtaPill({ children, variant = "primary", size = "default", className, ...rest }: Props) {
+export function CtaPill({ children, variant = "primary", size = "default", className, leftIcon, ...rest }: Props) {
   const s = sizes[size];
 
   if (variant === "ghost") {
@@ -45,18 +45,26 @@ export function CtaPill({ children, variant = "primary", size = "default", class
     return <Link {...(rest as LinkProps)}>{content}</Link>;
   }
 
+  const isOutline = variant === "outline";
   const inner = (
     <span
       className={cn(
-        "group inline-flex items-center rounded-full bg-primary text-primary-foreground font-semibold shadow-sm hover:bg-primary/90 transition-colors",
+        "group inline-flex items-center rounded-full font-semibold shadow-sm transition-colors",
+        isOutline
+          ? "bg-transparent text-foreground border-2 border-border hover:bg-muted hover:border-muted-foreground/30"
+          : "bg-primary text-primary-foreground hover:bg-primary/90",
         s.pad,
         s.text,
         s.gap,
         className,
       )}
     >
-      <span className={cn("inline-flex items-center justify-center rounded-full bg-primary-foreground/15 group-hover:bg-primary-foreground/25 transition-colors", s.circle)}>
-        <ArrowRight className={s.icon} />
+      <span className={cn(
+        "inline-flex items-center justify-center rounded-full transition-colors",
+        isOutline ? "bg-muted text-foreground group-hover:bg-muted-foreground/20" : "bg-primary-foreground/15 group-hover:bg-primary-foreground/25",
+        s.circle,
+      )}>
+        {leftIcon ?? <ArrowRight className={s.icon} />}
       </span>
       <span>{children}</span>
     </span>
