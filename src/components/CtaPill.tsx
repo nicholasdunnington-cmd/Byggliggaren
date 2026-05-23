@@ -21,7 +21,7 @@ type Props = {
 } & (
   | ({ to: LinkProps["to"] } & Omit<LinkProps, "to" | "children" | "className">)
   | { href: string; to?: never }
-  | { onClick: () => void; type?: "button" | "submit"; disabled?: boolean; to?: never; href?: never }
+  | { onClick?: () => void; type?: "button" | "submit"; disabled?: boolean; to?: never; href?: never }
 );
 
 export function CtaPill({ children, variant = "primary", size = "default", className, leftIcon, ...rest }: Props) {
