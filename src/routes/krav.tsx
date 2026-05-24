@@ -104,6 +104,49 @@ function KravPage() {
           </Card>
         </section>
 
+        <section className="mt-10 space-y-6">
+          <div>
+            <h2 className="text-xl font-semibold">Lagkrav 2016 – elektronisk personalliggare i byggbranschen</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Sedan 1 januari 2016 är det lagkrav på elektronisk personalliggare i byggbranschen. Reglerna
+              infördes för att motverka svartarbete och ge Skatteverket möjlighet att göra kontrollbesök
+              direkt på byggarbetsplatsen. Pappersliggare är inte tillåten — liggaren måste vara digital
+              och tillgänglig vid kontroll.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-xl font-semibold">Fyra prisbasbelopp – när blir det krav?</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Kravet på elektronisk personalliggare gäller på byggarbetsplatser där den totala byggkostnaden
+              överstiger fyra prisbasbelopp (cirka 234 000 kr 2025). Det räcker alltså med ett ganska litet
+              byggprojekt för att lagkravet ska gälla — och byggherren ska anmäla arbetsplatsen till
+              Skatteverket innan arbetet börjar.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-xl font-semibold">Kontrollbesök, kontrollavgift och böter</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Skatteverket gör oannonserade kontrollbesök på byggarbetsplatser. Saknas en korrekt förd
+              elektronisk personalliggare tas en kontrollavgift ut på <span className="font-medium text-foreground">12 500 kr</span> per
+              kontroll, plus <span className="font-medium text-foreground">2 500 kr</span> per oregistrerad person
+              på plats. Vid upprepade brister kan ytterligare böter och kontrollavgifter för personalliggare
+              i bygg tas ut — både mot byggherre och entreprenör vid samma kontroll.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-xl font-semibold">Lagring – hur länge ska personalliggaren sparas?</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Personalliggaren ska finnas tillgänglig under hela byggprojektet och sparas i två år efter
+              avslutad byggverksamhet. Byggliggaren lagrar din personalliggare säkert i molnet i flera år
+              utan extra kostnad — så att du alltid kan visa upp historiken vid en kontroll.
+            </p>
+          </div>
+        </section>
+
+
         <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-border pt-6">
           <CtaPill to="/login">Starta ett projekt — 199 kr/mån</CtaPill>
           <a

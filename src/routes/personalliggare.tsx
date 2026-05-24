@@ -111,18 +111,42 @@ function PersonalliggarePage() {
             <Row text="Saknas liggaren tas kontrollavgift ut – 12 500 kr per kontroll" />
           </ul>
 
+          <h2 className="text-2xl font-semibold mt-10">Roller och ansvar – byggherre, huvudentreprenör och underentreprenör</h2>
+          <p className="mt-3 text-muted-foreground">
+            Ansvaret för personalliggaren är delat. <span className="text-foreground font-medium">Byggherren</span> är
+            juridiskt ansvarig för att en elektronisk personalliggare finns på byggarbetsplatsen och ska anmäla
+            byggarbetsplatsen till Skatteverket. <span className="text-foreground font-medium">Huvudentreprenören</span> eller
+            <span className="text-foreground font-medium"> totalentreprenören</span> ansvarar oftast för det praktiska — att
+            sätta upp QR-koden, hålla koll på närvaron och se till att alla underentreprenörer registrerar sin
+            personal. Varje <span className="text-foreground font-medium">underentreprenör</span> ansvarar i sin tur för
+            att deras egna anställda checkar in och ut korrekt.
+          </p>
+
+          <h2 className="text-2xl font-semibold mt-10">Personalliggare utan ID06 – vad är skillnaden?</h2>
+          <p className="mt-3 text-muted-foreground">
+            Många tror att ID06 är ett krav för en godkänd personalliggare, men Skatteverket kräver inte ID06 i
+            sig — bara att personalliggaren uppfyller reglerna kring registrering och närvaro. Skillnaden mellan
+            ID06 och en personalliggare som Byggliggaren är att ID06 är ett separat behörighetssystem med kort
+            och kortläsare, medan Byggliggaren är en ren digital personalliggare där incheckning sker via QR-kod
+            i mobilen — utan dyra kort, läsare eller långa abonnemang.
+          </p>
+
           <h2 className="text-2xl font-semibold mt-10">Varför Byggliggaren?</h2>
           <p className="mt-3 text-muted-foreground">
             Byggliggaren är gjord för mindre byggprojekt där andra system är onödigt dyra och komplicerade.
             Du skapar ett projekt, lägger till företag och personer, skriver ut QR-koden — klart på fem minuter.
+            En billig personalliggare för bygg utan bindningstid och utan abonnemang som låser dig — du betalar
+            bara per aktivt projekt.
           </p>
           <ul className="mt-3 space-y-2">
-            <Row text="199 kr per månad och aktivt projekt" />
+            <Row text="199 kr per månad och aktivt projekt — ingen bindningstid" />
             <Row text="Obegränsat antal personer och företag" />
             <Row text="QR-incheckning utan app — fungerar på alla mobiler" />
+            <Row text="Stöd för utländska arbetare på 25+ språk" />
             <Row text="Live-vy över vilka som är på plats just nu" />
-            <Row text="Export till CSV och PDF vid Skatteverkets inspektion" />
+            <Row text="Export till CSV, Excel, PDF och XML vid Skatteverkets inspektion" />
           </ul>
+
 
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
             <h2 className="text-xl font-semibold">Kom igång med digital personalliggare</h2>

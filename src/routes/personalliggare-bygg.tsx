@@ -118,12 +118,31 @@ function PersonalliggareByggPage() {
             <li><span className="text-foreground font-medium">Visa upp vid kontroll</span> — live-vy och export till Skatteverket.</li>
           </ol>
 
-          <h2 className="text-2xl font-semibold mt-10">Pris för personalliggare bygg</h2>
+          <h2 className="text-2xl font-semibold mt-10">Stämpla in och ut på byggarbetsplatsen</h2>
+          <p className="mt-3 text-muted-foreground">
+            I Byggliggaren stämplar hantverkare in och ut på byggarbetsplatsen genom att skanna QR-koden och
+            välja sitt namn — färdigt på under fem sekunder. Du kan även använda GPS-incheckning och
+            geo-fencing så att en person bara kan checka in när hen faktiskt är på plats. Systemet fungerar
+            även för utländska arbetare med stöd för 25+ språk i incheckningsflödet.
+          </p>
+
+          <h2 className="text-2xl font-semibold mt-10">Export och kontroll – XML, Excel och PDF</h2>
+          <p className="mt-3 text-muted-foreground">
+            All data lagras strukturerat och kan exporteras direkt till Skatteverket. Du kan exportera
+            personalliggaren som XML enligt Skatteverkets format, som Excel/CSV för bokföring, eller som
+            PDF för utskrift vid kontrollbesök. Personalliggaren lagras säkert i molnet och sparas i flera
+            år efter projektets slut — utan att du behöver tänka på backuper.
+          </p>
+
+          <h2 className="text-2xl font-semibold mt-10">Pris – billig personalliggare bygg utan bindningstid</h2>
           <p className="mt-3 text-muted-foreground">
             <span className="font-semibold text-foreground">199 kr per månad och aktivt projekt.</span> Inga
-            startavgifter, ingen bindningstid. Obegränsat antal personer och företag per projekt. Du betalar
-            bara för byggprojekt som faktiskt pågår.
+            startavgifter, ingen bindningstid och inget årsabonnemang. Obegränsat antal personer och företag
+            per projekt. Letar du efter en gratis personalliggare-app eller en personalliggare utan
+            abonnemang och kort som ID06? Byggliggaren är det billigaste sättet att komma igång med en
+            elektronisk personalliggare snabbt — du betalar bara för byggprojekt som faktiskt pågår.
           </p>
+
 
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
             <h2 className="text-xl font-semibold">Kom igång med personalliggare bygg</h2>
