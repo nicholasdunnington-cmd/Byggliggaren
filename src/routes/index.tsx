@@ -18,8 +18,9 @@ export const Route = createFileRoute("/")({
       {
         name: "keywords",
         content:
-          "digital personalliggare, personalliggare bygg, elektronisk personalliggare, byggpersonalliggare, personalliggare skatteverket, digital byggliggare, personalliggare byggarbetsplats, personalliggare entreprenad, personalliggare app, personalliggare online, id06 personalliggare, närvaroregistrering bygg, personalliggare för byggföretag, molnbaserad personalliggare, personalliggare i mobilen",
+          "personalliggare bygg, personalliggare byggbranschen, elektronisk personalliggare, digital personalliggare, personalliggare app, byggarbetsplats personalliggare, lagkrav personalliggare, byggherre personalliggare, totalentreprenör personalliggare, underentreprenör personalliggare, huvudentreprenör personalliggare, stämpla in ut byggarbetsplats, checka in byggarbetsplats, registrera arbetsplats skatteverket, exportera personalliggare XML, exportera personalliggare Excel, skatteverket kontrollbesök byggarbetsplats, kontrollavgift personalliggare, böter personalliggare bygg, lagkrav 2016 elektronisk personalliggare, fyra prisbasbelopp byggarbetsplats, svartarbete byggbranschen, ID06 personalliggare, personalliggare utan ID06, skillnad ID06 personalliggare, billig personalliggare bygg, gratis personalliggare app, personalliggare utan bindningstid, personalliggare utan abonnemang, kom igång personalliggare snabbt, geo-fencing personalliggare, GPS incheckning byggarbetsplats, lagra personalliggare flera år, utländska arbetare personalliggare",
       },
+
       { property: "og:title", content: "Byggliggaren - Den enkla och smidiga personalliggaren" },
       {
         property: "og:description",
