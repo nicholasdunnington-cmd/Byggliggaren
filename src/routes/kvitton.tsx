@@ -1,8 +1,12 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
-import { Receipt, ExternalLink } from "lucide-react";
+import { Receipt, Download, Loader2 } from "lucide-react";
+import { getReceiptPdf } from "@/utils/receipt-pdf.functions";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/kvitton")({
   head: () => ({ meta: [{ title: "Kvitton – Byggliggaren" }] }),
@@ -28,6 +32,31 @@ function fmt(amount: number, currency: string) {
 
 function ReceiptsPage() {
   const { data: receipts, isLoading } = useQuery({ queryKey: ["receipts"], queryFn: fetchReceipts });
+  const fetchPdf = useServerFn(getReceiptPdf);
+  const [downloading, setDownloading] = useState<string | null>(null);
+
+  async function download(id: string) {
+    setDownloading(id);
+    try {
+      const { base64, filename } = await fetchPdf({ data: { receiptId: id } });
+      const bin = atob(base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte hämta kvittot");
+    } finally {
+      setDownloading(null);
+    }
+  }
 
   return (
     <AppShell>
@@ -68,18 +97,18 @@ function ReceiptsPage() {
                   </td>
                   <td className="px-4 py-3 font-mono">{fmt(r.amount, r.currency)}</td>
                   <td className="px-4 py-3 text-right">
-                    {r.stripe_hosted_invoice_url ? (
-                      <a
-                        href={r.stripe_hosted_invoice_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-primary hover:underline"
-                      >
-                        Visa <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    ) : (
-                      <span className="text-muted-foreground">—</span>
-                    )}
+                    <button
+                      onClick={() => download(r.id)}
+                      disabled={downloading === r.id}
+                      className="inline-flex items-center gap-1 text-primary hover:underline disabled:opacity-60"
+                    >
+                      {downloading === r.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Download className="h-3.5 w-3.5" />
+                      )}
+                      PDF
+                    </button>
                   </td>
                 </tr>
               ))}
