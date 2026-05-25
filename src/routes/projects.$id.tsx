@@ -238,7 +238,7 @@ function ProjectLayout() {
           </DialogHeader>
           <div className="p-4">
             {checkoutOpen && (
-              <StripeEmbeddedCheckoutForm priceId="project_monthly_249" projectId={id} />
+              <StripeEmbeddedCheckoutForm priceId="prod_UaBDjDBPenSg8g" projectId={id} />
             )}
           </div>
         </DialogContent>
@@ -251,7 +251,7 @@ function ProjectLayout() {
           </DialogHeader>
           <div className="p-4">
             {checkoutOpen && (
-              <StripeEmbeddedCheckoutForm priceId="project_monthly_249" projectId={id} />
+              <StripeEmbeddedCheckoutForm priceId="prod_UaBDjDBPenSg8g" projectId={id} />
             )}
           </div>
         </DialogContent>
