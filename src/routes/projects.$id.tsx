@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useParams, redirect, useSearch, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ProjectTabs } from "@/components/ProjectTabs";
@@ -38,6 +39,7 @@ function ProjectLayout() {
   const search = useSearch({ from: "/projects/$id" });
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const syncReceiptAfterCheckout = useServerFn(syncProjectReceiptAfterCheckout);
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   const { data: projects } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -53,20 +55,28 @@ function ProjectLayout() {
     setWaitingForActivation(true);
     let attempts = 0;
     const maxAttempts = 20; // 30s @ 1.5s
+    let receiptSynced = false;
+    let projectActivated = false;
     const interval = setInterval(async () => {
       attempts++;
-      await qc.invalidateQueries({ queryKey: ["project", id] });
-      if (attempts <= 3) {
-        try {
-          await syncProjectReceiptAfterCheckout({
-            data: { projectId: id, environment: getStripeEnvironment() },
-          });
+      try {
+        const syncResult = await syncReceiptAfterCheckout({
+          data: { projectId: id, environment: getStripeEnvironment() },
+        });
+        receiptSynced = syncResult?.synced === true;
+        if (receiptSynced) {
           await qc.invalidateQueries({ queryKey: ["receipts"] });
-        } catch {
         }
+      } catch {
       }
-      const fresh = qc.getQueryData<any>(["project", id]);
-      if (fresh?.active) {
+
+      try {
+        const fresh = await qc.fetchQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
+        projectActivated = Boolean(fresh?.active);
+      } catch {
+      }
+
+      if (projectActivated && receiptSynced) {
         clearInterval(interval);
         setWaitingForActivation(false);
         toast.success("Projektet är aktiverat!");
