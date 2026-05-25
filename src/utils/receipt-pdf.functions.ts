@@ -172,7 +172,7 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
     // Footer
     page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 0.5, color: line });
     y -= 16;
-    const footer1 = `${COMPANY_NAME} · Momsregistreringsnummer ${COMPANY_VAT}`;
+    const footer1 = `${COMPANY_NAME} · Org.nr ${COMPANY_ORG} · Momsreg.nr ${COMPANY_VAT}`;
     page.drawText(footer1, { x: margin, y, size: 8, font, color: muted });
     y -= 12;
     page.drawText("Tack för ditt köp!", { x: margin, y, size: 8, font, color: muted });
