@@ -11,7 +11,7 @@ export const Route = createFileRoute("/personalliggare")({
       {
         name: "description",
         content:
-          "Personalliggare online för byggbranschen. Digital personalliggare med QR-incheckning i mobilen — uppfyller Skatteverkets krav. 199 kr/mån per projekt.",
+          "Personalliggare online för byggbranschen. Digital personalliggare med QR-incheckning i mobilen — uppfyller Skatteverkets krav. 249 kr/mån per projekt.",
       },
       { property: "og:title", content: "Personalliggare – digital personalliggare för byggbranschen" },
       {
@@ -139,7 +139,7 @@ function PersonalliggarePage() {
             bara per aktivt projekt.
           </p>
           <ul className="mt-3 space-y-2">
-            <Row text="199 kr per månad och aktivt projekt — ingen bindningstid" />
+            <Row text="249 kr per månad och aktivt projekt — ingen bindningstid" />
             <Row text="Obegränsat antal personer och företag" />
             <Row text="QR-incheckning utan app — fungerar på alla mobiler" />
             <Row text="Stöd för utländska arbetare på 25+ språk" />

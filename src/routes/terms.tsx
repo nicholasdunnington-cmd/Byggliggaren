@@ -48,7 +48,7 @@ function TermsPage() {
 
         <h2 className="mt-8 text-xl font-semibold">Pris och betalning</h2>
         <p className="mt-2 text-muted-foreground">
-          Tjänsten kostar 199 kr per månad och aktivt projekt, exklusive moms.
+          Tjänsten kostar 249 kr per månad och aktivt projekt, exklusive moms.
         </p>
         <p className="mt-2 text-muted-foreground">
           Debitering sker löpande månadsvis. Projekt kan pausas eller avslutas när som helst utan bindningstid. Påbörjad abonnemangsperiod återbetalas normalt inte.

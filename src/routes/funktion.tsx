@@ -137,7 +137,7 @@ function FunktionPage() {
         <div className="mt-14 flex flex-col sm:flex-row items-center justify-center gap-4">
           <CtaPill to="/login" size="lg">Starta ett projekt</CtaPill>
           <span className="text-sm text-muted-foreground">
-            199 kr/månad per projekt · säg upp när du vill
+            249 kr/månad per projekt · säg upp när du vill
           </span>
         </div>
       </main>

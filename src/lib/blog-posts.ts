@@ -48,7 +48,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Personalliggare kostnad utan ID06" },
       {
         type: "p",
-        text: "Den största fördelen med att välja en personalliggare app utan ID06 är priset. Du slipper kortavgifter, läsare och bindningstid. Byggliggaren.com kostar 199 kr per månad och projekt och hjälper små entreprenörer att möta Skatteverkets krav på personalliggare på ett smidigt sätt – utan onödig administration och med ett system som fungerar även för mindre team.",
+        text: "Den största fördelen med att välja en personalliggare app utan ID06 är priset. Du slipper kortavgifter, läsare och bindningstid. Byggliggaren.com kostar 249 kr per månad och projekt och hjälper små entreprenörer att möta Skatteverkets krav på personalliggare på ett smidigt sätt – utan onödig administration och med ett system som fungerar även för mindre team.",
       },
     ],
   },
