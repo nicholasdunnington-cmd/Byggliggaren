@@ -5,6 +5,7 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 const VAT_RATE = 0.25; // 25% moms
 const COMPANY_NAME = "Byggliggaren";
+const COMPANY_ORG = "559573-1869";
 const COMPANY_VAT = "SE559573186901";
 const COMPANY_CONTACT = "support@byggliggaren.com";
 const COMPANY_WEB = "byggliggaren.com";
