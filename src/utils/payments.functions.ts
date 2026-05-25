@@ -177,3 +177,91 @@ export const cancelProjectSubscription = createServerFn({ method: "POST" })
       cancelAt: sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null,
     };
   });
+
+export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { projectId: string; environment: StripeEnv }) => {
+    if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const { data: project, error } = await supabase
+      .from("projects")
+      .select("id, name, stripe_subscription_id")
+      .eq("id", data.projectId)
+      .maybeSingle();
+
+    if (error || !project) {
+      throw new Error("Project not found");
+    }
+
+    if (!project.stripe_subscription_id) {
+      return { synced: false, reason: "missing_subscription" as const };
+    }
+
+    const stripe = createStripeClient(data.environment);
+    const invoiceList = await stripe.invoices.list({
+      subscription: project.stripe_subscription_id,
+      limit: 10,
+    });
+
+    const latestInvoice = invoiceList.data.find((invoice) => {
+      const amountPaid = Number(invoice.amount_paid ?? invoice.total ?? 0);
+      return invoice.status === "paid" || amountPaid > 0;
+    });
+
+    if (latestInvoice?.id) {
+      const line = latestInvoice.lines?.data?.[0];
+      await (supabaseAdmin.from("receipts") as any).upsert(
+        {
+          user_id: userId,
+          project_id: project.id,
+          project_name: project.name ?? "",
+          amount: latestInvoice.amount_paid ?? latestInvoice.total ?? 0,
+          currency: (latestInvoice.currency ?? "sek").toLowerCase(),
+          stripe_invoice_id: latestInvoice.id,
+          stripe_hosted_invoice_url: latestInvoice.hosted_invoice_url ?? null,
+          stripe_pdf_url: latestInvoice.invoice_pdf ?? null,
+          period_start: line?.period?.start ? new Date(line.period.start * 1000).toISOString() : null,
+          period_end: line?.period?.end ? new Date(line.period.end * 1000).toISOString() : null,
+        },
+        { onConflict: "stripe_invoice_id" },
+      );
+
+      return { synced: true, source: "invoice" as const };
+    }
+
+    const { data: existingReceipt } = await supabase
+      .from("receipts")
+      .select("id")
+      .eq("project_id", project.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (existingReceipt?.id) {
+      return { synced: true, source: "existing" as const };
+    }
+
+    const subscription = await stripe.subscriptions.retrieve(project.stripe_subscription_id);
+    const item = subscription.items?.data?.[0];
+    const periodStart = item?.current_period_start ?? (subscription as any).current_period_start;
+    const periodEnd = item?.current_period_end ?? (subscription as any).current_period_end;
+
+    await (supabaseAdmin.from("receipts") as any).upsert(
+      {
+        user_id: userId,
+        project_id: project.id,
+        project_name: project.name ?? "",
+        amount: item?.price?.unit_amount ?? 0,
+        currency: (item?.price?.currency ?? "sek").toLowerCase(),
+        stripe_invoice_id: subscription.id,
+        period_start: periodStart ? new Date(periodStart * 1000).toISOString() : null,
+        period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
+      },
+      { onConflict: "stripe_invoice_id" },
+    );
+
+    return { synced: true, source: "subscription" as const };
+  });
