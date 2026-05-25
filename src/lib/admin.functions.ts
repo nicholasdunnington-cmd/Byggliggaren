@@ -139,7 +139,11 @@ export const adminListSubscriptions = createServerFn({ method: "GET" })
 
 export const adminListReceipts = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((data: { environment: StripeEnv }) => {
+    if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Bad env");
+    return data;
+  })
+  .handler(async ({ context, data }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
 
@@ -173,12 +177,33 @@ export const adminListReceipts = createServerFn({ method: "GET" })
       ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email }]));
     }
 
-    return (receipts ?? []).map((receipt) => ({
-      ...receipt,
-      owner_email: receipt.user_id ? ownersMap[receipt.user_id]?.email ?? null : null,
-      byggherre: receipt.project_id ? projectMap[receipt.project_id]?.byggherre ?? null : null,
-      huvudentreprenor: receipt.project_id ? projectMap[receipt.project_id]?.huvudentreprenor ?? null : null,
-    }));
+    const stripe = createStripeClient(data.environment);
+
+    return await Promise.all(
+      (receipts ?? []).map(async (receipt) => {
+        let stripePdfUrl = receipt.stripe_pdf_url ?? null;
+        let stripeHostedInvoiceUrl = receipt.stripe_hosted_invoice_url ?? null;
+
+        if ((!stripePdfUrl || !stripeHostedInvoiceUrl) && receipt.stripe_invoice_id?.startsWith("in_")) {
+          try {
+            const invoice = await stripe.invoices.retrieve(receipt.stripe_invoice_id);
+            stripePdfUrl = stripePdfUrl ?? invoice.invoice_pdf ?? null;
+            stripeHostedInvoiceUrl = stripeHostedInvoiceUrl ?? invoice.hosted_invoice_url ?? null;
+          } catch {
+            /* ignore missing/old Stripe invoices */
+          }
+        }
+
+        return {
+          ...receipt,
+          stripe_pdf_url: stripePdfUrl,
+          stripe_hosted_invoice_url: stripeHostedInvoiceUrl,
+          owner_email: receipt.user_id ? ownersMap[receipt.user_id]?.email ?? null : null,
+          byggherre: receipt.project_id ? projectMap[receipt.project_id]?.byggherre ?? null : null,
+          huvudentreprenor: receipt.project_id ? projectMap[receipt.project_id]?.huvudentreprenor ?? null : null,
+        };
+      }),
+    );
   });
 
 export const adminAnalytics = createServerFn({ method: "GET" })
