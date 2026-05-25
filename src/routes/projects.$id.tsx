@@ -244,18 +244,8 @@ function ProjectLayout() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
-        <DialogContent className="max-w-2xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 pt-6">
-            <DialogTitle>Aktivera projekt – 249 kr/mån (exkl moms)</DialogTitle>
-          </DialogHeader>
-          <div className="p-4">
-            {checkoutOpen && (
-              <StripeEmbeddedCheckoutForm priceId="prod_UaBDjDBPenSg8g" projectId={id} />
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+
+
 
       <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
         <DialogContent className="max-w-md">
