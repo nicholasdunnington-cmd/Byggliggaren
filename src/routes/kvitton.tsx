@@ -30,6 +30,31 @@ function fmt(amount: number, currency: string) {
   return new Intl.NumberFormat("sv-SE", { style: "currency", currency: currency.toUpperCase() }).format(amount / 100);
 }
 
+function ReceiptDownloadButton({
+  receiptId,
+  downloading,
+  onDownload,
+}: {
+  receiptId: string;
+  downloading: string | null;
+  onDownload: (id: string) => void;
+}) {
+  return (
+    <button
+      onClick={() => onDownload(receiptId)}
+      disabled={downloading === receiptId}
+      className="inline-flex items-center gap-1 text-primary hover:underline disabled:opacity-60"
+    >
+      {downloading === receiptId ? (
+        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+      ) : (
+        <Download className="h-3.5 w-3.5" />
+      )}
+      PDF
+    </button>
+  );
+}
+
 function ReceiptsPage() {
   const { data: receipts, isLoading } = useQuery({ queryKey: ["receipts"], queryFn: fetchReceipts });
   const fetchPdf = useServerFn(getReceiptPdf);
@@ -82,47 +107,65 @@ function ReceiptsPage() {
           <p className="text-sm text-muted-foreground mt-1">Aktivera ett projekt för att se ditt första kvitto här.</p>
         </div>
       ) : (
-        <div className="border border-border rounded-md bg-card overflow-hidden">
-          <table className="w-full text-sm">
-            <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="px-4 py-2.5">Datum</th>
-                <th className="px-4 py-2.5">Projekt</th>
-                <th className="px-4 py-2.5">Period</th>
-                <th className="px-4 py-2.5">Belopp</th>
-                <th className="px-4 py-2.5 text-right">Kvitto</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {receipts.map((r: any) => (
-                <tr key={r.id}>
-                  <td className="px-4 py-3 text-muted-foreground">{new Date(r.created_at).toLocaleDateString("sv-SE")}</td>
-                  <td className="px-4 py-3 font-medium">{r.project_name || "—"}</td>
-                  <td className="px-4 py-3 text-muted-foreground">
+        <>
+          <div className="space-y-3 md:hidden">
+            {receipts.map((r: any) => (
+              <article key={r.id} className="rounded-md border border-border bg-card p-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-medium">{r.project_name || "—"}</p>
+                    <p className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("sv-SE")}</p>
+                  </div>
+                  <p className="font-mono text-sm">{fmt(r.amount, r.currency)}</p>
+                </div>
+
+                <div className="space-y-1">
+                  <p className="text-xs uppercase text-muted-foreground">Period</p>
+                  <p className="text-sm text-muted-foreground">
                     {r.period_start && r.period_end
                       ? `${new Date(r.period_start).toLocaleDateString("sv-SE")} – ${new Date(r.period_end).toLocaleDateString("sv-SE")}`
                       : "—"}
-                  </td>
-                  <td className="px-4 py-3 font-mono">{fmt(r.amount, r.currency)}</td>
-                  <td className="px-4 py-3 text-right">
-                    <button
-                      onClick={() => download(r.id)}
-                      disabled={downloading === r.id}
-                      className="inline-flex items-center gap-1 text-primary hover:underline disabled:opacity-60"
-                    >
-                      {downloading === r.id ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Download className="h-3.5 w-3.5" />
-                      )}
-                      PDF
-                    </button>
-                  </td>
+                  </p>
+                </div>
+
+                <div className="flex justify-end">
+                  <ReceiptDownloadButton receiptId={r.id} downloading={downloading} onDownload={download} />
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <div className="hidden md:block border border-border rounded-md bg-card overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="px-4 py-2.5">Datum</th>
+                  <th className="px-4 py-2.5">Projekt</th>
+                  <th className="px-4 py-2.5">Period</th>
+                  <th className="px-4 py-2.5">Belopp</th>
+                  <th className="px-4 py-2.5 text-right">Kvitto</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {receipts.map((r: any) => (
+                  <tr key={r.id}>
+                    <td className="px-4 py-3 text-muted-foreground">{new Date(r.created_at).toLocaleDateString("sv-SE")}</td>
+                    <td className="px-4 py-3 font-medium">{r.project_name || "—"}</td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {r.period_start && r.period_end
+                        ? `${new Date(r.period_start).toLocaleDateString("sv-SE")} – ${new Date(r.period_end).toLocaleDateString("sv-SE")}`
+                        : "—"}
+                    </td>
+                    <td className="px-4 py-3 font-mono">{fmt(r.amount, r.currency)}</td>
+                    <td className="px-4 py-3 text-right">
+                      <ReceiptDownloadButton receiptId={r.id} downloading={downloading} onDownload={download} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </AppShell>
   );
