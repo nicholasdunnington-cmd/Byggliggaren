@@ -40,10 +40,10 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
 
     if (error || !receipt) throw new Error("Kvitto hittades inte");
 
-    // Treat stored amount as total incl. VAT (what Stripe charged).
-    const totalOren = Number(receipt.amount) || 0;
-    const netOren = Math.round(totalOren / (1 + VAT_RATE));
-    const vatOren = totalOren - netOren;
+    // Stored amount is NET (exkl. moms). Add 25% VAT for total.
+    const netOren = Number(receipt.amount) || 0;
+    const vatOren = Math.round(netOren * VAT_RATE);
+    const totalOren = netOren + vatOren;
 
     // Build PDF
     const pdf = await PDFDocument.create();
