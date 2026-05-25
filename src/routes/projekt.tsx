@@ -30,11 +30,16 @@ function ProjectsList() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
 
+  const MAX_PROJECTS = 10;
+
   async function onCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return toast.error("Du måste vara inloggad");
+    if (projects && projects.length >= MAX_PROJECTS) {
+      return toast.error(`Du har nått maxgränsen på ${MAX_PROJECTS} projekt. Ta bort ett befintligt projekt för att skapa ett nytt.`);
+    }
     const payload = {
       owner_id: user.id,
       name: String(f.get("name") || "").trim(),
@@ -54,6 +59,7 @@ function ProjectsList() {
     await refetch();
     navigate({ to: "/projects/$id", params: { id: data.id } });
   }
+
 
   return (
     <AppShell>
