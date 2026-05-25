@@ -40,6 +40,12 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
 
     if (error || !receipt) throw new Error("Kvitto hittades inte");
 
+    const { data: project } = await supabase
+      .from("projects")
+      .select("byggherre, huvudentreprenor")
+      .eq("id", receipt.project_id)
+      .maybeSingle();
+
     // Stored amount is NET (exkl. moms). Add 25% VAT for total.
     const netOren = Number(receipt.amount) || 0;
     const vatOren = Math.round(netOren * VAT_RATE);
@@ -107,6 +113,14 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
     y -= 14;
     drawLabelValue("Datum", fmtDate(receipt.created_at), y);
     y -= 14;
+    if (project?.byggherre) {
+      drawLabelValue("Byggherre", String(project.byggherre), y);
+      y -= 14;
+    }
+    if (project?.huvudentreprenor) {
+      drawLabelValue("Entreprenör", String(project.huvudentreprenor), y);
+      y -= 14;
+    }
     if (receipt.stripe_invoice_id) {
       drawLabelValue("Faktura-ID", String(receipt.stripe_invoice_id), y);
       y -= 14;

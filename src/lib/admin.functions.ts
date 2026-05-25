@@ -137,6 +137,75 @@ export const adminListSubscriptions = createServerFn({ method: "GET" })
     return results;
   });
 
+export const adminListReceipts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { environment: StripeEnv }) => {
+    if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Bad env");
+    return data;
+  })
+  .handler(async ({ context, data }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const { data: receipts, error } = await supabaseAdmin
+      .from("receipts")
+      .select("id,project_id,project_name,user_id,amount,currency,stripe_invoice_id,stripe_pdf_url,stripe_hosted_invoice_url,period_start,period_end,created_at")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) throw new Error(error.message);
+
+    const projectIds = [...new Set((receipts ?? []).map((r) => r.project_id).filter(Boolean))] as string[];
+    const ownerIds = [...new Set((receipts ?? []).map((r) => r.user_id).filter(Boolean))] as string[];
+
+    let projectMap: Record<string, { byggherre: string | null; huvudentreprenor: string | null }> = {};
+    if (projectIds.length) {
+      const { data: projects } = await supabaseAdmin
+        .from("projects")
+        .select("id,byggherre,huvudentreprenor")
+        .in("id", projectIds);
+      projectMap = Object.fromEntries(
+        (projects ?? []).map((p) => [p.id, { byggherre: p.byggherre, huvudentreprenor: p.huvudentreprenor }]),
+      );
+    }
+
+    let ownersMap: Record<string, { email: string | null }> = {};
+    if (ownerIds.length) {
+      const { data: owners } = await supabaseAdmin
+        .from("profiles")
+        .select("id,email")
+        .in("id", ownerIds);
+      ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email }]));
+    }
+
+    const stripe = createStripeClient(data.environment);
+
+    return await Promise.all(
+      (receipts ?? []).map(async (receipt) => {
+        let stripePdfUrl = receipt.stripe_pdf_url ?? null;
+        let stripeHostedInvoiceUrl = receipt.stripe_hosted_invoice_url ?? null;
+
+        if ((!stripePdfUrl || !stripeHostedInvoiceUrl) && receipt.stripe_invoice_id?.startsWith("in_")) {
+          try {
+            const invoice = await stripe.invoices.retrieve(receipt.stripe_invoice_id);
+            stripePdfUrl = stripePdfUrl ?? invoice.invoice_pdf ?? null;
+            stripeHostedInvoiceUrl = stripeHostedInvoiceUrl ?? invoice.hosted_invoice_url ?? null;
+          } catch {
+            /* ignore missing/old Stripe invoices */
+          }
+        }
+
+        return {
+          ...receipt,
+          stripe_pdf_url: stripePdfUrl,
+          stripe_hosted_invoice_url: stripeHostedInvoiceUrl,
+          owner_email: receipt.user_id ? ownersMap[receipt.user_id]?.email ?? null : null,
+          byggherre: receipt.project_id ? projectMap[receipt.project_id]?.byggherre ?? null : null,
+          huvudentreprenor: receipt.project_id ? projectMap[receipt.project_id]?.huvudentreprenor ?? null : null,
+        };
+      }),
+    );
+  });
+
 export const adminAnalytics = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { days: number }) => ({ days: Math.min(Math.max(data.days, 1), 90) }))

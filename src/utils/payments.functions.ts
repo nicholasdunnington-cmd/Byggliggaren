@@ -212,17 +212,20 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
     });
 
     if (latestInvoice?.id) {
-      const line = latestInvoice.lines?.data?.[0];
+      const invoice = (!latestInvoice.invoice_pdf || !latestInvoice.hosted_invoice_url)
+        ? await stripe.invoices.retrieve(latestInvoice.id)
+        : latestInvoice;
+      const line = invoice.lines?.data?.[0];
       await (supabaseAdmin.from("receipts") as any).upsert(
         {
           user_id: userId,
           project_id: project.id,
           project_name: project.name ?? "",
-          amount: latestInvoice.amount_paid ?? latestInvoice.total ?? 0,
-          currency: (latestInvoice.currency ?? "sek").toLowerCase(),
-          stripe_invoice_id: latestInvoice.id,
-          stripe_hosted_invoice_url: latestInvoice.hosted_invoice_url ?? null,
-          stripe_pdf_url: latestInvoice.invoice_pdf ?? null,
+          amount: invoice.amount_paid ?? invoice.total ?? 0,
+          currency: (invoice.currency ?? "sek").toLowerCase(),
+          stripe_invoice_id: invoice.id,
+          stripe_hosted_invoice_url: invoice.hosted_invoice_url ?? null,
+          stripe_pdf_url: invoice.invoice_pdf ?? null,
           period_start: line?.period?.start ? new Date(line.period.start * 1000).toISOString() : null,
           period_end: line?.period?.end ? new Date(line.period.end * 1000).toISOString() : null,
         },
