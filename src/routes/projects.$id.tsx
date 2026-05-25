@@ -232,11 +232,11 @@ function ProjectLayout() {
       )}
 
       <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
-        <DialogContent className="max-w-2xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 pt-6">
+        <DialogContent className="max-w-2xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
+          <DialogHeader className="px-6 pt-6 shrink-0">
             <DialogTitle>Aktivera projekt – 249 kr/mån (exkl moms)</DialogTitle>
           </DialogHeader>
-          <div className="p-4">
+          <div className="p-4 overflow-y-auto overscroll-contain flex-1">
             {checkoutOpen && (
               <StripeEmbeddedCheckoutForm priceId="prod_UaB6aJUP1enWNA" projectId={id} />
             )}
