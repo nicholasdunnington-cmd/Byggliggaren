@@ -72,6 +72,37 @@ async function handleInvoicePaid(invoice: any) {
   );
 }
 
+async function handleCheckoutCompleted(session: any) {
+  const sb = getSupabase();
+  const projectId = session.metadata?.projectId;
+  const userId = session.metadata?.userId;
+  if (!projectId || !userId) {
+    console.error("checkout.session.completed missing metadata", session.id);
+    return;
+  }
+  const { data: project } = await (sb.from("projects") as any)
+    .select("name")
+    .eq("id", projectId)
+    .maybeSingle();
+
+  const now = Math.floor(Date.now() / 1000);
+  const periodEnd = now + 30 * 24 * 60 * 60;
+
+  await (sb.from("receipts") as any).upsert(
+    {
+      user_id: userId,
+      project_id: projectId,
+      project_name: project?.name ?? "",
+      amount: session.amount_total ?? 0,
+      currency: (session.currency ?? "sek").toLowerCase(),
+      stripe_invoice_id: session.invoice ?? session.id,
+      period_start: new Date(now * 1000).toISOString(),
+      period_end: new Date(periodEnd * 1000).toISOString(),
+    },
+    { onConflict: "stripe_invoice_id" }
+  );
+}
+
 async function handleWebhook(req: Request, env: StripeEnv) {
   const event = await verifyWebhook(req, env);
   switch (event.type) {
@@ -81,6 +112,9 @@ async function handleWebhook(req: Request, env: StripeEnv) {
       break;
     case "customer.subscription.deleted":
       await handleSubscriptionDeleted(event.data.object);
+      break;
+    case "checkout.session.completed":
+      await handleCheckoutCompleted(event.data.object);
       break;
     case "invoice.paid":
     case "invoice.payment_succeeded":
