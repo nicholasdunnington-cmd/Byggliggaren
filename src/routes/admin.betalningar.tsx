@@ -1,9 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ExternalLink, FileText } from "lucide-react";
+import { useState } from "react";
+import { ExternalLink, FileText, Loader2 } from "lucide-react";
 import { adminListReceipts, adminListSubscriptions } from "@/lib/admin.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
+import { getReceiptPdf } from "@/utils/receipt-pdf.functions";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/betalningar")({
   component: AdminPayments,
@@ -35,6 +38,8 @@ function AdminPayments() {
   const env = getStripeEnvironment();
   const listSubscriptions = useServerFn(adminListSubscriptions);
   const listReceipts = useServerFn(adminListReceipts);
+  const fetchPdf = useServerFn(getReceiptPdf);
+  const [downloading, setDownloading] = useState<string | null>(null);
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "subs", env],
     queryFn: () => listSubscriptions({ data: { environment: env } }),
@@ -43,6 +48,34 @@ function AdminPayments() {
     queryKey: ["admin", "receipts"],
     queryFn: () => listReceipts({ data: { environment: env } }),
   });
+
+  async function downloadAppPdf(receiptId: string) {
+    setDownloading(receiptId);
+    try {
+      const { base64, filename } = await fetchPdf({ data: { receiptId } });
+      const bin = atob(base64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      const win = window.open(url, "_blank");
+      if (!win) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        a.rel = "noopener";
+        a.target = "_blank";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte hämta PDF");
+    } finally {
+      setDownloading(null);
+    }
+  }
 
   const active = data?.filter((s) => s.status === "active" || s.status === "trialing").length ?? 0;
   const mrr = data?.reduce((sum, s) => {
@@ -151,10 +184,19 @@ function AdminPayments() {
                             Stripe PDF
                           </a>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-muted-foreground">
-                            <FileText className="h-3.5 w-3.5" />
+                          <button
+                            type="button"
+                            onClick={() => downloadAppPdf(receipt.id)}
+                            disabled={downloading === receipt.id}
+                            className="inline-flex items-center gap-1 text-primary hover:underline disabled:opacity-60"
+                          >
+                            {downloading === receipt.id ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <FileText className="h-3.5 w-3.5" />
+                            )}
                             App-PDF
-                          </span>
+                          </button>
                         )}
                       </td>
                     </tr>
