@@ -1,8 +1,12 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
-import { Receipt, ExternalLink } from "lucide-react";
+import { Receipt, Download, Loader2 } from "lucide-react";
+import { getReceiptPdf } from "@/utils/receipt-pdf.functions";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/kvitton")({
   head: () => ({ meta: [{ title: "Kvitton – Byggliggaren" }] }),
