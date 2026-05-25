@@ -5,6 +5,7 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 
 const VAT_RATE = 0.25; // 25% moms
 const COMPANY_NAME = "Byggliggaren";
+const COMPANY_ORG = "559573-1869";
 const COMPANY_VAT = "SE559573186901";
 const COMPANY_CONTACT = "support@byggliggaren.com";
 const COMPANY_WEB = "byggliggaren.com";
@@ -39,10 +40,10 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
 
     if (error || !receipt) throw new Error("Kvitto hittades inte");
 
-    // Treat stored amount as total incl. VAT (what Stripe charged).
-    const totalOren = Number(receipt.amount) || 0;
-    const netOren = Math.round(totalOren / (1 + VAT_RATE));
-    const vatOren = totalOren - netOren;
+    // Stored amount is NET (exkl. moms). Add 25% VAT for total.
+    const netOren = Number(receipt.amount) || 0;
+    const vatOren = Math.round(netOren * VAT_RATE);
+    const totalOren = netOren + vatOren;
 
     // Build PDF
     const pdf = await PDFDocument.create();
@@ -86,9 +87,10 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
       page.drawText(s, { x: rightX - w, y: yy, size, font: f, color: opts.color ?? text });
     };
     drawRight(COMPANY_NAME, y - 8, { bold: true, size: 12 });
-    drawRight(`Org.nr / VAT: ${COMPANY_VAT}`, y - 22, { size: 9, color: muted });
-    drawRight(COMPANY_WEB, y - 34, { size: 9, color: muted });
-    drawRight(COMPANY_CONTACT, y - 46, { size: 9, color: muted });
+    drawRight(`Org.nr: ${COMPANY_ORG}`, y - 22, { size: 9, color: muted });
+    drawRight(`VAT: ${COMPANY_VAT}`, y - 34, { size: 9, color: muted });
+    drawRight(COMPANY_WEB, y - 46, { size: 9, color: muted });
+    drawRight(COMPANY_CONTACT, y - 58, { size: 9, color: muted });
 
     y -= 80;
 
@@ -170,7 +172,7 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
     // Footer
     page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 0.5, color: line });
     y -= 16;
-    const footer1 = `${COMPANY_NAME} · Momsregistreringsnummer ${COMPANY_VAT}`;
+    const footer1 = `${COMPANY_NAME} · Org.nr ${COMPANY_ORG} · Momsreg.nr ${COMPANY_VAT}`;
     page.drawText(footer1, { x: margin, y, size: 8, font, color: muted });
     y -= 12;
     page.drawText("Tack för ditt köp!", { x: margin, y, size: 8, font, color: muted });
