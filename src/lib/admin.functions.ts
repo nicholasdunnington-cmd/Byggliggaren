@@ -137,6 +137,50 @@ export const adminListSubscriptions = createServerFn({ method: "GET" })
     return results;
   });
 
+export const adminListReceipts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const { data: receipts, error } = await supabaseAdmin
+      .from("receipts")
+      .select("id,project_id,project_name,user_id,amount,currency,stripe_invoice_id,stripe_pdf_url,stripe_hosted_invoice_url,period_start,period_end,created_at")
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (error) throw new Error(error.message);
+
+    const projectIds = [...new Set((receipts ?? []).map((r) => r.project_id).filter(Boolean))] as string[];
+    const ownerIds = [...new Set((receipts ?? []).map((r) => r.user_id).filter(Boolean))] as string[];
+
+    let projectMap: Record<string, { byggherre: string | null; huvudentreprenor: string | null }> = {};
+    if (projectIds.length) {
+      const { data: projects } = await supabaseAdmin
+        .from("projects")
+        .select("id,byggherre,huvudentreprenor")
+        .in("id", projectIds);
+      projectMap = Object.fromEntries(
+        (projects ?? []).map((p) => [p.id, { byggherre: p.byggherre, huvudentreprenor: p.huvudentreprenor }]),
+      );
+    }
+
+    let ownersMap: Record<string, { email: string | null }> = {};
+    if (ownerIds.length) {
+      const { data: owners } = await supabaseAdmin
+        .from("profiles")
+        .select("id,email")
+        .in("id", ownerIds);
+      ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email }]));
+    }
+
+    return (receipts ?? []).map((receipt) => ({
+      ...receipt,
+      owner_email: receipt.user_id ? ownersMap[receipt.user_id]?.email ?? null : null,
+      byggherre: receipt.project_id ? projectMap[receipt.project_id]?.byggherre ?? null : null,
+      huvudentreprenor: receipt.project_id ? projectMap[receipt.project_id]?.huvudentreprenor ?? null : null,
+    }));
+  });
+
 export const adminAnalytics = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { days: number }) => ({ days: Math.min(Math.max(data.days, 1), 90) }))
