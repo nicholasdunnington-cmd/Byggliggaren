@@ -12,7 +12,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Enkel elektronisk personalliggare för byggbranschen. Uppfyll personalliggare Skatteverket krav, undvik kontrollavgift personalliggare och håll låg personalliggare kostnad – 199 kr/mån per projekt. Redo för nya krav 2027.",
+          "Enkel elektronisk personalliggare för byggbranschen. Uppfyll personalliggare Skatteverket krav, undvik kontrollavgift personalliggare och håll låg personalliggare kostnad – 249 kr/mån per projekt. Redo för nya krav 2027.",
       },
 
       {
@@ -44,9 +44,9 @@ export const Route = createFileRoute("/")({
             "Digital personalliggare för byggbranschen. Webbaserad personalliggare som uppfyller Skatteverkets krav. Incheckning via QR-kod i mobilen — ingen installation.",
           offers: {
             "@type": "Offer",
-            price: "199",
+            price: "249",
             priceCurrency: "SEK",
-            description: "199 kr per månad och projekt",
+            description: "249 kr per månad och projekt",
           },
         }),
       },
@@ -77,7 +77,7 @@ export const Route = createFileRoute("/")({
               name: "Vad kostar Byggliggaren?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "199 kr per månad och aktivt projekt. Obegränsat antal personer och företag ingår. Säg upp när du vill.",
+                text: "249 kr per månad och aktivt projekt. Obegränsat antal personer och företag ingår. Säg upp när du vill.",
               },
             },
             {
@@ -130,7 +130,7 @@ function Landing() {
             <div className="mt-6 md:mt-8 flex flex-col items-center text-center gap-2">
               <CtaPill to="/login" size="default">Starta ett projekt</CtaPill>
               <p className="text-sm text-muted-foreground">
-                199 kr/månad per projekt · säg upp när du vill
+                249 kr/månad per projekt · säg upp när du vill
               </p>
             </div>
 
@@ -145,7 +145,7 @@ function Landing() {
               <Feature icon={<Zap className="h-5 w-5" />} title="Igång på fem minuter">
                 Skapa projektet, lägg till företag och personer, skriv ut QR-koden. Klart.
               </Feature>
-              <Feature icon={<Wallet className="h-5 w-5" />} title="199 kr per projekt och månad">
+              <Feature icon={<Wallet className="h-5 w-5" />} title="249 kr per projekt och månad">
                 Endast aktiva projekt kostar. Du betalar bara för det som faktiskt pågår.
               </Feature>
             </ul>

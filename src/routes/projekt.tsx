@@ -95,7 +95,7 @@ function ProjectsList() {
                 <Field name="end_date" label="Slutdatum" type="date" />
               </div>
               <p className="text-xs text-muted-foreground pt-1">
-                Projektet skapas inaktivt. Aktivera för 199 kr/mån för att börja registrera incheckningar.
+                Projektet skapas inaktivt. Aktivera för 249 kr/mån för att börja registrera incheckningar.
               </p>
               <DialogFooter className="pt-2">
                 <Button type="submit">Skapa projekt</Button>

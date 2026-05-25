@@ -51,7 +51,7 @@ function OmOssPage() {
             Verktyget är medvetet enkelt. En arbetare ska kunna checka in på under fem sekunder utan att tänka. En platschef ska kunna sätta upp projektet på lunchen. En inspektör ska kunna granska liggaren utan inloggning.
           </p>
           <p>
-            Vi tar 199 kr per månad och aktivt projekt. Inget mer. Pausa när projektet avslutas, starta igen när nästa drar igång.
+            Vi tar 249 kr per månad och aktivt projekt. Inget mer. Pausa när projektet avslutas, starta igen när nästa drar igång.
           </p>
         </div>
 

@@ -148,7 +148,7 @@ function KravPage() {
 
 
         <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-border pt-6">
-          <CtaPill to="/login">Starta ett projekt — 199 kr/mån</CtaPill>
+          <CtaPill to="/login">Starta ett projekt — 249 kr/mån</CtaPill>
           <a
             href="https://www.skatteverket.se/foretag/skatterochavdrag/personalliggare/byggbranschen.4.361dc8c15312eff6fd1f7cd.html"
             target="_blank"
