@@ -8,27 +8,28 @@ import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Byggliggaren - Den enkla och smidiga personalliggaren" },
+      { title: "Byggliggaren – Enkel elektronisk personalliggare för byggbranschen" },
       {
         name: "description",
         content:
-          "Digital personalliggare för byggföretag. Uppfyll Skatteverkets krav direkt i mobilen — ingen app, 199 kr/mån per projekt.",
+          "Enkel elektronisk personalliggare för byggbranschen. Uppfyll personalliggare Skatteverket krav, undvik kontrollavgift personalliggare och håll låg personalliggare kostnad – 199 kr/mån per projekt. Redo för nya krav 2027.",
       },
 
       {
         name: "keywords",
         content:
-          "personalliggare bygg, personalliggare byggbranschen, elektronisk personalliggare, digital personalliggare, personalliggare app, byggarbetsplats personalliggare, lagkrav personalliggare, byggherre personalliggare, totalentreprenör personalliggare, underentreprenör personalliggare, huvudentreprenör personalliggare, stämpla in ut byggarbetsplats, checka in byggarbetsplats, registrera arbetsplats skatteverket, exportera personalliggare XML, exportera personalliggare Excel, skatteverket kontrollbesök byggarbetsplats, kontrollavgift personalliggare, böter personalliggare bygg, lagkrav 2016 elektronisk personalliggare, fyra prisbasbelopp byggarbetsplats, svartarbete byggbranschen, ID06 personalliggare, personalliggare utan ID06, skillnad ID06 personalliggare, billig personalliggare bygg, gratis personalliggare app, personalliggare utan bindningstid, personalliggare utan abonnemang, kom igång personalliggare snabbt, geo-fencing personalliggare, GPS incheckning byggarbetsplats, lagra personalliggare flera år, utländska arbetare personalliggare",
+          "personalliggare bygg, personalliggare byggbranschen, elektronisk personalliggare, digital personalliggare, personalliggare app, byggarbetsplats personalliggare, lagkrav personalliggare, personalliggare skatteverket krav, kontrollavgift personalliggare, personalliggare kostnad, personalliggare nya krav 2027, skärpt krav personalliggare 2027, byggherre personalliggare, totalentreprenör personalliggare, underentreprenör personalliggare, huvudentreprenör personalliggare, stämpla in ut byggarbetsplats, checka in byggarbetsplats, registrera arbetsplats skatteverket, exportera personalliggare XML, exportera personalliggare Excel, skatteverket kontrollbesök byggarbetsplats, böter personalliggare bygg, lagkrav 2016 elektronisk personalliggare, fyra prisbasbelopp byggarbetsplats, svartarbete byggbranschen, ID06 personalliggare, personalliggare utan ID06, skillnad ID06 personalliggare, billig personalliggare bygg, gratis personalliggare app, personalliggare utan bindningstid, personalliggare utan abonnemang, kom igång personalliggare snabbt, geo-fencing personalliggare, GPS incheckning byggarbetsplats, lagra personalliggare flera år, utländska arbetare personalliggare",
       },
 
-      { property: "og:title", content: "Byggliggaren - Den enkla och smidiga personalliggaren" },
+      { property: "og:title", content: "Byggliggaren – Enkel elektronisk personalliggare för byggbranschen" },
       {
         property: "og:description",
         content:
-          "Enkel och billig digital personalliggare för byggföretag. Uppfyll Skatteverkets krav på under fem minuter — direkt i mobilen.",
+          "Enkel elektronisk personalliggare för byggbranschen. Uppfyll Skatteverkets krav, undvik kontrollavgift och håll låg kostnad – redo för skärpta krav 2027.",
       },
       { property: "og:url", content: "https://byggliggaren.com/" },
     ],
+
     links: [{ rel: "canonical", href: "https://byggliggaren.com/" }],
     scripts: [
       {
@@ -109,9 +110,10 @@ function Landing() {
               className="mb-2 w-full rounded-lg border border-border object-cover aspect-[16/9]"
               loading="eager"
             />
-            <h1 className="whitespace-nowrap text-[2rem] md:text-6xl font-bold tracking-tight leading-[1.05]">
-              Skatteverkets krav — <span className="inline-block bg-primary text-primary-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">löst</span>
+            <h1 className="text-[1.6rem] md:text-5xl font-bold tracking-tight leading-[1.1]">
+              Byggliggaren – Enkel <span className="inline-block bg-primary text-primary-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">elektronisk personalliggare</span> för byggbranschen
             </h1>
+
             <p className="mt-3 md:mt-5 text-base md:text-lg text-muted-foreground leading-snug">
               En QR-kod på arbetsplatsen räcker.
               <br />
