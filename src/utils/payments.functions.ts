@@ -70,9 +70,21 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
 
     const customerId = await resolveOrCreateCustomer(stripe, { email, userId });
 
-    const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
-    if (!prices.data.length) throw new Error("Price not found");
-    const stripePrice = prices.data[0];
+    // Resolve price: support direct Stripe price_xxx, product prod_xxx (uses first active recurring price), or lookup_key.
+    let stripePrice;
+    if (data.priceId.startsWith("price_")) {
+      stripePrice = await stripe.prices.retrieve(data.priceId);
+    } else if (data.priceId.startsWith("prod_")) {
+      const prices = await stripe.prices.list({ product: data.priceId, active: true, limit: 100 });
+      const recurring = prices.data.find((p) => p.type === "recurring") ?? prices.data[0];
+      if (!recurring) throw new Error("No active price for product");
+      stripePrice = recurring;
+    } else {
+      const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
+      if (!prices.data.length) throw new Error("Price not found");
+      stripePrice = prices.data[0];
+    }
+
 
     const session = await stripe.checkout.sessions.create({
       line_items: [{ price: stripePrice.id, quantity: 1 }],
