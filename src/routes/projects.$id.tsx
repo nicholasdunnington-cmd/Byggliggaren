@@ -12,7 +12,12 @@ import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout"
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { Settings, Loader2, RotateCcw, PowerOff } from "lucide-react";
 import { toast } from "sonner";
-import { createBillingPortalSession, reactivateProjectSubscription, cancelProjectSubscription } from "@/utils/payments.functions";
+import {
+  createBillingPortalSession,
+  reactivateProjectSubscription,
+  cancelProjectSubscription,
+  syncProjectReceiptAfterCheckout,
+} from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 
 type Search = { checkout?: string };
@@ -51,6 +56,15 @@ function ProjectLayout() {
     const interval = setInterval(async () => {
       attempts++;
       await qc.invalidateQueries({ queryKey: ["project", id] });
+      if (attempts <= 3) {
+        try {
+          await syncProjectReceiptAfterCheckout({
+            data: { projectId: id, environment: getStripeEnvironment() },
+          });
+          await qc.invalidateQueries({ queryKey: ["receipts"] });
+        } catch {
+        }
+      }
       const fresh = qc.getQueryData<any>(["project", id]);
       if (fresh?.active) {
         clearInterval(interval);
