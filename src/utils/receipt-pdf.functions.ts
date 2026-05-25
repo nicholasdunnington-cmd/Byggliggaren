@@ -87,9 +87,10 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
       page.drawText(s, { x: rightX - w, y: yy, size, font: f, color: opts.color ?? text });
     };
     drawRight(COMPANY_NAME, y - 8, { bold: true, size: 12 });
-    drawRight(`Org.nr / VAT: ${COMPANY_VAT}`, y - 22, { size: 9, color: muted });
-    drawRight(COMPANY_WEB, y - 34, { size: 9, color: muted });
-    drawRight(COMPANY_CONTACT, y - 46, { size: 9, color: muted });
+    drawRight(`Org.nr: ${COMPANY_ORG}`, y - 22, { size: 9, color: muted });
+    drawRight(`VAT: ${COMPANY_VAT}`, y - 34, { size: 9, color: muted });
+    drawRight(COMPANY_WEB, y - 46, { size: 9, color: muted });
+    drawRight(COMPANY_CONTACT, y - 58, { size: 9, color: muted });
 
     y -= 80;
 
