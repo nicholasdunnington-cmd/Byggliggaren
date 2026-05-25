@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
-import { type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
+import { createStripeClient, type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
 
 let _supabase: ReturnType<typeof createClient> | null = null;
 function getSupabase() {
@@ -43,10 +43,14 @@ async function handleSubscriptionDeleted(subscription: any) {
     .eq("id", projectId);
 }
 
-async function handleInvoicePaid(invoice: any) {
+async function handleInvoicePaid(invoice: any, env: StripeEnv) {
   const sb = getSupabase();
+  const stripe = createStripeClient(env);
+  const hydratedInvoice = (!invoice.invoice_pdf || !invoice.hosted_invoice_url) && invoice.id?.startsWith("in_")
+    ? await stripe.invoices.retrieve(invoice.id)
+    : invoice;
   // Resolve project via subscription_id
-  const subId = invoice.subscription;
+  const subId = hydratedInvoice.subscription;
   if (!subId) return;
   const { data: project } = await (sb.from("projects") as any)
     .select("id, owner_id, name")
@@ -54,17 +58,17 @@ async function handleInvoicePaid(invoice: any) {
     .maybeSingle();
   if (!project?.owner_id) return;
 
-  const line = invoice.lines?.data?.[0];
+  const line = hydratedInvoice.lines?.data?.[0];
   await (sb.from("receipts") as any).upsert(
     {
       user_id: project.owner_id,
       project_id: project.id,
       project_name: project.name ?? "",
-      amount: invoice.amount_paid ?? invoice.total ?? 0,
-      currency: (invoice.currency ?? "sek").toLowerCase(),
-      stripe_invoice_id: invoice.id,
-      stripe_hosted_invoice_url: invoice.hosted_invoice_url ?? null,
-      stripe_pdf_url: invoice.invoice_pdf ?? null,
+      amount: hydratedInvoice.amount_paid ?? hydratedInvoice.total ?? 0,
+      currency: (hydratedInvoice.currency ?? "sek").toLowerCase(),
+      stripe_invoice_id: hydratedInvoice.id,
+      stripe_hosted_invoice_url: hydratedInvoice.hosted_invoice_url ?? null,
+      stripe_pdf_url: hydratedInvoice.invoice_pdf ?? null,
       period_start: line?.period?.start ? new Date(line.period.start * 1000).toISOString() : null,
       period_end: line?.period?.end ? new Date(line.period.end * 1000).toISOString() : null,
     },
@@ -118,7 +122,7 @@ async function handleWebhook(req: Request, env: StripeEnv) {
       break;
     case "invoice.paid":
     case "invoice.payment_succeeded":
-      await handleInvoicePaid(event.data.object);
+      await handleInvoicePaid(event.data.object, env);
       break;
     default:
       console.log("Unhandled event:", event.type);
