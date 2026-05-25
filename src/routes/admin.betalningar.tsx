@@ -41,7 +41,7 @@ function AdminPayments() {
   });
   const { data: receipts, isLoading: receiptsLoading } = useQuery({
     queryKey: ["admin", "receipts"],
-    queryFn: () => listReceipts(),
+    queryFn: () => listReceipts({ data: { environment: env } }),
   });
 
   const active = data?.filter((s) => s.status === "active" || s.status === "trialing").length ?? 0;
