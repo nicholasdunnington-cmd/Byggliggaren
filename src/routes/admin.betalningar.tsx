@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListSubscriptions } from "@/lib/admin.functions";
+import { ExternalLink, FileText } from "lucide-react";
+import { adminListReceipts, adminListSubscriptions } from "@/lib/admin.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 
 export const Route = createFileRoute("/admin/betalningar")({
@@ -32,10 +33,15 @@ function badge(status: string | null) {
 
 function AdminPayments() {
   const env = getStripeEnvironment();
-  const fn = useServerFn(adminListSubscriptions);
+  const listSubscriptions = useServerFn(adminListSubscriptions);
+  const listReceipts = useServerFn(adminListReceipts);
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "subs", env],
-    queryFn: () => fn({ data: { environment: env } }),
+    queryFn: () => listSubscriptions({ data: { environment: env } }),
+  });
+  const { data: receipts, isLoading: receiptsLoading } = useQuery({
+    queryKey: ["admin", "receipts"],
+    queryFn: () => listReceipts(),
   });
 
   const active = data?.filter((s) => s.status === "active" || s.status === "trialing").length ?? 0;
@@ -95,6 +101,65 @@ function AdminPayments() {
                     <td className="px-4 py-2.5 text-muted-foreground">{s.cancel_at_period_end ? "Ja" : "Nej"}</td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      <div className="border border-border rounded-md bg-card overflow-hidden">
+        {receiptsLoading ? (
+          <p className="p-6 text-sm text-muted-foreground">Hämtar fakturor…</p>
+        ) : !receipts || receipts.length === 0 ? (
+          <p className="p-6 text-sm text-muted-foreground">Inga fakturor sparade ännu.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="text-left px-4 py-2.5">Datum</th>
+                  <th className="text-left px-4 py-2.5">Projekt</th>
+                  <th className="text-left px-4 py-2.5">Byggherre</th>
+                  <th className="text-left px-4 py-2.5">Entreprenör</th>
+                  <th className="text-left px-4 py-2.5">Kund</th>
+                  <th className="text-left px-4 py-2.5">Belopp</th>
+                  <th className="text-left px-4 py-2.5">Faktura-ID</th>
+                  <th className="text-left px-4 py-2.5">PDF</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {receipts.map((receipt) => {
+                  const pdfUrl = receipt.stripe_pdf_url ?? receipt.stripe_hosted_invoice_url ?? null;
+                  return (
+                    <tr key={receipt.id}>
+                      <td className="px-4 py-2.5 text-muted-foreground">{new Date(receipt.created_at).toLocaleDateString("sv-SE")}</td>
+                      <td className="px-4 py-2.5 font-medium">{receipt.project_name || "–"}</td>
+                      <td className="px-4 py-2.5 text-muted-foreground">{receipt.byggherre || "–"}</td>
+                      <td className="px-4 py-2.5 text-muted-foreground">{receipt.huvudentreprenor || "–"}</td>
+                      <td className="px-4 py-2.5 text-muted-foreground">{receipt.owner_email || "–"}</td>
+                      <td className="px-4 py-2.5">{fmtMoney(receipt.amount, receipt.currency)}</td>
+                      <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{receipt.stripe_invoice_id || "–"}</td>
+                      <td className="px-4 py-2.5">
+                        {pdfUrl ? (
+                          <a
+                            href={pdfUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 text-primary hover:underline"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            Stripe PDF
+                          </a>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-muted-foreground">
+                            <FileText className="h-3.5 w-3.5" />
+                            App-PDF
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
