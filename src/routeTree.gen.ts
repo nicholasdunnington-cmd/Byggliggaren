@@ -25,6 +25,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as SkvIdRouteImport } from './routes/skv.$id'
+import { Route as SitemapXmlRouteImport } from './routes/sitemap.xml'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
@@ -122,6 +123,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const SkvIdRoute = SkvIdRouteImport.update({
   id: '/skv/$id',
   path: '/skv/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapXmlRoute = SitemapXmlRouteImport.update({
+  id: '/sitemap/xml',
+  path: '/sitemap/xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectsIdRoute = ProjectsIdRouteImport.update({
@@ -233,6 +239,7 @@ export interface FileRoutesByFullPath {
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
+  '/sitemap/xml': typeof SitemapXmlRoute
   '/skv/$id': typeof SkvIdRoute
   '/admin/': typeof AdminIndexRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
@@ -266,6 +273,7 @@ export interface FileRoutesByTo {
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
+  '/sitemap/xml': typeof SitemapXmlRoute
   '/skv/$id': typeof SkvIdRoute
   '/admin': typeof AdminIndexRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
@@ -302,6 +310,7 @@ export interface FileRoutesById {
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
+  '/sitemap/xml': typeof SitemapXmlRoute
   '/skv/$id': typeof SkvIdRoute
   '/admin/': typeof AdminIndexRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
@@ -339,6 +348,7 @@ export interface FileRouteTypes {
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/projects/$id'
+    | '/sitemap/xml'
     | '/skv/$id'
     | '/admin/'
     | '/projects/$id/access'
@@ -372,6 +382,7 @@ export interface FileRouteTypes {
     | '/admin/betalningar'
     | '/blogg/$slug'
     | '/checkin/$token'
+    | '/sitemap/xml'
     | '/skv/$id'
     | '/admin'
     | '/projects/$id/access'
@@ -407,6 +418,7 @@ export interface FileRouteTypes {
     | '/blogg_/$slug'
     | '/checkin/$token'
     | '/projects/$id'
+    | '/sitemap/xml'
     | '/skv/$id'
     | '/admin/'
     | '/projects/$id/access'
@@ -441,6 +453,7 @@ export interface RootRouteChildren {
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
   ProjectsIdRoute: typeof ProjectsIdRouteWithChildren
+  SitemapXmlRoute: typeof SitemapXmlRoute
   SkvIdRoute: typeof SkvIdRoute
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
@@ -561,6 +574,13 @@ declare module '@tanstack/react-router' {
       path: '/skv/$id'
       fullPath: '/skv/$id'
       preLoaderRoute: typeof SkvIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap/xml': {
+      id: '/sitemap/xml'
+      path: '/sitemap/xml'
+      fullPath: '/sitemap/xml'
+      preLoaderRoute: typeof SitemapXmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/$id': {
@@ -741,6 +761,7 @@ const rootRouteChildren: RootRouteChildren = {
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,
   ProjectsIdRoute: ProjectsIdRouteWithChildren,
+  SitemapXmlRoute: SitemapXmlRoute,
   SkvIdRoute: SkvIdRoute,
   ApiPublicHooksExpireProjectsRoute: ApiPublicHooksExpireProjectsRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
