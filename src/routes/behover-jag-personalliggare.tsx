@@ -274,12 +274,14 @@ function BehoverJagPersonalliggarePage() {
 function ResultCard({ verdict }: { verdict: Verdict }) {
   if (verdict === "sannolikt") {
     return (
-      <div className="border-l-4 border-red-500 bg-red-500/5 rounded-lg p-5">
-        <div className="flex items-start gap-3">
-          <XCircle className="h-6 w-6 text-red-500 flex-shrink-0 mt-0.5" />
+      <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-red-200">
+        <div className="flex items-start gap-4">
+          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-red-50">
+            <XCircle className="h-6 w-6 text-red-600" />
+          </div>
           <div>
-            <h2 className="text-lg font-semibold">Personalliggare krävs sannolikt</h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <h2 className="text-lg font-semibold text-gray-900">Personalliggare krävs sannolikt</h2>
+            <p className="mt-2 text-sm text-gray-600 leading-relaxed">
               Baserat på dina svar verkar projektet falla inom Skatteverkets krav. Sätt upp en
               elektronisk personalliggare innan arbetet börjar för att undvika kontrollavgift på
               12 500 kr.
@@ -291,12 +293,14 @@ function ResultCard({ verdict }: { verdict: Verdict }) {
   }
   if (verdict === "osakert") {
     return (
-      <div className="border-l-4 border-amber-500 bg-amber-500/5 rounded-lg p-5">
-        <div className="flex items-start gap-3">
-          <AlertCircle className="h-6 w-6 text-amber-500 flex-shrink-0 mt-0.5" />
+      <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-amber-200">
+        <div className="flex items-start gap-4">
+          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-amber-50">
+            <AlertCircle className="h-6 w-6 text-amber-600" />
+          </div>
           <div>
-            <h2 className="text-lg font-semibold">Osäkert – det beror på detaljerna</h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <h2 className="text-lg font-semibold text-gray-900">Osäkert – det beror på detaljerna</h2>
+            <p className="mt-2 text-sm text-gray-600 leading-relaxed">
               Regler kan bero på detaljer i projektet. Kontrollera med Skatteverket för att vara
               säker. Många väljer att sätta upp personalliggare ändå — det är enkelt och kostar bara
               249 kr/mån per projekt.
@@ -307,12 +311,14 @@ function ResultCard({ verdict }: { verdict: Verdict }) {
     );
   }
   return (
-    <div className="border-l-4 border-green-500 bg-green-500/5 rounded-lg p-5">
-      <div className="flex items-start gap-3">
-        <CheckCircle2 className="h-6 w-6 text-green-500 flex-shrink-0 mt-0.5" />
+    <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-green-200">
+      <div className="flex items-start gap-4">
+        <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-green-50">
+          <CheckCircle2 className="h-6 w-6 text-green-600" />
+        </div>
         <div>
-          <h2 className="text-lg font-semibold">Ingen personalliggare behövs</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <h2 className="text-lg font-semibold text-gray-900">Ingen personalliggare behövs</h2>
+          <p className="mt-2 text-sm text-gray-600 leading-relaxed">
             Baserat på dina svar omfattas inte projektet av kravet på elektronisk personalliggare.
             Är du osäker — dubbelkolla alltid med Skatteverket.
           </p>
