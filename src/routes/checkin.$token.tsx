@@ -149,7 +149,12 @@ function Checkin() {
       setRegOpen(false);
       resetReg();
     } catch (e: any) {
-      alert(e?.message ?? t.couldNotRegister);
+      const msg = (e?.message ?? "").toLowerCase();
+      if (msg.includes("row-level security") || msg.includes("violates")) {
+        alert(t.projectInactiveRegister);
+      } else {
+        alert(e?.message ?? t.couldNotRegister);
+      }
     } finally {
       setRegBusy(false);
     }
