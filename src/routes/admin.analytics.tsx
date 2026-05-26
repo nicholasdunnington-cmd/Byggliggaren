@@ -186,6 +186,7 @@ function AdminAnalytics() {
       const engaged = ordered.length > 1 || totalSeconds > 20 || clicks > 0;
       visitors.push({
         visitor_id,
+        seq: 0,
         firstSeen,
         lastSeen,
         sessions: sessions.size,
