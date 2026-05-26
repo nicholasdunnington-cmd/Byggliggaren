@@ -1,3 +1,11 @@
+User-agent: Bingbot
+Allow: /
+Disallow: /login
+Disallow: /projects/
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
+
 User-agent: *
 Allow: /
 Disallow: /login
