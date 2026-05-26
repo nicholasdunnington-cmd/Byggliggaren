@@ -85,6 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "Byggliggaren" },
       { name: "robots", content: "index, follow" },
       { name: "google-site-verification", content: "uzwUV1mXMKYteAteJhB3HWiHI-7Bn4Acpb_HtDnQAaQ" },
+      { name: "msvalidate.01", content: "46954DEB6A50F7D2A64A5937604C8053" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Byggliggaren" },
       { property: "og:locale", content: "sv_SE" },
