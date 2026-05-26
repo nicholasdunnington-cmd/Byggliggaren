@@ -20,6 +20,7 @@ import { Route as KravRouteImport } from './routes/krav'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as FunktionRouteImport } from './routes/funktion'
 import { Route as BloggRouteImport } from './routes/blogg'
+import { Route as BehoverJagPersonalliggareRouteImport } from './routes/behover-jag-personalliggare'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -97,6 +98,12 @@ const BloggRoute = BloggRouteImport.update({
   path: '/blogg',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BehoverJagPersonalliggareRoute =
+  BehoverJagPersonalliggareRouteImport.update({
+    id: '/behover-jag-personalliggare',
+    path: '/behover-jag-personalliggare',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -209,6 +216,7 @@ const ApiPublicHooksExpireProjectsRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
@@ -242,6 +250,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
@@ -276,6 +285,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
@@ -312,6 +322,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/behover-jag-personalliggare'
     | '/blogg'
     | '/funktion'
     | '/gdpr'
@@ -345,6 +356,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/behover-jag-personalliggare'
     | '/blogg'
     | '/funktion'
     | '/gdpr'
@@ -378,6 +390,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/behover-jag-personalliggare'
     | '/blogg'
     | '/funktion'
     | '/gdpr'
@@ -413,6 +426,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  BehoverJagPersonalliggareRoute: typeof BehoverJagPersonalliggareRoute
   BloggRoute: typeof BloggRoute
   FunktionRoute: typeof FunktionRoute
   GdprRoute: typeof GdprRoute
@@ -512,6 +526,13 @@ declare module '@tanstack/react-router' {
       path: '/blogg'
       fullPath: '/blogg'
       preLoaderRoute: typeof BloggRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/behover-jag-personalliggare': {
+      id: '/behover-jag-personalliggare'
+      path: '/behover-jag-personalliggare'
+      fullPath: '/behover-jag-personalliggare'
+      preLoaderRoute: typeof BehoverJagPersonalliggareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -705,6 +726,7 @@ const ProjectsIdRouteWithChildren = ProjectsIdRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  BehoverJagPersonalliggareRoute: BehoverJagPersonalliggareRoute,
   BloggRoute: BloggRoute,
   FunktionRoute: FunktionRoute,
   GdprRoute: GdprRoute,
@@ -729,13 +751,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -125,6 +125,10 @@ function Landing() {
               <Link to="/krav" className="underline hover:text-foreground transition-colors">
                 Vad kräver Skatteverket?
               </Link>
+              <span className="mx-2">·</span>
+              <Link to="/behover-jag-personalliggare" className="underline hover:text-foreground transition-colors">
+                Testa om jag behöver en personalliggare?
+              </Link>
             </p>
 
             <div className="mt-6 md:mt-8 flex flex-col items-center text-center gap-2">
