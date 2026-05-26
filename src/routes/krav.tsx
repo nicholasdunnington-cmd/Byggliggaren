@@ -149,15 +149,12 @@ function KravPage() {
 
         <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-border pt-6">
           <CtaPill to="/login">Starta ett projekt — 249 kr/mån</CtaPill>
-          <a
-            href="https://www.skatteverket.se/foretag/skatterochavdrag/personalliggare/byggbranschen.4.361dc8c15312eff6fd1f7cd.html"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to="/behover-jag-personalliggare"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
           >
-            Läs regelverket på skatteverket.se
-            <ExternalLink className="h-4 w-4" />
-          </a>
+            Testa om jag behöver en personalliggare?
+          </Link>
         </div>
       </main>
       <MarketingFooter />
