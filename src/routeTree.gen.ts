@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as PersonalliggareByggRouteImport } from './routes/personalliggare-bygg'
 import { Route as PersonalliggareRouteImport } from './routes/personalliggare'
@@ -46,6 +47,11 @@ import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/p
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjektRoute = ProjektRouteImport.update({
@@ -227,6 +233,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare': typeof PersonalliggareRoute
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/projekt': typeof ProjektRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
@@ -261,6 +268,7 @@ export interface FileRoutesByTo {
   '/personalliggare': typeof PersonalliggareRoute
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/projekt': typeof ProjektRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
@@ -296,6 +304,7 @@ export interface FileRoutesById {
   '/personalliggare': typeof PersonalliggareRoute
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/projekt': typeof ProjektRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
@@ -333,6 +342,7 @@ export interface FileRouteTypes {
     | '/personalliggare'
     | '/personalliggare-bygg'
     | '/projekt'
+    | '/sitemap.xml'
     | '/terms'
     | '/admin/analytics'
     | '/admin/betalningar'
@@ -367,6 +377,7 @@ export interface FileRouteTypes {
     | '/personalliggare'
     | '/personalliggare-bygg'
     | '/projekt'
+    | '/sitemap.xml'
     | '/terms'
     | '/admin/analytics'
     | '/admin/betalningar'
@@ -401,6 +412,7 @@ export interface FileRouteTypes {
     | '/personalliggare'
     | '/personalliggare-bygg'
     | '/projekt'
+    | '/sitemap.xml'
     | '/terms'
     | '/admin/analytics'
     | '/admin/betalningar'
@@ -437,6 +449,7 @@ export interface RootRouteChildren {
   PersonalliggareRoute: typeof PersonalliggareRoute
   PersonalliggareByggRoute: typeof PersonalliggareByggRoute
   ProjektRoute: typeof ProjektRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
@@ -456,6 +469,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projekt': {
@@ -737,6 +757,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalliggareRoute: PersonalliggareRoute,
   PersonalliggareByggRoute: PersonalliggareByggRoute,
   ProjektRoute: ProjektRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,
