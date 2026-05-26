@@ -93,6 +93,7 @@ function fmtRelative(iso: string) {
 
 type VisitorRow = {
   visitor_id: string;
+  seq: number;
   firstSeen: string;
   lastSeen: string;
   sessions: number;
