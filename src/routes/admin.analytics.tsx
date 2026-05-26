@@ -93,6 +93,7 @@ function fmtRelative(iso: string) {
 
 type VisitorRow = {
   visitor_id: string;
+  seq: number;
   firstSeen: string;
   lastSeen: string;
   sessions: number;
@@ -185,6 +186,7 @@ function AdminAnalytics() {
       const engaged = ordered.length > 1 || totalSeconds > 20 || clicks > 0;
       visitors.push({
         visitor_id,
+        seq: 0,
         firstSeen,
         lastSeen,
         sessions: sessions.size,
@@ -292,6 +294,13 @@ function AdminAnalytics() {
       .map(([target, s]) => ({ target, count: s.count, visitors: s.visitors.size }))
       .sort((a, b) => b.visitors - a.visitors)
       .slice(0, 15);
+
+    // Tilldela löp-id baserat på första besöket (äldsta = #1)
+    [...visitors]
+      .sort((a, b) => a.firstSeen.localeCompare(b.firstSeen))
+      .forEach((v, i) => {
+        v.seq = i + 1;
+      });
 
     visitors.sort((a, b) => b.lastSeen.localeCompare(a.lastSeen));
 
@@ -455,7 +464,8 @@ function AdminAnalytics() {
               <table className="w-full text-sm">
                 <thead className="text-xs text-muted-foreground">
                   <tr className="border-b border-border">
-                    <th className="text-left px-4 py-2 font-medium">Senast</th>
+                    <th className="text-left px-4 py-2 font-medium">#</th>
+                    <th className="text-left px-2 py-2 font-medium">Senast</th>
                     <th className="text-left px-2 py-2 font-medium">Källa</th>
                     <th className="text-left px-2 py-2 font-medium">Enhet</th>
                     <th className="text-left px-2 py-2 font-medium">Mest sedda sida</th>
@@ -472,6 +482,9 @@ function AdminAnalytics() {
                       onClick={() => setSelected(v.visitor_id)}
                       className={`border-b border-border/50 cursor-pointer hover:bg-surface ${selected === v.visitor_id ? "bg-surface" : ""}`}
                     >
+                      <td className="px-4 py-2 tabular-nums text-xs text-muted-foreground">
+                        #{v.seq}
+                      </td>
                       <td className="px-4 py-2 whitespace-nowrap text-muted-foreground text-xs">
                         {fmtRelative(v.lastSeen)}
                         {v.isReturning && (
@@ -495,7 +508,7 @@ function AdminAnalytics() {
                   ))}
                   {analysis.visitors.length === 0 && (
                     <tr>
-                      <td className="px-4 py-3 text-muted-foreground" colSpan={8}>
+                      <td className="px-4 py-3 text-muted-foreground" colSpan={9}>
                         Inga besökare i perioden
                       </td>
                     </tr>
@@ -507,7 +520,7 @@ function AdminAnalytics() {
 
           {selectedVisitor && (
             <Section
-              title={`Besökarens resa`}
+              title={`Besökare #${selectedVisitor.seq}`}
               subtitle={`${selectedVisitor.device} · ${selectedVisitor.os} · ${selectedVisitor.browser} · kom från ${selectedVisitor.source}`}
             >
               <ul className="divide-y divide-border">
