@@ -63,6 +63,7 @@ export type Dict = {
   enterName: string;
   enterCompany: string;
   couldNotRegister: string;
+  projectInactiveRegister: string;
   language: string;
   whyTitle: string;
   whyPoints: [string, string];
@@ -127,6 +128,7 @@ const en = {
   enterName: "Please enter your name",
   enterCompany: "Please enter company name",
   couldNotRegister: "Could not register",
+  projectInactiveRegister: "The project is not active – ask the project manager to activate it before you can register.",
   language: "Language",
 };
 
@@ -163,6 +165,7 @@ const sv = {
   enterName: "Ange ditt namn",
   enterCompany: "Ange företagsnamn",
   couldNotRegister: "Kunde inte registrera",
+  projectInactiveRegister: "Projektet är inte aktivt – be projektansvarig aktivera det innan du kan registrera dig.",
   language: "Språk",
 };
 
@@ -199,6 +202,7 @@ const no = {
   enterName: "Skriv inn navnet ditt",
   enterCompany: "Skriv inn selskapsnavn",
   couldNotRegister: "Kunne ikke registrere",
+  projectInactiveRegister: "Prosjektet er ikke aktivt – be prosjektlederen aktivere det før du kan registrere deg.",
   language: "Språk",
 };
 
@@ -235,6 +239,7 @@ const da = {
   enterName: "Indtast dit navn",
   enterCompany: "Indtast virksomhedsnavn",
   couldNotRegister: "Kunne ikke registrere",
+  projectInactiveRegister: "Projektet er ikke aktivt – bed projektlederen om at aktivere det, før du kan registrere dig.",
   language: "Sprog",
 };
 
@@ -271,6 +276,7 @@ const de = {
   enterName: "Bitte Namen eingeben",
   enterCompany: "Bitte Firmennamen eingeben",
   couldNotRegister: "Registrierung fehlgeschlagen",
+  projectInactiveRegister: "Das Projekt ist nicht aktiv – bitte den Projektleiter, es zu aktivieren, bevor du dich registrieren kannst.",
   language: "Sprache",
 };
 
@@ -307,6 +313,7 @@ const fr = {
   enterName: "Veuillez saisir votre nom",
   enterCompany: "Veuillez saisir le nom de l'entreprise",
   couldNotRegister: "Impossible d'enregistrer",
+  projectInactiveRegister: "Le projet n'est pas actif – demande au chef de projet de l'activer avant de t'enregistrer.",
   language: "Langue",
 };
 
@@ -343,6 +350,7 @@ const es = {
   enterName: "Introduce tu nombre",
   enterCompany: "Introduce el nombre de la empresa",
   couldNotRegister: "No se pudo registrar",
+  projectInactiveRegister: "El proyecto no está activo – pide al responsable del proyecto que lo active antes de registrarte.",
   language: "Idioma",
 };
 
@@ -379,6 +387,7 @@ const pt = {
   enterName: "Indica o teu nome",
   enterCompany: "Indica o nome da empresa",
   couldNotRegister: "Não foi possível registar",
+  projectInactiveRegister: "O projeto não está ativo – pede ao responsável do projeto para o ativar antes de te registares.",
   language: "Idioma",
 };
 
@@ -415,6 +424,7 @@ const ru = {
   enterName: "Введите имя",
   enterCompany: "Введите название компании",
   couldNotRegister: "Не удалось зарегистрировать",
+  projectInactiveRegister: "Проект не активен – попроси руководителя активировать его перед регистрацией.",
   language: "Язык",
 };
 
@@ -451,6 +461,7 @@ const pl = {
   enterName: "Wpisz imię",
   enterCompany: "Wpisz nazwę firmy",
   couldNotRegister: "Nie udało się zarejestrować",
+  projectInactiveRegister: "Projekt nie jest aktywny – poproś kierownika projektu o aktywację przed rejestracją.",
   language: "Język",
 };
 
@@ -487,6 +498,7 @@ const hu = {
   enterName: "Add meg a neved",
   enterCompany: "Add meg a cég nevét",
   couldNotRegister: "Sikertelen regisztráció",
+  projectInactiveRegister: "A projekt nem aktív – kérd meg a projektvezetőt, hogy aktiválja, mielőtt regisztrálsz.",
   language: "Nyelv",
 };
 
@@ -523,6 +535,7 @@ const it = {
   enterName: "Inserisci il tuo nome",
   enterCompany: "Inserisci il nome dell'azienda",
   couldNotRegister: "Impossibile registrare",
+  projectInactiveRegister: "Il progetto non è attivo – chiedi al responsabile del progetto di attivarlo prima di registrarti.",
   language: "Lingua",
 };
 
@@ -559,6 +572,7 @@ const et = {
   enterName: "Sisesta oma nimi",
   enterCompany: "Sisesta ettevõtte nimi",
   couldNotRegister: "Registreerimine ebaõnnestus",
+  projectInactiveRegister: "Projekt ei ole aktiivne – palu projektijuhil see enne registreerimist aktiveerida.",
   language: "Keel",
 };
 
@@ -595,6 +609,7 @@ const lv = {
   enterName: "Ievadi vārdu",
   enterCompany: "Ievadi uzņēmuma nosaukumu",
   couldNotRegister: "Neizdevās reģistrēt",
+  projectInactiveRegister: "Projekts nav aktīvs – lūdz projekta vadītājam to aktivizēt pirms reģistrēšanās.",
   language: "Valoda",
 };
 
@@ -631,6 +646,7 @@ const lt = {
   enterName: "Įvesk vardą",
   enterCompany: "Įvesk įmonės pavadinimą",
   couldNotRegister: "Nepavyko užregistruoti",
+  projectInactiveRegister: "Projektas neaktyvus – paprašyk projekto vadovo jį suaktyvinti prieš registruojantis.",
   language: "Kalba",
 };
 
@@ -667,6 +683,7 @@ const hr = {
   enterName: "Unesi ime",
   enterCompany: "Unesi naziv tvrtke",
   couldNotRegister: "Nije moguće registrirati",
+  projectInactiveRegister: "Projekt nije aktivan – zamoli voditelja projekta da ga aktivira prije registracije.",
   language: "Jezik",
 };
 
@@ -703,6 +720,7 @@ const bs = {
   enterName: "Unesi ime",
   enterCompany: "Unesi naziv firme",
   couldNotRegister: "Nije moguće registrovati",
+  projectInactiveRegister: "Projekt nije aktivan – zamoli voditelja projekta da ga aktivira prije registracije.",
   language: "Jezik",
 };
 
@@ -739,6 +757,7 @@ const ar = {
   enterName: "أدخل اسمك",
   enterCompany: "أدخل اسم الشركة",
   couldNotRegister: "تعذر التسجيل",
+  projectInactiveRegister: "المشروع غير نشط – اطلب من مدير المشروع تفعيله قبل التسجيل.",
   language: "اللغة",
 };
 
@@ -775,6 +794,7 @@ const tr = {
   enterName: "Adınızı girin",
   enterCompany: "Şirket adını girin",
   couldNotRegister: "Kayıt yapılamadı",
+  projectInactiveRegister: "Proje aktif değil – kayıt olmadan önce proje yöneticisinden aktif etmesini iste.",
   language: "Dil",
 };
 
@@ -811,6 +831,7 @@ const uk = {
   enterName: "Введіть ім'я",
   enterCompany: "Введіть назву компанії",
   couldNotRegister: "Не вдалося зареєструвати",
+  projectInactiveRegister: "Проєкт не активний – попроси керівника активувати його перед реєстрацією.",
   language: "Мова",
 };
 
@@ -847,6 +868,7 @@ const el = {
   enterName: "Εισάγετε το όνομά σας",
   enterCompany: "Εισάγετε το όνομα της εταιρείας",
   couldNotRegister: "Αδυναμία εγγραφής",
+  projectInactiveRegister: "Το έργο δεν είναι ενεργό – ζήτησε από τον υπεύθυνο έργου να το ενεργοποιήσει πριν εγγραφείς.",
   language: "Γλώσσα",
 };
 
@@ -883,6 +905,7 @@ const be = {
   enterName: "Увядзіце імя",
   enterCompany: "Увядзіце назву кампаніі",
   couldNotRegister: "Не атрымалася зарэгістраваць",
+  projectInactiveRegister: "Праект не актыўны – папрасі кіраўніка праекта актываваць яго перад рэгістрацыяй.",
   language: "Мова",
 };
 
