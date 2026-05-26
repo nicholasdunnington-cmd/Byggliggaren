@@ -8,16 +8,30 @@ export const Route = createFileRoute("/admin/analytics")({
   component: AdminAnalytics,
 });
 
-type View = { path: string; session_id: string; visitor_id: string; referrer: string | null; user_agent: string | null; ts: string };
-type Evt = { path: string; event_name: string; target: string | null; session_id: string; visitor_id: string; ts: string; meta: any };
+type View = {
+  path: string;
+  session_id: string;
+  visitor_id: string;
+  referrer: string | null;
+  user_agent: string | null;
+  ts: string;
+};
+type Evt = {
+  path: string;
+  event_name: string;
+  target: string | null;
+  session_id: string;
+  visitor_id: string;
+  ts: string;
+  meta: any;
+};
 
 function detectDevice(ua: string | null): string {
   if (!ua) return "Okänd";
-  if (/Mobile|Android|iPhone/i.test(ua)) return "Mobil";
   if (/iPad|Tablet/i.test(ua)) return "Surfplatta";
+  if (/Mobile|Android|iPhone/i.test(ua)) return "Mobil";
   return "Desktop";
 }
-
 function detectBrowser(ua: string | null): string {
   if (!ua) return "Okänd";
   if (/Edg\//.test(ua)) return "Edge";
@@ -26,106 +40,329 @@ function detectBrowser(ua: string | null): string {
   if (/Safari\//.test(ua) && !/Chrome\//.test(ua)) return "Safari";
   return "Annat";
 }
-
+function detectOS(ua: string | null): string {
+  if (!ua) return "Okänd";
+  if (/Windows/i.test(ua)) return "Windows";
+  if (/Mac OS X|Macintosh/i.test(ua)) return "macOS";
+  if (/Android/i.test(ua)) return "Android";
+  if (/iPhone|iPad|iOS/i.test(ua)) return "iOS";
+  if (/Linux/i.test(ua)) return "Linux";
+  return "Annat";
+}
 function refSource(r: string | null): string {
   if (!r) return "Direkt";
   try {
-    return new URL(r).hostname.replace(/^www\./, "");
+    const h = new URL(r).hostname.replace(/^www\./, "");
+    if (h.includes("google")) return "Google";
+    if (h.includes("bing")) return "Bing";
+    if (h.includes("facebook") || h.includes("fb.")) return "Facebook";
+    if (h.includes("linkedin")) return "LinkedIn";
+    if (h.includes("instagram")) return "Instagram";
+    return h;
   } catch {
     return "Annat";
   }
 }
+function isMarketingPath(p: string) {
+  // Endast publika/marketing-sidor — exkludera inloggade arbetsytor
+  if (p.startsWith("/admin")) return false;
+  if (p.startsWith("/projects/") || p === "/projects" || p === "/projekt") return false;
+  if (p.startsWith("/checkin/")) return false;
+  if (p.startsWith("/skv/")) return false;
+  if (p.startsWith("/kvitton")) return false;
+  if (p.startsWith("/api")) return false;
+  return true;
+}
+function fmtDuration(sec: number) {
+  if (!isFinite(sec) || sec <= 0) return "–";
+  if (sec < 60) return `${Math.round(sec)}s`;
+  const m = Math.floor(sec / 60);
+  const s = Math.round(sec % 60);
+  return `${m}m ${s}s`;
+}
+function fmtRelative(iso: string) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return "nyss";
+  if (min < 60) return `${min} min sedan`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} tim sedan`;
+  const d = Math.floor(h / 24);
+  return `${d} d sedan`;
+}
+
+type VisitorRow = {
+  visitor_id: string;
+  firstSeen: string;
+  lastSeen: string;
+  sessions: number;
+  views: number;
+  clicks: number;
+  device: string;
+  browser: string;
+  os: string;
+  source: string;
+  topPage: string;
+  totalSeconds: number;
+  pages: string[];
+  isReturning: boolean;
+  engaged: boolean;
+};
 
 function AdminAnalytics() {
   const [days, setDays] = useState(7);
+  const [marketingOnly, setMarketingOnly] = useState(true);
+  const [selected, setSelected] = useState<string | null>(null);
+
   const fn = useServerFn(adminAnalytics);
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "analytics", days],
     queryFn: () => fn({ data: { days } }),
   });
 
-  const views: View[] = data?.views ?? [];
-  const events: Evt[] = data?.events ?? [];
+  const allViews: View[] = data?.views ?? [];
+  const allEvents: Evt[] = data?.events ?? [];
 
-  const stats = useMemo(() => {
-    const sessions = new Set(views.map((v) => v.session_id));
-    const visitors = new Set(views.map((v) => v.visitor_id));
-    const byPath = new Map<string, number>();
-    const byRef = new Map<string, number>();
-    const byDevice = new Map<string, number>();
-    const byBrowser = new Map<string, number>();
-    const byDay = new Map<string, number>();
-    views.forEach((v) => {
-      byPath.set(v.path, (byPath.get(v.path) ?? 0) + 1);
-      const r = refSource(v.referrer);
-      byRef.set(r, (byRef.get(r) ?? 0) + 1);
-      const d = detectDevice(v.user_agent);
-      byDevice.set(d, (byDevice.get(d) ?? 0) + 1);
-      const b = detectBrowser(v.user_agent);
-      byBrowser.set(b, (byBrowser.get(b) ?? 0) + 1);
-      const day = v.ts.slice(0, 10);
-      byDay.set(day, (byDay.get(day) ?? 0) + 1);
-    });
+  const views = useMemo(
+    () => (marketingOnly ? allViews.filter((v) => isMarketingPath(v.path)) : allViews),
+    [allViews, marketingOnly],
+  );
+  const events = useMemo(
+    () => (marketingOnly ? allEvents.filter((e) => isMarketingPath(e.path)) : allEvents),
+    [allEvents, marketingOnly],
+  );
 
-    // session flows (path sequences)
-    const bySession = new Map<string, View[]>();
+  const analysis = useMemo(() => {
+    const byVisitor = new Map<string, View[]>();
     views.forEach((v) => {
-      const arr = bySession.get(v.session_id) ?? [];
+      const arr = byVisitor.get(v.visitor_id) ?? [];
       arr.push(v);
-      bySession.set(v.session_id, arr);
+      byVisitor.set(v.visitor_id, arr);
     });
-    const flows: { path: string; count: number }[] = [];
-    const flowMap = new Map<string, number>();
-    bySession.forEach((arr) => {
+    const eventsByVisitor = new Map<string, Evt[]>();
+    events.forEach((e) => {
+      const arr = eventsByVisitor.get(e.visitor_id) ?? [];
+      arr.push(e);
+      eventsByVisitor.set(e.visitor_id, arr);
+    });
+
+    const visitors: VisitorRow[] = [];
+    byVisitor.forEach((arr, visitor_id) => {
       const ordered = [...arr].sort((a, b) => a.ts.localeCompare(b.ts));
-      const key = ordered.map((v) => v.path).join(" → ");
-      flowMap.set(key, (flowMap.get(key) ?? 0) + 1);
-    });
-    flowMap.forEach((count, path) => flows.push({ path, count }));
-    flows.sort((a, b) => b.count - a.count);
+      const firstSeen = ordered[0].ts;
+      const lastSeen = ordered[ordered.length - 1].ts;
+      const sessions = new Set(ordered.map((v) => v.session_id));
+      // total time = sum per session (last - first); single-view sessions get 0
+      let totalSeconds = 0;
+      const bySess = new Map<string, View[]>();
+      ordered.forEach((v) => {
+        const a = bySess.get(v.session_id) ?? [];
+        a.push(v);
+        bySess.set(v.session_id, a);
+      });
+      bySess.forEach((s) => {
+        if (s.length < 2) return;
+        const sorted = [...s].sort((a, b) => a.ts.localeCompare(b.ts));
+        const dur =
+          (new Date(sorted[sorted.length - 1].ts).getTime() -
+            new Date(sorted[0].ts).getTime()) /
+          1000;
+        totalSeconds += dur;
+      });
 
-    const clicks = events.filter((e) => e.event_name === "click");
-    const clickMap = new Map<string, number>();
-    clicks.forEach((c) => {
-      const k = `${c.path}  ·  ${c.target ?? "?"}`;
-      clickMap.set(k, (clickMap.get(k) ?? 0) + 1);
+      // top page
+      const pageCount = new Map<string, number>();
+      ordered.forEach((v) => pageCount.set(v.path, (pageCount.get(v.path) ?? 0) + 1));
+      const topPage =
+        [...pageCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? ordered[0].path;
+
+      const ua = ordered[ordered.length - 1].user_agent;
+      const ref = ordered[0].referrer;
+      const clicks = (eventsByVisitor.get(visitor_id) ?? []).filter(
+        (e) => e.event_name === "click",
+      ).length;
+
+      const engaged = ordered.length > 1 || totalSeconds > 20 || clicks > 0;
+      visitors.push({
+        visitor_id,
+        firstSeen,
+        lastSeen,
+        sessions: sessions.size,
+        views: ordered.length,
+        clicks,
+        device: detectDevice(ua),
+        browser: detectBrowser(ua),
+        os: detectOS(ua),
+        source: refSource(ref),
+        topPage,
+        totalSeconds,
+        pages: [...pageCount.keys()],
+        isReturning: sessions.size > 1,
+        engaged,
+      });
     });
 
-    const sortDesc = (m: Map<string, number>) =>
-      [...m.entries()].sort((a, b) => b[1] - a[1]);
+    // Page engagement: views + avg-time per page (computed from session navigations)
+    const pageStats = new Map<
+      string,
+      { views: number; uniques: Set<string>; totalDwell: number; dwellSamples: number; exits: number }
+    >();
+    const getP = (p: string) => {
+      let s = pageStats.get(p);
+      if (!s) {
+        s = { views: 0, uniques: new Set(), totalDwell: 0, dwellSamples: 0, exits: 0 };
+        pageStats.set(p, s);
+      }
+      return s;
+    };
+    const sessAll = new Map<string, View[]>();
+    views.forEach((v) => {
+      const a = sessAll.get(v.session_id) ?? [];
+      a.push(v);
+      sessAll.set(v.session_id, a);
+    });
+    sessAll.forEach((arr) => {
+      const ordered = [...arr].sort((a, b) => a.ts.localeCompare(b.ts));
+      for (let i = 0; i < ordered.length; i++) {
+        const v = ordered[i];
+        const s = getP(v.path);
+        s.views += 1;
+        s.uniques.add(v.visitor_id);
+        if (i < ordered.length - 1) {
+          const dwell =
+            (new Date(ordered[i + 1].ts).getTime() - new Date(v.ts).getTime()) / 1000;
+          if (dwell > 0 && dwell < 600) {
+            s.totalDwell += dwell;
+            s.dwellSamples += 1;
+          }
+        } else {
+          s.exits += 1;
+        }
+      }
+    });
+    const topPages = [...pageStats.entries()]
+      .map(([path, s]) => ({
+        path,
+        views: s.views,
+        uniques: s.uniques.size,
+        avgDwell: s.dwellSamples ? s.totalDwell / s.dwellSamples : 0,
+        exitRate: s.views ? s.exits / s.views : 0,
+      }))
+      .sort((a, b) => b.uniques - a.uniques);
+
+    // Sources
+    const srcMap = new Map<string, { visitors: Set<string>; engaged: Set<string> }>();
+    visitors.forEach((vr) => {
+      let s = srcMap.get(vr.source);
+      if (!s) {
+        s = { visitors: new Set(), engaged: new Set() };
+        srcMap.set(vr.source, s);
+      }
+      s.visitors.add(vr.visitor_id);
+      if (vr.engaged) s.engaged.add(vr.visitor_id);
+    });
+    const sources = [...srcMap.entries()]
+      .map(([k, s]) => ({
+        source: k,
+        visitors: s.visitors.size,
+        engagedRate: s.visitors.size ? s.engaged.size / s.visitors.size : 0,
+      }))
+      .sort((a, b) => b.visitors - a.visitors);
+
+    // Devices
+    const devMap = new Map<string, number>();
+    visitors.forEach((vr) => devMap.set(vr.device, (devMap.get(vr.device) ?? 0) + 1));
+    const devices = [...devMap.entries()].sort((a, b) => b[1] - a[1]);
+
+    // Clicks (engagement)
+    const clickMap = new Map<string, { count: number; visitors: Set<string> }>();
+    events
+      .filter((e) => e.event_name === "click")
+      .forEach((c) => {
+        const k = c.target ?? "?";
+        let s = clickMap.get(k);
+        if (!s) {
+          s = { count: 0, visitors: new Set() };
+          clickMap.set(k, s);
+        }
+        s.count += 1;
+        s.visitors.add(c.visitor_id);
+      });
+    const clicks = [...clickMap.entries()]
+      .map(([target, s]) => ({ target, count: s.count, visitors: s.visitors.size }))
+      .sort((a, b) => b.visitors - a.visitors)
+      .slice(0, 15);
+
+    visitors.sort((a, b) => b.lastSeen.localeCompare(a.lastSeen));
+
+    const totalVisitors = visitors.length;
+    const returning = visitors.filter((v) => v.isReturning).length;
+    const engaged = visitors.filter((v) => v.engaged).length;
+    const avgSessionSec =
+      visitors.reduce((acc, v) => acc + v.totalSeconds, 0) /
+      Math.max(1, visitors.reduce((a, v) => a + v.sessions, 0));
 
     return {
+      visitors,
+      totalVisitors,
+      returning,
+      engaged,
+      avgSessionSec,
       pageViews: views.length,
-      sessions: sessions.size,
-      visitors: visitors.size,
-      avgPerSession: sessions.size ? (views.length / sessions.size).toFixed(1) : "0",
-      paths: sortDesc(byPath),
-      refs: sortDesc(byRef),
-      devices: sortDesc(byDevice),
-      browsers: sortDesc(byBrowser),
-      days: [...byDay.entries()].sort((a, b) => a[0].localeCompare(b[0])),
-      flows: flows.slice(0, 15),
-      clicks: sortDesc(clickMap).slice(0, 20),
+      topPages: topPages.slice(0, 12),
+      sources: sources.slice(0, 10),
+      devices,
+      clicks,
     };
   }, [views, events]);
+
+  const selectedVisitor = useMemo(
+    () => analysis.visitors.find((v) => v.visitor_id === selected) ?? null,
+    [analysis.visitors, selected],
+  );
+
+  const visitorTimeline = useMemo(() => {
+    if (!selected) return [];
+    const v = allViews.filter((x) => x.visitor_id === selected);
+    const e = allEvents.filter((x) => x.visitor_id === selected);
+    const items: { ts: string; kind: "view" | "click"; label: string; path: string }[] = [];
+    v.forEach((x) => items.push({ ts: x.ts, kind: "view", label: x.path, path: x.path }));
+    e.filter((x) => x.event_name === "click").forEach((x) =>
+      items.push({ ts: x.ts, kind: "click", label: x.target ?? "klick", path: x.path }),
+    );
+    return items.sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 60);
+  }, [selected, allViews, allEvents]);
 
   return (
     <div className="space-y-6">
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-semibold">Besökare</h1>
-          <p className="text-sm text-muted-foreground mt-1">Hur folk hittar och rör sig på sidan.</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Vilka som hittar hit, vad de tittar på och var de fastnar.
+          </p>
         </div>
-        <div className="flex items-center gap-1 text-sm border border-border rounded-md bg-card p-1">
-          {[1, 7, 30, 90].map((d) => (
-            <button
-              key={d}
-              onClick={() => setDays(d)}
-              className={`px-2.5 py-1 rounded ${days === d ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
-            >
-              {d === 1 ? "24h" : `${d} dgr`}
-            </button>
-          ))}
+        <div className="flex items-center gap-2 flex-wrap">
+          <label className="flex items-center gap-2 text-xs text-muted-foreground border border-border rounded-md px-2.5 py-1.5 bg-card cursor-pointer">
+            <input
+              type="checkbox"
+              checked={marketingOnly}
+              onChange={(e) => setMarketingOnly(e.target.checked)}
+              className="accent-primary"
+            />
+            Endast publika sidor
+          </label>
+          <div className="flex items-center gap-1 text-sm border border-border rounded-md bg-card p-1">
+            {[1, 7, 30, 90].map((d) => (
+              <button
+                key={d}
+                onClick={() => setDays(d)}
+                className={`px-2.5 py-1 rounded ${days === d ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+              >
+                {d === 1 ? "24h" : `${d} dgr`}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -133,51 +370,180 @@ function AdminAnalytics() {
         <p className="text-sm text-muted-foreground">Laddar…</p>
       ) : (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <Stat label="Sidvisningar" value={stats.pageViews} />
-            <Stat label="Sessioner" value={stats.sessions} />
-            <Stat label="Unika besökare" value={stats.visitors} />
-            <Stat label="Sidor / session" value={stats.avgPerSession} />
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <Stat label="Unika besökare" value={analysis.totalVisitors} />
+            <Stat
+              label="Nya"
+              value={analysis.totalVisitors - analysis.returning}
+              hint={`${pct(analysis.totalVisitors - analysis.returning, analysis.totalVisitors)}`}
+            />
+            <Stat
+              label="Återkommande"
+              value={analysis.returning}
+              hint={pct(analysis.returning, analysis.totalVisitors)}
+            />
+            <Stat
+              label="Engagerade"
+              value={analysis.engaged}
+              hint={pct(analysis.engaged, analysis.totalVisitors)}
+            />
+            <Stat label="Snitt-tid / session" value={fmtDuration(analysis.avgSessionSec)} />
           </div>
 
-          <Section title="Per dag">
-            <BarList rows={stats.days.map(([k, v]) => [k, v])} />
-          </Section>
+          <div className="grid lg:grid-cols-3 gap-4">
+            <Section title="Var de fastnar" subtitle="Sidor sorterat efter unika besökare">
+              <table className="w-full text-sm">
+                <thead className="text-xs text-muted-foreground">
+                  <tr className="border-b border-border">
+                    <th className="text-left px-4 py-2 font-medium">Sida</th>
+                    <th className="text-right px-2 py-2 font-medium">Besökare</th>
+                    <th className="text-right px-2 py-2 font-medium">Snitt-tid</th>
+                    <th className="text-right px-4 py-2 font-medium">Lämnar</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {analysis.topPages.map((p) => (
+                    <tr key={p.path} className="border-b border-border/50">
+                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">{p.path}</td>
+                      <td className="px-2 py-2 text-right tabular-nums">{p.uniques}</td>
+                      <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
+                        {fmtDuration(p.avgDwell)}
+                      </td>
+                      <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
+                        {Math.round(p.exitRate * 100)}%
+                      </td>
+                    </tr>
+                  ))}
+                  {analysis.topPages.length === 0 && (
+                    <tr>
+                      <td className="px-4 py-3 text-muted-foreground" colSpan={4}>
+                        Ingen data
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </Section>
 
-          <div className="grid md:grid-cols-2 gap-4">
-            <Section title="Mest besökta sidor">
-              <BarList rows={stats.paths.slice(0, 12)} />
+            <Section title="Hur de hittar hit" subtitle="Källa & andel engagerade">
+              <ul className="divide-y divide-border">
+                {analysis.sources.map((s) => (
+                  <li key={s.source} className="px-4 py-2.5 flex items-center justify-between gap-3 text-sm">
+                    <span className="truncate">{s.source}</span>
+                    <span className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <span className="tabular-nums">{s.visitors} bes.</span>
+                      <span className="tabular-nums">{Math.round(s.engagedRate * 100)}% eng.</span>
+                    </span>
+                  </li>
+                ))}
+                {analysis.sources.length === 0 && (
+                  <li className="px-4 py-3 text-sm text-muted-foreground">Ingen data</li>
+                )}
+              </ul>
             </Section>
-            <Section title="Trafikkällor">
-              <BarList rows={stats.refs.slice(0, 12)} />
-            </Section>
+
             <Section title="Enheter">
-              <BarList rows={stats.devices} />
-            </Section>
-            <Section title="Webbläsare">
-              <BarList rows={stats.browsers} />
+              <BarList rows={analysis.devices} />
             </Section>
           </div>
 
-          <Section title="Vanligaste besökarflöden">
-            <ul className="divide-y divide-border">
-              {stats.flows.length === 0 && <li className="px-4 py-3 text-sm text-muted-foreground">Ingen data</li>}
-              {stats.flows.map(({ path, count }) => (
-                <li key={path} className="px-4 py-2.5 text-sm flex items-center justify-between gap-3">
-                  <span className="truncate font-mono text-xs">{path}</span>
-                  <span className="text-muted-foreground tabular-nums">{count}</span>
-                </li>
-              ))}
-            </ul>
+          <Section
+            title="Besökare"
+            subtitle={`${analysis.visitors.length} unika personer · klicka för att se hela resan`}
+          >
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-xs text-muted-foreground">
+                  <tr className="border-b border-border">
+                    <th className="text-left px-4 py-2 font-medium">Senast</th>
+                    <th className="text-left px-2 py-2 font-medium">Källa</th>
+                    <th className="text-left px-2 py-2 font-medium">Enhet</th>
+                    <th className="text-left px-2 py-2 font-medium">Mest sedda sida</th>
+                    <th className="text-right px-2 py-2 font-medium">Sidor</th>
+                    <th className="text-right px-2 py-2 font-medium">Sess.</th>
+                    <th className="text-right px-2 py-2 font-medium">Klick</th>
+                    <th className="text-right px-4 py-2 font-medium">Tid</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {analysis.visitors.slice(0, 100).map((v) => (
+                    <tr
+                      key={v.visitor_id}
+                      onClick={() => setSelected(v.visitor_id)}
+                      className={`border-b border-border/50 cursor-pointer hover:bg-surface ${selected === v.visitor_id ? "bg-surface" : ""}`}
+                    >
+                      <td className="px-4 py-2 whitespace-nowrap text-muted-foreground text-xs">
+                        {fmtRelative(v.lastSeen)}
+                        {v.isReturning && (
+                          <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium">
+                            återk.
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-2 py-2">{v.source}</td>
+                      <td className="px-2 py-2 text-xs text-muted-foreground">
+                        {v.device} · {v.browser}
+                      </td>
+                      <td className="px-2 py-2 font-mono text-xs truncate max-w-[14rem]">{v.topPage}</td>
+                      <td className="px-2 py-2 text-right tabular-nums">{v.views}</td>
+                      <td className="px-2 py-2 text-right tabular-nums">{v.sessions}</td>
+                      <td className="px-2 py-2 text-right tabular-nums">{v.clicks}</td>
+                      <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
+                        {fmtDuration(v.totalSeconds)}
+                      </td>
+                    </tr>
+                  ))}
+                  {analysis.visitors.length === 0 && (
+                    <tr>
+                      <td className="px-4 py-3 text-muted-foreground" colSpan={8}>
+                        Inga besökare i perioden
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </Section>
 
-          <Section title="Mest klickade knappar/länkar">
+          {selectedVisitor && (
+            <Section
+              title={`Besökarens resa`}
+              subtitle={`${selectedVisitor.device} · ${selectedVisitor.os} · ${selectedVisitor.browser} · kom från ${selectedVisitor.source}`}
+            >
+              <ul className="divide-y divide-border">
+                {visitorTimeline.map((t, i) => (
+                  <li key={i} className="px-4 py-2 flex items-center justify-between gap-3 text-sm">
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${t.kind === "click" ? "bg-primary/10 text-primary" : "bg-surface text-muted-foreground"}`}
+                      >
+                        {t.kind === "click" ? "KLICK" : "SIDA"}
+                      </span>
+                      <span className="truncate font-mono text-xs">{t.label}</span>
+                    </span>
+                    <span className="text-xs text-muted-foreground whitespace-nowrap">
+                      {fmtRelative(t.ts)}
+                    </span>
+                  </li>
+                ))}
+                {visitorTimeline.length === 0 && (
+                  <li className="px-4 py-3 text-sm text-muted-foreground">Ingen aktivitet</li>
+                )}
+              </ul>
+            </Section>
+          )}
+
+          <Section title="Vad de klickar på" subtitle="Knappar och länkar sorterat efter unika besökare">
             <ul className="divide-y divide-border">
-              {stats.clicks.length === 0 && <li className="px-4 py-3 text-sm text-muted-foreground">Ingen data</li>}
-              {stats.clicks.map(([k, v]) => (
-                <li key={k} className="px-4 py-2.5 text-sm flex items-center justify-between gap-3">
-                  <span className="truncate">{k}</span>
-                  <span className="text-muted-foreground tabular-nums">{v}</span>
+              {analysis.clicks.length === 0 && (
+                <li className="px-4 py-3 text-sm text-muted-foreground">Ingen data</li>
+              )}
+              {analysis.clicks.map((c) => (
+                <li key={c.target} className="px-4 py-2.5 text-sm flex items-center justify-between gap-3">
+                  <span className="truncate">{c.target}</span>
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    {c.visitors} bes. · {c.count} klick
+                  </span>
                 </li>
               ))}
             </ul>
@@ -188,19 +554,36 @@ function AdminAnalytics() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: number | string }) {
+function pct(n: number, total: number) {
+  if (!total) return "0%";
+  return `${Math.round((n / total) * 100)}%`;
+}
+
+function Stat({ label, value, hint }: { label: string; value: number | string; hint?: string }) {
   return (
     <div className="border border-border rounded-md bg-card px-4 py-3">
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="text-2xl font-semibold mt-0.5">{value}</div>
+      {hint && <div className="text-[11px] text-muted-foreground mt-0.5">{hint}</div>}
     </div>
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="border border-border rounded-md bg-card overflow-hidden">
-      <div className="px-4 py-2.5 border-b border-border text-sm font-medium">{title}</div>
+      <div className="px-4 py-2.5 border-b border-border">
+        <div className="text-sm font-medium">{title}</div>
+        {subtitle && <div className="text-xs text-muted-foreground mt-0.5">{subtitle}</div>}
+      </div>
       {children}
     </div>
   );
