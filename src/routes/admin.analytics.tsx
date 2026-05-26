@@ -464,7 +464,8 @@ function AdminAnalytics() {
               <table className="w-full text-sm">
                 <thead className="text-xs text-muted-foreground">
                   <tr className="border-b border-border">
-                    <th className="text-left px-4 py-2 font-medium">Senast</th>
+                    <th className="text-left px-4 py-2 font-medium">#</th>
+                    <th className="text-left px-2 py-2 font-medium">Senast</th>
                     <th className="text-left px-2 py-2 font-medium">Källa</th>
                     <th className="text-left px-2 py-2 font-medium">Enhet</th>
                     <th className="text-left px-2 py-2 font-medium">Mest sedda sida</th>
@@ -481,6 +482,9 @@ function AdminAnalytics() {
                       onClick={() => setSelected(v.visitor_id)}
                       className={`border-b border-border/50 cursor-pointer hover:bg-surface ${selected === v.visitor_id ? "bg-surface" : ""}`}
                     >
+                      <td className="px-4 py-2 tabular-nums text-xs text-muted-foreground">
+                        #{v.seq}
+                      </td>
                       <td className="px-4 py-2 whitespace-nowrap text-muted-foreground text-xs">
                         {fmtRelative(v.lastSeen)}
                         {v.isReturning && (
