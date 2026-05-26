@@ -262,8 +262,7 @@ function BehoverJagPersonalliggarePage() {
             12 500 kr ut — direkt på plats.{" "}
             <Link to="/krav" className="text-primary hover:underline">
               Läs mer om kraven
-            </Link>
-            .
+            </Link>.
           </p>
         </section>
       </main>
