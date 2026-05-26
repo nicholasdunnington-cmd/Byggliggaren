@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, ShieldCheck, Zap, Wallet } from "lucide-react";
+import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
@@ -121,15 +121,14 @@ function Landing() {
               <br />
               All data är strukturerad och exportklar – precis som Skatteverket vill ha det.
             </p>
-            <p className="mt-4 md:mt-5 text-sm text-muted-foreground">
-              <Link to="/krav" className="underline hover:text-foreground transition-colors">
+            <div className="mt-4 md:mt-5 flex flex-wrap gap-2">
+              <CtaPill to="/krav" variant="outline" size="sm" leftIcon={<FileText className="h-3.5 w-3.5" />}>
                 Vad kräver Skatteverket?
-              </Link>
-              <span className="mx-2">·</span>
-              <Link to="/behover-jag-personalliggare" className="underline hover:text-foreground transition-colors">
-                Testa om jag behöver en personalliggare?
-              </Link>
-            </p>
+              </CtaPill>
+              <CtaPill to="/behover-jag-personalliggare" variant="outline" size="sm" leftIcon={<HelpCircle className="h-3.5 w-3.5" />}>
+                Behöver jag en personalliggare?
+              </CtaPill>
+            </div>
 
             <div className="mt-6 md:mt-8 flex flex-col items-center text-center gap-2">
               <CtaPill to="/login" size="default">Starta ett projekt</CtaPill>
