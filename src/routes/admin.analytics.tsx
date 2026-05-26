@@ -295,6 +295,13 @@ function AdminAnalytics() {
       .sort((a, b) => b.visitors - a.visitors)
       .slice(0, 15);
 
+    // Tilldela löp-id baserat på första besöket (äldsta = #1)
+    [...visitors]
+      .sort((a, b) => a.firstSeen.localeCompare(b.firstSeen))
+      .forEach((v, i) => {
+        v.seq = i + 1;
+      });
+
     visitors.sort((a, b) => b.lastSeen.localeCompare(a.lastSeen));
 
     const totalVisitors = visitors.length;
