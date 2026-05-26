@@ -1,6 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { HelpCircle } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
+import { CtaPill } from "@/components/CtaPill";
 import { getPost, formatDate, type BlogPost } from "@/lib/blog-posts";
 
 export const Route = createFileRoute("/blogg_/$slug")({
