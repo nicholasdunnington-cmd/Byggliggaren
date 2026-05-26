@@ -99,6 +99,20 @@ function BlogPostPage() {
             )}
           </div>
         </article>
+        <div className="mt-12 p-6 rounded-2xl bg-muted/50 border border-border">
+          <p className="text-sm text-muted-foreground">
+            Osäker på om just ditt projekt behöver en personalliggare?
+          </p>
+          <CtaPill
+            to="/behöver-jag-personalliggare"
+            variant="primary"
+            size="sm"
+            className="mt-3"
+            leftIcon={<HelpCircle className="h-3.5 w-3.5" />}
+          >
+            Testa om jag behöver en personalliggare
+          </CtaPill>
+        </div>
       </main>
       <MarketingFooter />
     </div>
