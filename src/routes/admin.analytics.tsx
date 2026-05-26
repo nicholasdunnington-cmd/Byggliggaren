@@ -520,7 +520,7 @@ function AdminAnalytics() {
 
           {selectedVisitor && (
             <Section
-              title={`Besökarens resa`}
+              title={`Besökare #${selectedVisitor.seq}`}
               subtitle={`${selectedVisitor.device} · ${selectedVisitor.os} · ${selectedVisitor.browser} · kom från ${selectedVisitor.source}`}
             >
               <ul className="divide-y divide-border">
