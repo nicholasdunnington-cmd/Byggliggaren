@@ -9,6 +9,48 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "personalliggare-i-bygg-vad-galler",
+    title: "Personalliggare i bygg – vad gäller?",
+    date: "2026-05-26",
+    excerpt:
+      "Personalliggare i bygg är ett lagkrav i de flesta projekt. Här reder vi ut vad som gäller, vanliga fel och hur du undviker kontrollavgifter från Skatteverket.",
+    keywords: [
+      "personalliggare i bygg",
+      "personalliggare bygg",
+      "elektronisk personalliggare",
+      "digital personalliggare",
+      "personalliggare skatteverket krav",
+      "kontrollavgift personalliggare",
+      "behöver jag personalliggare",
+      "byggarbetsplats personalliggare",
+      "personalliggare byggbranschen",
+    ],
+    content: [
+      {
+        type: "p",
+        text: "I byggbranschen är personalliggare ett lagkrav i de flesta bygg-, rivnings- och markprojekt. Syftet är att säkerställa att alla som arbetar på en byggarbetsplats är registrerade och att minska risken för svartarbete.",
+      },
+      {
+        type: "p",
+        text: "Du behöver i regel en personalliggare så snart arbete pågår på en byggarbetsplats, oavsett om du är huvudentreprenör eller underentreprenör. Alla som är på plats ska checkas in och ut med namn och tid, och uppgifterna ska kunna visas upp vid kontroll.",
+      },
+      {
+        type: "p",
+        text: "Kravet gäller enligt Skatteverket, och brister kan leda till kontrollavgifter.",
+      },
+      { type: "h2", text: "Vanliga fel att undvika" },
+      {
+        type: "p",
+        text: "Vanliga fel är att personal glömmer att registrera sig eller att underentreprenörer inte loggas korrekt. Därför är det viktigt att ha ett smidigt system som alla faktiskt använder.",
+      },
+      { type: "h2", text: "Testa om du behöver personalliggare" },
+      {
+        type: "p",
+        text: "För att snabbt förstå om ditt projekt omfattas och undvika fel kan du använda Byggliggaren, som hjälper dig testa om du behöver personalliggare och säkerställa att du uppfyller kraven.",
+      },
+    ],
+  },
+  {
     slug: "id06-inget-krav-for-personalliggare",
     title: "ID06 är inget krav för en godkänd personalliggare – så fungerar personalliggare Skatteverket krav",
     date: "2026-05-24",
