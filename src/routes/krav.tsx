@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ExternalLink, AlertTriangle, ShieldCheck, Clock, FileWarning } from "lucide-react";
+import { ArrowLeft, AlertTriangle, ShieldCheck, Clock, FileWarning } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
