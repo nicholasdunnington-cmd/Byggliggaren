@@ -9,6 +9,49 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "varfor-behovs-elektronisk-personalliggare-bygg",
+    title: "Varför behövs elektronisk personalliggare inom bygg?",
+    date: "2026-05-27",
+    excerpt:
+      "Elektronisk personalliggare är ett lagkrav på svenska byggarbetsplatser. Här förklarar vi varför den behövs, vem som har ansvaret och hur en smart digital lösning underlättar vardagen.",
+    keywords: [
+      "elektronisk personalliggare",
+      "digital personalliggare",
+      "personalliggare bygg",
+      "personalliggare skatteverket krav",
+      "byggherre personalliggare",
+      "personalliggare entreprenör",
+      "svartarbete bygg",
+      "personalliggare app",
+      "personalliggare byggbranschen",
+      "byggliggare",
+    ],
+    content: [
+      {
+        type: "p",
+        text: "På svenska byggarbetsplatser är elektronisk personalliggare ett lagkrav på de flesta projekt. Syftet med reglerna är att skapa tydlig kontroll över vilka som befinner sig på arbetsplatsen, stärka ordning och säkerhet samt motverka svartarbete och osund konkurrens inom byggbranschen.",
+      },
+      {
+        type: "p",
+        text: "Byggherren har huvudansvaret för att personalliggaren finns på plats, men ansvaret kan i praktiken överlåtas till en entreprenör som driver projektet.",
+      },
+      { type: "h2", text: "Vem ska registreras?" },
+      {
+        type: "p",
+        text: "Alla som arbetar på byggarbetsplatsen, inklusive anställda, underentreprenörer och inhyrd personal, ska registrera sin närvaro dagligen. En elektronisk lösning gör detta smidigt genom in- och utcheckning via mobil, app eller kort, samtidigt som uppgifterna uppdateras i realtid och blir enkla att ta fram vid en kontroll från Skatteverket.",
+      },
+      { type: "h2", text: "Det behöver inte vara dyrt eller komplext" },
+      {
+        type: "p",
+        text: "En elektronisk personalliggare behöver inte, som många tror, vara komplex och dyr. Med smarta och användarvänliga lösningar kan både små och stora byggföretag komma igång snabbt.",
+      },
+      {
+        type: "p",
+        text: "Läs mer på Byggliggaren.com.",
+      },
+    ],
+  },
+  {
     slug: "personalliggare-i-bygg-vad-galler",
     title: "Personalliggare i bygg – vad gäller?",
     date: "2026-05-26",
