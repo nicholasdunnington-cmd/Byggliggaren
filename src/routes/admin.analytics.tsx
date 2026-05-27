@@ -121,21 +121,18 @@ function AdminAnalytics() {
     queryFn: () => fn({ data: { days } }),
   });
 
-  const allViews: View[] = data?.views ?? [];
-  const allEvents: Evt[] = data?.events ?? [];
+  const rawViews: View[] = data?.views ?? [];
+  const rawEvents: Evt[] = data?.events ?? [];
+
+  const allViews = useMemo(() => rawViews.filter((v) => v.visitor_id !== "1"), [rawViews]);
+  const allEvents = useMemo(() => rawEvents.filter((e) => e.visitor_id !== "1"), [rawEvents]);
 
   const views = useMemo(
-    () =>
-      marketingOnly
-        ? allViews.filter((v) => isMarketingPath(v.path) && v.visitor_id !== "1")
-        : allViews.filter((v) => v.visitor_id !== "1"),
+    () => (marketingOnly ? allViews.filter((v) => isMarketingPath(v.path)) : allViews),
     [allViews, marketingOnly],
   );
   const events = useMemo(
-    () =>
-      marketingOnly
-        ? allEvents.filter((e) => isMarketingPath(e.path) && e.visitor_id !== "1")
-        : allEvents.filter((e) => e.visitor_id !== "1"),
+    () => (marketingOnly ? allEvents.filter((e) => isMarketingPath(e.path)) : allEvents),
     [allEvents, marketingOnly],
   );
 
