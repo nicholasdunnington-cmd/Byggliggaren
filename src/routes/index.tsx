@@ -130,11 +130,11 @@ function Landing() {
               </CtaPill>
             </div>
 
-            <div className="mt-6 md:mt-8 flex flex-col items-center text-center gap-2">
+            <div className="mt-6 md:mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
               <CtaPill to="/login" size="default">Starta ett projekt</CtaPill>
-              <p className="text-sm text-muted-foreground">
+              <span className="text-sm text-muted-foreground">
                 249 kr/månad per projekt · säg upp när du vill
-              </p>
+              </span>
             </div>
 
           </div>
