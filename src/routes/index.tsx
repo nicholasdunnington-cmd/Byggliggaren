@@ -8,24 +8,24 @@ import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Byggliggaren – Enkel elektronisk personalliggare för byggbranschen" },
+      { title: "Byggliggaren – Elektronisk personalliggare för bygg" },
       {
         name: "description",
         content:
-          "Enkel elektronisk personalliggare för byggbranschen. Uppfyll personalliggare Skatteverket krav, undvik kontrollavgift personalliggare och håll låg personalliggare kostnad – 249 kr/mån per projekt. Redo för nya krav 2027.",
+          "Elektronisk personalliggare för byggbranschen. Uppfyll Skatteverkets krav, undvik kontrollavgift – 249 kr/mån per projekt. Redo för 2027.",
       },
 
       {
         name: "keywords",
         content:
-          "personalliggare bygg, personalliggare byggbranschen, elektronisk personalliggare, digital personalliggare, personalliggare app, byggarbetsplats personalliggare, lagkrav personalliggare, personalliggare skatteverket krav, kontrollavgift personalliggare, personalliggare kostnad, personalliggare nya krav 2027, skärpt krav personalliggare 2027, byggherre personalliggare, totalentreprenör personalliggare, underentreprenör personalliggare, huvudentreprenör personalliggare, stämpla in ut byggarbetsplats, checka in byggarbetsplats, registrera arbetsplats skatteverket, exportera personalliggare XML, exportera personalliggare Excel, skatteverket kontrollbesök byggarbetsplats, böter personalliggare bygg, lagkrav 2016 elektronisk personalliggare, fyra prisbasbelopp byggarbetsplats, svartarbete byggbranschen, ID06 personalliggare, personalliggare utan ID06, skillnad ID06 personalliggare, billig personalliggare bygg, gratis personalliggare app, personalliggare utan bindningstid, personalliggare utan abonnemang, kom igång personalliggare snabbt, geo-fencing personalliggare, GPS incheckning byggarbetsplats, lagra personalliggare flera år, utländska arbetare personalliggare",
+          "personalliggare bygg, elektronisk personalliggare, digital personalliggare, personalliggare app, lagkrav personalliggare, skatteverket personalliggare, kontrollavgift personalliggare, personalliggare kostnad, personalliggare 2027, ID06 personalliggare, billig personalliggare bygg, QR incheckning byggarbetsplats",
       },
 
-      { property: "og:title", content: "Byggliggaren – Enkel elektronisk personalliggare för byggbranschen" },
+      { property: "og:title", content: "Byggliggaren – Elektronisk personalliggare för bygg" },
       {
         property: "og:description",
         content:
-          "Enkel elektronisk personalliggare för byggbranschen. Uppfyll Skatteverkets krav, undvik kontrollavgift och håll låg kostnad – redo för skärpta krav 2027.",
+          "Elektronisk personalliggare för byggbranschen. Uppfyll Skatteverkets krav, undvik kontrollavgift – 249 kr/mån per projekt. Redo för 2027.",
       },
       { property: "og:url", content: "https://byggliggaren.com/" },
     ],
@@ -171,7 +171,7 @@ function Feature({ icon, title, children }: { icon: React.ReactNode; title: stri
     <li className="flex gap-3">
       <div className="text-primary mt-0.5 shrink-0">{icon}</div>
       <div>
-        <div className="font-medium text-sm">{title}</div>
+        <h3 className="font-medium text-sm">{title}</h3>
         <div className="text-sm text-muted-foreground leading-snug">{children}</div>
       </div>
     </li>
