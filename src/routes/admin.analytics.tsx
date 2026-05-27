@@ -125,11 +125,17 @@ function AdminAnalytics() {
   const allEvents: Evt[] = data?.events ?? [];
 
   const views = useMemo(
-    () => (marketingOnly ? allViews.filter((v) => isMarketingPath(v.path)) : allViews),
+    () =>
+      marketingOnly
+        ? allViews.filter((v) => isMarketingPath(v.path) && v.visitor_id !== "1")
+        : allViews.filter((v) => v.visitor_id !== "1"),
     [allViews, marketingOnly],
   );
   const events = useMemo(
-    () => (marketingOnly ? allEvents.filter((e) => isMarketingPath(e.path)) : allEvents),
+    () =>
+      marketingOnly
+        ? allEvents.filter((e) => isMarketingPath(e.path) && e.visitor_id !== "1")
+        : allEvents.filter((e) => e.visitor_id !== "1"),
     [allEvents, marketingOnly],
   );
 
