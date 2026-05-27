@@ -171,7 +171,7 @@ function Feature({ icon, title, children }: { icon: React.ReactNode; title: stri
     <li className="flex gap-3">
       <div className="text-primary mt-0.5 shrink-0">{icon}</div>
       <div>
-        <div className="font-medium text-sm">{title}</div>
+        <h3 className="font-medium text-sm">{title}</h3>
         <div className="text-sm text-muted-foreground leading-snug">{children}</div>
       </div>
     </li>
