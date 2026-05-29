@@ -18,7 +18,7 @@ export const Route = createFileRoute("/")({
       {
         name: "keywords",
         content:
-          "personalliggare bygg, elektronisk personalliggare, digital personalliggare, personalliggare app, lagkrav personalliggare, skatteverket personalliggare, kontrollavgift personalliggare, personalliggare kostnad, personalliggare 2027, ID06 personalliggare, billig personalliggare bygg, QR incheckning byggarbetsplats",
+          "personalliggare bygg, elektronisk personalliggare, digital personalliggare, personalliggare app, personalliggare.io, lagkrav personalliggare, skatteverket personalliggare, kontrollavgift personalliggare, personalliggare kostnad, personalliggare 2027, ID06 personalliggare, billig personalliggare bygg, QR incheckning byggarbetsplats",
       },
 
       { property: "og:title", content: "Byggliggaren – Elektronisk personalliggare för bygg" },
@@ -38,6 +38,9 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "SoftwareApplication",
           name: "Byggliggaren",
+          alternateName: ["Personalliggare.io", "Personalliggare"],
+          url: "https://byggliggaren.com",
+          sameAs: ["https://personalliggare.io"],
           applicationCategory: "BusinessApplication",
           operatingSystem: "Web, iOS, Android",
           description:
