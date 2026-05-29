@@ -114,7 +114,7 @@ function Landing() {
               loading="eager"
             />
             <h1 className="text-[1.6rem] md:text-5xl font-bold tracking-tight leading-[1.1]">
-              <span className="inline-block bg-primary text-primary-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Digital Personalliggare</span> för bygg | Byggliggaren.com
+              <span className="inline-block bg-primary text-primary-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Digital Personalliggare</span> för bygg
             </h1>
 
             <p className="mt-3 md:mt-5 text-base md:text-lg text-muted-foreground leading-snug">
