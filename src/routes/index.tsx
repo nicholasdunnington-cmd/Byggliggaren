@@ -8,7 +8,7 @@ import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Byggliggaren – Elektronisk personalliggare för bygg" },
+      { title: "Digital Personalliggare för bygg | Byggliggaren.com" },
       {
         name: "description",
         content:
@@ -114,7 +114,7 @@ function Landing() {
               loading="eager"
             />
             <h1 className="text-[1.6rem] md:text-5xl font-bold tracking-tight leading-[1.1]">
-              Byggliggaren – Enkel <span className="inline-block bg-primary text-primary-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">elektronisk personalliggare</span> för byggbranschen
+              <span className="inline-block bg-primary text-primary-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Digital Personalliggare</span> för bygg | Byggliggaren.com
             </h1>
 
             <p className="mt-3 md:mt-5 text-base md:text-lg text-muted-foreground leading-snug">
