@@ -43,6 +43,7 @@ import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/e
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
+import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
 import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
 
 const TermsRoute = TermsRouteImport.update({
@@ -218,6 +219,11 @@ const ApiPublicPaymentsWebhookRoute =
     path: '/api/public/payments/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksIndexnowRoute = ApiPublicHooksIndexnowRouteImport.update({
+  id: '/api/public/hooks/indexnow',
+  path: '/api/public/hooks/indexnow',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksExpireProjectsRoute =
   ApiPublicHooksExpireProjectsRouteImport.update({
     id: '/api/public/hooks/expire-projects',
@@ -257,6 +263,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
+  '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -292,6 +299,7 @@ export interface FileRoutesByTo {
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id': typeof ProjectsIdIndexRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
+  '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -330,6 +338,7 @@ export interface FileRoutesById {
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
+  '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -369,6 +378,7 @@ export interface FileRouteTypes {
     | '/projects/$id/team'
     | '/projects/$id/'
     | '/api/public/hooks/expire-projects'
+    | '/api/public/hooks/indexnow'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -404,6 +414,7 @@ export interface FileRouteTypes {
     | '/projects/$id/team'
     | '/projects/$id'
     | '/api/public/hooks/expire-projects'
+    | '/api/public/hooks/indexnow'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -441,6 +452,7 @@ export interface FileRouteTypes {
     | '/projects/$id/team'
     | '/projects/$id/'
     | '/api/public/hooks/expire-projects'
+    | '/api/public/hooks/indexnow'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -469,6 +481,7 @@ export interface RootRouteChildren {
   SkvIdRoute: typeof SkvIdRoute
   ApiPublicFactsDotjsonRoute: typeof ApiPublicFactsDotjsonRoute
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
+  ApiPublicHooksIndexnowRoute: typeof ApiPublicHooksIndexnowRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -715,6 +728,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/indexnow': {
+      id: '/api/public/hooks/indexnow'
+      path: '/api/public/hooks/indexnow'
+      fullPath: '/api/public/hooks/indexnow'
+      preLoaderRoute: typeof ApiPublicHooksIndexnowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/expire-projects': {
       id: '/api/public/hooks/expire-projects'
       path: '/api/public/hooks/expire-projects'
@@ -785,6 +805,7 @@ const rootRouteChildren: RootRouteChildren = {
   SkvIdRoute: SkvIdRoute,
   ApiPublicFactsDotjsonRoute: ApiPublicFactsDotjsonRoute,
   ApiPublicHooksExpireProjectsRoute: ApiPublicHooksExpireProjectsRoute,
+  ApiPublicHooksIndexnowRoute: ApiPublicHooksIndexnowRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
@@ -793,3 +814,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
