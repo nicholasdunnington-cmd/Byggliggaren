@@ -38,6 +38,7 @@ import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
 import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
+import { Route as ApiPublicFactsDotjsonRouteImport } from './routes/api/public/facts[.]json'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -190,6 +191,11 @@ const ProjectsIdAccessRoute = ProjectsIdAccessRouteImport.update({
   path: '/access',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ApiPublicFactsDotjsonRoute = ApiPublicFactsDotjsonRouteImport.update({
+  id: '/api/public/facts.json',
+  path: '/api/public/facts.json',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailQueueProcessRoute =
   LovableEmailQueueProcessRouteImport.update({
     id: '/lovable/email/queue/process',
@@ -242,6 +248,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id': typeof ProjectsIdRouteWithChildren
   '/skv/$id': typeof SkvIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
@@ -276,6 +283,7 @@ export interface FileRoutesByTo {
   '/checkin/$token': typeof CheckinTokenRoute
   '/skv/$id': typeof SkvIdRoute
   '/admin': typeof AdminIndexRoute
+  '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
@@ -313,6 +321,7 @@ export interface FileRoutesById {
   '/projects/$id': typeof ProjectsIdRouteWithChildren
   '/skv/$id': typeof SkvIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
@@ -351,6 +360,7 @@ export interface FileRouteTypes {
     | '/projects/$id'
     | '/skv/$id'
     | '/admin/'
+    | '/api/public/facts.json'
     | '/projects/$id/access'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
@@ -385,6 +395,7 @@ export interface FileRouteTypes {
     | '/checkin/$token'
     | '/skv/$id'
     | '/admin'
+    | '/api/public/facts.json'
     | '/projects/$id/access'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
@@ -421,6 +432,7 @@ export interface FileRouteTypes {
     | '/projects/$id'
     | '/skv/$id'
     | '/admin/'
+    | '/api/public/facts.json'
     | '/projects/$id/access'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
@@ -455,6 +467,7 @@ export interface RootRouteChildren {
   CheckinTokenRoute: typeof CheckinTokenRoute
   ProjectsIdRoute: typeof ProjectsIdRouteWithChildren
   SkvIdRoute: typeof SkvIdRoute
+  ApiPublicFactsDotjsonRoute: typeof ApiPublicFactsDotjsonRoute
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -667,6 +680,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdAccessRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/api/public/facts.json': {
+      id: '/api/public/facts.json'
+      path: '/api/public/facts.json'
+      fullPath: '/api/public/facts.json'
+      preLoaderRoute: typeof ApiPublicFactsDotjsonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/queue/process': {
       id: '/lovable/email/queue/process'
       path: '/lovable/email/queue/process'
@@ -763,6 +783,7 @@ const rootRouteChildren: RootRouteChildren = {
   CheckinTokenRoute: CheckinTokenRoute,
   ProjectsIdRoute: ProjectsIdRouteWithChildren,
   SkvIdRoute: SkvIdRoute,
+  ApiPublicFactsDotjsonRoute: ApiPublicFactsDotjsonRoute,
   ApiPublicHooksExpireProjectsRoute: ApiPublicHooksExpireProjectsRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
@@ -772,13 +793,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -23,6 +23,50 @@ export const Route = createFileRoute("/funktion")({
       { property: "og:url", content: "https://byggliggaren.com/funktion" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/funktion" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "HowTo",
+          name: "Så kommer du igång med Byggliggaren – digital personalliggare på 5 minuter",
+          description:
+            "Skapa en elektronisk personalliggare för din byggarbetsplats och uppfyll Skatteverkets krav i fyra steg.",
+          totalTime: "PT5M",
+          estimatedCost: { "@type": "MonetaryAmount", currency: "SEK", value: "249" },
+          step: [
+            {
+              "@type": "HowToStep",
+              position: 1,
+              name: "Skapa projektet",
+              text: "Logga in och skapa ett nytt byggprojekt med arbetsplatsens adress och period.",
+              url: "https://byggliggaren.com/funktion#skapa",
+            },
+            {
+              "@type": "HowToStep",
+              position: 2,
+              name: "Skriv ut QR-koden",
+              text: "Ladda ner och skriv ut QR-skylten. Sätt upp den vid arbetsplatsens entré.",
+              url: "https://byggliggaren.com/funktion#qr",
+            },
+            {
+              "@type": "HowToStep",
+              position: 3,
+              name: "Hantverkarna checkar in med mobilen",
+              text: "Arbetarna skannar QR-koden, väljer företag och checkar in på under fem sekunder. Stöd för 25+ språk.",
+              url: "https://byggliggaren.com/funktion#incheckning",
+            },
+            {
+              "@type": "HowToStep",
+              position: 4,
+              name: "Följ närvaro live och exportera",
+              text: "Se vilka som är på plats i realtid. Vid Skatteverkets kontroll exporterar du liggaren som CSV, PDF eller SKV-XML.",
+              url: "https://byggliggaren.com/funktion#export",
+            },
+          ],
+        }),
+      },
+    ],
   }),
   component: FunktionPage,
 });
