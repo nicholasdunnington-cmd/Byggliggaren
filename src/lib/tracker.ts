@@ -80,15 +80,14 @@ function shouldSkip(path: string): boolean {
     } catch {
       // ignorera
     }
-    // Exkludera referrer från Stripe, Lovable eller Google-inloggning
+    // Exkludera referrer från Stripe eller Google-inloggning
+    // OBS: lovable.dev/lovable.app behålls så att besök från Lovable Directory
+    // räknas och kan flaggas som egen källa i statistiken.
     try {
       if (document.referrer) {
         const refHost = new URL(document.referrer).hostname;
         if (
           refHost.includes("stripe.com") ||
-          refHost.endsWith("lovable.app") ||
-          refHost.endsWith("lovable.dev") ||
-          refHost.includes("lovableproject.com") ||
           refHost.includes("accounts.google")
         ) return true;
       }
