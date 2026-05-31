@@ -53,6 +53,11 @@ function refSource(r: string | null): string {
   if (!r) return "Direkt";
   try {
     const h = new URL(r).hostname.replace(/^www\./, "");
+    if (
+      h.endsWith("lovable.dev") ||
+      h.endsWith("lovable.app") ||
+      h.includes("lovableproject.com")
+    ) return "Lovable Directory";
     if (h.includes("google")) return "Google";
     if (h.includes("bing")) return "Bing";
     if (h.includes("facebook") || h.includes("fb.")) return "Facebook";
