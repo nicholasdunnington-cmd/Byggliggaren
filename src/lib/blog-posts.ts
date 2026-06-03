@@ -9,6 +9,60 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "personalliggare-app-bygg-utan-id06-2026",
+    title: "Personalliggare app bygg utan ID06 – så väljer du rätt system 2026",
+    date: "2026-06-03",
+    excerpt:
+      "Letar du efter en personalliggare app bygg utan ID06? Här jämför vi digital personalliggare för små byggföretag, vad Skatteverket kräver och hur du kommer igång på under 5 minuter för 249 kr/månad.",
+    keywords: [
+      "personalliggare app bygg",
+      "digital personalliggare bygg",
+      "elektronisk personalliggare bygg",
+      "personalliggare bygg pris",
+      "bästa personalliggaren bygg",
+      "personalliggare små byggföretag",
+      "personalliggare för entreprenörer",
+      "personalliggare utan ID06",
+      "system för personalliggare bygg",
+      "kan man använda mobilen som personalliggare",
+      "skatteverket personalliggare bygg",
+      "incheckning byggarbetsplats",
+      "närvaroregistrering bygg",
+      "byggliggare",
+    ],
+    content: [
+      {
+        type: "p",
+        text: "År 2026 är en personalliggare app bygg standard på de flesta svenska byggarbetsplatser. Men många små entreprenörer och underentreprenörer fastnar i tron att de måste köpa ett dyrt ID06-system med kort, läsare och bindningstid för att uppfylla Skatteverkets krav. Det stämmer inte. I den här guiden går vi igenom hur du väljer rätt digital personalliggare bygg – snabbt, lagligt och prisvärt.",
+      },
+      { type: "h2", text: "Vad kräver Skatteverket egentligen?" },
+      {
+        type: "p",
+        text: "Skatteverket kräver att alla som arbetar på byggarbetsplatsen registreras dagligen med namn, personnummer och tider för in- och utcheckning. Uppgifterna ska vara elektroniska, kunna visas upp vid oanmäld kontroll och sparas i två år. Lagen säger inget om vilket system du måste använda – bara att informationen ska finnas och vara korrekt.",
+      },
+      { type: "h2", text: "Kan man använda mobilen som personalliggare?" },
+      {
+        type: "p",
+        text: "Ja. En mobiltelefon räcker gott och väl. Med en personalliggare app bygg checkar varje arbetare in och ut direkt i sin telefon, ofta via QR-kod på byggarbetsplatsen. Det är snabbare än ID06-kort, kräver ingen hårdvara och fungerar lika bra för en ensam egenföretagare som för ett team med underentreprenörer.",
+      },
+      { type: "h2", text: "Det här ska du leta efter i ett system för personalliggare bygg" },
+      {
+        type: "p",
+        text: "En bra digital personalliggare bygg ska vara enkel att komma igång med utan utbildning, fungera utan ID06-kort, hantera underentreprenörer, exportera direkt till Skatteverkets XML-format vid kontroll och ha transparent prissättning utan bindningstid. Lägg också vikt vid att appen fungerar offline – täckningen på byggarbetsplatser är inte alltid pålitlig.",
+      },
+      { type: "h2", text: "Personalliggare bygg pris – vad är rimligt?" },
+      {
+        type: "p",
+        text: "Traditionella ID06-lösningar kan kosta flera tusen kronor per månad när du räknar in kort, läsare och systemavgifter. För små byggföretag och entreprenörer är det ofta överdrivet. Byggliggaren kostar 249 kr per månad och projekt – inga kort, ingen hårdvara, ingen bindningstid. Det räcker för att uppfylla Skatteverkets krav på personalliggare bygg.",
+      },
+      { type: "h2", text: "Kom igång på 5 minuter" },
+      {
+        type: "p",
+        text: "Skapa ett projekt, skriv ut QR-koden och sätt upp den vid infarten till byggarbetsplatsen. Personalen scannar och checkar in – klart. Du som projektansvarig ser närvaron i realtid, kan lägga till underentreprenörer och exportera hela personalliggaren direkt till Skatteverket vid en kontroll. Det är så enkelt en elektronisk personalliggare bygg ska vara 2026.",
+      },
+    ],
+  },
+  {
     slug: "varfor-behovs-elektronisk-personalliggare-bygg",
     title: "Varför behövs elektronisk personalliggare inom bygg?",
     date: "2026-05-27",
