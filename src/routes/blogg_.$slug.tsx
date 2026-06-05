@@ -104,7 +104,7 @@ function BlogPostPage() {
             Osäker på om just ditt projekt behöver en personalliggare?
           </p>
           <CtaPill
-            to="/behöver-jag-personalliggare"
+            to="/behover-jag-personalliggare"
             variant="primary"
             size="sm"
             className="mt-3"
