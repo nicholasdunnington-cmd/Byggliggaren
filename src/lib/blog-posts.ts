@@ -9,6 +9,60 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "qr-kod-personalliggare-bygg-smidig-incheckning",
+    title: "QR-kod personalliggare bygg – så fungerar smidig incheckning på byggarbetsplatsen",
+    date: "2026-06-05",
+    excerpt:
+      "QR-kod personalliggare bygg är det snabbaste sättet att få personal och underentreprenörer att checka in. Här förklarar vi hur digital incheckning via mobil fungerar och varför det slår ID06-kort.",
+    keywords: [
+      "qr kod personalliggare",
+      "personalliggare qr kod",
+      "incheckning byggarbetsplats",
+      "digital incheckning bygg",
+      "personalliggare app bygg",
+      "mobil incheckning bygg",
+      "personalliggare utan kort",
+      "närvaroregistrering bygg",
+      "byggarbetsplats närvaro",
+      "personalliggare bygg smidig",
+      "elektronisk incheckning bygg",
+      "byggliggare qr kod",
+      "personalliggare system bygg",
+      "checka in byggarbetsplats",
+    ],
+    content: [
+      {
+        type: "p",
+        text: "Att få personal att checka in på byggarbetsplatsen ska inte vara krångligt. Med en QR-kod personalliggare bygg räcker det att arbetarna skannar en kod med mobilen – ingen app att ladda ner, inget ID06-kort att hämta ut, inga köer vid läsaren. I den här guiden går vi igenom hur digital incheckning via QR-kod fungerar, varför det är smidigare än traditionella system och hur du kommer igång på några minuter.",
+      },
+      { type: "h2", text: "Hur fungerar QR-kod personalliggare på byggarbetsplatsen?" },
+      {
+        type: "p",
+        text: "Processen är enkel: projektansvariga skapar en unik QR-kod i systemet, skriver ut den och sätter upp den vid infarten eller porten. När en arbetare kommer till platsen öppnar de kameran på mobilen, skannar koden och fyller i sina uppgifter – namn, personnummer och företag. Incheckningen är klar på under tio sekunder. Vid utcheckning skannar de samma kod igen eller checkar ut via en länk.",
+      },
+      { type: "h2", text: "Varför QR-kod slår ID06-kort och läsare" },
+      {
+        type: "p",
+        text: "ID06-system kräver att varje arbetare har ett fysiskt kort, att byggarbetsplatsen har en läsare och att någon ansvarar för att korten fungerar. Kort glöms hemma, läsare krånglar och nya underentreprenörer måste vänta på att få sina kort utskrivna. Med QR-kod personalliggare bygg slipper du allt det. Underentreprenörer kan checka in direkt vid ankomst, även om de aldrig varit på platsen förut. Det sparar tid, administration och irritation för både dig och personalen.",
+      },
+      { type: "h2", text: "Så här ser en dag ut med digital incheckning på byggarbetsplatsen" },
+      {
+        type: "p",
+        text: "På morgonen kommer teamet till platsen, skannar QR-koden vid dörren och checkar in. Förmannen ser i realtid vilka som är på plats och när de kom. Vid lunch checkar några ut och tillbaka in. På eftermiddagen anländer en underentreprenör för första gången, skannar koden, fyller i sina uppgifter och är registrerad direkt. När dagen är slut checkar alla ut. Som projektansvarig har du en komplett personalliggare med tider, namn och företag – redo att exporteras till Skatteverket vid en kontroll.",
+      },
+      { type: "h2", text: "Säkerhet och lagkrav vid QR-kod incheckning" },
+      {
+        type: "p",
+        text: "En vanlig fråga är om QR-kod personalliggare verkligen räcker för att möta Skatteverkets krav. Svaret är ja. Lagen kräver att närvaron registreras elektroniskt med namn, personnummer och tider – inte att det görs via ett specifikt system eller med fysiska kort. QR-kod incheckning uppfyller alla krav så länge uppgifterna sparas säkert och kan visas upp vid en oanmäld kontroll. Byggliggaren sparar dessutom data i två år och exporterar direkt till Skatteverkets XML-format.",
+      },
+      { type: "h2", text: "Kom igång med QR-kod personalliggare idag" },
+      {
+        type: "p",
+        text: "Med Byggliggaren skapar du ett projekt på under en minut, får en unik QR-kod och kan skriva ut den direkt. Sätt upp den vid infarten och låt personalen checka in med mobilen. Kostnaden är 249 kr per månad och projekt – inga kort, inga läsare, ingen bindningstid. Det är den snabbaste vägen till en godkänd digital personalliggare på din byggarbetsplats.",
+      },
+    ],
+  },
+  {
     slug: "personalliggare-app-bygg-utan-id06-2026",
     title: "Personalliggare app bygg utan ID06 – så väljer du rätt system 2026",
     date: "2026-06-03",
