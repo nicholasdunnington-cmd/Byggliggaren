@@ -44,6 +44,22 @@ export const Route = createFileRoute("/blogg_/$slug")({
             mainEntityOfPage: url,
           }),
         },
+        ...(post.faq?.length
+          ? [
+              {
+                type: "application/ld+json",
+                children: JSON.stringify({
+                  "@context": "https://schema.org",
+                  "@type": "FAQPage",
+                  mainEntity: post.faq.map((f) => ({
+                    "@type": "Question",
+                    name: f.q,
+                    acceptedAnswer: { "@type": "Answer", text: f.a },
+                  })),
+                }),
+              },
+            ]
+          : []),
       ],
     };
   },
@@ -99,6 +115,19 @@ function BlogPostPage() {
             )}
           </div>
         </article>
+        {post.faq?.length ? (
+          <section className="mt-12">
+            <h2 className="text-2xl font-semibold tracking-tight">Vanliga frågor</h2>
+            <dl className="mt-6 space-y-6">
+              {post.faq.map((f, i) => (
+                <div key={i} className="border-b border-border pb-4">
+                  <dt className="text-base font-semibold text-foreground">{f.q}</dt>
+                  <dd className="mt-2 text-base leading-relaxed text-muted-foreground">{f.a}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ) : null}
         <div className="mt-12 p-6 rounded-2xl bg-muted/50 border border-border">
           <p className="text-sm text-muted-foreground">
             Osäker på om just ditt projekt behöver en personalliggare?
