@@ -147,8 +147,25 @@ export const BLOG_POSTS: BlogPost[] = [
         text: "Med Byggliggaren skapar du ett projekt på under en minut, får en unik QR-kod och kan skriva ut den direkt. Sätt upp den vid infarten och låt personalen checka in med mobilen. Kostnaden är 249 kr per månad och projekt – inga kort, inga läsare, ingen bindningstid. Det är den snabbaste vägen till en godkänd digital personalliggare på din byggarbetsplats.",
       },
     ],
+    faq: [
+      {
+        q: "Krävs det en app för att checka in via QR-kod?",
+        a: "Nej. Arbetaren öppnar bara kameran på sin mobil, skannar QR-koden och fyller i sina uppgifter i webbläsaren. Ingen app behöver laddas ner.",
+      },
+      {
+        q: "Är QR-kod personalliggare godkänt av Skatteverket?",
+        a: "Ja. Skatteverket kräver att närvaron registreras elektroniskt med namn, personnummer och tider – inte att det görs med ett specifikt system eller ID06-kort.",
+      },
+      {
+        q: "Hur fungerar det om underentreprenörer kommer för första gången?",
+        a: "De skannar QR-koden och fyller i sina uppgifter direkt på plats. Ingen förregistrering eller utskick av kort behövs.",
+      },
+      {
+        q: "Vad händer om mobilen inte har täckning?",
+        a: "Inchecknings­data kan sparas lokalt och synkas när uppkopplingen återkommer, så registreringen tappas inte.",
+      },
+    ],
   },
-  {
     slug: "personalliggare-app-bygg-utan-id06-2026",
     title: "Personalliggare app bygg utan ID06 – så väljer du rätt system 2026",
     date: "2026-06-03",
