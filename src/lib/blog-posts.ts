@@ -166,6 +166,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
     ],
   },
+  {
     slug: "personalliggare-app-bygg-utan-id06-2026",
     title: "Personalliggare app bygg utan ID06 – så väljer du rätt system 2026",
     date: "2026-06-03",
