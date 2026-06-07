@@ -119,7 +119,7 @@ function BlogPostPage() {
           <section className="mt-12">
             <h2 className="text-2xl font-semibold tracking-tight">Vanliga frågor</h2>
             <dl className="mt-6 space-y-6">
-              {post.faq.map((f, i) => (
+              {post.faq.map((f: { q: string; a: string }, i: number) => (
                 <div key={i} className="border-b border-border pb-4">
                   <dt className="text-base font-semibold text-foreground">{f.q}</dt>
                   <dd className="mt-2 text-base leading-relaxed text-muted-foreground">{f.a}</dd>
