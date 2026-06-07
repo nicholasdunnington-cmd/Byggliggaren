@@ -219,6 +219,20 @@ export const BLOG_POSTS: BlogPost[] = [
         text: "Skapa ett projekt, skriv ut QR-koden och sätt upp den vid infarten till byggarbetsplatsen. Personalen scannar och checkar in – klart. Du som projektansvarig ser närvaron i realtid, kan lägga till underentreprenörer och exportera hela personalliggaren direkt till Skatteverket vid en kontroll. Det är så enkelt en elektronisk personalliggare bygg ska vara 2026.",
       },
     ],
+    faq: [
+      {
+        q: "Är ID06 ett krav för personalliggare bygg?",
+        a: "Nej. Skatteverket kräver elektronisk registrering med namn, personnummer och tider – inte ett specifikt system. Lösningar utan ID06-kort uppfyller också lagkravet.",
+      },
+      {
+        q: "Vad kostar en personalliggare app utan ID06?",
+        a: "Moderna app-lösningar utan ID06-kort kostar från cirka 249 kr per månad och projekt, mot flera tusen kronor för traditionella ID06-system med kort och läsare.",
+      },
+      {
+        q: "Fungerar en app-baserad personalliggare offline?",
+        a: "Bra lösningar cachar incheckningar lokalt och synkar när uppkopplingen återkommer, vilket fungerar även där byggarbetsplatsens täckning är dålig.",
+      },
+    ],
   },
   {
     slug: "varfor-behovs-elektronisk-personalliggare-bygg",
@@ -262,6 +276,20 @@ export const BLOG_POSTS: BlogPost[] = [
         text: "Läs mer på Byggliggaren.com.",
       },
     ],
+    faq: [
+      {
+        q: "Vem har ansvar för personalliggaren på en byggarbetsplats?",
+        a: "Byggherren har huvudansvaret enligt lag, men ansvaret kan i avtal överlåtas till en totalentreprenör som driver projektet.",
+      },
+      {
+        q: "Vilka ska registreras i den elektroniska personalliggaren?",
+        a: "Alla som arbetar på byggarbetsplatsen – egna anställda, inhyrd personal, underentreprenörer och deras anställda. Även en ensamentreprenör ska registrera sin egen närvaro.",
+      },
+      {
+        q: "Vad är syftet med kravet på elektronisk personalliggare?",
+        a: "Att motverka svartarbete, säkerställa ordning och säkerhet på byggarbetsplatsen och stärka konkurrensen mellan seriösa byggföretag.",
+      },
+    ],
   },
   {
     slug: "personalliggare-i-bygg-vad-galler",
@@ -302,6 +330,20 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         type: "p",
         text: "För att snabbt förstå om ditt projekt omfattas och undvika fel kan du använda Byggliggaren, som hjälper dig testa om du behöver personalliggare och säkerställa att du uppfyller kraven.",
+      },
+    ],
+    faq: [
+      {
+        q: "När behöver jag personalliggare i bygg?",
+        a: "Personalliggare krävs på byggarbetsplatser där den sammanlagda byggkostnaden överstiger fyra prisbasbelopp (cirka 240 000 kr 2026), från första arbetsdagen.",
+      },
+      {
+        q: "Vad är de vanligaste felen som leder till kontrollavgift?",
+        a: "Att liggaren saknas vid kontroll, att underentreprenörer inte loggas, eller att personal glömmer checka in. Använd ett system som alla faktiskt använder dagligen.",
+      },
+      {
+        q: "Hur stor är kontrollavgiften om personalliggare saknas?",
+        a: "Skatteverket tar ut 12 500 kr i grundavgift plus 2 500 kr per person som inte är registrerad, vid varje kontrolltillfälle.",
       },
     ],
   },
@@ -348,6 +390,20 @@ export const BLOG_POSTS: BlogPost[] = [
         text: "Den största fördelen med att välja en personalliggare app utan ID06 är priset. Du slipper kortavgifter, läsare och bindningstid. Byggliggaren.com kostar 249 kr per månad och projekt och hjälper små entreprenörer att möta Skatteverkets krav på personalliggare på ett smidigt sätt – utan onödig administration och med ett system som fungerar även för mindre team.",
       },
     ],
+    faq: [
+      {
+        q: "Måste jag använda ID06 för att möta Skatteverkets krav?",
+        a: "Nej. ID06 är ett branschsystem, inte ett lagkrav. Skatteverket kräver endast att närvaron registreras elektroniskt med namn, personnummer och tider.",
+      },
+      {
+        q: "Hur stor är kontrollavgiften vid bristfällig personalliggare?",
+        a: "12 500 kr per kontrolltillfälle plus 2 500 kr per oregistrerad person – ofta dyrare än ett helt års abonnemang på en digital personalliggare.",
+      },
+      {
+        q: "Vad kostar en personalliggare utan ID06?",
+        a: "Byggliggaren kostar 249 kr per månad och projekt utan bindningstid och hårdvara, mot flera tusen kronor per månad för traditionella ID06-lösningar.",
+      },
+    ],
   },
   {
     slug: "nya-krav-byggliggare-personalliggare-2027",
@@ -386,6 +442,20 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         type: "p",
         text: "För byggherrar, totalentreprenörer och underentreprenörer blir det viktigt att använda ett system för byggliggare som uppfyller personalliggare Skatteverket krav både idag och inför 2027. Byggliggaren.com erbjuder en smidig och prisvärd elektronisk personalliggare som hjälper företag att uppfylla kraven från Skatteverket – utan ID06-kort, utan bindningstid och med transparent personalliggare kostnad.",
+      },
+    ],
+    faq: [
+      {
+        q: "Vad ändras med personalliggare nya krav 2027?",
+        a: "Förslaget innebär tydligare krav på registrering av personal och arbetsgivare, utökat byggherreansvar från första arbetsdagen, och högre kontrollavgifter vid brister.",
+      },
+      {
+        q: "När träder de nya kraven i kraft?",
+        a: "De skärpta kraven på personalliggare föreslås träda i kraft den 1 januari 2027.",
+      },
+      {
+        q: "Hur förbereder jag mig som byggherre eller entreprenör?",
+        a: "Välj ett digitalt system som redan idag uppfyller Skatteverkets krav, har låga driftskostnader och kan skalas till fler projekt utan bindningstid.",
       },
     ],
   },
