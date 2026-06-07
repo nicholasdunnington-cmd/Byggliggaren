@@ -3,6 +3,31 @@ import { createStart, createMiddleware } from "@tanstack/react-start";
 import { renderErrorPage } from "./lib/error-page";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
+const CANONICAL_HOST = "byggliggaren.com";
+const REDIRECT_HOSTS = new Set([
+  "personalliggare.io",
+  "www.personalliggare.io",
+  "www.byggliggaren.com",
+]);
+
+const canonicalHostMiddleware = createMiddleware().server(async ({ next, request }) => {
+  try {
+    const url = new URL(request.url);
+    if (REDIRECT_HOSTS.has(url.hostname.toLowerCase())) {
+      return new Response(null, {
+        status: 301,
+        headers: {
+          location: `https://${CANONICAL_HOST}${url.pathname}${url.search}`,
+          "cache-control": "public, max-age=3600",
+        },
+      });
+    }
+  } catch {
+    // fall through to next()
+  }
+  return next();
+});
+
 const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
     return await next();
@@ -19,6 +44,6 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [errorMiddleware],
+  requestMiddleware: [canonicalHostMiddleware, errorMiddleware],
   functionMiddleware: [attachSupabaseAuth],
 }));
