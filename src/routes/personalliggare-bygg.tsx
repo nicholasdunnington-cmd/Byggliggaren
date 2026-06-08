@@ -6,21 +6,27 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 export const Route = createFileRoute("/personalliggare-bygg")({
   head: () => ({
     meta: [
-      { title: "Personalliggare bygg – elektronisk lösning" },
+      { title: "Personalliggare bygg – jämförelse, pris och krav 2026 | Byggliggaren" },
       {
         name: "description",
         content:
-          "Personalliggare bygg som uppfyller Skatteverkets krav. Elektronisk personalliggare för byggarbetsplatser — QR-incheckning, ingen app, 249 kr/mån per projekt.",
+          "Personalliggare bygg som uppfyller Skatteverkets krav. Jämför pris och funktioner — elektronisk personalliggare med QR-incheckning från 249 kr/mån per projekt.",
       },
-      { property: "og:title", content: "Personalliggare bygg – elektronisk personalliggare" },
+      {
+        name: "keywords",
+        content:
+          "personalliggare bygg, personalliggare byggbranschen, personalliggare byggarbetsplats, krav personalliggare bygg, elektronisk personalliggare bygg, digital personalliggare bygg, personalliggare bygg app, personalliggare bygg pris, billig personalliggare bygg, personalliggare bygg jämförelse, personalliggare bygg privatpersoner, personalliggare bygg småföretag, personalliggare bygg skatteverket",
+      },
+      { property: "og:title", content: "Personalliggare bygg – elektronisk personalliggare från 249 kr/mån" },
       {
         property: "og:description",
         content:
-          "Elektronisk personalliggare för byggarbetsplatser. Uppfyller Skatteverkets krav på fem minuter.",
+          "Elektronisk personalliggare för byggarbetsplatser. Uppfyller Skatteverkets krav på fem minuter — jämför pris och funktioner.",
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-bygg" },
       { property: "og:type", content: "article" },
     ],
+
     links: [{ rel: "canonical", href: "https://byggliggaren.com/personalliggare-bygg" }],
     scripts: [
       {
@@ -142,6 +148,78 @@ function PersonalliggareByggPage() {
             abonnemang och kort som ID06? Byggliggaren är det billigaste sättet att komma igång med en
             elektronisk personalliggare snabbt — du betalar bara för byggprojekt som faktiskt pågår.
           </p>
+
+          <h2 className="text-2xl font-semibold mt-10">Personalliggare bygg – jämförelse mellan alternativ</h2>
+          <p className="mt-3 text-muted-foreground">
+            Marknaden för personalliggare i byggbranschen domineras av några stora aktörer med
+            kortabaserade lösningar och fastpris­abonnemang. Här är en översikt av vad som
+            typiskt skiljer dem åt:
+          </p>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-sm border border-border rounded-lg">
+              <thead className="bg-surface">
+                <tr className="text-left">
+                  <th className="p-3 font-semibold">Funktion</th>
+                  <th className="p-3 font-semibold">Byggliggaren</th>
+                  <th className="p-3 font-semibold">Typisk kortlösning</th>
+                </tr>
+              </thead>
+              <tbody className="text-muted-foreground">
+                <tr className="border-t border-border">
+                  <td className="p-3 text-foreground">Pris</td>
+                  <td className="p-3">249 kr/mån per aktivt projekt</td>
+                  <td className="p-3">Från ~500 kr/mån + kortavgifter</td>
+                </tr>
+                <tr className="border-t border-border">
+                  <td className="p-3 text-foreground">Bindningstid</td>
+                  <td className="p-3">Ingen — säg upp när du vill</td>
+                  <td className="p-3">Oftast 12 månader</td>
+                </tr>
+                <tr className="border-t border-border">
+                  <td className="p-3 text-foreground">Hårdvara</td>
+                  <td className="p-3">Ingen — QR-kod räcker</td>
+                  <td className="p-3">Kortläsare + kort per person</td>
+                </tr>
+                <tr className="border-t border-border">
+                  <td className="p-3 text-foreground">App-installation</td>
+                  <td className="p-3">Nej — webbläsare</td>
+                  <td className="p-3">Ofta krävs app</td>
+                </tr>
+                <tr className="border-t border-border">
+                  <td className="p-3 text-foreground">Underentreprenörer</td>
+                  <td className="p-3">Obegränsat ingår</td>
+                  <td className="p-3">Pris per användare/kort</td>
+                </tr>
+                <tr className="border-t border-border">
+                  <td className="p-3 text-foreground">Skatteverket XML-export</td>
+                  <td className="p-3">Ja, inbyggd</td>
+                  <td className="p-3">Ja</td>
+                </tr>
+                <tr className="border-t border-border">
+                  <td className="p-3 text-foreground">Setup-tid</td>
+                  <td className="p-3">5 minuter</td>
+                  <td className="p-3">Dagar–veckor (leverans av kort)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-sm text-muted-foreground">
+            För stora byggprojekt med behörighetskrav är ID06-baserade system fortfarande
+            naturliga. För småföretag, enmansföretag, underentreprenörer och privatpersoner
+            som behöver uppfylla lagkravet utan onödig komplexitet är Byggliggaren en
+            klart billigare väg.
+          </p>
+
+          <h2 className="text-2xl font-semibold mt-10">Personalliggare bygg för privatpersoner</h2>
+          <p className="mt-3 text-muted-foreground">
+            Bygger du om huset och anlitar hantverkare? Om den totala byggkostnaden överstiger
+            fyra prisbasbelopp (cirka 234 000 kr 2025) räknas du som <em>byggherre</em> — även
+            om du är privatperson. Då gäller samma lagkrav: en elektronisk personalliggare ska
+            finnas på arbetsplatsen, och Skatteverket kan göra kontroll. Byggliggaren är ofta
+            den enklaste vägen för privatpersoner att uppfylla kravet utan att teckna ett
+            årsabonnemang.
+          </p>
+
 
 
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
