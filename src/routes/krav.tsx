@@ -7,23 +7,24 @@ import { CtaPill } from "@/components/CtaPill";
 export const Route = createFileRoute("/krav")({
   head: () => ({
     meta: [
-      { title: "Lagkrav på elektronisk personalliggare bygg | Byggliggaren" },
+      { title: "Personalliggare Skatteverket – krav, kontrollavgift och regler 2026 | Byggliggaren" },
       {
         name: "description",
         content:
-          "Elektronisk personalliggare krävs på byggen över 4 prisbasbelopp. Skatteverket tar 12 500 kr i kontrollavgift vid brist.",
+          "Personalliggare Skatteverket: vad gäller, vem ansvarar, vad kostar kontrollavgiften? Komplett guide till Skatteverkets krav på elektronisk personalliggare i bygg.",
       },
 
       {
         name: "keywords",
         content:
-          "personalliggare skatteverket, krav på personalliggare bygg, elektronisk personalliggare, byggpersonalliggare, personalliggare byggarbetsplats, skatteverket personalliggare bygg, vad säger skatteverket om personalliggare, kontrollavgift personalliggare",
+          "personalliggare skatteverket, skatteverket personalliggare, skatteverket personalliggare bygg, personalliggare skatteverket bygg, krav på personalliggare bygg, elektronisk personalliggare skatteverket, beställa personalliggare skatteverket, kontrollavgift personalliggare, personalliggare byggarbetsplats, byggpersonalliggare regler, vad säger skatteverket om personalliggare",
       },
-      { property: "og:title", content: "Lagkrav på elektronisk personalliggare – undvik vite" },
-      { property: "og:description", content: "Skatteverkets krav på elektronisk personalliggare i byggbranschen — vad gäller och vad kostar det om liggaren saknas." },
+      { property: "og:title", content: "Personalliggare Skatteverket – komplett guide till lagkraven" },
+      { property: "og:description", content: "Skatteverkets krav på elektronisk personalliggare i byggbranschen — vad gäller, kontrollavgift och vem som ansvarar." },
       { property: "og:url", content: "https://byggliggaren.com/krav" },
       { property: "og:type", content: "article" },
     ],
+
     links: [{ rel: "canonical", href: "https://byggliggaren.com/krav" }],
     scripts: [
       {
@@ -74,10 +75,13 @@ function KravPage() {
           <ArrowLeft className="h-4 w-4" /> Tillbaka
         </Link>
 
-        <h1 className="text-3xl font-semibold tracking-tight">Elektronisk personalliggare är lag</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Personalliggare Skatteverket – krav, regler och kontrollavgift</h1>
         <p className="mt-2 text-muted-foreground">
-          Skatteverket gör oannonserade kontroller på byggarbetsplatser. Saknas en korrekt förd elektronisk liggare utgår vite — direkt på plats.
+          Skatteverket kräver elektronisk personalliggare på alla byggarbetsplatser över fyra
+          prisbasbelopp. Gör de oannonserade kontrollbesök och saknas en korrekt förd liggare
+          utgår kontrollavgift direkt på plats — både mot byggherre och entreprenör.
         </p>
+
 
         <div className="mt-6 rounded-lg border border-destructive/30 bg-destructive/5 p-4 flex gap-3">
           <AlertTriangle className="h-5 w-5 text-destructive shrink-0 mt-0.5" />
@@ -144,6 +148,28 @@ function KravPage() {
               utan extra kostnad — så att du alltid kan visa upp historiken vid en kontroll.
             </p>
           </div>
+
+          <div>
+            <h2 className="text-xl font-semibold">Kan man beställa personalliggare hos Skatteverket?</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Nej. Skatteverket säljer eller tillhandahåller inte personalliggare — myndigheten anger
+              bara reglerna och gör kontroller. Du väljer själv en godkänd leverantör av elektronisk
+              personalliggare. Det enda du <em>anmäler</em> till Skatteverket är själva byggarbetsplatsen,
+              vilket du gör innan arbetet startar via tjänsten "Anmäl byggarbetsplats" på skatteverket.se.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-xl font-semibold">Skatteverket personalliggare bygg – kontrollbesöket steg för steg</h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Skatteverkets handläggare kommer oannonserat till byggarbetsplatsen. De begär att se
+              personalliggaren på plats — antingen i mobil, surfplatta eller dator. Liggaren ska visa
+              alla som är på plats just nu samt historik. Saknas uppgifter eller är liggaren förd på
+              papper utfärdas kontrollavgift direkt. Med Byggliggaren öppnar du live-vyn i mobilen
+              och visar upp incheckade personer på sekunder.
+            </p>
+          </div>
+
         </section>
 
 

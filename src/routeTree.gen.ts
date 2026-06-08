@@ -20,6 +20,7 @@ import { Route as KvittonRouteImport } from './routes/kvitton'
 import { Route as KravRouteImport } from './routes/krav'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as FunktionRouteImport } from './routes/funktion'
+import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
 import { Route as BloggRouteImport } from './routes/blogg'
 import { Route as BehoverJagPersonalliggareRouteImport } from './routes/behover-jag-personalliggare'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -99,6 +100,11 @@ const GdprRoute = GdprRouteImport.update({
 const FunktionRoute = FunktionRouteImport.update({
   id: '/funktion',
   path: '/funktion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DigitalPersonalliggareRoute = DigitalPersonalliggareRouteImport.update({
+  id: '/digital-personalliggare',
+  path: '/digital-personalliggare',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BloggRoute = BloggRouteImport.update({
@@ -236,6 +242,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
@@ -273,6 +280,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
@@ -311,6 +319,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
   '/krav': typeof KravRoute
@@ -351,6 +360,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/digital-personalliggare'
     | '/funktion'
     | '/gdpr'
     | '/krav'
@@ -388,6 +398,7 @@ export interface FileRouteTypes {
     | '/'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/digital-personalliggare'
     | '/funktion'
     | '/gdpr'
     | '/krav'
@@ -425,6 +436,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/digital-personalliggare'
     | '/funktion'
     | '/gdpr'
     | '/krav'
@@ -464,6 +476,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   BehoverJagPersonalliggareRoute: typeof BehoverJagPersonalliggareRoute
   BloggRoute: typeof BloggRoute
+  DigitalPersonalliggareRoute: typeof DigitalPersonalliggareRoute
   FunktionRoute: typeof FunktionRoute
   GdprRoute: typeof GdprRoute
   KravRoute: typeof KravRoute
@@ -565,6 +578,13 @@ declare module '@tanstack/react-router' {
       path: '/funktion'
       fullPath: '/funktion'
       preLoaderRoute: typeof FunktionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/digital-personalliggare': {
+      id: '/digital-personalliggare'
+      path: '/digital-personalliggare'
+      fullPath: '/digital-personalliggare'
+      preLoaderRoute: typeof DigitalPersonalliggareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blogg': {
@@ -788,6 +808,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   BehoverJagPersonalliggareRoute: BehoverJagPersonalliggareRoute,
   BloggRoute: BloggRoute,
+  DigitalPersonalliggareRoute: DigitalPersonalliggareRoute,
   FunktionRoute: FunktionRoute,
   GdprRoute: GdprRoute,
   KravRoute: KravRoute,
@@ -814,13 +835,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
