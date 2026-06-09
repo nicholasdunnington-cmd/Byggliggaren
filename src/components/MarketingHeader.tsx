@@ -13,6 +13,9 @@ export function MarketingHeader({ maxWidth = "max-w-6xl" }: { maxWidth?: string 
           <Link to="/funktion" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
             Funktion
           </Link>
+          <Link to="/jamfor" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+            Jämför
+          </Link>
           <Link to="/blogg" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
             Blogg
           </Link>
