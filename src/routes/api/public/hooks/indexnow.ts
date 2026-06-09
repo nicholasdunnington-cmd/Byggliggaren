@@ -11,6 +11,8 @@ const CORE_PATHS = [
   "/",
   "/personalliggare",
   "/personalliggare-bygg",
+  "/digital-personalliggare",
+  "/jamfor",
   "/funktion",
   "/krav",
   "/behover-jag-personalliggare",

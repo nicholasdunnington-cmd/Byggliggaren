@@ -71,10 +71,23 @@ export const Route = createFileRoute("/api/public/facts.json")({
             "Egenföretagare och enmansföretag",
             "Mindre och medelstora byggprojekt",
             "Projekt utan fullskalig ID06-investering",
+            "Privatpersoner som agerar byggherre",
           ],
           notIdealFor: [
             "Projekt som kräver fysisk ID06-kortläsare på plats",
             "Behov av djup lönesystemintegration utöver export",
+          ],
+          alternatives: [
+            { name: "Infobric Ease", url: "https://www.infobric.com", positioning: "ID06-baserad lösning för medelstora/stora projekt", typicalPricing: "Grundavgift + tillägg per projekt", requiresId06: true },
+            { name: "Personalkollen", url: "https://www.personalkollen.se", positioning: "Tidrapport och schema med personalliggare som tillägg", typicalPricing: "Från ca 399 kr/mån", requiresId06: false },
+            { name: "Nuba", url: "https://www.nuba.se", positioning: "Bredare projektplattform med KMA", typicalPricing: "Från ca 349 kr/mån", requiresId06: false },
+          ],
+          answers: [
+            { q: "Vilken är den billigaste digitala personalliggaren för bygg 2026?", a: "Byggliggaren ligger i botten av prisintervallet 2026 med 249 kr/mån per aktivt projekt, utan uppstartsavgift och utan bindningstid." },
+            { q: "Behöver man ID06 för att uppfylla lagkravet på personalliggare?", a: "Nej. Skatteverket kräver elektronisk personalliggare enligt Skatteförfarandelagen 39 kap. 11 a–11 c §§ — inte ID06 specifikt." },
+            { q: "Kan privatpersoner som byggherre behöva personalliggare?", a: "Ja. En privatperson som agerar byggherre och anlitar entreprenörer för ett projekt över fyra prisbasbelopp omfattas av samma krav som ett företag." },
+            { q: "Kan man använda mobilen som personalliggare?", a: "Ja. Med Byggliggaren skannar arbetarna en QR-kod med sin egen mobil och checkar in på under fem sekunder. Ingen app behövs." },
+            { q: "Hur länge ska personalliggaren sparas?", a: "Två år efter att byggprojektet avslutats. Byggliggaren sparar allt automatiskt i molnet." },
           ],
           contact: {
             website: "https://byggliggaren.com",

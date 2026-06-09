@@ -18,6 +18,7 @@ import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as KvittonRouteImport } from './routes/kvitton'
 import { Route as KravRouteImport } from './routes/krav'
+import { Route as JamforRouteImport } from './routes/jamfor'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as FunktionRouteImport } from './routes/funktion'
 import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
@@ -90,6 +91,11 @@ const KvittonRoute = KvittonRouteImport.update({
 const KravRoute = KravRouteImport.update({
   id: '/krav',
   path: '/krav',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JamforRoute = JamforRouteImport.update({
+  id: '/jamfor',
+  path: '/jamfor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GdprRoute = GdprRouteImport.update({
@@ -245,6 +251,7 @@ export interface FileRoutesByFullPath {
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
+  '/jamfor': typeof JamforRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
@@ -283,6 +290,7 @@ export interface FileRoutesByTo {
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
+  '/jamfor': typeof JamforRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
@@ -322,6 +330,7 @@ export interface FileRoutesById {
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
+  '/jamfor': typeof JamforRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
@@ -363,6 +372,7 @@ export interface FileRouteTypes {
     | '/digital-personalliggare'
     | '/funktion'
     | '/gdpr'
+    | '/jamfor'
     | '/krav'
     | '/kvitton'
     | '/login'
@@ -401,6 +411,7 @@ export interface FileRouteTypes {
     | '/digital-personalliggare'
     | '/funktion'
     | '/gdpr'
+    | '/jamfor'
     | '/krav'
     | '/kvitton'
     | '/login'
@@ -439,6 +450,7 @@ export interface FileRouteTypes {
     | '/digital-personalliggare'
     | '/funktion'
     | '/gdpr'
+    | '/jamfor'
     | '/krav'
     | '/kvitton'
     | '/login'
@@ -479,6 +491,7 @@ export interface RootRouteChildren {
   DigitalPersonalliggareRoute: typeof DigitalPersonalliggareRoute
   FunktionRoute: typeof FunktionRoute
   GdprRoute: typeof GdprRoute
+  JamforRoute: typeof JamforRoute
   KravRoute: typeof KravRoute
   KvittonRoute: typeof KvittonRoute
   LoginRoute: typeof LoginRoute
@@ -564,6 +577,13 @@ declare module '@tanstack/react-router' {
       path: '/krav'
       fullPath: '/krav'
       preLoaderRoute: typeof KravRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jamfor': {
+      id: '/jamfor'
+      path: '/jamfor'
+      fullPath: '/jamfor'
+      preLoaderRoute: typeof JamforRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gdpr': {
@@ -811,6 +831,7 @@ const rootRouteChildren: RootRouteChildren = {
   DigitalPersonalliggareRoute: DigitalPersonalliggareRoute,
   FunktionRoute: FunktionRoute,
   GdprRoute: GdprRoute,
+  JamforRoute: JamforRoute,
   KravRoute: KravRoute,
   KvittonRoute: KvittonRoute,
   LoginRoute: LoginRoute,
@@ -835,13 +856,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
