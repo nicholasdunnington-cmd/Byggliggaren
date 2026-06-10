@@ -47,7 +47,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Underentreprenörer – det vanligaste felet" },
       {
         type: "p",
-        text: "Det absolut vanligaste felet vid en kontroll är att underentreprenörer inte är registrerade. Som byggherre eller huvudentreprenör är du ansvarig för att alla på platsen finns i liggaren – även personal från företag du inte direkt anlitat. Lösningen är att använda ett system där underentreprenörer kan checka in själva med mobilen vid ankomst, utan att du behöver förregistrera dem eller dela ut kort.",
+        text: "Det absolut vanligaste felet vid en kontroll är att underentreprenörer inte är registrerade. Som byggherre eller huvudentreprenör är du ansvarig för att alla på platsen finns i liggaren – även personal från företag du inte direkt anlitat. Lösningen är att använda en [digital personalliggare för byggarbetsplatser](/personalliggare-bygg) där underentreprenörer kan checka in själva med mobilen vid ankomst, utan att du behöver förregistrera dem eller dela ut kort. Läs mer om [Skatteverkets krav på personalliggare](/krav) för att se exakt vilka uppgifter som måste finnas.",
       },
       { type: "h2", text: "Checklista: så är du alltid redo för kontroll" },
       {
@@ -133,7 +133,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Personalliggare bygg – det här gäller 2026" },
       {
         type: "p",
-        text: "På en byggarbetsplats ska personalliggaren finnas på plats från första arbetsdagen. Den ska inkludera alla – egna anställda, inhyrd personal, underentreprenörer och deras anställda. Även en ensamentreprenör som arbetar själv ska föra liggare över sin egen närvaro. Skatteverket gör oanmälda kontroller och kan ta ut en kontrollavgift på 12 500 kr om liggaren saknas, plus 2 500 kr per oregistrerad person.",
+        text: "På en byggarbetsplats ska personalliggaren finnas på plats från första arbetsdagen. Den ska inkludera alla – egna anställda, inhyrd personal, underentreprenörer och deras anställda. Även en ensamentreprenör som arbetar själv ska föra liggare över sin egen närvaro. Se vår sammanfattning av [lagkrav för personalliggare](/krav) och vår guide till [personalliggare bygg](/personalliggare-bygg). Skatteverket gör oanmälda kontroller och kan ta ut en kontrollavgift på 12 500 kr om liggaren saknas, plus 2 500 kr per oregistrerad person.",
       },
       { type: "h2", text: "Vad kostar en personalliggare?" },
       {
@@ -218,7 +218,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Säkerhet och lagkrav vid QR-kod incheckning" },
       {
         type: "p",
-        text: "En vanlig fråga är om QR-kod personalliggare verkligen räcker för att möta Skatteverkets krav. Svaret är ja. Lagen kräver att närvaron registreras elektroniskt med namn, personnummer och tider – inte att det görs via ett specifikt system eller med fysiska kort. QR-kod incheckning uppfyller alla krav så länge uppgifterna sparas säkert och kan visas upp vid en oanmäld kontroll. Byggliggaren sparar dessutom data i två år och exporterar direkt till Skatteverkets XML-format.",
+        text: "En vanlig fråga är om QR-kod personalliggare verkligen räcker för att möta Skatteverkets krav. Svaret är ja – se vår genomgång av [regler kring personalliggare](/krav). Lagen kräver att närvaron registreras elektroniskt med namn, personnummer och tider – inte att det görs via ett specifikt system eller med fysiska kort. QR-kod incheckning uppfyller alla krav så länge uppgifterna sparas säkert och kan visas upp vid en oanmöld kontroll. Byggliggaren sparar dessutom data i två år och exporterar direkt till Skatteverkets XML-format. Se hela [vår lösning för personalliggare på bygget](/personalliggare-bygg).",
       },
       { type: "h2", text: "Kom igång med QR-kod personalliggare idag" },
       {
@@ -275,7 +275,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Vad kräver Skatteverket egentligen?" },
       {
         type: "p",
-        text: "Skatteverket kräver att alla som arbetar på byggarbetsplatsen registreras dagligen med namn, personnummer och tider för in- och utcheckning. Uppgifterna ska vara elektroniska, kunna visas upp vid oanmäld kontroll och sparas i två år. Lagen säger inget om vilket system du måste använda – bara att informationen ska finnas och vara korrekt.",
+        text: "Skatteverket kräver att alla som arbetar på byggarbetsplatsen registreras dagligen med namn, personnummer och tider för in- och utcheckning. Uppgifterna ska vara elektroniska, kunna visas upp vid oanmäld kontroll och sparas i två år. Lagen säger inget om vilket system du måste använda – bara att informationen ska finnas och vara korrekt. Vi har sammanfattat [Skatteverkets krav på personalliggare](/krav) på en egen sida.",
       },
       { type: "h2", text: "Kan man använda mobilen som personalliggare?" },
       {
@@ -290,7 +290,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Personalliggare bygg pris – vad är rimligt?" },
       {
         type: "p",
-        text: "Traditionella ID06-lösningar kan kosta flera tusen kronor per månad när du räknar in kort, läsare och systemavgifter. För små byggföretag och entreprenörer är det ofta överdrivet. Byggliggaren kostar 249 kr per månad och projekt – inga kort, ingen hårdvara, ingen bindningstid. Det räcker för att uppfylla Skatteverkets krav på personalliggare bygg.",
+        text: "Traditionella ID06-lösningar kan kosta flera tusen kronor per månad när du räknar in kort, läsare och systemavgifter. För små byggföretag och entreprenörer är det ofta överdrivet. Byggliggaren är en [personalliggare för bygg- och anläggningsbranschen](/personalliggare-bygg) som kostar 249 kr per månad och projekt – inga kort, ingen hårdvara, ingen bindningstid. Det räcker för att uppfylla Skatteverkets krav på personalliggare bygg.",
       },
       { type: "h2", text: "Kom igång på 5 minuter" },
       {
@@ -334,7 +334,7 @@ export const BLOG_POSTS: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "På svenska byggarbetsplatser är elektronisk personalliggare ett lagkrav på de flesta projekt. Syftet med reglerna är att skapa tydlig kontroll över vilka som befinner sig på arbetsplatsen, stärka ordning och säkerhet samt motverka svartarbete och osund konkurrens inom byggbranschen.",
+        text: "På svenska byggarbetsplatser är elektronisk personalliggare ett lagkrav på de flesta projekt. Läs mer om [vad lagen säger om personalliggare](/krav). Syftet med reglerna är att skapa tydlig kontroll över vilka som befinner sig på arbetsplatsen, stärka ordning och säkerhet samt motverka svartarbete och osund konkurrens inom byggbranschen.",
       },
       {
         type: "p",
@@ -348,7 +348,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Det behöver inte vara dyrt eller komplext" },
       {
         type: "p",
-        text: "En elektronisk personalliggare behöver inte, som många tror, vara komplex och dyr. Med smarta och användarvänliga lösningar kan både små och stora byggföretag komma igång snabbt.",
+        text: "En elektronisk personalliggare behöver inte, som många tror, vara komplex och dyr. Med smarta och användarvänliga lösningar kan både små och stora byggföretag komma igång snabbt – se [vår digitala personalliggare för byggarbetsplatser](/personalliggare-bygg).",
       },
       {
         type: "p",
@@ -390,7 +390,7 @@ export const BLOG_POSTS: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "I byggbranschen är personalliggare ett lagkrav i de flesta bygg-, rivnings- och markprojekt. Syftet är att säkerställa att alla som arbetar på en byggarbetsplats är registrerade och att minska risken för svartarbete.",
+        text: "I byggbranschen är [personalliggare bygg](/personalliggare-bygg) ett lagkrav i de flesta bygg-, rivnings- och markprojekt. Syftet är att säkerställa att alla som arbetar på en byggarbetsplats är registrerade och att minska risken för svartarbete. Här sammanfattar vi [krav på personalliggare 2026](/krav).",
       },
       {
         type: "p",
@@ -451,7 +451,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Men Skatteverket kräver egentligen inte ID06 i sig, utan att personalliggaren uppfyller reglerna kring registrering och närvaro. Därför finns det idag flera enklare och billigare digitala lösningar som uppfyller personalliggare Skatteverket krav utan dyra kort, läsare eller abonnemang.",
+        text: "Men Skatteverket kräver egentligen inte ID06 i sig, utan att personalliggaren uppfyller reglerna kring registrering och närvaro. Se vår sammanfattning av [lagkrav för personalliggare](/krav). Därför finns det idag flera enklare och billigare digitala lösningar som uppfyller personalliggare Skatteverket krav utan dyra kort, läsare eller abonnemang.",
       },
       { type: "h2", text: "Vad säger personalliggare Skatteverket krav egentligen?" },
       {
@@ -466,7 +466,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Personalliggare kostnad utan ID06" },
       {
         type: "p",
-        text: "Den största fördelen med att välja en personalliggare app utan ID06 är priset. Du slipper kortavgifter, läsare och bindningstid. Byggliggaren.com kostar 249 kr per månad och projekt och hjälper små entreprenörer att möta Skatteverkets krav på personalliggare på ett smidigt sätt – utan onödig administration och med ett system som fungerar även för mindre team.",
+        text: "Den största fördelen med att välja en personalliggare app utan ID06 är priset. Du slipper kortavgifter, läsare och bindningstid. [Byggliggaren för byggprojekt](/personalliggare-bygg) kostar 249 kr per månad och projekt och hjälper små entreprenörer att möta Skatteverkets krav på personalliggare på ett smidigt sätt – utan onödig administration och med ett system som fungerar även för mindre team.",
       },
     ],
     faq: [
@@ -505,7 +505,7 @@ export const BLOG_POSTS: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "Från den 1 januari 2027 föreslås skärpta krav personalliggare 2027 på svenska byggarbetsplatser. De nya reglerna ska ge Skatteverket bättre kontroll och motverka svartarbete i byggbranschen.",
+        text: "Från den 1 januari 2027 föreslås skärpta krav personalliggare 2027 på svenska byggarbetsplatser. De nya reglerna ska ge Skatteverket bättre kontroll och motverka svartarbete i byggbranschen. Se nuvarande [Skatteverkets krav på personalliggare](/krav) för att jämföra med de skärpta reglerna.",
       },
       { type: "h2", text: "Vad innebär personalliggare nya krav 2027?" },
       {
@@ -520,7 +520,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Förbered dig redan nu – håll personalliggare kostnad nere" },
       {
         type: "p",
-        text: "För byggherrar, totalentreprenörer och underentreprenörer blir det viktigt att använda ett system för byggliggare som uppfyller personalliggare Skatteverket krav både idag och inför 2027. Byggliggaren.com erbjuder en smidig och prisvärd elektronisk personalliggare som hjälper företag att uppfylla kraven från Skatteverket – utan ID06-kort, utan bindningstid och med transparent personalliggare kostnad.",
+        text: "För byggherrar, totalentreprenörer och underentreprenörer blir det viktigt att använda ett system för byggliggare som uppfyller personalliggare Skatteverket krav både idag och inför 2027. [Vår digitala personalliggare för byggarbetsplatser](/personalliggare-bygg) erbjuder en smidig och prisvärd elektronisk personalliggare som hjälper företag att uppfylla kraven från Skatteverket – utan ID06-kort, utan bindningstid och med transparent personalliggare kostnad.",
       },
     ],
     faq: [
