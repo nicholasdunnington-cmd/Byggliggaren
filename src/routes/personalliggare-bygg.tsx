@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, ShieldCheck, Check } from "lucide-react";
+import { ArrowRight, ShieldCheck, Check, BookOpen } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 
@@ -232,6 +232,33 @@ function PersonalliggareByggPage() {
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
+
+          <aside className="mt-14">
+            <h2 className="text-xl font-semibold flex items-center gap-2">
+              <BookOpen className="h-5 w-5 text-primary" />
+              Relaterade artiklar
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Läs mer om personalliggare för bygg och hur du väljer rätt lösning.
+            </p>
+            <div className="mt-4 grid sm:grid-cols-3 gap-4">
+              <ArticleCard
+                href="/blogg/qr-kod-personalliggare-bygg-smidig-incheckning"
+                title="QR-kod personalliggare bygg"
+                excerpt="Så fungerar smidig incheckning på byggarbetsplatsen utan app eller ID06-kort."
+              />
+              <ArticleCard
+                href="/blogg/personalliggare-app-bygg-utan-id06-2026"
+                title="Personalliggare utan ID06"
+                excerpt="Så väljer du rätt digitalt system för små byggföretag – från 249 kr/mån."
+              />
+              <ArticleCard
+                href="/blogg/skatteverket-kontroll-personalliggare-bygg-2026"
+                title="Skatteverkets kontroll"
+                excerpt="Så klarar du oanmälda kontrollbesök 2026 – checklista och kontrollavgifter."
+              />
+            </div>
+          </aside>
         </article>
       </main>
       <MarketingFooter />
@@ -245,5 +272,14 @@ function Row({ text }: { text: string }) {
       <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
       <span>{text}</span>
     </li>
+  );
+}
+
+function ArticleCard({ href, title, excerpt }: { href: string; title: string; excerpt: string }) {
+  return (
+    <Link to={href} className="group block border border-border rounded-lg bg-card p-4 hover:border-primary/50 transition-colors">
+      <h3 className="font-semibold text-sm group-hover:text-primary transition-colors">{title}</h3>
+      <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{excerpt}</p>
+    </Link>
   );
 }

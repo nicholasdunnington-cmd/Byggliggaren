@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, AlertTriangle, ShieldCheck, Clock, FileWarning } from "lucide-react";
+import { ArrowLeft, AlertTriangle, ShieldCheck, Clock, FileWarning, BookOpen } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
@@ -172,6 +172,32 @@ function KravPage() {
 
         </section>
 
+        <aside className="mt-10">
+          <h2 className="text-xl font-semibold flex items-center gap-2">
+            <BookOpen className="h-5 w-5 text-primary" />
+            Relaterade artiklar
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Fördjupa dig i regler, krav och kontrollavgifter för personalliggare.
+          </p>
+          <div className="mt-4 grid sm:grid-cols-3 gap-4">
+            <ArticleCard
+              href="/blogg/nya-krav-byggliggare-personalliggare-2027"
+              title="Nya krav 2027"
+              excerpt="Så påverkar de skärpta reglerna din byggarbetsplats och kontrollavgifter."
+            />
+            <ArticleCard
+              href="/blogg/id06-inget-krav-for-personalliggare"
+              title="ID06 – inget krav"
+              excerpt="Personalliggare Skatteverket krav: vad som verkligen gäller och vad som är valfritt."
+            />
+            <ArticleCard
+              href="/blogg/skatteverket-kontroll-personalliggare-bygg-2026"
+              title="Skatteverkets kontroll"
+              excerpt="Så klarar du oanmälda kontrollbesök 2026 – checklista och kontrollavgifter."
+            />
+          </div>
+        </aside>
 
         <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-border pt-6">
           <CtaPill to="/login">Starta ett projekt — 249 kr/mån</CtaPill>
@@ -194,5 +220,14 @@ function Card({ icon, title, children }: { icon: React.ReactNode; title: string;
       <div className="flex items-center gap-2 text-primary">{icon}<span className="font-semibold text-foreground text-sm">{title}</span></div>
       <p className="mt-2 text-sm text-muted-foreground leading-snug">{children}</p>
     </div>
+  );
+}
+
+function ArticleCard({ href, title, excerpt }: { href: string; title: string; excerpt: string }) {
+  return (
+    <Link to={href} className="group block border border-border rounded-lg bg-card p-4 hover:border-primary/50 transition-colors">
+      <h3 className="font-semibold text-sm group-hover:text-primary transition-colors">{title}</h3>
+      <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{excerpt}</p>
+    </Link>
   );
 }
