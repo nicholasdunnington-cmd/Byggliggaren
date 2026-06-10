@@ -10,6 +10,85 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "skatteverket-kontroll-personalliggare-bygg-2026",
+    title: "Skatteverkets kontroll av personalliggare – så klarar du besöket 2026",
+    date: "2026-06-10",
+    excerpt:
+      "Skatteverket gör oanmälda kontroller av personalliggaren på byggarbetsplatser. Här går vi igenom vad kontrollanten tittar på, vilka kontrollavgifter som gäller 2026 och hur du säkrar att din digitala personalliggare alltid är redo.",
+    keywords: [
+      "skatteverket kontroll personalliggare",
+      "personalliggare kontrollavgift",
+      "oanmäld kontroll byggarbetsplats",
+      "skatteverket besök bygg",
+      "personalliggare bygg kontroll",
+      "kontrollavgift personalliggare 2026",
+      "personalliggare underentreprenör ansvar",
+      "byggherre ansvar personalliggare",
+      "skatteverket xml personalliggare",
+      "digital personalliggare bygg",
+      "personalliggare 2026",
+      "byggliggare kontroll",
+    ],
+    content: [
+      {
+        type: "p",
+        text: "Skatteverket gör varje år tusentals oanmälda kontroller av personalliggare på svenska byggarbetsplatser. Kontrollanten dyker upp utan förvarning, ber att få se liggaren direkt och jämför uppgifterna med de personer som faktiskt befinner sig på platsen. Klarar du inte kontrollen kan kontrollavgiften snabbt landa på tiotusentals kronor – per tillfälle. Här går vi igenom exakt vad som händer vid ett besök 2026 och hur du gör för att alltid vara redo.",
+      },
+      { type: "h2", text: "Så går en oanmäld kontroll till" },
+      {
+        type: "p",
+        text: "En handläggare från Skatteverket kommer till byggarbetsplatsen, legitimerar sig och ber att få se personalliggaren omedelbart. Du som byggherre eller entreprenör ska kunna visa liggaren digitalt på plats – via mobil, surfplatta eller dator. Kontrollanten går sedan runt och stämmer av att alla som arbetar är registrerade med rätt namn, personnummer och incheckningstid. Den som inte finns i liggaren räknas som oregistrerad.",
+      },
+      { type: "h2", text: "Kontrollavgifter 2026 – så mycket kostar det" },
+      {
+        type: "p",
+        text: "Om personalliggaren saknas helt tar Skatteverket ut en kontrollavgift på 12 500 kr. Därutöver tillkommer 2 500 kr för varje person som arbetar på platsen utan att vara registrerad. Vid en ny kontroll inom ett år dubbleras grundavgiften till 25 000 kr. För ett medelstort projekt med tio man på plats kan en miss alltså kosta 37 500 kr vid första kontrollen – och 50 000 kr vid nästa.",
+      },
+      { type: "h2", text: "Underentreprenörer – det vanligaste felet" },
+      {
+        type: "p",
+        text: "Det absolut vanligaste felet vid en kontroll är att underentreprenörer inte är registrerade. Som byggherre eller huvudentreprenör är du ansvarig för att alla på platsen finns i liggaren – även personal från företag du inte direkt anlitat. Lösningen är att använda ett system där underentreprenörer kan checka in själva med mobilen vid ankomst, utan att du behöver förregistrera dem eller dela ut kort.",
+      },
+      { type: "h2", text: "Checklista: så är du alltid redo för kontroll" },
+      {
+        type: "p",
+        text: "Säkerställ att personalliggaren är aktiv från projektets första arbetsdag, att alla underentreprenörer känner till hur de checkar in, att QR-koden eller incheckningspunkten är synligt uppsatt vid infarten, att du när som helst kan visa liggaren digitalt på plats och att du kan exportera data till Skatteverkets XML-format på under en minut. Med Byggliggaren sköts allt det automatiskt – inklusive lagring i två år och realtidsöversikt över vilka som är på plats just nu.",
+      },
+      { type: "h2", text: "Vad händer om du får en kontrollavgift?" },
+      {
+        type: "p",
+        text: "Skatteverket skickar ett beslut om kontrollavgift som du har 60 dagar på dig att betala eller överklaga. Du kan begära omprövning om du har en giltig förklaring – exempelvis tekniskt fel som du åtgärdat omedelbart. Att rätta felet i efterhand påverkar dock inte avgiften för själva kontrolltillfället. Det är därför billigare att investera i ett pålitligt system i förväg än att hoppas att kontrollen aldrig kommer.",
+      },
+      { type: "h2", text: "Säkra kontrollen med en modern digital personalliggare" },
+      {
+        type: "p",
+        text: "Med Byggliggaren får du en digital personalliggare för 249 kr per månad och projekt, utan bindningstid. QR-kod vid infarten, mobilincheckning utan app, automatisk lagring och direkt export till Skatteverkets XML-format. Du loggar in på mobilen och visar liggaren för kontrollanten direkt på plats – så enkelt ska det vara att klara en oanmäld kontroll 2026.",
+      },
+    ],
+    faq: [
+      {
+        q: "Hur ofta kommer Skatteverket på oanmäld kontroll?",
+        a: "Skatteverket gör tusentals kontroller varje år och prioriterar branscher med hög risk för svartarbete. Det finns ingen given frekvens – en byggarbetsplats kan få besök både flera gånger per år och inte alls.",
+      },
+      {
+        q: "Vad är kontrollavgiften om personalliggare saknas 2026?",
+        a: "Grundavgiften är 12 500 kr om liggaren saknas, plus 2 500 kr per person som arbetar oregistrerad. Vid återkommande kontroll inom ett år dubbleras grundavgiften till 25 000 kr.",
+      },
+      {
+        q: "Vem är ansvarig om en underentreprenör inte är registrerad?",
+        a: "Byggherren eller den som tagit över ansvaret via avtal (oftast huvudentreprenören) är ansvarig för att alla på platsen finns i personalliggaren – även underentreprenörer och inhyrd personal.",
+      },
+      {
+        q: "Måste jag kunna visa personalliggaren direkt på plats?",
+        a: "Ja. Liggaren ska kunna visas digitalt omedelbart vid kontrollen, exempelvis via mobil eller surfplatta. Det räcker inte att den finns i ett system du måste åka tillbaka till kontoret för att öppna.",
+      },
+      {
+        q: "Hur exporterar jag personalliggaren till Skatteverket?",
+        a: "Skatteverket använder ett standardiserat XML-format. En modern personalliggare som Byggliggaren exporterar hela liggaren till det formatet med ett klick, så kontrollanten kan ta med sig filen direkt.",
+      },
+    ],
+  },
+  {
     slug: "vad-ar-personalliggare-komplett-guide-2026",
     title: "Vad är en personalliggare? Komplett guide 2026",
     date: "2026-06-07",
