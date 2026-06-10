@@ -274,3 +274,12 @@ function Row({ text }: { text: string }) {
     </li>
   );
 }
+
+function ArticleCard({ href, title, excerpt }: { href: string; title: string; excerpt: string }) {
+  return (
+    <Link to={href} className="group block border border-border rounded-lg bg-card p-4 hover:border-primary/50 transition-colors">
+      <h3 className="font-semibold text-sm group-hover:text-primary transition-colors">{title}</h3>
+      <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{excerpt}</p>
+    </Link>
+  );
+}
