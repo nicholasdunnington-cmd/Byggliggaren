@@ -9,6 +9,13 @@ export const Route = createFileRoute("/blogg_/$slug")({
   loader: ({ params }) => {
     const post = getPost(params.slug);
     if (!post) throw notFound();
+    // Auto-ping IndexNow for newly published posts (server-side only,
+    // fire-and-forget, deduped per server instance).
+    if (typeof window === "undefined") {
+      import("@/lib/indexnow-auto.server")
+        .then((m) => m.maybePingFreshPosts())
+        .catch(() => {});
+    }
     return { post };
   },
   head: ({ loaderData }) => {
