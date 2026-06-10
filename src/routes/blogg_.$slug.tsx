@@ -5,6 +5,29 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { getPost, formatDate, type BlogPost } from "@/lib/blog-posts";
 
+// Parse inline markdown-style links [label](href) inside paragraph text.
+function renderInlineLinks(text: string) {
+  const parts: Array<string | { label: string; href: string }> = [];
+  const re = /\[([^\]]+)\]\(([^)]+)\)/g;
+  let last = 0;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    parts.push({ label: m[1], href: m[2] });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts.map((p, i) =>
+    typeof p === "string" ? (
+      <span key={i}>{p}</span>
+    ) : (
+      <a key={i} href={p.href} className="text-primary underline underline-offset-2 hover:opacity-80">
+        {p.label}
+      </a>
+    )
+  );
+}
+
 export const Route = createFileRoute("/blogg_/$slug")({
   loader: ({ params }) => {
     const post = getPost(params.slug);
@@ -117,7 +140,7 @@ function BlogPostPage() {
                   {block.text}
                 </h2>
               ) : (
-                <p key={i}>{block.text}</p>
+                <p key={i}>{renderInlineLinks(block.text)}</p>
               )
             )}
           </div>
