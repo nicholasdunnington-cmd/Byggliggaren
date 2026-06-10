@@ -4,6 +4,14 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { BLOG_POSTS, formatDate } from "@/lib/blog-posts";
 
 export const Route = createFileRoute("/blogg")({
+  loader: () => {
+    if (typeof window === "undefined") {
+      import("@/lib/indexnow-auto.server")
+        .then((m) => m.maybePingFreshPosts())
+        .catch(() => {});
+    }
+    return {};
+  },
   head: () => ({
     meta: [
       { title: "Blogg | Byggliggaren" },
