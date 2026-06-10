@@ -218,7 +218,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Säkerhet och lagkrav vid QR-kod incheckning" },
       {
         type: "p",
-        text: "En vanlig fråga är om QR-kod personalliggare verkligen räcker för att möta Skatteverkets krav. Svaret är ja – se vår genomgång av [regler kring personalliggare](/krav). Lagen kräver att närvaron registreras elektroniskt med namn, personnummer och tider – inte att det görs via ett specifikt system eller med fysiska kort. QR-kod incheckning uppfyller alla krav så länge uppgifterna sparas säkert och kan visas upp vid en oanmöld kontroll. Byggliggaren sparar dessutom data i två år och exporterar direkt till Skatteverkets XML-format. Se hela [vår lösning för personalliggare på bygget](/personalliggare-bygg).",
+        text: "En vanlig fråga är om QR-kod personalliggare verkligen räcker för att möta Skatteverkets krav. Svaret är ja – se vår genomgång av [regler kring personalliggare](/krav). Lagen kräver att närvaron registreras elektroniskt med namn, personnummer och tider – inte att det görs via ett specifikt system eller med fysiska kort. QR-kod incheckning uppfyller alla krav så länge uppgifterna sparas säkert och kan visas upp vid en oanmäld kontroll. Byggliggaren sparar dessutom data i två år och exporterar direkt till Skatteverkets XML-format. Se hela [vår lösning för personalliggare på bygget](/personalliggare-bygg).",
       },
       { type: "h2", text: "Kom igång med QR-kod personalliggare idag" },
       {
