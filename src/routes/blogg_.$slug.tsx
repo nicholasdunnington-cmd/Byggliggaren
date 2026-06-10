@@ -117,7 +117,7 @@ function BlogPostPage() {
                   {block.text}
                 </h2>
               ) : (
-                <p key={i}>{block.text}</p>
+                <p key={i}>{renderInlineLinks(block.text)}</p>
               )
             )}
           </div>
