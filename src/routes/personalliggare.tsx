@@ -43,7 +43,7 @@ export const Route = createFileRoute("/personalliggare")({
               name: "När behövs personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Personalliggare krävs på alla byggarbetsplatser där den totala byggkostnaden överstiger fyra prisbasbelopp (cirka 234 000 kr 2025). Både byggherren och varje företag på plats har ansvar.",
+                text: "Personalliggare krävs normalt när byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026), om inget undantag gäller. Både byggherren och varje företag på plats har ansvar.",
               },
             },
             {
@@ -98,7 +98,7 @@ function PersonalliggarePage() {
           <h2 className="text-2xl font-semibold mt-10">När behövs personalliggare?</h2>
           <p className="mt-3 text-muted-foreground">
             Personalliggare krävs när den totala byggkostnaden på arbetsplatsen överstiger fyra prisbasbelopp
-            (cirka 234 000 kr år 2025). Ansvaret är delat: byggherren ska tillhandahålla utrustning för
+            (236 800 kr år 2026), om inget undantag gäller. Ansvaret är delat: byggherren ska tillhandahålla utrustning för
             liggaren, och varje företag på plats ska registrera sin personal.
           </p>
 

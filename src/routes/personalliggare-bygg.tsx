@@ -40,7 +40,7 @@ export const Route = createFileRoute("/personalliggare-bygg")({
               name: "När behövs personalliggare på bygge?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Personalliggare bygg krävs när den totala byggkostnaden på arbetsplatsen överstiger fyra prisbasbelopp (cirka 234 000 kr 2025).",
+                text: "Personalliggare bygg krävs normalt när byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026), om inget undantag gäller.",
               },
             },
             {

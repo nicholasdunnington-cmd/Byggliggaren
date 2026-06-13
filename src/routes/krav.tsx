@@ -38,7 +38,7 @@ export const Route = createFileRoute("/krav")({
               name: "När krävs elektronisk personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "På byggarbetsplatser där den totala byggkostnaden överstiger fyra prisbasbelopp (cirka 234 000 kr 2025).",
+                text: "När reglerna är tillämpliga och den totala byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026). Privatbostad med en fysisk person som byggherre är normalt undantagen.",
               },
             },
             {
@@ -95,7 +95,7 @@ function KravPage() {
 
         <section className="mt-8 grid sm:grid-cols-2 gap-4">
           <Card icon={<ShieldCheck className="h-5 w-5" />} title="När krävs det?">
-            På byggarbetsplatser där den totala byggkostnaden överstiger fyra prisbasbelopp (cirka 234 000 kr 2025).
+            När reglerna är tillämpliga och byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026).
           </Card>
           <Card icon={<Clock className="h-5 w-5" />} title="Vad ska registreras?">
             Namn, personnummer och företag för alla på plats — med tidpunkt för in- och utcheckning, dagligen.
@@ -123,7 +123,7 @@ function KravPage() {
             <h2 className="text-xl font-semibold">Fyra prisbasbelopp – när blir det krav?</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               Kravet på elektronisk personalliggare gäller på byggarbetsplatser där den totala byggkostnaden
-              överstiger fyra prisbasbelopp (cirka 234 000 kr 2025). Det räcker alltså med ett ganska litet
+              överstiger fyra prisbasbelopp (236 800 kr 2026), om inget undantag gäller. Det räcker alltså med ett ganska litet
               byggprojekt för att lagkravet ska gälla — och byggherren ska anmäla arbetsplatsen till
               Skatteverket innan arbetet börjar.
             </p>
