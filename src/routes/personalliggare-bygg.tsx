@@ -216,7 +216,15 @@ function PersonalliggareByggPage() {
             personalliggare. Den kan däremot krävas om fastigheten eller byggnationen hör till
             näringsverksamhet, om det är en näringsfastighet eller om ett dödsbo är byggherre.
             När reglerna gäller är beloppsgränsen fyra prisbasbelopp, alltså 236 800 kr år 2026.
-            Läs vår guide om personalliggare vid privat bygge för att kontrollera gränsfallen.
+            Läs vår {" "}
+            <Link
+              to="/blogg/$slug"
+              params={{ slug: "personalliggare-bygg-privatpersoner-vad-galler-2026" }}
+              className="text-primary underline underline-offset-2 hover:opacity-80"
+            >
+              guide om personalliggare vid privat bygge
+            </Link>{" "}
+            för att kontrollera gränsfallen.
           </p>
 
 
