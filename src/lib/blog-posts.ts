@@ -200,7 +200,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Vem behöver en personalliggare?" },
       {
         type: "p",
-        text: "Du behöver en personalliggare om du driver en restaurang, frisörsalong, skönhetssalong, tvätteri, bilverkstad – eller om du är byggherre, huvudentreprenör eller underentreprenör på en byggarbetsplats där byggkostnaden överstiger fyra prisbasbelopp (cirka 240 000 kr 2026). På byggprojekt har byggherren huvudansvaret, men ansvaret kan i avtal överlåtas till en totalentreprenör.",
+        text: "Du behöver en personalliggare om du driver en restaurang, frisörsalong, skönhetssalong, tvätteri, bilverkstad – eller om du är byggherre, huvudentreprenör eller underentreprenör på en byggarbetsplats där byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026), om inget annat undantag gäller. På byggprojekt har byggherren huvudansvaret, men ansvaret kan i avtal överlåtas till en totalentreprenör.",
       },
       { type: "h2", text: "Hur fungerar en elektronisk personalliggare?" },
       {
@@ -491,7 +491,7 @@ export const BLOG_POSTS: BlogPost[] = [
     faq: [
       {
         q: "När behöver jag personalliggare i bygg?",
-        a: "Personalliggare krävs på byggarbetsplatser där den sammanlagda byggkostnaden överstiger fyra prisbasbelopp (cirka 240 000 kr 2026), från första arbetsdagen.",
+        a: "Personalliggare krävs normalt på byggarbetsplatser där den sammanlagda byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026), från första arbetsdagen. Särskilda undantag kan gälla.",
       },
       {
         q: "Vad är de vanligaste felen som leder till kontrollavgift?",

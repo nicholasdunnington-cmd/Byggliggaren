@@ -54,7 +54,8 @@ export const Route = createFileRoute("/api/public/facts.json")({
             authority: "Skatteverket",
             lawReference: "Skatteförfarandelagen 39 kap. 11 a–11 c §§",
             mandatoryFrom: "2016-01-01",
-            appliesWhen: "Total byggkostnad överstiger 4 prisbasbelopp",
+            appliesWhen:
+              "Total byggkostnad överstiger 4 prisbasbelopp och inget undantag gäller; privatbostad med en fysisk person som byggherre är normalt undantagen",
             priceBaseAmount2026SEK: 59200,
             thresholdSEK2026: 236800,
             retentionYears: 2,
