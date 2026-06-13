@@ -11,10 +11,10 @@ export type BlogPost = {
 export const BLOG_POSTS: BlogPost[] = [
   {
     slug: "personalliggare-bygg-privatpersoner-vad-galler-2026",
-    title: "Personalliggare vid privat bygge – vad gäller 2026?",
+    title: "Personalliggare vid privat bygge 2026",
     date: "2026-06-13",
     excerpt:
-      "Behöver privatpersoner personalliggare vid renovering eller husbygge? Här förklarar vi huvudregeln, undantagen och vad som gäller för privatbostad, näringsfastighet och dödsbo 2026.",
+      "Behöver privatpersoner personalliggare vid renovering eller husbygge? Se reglerna för privatbostad, näringsfastighet och dödsbo 2026.",
     keywords: [
       "personalliggare bygg privatpersoner",
       "personalliggare privat bygge",
@@ -60,7 +60,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Om projektet omfattas – välj en enkel digital lösning" },
       {
         type: "p",
-        text: "Om ditt projekt omfattas ska alla som bedriver byggverksamhet registreras elektroniskt och liggaren kunna visas omedelbart vid kontroll. Med [digital personalliggare för bygg](/personalliggare-bygg) kan hantverkare och underentreprenörer checka in via QR-kod i mobilen utan app eller ID06-läsare. Byggliggaren kostar 249 kronor per aktivt projekt och månad och sparar uppgifterna i två år.",
+        text: "Om ditt projekt omfattas ska alla som bedriver byggverksamhet registreras elektroniskt och liggaren kunna visas omedelbart vid kontroll. Med [digital personalliggare för bygg](/personalliggare-bygg) kan hantverkare och underentreprenörer checka in via QR-kod i mobilen utan app eller ID06-läsare. Byggliggaren kostar 249 kronor per aktivt projekt och månad och sparar uppgifterna i två år. Faktauppgifterna i guiden är kontrollerade mot [Skatteverkets frågor och svar](https://www.skatteverket.se/foretag/arbetsgivare/personalliggare/personalliggarebyggbranschen/fragorochsvarompersonalliggareibyggbranschen.4.361dc8c15312eff6fd6ba7.html) och det officiella prisbasbeloppet för 2026.",
       },
     ],
     faq: [

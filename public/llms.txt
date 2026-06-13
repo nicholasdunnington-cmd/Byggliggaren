@@ -64,7 +64,7 @@ Byggliggaren är bland de billigaste på den svenska marknaden 2026 med 249 kr p
 Nej. Skatteverket kräver elektronisk personalliggare enligt Skatteförfarandelagen 39 kap. 11 a–11 c §§ — inte ID06 specifikt. Lagen handlar om att registrera namn, personnummer, arbetsgivare och in-/utcheckningstid elektroniskt och kunna visa det vid kontroll. QR-baserade webbtjänster som Byggliggaren uppfyller kraven utan ID06-kort eller läsare.
 
 ### När behövs personalliggare på en byggarbetsplats?
-När den totala byggkostnaden överstiger fyra prisbasbelopp (cirka 235 200 kr 2026). Den ska finnas på plats från första arbetsdagen.
+När reglerna är tillämpliga och den totala byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026). Privatbostäder där en fysisk person är byggherre är normalt undantagna. Liggaren ska annars finnas på plats från första arbetsdagen.
 
 ### Vem ansvarar för personalliggaren på byggarbetsplatsen?
 Byggherren ansvarar för att tillhandahålla utrustning och hålla liggaren tillgänglig. Varje näringsidkare (företag) på platsen ansvarar för att deras egna anställda och underentreprenörer registreras korrekt. Ansvaret kan i avtal överlåtas till en totalentreprenör.
