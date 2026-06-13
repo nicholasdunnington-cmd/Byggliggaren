@@ -10,6 +10,83 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "personalliggare-bygg-privatpersoner-vad-galler-2026",
+    title: "Personalliggare vid privat bygge 2026",
+    date: "2026-06-13",
+    excerpt:
+      "Behöver privatpersoner personalliggare vid renovering eller husbygge? Se reglerna för privatbostad, näringsfastighet och dödsbo 2026.",
+    keywords: [
+      "personalliggare bygg privatpersoner",
+      "personalliggare privat bygge",
+      "personalliggare privatbostad",
+      "personalliggare bygga eget hus",
+      "när behövs personalliggare bygg",
+      "personalliggare renovering privatperson",
+      "byggherre privatperson personalliggare",
+      "personalliggare näringsfastighet",
+      "personalliggare dödsbo",
+      "personalliggare fyra prisbasbelopp 2026",
+    ],
+    content: [
+      {
+        type: "p",
+        text: "Planerar du att bygga hus, renovera villan eller anlita hantverkare som privatperson? Då är det lätt att tro att reglerna om elektronisk personalliggare alltid gäller så snart flera entreprenörer arbetar på platsen. Huvudregeln är dock att arbete på en privatbostad, där byggherren är en fysisk person, normalt är undantaget. Det finns samtidigt viktiga gränsfall som kan göra att en personalliggare ändå behövs.",
+      },
+      { type: "h2", text: "Behöver privatpersoner personalliggare vid ett bygge?" },
+      {
+        type: "p",
+        text: "Normalt nej. Skatteverket anger att personalliggare vanligtvis inte behövs när arbetet utförs på en privatbostad och ägaren som är byggherre är en privatperson. Det gäller exempelvis ett privat husbygge, en tillbyggnad eller en renovering av den egna bostaden. Det avgörande är hur fastigheten och byggnationen används – inte bara vem som beställer arbetet.",
+      },
+      { type: "h2", text: "Tre situationer där personalliggare ändå kan behövas" },
+      {
+        type: "p",
+        text: "Personalliggare kan behövas om bygget sker på en näringsfastighet, om en del av privatbostaden används i näringsverksamhet och byggnationen utförs för verksamheten, eller om ett dödsbo är byggherre. Samma sak gäller när en privatperson driver byggprojektet inom en enskild näringsverksamhet. Bedöm alltid projektets faktiska syfte och vem som juridiskt är byggherre.",
+      },
+      { type: "h2", text: "Beloppsgränsen 2026: 236 800 kronor" },
+      {
+        type: "p",
+        text: "När reglerna är tillämpliga finns ett undantag för mindre arbeten. Fyra prisbasbelopp år 2026 är 236 800 kronor, eftersom prisbasbeloppet är 59 200 kronor. Det är den sammanlagda kostnaden för byggverksamheten på byggarbetsplatsen som bedöms. Om kostnaden först uppskattas ligga under gränsen men senare väntas överstiga den ska arbetsplatsen anmälas och personalliggare börja föras från den tidpunkten. Läs vår fullständiga genomgång av [kraven för personalliggare](/krav).",
+      },
+      { type: "h2", text: "Vem räknas som byggherre?" },
+      {
+        type: "p",
+        text: "Byggherre är den som för egen räkning utför eller låter utföra byggarbete. Vid en försäkringsskada är det normalt fastighetsägaren som är byggherre även om försäkringsbolaget upphandlar reparationen. Om ett byggföretag tar över byggherrens skyldigheter genom ett giltigt avtal måste ansvarsfördelningen vara tydlig. Ett dödsbo är inte samma sak som en fysisk person och kan därför omfattas av reglerna.",
+      },
+      { type: "h2", text: "Checklista för dig som bygger privat" },
+      {
+        type: "p",
+        text: "Kontrollera först om fastigheten är en privatbostadsfastighet eller näringsfastighet. Fastställ därefter vem som är byggherre, om någon del av projektet hör till näringsverksamhet och om den totala byggkostnaden kan överstiga 236 800 kronor under 2026. Är du osäker kan du använda vårt test [Behöver jag personalliggare?](/behover-jag-personalliggare) och stämma av bedömningen med Skatteverket innan byggstart.",
+      },
+      { type: "h2", text: "Om projektet omfattas – välj en enkel digital lösning" },
+      {
+        type: "p",
+        text: "Om ditt projekt omfattas ska alla som bedriver byggverksamhet registreras elektroniskt och liggaren kunna visas omedelbart vid kontroll. Med [digital personalliggare för bygg](/personalliggare-bygg) kan hantverkare och underentreprenörer checka in via QR-kod i mobilen utan app eller ID06-läsare. Byggliggaren kostar 249 kronor per aktivt projekt och månad och sparar uppgifterna i två år. Faktauppgifterna i guiden är kontrollerade mot [Skatteverkets frågor och svar](https://www.skatteverket.se/foretag/arbetsgivare/personalliggare/personalliggarebyggbranschen/fragorochsvarompersonalliggareibyggbranschen.4.361dc8c15312eff6fd6ba7.html) och det officiella prisbasbeloppet för 2026.",
+      },
+    ],
+    faq: [
+      {
+        q: "Behöver jag personalliggare när jag bygger ett eget hus?",
+        a: "Normalt inte om huset är din privatbostad och du som fysisk person är byggherre. Undantag kan uppstå om fastigheten eller byggnationen hör till näringsverksamhet.",
+      },
+      {
+        q: "Behöver jag personalliggare när jag renoverar villan?",
+        a: "Normalt inte vid renovering av en privatbostad där ägaren är en privatperson. Kontrollera särskilt om någon del används i näringsverksamhet.",
+      },
+      {
+        q: "Vilken beloppsgräns gäller för personalliggare 2026?",
+        a: "Fyra prisbasbelopp är 236 800 kronor år 2026. Gränsen bygger på ett prisbasbelopp på 59 200 kronor och avser den sammanlagda byggkostnaden.",
+      },
+      {
+        q: "Behöver ett dödsbo personalliggare vid renovering?",
+        a: "Det kan behövas. Skatteverkets undantag för en privatperson som byggherre gäller inte automatiskt när ett dödsbo är byggherre.",
+      },
+      {
+        q: "Behövs personalliggare på en näringsfastighet?",
+        a: "Ja, reglerna kan gälla när byggverksamhet utförs på en näringsfastighet och kostnaden överstiger fyra prisbasbelopp.",
+      },
+    ],
+  },
+  {
     slug: "skatteverket-kontroll-personalliggare-bygg-2026",
     title: "Skatteverkets kontroll av personalliggare – så klarar du besöket 2026",
     date: "2026-06-10",
@@ -123,7 +200,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Vem behöver en personalliggare?" },
       {
         type: "p",
-        text: "Du behöver en personalliggare om du driver en restaurang, frisörsalong, skönhetssalong, tvätteri, bilverkstad – eller om du är byggherre, huvudentreprenör eller underentreprenör på en byggarbetsplats där byggkostnaden överstiger fyra prisbasbelopp (cirka 240 000 kr 2026). På byggprojekt har byggherren huvudansvaret, men ansvaret kan i avtal överlåtas till en totalentreprenör.",
+        text: "Du behöver en personalliggare om du driver en restaurang, frisörsalong, skönhetssalong, tvätteri, bilverkstad – eller om du är byggherre, huvudentreprenör eller underentreprenör på en byggarbetsplats där byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026), om inget annat undantag gäller. På byggprojekt har byggherren huvudansvaret, men ansvaret kan i avtal överlåtas till en totalentreprenör.",
       },
       { type: "h2", text: "Hur fungerar en elektronisk personalliggare?" },
       {
@@ -414,7 +491,7 @@ export const BLOG_POSTS: BlogPost[] = [
     faq: [
       {
         q: "När behöver jag personalliggare i bygg?",
-        a: "Personalliggare krävs på byggarbetsplatser där den sammanlagda byggkostnaden överstiger fyra prisbasbelopp (cirka 240 000 kr 2026), från första arbetsdagen.",
+        a: "Personalliggare krävs normalt på byggarbetsplatser där den sammanlagda byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026), från första arbetsdagen. Särskilda undantag kan gälla.",
       },
       {
         q: "Vad är de vanligaste felen som leder till kontrollavgift?",

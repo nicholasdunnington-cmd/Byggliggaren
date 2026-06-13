@@ -40,7 +40,7 @@ export const Route = createFileRoute("/personalliggare-bygg")({
               name: "När behövs personalliggare på bygge?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Personalliggare bygg krävs när den totala byggkostnaden på arbetsplatsen överstiger fyra prisbasbelopp (cirka 234 000 kr 2025).",
+                text: "Personalliggare bygg krävs normalt när byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026), om inget undantag gäller.",
               },
             },
             {
@@ -212,12 +212,19 @@ function PersonalliggareByggPage() {
 
           <h2 className="text-2xl font-semibold mt-10">Personalliggare bygg för privatpersoner</h2>
           <p className="mt-3 text-muted-foreground">
-            Bygger du om huset och anlitar hantverkare? Om den totala byggkostnaden överstiger
-            fyra prisbasbelopp (cirka 234 000 kr 2025) räknas du som <em>byggherre</em> — även
-            om du är privatperson. Då gäller samma lagkrav: en elektronisk personalliggare ska
-            finnas på arbetsplatsen, och Skatteverket kan göra kontroll. Byggliggaren är ofta
-            den enklaste vägen för privatpersoner att uppfylla kravet utan att teckna ett
-            årsabonnemang.
+            Bygger du om en privatbostad och är byggherre som fysisk person behövs normalt ingen
+            personalliggare. Den kan däremot krävas om fastigheten eller byggnationen hör till
+            näringsverksamhet, om det är en näringsfastighet eller om ett dödsbo är byggherre.
+            När reglerna gäller är beloppsgränsen fyra prisbasbelopp, alltså 236 800 kr år 2026.
+            Läs vår {" "}
+            <Link
+              to="/blogg/$slug"
+              params={{ slug: "personalliggare-bygg-privatpersoner-vad-galler-2026" }}
+              className="text-primary underline underline-offset-2 hover:opacity-80"
+            >
+              guide om personalliggare vid privat bygge
+            </Link>{" "}
+            för att kontrollera gränsfallen.
           </p>
 
 

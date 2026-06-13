@@ -52,7 +52,7 @@ export const Route = createFileRoute("/behover-jag-personalliggare")({
               name: "När krävs elektronisk personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "När byggkostnaden överstiger fyra prisbasbelopp (cirka 234 000 kr 2025) och flera aktörer arbetar på platsen.",
+                text: "När reglerna är tillämpliga och byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026). Privatbostad med en fysisk person som byggherre är normalt undantagen.",
               },
             },
           ],
@@ -99,7 +99,7 @@ const QUESTIONS: Question[] = [
   },
   {
     id: "kostnad",
-    text: "Uppskattas totalkostnaden överstiga ca 4 prisbasbelopp (≈ 234 000 kr)?",
+    text: "Uppskattas totalkostnaden överstiga 4 prisbasbelopp (236 800 kr år 2026)?",
     options: [
       { value: "ja", label: "Ja" },
       { value: "nej", label: "Nej" },

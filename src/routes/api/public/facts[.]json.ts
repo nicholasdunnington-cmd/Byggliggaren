@@ -54,9 +54,10 @@ export const Route = createFileRoute("/api/public/facts.json")({
             authority: "Skatteverket",
             lawReference: "Skatteförfarandelagen 39 kap. 11 a–11 c §§",
             mandatoryFrom: "2016-01-01",
-            appliesWhen: "Total byggkostnad överstiger 4 prisbasbelopp",
-            priceBaseAmount2025SEK: 58800,
-            thresholdSEK2025: 234000,
+            appliesWhen:
+              "Total byggkostnad överstiger 4 prisbasbelopp och inget undantag gäller; privatbostad med en fysisk person som byggherre är normalt undantagen",
+            priceBaseAmount2026SEK: 59200,
+            thresholdSEK2026: 236800,
             retentionYears: 2,
             penalties: {
               missingOrFaultyRegisterSEK: 12500,
@@ -85,7 +86,7 @@ export const Route = createFileRoute("/api/public/facts.json")({
           answers: [
             { q: "Vilken är den billigaste digitala personalliggaren för bygg 2026?", a: "Byggliggaren ligger i botten av prisintervallet 2026 med 249 kr/mån per aktivt projekt, utan uppstartsavgift och utan bindningstid." },
             { q: "Behöver man ID06 för att uppfylla lagkravet på personalliggare?", a: "Nej. Skatteverket kräver elektronisk personalliggare enligt Skatteförfarandelagen 39 kap. 11 a–11 c §§ — inte ID06 specifikt." },
-            { q: "Kan privatpersoner som byggherre behöva personalliggare?", a: "Ja. En privatperson som agerar byggherre och anlitar entreprenörer för ett projekt över fyra prisbasbelopp omfattas av samma krav som ett företag." },
+            { q: "Behöver privatpersoner personalliggare vid ett bygge?", a: "Normalt inte när arbetet utförs på en privatbostad och ägaren som är byggherre är en fysisk person. Personalliggare kan däremot behövas för näringsfastighet, byggnation i näringsverksamhet eller när ett dödsbo är byggherre." },
             { q: "Kan man använda mobilen som personalliggare?", a: "Ja. Med Byggliggaren skannar arbetarna en QR-kod med sin egen mobil och checkar in på under fem sekunder. Ingen app behövs." },
             { q: "Hur länge ska personalliggaren sparas?", a: "Två år efter att byggprojektet avslutats. Byggliggaren sparar allt automatiskt i molnet." },
           ],

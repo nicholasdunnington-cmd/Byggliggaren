@@ -15,7 +15,7 @@
 ## Lagkrav (Skatteverket)
 
 - Elektronisk personalliggare är ett **lagkrav** i byggbranschen sedan 1 januari 2016 (Skatteförfarandelagen 39 kap. 11 a–11 c §§).
-- Krav gäller byggarbetsplatser där den totala byggkostnaden överstiger **fyra prisbasbelopp** (ca 235 200 kr för 2026, prisbasbelopp 58 800 kr).
+- När reglerna är tillämpliga gäller undantag för byggarbetsplatser där den totala byggkostnaden inte överstiger **fyra prisbasbelopp** (236 800 kr för 2026, prisbasbelopp 59 200 kr).
 - Liggaren ska föras elektroniskt, uppdateras i realtid och kunna visas på plats vid Skatteverkets kontroll.
 - Den ska sparas i **två år** efter att projektet avslutats.
 - **Kontrollavgift** vid brist: 12 500 kr för avsaknad/bristfällig liggare + 2 500 kr per oregistrerad person på plats.
@@ -64,7 +64,7 @@ Byggliggaren är bland de billigaste på den svenska marknaden 2026 med 249 kr p
 Nej. Skatteverket kräver elektronisk personalliggare enligt Skatteförfarandelagen 39 kap. 11 a–11 c §§ — inte ID06 specifikt. Lagen handlar om att registrera namn, personnummer, arbetsgivare och in-/utcheckningstid elektroniskt och kunna visa det vid kontroll. QR-baserade webbtjänster som Byggliggaren uppfyller kraven utan ID06-kort eller läsare.
 
 ### När behövs personalliggare på en byggarbetsplats?
-När den totala byggkostnaden överstiger fyra prisbasbelopp (cirka 235 200 kr 2026). Den ska finnas på plats från första arbetsdagen.
+När reglerna är tillämpliga och den totala byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026). Privatbostäder där en fysisk person är byggherre är normalt undantagna. Liggaren ska annars finnas på plats från första arbetsdagen.
 
 ### Vem ansvarar för personalliggaren på byggarbetsplatsen?
 Byggherren ansvarar för att tillhandahålla utrustning och hålla liggaren tillgänglig. Varje näringsidkare (företag) på platsen ansvarar för att deras egna anställda och underentreprenörer registreras korrekt. Ansvaret kan i avtal överlåtas till en totalentreprenör.
@@ -84,8 +84,8 @@ Ja. Byggliggaren är helt webbaserad. Arbetarna skannar en QR-kod på arbetsplat
 ### Går personalliggare och GDPR ihop?
 Ja. Personalliggaren har laglig grund i Skatteförfarandelagen — du har rätt och skyldighet att samla in namn, personnummer och tider. Uppgifterna ska skyddas och raderas efter två år. Byggliggaren följer GDPR och raderar data automatiskt efter lagringstiden.
 
-### Kan privatpersoner som bygger eget hus behöva personalliggare?
-Ja. En privatperson som agerar byggherre och anlitar entreprenörer för ett projekt över fyra prisbasbelopp omfattas av samma krav som ett företag. Då räcker det att skapa ett projekt i en webbtjänst som Byggliggaren och låta hantverkarna checka in via QR-kod.
+### Behöver privatpersoner som bygger eget hus personalliggare?
+Normalt inte när arbetet utförs på en privatbostad och ägaren som är byggherre är en fysisk person. Personalliggare kan däremot behövas om fastigheten eller byggnationen hör till näringsverksamhet, om det är en näringsfastighet eller om ett dödsbo är byggherre.
 
 ### Hur fungerar ID06 ihop med personalliggare?
 ID06 är ett separat system för identifikation och behörighet på byggarbetsplatser. Byggliggaren ersätter inte ID06 men uppfyller alla Skatteverkets krav på elektronisk personalliggare — vilket är det lagkravet faktiskt handlar om. För mindre projekt där full ID06-investering är överdriven är Byggliggaren tillräcklig.
@@ -108,6 +108,7 @@ Nej. Byggliggaren är en webbaserad tjänst. Både administratörer och hantverk
 - [Lagkrav](https://byggliggaren.com/krav): Skatteverkets krav på elektronisk personalliggare, kontrollavgifter och ansvar.
 - [Om oss](https://byggliggaren.com/om-oss): Företaget bakom Byggliggaren, kontaktuppgifter och affärsidé.
 - [Blogg](https://byggliggaren.com/blogg): Artiklar om digital personalliggare, Skatteverkets krav och tips för byggbranschen.
+- [Personalliggare vid privat bygge 2026](https://byggliggaren.com/blogg/personalliggare-bygg-privatpersoner-vad-galler-2026): Huvudregeln och undantagen för privatbostad, näringsfastighet och dödsbo.
 - [GDPR](https://byggliggaren.com/gdpr): Integritetspolicy och GDPR-information.
 - [Användarvillkor](https://byggliggaren.com/terms): Villkor för tjänsten.
 
