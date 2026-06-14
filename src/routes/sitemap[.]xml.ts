@@ -40,7 +40,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             path: `/blogg/${post.slug}`,
             changefreq: "monthly",
             priority: "0.7",
-            lastmod: post.date,
+            lastmod: post.updatedAt ?? post.date,
           });
         }
 

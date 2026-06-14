@@ -2,6 +2,7 @@ export type BlogPost = {
   slug: string;
   title: string;
   date: string; // ISO yyyy-mm-dd
+  updatedAt?: string; // ISO yyyy-mm-dd
   excerpt: string;
   keywords?: string[];
   content: { type: "p" | "h2"; text: string }[];
@@ -326,6 +327,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: "personalliggare-app-bygg-utan-id06-2026",
     title: "Personalliggare bygg app 2026 – utan ID06",
     date: "2026-06-03",
+    updatedAt: "2026-06-14",
     excerpt:
       "Jämför personalliggare för bygg i mobilen utan ID06. Se krav, funktioner och pris för små byggföretag – från 249 kr per projekt och månad.",
     keywords: [
