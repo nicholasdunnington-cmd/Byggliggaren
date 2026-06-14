@@ -57,6 +57,9 @@ export const Route = createFileRoute("/blogg_/$slug")({
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
         { property: "article:published_time", content: post.date },
+        ...(post.updatedAt
+          ? [{ property: "article:modified_time", content: post.updatedAt }]
+          : []),
       ],
 
       links: [{ rel: "canonical", href: url }],
@@ -69,6 +72,7 @@ export const Route = createFileRoute("/blogg_/$slug")({
             headline: post.title,
             description: post.excerpt,
             datePublished: post.date,
+            dateModified: post.updatedAt ?? post.date,
             author: { "@type": "Organization", name: "Byggliggaren" },
             publisher: { "@type": "Organization", name: "Byggliggaren", url: "https://byggliggaren.com" },
             mainEntityOfPage: url,

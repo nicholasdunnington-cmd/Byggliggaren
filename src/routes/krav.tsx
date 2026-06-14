@@ -81,6 +81,15 @@ function KravPage() {
           prisbasbelopp. Gör de oannonserade kontrollbesök och saknas en korrekt förd liggare
           utgår kontrollavgift direkt på plats — både mot byggherre och entreprenör.
         </p>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Faktagranskad 14 juni 2026. Källa: {" "}
+          <a
+            href="https://www.skatteverket.se/foretag/arbetsgivare/personalliggare/personalliggarebyggbranschen.4.3810a01c150939e893f19c.html"
+            className="text-primary underline underline-offset-2 hover:opacity-80"
+          >
+            Skatteverket – personalliggare i byggbranschen
+          </a>.
+        </p>
 
 
         <div className="mt-6 rounded-lg border border-destructive/30 bg-destructive/5 p-4 flex gap-3">
@@ -153,7 +162,7 @@ function KravPage() {
             <h2 className="text-xl font-semibold">Kan man beställa personalliggare hos Skatteverket?</h2>
             <p className="mt-2 text-sm text-muted-foreground">
               Nej. Skatteverket säljer eller tillhandahåller inte personalliggare — myndigheten anger
-              bara reglerna och gör kontroller. Du väljer själv en godkänd leverantör av elektronisk
+              reglerna och gör kontroller. Du väljer själv en leverantör av elektronisk
               personalliggare. Det enda du <em>anmäler</em> till Skatteverket är själva byggarbetsplatsen,
               vilket du gör innan arbetet startar via tjänsten "Anmäl byggarbetsplats" på skatteverket.se.
             </p>
