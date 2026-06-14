@@ -84,6 +84,15 @@ function PersonalliggareByggPage() {
             Byggliggaren är en personalliggare för bygg som uppfyller Skatteverkets krav på elektronisk
             personalliggare i byggbranschen. Gjord för mindre byggprojekt — enkelt, billigt och utan app.
           </p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Faktagranskad 14 juni 2026 mot {" "}
+            <a
+              href="https://www.skatteverket.se/foretag/arbetsgivare/personalliggare/personalliggarebyggbranschen.4.3810a01c150939e893f19c.html"
+              className="text-primary underline underline-offset-2 hover:opacity-80"
+            >
+              Skatteverkets regler för byggbranschen
+            </a>.
+          </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link to="/login" className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90">
@@ -98,8 +107,8 @@ function PersonalliggareByggPage() {
           <h2 className="text-2xl font-semibold mt-12">Krav på personalliggare i byggbranschen</h2>
           <p className="mt-3 text-muted-foreground">
             Sedan 2016 ska personalliggare på byggarbetsplatser vara elektronisk. Reglerna gäller för alla
-            byggprojekt där den totala byggkostnaden överstiger fyra prisbasbelopp. 2027 skärps kraven
-            ytterligare för att motverka svartarbete i byggbranschen.
+            byggprojekt där den totala byggkostnaden överstiger fyra prisbasbelopp, om inget undantag gäller.
+            Läs den fullständiga genomgången av <Link to="/krav" className="text-primary underline underline-offset-2 hover:opacity-80">kraven på personalliggare</Link>.
           </p>
           <ul className="mt-3 space-y-2">
             <Row text="Elektronisk liggare — pappersliggare är inte tillåten i byggbranschen" />

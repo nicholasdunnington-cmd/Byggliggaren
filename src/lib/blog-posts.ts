@@ -324,13 +324,15 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "personalliggare-app-bygg-utan-id06-2026",
-    title: "Personalliggare app bygg utan ID06 – så väljer du rätt system 2026",
+    title: "Personalliggare bygg app 2026 – utan ID06",
     date: "2026-06-03",
     excerpt:
-      "Letar du efter en personalliggare app bygg utan ID06? Här jämför vi digital personalliggare för små byggföretag, vad Skatteverket kräver och hur du kommer igång på under 5 minuter för 249 kr/månad.",
+      "Jämför personalliggare för bygg i mobilen utan ID06. Se krav, funktioner och pris för små byggföretag – från 249 kr per projekt och månad.",
     keywords: [
       "personalliggare app bygg",
+      "personalliggare bygg app",
       "digital personalliggare bygg",
+      "mobil personalliggare",
       "elektronisk personalliggare bygg",
       "personalliggare bygg pris",
       "bästa personalliggaren bygg",
@@ -347,22 +349,27 @@ export const BLOG_POSTS: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "År 2026 är en personalliggare app bygg standard på de flesta svenska byggarbetsplatser. Men många små entreprenörer och underentreprenörer fastnar i tron att de måste köpa ett dyrt ID06-system med kort, läsare och bindningstid för att uppfylla Skatteverkets krav. Det stämmer inte. I den här guiden går vi igenom hur du väljer rätt digital personalliggare bygg – snabbt, lagligt och prisvärt.",
+        text: "En personalliggare bygg app låter personalen checka in med mobilen utan ID06-kort eller kortläsare. Många små entreprenörer tror att ett ID06-system krävs för att uppfylla reglerna, men Skatteverket kräver inte ett visst varumärke eller en viss teknik. Här jämför vi vad en digital personalliggare för bygg ska klara, vad den kostar och när den krävs.",
+      },
+      { type: "h2", text: "När krävs personalliggare på ett bygge?" },
+      {
+        type: "p",
+        text: "Personalliggare krävs normalt när byggverksamheten omfattas av reglerna och den sammanlagda kostnaden överstiger fyra prisbasbelopp, vilket är 236 800 kronor under 2026. Arbeten där en fysisk person bygger för privat bruk är normalt undantagna. Läs hela genomgången av [Skatteverkets krav på personalliggare](/krav).",
       },
       { type: "h2", text: "Vad kräver Skatteverket egentligen?" },
       {
         type: "p",
         text: "Skatteverket kräver att alla som arbetar på byggarbetsplatsen registreras dagligen med namn, personnummer och tider för in- och utcheckning. Uppgifterna ska vara elektroniska, kunna visas upp vid oanmäld kontroll och sparas i två år. Lagen säger inget om vilket system du måste använda – bara att informationen ska finnas och vara korrekt. Vi har sammanfattat [Skatteverkets krav på personalliggare](/krav) på en egen sida.",
       },
-      { type: "h2", text: "Kan man använda mobilen som personalliggare?" },
+      { type: "h2", text: "Mobil personalliggare – kan man använda telefonen?" },
       {
         type: "p",
-        text: "Ja. En mobiltelefon räcker gott och väl. Med en personalliggare app bygg checkar varje arbetare in och ut direkt i sin telefon, ofta via QR-kod på byggarbetsplatsen. Det är snabbare än ID06-kort, kräver ingen hårdvara och fungerar lika bra för en ensam egenföretagare som för ett team med underentreprenörer.",
+        text: "Ja. Med en mobil personalliggare checkar varje arbetare in och ut direkt i telefonens webbläsare, exempelvis via en QR-kod på byggarbetsplatsen. Det kräver ingen särskild kortläsare och fungerar för både egenföretagare och team med underentreprenörer.",
       },
-      { type: "h2", text: "Det här ska du leta efter i ett system för personalliggare bygg" },
+      { type: "h2", text: "Digital personalliggare bygg – funktioner att jämföra" },
       {
         type: "p",
-        text: "En bra digital personalliggare bygg ska vara enkel att komma igång med utan utbildning, fungera utan ID06-kort, hantera underentreprenörer, exportera direkt till Skatteverkets XML-format vid kontroll och ha transparent prissättning utan bindningstid. Lägg också vikt vid att appen fungerar offline – täckningen på byggarbetsplatser är inte alltid pålitlig.",
+        text: "En bra digital personalliggare för bygg ska vara enkel att starta, hantera underentreprenörer, visa närvaron direkt vid kontroll och erbjuda tydlig export och prissättning. Kontrollera också hur lösningen hanterar svag mobiltäckning och hur länge uppgifterna sparas.",
       },
       { type: "h2", text: "Personalliggare bygg pris – vad är rimligt?" },
       {
@@ -372,7 +379,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Kom igång på 5 minuter" },
       {
         type: "p",
-        text: "Skapa ett projekt, skriv ut QR-koden och sätt upp den vid infarten till byggarbetsplatsen. Personalen scannar och checkar in – klart. Du som projektansvarig ser närvaron i realtid, kan lägga till underentreprenörer och exportera hela personalliggaren direkt till Skatteverket vid en kontroll. Det är så enkelt en elektronisk personalliggare bygg ska vara 2026.",
+        text: "Skapa ett projekt, skriv ut QR-koden och sätt upp den vid infarten till byggarbetsplatsen. Personalen skannar och checkar in – klart. Du som projektansvarig ser närvaron i realtid, kan lägga till underentreprenörer och ta fram hela personalliggaren vid en kontroll. Se även [Skatteverkets information om personalliggare i byggbranschen](https://www.skatteverket.se/foretag/arbetsgivare/personalliggare/personalliggarebyggbranschen.4.3810a01c150939e893f19c.html).",
       },
     ],
     faq: [
@@ -386,7 +393,11 @@ export const BLOG_POSTS: BlogPost[] = [
       },
       {
         q: "Fungerar en app-baserad personalliggare offline?",
-        a: "Bra lösningar cachar incheckningar lokalt och synkar när uppkopplingen återkommer, vilket fungerar även där byggarbetsplatsens täckning är dålig.",
+        a: "Det varierar mellan systemen. Kontrollera hur leverantören hanterar incheckning och synkronisering vid svag eller tillfälligt saknad uppkoppling.",
+      },
+      {
+        q: "När krävs personalliggare på ett bygge 2026?",
+        a: "Normalt när reglerna gäller och den sammanlagda byggkostnaden överstiger fyra prisbasbelopp, 236 800 kronor år 2026. Undantag finns bland annat för vissa privata byggen.",
       },
     ],
   },
