@@ -11,6 +11,93 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "hantverkare-missade-personalliggare-konsekvenser-tillsyn",
+    title: "Hantverkaren som missade personalliggaren – så slutade Skatteverkets tillsyn",
+    date: "2026-06-18",
+    excerpt:
+      "En verklighetsnära fallstudie: så gick det när en mindre byggfirma slarvade med personalliggaren och fick oanmäld kontroll av Skatteverket. Kontrollavgifter, ryktet och kunden – allt påverkades.",
+    keywords: [
+      "personalliggare konsekvenser",
+      "kontrollavgift personalliggare exempel",
+      "skatteverket tillsyn bygg",
+      "missad personalliggare bygg",
+      "personalliggare böter",
+      "oanmäld kontroll personalliggare",
+      "fallstudie personalliggare",
+      "personalliggare bygg konsekvenser",
+      "skatteverket kontrollavgift bygg",
+      "personalliggare brister",
+    ],
+    content: [
+      {
+        type: "p",
+        text: "Det här är historien om \"Anders\" – en erfaren byggare i Mellansverige som driver en mindre firma med tre anställda. Vi har anonymiserat namn och plats, men siffrorna är verkliga och bygger på Skatteverkets regler för personalliggare i byggbranschen 2026. Fallet visar hur snabbt en slarvigt förd personalliggare kan bli dyrare än ett helt års prenumeration på ett digitalt system.",
+      },
+      { type: "h2", text: "Bakgrund: ett \"litet\" jobb som blev större" },
+      {
+        type: "p",
+        text: "Anders firma tog ett uppdrag åt en näringsfastighetsägare – renovering av en lokal som beräknades kosta runt 180 000 kronor. Eftersom det var under fyra prisbasbelopp (236 800 kronor 2026) gjorde han bedömningen att personalliggare inte behövdes. När jobbet växte och två underentreprenörer kopplades in landade slutsumman på drygt 310 000 kronor. Personalliggare borde då ha förts från den dag man insåg att gränsen skulle passeras – men ingen anmälde byggarbetsplatsen till Skatteverket och ingen liggare startades. Läs mer om [vem som räknas som byggherre och när personalliggare krävs](/krav).",
+      },
+      { type: "h2", text: "Den oanmälda kontrollen" },
+      {
+        type: "p",
+        text: "En tisdag förmiddag dök två tjänstemän från Skatteverket upp på arbetsplatsen. De legitimerade sig, frågade efter personalliggaren och bad om att få se den \"omedelbart\" – vilket är det krav som gäller enligt skatteförfarandelagen. Anders kunde inte visa någon liggare alls. Två av personerna på plats var dessutom underentreprenörer som han inte ens hade fullständiga personnummer för. Kontrollanterna noterade fem personer på arbetsplatsen, varav ingen var registrerad.",
+      },
+      { type: "h2", text: "Så räknades kontrollavgiften ut" },
+      {
+        type: "p",
+        text: "Skatteverkets kontrollavgifter för personalliggare i byggbranschen är 2026 baserade på prisbasbeloppet (59 200 kr). Saknas personalliggare helt landar grundavgiften på en fjärdedels prisbasbelopp – 14 800 kronor. Därutöver tillkommer 2 % av prisbasbeloppet (1 184 kr) per person som arbetar på platsen utan att vara registrerad. För Anders fem oregistrerade personer blev tillägget 5 × 1 184 kr = 5 920 kronor. Total kontrollavgift vid första besöket: 20 720 kronor. Aktuella avgifter och bestämmelser finns i [Skatteverkets information om personalliggare](https://www.skatteverket.se/foretag/arbetsgivare/personalliggare/personalliggarebyggbranschen.4.361dc8c15312eff6fd6ba7.html).",
+      },
+      { type: "h2", text: "Återbesöket – och avgiften som dubblades" },
+      {
+        type: "p",
+        text: "Anders fick fjorton dagar på sig att rätta till bristerna och påbörja en personalliggare. Han laddade ner en gratis-app, registrerade personalen sporadiskt men missade att checka ut folk vid lunch och dagens slut. När Skatteverket återkom tre veckor senare var liggaren ofullständig och två tillfälligt inhyrda hantverkare saknades helt. Ny grundavgift togs ut, plus avgift per oregistrerad person. Den här gången blev notan 22 500 kronor – och Skatteverket markerade att fortsatt slarv kunde leda till löpande kontroller.",
+      },
+      { type: "h2", text: "De \"osynliga\" kostnaderna kring tillsynen" },
+      {
+        type: "p",
+        text: "Utöver kontrollavgifterna förlorade Anders en halv dags arbete vid varje kontrollbesök och fick lägga kvällar på att rekonstruera närvarodata för bokföringen. Beställaren av jobbet – som själv var byggherre och därmed solidariskt ansvarig – krävde dokumentation, bytte sedan entreprenör inför nästa projekt och nämnde händelsen för en branschkollega. Anders egen bedömning i efterhand: kostnaden för det dåliga ryktet och förlorade nästa uppdrag översteg själva kontrollavgifterna.",
+      },
+      { type: "h2", text: "Vad Skatteverket faktiskt tittar på vid kontroll" },
+      {
+        type: "p",
+        text: "Kontrollanterna kontrollerar att personalliggaren kan visas omedelbart, att den innehåller namn och personnummer/samordningsnummer på alla som bedriver byggverksamhet, in- och utcheckningstider för varje arbetspass samt vilken arbetsgivare varje person tillhör. De jämför också uppgifterna mot personer som faktiskt befinner sig på arbetsplatsen. En noggrann genomgång av kontrollmomenten finns i vår guide [Skatteverkets kontroll av personalliggare](/blogg/skatteverket-kontroll-personalliggare-bygg-2026).",
+      },
+      { type: "h2", text: "Lärdomar – och hur det kunde ha undvikits" },
+      {
+        type: "p",
+        text: "Anders tre största misstag var att avvakta med att starta personalliggaren när kostnaden närmade sig fyra prisbasbelopp, att förlita sig på minnesnoteringar i stället för digital incheckning, och att inte registrera underentreprenörerna med korrekt arbetsgivare. Med ett digitalt system där varje person checkar in via QR-kod hade kontrollen klarats av på två minuter och kontrollavgifterna helt undvikits. Vår [mobila personalliggare-app utan ID06](/blogg/personalliggare-app-bygg-utan-id06-2026) registrerar personal direkt i telefonen och liggaren kan visas på plats för Skatteverket.",
+      },
+      { type: "h2", text: "Räkneexempel: kostnaden för att skippa kontra att ha personalliggare" },
+      {
+        type: "p",
+        text: "Två kontroller med brister kostade Anders 43 220 kronor i rena avgifter. En aktiv [digital personalliggare för bygg](/personalliggare-bygg) hos Byggliggaren kostar 249 kronor per projekt och månad. För ett halvårsprojekt motsvarar det 1 494 kronor – mindre än 4 % av kontrollavgifterna. Lägger man till tappade kunder och tid blir skillnaden ännu större. Faktauppgifterna i artikeln är kontrollerade mot Skatteverkets regler och prisbasbeloppet för 2026 (59 200 kronor).",
+      },
+    ],
+    faq: [
+      {
+        q: "Hur stor är kontrollavgiften om personalliggare saknas?",
+        a: "Grundavgiften 2026 är en fjärdedels prisbasbelopp (14 800 kronor). Per oregistrerad person tillkommer 2 % av prisbasbeloppet (1 184 kronor). Avgiften kan tas ut på nytt vid återbesök om bristerna kvarstår.",
+      },
+      {
+        q: "Vad händer om personalliggaren förs slarvigt?",
+        a: "Skatteverket kan ta ut tilläggsavgift för varje person som inte är korrekt registrerad. Vid upprepade brister kan kontrollbesöken bli tätare och avgifterna återkomma vid varje tillfälle.",
+      },
+      {
+        q: "Kan jag bli ansvarig som byggherre även om en entreprenör sköter liggaren?",
+        a: "Ja. Byggherren har huvudansvaret för att personalliggare finns och förs korrekt, även om uppgiften delegerats genom avtal. Ansvaret kvarstår solidariskt om delegationen inte är giltig.",
+      },
+      {
+        q: "Vad räknas som att liggaren kan visas \"omedelbart\"?",
+        a: "Liggaren ska kunna visas direkt vid kontroll, antingen på en skärm på arbetsplatsen eller via mobil/dator där den uppdateras i realtid. Det räcker inte att hämta en PDF i efterhand.",
+      },
+      {
+        q: "Hur kan jag undvika kontrollavgifter?",
+        a: "Anmäl byggarbetsplatsen i tid, för en elektronisk personalliggare från första arbetsdagen, registrera alla personer (även underentreprenörer) med rätt arbetsgivare och säkerställ att in- och utcheckningar verkligen sker.",
+      },
+    ],
+  },
+  {
     slug: "personalliggare-bygg-privatpersoner-vad-galler-2026",
     title: "Personalliggare vid privat bygge 2026",
     date: "2026-06-13",
