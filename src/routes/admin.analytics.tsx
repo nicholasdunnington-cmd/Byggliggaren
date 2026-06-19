@@ -578,7 +578,97 @@ function AdminAnalytics() {
               ))}
             </ul>
           </Section>
+
+          <Section
+            title="SEO – sökord från Google"
+            subtitle={
+              gsc?.available
+                ? `Senaste ${Math.max(days, 7)} dagarna från Google Search Console`
+                : `Google Search Console: ${gsc?.reason ?? "data ej tillgänglig"}`
+            }
+          >
+            <div className="grid md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border">
+              <div>
+                <div className="px-4 py-2 text-xs uppercase tracking-wider text-muted-foreground bg-surface">
+                  Top sökord
+                </div>
+                <table className="w-full text-sm">
+                  <thead className="text-xs text-muted-foreground">
+                    <tr className="border-b border-border">
+                      <th className="text-left px-4 py-2 font-medium">Sökord</th>
+                      <th className="text-right px-2 py-2 font-medium">Klick</th>
+                      <th className="text-right px-2 py-2 font-medium">Visn.</th>
+                      <th className="text-right px-2 py-2 font-medium">CTR</th>
+                      <th className="text-right px-4 py-2 font-medium">Pos.</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(gsc?.queries ?? []).map((q) => (
+                      <tr key={q.keys[0]} className="border-b border-border/50">
+                        <td className="px-4 py-2 truncate max-w-[16rem]">{q.keys[0]}</td>
+                        <td className="px-2 py-2 text-right tabular-nums">{q.clicks}</td>
+                        <td className="px-2 py-2 text-right tabular-nums">{q.impressions}</td>
+                        <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
+                          {Math.round(q.ctr * 100)}%
+                        </td>
+                        <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
+                          {q.position.toFixed(1)}
+                        </td>
+                      </tr>
+                    ))}
+                    {(!gsc?.queries || gsc.queries.length === 0) && (
+                      <tr>
+                        <td colSpan={5} className="px-4 py-3 text-muted-foreground text-sm">
+                          {gsc?.available ? "Inga sökord i perioden." : "Koppla Google Search Console för att se data."}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <div className="px-4 py-2 text-xs uppercase tracking-wider text-muted-foreground bg-surface">
+                  Top sidor (Google)
+                </div>
+                <table className="w-full text-sm">
+                  <thead className="text-xs text-muted-foreground">
+                    <tr className="border-b border-border">
+                      <th className="text-left px-4 py-2 font-medium">Sida</th>
+                      <th className="text-right px-2 py-2 font-medium">Klick</th>
+                      <th className="text-right px-2 py-2 font-medium">Visn.</th>
+                      <th className="text-right px-4 py-2 font-medium">Pos.</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(gsc?.pages ?? []).map((p) => {
+                      const path = (() => {
+                        try { return new URL(p.keys[0]).pathname; } catch { return p.keys[0]; }
+                      })();
+                      return (
+                        <tr key={p.keys[0]} className="border-b border-border/50">
+                          <td className="px-4 py-2 font-mono text-xs truncate max-w-[16rem]">{path}</td>
+                          <td className="px-2 py-2 text-right tabular-nums">{p.clicks}</td>
+                          <td className="px-2 py-2 text-right tabular-nums">{p.impressions}</td>
+                          <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
+                            {p.position.toFixed(1)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                    {(!gsc?.pages || gsc.pages.length === 0) && (
+                      <tr>
+                        <td colSpan={4} className="px-4 py-3 text-muted-foreground text-sm">
+                          {gsc?.available ? "Inga sidor i perioden." : "Inväntar Search Console-data."}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </Section>
         </>
+
       )}
     </div>
   );
