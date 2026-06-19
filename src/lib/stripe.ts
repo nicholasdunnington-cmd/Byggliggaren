@@ -15,5 +15,5 @@ export function getStripe(): Promise<Stripe | null> {
 }
 
 export function getStripeEnvironment(): StripeEnv {
-  return 'sandbox';
+  return 'live';
 }
