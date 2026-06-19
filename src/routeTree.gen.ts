@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ProjektRouteImport } from './routes/projekt'
@@ -53,6 +54,11 @@ import { Route as ApiPublicHooksSendRenewalRemindersRouteImport } from './routes
 import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
 import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
 
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -294,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/blogg/$slug': typeof BloggSlugRoute
@@ -338,6 +345,7 @@ export interface FileRoutesByTo {
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/blogg/$slug': typeof BloggSlugRoute
@@ -383,6 +391,7 @@ export interface FileRoutesById {
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/unsubscribe': typeof UnsubscribeRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/blogg_/$slug': typeof BloggSlugRoute
@@ -430,6 +439,7 @@ export interface FileRouteTypes {
     | '/projekt'
     | '/sitemap.xml'
     | '/terms'
+    | '/unsubscribe'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/blogg/$slug'
@@ -474,6 +484,7 @@ export interface FileRouteTypes {
     | '/projekt'
     | '/sitemap.xml'
     | '/terms'
+    | '/unsubscribe'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/blogg/$slug'
@@ -518,6 +529,7 @@ export interface FileRouteTypes {
     | '/projekt'
     | '/sitemap.xml'
     | '/terms'
+    | '/unsubscribe'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/blogg_/$slug'
@@ -564,6 +576,7 @@ export interface RootRouteChildren {
   ProjektRoute: typeof ProjektRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  UnsubscribeRoute: typeof UnsubscribeRoute
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
@@ -584,6 +597,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -944,6 +964,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjektRoute: ProjektRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  UnsubscribeRoute: UnsubscribeRoute,
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
