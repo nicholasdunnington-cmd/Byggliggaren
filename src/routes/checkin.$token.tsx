@@ -1,7 +1,13 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  getCheckinDirectory,
+  getMyCheckinStatus,
+  recordCheckIn,
+  selfRegisterEmployee,
+} from "@/lib/checkin.functions";
 import { fetchProjectByToken } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
