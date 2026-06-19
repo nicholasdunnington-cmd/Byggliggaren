@@ -36,58 +36,30 @@ function Checkin() {
   }, [lang]);
   const t = DICTS[lang];
 
+  const callDirectory = useServerFn(getCheckinDirectory);
+  const callStatus = useServerFn(getMyCheckinStatus);
+  const callRecord = useServerFn(recordCheckIn);
+  const callRegister = useServerFn(selfRegisterEmployee);
+
   const { data: project, isLoading, isError } = useQuery({
     queryKey: ["project-by-token", token],
     queryFn: () => fetchProjectByToken(token),
   });
-  const { data: employees } = useQuery({
-    queryKey: ["checkin-employees", project?.id],
-    queryFn: async () => {
-      if (!project) return [];
-      const { data, error } = await supabase
-        .from("employees")
-        .select("id, name, role, companies!inner(name, project_id)")
-        .eq("companies.project_id", project.id)
-        .order("name");
-      if (error) throw error;
-      return data;
-    },
+  const { data: directory } = useQuery({
+    queryKey: ["checkin-directory", token],
+    queryFn: () => callDirectory({ data: { token } }),
     enabled: !!project,
   });
-  const { data: companies } = useQuery({
-    queryKey: ["checkin-companies", project?.id],
-    queryFn: async () => {
-      if (!project) return [];
-      const { data, error } = await supabase
-        .from("companies")
-        .select("id, name")
-        .eq("project_id", project.id)
-        .order("name");
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!project,
-  });
+  const employees = directory?.employees ?? [];
+  const companies = directory?.companies ?? [];
 
   const [employeeId, setEmployeeId] = useState<string>("");
   const [done, setDone] = useState<null | "in" | "out">(null);
   const [busy, setBusy] = useState(false);
 
   const { data: myStatus } = useQuery({
-    queryKey: ["checkin-my-status", employeeId, project?.id],
-    queryFn: async () => {
-      if (!employeeId || !project) return null;
-      const { data, error } = await supabase
-        .from("check_ins")
-        .select("type, ts")
-        .eq("employee_id", employeeId)
-        .eq("project_id", project.id)
-        .order("ts", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
+    queryKey: ["checkin-my-status", employeeId, token],
+    queryFn: () => callStatus({ data: { token, employeeId } }),
     enabled: !!employeeId && !!project,
     refetchInterval: 30000,
   });
