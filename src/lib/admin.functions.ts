@@ -13,6 +13,8 @@ async function assertAdmin(supabase: any, userId: string) {
   if (error || !data) throw new Error("Forbidden");
 }
 
+const EXCLUDED_OWNER_EMAILS = new Set(["nicholas.dunnington@gmail.com"]);
+
 export const adminListProjects = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -35,11 +37,48 @@ export const adminListProjects = createServerFn({ method: "GET" })
       ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email, full_name: o.full_name }]));
     }
 
-    return (projects ?? []).map((p) => ({
-      ...p,
-      owner: p.owner_id ? ownersMap[p.owner_id] ?? null : null,
-    }));
+    // Fetch login aggregates per project
+    const projectIds = (projects ?? []).map((p) => p.id);
+    const loginStats: Record<string, { total: number; unique: number; lastTs: string | null }> = {};
+    if (projectIds.length) {
+      const { data: logins } = await supabaseAdmin
+        .from("project_logins")
+        .select("project_id,user_id,ts")
+        .in("project_id", projectIds);
+      for (const id of projectIds) loginStats[id] = { total: 0, unique: 0, lastTs: null };
+      const uniqueSets: Record<string, Set<string>> = {};
+      for (const row of logins ?? []) {
+        const s = loginStats[row.project_id];
+        if (!s) continue;
+        s.total += 1;
+        (uniqueSets[row.project_id] ??= new Set()).add(row.user_id);
+        if (!s.lastTs || row.ts > s.lastTs) s.lastTs = row.ts;
+      }
+      for (const id of projectIds) loginStats[id].unique = uniqueSets[id]?.size ?? 0;
+    }
+
+    const enriched = (projects ?? []).map((p) => {
+      const owner = p.owner_id ? ownersMap[p.owner_id] ?? null : null;
+      const stats = loginStats[p.id] ?? { total: 0, unique: 0, lastTs: null };
+      return {
+        ...p,
+        owner,
+        login_total: stats.total,
+        login_unique_users: stats.unique,
+        login_last_ts: stats.lastTs,
+        login_avg_per_user: stats.unique > 0 ? stats.total / stats.unique : 0,
+      };
+    });
+
+    // Filter: hide projects with no owner or owner is Nicholas
+    return enriched.filter((p) => {
+      if (!p.owner_id) return false;
+      const email = p.owner?.email?.toLowerCase();
+      if (email && EXCLUDED_OWNER_EMAILS.has(email)) return false;
+      return true;
+    });
   });
+
 
 export const adminSetProjectActive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

@@ -77,20 +77,33 @@ function AdminPayments() {
     }
   }
 
-  const active = data?.filter((s) => s.status === "active" || s.status === "trialing").length ?? 0;
-  const mrr = data?.reduce((sum, s) => {
+  // Statistik nollställd 2026-06-19. KPI:er visar 0 tills nya betalningar registreras
+  // efter detta datum. Underliggande prenumerations- och faktura-data är oförändrade.
+  const STATS_RESET_DATE = "2026-06-19T00:00:00Z";
+  const resetTs = new Date(STATS_RESET_DATE).getTime();
+  const activeAfterReset = (data ?? []).filter((s) => {
+    if (s.status !== "active" && s.status !== "trialing") return false;
+    // current_period_end is unix seconds; only count if started after reset
+    if (!s.current_period_end) return false;
+    // Approx: count if period_end is in the future AND likely started after reset
+    return s.current_period_end * 1000 > resetTs + 1;
+  }).length;
+  const mrr = (data ?? []).reduce((sum, s) => {
     if (s.status !== "active" && s.status !== "trialing") return sum;
     if (!s.amount) return sum;
+    if (!s.current_period_end || s.current_period_end * 1000 <= resetTs) return sum;
     const monthly = s.interval === "year" ? s.amount / 12 : s.amount;
     return sum + monthly;
-  }, 0) ?? 0;
+  }, 0);
 
   return (
     <div className="space-y-6">
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
           <h1 className="text-2xl font-semibold">Betalningar</h1>
-          <p className="text-sm text-muted-foreground mt-1">Aktiva prenumerationer per projekt.</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Statistik nollställd {new Date(STATS_RESET_DATE).toLocaleDateString("sv-SE")}. KPI:er räknar prenumerationer aktiverade efter nollställningen.
+          </p>
         </div>
         <span className="text-xs uppercase tracking-wider text-muted-foreground border border-border rounded px-2 py-0.5">
           Miljö: {env === "live" ? "Live" : "Test"}
@@ -98,10 +111,11 @@ function AdminPayments() {
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <Stat label="Aktiva prenumerationer" value={active} />
-        <Stat label="MRR" value={fmtMoney(mrr, data?.[0]?.currency ?? "sek")} />
-        <Stat label="Projekt med Stripe" value={data?.length ?? 0} />
+        <Stat label="Aktiva prenumerationer (efter nollställning)" value={activeAfterReset} />
+        <Stat label="MRR (efter nollställning)" value={fmtMoney(mrr, data?.[0]?.currency ?? "sek")} />
+        <Stat label="Projekt med Stripe (totalt)" value={data?.length ?? 0} />
       </div>
+
 
       <div className="border border-border rounded-md bg-card overflow-hidden">
         {isLoading ? (

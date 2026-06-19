@@ -16,7 +16,8 @@ export const Route = createFileRoute("/digital-personalliggare")({
       {
         name: "keywords",
         content:
-          "digital personalliggare, digital personalliggare bygg, digital personalliggare app, digital personalliggare pris, digital personalliggare gratis, bästa digitala personalliggaren, digital personalliggare jämförelse, digital personalliggare för småföretag, digital personalliggare utan app, digital personalliggare QR-kod",
+          "digital personalliggare, digital personalliggare bygg, elektronisk personalliggare, ID06, ID06 personalliggare, närvaroregistrering bygg, byggarbetsplatsregistrering, entreprenad personalliggare, mark och anläggning personalliggare, infrastrukturprojekt personalliggare, digital personalliggare app, digital personalliggare pris, digital personalliggare gratis, bästa digitala personalliggaren, digital personalliggare jämförelse, digital personalliggare för småföretag, digital personalliggare utan app, digital personalliggare QR-kod",
+
       },
       { property: "og:title", content: "Digital personalliggare – 249 kr/mån per projekt" },
       {

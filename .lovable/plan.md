@@ -1,69 +1,65 @@
-## Mål
 
-Stänga 7 luckor i betalflödet utan att ändra pris eller momsstrategi (199 kr exkl moms, ingen automatisk moms).
+Stort uppdrag uppdelat i fem block. Jag ber om godkännande innan jag bygger eftersom omfattningen är betydande och vissa val (t.ex. Search Console-koppling) påverkar vad som är möjligt.
 
-## Vad som ska byggas
+## 1. Projektöversikt – användningsstatistik
 
-### 1. Koppla Stripe-Customer till user (kritisk fix)
-Vid checkout: slå upp eller skapa en Stripe-Customer som bär `metadata.userId` + e-post. Återanvänd samma kund för alla användarens projekt. Detta gör att kundportalen och kvitto-mail från Stripe fungerar.
+Lägg till per projekt i `/admin`:
+- Unika användare som loggat in (distinct `user_id` i `auth_audit`/sessioner per projekt)
+- Totalt antal inloggningar
+- Senaste inloggning
+- Snitt inloggningar/användare
+- Sorterbara kolumner
 
-### 2. Kundportal — "Hantera prenumeration"
-Ny knapp på projektsidan när projektet är **aktivt**: öppnar Stripe Billing Portal i ny flik. Användaren kan:
-- Säga upp prenumerationen (träder i kraft vid periodens slut)
-- Byta betalkort
-- Se och ladda ner alla fakturor
-- Uppdatera fakturaadress
+**Tekniskt problem:** Vi loggar idag inte "inloggning per projekt". `page_views` har `session_id`/`visitor_id` men inte `project_id` eller `user_id`. Två alternativ:
+- **A (rekommenderas):** Tolka "inloggning i projekt" som projektmedlemmars besök på `/projects/$id/*`. Lägg till en lättviktig `project_visits`-tabell som loggas i `projects.$id.tsx` loader när en inloggad användare öppnar projektet. Snabbt och exakt framåt — historik blir tom tills data samlas in.
+- **B:** Härled från `page_views` via path-matching `/projects/<uuid>` och korsa med `profiles`. Funkar retroaktivt men kräver att vi börjar skicka `user_id` i tracker (gör vi inte idag) → ger bara visitor_id, inte unika användare.
 
-### 3. Visa uppsägningsstatus
-Lägg till kolumn `cancel_at_period_end` (boolean) + `current_period_end` (timestamptz) på `projects`. Webhook fyller dem. På projektsidan:
-- Om uppsagd men fortfarande inom period: visa gul banner "Uppsagd – aktiv till {datum}" + knapp **"Återaktivera"** (anropar serverfunktion som sätter `cancel_at_period_end=false` i Stripe).
+Jag föreslår **A** + visa "samlas in sedan X" tills data finns.
 
-### 4. Fixa aktiverings-race
-Efter `?checkout=success` på projektsidan: polla `projects.active` var 1,5 s i upp till 30 s istället för att invalidera en gång efter 1,5 s. Visar "Bearbetar betalning…" tills webhooken hunnit fram.
+## 2. Rensa projektägare
 
-### 5. Säkerställ kvittomail
-Stripe skickar automatiskt kvitto till Customer.email — det fungerar gratis när #1 är på plats.
+Filtrera bort i `adminListProjects`:
+- Projekt utan `owner_id`
+- Projekt där ägarens e-post är `nicholas.dunnington@gmail.com`
 
-## Teknisk implementation (för referens)
+(Datan raderas inte, bara dold i Super Admin.)
 
-**Schemaändring** (`projects`-tabellen):
-- Lägg till `cancel_at_period_end boolean default false`
-- Lägg till `current_period_end timestamptz`
+## 3. Bygg om Analytics-sidan
 
-**`src/utils/payments.functions.ts`**:
-- Lägg till `resolveOrCreateCustomer(stripe, { email, userId })` enligt Stripe-bibliotekets standardmönster.
-- `createProjectCheckoutSession` tar emot `userId` + `customerEmail`, anropar `resolveOrCreateCustomer`, skickar `customer: customerId`.
-- Ny `createBillingPortalSession({ projectId, returnUrl, environment })` skyddad av `requireSupabaseAuth`. Slår upp `stripe_customer_id` från projektet (RLS verifierar ägarskap), skapar portal-session, returnerar URL.
-- Ny `reactivateProjectSubscription({ projectId, environment })` skyddad av `requireSupabaseAuth`. Kallar `stripe.subscriptions.update(id, { cancel_at_period_end: false })`.
+Nytt `/admin/analytics`:
+- KPI: unika besökare, sessioner, sidvisningar, snittid, bounce, nya vs återkommande (per dag, intervallväxlare 7/30/90 dgr)
+- Trafikkällor: parsa `referrer` → Google/Bing/DDG/Direct/Social/Referral
+- Populärast: top sidor, top blogginlägg (filtrera path startsWith `/blogg/`), top landningssidor (första path per session)
+- Trender: dag/vecka/månad (Recharts)
+- Top 10-listor
 
-**`src/components/StripeEmbeddedCheckout.tsx`**:
-- Skicka med `userId` + `email` från `supabase.auth.getUser()` till serverfunktionen.
+**SEO-insikter (sökord/CTR/impressions/position):** kräver Google Search Console-data. Connector `GOOGLE_SEARCH_CONSOLE_API_KEY` finns redan som secret. Jag bygger en server-fn som hämtar via Search Analytics API (senaste 28 dagar, top queries + pages). Förutsätter att domänen är verifierad i GSC.
 
-**`src/routes/api/public/payments/webhook.ts`**:
-- I `applySubscription`: spara även `cancel_at_period_end` och `current_period_end` på projektet.
+⚠️ **Verifiera:** Är `byggliggaren.com` verifierad property i Google Search Console under det konto API-nyckeln tillhör? Annars returnerar API:t tomt.
 
-**`src/routes/projects.$id.tsx`**:
-- Lägg till knapp **"Hantera prenumeration"** bredvid statusbadge (visas när `active=true`).
-- Polling-effekt vid `?checkout=success`.
-- Banner med "Återaktivera"-knapp när `cancel_at_period_end=true`.
+## 4. SEO – sökordsuppdatering
 
-## Hur du testar i preview
+- Utöka `head()` (title/description/og) på relevanta routes med primära sökord: `personalliggare-bygg`, `digital-personalliggare`, `personalliggare`, `krav`, `index`
+- Sekundära sökord (ID06, entreprenad, mark & anläggning, infrastruktur, närvaroregistrering) flätas in i H2/H3 + FAQ på samma sidor
+- Lägg till FAQPage JSON-LD på `personalliggare-bygg` och `digital-personalliggare`
+- Verifiera canonical + og:url på alla leaf-routes
+- Sitemap.xml: redan dynamisk, OK
+- robots.txt: redan OK
+- Skapa en ny artikel-stub eller landningssida för "ID06 personalliggare"? **Bekräfta** om du vill ha en ny sida eller bara optimera befintliga.
 
-Förhandsvisningen kör mot Stripes testmiljö (orange banner visas högst upp). Använd dessa testkort i checkout-dialogen — utgångsdatum: valfritt framtida datum (t.ex. `12/30`), CVC: valfri 3 siffror, postnummer: valfritt:
+## 5. Nollställ betalningsstatistik
 
-| Scenario | Kortnummer |
-|---|---|
-| ✅ Lyckad betalning | `4242 4242 4242 4242` |
-| ❌ Nekat kort | `4000 0000 0000 0002` |
-| 🔐 3D Secure krävs | `4000 0025 0000 3155` |
+`/admin/betalningar` dashboard:
+- Sätt alla aggregat (totalt intag, MRR, etc.) till 0 — visa "Statistik nollställd YYYY-MM-DD. Räknar om från nästa betalning."
+- Spara nollställnings-datum i en ny tabell `admin_settings` (key/value) så framtida statistik räknas från det datumet
+- Receipts/subscriptions-data i DB rörs INTE
+- Rogers projekt (`Jula Etapp 6`) påverkas inte (ingen ändring i `projects`-tabellen)
 
-**Testflöde:**
+## Frågor innan jag börjar
 
-1. **Skapa projekt** → klicka **"Aktivera projekt"** → betala med `4242…` → vänta tills bannern försvinner och statusen blir "Aktiv" (max 30 s).
-2. **Klicka "Hantera prenumeration"** → ny flik med Stripe-portalen öppnas → klicka "Säg upp prenumeration".
-3. **Tillbaka i appen**: efter ca 5 s ska gul banner "Uppsagd – aktiv till {datum}" dyka upp.
-4. **Klicka "Återaktivera"** → bannern försvinner.
-5. **Skapa ett andra projekt** och aktivera. Verifiera i Stripe-portalen att **samma kund** har två prenumerationer (inte två separata kunder).
-6. **Kvitton-sidan** (`/kvitton`): efter aktivering ska en rad dyka upp inom någon minut.
+1. **Inloggningsstatistik per projekt:** OK med alternativ A (samla in framåt, ingen historik)?
+2. **Search Console:** Är `byggliggaren.com` verifierad i Google Search Console under det konto API-nyckeln tillhör? Om nej — vill du att jag bara bygger UI:t med tom data tills det är gjort?
+3. **Ny landningssida för ID06** eller bara optimera befintliga sidor?
+4. **Nollställ-datum för betalningar:** ska jag använda dagens datum (2026-06-19), eller ett specifikt datum?
 
-**Obs**: Stripe Customer Portal kan inte visas inuti Lovables preview-iframe — öppna alltid förhandsvisningen i egen flik innan du testar portalen.
+Jag estimerar ~8-10 filer att skapa/ändra. Säg till om något ska prioriteras eller skjutas upp.
