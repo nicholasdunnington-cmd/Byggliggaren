@@ -3,10 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { adminAnalytics } from "@/lib/admin.functions";
+import { getSearchConsoleInsights } from "@/lib/gsc.functions";
 
 export const Route = createFileRoute("/admin/analytics")({
   component: AdminAnalytics,
 });
+
 
 type View = {
   path: string;
@@ -121,10 +123,17 @@ function AdminAnalytics() {
   const [selected, setSelected] = useState<string | null>(null);
 
   const fn = useServerFn(adminAnalytics);
+  const gscFn = useServerFn(getSearchConsoleInsights);
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "analytics", days],
     queryFn: () => fn({ data: { days } }),
   });
+  const { data: gsc } = useQuery({
+    queryKey: ["admin", "gsc", days],
+    queryFn: () => gscFn({ data: { days: Math.max(days, 7) } }),
+    staleTime: 60 * 60_000,
+  });
+
 
   const rawViews: View[] = data?.views ?? [];
   const rawEvents: Evt[] = data?.events ?? [];
