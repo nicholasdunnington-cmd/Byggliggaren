@@ -1,7 +1,13 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  getCheckinDirectory,
+  getMyCheckinStatus,
+  recordCheckIn,
+  selfRegisterEmployee,
+} from "@/lib/checkin.functions";
 import { fetchProjectByToken } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,58 +36,30 @@ function Checkin() {
   }, [lang]);
   const t = DICTS[lang];
 
+  const callDirectory = useServerFn(getCheckinDirectory);
+  const callStatus = useServerFn(getMyCheckinStatus);
+  const callRecord = useServerFn(recordCheckIn);
+  const callRegister = useServerFn(selfRegisterEmployee);
+
   const { data: project, isLoading, isError } = useQuery({
     queryKey: ["project-by-token", token],
     queryFn: () => fetchProjectByToken(token),
   });
-  const { data: employees } = useQuery({
-    queryKey: ["checkin-employees", project?.id],
-    queryFn: async () => {
-      if (!project) return [];
-      const { data, error } = await supabase
-        .from("employees")
-        .select("id, name, role, companies!inner(name, project_id)")
-        .eq("companies.project_id", project.id)
-        .order("name");
-      if (error) throw error;
-      return data;
-    },
+  const { data: directory } = useQuery({
+    queryKey: ["checkin-directory", token],
+    queryFn: () => callDirectory({ data: { token } }),
     enabled: !!project,
   });
-  const { data: companies } = useQuery({
-    queryKey: ["checkin-companies", project?.id],
-    queryFn: async () => {
-      if (!project) return [];
-      const { data, error } = await supabase
-        .from("companies")
-        .select("id, name")
-        .eq("project_id", project.id)
-        .order("name");
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!project,
-  });
+  const employees = directory?.employees ?? [];
+  const companies = directory?.companies ?? [];
 
   const [employeeId, setEmployeeId] = useState<string>("");
   const [done, setDone] = useState<null | "in" | "out">(null);
   const [busy, setBusy] = useState(false);
 
   const { data: myStatus } = useQuery({
-    queryKey: ["checkin-my-status", employeeId, project?.id],
-    queryFn: async () => {
-      if (!employeeId || !project) return null;
-      const { data, error } = await supabase
-        .from("check_ins")
-        .select("type, ts")
-        .eq("employee_id", employeeId)
-        .eq("project_id", project.id)
-        .order("ts", { ascending: false })
-        .limit(1)
-        .maybeSingle();
-      if (error) throw error;
-      return data;
-    },
+    queryKey: ["checkin-my-status", employeeId, token],
+    queryFn: () => callStatus({ data: { token, employeeId } }),
     enabled: !!employeeId && !!project,
     refetchInterval: 30000,
   });
@@ -116,45 +94,24 @@ function Checkin() {
     if (usingNewCompany && !regNewCompany.trim()) return alert(t.enterCompany);
     setRegBusy(true);
     try {
-      let companyId = regCompanyId;
-      if (usingNewCompany) {
-        const { data: newCo, error: coErr } = await supabase
-          .from("companies")
-          .insert({
-            project_id: project.id,
-            name: regNewCompany.trim(),
-            org_nr: regOrgNr.trim(),
-            type: "under",
-          })
-          .select("id")
-          .single();
-        if (coErr) throw coErr;
-        companyId = newCo.id;
-      }
-      const { data: newEmp, error: empErr } = await supabase
-        .from("employees")
-        .insert({
-          company_id: companyId,
+      const res = await callRegister({
+        data: {
+          token,
           name: regName.trim(),
-          personal_number: regPnr.trim(),
+          personalNumber: regPnr.trim(),
           phone: regPhone.trim(),
           role: regRole.trim(),
-        })
-        .select("id")
-        .single();
-      if (empErr) throw empErr;
-      await qc.invalidateQueries({ queryKey: ["checkin-employees", project.id] });
-      await qc.invalidateQueries({ queryKey: ["checkin-companies", project.id] });
-      setEmployeeId(newEmp.id);
+          companyId: usingNewCompany ? undefined : regCompanyId,
+          newCompanyName: usingNewCompany ? regNewCompany.trim() : undefined,
+          newCompanyOrgNr: usingNewCompany ? regOrgNr.trim() : undefined,
+        },
+      });
+      await qc.invalidateQueries({ queryKey: ["checkin-directory", token] });
+      setEmployeeId(res.employeeId);
       setRegOpen(false);
       resetReg();
     } catch (e: any) {
-      const msg = (e?.message ?? "").toLowerCase();
-      if (msg.includes("row-level security") || msg.includes("violates")) {
-        alert(t.projectInactiveRegister);
-      } else {
-        alert(e?.message ?? t.couldNotRegister);
-      }
+      alert(e?.message ?? t.couldNotRegister);
     } finally {
       setRegBusy(false);
     }
@@ -163,17 +120,17 @@ function Checkin() {
   async function act(type: "in" | "out") {
     if (!employeeId || !project) return;
     setBusy(true);
-    const { error } = await supabase.from("check_ins").insert({
-      project_id: project.id,
-      employee_id: employeeId,
-      type,
-    });
-    setBusy(false);
-    if (error) return alert(error.message);
-    window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
-    await qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, project.id] });
-    setDone(type);
-    setTimeout(() => { setDone(null); }, 2500);
+    try {
+      await callRecord({ data: { token, employeeId, type } });
+      window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
+      await qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, token] });
+      setDone(type);
+      setTimeout(() => { setDone(null); }, 2500);
+    } catch (e: any) {
+      alert(e?.message ?? "Fel");
+    } finally {
+      setBusy(false);
+    }
   }
 
   const LangPicker = (
