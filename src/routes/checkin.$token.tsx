@@ -94,45 +94,24 @@ function Checkin() {
     if (usingNewCompany && !regNewCompany.trim()) return alert(t.enterCompany);
     setRegBusy(true);
     try {
-      let companyId = regCompanyId;
-      if (usingNewCompany) {
-        const { data: newCo, error: coErr } = await supabase
-          .from("companies")
-          .insert({
-            project_id: project.id,
-            name: regNewCompany.trim(),
-            org_nr: regOrgNr.trim(),
-            type: "under",
-          })
-          .select("id")
-          .single();
-        if (coErr) throw coErr;
-        companyId = newCo.id;
-      }
-      const { data: newEmp, error: empErr } = await supabase
-        .from("employees")
-        .insert({
-          company_id: companyId,
+      const res = await callRegister({
+        data: {
+          token,
           name: regName.trim(),
-          personal_number: regPnr.trim(),
+          personalNumber: regPnr.trim(),
           phone: regPhone.trim(),
           role: regRole.trim(),
-        })
-        .select("id")
-        .single();
-      if (empErr) throw empErr;
-      await qc.invalidateQueries({ queryKey: ["checkin-employees", project.id] });
-      await qc.invalidateQueries({ queryKey: ["checkin-companies", project.id] });
-      setEmployeeId(newEmp.id);
+          companyId: usingNewCompany ? undefined : regCompanyId,
+          newCompanyName: usingNewCompany ? regNewCompany.trim() : undefined,
+          newCompanyOrgNr: usingNewCompany ? regOrgNr.trim() : undefined,
+        },
+      });
+      await qc.invalidateQueries({ queryKey: ["checkin-directory", token] });
+      setEmployeeId(res.employeeId);
       setRegOpen(false);
       resetReg();
     } catch (e: any) {
-      const msg = (e?.message ?? "").toLowerCase();
-      if (msg.includes("row-level security") || msg.includes("violates")) {
-        alert(t.projectInactiveRegister);
-      } else {
-        alert(e?.message ?? t.couldNotRegister);
-      }
+      alert(e?.message ?? t.couldNotRegister);
     } finally {
       setRegBusy(false);
     }
@@ -141,17 +120,17 @@ function Checkin() {
   async function act(type: "in" | "out") {
     if (!employeeId || !project) return;
     setBusy(true);
-    const { error } = await supabase.from("check_ins").insert({
-      project_id: project.id,
-      employee_id: employeeId,
-      type,
-    });
-    setBusy(false);
-    if (error) return alert(error.message);
-    window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
-    await qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, project.id] });
-    setDone(type);
-    setTimeout(() => { setDone(null); }, 2500);
+    try {
+      await callRecord({ data: { token, employeeId, type } });
+      window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
+      await qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, token] });
+      setDone(type);
+      setTimeout(() => { setDone(null); }, 2500);
+    } catch (e: any) {
+      alert(e?.message ?? "Fel");
+    } finally {
+      setBusy(false);
+    }
   }
 
   const LangPicker = (
