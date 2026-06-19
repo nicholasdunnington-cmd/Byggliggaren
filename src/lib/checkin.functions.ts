@@ -1,0 +1,172 @@
+import { createServerFn } from "@tanstack/react-start";
+
+const TOKEN_RE = /^[A-Za-z0-9_-]{8,128}$/;
+const UUID_RE = /^[a-f0-9-]{36}$/;
+
+async function getAdmin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
+async function resolveActiveProject(token: string) {
+  const supabase = await getAdmin();
+  const { data, error } = await supabase
+    .from("projects")
+    .select("id, name, address, active")
+    .eq("qr_token", token)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error("Projekt hittades inte");
+  return data;
+}
+
+export const getCheckinDirectory = createServerFn({ method: "POST" })
+  .inputValidator((data: { token: string }) => {
+    if (!TOKEN_RE.test(data.token)) throw new Error("Ogiltig token");
+    return data;
+  })
+  .handler(async ({ data }) => {
+    const project = await resolveActiveProject(data.token);
+    const supabase = await getAdmin();
+    const [{ data: employees, error: e1 }, { data: companies, error: e2 }] = await Promise.all([
+      supabase
+        .from("employees")
+        .select("id, name, role, companies!inner(name, project_id)")
+        .eq("companies.project_id", project.id)
+        .order("name"),
+      supabase
+        .from("companies")
+        .select("id, name")
+        .eq("project_id", project.id)
+        .order("name"),
+    ]);
+    if (e1) throw new Error(e1.message);
+    if (e2) throw new Error(e2.message);
+    return { projectId: project.id, active: project.active, employees: employees ?? [], companies: companies ?? [] };
+  });
+
+export const getMyCheckinStatus = createServerFn({ method: "POST" })
+  .inputValidator((data: { token: string; employeeId: string }) => {
+    if (!TOKEN_RE.test(data.token)) throw new Error("Ogiltig token");
+    if (!UUID_RE.test(data.employeeId)) throw new Error("Ogiltigt id");
+    return data;
+  })
+  .handler(async ({ data }) => {
+    const project = await resolveActiveProject(data.token);
+    const supabase = await getAdmin();
+    const { data: row, error } = await supabase
+      .from("check_ins")
+      .select("type, ts")
+      .eq("employee_id", data.employeeId)
+      .eq("project_id", project.id)
+      .order("ts", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return row;
+  });
+
+export const recordCheckIn = createServerFn({ method: "POST" })
+  .inputValidator((data: { token: string; employeeId: string; type: "in" | "out" }) => {
+    if (!TOKEN_RE.test(data.token)) throw new Error("Ogiltig token");
+    if (!UUID_RE.test(data.employeeId)) throw new Error("Ogiltigt id");
+    if (data.type !== "in" && data.type !== "out") throw new Error("Ogiltig typ");
+    return data;
+  })
+  .handler(async ({ data }) => {
+    const project = await resolveActiveProject(data.token);
+    if (!project.active) throw new Error("Projektet är inte aktivt");
+    const supabase = await getAdmin();
+    // Validate that the employee belongs to this project
+    const { data: emp, error: empErr } = await supabase
+      .from("employees")
+      .select("id, companies!inner(project_id)")
+      .eq("id", data.employeeId)
+      .maybeSingle();
+    if (empErr) throw new Error(empErr.message);
+    const empProjectId = (emp?.companies as any)?.project_id;
+    if (!emp || empProjectId !== project.id) {
+      throw new Error("Anställd tillhör inte detta projekt");
+    }
+    const { error } = await supabase.from("check_ins").insert({
+      project_id: project.id,
+      employee_id: data.employeeId,
+      type: data.type,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const selfRegisterEmployee = createServerFn({ method: "POST" })
+  .inputValidator((data: {
+    token: string;
+    name: string;
+    personalNumber?: string;
+    phone?: string;
+    role?: string;
+    companyId?: string;
+    newCompanyName?: string;
+    newCompanyOrgNr?: string;
+  }) => {
+    if (!TOKEN_RE.test(data.token)) throw new Error("Ogiltig token");
+    const name = (data.name ?? "").trim();
+    if (!name || name.length > 200) throw new Error("Ange namn");
+    const usingNew = !data.companyId;
+    if (!usingNew && !UUID_RE.test(data.companyId!)) throw new Error("Ogiltigt företag");
+    if (usingNew && !(data.newCompanyName ?? "").trim()) throw new Error("Ange företag");
+    const check = (s?: string, max = 100) => (s ?? "").trim().slice(0, max);
+    return {
+      token: data.token,
+      name,
+      personalNumber: check(data.personalNumber, 50),
+      phone: check(data.phone, 50),
+      role: check(data.role, 100),
+      companyId: data.companyId,
+      newCompanyName: check(data.newCompanyName, 200),
+      newCompanyOrgNr: check(data.newCompanyOrgNr, 50),
+    };
+  })
+  .handler(async ({ data }) => {
+    const project = await resolveActiveProject(data.token);
+    if (!project.active) throw new Error("Projektet är inte aktivt");
+    const supabase = await getAdmin();
+
+    let companyId = data.companyId ?? "";
+    if (!companyId) {
+      const { data: newCo, error: coErr } = await supabase
+        .from("companies")
+        .insert({
+          project_id: project.id,
+          name: data.newCompanyName,
+          org_nr: data.newCompanyOrgNr,
+          type: "under",
+        })
+        .select("id")
+        .single();
+      if (coErr) throw new Error(coErr.message);
+      companyId = newCo.id;
+    } else {
+      // Ensure the chosen company belongs to this project
+      const { data: co, error: coErr } = await supabase
+        .from("companies")
+        .select("id, project_id")
+        .eq("id", companyId)
+        .maybeSingle();
+      if (coErr) throw new Error(coErr.message);
+      if (!co || co.project_id !== project.id) throw new Error("Företaget tillhör inte projektet");
+    }
+
+    const { data: newEmp, error: empErr } = await supabase
+      .from("employees")
+      .insert({
+        company_id: companyId,
+        name: data.name,
+        personal_number: data.personalNumber,
+        phone: data.phone,
+        role: data.role,
+      })
+      .select("id")
+      .single();
+    if (empErr) throw new Error(empErr.message);
+    return { employeeId: newEmp.id };
+  });
