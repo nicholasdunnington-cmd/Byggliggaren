@@ -2,11 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { adminListProjects, adminSetProjectActive } from "@/lib/admin.functions";
-import { CheckCircle2, AlertCircle, ChevronRight, User } from "lucide-react";
+import { CheckCircle2, AlertCircle, ChevronRight, User, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/admin/")({
   component: AdminProjects,
@@ -17,10 +17,16 @@ function fmtDate(s: string | null) {
   return new Date(s).toLocaleDateString("sv-SE");
 }
 
-function daysBetween(a: string | null, b: string | null) {
-  if (!a || !b) return null;
-  const ms = new Date(b).getTime() - new Date(a).getTime();
-  return Math.round(ms / (1000 * 60 * 60 * 24));
+function fmtRelative(s: string | null) {
+  if (!s) return "Aldrig";
+  const diff = Date.now() - new Date(s).getTime();
+  const min = Math.floor(diff / 60000);
+  if (min < 1) return "nyss";
+  if (min < 60) return `${min} min sedan`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} tim sedan`;
+  const d = Math.floor(h / 24);
+  return `${d} d sedan`;
 }
 
 type Project = {
@@ -34,7 +40,14 @@ type Project = {
   created_at: string;
   stripe_subscription_id: string | null;
   owner: { email: string | null; full_name: string | null } | null;
+  login_total: number;
+  login_unique_users: number;
+  login_last_ts: string | null;
+  login_avg_per_user: number;
 };
+
+type SortKey = "name" | "logins" | "users" | "avg" | "last";
+type SortDir = "asc" | "desc";
 
 function AdminProjects() {
   const fn = useServerFn(adminListProjects);
@@ -54,8 +67,8 @@ function AdminProjects() {
 
   const total = data?.length ?? 0;
   const active = data?.filter((p) => p.active).length ?? 0;
+  const totalLogins = (data ?? []).reduce((s, p) => s + (p.login_total ?? 0), 0);
 
-  // Group by owner
   const grouped = (data ?? []).reduce<Record<string, Project[]>>((acc, p) => {
     const key = p.owner_id ?? "__none__";
     if (!acc[key]) acc[key] = [];
@@ -73,13 +86,14 @@ function AdminProjects() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Projekt</h1>
-        <p className="text-sm text-muted-foreground mt-1">Alla registrerade projekt grupperade per ägare.</p>
+        <p className="text-sm text-muted-foreground mt-1">Alla registrerade projekt grupperade per ägare. Användningsstatistik baseras på inloggningar i projektet.</p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Stat label="Totalt" value={total} />
         <Stat label="Aktiva" value={active} />
         <Stat label="Användare" value={ownerKeys.length} />
+        <Stat label="Inloggningar (alla)" value={totalLogins} />
       </div>
 
       <div className="space-y-2">
@@ -116,7 +130,47 @@ function UserGroup({
   mutation: ReturnType<typeof useMutation<any, Error, any>>;
 }) {
   const [open, setOpen] = useState(false);
+  const [sortKey, setSortKey] = useState<SortKey>("last");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
   const activeCount = projects.filter((p) => p.active).length;
+
+  const sorted = useMemo(() => {
+    const arr = [...projects];
+    arr.sort((a, b) => {
+      const dir = sortDir === "asc" ? 1 : -1;
+      switch (sortKey) {
+        case "name":
+          return a.name.localeCompare(b.name) * dir;
+        case "logins":
+          return (a.login_total - b.login_total) * dir;
+        case "users":
+          return (a.login_unique_users - b.login_unique_users) * dir;
+        case "avg":
+          return (a.login_avg_per_user - b.login_avg_per_user) * dir;
+        case "last": {
+          const av = a.login_last_ts ? new Date(a.login_last_ts).getTime() : 0;
+          const bv = b.login_last_ts ? new Date(b.login_last_ts).getTime() : 0;
+          return (av - bv) * dir;
+        }
+      }
+    });
+    return arr;
+  }, [projects, sortKey, sortDir]);
+
+  function toggleSort(k: SortKey) {
+    if (sortKey === k) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else {
+      setSortKey(k);
+      setSortDir(k === "name" ? "asc" : "desc");
+    }
+  }
+
+  function SortIcon({ k }: { k: SortKey }) {
+    if (sortKey !== k) return <ArrowUpDown className="h-3 w-3 inline ml-1 opacity-40" />;
+    return sortDir === "asc"
+      ? <ArrowUp className="h-3 w-3 inline ml-1" />
+      : <ArrowDown className="h-3 w-3 inline ml-1" />;
+  }
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="border border-border rounded-md bg-card overflow-hidden">
@@ -146,18 +200,18 @@ function UserGroup({
           <table className="w-full text-sm">
             <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
-                <th className="text-left px-4 py-2">Projekt</th>
+                <th className="text-left px-4 py-2 cursor-pointer select-none" onClick={() => toggleSort("name")}>Projekt<SortIcon k="name" /></th>
                 <th className="text-left px-4 py-2">Status</th>
-                <th className="text-left px-4 py-2">Start</th>
-                <th className="text-left px-4 py-2">Slut</th>
-                <th className="text-left px-4 py-2">Löptid</th>
+                <th className="text-right px-3 py-2 cursor-pointer select-none" onClick={() => toggleSort("users")}>Unika<SortIcon k="users" /></th>
+                <th className="text-right px-3 py-2 cursor-pointer select-none" onClick={() => toggleSort("logins")}>Inloggningar<SortIcon k="logins" /></th>
+                <th className="text-right px-3 py-2 cursor-pointer select-none" onClick={() => toggleSort("avg")}>Snitt/anv<SortIcon k="avg" /></th>
+                <th className="text-left px-3 py-2 cursor-pointer select-none" onClick={() => toggleSort("last")}>Senaste<SortIcon k="last" /></th>
                 <th className="text-left px-4 py-2">Skapad</th>
                 <th className="text-right px-4 py-2">Åtgärder</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {projects.map((p) => {
-                const dur = daysBetween(p.start_date, p.end_date);
+              {sorted.map((p) => {
                 const busy = mutation.isPending && mutation.variables?.projectId === p.id;
                 return (
                   <tr key={p.id}>
@@ -172,9 +226,12 @@ function UserGroup({
                         <span className="inline-flex items-center gap-1 text-muted-foreground text-xs"><AlertCircle className="h-3 w-3" />Inaktiv</span>
                       )}
                     </td>
-                    <td className="px-4 py-2">{fmtDate(p.start_date)}</td>
-                    <td className="px-4 py-2">{fmtDate(p.end_date)}</td>
-                    <td className="px-4 py-2">{dur != null ? `${dur} dgr` : "–"}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{p.login_unique_users}</td>
+                    <td className="px-3 py-2 text-right tabular-nums">{p.login_total}</td>
+                    <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
+                      {p.login_avg_per_user > 0 ? p.login_avg_per_user.toFixed(1) : "–"}
+                    </td>
+                    <td className="px-3 py-2 text-muted-foreground text-xs whitespace-nowrap">{fmtRelative(p.login_last_ts)}</td>
                     <td className="px-4 py-2 text-muted-foreground">{fmtDate(p.created_at)}</td>
                     <td className="px-4 py-2">
                       <div className="flex justify-end gap-2">
