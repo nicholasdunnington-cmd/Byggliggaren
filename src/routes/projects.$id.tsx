@@ -20,6 +20,8 @@ import {
   syncProjectReceiptAfterCheckout,
 } from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
+import { logProjectVisit } from "@/lib/project-logins.functions";
+
 
 type Search = { checkout?: string };
 
@@ -40,7 +42,14 @@ function ProjectLayout() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const syncReceiptAfterCheckout = useServerFn(syncProjectReceiptAfterCheckout);
+  const recordVisit = useServerFn(logProjectVisit);
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
+
+  // Track project visit (deduped server-side to once per 30 min per user)
+  useEffect(() => {
+    recordVisit({ data: { projectId: id } }).catch(() => {});
+  }, [id, recordVisit]);
+
   const { data: projects } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [waitingForActivation, setWaitingForActivation] = useState(false);
