@@ -162,7 +162,7 @@ export const Route = createFileRoute("/api/public/hooks/send-renewal-reminders")
             status: "pending",
           });
 
-          const { error: enqueueErr } = await sb().rpc("enqueue_email", {
+          const { error: enqueueErr } = await (sb().rpc as any)("enqueue_email", {
             queue_name: "transactional_emails",
             payload: {
               message_id: stableMessageId,
