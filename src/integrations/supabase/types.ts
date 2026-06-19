@@ -357,6 +357,35 @@ export type Database = {
         }
         Relationships: []
       }
+      project_logins: {
+        Row: {
+          id: string
+          project_id: string
+          ts: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          project_id: string
+          ts?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          project_id?: string
+          ts?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_logins_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_members: {
         Row: {
           accepted_at: string | null
