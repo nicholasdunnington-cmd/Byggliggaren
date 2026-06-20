@@ -11,6 +11,7 @@ import {
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { trackPageView, initClickTracking } from "@/lib/tracker";
+import { initErrorReporter, reportError } from "@/lib/error-reporter";
 
 import appCss from "../styles.css?url";
 
@@ -44,6 +45,14 @@ function NotFoundComponent() {
 
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
+  useEffect(() => {
+    void reportError({
+      message: error?.message || "Route error",
+      stack: error?.stack ?? null,
+      source: "route.errorComponent",
+      reason: error?.name ?? null,
+    });
+  }, [error]);
   const router = useRouter();
 
   return (
@@ -162,6 +171,7 @@ function RootComponent() {
 
   useEffect(() => {
     initClickTracking();
+    initErrorReporter();
     void trackPageView(window.location.pathname);
     const unsub = router.subscribe("onResolved", ({ toLocation }) => {
       void trackPageView(toLocation.pathname);
