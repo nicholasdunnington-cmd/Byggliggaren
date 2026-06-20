@@ -261,6 +261,45 @@ export type Database = {
           },
         ]
       }
+      error_logs: {
+        Row: {
+          id: string
+          message: string
+          path: string | null
+          reason: string | null
+          source: string | null
+          stack: string | null
+          ts: string
+          user_agent: string | null
+          user_email: string | null
+          user_id: string | null
+        }
+        Insert: {
+          id?: string
+          message: string
+          path?: string | null
+          reason?: string | null
+          source?: string | null
+          stack?: string | null
+          ts?: string
+          user_agent?: string | null
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          id?: string
+          message?: string
+          path?: string | null
+          reason?: string | null
+          source?: string | null
+          stack?: string | null
+          ts?: string
+          user_agent?: string | null
+          user_email?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       page_events: {
         Row: {
           event_name: string
