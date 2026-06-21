@@ -33,6 +33,7 @@ import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
+import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknadsforing'
 import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
 import { Route as AdminBetalningarRouteImport } from './routes/admin.betalningar'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
@@ -176,6 +177,11 @@ const BloggSlugRoute = BloggSlugRouteImport.update({
   path: '/blogg/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminMarknadsforingRoute = AdminMarknadsforingRouteImport.update({
+  id: '/marknadsforing',
+  path: '/marknadsforing',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminErrorsRoute = AdminErrorsRouteImport.update({
   id: '/errors',
   path: '/errors',
@@ -310,6 +316,7 @@ export interface FileRoutesByFullPath {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/errors': typeof AdminErrorsRoute
+  '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
@@ -356,6 +363,7 @@ export interface FileRoutesByTo {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/errors': typeof AdminErrorsRoute
+  '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
@@ -403,6 +411,7 @@ export interface FileRoutesById {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/errors': typeof AdminErrorsRoute
+  '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
@@ -452,6 +461,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/errors'
+    | '/admin/marknadsforing'
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/email/unsubscribe'
@@ -498,6 +508,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/errors'
+    | '/admin/marknadsforing'
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/email/unsubscribe'
@@ -544,6 +555,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/errors'
+    | '/admin/marknadsforing'
     | '/blogg_/$slug'
     | '/checkin/$token'
     | '/email/unsubscribe'
@@ -777,6 +789,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BloggSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/marknadsforing': {
+      id: '/admin/marknadsforing'
+      path: '/marknadsforing'
+      fullPath: '/admin/marknadsforing'
+      preLoaderRoute: typeof AdminMarknadsforingRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/errors': {
       id: '/admin/errors'
       path: '/errors'
@@ -931,6 +950,7 @@ interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminBetalningarRoute: typeof AdminBetalningarRoute
   AdminErrorsRoute: typeof AdminErrorsRoute
+  AdminMarknadsforingRoute: typeof AdminMarknadsforingRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -938,6 +958,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminBetalningarRoute: AdminBetalningarRoute,
   AdminErrorsRoute: AdminErrorsRoute,
+  AdminMarknadsforingRoute: AdminMarknadsforingRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
