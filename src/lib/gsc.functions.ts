@@ -73,7 +73,7 @@ export const getSearchConsoleInsights = createServerFn({ method: "GET" })
     return {
       available: queries.available,
       reason: queries.reason ?? pages.reason,
-      queries: queries.rows,
-      pages: pages.rows,
+      queries: [...queries.rows].sort((a, b) => b.clicks - a.clicks),
+      pages: [...pages.rows].sort((a, b) => b.clicks - a.clicks),
     };
   });
