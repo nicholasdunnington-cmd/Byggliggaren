@@ -129,7 +129,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           description:
             "Digital personalliggare för byggbranschen. Enkel, billig och uppfyller Skatteverkets krav på elektronisk personalliggare.",
         }),
-
+      },
+      // Google tag (gtag.js) – GA4 + Google Ads
+      {
+        async: true,
+        src: "https://www.googletagmanager.com/gtag/js?id=G-4C0CYCLHKS",
+      },
+      {
+        children:
+          "window.dataLayer = window.dataLayer || [];function gtag(){dataLayer.push(arguments);}gtag('js', new Date());gtag('config', 'G-4C0CYCLHKS');",
       },
     ],
   }),
