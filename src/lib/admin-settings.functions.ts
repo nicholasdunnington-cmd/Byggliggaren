@@ -16,7 +16,7 @@ export const getMarketingDashboards = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const { data } = await supabaseAdmin
+    const { data } = await (supabaseAdmin as any)
       .from("admin_settings")
       .select("value")
       .eq("key", "marketing_dashboards")
@@ -33,7 +33,7 @@ export const saveMarketingDashboards = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const { error } = await supabaseAdmin
+    const { error } = await (supabaseAdmin as any)
       .from("admin_settings")
       .upsert({
         key: "marketing_dashboards",
