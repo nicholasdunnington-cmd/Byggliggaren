@@ -11,6 +11,103 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "darfor-vaxer-byggliggaren-snabbast-personalliggare-2026",
+    title: "Därför är Byggliggaren den snabbast växande personalliggaren 2026",
+    date: "2026-06-22",
+    excerpt:
+      "Allt fler byggföretag byter till Byggliggaren. Här är de konkreta skälen till varför vår digitala personalliggare växer snabbast på marknaden – pris, enkelhet, mobil incheckning utan ID06 och full koll på Skatteverkets krav.",
+    keywords: [
+      "byggliggaren",
+      "snabbast växande personalliggare",
+      "bästa personalliggare 2026",
+      "digital personalliggare bygg",
+      "personalliggare utan id06",
+      "billig personalliggare",
+      "personalliggare app",
+      "jämför personalliggare",
+      "byta personalliggare",
+      "personalliggare recension",
+    ],
+    content: [
+      {
+        type: "p",
+        text: "Byggliggaren är just nu den snabbast växande tjänsten för elektronisk personalliggare i Sverige. Under första halvåret 2026 har vi sett en kraftig ökning av byggföretag som byter från äldre, dyrare och mer komplicerade system. Den här artikeln går igenom de konkreta skälen – inte marknadsföringssnack, utan vad verkliga byggare uppger som anledning när de väljer vår [digitala personalliggare för byggarbetsplatser](/personalliggare-bygg).",
+      },
+      { type: "h2", text: "1. Priset – 249 kr per projekt och månad" },
+      {
+        type: "p",
+        text: "Den vanligaste anledningen till bytet är priset. Traditionella personalliggarsystem kostar ofta tusentals kronor per månad med bindningstider, installationsavgifter och hårdvarukrav. Byggliggaren kostar 249 kr per projekt och månad – utan bindningstid, utan startavgift och utan extra kostnad per användare. För ett halvårsprojekt är det mindre än vad en enda kontrollavgift från Skatteverket skulle kosta.",
+      },
+      { type: "h2", text: "2. Ingen ID06 krävs – incheckning via QR-kod i mobilen" },
+      {
+        type: "p",
+        text: "Många mindre byggfirmor och underentreprenörer har inte ID06 – och behöver det inte heller enligt lag. Byggliggaren bygger på enkel [QR-kod-incheckning direkt i mobilen](/blogg/qr-kod-personalliggare-bygg-smidig-incheckning), så personalen kan checka in på två sekunder utan kortläsare eller dyra brickor. Det är ett av de starkaste skälen till att vi växer snabbast bland småföretagare i bygg- och anläggningsbranschen. Läs mer om varför ID06 inte är ett lagkrav i artikeln [ID06 är inget krav för personalliggare](/blogg/id06-inget-krav-for-personalliggare).",
+      },
+      { type: "h2", text: "3. Uppfyller alla Skatteverkets krav – från första dagen" },
+      {
+        type: "p",
+        text: "Byggliggaren är byggd exakt efter Skatteverkets krav på personalliggare: personnummer/samordningsnummer, in- och utcheckningstider, arbetsgivare per person, möjlighet att visa liggaren omedelbart vid kontroll, samt export till Skatteverkets XML-format. Allt finns sammanfattat på sidan om [lagkrav för personalliggare](/krav) – och systemet är förinställt för att uppfylla varje punkt utan att du behöver konfigurera något.",
+      },
+      { type: "h2", text: "4. Kommer igång på under fem minuter" },
+      {
+        type: "p",
+        text: "Konkurrenter kräver ofta installation, konsulttimmar och utbildning. Hos oss skapar du ett projekt, skriver ut QR-koden och är igång. Inga möten, ingen \"onboarding\", ingen tvingande utbildningskurs. Den här enkelheten är en återkommande feedback från kunder som tidigare betalat tiotusentals kronor för system de aldrig fick i gång ordentligt.",
+      },
+      { type: "h2", text: "5. Fungerar offline – även där mobilnätet inte når" },
+      {
+        type: "p",
+        text: "Många byggarbetsplatser ligger i källare, gränsmiljöer eller på landsbygd där täckningen är dålig. Byggliggaren registrerar incheckningar lokalt på enheten och synkar automatiskt när nätet kommer tillbaka. Personalen kan alltid checka in – och liggaren är alltid komplett vid Skatteverkets kontroll.",
+      },
+      { type: "h2", text: "6. Transparenta priser utan dolda avgifter" },
+      {
+        type: "p",
+        text: "Vi publicerar all prisinformation öppet på [jämför-sidan](/jamfor). Inga \"kontakta säljare\"-knappar, inga prisförhandlingar, inga rabatter som försvinner efter år ett. Det skapar tillit – särskilt för småföretagare som inte vill bli inlåsta i långa avtal med oklar totalkostnad.",
+      },
+      { type: "h2", text: "7. Byggd i Sverige – med svensk support" },
+      {
+        type: "p",
+        text: "Byggliggaren utvecklas i Sverige och supporten svarar på svenska samma dag. När en byggare står med Skatteverket på plats och behöver hjälp att exportera liggaren behövs snabb support – inte ett ticket-system i ett annat tidszon.",
+      },
+      { type: "h2", text: "8. Modern teknik – fungerar på alla enheter" },
+      {
+        type: "p",
+        text: "Hela tjänsten är webbaserad, kräver ingen nedladdning och fungerar på telefon, surfplatta och dator. Platschefer ser realtidsstatus på sin enhet, personalen checkar in via QR i mobilen, och Skatteverket kan visas liggaren direkt på plats. Inget tungt klientprogram, inga uppdateringar att hålla reda på.",
+      },
+      { type: "h2", text: "9. Snabbt växande just nu – vad det betyder för dig" },
+      {
+        type: "p",
+        text: "När en tjänst växer snabbt får den också snabbare förbättringar, fler integrationer och mer feedback från verkliga byggare. Vi släpper nya funktioner varje vecka baserat på vad våra kunder faktiskt behöver – inte vad en produktchef gissar. Den här tempot är svår att matcha för äldre system med tunga IT-arkitekturer.",
+      },
+      { type: "h2", text: "Slutsats: varför Byggliggaren är förstavalet 2026" },
+      {
+        type: "p",
+        text: "Lågt pris, ingen ID06 krävs, enkel uppstart, full Skatteverk-efterlevnad och svensk support – det är skälen till att vi är den snabbast växande personalliggaren just nu. Vill du jämföra med andra system? Se vår öppna [jämförelse av personalliggarsystem](/jamfor). Vill du veta om just ditt projekt behöver en personalliggare? Testa via [behöver jag personalliggare?](/behover-jag-personalliggare).",
+      },
+    ],
+    faq: [
+      {
+        q: "Varför växer Byggliggaren snabbast bland personalliggare?",
+        a: "De främsta skälen är pris (249 kr/projekt/månad utan bindningstid), enkel QR-kod-incheckning utan ID06-krav, full efterlevnad av Skatteverkets krav, snabb uppstart på under fem minuter och svensk support.",
+      },
+      {
+        q: "Krävs ID06 för att använda Byggliggaren?",
+        a: "Nej. Byggliggaren använder QR-kod-incheckning direkt i mobilen, vilket uppfyller Skatteverkets krav på personalliggare utan att personalen behöver ID06-kort.",
+      },
+      {
+        q: "Vad kostar Byggliggaren?",
+        a: "249 kr per projekt och månad. Inga startavgifter, ingen bindningstid och ingen extra kostnad per användare på projektet.",
+      },
+      {
+        q: "Är Byggliggaren godkänd av Skatteverket?",
+        a: "Skatteverket godkänner inte enskilda leverantörer, men ställer krav på vad en personalliggare ska innehålla. Byggliggaren är byggd exakt efter dessa krav och innehåller alla obligatoriska fält samt export i Skatteverkets XML-format.",
+      },
+      {
+        q: "Kan jag byta från ett annat personalliggarsystem mitt i ett projekt?",
+        a: "Ja. Du startar Byggliggaren för det pågående projektet, skriver ut QR-koden och fortsätter registrera personal från dagen du byter. Tidigare data exporterar du från det gamla systemet och arkiverar.",
+      },
+    ],
+  },
+  {
     slug: "hantverkare-missade-personalliggare-konsekvenser-tillsyn",
     title: "Hantverkaren som missade personalliggaren – så slutade Skatteverkets tillsyn",
     date: "2026-06-18",
