@@ -818,10 +818,19 @@ export function getPost(slug: string) {
   return BLOG_POSTS.find((p) => p.slug === slug);
 }
 
+const SV_MONTHS = [
+  "januari", "februari", "mars", "april", "maj", "juni",
+  "juli", "augusti", "september", "oktober", "november", "december",
+];
+
 export function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("sv-SE", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
+  // Deterministic Swedish date formatting. Avoid toLocaleDateString, which
+  // produces different output on the Worker SSR runtime (no full ICU) vs the
+  // browser and triggers React hydration error #418.
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!m) return iso;
+  const year = m[1];
+  const month = SV_MONTHS[parseInt(m[2], 10) - 1] ?? m[2];
+  const day = parseInt(m[3], 10);
+  return `${day} ${month} ${year}`;
 }
