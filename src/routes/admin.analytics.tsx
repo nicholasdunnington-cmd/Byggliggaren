@@ -383,6 +383,8 @@ function AdminAnalytics() {
       avgSessionSec,
       pageViews: views.length,
       topPages: topPages.slice(0, 12),
+      entryPages,
+      exitPages,
       sources: sources.slice(0, 10),
       devices,
       clicks,
