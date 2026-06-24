@@ -269,6 +269,53 @@ function AdminAnalytics() {
       }))
       .sort((a, b) => b.uniques - a.uniques);
 
+    // Entry & exit pages — per session first/last path, paired with source
+    const entryMap = new Map<string, { sessions: number; visitors: Set<string>; sources: Map<string, number> }>();
+    const exitMap = new Map<string, { sessions: number; visitors: Set<string> }>();
+    sessAll.forEach((arr) => {
+      const ordered = [...arr].sort((a, b) => a.ts.localeCompare(b.ts));
+      const first = ordered[0];
+      const last = ordered[ordered.length - 1];
+      const eIn = entryMap.get(first.path) ?? { sessions: 0, visitors: new Set(), sources: new Map() };
+      eIn.sessions += 1;
+      eIn.visitors.add(first.visitor_id);
+      const src = refSource(first.referrer);
+      eIn.sources.set(src, (eIn.sources.get(src) ?? 0) + 1);
+      entryMap.set(first.path, eIn);
+      const eOut = exitMap.get(last.path) ?? { sessions: 0, visitors: new Set() };
+      eOut.sessions += 1;
+      eOut.visitors.add(last.visitor_id);
+      exitMap.set(last.path, eOut);
+    });
+    const totalSessions = sessAll.size;
+    const entryPages = [...entryMap.entries()]
+      .map(([path, s]) => {
+        const topSrc = [...s.sources.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "Direkt";
+        return {
+          path,
+          sessions: s.sessions,
+          visitors: s.visitors.size,
+          topSource: topSrc,
+          share: totalSessions ? s.sessions / totalSessions : 0,
+        };
+      })
+      .sort((a, b) => b.sessions - a.sessions)
+      .slice(0, 12);
+    const exitPages = [...exitMap.entries()]
+      .map(([path, s]) => {
+        const ps = pageStats.get(path);
+        const exitRate = ps && ps.views ? ps.exits / ps.views : 0;
+        return {
+          path,
+          sessions: s.sessions,
+          visitors: s.visitors.size,
+          exitRate,
+          share: totalSessions ? s.sessions / totalSessions : 0,
+        };
+      })
+      .sort((a, b) => b.sessions - a.sessions)
+      .slice(0, 12);
+
     // Sources
     const srcMap = new Map<string, { visitors: Set<string>; engaged: Set<string> }>();
     visitors.forEach((vr) => {
