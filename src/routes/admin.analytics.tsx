@@ -269,6 +269,53 @@ function AdminAnalytics() {
       }))
       .sort((a, b) => b.uniques - a.uniques);
 
+    // Entry & exit pages — per session first/last path, paired with source
+    const entryMap = new Map<string, { sessions: number; visitors: Set<string>; sources: Map<string, number> }>();
+    const exitMap = new Map<string, { sessions: number; visitors: Set<string> }>();
+    sessAll.forEach((arr) => {
+      const ordered = [...arr].sort((a, b) => a.ts.localeCompare(b.ts));
+      const first = ordered[0];
+      const last = ordered[ordered.length - 1];
+      const eIn = entryMap.get(first.path) ?? { sessions: 0, visitors: new Set(), sources: new Map() };
+      eIn.sessions += 1;
+      eIn.visitors.add(first.visitor_id);
+      const src = refSource(first.referrer);
+      eIn.sources.set(src, (eIn.sources.get(src) ?? 0) + 1);
+      entryMap.set(first.path, eIn);
+      const eOut = exitMap.get(last.path) ?? { sessions: 0, visitors: new Set() };
+      eOut.sessions += 1;
+      eOut.visitors.add(last.visitor_id);
+      exitMap.set(last.path, eOut);
+    });
+    const totalSessions = sessAll.size;
+    const entryPages = [...entryMap.entries()]
+      .map(([path, s]) => {
+        const topSrc = [...s.sources.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "Direkt";
+        return {
+          path,
+          sessions: s.sessions,
+          visitors: s.visitors.size,
+          topSource: topSrc,
+          share: totalSessions ? s.sessions / totalSessions : 0,
+        };
+      })
+      .sort((a, b) => b.sessions - a.sessions)
+      .slice(0, 12);
+    const exitPages = [...exitMap.entries()]
+      .map(([path, s]) => {
+        const ps = pageStats.get(path);
+        const exitRate = ps && ps.views ? ps.exits / ps.views : 0;
+        return {
+          path,
+          sessions: s.sessions,
+          visitors: s.visitors.size,
+          exitRate,
+          share: totalSessions ? s.sessions / totalSessions : 0,
+        };
+      })
+      .sort((a, b) => b.sessions - a.sessions)
+      .slice(0, 12);
+
     // Sources
     const srcMap = new Map<string, { visitors: Set<string>; engaged: Set<string> }>();
     visitors.forEach((vr) => {
@@ -336,6 +383,8 @@ function AdminAnalytics() {
       avgSessionSec,
       pageViews: views.length,
       topPages: topPages.slice(0, 12),
+      entryPages,
+      exitPages,
       sources: sources.slice(0, 10),
       devices,
       clicks,
@@ -470,6 +519,72 @@ function AdminAnalytics() {
 
             <Section title="Enheter">
               <BarList rows={analysis.devices} />
+            </Section>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-4">
+            <Section
+              title="Var de kommer in"
+              subtitle="Första sidan i besöket (landningssida) + vanligaste källa"
+            >
+              <table className="w-full text-sm">
+                <thead className="text-xs text-muted-foreground">
+                  <tr className="border-b border-border">
+                    <th className="text-left px-4 py-2 font-medium">Sida</th>
+                    <th className="text-left px-2 py-2 font-medium">Främsta källa</th>
+                    <th className="text-right px-2 py-2 font-medium">Sess.</th>
+                    <th className="text-right px-4 py-2 font-medium">Andel</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {analysis.entryPages.map((p) => (
+                    <tr key={p.path} className="border-b border-border/50">
+                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">{p.path}</td>
+                      <td className="px-2 py-2 text-xs text-muted-foreground truncate max-w-[10rem]">{p.topSource}</td>
+                      <td className="px-2 py-2 text-right tabular-nums">{p.sessions}</td>
+                      <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
+                        {Math.round(p.share * 100)}%
+                      </td>
+                    </tr>
+                  ))}
+                  {analysis.entryPages.length === 0 && (
+                    <tr><td className="px-4 py-3 text-muted-foreground" colSpan={4}>Ingen data</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </Section>
+
+            <Section
+              title="Var de lämnar"
+              subtitle="Sista sidan i besöket — höga andelar = möjliga friktionspunkter"
+            >
+              <table className="w-full text-sm">
+                <thead className="text-xs text-muted-foreground">
+                  <tr className="border-b border-border">
+                    <th className="text-left px-4 py-2 font-medium">Sida</th>
+                    <th className="text-right px-2 py-2 font-medium">Sess.</th>
+                    <th className="text-right px-2 py-2 font-medium">Andel</th>
+                    <th className="text-right px-4 py-2 font-medium">Exit-rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {analysis.exitPages.map((p) => (
+                    <tr key={p.path} className="border-b border-border/50">
+                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">{p.path}</td>
+                      <td className="px-2 py-2 text-right tabular-nums">{p.sessions}</td>
+                      <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
+                        {Math.round(p.share * 100)}%
+                      </td>
+                      <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
+                        {Math.round(p.exitRate * 100)}%
+                      </td>
+                    </tr>
+                  ))}
+                  {analysis.exitPages.length === 0 && (
+                    <tr><td className="px-4 py-3 text-muted-foreground" colSpan={4}>Ingen data</td></tr>
+                  )}
+                </tbody>
+              </table>
             </Section>
           </div>
 
