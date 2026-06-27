@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListErrorLogs, adminClearErrorLogs } from "@/lib/error-logs.functions";
+import { adminListErrorLogs, adminClearErrorLogs, adminResolveErrorLog } from "@/lib/error-logs.functions";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useState } from "react";
-import { AlertTriangle, Trash2, ChevronDown, ChevronRight, User } from "lucide-react";
+import { AlertTriangle, Trash2, ChevronDown, ChevronRight, User, Check, RotateCcw, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin/errors")({
   component: AdminErrors,
