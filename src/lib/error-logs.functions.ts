@@ -75,7 +75,7 @@ export const adminListErrorLogs = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await supabaseAdmin
       .from("error_logs")
-      .select("id,ts,user_id,user_email,path,source,message,reason,stack,user_agent")
+      .select("id,ts,user_id,user_email,path,source,message,reason,stack,user_agent,resolved_at,resolved_by")
       .order("ts", { ascending: false })
       .limit(500);
     if (error) throw new Error(error.message);
@@ -91,6 +91,26 @@ export const adminClearErrorLogs = createServerFn({ method: "POST" })
       .from("error_logs")
       .delete()
       .gte("ts", "1900-01-01");
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const adminResolveErrorLog = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { id: string; resolved: boolean }) => ({
+    id: String(data.id),
+    resolved: Boolean(data.resolved),
+  }))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("error_logs")
+      .update({
+        resolved_at: data.resolved ? new Date().toISOString() : null,
+        resolved_by: data.resolved ? context.userId : null,
+      })
+      .eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
