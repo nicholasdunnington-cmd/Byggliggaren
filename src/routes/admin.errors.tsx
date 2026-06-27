@@ -52,65 +52,106 @@ function AdminErrors() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
+      <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Felloggar</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Alla felmeddelanden som användare och besökare har fått (senaste 500). Uppdateras automatiskt.
           </p>
+          {data?.length ? (
+            <p className="text-xs text-muted-foreground mt-2">
+              {unresolvedCount} öppna · {resolvedCount} åtgärdade
+            </p>
+          ) : null}
         </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            if (confirm("Rensa hela felloggen?")) clear.mutate();
-          }}
-          disabled={clear.isPending || !data?.length}
-        >
-          <Trash2 className="h-4 w-4 mr-1" /> Rensa
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => setShowResolved((s) => !s)}>
+            {showResolved ? "Dölj åtgärdade" : "Visa åtgärdade"}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              if (confirm("Rensa hela felloggen?")) clear.mutate();
+            }}
+            disabled={clear.isPending || !data?.length}
+          >
+            <Trash2 className="h-4 w-4 mr-1" /> Rensa
+          </Button>
+        </div>
       </div>
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Laddar…</p>
-      ) : !data?.length ? (
+      ) : !rows.length ? (
         <div className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground">
-          Inga fel loggade ännu.
+          {data?.length ? "Inga öppna fel – allt är åtgärdat 🎉" : "Inga fel loggade ännu."}
         </div>
       ) : (
         <div className="rounded-lg border border-border bg-card divide-y divide-border">
-          {data.map((row) => {
+          {rows.map((row) => {
             const isOpen = open[row.id];
+            const isResolved = !!row.resolved_at;
             return (
-              <div key={row.id} className="p-3">
-                <button
-                  className="w-full flex items-start gap-3 text-left"
-                  onClick={() => setOpen((o) => ({ ...o, [row.id]: !o[row.id] }))}
-                >
-                  <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                      <span>{fmtTs(row.ts)}</span>
-                      <span className="inline-flex items-center gap-1">
-                        <User className="h-3 w-3" />
-                        {row.user_email ?? (row.user_id ? row.user_id.slice(0, 8) : "Ej inloggad")}
-                      </span>
-                      {row.path && <span className="font-mono truncate">{row.path}</span>}
-                      {row.source && (
-                        <span className="px-1.5 py-0.5 rounded bg-surface border border-border">{row.source}</span>
+              <div key={row.id} className={`p-3 ${isResolved ? "opacity-60" : ""}`}>
+                <div className="flex items-start gap-3">
+                  <button
+                    className="flex-1 flex items-start gap-3 text-left min-w-0"
+                    onClick={() => setOpen((o) => ({ ...o, [row.id]: !o[row.id] }))}
+                  >
+                    {isResolved ? (
+                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                    ) : (
+                      <AlertTriangle className="h-4 w-4 text-destructive shrink-0 mt-0.5" />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                        <span>{fmtTs(row.ts)}</span>
+                        <span className="inline-flex items-center gap-1">
+                          <User className="h-3 w-3" />
+                          {row.user_email ?? (row.user_id ? row.user_id.slice(0, 8) : "Ej inloggad")}
+                        </span>
+                        {row.path && <span className="font-mono truncate">{row.path}</span>}
+                        {row.source && (
+                          <span className="px-1.5 py-0.5 rounded bg-surface border border-border">{row.source}</span>
+                        )}
+                        {isResolved && (
+                          <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            Åtgärdad {fmtTs(row.resolved_at!)}
+                          </span>
+                        )}
+                      </div>
+                      <p className={`text-sm font-medium mt-1 break-words ${isResolved ? "line-through text-muted-foreground" : "text-foreground"}`}>
+                        {row.message}
+                      </p>
+                      {row.reason && !isOpen && (
+                        <p className="text-xs text-muted-foreground mt-0.5 truncate">{row.reason}</p>
                       )}
                     </div>
-                    <p className="text-sm font-medium text-foreground mt-1 break-words">{row.message}</p>
-                    {row.reason && !isOpen && (
-                      <p className="text-xs text-muted-foreground mt-0.5 truncate">{row.reason}</p>
+                    {isOpen ? (
+                      <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
+                    ) : (
+                      <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
                     )}
-                  </div>
-                  {isOpen ? (
-                    <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
-                  )}
-                </button>
+                  </button>
+                  <Button
+                    variant={isResolved ? "ghost" : "outline"}
+                    size="sm"
+                    disabled={resolve.isPending}
+                    onClick={() => resolve.mutate({ id: row.id, resolved: !isResolved })}
+                    title={isResolved ? "Återöppna" : "Markera som åtgärdad"}
+                  >
+                    {isResolved ? (
+                      <>
+                        <RotateCcw className="h-3.5 w-3.5 mr-1" /> Återöppna
+                      </>
+                    ) : (
+                      <>
+                        <Check className="h-3.5 w-3.5 mr-1" /> Åtgärdad
+                      </>
+                    )}
+                  </Button>
+                </div>
                 {isOpen && (
                   <div className="mt-2 ml-7 space-y-2 text-xs">
                     {row.reason && (
