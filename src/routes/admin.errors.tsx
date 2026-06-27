@@ -18,6 +18,7 @@ function fmtTs(s: string) {
 function AdminErrors() {
   const listFn = useServerFn(adminListErrorLogs);
   const clearFn = useServerFn(adminClearErrorLogs);
+  const resolveFn = useServerFn(adminResolveErrorLog);
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "error-logs"],
@@ -25,6 +26,7 @@ function AdminErrors() {
     refetchInterval: 30_000,
   });
   const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [showResolved, setShowResolved] = useState(false);
 
   const clear = useMutation({
     mutationFn: () => clearFn(),
@@ -34,6 +36,19 @@ function AdminErrors() {
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  const resolve = useMutation({
+    mutationFn: (v: { id: string; resolved: boolean }) => resolveFn({ data: v }),
+    onSuccess: (_d, v) => {
+      toast.success(v.resolved ? "Markerad som åtgärdad" : "Återöppnad");
+      qc.invalidateQueries({ queryKey: ["admin", "error-logs"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const rows = (data ?? []).filter((r) => showResolved || !r.resolved_at);
+  const unresolvedCount = (data ?? []).filter((r) => !r.resolved_at).length;
+  const resolvedCount = (data ?? []).length - unresolvedCount;
 
   return (
     <div className="space-y-6">
