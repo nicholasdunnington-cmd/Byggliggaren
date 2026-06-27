@@ -1,0 +1,1 @@
+ALTER TABLE public.error_logs ADD COLUMN IF NOT EXISTS resolved_at timestamptz, ADD COLUMN IF NOT EXISTS resolved_by uuid REFERENCES auth.users(id);

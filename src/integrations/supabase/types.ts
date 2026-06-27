@@ -288,6 +288,8 @@ export type Database = {
           message: string
           path: string | null
           reason: string | null
+          resolved_at: string | null
+          resolved_by: string | null
           source: string | null
           stack: string | null
           ts: string
@@ -300,6 +302,8 @@ export type Database = {
           message: string
           path?: string | null
           reason?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
           source?: string | null
           stack?: string | null
           ts?: string
@@ -312,6 +316,8 @@ export type Database = {
           message?: string
           path?: string | null
           reason?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
           source?: string | null
           stack?: string | null
           ts?: string
