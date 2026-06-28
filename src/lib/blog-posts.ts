@@ -1,3 +1,5 @@
+import ogElektroniskSemester from "@/assets/og-blog-elektronisk-personalliggare-semester.jpg";
+
 export type BlogPost = {
   slug: string;
   title: string;
@@ -5,6 +7,8 @@ export type BlogPost = {
   updatedAt?: string; // ISO yyyy-mm-dd
   excerpt: string;
   keywords?: string[];
+  /** Absolute or site-relative URL to a 1200x630 share image. */
+  ogImage?: string;
   content: { type: "p" | "h2"; text: string }[];
   faq?: { q: string; a: string }[];
 };
@@ -15,6 +19,7 @@ export const BLOG_POSTS: BlogPost[] = [
     title: "Elektronisk personalliggare efter semestern – kom igång på 10 minuter",
     date: "2026-06-28",
     updatedAt: "2026-06-28",
+    ogImage: ogElektroniskSemester,
     excerpt:
       "Semestern är här och byggarbetsplatserna ligger stilla. Så sätter du igång en elektronisk personalliggare snabbt och smidigt när entreprenaderna startar igen – utan krångel, bindningstid eller ID06.",
     keywords: [
