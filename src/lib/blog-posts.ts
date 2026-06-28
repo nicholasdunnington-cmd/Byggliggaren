@@ -11,6 +11,100 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "elektronisk-personalliggare-efter-semestern-2026",
+    title: "Elektronisk personalliggare efter semestern – kom igång på 10 minuter",
+    date: "2026-06-28",
+    updatedAt: "2026-06-28",
+    excerpt:
+      "Semestern är här och byggarbetsplatserna ligger stilla. Så sätter du igång en elektronisk personalliggare snabbt och smidigt när entreprenaderna startar igen – utan krångel, bindningstid eller ID06.",
+    keywords: [
+      "elektronisk personalliggare",
+      "starta personalliggare",
+      "personalliggare efter semester",
+      "komma igång personalliggare",
+      "digital personalliggare bygg",
+      "personalliggare app",
+      "personalliggare utan id06",
+      "personalliggare enkelt",
+      "elektronisk personalliggare bygg",
+      "Skatteverket personalliggare",
+    ],
+    content: [
+      {
+        type: "p",
+        text: "Sommaren är semestertid för många byggföretag. Entreprenader står stilla, personalen är ledig och skrivbordslådan fylls av allt som ska göras när verksamheten drar igång igen. Ett av de enklaste – och mest lukrativa – besluten du kan fatta inför hösten är att byta till en [elektronisk personalliggare för bygg- och anläggningsbranschen](/personalliggare-bygg). Det tar tio minuter att komma igång, kostar 249 kr per projekt och månad, och ger dig full koll på alla Skatteverkets krav.",
+      },
+      { type: "h2", text: "Varför just nu är rätt tidpunkt att starta" },
+      {
+        type: "p",
+        text: "När projekten startar om efter semestern ska ny personal in, nya underentreprenörer kopplas på och byggarbetsplatsen ska vara redo för Skatteverkets kontroll. Att då stå med en tom pappersliggare eller ett gammalt system som krånglar är ingen bra start. Med en elektronisk personalliggare slipper du både papperskaos och manuella listor – allt finns i molnet och personalen checkar in med mobilen.",
+      },
+      { type: "h2", text: "Steg 1: Skapa projektet på några minuter" },
+      {
+        type: "p",
+        text: "I Byggliggaren skapar du ett nytt projekt genom att ange projektnamn, adress och byggherre. Systemet är förinställt för att följa [lagkrav för personalliggare](/krav), så du behöver inte konfigurera något själv. Du kan också lägga till flera arbetsgivare, vilket är viktigt om både egna anställda och underentreprenörer arbetar på samma plats.",
+      },
+      { type: "h2", text: "Steg 2: Lägg in personal och arbetsgivare" },
+      {
+        type: "p",
+        text: "Varje person som arbetar på platsen behöver registreras med namn och personnummer eller samordningsnummer samt vilken arbetsgivare hen tillhör. Det är exakt samma uppgifter som Skatteverket begär vid en kontroll. När personerna är inlagda kan de checka in och ut direkt via QR-kod, utan att du behöver dela ut kort eller brickor.",
+      },
+      { type: "h2", text: "Steg 3: Skriv ut QR-koden och sätt upp den på arbetsplatsen" },
+      {
+        type: "p",
+        text: "När projektet är klart genererar du en QR-kod som du skriver ut och sätter upp vid entrén eller i boden. Personalen checkar in och ut med sin mobil på några sekunder. Ingen app-installation krävs, och inget ID06-kort behövs. Det betyder att du kan komma igång redan samma dag som entreprenaden startar igen.",
+      },
+      { type: "h2", text: "Steg 4: Visa liggaren direkt vid Skatteverkets kontroll" },
+      {
+        type: "p",
+        text: "Skatteverket ska kunna se personalliggaren omedelbart vid ett besök. Med Byggliggaren loggar du in på mobilen eller surfplattan och visar realtidsstatus för vilka som är på plats, när de checkade in och vilken arbetsgivare de tillhör. Uppgifterna kan också exporteras till Skatteverkets XML-format om du behöver skicka in en fil.",
+      },
+      { type: "h2", text: "Steg 5: Arkivera säkert i två år" },
+      {
+        type: "p",
+        text: "Enligt Skatteverkets regler ska personalliggaren sparas i minst två år efter projektets slut. I en elektronisk personalliggare ligger allt sparade och sökbart – du behöver inte lägga pärmar på vinden eller oroa dig för att papper försvinner. Även när projektet är avslutat och inaktiverat finns historiken kvar.",
+      },
+      { type: "h2", text: "Vanliga fallgropar efter semestern" },
+      {
+        type: "p",
+        text: "Många byggföretag väntar för länge med att starta personalliggaren och drabbas av oanmäld kontroll. Andra förlitar sig på Excel eller papperslistor som inte räknas som en giltig elektronisk personalliggare. Ett tredje misstag är att glömma bort underentreprenörer och inhyrda hantverkare. Alla som bedriver byggverksamhet på platsen ska finnas med, oavsett anställningsform.",
+      },
+      { type: "h2", text: "Så mycket kostar det att vänta" },
+      {
+        type: "p",
+        text: "En personalliggare som saknas eller är ofullständig kan ge en kontrollavgift på 14 800 kronor 2026, plus 1 184 kronor per oregistrerad person. Det är betydligt dyrare än ett helt års användning av en digital lösning. Genom att starta nu, innan projekten drar igång på allvar, slipper du både stress och onödiga kostnader.",
+      },
+      { type: "h2", text: "Starta innan entreprenaderna drar igång på allvar" },
+      {
+        type: "p",
+        text: "Semestern är perfekt tid att förbereda hösten. Skapa dina projekt, lägg in personalen och skriv ut QR-koderna redan nu. När den första arbetaren är tillbaka på bygget är allt klart. Vill du veta mer om vad en [personalliggare för bygg- och anläggningsbranschen](/personalliggare-bygg) kan göra för just ditt företag? Jämför vår tjänst på [jämför-sidan](/jamfor) eller testa om du behöver personalliggare via [vår guide](/behover-jag-personalliggare).",
+      },
+    ],
+    faq: [
+      {
+        q: "Hur snabbt kan jag komma igång med en elektronisk personalliggare?",
+        a: "Med Byggliggaren tar det cirka 10 minuter att skapa ett projekt, lägga in personal och skriva ut QR-koden. Därefter kan personalen checka in direkt med mobilen.",
+      },
+      {
+        q: "Krävs ID06 för elektronisk personalliggare?",
+        a: "Nej. Skatteverkets krav är att personalliggaren ska innehålla personnummer/samordningsnummer, in- och utcheckningstider och arbetsgivare. ID06 är inte ett lagkrav, och Byggliggaren fungerar utan det.",
+      },
+      {
+        q: "Vad kostar en elektronisk personalliggare?",
+        a: "Byggliggaren kostar 249 kr per projekt och månad. Inga startavgifter, inga bindningstider och ingen extra kostnad per användare.",
+      },
+      {
+        q: "Kan jag starta personalliggaren mitt under ett projekt?",
+        a: "Ja. Det är bäst att starta från första arbetsdagen, men du kan börja använda en elektronisk personalliggare när som helst under projektets gång. Det viktiga är att den är igång innan Skatteverket kommer på kontroll.",
+      },
+      {
+        q: "Hur länge ska en elektronisk personalliggare sparas?",
+        a: "Skatteverket kräver att personalliggaren sparas i minst två år efter projektets slut. Byggliggaren arkiverar data automatiskt även för inaktiva projekt.",
+      },
+    ],
+  },
+
+  {
     slug: "darfor-vaxer-byggliggaren-snabbast-personalliggare-2026",
     title: "Därför är Byggliggaren den snabbast växande personalliggaren 2026",
     date: "2026-06-22",
