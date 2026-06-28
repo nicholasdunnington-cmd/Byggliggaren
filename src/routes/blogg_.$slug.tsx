@@ -45,6 +45,11 @@ export const Route = createFileRoute("/blogg_/$slug")({
     const post = loaderData?.post;
     if (!post) return {};
     const url = `https://byggliggaren.com/blogg/${post.slug}`;
+    const ogImage = post.ogImage
+      ? post.ogImage.startsWith("http")
+        ? post.ogImage
+        : `https://byggliggaren.com${post.ogImage}`
+      : undefined;
     return {
       meta: [
         { title: `${post.title} | Byggliggaren` },
@@ -56,6 +61,19 @@ export const Route = createFileRoute("/blogg_/$slug")({
         { property: "og:description", content: post.excerpt },
         { property: "og:type", content: "article" },
         { property: "og:url", content: url },
+        { property: "og:site_name", content: "Byggliggaren" },
+        ...(ogImage
+          ? [
+              { property: "og:image", content: ogImage },
+              { property: "og:image:width", content: "1200" },
+              { property: "og:image:height", content: "630" },
+              { property: "og:image:alt", content: post.title },
+            ]
+          : []),
+        { name: "twitter:card", content: ogImage ? "summary_large_image" : "summary" },
+        { name: "twitter:title", content: post.title },
+        { name: "twitter:description", content: post.excerpt },
+        ...(ogImage ? [{ name: "twitter:image", content: ogImage }] : []),
         { property: "article:published_time", content: post.date },
         ...(post.updatedAt
           ? [{ property: "article:modified_time", content: post.updatedAt }]
@@ -73,6 +91,7 @@ export const Route = createFileRoute("/blogg_/$slug")({
             description: post.excerpt,
             datePublished: post.date,
             dateModified: post.updatedAt ?? post.date,
+            ...(ogImage ? { image: [ogImage] } : {}),
             author: { "@type": "Organization", name: "Byggliggaren" },
             publisher: { "@type": "Organization", name: "Byggliggaren", url: "https://byggliggaren.com" },
             mainEntityOfPage: url,
@@ -97,6 +116,7 @@ export const Route = createFileRoute("/blogg_/$slug")({
       ],
     };
   },
+
 
   component: BlogPostPage,
   notFoundComponent: () => (
