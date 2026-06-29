@@ -64,35 +64,35 @@ function LoginPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
 
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md border border-border rounded-xl bg-card p-6 md:p-8">
-          <div className="text-center mb-4">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">Logga in</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Elektronisk personalliggare för byggprojekt.
-            </p>
-            <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
-              <li className="flex items-center justify-center gap-2">
-                <Check className="h-4 w-4 text-success shrink-0" />
-                <span>Möter Skatteverkets krav</span>
-              </li>
-              <li className="flex items-center justify-center gap-2">
-                <Check className="h-4 w-4 text-success shrink-0" />
-                <span>Inget ID06 behövs</span>
-              </li>
-              <li className="flex items-center justify-center gap-2">
-                <Check className="h-4 w-4 text-success shrink-0" />
-                <span>249 kr/månad per projekt</span>
-              </li>
-              <li className="flex items-center justify-center gap-2">
-                <Check className="h-4 w-4 text-success shrink-0" />
-                <span>Säg upp när du vill</span>
-              </li>
-            </ul>
-          </div>
+      <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-6 md:py-8">
+        <div className="text-center">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">Logga in</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Elektronisk personalliggare för byggprojekt.
+          </p>
+          <ul className="mt-3 mx-auto max-w-fit flex flex-col items-start gap-1.5 text-sm text-muted-foreground">
+            <li className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-success shrink-0" />
+              <span>Möter Skatteverkets krav</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-success shrink-0" />
+              <span>Inget ID06 behövs</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-success shrink-0" />
+              <span>249 kr/månad per projekt</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-success shrink-0" />
+              <span>Säg upp när du vill</span>
+            </li>
+          </ul>
+        </div>
 
+        <div className="mt-6 max-w-md mx-auto">
           {sent ? (
-            <div className="rounded-lg border border-border bg-muted p-4">
+            <div className="rounded-lg border border-border bg-muted/50 p-4">
               <div className="flex items-start gap-3">
                 <Mail className="h-5 w-5 text-primary mt-0.5" />
                 <div>
@@ -123,7 +123,7 @@ function LoginPage() {
 
               <div className="relative">
                 <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-                <div className="relative flex justify-center"><span className="bg-card px-3 text-[11px] uppercase tracking-widest text-muted-foreground">eller</span></div>
+                <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">eller</span></div>
               </div>
 
               <form onSubmit={onMagicLink} className="space-y-2">
