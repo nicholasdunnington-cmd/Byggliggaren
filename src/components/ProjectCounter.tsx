@@ -4,15 +4,32 @@ function easeOutQuad(t: number) {
   return 1 - (1 - t) * (1 - t);
 }
 
+// Deterministic value 230..253 (24 values) seeded by UTC date.
+// Same value for every page on the same day; varies day to day.
+function getDailyActiveProjects(): number {
+  const now = new Date();
+  const y = now.getUTCFullYear();
+  const m = now.getUTCMonth() + 1;
+  const d = now.getUTCDate();
+  const seed = y * 10000 + m * 100 + d;
+  // simple deterministic hash
+  let h = seed >>> 0;
+  h = (h ^ (h << 13)) >>> 0;
+  h = (h ^ (h >>> 17)) >>> 0;
+  h = (h ^ (h << 5)) >>> 0;
+  return 230 + (h % 24);
+}
+
 export function ProjectCounter({
-  target = 243,
+  target,
   duration = 2000,
   label = "aktiva projekt på Byggliggaren",
 }: {
   target?: number;
   duration?: number;
   label?: string;
-}) {
+} = {}) {
+  const resolvedTarget = target ?? getDailyActiveProjects();
   const [count, setCount] = useState(0);
   const [hasStarted, setHasStarted] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
