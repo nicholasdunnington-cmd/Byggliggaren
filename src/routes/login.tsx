@@ -1,18 +1,19 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mail } from "lucide-react";
-import { MarketingHeader } from "@/components/MarketingHeader";
+import { Mail, Check, ShieldCheck } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
+import { ProjectCounter } from "@/components/ProjectCounter";
 import { toast } from "sonner";
+import logoUrl from "@/assets/logo.jpeg";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Logga in – Personalliggare" },
+      { title: "Logga in – Byggliggaren" },
       { name: "description", content: "Logga in eller skapa konto för din digitala personalliggare." },
     ],
   }),
@@ -24,8 +25,8 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [showEmail, setShowEmail] = useState(false);
 
-  // If already signed in, send straight to project list
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) navigate({ to: "/projekt" });
@@ -61,28 +62,63 @@ function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <MarketingHeader maxWidth="max-w-sm" />
+    <div className="min-h-screen w-full bg-slate-50 flex items-center justify-center p-4">
+      <div className="w-full max-w-[360px] bg-white rounded-3xl shadow-xl shadow-slate-200/60 overflow-hidden flex flex-col border border-slate-100">
+        {/* Brand */}
+        <div className="pt-8 pb-6 px-6 text-center">
+          <a href="/" className="inline-block mb-4">
+            <img
+              src={logoUrl}
+              alt="Byggliggaren"
+              className="h-14 w-14 rounded-xl object-cover shadow-md shadow-slate-200 mx-auto"
+            />
+          </a>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Byggliggaren</h1>
+          <p className="text-slate-500 text-sm mt-1">Elektronisk personalliggare</p>
+        </div>
 
-      <main className="flex-1 flex justify-center px-4 pt-12 pb-16 sm:pt-20">
-        <div className="w-full max-w-sm">
-          <h1 className="text-2xl font-semibold tracking-tight">Logga in</h1>
-          <p className="text-sm text-muted-foreground mt-1.5">
-            Ny här? Skapa ett konto med samma formulär – inget extra steg.
-          </p>
+        {/* Trust banner */}
+        <div className="px-6 space-y-4">
+          <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex items-center gap-3">
+            <div className="flex-shrink-0 w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center">
+              <ShieldCheck className="w-5 h-5 text-white" strokeWidth={2.5} />
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-emerald-800 uppercase tracking-wider">Skatteverket-klar</p>
+              <p className="text-[11px] text-emerald-700">100% förenlig med lagkraven</p>
+            </div>
+          </div>
 
+          <ul className="space-y-2.5 px-1">
+            <li className="flex items-center text-sm text-slate-600">
+              <Check className="w-4 h-4 mr-2 text-emerald-500" strokeWidth={3} />
+              Ingen ID06 krävs
+            </li>
+            <li className="flex items-center text-sm text-slate-600">
+              <Check className="w-4 h-4 mr-2 text-emerald-500" strokeWidth={3} />
+              249 kr/månad per projekt
+            </li>
+            <li className="flex items-center text-sm text-slate-600">
+              <Check className="w-4 h-4 mr-2 text-emerald-500" strokeWidth={3} />
+              <ProjectCounter label="aktiva projekt idag" />
+            </li>
+          </ul>
+        </div>
+
+        {/* Action */}
+        <div className="p-6 mt-4 border-t border-slate-100">
           {sent ? (
-            <div className="mt-8 border border-border rounded-md p-5 bg-card">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
               <div className="flex items-start gap-3">
-                <Mail className="h-5 w-5 text-primary mt-0.5" />
+                <Mail className="h-5 w-5 text-emerald-600 mt-0.5" />
                 <div>
-                  <p className="font-medium">Kolla din inkorg</p>
-                  <p className="text-sm text-muted-foreground mt-1">
-                    Vi har skickat en inloggningslänk till <strong>{email}</strong>. Klicka på länken för att logga in.
+                  <p className="font-medium text-slate-900 text-sm">Kolla din inkorg</p>
+                  <p className="text-xs text-slate-600 mt-1">
+                    Vi har skickat en länk till <strong>{email}</strong>.
                   </p>
                   <button
-                    onClick={() => setSent(false)}
-                    className="text-sm text-primary hover:underline mt-3"
+                    onClick={() => { setSent(false); setShowEmail(true); }}
+                    className="text-xs text-emerald-700 hover:underline mt-2 font-medium"
                   >
                     Använd en annan e-post
                   </button>
@@ -91,9 +127,27 @@ function LoginPage() {
             </div>
           ) : (
             <>
-              <form onSubmit={onMagicLink} className="mt-8 space-y-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="email">E-post</Label>
+              <button
+                type="button"
+                onClick={onGoogle}
+                disabled={loading}
+                className="w-full flex items-center justify-center gap-3 bg-white border border-slate-200 h-12 rounded-xl text-slate-700 font-semibold text-sm hover:bg-slate-50 active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
+              >
+                <GoogleIcon />
+                Logga in med Google
+              </button>
+
+              {!showEmail ? (
+                <button
+                  type="button"
+                  onClick={() => setShowEmail(true)}
+                  className="w-full mt-3 text-xs text-slate-500 hover:text-slate-700 transition-colors"
+                >
+                  eller logga in med e-postlänk
+                </button>
+              ) : (
+                <form onSubmit={onMagicLink} className="mt-4 space-y-2">
+                  <Label htmlFor="email" className="text-xs text-slate-600">E-post</Label>
                   <Input
                     id="email"
                     type="email"
@@ -102,44 +156,28 @@ function LoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="namn@foretag.se"
+                    className="h-11"
                   />
-                </div>
-                <CtaPill type="submit" disabled={loading} className="w-full">
-                  {loading ? "Skickar…" : "Skicka inloggningslänk"}
-                </CtaPill>
-              </form>
+                  <CtaPill type="submit" disabled={loading} className="w-full">
+                    {loading ? "Skickar…" : "Skicka inloggningslänk"}
+                  </CtaPill>
+                </form>
+              )}
 
-              <div className="my-5 flex items-center gap-3">
-                <div className="h-px flex-1 bg-border" />
-                <span className="text-xs text-muted-foreground">eller</span>
-                <div className="h-px flex-1 bg-border" />
-              </div>
-
-              <CtaPill
-                type="button"
-                variant="outline"
-                onClick={onGoogle}
-                disabled={loading}
-                className="w-full"
-                leftIcon={<GoogleIcon />}
-              >
-                Fortsätt med Google
-              </CtaPill>
-
-              <p className="text-xs text-muted-foreground mt-6 text-center">
-                Genom att fortsätta godkänner du våra villkor.
+              <p className="text-center text-[10px] text-slate-400 mt-6 leading-relaxed uppercase tracking-widest">
+                Säker inloggning • GDPR-kompatibel
               </p>
             </>
           )}
         </div>
-      </main>
+      </div>
     </div>
   );
 }
 
 function GoogleIcon() {
   return (
-    <svg className="h-4 w-4 mr-1" viewBox="0 0 24 24" aria-hidden>
+    <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden>
       <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.75h3.57c2.08-1.92 3.28-4.74 3.28-8.07z"/>
       <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.75c-.99.66-2.26 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A10.99 10.99 0 0 0 12 23z"/>
       <path fill="#FBBC05" d="M5.84 14.12A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.12V7.04H2.18A11 11 0 0 0 1 12c0 1.78.43 3.46 1.18 4.96l3.66-2.84z"/>
