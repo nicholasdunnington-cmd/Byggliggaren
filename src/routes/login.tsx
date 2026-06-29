@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Mail, Check } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { toast } from "sonner";
