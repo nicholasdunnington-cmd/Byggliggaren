@@ -7,8 +7,10 @@ import { Label } from "@/components/ui/label";
 import { Mail, Check, ShieldCheck } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { MarketingHeader } from "@/components/MarketingHeader";
 import { toast } from "sonner";
 import logoUrl from "@/assets/logo.jpeg";
+
 
 export const Route = createFileRoute("/login")({
   head: () => ({
