@@ -61,17 +61,17 @@ export function ProjectCounter({
       if (start === null) start = timestamp;
       const progress = Math.min((timestamp - start) / duration, 1);
       const eased = easeOutQuad(progress);
-      setCount(Math.floor(eased * target));
+      setCount(Math.floor(eased * resolvedTarget));
       if (progress < 1) {
         raf = requestAnimationFrame(step);
       } else {
-        setCount(target);
+        setCount(resolvedTarget);
       }
     };
 
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [hasStarted, target, duration]);
+  }, [hasStarted, resolvedTarget, duration]);
 
   return (
     <div
