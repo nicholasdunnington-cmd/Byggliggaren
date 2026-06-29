@@ -3,6 +3,8 @@ import { Check, X } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
+import { ProjectCounter } from "@/components/ProjectCounter";
+
 
 export const Route = createFileRoute("/jamfor")({
   head: () => ({

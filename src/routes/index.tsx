@@ -3,6 +3,7 @@ import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle } from "lucide-re
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
+import { ProjectCounter } from "@/components/ProjectCounter";
 import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
 
 export const Route = createFileRoute("/")({
