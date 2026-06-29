@@ -3,6 +3,7 @@ import { ShieldCheck, Check, Zap, Wallet, ArrowRight } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
+import { ProjectCounter } from "@/components/ProjectCounter";
 
 export const Route = createFileRoute("/digital-personalliggare")({
   head: () => ({
@@ -108,6 +109,9 @@ function DigitalPersonalliggarePage() {
             <Link to="/krav" className="text-sm font-medium text-primary hover:underline">
               Se Skatteverkets krav →
             </Link>
+          </div>
+          <div className="mt-4">
+            <ProjectCounter />
           </div>
 
           <section className="mt-10 grid sm:grid-cols-3 gap-4">

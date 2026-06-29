@@ -3,6 +3,7 @@ import { ShieldCheck, Check } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
+import { ProjectCounter } from "@/components/ProjectCounter";
 
 export const Route = createFileRoute("/personalliggare")({
   head: () => ({
@@ -85,6 +86,9 @@ function PersonalliggarePage() {
             <Link to="/krav" className="text-sm font-medium text-primary hover:underline">
               Se Skatteverkets krav →
             </Link>
+          </div>
+          <div className="mt-4">
+            <ProjectCounter />
           </div>
 
           <h2 className="text-2xl font-semibold mt-12">Vad är en personalliggare?</h2>

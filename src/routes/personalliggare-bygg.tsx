@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ShieldCheck, Check, BookOpen } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
+import { ProjectCounter } from "@/components/ProjectCounter";
 
 export const Route = createFileRoute("/personalliggare-bygg")({
   head: () => ({
@@ -103,6 +104,9 @@ function PersonalliggareByggPage() {
             <Link to="/krav" className="text-sm font-medium text-primary hover:underline">
               Skatteverkets krav →
             </Link>
+          </div>
+          <div className="mt-4">
+            <ProjectCounter />
           </div>
 
           <h2 className="text-2xl font-semibold mt-12">Krav på personalliggare i byggbranschen</h2>
