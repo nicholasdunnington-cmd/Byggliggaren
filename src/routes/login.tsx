@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Mail, Check } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { toast } from "sonner";
@@ -168,29 +169,3 @@ function GoogleIcon() {
   );
 }
 
-const CITIES = [
-  "Stockholm", "Göteborg", "Malmö", "Uppsala", "Västerås", "Örebro", "Linköping", "Helsingborg",
-  "Jönköping", "Norrköping", "Lund", "Umeå", "Gävle", "Borås", "Södertälje", "Eskilstuna",
-  "Halmstad", "Växjö", "Karlstad", "Sundsvall", "Östersund", "Trollhättan", "Luleå", "Kristianstad",
-  "Kalmar", "Skövde", "Nyköping", "Uddevalla", "Falun", "Varberg",
-];
-
-function SwedishCityTicker() {
-  const [index, setIndex] = useState(0);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setIndex((i) => (i + 1) % CITIES.length);
-    }, 1500);
-    return () => clearInterval(id);
-  }, []);
-
-  return (
-    <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-      <span>Aktiva projekt i</span>
-      <span key={index} className="font-medium text-primary animate-pulse">
-        {CITIES[index]}
-      </span>
-    </div>
-  );
-}
