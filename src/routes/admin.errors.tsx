@@ -164,23 +164,39 @@ function AdminErrors() {
                       <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
                     )}
                   </button>
-                  <Button
-                    variant={isResolved ? "ghost" : "outline"}
-                    size="sm"
-                    disabled={resolve.isPending}
-                    onClick={() => resolve.mutate({ id: row.id, resolved: !isResolved })}
-                    title={isResolved ? "Återöppna" : "Markera som åtgärdad"}
-                  >
-                    {isResolved ? (
-                      <>
-                        <RotateCcw className="h-3.5 w-3.5 mr-1" /> Återöppna
-                      </>
-                    ) : (
-                      <>
-                        <Check className="h-3.5 w-3.5 mr-1" /> Åtgärdad
-                      </>
-                    )}
-                  </Button>
+                  <div className="flex flex-col gap-1.5 shrink-0">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      asChild
+                      title="Öppna i Lovable för att åtgärda"
+                    >
+                      <a
+                        href={lovableFixUrl(row)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <Wand2 className="h-3.5 w-3.5 mr-1" /> Åtgärda i Lovable
+                      </a>
+                    </Button>
+                    <Button
+                      variant={isResolved ? "ghost" : "outline"}
+                      size="sm"
+                      disabled={resolve.isPending}
+                      onClick={() => resolve.mutate({ id: row.id, resolved: !isResolved })}
+                      title={isResolved ? "Återöppna" : "Markera som åtgärdad"}
+                    >
+                      {isResolved ? (
+                        <>
+                          <RotateCcw className="h-3.5 w-3.5 mr-1" /> Återöppna
+                        </>
+                      ) : (
+                        <>
+                          <Check className="h-3.5 w-3.5 mr-1" /> Åtgärdad
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
                 {isOpen && (
                   <div className="mt-2 ml-7 space-y-2 text-xs">
