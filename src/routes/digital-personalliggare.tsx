@@ -109,6 +109,9 @@ function DigitalPersonalliggarePage() {
               Se Skatteverkets krav →
             </Link>
           </div>
+          <div className="mt-4">
+            <ProjectCounter />
+          </div>
 
           <section className="mt-10 grid sm:grid-cols-3 gap-4">
             <Card icon={<Zap className="h-5 w-5" />} title="Igång på fem minuter">
