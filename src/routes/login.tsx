@@ -71,7 +71,7 @@ function LoginPage() {
           <p className="text-sm text-muted-foreground mt-1">
             Elektronisk personalliggare för byggprojekt.
           </p>
-          <ul className="mt-3 mx-auto max-w-fit flex flex-col items-start gap-1.5 text-sm text-muted-foreground">
+          <ul className="mt-5 mx-auto max-w-fit flex flex-col items-start gap-1.5 text-sm text-muted-foreground">
             <li className="flex items-center gap-2">
               <Check className="h-4 w-4 text-success shrink-0" />
               <span>Möter Skatteverkets krav</span>
@@ -89,6 +89,10 @@ function LoginPage() {
               <span>Säg upp när du vill</span>
             </li>
           </ul>
+          <div className="mt-5 flex flex-col items-center gap-1">
+            <ProjectCounter label="pågående projekt på Byggliggaren" />
+            <SwedishCityTicker />
+          </div>
         </div>
 
         <div className="mt-6 max-w-md mx-auto">
