@@ -244,6 +244,9 @@ function BehoverJagPersonalliggarePage() {
                 <RotateCcw className="h-4 w-4" /> Gör om testet
               </Button>
             </div>
+            <div className="mt-3">
+              <ProjectCounter />
+            </div>
 
             <p className="mt-6 text-xs text-muted-foreground border-t border-border pt-4">
               Bedömningen är vägledande och baserad på dina svar. För att vara helt säker på vad som

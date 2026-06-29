@@ -217,6 +217,9 @@ function KravPage() {
             Testa om jag behöver en personalliggare?
           </Link>
         </div>
+        <div className="mt-3">
+          <ProjectCounter />
+        </div>
       </main>
       <MarketingFooter />
     </div>
