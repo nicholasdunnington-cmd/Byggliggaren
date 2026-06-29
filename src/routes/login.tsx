@@ -7,8 +7,10 @@ import { Label } from "@/components/ui/label";
 import { Mail, Check, ShieldCheck } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { MarketingHeader } from "@/components/MarketingHeader";
 import { toast } from "sonner";
 import logoUrl from "@/assets/logo.jpeg";
+
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -25,7 +27,7 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [showEmail, setShowEmail] = useState(false);
+
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -62,91 +64,89 @@ function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-slate-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-[360px] bg-white rounded-3xl shadow-xl shadow-slate-200/60 overflow-hidden flex flex-col border border-slate-100">
-        {/* Brand */}
-        <div className="pt-8 pb-6 px-6 text-center">
-          <a href="/" className="inline-block mb-4">
-            <img
-              src={logoUrl}
-              alt="Byggliggaren"
-              className="h-14 w-14 rounded-xl object-cover shadow-md shadow-slate-200 mx-auto"
-            />
-          </a>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Byggliggaren</h1>
-          <p className="text-slate-500 text-sm mt-1">Elektronisk personalliggare</p>
-        </div>
-
-        {/* Trust banner */}
-        <div className="px-6 space-y-4">
-          <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex items-center gap-3">
-            <div className="flex-shrink-0 w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5 text-white" strokeWidth={2.5} />
-            </div>
-            <div>
-              <p className="text-xs font-semibold text-emerald-800 uppercase tracking-wider">Skatteverket-klar</p>
-              <p className="text-[11px] text-emerald-700">100% förenlig med lagkraven</p>
-            </div>
+    <div className="min-h-screen w-full bg-slate-50 flex flex-col">
+      <MarketingHeader />
+      <div className="flex-1 flex items-center justify-center p-4">
+        <div className="w-full max-w-[380px] bg-white rounded-3xl shadow-xl shadow-slate-200/60 overflow-hidden flex flex-col border border-slate-100">
+          {/* Brand */}
+          <div className="pt-8 pb-6 px-6 text-center">
+            <a href="/" className="inline-block mb-4">
+              <img
+                src={logoUrl}
+                alt="Byggliggaren"
+                className="h-14 w-14 rounded-xl object-cover shadow-md shadow-slate-200 mx-auto"
+              />
+            </a>
+            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Logga in</h1>
+            <p className="text-slate-500 text-sm mt-1">Elektronisk personalliggare</p>
           </div>
 
-          <ul className="space-y-2.5 px-1">
-            <li className="flex items-center text-sm text-slate-600">
-              <Check className="w-4 h-4 mr-2 text-emerald-500" strokeWidth={3} />
-              Ingen ID06 krävs
-            </li>
-            <li className="flex items-center text-sm text-slate-600">
-              <Check className="w-4 h-4 mr-2 text-emerald-500" strokeWidth={3} />
-              249 kr/månad per projekt
-            </li>
-            <li className="flex items-center text-sm text-slate-600">
-              <Check className="w-4 h-4 mr-2 text-emerald-500" strokeWidth={3} />
-              <ProjectCounter label="aktiva projekt idag" />
-            </li>
-          </ul>
-        </div>
-
-        {/* Action */}
-        <div className="p-6 mt-4 border-t border-slate-100">
-          {sent ? (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div className="flex items-start gap-3">
-                <Mail className="h-5 w-5 text-emerald-600 mt-0.5" />
-                <div>
-                  <p className="font-medium text-slate-900 text-sm">Kolla din inkorg</p>
-                  <p className="text-xs text-slate-600 mt-1">
-                    Vi har skickat en länk till <strong>{email}</strong>.
-                  </p>
-                  <button
-                    onClick={() => { setSent(false); setShowEmail(true); }}
-                    className="text-xs text-emerald-700 hover:underline mt-2 font-medium"
-                  >
-                    Använd en annan e-post
-                  </button>
-                </div>
+          {/* Trust banner */}
+          <div className="px-6 space-y-4">
+            <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 flex items-center gap-3">
+              <div className="flex-shrink-0 w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center">
+                <ShieldCheck className="w-5 h-5 text-white" strokeWidth={2.5} />
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-emerald-800 uppercase tracking-wider">Skatteverket-klar</p>
+                <p className="text-[11px] text-emerald-700">100% förenlig med lagkraven</p>
               </div>
             </div>
-          ) : (
-            <>
-              <button
-                type="button"
-                onClick={onGoogle}
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-3 bg-white border border-slate-200 h-12 rounded-xl text-slate-700 font-semibold text-sm hover:bg-slate-50 active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
-              >
-                <GoogleIcon />
-                Logga in med Google
-              </button>
 
-              {!showEmail ? (
+            <ul className="space-y-2.5 px-1">
+              <li className="flex items-center text-sm text-slate-600">
+                <Check className="w-4 h-4 mr-2 text-emerald-500" strokeWidth={3} />
+                Ingen ID06 krävs
+              </li>
+              <li className="flex items-center text-sm text-slate-600">
+                <Check className="w-4 h-4 mr-2 text-emerald-500" strokeWidth={3} />
+                249 kr/månad per projekt
+              </li>
+              <li className="flex items-center text-sm text-slate-600">
+                <Check className="w-4 h-4 mr-2 text-emerald-500" strokeWidth={3} />
+                <ProjectCounter label="aktiva projekt idag" />
+              </li>
+            </ul>
+          </div>
+
+          {/* Action */}
+          <div className="p-6 mt-4 border-t border-slate-100 space-y-4">
+            {sent ? (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="flex items-start gap-3">
+                  <Mail className="h-5 w-5 text-emerald-600 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-slate-900 text-sm">Kolla din inkorg</p>
+                    <p className="text-xs text-slate-600 mt-1">
+                      Vi har skickat en länk till <strong>{email}</strong>.
+                    </p>
+                    <button
+                      onClick={() => setSent(false)}
+                      className="text-xs text-emerald-700 hover:underline mt-2 font-medium"
+                    >
+                      Använd en annan e-post
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
                 <button
                   type="button"
-                  onClick={() => setShowEmail(true)}
-                  className="w-full mt-3 text-xs text-slate-500 hover:text-slate-700 transition-colors"
+                  onClick={onGoogle}
+                  disabled={loading}
+                  className="w-full flex items-center justify-center gap-3 bg-white border border-slate-200 h-12 rounded-xl text-slate-700 font-semibold text-sm hover:bg-slate-50 active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
                 >
-                  eller logga in med e-postlänk
+                  <GoogleIcon />
+                  Logga in med Google
                 </button>
-              ) : (
-                <form onSubmit={onMagicLink} className="mt-4 space-y-2">
+
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div>
+                  <div className="relative flex justify-center"><span className="bg-white px-3 text-[11px] uppercase tracking-widest text-slate-400">eller</span></div>
+                </div>
+
+                <form onSubmit={onMagicLink} className="space-y-2">
                   <Label htmlFor="email" className="text-xs text-slate-600">E-post</Label>
                   <Input
                     id="email"
@@ -162,18 +162,19 @@ function LoginPage() {
                     {loading ? "Skickar…" : "Skicka inloggningslänk"}
                   </CtaPill>
                 </form>
-              )}
 
-              <p className="text-center text-[10px] text-slate-400 mt-6 leading-relaxed uppercase tracking-widest">
-                Säker inloggning • GDPR-kompatibel
-              </p>
-            </>
-          )}
+                <p className="text-center text-[10px] text-slate-400 leading-relaxed uppercase tracking-widest">
+                  Säker inloggning • GDPR-kompatibel
+                </p>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>
   );
 }
+
 
 function GoogleIcon() {
   return (
