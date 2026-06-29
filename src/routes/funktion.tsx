@@ -99,6 +99,9 @@ function FunktionPage() {
             249 kr/månad per projekt · säg upp när du vill
           </span>
         </div>
+        <div className="mt-3 flex justify-center">
+          <ProjectCounter />
+        </div>
 
         <section className="mt-16">
           <h2 className="text-xl md:text-2xl font-semibold text-center">
@@ -191,6 +194,9 @@ function FunktionPage() {
           <span className="text-sm text-muted-foreground">
             249 kr/månad per projekt · säg upp när du vill
           </span>
+        </div>
+        <div className="mt-3 flex justify-center">
+          <ProjectCounter />
         </div>
       </main>
       <MarketingFooter />

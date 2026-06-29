@@ -141,6 +141,9 @@ function Landing() {
                 249 kr/månad per projekt · säg upp när du vill
               </span>
             </div>
+            <div className="mt-3 flex justify-center">
+              <ProjectCounter />
+            </div>
 
           </div>
 

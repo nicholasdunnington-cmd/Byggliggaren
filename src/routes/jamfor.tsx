@@ -151,6 +151,9 @@ function JamforPage() {
             </div>
             <CtaPill to="/login">Kom igång nu</CtaPill>
           </div>
+          <div className="mt-3">
+            <ProjectCounter />
+          </div>
 
           <h2 className="text-2xl font-semibold mt-12">När är Byggliggaren rätt val?</h2>
           <p className="mt-3 text-muted-foreground">
@@ -190,6 +193,9 @@ function JamforPage() {
               <Link to="/funktion" className="text-sm font-medium text-primary hover:underline self-center">
                 Se hur det fungerar →
               </Link>
+            </div>
+            <div className="mt-3">
+              <ProjectCounter />
             </div>
           </div>
         </article>
