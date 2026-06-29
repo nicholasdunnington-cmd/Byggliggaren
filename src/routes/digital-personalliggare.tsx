@@ -3,6 +3,7 @@ import { ShieldCheck, Check, Zap, Wallet, ArrowRight } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
+import { ProjectCounter } from "@/components/ProjectCounter";
 
 export const Route = createFileRoute("/digital-personalliggare")({
   head: () => ({
