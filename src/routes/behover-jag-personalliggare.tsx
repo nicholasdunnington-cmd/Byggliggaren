@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, AlertCircle, XCircle, RotateCcw } from "lucide
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
+import { ProjectCounter } from "@/components/ProjectCounter";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/behover-jag-personalliggare")({
