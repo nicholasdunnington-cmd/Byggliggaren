@@ -100,7 +100,7 @@ function LoginPage() {
             </li>
             <li className="flex items-center text-sm text-slate-600">
               <Check className="w-4 h-4 mr-2 text-emerald-500" strokeWidth={3} />
-              <ProjectCounter suffix=" aktiva projekt idag" className="font-medium text-slate-700" />
+              <ProjectCounter label="aktiva projekt idag" />
             </li>
           </ul>
         </div>
