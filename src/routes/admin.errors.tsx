@@ -5,7 +5,37 @@ import { adminListErrorLogs, adminClearErrorLogs, adminResolveErrorLog } from "@
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useState } from "react";
-import { AlertTriangle, Trash2, ChevronDown, ChevronRight, User, Check, RotateCcw, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, Trash2, ChevronDown, ChevronRight, User, Check, RotateCcw, CheckCircle2, Wand2 } from "lucide-react";
+
+function buildLovablePrompt(row: {
+  message: string;
+  reason?: string | null;
+  path?: string | null;
+  source?: string | null;
+  stack?: string | null;
+}) {
+  const lines = [
+    "Åtgärda följande fel som loggats i produktionen:",
+    "",
+    `Meddelande: ${row.message}`,
+  ];
+  if (row.reason) lines.push(`Anledning: ${row.reason}`);
+  if (row.path) lines.push(`Sida/route: ${row.path}`);
+  if (row.source) lines.push(`Källa: ${row.source}`);
+  if (row.stack) {
+    lines.push("", "Stack trace:", "```", row.stack.slice(0, 2000), "```");
+  }
+  lines.push(
+    "",
+    "Hitta grundorsaken, fixa buggen och se till att felet inte kan inträffa igen. Lägg vid behov till felhantering och loggning.",
+  );
+  return lines.join("\n");
+}
+
+function lovableFixUrl(row: Parameters<typeof buildLovablePrompt>[0]) {
+  const prompt = buildLovablePrompt(row);
+  return `https://lovable.dev/?prompt=${encodeURIComponent(prompt)}`;
+}
 
 export const Route = createFileRoute("/admin/errors")({
   component: AdminErrors,
@@ -134,23 +164,39 @@ function AdminErrors() {
                       <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
                     )}
                   </button>
-                  <Button
-                    variant={isResolved ? "ghost" : "outline"}
-                    size="sm"
-                    disabled={resolve.isPending}
-                    onClick={() => resolve.mutate({ id: row.id, resolved: !isResolved })}
-                    title={isResolved ? "Återöppna" : "Markera som åtgärdad"}
-                  >
-                    {isResolved ? (
-                      <>
-                        <RotateCcw className="h-3.5 w-3.5 mr-1" /> Återöppna
-                      </>
-                    ) : (
-                      <>
-                        <Check className="h-3.5 w-3.5 mr-1" /> Åtgärdad
-                      </>
-                    )}
-                  </Button>
+                  <div className="flex flex-col gap-1.5 shrink-0">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      asChild
+                      title="Öppna i Lovable för att åtgärda"
+                    >
+                      <a
+                        href={lovableFixUrl(row)}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <Wand2 className="h-3.5 w-3.5 mr-1" /> Åtgärda i Lovable
+                      </a>
+                    </Button>
+                    <Button
+                      variant={isResolved ? "ghost" : "outline"}
+                      size="sm"
+                      disabled={resolve.isPending}
+                      onClick={() => resolve.mutate({ id: row.id, resolved: !isResolved })}
+                      title={isResolved ? "Återöppna" : "Markera som åtgärdad"}
+                    >
+                      {isResolved ? (
+                        <>
+                          <RotateCcw className="h-3.5 w-3.5 mr-1" /> Återöppna
+                        </>
+                      ) : (
+                        <>
+                          <Check className="h-3.5 w-3.5 mr-1" /> Åtgärdad
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
                 {isOpen && (
                   <div className="mt-2 ml-7 space-y-2 text-xs">
