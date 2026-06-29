@@ -86,6 +86,9 @@ function PersonalliggarePage() {
               Se Skatteverkets krav →
             </Link>
           </div>
+          <div className="mt-4">
+            <ProjectCounter />
+          </div>
 
           <h2 className="text-2xl font-semibold mt-12">Vad är en personalliggare?</h2>
           <p className="mt-3 text-muted-foreground">
