@@ -5,11 +5,11 @@ import { CtaPill } from "@/components/CtaPill";
 export function MarketingHeader({ maxWidth = "max-w-6xl" }: { maxWidth?: string }) {
   return (
     <header className="border-b border-border bg-card">
-      <div className={`mx-auto ${maxWidth} px-4 h-14 flex items-center justify-between`}>
-        <Link to="/" className="flex items-center">
-          <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
+      <div className={`mx-auto ${maxWidth} px-4 h-14 flex items-center justify-between gap-3`}>
+        <Link to="/" className="flex items-center shrink-0">
+          <img src={logo} alt="Byggliggaren" className="h-7 sm:h-8 w-auto" />
         </Link>
-        <nav className="flex items-center gap-4 text-sm">
+        <nav className="flex items-center gap-3 sm:gap-4 text-sm whitespace-nowrap">
           <Link to="/funktion" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
             Funktion
           </Link>
@@ -19,7 +19,7 @@ export function MarketingHeader({ maxWidth = "max-w-6xl" }: { maxWidth?: string 
           <Link to="/blogg" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
             Blogg
           </Link>
-          <CtaPill to="/login" variant="ghost" size="sm">Logga in</CtaPill>
+          <CtaPill to="/login" variant="ghost" size="sm" className="whitespace-nowrap">Logga in</CtaPill>
         </nav>
       </div>
     </header>
