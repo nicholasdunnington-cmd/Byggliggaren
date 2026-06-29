@@ -27,7 +27,7 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [showEmail, setShowEmail] = useState(false);
+
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
