@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Mail, Check } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
+import { ProjectCounter } from "@/components/ProjectCounter";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { toast } from "sonner";
@@ -70,7 +71,7 @@ function LoginPage() {
           <p className="text-sm text-muted-foreground mt-1">
             Elektronisk personalliggare för byggprojekt.
           </p>
-          <ul className="mt-3 mx-auto max-w-fit flex flex-col items-start gap-1.5 text-sm text-muted-foreground">
+          <ul className="mt-5 mx-auto max-w-fit flex flex-col items-start gap-1.5 text-sm text-muted-foreground">
             <li className="flex items-center gap-2">
               <Check className="h-4 w-4 text-success shrink-0" />
               <span>Möter Skatteverkets krav</span>
@@ -88,6 +89,10 @@ function LoginPage() {
               <span>Säg upp när du vill</span>
             </li>
           </ul>
+          <div className="mt-5 flex flex-col items-center gap-1">
+            <ProjectCounter label="pågående projekt på Byggliggaren" />
+            <SwedishCityTicker />
+          </div>
         </div>
 
         <div className="mt-6 max-w-md mx-auto">
@@ -160,5 +165,32 @@ function GoogleIcon() {
       <path fill="#FBBC05" d="M5.84 14.12A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.12V7.04H2.18A11 11 0 0 0 1 12c0 1.78.43 3.46 1.18 4.96l3.66-2.84z"/>
       <path fill="#EA4335" d="M12 5.38c1.62 0 3.07.56 4.21 1.65l3.15-3.15C17.46 2.13 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.04l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/>
     </svg>
+  );
+}
+
+const CITIES = [
+  "Stockholm", "Göteborg", "Malmö", "Uppsala", "Västerås", "Örebro", "Linköping", "Helsingborg",
+  "Jönköping", "Norrköping", "Lund", "Umeå", "Gävle", "Borås", "Södertälje", "Eskilstuna",
+  "Halmstad", "Växjö", "Karlstad", "Sundsvall", "Östersund", "Trollhättan", "Luleå", "Kristianstad",
+  "Kalmar", "Skövde", "Nyköping", "Uddevalla", "Falun", "Varberg",
+];
+
+function SwedishCityTicker() {
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setIndex((i) => (i + 1) % CITIES.length);
+    }, 1500);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+      <span>Aktiva projekt i</span>
+      <span key={index} className="font-medium text-primary animate-pulse">
+        {CITIES[index]}
+      </span>
+    </div>
   );
 }
