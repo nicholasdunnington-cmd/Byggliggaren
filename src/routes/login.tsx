@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mail } from "lucide-react";
+import { Mail, Check } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -66,11 +66,29 @@ function LoginPage() {
 
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md border border-border rounded-xl bg-card p-6 md:p-8">
-          <div className="text-center mb-6">
+          <div className="text-center mb-4">
             <h1 className="text-2xl font-bold tracking-tight text-foreground">Logga in</h1>
             <p className="text-sm text-muted-foreground mt-1">
               Elektronisk personalliggare för byggprojekt.
             </p>
+            <ul className="mt-3 space-y-1.5 text-sm text-muted-foreground">
+              <li className="flex items-center justify-center gap-2">
+                <Check className="h-4 w-4 text-success shrink-0" />
+                <span>Möter Skatteverkets krav</span>
+              </li>
+              <li className="flex items-center justify-center gap-2">
+                <Check className="h-4 w-4 text-success shrink-0" />
+                <span>Inget ID06 behövs</span>
+              </li>
+              <li className="flex items-center justify-center gap-2">
+                <Check className="h-4 w-4 text-success shrink-0" />
+                <span>249 kr/månad per projekt</span>
+              </li>
+              <li className="flex items-center justify-center gap-2">
+                <Check className="h-4 w-4 text-success shrink-0" />
+                <span>Säg upp när du vill</span>
+              </li>
+            </ul>
           </div>
 
           {sent ? (
