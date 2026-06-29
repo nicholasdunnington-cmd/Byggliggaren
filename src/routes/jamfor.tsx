@@ -142,6 +142,14 @@ function JamforPage() {
             Källor: leverantörernas egna webbplatser och prislistor 2026. Priser kan ändras — kontrollera alltid hos respektive leverantör.
           </p>
 
+          <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-lg border border-border bg-card p-5">
+            <div className="flex-1">
+              <p className="font-medium">Starta med Byggliggaren idag</p>
+              <p className="text-sm text-muted-foreground">249 kr/mån per projekt · obegränsat antal användare · säg upp när du vill.</p>
+            </div>
+            <CtaPill to="/login">Kom igång nu</CtaPill>
+          </div>
+
           <h2 className="text-2xl font-semibold mt-12">När är Byggliggaren rätt val?</h2>
           <p className="mt-3 text-muted-foreground">
             Byggliggaren är gjord för små och medelstora byggprojekt där fullskalig ID06-investering med kort och kortläsare är onödig.
