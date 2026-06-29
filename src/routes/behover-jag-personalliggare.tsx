@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, AlertCircle, XCircle, RotateCcw } from "lucide
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
+import { ProjectCounter } from "@/components/ProjectCounter";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/behover-jag-personalliggare")({
@@ -243,6 +244,9 @@ function BehoverJagPersonalliggarePage() {
               <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5">
                 <RotateCcw className="h-4 w-4" /> Gör om testet
               </Button>
+            </div>
+            <div className="mt-3">
+              <ProjectCounter />
             </div>
 
             <p className="mt-6 text-xs text-muted-foreground border-t border-border pt-4">

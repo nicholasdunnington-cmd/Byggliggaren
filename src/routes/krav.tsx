@@ -3,6 +3,7 @@ import { ArrowLeft, AlertTriangle, ShieldCheck, Clock, FileWarning, BookOpen } f
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
+import { ProjectCounter } from "@/components/ProjectCounter";
 
 export const Route = createFileRoute("/krav")({
   head: () => ({
@@ -216,6 +217,9 @@ function KravPage() {
           >
             Testa om jag behöver en personalliggare?
           </Link>
+        </div>
+        <div className="mt-3">
+          <ProjectCounter />
         </div>
       </main>
       <MarketingFooter />
