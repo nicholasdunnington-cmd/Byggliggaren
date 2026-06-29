@@ -80,6 +80,7 @@ type Row = {
 
 const ROWS: Row[] = [
   { feature: "Pris (per aktivt projekt/mån)", byggliggaren: "249 kr", infobric: "Grundavgift + tillägg", personalkollen: "Från ~399 kr", nuba: "Från ~349 kr" },
+  { feature: "Pris per användare", byggliggaren: "0 kr — ingår", infobric: "Per ID06-kort", personalkollen: "Per person", nuba: "Per person" },
   { feature: "Uppstartsavgift", byggliggaren: "0 kr", infobric: "Förekommer", personalkollen: "Förekommer", nuba: "Varierar" },
   { feature: "Bindningstid", byggliggaren: "Ingen", infobric: "Vanligt med avtal", personalkollen: "Månadsvis", nuba: "Månadsvis" },
   { feature: "QR-incheckning utan app", byggliggaren: true, infobric: false, personalkollen: true, nuba: true },
