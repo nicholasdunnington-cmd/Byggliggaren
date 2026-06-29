@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ShieldCheck, Check, BookOpen } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
+import { ProjectCounter } from "@/components/ProjectCounter";
 
 export const Route = createFileRoute("/personalliggare-bygg")({
   head: () => ({
