@@ -4,9 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mail, Check, ShieldCheck, ArrowRight } from "lucide-react";
+import { Mail } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { toast } from "sonner";
@@ -65,141 +64,73 @@ function LoginPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
 
-      <main className="flex-1 px-4 py-6 md:py-10">
-        <div className="mx-auto max-w-6xl grid md:grid-cols-2 gap-6 md:gap-10 items-start">
-          {/* Left: value + steps */}
-          <div className="space-y-6">
-            <div className="border border-border rounded-lg bg-card p-6">
-              <div className="flex items-center gap-2 mb-3">
-                <div className="flex-shrink-0 w-8 h-8 bg-primary rounded-md flex items-center justify-center">
-                  <ShieldCheck className="w-5 h-5 text-primary-foreground" strokeWidth={2.5} />
-                </div>
-                <p className="text-sm font-semibold text-foreground uppercase tracking-wide">Skatteverket-klar</p>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Byggliggaren uppfyller Skatteverkets krav på elektronisk personalliggare. Ingen ID06 eller separat app behövs.
-              </p>
-            </div>
-
-            <div>
-              <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-                Så startar du ditt projekt
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Tre enkla steg mellan dig och en färdig personalliggare.
-              </p>
-            </div>
-
-            <ol className="space-y-4">
-              <Step number={1} title="Logga in med Google eller e-post">
-                Skapa ditt konto på under en minut. Inga långa avtal eller dolda avgifter.
-              </Step>
-              <Step number={2} title="Skapa projekt och skriv ut QR-kod">
-                Ange projektnamn, företag och personer. Sätt upp QR-koden vid entrén eller kontoret.
-              </Step>
-              <Step number={3} title="Hantverkare checkar in med mobilen">
-                Varje besökare skannar koden och fyller i namn och företag. Klart.
-              </Step>
-            </ol>
-
-            <div className="flex items-center gap-3 text-sm text-muted-foreground">
-              <Check className="h-4 w-4 text-success shrink-0" />
-              <span>249 kr/månad per projekt</span>
-              <span className="text-border">|</span>
-              <Check className="h-4 w-4 text-success shrink-0" />
-              <span>Säg upp när du vill</span>
-            </div>
-            <div className="pt-1">
-              <ProjectCounter />
-            </div>
-          </div>
-
-          {/* Right: login card */}
-          <div className="border border-border rounded-lg bg-card p-6 md:p-8">
-            <h2 className="text-xl font-bold text-foreground tracking-tight">Logga in</h2>
+      <main className="flex-1 flex items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md border border-border rounded-xl bg-card p-6 md:p-8">
+          <div className="text-center mb-6">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Logga in</h1>
             <p className="text-sm text-muted-foreground mt-1">
-              Välj hur du vill logga in för att komma igång.
-            </p>
-
-            <div className="mt-6 space-y-4">
-              {sent ? (
-                <div className="rounded-lg border border-border bg-muted p-4">
-                  <div className="flex items-start gap-3">
-                    <Mail className="h-5 w-5 text-primary mt-0.5" />
-                    <div>
-                      <p className="font-medium text-foreground text-sm">Kolla din inkorg</p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        Vi har skickat en länk till <strong>{email}</strong>.
-                      </p>
-                      <button
-                        onClick={() => setSent(false)}
-                        className="text-xs text-primary hover:underline mt-2 font-medium"
-                      >
-                        Använd en annan e-post
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={onGoogle}
-                    disabled={loading}
-                    className="w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-semibold text-sm hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
-                  >
-                    <GoogleIcon />
-                    Logga in med Google
-                  </button>
-
-                  <div className="relative">
-                    <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-                    <div className="relative flex justify-center"><span className="bg-card px-3 text-[11px] uppercase tracking-widest text-muted-foreground">eller</span></div>
-                  </div>
-
-                  <form onSubmit={onMagicLink} className="space-y-2">
-                    <Label htmlFor="email" className="text-xs text-muted-foreground">E-post</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      autoComplete="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="namn@foretag.se"
-                      className="h-11 bg-background"
-                    />
-                    <CtaPill type="submit" disabled={loading} className="w-full">
-                      {loading ? "Skickar…" : "Skicka inloggningslänk"}
-                    </CtaPill>
-                  </form>
-                </>
-              )}
-            </div>
-
-            <p className="mt-6 text-center text-[11px] text-muted-foreground leading-relaxed uppercase tracking-widest">
-              Säker inloggning • GDPR-kompatibel
+              Elektronisk personalliggare för byggprojekt.
             </p>
           </div>
+
+          {sent ? (
+            <div className="rounded-lg border border-border bg-muted p-4">
+              <div className="flex items-start gap-3">
+                <Mail className="h-5 w-5 text-primary mt-0.5" />
+                <div>
+                  <p className="font-medium text-foreground text-sm">Kolla din inkorg</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Vi har skickat en länk till <strong>{email}</strong>.
+                  </p>
+                  <button
+                    onClick={() => setSent(false)}
+                    className="text-xs text-primary hover:underline mt-2 font-medium"
+                  >
+                    Använd en annan e-post
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <button
+                type="button"
+                onClick={onGoogle}
+                disabled={loading}
+                className="w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-semibold text-sm hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
+              >
+                <GoogleIcon />
+                Logga in med Google
+              </button>
+
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
+                <div className="relative flex justify-center"><span className="bg-card px-3 text-[11px] uppercase tracking-widest text-muted-foreground">eller</span></div>
+              </div>
+
+              <form onSubmit={onMagicLink} className="space-y-2">
+                <Label htmlFor="email" className="text-xs text-muted-foreground">E-post</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="namn@foretag.se"
+                  className="h-11 bg-background"
+                />
+                <CtaPill type="submit" disabled={loading} className="w-full">
+                  {loading ? "Skickar…" : "Skicka inloggningslänk"}
+                </CtaPill>
+              </form>
+            </div>
+          )}
         </div>
       </main>
 
       <MarketingFooter />
     </div>
-  );
-}
-
-function Step({ number, title, children }: { number: number; title: string; children: React.ReactNode }) {
-  return (
-    <li className="flex gap-4">
-      <div className="flex-shrink-0 w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-semibold">
-        {number}
-      </div>
-      <div>
-        <h3 className="font-medium text-sm text-foreground">{title}</h3>
-        <p className="text-sm text-muted-foreground leading-snug">{children}</p>
-      </div>
-    </li>
   );
 }
 
