@@ -17,6 +17,7 @@ type View = {
   referrer: string | null;
   user_agent: string | null;
   ts: string;
+  user_id?: string | null;
 };
 type Evt = {
   path: string;
@@ -26,6 +27,7 @@ type Evt = {
   visitor_id: string;
   ts: string;
   meta: any;
+  user_id?: string | null;
 };
 
 function detectDevice(ua: string | null): string {
