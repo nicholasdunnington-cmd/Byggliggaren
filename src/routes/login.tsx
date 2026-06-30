@@ -68,9 +68,9 @@ function LoginPage() {
 
       <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-6 md:py-8">
         <div className="text-center">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">Logga in</h1>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">Logga in eller skapa konto</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Elektronisk personalliggare för byggprojekt.
+            Saknar du konto? Använd samma knappar nedan – du registreras automatiskt.
           </p>
           <ul className="mt-5 mx-auto max-w-fit flex flex-col items-start gap-1.5 text-sm text-muted-foreground">
             <li className="flex items-center gap-2">
