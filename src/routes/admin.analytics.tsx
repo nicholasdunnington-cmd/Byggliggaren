@@ -223,6 +223,27 @@ function AdminAnalytics() {
         (e) => e.event_name === "click",
       ).length;
 
+      // latest known user_id for this visitor (login can happen mid-session)
+      let user_id: string | null = null;
+      for (let i = ordered.length - 1; i >= 0; i--) {
+        if (ordered[i].user_id) {
+          user_id = ordered[i].user_id ?? null;
+          break;
+        }
+      }
+      if (!user_id) {
+        const evs = eventsByVisitor.get(visitor_id) ?? [];
+        for (let i = evs.length - 1; i >= 0; i--) {
+          if (evs[i].user_id) {
+            user_id = evs[i].user_id ?? null;
+            break;
+          }
+        }
+      }
+      const profile = user_id ? profiles[user_id] ?? null : null;
+      const displayName = profile?.full_name?.trim() || profile?.email || null;
+      const initials = initialsFrom(profile?.full_name, profile?.email);
+
       const engaged = ordered.length > 1 || totalSeconds > 20 || clicks > 0;
       visitors.push({
         visitor_id,
@@ -241,6 +262,9 @@ function AdminAnalytics() {
         pages: [...pageCount.keys()],
         isReturning: sessions.size > 1,
         engaged,
+        user_id,
+        initials,
+        displayName,
       });
     });
 
