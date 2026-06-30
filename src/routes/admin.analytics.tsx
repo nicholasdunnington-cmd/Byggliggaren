@@ -666,16 +666,26 @@ function AdminAnalytics() {
                       <td className="px-4 py-2 tabular-nums text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-2">
                           <span>#{v.seq}</span>
-                          {v.initials && (
-                            <span
-                              title={v.displayName ?? undefined}
-                              className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-[10px] font-semibold"
-                            >
-                              {v.initials}
-                            </span>
+                          {v.initials ? (
+                            <>
+                              <span
+                                title={v.displayName ?? undefined}
+                                className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-[10px] font-semibold"
+                              >
+                                {v.initials}
+                              </span>
+                              {v.displayName && (
+                                <span className="text-foreground text-xs truncate max-w-[180px]" title={v.displayName}>
+                                  {v.displayName}
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <span className="text-muted-foreground/60 text-[10px] italic">anonym</span>
                           )}
                         </span>
                       </td>
+
                       <td className="px-4 py-2 whitespace-nowrap text-muted-foreground text-xs">
                         {fmtRelative(v.lastSeen)}
                         {v.isReturning && (
