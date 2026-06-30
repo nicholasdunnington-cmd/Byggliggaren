@@ -664,7 +664,17 @@ function AdminAnalytics() {
                       className={`border-b border-border/50 cursor-pointer hover:bg-surface ${selected === v.visitor_id ? "bg-surface" : ""}`}
                     >
                       <td className="px-4 py-2 tabular-nums text-xs text-muted-foreground">
-                        #{v.seq}
+                        <span className="inline-flex items-center gap-2">
+                          <span>#{v.seq}</span>
+                          {v.initials && (
+                            <span
+                              title={v.displayName ?? undefined}
+                              className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-[10px] font-semibold"
+                            >
+                              {v.initials}
+                            </span>
+                          )}
+                        </span>
                       </td>
                       <td className="px-4 py-2 whitespace-nowrap text-muted-foreground text-xs">
                         {fmtRelative(v.lastSeen)}
