@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -7,6 +7,7 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
 
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -14,21 +15,21 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Elektronisk personalliggare för byggbranschen. Uppfyll Skatteverkets krav, undvik kontrollavgift – 249 kr/mån per projekt. Redo för 2027.",
+          "Digital personalliggare för byggbranschen. Uppfyll Skatteverkets krav, undvik kontrollavgift – 249 kr/mån per projekt. Redo för 2027.",
       },
 
       {
         name: "keywords",
         content:
-          "personalliggare bygg, personalliggare byggarbetsplats, elektronisk personalliggare, digital personalliggare, ID06, ID06 personalliggare, byggarbetsplatsregistrering, närvaroregistrering bygg, entreprenad personalliggare, mark och anläggning personalliggare, infrastrukturprojekt personalliggare, personalliggare app bygg, personalliggare bygg pris, bästa personalliggaren bygg, system för personalliggare bygg, personalliggare för entreprenörer, personalliggare små byggföretag, skatteverket personalliggare bygg, regler för personalliggare bygg, digital personalliggare med ID06, elektronisk närvaroregistrering bygg, personalliggare underentreprenörer, kontrollavgift personalliggare bygg, jämförelse personalliggare bygg, billig personalliggare bygg, enklaste personalliggaren bygg, personalliggare bygg Stockholm, personalliggare bygg Göteborg, personalliggare bygg Malmö, närvaroregistrering, digital byggadministration, byggarbetsplats registrering, incheckning byggarbetsplats, besökarsystem bygg, arbetsplatsregistrering bygg, personalliggare entreprenad, personalliggare mark anläggning, personalliggare infrastruktur",
+          "personalliggare bygg, personalliggare byggarbetsplats, digital personalliggare, ID06, ID06 personalliggare, byggarbetsplatsregistrering, närvaroregistrering bygg, entreprenad personalliggare, mark och anläggning personalliggare, infrastrukturprojekt personalliggare, personalliggare app bygg, personalliggare bygg pris, bästa personalliggaren bygg, system för personalliggare bygg, personalliggare för entreprenörer, personalliggare små byggföretag, skatteverket personalliggare bygg, regler för personalliggare bygg, digital personalliggare med ID06, digital närvaroregistrering bygg, personalliggare underentreprenörer, kontrollavgift personalliggare bygg, jämförelse personalliggare bygg, billig personalliggare bygg, enklaste personalliggaren bygg, personalliggare bygg Stockholm, personalliggare bygg Göteborg, personalliggare bygg Malmö, närvaroregistrering, digital byggadministration, byggarbetsplats registrering, incheckning byggarbetsplats, besökarsystem bygg, arbetsplatsregistrering bygg, personalliggare entreprenad, personalliggare mark anläggning, personalliggare infrastruktur",
 
       },
 
-      { property: "og:title", content: "Byggliggaren – Elektronisk personalliggare för bygg" },
+      { property: "og:title", content: "Byggliggaren – Digital personalliggare för bygg" },
       {
         property: "og:description",
         content:
-          "Elektronisk personalliggare för byggbranschen. Uppfyll Skatteverkets krav, undvik kontrollavgift – 249 kr/mån per projekt. Redo för 2027.",
+          "Digital personalliggare för byggbranschen. Uppfyll Skatteverkets krav, undvik kontrollavgift – 249 kr/mån per projekt. Redo för 2027.",
       },
       { property: "og:url", content: "https://byggliggaren.com/" },
     ],
@@ -67,15 +68,15 @@ export const Route = createFileRoute("/")({
               name: "Vad är en digital personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "En digital personalliggare är en elektronisk närvarolista för byggarbetsplatser. Alla på plats checkar in och ut digitalt, och uppgifterna sparas så att Skatteverket kan kontrollera dem.",
+                text: "Digital personalliggare är en närvarolista för byggarbetsplatser. Alla på plats checkar in och ut digitalt, och uppgifterna sparas så att Skatteverket kan kontrollera dem.",
               },
             },
             {
               "@type": "Question",
-              name: "Är elektronisk personalliggare ett krav?",
+              name: "Är digital personalliggare ett krav?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Ja. Skatteverket kräver elektronisk personalliggare på byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Saknas liggaren tas kontrollavgift ut direkt på plats.",
+                text: "Ja. Skatteverket kräver digital personalliggare på byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Saknas liggaren tas kontrollavgift ut direkt på plats.",
               },
             },
             {
@@ -110,12 +111,18 @@ function Landing() {
       <main className="md:flex-1 flex items-start md:items-center overflow-hidden">
         <div className="mx-auto max-w-6xl w-full px-4 pt-2 pb-1 md:py-1 grid md:grid-cols-2 gap-6 md:gap-10 md:items-center">
           <div>
-            <img
-              src={heroQrCheckin}
-              alt="Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren"
-              className="mb-2 w-full rounded-lg border border-border object-cover aspect-[16/9]"
-              loading="eager"
-            />
+            <div className="relative mb-2">
+              <img
+                src={heroQrCheckin}
+                alt="Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren"
+                className="w-full rounded-lg border border-border object-cover aspect-[16/9]"
+                loading="eager"
+              />
+              <div className="absolute bottom-2 right-2 flex flex-col items-end gap-1 bg-background/90 backdrop-blur-sm border border-border rounded-lg px-3 py-2 shadow-lg">
+                <ProjectCounter label="pågående projekt" />
+                <SwedishCityTicker />
+              </div>
+            </div>
             <h1 className="text-[1.6rem] md:text-5xl font-bold tracking-tight leading-[1.1]">
               <span className="inline-block bg-primary text-primary-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Digital Personalliggare</span> för bygg
             </h1>
@@ -142,18 +149,13 @@ function Landing() {
                 249 kr/månad per projekt · säg upp när du vill
               </span>
             </div>
-            <div className="mt-3 flex flex-col items-center gap-1">
-              <ProjectCounter />
-              <SwedishCityTicker />
-            </div>
-
           </div>
 
           <div className="hidden md:block border border-border rounded-lg bg-card p-7">
             <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Varför viktigt?</h2>
             <ul className="mt-4 space-y-3.5">
               <Feature icon={<ShieldCheck className="h-5 w-5" />} title="Lagkrav från Skatteverket">
-                Krav på alla byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Vite vid kontroll utan elektronisk liggare.
+                Krav på alla byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Vite vid kontroll utan digital liggare.
               </Feature>
               <Feature icon={<Zap className="h-5 w-5" />} title="Igång på fem minuter">
                 Skapa projektet, lägg till företag och personer, skriv ut QR-koden. Klart.
