@@ -15,8 +15,8 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Logga in – Byggliggaren" },
-      { name: "description", content: "Logga in eller skapa konto för din digitala personalliggare." },
+      { title: "Logga in eller registrera dig – Byggliggaren" },
+      { name: "description", content: "Logga in eller skapa konto gratis för din digitala personalliggare." },
     ],
   }),
   component: LoginPage,
