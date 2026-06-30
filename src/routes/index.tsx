@@ -155,7 +155,7 @@ function Landing() {
             <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Varför viktigt?</h2>
             <ul className="mt-4 space-y-3.5">
               <Feature icon={<ShieldCheck className="h-5 w-5" />} title="Lagkrav från Skatteverket">
-                Krav på alla byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Vite vid kontroll utan elektronisk liggare.
+                Krav på alla byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Vite vid kontroll utan digital liggare.
               </Feature>
               <Feature icon={<Zap className="h-5 w-5" />} title="Igång på fem minuter">
                 Skapa projektet, lägg till företag och personer, skriv ut QR-koden. Klart.
