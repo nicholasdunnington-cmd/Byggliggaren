@@ -160,6 +160,8 @@ function AdminAnalytics() {
 
   const rawViews: View[] = data?.views ?? [];
   const rawEvents: Evt[] = data?.events ?? [];
+  const profiles: Record<string, { email: string | null; full_name: string | null }> =
+    (data as any)?.profiles ?? {};
 
   const allViews = useMemo(() => rawViews.filter((v) => v.visitor_id !== "1"), [rawViews]);
   const allEvents = useMemo(() => rawEvents.filter((e) => e.visitor_id !== "1"), [rawEvents]);
