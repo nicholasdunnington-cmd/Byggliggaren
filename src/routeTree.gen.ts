@@ -53,6 +53,7 @@ import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/em
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicHooksSendRenewalRemindersRouteImport } from './routes/api/public/hooks/send-renewal-reminders'
+import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './routes/api/public/hooks/send-activation-reminders'
 import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
 import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
 
@@ -282,6 +283,12 @@ const ApiPublicHooksSendRenewalRemindersRoute =
     path: '/api/public/hooks/send-renewal-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksSendActivationRemindersRoute =
+  ApiPublicHooksSendActivationRemindersRouteImport.update({
+    id: '/api/public/hooks/send-activation-reminders',
+    path: '/api/public/hooks/send-activation-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksIndexnowRoute = ApiPublicHooksIndexnowRouteImport.update({
   id: '/api/public/hooks/indexnow',
   path: '/api/public/hooks/indexnow',
@@ -334,6 +341,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/': typeof ProjectsIdIndexRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
+  '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -380,6 +388,7 @@ export interface FileRoutesByTo {
   '/projects/$id': typeof ProjectsIdIndexRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
+  '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -429,6 +438,7 @@ export interface FileRoutesById {
   '/projects/$id/': typeof ProjectsIdIndexRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
+  '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -479,6 +489,7 @@ export interface FileRouteTypes {
     | '/projects/$id/'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
+    | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -525,6 +536,7 @@ export interface FileRouteTypes {
     | '/projects/$id'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
+    | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -573,6 +585,7 @@ export interface FileRouteTypes {
     | '/projects/$id/'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
+    | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
@@ -610,6 +623,7 @@ export interface RootRouteChildren {
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
   ApiPublicHooksIndexnowRoute: typeof ApiPublicHooksIndexnowRoute
+  ApiPublicHooksSendActivationRemindersRoute: typeof ApiPublicHooksSendActivationRemindersRoute
   ApiPublicHooksSendRenewalRemindersRoute: typeof ApiPublicHooksSendRenewalRemindersRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -929,6 +943,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSendRenewalRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/send-activation-reminders': {
+      id: '/api/public/hooks/send-activation-reminders'
+      path: '/api/public/hooks/send-activation-reminders'
+      fullPath: '/api/public/hooks/send-activation-reminders'
+      preLoaderRoute: typeof ApiPublicHooksSendActivationRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/indexnow': {
       id: '/api/public/hooks/indexnow'
       path: '/api/public/hooks/indexnow'
@@ -1016,6 +1037,8 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicHooksExpireProjectsRoute: ApiPublicHooksExpireProjectsRoute,
   ApiPublicHooksIndexnowRoute: ApiPublicHooksIndexnowRoute,
+  ApiPublicHooksSendActivationRemindersRoute:
+    ApiPublicHooksSendActivationRemindersRoute,
   ApiPublicHooksSendRenewalRemindersRoute:
     ApiPublicHooksSendRenewalRemindersRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
