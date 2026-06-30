@@ -13,6 +13,10 @@ const REDIRECT_HOSTS = new Set([
 const canonicalHostMiddleware = createMiddleware().server(async ({ next, request }) => {
   try {
     const url = new URL(request.url);
+    // Let Lovable email/webhook routes through untouched (no host redirects)
+    if (url.pathname.startsWith("/lovable/") || url.pathname.startsWith("/email/unsubscribe")) {
+      return next();
+    }
     if (REDIRECT_HOSTS.has(url.hostname.toLowerCase())) {
       return new Response(null, {
         status: 301,
