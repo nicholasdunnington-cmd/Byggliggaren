@@ -2,7 +2,7 @@ import { createFileRoute, Outlet, Link, redirect, useNavigate } from "@tanstack/
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo.jpeg";
-import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone } from "lucide-react";
+import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin – Byggliggaren" }, { name: "robots", content: "noindex" }] }),
