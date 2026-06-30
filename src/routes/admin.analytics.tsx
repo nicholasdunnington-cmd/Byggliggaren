@@ -438,7 +438,7 @@ function AdminAnalytics() {
       devices,
       clicks,
     };
-  }, [views, events]);
+  }, [views, events, profiles]);
 
   const selectedVisitor = useMemo(
     () => analysis.visitors.find((v) => v.visitor_id === selected) ?? null,
