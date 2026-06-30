@@ -17,6 +17,7 @@ type View = {
   referrer: string | null;
   user_agent: string | null;
   ts: string;
+  user_id?: string | null;
 };
 type Evt = {
   path: string;
@@ -26,6 +27,7 @@ type Evt = {
   visitor_id: string;
   ts: string;
   meta: any;
+  user_id?: string | null;
 };
 
 function detectDevice(ua: string | null): string {
@@ -115,7 +117,28 @@ type VisitorRow = {
   pages: string[];
   isReturning: boolean;
   engaged: boolean;
+  user_id: string | null;
+  initials: string | null;
+  displayName: string | null;
 };
+
+function initialsFrom(name: string | null | undefined, email: string | null | undefined): string | null {
+  const n = (name ?? "").trim();
+  if (n) {
+    const parts = n.split(/\s+/).filter(Boolean);
+    const first = parts[0]?.[0] ?? "";
+    const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
+    const out = (first + last).toUpperCase();
+    if (out) return out;
+  }
+  const e = (email ?? "").trim();
+  if (e) {
+    const local = e.split("@")[0] ?? "";
+    const out = local.slice(0, 2).toUpperCase();
+    if (out) return out;
+  }
+  return null;
+}
 
 function AdminAnalytics() {
   const [days, setDays] = useState(7);
@@ -137,6 +160,8 @@ function AdminAnalytics() {
 
   const rawViews: View[] = data?.views ?? [];
   const rawEvents: Evt[] = data?.events ?? [];
+  const profiles: Record<string, { email: string | null; full_name: string | null }> =
+    (data as any)?.profiles ?? {};
 
   const allViews = useMemo(() => rawViews.filter((v) => v.visitor_id !== "1"), [rawViews]);
   const allEvents = useMemo(() => rawEvents.filter((e) => e.visitor_id !== "1"), [rawEvents]);
@@ -200,6 +225,27 @@ function AdminAnalytics() {
         (e) => e.event_name === "click",
       ).length;
 
+      // latest known user_id for this visitor (login can happen mid-session)
+      let user_id: string | null = null;
+      for (let i = ordered.length - 1; i >= 0; i--) {
+        if (ordered[i].user_id) {
+          user_id = ordered[i].user_id ?? null;
+          break;
+        }
+      }
+      if (!user_id) {
+        const evs = eventsByVisitor.get(visitor_id) ?? [];
+        for (let i = evs.length - 1; i >= 0; i--) {
+          if (evs[i].user_id) {
+            user_id = evs[i].user_id ?? null;
+            break;
+          }
+        }
+      }
+      const profile = user_id ? profiles[user_id] ?? null : null;
+      const displayName = profile?.full_name?.trim() || profile?.email || null;
+      const initials = initialsFrom(profile?.full_name, profile?.email);
+
       const engaged = ordered.length > 1 || totalSeconds > 20 || clicks > 0;
       visitors.push({
         visitor_id,
@@ -218,6 +264,9 @@ function AdminAnalytics() {
         pages: [...pageCount.keys()],
         isReturning: sessions.size > 1,
         engaged,
+        user_id,
+        initials,
+        displayName,
       });
     });
 
@@ -389,7 +438,7 @@ function AdminAnalytics() {
       devices,
       clicks,
     };
-  }, [views, events]);
+  }, [views, events, profiles]);
 
   const selectedVisitor = useMemo(
     () => analysis.visitors.find((v) => v.visitor_id === selected) ?? null,
@@ -615,7 +664,17 @@ function AdminAnalytics() {
                       className={`border-b border-border/50 cursor-pointer hover:bg-surface ${selected === v.visitor_id ? "bg-surface" : ""}`}
                     >
                       <td className="px-4 py-2 tabular-nums text-xs text-muted-foreground">
-                        #{v.seq}
+                        <span className="inline-flex items-center gap-2">
+                          <span>#{v.seq}</span>
+                          {v.initials && (
+                            <span
+                              title={v.displayName ?? undefined}
+                              className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-[10px] font-semibold"
+                            >
+                              {v.initials}
+                            </span>
+                          )}
+                        </span>
                       </td>
                       <td className="px-4 py-2 whitespace-nowrap text-muted-foreground text-xs">
                         {fmtRelative(v.lastSeen)}

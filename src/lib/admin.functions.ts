@@ -257,13 +257,13 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     const [viewsRes, eventsRes] = await Promise.all([
       supabaseAdmin
         .from("page_views")
-        .select("path,session_id,visitor_id,referrer,user_agent,ts")
+        .select("path,session_id,visitor_id,referrer,user_agent,ts,user_id")
         .gte("ts", since)
         .order("ts", { ascending: false })
         .limit(10000),
       supabaseAdmin
         .from("page_events")
-        .select("path,event_name,target,session_id,visitor_id,ts,meta")
+        .select("path,event_name,target,session_id,visitor_id,ts,meta,user_id")
         .gte("ts", since)
         .order("ts", { ascending: false })
         .limit(10000),
@@ -272,5 +272,23 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     if (viewsRes.error) throw new Error(viewsRes.error.message);
     if (eventsRes.error) throw new Error(eventsRes.error.message);
 
-    return { views: viewsRes.data ?? [], events: eventsRes.data ?? [] };
+    const userIds = new Set<string>();
+    for (const v of viewsRes.data ?? []) if ((v as any).user_id) userIds.add((v as any).user_id);
+    for (const e of eventsRes.data ?? []) if ((e as any).user_id) userIds.add((e as any).user_id);
+
+    let profiles: Record<string, { email: string | null; full_name: string | null }> = {};
+    if (userIds.size > 0) {
+      const { data: profileRows } = await supabaseAdmin
+        .from("profiles")
+        .select("id,email,full_name")
+        .in("id", [...userIds]);
+      profiles = Object.fromEntries(
+        (profileRows ?? []).map((p) => [
+          p.id as string,
+          { email: p.email as string | null, full_name: p.full_name as string | null },
+        ]),
+      );
+    }
+
+    return { views: viewsRes.data ?? [], events: eventsRes.data ?? [], profiles };
   });
