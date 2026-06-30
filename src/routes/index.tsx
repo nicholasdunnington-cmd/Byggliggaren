@@ -68,15 +68,15 @@ export const Route = createFileRoute("/")({
               name: "Vad är en digital personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "En digital personalliggare är en elektronisk närvarolista för byggarbetsplatser. Alla på plats checkar in och ut digitalt, och uppgifterna sparas så att Skatteverket kan kontrollera dem.",
+                text: "Digital personalliggare är en närvarolista för byggarbetsplatser. Alla på plats checkar in och ut digitalt, och uppgifterna sparas så att Skatteverket kan kontrollera dem.",
               },
             },
             {
               "@type": "Question",
-              name: "Är elektronisk personalliggare ett krav?",
+              name: "Är digital personalliggare ett krav?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Ja. Skatteverket kräver elektronisk personalliggare på byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Saknas liggaren tas kontrollavgift ut direkt på plats.",
+                text: "Ja. Skatteverket kräver digital personalliggare på byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Saknas liggaren tas kontrollavgift ut direkt på plats.",
               },
             },
             {
