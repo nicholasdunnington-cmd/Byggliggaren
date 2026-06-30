@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState, useTransition } from "react";
@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft, Eye, Mail } from "lucide-react";
+import { ArrowLeft, Eye, Mail, AlertCircle } from "lucide-react";
 
 export const Route = createFileRoute("/admin/email-templates")({
   head: () => ({
@@ -28,6 +28,8 @@ export const Route = createFileRoute("/admin/email-templates")({
       queryFn: () => adminListEmailTemplates(),
     });
   },
+  errorComponent: EmailTemplatesError,
+  notFoundComponent: EmailTemplatesNotFound,
   component: EmailTemplatesPage,
 });
 
@@ -125,6 +127,37 @@ function EmailTemplatesPage() {
           </CardContent>
         </Card>
       )}
+    </div>
+  );
+}
+
+function EmailTemplatesError({ error, reset }: { error: Error; reset: () => void }) {
+  const router = useRouter();
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 text-destructive">
+        <AlertCircle className="h-5 w-5" />
+        <h1 className="text-lg font-semibold">Kunde inte ladda mailmallar</h1>
+      </div>
+      <p className="text-muted-foreground">{error.message}</p>
+      <div className="flex gap-2">
+        <Button onClick={() => { router.invalidate(); reset(); }}>Försök igen</Button>
+        <Button variant="outline" asChild>
+          <Link to="/admin">Tillbaka</Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function EmailTemplatesNotFound() {
+  return (
+    <div className="space-y-4">
+      <h1 className="text-lg font-semibold">Sidan hittades inte</h1>
+      <p className="text-muted-foreground">Mailmall-vyn finns inte på den här adressen.</p>
+      <Button asChild>
+        <Link to="/admin">Till admin</Link>
+      </Button>
     </div>
   );
 }
