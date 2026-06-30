@@ -117,7 +117,28 @@ type VisitorRow = {
   pages: string[];
   isReturning: boolean;
   engaged: boolean;
+  user_id: string | null;
+  initials: string | null;
+  displayName: string | null;
 };
+
+function initialsFrom(name: string | null | undefined, email: string | null | undefined): string | null {
+  const n = (name ?? "").trim();
+  if (n) {
+    const parts = n.split(/\s+/).filter(Boolean);
+    const first = parts[0]?.[0] ?? "";
+    const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
+    const out = (first + last).toUpperCase();
+    if (out) return out;
+  }
+  const e = (email ?? "").trim();
+  if (e) {
+    const local = e.split("@")[0] ?? "";
+    const out = local.slice(0, 2).toUpperCase();
+    if (out) return out;
+  }
+  return null;
+}
 
 function AdminAnalytics() {
   const [days, setDays] = useState(7);
