@@ -3,6 +3,12 @@ import { Link } from "@tanstack/react-router";
 export function MarketingFooter() {
   return (
     <footer className="border-t border-border py-4 text-center text-xs text-muted-foreground bg-background">
+      <a
+        href="mailto:info@byggliggaren.com"
+        className="block text-[11px] text-muted-foreground/60 hover:text-foreground hover:underline mb-1"
+      >
+        Kontakt: info@byggliggaren.com
+      </a>
       <blockquote className="italic text-sm text-foreground mb-1">
         "Den enkla och smidiga personalliggaren"
       </blockquote>
