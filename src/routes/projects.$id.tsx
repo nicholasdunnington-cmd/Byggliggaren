@@ -271,7 +271,7 @@ function ProjectLayout() {
           </DialogHeader>
           <div className="p-4 overflow-y-auto overscroll-contain flex-1">
             {checkoutOpen && (
-              <StripeEmbeddedCheckoutForm priceId="prod_UaB6aJUP1enWNA" projectId={id} />
+              <StripeEmbeddedCheckoutForm priceId="byggliggaren_project_monthly" projectId={id} />
             )}
           </div>
         </DialogContent>
