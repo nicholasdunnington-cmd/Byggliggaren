@@ -15,6 +15,95 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "anmala-byggarbetsplats-skatteverket-steg-for-steg-2026",
+    title: "Så anmäler du byggarbetsplatsen till Skatteverket – steg för steg",
+    date: "2026-07-01",
+    updatedAt: "2026-07-01",
+    excerpt:
+      "Komplett guide 2026: när du måste anmäla byggarbetsplatsen till Skatteverket, vilka uppgifter som krävs, hur du gör anmälan via e-tjänsten – och hur du kopplar den till din digitala personalliggare.",
+    keywords: [
+      "anmäla byggarbetsplats skatteverket",
+      "anmälan byggarbetsplats",
+      "skatteverket byggarbetsplats",
+      "personalliggare anmälan",
+      "byggherre anmälan",
+      "personalliggare bygg",
+      "digital personalliggare",
+      "skatteverket e-tjänst bygg",
+      "id06 anmälan",
+      "krav personalliggare 2026",
+    ],
+    content: [
+      {
+        type: "p",
+        text: "Innan första spadtaget tas ska byggherren anmäla byggarbetsplatsen till Skatteverket. Det är ett lagkrav som gäller alla byggprojekt där den sammanlagda kostnaden överstiger fyra prisbasbelopp (240 400 kr år 2026) exklusive moms. Här får du en steg-för-steg-guide som fungerar oavsett om du är byggherre, entreprenör eller hantverkare – och hur du direkt kopplar anmälan till en [digital personalliggare för byggarbetsplatser](/personalliggare-bygg).",
+      },
+      { type: "h2", text: "Steg 1: Kontrollera om projektet omfattas" },
+      {
+        type: "p",
+        text: "Anmälningsplikten gäller när den totala byggkostnaden överstiger fyra prisbasbelopp. Räkna in material, arbete, maskiner och underentreprenader. Är du osäker – anmäl ändå. Det är gratis och sanktionsavgiften för utebliven anmälan är 25 000 kr. Läs mer om [Skatteverkets krav på personalliggare](/krav) för att se vad som gäller din typ av projekt.",
+      },
+      { type: "h2", text: "Steg 2: Samla in uppgifterna du behöver" },
+      {
+        type: "p",
+        text: "Innan du loggar in i e-tjänsten behöver du: byggherrens namn och organisationsnummer, projektets adress och fastighetsbeteckning, beräknat start- och slutdatum, samt uppgifter om vem som ansvarar för personalliggaren om det inte är byggherren själv. Ha också en uppskattning av totalkostnaden till hands.",
+      },
+      { type: "h2", text: "Steg 3: Logga in på Skatteverkets e-tjänst" },
+      {
+        type: "p",
+        text: "Gå till skatteverket.se och sök efter \"Anmäl byggarbetsplats\". Logga in med BankID. Tjänsten är öppen dygnet runt och du kan spara utkast om du behöver återkomma. Företrädare för byggherren (VD, firmatecknare eller ombud med fullmakt) kan göra anmälan.",
+      },
+      { type: "h2", text: "Steg 4: Fyll i uppgifterna om byggarbetsplatsen" },
+      {
+        type: "p",
+        text: "Ange projektets namn, adress, fastighetsbeteckning och kommun. Om arbetet sker på flera adresser inom samma projekt registrerar du varje plats för sig. Fyll i uppskattad start och slutdatum – dessa går att justera senare om projektet drar ut på tiden.",
+      },
+      { type: "h2", text: "Steg 5: Bekräfta ansvar för personalliggaren" },
+      {
+        type: "p",
+        text: "Byggherren är huvudansvarig, men ansvaret kan skriftligt överlåtas till en entreprenör (till exempel generalentreprenören). I anmälan anger du vem som håller personalliggaren tillgänglig på plats. Se till att avtalet finns skriftligt innan du fyller i uppgiften.",
+      },
+      { type: "h2", text: "Steg 6: Skicka in – och spara kvittensen" },
+      {
+        type: "p",
+        text: "Efter granskning skickar du in anmälan och får en digital kvittens. Spara den – Skatteverket kan begära den vid kontroll. Uppdatera anmälan om projektet förlängs, byter ansvarig eller avslutas i förtid.",
+      },
+      { type: "h2", text: "Steg 7: Starta personalliggaren samma dag som arbetet börjar" },
+      {
+        type: "p",
+        text: "Personalliggaren ska vara igång från första arbetsdagen – inte när första kontrollen dyker upp. Med Byggliggaren skapar du projektet på minuter, skriver ut QR-koden och låter personalen checka in med mobilen. Ingen ID06-bricka krävs. Läs mer om [lagkrav för personalliggare](/krav) och hur du kommer igång på [funktionssidan](/funktion).",
+      },
+      { type: "h2", text: "Vanliga misstag att undvika" },
+      {
+        type: "p",
+        text: "De tre vanligaste misstagen är: att glömma anmäla mindre projekt som ändå överskrider tröskeln, att inte uppdatera anmälan när entreprenör byts ut, och att blanda ihop anmälningsplikt (byggherrens ansvar) med personalliggarplikt (som gäller varje arbetsgivare på platsen). Ta båda skyldigheterna på allvar – sanktionsavgifterna räknas snabbt upp.",
+      },
+    ],
+    faq: [
+      {
+        q: "När måste jag anmäla byggarbetsplatsen till Skatteverket?",
+        a: "När den sammanlagda byggkostnaden överstiger fyra prisbasbelopp (240 400 kr år 2026) exklusive moms. Anmälan ska göras innan arbetet påbörjas.",
+      },
+      {
+        q: "Vem ansvarar för anmälan?",
+        a: "Byggherren – det vill säga den som beställer och bekostar bygget. Ansvaret för personalliggaren kan skriftligt överlåtas till en entreprenör, men själva anmälan gör byggherren.",
+      },
+      {
+        q: "Vad händer om jag glömmer anmäla?",
+        a: "Skatteverket kan påföra en kontrollavgift på 25 000 kr för utebliven anmälan. Anmäl hellre för tidigt än för sent – tjänsten är gratis.",
+      },
+      {
+        q: "Måste jag ha personalliggare direkt efter anmälan?",
+        a: "Ja. Personalliggaren ska vara igång från första arbetsdagen på platsen. En digital personalliggare som Byggliggaren aktiveras på minuter.",
+      },
+      {
+        q: "Kan jag ändra uppgifterna efter anmälan?",
+        a: "Ja. Logga in i Skatteverkets e-tjänst igen och uppdatera anmälan om projektet förlängs, avslutas i förtid eller om ansvarig entreprenör ändras.",
+      },
+    ],
+  },
+
+  {
     slug: "elektronisk-personalliggare-efter-semestern-2026",
     title: "Elektronisk personalliggare efter semestern – kom igång på 10 minuter",
     date: "2026-06-28",
