@@ -245,6 +245,87 @@ export const adminListReceipts = createServerFn({ method: "GET" })
     );
   });
 
+export const adminListUsersWithoutProjects = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const { data: profiles, error } = await supabaseAdmin
+      .from("profiles")
+      .select("id,email,full_name,created_at")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+
+    const { data: projects } = await supabaseAdmin
+      .from("projects")
+      .select("owner_id");
+    const ownerIds = new Set((projects ?? []).map((p) => p.owner_id).filter(Boolean));
+
+    return (profiles ?? []).filter((p) => {
+      if (ownerIds.has(p.id)) return false;
+      const email = p.email?.toLowerCase();
+      if (email && EXCLUDED_OWNER_EMAILS.has(email)) return false;
+      return true;
+    });
+  });
+
+export const adminDeleteUser = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { targetUserId: string; confirmEmail: string; confirmPhrase: string }) => {
+    if (!data.targetUserId) throw new Error("Missing targetUserId");
+    if (!data.confirmEmail) throw new Error("Missing confirmEmail");
+    if (data.confirmPhrase !== "RADERA PERMANENT") {
+      throw new Error('Skriv "RADERA PERMANENT" för att bekräfta');
+    }
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    if (data.targetUserId === userId) {
+      throw new Error("Du kan inte radera ditt eget konto");
+    }
+
+    // Verify email matches
+    const { data: profile, error: profErr } = await supabaseAdmin
+      .from("profiles")
+      .select("id,email")
+      .eq("id", data.targetUserId)
+      .maybeSingle();
+    if (profErr) throw new Error(profErr.message);
+    if (!profile) throw new Error("Användaren finns inte");
+    if ((profile.email ?? "").toLowerCase() !== data.confirmEmail.toLowerCase()) {
+      throw new Error("E-postadressen matchar inte");
+    }
+
+    // Block deleting admins
+    const { data: targetRole } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", data.targetUserId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (targetRole) throw new Error("Kan inte radera en annan admin");
+
+    // Block if user owns any project (data preservation for Skatteverket)
+    const { data: ownedProjects } = await supabaseAdmin
+      .from("projects")
+      .select("id")
+      .eq("owner_id", data.targetUserId)
+      .limit(1);
+    if (ownedProjects && ownedProjects.length > 0) {
+      throw new Error("Användaren äger projekt – inaktivera projekten först (arkivkravet).");
+    }
+
+    const { error: delErr } = await supabaseAdmin.auth.admin.deleteUser(data.targetUserId);
+    if (delErr) throw new Error(delErr.message);
+
+    await supabaseAdmin.from("profiles").delete().eq("id", data.targetUserId);
+    return { ok: true };
+  });
+
 export const adminAnalytics = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { days: number }) => ({ days: Math.min(Math.max(data.days, 1), 90) }))
