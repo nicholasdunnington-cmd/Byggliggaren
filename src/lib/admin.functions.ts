@@ -245,6 +245,12 @@ export const adminListReceipts = createServerFn({ method: "GET" })
     );
   });
 
+function normalizeName(s: string | null | undefined): string {
+  if (!s) return "";
+  // Strip parenthesized parts and lowercase, collapse whitespace
+  return s.replace(/\([^)]*\)/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
 export const adminListUsersWithoutProjects = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -262,13 +268,47 @@ export const adminListUsersWithoutProjects = createServerFn({ method: "GET" })
       .select("owner_id");
     const ownerIds = new Set((projects ?? []).map((p) => p.owner_id).filter(Boolean));
 
+    // Exclude anyone who is registered as a worker (employee) in the system
+    const { data: employees } = await supabaseAdmin
+      .from("employees")
+      .select("name");
+    const workerNames = new Set((employees ?? []).map((e) => normalizeName(e.name)).filter(Boolean));
+
     return (profiles ?? []).filter((p) => {
       if (ownerIds.has(p.id)) return false;
       const email = p.email?.toLowerCase();
       if (email && EXCLUDED_OWNER_EMAILS.has(email)) return false;
+      // Filter out workers (they registered but are not prospective project creators)
+      const nm = normalizeName(p.full_name);
+      if (nm && workerNames.has(nm)) return false;
       return true;
     });
   });
+
+export const adminListWorkers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const { data: employees, error } = await supabaseAdmin
+      .from("employees")
+      .select("id,name,role,company_id,created_at,companies(id,name,project_id,projects(id,name,active))")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+
+    return (employees ?? []).map((e: any) => ({
+      id: e.id,
+      name: e.name,
+      role: e.role,
+      created_at: e.created_at,
+      company_name: e.companies?.name ?? null,
+      project_id: e.companies?.projects?.id ?? null,
+      project_name: e.companies?.projects?.name ?? null,
+      project_active: e.companies?.projects?.active ?? null,
+    }));
+  });
+
 
 export const adminDeleteUser = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
