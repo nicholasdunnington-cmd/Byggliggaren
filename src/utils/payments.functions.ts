@@ -1,7 +1,41 @@
 import { createServerFn } from "@tanstack/react-start";
-import { type StripeEnv, createStripeClient } from "@/lib/stripe.server";
+import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+type CheckoutSessionResult =
+  | { clientSecret: string }
+  | { error: string };
+
+async function logStripeProblem(input: {
+  userId?: string | null;
+  userEmail?: string | null;
+  projectId?: string | null;
+  environment: StripeEnv;
+  source: string;
+  message: string;
+  reason?: string | null;
+  stack?: string | null;
+}) {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("error_logs").insert({
+      user_id: input.userId ?? null,
+      user_email: input.userEmail ?? null,
+      path: input.projectId ? `/projects/${input.projectId}` : null,
+      source: input.source,
+      message: input.message.slice(0, 4000),
+      reason: [
+        `Stripe ${input.environment}`,
+        input.projectId ? `project:${input.projectId}` : null,
+        input.reason,
+      ].filter(Boolean).join(" · ").slice(0, 1000),
+      stack: input.stack ? input.stack.slice(0, 8000) : null,
+      user_agent: null,
+    });
+  } catch (logError) {
+    console.error("Stripe problem could not be written to error log", logError);
+  }
+}
 
 async function resolveOrCreateCustomer(
   stripe: ReturnType<typeof createStripeClient>,
@@ -50,53 +84,70 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const stripe = createStripeClient(data.environment);
+    let email: string | undefined;
 
-    // Verify ownership via RLS
-    const { data: project, error: projErr } = await supabase
-      .from("projects")
-      .select("id, owner_id")
-      .eq("id", data.projectId)
-      .maybeSingle();
-    if (projErr || !project) throw new Error("Project not found");
+    try {
+      const stripe = createStripeClient(data.environment);
 
-    // Fetch user email from profile
-    const { data: profile } = await supabaseAdmin
-      .from("profiles")
-      .select("email")
-      .eq("id", userId)
-      .maybeSingle();
-    const email = (profile?.email as string | undefined) ?? undefined;
+      // Verify ownership via RLS
+      const { data: project, error: projErr } = await supabase
+        .from("projects")
+        .select("id, owner_id")
+        .eq("id", data.projectId)
+        .maybeSingle();
+      if (projErr || !project) throw new Error("Project not found");
 
-    const customerId = await resolveOrCreateCustomer(stripe, { email, userId });
+      // Fetch user email from profile
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: profile } = await supabaseAdmin
+        .from("profiles")
+        .select("email")
+        .eq("id", userId)
+        .maybeSingle();
+      email = (profile?.email as string | undefined) ?? undefined;
 
-    // Resolve price: support direct Stripe price_xxx, product prod_xxx (uses first active recurring price), or lookup_key.
-    let stripePrice;
-    if (data.priceId.startsWith("price_")) {
-      stripePrice = await stripe.prices.retrieve(data.priceId);
-    } else if (data.priceId.startsWith("prod_")) {
-      const prices = await stripe.prices.list({ product: data.priceId, active: true, limit: 100 });
-      const recurring = prices.data.find((p) => p.type === "recurring") ?? prices.data[0];
-      if (!recurring) throw new Error("No active price for product");
-      stripePrice = recurring;
-    } else {
-      const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
-      if (!prices.data.length) throw new Error("Price not found");
-      stripePrice = prices.data[0];
+      const customerId = await resolveOrCreateCustomer(stripe, { email, userId });
+
+      // Resolve price: support direct Stripe price_xxx, product prod_xxx (uses first active recurring price), or lookup_key.
+      let stripePrice;
+      if (data.priceId.startsWith("price_")) {
+        stripePrice = await stripe.prices.retrieve(data.priceId);
+      } else if (data.priceId.startsWith("prod_")) {
+        const prices = await stripe.prices.list({ product: data.priceId, active: true, limit: 100 });
+        const recurring = prices.data.find((p) => p.type === "recurring") ?? prices.data[0];
+        if (!recurring) throw new Error("No active price for product");
+        stripePrice = recurring;
+      } else {
+        const prices = await stripe.prices.list({ lookup_keys: [data.priceId] });
+        if (!prices.data.length) throw new Error("Price not found");
+        stripePrice = prices.data[0];
+      }
+
+      const session = await stripe.checkout.sessions.create({
+        line_items: [{ price: stripePrice.id, quantity: 1 }],
+        mode: "subscription",
+        ui_mode: "embedded_page",
+        return_url: data.returnUrl,
+        customer: customerId,
+        metadata: { projectId: data.projectId, userId },
+        subscription_data: { metadata: { projectId: data.projectId, userId } },
+      });
+
+      return { clientSecret: session.client_secret ?? "" } satisfies CheckoutSessionResult;
+    } catch (error) {
+      const message = getStripeErrorMessage(error);
+      await logStripeProblem({
+        userId,
+        userEmail: email ?? null,
+        projectId: data.projectId,
+        environment: data.environment,
+        source: "stripe.checkout",
+        message: `Stripe checkout failed: ${message}`,
+        reason: `price:${data.priceId}`,
+        stack: error instanceof Error ? error.stack ?? null : null,
+      });
+      return { error: message } satisfies CheckoutSessionResult;
     }
-
-
-    const session = await stripe.checkout.sessions.create({
-      line_items: [{ price: stripePrice.id, quantity: 1 }],
-      mode: "subscription",
-      ui_mode: "embedded_page",
-      return_url: data.returnUrl,
-      customer: customerId,
-      metadata: { projectId: data.projectId, userId },
-      subscription_data: { metadata: { projectId: data.projectId, userId } },
-    });
-
-    return session.client_secret;
   });
 
 export const createBillingPortalSession = createServerFn({ method: "POST" })
@@ -198,6 +249,7 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
     }
 
     const stripe = createStripeClient(data.environment);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const invoiceList = await stripe.invoices.list({
       subscription: project.stripe_subscription_id,
       limit: 10,
@@ -218,7 +270,7 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
           user_id: userId,
           project_id: project.id,
           project_name: project.name ?? "",
-          amount: invoice.amount_paid ?? invoice.total ?? 0,
+        amount: invoice.amount_paid ?? invoice.total ?? 0,
           currency: (invoice.currency ?? "sek").toLowerCase(),
           stripe_invoice_id: invoice.id,
           stripe_hosted_invoice_url: invoice.hosted_invoice_url ?? null,

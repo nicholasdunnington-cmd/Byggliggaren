@@ -1,6 +1,7 @@
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { createProjectCheckoutSession } from "@/utils/payments.functions";
+import { reportError } from "@/lib/error-reporter";
 
 interface Props {
   priceId: string;
@@ -10,16 +11,31 @@ interface Props {
 
 export function StripeEmbeddedCheckoutForm({ priceId, projectId, returnUrl }: Props) {
   const fetchClientSecret = async (): Promise<string> => {
-    const secret = await createProjectCheckoutSession({
-      data: {
-        priceId,
-        projectId,
-        returnUrl: returnUrl || `${window.location.origin}/projects/${projectId}?checkout=success`,
-        environment: getStripeEnvironment(),
-      },
-    });
-    if (!secret) throw new Error("No client secret");
-    return secret;
+    const environment = getStripeEnvironment();
+    try {
+      const result = await createProjectCheckoutSession({
+        data: {
+          priceId,
+          projectId,
+          returnUrl: returnUrl || `${window.location.origin}/projects/${projectId}?checkout=success`,
+          environment,
+        },
+      });
+      if (typeof result === "string") return result;
+      if ("error" in result) throw new Error(result.error);
+      if (!result.clientSecret) throw new Error("Stripe returnerade ingen checkout-nyckel");
+      return result.clientSecret;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Stripe checkout kunde inte startas";
+      void reportError({
+        message: `Stripe checkout client failed: ${message}`,
+        stack: error instanceof Error ? error.stack ?? null : null,
+        source: "stripe.checkout.client",
+        reason: `Stripe ${environment} · project:${projectId} · price:${priceId}`,
+        path: `/projects/${projectId}`,
+      });
+      throw error;
+    }
   };
 
   return (
