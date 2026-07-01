@@ -56,6 +56,12 @@ function AdminProjects() {
   const fn = useServerFn(adminListProjects);
   const setActiveFn = useServerFn(adminSetProjectActive);
   const qc = useQueryClient();
+  const listUsersFn = useServerFn(adminListUsersWithoutProjects);
+  const { data: orphanUsers } = useQuery({ queryKey: ["admin", "users-no-project"], queryFn: () => listUsersFn() });
+
+  const fn = useServerFn(adminListProjects);
+  const setActiveFn = useServerFn(adminSetProjectActive);
+  const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ["admin", "projects"], queryFn: () => fn() });
 
   const mutation = useMutation({
