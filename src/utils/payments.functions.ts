@@ -249,6 +249,7 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
     }
 
     const stripe = createStripeClient(data.environment);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const invoiceList = await stripe.invoices.list({
       subscription: project.stripe_subscription_id,
       limit: 10,
@@ -300,7 +301,6 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
     const periodStart = item?.current_period_start ?? (subscription as any).current_period_start;
     const periodEnd = item?.current_period_end ?? (subscription as any).current_period_end;
 
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await (supabaseAdmin.from("receipts") as any).upsert(
       {
         user_id: userId,
