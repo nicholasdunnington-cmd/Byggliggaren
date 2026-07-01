@@ -144,35 +144,38 @@ function OrphanUsersSection({ users }: { users: Array<{ id: string; email: strin
         <h2 className="text-lg font-semibold">Registrerade utan projekt <span className="text-sm font-normal text-muted-foreground">({users.length})</span></h2>
         <p className="text-xs text-muted-foreground mt-1">Användare som skapat konto men aldrig aktiverat ett projekt.</p>
       </div>
-      <table className="w-full text-sm">
-        <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
-          <tr>
-            <th className="text-left px-4 py-2">E-post</th>
-            <th className="text-left px-4 py-2">Namn</th>
-            <th className="text-left px-4 py-2">Registrerad</th>
-            <th className="text-right px-4 py-2">Åtgärd</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {users.map((u) => (
-            <tr key={u.id}>
-              <td className="px-4 py-2">{u.email ?? "–"}</td>
-              <td className="px-4 py-2 text-muted-foreground">{u.full_name ?? "–"}</td>
-              <td className="px-4 py-2 text-muted-foreground">{fmtDate(u.created_at)}</td>
-              <td className="px-4 py-2 text-right">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="text-destructive border-destructive/40 hover:bg-destructive/10"
-                  onClick={() => setTarget({ id: u.id, email: u.email ?? "" })}
-                >
-                  <Trash2 className="h-3.5 w-3.5 mr-1" /> Radera
-                </Button>
-              </td>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm min-w-[640px]">
+          <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="text-left px-4 py-2">E-post</th>
+              <th className="text-left px-4 py-2">Namn</th>
+              <th className="text-left px-4 py-2 whitespace-nowrap">Registrerad</th>
+              <th className="text-right px-4 py-2">Åtgärd</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {users.map((u) => (
+              <tr key={u.id}>
+                <td className="px-4 py-2 whitespace-nowrap">{u.email ?? "–"}</td>
+                <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">{u.full_name ?? "–"}</td>
+                <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">{fmtDate(u.created_at)}</td>
+                <td className="px-4 py-2 text-right">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-destructive border-destructive/40 hover:bg-destructive/10"
+                    onClick={() => setTarget({ id: u.id, email: u.email ?? "" })}
+                  >
+                    <Trash2 className="h-3.5 w-3.5 mr-1" /> Radera
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
       <DeleteUserDialog target={target} onClose={() => setTarget(null)} />
     </div>
   );
