@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListProjects, adminSetProjectActive, adminListUsersWithoutProjects, adminDeleteUser } from "@/lib/admin.functions";
+import { adminListProjects, adminSetProjectActive, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers } from "@/lib/admin.functions";
+import { Link } from "@tanstack/react-router";
 import { CheckCircle2, AlertCircle, ChevronRight, User, ArrowUpDown, ArrowUp, ArrowDown, Trash2, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
@@ -124,6 +125,65 @@ function AdminProjects() {
       </div>
 
       <OrphanUsersSection users={orphanUsers ?? []} />
+      <WorkersSection />
+    </div>
+  );
+}
+
+function WorkersSection() {
+  const listWorkersFn = useServerFn(adminListWorkers);
+  const { data, isLoading } = useQuery({ queryKey: ["admin", "workers"], queryFn: () => listWorkersFn() });
+  const workers = data ?? [];
+  return (
+    <div className="border border-border rounded-md bg-card overflow-hidden">
+      <div className="px-4 py-3 border-b border-border">
+        <h2 className="text-lg font-semibold">Arbetare <span className="text-sm font-normal text-muted-foreground">({workers.length})</span></h2>
+        <p className="text-xs text-muted-foreground mt-1">Alla registrerade arbetare och vilket projekt de tillhör.</p>
+      </div>
+      {isLoading ? (
+        <p className="p-4 text-sm text-muted-foreground">Laddar…</p>
+      ) : workers.length === 0 ? (
+        <p className="p-4 text-sm text-muted-foreground">Inga arbetare registrerade än.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm min-w-[720px]">
+            <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
+              <tr>
+                <th className="text-left px-4 py-2">Namn</th>
+                <th className="text-left px-4 py-2">Roll</th>
+                <th className="text-left px-4 py-2">Företag</th>
+                <th className="text-left px-4 py-2">Projekt</th>
+                <th className="text-left px-4 py-2 whitespace-nowrap">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {workers.map((w) => (
+                <tr key={w.id}>
+                  <td className="px-4 py-2 font-medium whitespace-nowrap">{w.name}</td>
+                  <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">{w.role ?? "–"}</td>
+                  <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">{w.company_name ?? "–"}</td>
+                  <td className="px-4 py-2 whitespace-nowrap">
+                    {w.project_id ? (
+                      <Link to="/projects/$id" params={{ id: w.project_id }} className="text-primary hover:underline">
+                        {w.project_name}
+                      </Link>
+                    ) : (
+                      <span className="text-muted-foreground">–</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2 whitespace-nowrap">
+                    {w.project_active ? (
+                      <span className="inline-flex items-center gap-1 text-success text-xs font-medium"><CheckCircle2 className="h-3 w-3" />Aktiv</span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-muted-foreground text-xs"><AlertCircle className="h-3 w-3" />Inaktiv</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }
