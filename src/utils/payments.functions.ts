@@ -92,9 +92,6 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       ui_mode: "embedded_page",
       return_url: data.returnUrl,
       customer: customerId,
-      customer_update: { address: "auto", name: "auto" },
-      automatic_tax: { enabled: true },
-      tax_id_collection: { enabled: true },
       metadata: { projectId: data.projectId, userId },
       subscription_data: { metadata: { projectId: data.projectId, userId } },
     });
