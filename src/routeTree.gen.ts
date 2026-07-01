@@ -35,6 +35,7 @@ import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknadsforing'
 import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
+import { Route as AdminEmailsRouteImport } from './routes/admin.emails'
 import { Route as AdminEmailTemplatesRouteImport } from './routes/admin.email-templates'
 import { Route as AdminBetalningarRouteImport } from './routes/admin.betalningar'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
@@ -189,6 +190,11 @@ const AdminErrorsRoute = AdminErrorsRouteImport.update({
   path: '/errors',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEmailsRoute = AdminEmailsRouteImport.update({
+  id: '/emails',
+  path: '/emails',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminEmailTemplatesRoute = AdminEmailTemplatesRouteImport.update({
   id: '/email-templates',
   path: '/email-templates',
@@ -329,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
+  '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg/$slug': typeof BloggSlugRoute
@@ -378,6 +385,7 @@ export interface FileRoutesByTo {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
+  '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg/$slug': typeof BloggSlugRoute
@@ -428,6 +436,7 @@ export interface FileRoutesById {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
+  '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg_/$slug': typeof BloggSlugRoute
@@ -480,6 +489,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/email-templates'
+    | '/admin/emails'
     | '/admin/errors'
     | '/admin/marknadsforing'
     | '/blogg/$slug'
@@ -529,6 +539,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/email-templates'
+    | '/admin/emails'
     | '/admin/errors'
     | '/admin/marknadsforing'
     | '/blogg/$slug'
@@ -578,6 +589,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/email-templates'
+    | '/admin/emails'
     | '/admin/errors'
     | '/admin/marknadsforing'
     | '/blogg_/$slug'
@@ -829,6 +841,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminErrorsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/emails': {
+      id: '/admin/emails'
+      path: '/emails'
+      fullPath: '/admin/emails'
+      preLoaderRoute: typeof AdminEmailsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/email-templates': {
       id: '/admin/email-templates'
       path: '/email-templates'
@@ -990,6 +1009,7 @@ interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminBetalningarRoute: typeof AdminBetalningarRoute
   AdminEmailTemplatesRoute: typeof AdminEmailTemplatesRoute
+  AdminEmailsRoute: typeof AdminEmailsRoute
   AdminErrorsRoute: typeof AdminErrorsRoute
   AdminMarknadsforingRoute: typeof AdminMarknadsforingRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -999,6 +1019,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminBetalningarRoute: AdminBetalningarRoute,
   AdminEmailTemplatesRoute: AdminEmailTemplatesRoute,
+  AdminEmailsRoute: AdminEmailsRoute,
   AdminErrorsRoute: AdminErrorsRoute,
   AdminMarknadsforingRoute: AdminMarknadsforingRoute,
   AdminIndexRoute: AdminIndexRoute,
