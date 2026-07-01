@@ -1,10 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListProjects, adminSetProjectActive } from "@/lib/admin.functions";
-import { CheckCircle2, AlertCircle, ChevronRight, User, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { adminListProjects, adminSetProjectActive, adminListUsersWithoutProjects, adminDeleteUser } from "@/lib/admin.functions";
+import { CheckCircle2, AlertCircle, ChevronRight, User, ArrowUpDown, ArrowUp, ArrowDown, Trash2, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useMemo, useState } from "react";
 
@@ -53,6 +56,9 @@ function AdminProjects() {
   const fn = useServerFn(adminListProjects);
   const setActiveFn = useServerFn(adminSetProjectActive);
   const qc = useQueryClient();
+  const listUsersFn = useServerFn(adminListUsersWithoutProjects);
+  const { data: orphanUsers } = useQuery({ queryKey: ["admin", "users-no-project"], queryFn: () => listUsersFn() });
+
   const { data, isLoading } = useQuery({ queryKey: ["admin", "projects"], queryFn: () => fn() });
 
   const mutation = useMutation({
@@ -116,7 +122,118 @@ function AdminProjects() {
           })
         )}
       </div>
+
+      <OrphanUsersSection users={orphanUsers ?? []} />
     </div>
+  );
+}
+
+function OrphanUsersSection({ users }: { users: Array<{ id: string; email: string | null; full_name: string | null; created_at: string }> }) {
+  const [target, setTarget] = useState<{ id: string; email: string } | null>(null);
+  if (users.length === 0) {
+    return (
+      <div className="border border-border rounded-md bg-card p-4">
+        <h2 className="text-lg font-semibold">Registrerade utan projekt</h2>
+        <p className="text-sm text-muted-foreground mt-1">Inga användare utan projekt just nu.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="border border-border rounded-md bg-card overflow-hidden">
+      <div className="px-4 py-3 border-b border-border">
+        <h2 className="text-lg font-semibold">Registrerade utan projekt <span className="text-sm font-normal text-muted-foreground">({users.length})</span></h2>
+        <p className="text-xs text-muted-foreground mt-1">Användare som skapat konto men aldrig aktiverat ett projekt.</p>
+      </div>
+      <table className="w-full text-sm">
+        <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
+          <tr>
+            <th className="text-left px-4 py-2">E-post</th>
+            <th className="text-left px-4 py-2">Namn</th>
+            <th className="text-left px-4 py-2">Registrerad</th>
+            <th className="text-right px-4 py-2">Åtgärd</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {users.map((u) => (
+            <tr key={u.id}>
+              <td className="px-4 py-2">{u.email ?? "–"}</td>
+              <td className="px-4 py-2 text-muted-foreground">{u.full_name ?? "–"}</td>
+              <td className="px-4 py-2 text-muted-foreground">{fmtDate(u.created_at)}</td>
+              <td className="px-4 py-2 text-right">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="text-destructive border-destructive/40 hover:bg-destructive/10"
+                  onClick={() => setTarget({ id: u.id, email: u.email ?? "" })}
+                >
+                  <Trash2 className="h-3.5 w-3.5 mr-1" /> Radera
+                </Button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <DeleteUserDialog target={target} onClose={() => setTarget(null)} />
+    </div>
+  );
+}
+
+function DeleteUserDialog({ target, onClose }: { target: { id: string; email: string } | null; onClose: () => void }) {
+  const deleteFn = useServerFn(adminDeleteUser);
+  const qc = useQueryClient();
+  const [emailInput, setEmailInput] = useState("");
+  const [phraseInput, setPhraseInput] = useState("");
+  const mutation = useMutation({
+    mutationFn: (vars: { targetUserId: string; confirmEmail: string; confirmPhrase: string }) =>
+      deleteFn({ data: vars }),
+    onSuccess: () => {
+      toast.success("Användaren har raderats");
+      qc.invalidateQueries({ queryKey: ["admin", "users-no-project"] });
+      qc.invalidateQueries({ queryKey: ["admin", "projects"] });
+      setEmailInput("");
+      setPhraseInput("");
+      onClose();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const open = !!target;
+  const canDelete =
+    !!target &&
+    emailInput.trim().toLowerCase() === target.email.toLowerCase() &&
+    phraseInput === "RADERA PERMANENT";
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => { if (!o) { setEmailInput(""); setPhraseInput(""); onClose(); } }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2"><ShieldAlert className="h-5 w-5 text-destructive" /> Radera användare permanent</DialogTitle>
+          <DialogDescription>
+            Detta raderar kontot <strong>{target?.email}</strong> från autentisering och profilen. Åtgärden kan inte ångras. Användare som äger projekt kan inte raderas (arkivkrav enligt Skatteverket).
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3">
+          <div>
+            <Label htmlFor="confirm-email">Steg 1 – Skriv användarens e-post</Label>
+            <Input id="confirm-email" value={emailInput} onChange={(e) => setEmailInput(e.target.value)} placeholder={target?.email} autoComplete="off" />
+          </div>
+          <div>
+            <Label htmlFor="confirm-phrase">Steg 2 – Skriv "RADERA PERMANENT"</Label>
+            <Input id="confirm-phrase" value={phraseInput} onChange={(e) => setPhraseInput(e.target.value)} placeholder="RADERA PERMANENT" autoComplete="off" />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => { setEmailInput(""); setPhraseInput(""); onClose(); }}>Avbryt</Button>
+          <Button
+            variant="destructive"
+            disabled={!canDelete || mutation.isPending}
+            onClick={() => target && mutation.mutate({ targetUserId: target.id, confirmEmail: emailInput.trim(), confirmPhrase: phraseInput })}
+          >
+            {mutation.isPending ? "Raderar…" : "Radera permanent"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
