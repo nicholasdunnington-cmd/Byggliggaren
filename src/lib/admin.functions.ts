@@ -297,6 +297,25 @@ export const adminListWorkers = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
+    const employeeIds = (employees ?? []).map((e: any) => e.id);
+    const lastByEmployee: Record<string, { ts: string; type: string }> = {};
+    if (employeeIds.length) {
+      // Fetch recent check-ins in chunks to avoid overly long IN lists
+      const chunkSize = 200;
+      for (let i = 0; i < employeeIds.length; i += chunkSize) {
+        const chunk = employeeIds.slice(i, i + chunkSize);
+        const { data: rows } = await supabaseAdmin
+          .from("check_ins")
+          .select("employee_id,ts,type")
+          .in("employee_id", chunk)
+          .order("ts", { ascending: false });
+        for (const r of rows ?? []) {
+          const eid = (r as any).employee_id as string;
+          if (!lastByEmployee[eid]) lastByEmployee[eid] = { ts: (r as any).ts, type: (r as any).type };
+        }
+      }
+    }
+
     return (employees ?? []).map((e: any) => ({
       id: e.id,
       name: e.name,
@@ -306,6 +325,8 @@ export const adminListWorkers = createServerFn({ method: "GET" })
       project_id: e.companies?.projects?.id ?? null,
       project_name: e.companies?.projects?.name ?? null,
       project_active: e.companies?.projects?.active ?? null,
+      last_check_in_ts: lastByEmployee[e.id]?.ts ?? null,
+      last_check_in_type: lastByEmployee[e.id]?.type ?? null,
     }));
   });
 
