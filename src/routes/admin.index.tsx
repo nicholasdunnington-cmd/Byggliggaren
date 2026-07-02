@@ -153,6 +153,7 @@ function WorkersSection() {
                 <th className="text-left px-4 py-2">Roll</th>
                 <th className="text-left px-4 py-2">Företag</th>
                 <th className="text-left px-4 py-2">Projekt</th>
+                <th className="text-left px-4 py-2 whitespace-nowrap">Senaste aktivitet</th>
                 <th className="text-left px-4 py-2 whitespace-nowrap">Status</th>
               </tr>
             </thead>
@@ -169,6 +170,22 @@ function WorkersSection() {
                       </Link>
                     ) : (
                       <span className="text-muted-foreground">–</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2 whitespace-nowrap">
+                    {w.last_check_in_ts ? (
+                      <div className="flex flex-col">
+                        <span className="text-xs">
+                          {new Date(w.last_check_in_ts).toLocaleString("sv-SE", { dateStyle: "short", timeStyle: "short" })}
+                          {" "}
+                          <span className={w.last_check_in_type === "in" ? "text-success" : "text-muted-foreground"}>
+                            ({w.last_check_in_type === "in" ? "in" : "ut"})
+                          </span>
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">{fmtRelative(w.last_check_in_ts)}</span>
+                      </div>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">Ingen</span>
                     )}
                   </td>
                   <td className="px-4 py-2 whitespace-nowrap">
