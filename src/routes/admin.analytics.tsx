@@ -487,6 +487,15 @@ function AdminAnalytics() {
               </button>
             ))}
           </div>
+          <a
+            href="https://personalliggare.io/stats?password=Byggliggaren"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium border border-border rounded-md px-2.5 py-1.5 bg-card hover:bg-surface transition-colors"
+            title="Öppnar personalliggare.io/stats med lösenord förifyllt"
+          >
+            personalliggare.io/stats ↗
+          </a>
         </div>
       </div>
 
