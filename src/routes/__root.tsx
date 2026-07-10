@@ -196,6 +196,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <Outlet />
       <Toaster />
+      <InstallAppPrompt />
     </QueryClientProvider>
   );
 }
