@@ -5,6 +5,7 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
 
 
@@ -145,6 +146,7 @@ function Landing() {
 
             <div className="mt-6 md:mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
               <CtaPill to="/login" size="default">Starta ett projekt</CtaPill>
+              <InstallAppButton variant="ghost" label="Installera app" />
               <span className="text-sm text-muted-foreground">
                 249 kr/månad per projekt · säg upp när du vill
               </span>
