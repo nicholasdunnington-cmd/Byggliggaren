@@ -12,6 +12,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { trackPageView, initClickTracking } from "@/lib/tracker";
 import { initErrorReporter, reportError } from "@/lib/error-reporter";
+import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 
 import appCss from "../styles.css?url";
 
