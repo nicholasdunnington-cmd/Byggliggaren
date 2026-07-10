@@ -53,8 +53,12 @@ function LoginPage() {
 
   async function onGoogle() {
     setLoading(true);
+    // IMPORTANT: redirect_uri must be a same-origin PUBLIC URL (not a protected
+    // route like /projekt). In an installed PWA the OAuth helper needs to land
+    // back on the app origin so it can restore the session; onAuthStateChange
+    // above then navigates to /projekt.
     const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: `${window.location.origin}/projekt`,
+      redirect_uri: window.location.origin,
     });
     if (result.error) {
       setLoading(false);
