@@ -16,7 +16,7 @@
   "background_color": "#ffffff",
   "display": "standalone",
   "orientation": "portrait",
-  "start_url": "/projekt",
+  "start_url": "/",
   "scope": "/",
   "shortcuts": [
     {
