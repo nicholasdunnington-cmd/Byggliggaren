@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, X, Share } from "lucide-react";
+import { Download, X, Share, MoreVertical } from "lucide-react";
 
 type BIPEvent = Event & {
   prompt: () => Promise<void>;
@@ -13,14 +13,18 @@ function isStandalone() {
   if (typeof window === "undefined") return false;
   return (
     window.matchMedia?.("(display-mode: standalone)").matches ||
-    // iOS Safari
     (window.navigator as unknown as { standalone?: boolean }).standalone === true
   );
 }
 
 function isIOS() {
   if (typeof navigator === "undefined") return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+}
+
+function isAndroid() {
+  if (typeof navigator === "undefined") return false;
+  return /android/i.test(navigator.userAgent);
 }
 
 function inPreviewFrame() {
@@ -43,9 +47,10 @@ function inPreviewFrame() {
 export function InstallAppPrompt() {
   const [visible, setVisible] = useState(false);
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
-  const [showIOSTip, setShowIOSTip] = useState(false);
+  const [showTip, setShowTip] = useState<"ios" | "android" | null>(null);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
     if (inPreviewFrame() || isStandalone()) return;
     const dismissed = Number(localStorage.getItem(DISMISS_KEY) || 0);
     if (dismissed && Date.now() - dismissed < DISMISS_MS) return;
@@ -57,9 +62,9 @@ export function InstallAppPrompt() {
     };
     window.addEventListener("beforeinstallprompt", handler);
 
-    // iOS never fires beforeinstallprompt — show a manual tip on mobile Safari
-    if (isIOS()) {
-      const t = window.setTimeout(() => setVisible(true), 3500);
+    // Show on mobile even when beforeinstallprompt never fires (iOS always, Android fallback)
+    if (isIOS() || isAndroid()) {
+      const t = window.setTimeout(() => setVisible(true), 3000);
       return () => {
         window.removeEventListener("beforeinstallprompt", handler);
         window.clearTimeout(t);
@@ -72,17 +77,25 @@ export function InstallAppPrompt() {
   function dismiss() {
     localStorage.setItem(DISMISS_KEY, String(Date.now()));
     setVisible(false);
-    setShowIOSTip(false);
+    setShowTip(null);
   }
 
   async function install() {
     if (deferred) {
-      await deferred.prompt();
-      await deferred.userChoice;
+      try {
+        await deferred.prompt();
+        await deferred.userChoice;
+      } catch {
+        /* ignore */
+      }
       setDeferred(null);
       setVisible(false);
-    } else if (isIOS()) {
-      setShowIOSTip(true);
+      return;
+    }
+    if (isIOS()) {
+      setShowTip("ios");
+    } else if (isAndroid()) {
+      setShowTip("android");
     }
   }
 
@@ -99,12 +112,17 @@ export function InstallAppPrompt() {
           <p className="mt-0.5 text-xs text-muted-foreground">
             Lägg till på hemskärmen för snabb åtkomst och kamera för QR-incheckning.
           </p>
-          {showIOSTip && (
-            <p className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-              Tryck på <Share className="h-3.5 w-3.5" /> och välj "Lägg till på hemskärmen".
+          {showTip === "ios" && (
+            <p className="mt-2 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+              I Safari: tryck på <Share className="h-3.5 w-3.5" /> (Dela) längst ner, scrolla och välj <strong>Lägg till på hemskärmen</strong>.
             </p>
           )}
-          {!showIOSTip && (
+          {showTip === "android" && (
+            <p className="mt-2 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
+              I Chrome: tryck på <MoreVertical className="h-3.5 w-3.5" /> (menyn uppe till höger) och välj <strong>Installera app</strong> eller <strong>Lägg till på startskärmen</strong>.
+            </p>
+          )}
+          {!showTip && (
             <div className="mt-2 flex gap-2">
               <button
                 onClick={install}
