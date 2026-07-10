@@ -1,0 +1,166 @@
+import { useEffect, useState } from "react";
+import { Smartphone, Share, MoreVertical, X, Apple, Chrome } from "lucide-react";
+
+type BIPEvent = Event & {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+};
+
+function isStandalone() {
+  if (typeof window === "undefined") return false;
+  return (
+    window.matchMedia?.("(display-mode: standalone)").matches ||
+    (window.navigator as unknown as { standalone?: boolean }).standalone === true
+  );
+}
+
+function isIOS() {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  if (/iphone|ipad|ipod/i.test(ua)) return true;
+  return /Mac/.test(ua) && (navigator.maxTouchPoints || 0) > 1;
+}
+
+function isAndroid() {
+  if (typeof navigator === "undefined") return false;
+  return /android/i.test(navigator.userAgent);
+}
+
+type Variant = "primary" | "ghost" | "inline";
+
+export function InstallAppButton({
+  variant = "primary",
+  label = "Installera appen",
+  className = "",
+}: {
+  variant?: Variant;
+  label?: string;
+  className?: string;
+}) {
+  const [deferred, setDeferred] = useState<BIPEvent | null>(null);
+  const [installed, setInstalled] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (isStandalone()) {
+      setInstalled(true);
+      return;
+    }
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferred(e as BIPEvent);
+    };
+    const installedHandler = () => setInstalled(true);
+    window.addEventListener("beforeinstallprompt", handler);
+    window.addEventListener("appinstalled", installedHandler);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handler);
+      window.removeEventListener("appinstalled", installedHandler);
+    };
+  }, []);
+
+  if (installed) return null;
+
+  async function onClick() {
+    if (deferred) {
+      try {
+        await deferred.prompt();
+        const { outcome } = await deferred.userChoice;
+        if (outcome === "accepted") setInstalled(true);
+      } catch {
+        /* ignore */
+      }
+      setDeferred(null);
+      return;
+    }
+    setOpen(true);
+  }
+
+  const base =
+    "inline-flex items-center gap-2 rounded-full font-medium transition-colors whitespace-nowrap";
+  const variants: Record<Variant, string> = {
+    primary:
+      "bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 text-sm shadow-sm",
+    ghost:
+      "border border-border bg-card text-foreground hover:bg-accent px-4 py-2 text-sm",
+    inline:
+      "text-primary hover:underline px-1 py-0.5 text-sm",
+  };
+
+  return (
+    <>
+      <button type="button" onClick={onClick} className={`${base} ${variants[variant]} ${className}`}>
+        <Smartphone className="h-4 w-4" />
+        {label}
+      </button>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 p-3"
+          onClick={() => setOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl bg-card border border-border shadow-xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between px-5 pt-4 pb-2">
+              <div className="flex items-center gap-2">
+                <div className="rounded-lg bg-primary/10 text-primary p-2">
+                  <Smartphone className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold">Installera Byggliggaren</p>
+                  <p className="text-xs text-muted-foreground">Snabb åtkomst från hemskärmen</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setOpen(false)}
+                aria-label="Stäng"
+                className="rounded-md p-1 text-muted-foreground hover:text-foreground"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="px-5 pb-5 space-y-3">
+              <div className="rounded-xl border border-border p-3">
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <Apple className="h-4 w-4" /> iPhone / iPad (Safari)
+                </div>
+                <ol className="mt-2 space-y-1.5 text-sm text-muted-foreground list-decimal pl-5">
+                  <li>Öppna sidan i <strong className="text-foreground">Safari</strong></li>
+                  <li className="flex flex-wrap items-center gap-1">
+                    Tryck på <Share className="h-3.5 w-3.5" /> dela-knappen
+                  </li>
+                  <li>
+                    Välj <strong className="text-foreground">Lägg till på hemskärmen</strong>
+                  </li>
+                </ol>
+              </div>
+
+              <div className="rounded-xl border border-border p-3">
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <Chrome className="h-4 w-4" /> Android (Chrome)
+                </div>
+                <ol className="mt-2 space-y-1.5 text-sm text-muted-foreground list-decimal pl-5">
+                  <li className="flex flex-wrap items-center gap-1">
+                    Tryck på <MoreVertical className="h-3.5 w-3.5" /> menyn uppe till höger
+                  </li>
+                  <li>
+                    Välj <strong className="text-foreground">Installera app</strong> eller{" "}
+                    <strong className="text-foreground">Lägg till på startskärmen</strong>
+                  </li>
+                </ol>
+              </div>
+
+              <p className="text-xs text-muted-foreground">
+                Ingen App Store krävs – Byggliggaren körs som en app direkt i telefonen.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
