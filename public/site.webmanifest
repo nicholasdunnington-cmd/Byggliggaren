@@ -1,12 +1,35 @@
 {
-  "name": "Byggliggaren",
+  "name": "Byggliggaren – Digital personalliggare",
   "short_name": "Byggliggaren",
+  "description": "Digital personalliggare för byggarbetsplatser. Checka in med QR-kod, uppfyll Skatteverkets krav.",
+  "lang": "sv-SE",
+  "dir": "ltr",
+  "categories": ["business", "productivity", "utilities"],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
   ],
-  "theme_color": "#ffffff",
+  "theme_color": "#0f172a",
   "background_color": "#ffffff",
   "display": "standalone",
-  "start_url": "/"
+  "orientation": "portrait",
+  "start_url": "/projekt",
+  "scope": "/",
+  "shortcuts": [
+    {
+      "name": "Nytt projekt",
+      "short_name": "Nytt",
+      "url": "/projekt",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Kvitton",
+      "short_name": "Kvitton",
+      "url": "/kvitton",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
 }
