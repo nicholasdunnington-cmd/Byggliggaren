@@ -15,6 +15,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { LogIn, LogOut, CheckCircle2, HardHat, UserPlus, Languages } from "lucide-react";
 import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import logo from "@/assets/logo.jpeg";
 
 export const Route = createFileRoute("/checkin/$token")({
@@ -331,6 +332,10 @@ function Checkin() {
             <li>{t.whyPoints[1]}</li>
           </ul>
         </section>
+
+        <div className="mt-6 flex justify-center">
+          <InstallAppButton variant="ghost" label="Lägg till på hemskärmen" />
+        </div>
       </main>
 
       <footer className="py-4 text-center text-xs text-muted-foreground">
