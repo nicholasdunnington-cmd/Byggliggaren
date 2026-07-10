@@ -6,7 +6,7 @@ type BIPEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-const DISMISS_KEY = "byggliggaren_install_dismissed_at";
+const DISMISS_KEY = "byggliggaren_install_dismissed_at_v2";
 const DISMISS_MS = 1000 * 60 * 60 * 24 * 14; // 14 days
 
 function isStandalone() {
