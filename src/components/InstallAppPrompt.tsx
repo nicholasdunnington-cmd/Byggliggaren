@@ -19,7 +19,16 @@ function isStandalone() {
 
 function isIOS() {
   if (typeof navigator === "undefined") return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const ua = navigator.userAgent || "";
+  if (/iphone|ipad|ipod/i.test(ua)) return true;
+  // iPadOS 13+ reports as Mac; detect by touch support
+  return /Mac/.test(ua) && typeof document !== "undefined" && (navigator.maxTouchPoints || 0) > 1;
+}
+
+function isSafari() {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  return /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
 }
 
 function isAndroid() {
