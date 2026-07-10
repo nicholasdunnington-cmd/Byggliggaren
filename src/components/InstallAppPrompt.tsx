@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, X, Share, MoreVertical } from "lucide-react";
+import { Download, ExternalLink, MoreVertical, Share, X } from "lucide-react";
 
 type BIPEvent = Event & {
   prompt: () => Promise<void>;
@@ -19,7 +19,7 @@ function isStandalone() {
 
 function isIOS() {
   if (typeof navigator === "undefined") return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent) && !/crios|fxios/i.test(navigator.userAgent);
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
 }
 
 function isAndroid() {
@@ -27,8 +27,8 @@ function isAndroid() {
   return /android/i.test(navigator.userAgent);
 }
 
-function inPreviewFrame() {
-  if (typeof window === "undefined") return true;
+function isLovablePreview() {
+  if (typeof window === "undefined") return false;
   try {
     if (window.self !== window.top) return true;
   } catch {
@@ -48,10 +48,13 @@ export function InstallAppPrompt() {
   const [visible, setVisible] = useState(false);
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [showTip, setShowTip] = useState<"ios" | "android" | null>(null);
+  const [previewMode, setPreviewMode] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    if (inPreviewFrame() || isStandalone()) return;
+    const inPreview = isLovablePreview();
+    setPreviewMode(inPreview);
+    if (isStandalone()) return;
     const dismissed = Number(localStorage.getItem(DISMISS_KEY) || 0);
     if (dismissed && Date.now() - dismissed < DISMISS_MS) return;
 
@@ -63,8 +66,11 @@ export function InstallAppPrompt() {
     window.addEventListener("beforeinstallprompt", handler);
 
     // Show on mobile even when beforeinstallprompt never fires (iOS always, Android fallback)
-    if (isIOS() || isAndroid()) {
-      const t = window.setTimeout(() => setVisible(true), 3000);
+    if (inPreview || isIOS() || isAndroid()) {
+      const t = window.setTimeout(() => {
+        setVisible(true);
+        if (isIOS()) setShowTip("ios");
+      }, 1200);
       return () => {
         window.removeEventListener("beforeinstallprompt", handler);
         window.clearTimeout(t);
@@ -92,17 +98,23 @@ export function InstallAppPrompt() {
       setVisible(false);
       return;
     }
-    if (isIOS()) {
+    if (previewMode) {
+      setShowTip(isAndroid() ? "android" : "ios");
+    } else if (isIOS()) {
       setShowTip("ios");
     } else if (isAndroid()) {
       setShowTip("android");
     }
   }
 
+  function openPublishedSite() {
+    window.open("https://byggliggaren.com", "_blank", "noopener,noreferrer");
+  }
+
   if (!visible) return null;
 
   return (
-    <div className="no-print fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-xl border border-border bg-card shadow-lg">
+    <div data-install-app-prompt className="no-print fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-xl border border-border bg-card shadow-lg">
       <div className="flex items-start gap-3 p-3">
         <div className="mt-0.5 rounded-lg bg-primary/10 p-2 text-primary">
           <Download className="h-5 w-5" />
@@ -112,32 +124,48 @@ export function InstallAppPrompt() {
           <p className="mt-0.5 text-xs text-muted-foreground">
             Lägg till på hemskärmen för snabb åtkomst och kamera för QR-incheckning.
           </p>
-          {showTip === "ios" && (
-            <p className="mt-2 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-              I Safari: tryck på <Share className="h-3.5 w-3.5" /> (Dela) längst ner, scrolla och välj <strong>Lägg till på hemskärmen</strong>.
+          {previewMode && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Installering fungerar inte inne i förhandsvisningen. Öppna den publicerade sidan på mobilen först.
             </p>
+          )}
+          {showTip === "ios" && (
+            <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+              <p className="flex flex-wrap items-center gap-1">
+                På iPhone: öppna sidan i <strong>Safari</strong>, tryck på <Share className="h-3.5 w-3.5" /> och välj <strong>Lägg till på hemskärmen</strong>.
+              </p>
+              <p>Chrome på iPhone kan inte installera webbappen – använd Safari.</p>
+            </div>
           )}
           {showTip === "android" && (
             <p className="mt-2 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
               I Chrome: tryck på <MoreVertical className="h-3.5 w-3.5" /> (menyn uppe till höger) och välj <strong>Installera app</strong> eller <strong>Lägg till på startskärmen</strong>.
             </p>
           )}
-          {!showTip && (
-            <div className="mt-2 flex gap-2">
+          <div className="mt-2 flex flex-wrap gap-2">
+            {previewMode && (
+              <button
+                onClick={openPublishedSite}
+                className="inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
+              >
+                Öppna publicerad sida <ExternalLink className="h-3.5 w-3.5" />
+              </button>
+            )}
+            {!showTip && (
               <button
                 onClick={install}
                 className="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground hover:bg-primary/90"
               >
                 Installera
               </button>
+            )}
               <button
                 onClick={dismiss}
                 className="rounded-md border border-input px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent"
               >
                 Inte nu
               </button>
-            </div>
-          )}
+          </div>
         </div>
         <button
           onClick={dismiss}
