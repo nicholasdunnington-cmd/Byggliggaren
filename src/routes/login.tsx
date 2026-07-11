@@ -10,6 +10,7 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
+import { QrScanButton } from "@/components/QrScanButton";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
