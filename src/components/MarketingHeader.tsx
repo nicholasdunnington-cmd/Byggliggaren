@@ -2,7 +2,13 @@ import { Link } from "@tanstack/react-router";
 import logo from "@/assets/logo.jpeg";
 import { CtaPill } from "@/components/CtaPill";
 
-export function MarketingHeader({ maxWidth = "max-w-6xl" }: { maxWidth?: string }) {
+export function MarketingHeader({
+  maxWidth = "max-w-6xl",
+  minimal = false,
+}: {
+  maxWidth?: string;
+  minimal?: boolean;
+}) {
   return (
     <header className="border-b border-border bg-card">
       <div className={`mx-auto ${maxWidth} px-4 h-14 flex items-center justify-between gap-3`}>
@@ -13,12 +19,16 @@ export function MarketingHeader({ maxWidth = "max-w-6xl" }: { maxWidth?: string 
           <Link to="/funktion" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
             Funktion
           </Link>
-          <Link to="/jamfor" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
-            Jämför
-          </Link>
-          <Link to="/blogg" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
-            Blogg
-          </Link>
+          {!minimal && (
+            <>
+              <Link to="/jamfor" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+                Jämför
+              </Link>
+              <Link to="/blogg" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+                Blogg
+              </Link>
+            </>
+          )}
           <CtaPill to="/login" variant="ghost" size="sm" className="whitespace-nowrap">Logga in</CtaPill>
         </nav>
       </div>

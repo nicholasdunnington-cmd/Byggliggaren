@@ -4,13 +4,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Mail, Check } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Mail, Check, Languages } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { QrScanButton } from "@/components/QrScanButton";
+import { LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
+import { LOGIN_DICTS } from "@/lib/login-i18n";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
@@ -28,6 +31,16 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const [lang, setLang] = useState<Lang>("sv");
+  useEffect(() => { setLang(detectLang()); }, []);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem("checkin-lang", lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = RTL_LANGS.includes(lang) ? "rtl" : "ltr";
+  }, [lang]);
+  const t = LOGIN_DICTS[lang];
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -54,10 +67,6 @@ function LoginPage() {
 
   async function onGoogle() {
     setLoading(true);
-    // IMPORTANT: redirect_uri must be a same-origin PUBLIC URL (not a protected
-    // route like /projekt). In an installed PWA the OAuth helper needs to land
-    // back on the app origin so it can restore the session; onAuthStateChange
-    // above then navigates to /projekt.
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: window.location.origin,
     });
@@ -69,34 +78,38 @@ function LoginPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <MarketingHeader />
+      <MarketingHeader minimal />
 
-      <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-6 md:py-8">
+      <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-4 md:py-8">
+        <div className="flex justify-end -mt-1 mb-1">
+          <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
+            <SelectTrigger className="h-9 w-auto gap-1.5 border-0 bg-transparent text-sm focus:ring-0">
+              <Languages className="h-4 w-4" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {LANGUAGES.map((l) => (
+                <SelectItem key={l.code} value={l.code}>
+                  <span className="mr-2">{l.flag}</span>{l.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
         <div className="text-center">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">Logga in eller skapa konto</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Saknar du konto? Använd samma knappar nedan – du registreras automatiskt.
-          </p>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">{t.title}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t.subtitle}</p>
           <ul className="mt-5 mx-auto max-w-fit flex flex-col items-start gap-1.5 text-sm text-muted-foreground">
-            <li className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-success shrink-0" />
-              <span>Möter Skatteverkets krav</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-success shrink-0" />
-              <span>Inget ID06 behövs</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-success shrink-0" />
-              <span>249 kr/månad per projekt</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-success shrink-0" />
-              <span>Säg upp när du vill</span>
-            </li>
+            {t.bullets.map((b, i) => (
+              <li key={i} className="flex items-center gap-2">
+                <Check className="h-4 w-4 text-success shrink-0" />
+                <span>{b}</span>
+              </li>
+            ))}
           </ul>
           <div className="mt-5 flex flex-col items-center gap-1">
-            <ProjectCounter label="pågående projekt på Byggliggaren" />
+            <ProjectCounter label={t.counterLabel} />
             <SwedishCityTicker />
           </div>
         </div>
@@ -107,15 +120,13 @@ function LoginPage() {
               <div className="flex items-start gap-3">
                 <Mail className="h-5 w-5 text-primary mt-0.5" />
                 <div>
-                  <p className="font-medium text-foreground text-sm">Kolla din inkorg</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Vi har skickat en länk till <strong>{email}</strong>.
-                  </p>
+                  <p className="font-medium text-foreground text-sm">{t.checkInbox}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{t.weSentTo(email)}</p>
                   <button
                     onClick={() => setSent(false)}
                     className="text-xs text-primary hover:underline mt-2 font-medium"
                   >
-                    Använd en annan e-post
+                    {t.useOtherEmail}
                   </button>
                 </div>
               </div>
@@ -124,14 +135,12 @@ function LoginPage() {
             <div className="space-y-4">
               <div className="space-y-2">
                 <QrScanButton />
-                <p className="text-[11px] text-center text-muted-foreground">
-                  För arbetare: skanna QR-koden på incheckningsskylten
-                </p>
+                <p className="text-[11px] text-center text-muted-foreground">{t.scanHint}</p>
               </div>
 
               <div className="relative">
                 <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-                <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">eller logga in</span></div>
+                <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">{t.orSignIn}</span></div>
               </div>
 
               <button
@@ -141,16 +150,16 @@ function LoginPage() {
                 className="w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-semibold text-sm hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
               >
                 <GoogleIcon />
-                Logga in med Google
+                {t.google}
               </button>
 
               <div className="relative">
                 <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-                <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">eller e-post</span></div>
+                <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">{t.orEmail}</span></div>
               </div>
 
               <form onSubmit={onMagicLink} className="space-y-2">
-                <Label htmlFor="email" className="text-xs text-muted-foreground">E-post</Label>
+                <Label htmlFor="email" className="text-xs text-muted-foreground">{t.email}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -158,11 +167,11 @@ function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="namn@foretag.se"
+                  placeholder={t.emailPlaceholder}
                   className="h-11 bg-background"
                 />
                 <CtaPill type="submit" disabled={loading} className="w-full">
-                  {loading ? "Skickar…" : "Skicka inloggningslänk"}
+                  {loading ? t.sending : t.sendLink}
                 </CtaPill>
               </form>
             </div>
@@ -185,4 +194,3 @@ function GoogleIcon() {
     </svg>
   );
 }
-
