@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import logo from "@/assets/logo.jpeg";
 import { CtaPill } from "@/components/CtaPill";
 
@@ -9,10 +10,19 @@ export function MarketingHeader({
   maxWidth?: string;
   minimal?: boolean;
 }) {
+  const [isStandalone, setIsStandalone] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const standalone =
+      window.matchMedia?.("(display-mode: standalone)").matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    setIsStandalone(!!standalone);
+  }, []);
+  const logoTarget = isStandalone ? "/login" : "/";
   return (
     <header className="border-b border-border bg-card">
       <div className={`mx-auto ${maxWidth} px-4 h-14 flex items-center justify-between gap-3`}>
-        <Link to="/" className="flex items-center shrink-0">
+        <Link to={logoTarget} className="flex items-center shrink-0">
           <img src={logo} alt="Byggliggaren" className="h-7 sm:h-8 w-auto" />
         </Link>
         <nav className="flex items-center gap-3 sm:gap-4 text-sm whitespace-nowrap">
