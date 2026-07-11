@@ -29,7 +29,7 @@ export function MarketingHeader({
           <Link to="/funktion" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
             Funktion
           </Link>
-          {!minimal && (
+          {!minimal && !isStandalone && (
             <>
               <Link to="/jamfor" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
                 Jämför
