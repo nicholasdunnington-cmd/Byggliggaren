@@ -10,6 +10,7 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
+import { QrScanButton } from "@/components/QrScanButton";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
@@ -121,6 +122,18 @@ function LoginPage() {
             </div>
           ) : (
             <div className="space-y-4">
+              <div className="space-y-2">
+                <QrScanButton />
+                <p className="text-[11px] text-center text-muted-foreground">
+                  För arbetare: skanna QR-koden på incheckningsskylten
+                </p>
+              </div>
+
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
+                <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">eller logga in</span></div>
+              </div>
+
               <button
                 type="button"
                 onClick={onGoogle}
@@ -133,7 +146,7 @@ function LoginPage() {
 
               <div className="relative">
                 <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-                <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">eller</span></div>
+                <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">eller e-post</span></div>
               </div>
 
               <form onSubmit={onMagicLink} className="space-y-2">

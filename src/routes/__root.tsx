@@ -193,6 +193,23 @@ function RootComponent() {
     return () => unsub();
   }, [router]);
 
+  // In installed PWA (standalone display mode) open on the login page,
+  // not the marketing landing. The app is primarily used to sign in and
+  // manage projects — the marketing site is for browsers.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const standalone =
+      window.matchMedia?.("(display-mode: standalone)").matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    if (!standalone) return;
+    const path = window.location.pathname;
+    // Only redirect from the marketing landing; leave deep links (e.g.
+    // /checkin/:token, /projects/...) alone.
+    if (path === "/" || path === "") {
+      void router.navigate({ to: "/login", replace: true });
+    }
+  }, [router]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
