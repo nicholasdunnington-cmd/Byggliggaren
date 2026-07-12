@@ -1,0 +1,76 @@
+import { useEffect, useState } from "react";
+
+/**
+ * Snabb splash-skärm för installerad PWA:
+ * vit bakgrund, app-ikon och en minimal roterande ring.
+ * Visas endast i standalone-läge och tonar bort efter ca 700ms.
+ */
+export function AppSplash() {
+  const [standalone, setStandalone] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [fading, setFading] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const isStandalone =
+      window.matchMedia?.("(display-mode: standalone)").matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    if (!isStandalone) {
+      setVisible(false);
+      return;
+    }
+    setStandalone(true);
+    const fadeTimer = setTimeout(() => setFading(true), 600);
+    const hideTimer = setTimeout(() => setVisible(false), 950);
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(hideTimer);
+    };
+  }, []);
+
+  if (!standalone || !visible) return null;
+
+  return (
+    <div
+      aria-hidden
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 9999,
+        background: "#ffffff",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "28px",
+        opacity: fading ? 0 : 1,
+        transition: "opacity 300ms ease-out",
+        pointerEvents: fading ? "none" : "auto",
+      }}
+    >
+      <img
+        src="/apple-touch-icon.png"
+        alt=""
+        width={96}
+        height={96}
+        style={{
+          width: 96,
+          height: 96,
+          borderRadius: 22,
+          boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)",
+        }}
+      />
+      <span
+        style={{
+          width: 28,
+          height: 28,
+          borderRadius: "50%",
+          border: "2.5px solid rgba(15, 23, 42, 0.12)",
+          borderTopColor: "#0f172a",
+          animation: "byggliggaren-splash-spin 700ms linear infinite",
+        }}
+      />
+      <style>{`@keyframes byggliggaren-splash-spin { to { transform: rotate(360deg); } }`}</style>
+    </div>
+  );
+}
