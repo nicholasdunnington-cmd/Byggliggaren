@@ -5,6 +5,11 @@ export type LoginDict = {
   subtitle: string;
   bullets: [string, string, string, string];
   counterLabel: string;
+  scanButton: string;
+  scanDialogTitle: string;
+  scanAimHint: string;
+  scanCameraError: string;
+  scanNoDetector: string;
   scanHint: string;
   orSignIn: string;
   google: string;
