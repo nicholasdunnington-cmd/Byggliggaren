@@ -5,6 +5,11 @@ export type LoginDict = {
   subtitle: string;
   bullets: [string, string, string, string];
   counterLabel: string;
+  scanButton: string;
+  scanDialogTitle: string;
+  scanAimHint: string;
+  scanCameraError: string;
+  scanNoDetector: string;
   scanHint: string;
   orSignIn: string;
   google: string;
@@ -28,6 +33,11 @@ const en: LoginDict = {
     "Cancel anytime",
   ],
   counterLabel: "active projects on Byggliggaren",
+  scanButton: "Scan QR code with camera",
+  scanDialogTitle: "Scan check-in code",
+  scanAimHint: "Point the camera at the QR code on the check-in sign.",
+  scanCameraError: "Could not open the camera. Allow camera access in your browser settings and try again.",
+  scanNoDetector: "Your browser doesn't support automatic QR scanning. Use the latest Safari/Chrome.",
   scanHint: "For workers: scan the QR code on the check-in sign",
   orSignIn: "or sign in",
   google: "Sign in with Google",
@@ -51,6 +61,11 @@ const sv: LoginDict = {
     "Säg upp när du vill",
   ],
   counterLabel: "pågående projekt på Byggliggaren",
+  scanButton: "Skanna QR-kod med kameran",
+  scanDialogTitle: "Skanna incheckningskod",
+  scanAimHint: "Rikta kameran mot QR-koden på incheckningsskylten.",
+  scanCameraError: "Kunde inte öppna kameran. Tillåt kameraåtkomst i webbläsarens inställningar och försök igen.",
+  scanNoDetector: "Din webbläsare stöder inte automatisk QR-avläsning. Använd Safari/Chrome senaste version.",
   scanHint: "För arbetare: skanna QR-koden på incheckningsskylten",
   orSignIn: "eller logga in",
   google: "Logga in med Google",

@@ -9,7 +9,21 @@ type BarcodeDetectorCtor = new (opts: { formats: string[] }) => {
   detect: (source: CanvasImageSource) => Promise<DetectedBarcode[]>;
 };
 
-export function QrScanButton({ className }: { className?: string }) {
+export function QrScanButton({
+  className,
+  label,
+  dialogTitle,
+  aimHint,
+  cameraError,
+  noDetectorError,
+}: {
+  className?: string;
+  label?: string;
+  dialogTitle?: string;
+  aimHint?: string;
+  cameraError?: string;
+  noDetectorError?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -41,7 +55,8 @@ export function QrScanButton({ className }: { className?: string }) {
           .BarcodeDetector;
         if (!Ctor) {
           setError(
-            "Din webbläsare stöder inte automatisk QR-avläsning. Peka kameran på koden och skriv in adressen manuellt, eller använd Safari/Chrome senaste version.",
+            noDetectorError ??
+              "Din webbläsare stöder inte automatisk QR-avläsning. Peka kameran på koden och skriv in adressen manuellt, eller använd Safari/Chrome senaste version.",
           );
           return;
         }
@@ -64,7 +79,8 @@ export function QrScanButton({ className }: { className?: string }) {
         rafRef.current = requestAnimationFrame(tick);
       } catch {
         setError(
-          "Kunde inte öppna kameran. Tillåt kameraåtkomst i webbläsarens inställningar och försök igen.",
+          cameraError ??
+            "Kunde inte öppna kameran. Tillåt kameraåtkomst i webbläsarens inställningar och försök igen.",
         );
       }
     }
@@ -98,7 +114,7 @@ export function QrScanButton({ className }: { className?: string }) {
 
     void start();
     return cleanup;
-  }, [open]);
+  }, [open, cameraError, noDetectorError]);
 
   return (
     <>
@@ -111,14 +127,14 @@ export function QrScanButton({ className }: { className?: string }) {
         }
       >
         <Camera className="h-5 w-5" />
-        Skanna QR-kod med kameran
+        {label ?? "Skanna QR-kod med kameran"}
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden">
           <DialogHeader className="px-4 pt-4">
             <DialogTitle className="flex items-center gap-2">
-              <Camera className="h-4 w-4" /> Skanna incheckningskod
+              <Camera className="h-4 w-4" /> {dialogTitle ?? "Skanna incheckningskod"}
             </DialogTitle>
           </DialogHeader>
           <div className="relative bg-black aspect-square">
@@ -139,7 +155,7 @@ export function QrScanButton({ className }: { className?: string }) {
             </button>
           </div>
           <div className="px-4 py-3 text-xs text-muted-foreground">
-            {error ?? "Rikta kameran mot QR-koden på incheckningsskylten."}
+            {error ?? aimHint ?? "Rikta kameran mot QR-koden på incheckningsskylten."}
           </div>
         </DialogContent>
       </Dialog>
