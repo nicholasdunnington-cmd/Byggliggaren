@@ -55,7 +55,8 @@ export function QrScanButton({
           .BarcodeDetector;
         if (!Ctor) {
           setError(
-            "Din webbläsare stöder inte automatisk QR-avläsning. Peka kameran på koden och skriv in adressen manuellt, eller använd Safari/Chrome senaste version.",
+            noDetectorError ??
+              "Din webbläsare stöder inte automatisk QR-avläsning. Peka kameran på koden och skriv in adressen manuellt, eller använd Safari/Chrome senaste version.",
           );
           return;
         }
