@@ -216,6 +216,7 @@ function RootComponent() {
       <Outlet />
       <Toaster />
       <InstallAppPrompt />
+      <AppSplash />
     </QueryClientProvider>
   );
 }
