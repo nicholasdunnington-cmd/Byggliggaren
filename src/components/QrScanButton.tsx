@@ -155,7 +155,7 @@ export function QrScanButton({
             </button>
           </div>
           <div className="px-4 py-3 text-xs text-muted-foreground">
-            {error ?? "Rikta kameran mot QR-koden på incheckningsskylten."}
+            {error ?? aimHint ?? "Rikta kameran mot QR-koden på incheckningsskylten."}
           </div>
         </DialogContent>
       </Dialog>
