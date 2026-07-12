@@ -177,7 +177,7 @@ function LoginPage() {
                     <h2 className="text-base font-semibold text-foreground">{t.loginSectionTitle}</h2>
                   </div>
                   <p className="text-xs text-muted-foreground mb-3">{t.loginSectionSubtitle}</p>
-                  <LoginOptions
+                  <LoginControls
                     loading={loading}
                     onGoogle={onGoogle}
                     onMagicLink={onMagicLink}
@@ -189,44 +189,73 @@ function LoginPage() {
               )}
 
               {!isStandalone && (
-
-              <button
-                type="button"
-                onClick={onGoogle}
-                disabled={loading}
-                className="w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-semibold text-sm hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
-              >
-                <GoogleIcon />
-                {t.google}
-              </button>
-
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-                <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">{t.orEmail}</span></div>
-              </div>
-
-              <form onSubmit={onMagicLink} className="space-y-2">
-                <Label htmlFor="email" className="text-xs text-muted-foreground">{t.email}</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t.emailPlaceholder}
-                  className="h-11 bg-background"
+                <LoginControls
+                  loading={loading}
+                  onGoogle={onGoogle}
+                  onMagicLink={onMagicLink}
+                  email={email}
+                  setEmail={setEmail}
+                  t={t}
                 />
-                <CtaPill type="submit" disabled={loading} className="w-full">
-                  {loading ? t.sending : t.sendLink}
-                </CtaPill>
-              </form>
+              )}
             </div>
           )}
         </div>
       </main>
 
       <MarketingFooter />
+    </div>
+  );
+}
+
+function LoginControls({
+  loading,
+  onGoogle,
+  onMagicLink,
+  email,
+  setEmail,
+  t,
+}: {
+  loading: boolean;
+  onGoogle: () => void;
+  onMagicLink: (e: React.FormEvent) => void;
+  email: string;
+  setEmail: (v: string) => void;
+  t: import("@/lib/login-i18n").LoginDict;
+}) {
+  return (
+    <div className="space-y-4">
+      <button
+        type="button"
+        onClick={onGoogle}
+        disabled={loading}
+        className="w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-semibold text-sm hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
+      >
+        <GoogleIcon />
+        {t.google}
+      </button>
+
+      <div className="relative">
+        <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
+        <div className="relative flex justify-center"><span className="bg-card px-3 text-[11px] uppercase tracking-widest text-muted-foreground">{t.orEmail}</span></div>
+      </div>
+
+      <form onSubmit={onMagicLink} className="space-y-2">
+        <Label htmlFor="email" className="text-xs text-muted-foreground">{t.email}</Label>
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder={t.emailPlaceholder}
+          className="h-11 bg-background"
+        />
+        <CtaPill type="submit" disabled={loading} className="w-full">
+          {loading ? t.sending : t.sendLink}
+        </CtaPill>
+      </form>
     </div>
   );
 }
