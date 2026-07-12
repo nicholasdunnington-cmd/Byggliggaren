@@ -134,7 +134,7 @@ export function QrScanButton({
         <DialogContent className="max-w-md p-0 overflow-hidden">
           <DialogHeader className="px-4 pt-4">
             <DialogTitle className="flex items-center gap-2">
-              <Camera className="h-4 w-4" /> Skanna incheckningskod
+              <Camera className="h-4 w-4" /> {dialogTitle ?? "Skanna incheckningskod"}
             </DialogTitle>
           </DialogHeader>
           <div className="relative bg-black aspect-square">
