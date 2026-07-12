@@ -9,7 +9,21 @@ type BarcodeDetectorCtor = new (opts: { formats: string[] }) => {
   detect: (source: CanvasImageSource) => Promise<DetectedBarcode[]>;
 };
 
-export function QrScanButton({ className }: { className?: string }) {
+export function QrScanButton({
+  className,
+  label,
+  dialogTitle,
+  aimHint,
+  cameraError,
+  noDetectorError,
+}: {
+  className?: string;
+  label?: string;
+  dialogTitle?: string;
+  aimHint?: string;
+  cameraError?: string;
+  noDetectorError?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
