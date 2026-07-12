@@ -5,6 +5,10 @@ export type LoginDict = {
   subtitle: string;
   bullets: [string, string, string, string];
   counterLabel: string;
+  checkinSectionTitle: string;
+  checkinSectionSubtitle: string;
+  loginSectionTitle: string;
+  loginSectionSubtitle: string;
   scanButton: string;
   scanDialogTitle: string;
   scanAimHint: string;
