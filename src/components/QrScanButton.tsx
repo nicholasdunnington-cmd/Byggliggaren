@@ -114,7 +114,7 @@ export function QrScanButton({
 
     void start();
     return cleanup;
-  }, [open]);
+  }, [open, cameraError, noDetectorError]);
 
   return (
     <>
