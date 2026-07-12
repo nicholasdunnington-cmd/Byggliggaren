@@ -95,6 +95,22 @@ export function InstallAppButton({
         {label}
       </button>
 
+      {open && isIOS() && (
+        <>
+          {/* Animated arrow pointing to Safari's share button (bottom center on iPhone) */}
+          <div className="fixed inset-x-0 bottom-16 z-[70] flex justify-center pointer-events-none">
+            <div className="flex flex-col items-center animate-bounce">
+              <span className="rounded-full bg-primary text-primary-foreground text-xs font-semibold px-3 py-1 shadow-lg mb-1 whitespace-nowrap">
+                Tryck här ↓
+              </span>
+              <svg width="34" height="44" viewBox="0 0 34 44" fill="none" className="drop-shadow-lg">
+                <path d="M17 4 L17 34 M17 34 L6 22 M17 34 L28 22" stroke="hsl(var(--primary))" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+          </div>
+        </>
+      )}
+
       {open && (
         <div
           className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 p-3"
