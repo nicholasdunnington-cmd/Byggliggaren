@@ -127,7 +127,7 @@ export function QrScanButton({
         }
       >
         <Camera className="h-5 w-5" />
-        Skanna QR-kod med kameran
+        {label ?? "Skanna QR-kod med kameran"}
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
