@@ -144,15 +144,19 @@ function LoginPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="space-y-2">
-                <QrScanButton />
-                <p className="text-[11px] text-center text-muted-foreground">{t.scanHint}</p>
-              </div>
+              {isStandalone && (
+                <>
+                  <div className="space-y-2">
+                    <QrScanButton />
+                    <p className="text-[11px] text-center text-muted-foreground">{t.scanHint}</p>
+                  </div>
 
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-                <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">{t.orSignIn}</span></div>
-              </div>
+                  <div className="relative">
+                    <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
+                    <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">{t.orSignIn}</span></div>
+                  </div>
+                </>
+              )}
 
               <button
                 type="button"
