@@ -79,7 +79,8 @@ export function QrScanButton({
         rafRef.current = requestAnimationFrame(tick);
       } catch {
         setError(
-          "Kunde inte öppna kameran. Tillåt kameraåtkomst i webbläsarens inställningar och försök igen.",
+          cameraError ??
+            "Kunde inte öppna kameran. Tillåt kameraåtkomst i webbläsarens inställningar och försök igen.",
         );
       }
     }
