@@ -147,7 +147,13 @@ function LoginPage() {
               {isStandalone && (
                 <>
                   <div className="space-y-2">
-                    <QrScanButton />
+                    <QrScanButton
+                      label={t.scanButton}
+                      dialogTitle={t.scanDialogTitle}
+                      aimHint={t.scanAimHint}
+                      cameraError={t.scanCameraError}
+                      noDetectorError={t.scanNoDetector}
+                    />
                     <p className="text-[11px] text-center text-muted-foreground">{t.scanHint}</p>
                   </div>
 
