@@ -32,6 +32,15 @@ function LoginPage() {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const [isStandalone, setIsStandalone] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const standalone =
+      window.matchMedia?.("(display-mode: standalone)").matches ||
+      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+    setIsStandalone(!!standalone);
+  }, []);
+
   const [lang, setLang] = useState<Lang>("sv");
   useEffect(() => { setLang(detectLang()); }, []);
   useEffect(() => {
@@ -78,24 +87,26 @@ function LoginPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      <MarketingHeader minimal />
+      <MarketingHeader minimal={isStandalone} />
 
       <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-4 md:py-8">
-        <div className="flex justify-end -mt-1 mb-1">
-          <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
-            <SelectTrigger className="h-9 w-auto gap-1.5 border-0 bg-transparent text-sm focus:ring-0">
-              <Languages className="h-4 w-4" />
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent align="end">
-              {LANGUAGES.map((l) => (
-                <SelectItem key={l.code} value={l.code}>
-                  <span className="mr-2">{l.flag}</span>{l.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        {isStandalone && (
+          <div className="flex justify-end -mt-1 mb-1">
+            <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
+              <SelectTrigger className="h-9 w-auto gap-1.5 border-0 bg-transparent text-sm focus:ring-0">
+                <Languages className="h-4 w-4" />
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="end">
+                {LANGUAGES.map((l) => (
+                  <SelectItem key={l.code} value={l.code}>
+                    <span className="mr-2">{l.flag}</span>{l.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
 
         <div className="text-center">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">{t.title}</h1>
@@ -133,15 +144,19 @@ function LoginPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="space-y-2">
-                <QrScanButton />
-                <p className="text-[11px] text-center text-muted-foreground">{t.scanHint}</p>
-              </div>
+              {isStandalone && (
+                <>
+                  <div className="space-y-2">
+                    <QrScanButton />
+                    <p className="text-[11px] text-center text-muted-foreground">{t.scanHint}</p>
+                  </div>
 
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-                <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">{t.orSignIn}</span></div>
-              </div>
+                  <div className="relative">
+                    <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
+                    <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">{t.orSignIn}</span></div>
+                  </div>
+                </>
+              )}
 
               <button
                 type="button"
