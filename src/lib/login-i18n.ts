@@ -5,6 +5,10 @@ export type LoginDict = {
   subtitle: string;
   bullets: [string, string, string, string];
   counterLabel: string;
+  checkinSectionTitle: string;
+  checkinSectionSubtitle: string;
+  loginSectionTitle: string;
+  loginSectionSubtitle: string;
   scanButton: string;
   scanDialogTitle: string;
   scanAimHint: string;
@@ -33,6 +37,10 @@ const en: LoginDict = {
     "Cancel anytime",
   ],
   counterLabel: "active projects on Byggliggaren",
+  checkinSectionTitle: "Check in to a project",
+  checkinSectionSubtitle: "For workers – scan the QR code on the check-in sign.",
+  loginSectionTitle: "Sign in to your project",
+  loginSectionSubtitle: "For project owners and admins.",
   scanButton: "Scan QR code with camera",
   scanDialogTitle: "Scan check-in code",
   scanAimHint: "Point the camera at the QR code on the check-in sign.",
@@ -61,6 +69,10 @@ const sv: LoginDict = {
     "Säg upp när du vill",
   ],
   counterLabel: "pågående projekt på Byggliggaren",
+  checkinSectionTitle: "Checka in på projekt",
+  checkinSectionSubtitle: "För arbetare – skanna QR-koden på incheckningsskylten.",
+  loginSectionTitle: "Logga in på projekt",
+  loginSectionSubtitle: "För projektägare och administratörer.",
   scanButton: "Skanna QR-kod med kameran",
   scanDialogTitle: "Skanna incheckningskod",
   scanAimHint: "Rikta kameran mot QR-koden på incheckningsskylten.",

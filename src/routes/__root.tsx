@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { trackPageView, initClickTracking } from "@/lib/tracker";
 import { initErrorReporter, reportError } from "@/lib/error-reporter";
 import { InstallAppPrompt } from "@/components/InstallAppPrompt";
+import { AppSplash } from "@/components/AppSplash";
 
 import appCss from "../styles.css?url";
 
@@ -215,6 +216,7 @@ function RootComponent() {
       <Outlet />
       <Toaster />
       <InstallAppPrompt />
+      <AppSplash />
     </QueryClientProvider>
   );
 }
