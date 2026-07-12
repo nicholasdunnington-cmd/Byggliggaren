@@ -108,22 +108,31 @@ function LoginPage() {
           </div>
         )}
 
-        <div className="text-center">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">{t.title}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{t.subtitle}</p>
-          <ul className="mt-5 mx-auto max-w-fit flex flex-col items-start gap-1.5 text-sm text-muted-foreground">
-            {t.bullets.map((b, i) => (
-              <li key={i} className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-success shrink-0" />
-                <span>{b}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-5 flex flex-col items-center gap-1">
-            <ProjectCounter label={t.counterLabel} />
-            <SwedishCityTicker />
+        {isStandalone ? (
+          <div className="max-w-md mx-auto">
+            <h1 className="text-center text-2xl font-bold tracking-tight text-foreground">
+              Byggliggaren
+            </h1>
+            <p className="text-center text-sm text-muted-foreground mt-1">{t.subtitle}</p>
           </div>
-        </div>
+        ) : (
+          <div className="text-center">
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">{t.title}</h1>
+            <p className="text-sm text-muted-foreground mt-1">{t.subtitle}</p>
+            <ul className="mt-5 mx-auto max-w-fit flex flex-col items-start gap-1.5 text-sm text-muted-foreground">
+              {t.bullets.map((b, i) => (
+                <li key={i} className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-success shrink-0" />
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-5 flex flex-col items-center gap-1">
+              <ProjectCounter label={t.counterLabel} />
+              <SwedishCityTicker />
+            </div>
+          </div>
+        )}
 
         <div className="mt-6 max-w-md mx-auto">
           {sent ? (
@@ -143,26 +152,43 @@ function LoginPage() {
               </div>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-5">
               {isStandalone && (
-                <>
-                  <div className="space-y-2">
-                    <QrScanButton
-                      label={t.scanButton}
-                      dialogTitle={t.scanDialogTitle}
-                      aimHint={t.scanAimHint}
-                      cameraError={t.scanCameraError}
-                      noDetectorError={t.scanNoDetector}
-                    />
-                    <p className="text-[11px] text-center text-muted-foreground">{t.scanHint}</p>
+                <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">1</span>
+                    <h2 className="text-base font-semibold text-foreground">{t.checkinSectionTitle}</h2>
                   </div>
-
-                  <div className="relative">
-                    <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-                    <div className="relative flex justify-center"><span className="bg-background px-3 text-[11px] uppercase tracking-widest text-muted-foreground">{t.orSignIn}</span></div>
-                  </div>
-                </>
+                  <p className="text-xs text-muted-foreground mb-3">{t.checkinSectionSubtitle}</p>
+                  <QrScanButton
+                    label={t.scanButton}
+                    dialogTitle={t.scanDialogTitle}
+                    aimHint={t.scanAimHint}
+                    cameraError={t.scanCameraError}
+                    noDetectorError={t.scanNoDetector}
+                  />
+                </section>
               )}
+
+              {isStandalone && (
+                <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">2</span>
+                    <h2 className="text-base font-semibold text-foreground">{t.loginSectionTitle}</h2>
+                  </div>
+                  <p className="text-xs text-muted-foreground mb-3">{t.loginSectionSubtitle}</p>
+                  <LoginOptions
+                    loading={loading}
+                    onGoogle={onGoogle}
+                    onMagicLink={onMagicLink}
+                    email={email}
+                    setEmail={setEmail}
+                    t={t}
+                  />
+                </section>
+              )}
+
+              {!isStandalone && (
 
               <button
                 type="button"
