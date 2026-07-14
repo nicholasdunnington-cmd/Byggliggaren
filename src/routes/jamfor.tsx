@@ -83,10 +83,13 @@ type Row = {
 
 const ROWS: Row[] = [
   { feature: "Pris (per aktivt projekt/mån)", byggliggaren: "249 kr", infobric: "Grundavgift + tillägg", personalkollen: "Från ~399 kr", nuba: "Från ~349 kr" },
+  { feature: "Webb + app ingår i priset", byggliggaren: true, infobric: "Tillägg", personalkollen: "Tillägg", nuba: "Tillägg" },
+  { feature: "Fungerar i webbläsaren utan installation", byggliggaren: true, infobric: false, personalkollen: true, nuba: true },
+  { feature: "Installerbar app (iOS + Android)", byggliggaren: "Ingår", infobric: "Ingår", personalkollen: "Ingår", nuba: "Ingår" },
   { feature: "Pris per användare", byggliggaren: "0 kr — ingår", infobric: "Per ID06-kort", personalkollen: "Per person", nuba: "Per person" },
   { feature: "Uppstartsavgift", byggliggaren: "0 kr", infobric: "Förekommer", personalkollen: "Förekommer", nuba: "Varierar" },
   { feature: "Bindningstid", byggliggaren: "Ingen", infobric: "Vanligt med avtal", personalkollen: "Månadsvis", nuba: "Månadsvis" },
-  { feature: "QR-incheckning utan app", byggliggaren: true, infobric: false, personalkollen: true, nuba: true },
+  { feature: "QR-incheckning utan app-installation", byggliggaren: true, infobric: false, personalkollen: true, nuba: true },
   { feature: "Kräver ID06-kort/läsare", byggliggaren: false, infobric: true, personalkollen: false, nuba: false },
   { feature: "Obegränsat antal personer", byggliggaren: true, infobric: "Per kort", personalkollen: "Per person", nuba: "Per person" },
   { feature: "Obegränsat antal företag/UE", byggliggaren: true, infobric: true, personalkollen: "Begränsat", nuba: true },
@@ -96,6 +99,7 @@ const ROWS: Row[] = [
   { feature: "Molnlagring 2 år", byggliggaren: true, infobric: true, personalkollen: true, nuba: true },
   { feature: "Komma igång på 5 min", byggliggaren: true, infobric: false, personalkollen: true, nuba: true },
 ];
+
 
 function Cell({ value }: { value: string | boolean }) {
   if (value === true) return <Check className="h-4 w-4 text-success" aria-label="Ja" />;
