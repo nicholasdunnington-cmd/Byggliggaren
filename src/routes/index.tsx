@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -7,6 +8,20 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
+import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json";
+
+const heroAppWebblasare = heroAppWebblasareAsset.url;
+const HERO_IMAGES: { src: string; alt: string }[] = [
+  {
+    src: heroQrCheckin,
+    alt: "Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren",
+  },
+  {
+    src: heroAppWebblasare,
+    alt: "Byggliggaren – enkel personalliggare i app eller webbläsare, visad på två mobiler bredvid hantverkare",
+  },
+];
+
 
 
 export const Route = createFileRoute("/")({
