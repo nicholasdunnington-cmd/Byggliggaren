@@ -48,6 +48,11 @@ export const Route = createFileRoute("/")({
           "Digital personalliggare för byggbranschen. Uppfyll Skatteverkets krav, undvik kontrollavgift – 249 kr/mån per projekt. Redo för 2027.",
       },
       { property: "og:url", content: "https://byggliggaren.com/" },
+      { property: "og:image", content: `https://byggliggaren.com${heroAppWebblasare}` },
+      { property: "og:image:alt", content: "Byggliggaren – enkel personalliggare i app eller webbläsare" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: `https://byggliggaren.com${heroAppWebblasare}` },
+
     ],
 
     links: [{ rel: "canonical", href: "https://byggliggaren.com/" }],
