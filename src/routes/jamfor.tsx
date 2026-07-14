@@ -194,10 +194,12 @@ function JamforPage() {
 
           <h2 className="text-2xl font-semibold mt-10">Vanliga frågor när man jämför personalliggare</h2>
           <div className="mt-4 space-y-5">
-            <Faq q="Vilken är billigast?" a="Byggliggaren ligger i botten av prisintervallet 2026 med 249 kr/mån per aktivt projekt och inga uppstartsavgifter. Övriga leverantörer har antingen högre månadspris eller grundavgift som tillkommer." />
+            <Faq q="Vilken är billigast?" a="Byggliggaren ligger i botten av prisintervallet 2026 med 249 kr/mån per aktivt projekt och inga uppstartsavgifter. Både webbgränssnitt och app ingår i priset — inga tillägg. Övriga leverantörer har antingen högre månadspris eller grundavgift som tillkommer." />
+            <Faq q="Ingår appen i priset?" a="Ja. Hos Byggliggaren ingår både webbgränssnitt och installerbar app (iOS + Android) kostnadsfritt i priset 249 kr/mån per aktivt projekt. Du väljer själv om du föredrar att använda tjänsten i webbläsaren eller som app på hemskärmen — samma inloggning, samma projekt." />
             <Faq q="Behöver jag ID06?" a="Nej. Skatteverket kräver elektronisk personalliggare — inte ID06. Endast Infobric Ease förutsätter ID06-hårdvara av leverantörerna ovan." />
             <Faq q="Kan jag säga upp när jag vill?" a="Hos Byggliggaren betalar du per aktivt projekt och kan avaktivera när som helst — ingen bindningstid. Övriga har normalt månads- eller årsavtal." />
             <Faq q="Klarar alla SKV-export?" a="Ja, samtliga jämförda leverantörer exporterar i Skatteverkets XML-format vid inspektion." />
+
           </div>
 
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
