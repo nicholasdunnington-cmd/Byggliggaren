@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -7,6 +8,20 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
+import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json";
+
+const heroAppWebblasare = heroAppWebblasareAsset.url;
+const HERO_IMAGES: { src: string; alt: string }[] = [
+  {
+    src: heroQrCheckin,
+    alt: "Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren",
+  },
+  {
+    src: heroAppWebblasare,
+    alt: "Byggliggaren – enkel personalliggare i app eller webbläsare, visad på två mobiler bredvid hantverkare",
+  },
+];
+
 
 
 export const Route = createFileRoute("/")({
@@ -33,6 +48,11 @@ export const Route = createFileRoute("/")({
           "Digital personalliggare för byggbranschen. Uppfyll Skatteverkets krav, undvik kontrollavgift – 249 kr/mån per projekt. Redo för 2027.",
       },
       { property: "og:url", content: "https://byggliggaren.com/" },
+      { property: "og:image", content: `https://byggliggaren.com${heroAppWebblasare}` },
+      { property: "og:image:alt", content: "Byggliggaren – enkel personalliggare i app eller webbläsare" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: `https://byggliggaren.com${heroAppWebblasare}` },
+
     ],
 
     links: [{ rel: "canonical", href: "https://byggliggaren.com/" }],
@@ -112,18 +132,14 @@ function Landing() {
       <main className="md:flex-1 flex items-start md:items-center md:overflow-hidden">
         <div className="mx-auto max-w-6xl w-full px-4 pt-2 pb-1 md:py-1 grid md:grid-cols-2 gap-6 md:gap-10 md:items-center">
           <div>
-            <div className="relative mb-2">
-              <img
-                src={heroQrCheckin}
-                alt="Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren"
-                className="w-full rounded-lg border border-border object-cover aspect-[16/9]"
-                loading="eager"
-              />
-              <div className="absolute bottom-2 right-2 flex flex-col items-end gap-1 bg-background/90 backdrop-blur-sm border border-border rounded-lg px-3 py-2 shadow-lg">
+            <div className="relative mb-2 w-full aspect-[16/9] rounded-lg border border-border overflow-hidden bg-muted">
+              <HeroRotator />
+              <div className="absolute bottom-2 right-2 flex flex-col items-end gap-1 bg-background/90 backdrop-blur-sm border border-border rounded-lg px-3 py-2 shadow-lg z-10">
                 <ProjectCounter label="pågående projekt" />
                 <SwedishCityTicker />
               </div>
             </div>
+
             <h1 className="text-[1.6rem] md:text-5xl font-bold tracking-tight leading-[1.1]">
               <span className="inline-block bg-primary text-primary-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Digital Personalliggare</span> för bygg
             </h1>
@@ -180,7 +196,30 @@ function Landing() {
   );
 }
 
+function HeroRotator() {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setIndex((i) => (i + 1) % HERO_IMAGES.length), 3000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <>
+      {HERO_IMAGES.map((img, i) => (
+        <img
+          key={img.src}
+          src={img.src}
+          alt={img.alt}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0"}`}
+          loading={i === 0 ? "eager" : "lazy"}
+          fetchPriority={i === 0 ? "high" : "auto"}
+        />
+      ))}
+    </>
+  );
+}
+
 function Feature({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+
   return (
     <li className="flex gap-3">
       <div className="text-primary mt-0.5 shrink-0">{icon}</div>
