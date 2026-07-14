@@ -12,7 +12,7 @@ export const Route = createFileRoute("/digital-personalliggare")({
       {
         name: "description",
         content:
-          "Digital personalliggare för byggbranschen. QR-incheckning i mobilen, uppfyller Skatteverkets krav, ingen app. 249 kr/mån per projekt – säg upp när du vill.",
+          "Digital personalliggare för byggbranschen. Enkel att använda i webbläsare eller app – app ingår i priset. QR-incheckning i mobilen, uppfyller Skatteverkets krav. 249 kr/mån per projekt – säg upp när du vill.",
       },
       {
         name: "keywords",
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/digital-personalliggare")({
       {
         property: "og:description",
         content:
-          "Digital personalliggare som uppfyller Skatteverkets krav. QR-incheckning utan app, igång på fem minuter.",
+          "Digital personalliggare som uppfyller Skatteverkets krav. Enkel i webb eller app – app ingår kostnadsfritt. QR-incheckning, igång på fem minuter.",
       },
       { property: "og:url", content: "https://byggliggaren.com/digital-personalliggare" },
       { property: "og:type", content: "article" },
