@@ -167,8 +167,9 @@ function Landing() {
               <CtaPill to="/login" size="default">Starta ett projekt</CtaPill>
               <InstallAppButton variant="ghost" label="Installera app" />
               <span className="text-sm text-muted-foreground">
-                249 kr/månad per projekt · säg upp när du vill
+                249 kr/månad per projekt · webb + app ingår · säg upp när du vill
               </span>
+
             </div>
           </div>
 
