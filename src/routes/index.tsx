@@ -196,7 +196,30 @@ function Landing() {
   );
 }
 
+function HeroRotator() {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setIndex((i) => (i + 1) % HERO_IMAGES.length), 3000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <>
+      {HERO_IMAGES.map((img, i) => (
+        <img
+          key={img.src}
+          src={img.src}
+          alt={img.alt}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0"}`}
+          loading={i === 0 ? "eager" : "lazy"}
+          fetchPriority={i === 0 ? "high" : "auto"}
+        />
+      ))}
+    </>
+  );
+}
+
 function Feature({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+
   return (
     <li className="flex gap-3">
       <div className="text-primary mt-0.5 shrink-0">{icon}</div>
