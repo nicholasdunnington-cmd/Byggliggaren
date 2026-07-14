@@ -13,17 +13,18 @@ export const Route = createFileRoute("/jamfor")({
       {
         name: "description",
         content:
-          "Oberoende jämförelse av digital personalliggare för bygg 2026. Pris, ID06-stöd, QR-incheckning, bindningstid och SKV-export — Byggliggaren, Infobric Ease, Personalkollen och Nuba sida vid sida.",
+          "Oberoende jämförelse av digital personalliggare för bygg 2026. Enkel att använda i webbläsare eller app – app ingår i priset. Pris, ID06-stöd, QR-incheckning, bindningstid och SKV-export sida vid sida.",
       },
-      { property: "og:title", content: "Jämför personalliggare 2026 – pris, funktioner, bindningstid" },
+      { property: "og:title", content: "Jämför personalliggare 2026 – webb + app ingår från 249 kr/mån" },
       {
         property: "og:description",
         content:
-          "Byggliggaren vs Infobric vs Personalkollen vs Nuba. Pris från 249 kr/mån, QR utan app, ingen bindningstid.",
+          "Byggliggaren vs Infobric vs Personalkollen vs Nuba. Enkel att använda i webbläsare eller app – app ingår kostnadsfritt. 249 kr/mån, QR utan ID06, ingen bindningstid.",
       },
       { property: "og:url", content: "https://byggliggaren.com/jamfor" },
       { property: "og:type", content: "article" },
     ],
+
     links: [{ rel: "canonical", href: "https://byggliggaren.com/jamfor" }],
     scripts: [
       {
