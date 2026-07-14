@@ -14,7 +14,7 @@ export const Route = createFileRoute("/behover-jag-personalliggare")({
       {
         name: "description",
         content:
-          "Testa om du behöver personalliggare på din byggarbetsplats. Snabb guide baserad på Skatteverkets krav – få svar på under en minut.",
+          "Testa om du behöver personalliggare på din byggarbetsplats. Enkel lösning i webb eller app om svaret blir ja – app ingår i priset. Få svar på under en minut.",
       },
       {
         name: "keywords",
@@ -25,7 +25,7 @@ export const Route = createFileRoute("/behover-jag-personalliggare")({
       {
         property: "og:description",
         content:
-          "Snabb guide som bedömer om personalliggare krävs på din byggarbetsplats enligt Skatteverkets regler.",
+          "Snabb guide som bedömer om personalliggare krävs enligt Skatteverkets regler – med enkel lösning i webb eller app när det behövs.",
       },
       { property: "og:url", content: "https://byggliggaren.com/behover-jag-personalliggare" },
       { property: "og:type", content: "article" },
