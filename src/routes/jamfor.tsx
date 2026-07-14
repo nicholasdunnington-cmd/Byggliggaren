@@ -163,7 +163,8 @@ function JamforPage() {
           <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-lg border border-border bg-card p-5">
             <div className="flex-1">
               <p className="font-medium">Starta med Byggliggaren idag</p>
-              <p className="text-sm text-muted-foreground">249 kr/mån per projekt · obegränsat antal användare · säg upp när du vill.</p>
+              <p className="text-sm text-muted-foreground">249 kr/mån per projekt · webb + app ingår · obegränsat antal användare · säg upp när du vill.</p>
+
             </div>
             <CtaPill to="/login">Kom igång nu</CtaPill>
           </div>
