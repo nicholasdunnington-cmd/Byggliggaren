@@ -70,13 +70,14 @@ export const Route = createFileRoute("/")({
           applicationCategory: "BusinessApplication",
           operatingSystem: "Web, iOS, Android",
           description:
-            "Digital personalliggare för byggbranschen. Webbaserad personalliggare som uppfyller Skatteverkets krav. Incheckning via QR-kod i mobilen — ingen installation.",
+            "Enkel digital personalliggare för byggbranschen. Använd direkt i webbläsaren utan installation, eller installera som app på iOS/Android — app ingår kostnadsfritt i priset. Uppfyller Skatteverkets krav, incheckning via QR-kod i mobilen.",
           offers: {
             "@type": "Offer",
             price: "249",
             priceCurrency: "SEK",
-            description: "249 kr per månad och projekt",
+            description: "249 kr per månad och projekt · webb och app ingår",
           },
+
         }),
       },
       {
