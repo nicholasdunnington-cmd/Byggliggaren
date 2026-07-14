@@ -147,12 +147,13 @@ function Landing() {
             </h1>
 
             <p className="mt-3 md:mt-5 text-base md:text-lg text-muted-foreground leading-snug">
-              En QR-kod på arbetsplatsen räcker.
+              Enkelt att använda – i webbläsaren eller som app. App ingår i priset.
               <br />
-              Hantverkare checkar in och ut på under fem sekunder, oavsett vilket av våra 25+ språk de föredrar.
+              En QR-kod på arbetsplatsen räcker. Hantverkare checkar in och ut på under fem sekunder, oavsett vilket av våra 25+ språk de föredrar.
               <br />
               All data är strukturerad och exportklar – precis som Skatteverket vill ha det.
             </p>
+
             <div className="mt-4 md:mt-5 flex flex-wrap gap-2">
               <CtaPill to="/krav" variant="outline" size="sm" leftIcon={<FileText className="h-3.5 w-3.5" />}>
                 Vad kräver Skatteverket?
