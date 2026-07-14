@@ -132,18 +132,14 @@ function Landing() {
       <main className="md:flex-1 flex items-start md:items-center md:overflow-hidden">
         <div className="mx-auto max-w-6xl w-full px-4 pt-2 pb-1 md:py-1 grid md:grid-cols-2 gap-6 md:gap-10 md:items-center">
           <div>
-            <div className="relative mb-2">
-              <img
-                src={heroQrCheckin}
-                alt="Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren"
-                className="w-full rounded-lg border border-border object-cover aspect-[16/9]"
-                loading="eager"
-              />
-              <div className="absolute bottom-2 right-2 flex flex-col items-end gap-1 bg-background/90 backdrop-blur-sm border border-border rounded-lg px-3 py-2 shadow-lg">
+            <div className="relative mb-2 w-full aspect-[16/9] rounded-lg border border-border overflow-hidden bg-muted">
+              <HeroRotator />
+              <div className="absolute bottom-2 right-2 flex flex-col items-end gap-1 bg-background/90 backdrop-blur-sm border border-border rounded-lg px-3 py-2 shadow-lg z-10">
                 <ProjectCounter label="pågående projekt" />
                 <SwedishCityTicker />
               </div>
             </div>
+
             <h1 className="text-[1.6rem] md:text-5xl font-bold tracking-tight leading-[1.1]">
               <span className="inline-block bg-primary text-primary-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Digital Personalliggare</span> för bygg
             </h1>
