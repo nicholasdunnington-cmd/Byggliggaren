@@ -59,12 +59,21 @@ export const Route = createFileRoute("/jamfor")({
             },
             {
               "@type": "Question",
+              name: "Ingår app i priset hos Byggliggaren?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Ja. Byggliggaren är enkel att använda direkt i webbläsaren utan installation, och appen (iOS och Android via installerbar PWA) ingår kostnadsfritt i priset 249 kr/mån per aktivt projekt. Du väljer själv om du och dina arbetare vill använda webbgränssnittet eller appen — samma inloggning och samma projekt.",
+              },
+            },
+            {
+              "@type": "Question",
               name: "Vad skiljer Byggliggaren från Infobric?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Infobric Ease är inriktat på medelstora och stora byggprojekt med ID06-integration, kortläsare och fakturering via grundavgift plus tillägg. Byggliggaren är inriktat på små och medelstora projekt utan ID06-hårdvara, med fast pris 249 kr/mån per aktivt projekt och QR-incheckning i mobilen.",
+                text: "Infobric Ease är inriktat på medelstora och stora byggprojekt med ID06-integration, kortläsare och fakturering via grundavgift plus tillägg. Byggliggaren är inriktat på små och medelstora projekt utan ID06-hårdvara, med fast pris 249 kr/mån per aktivt projekt inklusive både webbgränssnitt och app, och QR-incheckning i mobilen.",
               },
             },
+
           ],
         }),
       },
