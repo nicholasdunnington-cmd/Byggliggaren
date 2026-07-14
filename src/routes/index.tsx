@@ -31,22 +31,23 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Digital personalliggare för byggbranschen. Uppfyll Skatteverkets krav, undvik kontrollavgift – 249 kr/mån per projekt. Redo för 2027.",
+          "Enkel digital personalliggare för byggbranschen – använd i webbläsaren eller som app (iOS + Android ingår). Uppfyller Skatteverkets krav, 249 kr/mån per projekt. Redo för 2027.",
       },
 
       {
         name: "keywords",
         content:
-          "personalliggare bygg, personalliggare byggarbetsplats, digital personalliggare, ID06, ID06 personalliggare, byggarbetsplatsregistrering, närvaroregistrering bygg, entreprenad personalliggare, mark och anläggning personalliggare, infrastrukturprojekt personalliggare, personalliggare app bygg, personalliggare bygg pris, bästa personalliggaren bygg, system för personalliggare bygg, personalliggare för entreprenörer, personalliggare små byggföretag, skatteverket personalliggare bygg, regler för personalliggare bygg, digital personalliggare med ID06, digital närvaroregistrering bygg, personalliggare underentreprenörer, kontrollavgift personalliggare bygg, jämförelse personalliggare bygg, billig personalliggare bygg, enklaste personalliggaren bygg, personalliggare bygg Stockholm, personalliggare bygg Göteborg, personalliggare bygg Malmö, närvaroregistrering, digital byggadministration, byggarbetsplats registrering, incheckning byggarbetsplats, besökarsystem bygg, arbetsplatsregistrering bygg, personalliggare entreprenad, personalliggare mark anläggning, personalliggare infrastruktur",
+          "personalliggare bygg, personalliggare app, personalliggare i webbläsare, digital personalliggare, personalliggare app och webb, personalliggare byggarbetsplats, ID06, ID06 personalliggare, byggarbetsplatsregistrering, närvaroregistrering bygg, entreprenad personalliggare, mark och anläggning personalliggare, infrastrukturprojekt personalliggare, personalliggare app bygg, personalliggare bygg pris, bästa personalliggaren bygg, system för personalliggare bygg, personalliggare för entreprenörer, personalliggare små byggföretag, skatteverket personalliggare bygg, regler för personalliggare bygg, digital personalliggare med ID06, digital närvaroregistrering bygg, personalliggare underentreprenörer, kontrollavgift personalliggare bygg, jämförelse personalliggare bygg, billig personalliggare bygg, enklaste personalliggaren bygg, personalliggare bygg Stockholm, personalliggare bygg Göteborg, personalliggare bygg Malmö, närvaroregistrering, digital byggadministration, byggarbetsplats registrering, incheckning byggarbetsplats, besökarsystem bygg, arbetsplatsregistrering bygg, personalliggare entreprenad, personalliggare mark anläggning, personalliggare infrastruktur",
 
       },
 
-      { property: "og:title", content: "Byggliggaren – Digital personalliggare för bygg" },
+      { property: "og:title", content: "Byggliggaren – Enkel personalliggare i webbläsare eller app" },
       {
         property: "og:description",
         content:
-          "Digital personalliggare för byggbranschen. Uppfyll Skatteverkets krav, undvik kontrollavgift – 249 kr/mån per projekt. Redo för 2027.",
+          "Enkel digital personalliggare för bygg. Använd i webbläsaren utan installation eller som app – app ingår kostnadsfritt i priset. 249 kr/mån per projekt, redo för 2027.",
       },
+
       { property: "og:url", content: "https://byggliggaren.com/" },
       { property: "og:image", content: `https://byggliggaren.com${heroAppWebblasare}` },
       { property: "og:image:alt", content: "Byggliggaren – enkel personalliggare i app eller webbläsare" },
