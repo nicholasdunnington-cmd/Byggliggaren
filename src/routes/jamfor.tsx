@@ -127,8 +127,10 @@ function JamforPage() {
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
             En oberoende jämförelse av de vanligaste digitala personalliggarna i Sverige 2026:
-            Byggliggaren, Infobric Ease, Personalkollen och Nuba. Pris, ID06-stöd, bindningstid och funktioner — sida vid sida.
+            Byggliggaren, Infobric Ease, Personalkollen och Nuba. Enkel att använda i webbläsare eller app –
+            hos Byggliggaren ingår både webbgränssnitt och app kostnadsfritt i priset. Pris, ID06-stöd, bindningstid och funktioner sida vid sida.
           </p>
+
 
           <div className="mt-8 overflow-x-auto rounded-lg border border-border bg-card">
             <table className="w-full text-sm">
