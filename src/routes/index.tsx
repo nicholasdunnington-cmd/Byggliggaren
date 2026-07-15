@@ -169,6 +169,10 @@ function Landing() {
                 <Check className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                 <span>App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren.</span>
               </li>
+              <li className="flex items-start gap-2">
+                <Check className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                <span>Endast 249 kr/månad per projekt – obegränsat antal personer och företag.</span>
+              </li>
             </ul>
 
             <div className="mt-4 md:mt-5 flex flex-wrap gap-2">
@@ -182,10 +186,7 @@ function Landing() {
 
             <div className="mt-6 md:mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
               <CtaPill to="/login" size="default">Skapa projekt</CtaPill>
-              <InstallAppButton variant="primary" label="Installera app" />
-              <span className="text-sm text-muted-foreground">
-                249 kr/månad per projekt · webb + app ingår · säg upp när du vill
-              </span>
+              <InstallAppButton variant="primary" size="default" label="Installera app" />
             </div>
           </div>
 
