@@ -110,11 +110,16 @@ function LoginPage() {
 
   async function onGoogle() {
     setLoading(true);
+    // Säkerhetsnät: om användaren avbryter Google-flödet (t.ex. stänger popup
+    // eller extern Safari-flik) släpps knappen efter en stund så den kan tryckas
+    // igen. På web hinner popup-flödet klart långt före detta.
     const releaseLoadingTimer = window.setTimeout(() => setLoading(false), 20000);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: window.location.origin,
-        extraParams: { prompt: "select_account" },
+        // I PWA vill vi tvinga kontoval eftersom iOS ofta cachar fel konto;
+        // i webbläsaren är det bättre UX att låta Google välja senast använda.
+        ...(isStandalone ? { extraParams: { prompt: "select_account" } } : {}),
       });
       if (result.error) {
         window.clearTimeout(releaseLoadingTimer);
@@ -128,8 +133,6 @@ function LoginPage() {
         window.clearTimeout(releaseLoadingTimer);
         return;
       }
-      // Säkerhetsnät: om vi fortfarande är kvar på sidan efter 20 s (t.ex. användaren
-      // avbröt Google-flödet i extern Safari) – släpp knappen så den kan tryckas igen.
     } catch (err) {
       window.clearTimeout(releaseLoadingTimer);
       setLoading(false);
