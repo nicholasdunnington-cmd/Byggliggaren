@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
@@ -9,6 +10,7 @@ import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
 import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json";
+
 
 const heroAppWebblasare = heroAppWebblasareAsset.url;
 const HERO_IMAGES: { src: string; alt: string }[] = [
@@ -127,7 +129,19 @@ export const Route = createFileRoute("/")({
 });
 
 function Landing() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) navigate({ to: "/projekt", replace: true });
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+      if (session) navigate({ to: "/projekt", replace: true });
+    });
+    return () => subscription.unsubscribe();
+  }, [navigate]);
+
   return (
+
     <div className="min-h-screen md:h-screen flex flex-col bg-background">
       <MarketingHeader />
 
