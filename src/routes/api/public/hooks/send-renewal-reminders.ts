@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { TEMPLATES } from "@/lib/email-templates/registry";
 
-const SITE_NAME = "byggliggaren";
+const SITE_NAME = "Byggliggaren";
 const SENDER_DOMAIN = "notify.byggliggaren.com";
 const FROM_DOMAIN = "byggliggaren.com";
 const TEMPLATE_NAME = "renewal-reminder";
