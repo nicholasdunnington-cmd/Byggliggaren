@@ -2,6 +2,7 @@
 // Email body background must always be #ffffff per Lovable email guidelines.
 
 export const BRAND = {
+  siteName: "Byggliggaren",
   logoUrl:
     "https://laxqosanfzhutpyqnswl.supabase.co/storage/v1/object/public/email-assets/logo.jpeg",
   siteUrl: "https://byggliggaren.com",
