@@ -61,6 +61,30 @@ function LoginPage() {
     return () => subscription.unsubscribe();
   }, [navigate]);
 
+  // I installerad PWA på iOS kan Google-OAuth öppnas i extern Safari.
+  // När användaren återvänder: hämta sessionen på nytt och släpp loading-läget
+  // så knapparna inte fastnar i "fryst" tillstånd.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const recheck = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+        navigate({ to: "/projekt" });
+      } else {
+        setLoading(false);
+      }
+    };
+    const onVisible = () => { if (document.visibilityState === "visible") recheck(); };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", recheck);
+    window.addEventListener("pageshow", recheck);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", recheck);
+      window.removeEventListener("pageshow", recheck);
+    };
+  }, [navigate]);
+
   async function onMagicLink(e: React.FormEvent) {
     e.preventDefault();
     if (!email.trim()) return;
@@ -76,14 +100,24 @@ function LoginPage() {
 
   async function onGoogle() {
     setLoading(true);
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) {
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) {
+        setLoading(false);
+        toast.error("Kunde inte logga in med Google.");
+        return;
+      }
+      // Säkerhetsnät: om vi fortfarande är kvar på sidan efter 20 s (t.ex. användaren
+      // avbröt Google-flödet i extern Safari) – släpp knappen så den kan tryckas igen.
+      setTimeout(() => setLoading(false), 20000);
+    } catch (err) {
       setLoading(false);
       toast.error("Kunde inte logga in med Google.");
     }
   }
+
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
