@@ -181,12 +181,11 @@ function Landing() {
             </div>
 
             <div className="mt-6 md:mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <CtaPill to="/login" size="default">Starta ett projekt</CtaPill>
-              <InstallAppButton variant="ghost" label="Installera app" />
+              <CtaPill to="/login" size="default">Skapa projekt</CtaPill>
+              <InstallAppButton variant="primary" label="Installera app" />
               <span className="text-sm text-muted-foreground">
                 249 kr/månad per projekt · webb + app ingår · säg upp när du vill
               </span>
-
             </div>
           </div>
 
