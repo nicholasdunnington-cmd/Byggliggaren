@@ -27,19 +27,28 @@ function isAndroid() {
 }
 
 type Variant = "primary" | "ghost" | "inline";
+type Size = "sm" | "default";
+
+const sizes: Record<Size, { pad: string; text: string; circle: string; icon: string; gap: string }> = {
+  sm: { pad: "px-4 py-2", text: "text-sm", circle: "h-7 w-7", icon: "h-3.5 w-3.5", gap: "gap-2" },
+  default: { pad: "pl-2 pr-6 py-2", text: "text-base", circle: "h-9 w-9", icon: "h-4 w-4", gap: "gap-3" },
+};
 
 export function InstallAppButton({
   variant = "primary",
+  size = "sm",
   label = "Installera appen",
   className = "",
 }: {
   variant?: Variant;
+  size?: Size;
   label?: string;
   className?: string;
 }) {
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [open, setOpen] = useState(false);
+  const s = sizes[size];
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -78,20 +87,21 @@ export function InstallAppButton({
   }
 
   const base =
-    "inline-flex items-center gap-2 rounded-full font-medium transition-colors whitespace-nowrap";
+    "group inline-flex items-center rounded-full font-semibold transition-colors whitespace-nowrap";
   const variants: Record<Variant, string> = {
-    primary:
-      "bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 text-sm shadow-sm",
+    primary: `bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm ${s.pad} ${s.text} ${s.gap}`,
     ghost:
-      "border border-border bg-card text-foreground hover:bg-accent px-4 py-2 text-sm",
+      "border border-border bg-card text-foreground hover:bg-accent px-4 py-2 text-sm gap-2",
     inline:
-      "text-primary hover:underline px-1 py-0.5 text-sm",
+      "text-primary hover:underline px-1 py-0.5 text-sm gap-2",
   };
 
   return (
     <>
       <button type="button" onClick={onClick} className={`${base} ${variants[variant]} ${className}`}>
-        <Smartphone className="h-4 w-4" />
+        <span className={`inline-flex items-center justify-center rounded-full bg-primary-foreground/15 group-hover:bg-primary-foreground/25 ${s.circle}`}>
+          <Smartphone className={s.icon} />
+        </span>
         {label}
       </button>
 
