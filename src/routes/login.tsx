@@ -72,9 +72,12 @@ function LoginPage() {
 
   // I installerad PWA på iOS kan Google-OAuth öppnas i extern Safari.
   // När användaren återvänder: hämta sessionen på nytt och släpp loading-läget
-  // så knapparna inte fastnar i "fryst" tillstånd.
+  // så knapparna inte fastnar i "fryst" tillstånd. Detta behövs bara i PWA –
+  // i webbläsaren körs popup/redirect på samma flik och egna visibility-lyssnare
+  // riskerar att racea mot Googles `setSession`.
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (!isStandalone) return;
     const recheck = async () => {
       const hasSession = await syncSessionAndOpenProjects();
       if (!hasSession) {
@@ -90,7 +93,7 @@ function LoginPage() {
       window.removeEventListener("focus", recheck);
       window.removeEventListener("pageshow", recheck);
     };
-  }, [syncSessionAndOpenProjects]);
+  }, [isStandalone, syncSessionAndOpenProjects]);
 
   async function onMagicLink(e: React.FormEvent) {
     e.preventDefault();
