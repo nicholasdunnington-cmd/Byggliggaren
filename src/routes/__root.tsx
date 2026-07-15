@@ -207,7 +207,14 @@ function RootComponent() {
     // Only redirect from the marketing landing; leave deep links (e.g.
     // /checkin/:token, /projects/...) alone.
     if (path === "/" || path === "") {
-      void router.navigate({ to: "/login", replace: true });
+      void supabase.auth
+        .getSession()
+        .then(({ data }) => {
+          void router.navigate({ to: data.session ? "/projekt" : "/login", replace: true });
+        })
+        .catch(() => {
+          void router.navigate({ to: "/login", replace: true });
+        });
     }
   }, [router]);
 
