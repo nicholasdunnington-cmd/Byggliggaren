@@ -12,7 +12,7 @@ export const Route = createFileRoute("/krav")({
       {
         name: "description",
         content:
-          "Personalliggare Skatteverket: vad gäller, vem ansvarar, vad kostar kontrollavgiften? Komplett guide till Skatteverkets krav på elektronisk personalliggare i bygg – enkel att använda i webbläsare eller app (app ingår).",
+          "Personalliggare Skatteverket: vad gäller, vem ansvarar, vad kostar kontrollavgiften? Komplett guide till Skatteverkets krav på elektronisk personalliggare i bygg. Den enkla och smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren.",
       },
 
       {

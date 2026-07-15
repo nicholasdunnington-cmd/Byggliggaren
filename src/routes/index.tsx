@@ -163,15 +163,11 @@ function Landing() {
             <ul className="mt-3 md:mt-5 space-y-2 text-base md:text-lg text-muted-foreground leading-snug">
               <li className="flex items-start gap-2">
                 <Check className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                <span>Enkelt att använda – i webbläsaren eller som app. App ingår i priset.</span>
+                <span>Den enkla och smidiga personalliggaren – i webbläsare eller app.</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                <span>En QR-kod på arbetsplatsen räcker. Hantverkare checkar in och ut på under fem sekunder, oavsett vilket av våra 25+ språk de föredrar.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                <span>All data är strukturerad och exportklar – precis som Skatteverket vill ha det.</span>
+                <span>App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren.</span>
               </li>
             </ul>
 

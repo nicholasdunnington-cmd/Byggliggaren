@@ -13,13 +13,13 @@ export const Route = createFileRoute("/jamfor")({
       {
         name: "description",
         content:
-          "Oberoende jämförelse av digital personalliggare för bygg 2026. Enkel att använda i webbläsare eller app – app ingår i priset. Pris, ID06-stöd, QR-incheckning, bindningstid och SKV-export sida vid sida.",
+          "Oberoende jämförelse av digital personalliggare för bygg 2026. Den enkla och smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Pris, ID06-stöd, QR-incheckning, bindningstid och SKV-export sida vid sida.",
       },
       { property: "og:title", content: "Jämför personalliggare 2026 – webb + app ingår från 249 kr/mån" },
       {
         property: "og:description",
         content:
-          "Byggliggaren vs Infobric vs Personalkollen vs Nuba. Enkel att använda i webbläsare eller app – app ingår kostnadsfritt. 249 kr/mån, QR utan ID06, ingen bindningstid.",
+          "Byggliggaren vs Infobric vs Personalkollen vs Nuba. Den enkla och smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. 249 kr/mån, QR utan ID06, ingen bindningstid.",
       },
       { property: "og:url", content: "https://byggliggaren.com/jamfor" },
       { property: "og:type", content: "article" },
@@ -127,8 +127,8 @@ function JamforPage() {
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
             En oberoende jämförelse av de vanligaste digitala personalliggarna i Sverige 2026:
-            Byggliggaren, Infobric Ease, Personalkollen och Nuba. Enkel att använda i webbläsare eller app –
-            hos Byggliggaren ingår både webbgränssnitt och app kostnadsfritt i priset. Pris, ID06-stöd, bindningstid och funktioner sida vid sida.
+            Byggliggaren, Infobric Ease, Personalkollen och Nuba. Den enkla och smidiga personalliggaren – i webbläsare eller app.
+            App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Pris, ID06-stöd, bindningstid och funktioner sida vid sida.
           </p>
 
 
