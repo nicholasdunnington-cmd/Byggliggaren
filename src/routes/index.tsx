@@ -184,7 +184,7 @@ function Landing() {
               </CtaPill>
             </div>
 
-            <div className="mt-6 md:mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="mt-6 md:mt-8 flex flex-row items-center justify-center gap-3 sm:gap-4">
               <CtaPill to="/login" size="default">Skapa projekt</CtaPill>
               <InstallAppButton variant="primary" size="default" label="Installera app" />
             </div>
