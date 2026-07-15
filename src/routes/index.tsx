@@ -131,11 +131,19 @@ export const Route = createFileRoute("/")({
 function Landing() {
   const navigate = useNavigate();
   useEffect(() => {
+    let redirected = false;
+    const go = () => {
+      if (redirected) return;
+      redirected = true;
+      // Hard replace så vi inte racear mot router.invalidate() från __root
+      // eller mot Supabase's asynkrona parsing av hash-tokens efter Google OAuth.
+      window.location.replace("/projekt");
+    };
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/projekt", replace: true });
+      if (data.session) go();
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session) navigate({ to: "/projekt", replace: true });
+      if (session) go();
     });
     return () => subscription.unsubscribe();
   }, [navigate]);
