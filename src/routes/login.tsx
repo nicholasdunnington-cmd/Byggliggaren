@@ -5,7 +5,7 @@ import { lovable } from "@/integrations/lovable";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Mail, Check, Languages } from "lucide-react";
+import { Mail, Check, Languages, QrCode, LogIn } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
@@ -207,6 +207,7 @@ function LoginPage() {
                 <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">1</span>
+                    <QrCode className="h-5 w-5 text-foreground" />
                     <h2 className="text-base font-semibold text-foreground">{t.checkinSectionTitle}</h2>
                   </div>
                   <p className="text-xs text-muted-foreground mb-3">{t.checkinSectionSubtitle}</p>
@@ -224,6 +225,7 @@ function LoginPage() {
                 <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
                   <div className="flex items-center gap-2 mb-1">
                     <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">2</span>
+                    <LogIn className="h-5 w-5 text-foreground" />
                     <h2 className="text-base font-semibold text-foreground">{t.loginSectionTitle}</h2>
                   </div>
                   <p className="text-xs text-muted-foreground mb-3">{t.loginSectionSubtitle}</p>

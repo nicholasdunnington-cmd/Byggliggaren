@@ -26,7 +26,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   async function logout() {
     await supabase.auth.signOut();
-    navigate({ to: "/" });
+    navigate({ to: "/login", replace: true });
   }
 
   return (
