@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Input } from "@/components/ui/input";
@@ -51,15 +51,24 @@ function LoginPage() {
   }, [lang]);
   const t = LOGIN_DICTS[lang];
 
+  const syncSessionAndOpenProjects = useCallback(async () => {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) return false;
+    setLoading(false);
+    navigate({ to: "/projekt", replace: true });
+    return true;
+  }, [navigate]);
+
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/projekt" });
-    });
+    void syncSessionAndOpenProjects();
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session) navigate({ to: "/projekt" });
+      if (session) {
+        setLoading(false);
+        navigate({ to: "/projekt", replace: true });
+      }
     });
     return () => subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, syncSessionAndOpenProjects]);
 
   // I installerad PWA på iOS kan Google-OAuth öppnas i extern Safari.
   // När användaren återvänder: hämta sessionen på nytt och släpp loading-läget
@@ -67,10 +76,8 @@ function LoginPage() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const recheck = async () => {
-      const { data } = await supabase.auth.getSession();
-      if (data.session) {
-        navigate({ to: "/projekt" });
-      } else {
+      const hasSession = await syncSessionAndOpenProjects();
+      if (!hasSession) {
         setLoading(false);
       }
     };
@@ -83,7 +90,7 @@ function LoginPage() {
       window.removeEventListener("focus", recheck);
       window.removeEventListener("pageshow", recheck);
     };
-  }, [navigate]);
+  }, [syncSessionAndOpenProjects]);
 
   async function onMagicLink(e: React.FormEvent) {
     e.preventDefault();
@@ -100,19 +107,28 @@ function LoginPage() {
 
   async function onGoogle() {
     setLoading(true);
+    const releaseLoadingTimer = window.setTimeout(() => setLoading(false), 20000);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: window.location.origin,
+        extraParams: { prompt: "select_account" },
       });
       if (result.error) {
+        window.clearTimeout(releaseLoadingTimer);
         setLoading(false);
         toast.error("Kunde inte logga in med Google.");
         return;
       }
+      if (result.redirected) return;
+      const hasSession = await syncSessionAndOpenProjects();
+      if (hasSession) {
+        window.clearTimeout(releaseLoadingTimer);
+        return;
+      }
       // Säkerhetsnät: om vi fortfarande är kvar på sidan efter 20 s (t.ex. användaren
       // avbröt Google-flödet i extern Safari) – släpp knappen så den kan tryckas igen.
-      setTimeout(() => setLoading(false), 20000);
     } catch (err) {
+      window.clearTimeout(releaseLoadingTimer);
       setLoading(false);
       toast.error("Kunde inte logga in med Google.");
     }
