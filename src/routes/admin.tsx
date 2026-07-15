@@ -34,12 +34,21 @@ function AdminLayout() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
-        <div className="mx-auto max-w-6xl px-4 py-3 flex items-center gap-3">
-          <Link to="/admin" className="flex items-center gap-2">
-            <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-primary border border-primary/30 rounded px-1.5 py-0.5">Admin</span>
-          </Link>
-          <nav className="ml-4 flex items-center gap-1 text-sm">
+        <div className="mx-auto max-w-6xl px-4 py-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:items-center sm:justify-between">
+            <Link to="/admin" className="flex min-w-0 items-center gap-2">
+              <img src={logo} alt="Byggliggaren" className="h-8 w-auto shrink-0" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-primary border border-primary/30 rounded px-1.5 py-0.5">Admin</span>
+            </Link>
+            <div className="flex items-center gap-3 text-sm shrink-0">
+              {email && <span className="text-muted-foreground hidden sm:inline truncate max-w-[200px]">{email}</span>}
+              <button onClick={logout} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground" aria-label="Logga ut">
+                <LogOut className="h-4 w-4" />
+                <span className="hidden sm:inline">Logga ut</span>
+              </button>
+            </div>
+          </div>
+          <nav className="mt-3 flex flex-col gap-1 text-sm sm:mt-0 sm:ml-4 sm:flex-row sm:items-center">
             <NavItem to="/admin" icon={<LayoutDashboard className="h-4 w-4" />}>Projekt</NavItem>
             <NavItem to="/admin/betalningar" icon={<CreditCard className="h-4 w-4" />}>Betalningar</NavItem>
             <NavItem to="/admin/analytics" icon={<BarChart3 className="h-4 w-4" />}>Besökare</NavItem>
@@ -48,13 +57,6 @@ function AdminLayout() {
             <NavItem to="/admin/email-templates" icon={<Mail className="h-4 w-4" />}>Mailmallar</NavItem>
             <NavItem to="/admin/emails" icon={<Send className="h-4 w-4" />}>Mailaktivitet</NavItem>
           </nav>
-          <div className="ml-auto flex items-center gap-3 text-sm">
-            {email && <span className="text-muted-foreground hidden sm:inline truncate max-w-[200px]">{email}</span>}
-            <button onClick={logout} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground" aria-label="Logga ut">
-              <LogOut className="h-4 w-4" />
-              <span className="hidden sm:inline">Logga ut</span>
-            </button>
-          </div>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">
@@ -70,7 +72,7 @@ function NavItem({ to, icon, children }: { to: string; icon: React.ReactNode; ch
       to={to}
       activeOptions={{ exact: true }}
       activeProps={{ className: "bg-surface text-foreground" }}
-      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-surface"
+      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-surface sm:inline-flex"
     >
       {icon}
       {children}
