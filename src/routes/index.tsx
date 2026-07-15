@@ -33,7 +33,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Enkel digital personalliggare för byggbranschen – använd i webbläsaren eller som app (iOS + Android ingår). Uppfyller Skatteverkets krav, 249 kr/mån per projekt. Redo för 2027.",
+          "Den enkla och smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Uppfyller Skatteverkets krav, 249 kr/mån per projekt. Redo för 2027.",
       },
 
       {
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/")({
 
       },
 
-      { property: "og:title", content: "Byggliggaren – Enkel personalliggare i webbläsare eller app" },
+      { property: "og:title", content: "Byggliggaren – Den enkla och smidiga personalliggaren" },
       {
         property: "og:description",
         content:
