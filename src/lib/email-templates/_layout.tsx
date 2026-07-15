@@ -32,10 +32,13 @@ export const BrandLayout = ({ preview, children }: BrandLayoutProps) => (
         </Section>
         <Section style={styles.body}>{children}</Section>
         <Section style={styles.footer}>
+          <Text style={styles.footerTagline}>
+            Den enkla digitala personalliggaren — i webbläsare eller app.
+          </Text>
           <Text style={styles.footerText}>
-            Byggliggaren — digital personalliggare för byggarbetsplatsen.
+            En QR-kod räcker. App ingår kostnadsfritt i priset.
             <br />
-            <a href={BRAND.siteUrl} style={{ color: BRAND.subtle }}>
+            <a href={BRAND.siteUrl} style={{ color: BRAND.primary, fontWeight: 600 }}>
               byggliggaren.com
             </a>
           </Text>
