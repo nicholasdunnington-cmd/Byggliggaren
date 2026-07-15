@@ -17,18 +17,22 @@ export const SignupEmail = ({
   confirmationUrl,
 }: SignupEmailProps) => (
   <BrandLayout preview={`Bekräfta din e-postadress för ${siteName}`}>
-    <Heading style={styles.h1}>Bekräfta din e-postadress</Heading>
+    <span style={styles.accentBar} />
+    <Heading style={styles.h1}>
+      <span style={styles.highlight}>Bekräfta</span> din e-post
+    </Heading>
     <Text style={styles.text}>
-      Tack för att du skapar ett konto på <strong>{siteName}</strong>. Klicka på
-      knappen nedan för att bekräfta att{" "}
+      Välkommen till <strong>{siteName}</strong> — den enkla digitala personalliggaren
+      för bygget. Bekräfta att{" "}
       <Link href={`mailto:${recipient}`} style={styles.link}>
         {recipient}
       </Link>{" "}
-      tillhör dig.
+      tillhör dig så är du igång.
     </Text>
     <Button style={styles.button} href={confirmationUrl}>
       Bekräfta e-post
     </Button>
+    <Text style={styles.validity}>Länken gäller i 24 timmar.</Text>
     <Text style={styles.smallNote}>
       Skapade du inte ett konto? Då kan du strunta i det här mejlet.
     </Text>
