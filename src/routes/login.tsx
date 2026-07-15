@@ -76,20 +76,6 @@ function LoginPage() {
 
   async function onGoogle() {
     setLoading(true);
-    // I installerad PWA (standalone) fungerar inte popup/web_message-flödet
-    // på iOS eftersom window.open lämnar appen till Safari. Använd full-page
-    // redirect via Supabase istället — samma Google-provider, samma session.
-    if (isStandalone) {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: `${window.location.origin}/projekt` },
-      });
-      if (error) {
-        setLoading(false);
-        toast.error("Kunde inte logga in med Google.");
-      }
-      return;
-    }
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: window.location.origin,
     });
