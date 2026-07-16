@@ -136,8 +136,8 @@ export function InstallAppButton({
                   <Smartphone className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold">Installera Byggliggaren</p>
-                  <p className="text-xs text-muted-foreground">Snabb åtkomst från hemskärmen</p>
+                  <p className="text-sm font-semibold">Spara Byggliggaren på hemskärmen</p>
+                  <p className="text-xs text-muted-foreground">Använd som app – snabb åtkomst vid incheck</p>
                 </div>
               </div>
               <button
