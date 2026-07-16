@@ -19,7 +19,12 @@ export const Route = createFileRoute("/projekt")({
     ],
   }),
   beforeLoad: async () => {
-    const { data } = await supabase.auth.getSession();
+    const { data } = await Promise.race([
+      supabase.auth.getSession(),
+      new Promise<Awaited<ReturnType<typeof supabase.auth.getSession>>>((resolve) => {
+        setTimeout(() => resolve({ data: { session: null }, error: null }), 8000);
+      }),
+    ]);
     if (!data.session) throw redirect({ to: "/login" });
   },
   component: ProjectsList,
