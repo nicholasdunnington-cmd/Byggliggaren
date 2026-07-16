@@ -42,7 +42,13 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
     ]);
     if (e1) throw new Error(e1.message);
     if (e2) throw new Error(e2.message);
-    return { projectId: project.id, active: project.active, employees: employees ?? [], companies: companies ?? [] };
+    return {
+      project: { id: project.id, name: project.name, address: project.address, active: project.active },
+      projectId: project.id,
+      active: project.active,
+      employees: employees ?? [],
+      companies: companies ?? [],
+    };
   });
 
 export const getMyCheckinStatus = createServerFn({ method: "POST" })
