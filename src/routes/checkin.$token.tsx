@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { LogIn, LogOut, CheckCircle2, HardHat, UserPlus, Languages } from "lucide-react";
+import { LogIn, LogOut, CheckCircle2, HardHat, UserPlus, Languages, X } from "lucide-react";
 import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import logo from "@/assets/logo.jpeg";
@@ -336,11 +336,38 @@ function Checkin() {
         <div className="mt-6 flex justify-center">
           <InstallAppButton variant="ghost" label="Lägg till på hemskärmen" />
         </div>
+
+        <StandaloneCloseButton />
       </main>
 
       <footer className="py-4 text-center text-xs text-muted-foreground">
         <a href="/gdpr" className="hover:text-foreground hover:underline">{t.gdpr}</a>
       </footer>
+    </div>
+  );
+}
+
+function StandaloneCloseButton() {
+  const [isStandalone, setIsStandalone] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(display-mode: standalone)");
+    const check = () =>
+      setIsStandalone(mq.matches || (window.navigator as any).standalone === true);
+    check();
+    mq.addEventListener?.("change", check);
+    return () => mq.removeEventListener?.("change", check);
+  }, []);
+  if (!isStandalone) return null;
+  return (
+    <div className="mt-6 flex justify-center">
+      <Button
+        variant="outline"
+        onClick={() => { window.location.href = "/login"; }}
+        className="gap-2"
+      >
+        <X className="h-4 w-4" /> Stäng vy
+      </Button>
     </div>
   );
 }
