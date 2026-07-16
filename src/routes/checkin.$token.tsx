@@ -8,7 +8,7 @@ import {
   recordCheckIn,
   selfRegisterEmployee,
 } from "@/lib/checkin.functions";
-import { fetchProjectByToken } from "@/lib/queries";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -42,15 +42,12 @@ function Checkin() {
   const callRecord = useServerFn(recordCheckIn);
   const callRegister = useServerFn(selfRegisterEmployee);
 
-  const { data: project, isLoading, isError } = useQuery({
-    queryKey: ["project-by-token", token],
-    queryFn: () => fetchProjectByToken(token),
-  });
-  const { data: directory } = useQuery({
+  const { data: directory, isLoading, isError } = useQuery({
     queryKey: ["checkin-directory", token],
     queryFn: () => callDirectory({ data: { token } }),
-    enabled: !!project,
+    retry: 1,
   });
+  const project = directory?.project;
   const employees = directory?.employees ?? [];
   const companies = directory?.companies ?? [];
 
