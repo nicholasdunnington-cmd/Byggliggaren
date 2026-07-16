@@ -32,7 +32,7 @@ export const CtaPill = React.forwardRef<HTMLElement, Props>(function CtaPill(
 
   if (variant === "ghost") {
     const content = (
-      <span className={cn("inline-flex items-center gap-1.5 font-semibold text-foreground/80 hover:text-foreground", s.text)}>
+      <span className={cn("inline-flex items-center gap-1.5 font-semibold text-foreground/80 hover:text-foreground whitespace-nowrap", s.text)}>
         {children}
         <span className="inline-flex items-center justify-center h-6 w-6 rounded-md bg-muted text-foreground/70">
           <ArrowUpRight className="h-3.5 w-3.5" />
