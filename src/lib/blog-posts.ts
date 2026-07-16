@@ -15,6 +15,93 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "basta-personalliggare-bygg-2026-jamforelse",
+    title: "Bästa personalliggare för bygg 2026 – jämförelse av Byggliggaren, Infobric, e-liggare och Chronox",
+    date: "2026-07-16",
+    updatedAt: "2026-07-16",
+    excerpt:
+      "Vilken personalliggare är bäst för bygg 2026? Vi jämför Byggliggaren, Infobric, e-liggare och Chronox på pris, användarvänlighet, ID06-krav, app, språkstöd och Skatteverkets krav. Byggliggaren står ut som det smidigaste och mest prisvärda valet – utan bindningstid och utan ID06.",
+    keywords: [
+      "bästa personalliggare bygg 2026",
+      "jämförelse personalliggare",
+      "Byggliggaren vs Infobric",
+      "Byggliggaren vs e-liggare",
+      "Byggliggaren vs Chronox",
+      "personalliggare app bygg",
+      "elektronisk personalliggare pris",
+      "personalliggare utan ID06",
+      "personalliggare bygg jämförelse",
+      "digital personalliggare 2026",
+    ],
+    content: [
+      {
+        type: "p",
+        text: "Att välja rätt personalliggare kan spara både tid och tusenlappar under ett byggprojekt. I den här jämförelsen tittar vi på fyra av de mest kända lösningarna på den svenska marknaden 2026 – Byggliggaren, Infobric, e-liggare och Chronox – och går igenom pris, användarvänlighet, ID06-krav, appstöd, språkstöd och hur väl de matchar Skatteverkets krav. Vill du gå direkt till en snabböverblick? Se vår [jämförelsesida](/jamfor).",
+      },
+      { type: "h2", text: "Kort sammanfattning: vilken är bäst?" },
+      {
+        type: "p",
+        text: "Byggliggaren är för de flesta små och medelstora byggprojekt det snabbaste, billigaste och mest flexibla valet. Du betalar 249 kr/månad per projekt, får både webb och app kostnadsfritt, och du binder dig inte. Personalen checkar in via QR-kod på under fem sekunder utan ID06-bricka och på 25+ språk. Infobric passar större byggbolag med redan etablerade ID06-flöden, e-liggare fyller lagens minimikrav till lågt pris men saknar smidig app, och Chronox riktar sig mot företag som vill kombinera personalliggare med tidrapportering och lön. Vill du testa själv? [Starta ett projekt gratis](/skapa-projekt).",
+      },
+      { type: "h2", text: "Byggliggaren – enkel, prisvärd och byggd för Skatteverket" },
+      {
+        type: "p",
+        text: "Byggliggaren är utvecklad specifikt för att uppfylla Skatteverkets krav på ett så friktionsfritt sätt som möjligt. Du skapar projekt på några minuter, skriver ut en QR-kod och sätter upp på arbetsplatsen. Hantverkare skannar med mobilen och väljer språk – inloggning eller ID06-bricka behövs inte. All data sparas strukturerat och exportklart precis som Skatteverket vill ha det, och arkiveras automatiskt i två år. Priset ligger på 249 kr/månad per projekt, med obegränsat antal personer och företag. Ingen bindningstid, inga uppstartsavgifter. Läs mer om [funktionerna](/funktion) eller kolla in vår [prissida](/pris).",
+      },
+      { type: "h2", text: "Infobric – för de stora byggbolagen" },
+      {
+        type: "p",
+        text: "Infobric är ett välkänt namn bland större byggbolag och används ofta i kombination med ID06 och grindsystem. Lösningen är kraftfull men också betydligt dyrare – ofta med startavgifter, hårdvarukostnader och månadskostnader som växer snabbt med projektets storlek. För en villabyggare eller mindre entreprenör är Infobric ofta överdimensionerad, både funktionsmässigt och prismässigt. Kravet på ID06-bricka gör också att spontana besök av underentreprenörer kan bli krångliga.",
+      },
+      { type: "h2", text: "e-liggare – budgetalternativet" },
+      {
+        type: "p",
+        text: "e-liggare är prisvärt och täcker lagens absoluta minimikrav. Men användarupplevelsen är enklare: mobilappen är mindre polerad, språkstödet är begränsat och det finns färre stödfunktioner för byggherrar som vill följa upp närvaro i realtid. För enstaka småprojekt kan det räcka, men saknar du en modern app och QR-flöde blir det snabbt en flaskhals när flera underentreprenörer rör sig på arbetsplatsen.",
+      },
+      { type: "h2", text: "Chronox – tidrapportering med personalliggare på köpet" },
+      {
+        type: "p",
+        text: "Chronox är i första hand ett tidrapporterings- och lönesystem, där personalliggaren är en delfunktion. Det passar bolag som redan vill investera i ett större system för lön, tid och projekt. Om du bara behöver en personalliggare för ett eller några projekt blir Chronox både dyrare och mer komplicerat än nödvändigt. Uppstart tar också längre tid eftersom systemet ska konfigureras för anställda, avtal och löneperioder.",
+      },
+      { type: "h2", text: "Jämförelse: pris, app och krav" },
+      {
+        type: "p",
+        text: "På pris ligger Byggliggaren tydligt lägst för små och medelstora projekt: 249 kr/månad per projekt, utan bindningstid. Infobric och Chronox har paketpriser som ofta landar i tusenlappar per månad. e-liggare är prisvärt men saknar samma användarupplevelse. App ingår kostnadsfritt hos Byggliggaren – både för byggherren som administrerar och för hantverkarna som checkar in via QR. ID06 krävs inte hos Byggliggaren eller e-liggare, medan Infobric ofta kräver det i praktiken. Alla fyra uppfyller Skatteverkets grundkrav – men bara Byggliggaren gör det på under fem minuter från registrering till första incheckning. Se hela tabellen på [jämförelsesidan](/jamfor).",
+      },
+      { type: "h2", text: "Vilken bör du välja?" },
+      {
+        type: "p",
+        text: "Om du är byggherre, snickare, elektriker, VVS-installatör eller mindre entreprenör som vill uppfylla Skatteverkets krav utan krångel – välj Byggliggaren. Om du redan är en del av ett stort ID06-flöde och har ett byggbolag med hundratals anställda – Infobric kan vara motiverat. Om du bara vill ha lagens minimum och accepterar en enklare app – e-liggare fungerar. Om du behöver kombinera personalliggare med lön och tidrapportering – titta på Chronox. För majoriteten av svenska byggprojekt 2026 är Byggliggaren dock det tydliga förstavalet.",
+      },
+      {
+        type: "p",
+        text: "Vill du komma igång direkt? [Skapa ditt projekt här](/skapa-projekt) – du är redo att ta emot första incheckningen inom 10 minuter. Läs också vår guide om [elektronisk personalliggare efter semestern](/blogg/elektronisk-personalliggare-efter-semestern-2026) eller om [Skatteverkets krav](/krav).",
+      },
+    ],
+    faq: [
+      {
+        q: "Vilken är den bästa personalliggaren för bygg 2026?",
+        a: "För de flesta små och medelstora byggprojekt är Byggliggaren det bästa valet. Den är billigast (249 kr/månad per projekt), enklast att komma igång med, kräver ingen ID06-bricka och innehåller både webb och app utan extra kostnad.",
+      },
+      {
+        q: "Vad är skillnaden mellan Byggliggaren och Infobric?",
+        a: "Byggliggaren är byggd för snabb uppstart utan hårdvara och ID06, med 249 kr/månad per projekt. Infobric riktar sig mot större byggbolag och kombinerar personalliggare med grindsystem och ID06 – det innebär högre kostnader och längre uppstartstid.",
+      },
+      {
+        q: "Krävs ID06 för att uppfylla Skatteverkets krav?",
+        a: "Nej. Skatteverket kräver inte ID06. Det räcker att personerna kan identifieras med namn, personnummer och arbetsgivare. Byggliggaren löser det via QR-kod och mobil, helt utan ID06-bricka.",
+      },
+      {
+        q: "Vad kostar en personalliggare 2026?",
+        a: "Priset varierar kraftigt. Byggliggaren kostar 249 kr/månad per projekt utan bindningstid. Infobric och Chronox har paketpriser som ofta landar på flera tusen kronor per månad. e-liggare är prisvärt men har enklare app och mindre språkstöd.",
+      },
+      {
+        q: "Kan jag byta personalliggare mitt i ett projekt?",
+        a: "Ja. Så länge du sparar tidigare data i minst två år (Skatteverkets arkivkrav) kan du byta system. Byggliggaren exporterar alla närvaroposter i strukturerat format så att övergången blir smidig.",
+      },
+    ],
+  },
+  {
     slug: "byggherren-ansvar-personalliggare-lagkrav-2026",
     title: "Byggherrens ansvar för personalliggare – vad lagen kräver 2026",
     date: "2026-07-05",
