@@ -4,6 +4,14 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/logo.jpeg";
 
+function isStandalone() {
+  if (typeof window === "undefined") return false;
+  return (
+    window.matchMedia?.("(display-mode: standalone)").matches ||
+    (window.navigator as unknown as { standalone?: boolean }).standalone === true
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const [email, setEmail] = useState<string | null>(null);
@@ -26,7 +34,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   async function logout() {
     await supabase.auth.signOut();
-    navigate({ to: "/login", replace: true });
+    // I app/PWA ska utloggning gå till inloggningssidan; i webbversionen till landing page.
+    navigate({ to: isStandalone() ? "/login" : "/", replace: true });
   }
 
   return (
