@@ -1,12 +1,12 @@
 import { supabase } from "@/integrations/supabase/client";
 
 export async function fetchProjects() {
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return [];
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.user) return [];
   const { data, error } = await supabase
     .from("projects")
     .select("*")
-    .eq("owner_id", user.id)
+    .eq("owner_id", session.user.id)
     .order("created_at", { ascending: false });
   if (error) throw error;
   return data;
