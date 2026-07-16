@@ -29,6 +29,7 @@ export function QrScanButton({
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cameraState, setCameraState] = useState<CameraState>("idle");
+  const [manualValue, setManualValue] = useState("");
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -49,7 +50,11 @@ export function QrScanButton({
   const handleValue = useCallback(
     (value: string) => {
       try {
-        const url = new URL(value, window.location.origin);
+        const trimmed = value.trim();
+        const normalized = trimmed.startsWith("http") || trimmed.startsWith("/")
+          ? trimmed
+          : `/checkin/${trimmed}`;
+        const url = new URL(normalized, window.location.origin);
         const sameOrigin =
           url.origin === window.location.origin ||
           url.hostname.endsWith("byggliggaren.com") ||
@@ -227,6 +232,12 @@ export function QrScanButton({
     }
   }
 
+  function onManualSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!manualValue.trim()) return;
+    handleValue(manualValue);
+  }
+
   return (
     <>
       <button
@@ -309,6 +320,26 @@ export function QrScanButton({
                 Ta/ladda upp foto av QR-koden
               </button>
             </div>
+            <form onSubmit={onManualSubmit} className="space-y-2 border-t border-border pt-3">
+              <label htmlFor="manual-qr" className="block text-xs font-medium text-muted-foreground">
+                Om kameran inte fungerar: klistra in länken eller koden från skylten
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="manual-qr"
+                  value={manualValue}
+                  onChange={(e) => setManualValue(e.target.value)}
+                  placeholder="/checkin/..."
+                  className="min-w-0 flex-1 h-10 rounded-lg border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+                />
+                <button
+                  type="submit"
+                  className="h-10 shrink-0 rounded-lg bg-foreground px-4 text-sm font-semibold text-background hover:bg-foreground/90"
+                >
+                  Öppna
+                </button>
+              </div>
+            </form>
           </div>
         </DialogContent>
       </Dialog>
