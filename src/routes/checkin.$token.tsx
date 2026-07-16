@@ -331,7 +331,7 @@ function Checkin() {
         </section>
 
         <div className="mt-6 flex justify-center">
-          <InstallAppButton variant="ghost" label="Lägg till på hemskärmen" />
+          <InstallAppButton variant="ghost" label="Använd app" />
         </div>
 
         <StandaloneCloseButton />
