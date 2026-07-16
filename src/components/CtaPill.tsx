@@ -72,7 +72,7 @@ export const CtaPill = React.forwardRef<HTMLElement, Props>(function CtaPill(
       )}>
         {leftIcon ?? <ArrowRight className={s.icon} />}
       </span>
-      <span>{children}</span>
+      <span className="whitespace-nowrap">{children}</span>
     </span>
   );
 
