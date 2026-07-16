@@ -22,7 +22,7 @@ export const Route = createFileRoute("/projekt")({
     const { data } = await Promise.race([
       supabase.auth.getSession(),
       new Promise<Awaited<ReturnType<typeof supabase.auth.getSession>>>((resolve) => {
-        window.setTimeout(() => resolve({ data: { session: null }, error: null }), 8000);
+        setTimeout(() => resolve({ data: { session: null }, error: null }), 8000);
       }),
     ]);
     if (!data.session) throw redirect({ to: "/login" });
