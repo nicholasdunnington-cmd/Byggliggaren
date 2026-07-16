@@ -203,21 +203,7 @@ export function QrScanButton({
       const img = ctx.getImageData(0, 0, c.width, c.height);
       const result = jsQR(img.data, c.width, c.height, { inversionAttempts: "attemptBoth" });
       if (result?.data) {
-        try {
-          const url = new URL(result.data, window.location.origin);
-          const sameOrigin =
-            url.origin === window.location.origin ||
-            url.hostname.endsWith("byggliggaren.com") ||
-            url.hostname.endsWith("byggliggaren.lovable.app");
-          if (sameOrigin && url.pathname.startsWith("/checkin/")) {
-            setOpen(false);
-            window.location.href = url.pathname + url.search;
-            return;
-          }
-          toast.error("QR-koden verkar inte vara en Byggliggaren-incheckning.");
-        } catch {
-          toast.error("Kunde inte tolka QR-koden.");
-        }
+        handleValue(result.data);
       } else {
         toast.error("Ingen QR-kod hittades i bilden. Prova ett tydligare foto.");
       }
