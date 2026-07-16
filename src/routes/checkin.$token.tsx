@@ -8,7 +8,7 @@ import {
   recordCheckIn,
   selfRegisterEmployee,
 } from "@/lib/checkin.functions";
-import { fetchProjectByToken } from "@/lib/queries";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
