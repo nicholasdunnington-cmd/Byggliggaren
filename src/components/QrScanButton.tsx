@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Camera, X } from "lucide-react";
+import { Camera, X, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
+import jsQR from "jsqr";
 
-// Minimal type for the (still non-standard) BarcodeDetector API
+// Optional native detector (Chrome/Android). iOS Safari lacks this — we use jsQR as fallback.
 type DetectedBarcode = { rawValue: string };
 type BarcodeDetectorCtor = new (opts: { formats: string[] }) => {
   detect: (source: CanvasImageSource) => Promise<DetectedBarcode[]>;
@@ -15,7 +16,6 @@ export function QrScanButton({
   dialogTitle,
   aimHint,
   cameraError,
-  noDetectorError,
 }: {
   className?: string;
   label?: string;
@@ -27,16 +27,24 @@ export function QrScanButton({
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
     setError(null);
 
+    const canvas = document.createElement("canvas");
+    canvasRef.current = canvas;
+
     async function start() {
       try {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          throw new Error("no-getusermedia");
+        }
         const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "environment" } },
           audio: false,
@@ -49,39 +57,60 @@ export function QrScanButton({
         const video = videoRef.current;
         if (!video) return;
         video.srcObject = stream;
+        video.setAttribute("playsinline", "true");
+        video.muted = true;
         await video.play().catch(() => {});
 
         const Ctor = (window as unknown as { BarcodeDetector?: BarcodeDetectorCtor })
           .BarcodeDetector;
-        if (!Ctor) {
-          setError(
-            noDetectorError ??
-              "Din webbläsare stöder inte automatisk QR-avläsning. Peka kameran på koden och skriv in adressen manuellt, eller använd Safari/Chrome senaste version.",
-          );
-          return;
-        }
-        const detector = new Ctor({ formats: ["qr_code"] });
+        const detector = Ctor ? new Ctor({ formats: ["qr_code"] }) : null;
 
         const tick = async () => {
-          if (cancelled || !videoRef.current) return;
+          if (cancelled) return;
+          const v = videoRef.current;
+          if (!v || v.readyState < 2 || v.videoWidth === 0) {
+            rafRef.current = requestAnimationFrame(tick);
+            return;
+          }
           try {
-            const codes = await detector.detect(videoRef.current);
-            const value = codes[0]?.rawValue;
-            if (value) {
-              handleValue(value);
-              return;
+            if (detector) {
+              const codes = await detector.detect(v);
+              const value = codes[0]?.rawValue;
+              if (value) return handleValue(value);
+            } else {
+              const c = canvasRef.current!;
+              const w = (c.width = v.videoWidth);
+              const h = (c.height = v.videoHeight);
+              const ctx = c.getContext("2d", { willReadFrequently: true });
+              if (ctx) {
+                ctx.drawImage(v, 0, 0, w, h);
+                const img = ctx.getImageData(0, 0, w, h);
+                const result = jsQR(img.data, w, h, { inversionAttempts: "attemptBoth" });
+                if (result?.data) return handleValue(result.data);
+              }
             }
           } catch {
-            /* ignore per-frame errors */
+            /* per-frame errors are fine */
           }
           rafRef.current = requestAnimationFrame(tick);
         };
         rafRef.current = requestAnimationFrame(tick);
-      } catch {
-        setError(
-          cameraError ??
-            "Kunde inte öppna kameran. Tillåt kameraåtkomst i webbläsarens inställningar och försök igen.",
-        );
+      } catch (err: any) {
+        const name = err?.name || "";
+        if (name === "NotAllowedError" || name === "SecurityError") {
+          setError(
+            "Kameraåtkomst nekad. Tillåt kameran för Byggliggaren i webbläsarens/systemets inställningar och försök igen. På iPhone: Inställningar → Safari/Byggliggaren → Kamera → Tillåt.",
+          );
+        } else if (name === "NotFoundError" || name === "OverconstrainedError") {
+          setError("Ingen kamera hittades på enheten.");
+        } else if (name === "NotReadableError") {
+          setError("Kameran används av en annan app. Stäng andra kameraappar och försök igen.");
+        } else {
+          setError(
+            cameraError ??
+              "Kunde inte öppna kameran. Kontrollera att sidan körs över HTTPS och att kameraåtkomst är tillåten. Du kan också ladda upp ett foto av QR-koden nedan.",
+          );
+        }
       }
     }
 
@@ -114,7 +143,44 @@ export function QrScanButton({
 
     void start();
     return cleanup;
-  }, [open, cameraError, noDetectorError]);
+  }, [open, cameraError]);
+
+  async function onPickImage(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const c = document.createElement("canvas");
+      c.width = bitmap.width;
+      c.height = bitmap.height;
+      const ctx = c.getContext("2d")!;
+      ctx.drawImage(bitmap, 0, 0);
+      const img = ctx.getImageData(0, 0, c.width, c.height);
+      const result = jsQR(img.data, c.width, c.height, { inversionAttempts: "attemptBoth" });
+      if (result?.data) {
+        try {
+          const url = new URL(result.data, window.location.origin);
+          const sameOrigin =
+            url.origin === window.location.origin ||
+            url.hostname.endsWith("byggliggaren.com") ||
+            url.hostname.endsWith("byggliggaren.lovable.app");
+          if (sameOrigin && url.pathname.startsWith("/checkin/")) {
+            setOpen(false);
+            window.location.href = url.pathname + url.search;
+            return;
+          }
+          toast.error("QR-koden verkar inte vara en Byggliggaren-incheckning.");
+        } catch {
+          toast.error("Kunde inte tolka QR-koden.");
+        }
+      } else {
+        toast.error("Ingen QR-kod hittades i bilden. Prova ett tydligare foto.");
+      }
+    } catch {
+      toast.error("Kunde inte läsa bilden.");
+    }
+  }
 
   return (
     <>
@@ -142,6 +208,7 @@ export function QrScanButton({
               ref={videoRef}
               playsInline
               muted
+              autoPlay
               className="absolute inset-0 h-full w-full object-cover"
             />
             <div className="pointer-events-none absolute inset-8 border-2 border-white/80 rounded-lg" />
@@ -154,8 +221,28 @@ export function QrScanButton({
               <X className="h-4 w-4" />
             </button>
           </div>
-          <div className="px-4 py-3 text-xs text-muted-foreground">
-            {error ?? aimHint ?? "Rikta kameran mot QR-koden på incheckningsskylten."}
+          <div className="px-4 py-3 space-y-3">
+            <div className="text-xs text-muted-foreground">
+              {error ?? aimHint ?? "Rikta kameran mot QR-koden på incheckningsskylten."}
+            </div>
+            <div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={onPickImage}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg border border-border bg-background text-sm font-medium hover:bg-muted"
+              >
+                <ImageIcon className="h-4 w-4" />
+                Ladda upp foto av QR-koden istället
+              </button>
+            </div>
           </div>
         </DialogContent>
       </Dialog>
