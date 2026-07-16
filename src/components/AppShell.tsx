@@ -16,10 +16,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const [email, setEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [standalone, setStandalone] = useState(false);
 
   useEffect(() => {
-    setStandalone(isStandalone());
     supabase.auth.getUser().then(async ({ data }) => {
       setEmail(data.user?.email ?? null);
       if (data.user) {
@@ -37,7 +35,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   async function logout() {
     await supabase.auth.signOut();
     // I app/PWA ska utloggning gå till inloggningssidan; i webbversionen till landing page.
-    navigate({ to: standalone ? "/login" : "/", replace: true });
+    navigate({ to: isStandalone() ? "/login" : "/", replace: true });
   }
 
   return (
