@@ -130,6 +130,15 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const navigate = useNavigate();
+  // Om vi kommer tillbaka från Google OAuth ligger tokens i URL-hashen
+  // (#access_token=...). Supabase parsar dem asynkront, men vi vill inte
+  // visa landing-sidan under tiden – då blinkar den till innan vi hoppar
+  // vidare till /projekt. Blockera rendering direkt om hashen finns.
+  const hasOAuthHash =
+    typeof window !== "undefined" &&
+    /[#&?](access_token|code|error)=/.test(window.location.hash + window.location.search);
+  const [redirecting, setRedirecting] = useState(hasOAuthHash);
+
   useEffect(() => {
     let redirected = false;
     const go = () => {
@@ -140,13 +149,30 @@ function Landing() {
       window.location.replace("/projekt");
     };
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) go();
+      if (data.session) {
+        setRedirecting(true);
+        go();
+      } else if (hasOAuthHash) {
+        // Ge Supabase upp till 5 s att parsa hashen; annars visa landing igen.
+        setTimeout(() => setRedirecting(false), 5000);
+      }
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-      if (session) go();
+      if (session) {
+        setRedirecting(true);
+        go();
+      }
     });
     return () => subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, hasOAuthHash]);
+
+  if (redirecting) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" aria-label="Loggar in…" />
+      </div>
+    );
+  }
 
   return (
 
