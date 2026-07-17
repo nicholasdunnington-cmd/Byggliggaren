@@ -62,20 +62,36 @@ function LoginPage() {
     const { data } = await supabase.auth.getSession();
     if (!data.session) return false;
     setLoading(false);
-    navigate({ to: "/projekt", replace: true });
+    setRedirecting(true);
+    window.location.replace("/projekt");
     return true;
-  }, [navigate]);
+  }, []);
 
   useEffect(() => {
     void syncSessionAndOpenProjects();
+    if (hasOAuthHash) {
+      // Ge Supabase upp till 5 s att parsa hashen; annars visa login igen.
+      const t = window.setTimeout(() => setRedirecting(false), 5000);
+      // rensa via cleanup
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+        if (session) {
+          setLoading(false);
+          setRedirecting(true);
+          window.location.replace("/projekt");
+        }
+      });
+      return () => { window.clearTimeout(t); subscription.unsubscribe(); };
+    }
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
       if (session) {
         setLoading(false);
-        navigate({ to: "/projekt", replace: true });
+        setRedirecting(true);
+        window.location.replace("/projekt");
       }
     });
     return () => subscription.unsubscribe();
-  }, [navigate, syncSessionAndOpenProjects]);
+  }, [syncSessionAndOpenProjects, hasOAuthHash]);
+
 
   // I installerad PWA på iOS kan Google-OAuth öppnas i extern Safari.
   // När användaren återvänder: hämta sessionen på nytt och släpp loading-läget
