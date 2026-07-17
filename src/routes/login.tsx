@@ -32,6 +32,13 @@ function LoginPage() {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // Om Google-OAuth returnerar till /login (t.ex. i PWA) ligger tokens i hashen.
+  // Visa spinner medan Supabase parsar dem så login-sidan inte blinkar till.
+  const hasOAuthHash =
+    typeof window !== "undefined" &&
+    /[#&?](access_token|code|error)=/.test(window.location.hash + window.location.search);
+  const [redirecting, setRedirecting] = useState(hasOAuthHash);
+
   const [isStandalone, setIsStandalone] = useState(false);
   useEffect(() => {
     if (typeof window === "undefined") return;
