@@ -36,7 +36,7 @@ function LoginPage() {
   // Visa spinner medan Supabase parsar dem så login-sidan inte blinkar till.
   const hasOAuthHash =
     typeof window !== "undefined" &&
-    /[#&?](access_token|code|error)=/.test(window.location.hash + window.location.search);
+    /[#&](access_token|code|error)=/.test(window.location.hash);
   const [redirecting, setRedirecting] = useState(hasOAuthHash);
 
   const [isStandalone, setIsStandalone] = useState(false);
