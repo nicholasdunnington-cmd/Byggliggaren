@@ -32,6 +32,13 @@ function LoginPage() {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // Om Google-OAuth returnerar till /login (t.ex. i PWA) ligger tokens i hashen.
+  // Visa spinner medan Supabase parsar dem så login-sidan inte blinkar till.
+  const hasOAuthHash =
+    typeof window !== "undefined" &&
+    /[#&?](access_token|code|error)=/.test(window.location.hash + window.location.search);
+  const [redirecting, setRedirecting] = useState(hasOAuthHash);
+
   const [isStandalone, setIsStandalone] = useState(false);
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -55,20 +62,36 @@ function LoginPage() {
     const { data } = await supabase.auth.getSession();
     if (!data.session) return false;
     setLoading(false);
-    navigate({ to: "/projekt", replace: true });
+    setRedirecting(true);
+    window.location.replace("/projekt");
     return true;
-  }, [navigate]);
+  }, []);
 
   useEffect(() => {
     void syncSessionAndOpenProjects();
+    if (hasOAuthHash) {
+      // Ge Supabase upp till 5 s att parsa hashen; annars visa login igen.
+      const t = window.setTimeout(() => setRedirecting(false), 5000);
+      // rensa via cleanup
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
+        if (session) {
+          setLoading(false);
+          setRedirecting(true);
+          window.location.replace("/projekt");
+        }
+      });
+      return () => { window.clearTimeout(t); subscription.unsubscribe(); };
+    }
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
       if (session) {
         setLoading(false);
-        navigate({ to: "/projekt", replace: true });
+        setRedirecting(true);
+        window.location.replace("/projekt");
       }
     });
     return () => subscription.unsubscribe();
-  }, [navigate, syncSessionAndOpenProjects]);
+  }, [syncSessionAndOpenProjects, hasOAuthHash]);
+
 
   // I installerad PWA på iOS kan Google-OAuth öppnas i extern Safari.
   // När användaren återvänder: hämta sessionen på nytt och släpp loading-läget
@@ -140,6 +163,13 @@ function LoginPage() {
     }
   }
 
+  if (redirecting) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" aria-label="Loggar in…" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
