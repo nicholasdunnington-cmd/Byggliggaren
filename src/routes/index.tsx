@@ -136,7 +136,7 @@ function Landing() {
   // vidare till /projekt. Blockera rendering direkt om hashen finns.
   const hasOAuthHash =
     typeof window !== "undefined" &&
-    /[#&?](access_token|code|error)=/.test(window.location.hash + window.location.search);
+    /[#&](access_token|code|error)=/.test(window.location.hash);
   const [redirecting, setRedirecting] = useState(hasOAuthHash);
 
   useEffect(() => {

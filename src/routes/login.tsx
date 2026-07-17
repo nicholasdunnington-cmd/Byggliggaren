@@ -36,7 +36,7 @@ function LoginPage() {
   // Visa spinner medan Supabase parsar dem så login-sidan inte blinkar till.
   const hasOAuthHash =
     typeof window !== "undefined" &&
-    /[#&?](access_token|code|error)=/.test(window.location.hash + window.location.search);
+    /[#&](access_token|code|error)=/.test(window.location.hash);
   const [redirecting, setRedirecting] = useState(hasOAuthHash);
 
   const [isStandalone, setIsStandalone] = useState(false);
@@ -63,34 +63,30 @@ function LoginPage() {
     if (!data.session) return false;
     setLoading(false);
     setRedirecting(true);
-    window.location.replace("/projekt");
+    navigate({ to: "/projekt", replace: true });
     return true;
-  }, []);
+  }, [navigate]);
 
   useEffect(() => {
     void syncSessionAndOpenProjects();
-    if (hasOAuthHash) {
-      // Ge Supabase upp till 5 s att parsa hashen; annars visa login igen.
-      const t = window.setTimeout(() => setRedirecting(false), 5000);
-      // rensa via cleanup
-      const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-        if (session) {
-          setLoading(false);
-          setRedirecting(true);
-          window.location.replace("/projekt");
-        }
-      });
-      return () => { window.clearTimeout(t); subscription.unsubscribe(); };
-    }
+    // Om vi kom hit med OAuth-hash men Supabase aldrig lyckas parsa, släpp
+    // spinnern efter 5 s så användaren inte sitter fast.
+    const releaseTimer = hasOAuthHash
+      ? window.setTimeout(() => setRedirecting(false), 5000)
+      : null;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
       if (session) {
         setLoading(false);
         setRedirecting(true);
-        window.location.replace("/projekt");
+        navigate({ to: "/projekt", replace: true });
       }
     });
-    return () => subscription.unsubscribe();
-  }, [syncSessionAndOpenProjects, hasOAuthHash]);
+    return () => {
+      if (releaseTimer) window.clearTimeout(releaseTimer);
+      subscription.unsubscribe();
+    };
+  }, [navigate, syncSessionAndOpenProjects, hasOAuthHash]);
+
 
 
   // I installerad PWA på iOS kan Google-OAuth öppnas i extern Safari.
