@@ -1,4 +1,5 @@
 import ogElektroniskSemester from "@/assets/og-blog-elektronisk-personalliggare-semester.jpg";
+import ogSmidigApp from "@/assets/og-blog-smidig-app-personalliggare.jpg";
 
 export type BlogPost = {
   slug: string;
