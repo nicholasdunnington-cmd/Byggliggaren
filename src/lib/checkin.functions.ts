@@ -12,13 +12,30 @@ async function resolveActiveProject(token: string) {
   const supabase = await getAdmin();
   const { data, error } = await supabase
     .from("projects")
-    .select("id, name, address, active")
+    .select("id, name, address, active, owner_id")
     .eq("qr_token", token)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) throw new Error("Projekt hittades inte");
   return data;
 }
+
+async function resolveOwnerContact(ownerId: string | null | undefined) {
+  if (!ownerId) return null;
+  const supabase = await getAdmin();
+  const { data } = await supabase
+    .from("profiles")
+    .select("full_name, email")
+    .eq("id", ownerId)
+    .maybeSingle();
+  if (!data) return null;
+  const name = (data.full_name || "").trim();
+  const email = (data.email || "").trim();
+  if (!name && !email) return null;
+  if (name && email) return `${name} (${email})`;
+  return name || email;
+}
+
 
 export const getCheckinDirectory = createServerFn({ method: "POST" })
   .inputValidator((data: { token: string }) => {
@@ -28,7 +45,7 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const project = await resolveActiveProject(data.token);
     const supabase = await getAdmin();
-    const [{ data: employees, error: e1 }, { data: companies, error: e2 }] = await Promise.all([
+    const [{ data: employees, error: e1 }, { data: companies, error: e2 }, ownerContact] = await Promise.all([
       supabase
         .from("employees")
         .select("id, name, role, companies!inner(name, project_id)")
@@ -39,11 +56,12 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
         .select("id, name")
         .eq("project_id", project.id)
         .order("name"),
+      project.active ? Promise.resolve(null) : resolveOwnerContact(project.owner_id),
     ]);
     if (e1) throw new Error(e1.message);
     if (e2) throw new Error(e2.message);
     return {
-      project: { id: project.id, name: project.name, address: project.address, active: project.active },
+      project: { id: project.id, name: project.name, address: project.address, active: project.active, ownerContact },
       projectId: project.id,
       active: project.active,
       employees: employees ?? [],

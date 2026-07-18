@@ -161,6 +161,7 @@ function Checkin() {
     );
   }
   if (!project.active) {
+    const ownerContact = (project as any).ownerContact as string | null | undefined;
     return (
       <div className="min-h-screen flex flex-col bg-background">
         <div className="flex justify-end p-2">{LangPicker}</div>
@@ -169,6 +170,9 @@ function Checkin() {
             <HardHat className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
             <h1 className="text-xl font-semibold">{t.notActiveTitle}</h1>
             <p className="text-muted-foreground mt-2 text-sm">{t.notActiveBody(project.name)}</p>
+            {ownerContact && (
+              <p className="mt-3 text-sm font-medium text-foreground">{t.notActiveContact(ownerContact)}</p>
+            )}
           </div>
         </div>
       </div>
