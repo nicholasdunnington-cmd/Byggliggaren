@@ -12,13 +12,30 @@ async function resolveActiveProject(token: string) {
   const supabase = await getAdmin();
   const { data, error } = await supabase
     .from("projects")
-    .select("id, name, address, active")
+    .select("id, name, address, active, owner_id")
     .eq("qr_token", token)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) throw new Error("Projekt hittades inte");
   return data;
 }
+
+async function resolveOwnerContact(ownerId: string | null | undefined) {
+  if (!ownerId) return null;
+  const supabase = await getAdmin();
+  const { data } = await supabase
+    .from("profiles")
+    .select("full_name, email")
+    .eq("id", ownerId)
+    .maybeSingle();
+  if (!data) return null;
+  const name = (data.full_name || "").trim();
+  const email = (data.email || "").trim();
+  if (!name && !email) return null;
+  if (name && email) return `${name} (${email})`;
+  return name || email;
+}
+
 
 export const getCheckinDirectory = createServerFn({ method: "POST" })
   .inputValidator((data: { token: string }) => {
