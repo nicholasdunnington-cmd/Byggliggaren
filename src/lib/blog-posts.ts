@@ -16,6 +16,90 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "smidig-app-personalliggare-varde-2026",
+    title: "Värdet av en smidig app för personalliggare – slipp stressen på bygget 2026",
+    date: "2026-07-18",
+    updatedAt: "2026-07-18",
+    excerpt:
+      "En smidig app för personalliggare sparar tid, minskar fel och håller byggherren på rätt sida om Skatteverkets krav. Upptäck fördelarna med Byggliggaren – från QR-incheckning till full kontroll i mobilen.",
+    keywords: [
+      "smidig app personalliggare",
+      "personalliggare app",
+      "personalliggare enkel",
+      "fördelar personalliggare app",
+      "digital personalliggare app",
+      "personalliggare bygg app",
+      "Byggliggaren app",
+      "personalliggare qr-kod app",
+      "personalliggare snabb incheckning",
+      "personalliggare värde",
+    ],
+    ogImage: ogSmidigApp,
+    content: [
+      {
+        type: "p",
+        text: "Många byggherrar och entreprenörer ser personalliggaren som ett nödvändigt ont – något Skatteverket kräver och som gärna ska vara över så snabbt som möjligt. Men sanningen är att rätt personalliggare kan vara en riktig konkurrensfördel. Med en [smidig app för personalliggare](/personalliggare-bygg) slipper du papperslistor, krångliga ID06-flöden och manuella rättningar sent på kvällen. Istället får du enkel incheckning, full kontroll och mer tid över till det som faktiskt bygger värde.",
+      },
+      { type: "h2", text: "Varför en smidig app sparar mer än du tror" },
+      {
+        type: "p",
+        text: "Tiden är den dyraste resursen på ett bygge. Varje minut som personalen står och väntar vid en grind, letar efter ett ID06-kort eller fyller i ett papper är en minut som inte skapar värde. En modern app för personalliggare tar bort friktionen. Med Byggliggaren checkar hantverkare in på under fem sekunder med mobilens kamera och en QR-kod. Ingen app-installation krävs, men den som vill kan självklart lägga till Byggliggaren på hemskärmen och använda den som en PWA-app. Oavsett väg är upplevelsen densamma: snabb, tydlig och på över 25 språk.",
+      },
+      { type: "h2", text: "Från pappersblock till QR-kod på under fem sekunder" },
+      {
+        type: "p",
+        text: "Traditionella personalliggare kräver ofta att någon skriver ner namn, personnummer och tider för hand – eller att personalen bär runt på brickor och kort. Det skapar både flaskhalsar och felkällor. Med en digital personalliggare app sker incheckningen direkt på plats. Byggliggaren skapar en unik QR-kod per projekt, som du skriver ut och sätter upp vid arbetsplatsen. Personalen skannar, väljer språk och fyller i sina uppgifter. Klart. Du som byggherre ser allt i realtid från mobilen eller datorn.",
+      },
+      { type: "h2", text: "Färre misstag och bättre kontroll för byggherren" },
+      {
+        type: "p",
+        text: "När incheckningen sker digitalt minskar risken för felaktiga personnummer, dubbla registreringar och borttappade listor. Du får en tydlig historik över vilka som har varit på plats, när de checkade in och ut, och vilka arbetsgivare de tillhör. Det är inte bara bra inför Skatteverkets krav – det ger dig också bättre överblick över projektets bemanning och gör det enklare att fakturera och följa upp underentreprenörer.",
+      },
+      { type: "h2", text: "Skatteverkets krav utan krångel" },
+      {
+        type: "p",
+        text: "Byggliggaren är byggd för att uppfylla [Skatteverkets krav på personalliggare](/krav) på ett så enkelt sätt som möjligt. Personalliggaren ska innehålla namn, personnummer, arbetsgivare och tider för närvaro – och sparas i minst två år. Allt detta hanteras automatiskt i appen och i webbversionen. Du behöver inte bygga egna rutiner eller oroa dig för om listorna är sparade på rätt sätt. Och ja, du kan uppfylla kraven helt utan ID06-bricka.",
+      },
+      { type: "h2", text: "Se hur smidigt det fungerar i praktiken" },
+      {
+        type: "p",
+        text: "I den här korta filmsnutten ser du hur Byggliggaren fungerar som app för personalliggare på en riktig byggarbetsplats: [Se Byggliggaren.com på YouTube Shorts](https://m.youtube.com/shorts/Xzxy1X4DxvE?ra=m). Filmen visar hur snabbt en hantverkare kan checka in och hur byggherren får koll på närvaron – utan krångel, utan bindningstid och utan extra hårdvara.",
+      },
+      { type: "h2", text: "Vad kostar en smidig personalliggare app?" },
+      {
+        type: "p",
+        text: "Byggliggaren kostar 249 kr per månad och projekt. I det priset ingår både webb och app, obegränsat antal personer och företag, automatisk arkivering i två år, samt fullt stöd för [Skatteverkets krav på personalliggare](/krav). Det är betydligt billigare än kontrollavgifterna Skatteverket kan ta ut – 25 000 kr för en utebliven eller felaktig personalliggare, plus 2 500 kr per oregistrerad person.",
+      },
+      { type: "h2", text: "Kom igång med Byggliggaren på 10 minuter" },
+      {
+        type: "p",
+        text: "Det tar längre tid att göra kaffe än att komma igång med Byggliggaren. Skapa projektet, skriv ut QR-koden och sätt upp den på arbetsplatsen. Därefter kan hantverkarna börja checka in direkt. Vill du se mer om funktionerna? Läs om [vår digitala personalliggare för byggarbetsplatser](/personalliggare-bygg) eller gå till [funktionssidan](/funktion) för en full översikt.",
+      },
+    ],
+    faq: [
+      {
+        q: "Vad är värdet med en smidig app för personalliggare?",
+        a: "En smidig app sparar tid, minskar fel och gör incheckningen enkel för både personal och byggherre. Den hjälper dig också att uppfylla Skatteverkets krav utan krångel och undvika dyra kontrollavgifter.",
+      },
+      {
+        q: "Behöver personalen ladda ner en app för att checka in?",
+        a: "Nej. Byggliggaren fungerar direkt i webbläsaren via QR-kod. Personalen kan också välja att lägga till Byggliggaren på hemskärmen som en PWA-app för ännu snabbare åtkomst.",
+      },
+      {
+        q: "Fungerar personalliggaren utan ID06?",
+        a: "Ja. Skatteverket kräver inte ID06-bricka. Byggliggaren identifierar personalen med namn och personnummer via mobilen, vilket räcker enligt lag.",
+      },
+      {
+        q: "Vad kostar Byggliggaren?",
+        a: "Byggliggaren kostar 249 kr per månad och projekt. I priset ingår webb, app, obegränsat antal personer och företag, samt automatisk arkivering i två år.",
+      },
+      {
+        q: "Hur snabbt kan vi komma igång?",
+        a: "Du kan vara igång på under 10 minuter. Skapa projekt, skriv ut QR-koden och sätt upp den på byggarbetsplatsen. Personalen checkar in direkt med mobilen.",
+      },
+    ],
+  },
+  {
     slug: "basta-personalliggare-bygg-2026-jamforelse",
     title: "Bästa personalliggare för bygg 2026 – jämförelse av Byggliggaren, Infobric, e-liggare och Chronox",
     date: "2026-07-16",
