@@ -45,7 +45,7 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const project = await resolveActiveProject(data.token);
     const supabase = await getAdmin();
-    const [{ data: employees, error: e1 }, { data: companies, error: e2 }] = await Promise.all([
+    const [{ data: employees, error: e1 }, { data: companies, error: e2 }, ownerContact] = await Promise.all([
       supabase
         .from("employees")
         .select("id, name, role, companies!inner(name, project_id)")
@@ -56,11 +56,12 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
         .select("id, name")
         .eq("project_id", project.id)
         .order("name"),
+      project.active ? Promise.resolve(null) : resolveOwnerContact(project.owner_id),
     ]);
     if (e1) throw new Error(e1.message);
     if (e2) throw new Error(e2.message);
     return {
-      project: { id: project.id, name: project.name, address: project.address, active: project.active },
+      project: { id: project.id, name: project.name, address: project.address, active: project.active, ownerContact },
       projectId: project.id,
       active: project.active,
       employees: employees ?? [],
