@@ -13,7 +13,10 @@ import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ProjektRouteImport } from './routes/projekt'
+import { Route as PersonalliggareRotId06RouteImport } from './routes/personalliggare-rot-id06'
+import { Route as PersonalliggareMarkAnlaggningRouteImport } from './routes/personalliggare-mark-anlaggning'
 import { Route as PersonalliggareByggRouteImport } from './routes/personalliggare-bygg'
+import { Route as PersonalliggareAppRouteImport } from './routes/personalliggare-app'
 import { Route as PersonalliggareRouteImport } from './routes/personalliggare'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as LoginRouteImport } from './routes/login'
@@ -79,9 +82,25 @@ const ProjektRoute = ProjektRouteImport.update({
   path: '/projekt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PersonalliggareRotId06Route = PersonalliggareRotId06RouteImport.update({
+  id: '/personalliggare-rot-id06',
+  path: '/personalliggare-rot-id06',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareMarkAnlaggningRoute =
+  PersonalliggareMarkAnlaggningRouteImport.update({
+    id: '/personalliggare-mark-anlaggning',
+    path: '/personalliggare-mark-anlaggning',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PersonalliggareByggRoute = PersonalliggareByggRouteImport.update({
   id: '/personalliggare-bygg',
   path: '/personalliggare-bygg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareAppRoute = PersonalliggareAppRouteImport.update({
+  id: '/personalliggare-app',
+  path: '/personalliggare-app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PersonalliggareRoute = PersonalliggareRouteImport.update({
@@ -327,7 +346,10 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
+  '/personalliggare-app': typeof PersonalliggareAppRoute
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
+  '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
+  '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -377,7 +399,10 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
+  '/personalliggare-app': typeof PersonalliggareAppRoute
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
+  '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
+  '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -428,7 +453,10 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
+  '/personalliggare-app': typeof PersonalliggareAppRoute
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
+  '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
+  '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -481,7 +509,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/om-oss'
     | '/personalliggare'
+    | '/personalliggare-app'
     | '/personalliggare-bygg'
+    | '/personalliggare-mark-anlaggning'
+    | '/personalliggare-rot-id06'
     | '/projekt'
     | '/sitemap.xml'
     | '/terms'
@@ -531,7 +562,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/om-oss'
     | '/personalliggare'
+    | '/personalliggare-app'
     | '/personalliggare-bygg'
+    | '/personalliggare-mark-anlaggning'
+    | '/personalliggare-rot-id06'
     | '/projekt'
     | '/sitemap.xml'
     | '/terms'
@@ -581,7 +615,10 @@ export interface FileRouteTypes {
     | '/login'
     | '/om-oss'
     | '/personalliggare'
+    | '/personalliggare-app'
     | '/personalliggare-bygg'
+    | '/personalliggare-mark-anlaggning'
+    | '/personalliggare-rot-id06'
     | '/projekt'
     | '/sitemap.xml'
     | '/terms'
@@ -633,7 +670,10 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OmOssRoute: typeof OmOssRoute
   PersonalliggareRoute: typeof PersonalliggareRoute
+  PersonalliggareAppRoute: typeof PersonalliggareAppRoute
   PersonalliggareByggRoute: typeof PersonalliggareByggRoute
+  PersonalliggareMarkAnlaggningRoute: typeof PersonalliggareMarkAnlaggningRoute
+  PersonalliggareRotId06Route: typeof PersonalliggareRotId06Route
   ProjektRoute: typeof ProjektRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
@@ -687,11 +727,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjektRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/personalliggare-rot-id06': {
+      id: '/personalliggare-rot-id06'
+      path: '/personalliggare-rot-id06'
+      fullPath: '/personalliggare-rot-id06'
+      preLoaderRoute: typeof PersonalliggareRotId06RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-mark-anlaggning': {
+      id: '/personalliggare-mark-anlaggning'
+      path: '/personalliggare-mark-anlaggning'
+      fullPath: '/personalliggare-mark-anlaggning'
+      preLoaderRoute: typeof PersonalliggareMarkAnlaggningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/personalliggare-bygg': {
       id: '/personalliggare-bygg'
       path: '/personalliggare-bygg'
       fullPath: '/personalliggare-bygg'
       preLoaderRoute: typeof PersonalliggareByggRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-app': {
+      id: '/personalliggare-app'
+      path: '/personalliggare-app'
+      fullPath: '/personalliggare-app'
+      preLoaderRoute: typeof PersonalliggareAppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/personalliggare': {
@@ -1065,7 +1126,10 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OmOssRoute: OmOssRoute,
   PersonalliggareRoute: PersonalliggareRoute,
+  PersonalliggareAppRoute: PersonalliggareAppRoute,
   PersonalliggareByggRoute: PersonalliggareByggRoute,
+  PersonalliggareMarkAnlaggningRoute: PersonalliggareMarkAnlaggningRoute,
+  PersonalliggareRotId06Route: PersonalliggareRotId06Route,
   ProjektRoute: ProjektRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
