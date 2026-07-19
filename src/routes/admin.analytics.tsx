@@ -845,13 +845,27 @@ function AdminAnalytics() {
                   <thead className="text-xs text-muted-foreground">
                     <tr className="border-b border-border">
                       <th className="text-left px-4 py-2 font-medium">Sida</th>
-                      <th className="text-right px-2 py-2 font-medium">Klick</th>
-                      <th className="text-right px-2 py-2 font-medium">Visn.</th>
+                      <th
+                        className={`text-right px-2 py-2 font-medium cursor-pointer select-none hover:text-foreground ${gscPageSort === "clicks" ? "text-foreground" : ""}`}
+                        onClick={() => setGscPageSort("clicks")}
+                        title="Sortera efter klick"
+                      >
+                        Klick {gscPageSort === "clicks" ? "↓" : ""}
+                      </th>
+                      <th
+                        className={`text-right px-2 py-2 font-medium cursor-pointer select-none hover:text-foreground ${gscPageSort === "impressions" ? "text-foreground" : ""}`}
+                        onClick={() => setGscPageSort("impressions")}
+                        title="Sortera efter visningar"
+                      >
+                        Visn. {gscPageSort === "impressions" ? "↓" : ""}
+                      </th>
                       <th className="text-right px-4 py-2 font-medium">Pos.</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {(gsc?.pages ?? []).map((p) => {
+                    {[...(gsc?.pages ?? [])]
+                      .sort((a, b) => b[gscPageSort] - a[gscPageSort])
+                      .map((p) => {
                       const path = (() => {
                         try { return new URL(p.keys[0]).pathname; } catch { return p.keys[0]; }
                       })();
@@ -866,6 +880,7 @@ function AdminAnalytics() {
                         </tr>
                       );
                     })}
+
                     {(!gsc?.pages || gsc.pages.length === 0) && (
                       <tr>
                         <td colSpan={4} className="px-4 py-3 text-muted-foreground text-sm">
