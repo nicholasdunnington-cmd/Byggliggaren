@@ -1,8 +1,41 @@
 import { logClientError } from "@/lib/error-logs.functions";
+import { supabase } from "@/integrations/supabase/client";
 
 let installed = false;
 const recent = new Map<string, number>();
 const DEDUPE_MS = 5000;
+
+// Benign / expected client-side errors we should NOT log to the server.
+// Matched case-insensitively as substrings on the message.
+const IGNORED_MESSAGE_PATTERNS = [
+  "invalid refresh token",
+  "refresh token not found",
+  "auth session missing",
+  "already been used", // refresh token already used (race)
+];
+
+function isIgnoredMessage(message: string) {
+  const m = message.toLowerCase();
+  return IGNORED_MESSAGE_PATTERNS.some((p) => m.includes(p));
+}
+
+/**
+ * A stale/invalid refresh token in localStorage cannot recover on its own —
+ * every subsequent auth call re-throws the same error. Clear the local
+ * session so the app returns to a clean signed-out state.
+ */
+let clearing = false;
+async function clearStaleSupabaseSession() {
+  if (clearing) return;
+  clearing = true;
+  try {
+    await supabase.auth.signOut({ scope: "local" } as { scope: "local" });
+  } catch {
+    /* ignore */
+  } finally {
+    clearing = false;
+  }
+}
 
 function shouldSend(key: string) {
   const now = Date.now();
@@ -16,6 +49,7 @@ function shouldSend(key: string) {
   return true;
 }
 
+
 export async function reportError(input: {
   message: string;
   stack?: string | null;
@@ -26,7 +60,15 @@ export async function reportError(input: {
   try {
     const message = (input.message || "").trim();
     if (!message) return;
+    if (isIgnoredMessage(message)) {
+      // Self-heal: wipe the stale local session so this can't recur.
+      if (/refresh token|auth session missing/i.test(message)) {
+        void clearStaleSupabaseSession();
+      }
+      return;
+    }
     const path = input.path ?? (typeof window !== "undefined" ? window.location.pathname : null);
+
     const key = `${input.source ?? ""}|${path ?? ""}|${message.slice(0, 200)}`;
     if (!shouldSend(key)) return;
     await logClientError({
