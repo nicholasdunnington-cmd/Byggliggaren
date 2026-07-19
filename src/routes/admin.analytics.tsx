@@ -792,14 +792,28 @@ function AdminAnalytics() {
                   <thead className="text-xs text-muted-foreground">
                     <tr className="border-b border-border">
                       <th className="text-left px-4 py-2 font-medium">Sökord</th>
-                      <th className="text-right px-2 py-2 font-medium">Klick</th>
-                      <th className="text-right px-2 py-2 font-medium">Visn.</th>
+                      <th
+                        className={`text-right px-2 py-2 font-medium cursor-pointer select-none hover:text-foreground ${gscQuerySort === "clicks" ? "text-foreground" : ""}`}
+                        onClick={() => setGscQuerySort("clicks")}
+                        title="Sortera efter klick"
+                      >
+                        Klick {gscQuerySort === "clicks" ? "↓" : ""}
+                      </th>
+                      <th
+                        className={`text-right px-2 py-2 font-medium cursor-pointer select-none hover:text-foreground ${gscQuerySort === "impressions" ? "text-foreground" : ""}`}
+                        onClick={() => setGscQuerySort("impressions")}
+                        title="Sortera efter visningar"
+                      >
+                        Visn. {gscQuerySort === "impressions" ? "↓" : ""}
+                      </th>
                       <th className="text-right px-2 py-2 font-medium">CTR</th>
                       <th className="text-right px-4 py-2 font-medium">Pos.</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {(gsc?.queries ?? []).map((q) => (
+                    {[...(gsc?.queries ?? [])]
+                      .sort((a, b) => b[gscQuerySort] - a[gscQuerySort])
+                      .map((q) => (
                       <tr key={q.keys[0]} className="border-b border-border/50">
                         <td className="px-4 py-2 truncate max-w-[16rem]">{q.keys[0]}</td>
                         <td className="px-2 py-2 text-right tabular-nums">{q.clicks}</td>
@@ -821,6 +835,7 @@ function AdminAnalytics() {
                     )}
                   </tbody>
                 </table>
+
               </div>
               <div>
                 <div className="px-4 py-2 text-xs uppercase tracking-wider text-muted-foreground bg-surface">
