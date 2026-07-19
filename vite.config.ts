@@ -7,6 +7,7 @@
 import path from "node:path";
 import { loadEnv } from "vite";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import { VitePWA } from "vite-plugin-pwa";
 
 // Load non-VITE_ env vars into process.env for server-side code (email server routes
 // need SUPABASE_SERVICE_ROLE_KEY etc.). Do NOT expose these to the client bundle.
