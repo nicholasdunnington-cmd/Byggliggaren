@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { LogIn, LogOut, CheckCircle2, HardHat, UserPlus, Languages, X } from "lucide-react";
 import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { sendOrQueueCheckin, installOfflineFlusher, getQueueSize } from "@/lib/checkin-offline";
 import logo from "@/assets/logo.jpeg";
 
 export const Route = createFileRoute("/checkin/$token")({
