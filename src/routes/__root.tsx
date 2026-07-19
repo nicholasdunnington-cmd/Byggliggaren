@@ -189,6 +189,7 @@ function RootComponent() {
   useEffect(() => {
     initClickTracking();
     initErrorReporter();
+    registerServiceWorker();
     void trackPageView(window.location.pathname);
     const unsub = router.subscribe("onResolved", ({ toLocation }) => {
       void trackPageView(toLocation.pathname);
