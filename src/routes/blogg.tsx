@@ -3,6 +3,8 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { BLOG_POSTS, formatDate } from "@/lib/blog-posts";
 
+const SORTED_POSTS = [...BLOG_POSTS].sort((a, b) => b.date.localeCompare(a.date));
+
 export const Route = createFileRoute("/blogg")({
   loader: () => {
     if (typeof window === "undefined") {
@@ -30,7 +32,7 @@ export const Route = createFileRoute("/blogg")({
           name: "Byggliggaren blogg",
           url: "https://byggliggaren.com/blogg",
           description: "Artiklar om digital personalliggare, Skatteverkets krav och byggbranschen.",
-          blogPost: BLOG_POSTS.map((post) => ({
+          blogPost: SORTED_POSTS.map((post) => ({
             "@type": "BlogPosting",
             headline: post.title,
             datePublished: post.date,
@@ -55,7 +57,7 @@ function BloggPage() {
         </p>
 
         <ul className="mt-10 space-y-8">
-          {BLOG_POSTS.map((post) => (
+          {SORTED_POSTS.map((post) => (
             <li key={post.slug} className="border-b border-border pb-8 last:border-b-0">
               <article>
                 <time className="text-xs uppercase tracking-wide text-muted-foreground">
