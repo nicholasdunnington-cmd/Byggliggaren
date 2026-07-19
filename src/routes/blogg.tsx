@@ -3,6 +3,8 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { BLOG_POSTS, formatDate } from "@/lib/blog-posts";
 
+const SORTED_POSTS = [...BLOG_POSTS].sort((a, b) => b.date.localeCompare(a.date));
+
 export const Route = createFileRoute("/blogg")({
   loader: () => {
     if (typeof window === "undefined") {
