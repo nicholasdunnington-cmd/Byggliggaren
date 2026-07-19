@@ -91,11 +91,21 @@ export const getMyCheckinStatus = createServerFn({ method: "POST" })
   });
 
 export const recordCheckIn = createServerFn({ method: "POST" })
-  .inputValidator((data: { token: string; employeeId: string; type: "in" | "out" }) => {
+  .inputValidator((data: { token: string; employeeId: string; type: "in" | "out"; ts?: string }) => {
     if (!TOKEN_RE.test(data.token)) throw new Error("Ogiltig token");
     if (!UUID_RE.test(data.employeeId)) throw new Error("Ogiltigt id");
     if (data.type !== "in" && data.type !== "out") throw new Error("Ogiltig typ");
-    return data;
+    let ts: string | undefined = undefined;
+    if (data.ts) {
+      const parsed = Date.parse(data.ts);
+      if (!Number.isFinite(parsed)) throw new Error("Ogiltig tidsstämpel");
+      const now = Date.now();
+      // Clamp to now (never future) and reject anything older than 30 days.
+      const clamped = Math.min(parsed, now);
+      if (now - clamped > 30 * 24 * 60 * 60 * 1000) throw new Error("Tidsstämpeln är för gammal");
+      ts = new Date(clamped).toISOString();
+    }
+    return { token: data.token, employeeId: data.employeeId, type: data.type, ts };
   })
   .handler(async ({ data }) => {
     const project = await resolveActiveProject(data.token);
@@ -112,11 +122,13 @@ export const recordCheckIn = createServerFn({ method: "POST" })
     if (!emp || empProjectId !== project.id) {
       throw new Error("Anställd tillhör inte detta projekt");
     }
-    const { error } = await supabase.from("check_ins").insert({
+    const row: { project_id: string; employee_id: string; type: "in" | "out"; ts?: string } = {
       project_id: project.id,
       employee_id: data.employeeId,
       type: data.type,
-    });
+    };
+    if (data.ts) row.ts = data.ts;
+    const { error } = await supabase.from("check_ins").insert(row);
     if (error) throw new Error(error.message);
     return { ok: true };
   });

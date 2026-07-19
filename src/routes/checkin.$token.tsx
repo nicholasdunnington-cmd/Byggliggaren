@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { LogIn, LogOut, CheckCircle2, HardHat, UserPlus, Languages, X } from "lucide-react";
 import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { sendOrQueueCheckin, installOfflineFlusher, getQueueSize } from "@/lib/checkin-offline";
 import logo from "@/assets/logo.jpeg";
 
 export const Route = createFileRoute("/checkin/$token")({
@@ -115,15 +116,31 @@ function Checkin() {
     }
   }
 
+  // Auto-flush any queued check-ins whenever the browser is online again.
+  useEffect(() => {
+    installOfflineFlusher((payload) => callRecord({ data: payload }));
+  }, [callRecord]);
+
   async function act(type: "in" | "out") {
     if (!employeeId || !project) return;
     setBusy(true);
     try {
-      await callRecord({ data: { token, employeeId, type } });
+      const result = await sendOrQueueCheckin(
+        (payload) => callRecord({ data: payload }),
+        { token, employeeId, type, ts: new Date().toISOString() },
+      );
       window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
       await qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, token] });
       setDone(type);
       setTimeout(() => { setDone(null); }, 2500);
+      if (result === "queued") {
+        const pending = getQueueSize();
+        alert(
+          lang === "sv"
+            ? `Du är offline. ${type === "in" ? "Incheckning" : "Utcheckning"} sparad och skickas när nätet är tillbaka (${pending} i kö).`
+            : `You are offline. ${type === "in" ? "Check-in" : "Check-out"} saved and will sync when you're back online (${pending} pending).`,
+        );
+      }
     } catch (e: any) {
       alert(e?.message ?? "Fel");
     } finally {
