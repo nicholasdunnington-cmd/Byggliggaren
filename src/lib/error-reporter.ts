@@ -60,7 +60,15 @@ export async function reportError(input: {
   try {
     const message = (input.message || "").trim();
     if (!message) return;
+    if (isIgnoredMessage(message)) {
+      // Self-heal: wipe the stale local session so this can't recur.
+      if (/refresh token|auth session missing/i.test(message)) {
+        void clearStaleSupabaseSession();
+      }
+      return;
+    }
     const path = input.path ?? (typeof window !== "undefined" ? window.location.pathname : null);
+
     const key = `${input.source ?? ""}|${path ?? ""}|${message.slice(0, 200)}`;
     if (!shouldSend(key)) return;
     await logClientError({
