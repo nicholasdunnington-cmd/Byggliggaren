@@ -144,6 +144,9 @@ function AdminAnalytics() {
   const [days, setDays] = useState(7);
   const [marketingOnly, setMarketingOnly] = useState(true);
   const [selected, setSelected] = useState<string | null>(null);
+  const [gscQuerySort, setGscQuerySort] = useState<"clicks" | "impressions">("clicks");
+  const [gscPageSort, setGscPageSort] = useState<"clicks" | "impressions">("clicks");
+
 
   const fn = useServerFn(adminAnalytics);
   const gscFn = useServerFn(getSearchConsoleInsights);
