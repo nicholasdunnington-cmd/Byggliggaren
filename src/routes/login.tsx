@@ -235,44 +235,29 @@ function LoginPage() {
             </div>
           ) : (
             <div className="space-y-5">
-              {isStandalone && (
-                <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">1</span>
-                    <QrCode className="h-5 w-5 text-foreground" />
-                    <h2 className="text-base font-semibold text-foreground">{t.checkinSectionTitle}</h2>
-                  </div>
-                  <p className="text-xs text-muted-foreground mb-3">{t.checkinSectionSubtitle}</p>
-                  <QrScanButton
-                    label={t.scanButton}
-                    dialogTitle={t.scanDialogTitle}
-                    aimHint={t.scanAimHint}
-                    cameraError={t.scanCameraError}
-                    noDetectorError={t.scanNoDetector}
-                  />
-                </section>
-              )}
+              <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">1</span>
+                  <QrCode className="h-5 w-5 text-foreground" />
+                  <h2 className="text-base font-semibold text-foreground">{t.checkinSectionTitle}</h2>
+                </div>
+                <p className="text-xs text-muted-foreground mb-3">{t.checkinSectionSubtitle}</p>
+                <QrScanButton
+                  label={t.scanButton}
+                  dialogTitle={t.scanDialogTitle}
+                  aimHint={t.scanAimHint}
+                  cameraError={t.scanCameraError}
+                  noDetectorError={t.scanNoDetector}
+                />
+              </section>
 
-              {isStandalone && (
-                <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">2</span>
-                    <LogIn className="h-5 w-5 text-foreground" />
-                    <h2 className="text-base font-semibold text-foreground">{t.loginSectionTitle}</h2>
-                  </div>
-                  <p className="text-xs text-muted-foreground mb-3">{t.loginSectionSubtitle}</p>
-                  <LoginControls
-                    loading={loading}
-                    onGoogle={onGoogle}
-                    onMagicLink={onMagicLink}
-                    email={email}
-                    setEmail={setEmail}
-                    t={t}
-                  />
-                </section>
-              )}
-
-              {!isStandalone && (
+              <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">2</span>
+                  <LogIn className="h-5 w-5 text-foreground" />
+                  <h2 className="text-base font-semibold text-foreground">{t.loginSectionTitle}</h2>
+                </div>
+                <p className="text-xs text-muted-foreground mb-3">{t.loginSectionSubtitle}</p>
                 <LoginControls
                   loading={loading}
                   onGoogle={onGoogle}
@@ -281,7 +266,7 @@ function LoginPage() {
                   setEmail={setEmail}
                   t={t}
                 />
-              )}
+              </section>
             </div>
           )}
         </div>
