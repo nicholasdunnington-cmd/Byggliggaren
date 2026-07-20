@@ -114,12 +114,12 @@
     background-color: var(--color-primary);
   }
   50% {
-    background-color: color-mix(in oklab, var(--color-primary) 45%, white);
+    background-color: color-mix(in oklab, var(--color-primary) 75%, white);
   }
 }
 
 .activate-pulse > span {
-  animation: activate-pulse 4s ease-in-out infinite;
+  animation: activate-pulse 5s ease-in-out infinite;
 }
 
 @media print {
