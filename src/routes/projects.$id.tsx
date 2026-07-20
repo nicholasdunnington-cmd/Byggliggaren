@@ -349,6 +349,51 @@ function ProjectLayout() {
         </DialogContent>
       </Dialog>
 
+      <Dialog open={deleteOpen} onOpenChange={(o) => { setDeleteOpen(o); if (!o) setDeleteConfirmText(""); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Ta bort projekt permanent?</DialogTitle>
+            <DialogDescription className="pt-2 space-y-2">
+              <span className="block">
+                Detta tar bort <span className="font-medium text-foreground">{project?.name}</span> och
+                <span className="font-medium text-foreground"> all tillhörande data</span> (företag, personer, in-/utcheckningar, historik). Åtgärden går inte att ångra.
+              </span>
+              <span className="block rounded-md border border-warning/30 bg-warning/10 p-3 text-foreground">
+                <span className="font-medium">Skatteverkets krav:</span> personalliggare ska sparas i minst
+                <span className="font-medium"> 2 år efter att byggarbetsplatsen färdigställts</span>. Se till att du
+                har exporterat och sparat SKV-fil och historik innan du raderar projektet.
+              </span>
+              <span className="block">
+                Skriv <span className="font-mono font-semibold text-foreground">TA BORT</span> för att bekräfta.
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+          <input
+            type="text"
+            value={deleteConfirmText}
+            onChange={(e) => setDeleteConfirmText(e.target.value)}
+            placeholder="TA BORT"
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            autoFocus
+          />
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" onClick={() => setDeleteOpen(false)} disabled={deleting}>
+              Avbryt
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={onDelete}
+              disabled={deleting || deleteConfirmText.trim().toUpperCase() !== "TA BORT"}
+            >
+              {deleting ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Trash2 className="h-4 w-4 mr-1.5" />}
+              Ta bort permanent
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+
+
       <ProjectTabs id={id} />
       <Outlet />
     </AppShell>
