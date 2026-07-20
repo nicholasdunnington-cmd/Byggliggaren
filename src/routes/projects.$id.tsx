@@ -229,19 +229,19 @@ function ProjectLayout() {
           <h1 className="text-2xl font-semibold truncate">{project?.name ?? "…"}</h1>
           {project?.address && <p className="text-sm text-muted-foreground mt-0.5 truncate">{project.address}</p>}
         </div>
-        {project?.active && (
-          <div className="flex items-center gap-1 shrink-0">
-            {!project.cancel_at_period_end && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setCancelOpen(true)}
-                aria-label="Inaktivera projekt"
-                title="Inaktivera projekt"
-              >
-                <PowerOff className="h-4 w-4" />
-              </Button>
-            )}
+        <div className="flex items-center gap-1 shrink-0">
+          {project?.active && !project.cancel_at_period_end && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setCancelOpen(true)}
+              aria-label="Inaktivera projekt"
+              title="Inaktivera projekt"
+            >
+              <PowerOff className="h-4 w-4" />
+            </Button>
+          )}
+          {project?.active && (
             <Button
               variant="ghost"
               size="icon"
@@ -252,8 +252,20 @@ function ProjectLayout() {
             >
               {portalLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Settings className="h-4 w-4" />}
             </Button>
-          </div>
-        )}
+          )}
+          {project && !project.active && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => { setDeleteConfirmText(""); setDeleteOpen(true); }}
+              aria-label="Ta bort projekt"
+              title="Ta bort projekt"
+              className="text-destructive hover:text-destructive"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
       </div>
 
 
