@@ -296,14 +296,19 @@ function ProjectLayout() {
       )}
 
       {project && !project.active && !waitingForActivation && (
-        <div className="mb-6 border border-border bg-surface rounded-md p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <div className="font-medium">Aktivera projektet – 249 kr/mån (exkl moms)</div>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              Incheckning via QR är pausad tills projektet är aktivt. Säg upp när du vill.
-            </p>
+        <div className="mb-6 border border-border bg-surface rounded-md p-4 flex flex-col gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div className="font-medium">Aktivera projektet – 249 kr/mån (exkl moms)</div>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                Incheckning via QR är pausad tills projektet är aktivt. Säg upp när du vill.
+              </p>
+            </div>
+            <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="activate-pulse">Aktivera projekt</CtaPill>
           </div>
-          <CtaPill onClick={() => setCheckoutOpen(true)} size="sm">Aktivera projekt</CtaPill>
+          <div className="pt-2 border-t border-border/60">
+            <ProjectCounter />
+          </div>
         </div>
       )}
 
