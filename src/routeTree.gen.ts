@@ -62,6 +62,7 @@ import { Route as ApiPublicHooksSendProjectActivationRemindersRouteImport } from
 import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './routes/api/public/hooks/send-activation-reminders'
 import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
 import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
+import { Route as ApiPublicEmailOpenMessageIdRouteImport } from './routes/api/public/email/open.$messageId'
 
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
@@ -338,6 +339,12 @@ const ApiPublicHooksExpireProjectsRoute =
     path: '/api/public/hooks/expire-projects',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicEmailOpenMessageIdRoute =
+  ApiPublicEmailOpenMessageIdRouteImport.update({
+    id: '/api/public/email/open/$messageId',
+    path: '/api/public/email/open/$messageId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -393,6 +400,7 @@ export interface FileRoutesByFullPath {
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
+  '/api/public/email/open/$messageId': typeof ApiPublicEmailOpenMessageIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -446,6 +454,7 @@ export interface FileRoutesByTo {
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
+  '/api/public/email/open/$messageId': typeof ApiPublicEmailOpenMessageIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -502,6 +511,7 @@ export interface FileRoutesById {
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
+  '/api/public/email/open/$messageId': typeof ApiPublicEmailOpenMessageIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -559,6 +569,7 @@ export interface FileRouteTypes {
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
+    | '/api/public/email/open/$messageId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -612,6 +623,7 @@ export interface FileRouteTypes {
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
+    | '/api/public/email/open/$messageId'
   id:
     | '__root__'
     | '/'
@@ -667,6 +679,7 @@ export interface FileRouteTypes {
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
+    | '/api/public/email/open/$messageId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -709,6 +722,7 @@ export interface RootRouteChildren {
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
   LovableEmailTransactionalSendRoute: typeof LovableEmailTransactionalSendRoute
+  ApiPublicEmailOpenMessageIdRoute: typeof ApiPublicEmailOpenMessageIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1084,6 +1098,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksExpireProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/email/open/$messageId': {
+      id: '/api/public/email/open/$messageId'
+      path: '/api/public/email/open/$messageId'
+      fullPath: '/api/public/email/open/$messageId'
+      preLoaderRoute: typeof ApiPublicEmailOpenMessageIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1176,6 +1197,7 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
   LovableEmailTransactionalSendRoute: LovableEmailTransactionalSendRoute,
+  ApiPublicEmailOpenMessageIdRoute: ApiPublicEmailOpenMessageIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
