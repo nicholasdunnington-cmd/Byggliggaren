@@ -57,6 +57,9 @@ function ProjectLayout() {
   const [reactivating, setReactivating] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
 
   // Poll for activation after Stripe checkout returns
   useEffect(() => {
