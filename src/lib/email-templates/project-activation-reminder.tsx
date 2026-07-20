@@ -42,7 +42,7 @@ const ProjectActivationReminder = ({
   const projectLabel = projectName ? `"${projectName}"` : "ditt projekt";
   return (
     <BrandLayout preview="Aktivera ditt projekt så medarbetare kan checka in">
-      <Heading style={styles.h1}>Aktivera projektet så in- och utcheckning fungerar 🔓</Heading>
+      <Heading style={styles.h1}>Aktivera projektet så in- och utcheckning fungerar</Heading>
       <Text style={styles.text}>{greeting}</Text>
       <Text style={styles.text}>
         Du skapade projektet {projectLabel} för ett par dagar sedan — men det

@@ -41,7 +41,7 @@ const RenewalReminder = ({
       <Body style={styles.main}>
         <Container style={styles.container}>
           <Section style={styles.body}>
-            <Heading style={styles.h1}>Dags att förnya {projectLabel} 👷</Heading>
+            <Heading style={styles.h1}>Dags att förnya {projectLabel}</Heading>
             <Text style={styles.text}>{greeting}</Text>
             <Text style={styles.text}>
               Tack för att du använder Byggliggaren! Det här är en vänlig
