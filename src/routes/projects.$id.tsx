@@ -11,7 +11,7 @@ import { CtaPill } from "@/components/CtaPill";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
-import { Settings, Loader2, RotateCcw, PowerOff } from "lucide-react";
+import { Settings, Loader2, RotateCcw, PowerOff, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   createBillingPortalSession,
