@@ -29,6 +29,7 @@ function formatDateTime(iso: string) {
 function statusBadge(status: string) {
   const map: Record<string, string> = {
     sent: "bg-green-500/15 text-green-600",
+    opened: "bg-emerald-500/20 text-emerald-700",
     pending: "bg-yellow-500/15 text-yellow-700",
     failed: "bg-red-500/15 text-red-600",
     dlq: "bg-red-500/15 text-red-600",
@@ -39,7 +40,8 @@ function statusBadge(status: string) {
     already_active: "bg-muted text-muted-foreground",
     already_sent: "bg-muted text-muted-foreground",
   };
-  return <Badge className={map[status] ?? "bg-muted"}>{status}</Badge>;
+  const label = status === "opened" ? "öppnat" : status;
+  return <Badge className={map[status] ?? "bg-muted"}>{label}</Badge>;
 }
 
 function EmailActivityPage() {
@@ -141,30 +143,57 @@ function EmailLogTable({
         {rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">Inga poster.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-muted-foreground">
-                <tr>
-                  <th className="py-2 pr-3">Tid</th>
-                  <th className="py-2 pr-3">Mottagare</th>
-                  <th className="py-2 pr-3">Mall</th>
-                  <th className="py-2 pr-3">Status</th>
-                  <th className="py-2 pr-3">Fel</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.slice(0, 100).map((r) => (
-                  <tr key={r.id} className="border-t border-border">
-                    <td className="py-2 pr-3 whitespace-nowrap">{formatDateTime(r.created_at)}</td>
-                    <td className="py-2 pr-3">{r.recipient_email}</td>
-                    <td className="py-2 pr-3 text-muted-foreground">{r.template_name}</td>
-                    <td className="py-2 pr-3">{statusBadge(r.status ?? "")}</td>
-                    <td className="py-2 pr-3 text-destructive text-xs">{r.error_message}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          (() => {
+            // Deduplicate by message_id, keeping latest status (opened > sent > pending)
+            const statusRank: Record<string, number> = {
+              opened: 5, sent: 4, dlq: 3, failed: 3, bounced: 3, complained: 3,
+              suppressed: 2, pending: 1,
+            };
+            const byMsg = new Map<string, typeof rows[number]>();
+            for (const r of rows) {
+              const key = r.message_id ?? r.id;
+              const prev = byMsg.get(key);
+              if (!prev) { byMsg.set(key, r); continue; }
+              const a = statusRank[r.status ?? ""] ?? 0;
+              const b = statusRank[prev.status ?? ""] ?? 0;
+              if (a > b || (a === b && r.created_at > prev.created_at)) byMsg.set(key, r);
+            }
+            const deduped = Array.from(byMsg.values()).sort((a, b) =>
+              b.created_at.localeCompare(a.created_at),
+            );
+            const openedCount = deduped.filter((r) => r.status === "opened").length;
+            return (
+              <>
+                <div className="text-xs text-muted-foreground mb-2">
+                  {deduped.length} mail · {openedCount} öppnade
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead className="text-left text-muted-foreground">
+                      <tr>
+                        <th className="py-2 pr-3">Tid</th>
+                        <th className="py-2 pr-3">Mottagare</th>
+                        <th className="py-2 pr-3">Mall</th>
+                        <th className="py-2 pr-3">Status</th>
+                        <th className="py-2 pr-3">Fel</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {deduped.slice(0, 100).map((r) => (
+                        <tr key={r.id} className="border-t border-border">
+                          <td className="py-2 pr-3 whitespace-nowrap">{formatDateTime(r.created_at)}</td>
+                          <td className="py-2 pr-3">{r.recipient_email}</td>
+                          <td className="py-2 pr-3 text-muted-foreground">{r.template_name}</td>
+                          <td className="py-2 pr-3">{statusBadge(r.status ?? "")}</td>
+                          <td className="py-2 pr-3 text-destructive text-xs">{r.error_message}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            );
+          })()
         )}
       </CardContent>
     </Card>
