@@ -39,7 +39,7 @@ const ActivationReminder = ({
   const greeting = firstName ? `Hej ${firstName}!` : "Hej!";
   return (
     <BrandLayout preview="Kom igång med din personalliggare på 2 minuter">
-      <Heading style={styles.h1}>Kom igång på 2 minuter 👷</Heading>
+      <Heading style={styles.h1}>Kom igång på 2 minuter</Heading>
       <Text style={styles.text}>{greeting}</Text>
       <Text style={styles.text}>
         Du har skapat ett konto på Byggliggaren — men har inte aktiverat något
