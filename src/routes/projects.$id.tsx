@@ -177,6 +177,9 @@ function ProjectLayout() {
     } finally {
       setDeleting(false);
     }
+  }
+
+
 
   const cancelDate = project?.current_period_end
     ? new Date(project.current_period_end).toLocaleDateString("sv-SE")
