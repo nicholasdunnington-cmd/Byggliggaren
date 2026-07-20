@@ -154,6 +154,30 @@ function ProjectLayout() {
     }
   }
 
+  async function onDelete() {
+    if (deleting) return;
+    if (project?.active) {
+      toast.error("Inaktivera projektet först innan du tar bort det.");
+      return;
+    }
+    if (deleteConfirmText.trim().toUpperCase() !== "TA BORT") {
+      toast.error('Skriv "TA BORT" för att bekräfta.');
+      return;
+    }
+    setDeleting(true);
+    try {
+      const { error } = await supabase.from("projects").delete().eq("id", id);
+      if (error) throw error;
+      toast.success("Projektet har tagits bort.");
+      setDeleteOpen(false);
+      await qc.invalidateQueries({ queryKey: ["projects"] });
+      navigate({ to: "/projekt" });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte ta bort projektet");
+    } finally {
+      setDeleting(false);
+    }
+
   const cancelDate = project?.current_period_end
     ? new Date(project.current_period_end).toLocaleDateString("sv-SE")
     : null;
