@@ -130,17 +130,16 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const navigate = useNavigate();
-  // Om vi kommer tillbaka från Google OAuth ligger tokens i URL-hashen
-  // (#access_token=...). Supabase parsar dem asynkront, men vi vill inte
-  // visa landing-sidan under tiden – då blinkar den till innan vi hoppar
-  // vidare till /projekt. Blockera rendering direkt om hashen finns.
-  const hasOAuthHash =
-    typeof window !== "undefined" &&
-    /[#&](access_token|code|error)=/.test(window.location.hash);
-  const [redirecting, setRedirecting] = useState(hasOAuthHash);
+  // Vid retur från Google OAuth ligger tokens i URL-hashen (#access_token=...).
+  // Initialt state MÅSTE vara identiskt på server och klient — annars slår
+  // hydration fel (React #418). Läs hashen först i useEffect efter hydration.
+  const [redirecting, setRedirecting] = useState(false);
 
   useEffect(() => {
     let redirected = false;
+    const hasOAuthHash = /[#&](access_token|code|error)=/.test(window.location.hash);
+    if (hasOAuthHash) setRedirecting(true);
+
     const go = () => {
       if (redirected) return;
       redirected = true;
@@ -164,7 +163,7 @@ function Landing() {
       }
     });
     return () => subscription.unsubscribe();
-  }, [navigate, hasOAuthHash]);
+  }, [navigate]);
 
   if (redirecting) {
     return (
