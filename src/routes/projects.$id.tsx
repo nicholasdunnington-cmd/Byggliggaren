@@ -11,7 +11,7 @@ import { CtaPill } from "@/components/CtaPill";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
-import { Settings, Loader2, RotateCcw, PowerOff } from "lucide-react";
+import { Settings, Loader2, RotateCcw, PowerOff, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   createBillingPortalSession,
@@ -57,6 +57,9 @@ function ProjectLayout() {
   const [reactivating, setReactivating] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
 
   // Poll for activation after Stripe checkout returns
   useEffect(() => {
@@ -151,6 +154,33 @@ function ProjectLayout() {
     }
   }
 
+  async function onDelete() {
+    if (deleting) return;
+    if (project?.active) {
+      toast.error("Inaktivera projektet först innan du tar bort det.");
+      return;
+    }
+    if (deleteConfirmText.trim().toUpperCase() !== "TA BORT") {
+      toast.error('Skriv "TA BORT" för att bekräfta.');
+      return;
+    }
+    setDeleting(true);
+    try {
+      const { error } = await supabase.from("projects").delete().eq("id", id);
+      if (error) throw error;
+      toast.success("Projektet har tagits bort.");
+      setDeleteOpen(false);
+      await qc.invalidateQueries({ queryKey: ["projects"] });
+      navigate({ to: "/projekt" });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte ta bort projektet");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+
+
   const cancelDate = project?.current_period_end
     ? new Date(project.current_period_end).toLocaleDateString("sv-SE")
     : null;
@@ -199,19 +229,19 @@ function ProjectLayout() {
           <h1 className="text-2xl font-semibold truncate">{project?.name ?? "…"}</h1>
           {project?.address && <p className="text-sm text-muted-foreground mt-0.5 truncate">{project.address}</p>}
         </div>
-        {project?.active && (
-          <div className="flex items-center gap-1 shrink-0">
-            {!project.cancel_at_period_end && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setCancelOpen(true)}
-                aria-label="Inaktivera projekt"
-                title="Inaktivera projekt"
-              >
-                <PowerOff className="h-4 w-4" />
-              </Button>
-            )}
+        <div className="flex items-center gap-1 shrink-0">
+          {project?.active && !project.cancel_at_period_end && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setCancelOpen(true)}
+              aria-label="Inaktivera projekt"
+              title="Inaktivera projekt"
+            >
+              <PowerOff className="h-4 w-4" />
+            </Button>
+          )}
+          {project?.active && (
             <Button
               variant="ghost"
               size="icon"
@@ -222,8 +252,20 @@ function ProjectLayout() {
             >
               {portalLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Settings className="h-4 w-4" />}
             </Button>
-          </div>
-        )}
+          )}
+          {project && !project.active && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => { setDeleteConfirmText(""); setDeleteOpen(true); }}
+              aria-label="Ta bort projekt"
+              title="Ta bort projekt"
+              className="text-destructive hover:text-destructive"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
+        </div>
       </div>
 
 
@@ -306,6 +348,51 @@ function ProjectLayout() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={deleteOpen} onOpenChange={(o) => { setDeleteOpen(o); if (!o) setDeleteConfirmText(""); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Ta bort projekt permanent?</DialogTitle>
+            <DialogDescription className="pt-2 space-y-2">
+              <span className="block">
+                Detta tar bort <span className="font-medium text-foreground">{project?.name}</span> och
+                <span className="font-medium text-foreground"> all tillhörande data</span> (företag, personer, in-/utcheckningar, historik). Åtgärden går inte att ångra.
+              </span>
+              <span className="block rounded-md border border-warning/30 bg-warning/10 p-3 text-foreground">
+                <span className="font-medium">Skatteverkets krav:</span> personalliggare ska sparas i minst
+                <span className="font-medium"> 2 år efter att byggarbetsplatsen färdigställts</span>. Se till att du
+                har exporterat och sparat SKV-fil och historik innan du raderar projektet.
+              </span>
+              <span className="block">
+                Skriv <span className="font-mono font-semibold text-foreground">TA BORT</span> för att bekräfta.
+              </span>
+            </DialogDescription>
+          </DialogHeader>
+          <input
+            type="text"
+            value={deleteConfirmText}
+            onChange={(e) => setDeleteConfirmText(e.target.value)}
+            placeholder="TA BORT"
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            autoFocus
+          />
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" onClick={() => setDeleteOpen(false)} disabled={deleting}>
+              Avbryt
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={onDelete}
+              disabled={deleting || deleteConfirmText.trim().toUpperCase() !== "TA BORT"}
+            >
+              {deleting ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Trash2 className="h-4 w-4 mr-1.5" />}
+              Ta bort permanent
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+
 
       <ProjectTabs id={id} />
       <Outlet />
