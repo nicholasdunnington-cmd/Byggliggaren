@@ -253,8 +253,16 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
 
         // 4. Render React Email template to HTML and plain text
         const element = React.createElement(template.component, templateData)
-        const html = await render(element)
+        let html = await render(element)
         const plainText = await render(element, { plainText: true })
+
+        // Inject a 1x1 open-tracking pixel before </body>
+        const trackingPixel = `<img src="https://byggliggaren.com/api/public/email/open/${messageId}.gif" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;" />`
+        if (html.includes('</body>')) {
+          html = html.replace('</body>', `${trackingPixel}</body>`)
+        } else {
+          html = `${html}${trackingPixel}`
+        }
 
         // Resolve subject — supports static string or dynamic function
         const resolvedSubject =

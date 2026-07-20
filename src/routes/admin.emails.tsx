@@ -29,6 +29,7 @@ function formatDateTime(iso: string) {
 function statusBadge(status: string) {
   const map: Record<string, string> = {
     sent: "bg-green-500/15 text-green-600",
+    opened: "bg-emerald-500/20 text-emerald-700",
     pending: "bg-yellow-500/15 text-yellow-700",
     failed: "bg-red-500/15 text-red-600",
     dlq: "bg-red-500/15 text-red-600",
@@ -39,7 +40,8 @@ function statusBadge(status: string) {
     already_active: "bg-muted text-muted-foreground",
     already_sent: "bg-muted text-muted-foreground",
   };
-  return <Badge className={map[status] ?? "bg-muted"}>{status}</Badge>;
+  const label = status === "opened" ? "öppnat" : status;
+  return <Badge className={map[status] ?? "bg-muted"}>{label}</Badge>;
 }
 
 function EmailActivityPage() {
