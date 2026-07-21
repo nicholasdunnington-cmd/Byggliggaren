@@ -180,15 +180,19 @@ function Checkin() {
   if (!project.active) {
     const ownerContact = (project as any).ownerContact as string | null | undefined;
     return (
-      <div className="min-h-screen flex flex-col bg-background">
+      <div className="min-h-screen flex flex-col bg-white text-neutral-900">
         <div className="flex justify-end p-2">{LangPicker}</div>
         <div className="flex-1 flex items-center justify-center p-6">
           <div className="text-center max-w-sm">
-            <HardHat className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+            <img
+              src={logo}
+              alt="Byggliggaren"
+              className="h-16 w-auto mx-auto mb-4 object-contain"
+            />
             <h1 className="text-xl font-semibold">{t.notActiveTitle}</h1>
-            <p className="text-muted-foreground mt-2 text-sm">{t.notActiveBody(project.name)}</p>
+            <p className="mt-2 text-sm text-neutral-600">{t.notActiveBody(project.name)}</p>
             {ownerContact && (
-              <p className="mt-3 text-sm font-medium text-foreground">{t.notActiveContact(ownerContact)}</p>
+              <p className="mt-3 text-sm font-medium">{t.notActiveContact(ownerContact)}</p>
             )}
           </div>
         </div>
