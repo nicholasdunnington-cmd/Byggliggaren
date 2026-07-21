@@ -188,7 +188,7 @@ export const adminListReceipts = createServerFn({ method: "GET" })
 
     const { data: receipts, error } = await supabaseAdmin
       .from("receipts")
-      .select("id,project_id,project_name,user_id,amount,currency,stripe_invoice_id,stripe_pdf_url,stripe_hosted_invoice_url,period_start,period_end,created_at")
+      .select("id,receipt_number,project_id,project_name,user_id,amount,currency,stripe_invoice_id,stripe_pdf_url,stripe_hosted_invoice_url,period_start,period_end,created_at")
       .order("created_at", { ascending: false })
       .limit(200);
     if (error) throw new Error(error.message);
