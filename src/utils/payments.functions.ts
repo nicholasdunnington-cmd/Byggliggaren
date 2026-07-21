@@ -184,11 +184,27 @@ export const createBillingPortalSession = createServerFn({ method: "POST" })
     }
 
     const stripe = createStripeClient(data.environment);
-    const portal = await stripe.billingPortal.sessions.create({
-      customer: project.stripe_customer_id as string,
-      return_url: data.returnUrl,
-    });
-    return portal.url;
+    try {
+      const portal = await stripe.billingPortal.sessions.create({
+        customer: project.stripe_customer_id as string,
+        return_url: data.returnUrl,
+      });
+      return portal.url;
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      // Stale customer (wrong Stripe env or deleted). Clear it so the user can re-checkout.
+      if (/No such customer/i.test(message)) {
+        await supabase
+          .from("projects")
+          .update({ stripe_customer_id: null, stripe_subscription_id: null })
+          .eq("id", data.projectId);
+        throw new Error(
+          "Din betalningsprofil hittades inte längre hos Stripe. Aktivera projektet på nytt för att skapa en ny prenumeration.",
+        );
+      }
+      throw err;
+    }
+
   });
 
 export const reactivateProjectSubscription = createServerFn({ method: "POST" })
