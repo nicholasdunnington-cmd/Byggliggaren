@@ -180,6 +180,7 @@ function AdminPayments() {
                   const pdfUrl = receipt.stripe_pdf_url ?? receipt.stripe_hosted_invoice_url ?? null;
                   return (
                     <tr key={receipt.id}>
+                      <td className="px-4 py-2.5 font-mono text-xs">{(receipt as any).receipt_number || "–"}</td>
                       <td className="px-4 py-2.5 text-muted-foreground">{new Date(receipt.created_at).toLocaleDateString("sv-SE")}</td>
                       <td className="px-4 py-2.5 font-medium">{receipt.project_name || "–"}</td>
                       <td className="px-4 py-2.5 text-muted-foreground">{receipt.byggherre || "–"}</td>
