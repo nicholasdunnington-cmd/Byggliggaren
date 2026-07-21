@@ -301,6 +301,13 @@ function ProjectLayout() {
         const startLabel = deferredStart
           ? new Date(startMs).toLocaleDateString("sv-SE")
           : null;
+        const onStartDateChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+          const value = e.target.value || null;
+          const { error } = await supabase.from("projects").update({ start_date: value }).eq("id", id);
+          if (error) return toast.error(error.message);
+          toast.success("Startdatum uppdaterat");
+          qc.invalidateQueries({ queryKey: ["project", id] });
+        };
         return (
         <div className="mb-6 border border-border bg-surface rounded-md p-4 flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -322,6 +329,18 @@ function ProjectLayout() {
                 </p>
               )}
             </div>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-border/60">
+            <label htmlFor="inline-start-date" className="text-xs text-muted-foreground whitespace-nowrap">
+              Justera startdatum (går att sätta bakåt i tiden):
+            </label>
+            <input
+              id="inline-start-date"
+              type="date"
+              defaultValue={project.start_date ?? ""}
+              onChange={onStartDateChange}
+              className="h-8 px-2 text-sm border border-border rounded-sm bg-background"
+            />
           </div>
           <div className="pt-2 border-t border-border/60">
             <ProjectCounter />
