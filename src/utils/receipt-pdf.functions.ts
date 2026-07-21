@@ -197,6 +197,6 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
     let binary = "";
     for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
     const base64 = btoa(binary);
-    const filename = `kvitto-${String(receipt.id).slice(0, 8)}.pdf`;
+    const filename = `kvitto-${receiptNumber}.pdf`;
     return { base64, filename };
   });
