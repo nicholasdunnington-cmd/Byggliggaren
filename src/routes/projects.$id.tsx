@@ -295,7 +295,13 @@ function ProjectLayout() {
         </div>
       )}
 
-      {project && !project.active && !waitingForActivation && (
+      {project && !project.active && !waitingForActivation && (() => {
+        const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;
+        const deferredStart = Number.isFinite(startMs) && startMs > Date.now() + 48 * 60 * 60 * 1000;
+        const startLabel = deferredStart
+          ? new Date(startMs).toLocaleDateString("sv-SE")
+          : null;
+        return (
         <div className="mb-6 border border-border bg-surface rounded-md p-4 flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
@@ -304,13 +310,25 @@ function ProjectLayout() {
                 Incheckning via QR är pausad tills projektet är aktivt. Säg upp när du vill.
               </p>
             </div>
-            <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="activate-pulse">Aktivera projekt</CtaPill>
+            <div className="flex flex-col items-end gap-1">
+              <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="activate-pulse">Aktivera projekt</CtaPill>
+              {startLabel ? (
+                <p className="text-xs text-muted-foreground text-right max-w-[16rem]">
+                  Debitering och 30-dagarsperiod startar {startLabel} (projektets startdatum).
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground text-right max-w-[16rem]">
+                  30-dagarsperioden räknas från startdatumet du angett.
+                </p>
+              )}
+            </div>
           </div>
           <div className="pt-2 border-t border-border/60">
             <ProjectCounter />
           </div>
         </div>
-      )}
+        );
+      })()}
 
       <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
         <DialogContent className="max-w-2xl p-0 overflow-hidden flex flex-col max-h-[90vh]">

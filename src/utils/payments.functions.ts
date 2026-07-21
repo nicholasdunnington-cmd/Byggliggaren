@@ -92,7 +92,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       // Verify ownership via RLS
       const { data: project, error: projErr } = await supabase
         .from("projects")
-        .select("id, owner_id")
+        .select("id, owner_id, start_date")
         .eq("id", data.projectId)
         .maybeSingle();
       if (projErr || !project) throw new Error("Project not found");
@@ -123,6 +123,21 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         stripePrice = prices.data[0];
       }
 
+      // Defer billing start until project's start_date (if in the future).
+      // Stripe requires trial_end >= now + ~48h; we use a >= 24h buffer to be safe.
+      // The customer's card is collected now; first charge occurs on start_date,
+      // and the 30-day period begins then.
+      const subscriptionData: Record<string, unknown> = {
+        metadata: { projectId: data.projectId, userId },
+      };
+      if (project.start_date) {
+        const startMs = new Date(`${project.start_date}T00:00:00Z`).getTime();
+        const minTrialMs = Date.now() + 48 * 60 * 60 * 1000;
+        if (Number.isFinite(startMs) && startMs > minTrialMs) {
+          subscriptionData.trial_end = Math.floor(startMs / 1000);
+        }
+      }
+
       const session = await stripe.checkout.sessions.create({
         line_items: [{ price: stripePrice.id, quantity: 1 }],
         mode: "subscription",
@@ -130,7 +145,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         return_url: data.returnUrl,
         customer: customerId,
         metadata: { projectId: data.projectId, userId },
-        subscription_data: { metadata: { projectId: data.projectId, userId } },
+        subscription_data: subscriptionData,
       });
 
       return { clientSecret: session.client_secret ?? "" } satisfies CheckoutSessionResult;
