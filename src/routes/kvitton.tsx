@@ -114,7 +114,7 @@ function ReceiptsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-medium">{r.project_name || "—"}</p>
-                    <p className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("sv-SE")}</p>
+                    <p className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("sv-SE")} · {r.receipt_number || "—"}</p>
                   </div>
                   <p className="font-mono text-sm">{fmt(r.amount, r.currency)}</p>
                 </div>
