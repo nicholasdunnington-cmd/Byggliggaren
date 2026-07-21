@@ -123,18 +123,19 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         stripePrice = prices.data[0];
       }
 
-      // Defer billing start until project's start_date (if in the future).
-      // Stripe requires trial_end >= now + ~48h; we use a >= 24h buffer to be safe.
-      // The customer's card is collected now; first charge occurs on start_date,
-      // and the 30-day period begins then.
+      // Charge full 249 kr immediately, but anchor the 30-day period to start_date
+      // so no days are "lost" between payment and project start.
+      // proration_behavior: 'none' → no pro-rating for the gap; first cycle covers
+      // through start_date, subsequent renewals are 30 days from the anchor.
       const subscriptionData: Record<string, unknown> = {
         metadata: { projectId: data.projectId, userId },
+        proration_behavior: "none",
       };
       if (project.start_date) {
         const startMs = new Date(`${project.start_date}T00:00:00Z`).getTime();
-        const minTrialMs = Date.now() + 48 * 60 * 60 * 1000;
-        if (Number.isFinite(startMs) && startMs > minTrialMs) {
-          subscriptionData.trial_end = Math.floor(startMs / 1000);
+        // Stripe requires billing_cycle_anchor to be in the future.
+        if (Number.isFinite(startMs) && startMs > Date.now() + 60 * 1000) {
+          subscriptionData.billing_cycle_anchor = Math.floor(startMs / 1000);
         }
       }
 
