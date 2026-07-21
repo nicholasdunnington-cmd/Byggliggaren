@@ -150,6 +150,7 @@ function ReceiptsPage() {
               <tbody className="divide-y divide-border">
                 {receipts.map((r: any) => (
                   <tr key={r.id}>
+                    <td className="px-4 py-3 font-mono text-xs">{r.receipt_number || "—"}</td>
                     <td className="px-4 py-3 text-muted-foreground">{new Date(r.created_at).toLocaleDateString("sv-SE")}</td>
                     <td className="px-4 py-3 font-medium">{r.project_name || "—"}</td>
                     <td className="px-4 py-3 text-muted-foreground">
