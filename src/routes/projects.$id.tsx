@@ -297,7 +297,7 @@ function ProjectLayout() {
 
       {project && !project.active && !waitingForActivation && (() => {
         const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;
-        const deferredStart = Number.isFinite(startMs) && startMs > Date.now() + 48 * 60 * 60 * 1000;
+        const deferredStart = Number.isFinite(startMs) && startMs > Date.now() + 24 * 60 * 60 * 1000;
         const startLabel = deferredStart
           ? new Date(startMs).toLocaleDateString("sv-SE")
           : null;
@@ -313,11 +313,11 @@ function ProjectLayout() {
             <div className="flex flex-col items-end gap-1">
               <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="activate-pulse">Aktivera projekt</CtaPill>
               {startLabel ? (
-                <p className="text-xs text-muted-foreground text-right max-w-[16rem]">
-                  Debitering och 30-dagarsperiod startar {startLabel} (projektets startdatum).
+                <p className="text-xs text-muted-foreground text-right max-w-[17rem]">
+                  Du betalar idag – 30-dagarsperioden börjar först {startLabel} (startdatum).
                 </p>
               ) : (
-                <p className="text-xs text-muted-foreground text-right max-w-[16rem]">
+                <p className="text-xs text-muted-foreground text-right max-w-[17rem]">
                   30-dagarsperioden räknas från startdatumet du angett.
                 </p>
               )}
