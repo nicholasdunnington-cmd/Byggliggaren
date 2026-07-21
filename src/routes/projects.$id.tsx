@@ -325,7 +325,7 @@ function ProjectLayout() {
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground text-right max-w-[17rem]">
-                  30-dagarsperioden räknas från startdatumet du angett.
+                  30-dagarsperioden räknas från startdatumet.
                 </p>
               )}
             </div>
