@@ -132,7 +132,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       };
       if (project.start_date) {
         const startMs = new Date(`${project.start_date}T00:00:00Z`).getTime();
-        const minTrialMs = Date.now() + 24 * 60 * 60 * 1000;
+        const minTrialMs = Date.now() + 48 * 60 * 60 * 1000;
         if (Number.isFinite(startMs) && startMs > minTrialMs) {
           subscriptionData.trial_end = Math.floor(startMs / 1000);
         }
