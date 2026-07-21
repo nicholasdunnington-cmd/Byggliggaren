@@ -164,6 +164,7 @@ function AdminPayments() {
             <table className="w-full text-sm">
               <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
+                  <th className="text-left px-4 py-2.5">Kvittonr</th>
                   <th className="text-left px-4 py-2.5">Datum</th>
                   <th className="text-left px-4 py-2.5">Projekt</th>
                   <th className="text-left px-4 py-2.5">Byggherre</th>
