@@ -164,6 +164,7 @@ function AdminPayments() {
             <table className="w-full text-sm">
               <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
+                  <th className="text-left px-4 py-2.5">Kvittonr</th>
                   <th className="text-left px-4 py-2.5">Datum</th>
                   <th className="text-left px-4 py-2.5">Projekt</th>
                   <th className="text-left px-4 py-2.5">Byggherre</th>
@@ -179,6 +180,7 @@ function AdminPayments() {
                   const pdfUrl = receipt.stripe_pdf_url ?? receipt.stripe_hosted_invoice_url ?? null;
                   return (
                     <tr key={receipt.id}>
+                      <td className="px-4 py-2.5 font-mono text-xs">{(receipt as any).receipt_number || "–"}</td>
                       <td className="px-4 py-2.5 text-muted-foreground">{new Date(receipt.created_at).toLocaleDateString("sv-SE")}</td>
                       <td className="px-4 py-2.5 font-medium">{receipt.project_name || "–"}</td>
                       <td className="px-4 py-2.5 text-muted-foreground">{receipt.byggherre || "–"}</td>

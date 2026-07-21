@@ -109,7 +109,8 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
       page.drawText(label, { x: margin, y: yy, size: 9, font, color: muted });
       page.drawText(value, { x: margin + 110, y: yy, size: 10, font: fontBold, color: text });
     };
-    drawLabelValue("Kvittonummer", String(receipt.id).slice(0, 8).toUpperCase(), y);
+    const receiptNumber = (receipt as any).receipt_number || String(receipt.id).slice(0, 8).toUpperCase();
+    drawLabelValue("Kvittonummer", receiptNumber, y);
     y -= 14;
     drawLabelValue("Datum", fmtDate(receipt.created_at), y);
     y -= 14;
@@ -196,6 +197,6 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
     let binary = "";
     for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
     const base64 = btoa(binary);
-    const filename = `kvitto-${String(receipt.id).slice(0, 8)}.pdf`;
+    const filename = `kvitto-${receiptNumber}.pdf`;
     return { base64, filename };
   });

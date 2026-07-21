@@ -114,7 +114,7 @@ function ReceiptsPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-medium">{r.project_name || "—"}</p>
-                    <p className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("sv-SE")}</p>
+                    <p className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("sv-SE")} · {r.receipt_number || "—"}</p>
                   </div>
                   <p className="font-mono text-sm">{fmt(r.amount, r.currency)}</p>
                 </div>
@@ -139,6 +139,7 @@ function ReceiptsPage() {
             <table className="w-full text-sm">
               <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
                 <tr>
+                  <th className="px-4 py-2.5">Kvittonr</th>
                   <th className="px-4 py-2.5">Datum</th>
                   <th className="px-4 py-2.5">Projekt</th>
                   <th className="px-4 py-2.5">Period</th>
@@ -149,6 +150,7 @@ function ReceiptsPage() {
               <tbody className="divide-y divide-border">
                 {receipts.map((r: any) => (
                   <tr key={r.id}>
+                    <td className="px-4 py-3 font-mono text-xs">{r.receipt_number || "—"}</td>
                     <td className="px-4 py-3 text-muted-foreground">{new Date(r.created_at).toLocaleDateString("sv-SE")}</td>
                     <td className="px-4 py-3 font-medium">{r.project_name || "—"}</td>
                     <td className="px-4 py-3 text-muted-foreground">
