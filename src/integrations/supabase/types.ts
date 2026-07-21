@@ -566,6 +566,7 @@ export type Database = {
           period_start: string | null
           project_id: string
           project_name: string
+          receipt_number: string | null
           stripe_hosted_invoice_url: string | null
           stripe_invoice_id: string | null
           stripe_pdf_url: string | null
@@ -580,6 +581,7 @@ export type Database = {
           period_start?: string | null
           project_id: string
           project_name?: string
+          receipt_number?: string | null
           stripe_hosted_invoice_url?: string | null
           stripe_invoice_id?: string | null
           stripe_pdf_url?: string | null
@@ -594,6 +596,7 @@ export type Database = {
           period_start?: string | null
           project_id?: string
           project_name?: string
+          receipt_number?: string | null
           stripe_hosted_invoice_url?: string | null
           stripe_invoice_id?: string | null
           stripe_pdf_url?: string | null
