@@ -139,6 +139,7 @@ function ReceiptsPage() {
             <table className="w-full text-sm">
               <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
                 <tr>
+                  <th className="px-4 py-2.5">Kvittonr</th>
                   <th className="px-4 py-2.5">Datum</th>
                   <th className="px-4 py-2.5">Projekt</th>
                   <th className="px-4 py-2.5">Period</th>
