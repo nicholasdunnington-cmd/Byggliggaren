@@ -50,7 +50,7 @@ function ReceiptDownloadButton({
       ) : (
         <Download className="h-3.5 w-3.5" />
       )}
-      PDF
+      Faktura
     </button>
   );
 }
@@ -143,7 +143,7 @@ function ReceiptsPage() {
                   <th className="px-4 py-2.5">Projekt</th>
                   <th className="px-4 py-2.5">Period</th>
                   <th className="px-4 py-2.5">Belopp</th>
-                  <th className="px-4 py-2.5 text-right">Kvitto</th>
+                  <th className="px-4 py-2.5 text-right">Faktura</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
