@@ -150,7 +150,7 @@ const CITIES_BY_REGION: Record<string, string[]> = {
   ],
 };
 
-const ALL_CITIES = Object.values(CITIES_BY_REGION).flat();
+const ALL_CITIES = Array.from(new Set(Object.values(CITIES_BY_REGION).flat()));
 
 // Neighboring regions to expand priority list when a region has few cities.
 const NEIGHBORS: Record<string, string[]> = {
