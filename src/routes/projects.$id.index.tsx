@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { fetchProject } from "@/lib/queries";
@@ -9,8 +10,10 @@ import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Pencil, Printer } from "lucide-react";
+import { Pencil, Printer, CalendarDays, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { createBillingPortalSession } from "@/utils/payments.functions";
+import { getStripeEnvironment } from "@/lib/stripe";
 
 export const Route = createFileRoute("/projects/$id/")({
   component: Dashboard,
