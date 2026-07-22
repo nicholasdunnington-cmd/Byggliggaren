@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { fetchProject } from "@/lib/queries";
@@ -9,8 +10,10 @@ import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Pencil, Printer } from "lucide-react";
+import { Pencil, Printer, CalendarDays, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { createBillingPortalSession } from "@/utils/payments.functions";
+import { getStripeEnvironment } from "@/lib/stripe";
 
 export const Route = createFileRoute("/projects/$id/")({
   component: Dashboard,
@@ -21,6 +24,27 @@ function Dashboard() {
   const qc = useQueryClient();
   const { data: project, isLoading } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   const [open, setOpen] = useState(false);
+  const [portalLoading, setPortalLoading] = useState(false);
+  const openPortal = useServerFn(createBillingPortalSession);
+
+  async function handleExtend() {
+    if (portalLoading) return;
+    setPortalLoading(true);
+    try {
+      const url = await openPortal({
+        data: {
+          projectId: id,
+          returnUrl: typeof window !== "undefined" ? window.location.href : "",
+          environment: getStripeEnvironment(),
+        },
+      });
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte öppna prenumerationsportalen");
+    } finally {
+      setPortalLoading(false);
+    }
+  }
 
   if (isLoading || !project) return <p className="text-sm text-muted-foreground">Laddar…</p>;
 
@@ -66,6 +90,23 @@ function Dashboard() {
         <Row label="Startdatum" value={project.start_date} />
         <Row label="Slutdatum" value={project.end_date} />
         {lastActiveDate && <Row label="Aktiv till och med" value={lastActiveDate} />}
+
+        {project.active && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-4 w-full justify-center"
+            onClick={handleExtend}
+            disabled={portalLoading}
+          >
+            {portalLoading ? (
+              <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+            ) : (
+              <CalendarDays className="h-4 w-4 mr-1.5" />
+            )}
+            Förläng aktivitet
+          </Button>
+        )}
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
