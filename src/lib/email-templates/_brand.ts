@@ -19,27 +19,27 @@ export const BRAND = {
 
 export const styles = {
   main: {
-    backgroundColor: BRAND.surface,
+    backgroundColor: BRAND.background,
     fontFamily:
       "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, Helvetica, Arial, sans-serif",
     margin: 0,
-    padding: "32px 0",
+    padding: "24px 0",
   } as const,
   container: {
     backgroundColor: BRAND.background,
-    border: `1px solid ${BRAND.border}`,
-    borderRadius: "14px",
+    border: "none",
+    borderRadius: "0",
     margin: "0 auto",
     maxWidth: "560px",
     overflow: "hidden",
   } as const,
   header: {
-    padding: "28px 32px 20px",
-    borderBottom: `1px solid ${BRAND.border}`,
+    padding: "8px 32px 16px",
+    borderBottom: "none",
     backgroundColor: BRAND.background,
   } as const,
   logo: {
-    height: "36px",
+    height: "40px",
     width: "auto",
     display: "block",
   } as const,
