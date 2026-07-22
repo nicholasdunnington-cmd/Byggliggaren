@@ -108,7 +108,7 @@ export const styles = {
   } as const,
   footer: {
     padding: "22px 32px 28px",
-    borderTop: `1px solid ${BRAND.border}`,
+    borderTop: "none",
     backgroundColor: BRAND.background,
   } as const,
   footerText: {
