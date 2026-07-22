@@ -24,6 +24,27 @@ function Dashboard() {
   const qc = useQueryClient();
   const { data: project, isLoading } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   const [open, setOpen] = useState(false);
+  const [portalLoading, setPortalLoading] = useState(false);
+  const openPortal = useServerFn(createBillingPortalSession);
+
+  async function handleExtend() {
+    if (portalLoading) return;
+    setPortalLoading(true);
+    try {
+      const url = await openPortal({
+        data: {
+          projectId: id,
+          returnUrl: typeof window !== "undefined" ? window.location.href : "",
+          environment: getStripeEnvironment(),
+        },
+      });
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte öppna prenumerationsportalen");
+    } finally {
+      setPortalLoading(false);
+    }
+  }
 
   if (isLoading || !project) return <p className="text-sm text-muted-foreground">Laddar…</p>;
 
