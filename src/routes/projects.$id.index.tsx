@@ -91,6 +91,23 @@ function Dashboard() {
         <Row label="Slutdatum" value={project.end_date} />
         {lastActiveDate && <Row label="Aktiv till och med" value={lastActiveDate} />}
 
+        {project.active && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-4 w-full justify-center"
+            onClick={handleExtend}
+            disabled={portalLoading}
+          >
+            {portalLoading ? (
+              <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+            ) : (
+              <CalendarDays className="h-4 w-4 mr-1.5" />
+            )}
+            Förläng aktivitet
+          </Button>
+        )}
+
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <button className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
