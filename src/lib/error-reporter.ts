@@ -23,6 +23,36 @@ function isIgnoredMessage(message: string) {
   return IGNORED_MESSAGE_PATTERNS.some((p) => m.includes(p));
 }
 
+// Stale-chunk detection: after a redeploy, old clients hold references to
+// hashed JS filenames that no longer exist. The dynamic import throws
+// "Failed to fetch dynamically imported module" / "Importing a module script
+// failed" / "error loading dynamically imported module". A one-shot hard
+// reload fetches the new index.html and its current chunk URLs.
+const STALE_CHUNK_PATTERNS = [
+  "failed to fetch dynamically imported module",
+  "importing a module script failed",
+  "error loading dynamically imported module",
+  "failed to import",
+];
+function isStaleChunkMessage(message: string) {
+  const m = message.toLowerCase();
+  return STALE_CHUNK_PATTERNS.some((p) => m.includes(p));
+}
+
+const RELOAD_FLAG = "bl_stale_chunk_reload_at";
+function reloadForStaleChunk() {
+  if (typeof window === "undefined") return;
+  try {
+    const last = Number(sessionStorage.getItem(RELOAD_FLAG) ?? "0");
+    // Only reload once per 30s to avoid loops if the new build is also broken.
+    if (Date.now() - last < 30_000) return;
+    sessionStorage.setItem(RELOAD_FLAG, String(Date.now()));
+  } catch {
+    /* private mode – best effort */
+  }
+  window.location.reload();
+}
+
 /**
  * A stale/invalid refresh token in localStorage cannot recover on its own —
  * every subsequent auth call re-throws the same error. Clear the local
@@ -64,6 +94,12 @@ export async function reportError(input: {
   try {
     const message = (input.message || "").trim();
     if (!message) return;
+    if (isStaleChunkMessage(message)) {
+      // Old client referencing a hashed chunk that no longer exists after
+      // redeploy. Reload once to pick up the new build; don't log noise.
+      reloadForStaleChunk();
+      return;
+    }
     if (isIgnoredMessage(message)) {
       // Self-heal: wipe the stale local session so this can't recur.
       if (/refresh token|auth session missing/i.test(message)) {
