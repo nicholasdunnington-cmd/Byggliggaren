@@ -12,6 +12,10 @@ const IGNORED_MESSAGE_PATTERNS = [
   "refresh token not found",
   "auth session missing",
   "already been used", // refresh token already used (race)
+  "[vite]", // Vite HMR / dev server informational logs
+  "[hmr]", // Vite HMR updates
+  "download the react devtools",
+  "react devtools",
 ];
 
 function isIgnoredMessage(message: string) {
