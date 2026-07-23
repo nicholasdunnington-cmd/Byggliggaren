@@ -94,6 +94,12 @@ export async function reportError(input: {
   try {
     const message = (input.message || "").trim();
     if (!message) return;
+    if (isStaleChunkMessage(message)) {
+      // Old client referencing a hashed chunk that no longer exists after
+      // redeploy. Reload once to pick up the new build; don't log noise.
+      reloadForStaleChunk();
+      return;
+    }
     if (isIgnoredMessage(message)) {
       // Self-heal: wipe the stale local session so this can't recur.
       if (/refresh token|auth session missing/i.test(message)) {
