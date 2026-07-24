@@ -4,6 +4,10 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import heroImage from "@/assets/personalliggare-utan-krangel.png.asset.json";
+
+const HERO_IMAGE_URL = `https://byggliggaren.com${heroImage.url}`;
+
 
 export const Route = createFileRoute("/personalliggare")({
   head: () => ({
