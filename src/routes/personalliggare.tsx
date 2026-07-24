@@ -4,6 +4,10 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import heroImage from "@/assets/personalliggare-utan-krangel.png.asset.json";
+
+const HERO_IMAGE_URL = `https://byggliggaren.com${heroImage.url}`;
+
 
 export const Route = createFileRoute("/personalliggare")({
   head: () => ({
@@ -22,9 +26,33 @@ export const Route = createFileRoute("/personalliggare")({
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare" },
       { property: "og:type", content: "article" },
+      { property: "og:image", content: HERO_IMAGE_URL },
+      { property: "og:image:alt", content: "Personalliggare utan krångel – Byggliggaren app och webb för QR-incheckning på byggarbetsplats" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: HERO_IMAGE_URL },
     ],
+
     links: [{ rel: "canonical", href: "https://byggliggaren.com/personalliggare" }],
     scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ImageObject",
+          contentUrl: HERO_IMAGE_URL,
+          url: HERO_IMAGE_URL,
+          name: "Personalliggare utan krångel – Byggliggaren",
+          caption:
+            "Digital personalliggare för byggbranschen – QR-incheckning i mobil och webbläsare, uppfyller Skatteverkets krav.",
+          description:
+            "Byggarbetare med Byggliggaren-appen: personalliggare med QR-kod för incheckning på byggarbetsplats.",
+          creditText: "Byggliggaren",
+          creator: { "@type": "Organization", name: "Byggliggaren" },
+          copyrightNotice: "© Byggliggaren",
+          license: "https://byggliggaren.com/terms",
+          acquireLicensePage: "https://byggliggaren.com/om-oss",
+        }),
+      },
       {
         type: "application/ld+json",
         children: JSON.stringify({
@@ -59,6 +87,7 @@ export const Route = createFileRoute("/personalliggare")({
         }),
       },
     ],
+
   }),
   component: PersonalliggarePage,
 });
@@ -80,6 +109,22 @@ function PersonalliggarePage() {
             Byggliggaren är en digital personalliggare som uppfyller Skatteverkets krav på elektronisk
             personalliggare. Ingen app, ingen installation — arbetarna checkar in via QR-kod direkt i mobilen.
           </p>
+
+          <figure className="mt-8 rounded-lg overflow-hidden border border-border bg-card">
+            <img
+              src={heroImage.url}
+              alt="Personalliggare utan krångel – byggarbetare använder Byggliggaren-appen för QR-incheckning på byggarbetsplats"
+              title="Personalliggare för bygg – QR-incheckning i mobil och webbläsare"
+              width={1704}
+              height={958}
+              loading="eager"
+              className="w-full h-auto"
+            />
+            <figcaption className="px-4 py-2 text-xs text-muted-foreground">
+              Personalliggare utan krångel – Byggliggaren fungerar i både app och webbläsare och uppfyller Skatteverkets krav.
+            </figcaption>
+          </figure>
+
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <CtaPill to="/login">Starta ett projekt</CtaPill>
