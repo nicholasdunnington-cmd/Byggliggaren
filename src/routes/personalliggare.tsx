@@ -110,6 +110,22 @@ function PersonalliggarePage() {
             personalliggare. Ingen app, ingen installation — arbetarna checkar in via QR-kod direkt i mobilen.
           </p>
 
+          <figure className="mt-8 rounded-lg overflow-hidden border border-border bg-card">
+            <img
+              src={heroImage.url}
+              alt="Personalliggare utan krångel – byggarbetare använder Byggliggaren-appen för QR-incheckning på byggarbetsplats"
+              title="Personalliggare för bygg – QR-incheckning i mobil och webbläsare"
+              width={1704}
+              height={958}
+              loading="eager"
+              className="w-full h-auto"
+            />
+            <figcaption className="px-4 py-2 text-xs text-muted-foreground">
+              Personalliggare utan krångel – Byggliggaren fungerar i både app och webbläsare och uppfyller Skatteverkets krav.
+            </figcaption>
+          </figure>
+
+
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <CtaPill to="/login">Starta ett projekt</CtaPill>
             <Link to="/krav" className="text-sm font-medium text-primary hover:underline">
