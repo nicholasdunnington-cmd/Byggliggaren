@@ -10,17 +10,26 @@ import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
 import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json";
+import heroPersonalliggareUtanKrangelAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
 
 
 const heroAppWebblasare = heroAppWebblasareAsset.url;
-const HERO_IMAGES: { src: string; alt: string }[] = [
+const heroPersonalliggareUtanKrangel = heroPersonalliggareUtanKrangelAsset.url;
+const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
   {
     src: heroQrCheckin,
     alt: "Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren",
+    title: "Personalliggare för bygg – QR-incheckning på byggarbetsplats",
   },
   {
     src: heroAppWebblasare,
     alt: "Byggliggaren – enkel personalliggare i app eller webbläsare, visad på två mobiler bredvid hantverkare",
+    title: "Digital personalliggare i app och webbläsare",
+  },
+  {
+    src: heroPersonalliggareUtanKrangel,
+    alt: "Personalliggare utan krångel – byggarbetare visar Byggliggaren-appen med QR-incheckning på byggarbetsplats",
+    title: "Personalliggare utan krångel – Byggliggaren app och webb",
   },
 ];
 
