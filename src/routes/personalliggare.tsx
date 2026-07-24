@@ -38,6 +38,25 @@ export const Route = createFileRoute("/personalliggare")({
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
+          "@type": "ImageObject",
+          contentUrl: HERO_IMAGE_URL,
+          url: HERO_IMAGE_URL,
+          name: "Personalliggare utan krångel – Byggliggaren",
+          caption:
+            "Digital personalliggare för byggbranschen – QR-incheckning i mobil och webbläsare, uppfyller Skatteverkets krav.",
+          description:
+            "Byggarbetare med Byggliggaren-appen: personalliggare med QR-kod för incheckning på byggarbetsplats.",
+          creditText: "Byggliggaren",
+          creator: { "@type": "Organization", name: "Byggliggaren" },
+          copyrightNotice: "© Byggliggaren",
+          license: "https://byggliggaren.com/terms",
+          acquireLicensePage: "https://byggliggaren.com/om-oss",
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
           "@type": "FAQPage",
           mainEntity: [
             {
@@ -68,6 +87,7 @@ export const Route = createFileRoute("/personalliggare")({
         }),
       },
     ],
+
   }),
   component: PersonalliggarePage,
 });
