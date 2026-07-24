@@ -272,6 +272,7 @@ function HeroRotator() {
           key={img.src}
           src={img.src}
           alt={img.alt}
+          title={img.title}
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0"}`}
           loading={i === 0 ? "eager" : "lazy"}
           fetchPriority={i === 0 ? "high" : "auto"}
