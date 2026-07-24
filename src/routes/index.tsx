@@ -132,6 +132,28 @@ export const Route = createFileRoute("/")({
           ],
         }),
       },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ImageObject",
+          contentUrl: `https://byggliggaren.com${heroPersonalliggareUtanKrangel}`,
+          url: `https://byggliggaren.com${heroPersonalliggareUtanKrangel}`,
+          name: "Personalliggare utan krångel – Byggliggaren",
+          caption:
+            "Personalliggare för bygg – byggarbetare visar Byggliggaren-appen med QR-incheckning på byggarbetsplats. Digital personalliggare i app och webbläsare som uppfyller Skatteverkets krav.",
+          description:
+            "Personalliggare utan krångel – Byggliggaren är en digital personalliggare för byggbranschen. QR-incheckning i mobilen, fungerar i app och webbläsare, uppfyller Skatteverkets krav på elektronisk personalliggare.",
+          keywords:
+            "personalliggare, elektronisk personalliggare, digital personalliggare, personalliggare bygg, personalliggare app, Byggliggaren",
+          representativeOfPage: true,
+          creditText: "Byggliggaren",
+          creator: { "@type": "Organization", name: "Byggliggaren" },
+          copyrightNotice: "© Byggliggaren",
+          license: "https://byggliggaren.com/terms",
+          acquireLicensePage: "https://byggliggaren.com/om-oss",
+        }),
+      },
     ],
   }),
   component: Landing,
