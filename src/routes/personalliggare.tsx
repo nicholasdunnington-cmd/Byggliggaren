@@ -26,7 +26,12 @@ export const Route = createFileRoute("/personalliggare")({
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare" },
       { property: "og:type", content: "article" },
+      { property: "og:image", content: HERO_IMAGE_URL },
+      { property: "og:image:alt", content: "Personalliggare utan krångel – Byggliggaren app och webb för QR-incheckning på byggarbetsplats" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: HERO_IMAGE_URL },
     ],
+
     links: [{ rel: "canonical", href: "https://byggliggaren.com/personalliggare" }],
     scripts: [
       {
