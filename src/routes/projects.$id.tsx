@@ -103,6 +103,14 @@ function ProjectLayout() {
     return () => clearInterval(interval);
   }, [search.checkout, id, qc]);
 
+  // Auto-open checkout when navigated with ?activate=1
+  useEffect(() => {
+    if (search.activate === "1" && project && !project.active) {
+      setCheckoutOpen(true);
+      navigate({ to: "/projects/$id", params: { id }, search: {}, replace: true });
+    }
+  }, [search.activate, project, id, navigate]);
+
   async function openPortal() {
     if (portalLoading) return;
     setPortalLoading(true);
