@@ -210,8 +210,8 @@ function Landing() {
       <MarketingHeader />
 
       <main className="md:flex-1 flex items-start md:items-center md:overflow-hidden">
-        <div className="mx-auto max-w-6xl w-full px-4 pt-2 pb-1 md:py-1 grid md:grid-cols-2 gap-6 md:gap-10 md:items-center">
-          <div>
+        <div className="mx-auto max-w-6xl w-full px-4 pt-2 pb-1 md:py-1 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 md:items-center">
+          <div className="min-w-0">
             <div className="relative mb-2 w-full aspect-[16/9] rounded-lg border border-border overflow-hidden bg-muted">
               <HeroRotator />
               <div className="absolute bottom-2 right-2 flex flex-col items-end gap-1 bg-background/90 backdrop-blur-sm border border-border rounded-lg px-3 py-2 shadow-lg z-10">
