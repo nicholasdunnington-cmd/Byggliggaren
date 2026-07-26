@@ -4,12 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
+import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { fetchProjects } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
-import { Plus, MapPin, ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
+import { Plus, MapPin, ArrowRight, CheckCircle2, AlertCircle, Zap } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/projekt")({
@@ -75,7 +76,7 @@ function ProjectsList() {
         <h1 className="text-2xl font-semibold">Projekt</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button><Plus className="h-4 w-4 mr-1.5" />Nytt projekt</Button>
+            <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">Nytt projekt</CtaPill>
           </DialogTrigger>
           <DialogContent className="max-w-lg">
             <DialogHeader><DialogTitle>Nytt projekt</DialogTitle></DialogHeader>
@@ -150,8 +151,8 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
   return (
     <ul className="divide-y divide-border border border-border rounded-md bg-card">
       {projects.map((p) => (
-        <li key={p.id}>
-          <Link to="/projects/$id" params={{ id: p.id }} className="flex items-center justify-between px-4 py-3.5 hover:bg-surface transition-colors">
+        <li key={p.id} className="flex items-stretch">
+          <Link to="/projects/$id" params={{ id: p.id }} className="flex-1 min-w-0 flex items-center justify-between px-4 py-3.5 hover:bg-surface transition-colors">
             <div className="min-w-0">
               <div className="font-medium flex items-center gap-2">
                 {p.name}
@@ -171,8 +172,22 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
                 </div>
               )}
             </div>
-            <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
+            {status === "active" && <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />}
           </Link>
+          {status === "inactive" && (
+            <div className="flex items-center pr-3 pl-1 shrink-0">
+              <CtaPill
+                to="/projects/$id"
+                params={{ id: p.id }}
+                search={{ activate: "1" }}
+                size="sm"
+                className="activate-pulse"
+                leftIcon={<Zap className="h-3.5 w-3.5" />}
+              >
+                Aktivera
+              </CtaPill>
+            </div>
+          )}
         </li>
       ))}
     </ul>

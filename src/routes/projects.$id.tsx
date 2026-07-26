@@ -24,11 +24,12 @@ import { getStripeEnvironment } from "@/lib/stripe";
 import { logProjectVisit } from "@/lib/project-logins.functions";
 
 
-type Search = { checkout?: string };
+type Search = { checkout?: string; activate?: string };
 
 export const Route = createFileRoute("/projects/$id")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     checkout: typeof s.checkout === "string" ? s.checkout : undefined,
+    activate: typeof s.activate === "string" ? s.activate : undefined,
   }),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();
@@ -101,6 +102,14 @@ function ProjectLayout() {
     }, 1500);
     return () => clearInterval(interval);
   }, [search.checkout, id, qc]);
+
+  // Auto-open checkout when navigated with ?activate=1
+  useEffect(() => {
+    if (search.activate === "1" && project && !project.active) {
+      setCheckoutOpen(true);
+      navigate({ to: "/projects/$id", params: { id }, search: {}, replace: true });
+    }
+  }, [search.activate, project, id, navigate]);
 
   async function openPortal() {
     if (portalLoading) return;
