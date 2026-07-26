@@ -76,7 +76,7 @@ function ProjectsList() {
         <h1 className="text-2xl font-semibold">Projekt</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button><Plus className="h-4 w-4 mr-1.5" />Nytt projekt</Button>
+            <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">Nytt projekt</CtaPill>
           </DialogTrigger>
           <DialogContent className="max-w-lg">
             <DialogHeader><DialogTitle>Nytt projekt</DialogTitle></DialogHeader>
