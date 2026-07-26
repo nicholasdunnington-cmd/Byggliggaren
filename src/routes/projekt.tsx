@@ -36,6 +36,8 @@ function ProjectsList() {
   const navigate = useNavigate();
 
   const MAX_PROJECTS = 10;
+  const activeProjects = projects?.filter((p) => p.active) ?? [];
+  const inactiveProjects = projects?.filter((p) => !p.active) ?? [];
 
   async function onCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
