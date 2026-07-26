@@ -146,7 +146,7 @@ function ProjectsList() {
   );
 }
 
-function ProjectList({ projects, status }: { projects: NonNullable<typeof projects>; status: "active" | "inactive" }) {
+function ProjectList({ projects, status }: { projects: Database["public"]["Tables"]["projects"]["Row"][]; status: "active" | "inactive" }) {
   return (
     <ul className="divide-y divide-border border border-border rounded-md bg-card">
       {projects.map((p) => (
