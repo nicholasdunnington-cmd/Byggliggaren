@@ -151,8 +151,8 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
   return (
     <ul className="divide-y divide-border border border-border rounded-md bg-card">
       {projects.map((p) => (
-        <li key={p.id}>
-          <Link to="/projects/$id" params={{ id: p.id }} className="flex items-center justify-between px-4 py-3.5 hover:bg-surface transition-colors">
+        <li key={p.id} className="flex items-stretch">
+          <Link to="/projects/$id" params={{ id: p.id }} className="flex-1 min-w-0 flex items-center justify-between px-4 py-3.5 hover:bg-surface transition-colors">
             <div className="min-w-0">
               <div className="font-medium flex items-center gap-2">
                 {p.name}
@@ -172,8 +172,22 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
                 </div>
               )}
             </div>
-            <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
+            {status === "active" && <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />}
           </Link>
+          {status === "inactive" && (
+            <div className="flex items-center pr-3 pl-1 shrink-0">
+              <CtaPill
+                to="/projects/$id"
+                params={{ id: p.id }}
+                search={{ activate: "1" }}
+                size="sm"
+                className="activate-pulse"
+                leftIcon={<Zap className="h-3.5 w-3.5" />}
+              >
+                Aktivera
+              </CtaPill>
+            </div>
+          )}
         </li>
       ))}
     </ul>
