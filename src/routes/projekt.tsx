@@ -145,6 +145,39 @@ function ProjectsList() {
   );
 }
 
+function ProjectList({ projects, status }: { projects: NonNullable<typeof projects>; status: "active" | "inactive" }) {
+  return (
+    <ul className="divide-y divide-border border border-border rounded-md bg-card">
+      {projects.map((p) => (
+        <li key={p.id}>
+          <Link to="/projects/$id" params={{ id: p.id }} className="flex items-center justify-between px-4 py-3.5 hover:bg-surface transition-colors">
+            <div className="min-w-0">
+              <div className="font-medium flex items-center gap-2">
+                {p.name}
+                {status === "active" ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success">
+                    <CheckCircle2 className="h-3 w-3" /> Aktiv
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                    <AlertCircle className="h-3 w-3" /> Inaktiv
+                  </span>
+                )}
+              </div>
+              {p.address && (
+                <div className="text-sm text-muted-foreground flex items-center gap-1 mt-0.5">
+                  <MapPin className="h-3.5 w-3.5" />{p.address}
+                </div>
+              )}
+            </div>
+            <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Field({ name, label, type = "text", required }: { name: string; label: string; type?: string; required?: boolean }) {
   return (
     <div className="space-y-1.5">
