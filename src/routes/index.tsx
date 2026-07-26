@@ -223,6 +223,9 @@ function Landing() {
             <h1 className="text-[1.6rem] md:text-5xl font-bold tracking-tight leading-[1.1]">
               <span className="inline-block bg-primary text-primary-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Digital Personalliggare</span> för bygg
             </h1>
+            <p className="mt-2 md:mt-3 text-base md:text-lg font-semibold text-foreground">
+              249 kr/mån per projekt <span className="text-muted-foreground font-normal">· ingen bindningstid · webb och app ingår</span>
+            </p>
 
             <ul className="mt-3 md:mt-5 space-y-2 text-base md:text-lg text-muted-foreground leading-snug">
               <li className="flex items-start gap-2">
