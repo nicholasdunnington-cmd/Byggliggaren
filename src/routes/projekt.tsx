@@ -126,34 +126,20 @@ function ProjectsList() {
           <p className="text-sm text-muted-foreground mt-1">Skapa ditt första projekt för att börja.</p>
         </div>
       ) : (
-        <ul className="divide-y divide-border border border-border rounded-md bg-card">
-          {projects.map((p) => (
-            <li key={p.id}>
-              <Link to="/projects/$id" params={{ id: p.id }} className="flex items-center justify-between px-4 py-3.5 hover:bg-surface transition-colors">
-                <div className="min-w-0">
-                  <div className="font-medium flex items-center gap-2">
-                    {p.name}
-                    {p.active ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success">
-                        <CheckCircle2 className="h-3 w-3" /> Aktiv
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                        <AlertCircle className="h-3 w-3" /> Inaktiv
-                      </span>
-                    )}
-                  </div>
-                  {p.address && (
-                    <div className="text-sm text-muted-foreground flex items-center gap-1 mt-0.5">
-                      <MapPin className="h-3.5 w-3.5" />{p.address}
-                    </div>
-                  )}
-                </div>
-                <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="space-y-6">
+          {activeProjects.length > 0 && (
+            <section>
+              <h2 className="text-sm font-semibold text-foreground mb-2">Aktiva projekt</h2>
+              <ProjectList projects={activeProjects} status="active" />
+            </section>
+          )}
+          {inactiveProjects.length > 0 && (
+            <section>
+              <h2 className="text-sm font-semibold text-muted-foreground mb-2">Inaktiva projekt</h2>
+              <ProjectList projects={inactiveProjects} status="inactive" />
+            </section>
+          )}
+        </div>
       )}
     </AppShell>
   );
