@@ -26,7 +26,7 @@ export function MarketingHeader({
           <img src={logo} alt="Byggliggaren" className="h-7 sm:h-8 w-auto" />
         </Link>
         <nav className="flex items-center gap-3 sm:gap-4 text-sm whitespace-nowrap">
-          <Link to="/funktion" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+          <Link to="/funktion" className="hidden sm:inline text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
             Funktion
           </Link>
           {!minimal && !isStandalone && (
