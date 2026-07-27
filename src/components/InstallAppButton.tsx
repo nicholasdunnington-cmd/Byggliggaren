@@ -90,6 +90,7 @@ export function InstallAppButton({
     "group inline-flex items-center rounded-full font-semibold transition-colors whitespace-nowrap";
   const variants: Record<Variant, string> = {
     primary: `bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm ${s.pad} ${s.text} ${s.gap}`,
+    outline: `bg-transparent text-foreground border-2 border-border hover:bg-muted hover:border-muted-foreground/30 ${s.pad} ${s.text} ${s.gap}`,
     ghost:
       "border border-border bg-card text-foreground hover:bg-accent px-4 py-2 text-sm gap-2",
     inline:
