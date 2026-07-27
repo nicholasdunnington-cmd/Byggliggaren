@@ -26,7 +26,7 @@ function isAndroid() {
   return /android/i.test(navigator.userAgent);
 }
 
-type Variant = "primary" | "ghost" | "inline";
+type Variant = "primary" | "outline" | "ghost" | "inline";
 type Size = "sm" | "default";
 
 const sizes: Record<Size, { pad: string; text: string; circle: string; icon: string; gap: string }> = {
