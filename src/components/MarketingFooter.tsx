@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
+import { StickyMobileCta } from "@/components/StickyMobileCta";
 
 export function MarketingFooter() {
   return (
-    <footer className="border-t border-border py-4 text-center text-xs text-muted-foreground bg-background">
+    <>
+    <footer className="border-t border-border py-4 pb-24 md:pb-4 text-center text-xs text-muted-foreground bg-background">
       <a
         href="mailto:info@byggliggaren.com"
         className="block text-[11px] text-muted-foreground/60 hover:text-foreground hover:underline mb-1"
@@ -31,5 +33,7 @@ export function MarketingFooter() {
         </Link>
       </div>
     </footer>
+    <StickyMobileCta />
+    </>
   );
 }
