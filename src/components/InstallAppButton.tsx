@@ -97,10 +97,15 @@ export function InstallAppButton({
       "text-primary hover:underline px-1 py-0.5 text-sm gap-2",
   };
 
+  const circleCls =
+    variant === "outline"
+      ? "bg-muted text-foreground group-hover:bg-muted-foreground/20"
+      : "bg-primary-foreground/15 group-hover:bg-primary-foreground/25";
+
   return (
     <>
       <button type="button" onClick={onClick} className={`${base} ${variants[variant]} ${className}`}>
-        <span className={`inline-flex items-center justify-center rounded-full bg-primary-foreground/15 group-hover:bg-primary-foreground/25 ${s.circle}`}>
+        <span className={`inline-flex items-center justify-center rounded-full ${circleCls} ${s.circle}`}>
           <Smartphone className={s.icon} />
         </span>
         {label}
