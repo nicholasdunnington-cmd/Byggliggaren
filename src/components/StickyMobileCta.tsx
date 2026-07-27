@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "@tanstack/react-router";
 import { CtaPill } from "@/components/CtaPill";
 
 function isStandalone() {
@@ -11,12 +12,15 @@ function isStandalone() {
 
 export function StickyMobileCta() {
   const [standalone, setStandalone] = useState(false);
+  const location = useLocation();
 
   useEffect(() => {
     setStandalone(isStandalone());
   }, []);
 
-  if (standalone) return null;
+  const pathname = location.pathname;
+  if (standalone || pathname === "/login") return null;
+
 
   return (
     <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background/95 backdrop-blur px-4 py-3 flex items-center justify-between gap-3 shadow-[0_-4px_12px_-4px_rgba(0,0,0,0.08)]">
