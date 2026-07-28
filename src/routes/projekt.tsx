@@ -12,6 +12,7 @@ import { fetchProjects } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Plus, MapPin, ArrowRight, CheckCircle2, AlertCircle, Zap } from "lucide-react";
 import { toast } from "sonner";
+import { sendTransactionalEmail } from "@/lib/email/send";
 
 export const Route = createFileRoute("/projekt")({
   head: () => ({
