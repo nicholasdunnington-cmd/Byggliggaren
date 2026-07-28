@@ -64,6 +64,20 @@ function ProjectsList() {
     if (!payload.name) return toast.error("Projektnamn krävs");
     const { data, error } = await supabase.from("projects").insert(payload).select().single();
     if (error) return toast.error(error.message);
+    // Fire-and-forget admin notification
+    void sendTransactionalEmail({
+      templateName: "admin-notification",
+      idempotencyKey: `admin-project-created-${data.id}`,
+      templateData: {
+        event: "project_created",
+        userEmail: user.email,
+        userName: user.user_metadata?.full_name || user.user_metadata?.name || "",
+        projectName: payload.name,
+        projectAddress: payload.address,
+        projectCity: payload.city,
+        createdAt: new Date().toISOString(),
+      },
+    });
     setOpen(false);
     await refetch();
     navigate({ to: "/projects/$id", params: { id: data.id } });
