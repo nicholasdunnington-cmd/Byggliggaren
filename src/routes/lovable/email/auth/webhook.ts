@@ -209,6 +209,51 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           run_id,
         })
 
+        // On signup, also notify the admin (Nicholas). Fire-and-forget; do not fail the auth flow.
+        if (emailType === 'signup') {
+          try {
+            const { template: adminTpl } = await import('@/lib/email-templates/admin-notification')
+            const adminData = {
+              event: 'signup' as const,
+              userEmail: payload.data.email,
+              createdAt: new Date().toISOString(),
+            }
+            const adminElement = React.createElement(adminTpl.component, adminData)
+            const adminHtml = await render(adminElement)
+            const adminText = await render(adminElement, { plainText: true })
+            const adminMessageId = crypto.randomUUID()
+            const adminSubject =
+              typeof adminTpl.subject === 'function' ? adminTpl.subject(adminData) : adminTpl.subject
+            await supabase.from('email_send_log').insert({
+              message_id: adminMessageId,
+              template_name: 'admin-notification',
+              recipient_email: adminTpl.to!,
+              status: 'pending',
+            })
+            const { error: adminEnqErr } = await supabase.rpc('enqueue_email', {
+              queue_name: 'transactional_emails',
+              payload: {
+                message_id: adminMessageId,
+                to: adminTpl.to,
+                from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+                sender_domain: SENDER_DOMAIN,
+                subject: adminSubject,
+                html: adminHtml,
+                text: adminText,
+                purpose: 'transactional',
+                label: 'admin-notification',
+                idempotency_key: `admin-signup-${payload.data.email}`,
+                queued_at: new Date().toISOString(),
+              },
+            })
+            if (adminEnqErr) {
+              console.error('Failed to enqueue admin signup notification', { error: adminEnqErr })
+            }
+          } catch (err) {
+            console.error('Admin signup notification failed', { err })
+          }
+        }
+
         return Response.json({ success: true, queued: true })
       },
     },
