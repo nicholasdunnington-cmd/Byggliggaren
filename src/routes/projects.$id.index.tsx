@@ -72,7 +72,7 @@ function Dashboard() {
     qc.invalidateQueries({ queryKey: ["project", id] });
   }
 
-  const lastActiveDate = project.cancel_at_period_end && project.current_period_end
+  const activeUntilDate = project.current_period_end
     ? new Date(project.current_period_end).toLocaleDateString("sv-SE")
     : null;
 
@@ -89,23 +89,29 @@ function Dashboard() {
         <Row label="SKV ID" value={project.skv_id} />
         <Row label="Startdatum" value={project.start_date} />
         <Row label="Slutdatum" value={project.end_date} />
-        {lastActiveDate && <Row label="Aktiv till och med" value={lastActiveDate} />}
 
         {project.active && (
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-4 w-full justify-center"
-            onClick={handleExtend}
-            disabled={portalLoading}
-          >
-            {portalLoading ? (
-              <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
-            ) : (
-              <CalendarDays className="h-4 w-4 mr-1.5" />
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              className="mt-4 w-full justify-center"
+              onClick={handleExtend}
+              disabled={portalLoading}
+            >
+              {portalLoading ? (
+                <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+              ) : (
+                <CalendarDays className="h-4 w-4 mr-1.5" />
+              )}
+              Hantera prenumeration
+            </Button>
+            {activeUntilDate && (
+              <p className="text-xs text-muted-foreground text-center mt-2">
+                Aktiv till och med {activeUntilDate}
+              </p>
             )}
-            Förläng aktivitet
-          </Button>
+          </>
         )}
 
         <Dialog open={open} onOpenChange={setOpen}>
