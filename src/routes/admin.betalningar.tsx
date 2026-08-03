@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { ExternalLink, FileText, Loader2 } from "lucide-react";
+import { FileText, Loader2 } from "lucide-react";
 import { adminListReceipts, adminListSubscriptions } from "@/lib/admin.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { getReceiptPdf } from "@/utils/receipt-pdf.functions";
