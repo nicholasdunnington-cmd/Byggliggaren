@@ -181,7 +181,10 @@ export const createBillingPortalSession = createServerFn({ method: "POST" })
       .eq("id", data.projectId)
       .maybeSingle();
     if (error || !project?.stripe_customer_id) {
-      throw new Error("No subscription found for this project");
+      throw new Error(
+        "Det finns ingen löpande prenumeration kopplad till projektet. Aktivera projektet på nytt för att skapa en prenumeration.",
+      );
+
     }
 
     const stripe = createStripeClient(data.environment);
