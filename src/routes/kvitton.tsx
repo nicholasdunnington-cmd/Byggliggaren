@@ -143,7 +143,7 @@ function ReceiptsPage() {
                   <th className="px-4 py-2.5">Datum</th>
                   <th className="px-4 py-2.5">Projekt</th>
                   <th className="px-4 py-2.5">Period</th>
-                  <th className="px-4 py-2.5">Belopp</th>
+                  <th className="px-4 py-2.5">Belopp (inkl. moms)</th>
                   <th className="px-4 py-2.5 text-right">Faktura</th>
                 </tr>
               </thead>
