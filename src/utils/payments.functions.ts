@@ -129,13 +129,14 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       // through start_date, subsequent renewals are 30 days from the anchor.
       const subscriptionData: Record<string, unknown> = {
         metadata: { projectId: data.projectId, userId },
-        proration_behavior: "none",
       };
       if (project.start_date) {
         const startMs = new Date(`${project.start_date}T00:00:00Z`).getTime();
         // Stripe requires billing_cycle_anchor to be in the future.
         if (Number.isFinite(startMs) && startMs > Date.now() + 60 * 1000) {
           subscriptionData.billing_cycle_anchor = Math.floor(startMs / 1000);
+          // proration_behavior is only accepted together with an anchor.
+          subscriptionData.proration_behavior = "none";
         }
       }
 
