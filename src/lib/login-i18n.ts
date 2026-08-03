@@ -61,11 +61,11 @@ const en: LoginDict = {
 
 const sv: LoginDict = {
   title: "Logga in eller skapa konto",
-  subtitle: "Saknar du konto? Använd samma knappar nedan – du registreras automatiskt.",
+  subtitle: "Saknar du konto? Använd samma knappar nedan – du registreras automatiskt. 249 kr/månad per projekt (exkl. moms).",
   bullets: [
     "Möter Skatteverkets krav",
     "Inget ID06 behövs",
-    "249 kr/månad per projekt",
+    "249 kr/månad per projekt (exkl. moms)",
     "Säg upp när du vill",
   ],
   counterLabel: "pågående projekt på Byggliggaren",

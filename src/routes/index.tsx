@@ -224,7 +224,7 @@ function Landing() {
               <span className="inline-block bg-primary text-primary-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Digital Personalliggare</span> för bygg
             </h1>
             <p className="mt-2 md:mt-3 text-base md:text-lg font-semibold text-foreground">
-              249 kr/mån per projekt <span className="text-muted-foreground font-normal">· ingen bindningstid · webb och app ingår</span>
+              249 kr/mån per projekt <span className="text-muted-foreground font-normal">· exkl. moms · ingen bindningstid · webb och app ingår</span>
             </p>
 
             <ul className="mt-3 md:mt-5 space-y-2 text-base md:text-lg text-muted-foreground leading-snug">
@@ -238,7 +238,7 @@ function Landing() {
               </li>
               <li className="flex items-start gap-2">
                 <Check className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                <span>Endast 249 kr/månad per projekt – obegränsat antal personer och företag.</span>
+                <span>Endast 249 kr/månad per projekt – exkl. moms, obegränsat antal personer och företag.</span>
               </li>
             </ul>
 
@@ -252,7 +252,7 @@ function Landing() {
             </div>
 
             <div className="mt-6 md:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
-              <CtaPill to="/login" variant="outline" size="sm">Skapa projekt – 249 kr/mån</CtaPill>
+              <CtaPill to="/login" variant="outline" size="sm">Skapa projekt – 249 kr/mån exkl. moms</CtaPill>
               <InstallAppButton variant="outline" size="sm" label="Installera app" />
             </div>
           </div>
@@ -266,7 +266,7 @@ function Landing() {
               <Feature icon={<Zap className="h-5 w-5" />} title="Igång på fem minuter">
                 Skapa projektet, lägg till företag och personer, skriv ut QR-koden. Klart.
               </Feature>
-              <Feature icon={<Wallet className="h-5 w-5" />} title="249 kr per projekt och månad">
+              <Feature icon={<Wallet className="h-5 w-5" />} title="249 kr per projekt och månad (exkl. moms)">
                 Endast aktiva projekt kostar. Du betalar bara för det som faktiskt pågår.
               </Feature>
             </ul>
