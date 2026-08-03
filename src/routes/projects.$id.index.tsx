@@ -92,20 +92,27 @@ function Dashboard() {
 
         {project.active && (
           <>
-            <Button
-              variant="outline"
-              size="sm"
-              className="mt-4 w-full justify-center"
-              onClick={handleExtend}
-              disabled={portalLoading}
-            >
-              {portalLoading ? (
-                <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
-              ) : (
-                <CalendarDays className="h-4 w-4 mr-1.5" />
-              )}
-              Hantera prenumeration
-            </Button>
+            {project.stripe_customer_id ? (
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-4 w-full justify-center"
+                onClick={handleExtend}
+                disabled={portalLoading}
+              >
+                {portalLoading ? (
+                  <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                ) : (
+                  <CalendarDays className="h-4 w-4 mr-1.5" />
+                )}
+                Hantera prenumeration
+              </Button>
+            ) : (
+              <p className="mt-4 rounded-md border border-border bg-muted/40 p-3 text-xs text-muted-foreground text-center">
+                Projektet är aktiverat utan löpande prenumeration – ingen betalning dras automatiskt.
+                Du kan aktivera på nytt när perioden löper ut.
+              </p>
+            )}
             {activeUntilDate && (
               <p className="text-xs text-muted-foreground text-center mt-2">
                 Aktiv till och med {activeUntilDate}
@@ -113,6 +120,7 @@ function Dashboard() {
             )}
           </>
         )}
+
 
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
