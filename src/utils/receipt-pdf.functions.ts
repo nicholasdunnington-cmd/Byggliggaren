@@ -46,10 +46,14 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
       .eq("id", receipt.project_id)
       .maybeSingle();
 
-    // Stored amount is NET (exkl. moms). Add 25% VAT for total.
-    const netOren = Number(receipt.amount) || 0;
-    const vatOren = Math.round(netOren * VAT_RATE);
-    const totalOren = netOren + vatOren;
+    // Stored amount is the Stripe-charged amount, which now INCLUDES 25% moms.
+    // Legacy receipts (charged before VAT was added) stored the net amount, so
+    // gross them up to keep the breakdown correct.
+    const storedOren = Number(receipt.amount) || 0;
+    const grossOren = storedOren >= 31125 ? storedOren : Math.round(storedOren * (1 + VAT_RATE));
+    const netOren = Math.round(grossOren / (1 + VAT_RATE));
+    const vatOren = grossOren - netOren;
+    const totalOren = grossOren;
 
     // Build PDF
     const pdf = await PDFDocument.create();
