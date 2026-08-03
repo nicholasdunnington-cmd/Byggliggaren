@@ -56,7 +56,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Enkel digital personalliggare för bygg. Använd i webbläsaren utan installation eller som app – app ingår kostnadsfritt i priset. 249 kr/mån per projekt, redo för 2027.",
+          "Enkel digital personalliggare för bygg. Använd i webbläsaren utan installation eller som app – app ingår kostnadsfritt i priset. 249 kr/mån per projekt (exkl. moms), redo för 2027.",
       },
 
       { property: "og:url", content: "https://byggliggaren.com/" },
