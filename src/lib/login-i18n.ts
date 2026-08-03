@@ -29,11 +29,11 @@ export type LoginDict = {
 
 const en: LoginDict = {
   title: "Sign in or create an account",
-  subtitle: "No account yet? Use the buttons below – you'll be registered automatically.",
+  subtitle: "No account yet? Use the buttons below – you'll be registered automatically. SEK 249/month per project (excl. VAT).",
   bullets: [
     "Meets the Swedish Tax Agency's requirements",
     "No ID06 needed",
-    "SEK 249/month per project",
+    "SEK 249/month per project (excl. VAT)",
     "Cancel anytime",
   ],
   counterLabel: "active projects on Byggliggaren",

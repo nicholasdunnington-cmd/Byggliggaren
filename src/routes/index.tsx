@@ -42,7 +42,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Den enkla och smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Uppfyller Skatteverkets krav, 249 kr/mån per projekt. Redo för 2027.",
+          "Den enkla och smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Uppfyller Skatteverkets krav, 249 kr/mån per projekt (exkl. moms). Redo för 2027.",
       },
 
       {
