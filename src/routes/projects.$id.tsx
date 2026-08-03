@@ -321,7 +321,7 @@ function ProjectLayout() {
         <div className="mb-6 border border-border bg-surface rounded-md p-4 flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <div className="font-medium">Aktivera projektet – 249 kr/mån (exkl moms)</div>
+              <div className="font-medium">Aktivera projektet – 249 kr/mån exkl. moms (311,25 kr inkl. moms)</div>
               <p className="text-sm text-muted-foreground mt-0.5">
                 Incheckning via QR är pausad tills projektet är aktivt. Säg upp när du vill.
               </p>
