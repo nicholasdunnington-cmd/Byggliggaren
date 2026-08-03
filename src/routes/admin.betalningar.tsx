@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { ExternalLink, FileText, Loader2 } from "lucide-react";
+import { FileText, Loader2 } from "lucide-react";
 import { adminListReceipts, adminListSubscriptions } from "@/lib/admin.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { getReceiptPdf } from "@/utils/receipt-pdf.functions";
@@ -177,7 +177,6 @@ function AdminPayments() {
               </thead>
               <tbody className="divide-y divide-border">
                 {receipts.map((receipt) => {
-                  const pdfUrl = receipt.stripe_pdf_url ?? receipt.stripe_hosted_invoice_url ?? null;
                   return (
                     <tr key={receipt.id}>
                       <td className="px-4 py-2.5 font-mono text-xs">{(receipt as any).receipt_number || "–"}</td>
@@ -189,35 +188,24 @@ function AdminPayments() {
                       <td className="px-4 py-2.5">{fmtMoney(receipt.amount, receipt.currency)}</td>
                       <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{receipt.stripe_invoice_id || "–"}</td>
                       <td className="px-4 py-2.5">
-                        {pdfUrl ? (
-                          <a
-                            href={pdfUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 text-primary hover:underline"
-                          >
-                            <ExternalLink className="h-3.5 w-3.5" />
-                            Stripe PDF
-                          </a>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => downloadAppPdf(receipt.id)}
-                            disabled={downloading === receipt.id}
-                            className="inline-flex items-center gap-1 text-primary hover:underline disabled:opacity-60"
-                          >
-                            {downloading === receipt.id ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              <FileText className="h-3.5 w-3.5" />
-                            )}
-                            Faktura
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => downloadAppPdf(receipt.id)}
+                          disabled={downloading === receipt.id}
+                          className="inline-flex items-center gap-1 text-primary hover:underline disabled:opacity-60"
+                        >
+                          {downloading === receipt.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <FileText className="h-3.5 w-3.5" />
+                          )}
+                          Faktura
+                        </button>
                       </td>
                     </tr>
                   );
                 })}
+
               </tbody>
             </table>
           </div>
