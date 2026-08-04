@@ -10,7 +10,6 @@ const FROM_DOMAIN = "byggliggaren.com";
 const TEMPLATE_NAME = "renewal-reminder";
 const REMIND_DAYS = 3;
 // Daily cron window: fire when current_period_end falls between today+2.5d and today+3.5d.
-const WINDOW_HALF_HOURS = 12;
 
 let _sb: ReturnType<typeof createClient> | null = null;
 function sb() {
