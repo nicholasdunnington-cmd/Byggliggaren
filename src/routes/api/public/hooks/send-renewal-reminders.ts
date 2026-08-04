@@ -10,7 +10,6 @@ const FROM_DOMAIN = "byggliggaren.com";
 const TEMPLATE_NAME = "renewal-reminder";
 const REMIND_DAYS = 3;
 // Daily cron window: fire when current_period_end falls between today+2.5d and today+3.5d.
-const WINDOW_HALF_HOURS = 12;
 
 let _sb: ReturnType<typeof createClient> | null = null;
 function sb() {
@@ -70,19 +69,19 @@ export const Route = createFileRoute("/api/public/hooks/send-renewal-reminders")
     handlers: {
       POST: async () => {
         const now = new Date();
-        const target = new Date(now.getTime() + REMIND_DAYS * 24 * 60 * 60 * 1000);
-        const windowStart = new Date(target.getTime() - WINDOW_HALF_HOURS * 60 * 60 * 1000);
-        const windowEnd = new Date(target.getTime() + WINDOW_HALF_HOURS * 60 * 60 * 1000);
+        const dayKey = (d: Date) => d.toISOString().slice(0, 10);
+        // Remind 3 days before end_date, and again on the day it expires.
+        const soonKey = dayKey(new Date(now.getTime() + REMIND_DAYS * 24 * 60 * 60 * 1000));
+        const todayKey = dayKey(now);
 
         const { data: projectRows, error: projErr } = await (sb().from("projects") as any)
-          .select("id, name, owner_id, current_period_end, active")
+          .select("id, name, owner_id, end_date, active")
           .eq("active", true)
-          .not("current_period_end", "is", null)
-          .gte("current_period_end", windowStart.toISOString())
-          .lte("current_period_end", windowEnd.toISOString());
+          .not("end_date", "is", null)
+          .in("end_date", [soonKey, todayKey]);
 
         if (projErr) {
-          console.error("renewal-reminders project query error", projErr);
+          console.error("end-date reminder project query error", projErr);
           return Response.json({ error: projErr.message }, { status: 500 });
         }
 
@@ -90,7 +89,7 @@ export const Route = createFileRoute("/api/public/hooks/send-renewal-reminders")
           id: string;
           name: string;
           owner_id: string;
-          current_period_end: string;
+          end_date: string;
         }>) ?? [];
 
         const template = TEMPLATES[TEMPLATE_NAME];
@@ -101,7 +100,10 @@ export const Route = createFileRoute("/api/public/hooks/send-renewal-reminders")
         const results: Array<{ project_id: string; status: string; reason?: string }> = [];
 
         for (const project of projects) {
-          const stableMessageId = `renewal-reminder-${project.id}-${project.current_period_end.slice(0, 10)}`;
+          const endKey = project.end_date.slice(0, 10);
+          const phase = endKey === todayKey ? "expiry" : "soon";
+          const stableMessageId = `end-date-reminder-${phase}-${project.id}-${endKey}`;
+
 
           // Idempotency: skip if we've already logged a send (any status except failed) for this id
           const { data: existingLog } = await (sb().from("email_send_log") as any)
@@ -143,10 +145,11 @@ export const Route = createFileRoute("/api/public/hooks/send-renewal-reminders")
           const templateData = {
             firstName,
             projectName: project.name,
-            renewalDate: formatSvDate(project.current_period_end),
-            daysLeft: daysBetween(project.current_period_end, now),
-            manageUrl: "https://byggliggaren.com/dashboard",
+            endDate: formatSvDate(project.end_date),
+            daysLeft: phase === "expiry" ? 0 : daysBetween(project.end_date, now),
+            manageUrl: `https://byggliggaren.com/projects/${project.id}`,
           };
+
 
           const element = React.createElement(template.component, templateData);
           const html = await render(element);
@@ -199,7 +202,7 @@ export const Route = createFileRoute("/api/public/hooks/send-renewal-reminders")
         return Response.json({
           checked: projects.length,
           results,
-          window: { start: windowStart.toISOString(), end: windowEnd.toISOString() },
+          dates: { soon: soonKey, expiry: todayKey },
         });
       },
     },
