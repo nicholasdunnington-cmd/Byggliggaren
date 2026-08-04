@@ -132,6 +132,7 @@ export const adminListEmailActivity = createServerFn({ method: "GET" })
 
     return {
       logs: dedup,
+      daily,
       planned,
       window: {
         scheduledMin: targetSendMin.toISOString(),
