@@ -43,7 +43,11 @@ type Project = {
   end_date: string | null;
   created_at: string;
   stripe_subscription_id: string | null;
+  stripe_customer_id?: string | null;
+  cancel_at_period_end?: boolean | null;
+  current_period_end?: string | null;
   owner: { email: string | null; full_name: string | null } | null;
+
   login_total: number;
   login_unique_users: number;
   login_last_ts: string | null;
