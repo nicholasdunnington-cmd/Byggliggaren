@@ -323,8 +323,11 @@ function ProjectLayout() {
             <div>
               <div className="font-medium">Aktivera projektet – 249 kr/mån exkl. moms (311,25 kr inkl. moms)</div>
               <p className="text-sm text-muted-foreground mt-0.5">
-                Incheckning via QR är pausad tills projektet är aktivt. Säg upp när du vill.
+                Incheckning via QR är pausad tills projektet är aktivt. Betalningen förnyas
+                automatiskt varje månad tills du avaktiverar projektet eller slutdatumet passeras.
+                Nytt kvitto och faktura skapas automatiskt vid varje förnyelse.
               </p>
+
             </div>
             <div className="flex flex-col items-end gap-1">
               <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="activate-pulse">Aktivera projekt</CtaPill>
