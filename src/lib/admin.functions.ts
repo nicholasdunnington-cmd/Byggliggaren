@@ -23,7 +23,7 @@ export const adminListProjects = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,address,owner_id,active,start_date,end_date,created_at,stripe_subscription_id")
+      .select("id,name,address,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,stripe_customer_id,cancel_at_period_end,current_period_end")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
