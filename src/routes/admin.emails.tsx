@@ -73,6 +73,45 @@ function EmailActivityPage() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
+            <Mail className="h-4 w-4" /> Totalt skickade mail per dag
+          </CardTitle>
+          <CardDescription>Alla mail från siten, oavsett skäl – senaste 7 dagarna.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-muted-foreground">
+                <tr>
+                  <th className="py-2 pr-3">Datum</th>
+                  <th className="py-2 pr-3">Totalt</th>
+                  <th className="py-2 pr-3">Levererade</th>
+                  <th className="py-2 pr-3">Misslyckade</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.daily.map((d) => (
+                  <tr key={d.date} className="border-t border-border">
+                    <td className="py-2 pr-3 whitespace-nowrap">{d.date}</td>
+                    <td className="py-2 pr-3 font-medium">{d.total}</td>
+                    <td className="py-2 pr-3 text-green-600">{d.sent}</td>
+                    <td className="py-2 pr-3 text-destructive">{d.failed}</td>
+                  </tr>
+                ))}
+                <tr className="border-t-2 border-border font-semibold">
+                  <td className="py-2 pr-3">Summa 7 dagar</td>
+                  <td className="py-2 pr-3">{data.daily.reduce((s, d) => s + d.total, 0)}</td>
+                  <td className="py-2 pr-3">{data.daily.reduce((s, d) => s + d.sent, 0)}</td>
+                  <td className="py-2 pr-3">{data.daily.reduce((s, d) => s + d.failed, 0)}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
             <Clock className="h-4 w-4" /> Planerade aktiveringspåminnelser
           </CardTitle>
           <CardDescription>

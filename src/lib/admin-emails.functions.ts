@@ -34,6 +34,43 @@ export const adminListEmailActivity = createServerFn({ method: "GET" })
       dedup.push(row);
     }
 
+    // Daily totals last 7 days (deduped by message_id)
+    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+    const { data: recent } = await supabaseAdmin
+      .from("email_send_log")
+      .select("id,message_id,status,created_at")
+      .gte("created_at", sevenDaysAgo.toISOString())
+      .order("created_at", { ascending: false })
+      .limit(5000);
+
+    const dayMap = new Map<string, { total: number; sent: number; failed: number }>();
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
+      dayMap.set(d.toLocaleDateString("sv-SE"), { total: 0, sent: 0, failed: 0 });
+    }
+    const seenMsg = new Map<string, { status: string | null; day: string }>();
+    for (const row of (recent ?? []) as Array<any>) {
+      const key = row.message_id ?? row.id;
+      const day = new Date(row.created_at).toLocaleDateString("sv-SE");
+      const prev = seenMsg.get(key);
+      const rank = (s: string | null) =>
+        ({ opened: 5, sent: 4, dlq: 3, failed: 3, bounced: 3, complained: 3, suppressed: 2, pending: 1 })[
+          s ?? ""
+        ] ?? 0;
+      if (!prev || rank(row.status) > rank(prev.status)) {
+        seenMsg.set(key, { status: row.status, day: prev?.day ?? day });
+      }
+    }
+    for (const { status, day } of seenMsg.values()) {
+      const bucket = dayMap.get(day);
+      if (!bucket) continue;
+      bucket.total += 1;
+      if (status === "sent" || status === "opened") bucket.sent += 1;
+      else if (["failed", "dlq", "bounced", "complained"].includes(status ?? "")) bucket.failed += 1;
+    }
+    const daily = Array.from(dayMap.entries()).map(([date, v]) => ({ date, ...v }));
+
     // Planned activation reminders: users signed up within last 48h without active project,
     // not already sent.
     const now = Date.now();
@@ -95,6 +132,7 @@ export const adminListEmailActivity = createServerFn({ method: "GET" })
 
     return {
       logs: dedup,
+      daily,
       planned,
       window: {
         scheduledMin: targetSendMin.toISOString(),
