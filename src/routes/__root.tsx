@@ -15,6 +15,7 @@ import { initErrorReporter, reportError } from "@/lib/error-reporter";
 import { registerServiceWorker } from "@/lib/register-sw";
 import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 import { AppSplash } from "@/components/AppSplash";
+import { trackLoginConversion } from "@/lib/gtag";
 
 import appCss from "../styles.css?url";
 
@@ -174,9 +175,15 @@ function RootComponent() {
   const router = useRouter();
 
   useEffect(() => {
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+    // Konvertering mäts först när användaren är i inloggat läge.
+    void supabase.auth.getSession().then(({ data }) => {
+      if (data.session) trackLoginConversion(data.session.user.id);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN") {
         void supabase.rpc("claim_project_invites");
+        if (session) trackLoginConversion(session.user.id);
       }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
