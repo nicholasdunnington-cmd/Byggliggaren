@@ -43,20 +43,41 @@ async function handleSubscriptionDeleted(subscription: any) {
     .eq("id", projectId);
 }
 
+function resolveSubscriptionId(invoice: any): string | null {
+  // Stripe Basil/Dahlia moved `subscription` to parent.subscription_details.
+  const candidates = [
+    invoice.parent?.subscription_details?.subscription,
+    invoice.subscription,
+    invoice.lines?.data?.[0]?.parent?.subscription_item_details?.subscription,
+  ];
+  for (const c of candidates) {
+    if (typeof c === "string" && c.startsWith("sub_")) return c;
+    if (c && typeof c === "object" && typeof c.id === "string") return c.id;
+  }
+  return null;
+}
+
 async function handleInvoicePaid(invoice: any, env: StripeEnv) {
   const sb = getSupabase();
   const stripe = createStripeClient(env);
-  const hydratedInvoice = (!invoice.invoice_pdf || !invoice.hosted_invoice_url) && invoice.id?.startsWith("in_")
+  const hydratedInvoice = (!invoice.invoice_pdf || !invoice.hosted_invoice_url || !resolveSubscriptionId(invoice)) && invoice.id?.startsWith("in_")
     ? await stripe.invoices.retrieve(invoice.id)
     : invoice;
-  // Resolve project via subscription_id
-  const subId = hydratedInvoice.subscription;
-  if (!subId) return;
+  // Resolve project via subscription id
+  const subId = resolveSubscriptionId(hydratedInvoice);
+  if (!subId) {
+    console.log("invoice.paid without subscription", invoice.id);
+    return;
+  }
   const { data: project } = await (sb.from("projects") as any)
     .select("id, owner_id, name")
     .eq("stripe_subscription_id", subId)
     .maybeSingle();
-  if (!project?.owner_id) return;
+  if (!project?.owner_id) {
+    console.error("invoice.paid: no project for subscription", subId);
+    return;
+  }
+
 
   const line = hydratedInvoice.lines?.data?.[0];
   await (sb.from("receipts") as any).upsert(
