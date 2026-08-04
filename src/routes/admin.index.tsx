@@ -431,6 +431,31 @@ function UserGroup({
                         <span className="inline-flex items-center gap-1 text-muted-foreground text-xs"><AlertCircle className="h-3 w-3" />Inaktiv</span>
                       )}
                     </td>
+                    <td className="px-3 py-2 text-xs whitespace-nowrap">
+                      {p.end_date ? (
+                        <span className={new Date(p.end_date) < new Date() ? "text-destructive font-medium" : ""}>
+                          {fmtDate(p.end_date)}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">Inget angivet</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-xs whitespace-nowrap">
+                      {p.cancel_at_period_end ? (
+                        <span className="text-destructive font-medium">
+                          Avaktiverad av kund
+                          {p.current_period_end ? ` – t.o.m. ${fmtDate(p.current_period_end)}` : ""}
+                        </span>
+                      ) : p.stripe_subscription_id ? (
+                        <span className="text-success">
+                          Löpande
+                          {p.current_period_end ? ` – förnyas ${fmtDate(p.current_period_end)}` : ""}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">Ingen prenumeration</span>
+                      )}
+                    </td>
+
                     <td className="px-3 py-2 text-right tabular-nums">{p.login_unique_users}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{p.login_total}</td>
                     <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
