@@ -43,7 +43,11 @@ type Project = {
   end_date: string | null;
   created_at: string;
   stripe_subscription_id: string | null;
+  stripe_customer_id?: string | null;
+  cancel_at_period_end?: boolean | null;
+  current_period_end?: string | null;
   owner: { email: string | null; full_name: string | null } | null;
+
   login_total: number;
   login_unique_users: number;
   login_last_ts: string | null;
@@ -379,9 +383,10 @@ function UserGroup({
               <User className="h-4 w-4 text-primary" />
             </div>
             <div className="min-w-0">
-              <div className="font-medium truncate">{owner?.email ?? "Okänd ägare"}</div>
-              {owner?.full_name && <div className="text-xs text-muted-foreground truncate">{owner.full_name}</div>}
+              <div className="font-medium break-all">{owner?.email ?? "Okänd ägare"}</div>
+              {owner?.full_name && <div className="text-xs text-muted-foreground break-all">{owner.full_name}</div>}
             </div>
+
           </div>
           <div className="ml-auto flex items-center gap-3 shrink-0">
             <span className="text-xs text-muted-foreground">{projects.length} projekt</span>
@@ -399,6 +404,9 @@ function UserGroup({
               <tr>
                 <th className="text-left px-4 py-2 cursor-pointer select-none" onClick={() => toggleSort("name")}>Projekt<SortIcon k="name" /></th>
                 <th className="text-left px-4 py-2">Status</th>
+                <th className="text-left px-3 py-2">Slutdatum</th>
+                <th className="text-left px-3 py-2">Prenumeration</th>
+
                 <th className="text-right px-3 py-2 cursor-pointer select-none" onClick={() => toggleSort("users")}>Unika<SortIcon k="users" /></th>
                 <th className="text-right px-3 py-2 cursor-pointer select-none" onClick={() => toggleSort("logins")}>Inloggningar<SortIcon k="logins" /></th>
                 <th className="text-right px-3 py-2 cursor-pointer select-none" onClick={() => toggleSort("avg")}>Snitt/anv<SortIcon k="avg" /></th>
@@ -423,6 +431,31 @@ function UserGroup({
                         <span className="inline-flex items-center gap-1 text-muted-foreground text-xs"><AlertCircle className="h-3 w-3" />Inaktiv</span>
                       )}
                     </td>
+                    <td className="px-3 py-2 text-xs whitespace-nowrap">
+                      {p.end_date ? (
+                        <span className={new Date(p.end_date) < new Date() ? "text-destructive font-medium" : ""}>
+                          {fmtDate(p.end_date)}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">Inget angivet</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-xs whitespace-nowrap">
+                      {p.cancel_at_period_end ? (
+                        <span className="text-destructive font-medium">
+                          Avaktiverad av kund
+                          {p.current_period_end ? ` – t.o.m. ${fmtDate(p.current_period_end)}` : ""}
+                        </span>
+                      ) : p.stripe_subscription_id ? (
+                        <span className="text-success">
+                          Löpande
+                          {p.current_period_end ? ` – förnyas ${fmtDate(p.current_period_end)}` : ""}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">Ingen prenumeration</span>
+                      )}
+                    </td>
+
                     <td className="px-3 py-2 text-right tabular-nums">{p.login_unique_users}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{p.login_total}</td>
                     <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
