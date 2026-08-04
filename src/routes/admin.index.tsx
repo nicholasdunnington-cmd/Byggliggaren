@@ -383,9 +383,10 @@ function UserGroup({
               <User className="h-4 w-4 text-primary" />
             </div>
             <div className="min-w-0">
-              <div className="font-medium truncate">{owner?.email ?? "Okänd ägare"}</div>
-              {owner?.full_name && <div className="text-xs text-muted-foreground truncate">{owner.full_name}</div>}
+              <div className="font-medium break-all">{owner?.email ?? "Okänd ägare"}</div>
+              {owner?.full_name && <div className="text-xs text-muted-foreground break-all">{owner.full_name}</div>}
             </div>
+
           </div>
           <div className="ml-auto flex items-center gap-3 shrink-0">
             <span className="text-xs text-muted-foreground">{projects.length} projekt</span>
