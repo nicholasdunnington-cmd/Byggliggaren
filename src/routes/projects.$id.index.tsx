@@ -116,8 +116,14 @@ function Dashboard() {
             {activeUntilDate && (
               <p className="text-xs text-muted-foreground text-center mt-2">
                 Aktiv till och med {activeUntilDate}
+                {project.stripe_customer_id
+                  ? project.cancel_at_period_end
+                    ? " – förnyas inte, prenumerationen avslutas då."
+                    : " – förnyas därefter automatiskt med 249 kr/mån exkl. moms (311,25 kr inkl. moms)."
+                  : ""}
               </p>
             )}
+
           </>
         )}
 
