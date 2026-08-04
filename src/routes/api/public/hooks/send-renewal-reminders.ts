@@ -203,7 +203,7 @@ export const Route = createFileRoute("/api/public/hooks/send-renewal-reminders")
         return Response.json({
           checked: projects.length,
           results,
-          window: { start: windowStart.toISOString(), end: windowEnd.toISOString() },
+          dates: { soon: soonKey, expiry: todayKey },
         });
       },
     },
