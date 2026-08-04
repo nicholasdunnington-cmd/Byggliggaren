@@ -146,10 +146,11 @@ export const Route = createFileRoute("/api/public/hooks/send-renewal-reminders")
           const templateData = {
             firstName,
             projectName: project.name,
-            renewalDate: formatSvDate(project.current_period_end),
-            daysLeft: daysBetween(project.current_period_end, now),
-            manageUrl: "https://byggliggaren.com/dashboard",
+            endDate: formatSvDate(project.end_date),
+            daysLeft: phase === "expiry" ? 0 : daysBetween(project.end_date, now),
+            manageUrl: `https://byggliggaren.com/projects/${project.id}`,
           };
+
 
           const element = React.createElement(template.component, templateData);
           const html = await render(element);
