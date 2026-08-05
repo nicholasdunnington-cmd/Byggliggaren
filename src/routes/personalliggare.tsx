@@ -127,7 +127,7 @@ function PersonalliggarePage() {
 
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <CtaPill to="/login">Starta ett projekt</CtaPill>
+            <CtaPill to="/login" className="activate-pulse">Starta ett projekt</CtaPill>
             <Link to="/krav" className="text-sm font-medium text-primary hover:underline">
               Se Skatteverkets krav →
             </Link>
@@ -203,7 +203,7 @@ function PersonalliggarePage() {
               Skapa ditt första projekt på under fem minuter. Du betalar bara för aktiva projekt.
             </p>
             <div className="mt-4">
-              <CtaPill to="/login">Starta ett projekt</CtaPill>
+              <CtaPill to="/login" className="activate-pulse">Starta ett projekt</CtaPill>
             </div>
           </div>
         </article>

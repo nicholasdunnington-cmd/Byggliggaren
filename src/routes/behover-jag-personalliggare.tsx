@@ -240,7 +240,7 @@ function BehoverJagPersonalliggarePage() {
             <ResultCard verdict={verdict} />
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <CtaPill to="/login">Starta ett projekt — 249 kr/mån</CtaPill>
+              <CtaPill to="/login" className="activate-pulse">Starta ett projekt — 249 kr/mån</CtaPill>
               <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5">
                 <RotateCcw className="h-4 w-4" /> Gör om testet
               </Button>

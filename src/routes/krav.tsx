@@ -210,7 +210,7 @@ function KravPage() {
         </aside>
 
         <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-border pt-6">
-          <CtaPill to="/login">Starta ett projekt — 249 kr/mån</CtaPill>
+          <CtaPill to="/login" className="activate-pulse">Starta ett projekt — 249 kr/mån</CtaPill>
           <Link
             to="/behover-jag-personalliggare"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
