@@ -28,7 +28,7 @@ export function StickyMobileCta() {
         <div className="font-semibold text-foreground truncate">249 kr/mån per projekt (exkl. moms)</div>
         <div className="text-xs text-muted-foreground truncate">Ingen bindningstid</div>
       </div>
-      <CtaPill to="/login" size="sm" className="shrink-0">Skapa projekt</CtaPill>
+      <CtaPill to="/login" size="sm" className="shrink-0 activate-pulse">Skapa projekt</CtaPill>
     </div>
   );
 }

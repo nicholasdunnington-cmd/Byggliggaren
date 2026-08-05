@@ -94,7 +94,7 @@ function FunktionPage() {
         </div>
 
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <CtaPill to="/login" size="lg">Starta ett projekt</CtaPill>
+          <CtaPill to="/login" size="lg" className="activate-pulse">Starta ett projekt</CtaPill>
           <span className="text-sm text-muted-foreground">
             249 kr/månad per projekt · säg upp när du vill
           </span>
@@ -190,7 +190,7 @@ function FunktionPage() {
         </section>
 
         <div className="mt-14 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <CtaPill to="/login" size="lg">Starta ett projekt</CtaPill>
+          <CtaPill to="/login" size="lg" className="activate-pulse">Starta ett projekt</CtaPill>
           <span className="text-sm text-muted-foreground">
             249 kr/månad per projekt · säg upp när du vill
           </span>

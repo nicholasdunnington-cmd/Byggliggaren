@@ -97,7 +97,7 @@ function PersonalliggareByggPage() {
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Link to="/login" className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90">
+            <Link to="/login" className="activate-pulse-self inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90">
               Starta ett byggprojekt
               <ArrowRight className="h-4 w-4" />
             </Link>
@@ -248,7 +248,7 @@ function PersonalliggareByggPage() {
             <p className="mt-2 text-muted-foreground">
               Skapa ditt första byggprojekt på under fem minuter och uppfyll Skatteverkets krav direkt.
             </p>
-            <Link to="/login" className="mt-4 inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90">
+            <Link to="/login" className="activate-pulse-self mt-4 inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90">
               Starta ett byggprojekt
               <ArrowRight className="h-4 w-4" />
             </Link>

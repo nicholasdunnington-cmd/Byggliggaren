@@ -166,7 +166,7 @@ function JamforPage() {
               <p className="text-sm text-muted-foreground">249 kr/mån per projekt · webb + app ingår · obegränsat antal användare · säg upp när du vill.</p>
 
             </div>
-            <CtaPill to="/login">Kom igång nu</CtaPill>
+            <CtaPill to="/login" className="activate-pulse">Kom igång nu</CtaPill>
           </div>
           <div className="mt-3">
             <ProjectCounter />
@@ -208,7 +208,7 @@ function JamforPage() {
               Skapa ditt första projekt på under fem minuter. Du betalar bara för aktiva projekt — 249 kr/mån.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
-              <CtaPill to="/login">Starta ett projekt</CtaPill>
+              <CtaPill to="/login" className="activate-pulse">Starta ett projekt</CtaPill>
               <Link to="/funktion" className="text-sm font-medium text-primary hover:underline self-center">
                 Se hur det fungerar →
               </Link>
