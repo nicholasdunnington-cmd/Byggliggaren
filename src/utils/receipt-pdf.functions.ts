@@ -42,7 +42,7 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
 
     const { data: project } = await supabase
       .from("projects")
-      .select("byggherre, huvudentreprenor")
+      .select("byggherre, huvudentreprenor, address, city, org_nr")
       .eq("id", receipt.project_id)
       .maybeSingle();
 
