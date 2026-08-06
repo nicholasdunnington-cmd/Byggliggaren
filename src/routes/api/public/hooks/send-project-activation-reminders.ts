@@ -97,6 +97,28 @@ export const Route = createFileRoute("/api/public/hooks/send-project-activation-
             continue;
           }
 
+          // Re-check current state: never remind about a project that is active
+          // (or has a subscription), even if it changed since the query.
+          const { data: current } = await (sb().from("projects") as any)
+            .select("active, stripe_subscription_id")
+            .eq("id", project.id)
+            .maybeSingle();
+          if (!current || current.active || current.stripe_subscription_id) {
+            results.push({ project_id: project.id, status: "skipped", reason: "already_active" });
+            continue;
+          }
+
+          // Skip if the owner has any other active project
+          const { data: ownerActive } = await (sb().from("projects") as any)
+            .select("id")
+            .eq("owner_id", project.owner_id)
+            .eq("active", true)
+            .limit(1);
+          if (ownerActive && ownerActive.length > 0) {
+            results.push({ project_id: project.id, status: "skipped", reason: "owner_has_active" });
+            continue;
+          }
+
           // Owner email
           const { data: profile } = await (sb().from("profiles") as any)
             .select("email, full_name")
