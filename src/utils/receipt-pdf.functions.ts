@@ -42,7 +42,7 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
 
     const { data: project } = await supabase
       .from("projects")
-      .select("byggherre, huvudentreprenor")
+      .select("byggherre, huvudentreprenor, address, city, org_nr")
       .eq("id", receipt.project_id)
       .maybeSingle();
 
@@ -122,10 +122,6 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
     y -= 14;
     drawLabelValue("Datum", fmtDate(receipt.created_at), y);
     y -= 14;
-    if (project?.byggherre) {
-      drawLabelValue("Byggherre", String(project.byggherre), y);
-      y -= 14;
-    }
     if (project?.huvudentreprenor) {
       drawLabelValue("Entreprenör", String(project.huvudentreprenor), y);
       y -= 14;
@@ -135,7 +131,33 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
       y -= 14;
     }
     drawLabelValue("Betalmetod", "Kort (Stripe)", y);
-    y -= 24;
+    y -= 28;
+
+    // Kund
+    const rawAddress = String(project?.address ?? "").trim();
+    const postalMatch = rawAddress.match(/\b(\d{3}\s?\d{2})\b/);
+    const postal = postalMatch ? postalMatch[1].replace(/\s/g, "").replace(/^(\d{3})(\d{2})$/, "$1 $2") : "";
+    const street = (postalMatch ? rawAddress.replace(postalMatch[0], "") : rawAddress)
+      .replace(/[,\s]+$/, "")
+      .trim();
+    const cityLine = [postal, String(project?.city ?? "").trim()].filter(Boolean).join(" ");
+    const customerName =
+      String(project?.byggherre ?? "").trim() ||
+      String(project?.huvudentreprenor ?? "").trim() ||
+      String(receipt.project_name ?? "").trim();
+
+    page.drawText("Kund", { x: margin, y, size: 10, font: fontBold, color: muted });
+    y -= 15;
+    for (const row of [customerName, street, cityLine]) {
+      if (!row) continue;
+      page.drawText(row, { x: margin, y, size: 10, font, color: text });
+      y -= 13;
+    }
+    if (project?.org_nr) {
+      page.drawText(`Org.nr: ${String(project.org_nr)}`, { x: margin, y, size: 10, font, color: text });
+      y -= 13;
+    }
+    y -= 14;
 
     // Divider
     page.drawLine({ start: { x: margin, y }, end: { x: width - margin, y }, thickness: 0.7, color: line });
