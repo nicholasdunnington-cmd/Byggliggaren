@@ -6,12 +6,13 @@ import { BrandLayout } from "./_layout";
 import type { TemplateEntry } from "./registry";
 
 interface AdminNotificationProps {
-  event?: "signup" | "project_created";
+  event?: "signup" | "project_created" | "project_activated";
   userEmail?: string;
   userName?: string;
   projectName?: string;
   projectAddress?: string;
   projectCity?: string;
+  amountLabel?: string;
   createdAt?: string;
 }
 
@@ -27,8 +28,10 @@ const row: React.CSSProperties = {
 function eventTitle(event?: string) {
   if (event === "signup") return "Ny registrering på Byggliggaren";
   if (event === "project_created") return "Nytt projekt skapat";
+  if (event === "project_activated") return "Projekt aktiverat och betalt";
   return "Ny händelse på Byggliggaren";
 }
+
 
 const AdminNotification = ({
   event,
