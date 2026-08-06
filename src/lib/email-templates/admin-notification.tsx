@@ -40,6 +40,7 @@ const AdminNotification = ({
   projectName,
   projectAddress,
   projectCity,
+  amountLabel,
   createdAt,
 }: AdminNotificationProps) => {
   return (
@@ -51,8 +52,10 @@ const AdminNotification = ({
         {projectName && <Text style={row}><strong>Projekt:</strong> {projectName}</Text>}
         {projectAddress && <Text style={row}><strong>Adress:</strong> {projectAddress}</Text>}
         {projectCity && <Text style={row}><strong>Ort:</strong> {projectCity}</Text>}
+        {amountLabel && <Text style={row}><strong>Belopp:</strong> {amountLabel}</Text>}
         {createdAt && <Text style={row}><strong>Tidpunkt:</strong> {createdAt}</Text>}
       </Section>
+
       <Text style={styles.smallNote}>
         Automatisk notifiering till administratör.
       </Text>
