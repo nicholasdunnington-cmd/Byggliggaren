@@ -12,6 +12,12 @@ type BarcodeDetectorCtor = new (opts: { formats: string[] }) => {
 };
 type CameraState = "idle" | "starting" | "scanning";
 
+function isSafari() {
+  if (typeof navigator === "undefined") return false;
+  const ua = navigator.userAgent;
+  return /Safari/.test(ua) && !/Chrom(e|ium)|Edg|OPR|FxiOS|CriOS/.test(ua);
+}
+
 export function QrScanButton({
   className,
   label,
@@ -178,6 +184,9 @@ export function QrScanButton({
       cleanupCamera();
       return;
     }
+    // Safari (macOS/iOS) requires getUserMedia to run inside a user gesture.
+    // Auto-starting there throws NotAllowedError, so we wait for the button tap.
+    if (isSafari()) return cleanupCamera;
     const timer = window.setTimeout(() => {
       void startCamera();
     }, 150);
