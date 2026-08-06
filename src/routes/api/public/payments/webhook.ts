@@ -106,7 +106,7 @@ async function handleCheckoutCompleted(session: any) {
     return;
   }
   const { data: project } = await (sb.from("projects") as any)
-    .select("name")
+    .select("name, address, city")
     .eq("id", projectId)
     .maybeSingle();
 
@@ -126,7 +126,31 @@ async function handleCheckoutCompleted(session: any) {
     },
     { onConflict: "stripe_invoice_id" }
   );
+
+  // Notify admin that a project was activated and paid.
+  try {
+    const { data: profile } = await (sb.from("profiles") as any)
+      .select("email, full_name")
+      .eq("id", userId)
+      .maybeSingle();
+    const amount = Number(session.amount_total ?? 0) / 100;
+    const currency = String(session.currency ?? "sek").toUpperCase();
+    const { sendAdminNotification } = await import("@/lib/admin-notify.server");
+    await sendAdminNotification({
+      event: "project_activated",
+      userEmail: profile?.email ?? session.customer_details?.email ?? null,
+      userName: profile?.full_name ?? null,
+      projectName: project?.name ?? null,
+      projectAddress: project?.address ?? null,
+      projectCity: project?.city ?? null,
+      amountLabel: `${amount.toLocaleString("sv-SE", { minimumFractionDigits: 2 })} ${currency} inkl. moms`,
+      idempotencyKey: `admin-activated-${session.id}`,
+    });
+  } catch (err) {
+    console.error("Admin activation notification failed", err);
+  }
 }
+
 
 async function handleWebhook(req: Request, env: StripeEnv) {
   const event = await verifyWebhook(req, env);
