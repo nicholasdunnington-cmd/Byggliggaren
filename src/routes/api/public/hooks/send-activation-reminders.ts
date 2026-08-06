@@ -98,11 +98,11 @@ export const Route = createFileRoute("/api/public/hooks/send-activation-reminder
             continue;
           }
 
-          // Skip if user already has an active project
+          // Skip if user already has an activated project (active or paid)
           const { data: activeProjects } = await (sb().from("projects") as any)
-            .select("id")
+            .select("id, active, stripe_subscription_id")
             .eq("owner_id", user.id)
-            .eq("active", true)
+            .or("active.eq.true,stripe_subscription_id.not.is.null")
             .limit(1);
           if (activeProjects && activeProjects.length > 0) {
             results.push({ user_id: user.id, status: "skipped", reason: "already_active" });
