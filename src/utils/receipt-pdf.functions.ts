@@ -122,10 +122,6 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
     y -= 14;
     drawLabelValue("Datum", fmtDate(receipt.created_at), y);
     y -= 14;
-    if (project?.byggherre) {
-      drawLabelValue("Byggherre", String(project.byggherre), y);
-      y -= 14;
-    }
     if (project?.huvudentreprenor) {
       drawLabelValue("Entreprenör", String(project.huvudentreprenor), y);
       y -= 14;
