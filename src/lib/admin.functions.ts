@@ -446,6 +446,35 @@ export const adminAnalytics = createServerFn({ method: "GET" })
       );
     }
 
-    return { views: viewsRes.data ?? [], events: eventsRes.data ?? [], profiles };
+    // Exkludera superadmin (Nicholas) helt från besökslogg och statistik
+    const excludedUserIds = new Set(
+      Object.entries(profiles)
+        .filter(([, p]) => p.email && EXCLUDED_OWNER_EMAILS.has(p.email.toLowerCase()))
+        .map(([id]) => id),
+    );
+
+    let views = viewsRes.data ?? [];
+    let events = eventsRes.data ?? [];
+
+    if (excludedUserIds.size > 0) {
+      // Ta även bort anonyma rader från samma enhet/session
+      const excludedVisitors = new Set<string>();
+      const excludedSessions = new Set<string>();
+      for (const r of [...views, ...events] as any[]) {
+        if (r.user_id && excludedUserIds.has(r.user_id)) {
+          if (r.visitor_id) excludedVisitors.add(r.visitor_id);
+          if (r.session_id) excludedSessions.add(r.session_id);
+        }
+      }
+      const keep = (r: any) =>
+        !(r.user_id && excludedUserIds.has(r.user_id)) &&
+        !(r.visitor_id && excludedVisitors.has(r.visitor_id)) &&
+        !(r.session_id && excludedSessions.has(r.session_id));
+      views = views.filter(keep);
+      events = events.filter(keep);
+      for (const id of excludedUserIds) delete profiles[id];
+    }
+
+    return { views, events, profiles };
   });
 
