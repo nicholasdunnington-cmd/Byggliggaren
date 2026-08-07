@@ -333,6 +333,7 @@ export type Database = {
           id: string
           meta: Json | null
           path: string
+          platform: string | null
           session_id: string
           target: string | null
           ts: string
@@ -344,6 +345,7 @@ export type Database = {
           id?: string
           meta?: Json | null
           path: string
+          platform?: string | null
           session_id: string
           target?: string | null
           ts?: string
@@ -355,6 +357,7 @@ export type Database = {
           id?: string
           meta?: Json | null
           path?: string
+          platform?: string | null
           session_id?: string
           target?: string | null
           ts?: string
@@ -369,6 +372,7 @@ export type Database = {
           country: string | null
           id: string
           path: string
+          platform: string | null
           referrer: string | null
           session_id: string
           ts: string
@@ -381,6 +385,7 @@ export type Database = {
           country?: string | null
           id?: string
           path: string
+          platform?: string | null
           referrer?: string | null
           session_id: string
           ts?: string
@@ -393,6 +398,7 @@ export type Database = {
           country?: string | null
           id?: string
           path?: string
+          platform?: string | null
           referrer?: string | null
           session_id?: string
           ts?: string
