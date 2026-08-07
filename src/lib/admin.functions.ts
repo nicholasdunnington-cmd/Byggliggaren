@@ -399,13 +399,13 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     const [viewsRes, eventsRes] = await Promise.all([
       supabaseAdmin
         .from("page_views")
-        .select("path,session_id,visitor_id,referrer,user_agent,ts,user_id")
+        .select("path,session_id,visitor_id,referrer,user_agent,ts,user_id,platform")
         .gte("ts", since)
         .order("ts", { ascending: false })
         .limit(10000),
       supabaseAdmin
         .from("page_events")
-        .select("path,event_name,target,session_id,visitor_id,ts,meta,user_id")
+        .select("path,event_name,target,session_id,visitor_id,ts,meta,user_id,platform")
         .gte("ts", since)
         .order("ts", { ascending: false })
         .limit(10000),
@@ -418,19 +418,34 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     for (const v of viewsRes.data ?? []) if ((v as any).user_id) userIds.add((v as any).user_id);
     for (const e of eventsRes.data ?? []) if ((e as any).user_id) userIds.add((e as any).user_id);
 
-    let profiles: Record<string, { email: string | null; full_name: string | null }> = {};
+    let profiles: Record<
+      string,
+      { email: string | null; full_name: string | null; is_admin: boolean; has_active_project: boolean }
+    > = {};
     if (userIds.size > 0) {
-      const { data: profileRows } = await supabaseAdmin
-        .from("profiles")
-        .select("id,email,full_name")
-        .in("id", [...userIds]);
+      const ids = [...userIds];
+      const [profileRes, rolesRes, projectsRes] = await Promise.all([
+        supabaseAdmin.from("profiles").select("id,email,full_name").in("id", ids),
+        supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin").in("user_id", ids),
+        supabaseAdmin.from("projects").select("owner_id,active").in("owner_id", ids),
+      ]);
+      const adminIds = new Set((rolesRes.data ?? []).map((r: any) => r.user_id));
+      const activeOwners = new Set(
+        (projectsRes.data ?? []).filter((p: any) => p.active).map((p: any) => p.owner_id),
+      );
       profiles = Object.fromEntries(
-        (profileRows ?? []).map((p) => [
+        (profileRes.data ?? []).map((p) => [
           p.id as string,
-          { email: p.email as string | null, full_name: p.full_name as string | null },
+          {
+            email: p.email as string | null,
+            full_name: p.full_name as string | null,
+            is_admin: adminIds.has(p.id as string),
+            has_active_project: activeOwners.has(p.id as string),
+          },
         ]),
       );
     }
 
     return { views: viewsRes.data ?? [], events: eventsRes.data ?? [], profiles };
   });
+

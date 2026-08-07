@@ -18,6 +18,7 @@ type View = {
   user_agent: string | null;
   ts: string;
   user_id?: string | null;
+  platform?: string | null;
 };
 type Evt = {
   path: string;
@@ -28,6 +29,7 @@ type Evt = {
   ts: string;
   meta: any;
   user_id?: string | null;
+  platform?: string | null;
 };
 
 function detectDevice(ua: string | null): string {
@@ -120,6 +122,8 @@ type VisitorRow = {
   user_id: string | null;
   initials: string | null;
   displayName: string | null;
+  platform: "App" | "Webb";
+  userKind: "admin" | "active" | "inactive" | null;
 };
 
 function initialsFrom(name: string | null | undefined, email: string | null | undefined): string | null {
@@ -163,8 +167,10 @@ function AdminAnalytics() {
 
   const rawViews: View[] = data?.views ?? [];
   const rawEvents: Evt[] = data?.events ?? [];
-  const profiles: Record<string, { email: string | null; full_name: string | null }> =
-    (data as any)?.profiles ?? {};
+  const profiles: Record<
+    string,
+    { email: string | null; full_name: string | null; is_admin?: boolean; has_active_project?: boolean }
+  > = (data as any)?.profiles ?? {};
 
   const allViews = useMemo(() => rawViews.filter((v) => v.visitor_id !== "1"), [rawViews]);
   const allEvents = useMemo(() => rawEvents.filter((e) => e.visitor_id !== "1"), [rawEvents]);
@@ -248,6 +254,14 @@ function AdminAnalytics() {
       const profile = user_id ? profiles[user_id] ?? null : null;
       const displayName = profile?.full_name?.trim() || profile?.email || null;
       const initials = initialsFrom(profile?.full_name, profile?.email);
+      const userKind: VisitorRow["userKind"] = !user_id
+        ? null
+        : profile?.is_admin
+          ? "admin"
+          : profile?.has_active_project
+            ? "active"
+            : "inactive";
+      const isApp = ordered.some((v) => (v.platform ?? "").toLowerCase() === "app");
 
       const engaged = ordered.length > 1 || totalSeconds > 20 || clicks > 0;
       visitors.push({
@@ -270,6 +284,8 @@ function AdminAnalytics() {
         user_id,
         initials,
         displayName,
+        platform: isApp ? "App" : "Webb",
+        userKind,
       });
     });
 
@@ -660,6 +676,7 @@ function AdminAnalytics() {
                     <th className="text-left px-4 py-2 font-medium">#</th>
                     <th className="text-left px-2 py-2 font-medium">Senast</th>
                     <th className="text-left px-2 py-2 font-medium">Källa</th>
+                    <th className="text-left px-2 py-2 font-medium">Plattform</th>
                     <th className="text-left px-2 py-2 font-medium">Enhet</th>
                     <th className="text-left px-2 py-2 font-medium">Mest sedda sida</th>
                     <th className="text-right px-2 py-2 font-medium">Sidor</th>
@@ -681,8 +698,20 @@ function AdminAnalytics() {
                           {v.initials ? (
                             <>
                               <span
-                                title={v.displayName ?? undefined}
-                                className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-primary/10 text-primary text-[10px] font-semibold"
+                                title={`${v.displayName ?? ""}${
+                                  v.userKind === "admin"
+                                    ? " · superadmin"
+                                    : v.userKind === "active"
+                                      ? " · aktivt projekt"
+                                      : " · registrerad utan aktivt projekt"
+                                }`}
+                                className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-semibold text-white ${
+                                  v.userKind === "admin"
+                                    ? "bg-blue-600"
+                                    : v.userKind === "active"
+                                      ? "bg-green-600"
+                                      : "bg-red-600"
+                                }`}
                               >
                                 {v.initials}
                               </span>
@@ -707,6 +736,17 @@ function AdminAnalytics() {
                         )}
                       </td>
                       <td className="px-2 py-2">{v.source}</td>
+                      <td className="px-2 py-2">
+                        <span
+                          className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                            v.platform === "App"
+                              ? "bg-primary/10 text-primary"
+                              : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {v.platform}
+                        </span>
+                      </td>
                       <td className="px-2 py-2 text-xs text-muted-foreground">
                         {v.device} · {v.browser}
                       </td>
@@ -721,7 +761,7 @@ function AdminAnalytics() {
                   ))}
                   {analysis.visitors.length === 0 && (
                     <tr>
-                      <td className="px-4 py-3 text-muted-foreground" colSpan={9}>
+                      <td className="px-4 py-3 text-muted-foreground" colSpan={10}>
                         Inga besökare i perioden
                       </td>
                     </tr>

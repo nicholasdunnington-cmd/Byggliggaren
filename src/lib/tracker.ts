@@ -98,6 +98,19 @@ function shouldSkip(path: string): boolean {
   return false;
 }
 
+function getPlatform(): "app" | "web" {
+  try {
+    const standalone =
+      window.matchMedia?.("(display-mode: standalone)").matches ||
+      window.matchMedia?.("(display-mode: fullscreen)").matches ||
+      window.matchMedia?.("(display-mode: minimal-ui)").matches ||
+      (navigator as any).standalone === true;
+    return standalone ? "app" : "web";
+  } catch {
+    return "web";
+  }
+}
+
 let lastTrackedPath = "";
 
 export async function trackPageView(path: string) {
@@ -113,8 +126,9 @@ export async function trackPageView(path: string) {
     visitor_id: getVisitorId(),
     referrer: document.referrer || null,
     user_agent: navigator.userAgent,
+    platform: getPlatform(),
     user_id,
-  });
+  } as any);
 }
 
 export async function trackEvent(eventName: string, target?: string, meta?: Record<string, unknown>) {
@@ -129,9 +143,11 @@ export async function trackEvent(eventName: string, target?: string, meta?: Reco
     meta: (meta ?? null) as any,
     session_id: getSessionId(),
     visitor_id: getVisitorId(),
+    platform: getPlatform(),
     user_id,
-  });
+  } as any);
 }
+
 
 export function initClickTracking() {
   if (typeof window === "undefined") return;
