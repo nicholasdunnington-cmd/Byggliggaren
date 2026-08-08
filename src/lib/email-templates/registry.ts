@@ -3,6 +3,8 @@ import { template as renewalReminderTemplate } from './renewal-reminder'
 import { template as activationReminderTemplate } from './activation-reminder'
 import { template as projectActivationReminderTemplate } from './project-activation-reminder'
 import { template as adminNotificationTemplate } from './admin-notification'
+import { template as outreachSatisfactionTemplate } from './outreach-satisfaction'
+
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -11,6 +13,8 @@ export interface TemplateEntry {
   previewData?: Record<string, any>
   /** Fixed recipient — overrides caller-provided recipientEmail when set. */
   to?: string
+  /** Optional From header override, e.g. "Name <info@example.com>". */
+  from?: string
 }
 
 /**
@@ -22,4 +26,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'activation-reminder': activationReminderTemplate,
   'project-activation-reminder': projectActivationReminderTemplate,
   'admin-notification': adminNotificationTemplate,
+  'outreach-satisfaction': outreachSatisfactionTemplate,
 }
