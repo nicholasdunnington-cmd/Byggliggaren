@@ -418,6 +418,7 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     for (const v of viewsRes.data ?? []) if ((v as any).user_id) userIds.add((v as any).user_id);
     for (const e of eventsRes.data ?? []) if ((e as any).user_id) userIds.add((e as any).user_id);
 
+    let ownerIds = new Set<string>();
     let profiles: Record<
       string,
       { email: string | null; full_name: string | null; is_admin: boolean; has_active_project: boolean }
