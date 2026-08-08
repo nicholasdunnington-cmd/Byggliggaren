@@ -756,6 +756,20 @@ function AdminAnalytics() {
                           </span>
                         )}
                       </td>
+                      <td className="px-2 py-2 whitespace-nowrap text-muted-foreground text-xs">
+                        {v.prevSeen ? (
+                          <span className="tabular-nums">
+                            {new Date(v.prevSeen).toLocaleString("sv-SE", {
+                              day: "2-digit",
+                              month: "2-digit",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground/40 italic">–</span>
+                        )}
+                      </td>
                       <td className="px-2 py-2">{v.source}</td>
                       <td className="px-2 py-2">
                         <span
