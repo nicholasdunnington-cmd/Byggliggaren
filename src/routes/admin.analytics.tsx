@@ -204,6 +204,16 @@ function AdminAnalytics() {
       const ordered = [...arr].sort((a, b) => a.ts.localeCompare(b.ts));
       const firstSeen = ordered[0].ts;
       const lastSeen = ordered[ordered.length - 1].ts;
+      // previous visit = timestamp of the session before the latest one
+      let prevSeen: string | null = null;
+      {
+        const sessionTs = [...new Set(ordered.map((v) => v.session_id))].map((sid) => {
+          const sRows = ordered.filter((v) => v.session_id === sid);
+          return { sid, ts: sRows[sRows.length - 1].ts };
+        });
+        sessionTs.sort((a, b) => a.ts.localeCompare(b.ts));
+        if (sessionTs.length >= 2) prevSeen = sessionTs[sessionTs.length - 2].ts;
+      }
       const sessions = new Set(ordered.map((v) => v.session_id));
       // total time = sum per session (last - first); single-view sessions get 0
       let totalSeconds = 0;
