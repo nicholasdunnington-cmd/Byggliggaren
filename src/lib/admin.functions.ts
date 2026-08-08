@@ -477,6 +477,31 @@ export const adminAnalytics = createServerFn({ method: "GET" })
       for (const id of excludedUserIds) delete profiles[id];
     }
 
+    // Exkludera personer som checkar in/ut på projekt (om de inte äger ett projekt)
+    {
+      const checkinVisitors = new Set<string>();
+      const checkinSessions = new Set<string>();
+      for (const r of [...views, ...events] as any[]) {
+        const path = String(r.path ?? "");
+        if (!path.startsWith("/checkin")) continue;
+        if (r.user_id && ownerIds.has(r.user_id)) continue;
+        if (r.visitor_id) checkinVisitors.add(r.visitor_id);
+        if (r.session_id) checkinSessions.add(r.session_id);
+      }
+      if (checkinVisitors.size > 0 || checkinSessions.size > 0) {
+        const keep = (r: any) => {
+          if (r.user_id && ownerIds.has(r.user_id)) return true;
+          return !(
+            (r.visitor_id && checkinVisitors.has(r.visitor_id)) ||
+            (r.session_id && checkinSessions.has(r.session_id))
+          );
+        };
+        views = views.filter(keep);
+        events = events.filter(keep);
+      }
+    }
+
     return { views, events, profiles };
   });
+
 
