@@ -107,6 +107,7 @@ type VisitorRow = {
   seq: number;
   firstSeen: string;
   lastSeen: string;
+  prevSeen: string | null;
   sessions: number;
   views: number;
   clicks: number;
@@ -203,6 +204,16 @@ function AdminAnalytics() {
       const ordered = [...arr].sort((a, b) => a.ts.localeCompare(b.ts));
       const firstSeen = ordered[0].ts;
       const lastSeen = ordered[ordered.length - 1].ts;
+      // previous visit = timestamp of the session before the latest one
+      let prevSeen: string | null = null;
+      {
+        const sessionTs = [...new Set(ordered.map((v) => v.session_id))].map((sid) => {
+          const sRows = ordered.filter((v) => v.session_id === sid);
+          return { sid, ts: sRows[sRows.length - 1].ts };
+        });
+        sessionTs.sort((a, b) => a.ts.localeCompare(b.ts));
+        if (sessionTs.length >= 2) prevSeen = sessionTs[sessionTs.length - 2].ts;
+      }
       const sessions = new Set(ordered.map((v) => v.session_id));
       // total time = sum per session (last - first); single-view sessions get 0
       let totalSeconds = 0;
@@ -269,6 +280,7 @@ function AdminAnalytics() {
         seq: 0,
         firstSeen,
         lastSeen,
+        prevSeen,
         sessions: sessions.size,
         views: ordered.length,
         clicks,
@@ -675,6 +687,7 @@ function AdminAnalytics() {
                   <tr className="border-b border-border">
                     <th className="text-left px-4 py-2 font-medium">#</th>
                     <th className="text-left px-2 py-2 font-medium">Senast</th>
+                    <th className="text-left px-2 py-2 font-medium">Föregående</th>
                     <th className="text-left px-2 py-2 font-medium">Källa</th>
                     <th className="text-left px-2 py-2 font-medium">Plattform</th>
                     <th className="text-left px-2 py-2 font-medium">Enhet</th>
@@ -743,6 +756,20 @@ function AdminAnalytics() {
                           </span>
                         )}
                       </td>
+                      <td className="px-2 py-2 whitespace-nowrap text-muted-foreground text-xs">
+                        {v.prevSeen ? (
+                          <span className="tabular-nums">
+                            {new Date(v.prevSeen).toLocaleString("sv-SE", {
+                              day: "2-digit",
+                              month: "2-digit",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground/40 italic">–</span>
+                        )}
+                      </td>
                       <td className="px-2 py-2">{v.source}</td>
                       <td className="px-2 py-2">
                         <span
@@ -769,7 +796,7 @@ function AdminAnalytics() {
                   ))}
                   {analysis.visitors.length === 0 && (
                     <tr>
-                      <td className="px-4 py-3 text-muted-foreground" colSpan={10}>
+                      <td className="px-4 py-3 text-muted-foreground" colSpan={11}>
                         Inga besökare i perioden
                       </td>
                     </tr>
