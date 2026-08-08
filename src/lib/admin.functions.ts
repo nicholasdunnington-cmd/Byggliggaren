@@ -430,6 +430,7 @@ export const adminAnalytics = createServerFn({ method: "GET" })
         supabaseAdmin.from("projects").select("owner_id,active").in("owner_id", ids),
       ]);
       const adminIds = new Set((rolesRes.data ?? []).map((r: any) => r.user_id));
+      ownerIds = new Set((projectsRes.data ?? []).map((p: any) => p.owner_id));
       const activeOwners = new Set(
         (projectsRes.data ?? []).filter((p: any) => p.active).map((p: any) => p.owner_id),
       );
