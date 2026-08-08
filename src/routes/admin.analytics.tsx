@@ -804,7 +804,6 @@ function AdminAnalytics() {
                 </tbody>
               </table>
             </div>
-            </div>
           </Section>
 
           {selectedVisitor && (
