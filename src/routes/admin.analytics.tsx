@@ -803,6 +803,7 @@ function AdminAnalytics() {
                   )}
                 </tbody>
               </table>
+              {/* colSpan was 10, now 11 with the Föregående column */}
             </div>
           </Section>
 
