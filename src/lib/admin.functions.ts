@@ -418,6 +418,7 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     for (const v of viewsRes.data ?? []) if ((v as any).user_id) userIds.add((v as any).user_id);
     for (const e of eventsRes.data ?? []) if ((e as any).user_id) userIds.add((e as any).user_id);
 
+    let ownerIds = new Set<string>();
     let profiles: Record<
       string,
       { email: string | null; full_name: string | null; is_admin: boolean; has_active_project: boolean }
@@ -430,6 +431,7 @@ export const adminAnalytics = createServerFn({ method: "GET" })
         supabaseAdmin.from("projects").select("owner_id,active").in("owner_id", ids),
       ]);
       const adminIds = new Set((rolesRes.data ?? []).map((r: any) => r.user_id));
+      ownerIds = new Set((projectsRes.data ?? []).map((p: any) => p.owner_id));
       const activeOwners = new Set(
         (projectsRes.data ?? []).filter((p: any) => p.active).map((p: any) => p.owner_id),
       );
@@ -475,6 +477,31 @@ export const adminAnalytics = createServerFn({ method: "GET" })
       for (const id of excludedUserIds) delete profiles[id];
     }
 
+    // Exkludera personer som checkar in/ut på projekt (om de inte äger ett projekt)
+    {
+      const checkinVisitors = new Set<string>();
+      const checkinSessions = new Set<string>();
+      for (const r of [...views, ...events] as any[]) {
+        const path = String(r.path ?? "");
+        if (!path.startsWith("/checkin")) continue;
+        if (r.user_id && ownerIds.has(r.user_id)) continue;
+        if (r.visitor_id) checkinVisitors.add(r.visitor_id);
+        if (r.session_id) checkinSessions.add(r.session_id);
+      }
+      if (checkinVisitors.size > 0 || checkinSessions.size > 0) {
+        const keep = (r: any) => {
+          if (r.user_id && ownerIds.has(r.user_id)) return true;
+          return !(
+            (r.visitor_id && checkinVisitors.has(r.visitor_id)) ||
+            (r.session_id && checkinSessions.has(r.session_id))
+          );
+        };
+        views = views.filter(keep);
+        events = events.filter(keep);
+      }
+    }
+
     return { views, events, profiles };
   });
+
 
