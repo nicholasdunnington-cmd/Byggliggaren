@@ -51,6 +51,8 @@ async function getUserId(): Promise<string | null> {
 
 function shouldSkip(path: string): boolean {
   if (path.startsWith("/admin") || path.startsWith("/api")) return true;
+  // In-/utcheckning av personal räknas inte som besöksstatistik
+  if (path.startsWith("/checkin")) return true;
   if (typeof window !== "undefined") {
     const host = window.location.hostname;
     // Exkludera trafik från Lovable preview/editor och Stripe-domäner
