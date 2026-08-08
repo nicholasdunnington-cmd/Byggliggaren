@@ -3,7 +3,12 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { adminListEmailActivity } from "@/lib/admin-emails.functions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Mail, Clock } from "lucide-react";
+import { ArrowLeft, Mail, Clock, Send } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { sendTransactionalEmail } from "@/lib/email/send";
 
 export const Route = createFileRoute("/admin/emails")({
   head: () => ({
@@ -50,6 +55,7 @@ function EmailActivityPage() {
     queryFn: () => adminListEmailActivity(),
   });
 
+  const outreach = data.logs.filter((l) => l.template_name === "outreach-satisfaction");
   const activation = data.logs.filter((l) => l.template_name === "activation-reminder");
   const renewal = data.logs.filter((l) => l.template_name === "renewal-reminder");
   const other = data.logs.filter(
@@ -69,6 +75,8 @@ function EmailActivityPage() {
         <h1 className="text-2xl font-semibold">Mailaktivitet</h1>
         <p className="text-sm text-muted-foreground">Skickade och planerade automatiska mail.</p>
       </div>
+
+      <OutreachSender />
 
       <Card>
         <CardHeader>
@@ -148,10 +156,70 @@ function EmailActivityPage() {
         </CardContent>
       </Card>
 
+      <EmailLogTable title="Utskick – Nöjda med er personalliggare?" rows={outreach} />
       <EmailLogTable title="Aktiveringspåminnelser" rows={activation} />
       <EmailLogTable title="Förnyelsepåminnelser" rows={renewal} />
       <EmailLogTable title="Övriga mail" rows={other} />
     </div>
+  );
+}
+
+function OutreachSender() {
+  const [email, setEmail] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+
+  async function handleSend() {
+    if (!valid || sending) return;
+    setSending(true);
+    try {
+      const recipient = email.trim().toLowerCase();
+      await sendTransactionalEmail({
+        templateName: "outreach-satisfaction",
+        recipientEmail: recipient,
+        idempotencyKey: `outreach-satisfaction-${recipient}-${Date.now()}`,
+      });
+      toast.success(`Mail skickat till ${recipient}`);
+      setEmail("");
+    } catch {
+      toast.error("Kunde inte skicka mailet");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Send className="h-4 w-4" /> Skicka utskick
+        </CardTitle>
+        <CardDescription>
+          "Nöjda med er personalliggare?" – skickas från info@byggliggaren.com med länk till
+          hemsidan. Öppning loggas nedan och besök syns i besöksstatistiken. En mottagare i taget.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Input
+            type="email"
+            inputMode="email"
+            autoComplete="off"
+            placeholder="namn@foretag.se"
+            value={email}
+            maxLength={255}
+            onChange={(e) => setEmail(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleSend();
+            }}
+          />
+          <Button onClick={handleSend} disabled={!valid || sending} className="shrink-0">
+            {sending ? "Skickar…" : "Skicka mail"}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
