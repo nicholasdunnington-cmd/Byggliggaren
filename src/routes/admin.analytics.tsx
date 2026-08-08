@@ -280,6 +280,7 @@ function AdminAnalytics() {
         seq: 0,
         firstSeen,
         lastSeen,
+        prevSeen,
         sessions: sessions.size,
         views: ordered.length,
         clicks,
