@@ -107,6 +107,7 @@ type VisitorRow = {
   seq: number;
   firstSeen: string;
   lastSeen: string;
+  prevSeen: string | null;
   sessions: number;
   views: number;
   clicks: number;
