@@ -728,7 +728,15 @@ function AdminAnalytics() {
                       </td>
 
                       <td className="px-4 py-2 whitespace-nowrap text-muted-foreground text-xs">
-                        {fmtRelative(v.lastSeen)}
+                        <span className="tabular-nums">
+                          {new Date(v.lastSeen).toLocaleString("sv-SE", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                        <span className="text-muted-foreground/60 ml-1">({fmtRelative(v.lastSeen)})</span>
                         {v.isReturning && (
                           <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium">
                             återk.
