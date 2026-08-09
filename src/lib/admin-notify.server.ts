@@ -21,6 +21,14 @@ export interface AdminNotifyInput {
  * Fire-and-forget admin notification email (to Nicholas).
  * Never throws — callers must not fail their flow because of this.
  */
+function generateToken(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 export async function sendAdminNotification(input: AdminNotifyInput): Promise<void> {
   try {
     const supabase = createClient(
@@ -28,6 +36,7 @@ export async function sendAdminNotification(input: AdminNotifyInput): Promise<vo
       process.env["SUPABASE_SERVICE_ROLE_KEY"]!,
     );
     const { template } = await import("@/lib/email-templates/admin-notification");
+    const recipientEmail = template.to!;
     const data = {
       event: input.event,
       userEmail: input.userEmail ?? undefined,
@@ -45,10 +54,37 @@ export async function sendAdminNotification(input: AdminNotifyInput): Promise<vo
     const subject =
       typeof template.subject === "function" ? template.subject(data) : template.subject;
 
+    // Get or create an unsubscribe token for the recipient (required by email API)
+    const normalizedEmail = recipientEmail.toLowerCase();
+    const { data: existingToken } = await supabase
+      .from("email_unsubscribe_tokens")
+      .select("token")
+      .eq("email", normalizedEmail)
+      .maybeSingle();
+
+    let unsubscribeToken: string;
+    if (existingToken?.token) {
+      unsubscribeToken = existingToken.token;
+    } else {
+      unsubscribeToken = generateToken();
+      await supabase
+        .from("email_unsubscribe_tokens")
+        .upsert(
+          { token: unsubscribeToken, email: normalizedEmail },
+          { onConflict: "email", ignoreDuplicates: true },
+        );
+      const { data: storedToken } = await supabase
+        .from("email_unsubscribe_tokens")
+        .select("token")
+        .eq("email", normalizedEmail)
+        .maybeSingle();
+      unsubscribeToken = storedToken?.token || unsubscribeToken;
+    }
+
     await supabase.from("email_send_log").insert({
       message_id: messageId,
       template_name: "admin-notification",
-      recipient_email: template.to!,
+      recipient_email: recipientEmail,
       status: "pending",
     });
 
@@ -56,7 +92,7 @@ export async function sendAdminNotification(input: AdminNotifyInput): Promise<vo
       queue_name: "transactional_emails",
       payload: {
         message_id: messageId,
-        to: template.to,
+        to: recipientEmail,
         from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
         sender_domain: SENDER_DOMAIN,
         subject,
@@ -65,6 +101,7 @@ export async function sendAdminNotification(input: AdminNotifyInput): Promise<vo
         purpose: "transactional",
         label: "admin-notification",
         idempotency_key: input.idempotencyKey,
+        unsubscribe_token: unsubscribeToken,
         queued_at: new Date().toISOString(),
       },
     });
