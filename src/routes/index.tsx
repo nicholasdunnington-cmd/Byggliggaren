@@ -220,27 +220,34 @@ function Landing() {
               </div>
             </div>
 
-            <h1 className="text-[1.6rem] md:text-5xl font-bold tracking-tight leading-[1.1]">
-              <span className="inline-block bg-primary text-primary-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Digital Personalliggare</span> för bygg
+            <h1 className="text-[1.6rem] md:text-5xl font-bold tracking-tight leading-[1.15]">
+              <span className="inline-block bg-highlight text-highlight-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Digital Personalliggare</span>{" "}
+              för bygg
             </h1>
-            <p className="mt-2 md:mt-3 text-base md:text-lg font-semibold text-foreground">
-              249 kr/mån per projekt <span className="text-muted-foreground font-normal">· exkl. moms · ingen bindningstid · webb och app ingår</span>
-            </p>
 
-            <ul className="mt-3 md:mt-5 space-y-2 text-base md:text-lg text-muted-foreground leading-snug">
-              <li className="flex items-start gap-2">
-                <Check className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                <span>Den enkla och smidiga personalliggaren – i webbläsare eller app.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                <span>App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                <span>Endast 249 kr/månad per projekt – exkl. moms, obegränsat antal personer och företag.</span>
-              </li>
+            <div className="mt-3 md:mt-4 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
+              <p className="flex flex-wrap items-baseline gap-x-1.5">
+                <span className="text-2xl md:text-3xl font-bold text-brand-accent">249 kr</span>
+                <span className="text-sm md:text-base font-semibold text-foreground">/mån per projekt</span>
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
+                <span className="text-muted-foreground/50">·</span> Webb + app ingår
+              </p>
+            </div>
+
+            <ul className="mt-4 md:mt-5 space-y-3 text-base md:text-lg text-muted-foreground leading-snug">
+              <Bullet>
+                <strong className="font-semibold text-foreground">Enkel och smidig</strong> – sköt personalliggaren i webbläsaren eller appen.
+              </Bullet>
+              <Bullet>
+                <strong className="font-semibold text-foreground">Appen ingår</strong> kostnadsfritt i priset och fungerar direkt i webbläsaren.
+              </Bullet>
+              <Bullet>
+                <strong className="font-semibold text-foreground">Obegränsat antal</strong> personer och företag – ett fast pris per projekt.
+              </Bullet>
             </ul>
+
 
             <div className="mt-4 md:mt-5 flex flex-wrap gap-2">
               <CtaPill to="/krav" variant="outline" size="sm" leftIcon={<FileText className="h-3.5 w-3.5" />}>
@@ -317,6 +324,17 @@ function Feature({ icon, title, children }: { icon: React.ReactNode; title: stri
         <h3 className="font-medium text-sm">{title}</h3>
         <div className="text-sm text-muted-foreground leading-snug">{children}</div>
       </div>
+    </li>
+  );
+}
+
+function Bullet({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex items-start gap-3">
+      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-accent text-brand-accent-foreground">
+        <Check className="h-4 w-4" strokeWidth={3} />
+      </span>
+      <span>{children}</span>
     </li>
   );
 }
