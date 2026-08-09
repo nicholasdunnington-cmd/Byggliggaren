@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Button, Heading, Section, Text } from "@react-email/components";
+import { Button, Section, Text } from "@react-email/components";
 
 import { BRAND, styles } from "./_brand";
 import { BrandLayout } from "./_layout";
