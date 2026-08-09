@@ -62,6 +62,7 @@ import { Route as ApiPublicHooksSendProjectActivationRemindersRouteImport } from
 import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './routes/api/public/hooks/send-activation-reminders'
 import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
 import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
+import { Route as ApiPublicHooksTest_admin_emailRouteImport } from './routes/api/public/hooks/_test_admin_email'
 import { Route as ApiPublicEmailOpenMessageIdRouteImport } from './routes/api/public/email/open.$messageId'
 
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
@@ -339,6 +340,12 @@ const ApiPublicHooksExpireProjectsRoute =
     path: '/api/public/hooks/expire-projects',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksTest_admin_emailRoute =
+  ApiPublicHooksTest_admin_emailRouteImport.update({
+    id: '/api/public/hooks/_test_admin_email',
+    path: '/api/public/hooks',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicEmailOpenMessageIdRoute =
   ApiPublicEmailOpenMessageIdRouteImport.update({
     id: '/api/public/email/open/$messageId',
@@ -389,6 +396,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
+  '/api/public/hooks': typeof ApiPublicHooksTest_admin_emailRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
@@ -443,6 +451,7 @@ export interface FileRoutesByTo {
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id': typeof ProjectsIdIndexRoute
+  '/api/public/hooks': typeof ApiPublicHooksTest_admin_emailRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
@@ -500,6 +509,7 @@ export interface FileRoutesById {
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
+  '/api/public/hooks/_test_admin_email': typeof ApiPublicHooksTest_admin_emailRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
@@ -558,6 +568,7 @@ export interface FileRouteTypes {
     | '/projects/$id/print'
     | '/projects/$id/team'
     | '/projects/$id/'
+    | '/api/public/hooks'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/send-activation-reminders'
@@ -612,6 +623,7 @@ export interface FileRouteTypes {
     | '/projects/$id/print'
     | '/projects/$id/team'
     | '/projects/$id'
+    | '/api/public/hooks'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/send-activation-reminders'
@@ -668,6 +680,7 @@ export interface FileRouteTypes {
     | '/projects/$id/print'
     | '/projects/$id/team'
     | '/projects/$id/'
+    | '/api/public/hooks/_test_admin_email'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/send-activation-reminders'
@@ -711,6 +724,7 @@ export interface RootRouteChildren {
   SkvIdRoute: typeof SkvIdRoute
   ApiPublicFactsDotjsonRoute: typeof ApiPublicFactsDotjsonRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  ApiPublicHooksTest_admin_emailRoute: typeof ApiPublicHooksTest_admin_emailRoute
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
   ApiPublicHooksIndexnowRoute: typeof ApiPublicHooksIndexnowRoute
   ApiPublicHooksSendActivationRemindersRoute: typeof ApiPublicHooksSendActivationRemindersRoute
@@ -1098,6 +1112,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksExpireProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/_test_admin_email': {
+      id: '/api/public/hooks/_test_admin_email'
+      path: '/api/public/hooks'
+      fullPath: '/api/public/hooks'
+      preLoaderRoute: typeof ApiPublicHooksTest_admin_emailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/email/open/$messageId': {
       id: '/api/public/email/open/$messageId'
       path: '/api/public/email/open/$messageId'
@@ -1183,6 +1204,7 @@ const rootRouteChildren: RootRouteChildren = {
   SkvIdRoute: SkvIdRoute,
   ApiPublicFactsDotjsonRoute: ApiPublicFactsDotjsonRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  ApiPublicHooksTest_admin_emailRoute: ApiPublicHooksTest_admin_emailRoute,
   ApiPublicHooksExpireProjectsRoute: ApiPublicHooksExpireProjectsRoute,
   ApiPublicHooksIndexnowRoute: ApiPublicHooksIndexnowRoute,
   ApiPublicHooksSendActivationRemindersRoute:
@@ -1202,13 +1224,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
