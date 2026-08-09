@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { sendAdminNotification } from "@/lib/admin-notify.server";
 
-export const Route = createFileRoute("/api/public/hooks/_test_admin_email")({
+export const Route = createFileRoute("/api/public/hooks/test-admin-email")({
   server: {
     handlers: {
       POST: async () => {
