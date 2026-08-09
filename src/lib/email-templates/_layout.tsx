@@ -15,9 +15,10 @@ import { BRAND, styles } from "./_brand";
 interface BrandLayoutProps {
   preview: string;
   children: React.ReactNode;
+  hideHeader?: boolean;
 }
 
-export const BrandLayout = ({ preview, children }: BrandLayoutProps) => (
+export const BrandLayout = ({ preview, children, hideHeader = false }: BrandLayoutProps) => (
   <Html lang="sv" dir="ltr">
     <Head />
     <Preview>{preview}</Preview>

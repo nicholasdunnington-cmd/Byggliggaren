@@ -13,8 +13,7 @@ interface OutreachSatisfactionProps {
 const TRACKED_URL = `${BRAND.siteUrl}/?utm_source=email&utm_medium=outreach&utm_campaign=nojda-personalliggare`;
 
 const OutreachSatisfaction = ({ ctaUrl = TRACKED_URL }: OutreachSatisfactionProps) => (
-  <BrandLayout preview="Är ni nöjda med er nuvarande digitala personalliggare?">
-    <Heading style={styles.h1}>Nöjda med er personalliggare?</Heading>
+  <BrandLayout preview="Är ni nöjda med er nuvarande digitala personalliggare?" hideHeader>
     <Text style={styles.text}>Hej!</Text>
     <Text style={styles.text}>
       Är ni nöjda med er nuvarande digitala personalliggare för bygg?
