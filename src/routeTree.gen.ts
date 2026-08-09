@@ -57,6 +57,7 @@ import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/e
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
+import { Route as ApiPublicHooksTestAdminEmailRouteImport } from './routes/api/public/hooks/test-admin-email'
 import { Route as ApiPublicHooksSendRenewalRemindersRouteImport } from './routes/api/public/hooks/send-renewal-reminders'
 import { Route as ApiPublicHooksSendProjectActivationRemindersRouteImport } from './routes/api/public/hooks/send-project-activation-reminders'
 import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './routes/api/public/hooks/send-activation-reminders'
@@ -310,6 +311,12 @@ const ApiPublicPaymentsWebhookRoute =
     path: '/api/public/payments/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksTestAdminEmailRoute =
+  ApiPublicHooksTestAdminEmailRouteImport.update({
+    id: '/api/public/hooks/test-admin-email',
+    path: '/api/public/hooks/test-admin-email',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksSendRenewalRemindersRoute =
   ApiPublicHooksSendRenewalRemindersRouteImport.update({
     id: '/api/public/hooks/send-renewal-reminders',
@@ -394,6 +401,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
+  '/api/public/hooks/test-admin-email': typeof ApiPublicHooksTestAdminEmailRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -448,6 +456,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
+  '/api/public/hooks/test-admin-email': typeof ApiPublicHooksTestAdminEmailRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -505,6 +514,7 @@ export interface FileRoutesById {
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
+  '/api/public/hooks/test-admin-email': typeof ApiPublicHooksTestAdminEmailRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -563,6 +573,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
+    | '/api/public/hooks/test-admin-email'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -617,6 +628,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
+    | '/api/public/hooks/test-admin-email'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -673,6 +685,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
+    | '/api/public/hooks/test-admin-email'
     | '/api/public/payments/webhook'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -716,6 +729,7 @@ export interface RootRouteChildren {
   ApiPublicHooksSendActivationRemindersRoute: typeof ApiPublicHooksSendActivationRemindersRoute
   ApiPublicHooksSendProjectActivationRemindersRoute: typeof ApiPublicHooksSendProjectActivationRemindersRoute
   ApiPublicHooksSendRenewalRemindersRoute: typeof ApiPublicHooksSendRenewalRemindersRoute
+  ApiPublicHooksTestAdminEmailRoute: typeof ApiPublicHooksTestAdminEmailRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -1063,6 +1077,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/test-admin-email': {
+      id: '/api/public/hooks/test-admin-email'
+      path: '/api/public/hooks/test-admin-email'
+      fullPath: '/api/public/hooks/test-admin-email'
+      preLoaderRoute: typeof ApiPublicHooksTestAdminEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/send-renewal-reminders': {
       id: '/api/public/hooks/send-renewal-reminders'
       path: '/api/public/hooks/send-renewal-reminders'
@@ -1191,6 +1212,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksSendProjectActivationRemindersRoute,
   ApiPublicHooksSendRenewalRemindersRoute:
     ApiPublicHooksSendRenewalRemindersRoute,
+  ApiPublicHooksTestAdminEmailRoute: ApiPublicHooksTestAdminEmailRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
