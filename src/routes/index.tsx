@@ -328,6 +328,17 @@ function Feature({ icon, title, children }: { icon: React.ReactNode; title: stri
   );
 }
 
+function Bullet({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex items-start gap-3">
+      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-accent text-brand-accent-foreground">
+        <Check className="h-4 w-4" strokeWidth={3} />
+      </span>
+      <span>{children}</span>
+    </li>
+  );
+}
+
 function Row({ text }: { text: string }) {
   return (
     <div className="flex items-center gap-2 text-sm">
