@@ -15,33 +15,36 @@ import { BRAND, styles } from "./_brand";
 interface BrandLayoutProps {
   preview: string;
   children: React.ReactNode;
+  hideHeader?: boolean;
 }
 
-export const BrandLayout = ({ preview, children }: BrandLayoutProps) => (
+export const BrandLayout = ({ preview, children, hideHeader = false }: BrandLayoutProps) => (
   <Html lang="sv" dir="ltr">
     <Head />
     <Preview>{preview}</Preview>
     <Body style={styles.main}>
       <Container style={styles.container}>
-        <Section style={styles.header}>
-          <table cellPadding={0} cellSpacing={0} border={0} style={{ borderCollapse: "collapse" }}>
-            <tr>
-              <td style={{ verticalAlign: "middle", paddingRight: "12px" }}>
-                <Img src={BRAND.logoUrl} alt="Byggliggaren" style={styles.logo} />
-              </td>
-              <td style={{ verticalAlign: "middle" }}>
-                <span style={{
-                  fontSize: "20px",
-                  fontWeight: 800,
-                  color: BRAND.primary,
-                  letterSpacing: "-0.01em",
-                }}>
-                  Byggliggaren
-                </span>
-              </td>
-            </tr>
-          </table>
-        </Section>
+        {!hideHeader && (
+          <Section style={styles.header}>
+            <table cellPadding={0} cellSpacing={0} border={0} style={{ borderCollapse: "collapse" }}>
+              <tr>
+                <td style={{ verticalAlign: "middle", paddingRight: "12px" }}>
+                  <Img src={BRAND.logoUrl} alt="Byggliggaren" style={styles.logo} />
+                </td>
+                <td style={{ verticalAlign: "middle" }}>
+                  <span style={{
+                    fontSize: "20px",
+                    fontWeight: 800,
+                    color: BRAND.primary,
+                    letterSpacing: "-0.01em",
+                  }}>
+                    Byggliggaren
+                  </span>
+                </td>
+              </tr>
+            </table>
+          </Section>
+        )}
         <Section style={styles.body}>{children}</Section>
         <Section style={styles.footer}>
           <Text style={styles.footerTagline}>
