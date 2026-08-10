@@ -51,7 +51,7 @@ export const Route = createFileRoute("/jamfor")({
             },
             {
               "@type": "Question",
-              name: "Behöver jag ID06 för att ha en godkänd personalliggare?",
+              name: "Behöver jag ID06 för att ha en personalliggare som uppfyller Skatteverkets krav?",
               acceptedAnswer: {
                 "@type": "Answer",
                 text: "Nej. Skatteverket kräver elektronisk personalliggare enligt Skatteförfarandelagen 39 kap. 11 a–11 c §§ — inte ID06 specifikt. Lagkravet handlar om att registrera namn, personnummer, arbetsgivare och in-/utcheckningstid elektroniskt och kunna visa det vid kontroll. QR-baserade webbtjänster som Byggliggaren uppfyller kraven utan ID06-kort eller kortläsare.",

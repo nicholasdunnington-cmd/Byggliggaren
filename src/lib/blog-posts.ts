@@ -182,7 +182,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "p", text: "Papper tappas bort, blir oläsligt eller glöms hemma. ID06-brickor kostar pengar och kräver administration. QR-koden är alltid uppsatt, alltid tillgänglig och kräver bara mobilen som alla ändå har med sig." },
     ],
     faq: [
-      { q: "Är QR-baserad personalliggare godkänd av Skatteverket?", a: "Ja. Skatteverket kräver inte en specifik teknik – bara att uppgifterna finns registrerade och kan visas upp vid kontroll." },
+      { q: "Uppfyller en QR-baserad personalliggare Skatteverkets krav?", a: "Ja. Skatteverket godkänner inte enskilda leverantörer eller tekniker, men ställer krav på vad en personalliggare ska innehålla. En QR-baserad liggare uppfyller kraven när namn, personnummer, arbetsgivare och tider registreras och kan visas upp vid kontroll." },
       { q: "Behöver personalen ladda ner en app?", a: "Nej. QR-koden öppnar en webbsida som fungerar direkt i mobilen. Den som vill kan lägga till Byggliggaren på hemskärmen som PWA." },
       { q: "Fungerar QR-incheckning utan mobiltäckning?", a: "Byggliggaren har offline-stöd och synkar när mobilen får täckning igen." },
     ],
@@ -272,7 +272,7 @@ export const BLOG_POSTS: BlogPost[] = [
     content: [
       { type: "p", text: "En vanlig fråga: får jag använda pappersliggare på bygget 2026? Kort svar: ja, det är fortfarande tillåtet – men i praktiken är [digital personalliggare för byggarbetsplatser](/personalliggare-bygg) nästan alltid det bättre valet. Här är varför." },
       { type: "h2", text: "Vad säger lagen?" },
-      { type: "p", text: "[Skatteverkets krav på personalliggare](/krav) är teknikneutrala. Papper är godkänt så länge namn, personnummer, arbetsgivare och tider registreras korrekt och kan visas upp vid kontroll." },
+      { type: "p", text: "[Skatteverkets krav på personalliggare](/krav) är teknikneutrala. Papper är tillåtet så länge namn, personnummer, arbetsgivare och tider registreras korrekt och kan visas upp vid kontroll." },
       { type: "h2", text: "Problemen med papper" },
       { type: "p", text: "Papper blir blött, försvinner, glöms hemma eller har oläslig handstil. Det är svårt att arkivera i två år. Vid en oanmäld kontroll kan även ett litet fel kosta 25 000 kr i kontrollavgift." },
       { type: "h2", text: "Fördelar med elektronisk personalliggare" },
@@ -563,7 +563,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Vad krävs av personalliggaren?" },
       {
         type: "p",
-        text: "En godkänd personalliggare ska innehålla personernas namn och personnummer, arbetsgivarens namn och organisationsnummer, samt tider för närvaro. Den ska vara lättillgänglig för Skatteverket vid kontroll och sparas i minst två år efter projektets slut. En [digital personalliggare](/digital-personalliggare) uppfyller alla krav och gör dessutom incheckningen enkel för personalen – de checkar in med mobilen via QR-kod, utan ID06-bricka.",
+        text: "En personalliggare som uppfyller kraven ska innehålla personernas namn och personnummer, arbetsgivarens namn och organisationsnummer, samt tider för närvaro. Den ska vara lättillgänglig för Skatteverket vid kontroll och sparas i minst två år efter projektets slut. En [digital personalliggare](/digital-personalliggare) uppfyller alla krav och gör dessutom incheckningen enkel för personalen – de checkar in med mobilen via QR-kod, utan ID06-bricka.",
       },
       { type: "h2", text: "Vad händer om ansvaret inte fullgörs?" },
       {
@@ -979,7 +979,7 @@ export const BLOG_POSTS: BlogPost[] = [
         a: "249 kr per projekt och månad. Inga startavgifter, ingen bindningstid och ingen extra kostnad per användare på projektet.",
       },
       {
-        q: "Är Byggliggaren godkänd av Skatteverket?",
+        q: "Uppfyller Byggliggaren Skatteverkets krav?",
         a: "Skatteverket godkänner inte enskilda leverantörer, men ställer krav på vad en personalliggare ska innehålla. Byggliggaren är byggd exakt efter dessa krav och innehåller alla obligatoriska fält samt export i Skatteverkets XML-format.",
       },
       {
@@ -1303,7 +1303,7 @@ export const BLOG_POSTS: BlogPost[] = [
         a: "Personalliggaren ska sparas i minst två år efter att projektet avslutats och kunna visas upp för Skatteverket vid en kontroll.",
       },
       {
-        q: "Behöver jag ID06 för att ha en godkänd personalliggare?",
+        q: "Behöver jag ID06 för att ha en personalliggare som uppfyller Skatteverkets krav?",
         a: "Nej. Skatteverket kräver inte ID06 specifikt – bara att närvaron registreras elektroniskt med namn, personnummer och tider. App-baserade lösningar med QR-kod uppfyller lagkravet.",
       },
       {
@@ -1366,7 +1366,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Kom igång med QR-kod personalliggare idag" },
       {
         type: "p",
-        text: "Med Byggliggaren skapar du ett projekt på under en minut, får en unik QR-kod och kan skriva ut den direkt. Sätt upp den vid infarten och låt personalen checka in med mobilen. Kostnaden är 249 kr per månad och projekt – inga kort, inga läsare, ingen bindningstid. Det är den snabbaste vägen till en godkänd digital personalliggare på din byggarbetsplats.",
+        text: "Med Byggliggaren skapar du ett projekt på under en minut, får en unik QR-kod och kan skriva ut den direkt. Sätt upp den vid infarten och låt personalen checka in med mobilen. Kostnaden är 249 kr per månad och projekt – inga kort, inga läsare, ingen bindningstid. Det är den snabbaste vägen till en kravuppfyllande digital personalliggare på din byggarbetsplats.",
       },
     ],
     faq: [
@@ -1375,8 +1375,8 @@ export const BLOG_POSTS: BlogPost[] = [
         a: "Nej. Arbetaren öppnar bara kameran på sin mobil, skannar QR-koden och fyller i sina uppgifter i webbläsaren. Ingen app behöver laddas ner.",
       },
       {
-        q: "Är QR-kod personalliggare godkänt av Skatteverket?",
-        a: "Ja. Skatteverket kräver att närvaron registreras elektroniskt med namn, personnummer och tider – inte att det görs med ett specifikt system eller ID06-kort.",
+        q: "Uppfyller en QR-kod personalliggare Skatteverkets krav?",
+        a: "Ja. Skatteverket godkänner inte enskilda system, men kräver att närvaron registreras elektroniskt med namn, personnummer och tider – inte att det görs med ett specifikt system eller ID06-kort.",
       },
       {
         q: "Hur fungerar det om underentreprenörer kommer för första gången?",
@@ -1583,7 +1583,7 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "id06-inget-krav-for-personalliggare",
-    title: "ID06 är inget krav för en godkänd personalliggare – så fungerar personalliggare Skatteverket krav",
+    title: "ID06 är inget krav – så uppfyller du Skatteverkets krav på personalliggare",
     date: "2026-05-24",
     excerpt:
       "ID06 är inget lagkrav för personalliggare bygg. Vi reder ut personalliggare Skatteverket krav, kontrollavgift personalliggare och hur du håller låg personalliggare kostnad på byggarbetsplatsen.",
@@ -1602,7 +1602,7 @@ export const BLOG_POSTS: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "Många tror att ID06 är ett krav för att ha en godkänd personalliggare, främst eftersom stora byggarbetsplatser och många entreprenörer använder systemet. Det har nästan blivit synonymt med digital personalliggare i byggbranschen.",
+        text: "Många tror att ID06 är ett krav för att ha en personalliggare som uppfyller Skatteverkets krav, främst eftersom stora byggarbetsplatser och många entreprenörer använder systemet. Det har nästan blivit synonymt med digital personalliggare i byggbranschen.",
       },
       {
         type: "p",

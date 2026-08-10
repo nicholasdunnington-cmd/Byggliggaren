@@ -173,7 +173,7 @@ function PersonalliggarePage() {
 
           <h2 className="text-2xl font-semibold mt-10">Personalliggare utan ID06 – vad är skillnaden?</h2>
           <p className="mt-3 text-muted-foreground">
-            Många tror att ID06 är ett krav för en godkänd personalliggare, men Skatteverket kräver inte ID06 i
+            Många tror att ID06 är ett krav för en personalliggare som uppfyller Skatteverkets regler, men Skatteverket kräver inte ID06 i
             sig — bara att personalliggaren uppfyller reglerna kring registrering och närvaro. Skillnaden mellan
             ID06 och en personalliggare som Byggliggaren är att ID06 är ett separat behörighetssystem med kort
             och kortläsare, medan Byggliggaren är en ren digital personalliggare där incheckning sker via QR-kod
