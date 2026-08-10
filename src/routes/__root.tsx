@@ -15,7 +15,7 @@ import { initErrorReporter, reportError } from "@/lib/error-reporter";
 import { registerServiceWorker } from "@/lib/register-sw";
 import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 import { AppSplash } from "@/components/AppSplash";
-import { trackLoginConversion } from "@/lib/gtag";
+import { trackLoginConversion, trackSignupConversion } from "@/lib/gtag";
 
 import appCss from "../styles.css?url";
 
