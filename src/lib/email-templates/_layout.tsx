@@ -48,7 +48,7 @@ export const BrandLayout = ({ preview, children, hideHeader = false }: BrandLayo
         <Section style={styles.body}>{children}</Section>
         <Section style={styles.footer}>
           <Text style={styles.footerTagline}>
-            Den enkla och smidiga personalliggaren – i webbläsare eller app.
+            Den smidiga personalliggaren – i webbläsare eller app.
           </Text>
           <Text style={styles.footerText}>
             App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren.
