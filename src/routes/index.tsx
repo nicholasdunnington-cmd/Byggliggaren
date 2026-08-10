@@ -220,7 +220,7 @@ function Landing() {
               </div>
             </div>
 
-            <h1 className="text-[1.6rem] md:text-5xl font-bold tracking-tight leading-[1.15]">
+            <h1 className="text-[1.3rem] md:text-5xl font-bold tracking-tight leading-[1.15] whitespace-nowrap md:whitespace-normal">
               <span className="inline-block bg-highlight text-highlight-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Digital Personalliggare</span>{" "}
               för bygg
             </h1>
@@ -230,7 +230,7 @@ function Landing() {
                 <span className="text-2xl md:text-3xl font-bold text-brand-accent">249 kr</span>
                 <span className="text-sm md:text-base font-semibold text-foreground">/mån per projekt</span>
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground whitespace-nowrap">
                 Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
                 <span className="text-muted-foreground/50">·</span> Webb + app ingår
               </p>
