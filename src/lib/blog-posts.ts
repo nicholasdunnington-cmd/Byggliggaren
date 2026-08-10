@@ -563,7 +563,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Vad krävs av personalliggaren?" },
       {
         type: "p",
-        text: "En godkänd personalliggare ska innehålla personernas namn och personnummer, arbetsgivarens namn och organisationsnummer, samt tider för närvaro. Den ska vara lättillgänglig för Skatteverket vid kontroll och sparas i minst två år efter projektets slut. En [digital personalliggare](/digital-personalliggare) uppfyller alla krav och gör dessutom incheckningen enkel för personalen – de checkar in med mobilen via QR-kod, utan ID06-bricka.",
+        text: "En personalliggare som uppfyller kraven ska innehålla personernas namn och personnummer, arbetsgivarens namn och organisationsnummer, samt tider för närvaro. Den ska vara lättillgänglig för Skatteverket vid kontroll och sparas i minst två år efter projektets slut. En [digital personalliggare](/digital-personalliggare) uppfyller alla krav och gör dessutom incheckningen enkel för personalen – de checkar in med mobilen via QR-kod, utan ID06-bricka.",
       },
       { type: "h2", text: "Vad händer om ansvaret inte fullgörs?" },
       {
