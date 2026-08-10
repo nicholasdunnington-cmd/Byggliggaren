@@ -1366,7 +1366,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Kom igång med QR-kod personalliggare idag" },
       {
         type: "p",
-        text: "Med Byggliggaren skapar du ett projekt på under en minut, får en unik QR-kod och kan skriva ut den direkt. Sätt upp den vid infarten och låt personalen checka in med mobilen. Kostnaden är 249 kr per månad och projekt – inga kort, inga läsare, ingen bindningstid. Det är den snabbaste vägen till en godkänd digital personalliggare på din byggarbetsplats.",
+        text: "Med Byggliggaren skapar du ett projekt på under en minut, får en unik QR-kod och kan skriva ut den direkt. Sätt upp den vid infarten och låt personalen checka in med mobilen. Kostnaden är 249 kr per månad och projekt – inga kort, inga läsare, ingen bindningstid. Det är den snabbaste vägen till en kravuppfyllande digital personalliggare på din byggarbetsplats.",
       },
     ],
     faq: [
