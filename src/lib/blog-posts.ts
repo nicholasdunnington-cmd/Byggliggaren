@@ -1303,7 +1303,7 @@ export const BLOG_POSTS: BlogPost[] = [
         a: "Personalliggaren ska sparas i minst två år efter att projektet avslutats och kunna visas upp för Skatteverket vid en kontroll.",
       },
       {
-        q: "Behöver jag ID06 för att ha en godkänd personalliggare?",
+        q: "Behöver jag ID06 för att ha en personalliggare som uppfyller Skatteverkets krav?",
         a: "Nej. Skatteverket kräver inte ID06 specifikt – bara att närvaron registreras elektroniskt med namn, personnummer och tider. App-baserade lösningar med QR-kod uppfyller lagkravet.",
       },
       {
