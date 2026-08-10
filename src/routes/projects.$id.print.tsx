@@ -98,9 +98,8 @@ function Print() {
           </div>
         </div>
       </div>
-
-      </div>
     </div>
+
   );
 }
 
