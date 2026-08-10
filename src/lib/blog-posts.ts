@@ -182,7 +182,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "p", text: "Papper tappas bort, blir oläsligt eller glöms hemma. ID06-brickor kostar pengar och kräver administration. QR-koden är alltid uppsatt, alltid tillgänglig och kräver bara mobilen som alla ändå har med sig." },
     ],
     faq: [
-      { q: "Är QR-baserad personalliggare godkänd av Skatteverket?", a: "Ja. Skatteverket kräver inte en specifik teknik – bara att uppgifterna finns registrerade och kan visas upp vid kontroll." },
+      { q: "Uppfyller en QR-baserad personalliggare Skatteverkets krav?", a: "Ja. Skatteverket godkänner inte enskilda leverantörer eller tekniker, men ställer krav på vad en personalliggare ska innehålla. En QR-baserad liggare uppfyller kraven när namn, personnummer, arbetsgivare och tider registreras och kan visas upp vid kontroll." },
       { q: "Behöver personalen ladda ner en app?", a: "Nej. QR-koden öppnar en webbsida som fungerar direkt i mobilen. Den som vill kan lägga till Byggliggaren på hemskärmen som PWA." },
       { q: "Fungerar QR-incheckning utan mobiltäckning?", a: "Byggliggaren har offline-stöd och synkar när mobilen får täckning igen." },
     ],
