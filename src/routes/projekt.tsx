@@ -176,7 +176,7 @@ function ProjectsList() {
   );
 }
 
-function ProjectList({ projects, status }: { projects: Database["public"]["Tables"]["projects"]["Row"][]; status: "active" | "inactive" }) {
+function ProjectList({ projects, status }: { projects: Database["public"]["Tables"]["projects"]["Row"][]; status: "active" | "pending" | "archived" }) {
   return (
     <ul className="divide-y divide-border border border-border rounded-md bg-card">
       {projects.map((p) => (
@@ -191,7 +191,7 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                    <AlertCircle className="h-3 w-3" /> Inaktiv
+                    <AlertCircle className="h-3 w-3" /> {status === "pending" ? "Ej aktiverat" : "Avslutat"}
                   </span>
                 )}
               </div>
@@ -203,17 +203,17 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
             </div>
             {status === "active" && <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />}
           </Link>
-          {status === "inactive" && (
+          {status !== "active" && (
             <div className="flex items-center pr-3 pl-1 shrink-0">
               <CtaPill
                 to="/projects/$id"
                 params={{ id: p.id }}
                 search={{ activate: "1" }}
                 size="sm"
-                className="activate-pulse"
+                className={status === "pending" ? "activate-pulse" : undefined}
                 leftIcon={<Zap className="h-3.5 w-3.5" />}
               >
-                Aktivera
+                {status === "pending" ? "Aktivera" : "Aktivera igen"}
               </CtaPill>
             </div>
           )}
