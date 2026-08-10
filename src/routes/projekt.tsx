@@ -39,8 +39,16 @@ function ProjectsList() {
   const navigate = useNavigate();
 
   const MAX_PROJECTS = 10;
+  const today = new Date().toISOString().slice(0, 10);
   const activeProjects = projects?.filter((p) => p.active) ?? [];
-  const inactiveProjects = projects?.filter((p) => !p.active) ?? [];
+  const archivedProjects =
+    projects?.filter(
+      (p) => !p.active && (!!p.stripe_subscription_id || (!!p.end_date && p.end_date < today)),
+    ) ?? [];
+  const pendingProjects =
+    projects?.filter(
+      (p) => !p.active && !p.stripe_subscription_id && !(p.end_date && p.end_date < today),
+    ) ?? [];
 
   async function onCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -150,10 +158,16 @@ function ProjectsList() {
               <ProjectList projects={activeProjects} status="active" />
             </section>
           )}
-          {inactiveProjects.length > 0 && (
+          {pendingProjects.length > 0 && (
             <section>
-              <h2 className="text-sm font-semibold text-muted-foreground mb-2">Inaktiva projekt</h2>
-              <ProjectList projects={inactiveProjects} status="inactive" />
+              <h2 className="text-sm font-semibold text-foreground mb-2">Projekt ännu ej aktiverat</h2>
+              <ProjectList projects={pendingProjects} status="pending" />
+            </section>
+          )}
+          {archivedProjects.length > 0 && (
+            <section>
+              <h2 className="text-sm font-semibold text-muted-foreground mb-2">Avslutade/arkiverade projekt</h2>
+              <ProjectList projects={archivedProjects} status="archived" />
             </section>
           )}
         </div>
@@ -162,7 +176,7 @@ function ProjectsList() {
   );
 }
 
-function ProjectList({ projects, status }: { projects: Database["public"]["Tables"]["projects"]["Row"][]; status: "active" | "inactive" }) {
+function ProjectList({ projects, status }: { projects: Database["public"]["Tables"]["projects"]["Row"][]; status: "active" | "pending" | "archived" }) {
   return (
     <ul className="divide-y divide-border border border-border rounded-md bg-card">
       {projects.map((p) => (
@@ -177,7 +191,7 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                    <AlertCircle className="h-3 w-3" /> Inaktiv
+                    <AlertCircle className="h-3 w-3" /> {status === "pending" ? "Ej aktiverat" : "Avslutat"}
                   </span>
                 )}
               </div>
@@ -189,17 +203,17 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
             </div>
             {status === "active" && <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />}
           </Link>
-          {status === "inactive" && (
+          {status !== "active" && (
             <div className="flex items-center pr-3 pl-1 shrink-0">
               <CtaPill
                 to="/projects/$id"
                 params={{ id: p.id }}
                 search={{ activate: "1" }}
                 size="sm"
-                className="activate-pulse"
+                className={status === "pending" ? "activate-pulse" : undefined}
                 leftIcon={<Zap className="h-3.5 w-3.5" />}
               >
-                Aktivera
+                {status === "pending" ? "Aktivera" : "Aktivera igen"}
               </CtaPill>
             </div>
           )}
