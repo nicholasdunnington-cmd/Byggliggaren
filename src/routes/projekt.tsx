@@ -158,10 +158,16 @@ function ProjectsList() {
               <ProjectList projects={activeProjects} status="active" />
             </section>
           )}
-          {inactiveProjects.length > 0 && (
+          {pendingProjects.length > 0 && (
             <section>
-              <h2 className="text-sm font-semibold text-muted-foreground mb-2">Inaktiva projekt</h2>
-              <ProjectList projects={inactiveProjects} status="inactive" />
+              <h2 className="text-sm font-semibold text-foreground mb-2">Projekt ännu ej aktiverat</h2>
+              <ProjectList projects={pendingProjects} status="pending" />
+            </section>
+          )}
+          {archivedProjects.length > 0 && (
+            <section>
+              <h2 className="text-sm font-semibold text-muted-foreground mb-2">Avslutade/arkiverade projekt</h2>
+              <ProjectList projects={archivedProjects} status="archived" />
             </section>
           )}
         </div>
