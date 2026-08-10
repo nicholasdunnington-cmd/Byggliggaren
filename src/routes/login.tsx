@@ -329,9 +329,13 @@ function LoginControls({
           placeholder={t.emailPlaceholder}
           className="h-11 bg-background"
         />
-        <CtaPill type="submit" disabled={loading} className="w-full">
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-semibold text-sm hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
+        >
           {loading ? t.sending : t.sendLink}
-        </CtaPill>
+        </button>
       </form>
     </div>
   );
