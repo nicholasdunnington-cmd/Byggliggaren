@@ -1583,7 +1583,7 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "id06-inget-krav-for-personalliggare",
-    title: "ID06 är inget krav för en godkänd personalliggare – så fungerar personalliggare Skatteverket krav",
+    title: "ID06 är inget krav – så uppfyller du Skatteverkets krav på personalliggare",
     date: "2026-05-24",
     excerpt:
       "ID06 är inget lagkrav för personalliggare bygg. Vi reder ut personalliggare Skatteverket krav, kontrollavgift personalliggare och hur du håller låg personalliggare kostnad på byggarbetsplatsen.",
