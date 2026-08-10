@@ -1602,7 +1602,7 @@ export const BLOG_POSTS: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "Många tror att ID06 är ett krav för att ha en godkänd personalliggare, främst eftersom stora byggarbetsplatser och många entreprenörer använder systemet. Det har nästan blivit synonymt med digital personalliggare i byggbranschen.",
+        text: "Många tror att ID06 är ett krav för att ha en personalliggare som uppfyller Skatteverkets krav, främst eftersom stora byggarbetsplatser och många entreprenörer använder systemet. Det har nästan blivit synonymt med digital personalliggare i byggbranschen.",
       },
       {
         type: "p",
