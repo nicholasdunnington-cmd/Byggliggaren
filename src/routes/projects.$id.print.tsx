@@ -12,14 +12,23 @@ export const Route = createFileRoute("/projects/$id/print")({
     styles: [
       {
         children: `
+.print-sheet {
+  width: 186mm;
+  box-sizing: border-box;
+  padding: 8mm;
+}
 @media print {
-  @page { size: A4 portrait; margin: 12mm; }
-  html, body { background: #fff !important; }
+  @page { size: A4 portrait; margin: 10mm; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  .print-wrap { padding: 0 !important; display: block !important; }
   .print-sheet {
-    width: 186mm !important;
-    height: 273mm !important;
-    margin: 0 !important;
-    padding: 10mm !important;
+    width: 100% !important;
+    max-width: 190mm !important;
+    height: auto !important;
+    max-height: 275mm !important;
+    margin: 0 auto !important;
+    padding: 6mm !important;
+    border: 2px solid #000 !important;
     box-shadow: none !important;
     page-break-inside: avoid;
     break-inside: avoid;
@@ -27,6 +36,7 @@ export const Route = createFileRoute("/projects/$id/print")({
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+  .print-qr { width: 100mm !important; height: 100mm !important; }
 }`,
       },
     ],
@@ -45,57 +55,50 @@ function Print() {
   const url = `${window.location.origin}/checkin/${project.qr_token}`;
 
   return (
-    <div className="min-h-screen w-full bg-white text-black flex items-start justify-center p-4 print:p-0">
+    <div className="print-wrap min-h-screen w-full bg-white text-black flex items-start justify-center p-4">
       <div className="no-print fixed top-4 right-4 z-10">
         <Button variant="outline" onClick={() => window.print()}>Skriv ut</Button>
       </div>
-      <div
-        className="print-sheet bg-white text-black border-2 border-black rounded-sm flex flex-col items-center justify-between text-center"
-        style={{
-          width: "186mm",
-          height: "273mm",
-          padding: "10mm",
-          boxSizing: "border-box",
-          maxWidth: "100%",
-        }}
-      >
+      <div className="print-sheet bg-white text-black border-2 border-black flex flex-col items-center text-center gap-[4mm]">
         <div className="flex flex-col items-center w-full">
-          <img src={logo} alt="Byggliggaren" style={{ height: "16mm" }} className="w-auto mb-2" />
-          <div style={{ fontSize: "4mm", letterSpacing: "0.25em" }} className="uppercase mb-3">
-            Elektronisk personalliggare
-          </div>
-          <h1 style={{ fontSize: "12mm", lineHeight: 1.1 }} className="font-bold break-words w-full">
+          <h1 style={{ fontSize: "10mm", lineHeight: 1.1 }} className="font-bold break-words w-full">
             {project.name}
           </h1>
           {project.address && (
-            <p style={{ fontSize: "6mm" }} className="mt-1 break-words w-full">
+            <p style={{ fontSize: "5mm" }} className="mt-[1mm] break-words w-full">
               {project.address}
             </p>
           )}
         </div>
 
-        <div className="flex flex-col items-center">
-          <div style={{ padding: "4mm", border: "1px solid #000", background: "#fff" }}>
-            <QRCodeSVG value={url} size={480} level="M" style={{ width: "110mm", height: "110mm" }} />
+        <div className="flex flex-col items-center w-full">
+          <img src={logo} alt="Byggliggaren" style={{ height: "18mm" }} className="w-auto mb-[3mm]" />
+          <div style={{ fontSize: "3.5mm", letterSpacing: "0.25em" }} className="uppercase mb-[3mm]">
+            Elektronisk personalliggare
           </div>
-          <p style={{ fontSize: "8mm" }} className="font-bold mt-4">
+          <div style={{ padding: "3mm", border: "1px solid #000", background: "#fff" }}>
+            <QRCodeSVG value={url} size={400} level="M" className="print-qr" style={{ width: "100mm", height: "100mm" }} />
+          </div>
+          <p style={{ fontSize: "7mm" }} className="font-bold mt-[3mm]">
             Skanna för in-/utcheckning
           </p>
-          <p style={{ fontSize: "4.5mm" }} className="mt-2 break-all max-w-full">
+          <p style={{ fontSize: "4mm" }} className="mt-[2mm] break-all max-w-full">
             {url}
           </p>
         </div>
 
-        <div className="w-full">
+        <div className="w-full mt-auto">
           {project.skv_id && (
-            <p style={{ fontSize: "4mm" }} className="mb-2">
+            <p style={{ fontSize: "4mm" }} className="mb-[2mm]">
               Skatteverket ID: {project.skv_id}
             </p>
           )}
-          <div style={{ fontSize: "3.5mm" }} className="border-t border-black pt-2">
+          <div style={{ fontSize: "3.2mm" }} className="border-t border-black pt-[2mm]">
             byggliggaren.com · Personalliggaren ska finnas tillgänglig på arbetsplatsen
           </div>
         </div>
+      </div>
+
       </div>
     </div>
   );
