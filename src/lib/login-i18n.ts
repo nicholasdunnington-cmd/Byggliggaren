@@ -5,6 +5,8 @@ export type LoginDict = {
   subtitle: string;
   bullets: [string, string, string, string];
   counterLabel: string;
+  perProjectMonth?: string;
+  priceDetails?: string;
   checkinSectionTitle: string;
   checkinSectionSubtitle: string;
   loginSectionTitle: string;
@@ -37,6 +39,8 @@ const en: LoginDict = {
     "Cancel anytime",
   ],
   counterLabel: "active projects on Byggliggaren",
+  perProjectMonth: "/month per project",
+  priceDetails: "Excl. VAT · No lock-in · Web + app included",
   checkinSectionTitle: "Check in / out at the workplace",
   checkinSectionSubtitle: "For workers – scan the QR code on the check-in sign to check in and out.",
   loginSectionTitle: "Register & manage projects",
@@ -69,6 +73,8 @@ const sv: LoginDict = {
     "Säg upp när du vill",
   ],
   counterLabel: "pågående projekt på Byggliggaren",
+  perProjectMonth: "/mån per projekt",
+  priceDetails: "Exkl. moms · Ingen bindningstid · Webb + app ingår",
   checkinSectionTitle: "Checka in / ut på arbetsplats",
   checkinSectionSubtitle: "För arbetare – skanna QR-koden på incheckningsskylten för in- och utcheckning.",
   loginSectionTitle: "Registrera & administrera projekt",

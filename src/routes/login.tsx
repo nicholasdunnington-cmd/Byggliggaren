@@ -209,9 +209,9 @@ function LoginPage() {
             <div className="mt-4 rounded-xl border border-border bg-card px-4 py-3 shadow-sm text-left">
               <p className="flex flex-wrap items-baseline gap-x-1.5">
                 <span className="text-2xl md:text-3xl font-bold text-brand-accent">249 kr</span>
-                <span className="text-sm md:text-base font-semibold text-foreground">{t.perProjectMonth}</span>
+                <span className="text-sm md:text-base font-semibold text-foreground">{t.perProjectMonth ?? "/mån per projekt"}</span>
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">{t.priceDetails}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t.priceDetails ?? "Exkl. moms · Ingen bindningstid · Webb + app ingår"}</p>
             </div>
 
             <ul className="mt-4 space-y-2.5 text-left text-sm md:text-base text-muted-foreground leading-snug">
