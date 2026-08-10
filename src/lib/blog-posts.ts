@@ -272,7 +272,7 @@ export const BLOG_POSTS: BlogPost[] = [
     content: [
       { type: "p", text: "En vanlig fråga: får jag använda pappersliggare på bygget 2026? Kort svar: ja, det är fortfarande tillåtet – men i praktiken är [digital personalliggare för byggarbetsplatser](/personalliggare-bygg) nästan alltid det bättre valet. Här är varför." },
       { type: "h2", text: "Vad säger lagen?" },
-      { type: "p", text: "[Skatteverkets krav på personalliggare](/krav) är teknikneutrala. Papper är godkänt så länge namn, personnummer, arbetsgivare och tider registreras korrekt och kan visas upp vid kontroll." },
+      { type: "p", text: "[Skatteverkets krav på personalliggare](/krav) är teknikneutrala. Papper är tillåtet så länge namn, personnummer, arbetsgivare och tider registreras korrekt och kan visas upp vid kontroll." },
       { type: "h2", text: "Problemen med papper" },
       { type: "p", text: "Papper blir blött, försvinner, glöms hemma eller har oläslig handstil. Det är svårt att arkivera i två år. Vid en oanmäld kontroll kan även ett litet fel kosta 25 000 kr i kontrollavgift." },
       { type: "h2", text: "Fördelar med elektronisk personalliggare" },
