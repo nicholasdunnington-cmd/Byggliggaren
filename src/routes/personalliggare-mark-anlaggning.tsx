@@ -102,7 +102,7 @@ function PersonalliggareMarkPage() {
             <Card icon={<Hammer className="h-5 w-5" />} title="Rivning & snickeri">
               Snabb incheckning utan kortläsare — även när arbetslaget varierar dagligen.
             </Card>
-            <Card icon={<ShieldCheck className="h-5 w-5" />} title="Skatteverket-godkänd">
+            <Card icon={<ShieldCheck className="h-5 w-5" />} title="Möter Skatteverkets krav">
               XML-export i Skatteverkets format finns tillgänglig direkt vid kontrollbesök.
             </Card>
           </section>
