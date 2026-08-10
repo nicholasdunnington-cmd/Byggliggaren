@@ -979,7 +979,7 @@ export const BLOG_POSTS: BlogPost[] = [
         a: "249 kr per projekt och månad. Inga startavgifter, ingen bindningstid och ingen extra kostnad per användare på projektet.",
       },
       {
-        q: "Är Byggliggaren godkänd av Skatteverket?",
+        q: "Uppfyller Byggliggaren Skatteverkets krav?",
         a: "Skatteverket godkänner inte enskilda leverantörer, men ställer krav på vad en personalliggare ska innehålla. Byggliggaren är byggd exakt efter dessa krav och innehåller alla obligatoriska fält samt export i Skatteverkets XML-format.",
       },
       {
