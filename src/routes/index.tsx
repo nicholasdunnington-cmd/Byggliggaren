@@ -42,7 +42,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Den enkla och smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Uppfyller Skatteverkets krav, 249 kr/mån per projekt (exkl. moms). Redo för 2027.",
+          "Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Uppfyller Skatteverkets krav, 249 kr/mån per projekt (exkl. moms). Redo för 2027.",
       },
 
       {
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/")({
 
       },
 
-      { property: "og:title", content: "Byggliggaren – Den enkla och smidiga personalliggaren" },
+      { property: "og:title", content: "Byggliggaren – Den smidiga personalliggaren" },
       {
         property: "og:description",
         content:
@@ -220,7 +220,7 @@ function Landing() {
               </div>
             </div>
 
-            <h1 className="text-[1.6rem] md:text-5xl font-bold tracking-tight leading-[1.15]">
+            <h1 className="text-[1.3rem] md:text-5xl font-bold tracking-tight leading-[1.15] whitespace-nowrap md:whitespace-normal">
               <span className="inline-block bg-highlight text-highlight-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Digital Personalliggare</span>{" "}
               för bygg
             </h1>
@@ -230,7 +230,7 @@ function Landing() {
                 <span className="text-2xl md:text-3xl font-bold text-brand-accent">249 kr</span>
                 <span className="text-sm md:text-base font-semibold text-foreground">/mån per projekt</span>
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground whitespace-nowrap">
                 Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
                 <span className="text-muted-foreground/50">·</span> Webb + app ingår
               </p>

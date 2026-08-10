@@ -12,7 +12,7 @@ export function MarketingFooter() {
         Kontakt: info@byggliggaren.com
       </a>
       <blockquote className="italic text-sm text-foreground mb-1">
-        "Den enkla och smidiga personalliggaren – i webbläsare eller app"
+        "Den smidiga personalliggaren – i webbläsare eller app"
       </blockquote>
       <div className="text-[11px] text-muted-foreground mb-1">
         App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren

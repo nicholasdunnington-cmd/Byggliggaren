@@ -22,7 +22,7 @@ export const SignupEmail = ({
       <span style={styles.highlight}>Bekräfta</span> din e-post
     </Heading>
     <Text style={styles.text}>
-      Välkommen till <strong>{siteName}</strong> — den enkla och smidiga personalliggaren
+      Välkommen till <strong>{siteName}</strong> — den smidiga personalliggaren
       för bygget. Bekräfta att{" "}
       <Link href={`mailto:${recipient}`} style={styles.link}>
         {recipient}

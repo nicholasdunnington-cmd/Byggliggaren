@@ -13,13 +13,13 @@ export const Route = createFileRoute("/funktion")({
       {
         name: "description",
         content:
-          "Så här fungerar Byggliggaren – den enkla och smidiga personalliggaren i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Skapa projekt, skriv ut QR-kod, checka in med mobilen och följ närvaro live. Uppfyller Skatteverkets krav på fem minuter.",
+          "Så här fungerar Byggliggaren – den smidiga personalliggaren i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Skapa projekt, skriv ut QR-kod, checka in med mobilen och följ närvaro live. Uppfyller Skatteverkets krav på fem minuter.",
       },
       { property: "og:title", content: "Så fungerar Byggliggaren – 4 enkla steg" },
       {
         property: "og:description",
         content:
-          "Den enkla och smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Skapa projekt, skriv ut QR-kod, checka in med mobilen och följ närvaro live.",
+          "Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Skapa projekt, skriv ut QR-kod, checka in med mobilen och följ närvaro live.",
       },
       { property: "og:url", content: "https://byggliggaren.com/funktion" },
     ],
