@@ -39,8 +39,16 @@ function ProjectsList() {
   const navigate = useNavigate();
 
   const MAX_PROJECTS = 10;
+  const today = new Date().toISOString().slice(0, 10);
   const activeProjects = projects?.filter((p) => p.active) ?? [];
-  const inactiveProjects = projects?.filter((p) => !p.active) ?? [];
+  const archivedProjects =
+    projects?.filter(
+      (p) => !p.active && (!!p.stripe_subscription_id || (!!p.end_date && p.end_date < today)),
+    ) ?? [];
+  const pendingProjects =
+    projects?.filter(
+      (p) => !p.active && !p.stripe_subscription_id && !(p.end_date && p.end_date < today),
+    ) ?? [];
 
   async function onCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
