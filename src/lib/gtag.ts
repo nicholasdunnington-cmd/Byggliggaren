@@ -70,6 +70,9 @@ export function trackSignupConversion(user: {
   }
 
   window.gtag?.("set", { user_id: user.id });
-  gtagEvent("sign_up", { method: "byggliggaren", value: 1 });
+  gtagEvent("sign_up", { method: "byggliggaren", value: 1, currency: "SEK" });
+  // Generisk konverteringshändelse (kan importeras/markeras som konvertering)
+  gtagEvent("conversion", { event_label: "sign_up", value: 1, currency: "SEK" });
 }
+
 
