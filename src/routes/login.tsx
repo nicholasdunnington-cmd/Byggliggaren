@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Mail, Check, Languages, QrCode, LogIn } from "lucide-react";
-import { CtaPill } from "@/components/CtaPill";
+
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { MarketingHeader } from "@/components/MarketingHeader";
@@ -204,15 +204,6 @@ function LoginPage() {
                 {t.loginSectionTitle}
               </span>
             </h1>
-            <p className="mt-2 text-sm text-muted-foreground">{t.subtitle}</p>
-
-            <div className="mt-4 rounded-xl border border-border bg-card px-4 py-3 shadow-sm text-left">
-              <p className="flex flex-wrap items-baseline gap-x-1.5">
-                <span className="text-2xl md:text-3xl font-bold text-brand-accent">249 kr</span>
-                <span className="text-sm md:text-base font-semibold text-foreground">{t.perProjectMonth ?? "/mån per projekt"}</span>
-              </p>
-              <p className="mt-1 text-sm text-muted-foreground">{t.priceDetails ?? "Exkl. moms · Ingen bindningstid · Webb + app ingår"}</p>
-            </div>
 
             <ul className="mt-4 space-y-2.5 text-left text-sm md:text-base text-muted-foreground leading-snug">
               {t.bullets.slice(0, 3).map((b, i) => (
@@ -268,10 +259,10 @@ function LoginPage() {
                 />
               </section>
 
-              <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+              <section className="rounded-2xl border border-brand-accent/30 bg-brand-accent/5 p-4 shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">2</span>
-                  <QrCode className="h-5 w-5 text-foreground" />
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-accent text-brand-accent-foreground text-xs font-bold">2</span>
+                  <QrCode className="h-5 w-5 text-brand-accent" />
                   <h2 className="text-base font-semibold text-foreground">{t.checkinSectionTitle}</h2>
                 </div>
                 <p className="text-xs text-muted-foreground mb-3">{t.checkinSectionSubtitle}</p>
@@ -338,9 +329,13 @@ function LoginControls({
           placeholder={t.emailPlaceholder}
           className="h-11 bg-background"
         />
-        <CtaPill type="submit" disabled={loading} className="w-full">
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-semibold text-sm hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
+        >
           {loading ? t.sending : t.sendLink}
-        </CtaPill>
+        </button>
       </form>
     </div>
   );
