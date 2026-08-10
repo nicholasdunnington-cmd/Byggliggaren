@@ -118,7 +118,7 @@ function DigitalPersonalliggarePage() {
             <Card icon={<Zap className="h-5 w-5" />} title="Igång på fem minuter">
               Skapa projekt, skriv ut QR-koden, klart. Inga onboarding-möten eller installationer.
             </Card>
-            <Card icon={<ShieldCheck className="h-5 w-5" />} title="Skatteverket-godkänd">
+            <Card icon={<ShieldCheck className="h-5 w-5" />} title="Möter Skatteverkets krav">
               Strukturerad data och XML-export enligt Skatteverkets format vid kontrollbesök.
             </Card>
             <Card icon={<Wallet className="h-5 w-5" />} title="249 kr/mån per projekt">
