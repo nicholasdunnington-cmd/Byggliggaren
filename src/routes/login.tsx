@@ -198,18 +198,34 @@ function LoginPage() {
             <p className="text-center text-sm text-muted-foreground mt-1">{t.subtitle}</p>
           </div>
         ) : (
-          <div className="text-center">
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">{t.title}</h1>
-            <p className="text-sm text-muted-foreground mt-1">{t.subtitle}</p>
-            <ul className="mt-5 mx-auto max-w-fit flex flex-col items-start gap-1.5 text-sm text-muted-foreground">
-              {t.bullets.map((b, i) => (
-                <li key={i} className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-success shrink-0" />
+          <div className="max-w-md mx-auto text-center">
+            <h1 className="text-[1.35rem] md:text-3xl font-bold tracking-tight leading-[1.15]">
+              <span className="inline-block bg-highlight text-highlight-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">
+                {t.loginSectionTitle}
+              </span>
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground">{t.subtitle}</p>
+
+            <div className="mt-4 rounded-xl border border-border bg-card px-4 py-3 shadow-sm text-left">
+              <p className="flex flex-wrap items-baseline gap-x-1.5">
+                <span className="text-2xl md:text-3xl font-bold text-brand-accent">249 kr</span>
+                <span className="text-sm md:text-base font-semibold text-foreground">{t.perProjectMonth ?? "/mån per projekt"}</span>
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{t.priceDetails ?? "Exkl. moms · Ingen bindningstid · Webb + app ingår"}</p>
+            </div>
+
+            <ul className="mt-4 space-y-2.5 text-left text-sm md:text-base text-muted-foreground leading-snug">
+              {t.bullets.slice(0, 3).map((b, i) => (
+                <li key={i} className="flex items-start gap-3">
+                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-accent text-brand-accent-foreground">
+                    <Check className="h-4 w-4" strokeWidth={3} />
+                  </span>
                   <span>{b}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-5 flex flex-col items-center gap-1">
+
+            <div className="mt-4 flex flex-col items-center gap-1">
               <ProjectCounter label={t.counterLabel} />
               <SwedishCityTicker />
             </div>
@@ -237,23 +253,7 @@ function LoginPage() {
             <div className="space-y-5">
               <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">1</span>
-                  <QrCode className="h-5 w-5 text-foreground" />
-                  <h2 className="text-base font-semibold text-foreground">{t.checkinSectionTitle}</h2>
-                </div>
-                <p className="text-xs text-muted-foreground mb-3">{t.checkinSectionSubtitle}</p>
-                <QrScanButton
-                  label={t.scanButton}
-                  dialogTitle={t.scanDialogTitle}
-                  aimHint={t.scanAimHint}
-                  cameraError={t.scanCameraError}
-                  noDetectorError={t.scanNoDetector}
-                />
-              </section>
-
-              <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">2</span>
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-accent text-brand-accent-foreground text-xs font-bold">1</span>
                   <LogIn className="h-5 w-5 text-foreground" />
                   <h2 className="text-base font-semibold text-foreground">{t.loginSectionTitle}</h2>
                 </div>
@@ -267,9 +267,26 @@ function LoginPage() {
                   t={t}
                 />
               </section>
+
+              <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">2</span>
+                  <QrCode className="h-5 w-5 text-foreground" />
+                  <h2 className="text-base font-semibold text-foreground">{t.checkinSectionTitle}</h2>
+                </div>
+                <p className="text-xs text-muted-foreground mb-3">{t.checkinSectionSubtitle}</p>
+                <QrScanButton
+                  label={t.scanButton}
+                  dialogTitle={t.scanDialogTitle}
+                  aimHint={t.scanAimHint}
+                  cameraError={t.scanCameraError}
+                  noDetectorError={t.scanNoDetector}
+                />
+              </section>
             </div>
           )}
         </div>
+
       </main>
 
       <MarketingFooter />
