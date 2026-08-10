@@ -9,6 +9,9 @@ declare global {
   }
 }
 
+/** Mät-ID från Google-taggen du angav. */
+export const GA_MEASUREMENT_ID = "G-4C0CYCLHKS";
+
 export function gtagEvent(name: string, params: Record<string, unknown> = {}) {
   if (typeof window === "undefined") return;
   window.dataLayer = window.dataLayer || [];
@@ -17,11 +20,12 @@ export function gtagEvent(name: string, params: Record<string, unknown> = {}) {
     ((...args: unknown[]) => {
       window.dataLayer!.push(args);
     });
-  fn("event", name, params);
+  fn("event", name, { send_to: GA_MEASUREMENT_ID, ...params });
 }
 
 const LOGIN_CONVERSION_KEY = "bl_login_conversion_sent";
 const SIGNUP_CONVERSION_PREFIX = "bl_signup_conversion_";
+
 
 /**
  * Skickar konverteringen "login" en gång per session, och endast när
