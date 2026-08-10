@@ -1375,8 +1375,8 @@ export const BLOG_POSTS: BlogPost[] = [
         a: "Nej. Arbetaren öppnar bara kameran på sin mobil, skannar QR-koden och fyller i sina uppgifter i webbläsaren. Ingen app behöver laddas ner.",
       },
       {
-        q: "Är QR-kod personalliggare godkänt av Skatteverket?",
-        a: "Ja. Skatteverket kräver att närvaron registreras elektroniskt med namn, personnummer och tider – inte att det görs med ett specifikt system eller ID06-kort.",
+        q: "Uppfyller en QR-kod personalliggare Skatteverkets krav?",
+        a: "Ja. Skatteverket godkänner inte enskilda system, men kräver att närvaron registreras elektroniskt med namn, personnummer och tider – inte att det görs med ett specifikt system eller ID06-kort.",
       },
       {
         q: "Hur fungerar det om underentreprenörer kommer för första gången?",
