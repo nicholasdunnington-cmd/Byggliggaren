@@ -56,3 +56,62 @@ export async function fetchCheckIns(projectId: string) {
   if (error) throw error;
   return data;
 }
+
+export type PreviousTeamCompany = {
+  id: string;
+  name: string;
+  org_nr: string | null;
+  contact_person: string | null;
+  phone: string | null;
+  type: string | null;
+  project_name: string;
+  employees: {
+    id: string;
+    name: string;
+    role: string | null;
+    personal_number: string | null;
+    phone: string | null;
+  }[];
+};
+
+/** Companies + employees registered on the user's OTHER projects, for re-use. */
+export async function fetchPreviousTeam(excludeProjectId: string): Promise<PreviousTeamCompany[]> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.user) return [];
+
+  const { data: projects, error: pErr } = await supabase
+    .from("projects")
+    .select("id, name")
+    .eq("owner_id", session.user.id);
+  if (pErr) throw pErr;
+
+  const others = (projects ?? []).filter((p) => p.id !== excludeProjectId);
+  if (others.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("companies")
+    .select("id, name, org_nr, contact_person, phone, type, project_id, employees(id, name, role, personal_number, phone)")
+    .in("project_id", others.map((p) => p.id))
+    .order("name");
+  if (error) throw error;
+
+  const names = new Map(others.map((p) => [p.id, p.name]));
+  const seen = new Set<string>();
+  const out: PreviousTeamCompany[] = [];
+  for (const c of (data ?? []) as any[]) {
+    const key = (c.org_nr?.trim() || c.name.trim().toLowerCase());
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      id: c.id,
+      name: c.name,
+      org_nr: c.org_nr,
+      contact_person: c.contact_person,
+      phone: c.phone,
+      type: c.type,
+      project_name: names.get(c.project_id) ?? "",
+      employees: (c.employees ?? []).sort((a: any, b: any) => a.name.localeCompare(b.name, "sv")),
+    });
+  }
+  return out;
+}
