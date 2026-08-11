@@ -71,6 +71,8 @@ function History() {
         </div>
       </div>
 
+      <p className="text-xs text-muted-foreground mb-3">Alla tider visas i svensk tid (CET/CEST).</p>
+
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-8 text-center">Inga registreringar.</p>
       ) : (
@@ -78,7 +80,7 @@ function History() {
           <table className="w-full text-sm">
             <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
               <tr>
-                <th className="px-4 py-2.5">Tid</th>
+                <th className="px-4 py-2.5">Tid (svensk tid)</th>
                 <th className="px-4 py-2.5">Namn</th>
                 <th className="px-4 py-2.5">Företag</th>
                 <th className="px-4 py-2.5">Typ</th>
@@ -191,7 +193,7 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
 
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="ts">Tidpunkt</Label>
+            <Label htmlFor="ts">Tidpunkt (svensk tid)</Label>
             <Input id="ts" type="datetime-local" value={ts} onChange={(e) => setTs(e.target.value)} />
           </div>
           <div className="space-y-1.5">
@@ -312,7 +314,7 @@ function AddDialog({ projectId, onClose, onSaved }: { projectId: string; onClose
             </Select>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="ts2">Tidpunkt</Label>
+            <Label htmlFor="ts2">Tidpunkt (svensk tid)</Label>
             <Input id="ts2" type="datetime-local" value={ts} onChange={(e) => setTs(e.target.value)} />
           </div>
           <div className="space-y-1.5">

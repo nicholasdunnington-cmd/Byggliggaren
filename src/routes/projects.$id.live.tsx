@@ -112,7 +112,7 @@ function Live() {
       {/* På plats */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">På plats</h2>
+          <h2 className="text-lg font-semibold">På plats <span className="text-xs font-normal text-muted-foreground">(svensk tid)</span></h2>
           <span className="text-sm text-muted-foreground">{onSite.length} person{onSite.length === 1 ? "" : "er"}</span>
         </div>
         {onSite.length === 0 ? (

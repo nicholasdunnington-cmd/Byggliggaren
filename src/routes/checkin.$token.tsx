@@ -255,7 +255,7 @@ function Checkin() {
                   <CheckCircle2 className="h-4 w-4 text-success" />
                   <span className="font-medium text-foreground">{t.checkedIn}</span>
                   <span className="ml-auto text-xs text-muted-foreground">
-                    {new Date(myStatus.ts).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })}
+                    {new Date(myStatus.ts).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm" })}
                   </span>
                 </div>
               ) : (
@@ -264,7 +264,7 @@ function Checkin() {
                   <span className="font-medium">{t.checkedOut}</span>
                   {myStatus?.ts && (
                     <span className="ml-auto text-xs text-muted-foreground">
-                      {new Date(myStatus.ts).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" })}
+                      {new Date(myStatus.ts).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm" })}
                     </span>
                   )}
                 </div>

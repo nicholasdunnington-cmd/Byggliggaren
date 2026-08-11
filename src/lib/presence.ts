@@ -35,10 +35,16 @@ export function computeLivePresence(rows: CheckInRow[]): LiveEntry[] {
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+const SE_TZ = "Europe/Stockholm";
+
+/** Alla tider visas i svensk tid (Europe/Stockholm), oavsett enhetens tidszon. */
 export function formatTime(iso: string) {
-  return new Date(iso).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit", timeZone: SE_TZ });
 }
 
 export function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString("sv-SE", { dateStyle: "short", timeStyle: "short" });
+  return new Date(iso).toLocaleString("sv-SE", { dateStyle: "short", timeStyle: "short", timeZone: SE_TZ });
 }
+
+export const SWEDISH_TIME_NOTE = "Alla tider visas i svensk tid (CET/CEST).";
+
