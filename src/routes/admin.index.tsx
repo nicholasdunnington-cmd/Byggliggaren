@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListProjects, adminSetProjectActive, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers } from "@/lib/admin.functions";
+import { adminListProjects, adminSetProjectActive, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats } from "@/lib/admin.functions";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, AlertCircle, ChevronRight, User, ArrowUpDown, ArrowUp, ArrowDown, Trash2, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -63,6 +63,8 @@ function AdminProjects() {
   const qc = useQueryClient();
   const listUsersFn = useServerFn(adminListUsersWithoutProjects);
   const { data: orphanUsers } = useQuery({ queryKey: ["admin", "users-no-project"], queryFn: () => listUsersFn() });
+  const statsFn = useServerFn(adminOverviewStats);
+  const { data: stats } = useQuery({ queryKey: ["admin", "overview-stats"], queryFn: () => statsFn() });
 
   const { data, isLoading } = useQuery({ queryKey: ["admin", "projects"], queryFn: () => fn() });
 
@@ -72,13 +74,10 @@ function AdminProjects() {
     onSuccess: (_d, vars) => {
       toast.success(vars.active ? "Projekt aktiverat" : "Projekt inaktiverat");
       qc.invalidateQueries({ queryKey: ["admin", "projects"] });
+      qc.invalidateQueries({ queryKey: ["admin", "overview-stats"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
-
-  const total = data?.length ?? 0;
-  const active = data?.filter((p) => p.active).length ?? 0;
-  const totalLogins = (data ?? []).reduce((s, p) => s + (p.login_total ?? 0), 0);
 
   const grouped = (data ?? []).reduce<Record<string, Project[]>>((acc, p) => {
     const key = p.owner_id ?? "__none__";
@@ -88,26 +87,33 @@ function AdminProjects() {
   }, {});
 
   const ownerKeys = Object.keys(grouped).sort((a, b) => {
-    const aName = (grouped[a][0].owner?.email ?? "").toLowerCase();
-    const bName = (grouped[b][0].owner?.email ?? "").toLowerCase();
-    return aName.localeCompare(bName);
+    const aActive = grouped[a].filter((p) => p.active).length;
+    const bActive = grouped[b].filter((p) => p.active).length;
+    if (aActive !== bActive) return bActive - aActive;
+    if (grouped[a].length !== grouped[b].length) return grouped[b].length - grouped[a].length;
+    return (grouped[a][0].owner?.email ?? "").toLowerCase().localeCompare((grouped[b][0].owner?.email ?? "").toLowerCase());
   });
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Projekt</h1>
-        <p className="text-sm text-muted-foreground mt-1">Alla registrerade projekt grupperade per ägare. Användningsstatistik baseras på inloggningar i projektet.</p>
+        <h1 className="text-2xl font-semibold">Översikt</h1>
+        <p className="text-sm text-muted-foreground mt-1">Nyckeltal och registrerade användare. Klicka på en användare för detaljer.</p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Stat label="Totalt" value={total} />
-        <Stat label="Aktiva" value={active} />
-        <Stat label="Användare" value={ownerKeys.length} />
-        <Stat label="Inloggningar (alla)" value={totalLogins} />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <Stat label="Registrerade användare" value={stats?.registeredUsers ?? "–"} />
+        <Stat label="Aktiva projekt" value={stats?.activeProjects ?? "–"} />
+        <Stat label="Användare med aktivt projekt" value={stats?.usersWithActiveProjects ?? "–"} />
+        <Stat label="Inloggningar idag" value={stats?.loginsToday ?? "–"} />
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-lg font-semibold">Registrerade användare med projekt</h2>
+          <span className="text-xs text-muted-foreground">{ownerKeys.length} st · proj. / aktiva</span>
+        </div>
+
         {isLoading ? (
           <p className="p-6 text-sm text-muted-foreground border border-border rounded-md bg-card">Laddar…</p>
         ) : !data || data.length === 0 ? (
@@ -373,32 +379,69 @@ function UserGroup({
       : <ArrowDown className="h-3 w-3 inline ml-1" />;
   }
 
+  const totalLogins = projects.reduce((s, p) => s + (p.login_total ?? 0), 0);
+  const totalUnique = projects.reduce((s, p) => s + (p.login_unique_users ?? 0), 0);
+  const avgPerUser = totalUnique > 0 ? totalLogins / totalUnique : 0;
+  const lastLogin = projects.reduce<string | null>(
+    (acc, p) => (p.login_last_ts && (!acc || p.login_last_ts > acc) ? p.login_last_ts : acc),
+    null,
+  );
+  const nextEnd = projects
+    .map((p) => p.end_date)
+    .filter(Boolean)
+    .sort()[0] as string | undefined;
+
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="border border-border rounded-md bg-card overflow-hidden">
       <CollapsibleTrigger asChild>
-        <button className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-surface transition-colors cursor-pointer">
+        <button className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-surface transition-colors cursor-pointer">
           <ChevronRight className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${open ? "rotate-90" : ""}`} />
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-              <User className="h-4 w-4 text-primary" />
-            </div>
-            <div className="min-w-0">
-              <div className="font-medium break-all">{owner?.email ?? "Okänd ägare"}</div>
-              {owner?.full_name && <div className="text-xs text-muted-foreground break-all">{owner.full_name}</div>}
-            </div>
-
-          </div>
-          <div className="ml-auto flex items-center gap-3 shrink-0">
-            <span className="text-xs text-muted-foreground">{projects.length} projekt</span>
-            <span className="inline-flex items-center gap-1 text-xs font-medium text-success">
-              <CheckCircle2 className="h-3 w-3" />
-              {activeCount} aktiva
-            </span>
-          </div>
+          <User className="h-4 w-4 shrink-0 text-primary" />
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">{owner?.email ?? "Okänd ägare"}</span>
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{projects.length} proj.</span>
+          <span className={`shrink-0 inline-flex items-center gap-1 text-xs font-medium tabular-nums ${activeCount > 0 ? "text-success" : "text-muted-foreground"}`}>
+            <CheckCircle2 className="h-3 w-3" />
+            {activeCount}
+          </span>
         </button>
       </CollapsibleTrigger>
       <CollapsibleContent>
+        <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 px-4 py-3 border-t border-border bg-surface/50 text-xs">
+          <div>
+            <dt className="text-muted-foreground">E-post</dt>
+            <dd className="font-medium break-all">{owner?.email ?? "–"}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Namn</dt>
+            <dd className="font-medium break-all">{owner?.full_name || "–"}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Inloggningar totalt</dt>
+            <dd className="font-medium tabular-nums">{totalLogins}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Unika användare</dt>
+            <dd className="font-medium tabular-nums">{totalUnique}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Snitt/användare</dt>
+            <dd className="font-medium tabular-nums">{avgPerUser > 0 ? avgPerUser.toFixed(1) : "–"}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Senaste inloggning</dt>
+            <dd className="font-medium">{fmtRelative(lastLogin)}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Närmaste slutdatum</dt>
+            <dd className="font-medium">{nextEnd ? fmtDate(nextEnd) : "Inget angivet"}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Aktiva / totalt</dt>
+            <dd className="font-medium tabular-nums">{activeCount} / {projects.length}</dd>
+          </div>
+        </dl>
         <div className="overflow-x-auto border-t border-border">
+
           <table className="w-full text-sm">
             <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
               <tr>

@@ -505,3 +505,41 @@ export const adminAnalytics = createServerFn({ method: "GET" })
   });
 
 
+
+export const adminOverviewStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const [profilesRes, projectsRes] = await Promise.all([
+      supabaseAdmin.from("profiles").select("id,email"),
+      supabaseAdmin.from("projects").select("owner_id,active"),
+    ]);
+
+    const excludedIds = new Set(
+      (profilesRes.data ?? [])
+        .filter((p) => p.email && EXCLUDED_OWNER_EMAILS.has(p.email.toLowerCase()))
+        .map((p) => p.id as string),
+    );
+
+    const registeredUsers = (profilesRes.data ?? []).filter((p) => !excludedIds.has(p.id as string)).length;
+
+    const projects = (projectsRes.data ?? []).filter(
+      (p) => p.owner_id && !excludedIds.has(p.owner_id as string),
+    );
+    const activeProjects = projects.filter((p) => p.active).length;
+    const usersWithActiveProjects = new Set(
+      projects.filter((p) => p.active).map((p) => p.owner_id as string),
+    ).size;
+
+    const startOfDay = new Date();
+    startOfDay.setHours(0, 0, 0, 0);
+    const { data: logins } = await supabaseAdmin
+      .from("project_logins")
+      .select("user_id")
+      .gte("ts", startOfDay.toISOString());
+    const loginsToday = (logins ?? []).filter((l) => !excludedIds.has(l.user_id as string)).length;
+
+    return { registeredUsers, activeProjects, usersWithActiveProjects, loginsToday };
+  });
