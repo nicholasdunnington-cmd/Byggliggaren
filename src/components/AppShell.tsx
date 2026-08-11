@@ -66,6 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Nytt projekt</span>
             </Link>
+            {canRecommend && <RecommendButton />}
             <Link
               to="/kvitton"
               className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
