@@ -28,4 +28,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'project-activation-reminder': projectActivationReminderTemplate,
   'admin-notification': adminNotificationTemplate,
   'outreach-satisfaction': outreachSatisfactionTemplate,
+  'recommendation': recommendationTemplate,
 }
