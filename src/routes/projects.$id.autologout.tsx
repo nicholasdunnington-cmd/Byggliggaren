@@ -86,6 +86,11 @@ function AutoLogout() {
     setRows((prev) => prev.map((r) => (r.weekday <= 4 ? { ...r, enabled: true, time_local: time } : r)));
   }
 
+  const enabledCount = rows.filter((r) => r.enabled).length;
+  const anyEnabled = enabledCount > 0;
+
+
+
   return (
     <div className="max-w-2xl">
       <div className="border border-border rounded-md bg-card p-6">
