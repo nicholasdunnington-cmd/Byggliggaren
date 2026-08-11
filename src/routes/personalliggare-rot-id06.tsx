@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ShieldCheck, Check, HardHat, Users, ArrowRight } from "lucide-react";
+import { ShieldCheck, Check, Users, ArrowRight } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
@@ -96,7 +96,7 @@ function PersonalliggareRotId06Page() {
           <div className="mt-4"><ProjectCounter /></div>
 
           <section className="mt-10 grid sm:grid-cols-3 gap-4">
-            <Card icon={<HardHat className="h-5 w-5" />} title="För ROT-företag">
+            <Card icon={<Users className="h-5 w-5" />} title="För ROT-företag">
               Enkel personalliggare för ROT-arbeten när jobbet passerar 4 prisbasbelopp.
             </Card>
             <Card icon={<Users className="h-5 w-5" />} title="Underentreprenörer ingår">

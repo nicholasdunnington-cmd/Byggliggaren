@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { LogIn, LogOut, CheckCircle2, HardHat, UserPlus, Languages, X } from "lucide-react";
+import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X } from "lucide-react";
 import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { RecommendButton } from "@/components/RecommendButton";
@@ -223,7 +223,7 @@ function Checkin() {
         </div>
         <div className="text-center mt-1">
           <div className="flex items-center justify-center gap-2 text-muted-foreground text-xs uppercase tracking-widest">
-            <HardHat className="h-3.5 w-3.5" />{t.staffLog}
+            {t.staffLog}
           </div>
           <h1 className="text-xl font-semibold mt-1">{project.name}</h1>
           {project.address && <p className="text-sm text-muted-foreground">{project.address}</p>}
