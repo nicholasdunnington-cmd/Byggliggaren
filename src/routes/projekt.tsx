@@ -225,9 +225,15 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
 
 function Field({ name, label, type = "text", required }: { name: string; label: string; type?: string; required?: boolean }) {
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={name}>{label}{required && " *"}</Label>
-      <Input id={name} name={name} type={type} required={required} />
+    <div className="min-w-0 space-y-1.5">
+      <Label htmlFor={name} className="text-sm">{label}{required && " *"}</Label>
+      <Input
+        id={name}
+        name={name}
+        type={type}
+        required={required}
+        className="w-full min-w-0 max-w-full appearance-none"
+      />
     </div>
   );
 }
