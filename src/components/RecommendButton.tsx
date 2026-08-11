@@ -57,8 +57,8 @@ export function RecommendButton() {
           <DialogHeader>
             <DialogTitle>Rekommendera Byggliggaren</DialogTitle>
             <DialogDescription>
-              Fyll i e-postadressen till din kontakt. Vi skickar ett kort mail där du står som
-              avsändare, med en länk till Byggliggaren.com.
+              Fyll i e-postadressen till din kontakt. Vi skickar ett kort mail som berättar att du
+              rekommenderar Byggliggaren, med en länk till Byggliggaren.com.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-1.5">
