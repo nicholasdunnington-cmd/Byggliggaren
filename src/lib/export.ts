@@ -1,7 +1,7 @@
 import { formatDateTime } from "./presence";
 
 export function exportCsv(rows: any[]) {
-  const header = ["Tid", "Namn", "Företag", "Roll", "Typ"];
+  const header = ["Tid (svensk tid)", "Namn", "Företag", "Roll", "Typ"];
   const lines = [header.join(",")];
   for (const r of rows) {
     const cells = [
@@ -26,8 +26,9 @@ table{width:100%;border-collapse:collapse;font-size:11px;}
 th,td{border:1px solid #000;padding:6px 8px;text-align:left;}
 th{background:#eee;}
 </style></head><body>
-<h1>Personalliggare — ${new Date().toLocaleDateString("sv-SE")}</h1>
-<table><thead><tr><th>Tid</th><th>Namn</th><th>Företag</th><th>Roll</th><th>Typ</th></tr></thead><tbody>
+<h1>Personalliggare — ${new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" })}</h1>
+<p style="font-size:11px;margin:0 0 10px;">Alla tider visas i svensk tid (CET/CEST).</p>
+<table><thead><tr><th>Tid (svensk tid)</th><th>Namn</th><th>Företag</th><th>Roll</th><th>Typ</th></tr></thead><tbody>
 ${rows
   .map(
     (r) =>

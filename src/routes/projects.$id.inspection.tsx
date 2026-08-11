@@ -152,7 +152,7 @@ function Inspection() {
           <div className="border border-border rounded-md bg-card overflow-hidden">
             <table className="w-full text-sm">
               <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
-                <tr><th className="px-4 py-2.5">Tid</th><th className="px-4 py-2.5">Namn</th><th className="px-4 py-2.5">Företag</th><th className="px-4 py-2.5">Typ</th></tr>
+                <tr><th className="px-4 py-2.5">Tid (svensk tid)</th><th className="px-4 py-2.5">Namn</th><th className="px-4 py-2.5">Företag</th><th className="px-4 py-2.5">Typ</th></tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {recent.map((r: any) => (
