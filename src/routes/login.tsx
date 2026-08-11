@@ -190,14 +190,7 @@ function LoginPage() {
           </div>
         )}
 
-        {isStandalone ? (
-          <div className="max-w-md mx-auto">
-            <h1 className="text-center text-2xl font-bold tracking-tight text-foreground">
-              Byggliggaren
-            </h1>
-            <p className="text-center text-sm text-muted-foreground mt-1">{t.subtitle}</p>
-          </div>
-        ) : (
+        {isStandalone ? null : (
           <div className="max-w-md mx-auto text-center">
             <h1 className="text-[1.35rem] md:text-3xl font-bold tracking-tight leading-[1.15]">
               <span className="inline-block bg-highlight text-highlight-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">
