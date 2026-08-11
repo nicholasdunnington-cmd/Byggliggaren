@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { sendTransactionalEmail } from "@/lib/email/send";
+import { adminRenderEmailTemplate } from "@/lib/email-templates.functions";
 import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/admin/")({
@@ -216,37 +217,80 @@ function WorkersSection() {
   );
 }
 
+const NUDGE_TEMPLATE = "nudge-new-registrant";
+const NUDGE_SUBJECT = "Ni registrerade er nyligen – dags att utmana er personalliggare?";
+
 function NudgeButton({ email }: { email: string | null }) {
+  const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const renderTemplate = useServerFn(adminRenderEmailTemplate);
+  const { data, isPending } = useQuery({
+    queryKey: ["nudge-preview"],
+    queryFn: () => renderTemplate({ data: { name: NUDGE_TEMPLATE } }),
+    enabled: open,
+    staleTime: 5 * 60 * 1000,
+  });
   if (!email) return null;
   return (
-    <Button
-      size="sm"
-      variant="outline"
-      disabled={sending || sent}
-      onClick={async () => {
-        setSending(true);
-        try {
-          await sendTransactionalEmail({
-            templateName: "nudge-new-registrant",
-            recipientEmail: email,
-            idempotencyKey: `nudge-new-registrant-${email}-${Date.now()}`,
-          });
-          setSent(true);
-          toast.success(`Mail skickat till ${email}`);
-        } catch {
-          toast.error("Kunde inte skicka mailet");
-        } finally {
-          setSending(false);
-        }
-      }}
-    >
-      {sending ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Mail className="h-3.5 w-3.5 mr-1" />}
-      {sent ? "Skickat" : "Skicka mail"}
-    </Button>
+    <>
+      <Button size="sm" variant="outline" disabled={sent} onClick={() => setOpen(true)}>
+        <Mail className="h-3.5 w-3.5 mr-1" />
+        {sent ? "Skickat" : "Skicka mail"}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Förhandsvisning av mail</DialogTitle>
+            <DialogDescription>
+              Till: {email} · Från: info@byggliggaren.com
+              <br />
+              Ämne: {NUDGE_SUBJECT}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="max-h-[55vh] overflow-y-auto rounded-md border border-border bg-white">
+            {isPending || !data?.html ? (
+              <div className="p-6 text-sm text-muted-foreground flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" /> Renderar mailet…
+              </div>
+            ) : (
+              <div dangerouslySetInnerHTML={{ __html: data.html }} />
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              Avbryt
+            </Button>
+            <Button
+              disabled={sending}
+              onClick={async () => {
+                setSending(true);
+                try {
+                  await sendTransactionalEmail({
+                    templateName: NUDGE_TEMPLATE,
+                    recipientEmail: email,
+                    idempotencyKey: `${NUDGE_TEMPLATE}-${email}-${Date.now()}`,
+                  });
+                  setSent(true);
+                  setOpen(false);
+                  toast.success(`Mail skickat till ${email}`);
+                } catch {
+                  toast.error("Kunde inte skicka mailet");
+                } finally {
+                  setSending(false);
+                }
+              }}
+            >
+              {sending && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
+              Skicka mail
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
+
 
 function OrphanUsersSection({ users }: { users: Array<{ id: string; email: string | null; full_name: string | null; created_at: string }> }) {
   const [target, setTarget] = useState<{ id: string; email: string } | null>(null);
