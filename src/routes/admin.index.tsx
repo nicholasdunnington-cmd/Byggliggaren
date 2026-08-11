@@ -3,13 +3,14 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { adminListProjects, adminSetProjectActive, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats } from "@/lib/admin.functions";
 import { Link } from "@tanstack/react-router";
-import { CheckCircle2, AlertCircle, ChevronRight, User, ArrowUpDown, ArrowUp, ArrowDown, Trash2, ShieldAlert } from "lucide-react";
+import { CheckCircle2, AlertCircle, ChevronRight, User, ArrowUpDown, ArrowUp, ArrowDown, Trash2, ShieldAlert, Mail, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { sendTransactionalEmail } from "@/lib/email/send";
 import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/admin/")({
@@ -212,6 +213,38 @@ function WorkersSection() {
         </div>
       )}
     </div>
+  );
+}
+
+function NudgeButton({ email }: { email: string | null }) {
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  if (!email) return null;
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      disabled={sending || sent}
+      onClick={async () => {
+        setSending(true);
+        try {
+          await sendTransactionalEmail({
+            templateName: "nudge-new-registrant",
+            recipientEmail: email,
+            idempotencyKey: `nudge-new-registrant-${email}-${Date.now()}`,
+          });
+          setSent(true);
+          toast.success(`Mail skickat till ${email}`);
+        } catch {
+          toast.error("Kunde inte skicka mailet");
+        } finally {
+          setSending(false);
+        }
+      }}
+    >
+      {sending ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Mail className="h-3.5 w-3.5 mr-1" />}
+      {sent ? "Skickat" : "Skicka mail"}
+    </Button>
   );
 }
 
