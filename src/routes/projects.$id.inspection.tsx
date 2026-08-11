@@ -140,7 +140,7 @@ function Inspection() {
 
       <section>
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Senaste händelser</h3>
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Senaste händelser <span className="normal-case font-normal">(svensk tid)</span></h3>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => exportCsv(checkIns ?? [])}><Download className="h-4 w-4 mr-1.5" />CSV</Button>
             <Button variant="outline" size="sm" onClick={() => exportPdf(checkIns ?? [])}><Download className="h-4 w-4 mr-1.5" />PDF</Button>

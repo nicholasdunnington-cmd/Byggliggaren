@@ -71,6 +71,8 @@ function History() {
         </div>
       </div>
 
+      <p className="text-xs text-muted-foreground mb-3">Alla tider visas i svensk tid (CET/CEST).</p>
+
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-8 text-center">Inga registreringar.</p>
       ) : (
