@@ -16,6 +16,12 @@ const IGNORED_MESSAGE_PATTERNS = [
   "[hmr]", // Vite HMR updates
   "download the react devtools",
   "react devtools",
+  // Browser extension noise (Norton/McAfee/Outlook add-ins on Chrome/Windows)
+  "object not found matching id",
+  "methodname:update",
+  "extension context invalidated",
+  "chrome-extension://",
+
 ];
 
 function isIgnoredMessage(message: string) {
