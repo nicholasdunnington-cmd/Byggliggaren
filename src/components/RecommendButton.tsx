@@ -48,7 +48,7 @@ export function RecommendButton() {
         className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
         aria-label="Rekommendera Byggliggaren"
       >
-        <Share2 className="h-4 w-4" />
+        <ThumbsUp className="h-4 w-4" />
         <span className="hidden sm:inline">Rekommendera</span>
       </button>
 
