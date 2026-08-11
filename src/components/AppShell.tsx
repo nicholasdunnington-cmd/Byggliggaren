@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { LogOut, Shield, Plus, Receipt } from "lucide-react";
+import { LogOut, Shield, Receipt } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { RecommendButton } from "@/components/RecommendButton";
@@ -58,14 +58,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
           </Link>
           <div className="ml-auto flex items-center gap-3 text-sm">
-            <Link
-              to="/projekt"
-              className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
-              aria-label="Nytt projekt"
-            >
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Nytt projekt</span>
-            </Link>
             {canRecommend && <RecommendButton />}
             <Link
               to="/kvitton"
