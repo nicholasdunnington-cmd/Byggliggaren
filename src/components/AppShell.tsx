@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { LogOut, Shield, Plus, Receipt } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { RecommendButton } from "@/components/RecommendButton";
 import logo from "@/assets/logo.jpeg";
 
 function isStandalone() {
@@ -16,21 +17,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const [email, setEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [canRecommend, setCanRecommend] = useState(false);
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
       setEmail(data.user?.email ?? null);
       if (data.user) {
-        const { data: role } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", data.user.id)
-          .eq("role", "admin")
-          .maybeSingle();
+        const [{ data: role }, { data: activeProjects }] = await Promise.all([
+          supabase
+            .from("user_roles")
+            .select("role")
+            .eq("user_id", data.user.id)
+            .eq("role", "admin")
+            .maybeSingle(),
+          supabase
+            .from("projects")
+            .select("id")
+            .eq("owner_id", data.user.id)
+            .eq("active", true)
+            .limit(1),
+        ]);
         setIsAdmin(!!role);
+        setCanRecommend(!!activeProjects && activeProjects.length > 0);
       }
     });
   }, []);
+
 
   async function logout() {
     await supabase.auth.signOut();
