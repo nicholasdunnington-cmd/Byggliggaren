@@ -48,6 +48,7 @@ import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print
 import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
 import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
+import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as ApiPublicFactsDotjsonRouteImport } from './routes/api/public/facts[.]json'
@@ -261,6 +262,11 @@ const ProjectsIdHistoryRoute = ProjectsIdHistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdAutologoutRoute = ProjectsIdAutologoutRouteImport.update({
+  id: '/autologout',
+  path: '/autologout',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdAccessRoute = ProjectsIdAccessRouteImport.update({
   id: '/access',
   path: '/access',
@@ -383,6 +389,7 @@ export interface FileRoutesByFullPath {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
+  '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -437,6 +444,7 @@ export interface FileRoutesByTo {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
+  '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -494,6 +502,7 @@ export interface FileRoutesById {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
+  '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -552,6 +561,7 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/lovable/email/suppression'
     | '/projects/$id/access'
+    | '/projects/$id/autologout'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
@@ -606,6 +616,7 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/lovable/email/suppression'
     | '/projects/$id/access'
+    | '/projects/$id/autologout'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
@@ -662,6 +673,7 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/lovable/email/suppression'
     | '/projects/$id/access'
+    | '/projects/$id/autologout'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
@@ -1000,6 +1012,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdHistoryRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/autologout': {
+      id: '/projects/$id/autologout'
+      path: '/autologout'
+      fullPath: '/projects/$id/autologout'
+      preLoaderRoute: typeof ProjectsIdAutologoutRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/access': {
       id: '/projects/$id/access'
       path: '/access'
@@ -1132,6 +1151,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface ProjectsIdRouteChildren {
   ProjectsIdAccessRoute: typeof ProjectsIdAccessRoute
+  ProjectsIdAutologoutRoute: typeof ProjectsIdAutologoutRoute
   ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
   ProjectsIdInspectionRoute: typeof ProjectsIdInspectionRoute
   ProjectsIdLiveRoute: typeof ProjectsIdLiveRoute
@@ -1142,6 +1162,7 @@ interface ProjectsIdRouteChildren {
 
 const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdAccessRoute: ProjectsIdAccessRoute,
+  ProjectsIdAutologoutRoute: ProjectsIdAutologoutRoute,
   ProjectsIdHistoryRoute: ProjectsIdHistoryRoute,
   ProjectsIdInspectionRoute: ProjectsIdInspectionRoute,
   ProjectsIdLiveRoute: ProjectsIdLiveRoute,
@@ -1202,13 +1223,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
