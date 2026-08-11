@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, Building2, User, Pencil } from "lucide-react";
 import { toast } from "sonner";
+import { ImportTeamDialog } from "@/components/ImportTeamDialog";
+
 
 export const Route = createFileRoute("/projects/$id/team")({
   component: Team,
