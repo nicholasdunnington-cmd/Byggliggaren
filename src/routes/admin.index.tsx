@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { sendTransactionalEmail } from "@/lib/email/send";
+import { adminRenderEmailTemplate } from "@/lib/email-templates.functions";
 import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/admin/")({
