@@ -132,10 +132,19 @@ function Team() {
             <Building2 className="h-4 w-4 text-muted-foreground" />
             Företag
           </h2>
+          <div className="flex items-center gap-2">
+          <ImportTeamDialog
+            projectId={id}
+            onImported={() => {
+              refetchCompanies();
+              refetchEmployees();
+            }}
+          />
           <Dialog open={companyOpen} onOpenChange={setCompanyOpen}>
             <DialogTrigger asChild>
               <Button size="sm" variant="outline"><Plus className="h-4 w-4 mr-1.5" />Lägg till företag</Button>
             </DialogTrigger>
+
             <DialogContent>
               <DialogHeader><DialogTitle>Nytt företag</DialogTitle></DialogHeader>
               <form onSubmit={addCompany} className="space-y-3">
