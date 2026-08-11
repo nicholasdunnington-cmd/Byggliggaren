@@ -63,6 +63,8 @@ function AdminProjects() {
   const qc = useQueryClient();
   const listUsersFn = useServerFn(adminListUsersWithoutProjects);
   const { data: orphanUsers } = useQuery({ queryKey: ["admin", "users-no-project"], queryFn: () => listUsersFn() });
+  const statsFn = useServerFn(adminOverviewStats);
+  const { data: stats } = useQuery({ queryKey: ["admin", "overview-stats"], queryFn: () => statsFn() });
 
   const { data, isLoading } = useQuery({ queryKey: ["admin", "projects"], queryFn: () => fn() });
 
@@ -72,13 +74,10 @@ function AdminProjects() {
     onSuccess: (_d, vars) => {
       toast.success(vars.active ? "Projekt aktiverat" : "Projekt inaktiverat");
       qc.invalidateQueries({ queryKey: ["admin", "projects"] });
+      qc.invalidateQueries({ queryKey: ["admin", "overview-stats"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
-
-  const total = data?.length ?? 0;
-  const active = data?.filter((p) => p.active).length ?? 0;
-  const totalLogins = (data ?? []).reduce((s, p) => s + (p.login_total ?? 0), 0);
 
   const grouped = (data ?? []).reduce<Record<string, Project[]>>((acc, p) => {
     const key = p.owner_id ?? "__none__";
@@ -88,24 +87,27 @@ function AdminProjects() {
   }, {});
 
   const ownerKeys = Object.keys(grouped).sort((a, b) => {
-    const aName = (grouped[a][0].owner?.email ?? "").toLowerCase();
-    const bName = (grouped[b][0].owner?.email ?? "").toLowerCase();
-    return aName.localeCompare(bName);
+    const aActive = grouped[a].filter((p) => p.active).length;
+    const bActive = grouped[b].filter((p) => p.active).length;
+    if (aActive !== bActive) return bActive - aActive;
+    if (grouped[a].length !== grouped[b].length) return grouped[b].length - grouped[a].length;
+    return (grouped[a][0].owner?.email ?? "").toLowerCase().localeCompare((grouped[b][0].owner?.email ?? "").toLowerCase());
   });
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Projekt</h1>
-        <p className="text-sm text-muted-foreground mt-1">Alla registrerade projekt grupperade per ägare. Användningsstatistik baseras på inloggningar i projektet.</p>
+        <h1 className="text-2xl font-semibold">Översikt</h1>
+        <p className="text-sm text-muted-foreground mt-1">Nyckeltal och registrerade användare. Klicka på en användare för detaljer.</p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <Stat label="Totalt" value={total} />
-        <Stat label="Aktiva" value={active} />
-        <Stat label="Användare" value={ownerKeys.length} />
-        <Stat label="Inloggningar (alla)" value={totalLogins} />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <Stat label="Registrerade användare" value={stats?.registeredUsers ?? "–"} />
+        <Stat label="Aktiva projekt" value={stats?.activeProjects ?? "–"} />
+        <Stat label="Användare med aktivt projekt" value={stats?.usersWithActiveProjects ?? "–"} />
+        <Stat label="Inloggningar idag" value={stats?.loginsToday ?? "–"} />
       </div>
+
 
       <div className="space-y-2">
         {isLoading ? (
