@@ -109,6 +109,13 @@
     border-color: var(--color-border);
   }
 
+  /* Förhindrar iOS "dubbeltryck för att zooma" och tar bort grå tryckmarkör
+     så klickbara boxar/knappar inte känns som att de zoomar. */
+  a, button, [role="button"], summary, label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
