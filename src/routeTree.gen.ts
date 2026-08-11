@@ -57,6 +57,7 @@ import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/l
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as ApiPublicRTokenRouteImport } from './routes/api/public/r/$token'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicHooksSendRenewalRemindersRouteImport } from './routes/api/public/hooks/send-renewal-reminders'
 import { Route as ApiPublicHooksSendProjectActivationRemindersRouteImport } from './routes/api/public/hooks/send-project-activation-reminders'
@@ -311,6 +312,11 @@ const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   path: '/lovable/email/auth/preview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRTokenRoute = ApiPublicRTokenRouteImport.update({
+  id: '/api/public/r/$token',
+  path: '/api/public/r/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -410,6 +416,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/r/$token': typeof ApiPublicRTokenRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -466,6 +473,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/r/$token': typeof ApiPublicRTokenRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -525,6 +533,7 @@ export interface FileRoutesById {
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/r/$token': typeof ApiPublicRTokenRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -585,6 +594,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-project-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/payments/webhook'
+    | '/api/public/r/$token'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -641,6 +651,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-project-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/payments/webhook'
+    | '/api/public/r/$token'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -699,6 +710,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-project-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/payments/webhook'
+    | '/api/public/r/$token'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -743,6 +755,7 @@ export interface RootRouteChildren {
   ApiPublicHooksSendProjectActivationRemindersRoute: typeof ApiPublicHooksSendProjectActivationRemindersRoute
   ApiPublicHooksSendRenewalRemindersRoute: typeof ApiPublicHooksSendRenewalRemindersRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
+  ApiPublicRTokenRoute: typeof ApiPublicRTokenRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -1089,6 +1102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/r/$token': {
+      id: '/api/public/r/$token'
+      path: '/api/public/r/$token'
+      fullPath: '/api/public/r/$token'
+      preLoaderRoute: typeof ApiPublicRTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -1235,6 +1255,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksSendRenewalRemindersRoute:
     ApiPublicHooksSendRenewalRemindersRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
+  ApiPublicRTokenRoute: ApiPublicRTokenRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
@@ -1245,13 +1266,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
