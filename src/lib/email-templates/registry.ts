@@ -4,6 +4,7 @@ import { template as activationReminderTemplate } from './activation-reminder'
 import { template as projectActivationReminderTemplate } from './project-activation-reminder'
 import { template as adminNotificationTemplate } from './admin-notification'
 import { template as outreachSatisfactionTemplate } from './outreach-satisfaction'
+import { template as recommendationTemplate } from './recommendation'
 
 
 export interface TemplateEntry {
@@ -27,4 +28,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'project-activation-reminder': projectActivationReminderTemplate,
   'admin-notification': adminNotificationTemplate,
   'outreach-satisfaction': outreachSatisfactionTemplate,
+  'recommendation': recommendationTemplate,
 }

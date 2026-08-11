@@ -648,6 +648,45 @@ export type Database = {
         }
         Relationships: []
       }
+      recommendations: {
+        Row: {
+          created_at: string
+          first_visit_at: string | null
+          id: string
+          last_visit_at: string | null
+          recipient_email: string
+          sender_email: string
+          sender_name: string
+          sender_user_id: string
+          token: string
+          visit_count: number
+        }
+        Insert: {
+          created_at?: string
+          first_visit_at?: string | null
+          id?: string
+          last_visit_at?: string | null
+          recipient_email: string
+          sender_email: string
+          sender_name?: string
+          sender_user_id: string
+          token?: string
+          visit_count?: number
+        }
+        Update: {
+          created_at?: string
+          first_visit_at?: string | null
+          id?: string
+          last_visit_at?: string | null
+          recipient_email?: string
+          sender_email?: string
+          sender_name?: string
+          sender_user_id?: string
+          token?: string
+          visit_count?: number
+        }
+        Relationships: []
+      }
       skv_shares: {
         Row: {
           created_at: string
