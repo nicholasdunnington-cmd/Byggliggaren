@@ -108,8 +108,12 @@ function AdminProjects() {
         <Stat label="Inloggningar idag" value={stats?.loginsToday ?? "–"} />
       </div>
 
+      <div className="space-y-1.5">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-lg font-semibold">Registrerade användare med projekt</h2>
+          <span className="text-xs text-muted-foreground">{ownerKeys.length} st · proj. / aktiva</span>
+        </div>
 
-      <div className="space-y-2">
         {isLoading ? (
           <p className="p-6 text-sm text-muted-foreground border border-border rounded-md bg-card">Laddar…</p>
         ) : !data || data.length === 0 ? (
