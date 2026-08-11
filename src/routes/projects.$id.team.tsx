@@ -129,12 +129,13 @@ function Team() {
     <div className="space-y-8">
       {/* Companies */}
       <section>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-base font-semibold flex items-center gap-2">
-            <Building2 className="h-4 w-4 text-muted-foreground" />
-            Företag
+        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-base font-semibold flex min-w-0 items-center gap-2">
+            <Building2 className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <span className="truncate">Företag</span>
           </h2>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+
           <ImportTeamDialog
             projectId={id}
             onImported={() => {
@@ -200,11 +201,12 @@ function Team() {
 
       {/* People */}
       <section>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-base font-semibold flex items-center gap-2">
-            <User className="h-4 w-4 text-muted-foreground" />
-            Personer
+        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-base font-semibold flex min-w-0 items-center gap-2">
+            <User className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <span className="truncate">Personer</span>
           </h2>
+
           <Dialog open={personOpen} onOpenChange={setPersonOpen}>
             <DialogTrigger asChild>
               <CtaPill size="sm" disabled={!companies?.length} leftIcon={<Plus className="h-3.5 w-3.5" />}>Lägg till person</CtaPill>
