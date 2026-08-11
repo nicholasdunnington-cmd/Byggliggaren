@@ -429,6 +429,44 @@ export type Database = {
         }
         Relationships: []
       }
+      project_auto_checkout: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          project_id: string
+          time_local: string
+          updated_at: string
+          weekday: number
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          project_id: string
+          time_local?: string
+          updated_at?: string
+          weekday: number
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          project_id?: string
+          time_local?: string
+          updated_at?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_auto_checkout_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_logins: {
         Row: {
           id: string
