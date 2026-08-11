@@ -248,14 +248,17 @@ function OrphanUsersSection({ users }: { users: Array<{ id: string; email: strin
                 <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">{u.full_name ?? "–"}</td>
                 <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">{fmtDate(u.created_at)}</td>
                 <td className="px-4 py-2 text-right">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="text-destructive border-destructive/40 hover:bg-destructive/10"
-                    onClick={() => setTarget({ id: u.id, email: u.email ?? "" })}
-                  >
-                    <Trash2 className="h-3.5 w-3.5 mr-1" /> Radera
-                  </Button>
+                  <div className="inline-flex flex-wrap gap-2 justify-end">
+                    <NudgeButton email={u.email} />
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="text-destructive border-destructive/40 hover:bg-destructive/10"
+                      onClick={() => setTarget({ id: u.id, email: u.email ?? "" })}
+                    >
+                      <Trash2 className="h-3.5 w-3.5 mr-1" /> Radera
+                    </Button>
+                  </div>
                 </td>
               </tr>
             ))}
