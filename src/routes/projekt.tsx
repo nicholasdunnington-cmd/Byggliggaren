@@ -105,15 +105,15 @@ function ProjectsList() {
             <DialogHeader><DialogTitle>Nytt projekt</DialogTitle></DialogHeader>
             <form onSubmit={onCreate} className="space-y-3">
               <Field name="name" label="Projektnamn" required />
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                 <Field name="address" label="Adress" />
                 <Field name="city" label="Ort" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                 <Field name="byggherre" label="Byggherre" />
                 <Field name="huvudentreprenor" label="Huvudentreprenör" />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                 <Field name="org_nr" label="Org.nummer" />
                 <Field name="skv_id" label="SKV ID" />
               </div>
@@ -128,7 +128,7 @@ function ProjectsList() {
                   Registrera projekt hos Skatteverket
                 </a>
               </p>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                 <Field name="start_date" label="Startdatum" type="date" />
                 <Field name="end_date" label="Slutdatum" type="date" />
               </div>
