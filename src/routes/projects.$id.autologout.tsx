@@ -86,16 +86,34 @@ function AutoLogout() {
     setRows((prev) => prev.map((r) => (r.weekday <= 4 ? { ...r, enabled: true, time_local: time } : r)));
   }
 
+  const enabledCount = rows.filter((r) => r.enabled).length;
+  const anyEnabled = enabledCount > 0;
+
+
+
   return (
     <div className="max-w-2xl">
       <div className="border border-border rounded-md bg-card p-6">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-1 flex items-center gap-2">
           <Clock className="h-4 w-4" /> Automatisk utcheckning
         </h2>
-        <p className="text-sm text-muted-foreground mb-5">
-          Välj per veckodag vilken tid alla som fortfarande är incheckade automatiskt checkas ut.
-          Tiderna är svensk tid och utcheckningen registreras på den valda tiden.
+        <p className="text-sm text-muted-foreground mb-4">
+          Funktionen är <strong>avstängd i grundutförandet</strong> och måste aktiveras av projektadministratören.
+          Slå på de veckodagar som ska ha automatisk utcheckning och välj tid – alla tider visas och registreras i svensk tid.
         </p>
+
+        <div
+          className={`mb-5 rounded-md border px-3 py-2 text-sm ${
+            anyEnabled
+              ? "border-success/30 bg-success/10 text-foreground"
+              : "border-border bg-muted/40 text-muted-foreground"
+          }`}
+        >
+          {anyEnabled
+            ? `Aktiverad för ${enabledCount} ${enabledCount === 1 ? "dag" : "dagar"} i veckan.`
+            : "Status: inaktiv – ingen automatisk utcheckning sker just nu."}
+        </div>
+
 
         <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
           <span className="text-muted-foreground">Snabbval måndag–fredag:</span>
