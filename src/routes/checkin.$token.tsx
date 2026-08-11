@@ -355,9 +355,11 @@ function Checkin() {
           </ul>
         </section>
 
-        <div className="mt-6 flex justify-center">
-          <InstallAppButton variant="ghost" label="Använd app" />
+        <div className="mt-6 flex flex-col items-center gap-2">
+          <InstallAppButton variant="ghost" label="Använd app" className="w-full max-w-[260px] justify-center" />
+          <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px]" />
         </div>
+
 
         <StandaloneCloseButton />
       </main>
