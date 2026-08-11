@@ -11,6 +11,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, Building2, User, Pencil } from "lucide-react";
 import { toast } from "sonner";
+import { ImportTeamDialog } from "@/components/ImportTeamDialog";
+
 
 export const Route = createFileRoute("/projects/$id/team")({
   component: Team,
@@ -132,10 +134,19 @@ function Team() {
             <Building2 className="h-4 w-4 text-muted-foreground" />
             Företag
           </h2>
+          <div className="flex items-center gap-2">
+          <ImportTeamDialog
+            projectId={id}
+            onImported={() => {
+              refetchCompanies();
+              refetchEmployees();
+            }}
+          />
           <Dialog open={companyOpen} onOpenChange={setCompanyOpen}>
             <DialogTrigger asChild>
               <Button size="sm" variant="outline"><Plus className="h-4 w-4 mr-1.5" />Lägg till företag</Button>
             </DialogTrigger>
+
             <DialogContent>
               <DialogHeader><DialogTitle>Nytt företag</DialogTitle></DialogHeader>
               <form onSubmit={addCompany} className="space-y-3">
@@ -148,7 +159,9 @@ function Team() {
               </form>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
+
 
         {loadingCompanies ? (
           <p className="text-sm text-muted-foreground">Laddar…</p>
