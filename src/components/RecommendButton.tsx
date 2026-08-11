@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Share2, Loader2 } from "lucide-react";
+import { ThumbsUp, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -48,7 +48,7 @@ export function RecommendButton() {
         className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
         aria-label="Rekommendera Byggliggaren"
       >
-        <Share2 className="h-4 w-4" />
+        <ThumbsUp className="h-4 w-4" />
         <span className="hidden sm:inline">Rekommendera</span>
       </button>
 
