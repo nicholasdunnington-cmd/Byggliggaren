@@ -157,7 +157,9 @@ function Team() {
               </form>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
+
 
         {loadingCompanies ? (
           <p className="text-sm text-muted-foreground">Laddar…</p>
