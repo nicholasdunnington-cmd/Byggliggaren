@@ -1,14 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { adminListEmailActivity } from "@/lib/admin-emails.functions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Mail, Clock, Send } from "lucide-react";
+import { ArrowLeft, Mail, Clock, Send, Share2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { sendTransactionalEmail } from "@/lib/email/send";
+import { adminListRecommendations } from "@/lib/recommendations.functions";
 
 export const Route = createFileRoute("/admin/emails")({
   head: () => ({
@@ -304,6 +305,72 @@ function EmailLogTable({
               </>
             );
           })()
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function RecommendationsCard() {
+  const { data } = useQuery({
+    queryKey: ["admin", "recommendations"],
+    queryFn: () => adminListRecommendations(),
+  });
+  const rows = data?.rows ?? [];
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Share2 className="h-4 w-4" /> Rekommendationer från kunder
+        </CardTitle>
+        <CardDescription>
+          Kunder med aktiverat projekt kan rekommendera Byggliggaren. Här ser du vem som skickat,
+          till vilken e-post och om mottagaren besökt hemsidan via länken.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {rows.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Inga rekommendationer skickade ännu.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-muted-foreground">
+                <tr>
+                  <th className="py-2 pr-3">Skickat</th>
+                  <th className="py-2 pr-3">Från</th>
+                  <th className="py-2 pr-3">Till</th>
+                  <th className="py-2 pr-3">Besök</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id} className="border-t border-border align-top">
+                    <td className="py-2 pr-3 whitespace-nowrap">{formatDateTime(r.created_at)}</td>
+                    <td className="py-2 pr-3">
+                      <div className="font-medium">{r.sender_name || "—"}</div>
+                      <div className="text-xs text-muted-foreground break-all">{r.sender_email}</div>
+                    </td>
+                    <td className="py-2 pr-3 break-all">{r.recipient_email}</td>
+                    <td className="py-2 pr-3 whitespace-nowrap">
+                      {r.visit_count > 0 ? (
+                        <span className="text-green-600">
+                          Ja ({r.visit_count})
+                          {r.first_visit_at && (
+                            <span className="block text-xs text-muted-foreground">
+                              {formatDateTime(r.first_visit_at)}
+                            </span>
+                          )}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">Nej</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </CardContent>
     </Card>
