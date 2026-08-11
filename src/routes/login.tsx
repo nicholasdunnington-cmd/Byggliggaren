@@ -34,10 +34,13 @@ function LoginPage() {
 
   // Om Google-OAuth returnerar till /login (t.ex. i PWA) ligger tokens i hashen.
   // Visa spinner medan Supabase parsar dem så login-sidan inte blinkar till.
-  const hasOAuthHash =
-    typeof window !== "undefined" &&
-    /[#&](access_token|code|error)=/.test(window.location.hash);
-  const [redirecting, setRedirecting] = useState(hasOAuthHash);
+  // OBS: läs aldrig window i en useState-initializer – det ger hydration mismatch.
+  const [redirecting, setRedirecting] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (/[#&](access_token|code|error)=/.test(window.location.hash)) setRedirecting(true);
+  }, []);
+
 
   const [isStandalone, setIsStandalone] = useState(false);
   useEffect(() => {
@@ -71,7 +74,10 @@ function LoginPage() {
     void syncSessionAndOpenProjects();
     // Om vi kom hit med OAuth-hash men Supabase aldrig lyckas parsa, släpp
     // spinnern efter 5 s så användaren inte sitter fast.
-    const releaseTimer = hasOAuthHash
+    const hasHash =
+      typeof window !== "undefined" &&
+      /[#&](access_token|code|error)=/.test(window.location.hash);
+    const releaseTimer = hasHash
       ? window.setTimeout(() => setRedirecting(false), 5000)
       : null;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
@@ -85,7 +91,8 @@ function LoginPage() {
       if (releaseTimer) window.clearTimeout(releaseTimer);
       subscription.unsubscribe();
     };
-  }, [navigate, syncSessionAndOpenProjects, hasOAuthHash]);
+  }, [navigate, syncSessionAndOpenProjects]);
+
 
 
 
