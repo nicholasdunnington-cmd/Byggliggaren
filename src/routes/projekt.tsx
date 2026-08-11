@@ -101,23 +101,23 @@ function ProjectsList() {
           <DialogTrigger asChild>
             <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">Nytt projekt</CtaPill>
           </DialogTrigger>
-          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-            <DialogHeader><DialogTitle>Nytt projekt</DialogTitle></DialogHeader>
-            <form onSubmit={onCreate} className="space-y-3">
+          <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto p-0">
+            <DialogHeader className="sticky top-0 z-10 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">
+              <DialogTitle className="text-base">Nytt projekt</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={onCreate} className="space-y-2.5 px-4 pb-4 pt-3">
               <Field name="name" label="Projektnamn" required />
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+              <div className="grid grid-cols-2 gap-2.5">
                 <Field name="address" label="Adress" />
                 <Field name="city" label="Ort" />
               </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-                <Field name="byggherre" label="Byggherre" />
-                <Field name="huvudentreprenor" label="Huvudentreprenör" />
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+              <Field name="byggherre" label="Byggherre" />
+              <Field name="huvudentreprenor" label="Huvudentreprenör" />
+              <div className="grid grid-cols-2 gap-2.5">
                 <Field name="org_nr" label="Org.nummer" />
                 <Field name="skv_id" label="SKV ID" />
               </div>
-              <p className="text-xs text-muted-foreground -mt-1">
+              <p className="text-[11px] leading-snug text-muted-foreground -mt-0.5">
                 Saknar du SKV ID?{" "}
                 <a
                   href="https://auth.funktionstjanster.se/web/app/v2/68a6db1b897fa1039c3b3d40/67dace697e15efe89cf3d575/?lang=sv&fetchForCustomer=true&returnUrl=https://sso.skatteverket.se/ms/ms_web/login.do?id%3Dforetag.byggliggare&returnIdParam=providerid&refId=odxlg0osj#/ds/"
@@ -128,17 +128,18 @@ function ProjectsList() {
                   Registrera projekt hos Skatteverket
                 </a>
               </p>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+              <div className="grid grid-cols-2 gap-2.5">
                 <Field name="start_date" label="Startdatum" type="date" />
                 <Field name="end_date" label="Slutdatum" type="date" />
               </div>
-              <p className="text-xs text-muted-foreground pt-1">
+              <p className="text-[11px] leading-snug text-muted-foreground">
                 Projektet skapas inaktivt. Aktivera för 249 kr/mån exkl. moms (311,25 kr inkl. moms) för att börja registrera incheckningar.
               </p>
-              <DialogFooter className="pt-2">
-                <Button type="submit">Skapa projekt</Button>
+              <DialogFooter className="pt-1">
+                <Button type="submit" className="w-full sm:w-auto">Skapa projekt</Button>
               </DialogFooter>
             </form>
+
           </DialogContent>
         </Dialog>
       </div>
@@ -225,14 +226,14 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
 
 function Field({ name, label, type = "text", required }: { name: string; label: string; type?: string; required?: boolean }) {
   return (
-    <div className="min-w-0 space-y-1.5">
-      <Label htmlFor={name} className="text-sm">{label}{required && " *"}</Label>
+    <div className="min-w-0 space-y-1">
+      <Label htmlFor={name} className="text-xs text-muted-foreground">{label}{required && " *"}</Label>
       <Input
         id={name}
         name={name}
         type={type}
         required={required}
-        className="w-full min-w-0 max-w-full appearance-none"
+        className="h-9 w-full min-w-0 max-w-full appearance-none text-sm"
       />
     </div>
   );
