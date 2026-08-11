@@ -74,7 +74,10 @@ function LoginPage() {
     void syncSessionAndOpenProjects();
     // Om vi kom hit med OAuth-hash men Supabase aldrig lyckas parsa, släpp
     // spinnern efter 5 s så användaren inte sitter fast.
-    const releaseTimer = hasOAuthHash
+    const hasHash =
+      typeof window !== "undefined" &&
+      /[#&](access_token|code|error)=/.test(window.location.hash);
+    const releaseTimer = hasHash
       ? window.setTimeout(() => setRedirecting(false), 5000)
       : null;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
@@ -88,7 +91,8 @@ function LoginPage() {
       if (releaseTimer) window.clearTimeout(releaseTimer);
       subscription.unsubscribe();
     };
-  }, [navigate, syncSessionAndOpenProjects, hasOAuthHash]);
+  }, [navigate, syncSessionAndOpenProjects]);
+
 
 
 
