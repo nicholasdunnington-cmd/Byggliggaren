@@ -48,6 +48,7 @@ import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print
 import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
 import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
+import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as ApiPublicFactsDotjsonRouteImport } from './routes/api/public/facts[.]json'
@@ -62,6 +63,7 @@ import { Route as ApiPublicHooksSendProjectActivationRemindersRouteImport } from
 import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './routes/api/public/hooks/send-activation-reminders'
 import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
 import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
+import { Route as ApiPublicHooksAutoCheckoutRouteImport } from './routes/api/public/hooks/auto-checkout'
 import { Route as ApiPublicEmailOpenMessageIdRouteImport } from './routes/api/public/email/open.$messageId'
 
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
@@ -261,6 +263,11 @@ const ProjectsIdHistoryRoute = ProjectsIdHistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdAutologoutRoute = ProjectsIdAutologoutRouteImport.update({
+  id: '/autologout',
+  path: '/autologout',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdAccessRoute = ProjectsIdAccessRouteImport.update({
   id: '/access',
   path: '/access',
@@ -339,6 +346,12 @@ const ApiPublicHooksExpireProjectsRoute =
     path: '/api/public/hooks/expire-projects',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksAutoCheckoutRoute =
+  ApiPublicHooksAutoCheckoutRouteImport.update({
+    id: '/api/public/hooks/auto-checkout',
+    path: '/api/public/hooks/auto-checkout',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicEmailOpenMessageIdRoute =
   ApiPublicEmailOpenMessageIdRouteImport.update({
     id: '/api/public/email/open/$messageId',
@@ -383,12 +396,14 @@ export interface FileRoutesByFullPath {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
+  '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
+  '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
@@ -437,12 +452,14 @@ export interface FileRoutesByTo {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
+  '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id': typeof ProjectsIdIndexRoute
+  '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
@@ -494,12 +511,14 @@ export interface FileRoutesById {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
+  '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
+  '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
@@ -552,12 +571,14 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/lovable/email/suppression'
     | '/projects/$id/access'
+    | '/projects/$id/autologout'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
     | '/projects/$id/'
+    | '/api/public/hooks/auto-checkout'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/send-activation-reminders'
@@ -606,12 +627,14 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/lovable/email/suppression'
     | '/projects/$id/access'
+    | '/projects/$id/autologout'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
     | '/projects/$id'
+    | '/api/public/hooks/auto-checkout'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/send-activation-reminders'
@@ -662,12 +685,14 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/lovable/email/suppression'
     | '/projects/$id/access'
+    | '/projects/$id/autologout'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
     | '/projects/$id/'
+    | '/api/public/hooks/auto-checkout'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/send-activation-reminders'
@@ -711,6 +736,7 @@ export interface RootRouteChildren {
   SkvIdRoute: typeof SkvIdRoute
   ApiPublicFactsDotjsonRoute: typeof ApiPublicFactsDotjsonRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  ApiPublicHooksAutoCheckoutRoute: typeof ApiPublicHooksAutoCheckoutRoute
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
   ApiPublicHooksIndexnowRoute: typeof ApiPublicHooksIndexnowRoute
   ApiPublicHooksSendActivationRemindersRoute: typeof ApiPublicHooksSendActivationRemindersRoute
@@ -1000,6 +1026,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdHistoryRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/autologout': {
+      id: '/projects/$id/autologout'
+      path: '/autologout'
+      fullPath: '/projects/$id/autologout'
+      preLoaderRoute: typeof ProjectsIdAutologoutRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/access': {
       id: '/projects/$id/access'
       path: '/access'
@@ -1098,6 +1131,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksExpireProjectsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/auto-checkout': {
+      id: '/api/public/hooks/auto-checkout'
+      path: '/api/public/hooks/auto-checkout'
+      fullPath: '/api/public/hooks/auto-checkout'
+      preLoaderRoute: typeof ApiPublicHooksAutoCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/email/open/$messageId': {
       id: '/api/public/email/open/$messageId'
       path: '/api/public/email/open/$messageId'
@@ -1132,6 +1172,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface ProjectsIdRouteChildren {
   ProjectsIdAccessRoute: typeof ProjectsIdAccessRoute
+  ProjectsIdAutologoutRoute: typeof ProjectsIdAutologoutRoute
   ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
   ProjectsIdInspectionRoute: typeof ProjectsIdInspectionRoute
   ProjectsIdLiveRoute: typeof ProjectsIdLiveRoute
@@ -1142,6 +1183,7 @@ interface ProjectsIdRouteChildren {
 
 const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdAccessRoute: ProjectsIdAccessRoute,
+  ProjectsIdAutologoutRoute: ProjectsIdAutologoutRoute,
   ProjectsIdHistoryRoute: ProjectsIdHistoryRoute,
   ProjectsIdInspectionRoute: ProjectsIdInspectionRoute,
   ProjectsIdLiveRoute: ProjectsIdLiveRoute,
@@ -1183,6 +1225,7 @@ const rootRouteChildren: RootRouteChildren = {
   SkvIdRoute: SkvIdRoute,
   ApiPublicFactsDotjsonRoute: ApiPublicFactsDotjsonRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  ApiPublicHooksAutoCheckoutRoute: ApiPublicHooksAutoCheckoutRoute,
   ApiPublicHooksExpireProjectsRoute: ApiPublicHooksExpireProjectsRoute,
   ApiPublicHooksIndexnowRoute: ApiPublicHooksIndexnowRoute,
   ApiPublicHooksSendActivationRemindersRoute:

@@ -1,0 +1,160 @@
+import { createFileRoute, useParams } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { CtaPill } from "@/components/CtaPill";
+import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Clock } from "lucide-react";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/projects/$id/autologout")({
+  component: AutoLogout,
+});
+
+// 0 = måndag ... 6 = söndag
+const DAYS = ["Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag", "Söndag"];
+
+const TIME_OPTIONS: string[] = (() => {
+  const out: string[] = [];
+  for (let h = 0; h < 24; h++) {
+    for (const m of [0, 30]) {
+      out.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+    }
+  }
+  return out;
+})();
+
+type Row = { weekday: number; enabled: boolean; time_local: string };
+
+function AutoLogout() {
+  const { id } = useParams({ from: "/projects/$id/autologout" });
+  const [rows, setRows] = useState<Row[]>(
+    DAYS.map((_, i) => ({ weekday: i, enabled: false, time_local: "18:00" })),
+  );
+  const [saving, setSaving] = useState(false);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["project_auto_checkout", id],
+    queryFn: async (): Promise<Row[]> => {
+      const { data, error } = await supabase
+        .from("project_auto_checkout")
+        .select("weekday, enabled, time_local")
+        .eq("project_id", id);
+      if (error) throw error;
+      return (data ?? []) as Row[];
+    },
+  });
+
+  useEffect(() => {
+    if (!data) return;
+    setRows(
+      DAYS.map((_, i) => {
+        const found = data.find((r) => r.weekday === i);
+        return {
+          weekday: i,
+          enabled: found?.enabled ?? false,
+          time_local: found?.time_local?.slice(0, 5) ?? "18:00",
+        };
+      }),
+    );
+  }, [data]);
+
+  function update(weekday: number, patch: Partial<Row>) {
+    setRows((prev) => prev.map((r) => (r.weekday === weekday ? { ...r, ...patch } : r)));
+  }
+
+  async function save() {
+    setSaving(true);
+    const { error } = await supabase
+      .from("project_auto_checkout")
+      .upsert(
+        rows.map((r) => ({
+          project_id: id,
+          weekday: r.weekday,
+          enabled: r.enabled,
+          time_local: r.time_local,
+        })),
+        { onConflict: "project_id,weekday" },
+      );
+    setSaving(false);
+    if (error) return toast.error(error.message);
+    toast.success("Inställningarna sparade");
+  }
+
+  function applyToAllWeekdays(time: string) {
+    setRows((prev) => prev.map((r) => (r.weekday <= 4 ? { ...r, enabled: true, time_local: time } : r)));
+  }
+
+  return (
+    <div className="max-w-2xl">
+      <div className="border border-border rounded-md bg-card p-6">
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-1 flex items-center gap-2">
+          <Clock className="h-4 w-4" /> Automatisk utcheckning
+        </h2>
+        <p className="text-sm text-muted-foreground mb-5">
+          Välj per veckodag vilken tid alla som fortfarande är incheckade automatiskt checkas ut.
+          Tiderna är svensk tid och utcheckningen registreras på den valda tiden.
+        </p>
+
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-muted-foreground">Snabbval måndag–fredag:</span>
+          {["16:00", "17:00", "18:00"].map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => applyToAllWeekdays(t)}
+              className="rounded-full border border-border px-2.5 py-1 hover:bg-muted transition-colors"
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground">Laddar…</p>
+        ) : (
+          <div className="divide-y divide-border">
+            {rows.map((r) => (
+              <div key={r.weekday} className="flex items-center gap-3 py-3">
+                <Switch
+                  checked={r.enabled}
+                  onCheckedChange={(v) => update(r.weekday, { enabled: v })}
+                  aria-label={`Automatisk utcheckning ${DAYS[r.weekday]}`}
+                />
+                <span className="text-sm font-medium flex-1">{DAYS[r.weekday]}</span>
+                <Select
+                  value={r.time_local}
+                  onValueChange={(v) => update(r.weekday, { time_local: v })}
+                  disabled={!r.enabled}
+                >
+                  <SelectTrigger className="w-[110px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-64">
+                    {TIME_OPTIONS.map((t) => (
+                      <SelectItem key={t} value={t}>
+                        {t}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="pt-5">
+          <CtaPill onClick={save} disabled={saving} size="sm">
+            {saving ? "Sparar…" : "Spara inställningar"}
+          </CtaPill>
+        </div>
+
+        <p className="text-xs text-muted-foreground mt-4">
+          Automatisk utcheckning påverkar bara personer som är incheckade när tiden passeras.
+          Alla utcheckningar loggas i historiken precis som manuella.
+        </p>
+      </div>
+    </div>
+  );
+}
