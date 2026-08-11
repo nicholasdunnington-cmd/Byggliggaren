@@ -101,7 +101,7 @@ function ProjectsList() {
           <DialogTrigger asChild>
             <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">Nytt projekt</CtaPill>
           </DialogTrigger>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader><DialogTitle>Nytt projekt</DialogTitle></DialogHeader>
             <form onSubmit={onCreate} className="space-y-3">
               <Field name="name" label="Projektnamn" required />
