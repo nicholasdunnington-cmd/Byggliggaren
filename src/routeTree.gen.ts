@@ -51,6 +51,7 @@ import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.his
 import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
+import { Route as ApiPublicRecommendRouteImport } from './routes/api/public/recommend'
 import { Route as ApiPublicFactsDotjsonRouteImport } from './routes/api/public/facts[.]json'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -279,6 +280,11 @@ const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
   path: '/lovable/email/suppression',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRecommendRoute = ApiPublicRecommendRouteImport.update({
+  id: '/api/public/recommend',
+  path: '/api/public/recommend',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFactsDotjsonRoute = ApiPublicFactsDotjsonRouteImport.update({
   id: '/api/public/facts.json',
   path: '/api/public/facts.json',
@@ -400,6 +406,7 @@ export interface FileRoutesByFullPath {
   '/skv/$id': typeof SkvIdRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
+  '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
@@ -457,6 +464,7 @@ export interface FileRoutesByTo {
   '/skv/$id': typeof SkvIdRoute
   '/admin': typeof AdminIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
+  '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
@@ -517,6 +525,7 @@ export interface FileRoutesById {
   '/skv/$id': typeof SkvIdRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
+  '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
@@ -578,6 +587,7 @@ export interface FileRouteTypes {
     | '/skv/$id'
     | '/admin/'
     | '/api/public/facts.json'
+    | '/api/public/recommend'
     | '/lovable/email/suppression'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
@@ -635,6 +645,7 @@ export interface FileRouteTypes {
     | '/skv/$id'
     | '/admin'
     | '/api/public/facts.json'
+    | '/api/public/recommend'
     | '/lovable/email/suppression'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
@@ -694,6 +705,7 @@ export interface FileRouteTypes {
     | '/skv/$id'
     | '/admin/'
     | '/api/public/facts.json'
+    | '/api/public/recommend'
     | '/lovable/email/suppression'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
@@ -747,6 +759,7 @@ export interface RootRouteChildren {
   ProjectsIdRoute: typeof ProjectsIdRouteWithChildren
   SkvIdRoute: typeof SkvIdRoute
   ApiPublicFactsDotjsonRoute: typeof ApiPublicFactsDotjsonRoute
+  ApiPublicRecommendRoute: typeof ApiPublicRecommendRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicHooksAutoCheckoutRoute: typeof ApiPublicHooksAutoCheckoutRoute
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
@@ -1060,6 +1073,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailSuppressionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/recommend': {
+      id: '/api/public/recommend'
+      path: '/api/public/recommend'
+      fullPath: '/api/public/recommend'
+      preLoaderRoute: typeof ApiPublicRecommendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/facts.json': {
       id: '/api/public/facts.json'
       path: '/api/public/facts.json'
@@ -1244,6 +1264,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectsIdRoute: ProjectsIdRouteWithChildren,
   SkvIdRoute: SkvIdRoute,
   ApiPublicFactsDotjsonRoute: ApiPublicFactsDotjsonRoute,
+  ApiPublicRecommendRoute: ApiPublicRecommendRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicHooksAutoCheckoutRoute: ApiPublicHooksAutoCheckoutRoute,
   ApiPublicHooksExpireProjectsRoute: ApiPublicHooksExpireProjectsRoute,

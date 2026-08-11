@@ -655,9 +655,9 @@ export type Database = {
           id: string
           last_visit_at: string | null
           recipient_email: string
-          sender_email: string
+          sender_email: string | null
           sender_name: string
-          sender_user_id: string
+          sender_user_id: string | null
           token: string
           visit_count: number
         }
@@ -667,9 +667,9 @@ export type Database = {
           id?: string
           last_visit_at?: string | null
           recipient_email: string
-          sender_email: string
+          sender_email?: string | null
           sender_name?: string
-          sender_user_id: string
+          sender_user_id?: string | null
           token?: string
           visit_count?: number
         }
@@ -679,9 +679,9 @@ export type Database = {
           id?: string
           last_visit_at?: string | null
           recipient_email?: string
-          sender_email?: string
+          sender_email?: string | null
           sender_name?: string
-          sender_user_id?: string
+          sender_user_id?: string | null
           token?: string
           visit_count?: number
         }

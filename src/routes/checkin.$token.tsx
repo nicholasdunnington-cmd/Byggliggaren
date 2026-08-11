@@ -16,6 +16,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { LogIn, LogOut, CheckCircle2, HardHat, UserPlus, Languages, X } from "lucide-react";
 import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { RecommendButton } from "@/components/RecommendButton";
+
 import { sendOrQueueCheckin, installOfflineFlusher, getQueueSize } from "@/lib/checkin-offline";
 import logo from "@/assets/logo.jpeg";
 
@@ -355,9 +357,11 @@ function Checkin() {
           </ul>
         </section>
 
-        <div className="mt-6 flex justify-center">
-          <InstallAppButton variant="ghost" label="Använd app" />
+        <div className="mt-6 flex flex-col items-center gap-2">
+          <InstallAppButton variant="ghost" label="Använd app" className="w-full max-w-[260px] justify-center" />
+          <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px]" />
         </div>
+
 
         <StandaloneCloseButton />
       </main>
