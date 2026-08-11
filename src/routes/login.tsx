@@ -244,7 +244,7 @@ function LoginPage() {
             <div className="space-y-5">
               <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-accent text-brand-accent-foreground text-xs font-bold">1</span>
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">1</span>
                   <LogIn className="h-5 w-5 text-foreground" />
                   <h2 className="text-base font-semibold text-foreground">{t.loginSectionTitle}</h2>
                 </div>
@@ -261,7 +261,7 @@ function LoginPage() {
 
               <section className="rounded-2xl border border-brand-accent/30 bg-brand-accent/5 p-4 shadow-sm">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-brand-accent text-brand-accent-foreground text-xs font-bold">2</span>
+                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">2</span>
                   <QrCode className="h-5 w-5 text-brand-accent" />
                   <h2 className="text-base font-semibold text-foreground">{t.checkinSectionTitle}</h2>
                 </div>
