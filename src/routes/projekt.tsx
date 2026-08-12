@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { fetchProjects } from "@/lib/queries";
+import { readPostLoginIntent, clearPostLoginIntent } from "@/lib/post-login-redirect";
 import { supabase } from "@/integrations/supabase/client";
 import { Plus, MapPin, ArrowRight, CheckCircle2, AlertCircle, Zap } from "lucide-react";
 import { toast } from "sonner";
