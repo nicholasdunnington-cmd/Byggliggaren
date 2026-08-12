@@ -115,11 +115,44 @@ function getPlatform(): "app" | "web" {
 
 let lastTrackedPath = "";
 
+const LANDING_KEY = "bl_landing_logged";
+
+/** Loggar kampanj-/sökordsdata (UTM, gclid, referrer) en gång per session. */
+async function trackLanding(path: string) {
+  try {
+    if (sessionStorage.getItem(LANDING_KEY)) return;
+    sessionStorage.setItem(LANDING_KEY, "1");
+  } catch {
+    return;
+  }
+  const params = new URLSearchParams(window.location.search);
+  const meta: Record<string, unknown> = {
+    landing_path: path,
+    referrer: document.referrer || null,
+  };
+  for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "gbraid", "wbraid", "fbclid", "msclkid"]) {
+    const v = params.get(k);
+    if (v) meta[k] = v;
+  }
+  await supabase.from("page_events").insert({
+    path,
+    event_name: "landing",
+    target: null,
+    meta: meta as any,
+    session_id: getSessionId(),
+    visitor_id: getVisitorId(),
+    platform: getPlatform(),
+    user_id: await getUserId(),
+  } as any);
+}
+
 export async function trackPageView(path: string) {
   if (typeof window === "undefined") return;
   if (shouldSkip(path)) return;
   if (path === lastTrackedPath) return;
   lastTrackedPath = path;
+
+  void trackLanding(path);
 
   const user_id = await getUserId();
   await supabase.from("page_views").insert({
