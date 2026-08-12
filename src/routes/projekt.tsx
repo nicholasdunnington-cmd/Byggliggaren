@@ -89,6 +89,11 @@ function ProjectsList() {
     });
     setOpen(false);
     await refetch();
+    if (readPostLoginIntent() === "fortnox") {
+      clearPostLoginIntent();
+      navigate({ to: "/projects/$id/fortnox", params: { id: data.id } });
+      return;
+    }
     navigate({ to: "/projects/$id", params: { id: data.id } });
   }
 
