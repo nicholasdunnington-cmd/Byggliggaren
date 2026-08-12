@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { adminSignupSources } from "@/lib/signup-sources.functions";
 
 function fmtDate(iso: string | null) {
@@ -98,9 +98,8 @@ export function SignupSources() {
               </thead>
               <tbody>
                 {users.map((u) => (
-                  <>
+                  <Fragment key={u.user_id}>
                     <tr
-                      key={u.user_id}
                       className="border-b border-border/50 cursor-pointer hover:bg-surface"
                       onClick={() => setOpen(open === u.user_id ? null : u.user_id)}
                     >
@@ -125,7 +124,7 @@ export function SignupSources() {
                       </td>
                     </tr>
                     {open === u.user_id && (
-                      <tr key={`${u.user_id}-d`} className="border-b border-border/50 bg-surface/50">
+                      <tr className="border-b border-border/50 bg-surface/50">
                         <td colSpan={4} className="px-4 py-3 text-xs space-y-1">
                           <div>
                             <span className="text-muted-foreground">Första besök: </span>
@@ -147,7 +146,7 @@ export function SignupSources() {
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 ))}
               </tbody>
             </table>

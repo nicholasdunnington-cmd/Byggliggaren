@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { adminAnalytics } from "@/lib/admin.functions";
 import { getSearchConsoleInsights } from "@/lib/gsc.functions";
+import { SignupSources } from "@/components/admin/SignupSources";
 
 export const Route = createFileRoute("/admin/analytics")({
   component: AdminAnalytics,
