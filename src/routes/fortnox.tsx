@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Clock, FileText, Link2, ArrowRight, ShieldCheck } from "locus";
+import { Check, Clock, FileText, Link2, ArrowRight, ShieldCheck } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { ProjectCounter } from "@/components/ProjectCounter";
