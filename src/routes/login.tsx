@@ -158,7 +158,10 @@ function LoginPage() {
     const releaseLoadingTimer = window.setTimeout(() => setLoading(false), 20000);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri:
+          readPostLoginIntent() === "fortnox"
+            ? `${window.location.origin}/login?next=fortnox`
+            : window.location.origin,
         // I PWA vill vi tvinga kontoval eftersom iOS ofta cachar fel konto;
         // i webbläsaren är det bättre UX att låta Google välja senast använda.
         ...(isStandalone ? { extraParams: { prompt: "select_account" } } : {}),
