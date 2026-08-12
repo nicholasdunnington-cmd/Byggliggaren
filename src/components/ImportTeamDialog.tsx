@@ -88,6 +88,7 @@ export function ImportTeamDialog({ projectId, onImported }: { projectId: string;
               name: e.name,
               personal_number: e.personal_number ?? "",
               phone: e.phone ?? "",
+              email: e.email ?? "",
               role: e.role ?? "",
             }));
           if (rows.length) {

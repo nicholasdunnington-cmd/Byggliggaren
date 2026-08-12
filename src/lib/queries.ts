@@ -90,7 +90,7 @@ export async function fetchPreviousTeam(excludeProjectId: string): Promise<Previ
 
   const { data, error } = await supabase
     .from("companies")
-    .select("id, name, org_nr, contact_person, phone, type, project_id, employees(id, name, role, personal_number, phone)")
+    .select("id, name, org_nr, contact_person, phone, type, project_id, employees(id, name, role, personal_number, phone, email)")
     .in("project_id", others.map((p) => p.id))
     .order("name");
   if (error) throw error;
