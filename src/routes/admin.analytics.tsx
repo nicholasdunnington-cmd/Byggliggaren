@@ -531,6 +531,10 @@ function AdminAnalytics() {
         </div>
       </div>
 
+      <SignupSources />
+
+
+
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Laddar…</p>
       ) : (
