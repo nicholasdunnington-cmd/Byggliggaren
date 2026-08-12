@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Clock, FileText, Link2, ArrowRight, ShieldCheck } from "lucide-react";
+import { Check, Link2, ArrowRight } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { ProjectCounter } from "@/components/ProjectCounter";
@@ -76,9 +76,8 @@ function FortnoxLandingPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
       <main className="flex-1">
-        <div className="mx-auto max-w-6xl px-4 py-10 md:py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:items-center">
-            <div className="min-w-0">
+        <div className="mx-auto max-w-3xl px-4 py-10 md:py-14">
+          <div className="min-w-0">
               <div className="mb-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-border bg-muted text-muted-foreground text-xs font-semibold">
                 <Link2 className="h-3.5 w-3.5" />
                 Fortnox-integration
