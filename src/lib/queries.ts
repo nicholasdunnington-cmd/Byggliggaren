@@ -71,6 +71,7 @@ export type PreviousTeamCompany = {
     role: string | null;
     personal_number: string | null;
     phone: string | null;
+    email: string | null;
   }[];
 };
 
