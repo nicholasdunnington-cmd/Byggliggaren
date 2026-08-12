@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Link2, Clock, FileText, Unlink } from "lucide-react";
+import fortnoxLogo from "@/assets/fortnox-logo.jpg.asset.json";
 import {
   getFortnoxStatus,
   startFortnoxConnect,
@@ -168,13 +169,46 @@ function FortnoxPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold">Fortnox</h2>
+      <div className="space-y-2">
+        <h2 className="text-lg font-semibold">Integrationspartners</h2>
         <p className="text-sm text-muted-foreground">
-          Skicka arbetade timmar från personalliggaren till ditt eget Fortnox-konto – som tidrapportering
-          (löneunderlag) eller som fakturaunderlag per företag.
+          Koppla Byggliggaren till systemen du redan använder. Fortnox är vår första integration – fler är på väg.
         </p>
       </div>
+
+      <div className="border border-border rounded-md bg-card p-4 space-y-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <img
+            src={fortnoxLogo.url}
+            alt="Fortnox logotyp"
+            className="h-8 w-auto rounded-sm bg-background"
+            loading="lazy"
+          />
+          <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-surface text-muted-foreground">
+            Integrationspartner
+          </span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <h3 className="text-sm font-semibold">Vad du kan göra</h3>
+            <ul className="text-sm text-muted-foreground space-y-1">
+              <li>• Skicka arbetade timmar som tidrapportering (löneunderlag).</li>
+              <li>• Skapa fakturaunderlag per företag med ditt eget timpris.</li>
+              <li>• Timmarna räknas automatiskt från in- och utcheckningar.</li>
+            </ul>
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="text-sm font-semibold">Så gör du</h3>
+            <ol className="text-sm text-muted-foreground space-y-1">
+              <li>1. Klicka på <strong>Koppla Fortnox</strong> och logga in med ditt Fortnox-konto.</li>
+              <li>2. Välj period och om du vill skicka tider eller fakturaunderlag.</li>
+              <li>3. Kontrollera matchningen av personer/kunder – den fylls i automatiskt.</li>
+              <li>4. Klicka på skicka-knappen längst ner. Klart.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
 
       <div className="border border-border rounded-md bg-card p-4 flex flex-wrap items-center gap-3">
         <span className={`text-sm font-medium ${connected ? "text-success" : "text-muted-foreground"}`}>
