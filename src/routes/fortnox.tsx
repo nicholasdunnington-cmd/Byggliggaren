@@ -102,8 +102,15 @@ function FortnoxLandingPage() {
             inmatning, inga Excel-listor.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <CtaPill to="/login" className="activate-pulse">Starta ett projekt</CtaPill>
+          <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
+            <Link
+              to="/login"
+              search={{ next: "fortnox" as const }}
+              className="activate-pulse-self inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90"
+            >
+              Skapa konto & koppla Fortnox
+              <ArrowRight className="h-4 w-4" />
+            </Link>
             <Link to="/funktion" className="text-sm font-medium text-primary hover:underline">
               Se alla funktioner →
             </Link>
