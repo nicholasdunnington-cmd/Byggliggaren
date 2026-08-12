@@ -63,12 +63,18 @@ function LoginPage() {
   }, [lang]);
   const t = LOGIN_DICTS[lang];
 
+  const { next } = Route.useSearch();
+  useEffect(() => {
+    if (next === "fortnox") setPostLoginIntent("fortnox");
+  }, [next]);
+
   const syncSessionAndOpenProjects = useCallback(async () => {
     const { data } = await supabase.auth.getSession();
     if (!data.session) return false;
     setLoading(false);
     setRedirecting(true);
-    navigate({ to: "/projekt", replace: true });
+    const target = await resolvePostLoginTarget();
+    navigate({ ...target, replace: true } as never);
     return true;
   }, [navigate]);
 
@@ -86,7 +92,9 @@ function LoginPage() {
       if (session) {
         setLoading(false);
         setRedirecting(true);
-        navigate({ to: "/projekt", replace: true });
+        void resolvePostLoginTarget().then((target) => {
+          navigate({ ...target, replace: true } as never);
+        });
       }
     });
     return () => {
