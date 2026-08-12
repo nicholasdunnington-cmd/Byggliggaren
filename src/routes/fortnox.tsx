@@ -149,7 +149,6 @@ function FortnoxLandingPage() {
               <div className="mt-4">
                 <ProjectCounter />
               </div>
-            </div>
         </div>
 
         <article className="mx-auto max-w-3xl px-4 pb-16 md:pb-20">
