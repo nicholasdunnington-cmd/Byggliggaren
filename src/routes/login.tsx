@@ -14,9 +14,12 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { QrScanButton } from "@/components/QrScanButton";
 import { LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { LOGIN_DICTS } from "@/lib/login-i18n";
+import { setPostLoginIntent, resolvePostLoginTarget, readPostLoginIntent } from "@/lib/post-login-redirect";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: (search: Record<string, unknown>): { next?: "fortnox" } =>
+    search.next === "fortnox" ? { next: "fortnox" } : {},
   head: () => ({
     meta: [
       { title: "Logga in eller registrera dig – Byggliggaren" },
@@ -61,12 +64,18 @@ function LoginPage() {
   }, [lang]);
   const t = LOGIN_DICTS[lang];
 
+  const { next } = Route.useSearch();
+  useEffect(() => {
+    if (next === "fortnox") setPostLoginIntent("fortnox");
+  }, [next]);
+
   const syncSessionAndOpenProjects = useCallback(async () => {
     const { data } = await supabase.auth.getSession();
     if (!data.session) return false;
     setLoading(false);
     setRedirecting(true);
-    navigate({ to: "/projekt", replace: true });
+    const target = await resolvePostLoginTarget();
+    navigate({ ...target, replace: true } as never);
     return true;
   }, [navigate]);
 
@@ -84,7 +93,9 @@ function LoginPage() {
       if (session) {
         setLoading(false);
         setRedirecting(true);
-        navigate({ to: "/projekt", replace: true });
+        void resolvePostLoginTarget().then((target) => {
+          navigate({ ...target, replace: true } as never);
+        });
       }
     });
     return () => {
@@ -125,9 +136,14 @@ function LoginPage() {
     e.preventDefault();
     if (!email.trim()) return;
     setLoading(true);
+    const wantsFortnox = readPostLoginIntent() === "fortnox";
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/projekt` },
+      options: {
+        emailRedirectTo: wantsFortnox
+          ? `${window.location.origin}/login?next=fortnox`
+          : `${window.location.origin}/projekt`,
+      },
     });
     setLoading(false);
     if (error) return toast.error(error.message);
@@ -142,7 +158,10 @@ function LoginPage() {
     const releaseLoadingTimer = window.setTimeout(() => setLoading(false), 20000);
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri:
+          readPostLoginIntent() === "fortnox"
+            ? `${window.location.origin}/login?next=fortnox`
+            : window.location.origin,
         // I PWA vill vi tvinga kontoval eftersom iOS ofta cachar fel konto;
         // i webbläsaren är det bättre UX att låta Google välja senast använda.
         ...(isStandalone ? { extraParams: { prompt: "select_account" } } : {}),

@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Clock, FileText, Link2, ArrowRight, ShieldCheck } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
-import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import fortnoxLogo from "@/assets/fortnox-logo.jpg.asset.json";
 
@@ -102,8 +101,15 @@ function FortnoxLandingPage() {
             inmatning, inga Excel-listor.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-4">
-            <CtaPill to="/login" className="activate-pulse">Starta ett projekt</CtaPill>
+          <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
+            <Link
+              to="/login"
+              search={{ next: "fortnox" as const }}
+              className="activate-pulse-self inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90"
+            >
+              Skapa konto & koppla Fortnox
+              <ArrowRight className="h-4 w-4" />
+            </Link>
             <Link to="/funktion" className="text-sm font-medium text-primary hover:underline">
               Se alla funktioner →
             </Link>
@@ -186,9 +192,10 @@ function FortnoxLandingPage() {
             <div className="mt-4 flex flex-wrap items-center gap-4">
               <Link
                 to="/login"
+                search={{ next: "fortnox" as const }}
                 className="activate-pulse-self inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90"
               >
-                Starta ett projekt
+                Skapa konto & koppla Fortnox
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link to="/digital-personalliggare" className="text-sm font-medium text-primary hover:underline">
