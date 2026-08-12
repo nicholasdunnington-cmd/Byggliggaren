@@ -14,6 +14,7 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { QrScanButton } from "@/components/QrScanButton";
 import { LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { LOGIN_DICTS } from "@/lib/login-i18n";
+import { setPostLoginIntent, resolvePostLoginTarget, readPostLoginIntent } from "@/lib/post-login-redirect";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
