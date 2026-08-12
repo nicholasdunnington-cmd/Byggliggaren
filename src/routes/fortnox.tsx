@@ -77,8 +77,7 @@ function FortnoxLandingPage() {
       <MarketingHeader />
       <main className="flex-1">
         <div className="mx-auto max-w-3xl px-4 py-10 md:py-14">
-          <div className="min-w-0">
-              <div className="mb-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-border bg-muted text-muted-foreground text-xs font-semibold">
+          <div className="mb-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-md border border-border bg-muted text-muted-foreground text-xs font-semibold">
                 <Link2 className="h-3.5 w-3.5" />
                 Fortnox-integration
               </div>
@@ -151,8 +150,6 @@ function FortnoxLandingPage() {
                 <ProjectCounter />
               </div>
             </div>
-
-          </div>
         </div>
 
         <article className="mx-auto max-w-3xl px-4 pb-16 md:pb-20">
