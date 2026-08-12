@@ -234,30 +234,6 @@ function FortnoxLandingPage() {
   );
 }
 
-function Card({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
-  return (
-    <div className="border border-border rounded-lg bg-card p-4">
-      <div className="flex items-center gap-2 text-primary">
-        {icon}
-        <span className="font-semibold text-foreground text-sm">{title}</span>
-      </div>
-      <p className="mt-2 text-sm text-muted-foreground leading-snug">{children}</p>
-    </div>
-  );
-}
-
-function Feature({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
-  return (
-    <li className="flex gap-3">
-      <div className="text-primary mt-0.5 shrink-0">{icon}</div>
-      <div>
-        <h3 className="font-medium text-sm">{title}</h3>
-        <div className="text-sm text-muted-foreground leading-snug">{children}</div>
-      </div>
-    </li>
-  );
-}
-
 function Bullet({ children }: { children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-3">
