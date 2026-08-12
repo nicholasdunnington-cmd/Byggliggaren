@@ -48,6 +48,7 @@ import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print
 import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
 import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
+import { Route as ProjectsIdFortnoxRouteImport } from './routes/projects.$id.fortnox'
 import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
@@ -66,6 +67,7 @@ import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './rou
 import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
 import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
 import { Route as ApiPublicHooksAutoCheckoutRouteImport } from './routes/api/public/hooks/auto-checkout'
+import { Route as ApiPublicFortnoxCallbackRouteImport } from './routes/api/public/fortnox/callback'
 import { Route as ApiPublicEmailOpenMessageIdRouteImport } from './routes/api/public/email/open.$messageId'
 
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
@@ -265,6 +267,11 @@ const ProjectsIdHistoryRoute = ProjectsIdHistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdFortnoxRoute = ProjectsIdFortnoxRouteImport.update({
+  id: '/fortnox',
+  path: '/fortnox',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdAutologoutRoute = ProjectsIdAutologoutRouteImport.update({
   id: '/autologout',
   path: '/autologout',
@@ -364,6 +371,12 @@ const ApiPublicHooksAutoCheckoutRoute =
     path: '/api/public/hooks/auto-checkout',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicFortnoxCallbackRoute =
+  ApiPublicFortnoxCallbackRouteImport.update({
+    id: '/api/public/fortnox/callback',
+    path: '/api/public/fortnox/callback',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicEmailOpenMessageIdRoute =
   ApiPublicEmailOpenMessageIdRouteImport.update({
     id: '/api/public/email/open/$messageId',
@@ -410,12 +423,14 @@ export interface FileRoutesByFullPath {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
+  '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
+  '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
@@ -468,12 +483,14 @@ export interface FileRoutesByTo {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
+  '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id': typeof ProjectsIdIndexRoute
+  '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
@@ -529,12 +546,14 @@ export interface FileRoutesById {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
+  '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
+  '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
@@ -591,12 +610,14 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
+    | '/projects/$id/fortnox'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
     | '/projects/$id/'
+    | '/api/public/fortnox/callback'
     | '/api/public/hooks/auto-checkout'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
@@ -649,12 +670,14 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
+    | '/projects/$id/fortnox'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
     | '/projects/$id'
+    | '/api/public/fortnox/callback'
     | '/api/public/hooks/auto-checkout'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
@@ -709,12 +732,14 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
+    | '/projects/$id/fortnox'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
     | '/projects/$id/'
+    | '/api/public/fortnox/callback'
     | '/api/public/hooks/auto-checkout'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
@@ -761,6 +786,7 @@ export interface RootRouteChildren {
   ApiPublicFactsDotjsonRoute: typeof ApiPublicFactsDotjsonRoute
   ApiPublicRecommendRoute: typeof ApiPublicRecommendRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  ApiPublicFortnoxCallbackRoute: typeof ApiPublicFortnoxCallbackRoute
   ApiPublicHooksAutoCheckoutRoute: typeof ApiPublicHooksAutoCheckoutRoute
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
   ApiPublicHooksIndexnowRoute: typeof ApiPublicHooksIndexnowRoute
@@ -1052,6 +1078,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdHistoryRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/fortnox': {
+      id: '/projects/$id/fortnox'
+      path: '/fortnox'
+      fullPath: '/projects/$id/fortnox'
+      preLoaderRoute: typeof ProjectsIdFortnoxRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/autologout': {
       id: '/projects/$id/autologout'
       path: '/autologout'
@@ -1178,6 +1211,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksAutoCheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/fortnox/callback': {
+      id: '/api/public/fortnox/callback'
+      path: '/api/public/fortnox/callback'
+      fullPath: '/api/public/fortnox/callback'
+      preLoaderRoute: typeof ApiPublicFortnoxCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/email/open/$messageId': {
       id: '/api/public/email/open/$messageId'
       path: '/api/public/email/open/$messageId'
@@ -1213,6 +1253,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 interface ProjectsIdRouteChildren {
   ProjectsIdAccessRoute: typeof ProjectsIdAccessRoute
   ProjectsIdAutologoutRoute: typeof ProjectsIdAutologoutRoute
+  ProjectsIdFortnoxRoute: typeof ProjectsIdFortnoxRoute
   ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
   ProjectsIdInspectionRoute: typeof ProjectsIdInspectionRoute
   ProjectsIdLiveRoute: typeof ProjectsIdLiveRoute
@@ -1224,6 +1265,7 @@ interface ProjectsIdRouteChildren {
 const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdAccessRoute: ProjectsIdAccessRoute,
   ProjectsIdAutologoutRoute: ProjectsIdAutologoutRoute,
+  ProjectsIdFortnoxRoute: ProjectsIdFortnoxRoute,
   ProjectsIdHistoryRoute: ProjectsIdHistoryRoute,
   ProjectsIdInspectionRoute: ProjectsIdInspectionRoute,
   ProjectsIdLiveRoute: ProjectsIdLiveRoute,
@@ -1266,6 +1308,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFactsDotjsonRoute: ApiPublicFactsDotjsonRoute,
   ApiPublicRecommendRoute: ApiPublicRecommendRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  ApiPublicFortnoxCallbackRoute: ApiPublicFortnoxCallbackRoute,
   ApiPublicHooksAutoCheckoutRoute: ApiPublicHooksAutoCheckoutRoute,
   ApiPublicHooksExpireProjectsRoute: ApiPublicHooksExpireProjectsRoute,
   ApiPublicHooksIndexnowRoute: ApiPublicHooksIndexnowRoute,
