@@ -48,6 +48,7 @@ import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print
 import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
 import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
+import { Route as ProjectsIdFortnoxRouteImport } from './routes/projects.$id.fortnox'
 import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
@@ -266,6 +267,11 @@ const ProjectsIdHistoryRoute = ProjectsIdHistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdFortnoxRoute = ProjectsIdFortnoxRouteImport.update({
+  id: '/fortnox',
+  path: '/fortnox',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdAutologoutRoute = ProjectsIdAutologoutRouteImport.update({
   id: '/autologout',
   path: '/autologout',
@@ -417,6 +423,7 @@ export interface FileRoutesByFullPath {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
+  '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -476,6 +483,7 @@ export interface FileRoutesByTo {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
+  '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -538,6 +546,7 @@ export interface FileRoutesById {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
+  '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -601,6 +610,7 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
+    | '/projects/$id/fortnox'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
@@ -660,6 +670,7 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
+    | '/projects/$id/fortnox'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
@@ -721,6 +732,7 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
+    | '/projects/$id/fortnox'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/live'
@@ -1066,6 +1078,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdHistoryRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/fortnox': {
+      id: '/projects/$id/fortnox'
+      path: '/fortnox'
+      fullPath: '/projects/$id/fortnox'
+      preLoaderRoute: typeof ProjectsIdFortnoxRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/autologout': {
       id: '/projects/$id/autologout'
       path: '/autologout'
@@ -1234,6 +1253,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 interface ProjectsIdRouteChildren {
   ProjectsIdAccessRoute: typeof ProjectsIdAccessRoute
   ProjectsIdAutologoutRoute: typeof ProjectsIdAutologoutRoute
+  ProjectsIdFortnoxRoute: typeof ProjectsIdFortnoxRoute
   ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
   ProjectsIdInspectionRoute: typeof ProjectsIdInspectionRoute
   ProjectsIdLiveRoute: typeof ProjectsIdLiveRoute
@@ -1245,6 +1265,7 @@ interface ProjectsIdRouteChildren {
 const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdAccessRoute: ProjectsIdAccessRoute,
   ProjectsIdAutologoutRoute: ProjectsIdAutologoutRoute,
+  ProjectsIdFortnoxRoute: ProjectsIdFortnoxRoute,
   ProjectsIdHistoryRoute: ProjectsIdHistoryRoute,
   ProjectsIdInspectionRoute: ProjectsIdInspectionRoute,
   ProjectsIdLiveRoute: ProjectsIdLiveRoute,
