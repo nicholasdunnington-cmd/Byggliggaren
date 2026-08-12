@@ -3,7 +3,9 @@ import { Check, Clock, FileText, Link2, ArrowRight, ShieldCheck } from "lucide-r
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { CtaPill } from "@/components/CtaPill";
 import fortnoxLogo from "@/assets/fortnox-logo.jpg.asset.json";
+import byggliggarenLogo from "@/assets/logo.jpeg";
 
 export const Route = createFileRoute("/fortnox")({
   head: () => ({
@@ -74,51 +76,108 @@ function FortnoxLandingPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
       <main className="flex-1">
-        <article className="mx-auto max-w-3xl px-4 py-10 md:py-14">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-4">
-            <Link2 className="h-3.5 w-3.5" />
-            Integrationspartner
-          </div>
+        <div className="mx-auto max-w-6xl px-4 py-10 md:py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:items-center">
+            <div className="min-w-0">
+              <div className="mb-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-highlight text-highlight-foreground text-xs font-semibold">
+                <Link2 className="h-3.5 w-3.5" />
+                Fortnox-integration
+              </div>
 
-          <div className="flex flex-wrap items-center gap-3 mb-5">
-            <img
-              src={fortnoxLogo.url}
-              alt="Fortnox logotyp"
-              className="h-9 w-auto rounded-sm"
-              width={220}
-              height={36}
-            />
-            <span className="text-sm text-muted-foreground">+ Byggliggaren</span>
-          </div>
+              <div className="flex flex-wrap items-center gap-3 mb-4">
+                <img
+                  src={fortnoxLogo.url}
+                  alt="Fortnox logotyp"
+                  className="h-8 md:h-10 w-auto rounded-sm"
+                  width={220}
+                  height={40}
+                />
+                <span className="text-sm text-muted-foreground">+</span>
+                <img
+                  src={byggliggarenLogo}
+                  alt="Byggliggaren logotyp"
+                  className="h-7 md:h-9 w-auto rounded-sm"
+                />
+              </div>
 
-          <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
-            Skicka arbetade timmar till Fortnox – automatiskt
-          </h1>
-          <p className="mt-4 text-lg text-muted-foreground">
-            Byggliggaren kopplas till ditt eget Fortnox-konto. Timmarna räknas automatiskt från
-            in- och utcheckningarna i personalliggaren och skickas antingen som tidrapportering
-            (löneunderlag) per person eller som fakturaunderlag per företag. Ingen manuell
-            inmatning, inga Excel-listor.
-          </p>
+              <h1 className="text-[1.3rem] md:text-5xl font-bold tracking-tight leading-[1.15]">
+                Skicka arbetade timmar till{" "}
+                <span className="inline-block bg-highlight text-highlight-foreground px-2 md:px-3 py-0.5 rounded-md">Fortnox</span>{" "}
+                – automatiskt
+              </h1>
 
-          <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
-            <Link
-              to="/login"
-              search={{ next: "fortnox" as const }}
-              className="activate-pulse-self inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90"
-            >
-              Skapa konto & koppla Fortnox
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link to="/funktion" className="text-sm font-medium text-primary hover:underline">
-              Se alla funktioner →
-            </Link>
-          </div>
-          <div className="mt-4">
-            <ProjectCounter />
-          </div>
+              <p className="mt-4 text-base md:text-lg text-muted-foreground">
+                Byggliggaren kopplas till ditt eget Fortnox-konto. Timmarna räknas automatiskt från
+                in- och utcheckningarna i personalliggaren och skickas antingen som tidrapportering
+                (löneunderlag) per person eller som fakturaunderlag per företag. Ingen manuell
+                inmatning, inga Excel-listor.
+              </p>
 
-          <section className="mt-10 grid sm:grid-cols-3 gap-4">
+              <div className="mt-4 md:mt-5 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
+                <p className="flex flex-wrap items-baseline gap-x-1.5">
+                  <span className="text-2xl md:text-3xl font-bold text-brand-accent">249 kr</span>
+                  <span className="text-sm md:text-base font-semibold text-foreground">/mån per projekt</span>
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
+                  <span className="text-muted-foreground/50">·</span> Integrationen ingår
+                </p>
+              </div>
+
+              <ul className="mt-4 md:mt-5 space-y-3 text-base md:text-lg text-muted-foreground leading-snug">
+                <Bullet>
+                  <strong className="font-semibold text-foreground">Tidrapportering</strong> – timmar per person skickas som löneunderlag till Fortnox tidredovisning.
+                </Bullet>
+                <Bullet>
+                  <strong className="font-semibold text-foreground">Fakturaunderlag</strong> – fakturautkast per företag med ditt eget timpris och valfritt artikelnummer.
+                </Bullet>
+                <Bullet>
+                  <strong className="font-semibold text-foreground">Ditt eget konto</strong> – du kopplar ditt eget Fortnox-konto. Vi rör aldrig andras bokföring.
+                </Bullet>
+              </ul>
+
+              <div className="mt-6 md:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
+                <CtaPill
+                  to="/login"
+                  search={{ next: "fortnox" as const }}
+                  className="activate-pulse-self"
+                >
+                  Skapa konto & koppla Fortnox
+                </CtaPill>
+                <Link to="/funktion" className="text-sm font-medium text-primary hover:underline">
+                  Se alla funktioner →
+                </Link>
+              </div>
+
+              <div className="mt-4">
+                <ProjectCounter />
+              </div>
+            </div>
+
+            <div className="hidden lg:block border border-border rounded-lg bg-card p-6 md:p-7">
+              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Vad du kan göra</h2>
+              <ul className="mt-4 space-y-3.5">
+                <Feature icon={<Clock className="h-5 w-5" />} title="Tidrapportering">
+                  Timmar per person och dag skickas som löneunderlag till Fortnox tidredovisning.
+                </Feature>
+                <Feature icon={<FileText className="h-5 w-5" />} title="Fakturaunderlag">
+                  Fakturautkast per företag med ditt eget timpris och valfritt artikelnummer.
+                </Feature>
+                <Feature icon={<ShieldCheck className="h-5 w-5" />} title="Ditt eget konto">
+                  Du kopplar ditt eget Fortnox-konto. Vi rör aldrig andras bokföring.
+                </Feature>
+              </ul>
+              <div className="mt-5 pt-5 border-t border-border space-y-2">
+                <Row text="Automatisk matchning mot anställda och kunder i Fortnox" />
+                <Row text="Endast avslutade pass räknas, så underlaget blir aldrig uppblåst" />
+                <Row text="Välj själv mellan löneunderlag och fakturaunderlag" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <article className="mx-auto max-w-3xl px-4 pb-16 md:pb-20">
+          <section className="lg:hidden mt-4 grid sm:grid-cols-3 gap-4">
             <Card icon={<Clock className="h-5 w-5" />} title="Tidrapportering">
               Timmar per person och dag skickas som löneunderlag till Fortnox tidredovisning.
             </Card>
@@ -190,14 +249,13 @@ function FortnoxLandingPage() {
               per aktivt projekt, exkl. moms – ingen bindningstid.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-4">
-              <Link
+              <CtaPill
                 to="/login"
                 search={{ next: "fortnox" as const }}
-                className="activate-pulse-self inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90"
+                className="activate-pulse-self"
               >
                 Skapa konto & koppla Fortnox
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              </CtaPill>
               <Link to="/digital-personalliggare" className="text-sm font-medium text-primary hover:underline">
                 Mer om digital personalliggare →
               </Link>
@@ -223,6 +281,29 @@ function Card({ icon, title, children }: { icon: React.ReactNode; title: string;
       </div>
       <p className="mt-2 text-sm text-muted-foreground leading-snug">{children}</p>
     </div>
+  );
+}
+
+function Feature({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+  return (
+    <li className="flex gap-3">
+      <div className="text-primary mt-0.5 shrink-0">{icon}</div>
+      <div>
+        <h3 className="font-medium text-sm">{title}</h3>
+        <div className="text-sm text-muted-foreground leading-snug">{children}</div>
+      </div>
+    </li>
+  );
+}
+
+function Bullet({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex items-start gap-3">
+      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-accent text-brand-accent-foreground">
+        <Check className="h-4 w-4" strokeWidth={3} />
+      </span>
+      <span>{children}</span>
+    </li>
   );
 }
 
