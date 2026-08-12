@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Clock, FileText, Link2, ArrowRight, ShieldCheck } from "lucide-react";
+import { Check, Clock, FileText, Link2, ArrowRight, ShieldCheck } from "locus";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { ProjectCounter } from "@/components/ProjectCounter";
-import { CtaPill } from "@/components/CtaPill";
+import { Button } from "@/components/ui/button";
 import fortnoxLogo from "@/assets/fortnox-logo.jpg.asset.json";
 import byggliggarenLogo from "@/assets/logo.jpeg";
 
