@@ -17,9 +17,8 @@ import { LOGIN_DICTS } from "@/lib/login-i18n";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/login")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    next: search.next === "fortnox" ? ("fortnox" as const) : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { next?: "fortnox" } =>
+    search.next === "fortnox" ? { next: "fortnox" } : {},
   head: () => ({
     meta: [
       { title: "Logga in eller registrera dig – Byggliggaren" },
