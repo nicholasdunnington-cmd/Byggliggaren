@@ -25,6 +25,7 @@ import { Route as KravRouteImport } from './routes/krav'
 import { Route as JamforRouteImport } from './routes/jamfor'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as FunktionRouteImport } from './routes/funktion'
+import { Route as FortnoxRouteImport } from './routes/fortnox'
 import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
 import { Route as BloggRouteImport } from './routes/blogg'
 import { Route as BehoverJagPersonalliggareRouteImport } from './routes/behover-jag-personalliggare'
@@ -149,6 +150,11 @@ const GdprRoute = GdprRouteImport.update({
 const FunktionRoute = FunktionRouteImport.update({
   id: '/funktion',
   path: '/funktion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FortnoxRoute = FortnoxRouteImport.update({
+  id: '/fortnox',
+  path: '/fortnox',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DigitalPersonalliggareRoute = DigitalPersonalliggareRouteImport.update({
@@ -390,6 +396,7 @@ export interface FileRoutesByFullPath {
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
+  '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
   '/jamfor': typeof JamforRoute
@@ -451,6 +458,7 @@ export interface FileRoutesByTo {
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
+  '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
   '/jamfor': typeof JamforRoute
@@ -513,6 +521,7 @@ export interface FileRoutesById {
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
+  '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
   '/jamfor': typeof JamforRoute
@@ -577,6 +586,7 @@ export interface FileRouteTypes {
     | '/behover-jag-personalliggare'
     | '/blogg'
     | '/digital-personalliggare'
+    | '/fortnox'
     | '/funktion'
     | '/gdpr'
     | '/jamfor'
@@ -638,6 +648,7 @@ export interface FileRouteTypes {
     | '/behover-jag-personalliggare'
     | '/blogg'
     | '/digital-personalliggare'
+    | '/fortnox'
     | '/funktion'
     | '/gdpr'
     | '/jamfor'
@@ -699,6 +710,7 @@ export interface FileRouteTypes {
     | '/behover-jag-personalliggare'
     | '/blogg'
     | '/digital-personalliggare'
+    | '/fortnox'
     | '/funktion'
     | '/gdpr'
     | '/jamfor'
@@ -762,6 +774,7 @@ export interface RootRouteChildren {
   BehoverJagPersonalliggareRoute: typeof BehoverJagPersonalliggareRoute
   BloggRoute: typeof BloggRoute
   DigitalPersonalliggareRoute: typeof DigitalPersonalliggareRoute
+  FortnoxRoute: typeof FortnoxRoute
   FunktionRoute: typeof FunktionRoute
   GdprRoute: typeof GdprRoute
   JamforRoute: typeof JamforRoute
@@ -915,6 +928,13 @@ declare module '@tanstack/react-router' {
       path: '/funktion'
       fullPath: '/funktion'
       preLoaderRoute: typeof FunktionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fortnox': {
+      id: '/fortnox'
+      path: '/fortnox'
+      fullPath: '/fortnox'
+      preLoaderRoute: typeof FortnoxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/digital-personalliggare': {
@@ -1284,6 +1304,7 @@ const rootRouteChildren: RootRouteChildren = {
   BehoverJagPersonalliggareRoute: BehoverJagPersonalliggareRoute,
   BloggRoute: BloggRoute,
   DigitalPersonalliggareRoute: DigitalPersonalliggareRoute,
+  FortnoxRoute: FortnoxRoute,
   FunktionRoute: FunktionRoute,
   GdprRoute: GdprRoute,
   JamforRoute: JamforRoute,
