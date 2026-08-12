@@ -19,7 +19,7 @@ export const Route = createFileRoute("/projects/$id/team")({
 });
 
 type CompanyRow = { id: string; name: string; org_nr: string; contact_person: string; phone: string };
-type EmployeeRow = { id: string; name: string; role: string; personal_number: string; phone: string; company_id: string; companies?: { name: string } };
+type EmployeeRow = { id: string; name: string; role: string; personal_number: string; phone: string; email: string; company_id: string; companies?: { name: string } };
 
 function Team() {
   const { id } = useParams({ from: "/projects/$id/team" });
@@ -82,6 +82,7 @@ function Team() {
       name: String(f.get("name") || "").trim(),
       personal_number: String(f.get("personal_number") || "").trim(),
       phone: String(f.get("phone") || "").trim(),
+      email: String(f.get("email") || "").trim(),
       role: String(f.get("role") || "").trim(),
     };
     if (!payload.name) return toast.error("Namn krävs");
@@ -100,6 +101,7 @@ function Team() {
       name: String(f.get("name") || "").trim(),
       personal_number: String(f.get("personal_number") || "").trim(),
       phone: String(f.get("phone") || "").trim(),
+      email: String(f.get("email") || "").trim(),
       role: String(f.get("role") || "").trim(),
       company_id: String(f.get("company_id") || editPerson.company_id),
     };
@@ -226,6 +228,7 @@ function Team() {
                 <div className="space-y-1.5"><Label>Namn *</Label><Input name="name" required /></div>
                 <div className="space-y-1.5"><Label>Personnummer</Label><Input name="personal_number" /></div>
                 <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" /></div>
+                <div className="space-y-1.5"><Label>E-post</Label><Input name="email" type="email" /></div>
                 <div className="space-y-1.5"><Label>Roll</Label><Input name="role" placeholder="t.ex. Snickare" /></div>
                 <a href="https://ccv.id06.se/card" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>
                 <DialogFooter><CtaPill type="submit" size="sm">Spara</CtaPill></DialogFooter>
@@ -330,6 +333,7 @@ function EditPersonForm({
       <div className="space-y-1.5"><Label>Namn *</Label><Input name="name" defaultValue={employee.name} required /></div>
       <div className="space-y-1.5"><Label>Personnummer</Label><Input name="personal_number" defaultValue={employee.personal_number ?? ""} /></div>
       <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" defaultValue={employee.phone ?? ""} /></div>
+      <div className="space-y-1.5"><Label>E-post</Label><Input name="email" type="email" defaultValue={employee.email ?? ""} /></div>
       <div className="space-y-1.5"><Label>Roll</Label><Input name="role" defaultValue={employee.role ?? ""} /></div>
       <DialogFooter><CtaPill type="submit" size="sm">Spara</CtaPill></DialogFooter>
     </form>
