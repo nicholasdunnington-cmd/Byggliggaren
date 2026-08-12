@@ -136,9 +136,14 @@ function LoginPage() {
     e.preventDefault();
     if (!email.trim()) return;
     setLoading(true);
+    const wantsFortnox = readPostLoginIntent() === "fortnox";
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/projekt` },
+      options: {
+        emailRedirectTo: wantsFortnox
+          ? `${window.location.origin}/login?next=fortnox`
+          : `${window.location.origin}/projekt`,
+      },
     });
     setLoading(false);
     if (error) return toast.error(error.message);
