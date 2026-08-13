@@ -733,17 +733,18 @@ function AdminAnalytics() {
                                     : v.userKind === "active"
                                       ? " · aktivt projekt"
                                       : " · registrerad utan aktivt projekt"
-                                }`}
+                                }${v.hasProject ? " · har registrerat projekt" : ""}`}
                                 className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-semibold text-white ${
                                   v.userKind === "admin"
                                     ? "bg-blue-600"
                                     : v.userKind === "active"
                                       ? "bg-green-600"
                                       : "bg-red-600"
-                                }`}
+                                } ${v.hasProject ? "ring-2 ring-offset-1 ring-offset-background ring-orange-500" : ""}`}
                               >
                                 {v.initials}
                               </span>
+
                               {v.displayName && (
                                 <span className="text-foreground text-xs truncate max-w-[180px]" title={v.displayName}>
                                   {v.displayName}
