@@ -290,6 +290,7 @@ function LoginPage() {
                   aimHint={t.scanAimHint}
                   cameraError={t.scanCameraError}
                   noDetectorError={t.scanNoDetector}
+                  cameraInfo={t.scanCameraInfo}
                 />
               </section>
             </div>
