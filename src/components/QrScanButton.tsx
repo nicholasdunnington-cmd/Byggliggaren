@@ -256,6 +256,14 @@ export function QrScanButton({
               <Camera className="h-4 w-4" /> {dialogTitle ?? "Skanna incheckningskod"}
             </DialogTitle>
           </DialogHeader>
+          {cameraInfo && (
+            <div className="px-4 py-2 bg-muted/50 border-b border-border">
+              <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+                <Camera className="h-3.5 w-3.5 shrink-0" />
+                {cameraInfo}
+              </p>
+            </div>
+          )}
           <div className="relative bg-black aspect-square">
             <video
               ref={videoRef}
