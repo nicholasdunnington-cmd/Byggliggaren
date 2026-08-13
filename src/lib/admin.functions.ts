@@ -477,8 +477,9 @@ export const adminAnalytics = createServerFn({ method: "GET" })
       for (const id of excludedUserIds) delete profiles[id];
     }
 
-    // Exkludera alla som är kopplade till projekt (ägare eller medlem) samt alla
-    // som checkar in/ut på en arbetsplats – de räknas inte som besöksstatistik.
+    // Exkludera alla som checkar in/ut på en arbetsplats (arbetare) – de räknas
+    // inte som besöksstatistik. Projektregistrerade ägare behålls i loggen men
+    // markeras i UI:t med egen färgad ring.
     {
       const projectUserIds = new Set<string>(ownerIds);
       if (userIds.size > 0) {
@@ -492,22 +493,23 @@ export const adminAnalytics = createServerFn({ method: "GET" })
       const excludedVisitors = new Set<string>();
       const excludedSessions = new Set<string>();
       for (const r of [...views, ...events] as any[]) {
-        const path = String(r.path ?? "");
-        const isCheckin = path.startsWith("/checkin");
-        const isProjectUser = r.user_id && projectUserIds.has(r.user_id);
-        if (!isCheckin && !isProjectUser) continue;
+        if (!String(r.path ?? "").startsWith("/checkin")) continue;
+        if (r.user_id && projectUserIds.has(r.user_id)) continue;
         if (r.visitor_id) excludedVisitors.add(r.visitor_id);
         if (r.session_id) excludedSessions.add(r.session_id);
       }
 
-      const keep = (r: any) =>
-        !(r.user_id && projectUserIds.has(r.user_id)) &&
-        !(r.visitor_id && excludedVisitors.has(r.visitor_id)) &&
-        !(r.session_id && excludedSessions.has(r.session_id));
+      const keep = (r: any) => {
+        if (r.user_id && projectUserIds.has(r.user_id)) return true;
+        return !(
+          (r.visitor_id && excludedVisitors.has(r.visitor_id)) ||
+          (r.session_id && excludedSessions.has(r.session_id))
+        );
+      };
       views = views.filter(keep);
       events = events.filter(keep);
-      for (const id of projectUserIds) delete profiles[id];
     }
+
 
 
     return { views, events, profiles };
