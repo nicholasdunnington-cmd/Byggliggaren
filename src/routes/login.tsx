@@ -198,23 +198,22 @@ function LoginPage() {
       <MarketingHeader minimal={isStandalone} />
 
       <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-4 md:py-8">
-        {isStandalone && (
-          <div className="flex justify-end -mt-1 mb-1">
-            <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
-              <SelectTrigger className="h-9 w-auto gap-1.5 border-0 bg-transparent text-sm focus:ring-0">
-                <Languages className="h-4 w-4" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent align="end">
-                {LANGUAGES.map((l) => (
-                  <SelectItem key={l.code} value={l.code}>
-                    <span className="mr-2">{l.flag}</span>{l.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
+        <div className="flex justify-end -mt-1 mb-1">
+          <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
+            <SelectTrigger className="h-9 w-auto gap-1.5 border-0 bg-transparent text-sm focus:ring-0" aria-label="Språk">
+              <Languages className="h-4 w-4" />
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {LANGUAGES.map((l) => (
+                <SelectItem key={l.code} value={l.code}>
+                  <span className="mr-2">{l.flag}</span>{l.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
 
         {isStandalone ? null : (
           <div className="max-w-md mx-auto text-center">
