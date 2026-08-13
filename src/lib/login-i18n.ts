@@ -16,6 +16,7 @@ export type LoginDict = {
   scanAimHint: string;
   scanCameraError: string;
   scanNoDetector: string;
+  scanCameraInfo: string;
   scanHint: string;
   orSignIn: string;
   google: string;
