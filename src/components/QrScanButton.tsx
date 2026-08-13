@@ -24,6 +24,7 @@ export function QrScanButton({
   dialogTitle,
   aimHint,
   cameraError,
+  cameraInfo,
 }: {
   className?: string;
   label?: string;
@@ -31,6 +32,7 @@ export function QrScanButton({
   aimHint?: string;
   cameraError?: string;
   noDetectorError?: string;
+  cameraInfo?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
