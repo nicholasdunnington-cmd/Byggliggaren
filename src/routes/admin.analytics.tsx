@@ -126,6 +126,8 @@ type VisitorRow = {
   displayName: string | null;
   platform: "App" | "Webb";
   userKind: "admin" | "active" | "inactive" | null;
+  hasProject: boolean;
+
 };
 
 function initialsFrom(name: string | null | undefined, email: string | null | undefined): string | null {
