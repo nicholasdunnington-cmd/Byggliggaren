@@ -477,29 +477,38 @@ export const adminAnalytics = createServerFn({ method: "GET" })
       for (const id of excludedUserIds) delete profiles[id];
     }
 
-    // Exkludera personer som checkar in/ut på projekt (om de inte äger ett projekt)
+    // Exkludera alla som är kopplade till projekt (ägare eller medlem) samt alla
+    // som checkar in/ut på en arbetsplats – de räknas inte som besöksstatistik.
     {
-      const checkinVisitors = new Set<string>();
-      const checkinSessions = new Set<string>();
+      const projectUserIds = new Set<string>(ownerIds);
+      if (userIds.size > 0) {
+        const { data: members } = await supabaseAdmin
+          .from("project_members")
+          .select("user_id")
+          .in("user_id", [...userIds]);
+        for (const m of members ?? []) if ((m as any).user_id) projectUserIds.add((m as any).user_id);
+      }
+
+      const excludedVisitors = new Set<string>();
+      const excludedSessions = new Set<string>();
       for (const r of [...views, ...events] as any[]) {
         const path = String(r.path ?? "");
-        if (!path.startsWith("/checkin")) continue;
-        if (r.user_id && ownerIds.has(r.user_id)) continue;
-        if (r.visitor_id) checkinVisitors.add(r.visitor_id);
-        if (r.session_id) checkinSessions.add(r.session_id);
+        const isCheckin = path.startsWith("/checkin");
+        const isProjectUser = r.user_id && projectUserIds.has(r.user_id);
+        if (!isCheckin && !isProjectUser) continue;
+        if (r.visitor_id) excludedVisitors.add(r.visitor_id);
+        if (r.session_id) excludedSessions.add(r.session_id);
       }
-      if (checkinVisitors.size > 0 || checkinSessions.size > 0) {
-        const keep = (r: any) => {
-          if (r.user_id && ownerIds.has(r.user_id)) return true;
-          return !(
-            (r.visitor_id && checkinVisitors.has(r.visitor_id)) ||
-            (r.session_id && checkinSessions.has(r.session_id))
-          );
-        };
-        views = views.filter(keep);
-        events = events.filter(keep);
-      }
+
+      const keep = (r: any) =>
+        !(r.user_id && projectUserIds.has(r.user_id)) &&
+        !(r.visitor_id && excludedVisitors.has(r.visitor_id)) &&
+        !(r.session_id && excludedSessions.has(r.session_id));
+      views = views.filter(keep);
+      events = events.filter(keep);
+      for (const id of projectUserIds) delete profiles[id];
     }
+
 
     return { views, events, profiles };
   });
