@@ -261,10 +261,25 @@ function LoginPage() {
               </section>
 
               <section className="rounded-2xl border border-brand-accent/30 bg-brand-accent/5 p-4 shadow-sm">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">2</span>
-                  <QrCode className="h-5 w-5 text-brand-accent" />
-                  <h2 className="text-base font-semibold text-foreground">{t.checkinSectionTitle}</h2>
+                <div className="flex items-start justify-between gap-2 mb-1">
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-foreground text-background text-xs font-bold">2</span>
+                    <QrCode className="h-5 w-5 text-brand-accent" />
+                    <h2 className="text-base font-semibold text-foreground">{t.checkinSectionTitle}</h2>
+                  </div>
+                  <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
+                    <SelectTrigger className="h-8 w-auto gap-1 border-0 bg-transparent text-sm focus:ring-0 -mr-1" aria-label="Språk">
+                      <Languages className="h-4 w-4" />
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent align="end">
+                      {LANGUAGES.map((l) => (
+                        <SelectItem key={l.code} value={l.code}>
+                          <span className="mr-2">{l.flag}</span>{l.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
                 <p className="text-xs text-muted-foreground mb-3">{t.checkinSectionSubtitle}</p>
                 <QrScanButton
