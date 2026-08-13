@@ -173,7 +173,14 @@ function AdminAnalytics() {
   const rawEvents: Evt[] = data?.events ?? [];
   const profiles: Record<
     string,
-    { email: string | null; full_name: string | null; is_admin?: boolean; has_active_project?: boolean }
+    {
+      email: string | null;
+      full_name: string | null;
+      is_admin?: boolean;
+      has_active_project?: boolean;
+      has_project?: boolean;
+    }
+
   > = (data as any)?.profiles ?? {};
 
   const allViews = useMemo(() => rawViews.filter((v) => v.visitor_id !== "1"), [rawViews]);
