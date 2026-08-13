@@ -697,7 +697,14 @@ function AdminAnalytics() {
             title="Besökare"
             subtitle={`${analysis.visitors.length} unika personer · klicka för att se hela resan`}
           >
+            <div className="px-4 pb-2 flex items-center gap-3 text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-3.5 h-3.5 rounded-full bg-muted ring-2 ring-offset-1 ring-offset-background ring-orange-500" />
+                Har registrerat projekt
+              </span>
+            </div>
             <div className="overflow-x-auto">
+
               <table className="w-full text-sm">
                 <thead className="text-xs text-muted-foreground">
                   <tr className="border-b border-border">
