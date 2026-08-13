@@ -308,6 +308,8 @@ function AdminAnalytics() {
         displayName,
         platform: isApp ? "App" : "Webb",
         userKind,
+        hasProject: !!profile?.has_project,
+
       });
     });
 
