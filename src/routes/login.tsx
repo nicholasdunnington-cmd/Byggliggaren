@@ -289,6 +289,7 @@ function LoginPage() {
                   cameraError={t.scanCameraError}
                   noDetectorError={t.scanNoDetector}
                   cameraInfo={t.scanCameraInfo}
+                  lang={lang}
                 />
               </section>
             </div>

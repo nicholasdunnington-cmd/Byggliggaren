@@ -83,7 +83,7 @@ export function QrScanButton({
         toast.error(tt.couldNotRead);
       }
     },
-    [cleanupCamera],
+    [cleanupCamera, tt],
   );
 
   const startCamera = useCallback(async () => {
