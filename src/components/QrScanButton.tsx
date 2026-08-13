@@ -4,6 +4,8 @@ import { Camera, X, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import jsQR from "jsqr";
 import { reportError } from "@/lib/error-reporter";
+import type { Lang } from "@/lib/checkin-i18n";
+import { scanDict } from "@/lib/qr-scan-i18n";
 
 // Optional native detector (Chrome/Android). iOS Safari lacks this — we use jsQR as fallback.
 type DetectedBarcode = { rawValue: string };
@@ -25,6 +27,7 @@ export function QrScanButton({
   aimHint,
   cameraError,
   cameraInfo,
+  lang,
 }: {
   className?: string;
   label?: string;
@@ -33,7 +36,9 @@ export function QrScanButton({
   cameraError?: string;
   noDetectorError?: string;
   cameraInfo?: string;
+  lang?: Lang;
 }) {
+  const tt = scanDict(lang);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [cameraState, setCameraState] = useState<CameraState>("idle");
@@ -73,9 +78,9 @@ export function QrScanButton({
           window.location.href = url.pathname + url.search;
           return;
         }
-        toast.error("QR-koden verkar inte vara en Byggliggaren-incheckning.");
+        toast.error(tt.notCheckinCode);
       } catch {
-        toast.error("Kunde inte läsa QR-koden.");
+        toast.error(tt.couldNotRead);
       }
     },
     [cleanupCamera],
@@ -165,21 +170,16 @@ export function QrScanButton({
         stack: err?.stack ?? null,
       });
       if (name === "NotAllowedError" || name === "SecurityError") {
-        setError(
-          "Kameraåtkomst nekad. Tillåt kameran för Byggliggaren i webbläsarens/systemets inställningar och försök igen. På iPhone: Inställningar → Safari/Byggliggaren → Kamera → Tillåt.",
-        );
+        setError(tt.cameraDenied);
       } else if (name === "NotFoundError" || name === "OverconstrainedError") {
-        setError("Ingen kamera hittades på enheten.");
+        setError(tt.noCamera);
       } else if (name === "NotReadableError") {
-        setError("Kameran används av en annan app. Stäng andra kameraappar och försök igen.");
+        setError(tt.cameraBusy);
       } else {
-        setError(
-          cameraError ??
-            "Kunde inte öppna kameran. Tryck på Starta kamera igen, kontrollera kameraåtkomst, eller ta ett foto av QR-koden nedan.",
-        );
+        setError(cameraError ?? tt.cameraDenied);
       }
     }
-  }, [cameraError, cleanupCamera, handleValue]);
+  }, [cameraError, cleanupCamera, handleValue, tt]);
 
   useEffect(() => {
     if (!open) {
@@ -216,7 +216,7 @@ export function QrScanButton({
       if (result?.data) {
         handleValue(result.data);
       } else {
-        toast.error("Ingen QR-kod hittades i bilden. Prova ett tydligare foto.");
+        toast.error(tt.noQrInImage);
       }
     } catch (err: any) {
       void reportError({
@@ -225,7 +225,7 @@ export function QrScanButton({
         reason: err?.message ?? null,
         stack: err?.stack ?? null,
       });
-      toast.error("Kunde inte läsa bilden.");
+      toast.error(tt.couldNotReadImage);
     }
   }
 
@@ -275,8 +275,8 @@ export function QrScanButton({
             {cameraState !== "scanning" && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/55 px-6 text-center text-sm text-white">
                 {cameraState === "starting"
-                  ? "Öppnar kamera…"
-                  : "Om kamerabilden är svart: tryck Starta kamera nedan."}
+                  ? tt.openingCamera
+                  : tt.blackHint}
               </div>
             )}
             <div className="pointer-events-none absolute inset-8 border-2 border-white/80 rounded-lg" />
@@ -284,7 +284,7 @@ export function QrScanButton({
               type="button"
               onClick={() => setOpen(false)}
               className="absolute top-2 right-2 h-9 w-9 inline-flex items-center justify-center rounded-full bg-black/50 text-white"
-              aria-label="Stäng"
+              aria-label={tt.close}
             >
               <X className="h-4 w-4" />
             </button>
@@ -293,8 +293,8 @@ export function QrScanButton({
             <div className="text-xs text-muted-foreground">
               {error ??
                 (cameraState === "scanning"
-                  ? aimHint ?? "Rikta kameran mot QR-koden på incheckningsskylten."
-                  : "Tryck Starta kamera om appen inte redan visar kamerabilden.")}
+                  ? aimHint ?? tt.blackHint
+                  : tt.startHint)}
             </div>
             {cameraState !== "scanning" && (
               <button
@@ -304,7 +304,7 @@ export function QrScanButton({
                 className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-foreground text-background text-sm font-semibold hover:bg-foreground/90 disabled:opacity-60"
               >
                 <Camera className="h-4 w-4" />
-                {cameraState === "starting" ? "Öppnar kamera…" : "Starta kamera"}
+                {cameraState === "starting" ? tt.openingCamera : tt.startCamera}
               </button>
             )}
             <div>
@@ -322,12 +322,12 @@ export function QrScanButton({
                 className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg border border-border bg-background text-sm font-medium hover:bg-muted"
               >
                 <ImageIcon className="h-4 w-4" />
-                Ta/ladda upp foto av QR-koden
+                {tt.photoButton}
               </button>
             </div>
             <form onSubmit={onManualSubmit} className="space-y-2 border-t border-border pt-3">
               <label htmlFor="manual-qr" className="block text-xs font-medium text-muted-foreground">
-                Om kameran inte fungerar: klistra in länken eller koden från skylten
+                {tt.manualLabel}
               </label>
               <div className="flex gap-2">
                 <input
@@ -341,7 +341,7 @@ export function QrScanButton({
                   type="submit"
                   className="h-10 shrink-0 rounded-lg bg-foreground px-4 text-sm font-semibold text-background hover:bg-foreground/90"
                 >
-                  Öppna
+                  {tt.openButton}
                 </button>
               </div>
             </form>
