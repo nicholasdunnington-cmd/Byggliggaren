@@ -421,7 +421,13 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     let ownerIds = new Set<string>();
     let profiles: Record<
       string,
-      { email: string | null; full_name: string | null; is_admin: boolean; has_active_project: boolean }
+      {
+        email: string | null;
+        full_name: string | null;
+        is_admin: boolean;
+        has_active_project: boolean;
+        has_project: boolean;
+      }
     > = {};
     if (userIds.size > 0) {
       const ids = [...userIds];
@@ -443,10 +449,12 @@ export const adminAnalytics = createServerFn({ method: "GET" })
             full_name: p.full_name as string | null,
             is_admin: adminIds.has(p.id as string),
             has_active_project: activeOwners.has(p.id as string),
+            has_project: ownerIds.has(p.id as string),
           },
         ]),
       );
     }
+
 
     // Exkludera superadmin (Nicholas) helt från besökslogg och statistik
     const excludedUserIds = new Set(
