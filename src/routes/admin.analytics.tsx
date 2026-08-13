@@ -126,6 +126,8 @@ type VisitorRow = {
   displayName: string | null;
   platform: "App" | "Webb";
   userKind: "admin" | "active" | "inactive" | null;
+  hasProject: boolean;
+
 };
 
 function initialsFrom(name: string | null | undefined, email: string | null | undefined): string | null {
@@ -171,7 +173,14 @@ function AdminAnalytics() {
   const rawEvents: Evt[] = data?.events ?? [];
   const profiles: Record<
     string,
-    { email: string | null; full_name: string | null; is_admin?: boolean; has_active_project?: boolean }
+    {
+      email: string | null;
+      full_name: string | null;
+      is_admin?: boolean;
+      has_active_project?: boolean;
+      has_project?: boolean;
+    }
+
   > = (data as any)?.profiles ?? {};
 
   const allViews = useMemo(() => rawViews.filter((v) => v.visitor_id !== "1"), [rawViews]);
@@ -299,6 +308,8 @@ function AdminAnalytics() {
         displayName,
         platform: isApp ? "App" : "Webb",
         userKind,
+        hasProject: !!profile?.has_project,
+
       });
     });
 
@@ -686,7 +697,14 @@ function AdminAnalytics() {
             title="Besökare"
             subtitle={`${analysis.visitors.length} unika personer · klicka för att se hela resan`}
           >
+            <div className="px-4 pb-2 flex items-center gap-3 text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-3.5 h-3.5 rounded-full bg-muted ring-2 ring-offset-1 ring-offset-background ring-orange-500" />
+                Har registrerat projekt
+              </span>
+            </div>
             <div className="overflow-x-auto">
+
               <table className="w-full text-sm">
                 <thead className="text-xs text-muted-foreground">
                   <tr className="border-b border-border">
@@ -722,17 +740,18 @@ function AdminAnalytics() {
                                     : v.userKind === "active"
                                       ? " · aktivt projekt"
                                       : " · registrerad utan aktivt projekt"
-                                }`}
+                                }${v.hasProject ? " · har registrerat projekt" : ""}`}
                                 className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-semibold text-white ${
                                   v.userKind === "admin"
                                     ? "bg-blue-600"
                                     : v.userKind === "active"
                                       ? "bg-green-600"
                                       : "bg-red-600"
-                                }`}
+                                } ${v.hasProject ? "ring-2 ring-offset-1 ring-offset-background ring-orange-500" : ""}`}
                               >
                                 {v.initials}
                               </span>
+
                               {v.displayName && (
                                 <span className="text-foreground text-xs truncate max-w-[180px]" title={v.displayName}>
                                   {v.displayName}
