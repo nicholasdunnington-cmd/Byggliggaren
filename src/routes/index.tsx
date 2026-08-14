@@ -206,11 +206,12 @@ function Landing() {
 
   return (
 
-    <div className="min-h-screen md:h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
 
-      <main className="md:flex-1 flex items-start md:items-center md:overflow-hidden">
-        <div className="mx-auto max-w-6xl w-full px-4 pt-2 pb-1 md:py-1 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 md:items-center">
+      <main className="flex-1 flex items-start md:items-center">
+        <div className="mx-auto max-w-6xl w-full px-4 pt-2 pb-1 md:py-8 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 md:items-center">
+
           <div className="min-w-0">
             <div className="relative mb-2 w-full aspect-[16/9] rounded-lg border border-border overflow-hidden bg-muted">
               <HeroRotator />
