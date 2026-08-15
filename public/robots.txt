@@ -2,16 +2,28 @@ User-agent: Bingbot
 Allow: /
 Disallow: /login
 Disallow: /projects/
+Disallow: /projekt
 Disallow: /admin
 Disallow: /checkin/
 Disallow: /api/
+Disallow: /skv/
+Disallow: /unsubscribe
+Disallow: /email/
+Disallow: /lovable/
+Disallow: /kvitton
 
 User-agent: *
 Allow: /
 Disallow: /login
 Disallow: /projects/
+Disallow: /projekt
 Disallow: /admin
 Disallow: /checkin/
 Disallow: /api/
+Disallow: /skv/
+Disallow: /unsubscribe
+Disallow: /email/
+Disallow: /lovable/
+Disallow: /kvitton
 
 Sitemap: https://byggliggaren.com/sitemap.xml
