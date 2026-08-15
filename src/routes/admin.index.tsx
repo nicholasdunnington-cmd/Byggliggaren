@@ -109,7 +109,9 @@ function AdminProjects() {
         <Stat label="Användare med aktivt projekt" value={stats?.usersWithActiveProjects ?? "–"} />
         <Stat label="Inloggningar idag" value={stats?.loginsToday ?? "–"} />
         <Stat label="Arbetare inloggade (30 dagar)" value={stats?.workersLastMonth ?? "–"} />
+        <Stat label="Arbetarinloggningar/dag (snitt 7 dgr)" value={stats?.workerLoginsPerDay ?? "–"} />
       </div>
+
 
 
       <div className="space-y-1.5">
