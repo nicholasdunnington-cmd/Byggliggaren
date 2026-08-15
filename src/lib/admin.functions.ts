@@ -560,5 +560,17 @@ export const adminOverviewStats = createServerFn({ method: "GET" })
       .gte("ts", startOfDay.toISOString());
     const loginsToday = (logins ?? []).filter((l) => !excludedIds.has(l.user_id as string)).length;
 
-    return { registeredUsers, activeProjects, usersWithActiveProjects, loginsToday };
+    // Unika arbetare som checkat in (loggat in på arbetsplats) senaste 30 dagarna
+    const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+    const { data: recentCheckIns } = await supabaseAdmin
+      .from("check_ins")
+      .select("employee_id")
+      .eq("type", "in")
+      .gte("ts", monthAgo);
+    const workersLastMonth = new Set(
+      (recentCheckIns ?? []).map((c) => c.employee_id as string),
+    ).size;
+
+    return { registeredUsers, activeProjects, usersWithActiveProjects, loginsToday, workersLastMonth };
   });
+

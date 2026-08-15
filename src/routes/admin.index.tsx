@@ -108,7 +108,9 @@ function AdminProjects() {
         <Stat label="Aktiva projekt" value={stats?.activeProjects ?? "–"} />
         <Stat label="Användare med aktivt projekt" value={stats?.usersWithActiveProjects ?? "–"} />
         <Stat label="Inloggningar idag" value={stats?.loginsToday ?? "–"} />
+        <Stat label="Arbetare inloggade (30 dagar)" value={stats?.workersLastMonth ?? "–"} />
       </div>
+
 
       <div className="space-y-1.5">
         <div className="flex items-baseline justify-between">
