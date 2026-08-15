@@ -21,8 +21,17 @@ const IGNORED_MESSAGE_PATTERNS = [
   "methodname:update",
   "extension context invalidated",
   "chrome-extension://",
-
+  // Transient network drops (Safari/iOS wording when a fetch is aborted because
+  // the phone lost signal, switched network, or the tab was backgrounded).
+  "load failed",
+  "network error",
+  "networkerror when attempting to fetch",
+  "the network connection was lost",
+  "failed to fetch",
+  "cancelled",
+  "annullerad",
 ];
+
 
 function isIgnoredMessage(message: string) {
   const m = message.toLowerCase();
