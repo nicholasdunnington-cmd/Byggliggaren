@@ -15,27 +15,26 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const today = new Date().toISOString().split("T")[0];
-
+        // Only blog posts carry a real page-specific lastmod. Static marketing
+        // pages omit lastmod so crawlers don't see the same generated date on
+        // every URL.
         const entries: SitemapEntry[] = [
-          { path: "/", changefreq: "weekly", priority: "1.0", lastmod: today },
-          { path: "/behover-jag-personalliggare", changefreq: "weekly", priority: "0.9", lastmod: today },
-          { path: "/blogg", changefreq: "weekly", priority: "0.8", lastmod: today },
-          { path: "/digital-personalliggare", changefreq: "monthly", priority: "0.9", lastmod: today },
-          { path: "/fortnox", changefreq: "monthly", priority: "0.8", lastmod: today },
-          { path: "/funktion", changefreq: "monthly", priority: "0.8", lastmod: today },
-          { path: "/krav", changefreq: "monthly", priority: "0.8", lastmod: today },
-          { path: "/personalliggare", changefreq: "monthly", priority: "0.8", lastmod: today },
-          { path: "/personalliggare-bygg", changefreq: "monthly", priority: "0.8", lastmod: today },
-          { path: "/personalliggare-app", changefreq: "monthly", priority: "0.9", lastmod: today },
-          { path: "/personalliggare-rot-id06", changefreq: "monthly", priority: "0.9", lastmod: today },
-          { path: "/personalliggare-mark-anlaggning", changefreq: "monthly", priority: "0.9", lastmod: today },
-          { path: "/jamfor", changefreq: "monthly", priority: "0.9", lastmod: today },
-          { path: "/projekt", changefreq: "monthly", priority: "0.7", lastmod: today },
-          { path: "/om-oss", changefreq: "monthly", priority: "0.6", lastmod: today },
-          { path: "/gdpr", changefreq: "monthly", priority: "0.5", lastmod: today },
-          { path: "/kvitton", changefreq: "monthly", priority: "0.5", lastmod: today },
-          { path: "/terms", changefreq: "monthly", priority: "0.5", lastmod: today },
+          { path: "/", changefreq: "weekly", priority: "1.0" },
+          { path: "/behover-jag-personalliggare", changefreq: "weekly", priority: "0.9" },
+          { path: "/blogg", changefreq: "weekly", priority: "0.8" },
+          { path: "/digital-personalliggare", changefreq: "monthly", priority: "0.9" },
+          { path: "/fortnox", changefreq: "monthly", priority: "0.8" },
+          { path: "/funktion", changefreq: "monthly", priority: "0.8" },
+          { path: "/krav", changefreq: "monthly", priority: "0.8" },
+          { path: "/personalliggare", changefreq: "monthly", priority: "0.8" },
+          { path: "/personalliggare-bygg", changefreq: "monthly", priority: "0.8" },
+          { path: "/personalliggare-app", changefreq: "monthly", priority: "0.9" },
+          { path: "/personalliggare-rot-id06", changefreq: "monthly", priority: "0.9" },
+          { path: "/personalliggare-mark-anlaggning", changefreq: "monthly", priority: "0.9" },
+          { path: "/jamfor", changefreq: "monthly", priority: "0.9" },
+          { path: "/om-oss", changefreq: "monthly", priority: "0.6" },
+          { path: "/gdpr", changefreq: "monthly", priority: "0.5" },
+          { path: "/terms", changefreq: "monthly", priority: "0.5" },
         ];
 
         // Blog posts
