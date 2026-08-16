@@ -154,7 +154,7 @@ function PrisPage() {
           </div>
 
           {/* Price card */}
-          <section className="mt-8 grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-4">
+          <section className="mt-8 max-w-2xl">
             <div className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-6">
               <div className="text-sm font-semibold text-primary">Byggliggaren Komplett</div>
               <div className="mt-3 flex items-end gap-2">
@@ -177,27 +177,6 @@ function PrisPage() {
               </div>
               <p className="mt-3 text-xs text-muted-foreground">
                 Månadsvis debitering så länge projektet är aktivt. Avaktivera när du vill.
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-border bg-card p-6">
-              <h2 className="text-lg font-semibold">Så räknar du</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Kostnaden följer dina projekt – inte din personalstyrka. Har du tre arbetsplatser
-                igång samtidigt betalar du för tre, och när en avslutas slutar den kosta.
-              </p>
-              <div className="mt-4 divide-y divide-border rounded-lg border border-border overflow-hidden">
-                <CalcRow projects="1 aktivt projekt" price="249 kr/mån" />
-                <CalcRow projects="3 aktiva projekt" price="747 kr/mån" />
-                <CalcRow projects="5 aktiva projekt" price="1 245 kr/mån" />
-                <CalcRow projects="10 aktiva projekt" price="2 490 kr/mån" />
-              </div>
-              <p className="mt-3 text-xs text-muted-foreground">
-                Priser exkl. moms. Har du fler än tio samtidiga projekt?{" "}
-                <a href="mailto:info@byggliggaren.com" className="text-primary hover:underline">
-                  Kontakta oss
-                </a>{" "}
-                för volympris.
               </p>
             </div>
           </section>
@@ -376,14 +355,6 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
-function CalcRow({ projects, price }: { projects: string; price: string }) {
-  return (
-    <div className="flex items-center justify-between px-3 py-2 text-sm bg-background">
-      <span className="text-muted-foreground">{projects}</span>
-      <span className="font-semibold">{price}</span>
-    </div>
-  );
-}
 
 function CompareRow({ label, ours, theirs }: { label: string; ours: string; theirs: string }) {
   return (
