@@ -147,10 +147,26 @@ function Checkin() {
   async function act(type: "in" | "out") {
     if (!employeeId || !project) return;
     setBusy(true);
+    setLocationNote("");
     try {
+      let location: { lat: number; lng: number; accuracy: number } | null = null;
+      if (project.capture_location) {
+        location = await readLocation();
+        if (!location) {
+          setLocationNote(t.locationDenied);
+        }
+      }
       const result = await sendOrQueueCheckin(
         (payload) => callRecord({ data: payload }),
-        { token, employeeId, type, ts: new Date().toISOString() },
+        {
+          token,
+          employeeId,
+          type,
+          ts: new Date().toISOString(),
+          lat: location?.lat,
+          lng: location?.lng,
+          accuracy: location?.accuracy,
+        },
       );
       window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
       await qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, token] });
