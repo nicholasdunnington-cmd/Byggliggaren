@@ -108,6 +108,22 @@ export const Route = createFileRoute("/pris")({
                 text: "Du avaktiverar projektet och betalningen upphör. Liggaren och alla incheckningar sparas i två år enligt lagkravet och kan exporteras när som helst.",
               },
             },
+            {
+              "@type": "Question",
+              name: "Hur fungerar automatisk utcheckning?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Byggliggaren har en inbyggd säkerhetskontroll som ser till att glömda incheckningar inte ligger kvar över natten. Du ställer själv in rutiner per veckodag så att närvaroliggaren alltid speglar verkligheten.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Kan Byggliggaren integreras med löne- eller fakturasystem?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Ja. Byggliggaren har färdiga kopplingar mot populära löne- och fakturasystem, bland annat Fortnox. Arbetade timmar och underlag kan överföras så att du slipper mata in dem manuellt. Fler integrationer läggs löpande till.",
+              },
+            },
           ],
         }),
       },
