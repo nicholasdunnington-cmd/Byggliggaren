@@ -360,14 +360,18 @@ function NoRow({ text }: { text: string }) {
   );
 }
 
-function Card({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="border border-border rounded-xl bg-card p-4">
-      <div className="flex items-center gap-2 text-primary">
-        {icon}
-        <span className="font-semibold text-foreground text-sm">{title}</span>
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-accent text-brand-accent-foreground">
+          <Check className="h-4 w-4" strokeWidth={3} />
+        </span>
+        <div>
+          <h3 className="font-semibold text-foreground text-sm">{title}</h3>
+          <p className="mt-1.5 text-sm text-muted-foreground leading-snug">{children}</p>
+        </div>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground leading-snug">{children}</p>
     </div>
   );
 }
