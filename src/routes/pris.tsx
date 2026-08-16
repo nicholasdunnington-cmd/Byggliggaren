@@ -12,18 +12,18 @@ export const Route = createFileRoute("/pris")({
       {
         name: "description",
         content:
-          "Transparent prissättning för digital personalliggare: 249 kr/mån (exkl. moms) per aktivt projekt. Allt ingår – obegränsat antal personer, app, QR-incheckning och export. Ingen uppstartsavgift, ingen bindningstid.",
+          "Transparent prissättning för digital personalliggare: 249 kr/mån (exkl. moms) per aktivt projekt. Allt ingår – obegränsat antal personer, QR-incheckning, automatisk utcheckning, export och integrationer mot löne- och fakturasystem. Ingen uppstartsavgift, ingen bindningstid.",
       },
       {
         name: "keywords",
         content:
-          "personalliggare pris, digital personalliggare pris, elektronisk personalliggare kostnad, personalliggare paketering, personalliggare abonnemang, personalliggare utan bindningstid",
+          "personalliggare pris, digital personalliggare pris, elektronisk personalliggare kostnad, personalliggare paketering, personalliggare abonnemang, personalliggare utan bindningstid, automatisk utcheckning personalliggare, personalliggare integration lönesystem, personalliggare fakturasystem",
       },
       { property: "og:title", content: "Pris och paketering – 249 kr/mån per projekt" },
       {
         property: "og:description",
         content:
-          "Ett pris, allt ingår. 249 kr/mån exkl. moms per aktivt projekt. Obegränsat antal personer och företag, app och export ingår.",
+          "Ett pris, allt ingår. 249 kr/mån exkl. moms per aktivt projekt. QR-incheckning, automatisk utcheckning, export och integrationer mot löne- och fakturasystem ingår.",
       },
       { property: "og:url", content: "https://byggliggaren.com/pris" },
       { property: "og:type", content: "website" },
