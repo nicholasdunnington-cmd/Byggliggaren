@@ -228,11 +228,17 @@ function PrisPage() {
               CSV för lön och uppföljning, PDF för dokumentation och XML i Skatteverkets format.
             </Card>
             <Card icon={<Clock className="h-5 w-5" />} title="Automatisk utcheckning">
-              Ställ in per veckodag när alla senast loggas ut, så glömda incheckningar inte ligger
-              kvar över natten.
+              En inbyggd säkerhetskontroll ser till att glömda inloggningar inte ligger kvar över
+              natten. Du sätter själv reglerna per veckodag så att närvaroliggaren alltid speglar
+              verkligheten.
             </Card>
             <Card icon={<Wallet className="h-5 w-5" />} title="Kvitto och faktura varje månad">
               Kvitto skapas automatiskt vid varje debitering och finns samlat i ditt konto.
+            </Card>
+            <Card icon={<Plug className="h-5 w-5" />} title="Integrationer mot löne- och fakturasystem">
+              Färdiga kopplingar mot populära system – bland annat Fortnox. Arbetade timmar och
+              underlag kan överföras utan manuell dubbelarbete. Fler integrationer läggs löpande
+              till.
             </Card>
           </section>
 
