@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X } from "lucide-react";
+import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin } from "lucide-react";
 import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { RecommendButton } from "@/components/RecommendButton";
@@ -24,6 +24,25 @@ import logo from "@/assets/logo.jpeg";
 export const Route = createFileRoute("/checkin/$token")({
   component: Checkin,
 });
+
+function readLocation(): Promise<{ lat: number; lng: number; accuracy: number } | null> {
+  return new Promise((resolve) => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      resolve(null);
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) =>
+        resolve({
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          accuracy: pos.coords.accuracy,
+        }),
+      () => resolve(null),
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
+    );
+  });
+}
 
 function Checkin() {
   const { token } = useParams({ from: "/checkin/$token" });
@@ -53,6 +72,8 @@ function Checkin() {
   const project = directory?.project;
   const employees = directory?.employees ?? [];
   const companies = directory?.companies ?? [];
+
+  const [locationNote, setLocationNote] = useState<string>("");
 
   const [employeeId, setEmployeeId] = useState<string>("");
   const [done, setDone] = useState<null | "in" | "out">(null);
@@ -126,10 +147,26 @@ function Checkin() {
   async function act(type: "in" | "out") {
     if (!employeeId || !project) return;
     setBusy(true);
+    setLocationNote("");
     try {
+      let location: { lat: number; lng: number; accuracy: number } | null = null;
+      if (project.capture_location) {
+        location = await readLocation();
+        if (!location) {
+          setLocationNote(t.locationDenied);
+        }
+      }
       const result = await sendOrQueueCheckin(
         (payload) => callRecord({ data: payload }),
-        { token, employeeId, type, ts: new Date().toISOString() },
+        {
+          token,
+          employeeId,
+          type,
+          ts: new Date().toISOString(),
+          lat: location?.lat,
+          lng: location?.lng,
+          accuracy: location?.accuracy,
+        },
       );
       window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
       await qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, token] });
@@ -330,6 +367,18 @@ function Checkin() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {project.capture_location && !locationNote && (
+          <div className="mb-3 flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
+            {t.locationNote}
+          </div>
+        )}
+        {locationNote && (
+          <div className="mb-3 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+            {locationNote}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 gap-3">
           <Button

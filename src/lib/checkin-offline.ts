@@ -11,6 +11,9 @@ export type QueuedCheckin = {
   employeeId: string;
   type: "in" | "out";
   ts: string; // ISO timestamp when the user tapped the button
+  lat?: number;
+  lng?: number;
+  accuracy?: number;
 };
 
 type Sender = (payload: {
@@ -18,6 +21,9 @@ type Sender = (payload: {
   employeeId: string;
   type: "in" | "out";
   ts: string;
+  lat?: number;
+  lng?: number;
+  accuracy?: number;
 }) => Promise<unknown>;
 
 function isBrowser(): boolean {
@@ -86,7 +92,15 @@ export async function flushQueue(send: Sender): Promise<{ sent: number; remainin
     while (queue.length > 0) {
       const item = queue[0];
       try {
-        await send({ token: item.token, employeeId: item.employeeId, type: item.type, ts: item.ts });
+        await send({
+          token: item.token,
+          employeeId: item.employeeId,
+          type: item.type,
+          ts: item.ts,
+          lat: item.lat,
+          lng: item.lng,
+          accuracy: item.accuracy,
+        });
         // On success, drop this item and persist immediately.
         queue = readQueue().filter((q) => q.id !== item.id);
         writeQueue(queue);
@@ -123,7 +137,15 @@ export async function sendOrQueueCheckin(
     return "queued";
   }
   try {
-    await send({ token: item.token, employeeId: item.employeeId, type: item.type, ts: item.ts });
+    await send({
+      token: item.token,
+      employeeId: item.employeeId,
+      type: item.type,
+      ts: item.ts,
+      lat: item.lat,
+      lng: item.lng,
+      accuracy: item.accuracy,
+    });
     return "sent";
   } catch (err) {
     if (isNetworkError(err)) {

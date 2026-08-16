@@ -66,6 +66,9 @@ export type Dict = {
   couldNotRegister: string;
   projectInactiveRegister: string;
   language: string;
+  locationNote: string;
+  locationDenied: string;
+  locationError: string;
   whyTitle: string;
   whyPoints: [string, string];
   gdpr: string;
@@ -132,6 +135,9 @@ const en = {
   couldNotRegister: "Could not register",
   projectInactiveRegister: "The project is not active – ask the project manager to activate it before you can register.",
   language: "Language",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const sv = {
@@ -170,6 +176,9 @@ const sv = {
   couldNotRegister: "Kunde inte registrera",
   projectInactiveRegister: "Projektet är inte aktivt – be projektansvarig aktivera det innan du kan registrera dig.",
   language: "Språk",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const no = {
@@ -208,6 +217,9 @@ const no = {
   couldNotRegister: "Kunne ikke registrere",
   projectInactiveRegister: "Prosjektet er ikke aktivt – be prosjektlederen aktivere det før du kan registrere deg.",
   language: "Språk",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const da = {
@@ -246,6 +258,9 @@ const da = {
   couldNotRegister: "Kunne ikke registrere",
   projectInactiveRegister: "Projektet er ikke aktivt – bed projektlederen om at aktivere det, før du kan registrere dig.",
   language: "Sprog",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const de = {
@@ -284,6 +299,9 @@ const de = {
   couldNotRegister: "Registrierung fehlgeschlagen",
   projectInactiveRegister: "Das Projekt ist nicht aktiv – bitte den Projektleiter, es zu aktivieren, bevor du dich registrieren kannst.",
   language: "Sprache",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const fr = {
@@ -322,6 +340,9 @@ const fr = {
   couldNotRegister: "Impossible d'enregistrer",
   projectInactiveRegister: "Le projet n'est pas actif – demande au chef de projet de l'activer avant de t'enregistrer.",
   language: "Langue",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const es = {
@@ -360,6 +381,9 @@ const es = {
   couldNotRegister: "No se pudo registrar",
   projectInactiveRegister: "El proyecto no está activo – pide al responsable del proyecto que lo active antes de registrarte.",
   language: "Idioma",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const pt = {
@@ -398,6 +422,9 @@ const pt = {
   couldNotRegister: "Não foi possível registar",
   projectInactiveRegister: "O projeto não está ativo – pede ao responsável do projeto para o ativar antes de te registares.",
   language: "Idioma",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const ru = {
@@ -436,6 +463,9 @@ const ru = {
   couldNotRegister: "Не удалось зарегистрировать",
   projectInactiveRegister: "Проект не активен – попроси руководителя активировать его перед регистрацией.",
   language: "Язык",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const pl = {
@@ -474,6 +504,9 @@ const pl = {
   couldNotRegister: "Nie udało się zarejestrować",
   projectInactiveRegister: "Projekt nie jest aktywny – poproś kierownika projektu o aktywację przed rejestracją.",
   language: "Język",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const hu = {
@@ -512,6 +545,9 @@ const hu = {
   couldNotRegister: "Sikertelen regisztráció",
   projectInactiveRegister: "A projekt nem aktív – kérd meg a projektvezetőt, hogy aktiválja, mielőtt regisztrálsz.",
   language: "Nyelv",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const it = {
@@ -550,6 +586,9 @@ const it = {
   couldNotRegister: "Impossibile registrare",
   projectInactiveRegister: "Il progetto non è attivo – chiedi al responsabile del progetto di attivarlo prima di registrarti.",
   language: "Lingua",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const et = {
@@ -588,6 +627,9 @@ const et = {
   couldNotRegister: "Registreerimine ebaõnnestus",
   projectInactiveRegister: "Projekt ei ole aktiivne – palu projektijuhil see enne registreerimist aktiveerida.",
   language: "Keel",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const lv = {
@@ -626,6 +668,9 @@ const lv = {
   couldNotRegister: "Neizdevās reģistrēt",
   projectInactiveRegister: "Projekts nav aktīvs – lūdz projekta vadītājam to aktivizēt pirms reģistrēšanās.",
   language: "Valoda",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const lt = {
@@ -664,6 +709,9 @@ const lt = {
   couldNotRegister: "Nepavyko užregistruoti",
   projectInactiveRegister: "Projektas neaktyvus – paprašyk projekto vadovo jį suaktyvinti prieš registruojantis.",
   language: "Kalba",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const hr = {
@@ -702,6 +750,9 @@ const hr = {
   couldNotRegister: "Nije moguće registrirati",
   projectInactiveRegister: "Projekt nije aktivan – zamoli voditelja projekta da ga aktivira prije registracije.",
   language: "Jezik",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const bs = {
@@ -740,6 +791,9 @@ const bs = {
   couldNotRegister: "Nije moguće registrovati",
   projectInactiveRegister: "Projekt nije aktivan – zamoli voditelja projekta da ga aktivira prije registracije.",
   language: "Jezik",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const ar = {
@@ -778,6 +832,9 @@ const ar = {
   couldNotRegister: "تعذر التسجيل",
   projectInactiveRegister: "المشروع غير نشط – اطلب من مدير المشروع تفعيله قبل التسجيل.",
   language: "اللغة",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const tr = {
@@ -816,6 +873,9 @@ const tr = {
   couldNotRegister: "Kayıt yapılamadı",
   projectInactiveRegister: "Proje aktif değil – kayıt olmadan önce proje yöneticisinden aktif etmesini iste.",
   language: "Dil",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const uk = {
@@ -854,6 +914,9 @@ const uk = {
   couldNotRegister: "Не вдалося зареєструвати",
   projectInactiveRegister: "Проєкт не активний – попроси керівника активувати його перед реєстрацією.",
   language: "Мова",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const el = {
@@ -892,6 +955,9 @@ const el = {
   couldNotRegister: "Αδυναμία εγγραφής",
   projectInactiveRegister: "Το έργο δεν είναι ενεργό – ζήτησε από τον υπεύθυνο έργου να το ενεργοποιήσει πριν εγγραφείς.",
   language: "Γλώσσα",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const be = {
@@ -930,6 +996,9 @@ const be = {
   couldNotRegister: "Не атрымалася зарэгістраваць",
   projectInactiveRegister: "Праект не актыўны – папрасі кіраўніка праекта актываваць яго перад рэгістрацыяй.",
   language: "Мова",
+  locationNote: "Location is saved when checking in",
+  locationDenied: "Location access denied – check-in saved anyway",
+  locationError: "Could not fetch location – check-in saved anyway",
 };
 
 const BASE = { sv, no, da, en, de, fr, es, pt, ru, pl, hu, it, et, lv, lt, hr, bs, ar, tr, uk, el, be };
