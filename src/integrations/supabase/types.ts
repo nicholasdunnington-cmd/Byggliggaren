@@ -81,6 +81,9 @@ export type Database = {
         Row: {
           employee_id: string
           id: string
+          lat: number | null
+          lng: number | null
+          location_accuracy: number | null
           project_id: string
           ts: string
           type: string
@@ -88,6 +91,9 @@ export type Database = {
         Insert: {
           employee_id: string
           id?: string
+          lat?: number | null
+          lng?: number | null
+          location_accuracy?: number | null
           project_id: string
           ts?: string
           type: string
@@ -95,6 +101,9 @@ export type Database = {
         Update: {
           employee_id?: string
           id?: string
+          lat?: number | null
+          lng?: number | null
+          location_accuracy?: number | null
           project_id?: string
           ts?: string
           type?: string
@@ -647,14 +656,18 @@ export type Database = {
         Row: {
           active: boolean
           address: string
+          address_lat: number | null
+          address_lng: number | null
           byggherre: string
           cancel_at_period_end: boolean
+          capture_location: boolean
           city: string
           created_at: string
           current_period_end: string | null
           end_date: string | null
           huvudentreprenor: string
           id: string
+          location_radius_meters: number
           name: string
           org_nr: string
           owner_id: string | null
@@ -667,14 +680,18 @@ export type Database = {
         Insert: {
           active?: boolean
           address?: string
+          address_lat?: number | null
+          address_lng?: number | null
           byggherre?: string
           cancel_at_period_end?: boolean
+          capture_location?: boolean
           city?: string
           created_at?: string
           current_period_end?: string | null
           end_date?: string | null
           huvudentreprenor?: string
           id?: string
+          location_radius_meters?: number
           name: string
           org_nr?: string
           owner_id?: string | null
@@ -687,14 +704,18 @@ export type Database = {
         Update: {
           active?: boolean
           address?: string
+          address_lat?: number | null
+          address_lng?: number | null
           byggherre?: string
           cancel_at_period_end?: boolean
+          capture_location?: boolean
           city?: string
           created_at?: string
           current_period_end?: string | null
           end_date?: string | null
           huvudentreprenor?: string
           id?: string
+          location_radius_meters?: number
           name?: string
           org_nr?: string
           owner_id?: string | null
@@ -884,6 +905,9 @@ export type Database = {
         Returns: {
           employee_id: string
           id: string
+          lat: number | null
+          lng: number | null
+          location_accuracy: number | null
           project_id: string
           ts: string
           type: string
@@ -910,6 +934,9 @@ export type Database = {
         Returns: {
           employee_id: string
           id: string
+          lat: number | null
+          lng: number | null
+          location_accuracy: number | null
           project_id: string
           ts: string
           type: string
