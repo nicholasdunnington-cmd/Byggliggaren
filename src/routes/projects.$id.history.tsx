@@ -1,12 +1,12 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { fetchCheckIns, fetchEmployees } from "@/lib/queries";
+import { fetchCheckIns, fetchEmployees, fetchProject } from "@/lib/queries";
 import { formatDateTime } from "@/lib/presence";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
-import { Download, Pencil, Plus, History as HistoryIcon } from "lucide-react";
+import { Download, Pencil, Plus, History as HistoryIcon, MapPin } from "lucide-react";
 import { exportCsv, exportPdf } from "@/lib/export";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
@@ -14,16 +14,14 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { locationStatus } from "@/lib/location.types";
+import type { CheckInWithLocation, ProjectWithLocation } from "@/lib/location.types";
 
 export const Route = createFileRoute("/projects/$id/history")({
   component: History,
 });
 
-type Row = {
-  id: string;
-  ts: string;
-  type: "in" | "out";
-  employee_id: string;
+type Row = CheckInWithLocation & {
   employees?: { name: string; role: string | null; companies?: { name: string } | null } | null;
 };
 
@@ -45,19 +43,41 @@ function toLocalInput(iso: string) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
+function LocationCell({ row, project }: { row: Row; project: ProjectWithLocation | undefined }) {
+  if (!row.lat || !row.lng) {
+    return <span className="text-muted-foreground">—</span>;
+  }
+  const status = project ? locationStatus(row, project) : "unknown";
+  const mapsUrl = `https://www.google.com/maps?q=${row.lat},${row.lng}`;
+  return (
+    <a
+      href={mapsUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 text-xs hover:underline"
+      title={`${row.lat.toFixed(5)}, ${row.lng.toFixed(5)}${row.location_accuracy ? ` (±${Math.round(row.location_accuracy)} m)` : ""}`}
+    >
+      <MapPin className={`h-3.5 w-3.5 ${status === "offsite" ? "text-destructive" : status === "onsite" ? "text-success" : "text-muted-foreground"}`} />
+      {status === "offsite" ? "Utanför området" : status === "onsite" ? "Inom området" : `${row.lat.toFixed(4)}, ${row.lng.toFixed(4)}`}
+    </a>
+  );
+}
+
 function History() {
   const { id } = useParams({ from: "/projects/$id/history" });
   const qc = useQueryClient();
-  const { data } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id) });
+  const { data: rawData } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id) });
+  const { data: rawProject } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
+  const project = rawProject as unknown as ProjectWithLocation | undefined;
   const [date, setDate] = useState("");
   const [editing, setEditing] = useState<Row | null>(null);
   const [adding, setAdding] = useState(false);
 
   const rows = useMemo(() => {
-    const list = (data ?? []) as Row[];
+    const list = (rawData ?? []) as Row[];
     if (!date) return list;
     return list.filter((r) => r.ts.startsWith(date));
-  }, [data, date]);
+  }, [rawData, date]);
 
   return (
     <div>
@@ -84,6 +104,7 @@ function History() {
                 <th className="px-4 py-2.5">Namn</th>
                 <th className="px-4 py-2.5">Företag</th>
                 <th className="px-4 py-2.5">Typ</th>
+                <th className="px-4 py-2.5">Plats</th>
                 <th className="px-4 py-2.5 w-12"></th>
               </tr>
             </thead>
@@ -97,6 +118,9 @@ function History() {
                     <span className={r.type === "in" ? "text-success font-medium" : "text-destructive font-medium"}>
                       {r.type === "in" ? "IN" : "UT"}
                     </span>
+                  </td>
+                  <td className="px-4 py-2.5">
+                    <LocationCell row={r} project={project} />
                   </td>
                   <td className="px-4 py-2.5">
                     <button
