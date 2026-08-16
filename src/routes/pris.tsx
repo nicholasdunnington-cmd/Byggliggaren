@@ -121,7 +121,7 @@ export const Route = createFileRoute("/pris")({
               name: "Kan Byggliggaren integreras med löne- eller fakturasystem?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Ja. Byggliggaren har färdiga kopplingar mot populära löne- och fakturasystem, bland annat Fortnox. Arbetade timmar och underlag kan överföras så att du slipper mata in dem manuellt. Fler integrationer läggs löpande till.",
+                text: "Ja. Byggliggaren har färdiga kopplingar mot populära löne- och fakturasystem. Arbetade timmar och underlag kan överföras så att du slipper mata in dem manuellt. Fler integrationer läggs löpande till.",
               },
             },
           ],
@@ -236,9 +236,8 @@ function PrisPage() {
               Kvitto skapas automatiskt vid varje debitering och finns samlat i ditt konto.
             </Card>
             <Card icon={<Plug className="h-5 w-5" />} title="Integrationer mot löne- och fakturasystem">
-              Färdiga kopplingar mot populära system – bland annat Fortnox. Arbetade timmar och
-              underlag kan överföras utan manuell dubbelarbete. Fler integrationer läggs löpande
-              till.
+              Färdiga kopplingar mot populära system. Arbetade timmar och underlag kan överföras
+              utan manuell dubbelarbete. Fler integrationer läggs löpande till.
             </Card>
           </section>
 
@@ -310,8 +309,8 @@ function PrisPage() {
               speglar verkligheten.
             </Faq>
             <Faq q="Kan Byggliggaren integreras med löne- eller fakturasystem?">
-              Ja. Vi har färdiga kopplingar mot populära system, bland annat Fortnox. Arbetade timmar
-              och underlag kan överföras så att du slipper mata in dem manuellt. Fler integrationer
+              Ja. Vi har färdiga kopplingar mot populära löne- och fakturasystem. Arbetade timmar och
+              underlag kan överföras så att du slipper mata in dem manuellt. Fler integrationer
               läggs löpande till.
             </Faq>
           </div>
