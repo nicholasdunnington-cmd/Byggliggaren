@@ -25,24 +25,61 @@ export const Route = createFileRoute("/checkin/$token")({
   component: Checkin,
 });
 
-function readLocation(): Promise<{ lat: number; lng: number; accuracy: number } | null> {
+type Pos = { lat: number; lng: number; accuracy: number };
+
+// Cache the last known position so the check-in button never has to wait for GPS.
+let cachedPos: { pos: Pos; at: number } | null = null;
+
+function getPosition(timeout: number, maximumAge: number): Promise<Pos | null> {
   return new Promise((resolve) => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
       resolve(null);
       return;
     }
+    let settled = false;
+    const finish = (p: Pos | null) => {
+      if (settled) return;
+      settled = true;
+      resolve(p);
+    };
     navigator.geolocation.getCurrentPosition(
-      (pos) =>
-        resolve({
+      (pos) => {
+        const p = {
           lat: pos.coords.latitude,
           lng: pos.coords.longitude,
           accuracy: pos.coords.accuracy,
-        }),
-      () => resolve(null),
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
+        };
+        cachedPos = { pos: p, at: Date.now() };
+        finish(p);
+      },
+      () => finish(null),
+      { enableHighAccuracy: false, timeout, maximumAge },
     );
+    // Hard cap so a hanging GPS request never blocks the UI.
+    setTimeout(() => finish(null), timeout + 200);
   });
 }
+
+// Warm up the position in the background (no UI blocking).
+function primeLocation() {
+  void getPosition(15000, 60000);
+}
+
+// Fast read used at the moment of check-in: prefer a fresh cached fix.
+async function readLocation(): Promise<Pos | null> {
+  if (cachedPos && Date.now() - cachedPos.at < 5 * 60 * 1000) return cachedPos.pos;
+  return getPosition(2500, 5 * 60 * 1000);
+}
+
+async function locationPermission(): Promise<PermissionState | null> {
+  try {
+    const p = await (navigator as any).permissions?.query({ name: "geolocation" });
+    return p?.state ?? null;
+  } catch {
+    return null;
+  }
+}
+
 
 function Checkin() {
   const { token } = useParams({ from: "/checkin/$token" });
@@ -144,17 +181,39 @@ function Checkin() {
     installOfflineFlusher((payload) => callRecord({ data: payload }));
   }, [callRecord]);
 
+  // Ask for / warm up the position as soon as the page is ready, so tapping
+  // check in never has to wait for the GPS prompt.
+  useEffect(() => {
+    if (!project?.capture_location) return;
+    let cancelled = false;
+    (async () => {
+      const state = await locationPermission();
+      if (cancelled) return;
+      if (state === "denied") {
+        setLocationNote(t.locationDenied);
+        return;
+      }
+      primeLocation();
+    })();
+    return () => { cancelled = true; };
+  }, [project?.capture_location, t.locationDenied]);
+
   async function act(type: "in" | "out") {
     if (!employeeId || !project) return;
+    // Optimistic UI: confirm instantly, save in the background.
+    const ts = new Date().toISOString();
     setBusy(true);
-    setLocationNote("");
+    setDone(type);
+    setTimeout(() => { setDone(null); }, 2500);
     try {
-      let location: { lat: number; lng: number; accuracy: number } | null = null;
+      window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
+    } catch { /* ignore */ }
+
+    try {
+      let location: Pos | null = null;
       if (project.capture_location) {
         location = await readLocation();
-        if (!location) {
-          setLocationNote(t.locationDenied);
-        }
+        setLocationNote(location ? "" : t.locationDenied);
       }
       const result = await sendOrQueueCheckin(
         (payload) => callRecord({ data: payload }),
@@ -162,16 +221,13 @@ function Checkin() {
           token,
           employeeId,
           type,
-          ts: new Date().toISOString(),
+          ts,
           lat: location?.lat,
           lng: location?.lng,
           accuracy: location?.accuracy,
         },
       );
-      window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
-      await qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, token] });
-      setDone(type);
-      setTimeout(() => { setDone(null); }, 2500);
+      void qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, token] });
       if (result === "queued") {
         const pending = getQueueSize();
         alert(
@@ -181,6 +237,7 @@ function Checkin() {
         );
       }
     } catch (e: any) {
+      setDone(null);
       alert(e?.message ?? "Fel");
     } finally {
       setBusy(false);
