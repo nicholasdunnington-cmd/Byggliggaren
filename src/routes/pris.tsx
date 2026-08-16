@@ -216,8 +216,8 @@ function PrisPage() {
               utan manuell dubbelarbete. Fler integrationer läggs löpande till.
             </Card>
             <Card title={`${LANGUAGES.length} språk i app och webb`}>
-              Arbetarna checkar in på sitt eget språk. Svenska, norska, danska, engelska och
-              många fler ingår utan extra kostnad.
+              Arbetarna checkar in på sitt eget språk. Polska, litauiska, tyska, engelska,
+              ukrainska och många fler ingår utan extra kostnad.
             </Card>
           </section>
 

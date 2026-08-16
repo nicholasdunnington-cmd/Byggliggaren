@@ -248,7 +248,7 @@ function Landing() {
                 <strong className="font-semibold text-foreground">Obegränsat antal</strong> personer och företag – ett fast pris per projekt.
               </Bullet>
               <Bullet>
-                <strong className="font-semibold text-foreground">22 språk</strong> – app och webb på svenska, norska, danska, engelska och fler.
+                <strong className="font-semibold text-foreground">22 språk</strong> – bland annat polska, litauiska, tyska, engelska och ukrainska.
               </Bullet>
             </ul>
 
