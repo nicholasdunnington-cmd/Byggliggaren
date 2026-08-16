@@ -140,10 +140,6 @@ function PrisPage() {
         <div className="mx-auto max-w-5xl px-4 py-10 md:py-14">
           {/* Hero */}
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-4">
-              <Wallet className="h-3.5 w-3.5" />
-              Transparent prissättning · inga dolda avgifter
-            </div>
             <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
               Pris och paketering
             </h1>
