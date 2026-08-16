@@ -31,7 +31,10 @@ export function MarketingHeader({
           </Link>
           {!minimal && !isStandalone && (
             <>
-              <Link to="/jamfor" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+              <Link to="/pris" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+                Pris
+              </Link>
+              <Link to="/jamfor" className="hidden sm:inline text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
                 Jämför
               </Link>
               <Link to="/blogg" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>

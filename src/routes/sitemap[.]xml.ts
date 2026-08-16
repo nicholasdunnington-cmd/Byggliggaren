@@ -32,6 +32,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/personalliggare-rot-id06", changefreq: "monthly", priority: "0.9" },
           { path: "/personalliggare-mark-anlaggning", changefreq: "monthly", priority: "0.9" },
           { path: "/jamfor", changefreq: "monthly", priority: "0.9" },
+          { path: "/pris", changefreq: "monthly", priority: "0.9" },
           { path: "/om-oss", changefreq: "monthly", priority: "0.6" },
           { path: "/gdpr", changefreq: "monthly", priority: "0.5" },
           { path: "/terms", changefreq: "monthly", priority: "0.5" },
