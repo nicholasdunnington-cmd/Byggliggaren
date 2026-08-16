@@ -355,14 +355,6 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
   );
 }
 
-function CalcRow({ projects, price }: { projects: string; price: string }) {
-  return (
-    <div className="flex items-center justify-between px-3 py-2 text-sm bg-background">
-      <span className="text-muted-foreground">{projects}</span>
-      <span className="font-semibold">{price}</span>
-    </div>
-  );
-}
 
 function CompareRow({ label, ours, theirs }: { label: string; ours: string; theirs: string }) {
   return (
