@@ -43,7 +43,7 @@ export const Route = createFileRoute("/pris")({
           "@type": "Product",
           name: "Byggliggaren – digital personalliggare",
           description:
-            "Elektronisk personalliggare för byggarbetsplatser. QR-incheckning i mobilen, app och webb, export till CSV, PDF och Skatteverkets XML-format.",
+            "Elektronisk personalliggare för byggarbetsplatser. QR-incheckning i mobilen, automatisk utcheckning, app och webb, export till CSV, PDF och Skatteverkets XML-format samt integrationer mot löne- och fakturasystem.",
           brand: { "@type": "Brand", name: "Byggliggaren" },
           offers: {
             "@type": "Offer",
