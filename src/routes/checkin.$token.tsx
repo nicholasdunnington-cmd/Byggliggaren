@@ -181,17 +181,39 @@ function Checkin() {
     installOfflineFlusher((payload) => callRecord({ data: payload }));
   }, [callRecord]);
 
+  // Ask for / warm up the position as soon as the page is ready, so tapping
+  // check in never has to wait for the GPS prompt.
+  useEffect(() => {
+    if (!project?.capture_location) return;
+    let cancelled = false;
+    (async () => {
+      const state = await locationPermission();
+      if (cancelled) return;
+      if (state === "denied") {
+        setLocationNote(t.locationDenied);
+        return;
+      }
+      primeLocation();
+    })();
+    return () => { cancelled = true; };
+  }, [project?.capture_location, t.locationDenied]);
+
   async function act(type: "in" | "out") {
     if (!employeeId || !project) return;
+    // Optimistic UI: confirm instantly, save in the background.
+    const ts = new Date().toISOString();
     setBusy(true);
-    setLocationNote("");
+    setDone(type);
+    setTimeout(() => { setDone(null); }, 2500);
     try {
-      let location: { lat: number; lng: number; accuracy: number } | null = null;
+      window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
+    } catch { /* ignore */ }
+
+    try {
+      let location: Pos | null = null;
       if (project.capture_location) {
         location = await readLocation();
-        if (!location) {
-          setLocationNote(t.locationDenied);
-        }
+        setLocationNote(location ? "" : t.locationDenied);
       }
       const result = await sendOrQueueCheckin(
         (payload) => callRecord({ data: payload }),
@@ -199,16 +221,13 @@ function Checkin() {
           token,
           employeeId,
           type,
-          ts: new Date().toISOString(),
+          ts,
           lat: location?.lat,
           lng: location?.lng,
           accuracy: location?.accuracy,
         },
       );
-      window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
-      await qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, token] });
-      setDone(type);
-      setTimeout(() => { setDone(null); }, 2500);
+      void qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, token] });
       if (result === "queued") {
         const pending = getQueueSize();
         alert(
@@ -218,6 +237,7 @@ function Checkin() {
         );
       }
     } catch (e: any) {
+      setDone(null);
       alert(e?.message ?? "Fel");
     } finally {
       setBusy(false);
