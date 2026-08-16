@@ -73,6 +73,8 @@ function Checkin() {
   const employees = directory?.employees ?? [];
   const companies = directory?.companies ?? [];
 
+  const [locationNote, setLocationNote] = useState<string>("");
+
   const [employeeId, setEmployeeId] = useState<string>("");
   const [done, setDone] = useState<null | "in" | "out">(null);
   const [busy, setBusy] = useState(false);
