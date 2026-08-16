@@ -368,6 +368,18 @@ function Checkin() {
           </DialogContent>
         </Dialog>
 
+        {project.capture_location && !locationNote && (
+          <div className="mb-3 flex items-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+            <MapPin className="h-3.5 w-3.5 shrink-0" />
+            {t.locationNote}
+          </div>
+        )}
+        {locationNote && (
+          <div className="mb-3 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+            {locationNote}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 gap-3">
           <Button
             disabled={!employeeId || busy}
