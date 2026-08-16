@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, X, ShieldCheck, Wallet, Smartphone, FileDown, Users, Clock, ArrowRight } from "lucide-react";
+import { Check, X, ShieldCheck, Wallet, Smartphone, FileDown, Users, Clock, ArrowRight, Plug } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
@@ -12,18 +12,18 @@ export const Route = createFileRoute("/pris")({
       {
         name: "description",
         content:
-          "Transparent prissättning för digital personalliggare: 249 kr/mån (exkl. moms) per aktivt projekt. Allt ingår – obegränsat antal personer, app, QR-incheckning och export. Ingen uppstartsavgift, ingen bindningstid.",
+          "Transparent prissättning för digital personalliggare: 249 kr/mån (exkl. moms) per aktivt projekt. Allt ingår – obegränsat antal personer, QR-incheckning, automatisk utcheckning, export och integrationer mot löne- och fakturasystem. Ingen uppstartsavgift, ingen bindningstid.",
       },
       {
         name: "keywords",
         content:
-          "personalliggare pris, digital personalliggare pris, elektronisk personalliggare kostnad, personalliggare paketering, personalliggare abonnemang, personalliggare utan bindningstid",
+          "personalliggare pris, digital personalliggare pris, elektronisk personalliggare kostnad, personalliggare paketering, personalliggare abonnemang, personalliggare utan bindningstid, automatisk utcheckning personalliggare, personalliggare integration lönesystem, personalliggare fakturasystem",
       },
       { property: "og:title", content: "Pris och paketering – 249 kr/mån per projekt" },
       {
         property: "og:description",
         content:
-          "Ett pris, allt ingår. 249 kr/mån exkl. moms per aktivt projekt. Obegränsat antal personer och företag, app och export ingår.",
+          "Ett pris, allt ingår. 249 kr/mån exkl. moms per aktivt projekt. QR-incheckning, automatisk utcheckning, export och integrationer mot löne- och fakturasystem ingår.",
       },
       { property: "og:url", content: "https://byggliggaren.com/pris" },
       { property: "og:type", content: "website" },
@@ -43,7 +43,7 @@ export const Route = createFileRoute("/pris")({
           "@type": "Product",
           name: "Byggliggaren – digital personalliggare",
           description:
-            "Elektronisk personalliggare för byggarbetsplatser. QR-incheckning i mobilen, app och webb, export till CSV, PDF och Skatteverkets XML-format.",
+            "Elektronisk personalliggare för byggarbetsplatser. QR-incheckning i mobilen, automatisk utcheckning, app och webb, export till CSV, PDF och Skatteverkets XML-format samt integrationer mot löne- och fakturasystem.",
           brand: { "@type": "Brand", name: "Byggliggaren" },
           offers: {
             "@type": "Offer",
@@ -108,6 +108,22 @@ export const Route = createFileRoute("/pris")({
                 text: "Du avaktiverar projektet och betalningen upphör. Liggaren och alla incheckningar sparas i två år enligt lagkravet och kan exporteras när som helst.",
               },
             },
+            {
+              "@type": "Question",
+              name: "Hur fungerar automatisk utcheckning?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Byggliggaren har en inbyggd säkerhetskontroll som ser till att glömda incheckningar inte ligger kvar över natten. Du ställer själv in rutiner per veckodag så att närvaroliggaren alltid speglar verkligheten.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Kan Byggliggaren integreras med löne- eller fakturasystem?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Ja. Byggliggaren har färdiga kopplingar mot populära löne- och fakturasystem, bland annat Fortnox. Arbetade timmar och underlag kan överföras så att du slipper mata in dem manuellt. Fler integrationer läggs löpande till.",
+              },
+            },
           ],
         }),
       },
@@ -132,9 +148,9 @@ function PrisPage() {
               Pris och paketering
             </h1>
             <p className="mt-4 text-lg text-muted-foreground">
-              Ett paket, ett pris. Du betalar 249 kr per månad och aktivt byggprojekt – allt som
-              behövs för att uppfylla Skatteverkets krav ingår. Inga uppstartsavgifter, inga
-              licenser per användare och ingen bindningstid.
+              Ett paket, ett pris. Du betalar 249 kr per månad och aktivt byggprojekt (exkl. moms) –
+              allt som behövs för att uppfylla Skatteverkets krav ingår. Inga uppstartsavgifter,
+              inga licenser per användare och ingen bindningstid.
             </p>
             <div className="mt-5">
               <ProjectCounter />
@@ -212,11 +228,17 @@ function PrisPage() {
               CSV för lön och uppföljning, PDF för dokumentation och XML i Skatteverkets format.
             </Card>
             <Card icon={<Clock className="h-5 w-5" />} title="Automatisk utcheckning">
-              Ställ in per veckodag när alla senast loggas ut, så glömda incheckningar inte ligger
-              kvar över natten.
+              En inbyggd säkerhetskontroll ser till att glömda inloggningar inte ligger kvar över
+              natten. Du sätter själv reglerna per veckodag så att närvaroliggaren alltid speglar
+              verkligheten.
             </Card>
             <Card icon={<Wallet className="h-5 w-5" />} title="Kvitto och faktura varje månad">
               Kvitto skapas automatiskt vid varje debitering och finns samlat i ditt konto.
+            </Card>
+            <Card icon={<Plug className="h-5 w-5" />} title="Integrationer mot löne- och fakturasystem">
+              Färdiga kopplingar mot populära system – bland annat Fortnox. Arbetade timmar och
+              underlag kan överföras utan manuell dubbelarbete. Fler integrationer läggs löpande
+              till.
             </Card>
           </section>
 
@@ -281,6 +303,16 @@ function PrisPage() {
             <Faq q="Vad händer när projektet är klart?">
               Du avaktiverar projektet och debiteringen upphör. Liggaren sparas i två år enligt
               lagkravet och kan exporteras när som helst.
+            </Faq>
+            <Faq q="Hur fungerar automatisk utcheckning?">
+              Byggliggaren har en inbyggd säkerhetskontroll som ser till att glömda inloggningar inte
+              ligger kvar över natten. Du ställer själv in rutiner per veckodag så att närvaron alltid
+              speglar verkligheten.
+            </Faq>
+            <Faq q="Kan Byggliggaren integreras med löne- eller fakturasystem?">
+              Ja. Vi har färdiga kopplingar mot populära system, bland annat Fortnox. Arbetade timmar
+              och underlag kan överföras så att du slipper mata in dem manuellt. Fler integrationer
+              läggs löpande till.
             </Faq>
           </div>
 
