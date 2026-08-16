@@ -148,9 +148,9 @@ function PrisPage() {
               Pris och paketering
             </h1>
             <p className="mt-4 text-lg text-muted-foreground">
-              Ett paket, ett pris. Du betalar 249 kr per månad och aktivt byggprojekt – allt som
-              behövs för att uppfylla Skatteverkets krav ingår. Inga uppstartsavgifter, inga
-              licenser per användare och ingen bindningstid.
+              Ett paket, ett pris. Du betalar 249 kr per månad och aktivt byggprojekt (exkl. moms) –
+              allt som behövs för att uppfylla Skatteverkets krav ingår. Inga uppstartsavgifter,
+              inga licenser per användare och ingen bindningstid.
             </p>
             <div className="mt-5">
               <ProjectCounter />
