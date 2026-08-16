@@ -13,6 +13,7 @@ import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ProjektRouteImport } from './routes/projekt'
+import { Route as PrisRouteImport } from './routes/pris'
 import { Route as PersonalliggareRotId06RouteImport } from './routes/personalliggare-rot-id06'
 import { Route as PersonalliggareMarkAnlaggningRouteImport } from './routes/personalliggare-mark-anlaggning'
 import { Route as PersonalliggareByggRouteImport } from './routes/personalliggare-bygg'
@@ -89,6 +90,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const ProjektRoute = ProjektRouteImport.update({
   id: '/projekt',
   path: '/projekt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrisRoute = PrisRouteImport.update({
+  id: '/pris',
+  path: '/pris',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PersonalliggareRotId06Route = PersonalliggareRotId06RouteImport.update({
@@ -409,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
+  '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -471,6 +478,7 @@ export interface FileRoutesByTo {
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
+  '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -534,6 +542,7 @@ export interface FileRoutesById {
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
+  '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
@@ -599,6 +608,7 @@ export interface FileRouteTypes {
     | '/personalliggare-bygg'
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-rot-id06'
+    | '/pris'
     | '/projekt'
     | '/sitemap.xml'
     | '/terms'
@@ -661,6 +671,7 @@ export interface FileRouteTypes {
     | '/personalliggare-bygg'
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-rot-id06'
+    | '/pris'
     | '/projekt'
     | '/sitemap.xml'
     | '/terms'
@@ -723,6 +734,7 @@ export interface FileRouteTypes {
     | '/personalliggare-bygg'
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-rot-id06'
+    | '/pris'
     | '/projekt'
     | '/sitemap.xml'
     | '/terms'
@@ -787,6 +799,7 @@ export interface RootRouteChildren {
   PersonalliggareByggRoute: typeof PersonalliggareByggRoute
   PersonalliggareMarkAnlaggningRoute: typeof PersonalliggareMarkAnlaggningRoute
   PersonalliggareRotId06Route: typeof PersonalliggareRotId06Route
+  PrisRoute: typeof PrisRoute
   ProjektRoute: typeof ProjektRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
@@ -844,6 +857,13 @@ declare module '@tanstack/react-router' {
       path: '/projekt'
       fullPath: '/projekt'
       preLoaderRoute: typeof ProjektRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pris': {
+      id: '/pris'
+      path: '/pris'
+      fullPath: '/pris'
+      preLoaderRoute: typeof PrisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/personalliggare-rot-id06': {
@@ -1317,6 +1337,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalliggareByggRoute: PersonalliggareByggRoute,
   PersonalliggareMarkAnlaggningRoute: PersonalliggareMarkAnlaggningRoute,
   PersonalliggareRotId06Route: PersonalliggareRotId06Route,
+  PrisRoute: PrisRoute,
   ProjektRoute: ProjektRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
