@@ -170,6 +170,7 @@ function PrisPage() {
                 <Row text="Obegränsat antal företag och underentreprenörer" />
                 <Row text="App och webb – ingen installation krävs" />
                 <Row text="Export till CSV, PDF och Skatteverkets XML" />
+                <Row text="Valfri platsloggning vid incheckning" />
                 <Row text="Molnlagring i 2 år enligt lagkravet" />
                 <Row text="Support via e-post" />
               </ul>
@@ -218,6 +219,10 @@ function PrisPage() {
             <Card title={`${LANGUAGES.length} språk i app och webb`}>
               Arbetarna checkar in på sitt eget språk. Polska, litauiska, tyska, engelska,
               ukrainska och många fler ingår utan extra kostnad.
+            </Card>
+            <Card title="Valfri platsloggning vid incheckning">
+              Som projektägare kan du aktivera platsloggning så att arbetarens position sparas
+              vid incheckning. Positionen visas i historiken utan att blockera inloggningen.
             </Card>
           </section>
 
@@ -292,6 +297,11 @@ function PrisPage() {
               Ja. Vi har färdiga kopplingar mot populära löne- och fakturasystem. Arbetade timmar och
               underlag kan överföras så att du slipper mata in dem manuellt. Fler integrationer
               läggs löpande till.
+            </Faq>
+            <Faq q="Vad är platsloggning och kostar det extra?">
+              Platsloggning är en valfri funktion där arbetarens geografiska position sparas vid
+              incheckning. Positionen visas i projekthistoriken utan att blockera inloggningen.
+              Funktionen ingår i priset och kan slås på eller av per projekt.
             </Faq>
           </div>
 
