@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, X, ArrowRight } from "lucide-react";
+import { LANGUAGES } from "@/lib/checkin-i18n";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
@@ -213,6 +214,10 @@ function PrisPage() {
             <Card title="Integrationer mot löne- och fakturasystem">
               Färdiga kopplingar mot populära system. Arbetade timmar och underlag kan överföras
               utan manuell dubbelarbete. Fler integrationer läggs löpande till.
+            </Card>
+            <Card title={`${LANGUAGES.length} språk i app och webb`}>
+              Arbetarna checkar in på sitt eget språk. Svenska, norska, danska, engelska och
+              många fler ingår utan extra kostnad.
             </Card>
           </section>
 
