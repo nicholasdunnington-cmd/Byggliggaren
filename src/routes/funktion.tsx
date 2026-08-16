@@ -13,7 +13,7 @@ export const Route = createFileRoute("/funktion")({
       {
         name: "description",
         content:
-          "Så här fungerar Byggliggaren – den smidiga personalliggaren i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Skapa projekt, skriv ut QR-kod, checka in med mobilen och följ närvaro live. Uppfyller Skatteverkets krav på fem minuter.",
+          "Så här fungerar Byggliggaren – den smidiga personalliggaren i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Skapa projekt, skriv ut QR-kod, checka in med mobilen och följ närvaro live. Valfri platsloggning ingår. Uppfyller Skatteverkets krav på fem minuter.",
       },
       { property: "og:title", content: "Så fungerar Byggliggaren – 4 enkla steg" },
       {
@@ -184,6 +184,28 @@ function FunktionPage() {
               </div>
               <p className="mt-4 text-xs text-muted-foreground text-center">
                 Öppnas i mobilen direkt via QR-koden — hantverkare behöver ingen app och stöd finns på 25 olika språk
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-16">
+          <h2 className="text-xl md:text-2xl font-semibold text-center">
+            Fler funktioner som ingår
+          </h2>
+          <div className="mt-8 grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
+            <div className="border border-border rounded-xl bg-card p-5">
+              <h3 className="font-semibold text-sm">Valfri platsloggning</h3>
+              <p className="mt-2 text-sm text-muted-foreground leading-snug">
+                Som projektägare kan du slå på platsloggning så att arbetarens position sparas vid
+                incheckning. Positionen visas sedan i historiken utan att blockera inloggningen.
+              </p>
+            </div>
+            <div className="border border-border rounded-xl bg-card p-5">
+              <h3 className="font-semibold text-sm">Automatisk utcheckning</h3>
+              <p className="mt-2 text-sm text-muted-foreground leading-snug">
+                Ställ in per veckodag när alla senast ska loggas ut. En säkerhetskontroll ser till
+                att glömda incheckningar inte ligger kvar över natten.
               </p>
             </div>
           </div>
