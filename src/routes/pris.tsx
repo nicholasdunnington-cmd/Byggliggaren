@@ -304,6 +304,16 @@ function PrisPage() {
               Du avaktiverar projektet och debiteringen upphör. Liggaren sparas i två år enligt
               lagkravet och kan exporteras när som helst.
             </Faq>
+            <Faq q="Hur fungerar automatisk utcheckning?">
+              Byggliggaren har en inbyggd säkerhetskontroll som ser till att glömda inloggningar inte
+              ligger kvar över natten. Du ställer själv in rutiner per veckodag så att närvaron alltid
+              speglar verkligheten.
+            </Faq>
+            <Faq q="Kan Byggliggaren integreras med löne- eller fakturasystem?">
+              Ja. Vi har färdiga kopplingar mot populära system, bland annat Fortnox. Arbetade timmar
+              och underlag kan överföras så att du slipper mata in dem manuellt. Fler integrationer
+              läggs löpande till.
+            </Faq>
           </div>
 
           {/* CTA */}
