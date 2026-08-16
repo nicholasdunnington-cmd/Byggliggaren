@@ -209,29 +209,29 @@ function PrisPage() {
             tjänst från första dagen.
           </p>
           <section className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Card icon={<Smartphone className="h-5 w-5" />} title="QR-incheckning i mobilen">
+            <Card title="QR-incheckning i mobilen">
               Arbetarna skannar QR-koden på plats och checkar in på några sekunder. Ingen app-
               installation, ingen kortläsare och inget kortsystem behövs.
             </Card>
-            <Card icon={<Users className="h-5 w-5" />} title="Obegränsat antal personer">
+            <Card title="Obegränsat antal personer">
               Lägg till hela arbetslaget och alla underentreprenörer utan extra licenskostnad.
               Team kan återanvändas mellan projekt.
             </Card>
-            <Card icon={<ShieldCheck className="h-5 w-5" />} title="Möter Skatteverkets krav">
+            <Card title="Möter Skatteverkets krav">
               Liggaren innehåller de uppgifter lagen kräver och kan visas direkt vid kontrollbesök.
             </Card>
-            <Card icon={<FileDown className="h-5 w-5" />} title="Export och rapporter">
+            <Card title="Export och rapporter">
               CSV för lön och uppföljning, PDF för dokumentation och XML i Skatteverkets format.
             </Card>
-            <Card icon={<Clock className="h-5 w-5" />} title="Automatisk utcheckning">
+            <Card title="Automatisk utcheckning">
               En inbyggd säkerhetskontroll ser till att glömda inloggningar inte ligger kvar över
               natten. Du sätter själv reglerna per veckodag så att närvaroliggaren alltid speglar
               verkligheten.
             </Card>
-            <Card icon={<Wallet className="h-5 w-5" />} title="Kvitto och faktura varje månad">
+            <Card title="Kvitto och faktura varje månad">
               Kvitto skapas automatiskt vid varje debitering och finns samlat i ditt konto.
             </Card>
-            <Card icon={<Plug className="h-5 w-5" />} title="Integrationer mot löne- och fakturasystem">
+            <Card title="Integrationer mot löne- och fakturasystem">
               Färdiga kopplingar mot populära system. Arbetade timmar och underlag kan överföras
               utan manuell dubbelarbete. Fler integrationer läggs löpande till.
             </Card>
