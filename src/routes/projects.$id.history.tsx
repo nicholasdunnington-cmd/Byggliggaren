@@ -166,7 +166,7 @@ function History() {
 
 function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; onSaved: () => void }) {
   const [ts, setTs] = useState(toLocalInput(row.ts));
-  const [type, setType] = useState<"in" | "out">(row.type);
+  const [type, setType] = useState<"in" | "out">(row.type as "in" | "out");
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
 
