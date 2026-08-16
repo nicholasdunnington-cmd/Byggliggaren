@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, X, ShieldCheck, Wallet, Smartphone, FileDown, Users, Clock, ArrowRight, Plug } from "lucide-react";
+import { Check, X, ArrowRight } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
@@ -140,10 +140,6 @@ function PrisPage() {
         <div className="mx-auto max-w-5xl px-4 py-10 md:py-14">
           {/* Hero */}
           <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-4">
-              <Wallet className="h-3.5 w-3.5" />
-              Transparent prissättning · inga dolda avgifter
-            </div>
             <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
               Pris och paketering
             </h1>
@@ -213,29 +209,29 @@ function PrisPage() {
             tjänst från första dagen.
           </p>
           <section className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Card icon={<Smartphone className="h-5 w-5" />} title="QR-incheckning i mobilen">
+            <Card title="QR-incheckning i mobilen">
               Arbetarna skannar QR-koden på plats och checkar in på några sekunder. Ingen app-
               installation, ingen kortläsare och inget kortsystem behövs.
             </Card>
-            <Card icon={<Users className="h-5 w-5" />} title="Obegränsat antal personer">
+            <Card title="Obegränsat antal personer">
               Lägg till hela arbetslaget och alla underentreprenörer utan extra licenskostnad.
               Team kan återanvändas mellan projekt.
             </Card>
-            <Card icon={<ShieldCheck className="h-5 w-5" />} title="Möter Skatteverkets krav">
+            <Card title="Möter Skatteverkets krav">
               Liggaren innehåller de uppgifter lagen kräver och kan visas direkt vid kontrollbesök.
             </Card>
-            <Card icon={<FileDown className="h-5 w-5" />} title="Export och rapporter">
+            <Card title="Export och rapporter">
               CSV för lön och uppföljning, PDF för dokumentation och XML i Skatteverkets format.
             </Card>
-            <Card icon={<Clock className="h-5 w-5" />} title="Automatisk utcheckning">
+            <Card title="Automatisk utcheckning">
               En inbyggd säkerhetskontroll ser till att glömda inloggningar inte ligger kvar över
               natten. Du sätter själv reglerna per veckodag så att närvaroliggaren alltid speglar
               verkligheten.
             </Card>
-            <Card icon={<Wallet className="h-5 w-5" />} title="Kvitto och faktura varje månad">
+            <Card title="Kvitto och faktura varje månad">
               Kvitto skapas automatiskt vid varje debitering och finns samlat i ditt konto.
             </Card>
-            <Card icon={<Plug className="h-5 w-5" />} title="Integrationer mot löne- och fakturasystem">
+            <Card title="Integrationer mot löne- och fakturasystem">
               Färdiga kopplingar mot populära system. Arbetade timmar och underlag kan överföras
               utan manuell dubbelarbete. Fler integrationer läggs löpande till.
             </Card>
@@ -364,14 +360,18 @@ function NoRow({ text }: { text: string }) {
   );
 }
 
-function Card({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="border border-border rounded-xl bg-card p-4">
-      <div className="flex items-center gap-2 text-primary">
-        {icon}
-        <span className="font-semibold text-foreground text-sm">{title}</span>
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-accent text-brand-accent-foreground">
+          <Check className="h-4 w-4" strokeWidth={3} />
+        </span>
+        <div>
+          <h3 className="font-semibold text-foreground text-sm">{title}</h3>
+          <p className="mt-1.5 text-sm text-muted-foreground leading-snug">{children}</p>
+        </div>
       </div>
-      <p className="mt-2 text-sm text-muted-foreground leading-snug">{children}</p>
     </div>
   );
 }
