@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { ProjectWithLocation } from "@/lib/location.types";
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{8,128}$/;
 const UUID_RE = /^[a-f0-9-]{36}$/;
@@ -8,16 +9,16 @@ async function getAdmin() {
   return supabaseAdmin;
 }
 
-async function resolveActiveProject(token: string) {
+async function resolveActiveProject(token: string): Promise<ProjectWithLocation> {
   const supabase = await getAdmin();
   const { data, error } = await supabase
     .from("projects")
-    .select("id, name, address, active, owner_id")
+    .select("*")
     .eq("qr_token", token)
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!data) throw new Error("Projekt hittades inte");
-  return data;
+  return data as unknown as ProjectWithLocation;
 }
 
 async function resolveOwnerContact(ownerId: string | null | undefined) {
@@ -61,7 +62,17 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
     if (e1) throw new Error(e1.message);
     if (e2) throw new Error(e2.message);
     return {
-      project: { id: project.id, name: project.name, address: project.address, active: project.active, ownerContact },
+      project: {
+        id: project.id,
+        name: project.name,
+        address: project.address,
+        active: project.active,
+        ownerContact,
+        capture_location: project.capture_location,
+        location_radius_meters: project.location_radius_meters,
+        address_lat: project.address_lat,
+        address_lng: project.address_lng,
+      },
       projectId: project.id,
       active: project.active,
       employees: employees ?? [],
@@ -91,7 +102,15 @@ export const getMyCheckinStatus = createServerFn({ method: "POST" })
   });
 
 export const recordCheckIn = createServerFn({ method: "POST" })
-  .inputValidator((data: { token: string; employeeId: string; type: "in" | "out"; ts?: string }) => {
+  .inputValidator((data: {
+    token: string;
+    employeeId: string;
+    type: "in" | "out";
+    ts?: string;
+    lat?: number;
+    lng?: number;
+    accuracy?: number;
+  }) => {
     if (!TOKEN_RE.test(data.token)) throw new Error("Ogiltig token");
     if (!UUID_RE.test(data.employeeId)) throw new Error("Ogiltigt id");
     if (data.type !== "in" && data.type !== "out") throw new Error("Ogiltig typ");
@@ -105,7 +124,21 @@ export const recordCheckIn = createServerFn({ method: "POST" })
       if (now - clamped > 30 * 24 * 60 * 60 * 1000) throw new Error("Tidsstämpeln är för gammal");
       ts = new Date(clamped).toISOString();
     }
-    return { token: data.token, employeeId: data.employeeId, type: data.type, ts };
+    const lat = data.lat === undefined ? undefined : Number(data.lat);
+    const lng = data.lng === undefined ? undefined : Number(data.lng);
+    const accuracy = data.accuracy === undefined ? undefined : Number(data.accuracy);
+    if (lat !== undefined && (!Number.isFinite(lat) || lat < -90 || lat > 90)) throw new Error("Ogiltig latitud");
+    if (lng !== undefined && (!Number.isFinite(lng) || lng < -180 || lng > 180)) throw new Error("Ogiltig longitud");
+    if (accuracy !== undefined && (!Number.isFinite(accuracy) || accuracy < 0)) throw new Error("Ogiltig noggrannhet");
+    return {
+      token: data.token,
+      employeeId: data.employeeId,
+      type: data.type,
+      ts,
+      lat,
+      lng,
+      accuracy,
+    };
   })
   .handler(async ({ data }) => {
     const project = await resolveActiveProject(data.token);
@@ -122,13 +155,24 @@ export const recordCheckIn = createServerFn({ method: "POST" })
     if (!emp || empProjectId !== project.id) {
       throw new Error("Anställd tillhör inte detta projekt");
     }
-    const row: { project_id: string; employee_id: string; type: "in" | "out"; ts?: string } = {
+    const row: {
+      project_id: string;
+      employee_id: string;
+      type: "in" | "out";
+      ts?: string;
+      lat?: number;
+      lng?: number;
+      location_accuracy?: number;
+    } = {
       project_id: project.id,
       employee_id: data.employeeId,
       type: data.type,
     };
     if (data.ts) row.ts = data.ts;
-    const { error } = await supabase.from("check_ins").insert(row);
+    if (data.lat !== undefined) row.lat = data.lat;
+    if (data.lng !== undefined) row.lng = data.lng;
+    if (data.accuracy !== undefined) row.location_accuracy = data.accuracy;
+    const { error } = await supabase.from("check_ins").insert(row as any);
     if (error) throw new Error(error.message);
     return { ok: true };
   });
