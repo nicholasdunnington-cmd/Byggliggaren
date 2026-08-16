@@ -403,6 +403,7 @@ function Checkin() {
           <ul className="text-sm text-muted-foreground space-y-1.5 list-disc pl-5">
             <li>{t.whyPoints[0]}</li>
             <li>{t.whyPoints[1]}</li>
+            <li>{t.idReminder}</li>
           </ul>
         </section>
 

@@ -69,6 +69,7 @@ export type Dict = {
   locationNote: string;
   locationDenied: string;
   locationError: string;
+  idReminder: string;
   whyTitle: string;
   whyPoints: [string, string];
   gdpr: string;
@@ -138,6 +139,7 @@ const en = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Always keep your ID documents available in case of an inspection by the tax authority.",
 };
 
 const sv = {
@@ -179,6 +181,7 @@ const sv = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Ha alltid ID-handlingar tillgängliga för eventuell kontroll från Skatteverket.",
 };
 
 const no = {
@@ -220,6 +223,7 @@ const no = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Ha alltid legitimasjon tilgjengelig ved eventuell kontroll fra Skatteetaten.",
 };
 
 const da = {
@@ -261,6 +265,7 @@ const da = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Hav altid ID-papirer tilgængelige ved eventuel kontrol fra Skat.",
 };
 
 const de = {
@@ -302,6 +307,7 @@ const de = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Halten Sie Ihre Ausweispapiere für Kontrollen durch das Finanzamt bereit.",
 };
 
 const fr = {
@@ -343,6 +349,7 @@ const fr = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Gardez toujours vos pièces d'identité disponibles en cas de contrôle du fisc.",
 };
 
 const es = {
@@ -384,6 +391,7 @@ const es = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Ten siempre a mano los documentos de identidad por si Hacienda realiza una inspección.",
 };
 
 const pt = {
@@ -425,6 +433,7 @@ const pt = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Tenha sempre os documentos de identidade disponíveis em caso de inspeção da autoridade fiscal.",
 };
 
 const ru = {
@@ -466,6 +475,7 @@ const ru = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Всегда имейте при себе документы, удостоверяющие личность, на случай проверки налоговой.",
 };
 
 const pl = {
@@ -507,6 +517,7 @@ const pl = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Miej zawsze przy sobie dokumenty tożsamości na wypadek kontroli urzędu skarbowego.",
 };
 
 const hu = {
@@ -548,6 +559,7 @@ const hu = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Mindig legyenek kéznél a személyazonosító iratok az adóhivatali ellenőrzés esetére.",
 };
 
 const it = {
@@ -589,6 +601,7 @@ const it = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Tieni sempre a portata di mano i documenti d'identità in caso di controllo del fisco.",
 };
 
 const et = {
@@ -630,6 +643,7 @@ const et = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Hoidke alati isikut tõendavad dokumendid käepärast maksuameti kontrolli puhuks.",
 };
 
 const lv = {
@@ -671,6 +685,7 @@ const lv = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Vienmēr turiet personas apliecinošos dokumentus pie rokas VID kontroles gadījumā.",
 };
 
 const lt = {
@@ -712,6 +727,7 @@ const lt = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Visada turėkite asmens tapatybės dokumentus, jei mokesčių inspekcija tikrins.",
 };
 
 const hr = {
@@ -753,6 +769,7 @@ const hr = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Uvijek imajte osobne iskaznice pri ruci u slučaju kontrole porezne uprave.",
 };
 
 const bs = {
@@ -794,6 +811,7 @@ const bs = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Uvijek imajte lične iskaznice pri ruci u slučaju kontrole porezne uprave.",
 };
 
 const ar = {
@@ -835,6 +853,7 @@ const ar = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "احتفظ دائمًا ببطاقة الهوية متاحة في حال تفتيش مصلحة الضرائب.",
 };
 
 const tr = {
@@ -876,6 +895,7 @@ const tr = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Vergi dairesi kontrolü ihtimaline karşı kimlik belgelerinizi her zaman yanınızda bulundurun.",
 };
 
 const uk = {
@@ -917,6 +937,7 @@ const uk = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Завжди мати при собі документи, що посвідчують особу, на випадок перевірки податкової.",
 };
 
 const el = {
@@ -958,6 +979,7 @@ const el = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Να έχετε πάντα διαθέσιμα ταυτότητα σε περίπτωση ελέγχου από την εφορία.",
 };
 
 const be = {
@@ -999,6 +1021,7 @@ const be = {
   locationNote: "Location is saved when checking in",
   locationDenied: "Location access denied – check-in saved anyway",
   locationError: "Could not fetch location – check-in saved anyway",
+  idReminder: "Заўсёды майце пры сабе дакументы, што засведчваюць асобу, на выпадак праверкі падатковай.",
 };
 
 const BASE = { sv, no, da, en, de, fr, es, pt, ru, pl, hu, it, et, lv, lt, hr, bs, ar, tr, uk, el, be };
