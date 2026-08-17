@@ -152,7 +152,7 @@ function OmOssPage() {
 function Stat({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
     <div className="rounded-xl border border-border bg-surface p-4">
-      <div className="text-accent">{icon}</div>
+      <div className="text-brand-accent">{icon}</div>
       <div className="mt-2 font-medium text-foreground">{title}</div>
       <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{children}</p>
     </div>
@@ -162,8 +162,8 @@ function Stat({ icon, title, children }: { icon: React.ReactNode; title: string;
 function Bullet({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <li className="flex gap-3">
-      <span className="mt-0.5 shrink-0 h-5 w-5 rounded-full bg-accent flex items-center justify-center">
-        <Check className="h-3 w-3 text-accent-foreground" />
+      <span className="mt-0.5 shrink-0 h-5 w-5 rounded-full bg-brand-accent flex items-center justify-center">
+        <Check className="h-3 w-3 text-brand-accent-foreground" />
       </span>
       <span>
         <span className="font-medium text-foreground">{title}. </span>
