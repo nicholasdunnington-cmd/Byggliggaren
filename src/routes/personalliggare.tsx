@@ -5,6 +5,7 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import heroImage from "@/assets/personalliggare-utan-krangel.png.asset.json";
+import heroImageOptimized from "@/assets/personalliggare-utan-krangel.webp";
 
 const HERO_IMAGE_URL = `https://byggliggaren.com${heroImage.url}`;
 
@@ -112,11 +113,11 @@ function PersonalliggarePage() {
 
           <figure className="mt-8 rounded-lg overflow-hidden border border-border bg-card">
             <img
-              src={heroImage.url}
+              src={heroImageOptimized}
               alt="Personalliggare utan krångel – byggarbetare använder Byggliggaren-appen för QR-incheckning på byggarbetsplats"
               title="Personalliggare för bygg – QR-incheckning i mobil och webbläsare"
-              width={1704}
-              height={958}
+              width={1280}
+              height={720}
               loading="eager"
               className="w-full h-auto"
             />
