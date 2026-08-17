@@ -309,26 +309,41 @@ function Landing() {
 
 function HeroRotator() {
   const [index, setIndex] = useState(0);
+  // Bild 2 och 3 monteras först efter första målningen, så de aldrig
+  // konkurrerar med hjältebilden om bandbredd vid sidladdning.
+  const [mountRest, setMountRest] = useState(false);
+
   useEffect(() => {
+    const start = setTimeout(() => setMountRest(true), 1200);
     const t = setInterval(() => setIndex((i) => (i + 1) % HERO_IMAGES.length), 3000);
-    return () => clearInterval(t);
+    return () => {
+      clearTimeout(start);
+      clearInterval(t);
+    };
   }, []);
+
   return (
     <>
-      {HERO_IMAGES.map((img, i) => (
-        <img
-          key={img.src}
-          src={img.src}
-          alt={img.alt}
-          title={img.title}
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0"}`}
-          loading={i === 0 ? "eager" : "lazy"}
-          fetchPriority={i === 0 ? "high" : "auto"}
-        />
-      ))}
+      {HERO_IMAGES.map((img, i) =>
+        i > 0 && !mountRest ? null : (
+          <img
+            key={img.src}
+            src={img.src}
+            alt={img.alt}
+            title={img.title}
+            width={1280}
+            height={720}
+            decoding={i === 0 ? "sync" : "async"}
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0"}`}
+            loading={i === 0 ? "eager" : "lazy"}
+            fetchPriority={i === 0 ? "high" : "low"}
+          />
+        ),
+      )}
     </>
   );
 }
+
 
 function Feature({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
 
