@@ -16,11 +16,6 @@ export const Route = createFileRoute("/fortnox")({
         content:
           "Koppla personalliggaren till Fortnox och skicka arbetade timmar per person och företag som tidrapportering eller fakturaunderlag. Timmarna räknas automatiskt från in- och utcheckningar. 249 kr/mån per projekt, exkl. moms.",
       },
-      {
-        name: "keywords",
-        content:
-          "fortnox personalliggare, fortnox integration bygg, tidrapportering fortnox, fakturaunderlag fortnox, arbetade timmar fortnox, personalliggare tidrapportering",
-      },
       { property: "og:title", content: "Fortnox-integration – skicka arbetade timmar från personalliggaren" },
       {
         property: "og:description",

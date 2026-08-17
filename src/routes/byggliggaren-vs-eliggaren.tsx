@@ -13,11 +13,6 @@ export const Route = createFileRoute("/byggliggaren-vs-eliggaren")({
     meta: [
       { title: TITLE },
       { name: "description", content: DESC },
-      {
-        name: "keywords",
-        content:
-          "byggliggaren vs e-liggaren, e-liggaren alternativ, elektronisk personalliggare pris, jämför personalliggare 2026, personalliggare app, personalliggare utan bindningstid",
-      },
       { property: "og:title", content: "Byggliggaren vs E-liggaren – funktion och pris jämfört" },
       { property: "og:description", content: DESC },
       { property: "og:url", content: URL },

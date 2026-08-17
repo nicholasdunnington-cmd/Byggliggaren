@@ -14,12 +14,6 @@ export const Route = createFileRoute("/krav")({
         content:
           "Personalliggare Skatteverket: vad gäller, vem ansvarar, vad kostar kontrollavgiften? Komplett guide till Skatteverkets krav på elektronisk personalliggare i bygg. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren.",
       },
-
-      {
-        name: "keywords",
-        content:
-          "personalliggare skatteverket, skatteverket personalliggare, skatteverket personalliggare bygg, personalliggare skatteverket bygg, krav på personalliggare bygg, elektronisk personalliggare skatteverket, beställa personalliggare skatteverket, kontrollavgift personalliggare, personalliggare byggarbetsplats, byggpersonalliggare regler, vad säger skatteverket om personalliggare",
-      },
       { property: "og:title", content: "Personalliggare Skatteverket – komplett guide till lagkraven" },
       { property: "og:description", content: "Skatteverkets krav på elektronisk personalliggare i byggbranschen – vad gäller, kontrollavgift och vem som ansvarar. Enkel lösning i webb eller app." },
       { property: "og:url", content: "https://byggliggaren.com/krav" },

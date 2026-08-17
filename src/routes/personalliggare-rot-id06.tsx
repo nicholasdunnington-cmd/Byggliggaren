@@ -14,11 +14,6 @@ export const Route = createFileRoute("/personalliggare-rot-id06")({
         content:
           "Elektronisk personalliggare för ROT-arbeten, ID06 och underentreprenörer. Uppfyller Skatteverkets krav – utan att du tvingas köpa ID06-kort. 249 kr/mån per projekt.",
       },
-      {
-        name: "keywords",
-        content:
-          "personalliggare ROT, elektronisk personalliggare ROT, elektronisk personalliggare ROT, ROT och personalliggare, personalliggare för ROT-arbeten, ID06 personalliggare, digital ID06 personalliggare, elektronisk ID06 personalliggare, ID06 personalliggare bygg, personalliggare med ID06, personalliggare underentreprenörer, elektronisk personalliggare underentreprenörer, elektronisk personalliggare underentreprenörer, personalliggare entreprenör, personalliggare byggentreprenör, personalliggare med tidrapportering",
-      },
       { property: "og:title", content: "Personalliggare för ROT, ID06 och underentreprenörer" },
       {
         property: "og:description",

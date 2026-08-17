@@ -14,11 +14,6 @@ export const Route = createFileRoute("/personalliggare-app")({
         content:
           "Personalliggare app och online – elektronisk personalliggare direkt i mobilen. QR-incheckning utan nedladdning, fungerar i webbläsare och som app. 249 kr/mån per projekt.",
       },
-      {
-        name: "keywords",
-        content:
-          "personalliggare app, elektronisk personalliggare app, elektronisk personalliggare app, personalliggare online, elektronisk personalliggare online, elektronisk personalliggare online, personalliggare mobil, elektronisk personalliggare mobil, elektronisk personalliggare mobil, personalliggare i mobilen, personalliggare webb, personalliggare utan app, personalliggare app iPhone, personalliggare app Android, personalliggare företag, elektronisk personalliggare företag, personalliggare hantverkare, personalliggare app QR-kod",
-      },
       { property: "og:title", content: "Personalliggare app & online – elektronisk personalliggare i mobilen" },
       {
         property: "og:description",

@@ -16,11 +16,6 @@ export const Route = createFileRoute("/behover-jag-personalliggare")({
         content:
           "Testa om du behöver personalliggare på din byggarbetsplats. Enkel lösning i webb eller app om svaret blir ja – app ingår i priset. Få svar på under en minut.",
       },
-      {
-        name: "keywords",
-        content:
-          "behöver jag personalliggare, testa personalliggare, måste jag ha personalliggare, krav personalliggare bygg, när krävs personalliggare, personalliggare prisbasbelopp, skatteverket personalliggare test",
-      },
       { property: "og:title", content: "Behöver jag personalliggare? Gör testet" },
       {
         property: "og:description",

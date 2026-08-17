@@ -84,11 +84,6 @@ export const Route = createFileRoute("/personalliggare-tjanster")({
     meta: [
       { title: TITLE },
       { name: "description", content: DESC },
-      {
-        name: "keywords",
-        content:
-          "personalliggare tjänster, vanligaste personalliggare, elektronisk personalliggare jämförelse, bästa personalliggare 2026, personalliggare pris, personalliggare leverantörer",
-      },
       { property: "og:title", content: "De 10 vanligaste personalliggartjänsterna 2026" },
       { property: "og:description", content: DESC },
       { property: "og:url", content: URL },

@@ -13,11 +13,6 @@ export const Route = createFileRoute("/byggliggaren-vs-infobric")({
     meta: [
       { title: TITLE },
       { name: "description", content: DESC },
-      {
-        name: "keywords",
-        content:
-          "byggliggaren vs infobric, infobric ease alternativ, elektronisk personalliggare pris, jämför personalliggare, personalliggare utan ID06, billig personalliggare bygg",
-      },
       { property: "og:title", content: "Byggliggaren vs Infobric – funktion och pris jämfört" },
       { property: "og:description", content: DESC },
       { property: "og:url", content: URL },

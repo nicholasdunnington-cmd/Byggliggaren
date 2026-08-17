@@ -14,11 +14,6 @@ export const Route = createFileRoute("/personalliggare-mark-anlaggning")({
         content:
           "Elektronisk personalliggare för markentreprenad, anläggning, grävfirma, rivning och snickeri. QR-incheckning i mobilen – uppfyller Skatteverkets krav. 249 kr/mån per projekt.",
       },
-      {
-        name: "keywords",
-        content:
-          "personalliggare mark, elektronisk personalliggare mark, elektronisk personalliggare mark, personalliggare markentreprenad, elektronisk personalliggare markentreprenad, personalliggare markarbete, personalliggare anläggning, elektronisk personalliggare anläggning, elektronisk personalliggare anläggning, personalliggare grävfirma, personalliggare rivning, elektronisk personalliggare rivning, personalliggare snickeri, personalliggare snickare, personalliggare hantverkare, personalliggare entreprenad, personalliggare byggprojekt",
-      },
       { property: "og:title", content: "Personalliggare för mark, anläggning och rivning" },
       {
         property: "og:description",
