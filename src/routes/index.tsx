@@ -44,11 +44,11 @@ const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Digital Personalliggare för bygg | Byggliggaren.com" },
+      { title: "Elektronisk personalliggare för bygg | Byggliggaren" },
       {
         name: "description",
         content:
-          "Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Uppfyller Skatteverkets krav, 249 kr/mån per projekt (exkl. moms). Redo för 2027.",
+          "Elektronisk personalliggare för byggarbetsplatsen. QR-incheckning i mobilen, webb + app ingår, 22 språk. Möter Skatteverkets krav. 249 kr/mån per projekt (exkl. moms).",
       },
 
       {
@@ -58,11 +58,11 @@ export const Route = createFileRoute("/")({
 
       },
 
-      { property: "og:title", content: "Byggliggaren – Den smidiga personalliggaren" },
+      { property: "og:title", content: "Elektronisk personalliggare för bygg | Byggliggaren" },
       {
         property: "og:description",
         content:
-          "Enkel elektronisk personalliggare för bygg. Använd i webbläsaren utan installation eller som app – app ingår kostnadsfritt i priset. 249 kr/mån per projekt (exkl. moms), redo för 2027.",
+          "Elektronisk personalliggare för byggarbetsplatsen. QR-incheckning i mobilen, webb + app ingår, 22 språk. Möter Skatteverkets krav. 249 kr/mån per projekt (exkl. moms).",
       },
 
       { property: "og:url", content: "https://byggliggaren.com/" },
