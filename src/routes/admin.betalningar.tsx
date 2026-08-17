@@ -7,6 +7,7 @@ import { adminListReceipts, adminListSubscriptions } from "@/lib/admin.functions
 import { getStripeEnvironment } from "@/lib/stripe";
 import { getReceiptPdf } from "@/utils/receipt-pdf.functions";
 import { toast } from "sonner";
+import { CouponSettings } from "@/components/admin/CouponSettings";
 
 export const Route = createFileRoute("/admin/betalningar")({
   component: AdminPayments,
@@ -116,6 +117,8 @@ function AdminPayments() {
         <Stat label="Projekt med Stripe (totalt)" value={data?.length ?? 0} />
       </div>
 
+
+      <CouponSettings />
 
       <div className="border border-border rounded-md bg-card overflow-hidden">
         {isLoading ? (

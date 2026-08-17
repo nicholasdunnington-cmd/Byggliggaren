@@ -7,9 +7,10 @@ interface Props {
   priceId: string;
   projectId: string;
   returnUrl?: string;
+  couponCode?: string;
 }
 
-export function StripeEmbeddedCheckoutForm({ priceId, projectId, returnUrl }: Props) {
+export function StripeEmbeddedCheckoutForm({ priceId, projectId, returnUrl, couponCode }: Props) {
   const fetchClientSecret = async (): Promise<string> => {
     const environment = getStripeEnvironment();
     try {
@@ -19,6 +20,7 @@ export function StripeEmbeddedCheckoutForm({ priceId, projectId, returnUrl }: Pr
           projectId,
           returnUrl: returnUrl || `${window.location.origin}/projects/${projectId}?checkout=success`,
           environment,
+          ...(couponCode ? { couponCode } : {}),
         },
       });
       if (typeof result === "string") return result;

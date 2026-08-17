@@ -11,6 +11,7 @@ import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
+import { CouponBox } from "@/components/CouponBox";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { Settings, Loader2, RotateCcw, PowerOff, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -54,6 +55,7 @@ function ProjectLayout() {
 
   const { data: projects } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [coupon, setCoupon] = useState<{ code: string; percent: number } | null>(null);
   const [waitingForActivation, setWaitingForActivation] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const [reactivating, setReactivating] = useState(false);
@@ -366,9 +368,17 @@ function ProjectLayout() {
           <DialogHeader className="px-6 pt-6 shrink-0">
             <DialogTitle>Aktivera projekt – 249 kr/mån exkl. moms (311,25 kr inkl. moms)</DialogTitle>
           </DialogHeader>
+          <div className="px-6 pb-2 shrink-0">
+            <CouponBox applied={coupon} onApply={setCoupon} />
+          </div>
           <div className="p-4 overflow-y-auto overscroll-contain flex-1">
             {checkoutOpen && (
-              <StripeEmbeddedCheckoutForm priceId="byggliggaren_project_monthly" projectId={id} />
+              <StripeEmbeddedCheckoutForm
+                key={coupon?.code ?? "no-coupon"}
+                priceId="byggliggaren_project_monthly"
+                projectId={id}
+                couponCode={coupon?.code}
+              />
             )}
           </div>
         </DialogContent>
