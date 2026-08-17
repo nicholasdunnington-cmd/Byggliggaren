@@ -48,7 +48,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Elektronisk personalliggare för byggarbetsplatsen. QR-incheckning i mobilen, webb + app ingår, 22 språk. Möter Skatteverkets krav. 249 kr/mån per projekt (exkl. moms).",
+          "Elektronisk personalliggare med QR-incheckning i mobilen. App och webb ingår, 22 språk. Möter Skatteverkets krav. 249 kr/mån per projekt (exkl. moms).",
       },
 
       {
@@ -62,7 +62,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Elektronisk personalliggare för byggarbetsplatsen. QR-incheckning i mobilen, webb + app ingår, 22 språk. Möter Skatteverkets krav. 249 kr/mån per projekt (exkl. moms).",
+          "Elektronisk personalliggare med QR-incheckning i mobilen. App och webb ingår, 22 språk. Möter Skatteverkets krav. 249 kr/mån per projekt (exkl. moms).",
       },
 
       { property: "og:url", content: "https://byggliggaren.com/" },

@@ -1,7 +1,7 @@
 {
-  "name": "Byggliggaren – Digital personalliggare",
+  "name": "Byggliggaren – Elektronisk personalliggare",
   "short_name": "Byggliggaren",
-  "description": "Digital personalliggare för byggarbetsplatser. Checka in med QR-kod, uppfyll Skatteverkets krav.",
+  "description": "Elektronisk personalliggare med QR-incheckning i mobilen. App och webb ingår, 22 språk. Möter Skatteverkets krav. 249 kr/mån per projekt (exkl. moms).",
   "lang": "sv-SE",
   "dir": "ltr",
   "categories": ["business", "productivity", "utilities"],
