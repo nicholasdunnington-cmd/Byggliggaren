@@ -77,10 +77,11 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
     projectId: string;
     returnUrl: string;
     environment: StripeEnv;
+    couponCode?: string;
   }) => {
     if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error("Invalid priceId");
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
-    return data;
+    return { ...data, couponCode: (data.couponCode ?? "").slice(0, 64) };
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
