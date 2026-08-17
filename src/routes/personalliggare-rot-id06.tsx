@@ -12,18 +12,18 @@ export const Route = createFileRoute("/personalliggare-rot-id06")({
       {
         name: "description",
         content:
-          "Digital och elektronisk personalliggare för ROT-arbeten, ID06 och underentreprenörer. Uppfyller Skatteverkets krav – utan att du tvingas köpa ID06-kort. 249 kr/mån per projekt.",
+          "Elektronisk personalliggare för ROT-arbeten, ID06 och underentreprenörer. Uppfyller Skatteverkets krav – utan att du tvingas köpa ID06-kort. 249 kr/mån per projekt.",
       },
       {
         name: "keywords",
         content:
-          "personalliggare ROT, digital personalliggare ROT, elektronisk personalliggare ROT, ROT och personalliggare, personalliggare för ROT-arbeten, ID06 personalliggare, digital ID06 personalliggare, elektronisk ID06 personalliggare, ID06 personalliggare bygg, personalliggare med ID06, personalliggare underentreprenörer, digital personalliggare underentreprenörer, elektronisk personalliggare underentreprenörer, personalliggare entreprenör, personalliggare byggentreprenör, personalliggare med tidrapportering",
+          "personalliggare ROT, elektronisk personalliggare ROT, elektronisk personalliggare ROT, ROT och personalliggare, personalliggare för ROT-arbeten, ID06 personalliggare, digital ID06 personalliggare, elektronisk ID06 personalliggare, ID06 personalliggare bygg, personalliggare med ID06, personalliggare underentreprenörer, elektronisk personalliggare underentreprenörer, elektronisk personalliggare underentreprenörer, personalliggare entreprenör, personalliggare byggentreprenör, personalliggare med tidrapportering",
       },
       { property: "og:title", content: "Personalliggare för ROT, ID06 och underentreprenörer" },
       {
         property: "og:description",
         content:
-          "Digital personalliggare för ROT, ID06 och underentreprenörer. Full Skatteverket-kompatibilitet utan att du tvingas in i ID06-ekosystemet.",
+          "Elektronisk personalliggare för ROT, ID06 och underentreprenörer. Full Skatteverket-kompatibilitet utan att du tvingas in i ID06-ekosystemet.",
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-rot-id06" },
       { property: "og:type", content: "article" },

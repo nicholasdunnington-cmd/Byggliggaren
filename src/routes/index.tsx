@@ -53,7 +53,7 @@ export const Route = createFileRoute("/")({
       {
         name: "keywords",
         content:
-          "elektronisk personalliggare, elektronisk liggare, digital liggare, elektronisk personalliggare bygg, digital personalliggare, personalliggare bygg, personalliggare app, personalliggare i webbläsare, personalliggare app och webb, personalliggare byggarbetsplats, ID06, ID06 personalliggare, byggarbetsplatsregistrering, närvaroregistrering bygg, entreprenad personalliggare, mark och anläggning personalliggare, infrastrukturprojekt personalliggare, personalliggare app bygg, personalliggare bygg pris, bästa personalliggaren bygg, system för personalliggare bygg, personalliggare för entreprenörer, personalliggare små byggföretag, skatteverket personalliggare bygg, regler för personalliggare bygg, digital personalliggare med ID06, digital närvaroregistrering bygg, personalliggare underentreprenörer, kontrollavgift personalliggare bygg, jämförelse personalliggare bygg, billig personalliggare bygg, enklaste personalliggaren bygg, personalliggare bygg Stockholm, personalliggare bygg Göteborg, personalliggare bygg Malmö, närvaroregistrering, digital byggadministration, byggarbetsplats registrering, incheckning byggarbetsplats, besökarsystem bygg, arbetsplatsregistrering bygg, personalliggare entreprenad, personalliggare mark anläggning, personalliggare infrastruktur",
+          "elektronisk personalliggare, elektronisk liggare, digital liggare, elektronisk personalliggare bygg, elektronisk personalliggare, personalliggare bygg, personalliggare app, personalliggare i webbläsare, personalliggare app och webb, personalliggare byggarbetsplats, ID06, ID06 personalliggare, byggarbetsplatsregistrering, närvaroregistrering bygg, entreprenad personalliggare, mark och anläggning personalliggare, infrastrukturprojekt personalliggare, personalliggare app bygg, personalliggare bygg pris, bästa personalliggaren bygg, system för personalliggare bygg, personalliggare för entreprenörer, personalliggare små byggföretag, skatteverket personalliggare bygg, regler för personalliggare bygg, elektronisk personalliggare med ID06, digital närvaroregistrering bygg, personalliggare underentreprenörer, kontrollavgift personalliggare bygg, jämförelse personalliggare bygg, billig personalliggare bygg, enklaste personalliggaren bygg, personalliggare bygg Stockholm, personalliggare bygg Göteborg, personalliggare bygg Malmö, närvaroregistrering, digital byggadministration, byggarbetsplats registrering, incheckning byggarbetsplats, besökarsystem bygg, arbetsplatsregistrering bygg, personalliggare entreprenad, personalliggare mark anläggning, personalliggare infrastruktur",
 
       },
 
@@ -61,7 +61,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Enkel digital personalliggare för bygg. Använd i webbläsaren utan installation eller som app – app ingår kostnadsfritt i priset. 249 kr/mån per projekt (exkl. moms), redo för 2027.",
+          "Enkel elektronisk personalliggare för bygg. Använd i webbläsaren utan installation eller som app – app ingår kostnadsfritt i priset. 249 kr/mån per projekt (exkl. moms), redo för 2027.",
       },
 
       { property: "og:url", content: "https://byggliggaren.com/" },
@@ -92,7 +92,7 @@ export const Route = createFileRoute("/")({
           applicationCategory: "BusinessApplication",
           operatingSystem: "Web, iOS, Android",
           description:
-            "Enkel digital personalliggare för byggbranschen. Använd direkt i webbläsaren utan installation, eller installera som app på iOS/Android — app ingår kostnadsfritt i priset. Uppfyller Skatteverkets krav, incheckning via QR-kod i mobilen.",
+            "Enkel elektronisk personalliggare för byggbranschen. Använd direkt i webbläsaren utan installation, eller installera som app på iOS/Android — app ingår kostnadsfritt i priset. Uppfyller Skatteverkets krav, incheckning via QR-kod i mobilen.",
           offers: {
             "@type": "Offer",
             price: "249",
@@ -110,18 +110,18 @@ export const Route = createFileRoute("/")({
           mainEntity: [
             {
               "@type": "Question",
-              name: "Vad är en digital personalliggare?",
+              name: "Vad är en elektronisk personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Digital personalliggare är en närvarolista för byggarbetsplatser. Alla på plats checkar in och ut digitalt, och uppgifterna sparas så att Skatteverket kan kontrollera dem.",
+                text: "Elektronisk personalliggare är en närvarolista för byggarbetsplatser. Alla på plats checkar in och ut digitalt, och uppgifterna sparas så att Skatteverket kan kontrollera dem.",
               },
             },
             {
               "@type": "Question",
-              name: "Är digital personalliggare ett krav?",
+              name: "Är elektronisk personalliggare ett krav?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Ja. Skatteverket kräver digital personalliggare på byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Saknas liggaren tas kontrollavgift ut direkt på plats.",
+                text: "Ja. Skatteverket kräver elektronisk personalliggare på byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Saknas liggaren tas kontrollavgift ut direkt på plats.",
               },
             },
             {
@@ -152,11 +152,11 @@ export const Route = createFileRoute("/")({
           url: `https://byggliggaren.com${heroPersonalliggareUtanKrangel}`,
           name: "Personalliggare utan krångel – Byggliggaren",
           caption:
-            "Personalliggare för bygg – byggarbetare visar Byggliggaren-appen med QR-incheckning på byggarbetsplats. Digital personalliggare i app och webbläsare som uppfyller Skatteverkets krav.",
+            "Personalliggare för bygg – byggarbetare visar Byggliggaren-appen med QR-incheckning på byggarbetsplats. Elektronisk personalliggare i app och webbläsare som uppfyller Skatteverkets krav.",
           description:
-            "Personalliggare utan krångel – Byggliggaren är en digital personalliggare för byggbranschen. QR-incheckning i mobilen, fungerar i app och webbläsare, uppfyller Skatteverkets krav på elektronisk personalliggare.",
+            "Personalliggare utan krångel – Byggliggaren är en elektronisk personalliggare för byggbranschen. QR-incheckning i mobilen, fungerar i app och webbläsare, uppfyller Skatteverkets krav på elektronisk personalliggare.",
           keywords:
-            "personalliggare, elektronisk personalliggare, digital personalliggare, personalliggare bygg, personalliggare app, Byggliggaren",
+            "personalliggare, elektronisk personalliggare, elektronisk personalliggare, personalliggare bygg, personalliggare app, Byggliggaren",
           representativeOfPage: true,
           creditText: "Byggliggaren",
           creator: { "@type": "Organization", name: "Byggliggaren" },

@@ -14,6 +14,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as PrisRouteImport } from './routes/pris'
+import { Route as PersonalliggareTjansterRouteImport } from './routes/personalliggare-tjanster'
 import { Route as PersonalliggareRotId06RouteImport } from './routes/personalliggare-rot-id06'
 import { Route as PersonalliggareMarkAnlaggningRouteImport } from './routes/personalliggare-mark-anlaggning'
 import { Route as PersonalliggareByggRouteImport } from './routes/personalliggare-bygg'
@@ -28,6 +29,9 @@ import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as FunktionRouteImport } from './routes/funktion'
 import { Route as FortnoxRouteImport } from './routes/fortnox'
 import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
+import { Route as ByggliggarenVsSmartdokRouteImport } from './routes/byggliggaren-vs-smartdok'
+import { Route as ByggliggarenVsInfobricRouteImport } from './routes/byggliggaren-vs-infobric'
+import { Route as ByggliggarenVsEliggarenRouteImport } from './routes/byggliggaren-vs-eliggaren'
 import { Route as BloggRouteImport } from './routes/blogg'
 import { Route as BehoverJagPersonalliggareRouteImport } from './routes/behover-jag-personalliggare'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -95,6 +99,11 @@ const ProjektRoute = ProjektRouteImport.update({
 const PrisRoute = PrisRouteImport.update({
   id: '/pris',
   path: '/pris',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareTjansterRoute = PersonalliggareTjansterRouteImport.update({
+  id: '/personalliggare-tjanster',
+  path: '/personalliggare-tjanster',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PersonalliggareRotId06Route = PersonalliggareRotId06RouteImport.update({
@@ -166,6 +175,21 @@ const FortnoxRoute = FortnoxRouteImport.update({
 const DigitalPersonalliggareRoute = DigitalPersonalliggareRouteImport.update({
   id: '/digital-personalliggare',
   path: '/digital-personalliggare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ByggliggarenVsSmartdokRoute = ByggliggarenVsSmartdokRouteImport.update({
+  id: '/byggliggaren-vs-smartdok',
+  path: '/byggliggaren-vs-smartdok',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ByggliggarenVsInfobricRoute = ByggliggarenVsInfobricRouteImport.update({
+  id: '/byggliggaren-vs-infobric',
+  path: '/byggliggaren-vs-infobric',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ByggliggarenVsEliggarenRoute = ByggliggarenVsEliggarenRouteImport.update({
+  id: '/byggliggaren-vs-eliggaren',
+  path: '/byggliggaren-vs-eliggaren',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BloggRoute = BloggRouteImport.update({
@@ -401,6 +425,9 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
+  '/byggliggaren-vs-infobric': typeof ByggliggarenVsInfobricRoute
+  '/byggliggaren-vs-smartdok': typeof ByggliggarenVsSmartdokRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
@@ -415,6 +442,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
+  '/personalliggare-tjanster': typeof PersonalliggareTjansterRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -464,6 +492,9 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
+  '/byggliggaren-vs-infobric': typeof ByggliggarenVsInfobricRoute
+  '/byggliggaren-vs-smartdok': typeof ByggliggarenVsSmartdokRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
@@ -478,6 +509,7 @@ export interface FileRoutesByTo {
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
+  '/personalliggare-tjanster': typeof PersonalliggareTjansterRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -528,6 +560,9 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
+  '/byggliggaren-vs-infobric': typeof ByggliggarenVsInfobricRoute
+  '/byggliggaren-vs-smartdok': typeof ByggliggarenVsSmartdokRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
@@ -542,6 +577,7 @@ export interface FileRoutesById {
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
+  '/personalliggare-tjanster': typeof PersonalliggareTjansterRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -594,6 +630,9 @@ export interface FileRouteTypes {
     | '/admin'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/byggliggaren-vs-eliggaren'
+    | '/byggliggaren-vs-infobric'
+    | '/byggliggaren-vs-smartdok'
     | '/digital-personalliggare'
     | '/fortnox'
     | '/funktion'
@@ -608,6 +647,7 @@ export interface FileRouteTypes {
     | '/personalliggare-bygg'
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-rot-id06'
+    | '/personalliggare-tjanster'
     | '/pris'
     | '/projekt'
     | '/sitemap.xml'
@@ -657,6 +697,9 @@ export interface FileRouteTypes {
     | '/'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/byggliggaren-vs-eliggaren'
+    | '/byggliggaren-vs-infobric'
+    | '/byggliggaren-vs-smartdok'
     | '/digital-personalliggare'
     | '/fortnox'
     | '/funktion'
@@ -671,6 +714,7 @@ export interface FileRouteTypes {
     | '/personalliggare-bygg'
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-rot-id06'
+    | '/personalliggare-tjanster'
     | '/pris'
     | '/projekt'
     | '/sitemap.xml'
@@ -720,6 +764,9 @@ export interface FileRouteTypes {
     | '/admin'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/byggliggaren-vs-eliggaren'
+    | '/byggliggaren-vs-infobric'
+    | '/byggliggaren-vs-smartdok'
     | '/digital-personalliggare'
     | '/fortnox'
     | '/funktion'
@@ -734,6 +781,7 @@ export interface FileRouteTypes {
     | '/personalliggare-bygg'
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-rot-id06'
+    | '/personalliggare-tjanster'
     | '/pris'
     | '/projekt'
     | '/sitemap.xml'
@@ -785,6 +833,9 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   BehoverJagPersonalliggareRoute: typeof BehoverJagPersonalliggareRoute
   BloggRoute: typeof BloggRoute
+  ByggliggarenVsEliggarenRoute: typeof ByggliggarenVsEliggarenRoute
+  ByggliggarenVsInfobricRoute: typeof ByggliggarenVsInfobricRoute
+  ByggliggarenVsSmartdokRoute: typeof ByggliggarenVsSmartdokRoute
   DigitalPersonalliggareRoute: typeof DigitalPersonalliggareRoute
   FortnoxRoute: typeof FortnoxRoute
   FunktionRoute: typeof FunktionRoute
@@ -799,6 +850,7 @@ export interface RootRouteChildren {
   PersonalliggareByggRoute: typeof PersonalliggareByggRoute
   PersonalliggareMarkAnlaggningRoute: typeof PersonalliggareMarkAnlaggningRoute
   PersonalliggareRotId06Route: typeof PersonalliggareRotId06Route
+  PersonalliggareTjansterRoute: typeof PersonalliggareTjansterRoute
   PrisRoute: typeof PrisRoute
   ProjektRoute: typeof ProjektRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -864,6 +916,13 @@ declare module '@tanstack/react-router' {
       path: '/pris'
       fullPath: '/pris'
       preLoaderRoute: typeof PrisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-tjanster': {
+      id: '/personalliggare-tjanster'
+      path: '/personalliggare-tjanster'
+      fullPath: '/personalliggare-tjanster'
+      preLoaderRoute: typeof PersonalliggareTjansterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/personalliggare-rot-id06': {
@@ -962,6 +1021,27 @@ declare module '@tanstack/react-router' {
       path: '/digital-personalliggare'
       fullPath: '/digital-personalliggare'
       preLoaderRoute: typeof DigitalPersonalliggareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/byggliggaren-vs-smartdok': {
+      id: '/byggliggaren-vs-smartdok'
+      path: '/byggliggaren-vs-smartdok'
+      fullPath: '/byggliggaren-vs-smartdok'
+      preLoaderRoute: typeof ByggliggarenVsSmartdokRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/byggliggaren-vs-infobric': {
+      id: '/byggliggaren-vs-infobric'
+      path: '/byggliggaren-vs-infobric'
+      fullPath: '/byggliggaren-vs-infobric'
+      preLoaderRoute: typeof ByggliggarenVsInfobricRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/byggliggaren-vs-eliggaren': {
+      id: '/byggliggaren-vs-eliggaren'
+      path: '/byggliggaren-vs-eliggaren'
+      fullPath: '/byggliggaren-vs-eliggaren'
+      preLoaderRoute: typeof ByggliggarenVsEliggarenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blogg': {
@@ -1323,6 +1403,9 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   BehoverJagPersonalliggareRoute: BehoverJagPersonalliggareRoute,
   BloggRoute: BloggRoute,
+  ByggliggarenVsEliggarenRoute: ByggliggarenVsEliggarenRoute,
+  ByggliggarenVsInfobricRoute: ByggliggarenVsInfobricRoute,
+  ByggliggarenVsSmartdokRoute: ByggliggarenVsSmartdokRoute,
   DigitalPersonalliggareRoute: DigitalPersonalliggareRoute,
   FortnoxRoute: FortnoxRoute,
   FunktionRoute: FunktionRoute,
@@ -1337,6 +1420,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalliggareByggRoute: PersonalliggareByggRoute,
   PersonalliggareMarkAnlaggningRoute: PersonalliggareMarkAnlaggningRoute,
   PersonalliggareRotId06Route: PersonalliggareRotId06Route,
+  PersonalliggareTjansterRoute: PersonalliggareTjansterRoute,
   PrisRoute: PrisRoute,
   ProjektRoute: ProjektRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,

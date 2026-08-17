@@ -17,9 +17,9 @@ export const Route = createFileRoute("/blogg")({
   head: () => ({
     meta: [
       { title: "Blogg | Byggliggaren" },
-      { name: "description", content: "Artiklar och nyheter om digital personalliggare, Skatteverkets krav och byggbranschen." },
+      { name: "description", content: "Artiklar och nyheter om elektronisk personalliggare, Skatteverkets krav och byggbranschen." },
       { property: "og:title", content: "Blogg | Byggliggaren" },
-      { property: "og:description", content: "Artiklar om digital personalliggare och byggbranschen." },
+      { property: "og:description", content: "Artiklar om elektronisk personalliggare och byggbranschen." },
       { property: "og:url", content: "https://byggliggaren.com/blogg" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/blogg" }],
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/blogg")({
           "@type": "Blog",
           name: "Byggliggaren blogg",
           url: "https://byggliggaren.com/blogg",
-          description: "Artiklar om digital personalliggare, Skatteverkets krav och byggbranschen.",
+          description: "Artiklar om elektronisk personalliggare, Skatteverkets krav och byggbranschen.",
           blogPost: SORTED_POSTS.map((post) => ({
             "@type": "BlogPosting",
             headline: post.title,

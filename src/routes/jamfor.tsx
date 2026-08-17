@@ -13,7 +13,7 @@ export const Route = createFileRoute("/jamfor")({
       {
         name: "description",
         content:
-          "Oberoende jämförelse av digital personalliggare för bygg 2026. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Pris, ID06-stöd, QR-incheckning, bindningstid och SKV-export sida vid sida.",
+          "Oberoende jämförelse av elektronisk personalliggare för bygg 2026. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Pris, ID06-stöd, QR-incheckning, bindningstid och SKV-export sida vid sida.",
       },
       { property: "og:title", content: "Jämför personalliggare 2026 – webb + app ingår från 249 kr/mån" },
       {
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/jamfor")({
           mainEntity: [
             {
               "@type": "Question",
-              name: "Vilken är den billigaste digitala personalliggaren för bygg 2026?",
+              name: "Vilken är den billigaste elektroniska personalliggaren för bygg 2026?",
               acceptedAnswer: {
                 "@type": "Answer",
                 text: "Byggliggaren är bland de billigaste på den svenska marknaden 2026 — 249 kr per månad och aktivt projekt, utan uppstartsavgift och utan bindningstid. Obegränsat antal personer och underentreprenörer ingår. Infobric Ease, Personalkollen och Nuba ligger normalt högre per projekt eller har grundavgifter ovanpå.",
@@ -123,10 +123,10 @@ function JamforPage() {
       <main className="flex-1">
         <article className="mx-auto max-w-4xl px-4 py-10 md:py-14">
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
-            Jämför digital personalliggare 2026
+            Jämför elektronisk personalliggare 2026
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            En oberoende jämförelse av de vanligaste digitala personalliggarna i Sverige 2026:
+            En oberoende jämförelse av de vanligaste elektroniska personalliggarna i Sverige 2026:
             Byggliggaren, Infobric Ease, Personalkollen och Nuba. Den smidiga personalliggaren – i webbläsare eller app.
             App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Pris, ID06-stöd, bindningstid och funktioner sida vid sida.
           </p>
@@ -217,6 +217,16 @@ function JamforPage() {
               <ProjectCounter />
             </div>
           </div>
+          <p className="mt-8 text-sm text-muted-foreground">
+            Djupare jämförelser:{" "}
+            <Link to="/byggliggaren-vs-infobric" className="text-primary hover:underline">Byggliggaren vs Infobric</Link>
+            {" · "}
+            <Link to="/byggliggaren-vs-eliggaren" className="text-primary hover:underline">Byggliggaren vs E-liggaren</Link>
+            {" · "}
+            <Link to="/byggliggaren-vs-smartdok" className="text-primary hover:underline">Byggliggaren vs SmartDok</Link>
+            {" · "}
+            <Link to="/personalliggare-tjanster" className="text-primary hover:underline">De 10 vanligaste personalliggartjänsterna</Link>
+          </p>
         </article>
       </main>
       <MarketingFooter />

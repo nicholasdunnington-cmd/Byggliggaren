@@ -12,18 +12,18 @@ export const Route = createFileRoute("/personalliggare-mark-anlaggning")({
       {
         name: "description",
         content:
-          "Digital och elektronisk personalliggare för markentreprenad, anläggning, grävfirma, rivning och snickeri. QR-incheckning i mobilen – uppfyller Skatteverkets krav. 249 kr/mån per projekt.",
+          "Elektronisk personalliggare för markentreprenad, anläggning, grävfirma, rivning och snickeri. QR-incheckning i mobilen – uppfyller Skatteverkets krav. 249 kr/mån per projekt.",
       },
       {
         name: "keywords",
         content:
-          "personalliggare mark, digital personalliggare mark, elektronisk personalliggare mark, personalliggare markentreprenad, digital personalliggare markentreprenad, personalliggare markarbete, personalliggare anläggning, digital personalliggare anläggning, elektronisk personalliggare anläggning, personalliggare grävfirma, personalliggare rivning, digital personalliggare rivning, personalliggare snickeri, personalliggare snickare, personalliggare hantverkare, personalliggare entreprenad, personalliggare byggprojekt",
+          "personalliggare mark, elektronisk personalliggare mark, elektronisk personalliggare mark, personalliggare markentreprenad, elektronisk personalliggare markentreprenad, personalliggare markarbete, personalliggare anläggning, elektronisk personalliggare anläggning, elektronisk personalliggare anläggning, personalliggare grävfirma, personalliggare rivning, elektronisk personalliggare rivning, personalliggare snickeri, personalliggare snickare, personalliggare hantverkare, personalliggare entreprenad, personalliggare byggprojekt",
       },
       { property: "og:title", content: "Personalliggare för mark, anläggning och rivning" },
       {
         property: "og:description",
         content:
-          "Digital personalliggare för markentreprenad, anläggning, grävfirmor, rivning och snickeri. QR-incheckning i mobilen – utan app-installation.",
+          "Elektronisk personalliggare för markentreprenad, anläggning, grävfirmor, rivning och snickeri. QR-incheckning i mobilen – utan app-installation.",
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-mark-anlaggning" },
       { property: "og:type", content: "article" },
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/personalliggare-mark-anlaggning")({
             },
             {
               "@type": "Question",
-              name: "Fungerar en digital personalliggare för grävfirmor och rivningsföretag?",
+              name: "Fungerar en elektronisk personalliggare för grävfirmor och rivningsföretag?",
               acceptedAnswer: {
                 "@type": "Answer",
                 text: "Ja. Byggliggaren har inga begränsningar på entreprenadtyp. Grävfirmor, rivningsentreprenörer, markanläggare och snickerier använder samma QR-flöde som traditionella byggföretag.",

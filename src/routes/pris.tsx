@@ -13,12 +13,12 @@ export const Route = createFileRoute("/pris")({
       {
         name: "description",
         content:
-          "Transparent prissättning för digital personalliggare: 249 kr/mån (exkl. moms) per aktivt projekt. Allt ingår – obegränsat antal personer, QR-incheckning, automatisk utcheckning, export och integrationer mot löne- och fakturasystem. Ingen uppstartsavgift, ingen bindningstid.",
+          "Transparent prissättning för elektronisk personalliggare: 249 kr/mån (exkl. moms) per aktivt projekt. Allt ingår – obegränsat antal personer, QR-incheckning, automatisk utcheckning, export och integrationer mot löne- och fakturasystem. Ingen uppstartsavgift, ingen bindningstid.",
       },
       {
         name: "keywords",
         content:
-          "personalliggare pris, digital personalliggare pris, elektronisk personalliggare kostnad, personalliggare paketering, personalliggare abonnemang, personalliggare utan bindningstid, automatisk utcheckning personalliggare, personalliggare integration lönesystem, personalliggare fakturasystem",
+          "personalliggare pris, elektronisk personalliggare pris, elektronisk personalliggare kostnad, personalliggare paketering, personalliggare abonnemang, personalliggare utan bindningstid, automatisk utcheckning personalliggare, personalliggare integration lönesystem, personalliggare fakturasystem",
       },
       { property: "og:title", content: "Pris och paketering – 249 kr/mån per projekt" },
       {
@@ -42,7 +42,7 @@ export const Route = createFileRoute("/pris")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "Product",
-          name: "Byggliggaren – digital personalliggare",
+          name: "Byggliggaren – elektronisk personalliggare",
           description:
             "Elektronisk personalliggare för byggarbetsplatser. QR-incheckning i mobilen, automatisk utcheckning, app och webb, export till CSV, PDF och Skatteverkets XML-format samt integrationer mot löne- och fakturasystem.",
           brand: { "@type": "Brand", name: "Byggliggaren" },

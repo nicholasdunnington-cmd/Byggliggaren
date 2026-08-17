@@ -23,7 +23,7 @@ export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
       { title: "Logga in eller registrera dig – Byggliggaren" },
-      { name: "description", content: "Logga in eller skapa konto gratis för din digitala personalliggare." },
+      { name: "description", content: "Logga in eller skapa konto gratis för din elektroniska personalliggare." },
     ],
   }),
   component: LoginPage,
