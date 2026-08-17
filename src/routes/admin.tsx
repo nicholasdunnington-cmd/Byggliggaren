@@ -35,10 +35,18 @@ function AdminLayout() {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border bg-card">
         <div className="mx-auto max-w-6xl px-4 py-3 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <Link to="/admin" className="flex shrink-0 items-center gap-2">
-            <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
-            <span className="text-xs font-semibold uppercase tracking-wider text-primary border border-primary/30 rounded px-1.5 py-0.5">Admin</span>
-          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link to="/admin" className="flex items-center gap-2">
+              <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
+              <span className="text-xs font-semibold uppercase tracking-wider text-primary border border-primary/30 rounded px-1.5 py-0.5">Admin</span>
+            </Link>
+            <Link
+              to="/projekt"
+              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground border border-border rounded px-1.5 py-0.5 hover:text-foreground hover:border-primary/40"
+            >
+              Vanlig användare
+            </Link>
+          </div>
           <nav className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:ml-4">
             <NavItem to="/admin" icon={<LayoutDashboard className="h-4 w-4" />}>Projekt</NavItem>
             <NavItem to="/admin/betalningar" icon={<CreditCard className="h-4 w-4" />}>Betalningar</NavItem>
