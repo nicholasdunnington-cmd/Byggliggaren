@@ -28,8 +28,8 @@ const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
   },
   {
     src: heroAppWebblasareOptimized,
-    alt: "Byggliggaren – enkel personalliggare i app eller webbläsare, visad på två mobiler bredvid hantverkare",
-    title: "Digital personalliggare i app och webbläsare",
+    alt: "Byggliggaren – elektronisk personalliggare i app eller webbläsare, visad på två mobiler bredvid hantverkare",
+    title: "Elektronisk personalliggare i app och webbläsare",
   },
   {
     src: heroUtanKrangelOptimized,
@@ -204,8 +204,8 @@ function Landing() {
               </div>
             </div>
 
-            <h1 className="text-[1.3rem] md:text-5xl font-bold tracking-tight leading-[1.15] whitespace-nowrap md:whitespace-normal">
-              <span className="inline-block bg-highlight text-highlight-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Digital Personalliggare</span>{" "}
+            <h1 className="text-[1.15rem] md:text-5xl font-bold tracking-tight leading-[1.15] whitespace-nowrap md:whitespace-normal">
+              <span className="inline-block bg-highlight text-highlight-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Elektronisk Personalliggare</span>{" "}
               för bygg
             </h1>
 
@@ -249,6 +249,25 @@ function Landing() {
               <CtaPill to="/login" variant="outline" size="sm">Skapa projekt – 249 kr/mån exkl. moms</CtaPill>
               <InstallAppButton variant="outline" size="sm" label="Installera app" />
             </div>
+
+            <div className="mt-6 md:mt-8 rounded-xl border border-border bg-card p-4 md:p-5">
+              <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Vanliga frågor</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Svar på det viktigaste om elektronisk personalliggare, personalliggare för bygg och vad det kostar.
+              </p>
+              <Accordion type="single" collapsible className="mt-3">
+                {FAQ_ITEMS.map((item, i) => (
+                  <AccordionItem key={item.q} value={`faq-${i}`} className="border-border">
+                    <AccordionTrigger className="text-left text-sm font-medium py-3 hover:no-underline">
+                      {item.q}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
+                      {item.a}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </div>
           </div>
 
           <div className="hidden md:block border border-border rounded-lg bg-card p-7">
@@ -273,35 +292,6 @@ function Landing() {
         </div>
       </main>
 
-      <section className="hidden md:block border-t border-border bg-muted/30">
-        <div className="mx-auto max-w-3xl w-full px-4 py-14">
-          <h2 className="text-2xl md:text-3xl font-bold tracking-tight">
-            Vanliga frågor om elektronisk personalliggare
-          </h2>
-          <p className="mt-2 text-muted-foreground">
-            Allt om kraven på personalliggare för bygg – vad lagen säger, vad det kostar och hur du kommer igång.
-          </p>
-
-          <Accordion type="single" collapsible className="mt-8">
-            {FAQ_ITEMS.map((item, i) => (
-              <AccordionItem key={item.q} value={`faq-${i}`}>
-                <AccordionTrigger className="text-left text-base font-semibold">{item.q}</AccordionTrigger>
-                <AccordionContent className="text-base text-muted-foreground leading-relaxed">
-                  {item.a}
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <CtaPill to="/login" variant="outline" size="sm">Skapa projekt – 249 kr/mån exkl. moms</CtaPill>
-            <CtaPill to="/krav" variant="outline" size="sm" leftIcon={<FileText className="h-3.5 w-3.5" />}>
-              Läs mer om Skatteverkets krav
-            </CtaPill>
-          </div>
-        </div>
-      </section>
-
       <MarketingFooter />
     </div>
   );
@@ -323,6 +313,10 @@ const FAQ_ITEMS: { q: string; a: string }[] = [
   {
     q: "Vad kostar en elektronisk personalliggare hos Byggliggaren?",
     a: "249 kr per månad och aktivt projekt, exklusive moms. Obegränsat antal personer och företag ingår, liksom både webb och app. Ingen bindningstid – du betalar bara för de projekt som är aktiva.",
+  },
+  {
+    q: "Vad är skillnaden mellan elektronisk personalliggare, digital liggare och e-liggare?",
+    a: "Ingen — det är tre vanliga namn på samma typ av digital närvaroregistrering. Byggliggaren är en elektronisk personalliggare (eller digital liggare) för bygg, där arbetarna checkar in och ut digitalt via QR-kod.",
   },
   {
     q: "Hur checkar arbetarna in och ut?",
