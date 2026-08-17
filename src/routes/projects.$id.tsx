@@ -11,6 +11,7 @@ import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
+import { CouponBox } from "@/components/CouponBox";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { Settings, Loader2, RotateCcw, PowerOff, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -54,6 +55,7 @@ function ProjectLayout() {
 
   const { data: projects } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [coupon, setCoupon] = useState<{ code: string; percent: number } | null>(null);
   const [waitingForActivation, setWaitingForActivation] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const [reactivating, setReactivating] = useState(false);
