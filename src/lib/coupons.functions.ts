@@ -15,7 +15,7 @@ export const adminListCoupons = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { assertAdminUser } = await import("@/lib/coupons-admin.server");
-    await assertAdminUser(context.supabase);
+    await assertAdminUser(context.supabase, context.userId);
     const { listCoupons } = await import("@/lib/coupons.server");
     return listCoupons();
   });
@@ -27,7 +27,7 @@ export const adminSaveCoupons = createServerFn({ method: "POST" })
   }))
   .handler(async ({ data, context }) => {
     const { assertAdminUser } = await import("@/lib/coupons-admin.server");
-    await assertAdminUser(context.supabase);
+    await assertAdminUser(context.supabase, context.userId);
     const { saveCoupons } = await import("@/lib/coupons.server");
     return saveCoupons(data.list, context.userId);
   });
