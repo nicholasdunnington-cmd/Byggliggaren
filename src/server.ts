@@ -88,7 +88,11 @@ export default {
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
+      if (isClientDisconnect(error)) {
+        return new Response(null, { status: 499 });
+      }
       console.error(error);
+
       return brandedErrorResponse();
     }
   },
