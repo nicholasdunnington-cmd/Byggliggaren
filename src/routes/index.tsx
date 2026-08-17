@@ -108,40 +108,11 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "FAQPage",
-          mainEntity: [
-            {
-              "@type": "Question",
-              name: "Vad är en elektronisk personalliggare?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Elektronisk personalliggare är en närvarolista för byggarbetsplatser. Alla på plats checkar in och ut digitalt, och uppgifterna sparas så att Skatteverket kan kontrollera dem.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "Är elektronisk personalliggare ett krav?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Ja. Skatteverket kräver elektronisk personalliggare på byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Saknas liggaren tas kontrollavgift ut direkt på plats.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "Vad kostar Byggliggaren?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "249 kr per månad och aktivt projekt. Obegränsat antal personer och företag ingår. Säg upp när du vill.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "Behöver jag installera en app?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "Nej. Byggliggaren är en webbaserad tjänst. Arbetarna checkar in genom att skanna en QR-kod med mobilen — ingen app behövs.",
-              },
-            },
-          ],
+          mainEntity: FAQ_ITEMS.map((item) => ({
+            "@type": "Question",
+            name: item.q,
+            acceptedAnswer: { "@type": "Answer", text: item.a },
+          })),
         }),
       },
       {
