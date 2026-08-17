@@ -19,7 +19,7 @@ import { InstallAppButton } from "@/components/InstallAppButton";
 import { RecommendButton } from "@/components/RecommendButton";
 
 import { sendOrQueueCheckin, installOfflineFlusher, getQueueSize } from "@/lib/checkin-offline";
-import logo from "@/assets/logo.jpeg";
+import logo from "@/assets/logo.webp";
 
 export const Route = createFileRoute("/checkin/$token")({
   component: Checkin,

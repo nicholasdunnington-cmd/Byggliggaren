@@ -3,8 +3,8 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
-import funktionSteps from "@/assets/funktion-steps.png";
-import logo from "@/assets/logo.jpeg";
+import funktionSteps from "@/assets/funktion-steps.webp";
+import logo from "@/assets/logo.webp";
 
 export const Route = createFileRoute("/funktion")({
   head: () => ({
@@ -90,6 +90,9 @@ function FunktionPage() {
             alt="Så fungerar Byggliggaren i fyra steg: skapa projektet, skriv ut QR-koden, checka in med mobilen, följ närvaro och exportera."
             className="w-full h-auto rounded-xl"
             loading="lazy"
+            decoding="async"
+            width={1280}
+            height={640}
           />
         </div>
 

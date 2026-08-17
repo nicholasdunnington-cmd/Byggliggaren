@@ -8,11 +8,15 @@ import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { InstallAppButton } from "@/components/InstallAppButton";
-import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
+import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json";
 import heroPersonalliggareUtanKrangelAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
+import heroAppWebblasareOptimized from "@/assets/hero-app-webblasare.webp";
+import heroUtanKrangelOptimized from "@/assets/personalliggare-utan-krangel-hero.webp";
 
 
+// Delade (stora) original används endast för og:image/schema – i vyn visas
+// komprimerade webp-varianter så att sidan laddar snabbt.
 const heroAppWebblasare = heroAppWebblasareAsset.url;
 const heroPersonalliggareUtanKrangel = heroPersonalliggareUtanKrangelAsset.url;
 const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
@@ -22,16 +26,17 @@ const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
     title: "Personalliggare för bygg – QR-incheckning på byggarbetsplats",
   },
   {
-    src: heroAppWebblasare,
+    src: heroAppWebblasareOptimized,
     alt: "Byggliggaren – enkel personalliggare i app eller webbläsare, visad på två mobiler bredvid hantverkare",
     title: "Digital personalliggare i app och webbläsare",
   },
   {
-    src: heroPersonalliggareUtanKrangel,
+    src: heroUtanKrangelOptimized,
     alt: "Personalliggare utan krångel – byggarbetare visar Byggliggaren-appen med QR-incheckning på byggarbetsplats",
     title: "Personalliggare utan krångel – Byggliggaren app och webb",
   },
 ];
+
 
 
 
@@ -67,7 +72,13 @@ export const Route = createFileRoute("/")({
 
     ],
 
-    links: [{ rel: "canonical", href: "https://byggliggaren.com/" }],
+    links: [
+      { rel: "canonical", href: "https://byggliggaren.com/" },
+      // Förhandsladda hjältebilden (LCP) så första intrycket kommer direkt.
+      { rel: "preload", as: "image", href: heroQrCheckin},
+      { rel: "preconnect", href: "https://www.googletagmanager.com" },
+    ],
+
     scripts: [
       {
         type: "application/ld+json",
@@ -298,26 +309,41 @@ function Landing() {
 
 function HeroRotator() {
   const [index, setIndex] = useState(0);
+  // Bild 2 och 3 monteras först efter första målningen, så de aldrig
+  // konkurrerar med hjältebilden om bandbredd vid sidladdning.
+  const [mountRest, setMountRest] = useState(false);
+
   useEffect(() => {
+    const start = setTimeout(() => setMountRest(true), 1200);
     const t = setInterval(() => setIndex((i) => (i + 1) % HERO_IMAGES.length), 3000);
-    return () => clearInterval(t);
+    return () => {
+      clearTimeout(start);
+      clearInterval(t);
+    };
   }, []);
+
   return (
     <>
-      {HERO_IMAGES.map((img, i) => (
-        <img
-          key={img.src}
-          src={img.src}
-          alt={img.alt}
-          title={img.title}
-          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0"}`}
-          loading={i === 0 ? "eager" : "lazy"}
-          fetchPriority={i === 0 ? "high" : "auto"}
-        />
-      ))}
+      {HERO_IMAGES.map((img, i) =>
+        i > 0 && !mountRest ? null : (
+          <img
+            key={img.src}
+            src={img.src}
+            alt={img.alt}
+            title={img.title}
+            width={1280}
+            height={720}
+            decoding={i === 0 ? "sync" : "async"}
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ${i === index ? "opacity-100" : "opacity-0"}`}
+            loading={i === 0 ? "eager" : "lazy"}
+            fetchPriority={i === 0 ? "high" : "low"}
+          />
+        ),
+      )}
     </>
   );
 }
+
 
 function Feature({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
 

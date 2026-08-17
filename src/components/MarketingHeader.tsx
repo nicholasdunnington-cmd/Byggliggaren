@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import logo from "@/assets/logo.jpeg";
+import logo from "@/assets/logo.webp";
 import { CtaPill } from "@/components/CtaPill";
 
 export function MarketingHeader({
