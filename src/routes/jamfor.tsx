@@ -217,7 +217,6 @@ function JamforPage() {
               <ProjectCounter />
             </div>
           </div>
-        </article>
           <p className="mt-8 text-sm text-muted-foreground">
             Djupare jämförelser:{" "}
             <Link to="/byggliggaren-vs-infobric" className="text-primary hover:underline">Byggliggaren vs Infobric</Link>
