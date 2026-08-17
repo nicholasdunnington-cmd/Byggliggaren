@@ -28,6 +28,7 @@ import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as FunktionRouteImport } from './routes/funktion'
 import { Route as FortnoxRouteImport } from './routes/fortnox'
 import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
+import { Route as ByggliggarenVsSmartdokRouteImport } from './routes/byggliggaren-vs-smartdok'
 import { Route as ByggliggarenVsInfobricRouteImport } from './routes/byggliggaren-vs-infobric'
 import { Route as ByggliggarenVsEliggarenRouteImport } from './routes/byggliggaren-vs-eliggaren'
 import { Route as BloggRouteImport } from './routes/blogg'
@@ -168,6 +169,11 @@ const FortnoxRoute = FortnoxRouteImport.update({
 const DigitalPersonalliggareRoute = DigitalPersonalliggareRouteImport.update({
   id: '/digital-personalliggare',
   path: '/digital-personalliggare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ByggliggarenVsSmartdokRoute = ByggliggarenVsSmartdokRouteImport.update({
+  id: '/byggliggaren-vs-smartdok',
+  path: '/byggliggaren-vs-smartdok',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ByggliggarenVsInfobricRoute = ByggliggarenVsInfobricRouteImport.update({
@@ -415,6 +421,7 @@ export interface FileRoutesByFullPath {
   '/blogg': typeof BloggRoute
   '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
   '/byggliggaren-vs-infobric': typeof ByggliggarenVsInfobricRoute
+  '/byggliggaren-vs-smartdok': typeof ByggliggarenVsSmartdokRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
@@ -480,6 +487,7 @@ export interface FileRoutesByTo {
   '/blogg': typeof BloggRoute
   '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
   '/byggliggaren-vs-infobric': typeof ByggliggarenVsInfobricRoute
+  '/byggliggaren-vs-smartdok': typeof ByggliggarenVsSmartdokRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
@@ -546,6 +554,7 @@ export interface FileRoutesById {
   '/blogg': typeof BloggRoute
   '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
   '/byggliggaren-vs-infobric': typeof ByggliggarenVsInfobricRoute
+  '/byggliggaren-vs-smartdok': typeof ByggliggarenVsSmartdokRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
@@ -614,6 +623,7 @@ export interface FileRouteTypes {
     | '/blogg'
     | '/byggliggaren-vs-eliggaren'
     | '/byggliggaren-vs-infobric'
+    | '/byggliggaren-vs-smartdok'
     | '/digital-personalliggare'
     | '/fortnox'
     | '/funktion'
@@ -679,6 +689,7 @@ export interface FileRouteTypes {
     | '/blogg'
     | '/byggliggaren-vs-eliggaren'
     | '/byggliggaren-vs-infobric'
+    | '/byggliggaren-vs-smartdok'
     | '/digital-personalliggare'
     | '/fortnox'
     | '/funktion'
@@ -744,6 +755,7 @@ export interface FileRouteTypes {
     | '/blogg'
     | '/byggliggaren-vs-eliggaren'
     | '/byggliggaren-vs-infobric'
+    | '/byggliggaren-vs-smartdok'
     | '/digital-personalliggare'
     | '/fortnox'
     | '/funktion'
@@ -811,6 +823,7 @@ export interface RootRouteChildren {
   BloggRoute: typeof BloggRoute
   ByggliggarenVsEliggarenRoute: typeof ByggliggarenVsEliggarenRoute
   ByggliggarenVsInfobricRoute: typeof ByggliggarenVsInfobricRoute
+  ByggliggarenVsSmartdokRoute: typeof ByggliggarenVsSmartdokRoute
   DigitalPersonalliggareRoute: typeof DigitalPersonalliggareRoute
   FortnoxRoute: typeof FortnoxRoute
   FunktionRoute: typeof FunktionRoute
@@ -988,6 +1001,13 @@ declare module '@tanstack/react-router' {
       path: '/digital-personalliggare'
       fullPath: '/digital-personalliggare'
       preLoaderRoute: typeof DigitalPersonalliggareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/byggliggaren-vs-smartdok': {
+      id: '/byggliggaren-vs-smartdok'
+      path: '/byggliggaren-vs-smartdok'
+      fullPath: '/byggliggaren-vs-smartdok'
+      preLoaderRoute: typeof ByggliggarenVsSmartdokRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/byggliggaren-vs-infobric': {
@@ -1365,6 +1385,7 @@ const rootRouteChildren: RootRouteChildren = {
   BloggRoute: BloggRoute,
   ByggliggarenVsEliggarenRoute: ByggliggarenVsEliggarenRoute,
   ByggliggarenVsInfobricRoute: ByggliggarenVsInfobricRoute,
+  ByggliggarenVsSmartdokRoute: ByggliggarenVsSmartdokRoute,
   DigitalPersonalliggareRoute: DigitalPersonalliggareRoute,
   FortnoxRoute: FortnoxRoute,
   FunktionRoute: FunktionRoute,
