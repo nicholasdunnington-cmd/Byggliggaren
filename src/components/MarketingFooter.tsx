@@ -20,6 +20,14 @@ export function MarketingFooter() {
 
       <div>Valverick AB · 559573-1869 · Stockholm, Sverige</div>
       <div className="mt-1 flex justify-center gap-3 text-[11px] text-muted-foreground/70">
+        <Link to="/funktion" className="hover:text-foreground hover:underline">
+          Så fungerar det
+        </Link>
+        <span>·</span>
+        <Link to="/pris" className="hover:text-foreground hover:underline">
+          Pris
+        </Link>
+        <span>·</span>
         <Link to="/gdpr" className="hover:text-foreground hover:underline">
           GDPR
         </Link>
@@ -32,6 +40,7 @@ export function MarketingFooter() {
           Om oss
         </Link>
       </div>
+
     </footer>
     <StickyMobileCta />
     </>

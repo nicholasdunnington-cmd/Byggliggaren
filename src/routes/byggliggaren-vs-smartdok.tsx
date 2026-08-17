@@ -13,11 +13,6 @@ export const Route = createFileRoute("/byggliggaren-vs-smartdok")({
     meta: [
       { title: TITLE },
       { name: "description", content: DESC },
-      {
-        name: "keywords",
-        content:
-          "byggliggaren vs smartdok, smartdok alternativ, elektronisk personalliggare pris, personalliggare med tidrapportering, jämför personalliggare 2026",
-      },
       { property: "og:title", content: "Byggliggaren vs SmartDok – funktion och pris jämfört" },
       { property: "og:description", content: DESC },
       { property: "og:url", content: URL },

@@ -13,12 +13,6 @@ export const Route = createFileRoute("/personalliggare-bygg")({
         content:
           "Personalliggare bygg som uppfyller Skatteverkets krav. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. QR-incheckning från 249 kr/mån per projekt.",
       },
-      {
-        name: "keywords",
-        content:
-          "personalliggare bygg, personalliggare byggbranschen, personalliggare byggarbetsplats, krav personalliggare bygg, elektronisk personalliggare bygg, elektronisk personalliggare bygg, ID06, ID06 personalliggare, närvaroregistrering bygg, byggarbetsplatsregistrering, personalliggare entreprenad, personalliggare mark och anläggning, personalliggare infrastrukturprojekt, personalliggare bygg app, personalliggare bygg pris, billig personalliggare bygg, personalliggare bygg jämförelse, personalliggare bygg privatpersoner, personalliggare bygg småföretag, personalliggare bygg skatteverket",
-
-      },
       { property: "og:title", content: "Personalliggare bygg – elektronisk personalliggare från 249 kr/mån" },
       {
         property: "og:description",

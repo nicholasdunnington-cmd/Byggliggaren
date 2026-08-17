@@ -14,12 +14,6 @@ export const Route = createFileRoute("/digital-personalliggare")({
         content:
           "Elektronisk personalliggare för byggbranschen. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. QR-incheckning i mobilen, uppfyller Skatteverkets krav. 249 kr/mån per projekt – säg upp när du vill.",
       },
-      {
-        name: "keywords",
-        content:
-          "elektronisk personalliggare, elektronisk personalliggare bygg, elektronisk personalliggare, ID06, ID06 personalliggare, närvaroregistrering bygg, byggarbetsplatsregistrering, entreprenad personalliggare, mark och anläggning personalliggare, infrastrukturprojekt personalliggare, elektronisk personalliggare app, elektronisk personalliggare pris, elektronisk personalliggare gratis, bästa elektroniska personalliggaren, elektronisk personalliggare jämförelse, elektronisk personalliggare för småföretag, elektronisk personalliggare utan app, elektronisk personalliggare QR-kod",
-
-      },
       { property: "og:title", content: "Elektronisk personalliggare – 249 kr/mån per projekt" },
       {
         property: "og:description",

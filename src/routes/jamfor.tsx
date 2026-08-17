@@ -73,8 +73,48 @@ export const Route = createFileRoute("/jamfor")({
                 text: "Infobric Ease är inriktat på medelstora och stora byggprojekt med ID06-integration, kortläsare och fakturering via grundavgift plus tillägg. Byggliggaren är inriktat på små och medelstora projekt utan ID06-hårdvara, med fast pris 249 kr/mån per aktivt projekt inklusive både webbgränssnitt och app, och QR-incheckning i mobilen.",
               },
             },
-
+            {
+              "@type": "Question",
+              name: "Vilken är billigast?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Byggliggaren ligger i botten av prisintervallet 2026 med 249 kr/mån per aktivt projekt och inga uppstartsavgifter. Både webbgränssnitt och app ingår i priset — inga tillägg. Övriga leverantörer har antingen högre månadspris eller grundavgift som tillkommer.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Ingår appen i priset?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Ja. Hos Byggliggaren ingår både webbgränssnitt och installerbar app (iOS + Android) kostnadsfritt i priset 249 kr/mån per aktivt projekt. Du väljer själv om du föredrar att använda tjänsten i webbläsaren eller som app på hemskärmen — samma inloggning, samma projekt.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Behöver jag ID06?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Nej. Skatteverket kräver elektronisk personalliggare — inte ID06. Endast Infobric Ease förutsätter ID06-hårdvara av leverantörerna ovan.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Kan jag säga upp när jag vill?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Hos Byggliggaren betalar du per aktivt projekt och kan avaktivera när som helst — ingen bindningstid. Övriga har normalt månads- eller årsavtal.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Klarar alla SKV-export?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Ja, samtliga jämförda leverantörer exporterar i Skatteverkets XML-format vid inspektion.",
+              },
+            },
           ],
+
         }),
       },
     ],
@@ -199,8 +239,19 @@ function JamforPage() {
             <Faq q="Behöver jag ID06?" a="Nej. Skatteverket kräver elektronisk personalliggare — inte ID06. Endast Infobric Ease förutsätter ID06-hårdvara av leverantörerna ovan." />
             <Faq q="Kan jag säga upp när jag vill?" a="Hos Byggliggaren betalar du per aktivt projekt och kan avaktivera när som helst — ingen bindningstid. Övriga har normalt månads- eller årsavtal." />
             <Faq q="Klarar alla SKV-export?" a="Ja, samtliga jämförda leverantörer exporterar i Skatteverkets XML-format vid inspektion." />
-
+            <p className="mt-4 text-sm text-muted-foreground">
+              Se hela prisbilden på{" "}
+              <Link to="/pris" className="text-primary hover:underline">
+                pris för elektronisk personalliggare – 249 kr per projekt och månad
+              </Link>{" "}
+              och läs mer om{" "}
+              <Link to="/funktion" className="text-primary hover:underline">
+                så fungerar Byggliggaren steg för steg
+              </Link>
+              .
+            </p>
           </div>
+
 
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
             <h2 className="text-xl font-semibold">Testa Byggliggaren själv</h2>
