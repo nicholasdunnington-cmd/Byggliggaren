@@ -8,11 +8,15 @@ import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { InstallAppButton } from "@/components/InstallAppButton";
-import heroQrCheckin from "@/assets/hero-qr-checkin.jpeg";
+import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json";
 import heroPersonalliggareUtanKrangelAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
+import heroAppWebblasareOptimized from "@/assets/hero-app-webblasare.webp";
+import heroUtanKrangelOptimized from "@/assets/personalliggare-utan-krangel-hero.webp";
 
 
+// Delade (stora) original används endast för og:image/schema – i vyn visas
+// komprimerade webp-varianter så att sidan laddar snabbt.
 const heroAppWebblasare = heroAppWebblasareAsset.url;
 const heroPersonalliggareUtanKrangel = heroPersonalliggareUtanKrangelAsset.url;
 const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
@@ -22,16 +26,17 @@ const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
     title: "Personalliggare för bygg – QR-incheckning på byggarbetsplats",
   },
   {
-    src: heroAppWebblasare,
+    src: heroAppWebblasareOptimized,
     alt: "Byggliggaren – enkel personalliggare i app eller webbläsare, visad på två mobiler bredvid hantverkare",
     title: "Digital personalliggare i app och webbläsare",
   },
   {
-    src: heroPersonalliggareUtanKrangel,
+    src: heroUtanKrangelOptimized,
     alt: "Personalliggare utan krångel – byggarbetare visar Byggliggaren-appen med QR-incheckning på byggarbetsplats",
     title: "Personalliggare utan krångel – Byggliggaren app och webb",
   },
 ];
+
 
 
 
