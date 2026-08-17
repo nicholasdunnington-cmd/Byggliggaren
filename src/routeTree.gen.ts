@@ -28,6 +28,7 @@ import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as FunktionRouteImport } from './routes/funktion'
 import { Route as FortnoxRouteImport } from './routes/fortnox'
 import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
+import { Route as ByggliggarenVsInfobricRouteImport } from './routes/byggliggaren-vs-infobric'
 import { Route as BloggRouteImport } from './routes/blogg'
 import { Route as BehoverJagPersonalliggareRouteImport } from './routes/behover-jag-personalliggare'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -166,6 +167,11 @@ const FortnoxRoute = FortnoxRouteImport.update({
 const DigitalPersonalliggareRoute = DigitalPersonalliggareRouteImport.update({
   id: '/digital-personalliggare',
   path: '/digital-personalliggare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ByggliggarenVsInfobricRoute = ByggliggarenVsInfobricRouteImport.update({
+  id: '/byggliggaren-vs-infobric',
+  path: '/byggliggaren-vs-infobric',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BloggRoute = BloggRouteImport.update({
@@ -401,6 +407,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/byggliggaren-vs-infobric': typeof ByggliggarenVsInfobricRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
@@ -464,6 +471,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/byggliggaren-vs-infobric': typeof ByggliggarenVsInfobricRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
@@ -528,6 +536,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/byggliggaren-vs-infobric': typeof ByggliggarenVsInfobricRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
@@ -594,6 +603,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/byggliggaren-vs-infobric'
     | '/digital-personalliggare'
     | '/fortnox'
     | '/funktion'
@@ -657,6 +667,7 @@ export interface FileRouteTypes {
     | '/'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/byggliggaren-vs-infobric'
     | '/digital-personalliggare'
     | '/fortnox'
     | '/funktion'
@@ -720,6 +731,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/byggliggaren-vs-infobric'
     | '/digital-personalliggare'
     | '/fortnox'
     | '/funktion'
@@ -785,6 +797,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   BehoverJagPersonalliggareRoute: typeof BehoverJagPersonalliggareRoute
   BloggRoute: typeof BloggRoute
+  ByggliggarenVsInfobricRoute: typeof ByggliggarenVsInfobricRoute
   DigitalPersonalliggareRoute: typeof DigitalPersonalliggareRoute
   FortnoxRoute: typeof FortnoxRoute
   FunktionRoute: typeof FunktionRoute
@@ -962,6 +975,13 @@ declare module '@tanstack/react-router' {
       path: '/digital-personalliggare'
       fullPath: '/digital-personalliggare'
       preLoaderRoute: typeof DigitalPersonalliggareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/byggliggaren-vs-infobric': {
+      id: '/byggliggaren-vs-infobric'
+      path: '/byggliggaren-vs-infobric'
+      fullPath: '/byggliggaren-vs-infobric'
+      preLoaderRoute: typeof ByggliggarenVsInfobricRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blogg': {
@@ -1323,6 +1343,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   BehoverJagPersonalliggareRoute: BehoverJagPersonalliggareRoute,
   BloggRoute: BloggRoute,
+  ByggliggarenVsInfobricRoute: ByggliggarenVsInfobricRoute,
   DigitalPersonalliggareRoute: DigitalPersonalliggareRoute,
   FortnoxRoute: FortnoxRoute,
   FunktionRoute: FunktionRoute,
