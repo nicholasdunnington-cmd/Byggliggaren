@@ -301,11 +301,78 @@ function Landing() {
         </div>
       </main>
 
+      <section className="hidden md:block border-t border-border bg-muted/30">
+        <div className="mx-auto max-w-3xl w-full px-4 py-14">
+          <h2 className="text-2xl md:text-3xl font-bold tracking-tight">
+            Vanliga frågor om elektronisk personalliggare
+          </h2>
+          <p className="mt-2 text-muted-foreground">
+            Allt om kraven på personalliggare för bygg – vad lagen säger, vad det kostar och hur du kommer igång.
+          </p>
+
+          <Accordion type="single" collapsible className="mt-8">
+            {FAQ_ITEMS.map((item, i) => (
+              <AccordionItem key={item.q} value={`faq-${i}`}>
+                <AccordionTrigger className="text-left text-base font-semibold">{item.q}</AccordionTrigger>
+                <AccordionContent className="text-base text-muted-foreground leading-relaxed">
+                  {item.a}
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <CtaPill to="/login" variant="outline" size="sm">Skapa projekt – 249 kr/mån exkl. moms</CtaPill>
+            <CtaPill to="/krav" variant="outline" size="sm" leftIcon={<FileText className="h-3.5 w-3.5" />}>
+              Läs mer om Skatteverkets krav
+            </CtaPill>
+          </div>
+        </div>
+      </section>
 
       <MarketingFooter />
     </div>
   );
 }
+
+const FAQ_ITEMS: { q: string; a: string }[] = [
+  {
+    q: "Vad är en elektronisk personalliggare?",
+    a: "En elektronisk personalliggare är en digital närvarolista för byggarbetsplatsen. Alla som arbetar på plats checkar in och ut digitalt, och uppgifterna sparas så att Skatteverket kan kontrollera vilka som varit på arbetsplatsen och när.",
+  },
+  {
+    q: "När är personalliggare för bygg ett krav?",
+    a: "Personalliggare krävs på byggarbetsplatser där den totala byggkostnaden överstiger fyra prisbasbelopp. Byggherren ansvarar för att liggaren finns och hålls tillgänglig, medan varje företag på plats ansvarar för att deras egen personal registreras.",
+  },
+  {
+    q: "Vad händer om personalliggaren saknas vid kontroll?",
+    a: "Skatteverket kan besöka byggarbetsplatsen utan förvarning. Saknas personalliggaren, eller är den inte uppdaterad, kan kontrollavgift tas ut – både för avsaknad av liggare och per person som inte är registrerad.",
+  },
+  {
+    q: "Vad kostar en elektronisk personalliggare hos Byggliggaren?",
+    a: "249 kr per månad och aktivt projekt, exklusive moms. Obegränsat antal personer och företag ingår, liksom både webb och app. Ingen bindningstid – du betalar bara för de projekt som är aktiva.",
+  },
+  {
+    q: "Hur checkar arbetarna in och ut?",
+    a: "Arbetaren skannar QR-koden på arbetsplatsen med mobilkameran och checkar in med ett tryck. Utcheckning fungerar likadant. Ingen inloggning eller app-installation krävs för arbetaren.",
+  },
+  {
+    q: "Behöver jag installera en app eller köpa hårdvara?",
+    a: "Nej. Byggliggaren fungerar direkt i webbläsaren och kan installeras som app på iOS och Android om du vill – appen ingår i priset. Du behöver ingen terminal, inga kort och ingen annan hårdvara. Skriv ut QR-koden och kom igång.",
+  },
+  {
+    q: "Stödjer personalliggaren flera språk?",
+    a: "Ja, in- och utcheckning finns på 22 språk, bland annat polska, litauiska, tyska, engelska och ukrainska. Arbetaren väljer själv språk innan incheckning.",
+  },
+  {
+    q: "Hur länge ska uppgifterna sparas?",
+    a: "Uppgifterna i personalliggaren ska hållas tillgängliga för Skatteverket under pågående byggverksamhet och två år efter att byggverksamheten avslutats. I Byggliggaren sparas historiken digitalt och kan exporteras till CSV eller PDF vid kontroll.",
+  },
+  {
+    q: "Hur snabbt kan jag komma igång?",
+    a: "På några minuter. Du skapar projektet, lägger till företag och personer, aktiverar projektet och skriver ut QR-koden i A4-format till arbetsplatsen.",
+  },
+];
 
 function HeroRotator() {
   const [index, setIndex] = useState(0);
