@@ -54,9 +54,6 @@ export const Route = createFileRoute("/blogg_/$slug")({
       meta: [
         { title: `${post.title} | Byggliggaren` },
         { name: "description", content: post.excerpt },
-        ...(post.keywords?.length
-          ? [{ name: "keywords", content: post.keywords.join(", ") }]
-          : []),
         { property: "og:title", content: post.title },
         { property: "og:description", content: post.excerpt },
         { property: "og:type", content: "article" },
