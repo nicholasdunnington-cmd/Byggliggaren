@@ -139,15 +139,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             "Digital personalliggare för byggbranschen. Enkel, billig och uppfyller Skatteverkets krav på elektronisk personalliggare.",
         }),
       },
-      // Google tag (gtag.js) – GA4 + Google Ads
-      {
-        async: true,
-        src: "https://www.googletagmanager.com/gtag/js?id=G-4C0CYCLHKS",
-      },
-      {
-        children:
-          "window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\ngtag('js', new Date());\ngtag('config', 'G-4C0CYCLHKS');",
-      },
+      // Google tag (gtag.js) laddas efter första målningen (se RootComponent)
+      // så att den inte konkurrerar med sidans innehåll vid laddning.
+
     ],
   }),
   shellComponent: RootShell,
