@@ -195,16 +195,56 @@ function RootComponent() {
   }, [router, queryClient]);
 
 
+  // Google tag laddas när webbläsaren är ledig (eller vid första interaktion)
+  // så att mätningen är kvar men inte bromsar första intrycket.
   useEffect(() => {
-    initClickTracking();
-    initErrorReporter();
-    registerServiceWorker();
-    void trackPageView(window.location.pathname);
+    if (typeof window === "undefined") return;
+    let loaded = false;
+    const load = () => {
+      if (loaded) return;
+      loaded = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag =
+        window.gtag ??
+        function gtag(...args: unknown[]) {
+          window.dataLayer!.push(args);
+        };
+      window.gtag("js", new Date());
+      window.gtag("config", GA_MEASUREMENT_ID);
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+      document.head.appendChild(s);
+      cleanup();
+    };
+    const events: (keyof WindowEventMap)[] = ["pointerdown", "keydown", "scroll"];
+    const cleanup = () => events.forEach((e) => window.removeEventListener(e, load));
+    events.forEach((e) => window.addEventListener(e, load, { once: true, passive: true }));
+    const idle =
+      (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number })
+        .requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 2000));
+    idle(load, { timeout: 4000 });
+    return cleanup;
+  }, []);
+
+  // Egen spårning och service worker startas också efter första målningen.
+  useEffect(() => {
+    const start = () => {
+      initClickTracking();
+      initErrorReporter();
+      registerServiceWorker();
+      void trackPageView(window.location.pathname);
+    };
+    const idle =
+      (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number })
+        .requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300));
+    idle(start, { timeout: 2000 });
     const unsub = router.subscribe("onResolved", ({ toLocation }) => {
       void trackPageView(toLocation.pathname);
     });
     return () => unsub();
   }, [router]);
+
 
   // In installed PWA (standalone display mode) open on the login page,
   // not the marketing landing. The app is primarily used to sign in and
