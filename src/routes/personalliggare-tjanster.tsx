@@ -174,7 +174,7 @@ function PersonalliggareTjansterPage() {
               "Går det att visa liggaren och exportera XML direkt vid ett kontrollbesök?",
             ].map((t) => (
               <li key={t} className="flex gap-2 text-sm text-muted-foreground">
-                <Check className="h-4 w-4 mt-0.5 shrink-0 text-[hsl(var(--brand-accent))]" />
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-accent text-brand-accent-foreground"><Check className="h-3 w-3" /></span>
                 <span>{t}</span>
               </li>
             ))}
