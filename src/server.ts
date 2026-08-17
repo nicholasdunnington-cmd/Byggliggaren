@@ -50,6 +50,16 @@ function isCatastrophicSsrErrorBody(body: string, responseStatus: number): boole
   );
 }
 
+// Client disconnects (browser navigates away mid-SSR) surface as aborted/ECONNRESET.
+// They are not app errors and must not be logged or rendered as a 500 page.
+function isClientDisconnect(error: unknown): boolean {
+  const err = error as { message?: string; code?: string; cause?: { code?: string; message?: string } } | null;
+  if (!err) return false;
+  const code = err.code ?? err.cause?.code;
+  const message = err.message ?? err.cause?.message ?? "";
+  return code === "ECONNRESET" || code === "ABORT_ERR" || /^aborted$/i.test(message);
+}
+
 // h3 swallows in-handler throws into a normal 500 Response with body
 // {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
 async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
@@ -62,9 +72,14 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
     return response;
   }
 
-  console.error(consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`));
+  const captured = consumeLastCapturedError();
+  if (isClientDisconnect(captured)) {
+    return new Response(null, { status: 499 });
+  }
+  console.error(captured ?? new Error(`h3 swallowed SSR error: ${body}`));
   return brandedErrorResponse();
 }
+
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
