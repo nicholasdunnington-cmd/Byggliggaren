@@ -133,7 +133,7 @@ function OmOssPage() {
           </p>
           <div className="mt-6 space-y-1.5 text-[15px] text-muted-foreground">
             <p className="font-medium text-foreground">Valverick AB</p>
-            <p>Org.nr 556123-4567</p>
+            <p>Org.nr 559573-1869</p>
             <a href="mailto:info@byggliggaren.com" className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
               <Mail className="h-4 w-4" />
               info@byggliggaren.com
