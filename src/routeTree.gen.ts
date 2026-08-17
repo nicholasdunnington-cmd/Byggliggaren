@@ -9,192 +9,81 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
-import { Route as TermsRouteImport } from './routes/terms'
-import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ProjektRouteImport } from './routes/projekt'
-import { Route as PrisRouteImport } from './routes/pris'
-import { Route as PersonalliggareTjansterRouteImport } from './routes/personalliggare-tjanster'
-import { Route as PersonalliggareRotId06RouteImport } from './routes/personalliggare-rot-id06'
-import { Route as PersonalliggareMarkAnlaggningRouteImport } from './routes/personalliggare-mark-anlaggning'
-import { Route as PersonalliggareByggRouteImport } from './routes/personalliggare-bygg'
-import { Route as PersonalliggareAppRouteImport } from './routes/personalliggare-app'
-import { Route as PersonalliggareRouteImport } from './routes/personalliggare'
-import { Route as OmOssRouteImport } from './routes/om-oss'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as KvittonRouteImport } from './routes/kvitton'
-import { Route as KravRouteImport } from './routes/krav'
-import { Route as JamforRouteImport } from './routes/jamfor'
-import { Route as GdprRouteImport } from './routes/gdpr'
-import { Route as FunktionRouteImport } from './routes/funktion'
-import { Route as FortnoxRouteImport } from './routes/fortnox'
-import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
-import { Route as ByggliggarenVsSmartdokRouteImport } from './routes/byggliggaren-vs-smartdok'
-import { Route as ByggliggarenVsInfobricRouteImport } from './routes/byggliggaren-vs-infobric'
-import { Route as ByggliggarenVsEliggarenRouteImport } from './routes/byggliggaren-vs-eliggaren'
-import { Route as BloggRouteImport } from './routes/blogg'
-import { Route as BehoverJagPersonalliggareRouteImport } from './routes/behover-jag-personalliggare'
-import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as BehoverJagPersonalliggareRouteImport } from './routes/behover-jag-personalliggare'
+import { Route as BloggRouteImport } from './routes/blogg'
+import { Route as ByggliggarenVsEliggarenRouteImport } from './routes/byggliggaren-vs-eliggaren'
+import { Route as ByggliggarenVsInfobricRouteImport } from './routes/byggliggaren-vs-infobric'
+import { Route as ByggliggarenVsSmartdokRouteImport } from './routes/byggliggaren-vs-smartdok'
+import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
+import { Route as FortnoxRouteImport } from './routes/fortnox'
+import { Route as FunktionRouteImport } from './routes/funktion'
+import { Route as GdprRouteImport } from './routes/gdpr'
+import { Route as JamforRouteImport } from './routes/jamfor'
+import { Route as KravRouteImport } from './routes/krav'
+import { Route as KvittonRouteImport } from './routes/kvitton'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as OmOssRouteImport } from './routes/om-oss'
+import { Route as PersonalliggareRouteImport } from './routes/personalliggare'
+import { Route as PersonalliggareAppRouteImport } from './routes/personalliggare-app'
+import { Route as PersonalliggareByggRouteImport } from './routes/personalliggare-bygg'
+import { Route as PersonalliggareMarkAnlaggningRouteImport } from './routes/personalliggare-mark-anlaggning'
+import { Route as PersonalliggareRotId06RouteImport } from './routes/personalliggare-rot-id06'
+import { Route as PersonalliggareTjansterRouteImport } from './routes/personalliggare-tjanster'
+import { Route as PrisRouteImport } from './routes/pris'
+import { Route as ProjektRouteImport } from './routes/projekt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
-import { Route as SkvIdRouteImport } from './routes/skv.$id'
-import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
-import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
-import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
-import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
-import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknadsforing'
-import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
-import { Route as AdminEmailsRouteImport } from './routes/admin.emails'
-import { Route as AdminEmailTemplatesRouteImport } from './routes/admin.email-templates'
-import { Route as AdminBetalningarRouteImport } from './routes/admin.betalningar'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
-import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index'
-import { Route as ProjectsIdTeamRouteImport } from './routes/projects.$id.team'
-import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print'
-import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
-import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
-import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
-import { Route as ProjectsIdFortnoxRouteImport } from './routes/projects.$id.fortnox'
-import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
-import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
-import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
-import { Route as ApiPublicRecommendRouteImport } from './routes/api/public/recommend'
+import { Route as AdminBetalningarRouteImport } from './routes/admin.betalningar'
+import { Route as AdminEmailTemplatesRouteImport } from './routes/admin.email-templates'
+import { Route as AdminEmailsRouteImport } from './routes/admin.emails'
+import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
+import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknadsforing'
+import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
+import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
+import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
+import { Route as SkvIdRouteImport } from './routes/skv.$id'
 import { Route as ApiPublicFactsDotjsonRouteImport } from './routes/api/public/facts[.]json'
-import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
-import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
-import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
-import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
-import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
-import { Route as ApiPublicRTokenRouteImport } from './routes/api/public/r/$token'
-import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
-import { Route as ApiPublicHooksSendRenewalRemindersRouteImport } from './routes/api/public/hooks/send-renewal-reminders'
-import { Route as ApiPublicHooksSendProjectActivationRemindersRouteImport } from './routes/api/public/hooks/send-project-activation-reminders'
-import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './routes/api/public/hooks/send-activation-reminders'
-import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
-import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
-import { Route as ApiPublicHooksAutoCheckoutRouteImport } from './routes/api/public/hooks/auto-checkout'
+import { Route as ApiPublicRecommendRouteImport } from './routes/api/public/recommend'
+import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
+import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index'
+import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
+import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
+import { Route as ProjectsIdFortnoxRouteImport } from './routes/projects.$id.fortnox'
+import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
+import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
+import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
+import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print'
+import { Route as ProjectsIdTeamRouteImport } from './routes/projects.$id.team'
 import { Route as ApiPublicFortnoxCallbackRouteImport } from './routes/api/public/fortnox/callback'
+import { Route as ApiPublicHooksAutoCheckoutRouteImport } from './routes/api/public/hooks/auto-checkout'
+import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
+import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
+import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './routes/api/public/hooks/send-activation-reminders'
+import { Route as ApiPublicHooksSendProjectActivationRemindersRouteImport } from './routes/api/public/hooks/send-project-activation-reminders'
+import { Route as ApiPublicHooksSendRenewalRemindersRouteImport } from './routes/api/public/hooks/send-renewal-reminders'
+import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
+import { Route as ApiPublicRTokenRouteImport } from './routes/api/public/r/$token'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
+import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
+import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as ApiPublicEmailOpenMessageIdRouteImport } from './routes/api/public/email/open.$messageId'
 
-const UnsubscribeRoute = UnsubscribeRouteImport.update({
-  id: '/unsubscribe',
-  path: '/unsubscribe',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TermsRoute = TermsRouteImport.update({
-  id: '/terms',
-  path: '/terms',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
-  id: '/sitemap.xml',
-  path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProjektRoute = ProjektRouteImport.update({
-  id: '/projekt',
-  path: '/projekt',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrisRoute = PrisRouteImport.update({
-  id: '/pris',
-  path: '/pris',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PersonalliggareTjansterRoute = PersonalliggareTjansterRouteImport.update({
-  id: '/personalliggare-tjanster',
-  path: '/personalliggare-tjanster',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PersonalliggareRotId06Route = PersonalliggareRotId06RouteImport.update({
-  id: '/personalliggare-rot-id06',
-  path: '/personalliggare-rot-id06',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PersonalliggareMarkAnlaggningRoute =
-  PersonalliggareMarkAnlaggningRouteImport.update({
-    id: '/personalliggare-mark-anlaggning',
-    path: '/personalliggare-mark-anlaggning',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const PersonalliggareByggRoute = PersonalliggareByggRouteImport.update({
-  id: '/personalliggare-bygg',
-  path: '/personalliggare-bygg',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PersonalliggareAppRoute = PersonalliggareAppRouteImport.update({
-  id: '/personalliggare-app',
-  path: '/personalliggare-app',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PersonalliggareRoute = PersonalliggareRouteImport.update({
-  id: '/personalliggare',
-  path: '/personalliggare',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OmOssRoute = OmOssRouteImport.update({
-  id: '/om-oss',
-  path: '/om-oss',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KvittonRoute = KvittonRouteImport.update({
-  id: '/kvitton',
-  path: '/kvitton',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KravRoute = KravRouteImport.update({
-  id: '/krav',
-  path: '/krav',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JamforRoute = JamforRouteImport.update({
-  id: '/jamfor',
-  path: '/jamfor',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GdprRoute = GdprRouteImport.update({
-  id: '/gdpr',
-  path: '/gdpr',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FunktionRoute = FunktionRouteImport.update({
-  id: '/funktion',
-  path: '/funktion',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FortnoxRoute = FortnoxRouteImport.update({
-  id: '/fortnox',
-  path: '/fortnox',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DigitalPersonalliggareRoute = DigitalPersonalliggareRouteImport.update({
-  id: '/digital-personalliggare',
-  path: '/digital-personalliggare',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ByggliggarenVsSmartdokRoute = ByggliggarenVsSmartdokRouteImport.update({
-  id: '/byggliggaren-vs-smartdok',
-  path: '/byggliggaren-vs-smartdok',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ByggliggarenVsInfobricRoute = ByggliggarenVsInfobricRouteImport.update({
-  id: '/byggliggaren-vs-infobric',
-  path: '/byggliggaren-vs-infobric',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ByggliggarenVsEliggarenRoute = ByggliggarenVsEliggarenRouteImport.update({
-  id: '/byggliggaren-vs-eliggaren',
-  path: '/byggliggaren-vs-eliggaren',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BloggRoute = BloggRouteImport.update({
-  id: '/blogg',
-  path: '/blogg',
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BehoverJagPersonalliggareRoute =
@@ -203,14 +92,125 @@ const BehoverJagPersonalliggareRoute =
     path: '/behover-jag-personalliggare',
     getParentRoute: () => rootRouteImport,
   } as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const BloggRoute = BloggRouteImport.update({
+  id: '/blogg',
+  path: '/blogg',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const ByggliggarenVsEliggarenRoute = ByggliggarenVsEliggarenRouteImport.update({
+  id: '/byggliggaren-vs-eliggaren',
+  path: '/byggliggaren-vs-eliggaren',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ByggliggarenVsInfobricRoute = ByggliggarenVsInfobricRouteImport.update({
+  id: '/byggliggaren-vs-infobric',
+  path: '/byggliggaren-vs-infobric',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ByggliggarenVsSmartdokRoute = ByggliggarenVsSmartdokRouteImport.update({
+  id: '/byggliggaren-vs-smartdok',
+  path: '/byggliggaren-vs-smartdok',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DigitalPersonalliggareRoute = DigitalPersonalliggareRouteImport.update({
+  id: '/digital-personalliggare',
+  path: '/digital-personalliggare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FortnoxRoute = FortnoxRouteImport.update({
+  id: '/fortnox',
+  path: '/fortnox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FunktionRoute = FunktionRouteImport.update({
+  id: '/funktion',
+  path: '/funktion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GdprRoute = GdprRouteImport.update({
+  id: '/gdpr',
+  path: '/gdpr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JamforRoute = JamforRouteImport.update({
+  id: '/jamfor',
+  path: '/jamfor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KravRoute = KravRouteImport.update({
+  id: '/krav',
+  path: '/krav',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KvittonRoute = KvittonRouteImport.update({
+  id: '/kvitton',
+  path: '/kvitton',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OmOssRoute = OmOssRouteImport.update({
+  id: '/om-oss',
+  path: '/om-oss',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareRoute = PersonalliggareRouteImport.update({
+  id: '/personalliggare',
+  path: '/personalliggare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareAppRoute = PersonalliggareAppRouteImport.update({
+  id: '/personalliggare-app',
+  path: '/personalliggare-app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareByggRoute = PersonalliggareByggRouteImport.update({
+  id: '/personalliggare-bygg',
+  path: '/personalliggare-bygg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareMarkAnlaggningRoute =
+  PersonalliggareMarkAnlaggningRouteImport.update({
+    id: '/personalliggare-mark-anlaggning',
+    path: '/personalliggare-mark-anlaggning',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PersonalliggareRotId06Route = PersonalliggareRotId06RouteImport.update({
+  id: '/personalliggare-rot-id06',
+  path: '/personalliggare-rot-id06',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareTjansterRoute = PersonalliggareTjansterRouteImport.update({
+  id: '/personalliggare-tjanster',
+  path: '/personalliggare-tjanster',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrisRoute = PrisRouteImport.update({
+  id: '/pris',
+  path: '/pris',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjektRoute = ProjektRouteImport.update({
+  id: '/projekt',
+  path: '/projekt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UnsubscribeRoute = UnsubscribeRouteImport.update({
+  id: '/unsubscribe',
+  path: '/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -218,49 +218,9 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRoute,
 } as any)
-const SkvIdRoute = SkvIdRouteImport.update({
-  id: '/skv/$id',
-  path: '/skv/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProjectsIdRoute = ProjectsIdRouteImport.update({
-  id: '/projects/$id',
-  path: '/projects/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
-  id: '/email/unsubscribe',
-  path: '/email/unsubscribe',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CheckinTokenRoute = CheckinTokenRouteImport.update({
-  id: '/checkin/$token',
-  path: '/checkin/$token',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BloggSlugRoute = BloggSlugRouteImport.update({
-  id: '/blogg_/$slug',
-  path: '/blogg/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminMarknadsforingRoute = AdminMarknadsforingRouteImport.update({
-  id: '/marknadsforing',
-  path: '/marknadsforing',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminErrorsRoute = AdminErrorsRouteImport.update({
-  id: '/errors',
-  path: '/errors',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminEmailsRoute = AdminEmailsRouteImport.update({
-  id: '/emails',
-  path: '/emails',
-  getParentRoute: () => AdminRoute,
-} as any)
-const AdminEmailTemplatesRoute = AdminEmailTemplatesRouteImport.update({
-  id: '/email-templates',
-  path: '/email-templates',
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminBetalningarRoute = AdminBetalningarRouteImport.update({
@@ -268,64 +228,49 @@ const AdminBetalningarRoute = AdminBetalningarRouteImport.update({
   path: '/betalningar',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
-  id: '/analytics',
-  path: '/analytics',
+const AdminEmailTemplatesRoute = AdminEmailTemplatesRouteImport.update({
+  id: '/email-templates',
+  path: '/email-templates',
   getParentRoute: () => AdminRoute,
 } as any)
-const ProjectsIdIndexRoute = ProjectsIdIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => ProjectsIdRoute,
+const AdminEmailsRoute = AdminEmailsRouteImport.update({
+  id: '/emails',
+  path: '/emails',
+  getParentRoute: () => AdminRoute,
 } as any)
-const ProjectsIdTeamRoute = ProjectsIdTeamRouteImport.update({
-  id: '/team',
-  path: '/team',
-  getParentRoute: () => ProjectsIdRoute,
+const AdminErrorsRoute = AdminErrorsRouteImport.update({
+  id: '/errors',
+  path: '/errors',
+  getParentRoute: () => AdminRoute,
 } as any)
-const ProjectsIdPrintRoute = ProjectsIdPrintRouteImport.update({
-  id: '/print',
-  path: '/print',
-  getParentRoute: () => ProjectsIdRoute,
+const AdminMarknadsforingRoute = AdminMarknadsforingRouteImport.update({
+  id: '/marknadsforing',
+  path: '/marknadsforing',
+  getParentRoute: () => AdminRoute,
 } as any)
-const ProjectsIdLiveRoute = ProjectsIdLiveRouteImport.update({
-  id: '/live',
-  path: '/live',
-  getParentRoute: () => ProjectsIdRoute,
-} as any)
-const ProjectsIdInspectionRoute = ProjectsIdInspectionRouteImport.update({
-  id: '/inspection',
-  path: '/inspection',
-  getParentRoute: () => ProjectsIdRoute,
-} as any)
-const ProjectsIdHistoryRoute = ProjectsIdHistoryRouteImport.update({
-  id: '/history',
-  path: '/history',
-  getParentRoute: () => ProjectsIdRoute,
-} as any)
-const ProjectsIdFortnoxRoute = ProjectsIdFortnoxRouteImport.update({
-  id: '/fortnox',
-  path: '/fortnox',
-  getParentRoute: () => ProjectsIdRoute,
-} as any)
-const ProjectsIdAutologoutRoute = ProjectsIdAutologoutRouteImport.update({
-  id: '/autologout',
-  path: '/autologout',
-  getParentRoute: () => ProjectsIdRoute,
-} as any)
-const ProjectsIdAccessRoute = ProjectsIdAccessRouteImport.update({
-  id: '/access',
-  path: '/access',
-  getParentRoute: () => ProjectsIdRoute,
-} as any)
-const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
-  id: '/lovable/email/suppression',
-  path: '/lovable/email/suppression',
+const BloggSlugRoute = BloggSlugRouteImport.update({
+  id: '/blogg_/$slug',
+  path: '/blogg/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicRecommendRoute = ApiPublicRecommendRouteImport.update({
-  id: '/api/public/recommend',
-  path: '/api/public/recommend',
+const CheckinTokenRoute = CheckinTokenRouteImport.update({
+  id: '/checkin/$token',
+  path: '/checkin/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
+  id: '/email/unsubscribe',
+  path: '/email/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectsIdRoute = ProjectsIdRouteImport.update({
+  id: '/projects/$id',
+  path: '/projects/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SkvIdRoute = SkvIdRouteImport.update({
+  id: '/skv/$id',
+  path: '/skv/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicFactsDotjsonRoute = ApiPublicFactsDotjsonRouteImport.update({
@@ -333,72 +278,65 @@ const ApiPublicFactsDotjsonRoute = ApiPublicFactsDotjsonRouteImport.update({
   path: '/api/public/facts.json',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LovableEmailTransactionalSendRoute =
-  LovableEmailTransactionalSendRouteImport.update({
-    id: '/lovable/email/transactional/send',
-    path: '/lovable/email/transactional/send',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const LovableEmailTransactionalPreviewRoute =
-  LovableEmailTransactionalPreviewRouteImport.update({
-    id: '/lovable/email/transactional/preview',
-    path: '/lovable/email/transactional/preview',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const LovableEmailQueueProcessRoute =
-  LovableEmailQueueProcessRouteImport.update({
-    id: '/lovable/email/queue/process',
-    path: '/lovable/email/queue/process',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
-  id: '/lovable/email/auth/webhook',
-  path: '/lovable/email/auth/webhook',
+const ApiPublicRecommendRoute = ApiPublicRecommendRouteImport.update({
+  id: '/api/public/recommend',
+  path: '/api/public/recommend',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
-  id: '/lovable/email/auth/preview',
-  path: '/lovable/email/auth/preview',
+const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
+  id: '/lovable/email/suppression',
+  path: '/lovable/email/suppression',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicRTokenRoute = ApiPublicRTokenRouteImport.update({
-  id: '/api/public/r/$token',
-  path: '/api/public/r/$token',
-  getParentRoute: () => rootRouteImport,
+const ProjectsIdIndexRoute = ProjectsIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProjectsIdRoute,
 } as any)
-const ApiPublicPaymentsWebhookRoute =
-  ApiPublicPaymentsWebhookRouteImport.update({
-    id: '/api/public/payments/webhook',
-    path: '/api/public/payments/webhook',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksSendRenewalRemindersRoute =
-  ApiPublicHooksSendRenewalRemindersRouteImport.update({
-    id: '/api/public/hooks/send-renewal-reminders',
-    path: '/api/public/hooks/send-renewal-reminders',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksSendProjectActivationRemindersRoute =
-  ApiPublicHooksSendProjectActivationRemindersRouteImport.update({
-    id: '/api/public/hooks/send-project-activation-reminders',
-    path: '/api/public/hooks/send-project-activation-reminders',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksSendActivationRemindersRoute =
-  ApiPublicHooksSendActivationRemindersRouteImport.update({
-    id: '/api/public/hooks/send-activation-reminders',
-    path: '/api/public/hooks/send-activation-reminders',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const ApiPublicHooksIndexnowRoute = ApiPublicHooksIndexnowRouteImport.update({
-  id: '/api/public/hooks/indexnow',
-  path: '/api/public/hooks/indexnow',
-  getParentRoute: () => rootRouteImport,
+const ProjectsIdAccessRoute = ProjectsIdAccessRouteImport.update({
+  id: '/access',
+  path: '/access',
+  getParentRoute: () => ProjectsIdRoute,
 } as any)
-const ApiPublicHooksExpireProjectsRoute =
-  ApiPublicHooksExpireProjectsRouteImport.update({
-    id: '/api/public/hooks/expire-projects',
-    path: '/api/public/hooks/expire-projects',
+const ProjectsIdAutologoutRoute = ProjectsIdAutologoutRouteImport.update({
+  id: '/autologout',
+  path: '/autologout',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdFortnoxRoute = ProjectsIdFortnoxRouteImport.update({
+  id: '/fortnox',
+  path: '/fortnox',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdHistoryRoute = ProjectsIdHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdInspectionRoute = ProjectsIdInspectionRouteImport.update({
+  id: '/inspection',
+  path: '/inspection',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdLiveRoute = ProjectsIdLiveRouteImport.update({
+  id: '/live',
+  path: '/live',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdPrintRoute = ProjectsIdPrintRouteImport.update({
+  id: '/print',
+  path: '/print',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdTeamRoute = ProjectsIdTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ApiPublicFortnoxCallbackRoute =
+  ApiPublicFortnoxCallbackRouteImport.update({
+    id: '/api/public/fortnox/callback',
+    path: '/api/public/fortnox/callback',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksAutoCheckoutRoute =
@@ -407,10 +345,72 @@ const ApiPublicHooksAutoCheckoutRoute =
     path: '/api/public/hooks/auto-checkout',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicFortnoxCallbackRoute =
-  ApiPublicFortnoxCallbackRouteImport.update({
-    id: '/api/public/fortnox/callback',
-    path: '/api/public/fortnox/callback',
+const ApiPublicHooksExpireProjectsRoute =
+  ApiPublicHooksExpireProjectsRouteImport.update({
+    id: '/api/public/hooks/expire-projects',
+    path: '/api/public/hooks/expire-projects',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksIndexnowRoute = ApiPublicHooksIndexnowRouteImport.update({
+  id: '/api/public/hooks/indexnow',
+  path: '/api/public/hooks/indexnow',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHooksSendActivationRemindersRoute =
+  ApiPublicHooksSendActivationRemindersRouteImport.update({
+    id: '/api/public/hooks/send-activation-reminders',
+    path: '/api/public/hooks/send-activation-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksSendProjectActivationRemindersRoute =
+  ApiPublicHooksSendProjectActivationRemindersRouteImport.update({
+    id: '/api/public/hooks/send-project-activation-reminders',
+    path: '/api/public/hooks/send-project-activation-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicHooksSendRenewalRemindersRoute =
+  ApiPublicHooksSendRenewalRemindersRouteImport.update({
+    id: '/api/public/hooks/send-renewal-reminders',
+    path: '/api/public/hooks/send-renewal-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicPaymentsWebhookRoute =
+  ApiPublicPaymentsWebhookRouteImport.update({
+    id: '/api/public/payments/webhook',
+    path: '/api/public/payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicRTokenRoute = ApiPublicRTokenRouteImport.update({
+  id: '/api/public/r/$token',
+  path: '/api/public/r/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailQueueProcessRoute =
+  LovableEmailQueueProcessRouteImport.update({
+    id: '/lovable/email/queue/process',
+    path: '/lovable/email/queue/process',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LovableEmailTransactionalSendRoute =
+  LovableEmailTransactionalSendRouteImport.update({
+    id: '/lovable/email/transactional/send',
+    path: '/lovable/email/transactional/send',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicEmailOpenMessageIdRoute =
@@ -883,179 +883,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/unsubscribe': {
-      id: '/unsubscribe'
-      path: '/unsubscribe'
-      fullPath: '/unsubscribe'
-      preLoaderRoute: typeof UnsubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/terms': {
-      id: '/terms'
-      path: '/terms'
-      fullPath: '/terms'
-      preLoaderRoute: typeof TermsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/sitemap.xml': {
-      id: '/sitemap.xml'
-      path: '/sitemap.xml'
-      fullPath: '/sitemap.xml'
-      preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/projekt': {
-      id: '/projekt'
-      path: '/projekt'
-      fullPath: '/projekt'
-      preLoaderRoute: typeof ProjektRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pris': {
-      id: '/pris'
-      path: '/pris'
-      fullPath: '/pris'
-      preLoaderRoute: typeof PrisRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/personalliggare-tjanster': {
-      id: '/personalliggare-tjanster'
-      path: '/personalliggare-tjanster'
-      fullPath: '/personalliggare-tjanster'
-      preLoaderRoute: typeof PersonalliggareTjansterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/personalliggare-rot-id06': {
-      id: '/personalliggare-rot-id06'
-      path: '/personalliggare-rot-id06'
-      fullPath: '/personalliggare-rot-id06'
-      preLoaderRoute: typeof PersonalliggareRotId06RouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/personalliggare-mark-anlaggning': {
-      id: '/personalliggare-mark-anlaggning'
-      path: '/personalliggare-mark-anlaggning'
-      fullPath: '/personalliggare-mark-anlaggning'
-      preLoaderRoute: typeof PersonalliggareMarkAnlaggningRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/personalliggare-bygg': {
-      id: '/personalliggare-bygg'
-      path: '/personalliggare-bygg'
-      fullPath: '/personalliggare-bygg'
-      preLoaderRoute: typeof PersonalliggareByggRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/personalliggare-app': {
-      id: '/personalliggare-app'
-      path: '/personalliggare-app'
-      fullPath: '/personalliggare-app'
-      preLoaderRoute: typeof PersonalliggareAppRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/personalliggare': {
-      id: '/personalliggare'
-      path: '/personalliggare'
-      fullPath: '/personalliggare'
-      preLoaderRoute: typeof PersonalliggareRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/om-oss': {
-      id: '/om-oss'
-      path: '/om-oss'
-      fullPath: '/om-oss'
-      preLoaderRoute: typeof OmOssRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/kvitton': {
-      id: '/kvitton'
-      path: '/kvitton'
-      fullPath: '/kvitton'
-      preLoaderRoute: typeof KvittonRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/krav': {
-      id: '/krav'
-      path: '/krav'
-      fullPath: '/krav'
-      preLoaderRoute: typeof KravRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/jamfor': {
-      id: '/jamfor'
-      path: '/jamfor'
-      fullPath: '/jamfor'
-      preLoaderRoute: typeof JamforRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/gdpr': {
-      id: '/gdpr'
-      path: '/gdpr'
-      fullPath: '/gdpr'
-      preLoaderRoute: typeof GdprRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/funktion': {
-      id: '/funktion'
-      path: '/funktion'
-      fullPath: '/funktion'
-      preLoaderRoute: typeof FunktionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fortnox': {
-      id: '/fortnox'
-      path: '/fortnox'
-      fullPath: '/fortnox'
-      preLoaderRoute: typeof FortnoxRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/digital-personalliggare': {
-      id: '/digital-personalliggare'
-      path: '/digital-personalliggare'
-      fullPath: '/digital-personalliggare'
-      preLoaderRoute: typeof DigitalPersonalliggareRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/byggliggaren-vs-smartdok': {
-      id: '/byggliggaren-vs-smartdok'
-      path: '/byggliggaren-vs-smartdok'
-      fullPath: '/byggliggaren-vs-smartdok'
-      preLoaderRoute: typeof ByggliggarenVsSmartdokRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/byggliggaren-vs-infobric': {
-      id: '/byggliggaren-vs-infobric'
-      path: '/byggliggaren-vs-infobric'
-      fullPath: '/byggliggaren-vs-infobric'
-      preLoaderRoute: typeof ByggliggarenVsInfobricRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/byggliggaren-vs-eliggaren': {
-      id: '/byggliggaren-vs-eliggaren'
-      path: '/byggliggaren-vs-eliggaren'
-      fullPath: '/byggliggaren-vs-eliggaren'
-      preLoaderRoute: typeof ByggliggarenVsEliggarenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blogg': {
-      id: '/blogg'
-      path: '/blogg'
-      fullPath: '/blogg'
-      preLoaderRoute: typeof BloggRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/behover-jag-personalliggare': {
-      id: '/behover-jag-personalliggare'
-      path: '/behover-jag-personalliggare'
-      fullPath: '/behover-jag-personalliggare'
-      preLoaderRoute: typeof BehoverJagPersonalliggareRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin': {
@@ -1065,11 +897,179 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/behover-jag-personalliggare': {
+      id: '/behover-jag-personalliggare'
+      path: '/behover-jag-personalliggare'
+      fullPath: '/behover-jag-personalliggare'
+      preLoaderRoute: typeof BehoverJagPersonalliggareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blogg': {
+      id: '/blogg'
+      path: '/blogg'
+      fullPath: '/blogg'
+      preLoaderRoute: typeof BloggRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/byggliggaren-vs-eliggaren': {
+      id: '/byggliggaren-vs-eliggaren'
+      path: '/byggliggaren-vs-eliggaren'
+      fullPath: '/byggliggaren-vs-eliggaren'
+      preLoaderRoute: typeof ByggliggarenVsEliggarenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/byggliggaren-vs-infobric': {
+      id: '/byggliggaren-vs-infobric'
+      path: '/byggliggaren-vs-infobric'
+      fullPath: '/byggliggaren-vs-infobric'
+      preLoaderRoute: typeof ByggliggarenVsInfobricRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/byggliggaren-vs-smartdok': {
+      id: '/byggliggaren-vs-smartdok'
+      path: '/byggliggaren-vs-smartdok'
+      fullPath: '/byggliggaren-vs-smartdok'
+      preLoaderRoute: typeof ByggliggarenVsSmartdokRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/digital-personalliggare': {
+      id: '/digital-personalliggare'
+      path: '/digital-personalliggare'
+      fullPath: '/digital-personalliggare'
+      preLoaderRoute: typeof DigitalPersonalliggareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fortnox': {
+      id: '/fortnox'
+      path: '/fortnox'
+      fullPath: '/fortnox'
+      preLoaderRoute: typeof FortnoxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/funktion': {
+      id: '/funktion'
+      path: '/funktion'
+      fullPath: '/funktion'
+      preLoaderRoute: typeof FunktionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gdpr': {
+      id: '/gdpr'
+      path: '/gdpr'
+      fullPath: '/gdpr'
+      preLoaderRoute: typeof GdprRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jamfor': {
+      id: '/jamfor'
+      path: '/jamfor'
+      fullPath: '/jamfor'
+      preLoaderRoute: typeof JamforRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/krav': {
+      id: '/krav'
+      path: '/krav'
+      fullPath: '/krav'
+      preLoaderRoute: typeof KravRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kvitton': {
+      id: '/kvitton'
+      path: '/kvitton'
+      fullPath: '/kvitton'
+      preLoaderRoute: typeof KvittonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/om-oss': {
+      id: '/om-oss'
+      path: '/om-oss'
+      fullPath: '/om-oss'
+      preLoaderRoute: typeof OmOssRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare': {
+      id: '/personalliggare'
+      path: '/personalliggare'
+      fullPath: '/personalliggare'
+      preLoaderRoute: typeof PersonalliggareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-app': {
+      id: '/personalliggare-app'
+      path: '/personalliggare-app'
+      fullPath: '/personalliggare-app'
+      preLoaderRoute: typeof PersonalliggareAppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-bygg': {
+      id: '/personalliggare-bygg'
+      path: '/personalliggare-bygg'
+      fullPath: '/personalliggare-bygg'
+      preLoaderRoute: typeof PersonalliggareByggRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-mark-anlaggning': {
+      id: '/personalliggare-mark-anlaggning'
+      path: '/personalliggare-mark-anlaggning'
+      fullPath: '/personalliggare-mark-anlaggning'
+      preLoaderRoute: typeof PersonalliggareMarkAnlaggningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-rot-id06': {
+      id: '/personalliggare-rot-id06'
+      path: '/personalliggare-rot-id06'
+      fullPath: '/personalliggare-rot-id06'
+      preLoaderRoute: typeof PersonalliggareRotId06RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-tjanster': {
+      id: '/personalliggare-tjanster'
+      path: '/personalliggare-tjanster'
+      fullPath: '/personalliggare-tjanster'
+      preLoaderRoute: typeof PersonalliggareTjansterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pris': {
+      id: '/pris'
+      path: '/pris'
+      fullPath: '/pris'
+      preLoaderRoute: typeof PrisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projekt': {
+      id: '/projekt'
+      path: '/projekt'
+      fullPath: '/projekt'
+      preLoaderRoute: typeof ProjektRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/unsubscribe': {
+      id: '/unsubscribe'
+      path: '/unsubscribe'
+      fullPath: '/unsubscribe'
+      preLoaderRoute: typeof UnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -1079,67 +1079,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/skv/$id': {
-      id: '/skv/$id'
-      path: '/skv/$id'
-      fullPath: '/skv/$id'
-      preLoaderRoute: typeof SkvIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/projects/$id': {
-      id: '/projects/$id'
-      path: '/projects/$id'
-      fullPath: '/projects/$id'
-      preLoaderRoute: typeof ProjectsIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/email/unsubscribe': {
-      id: '/email/unsubscribe'
-      path: '/email/unsubscribe'
-      fullPath: '/email/unsubscribe'
-      preLoaderRoute: typeof EmailUnsubscribeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/checkin/$token': {
-      id: '/checkin/$token'
-      path: '/checkin/$token'
-      fullPath: '/checkin/$token'
-      preLoaderRoute: typeof CheckinTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blogg_/$slug': {
-      id: '/blogg_/$slug'
-      path: '/blogg/$slug'
-      fullPath: '/blogg/$slug'
-      preLoaderRoute: typeof BloggSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/marknadsforing': {
-      id: '/admin/marknadsforing'
-      path: '/marknadsforing'
-      fullPath: '/admin/marknadsforing'
-      preLoaderRoute: typeof AdminMarknadsforingRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/errors': {
-      id: '/admin/errors'
-      path: '/errors'
-      fullPath: '/admin/errors'
-      preLoaderRoute: typeof AdminErrorsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/emails': {
-      id: '/admin/emails'
-      path: '/emails'
-      fullPath: '/admin/emails'
-      preLoaderRoute: typeof AdminEmailsRouteImport
-      parentRoute: typeof AdminRoute
-    }
-    '/admin/email-templates': {
-      id: '/admin/email-templates'
-      path: '/email-templates'
-      fullPath: '/admin/email-templates'
-      preLoaderRoute: typeof AdminEmailTemplatesRouteImport
+    '/admin/analytics': {
+      id: '/admin/analytics'
+      path: '/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/betalningar': {
@@ -1149,88 +1093,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBetalningarRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/admin/analytics': {
-      id: '/admin/analytics'
-      path: '/analytics'
-      fullPath: '/admin/analytics'
-      preLoaderRoute: typeof AdminAnalyticsRouteImport
+    '/admin/email-templates': {
+      id: '/admin/email-templates'
+      path: '/email-templates'
+      fullPath: '/admin/email-templates'
+      preLoaderRoute: typeof AdminEmailTemplatesRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/projects/$id/': {
-      id: '/projects/$id/'
-      path: '/'
-      fullPath: '/projects/$id/'
-      preLoaderRoute: typeof ProjectsIdIndexRouteImport
-      parentRoute: typeof ProjectsIdRoute
+    '/admin/emails': {
+      id: '/admin/emails'
+      path: '/emails'
+      fullPath: '/admin/emails'
+      preLoaderRoute: typeof AdminEmailsRouteImport
+      parentRoute: typeof AdminRoute
     }
-    '/projects/$id/team': {
-      id: '/projects/$id/team'
-      path: '/team'
-      fullPath: '/projects/$id/team'
-      preLoaderRoute: typeof ProjectsIdTeamRouteImport
-      parentRoute: typeof ProjectsIdRoute
+    '/admin/errors': {
+      id: '/admin/errors'
+      path: '/errors'
+      fullPath: '/admin/errors'
+      preLoaderRoute: typeof AdminErrorsRouteImport
+      parentRoute: typeof AdminRoute
     }
-    '/projects/$id/print': {
-      id: '/projects/$id/print'
-      path: '/print'
-      fullPath: '/projects/$id/print'
-      preLoaderRoute: typeof ProjectsIdPrintRouteImport
-      parentRoute: typeof ProjectsIdRoute
+    '/admin/marknadsforing': {
+      id: '/admin/marknadsforing'
+      path: '/marknadsforing'
+      fullPath: '/admin/marknadsforing'
+      preLoaderRoute: typeof AdminMarknadsforingRouteImport
+      parentRoute: typeof AdminRoute
     }
-    '/projects/$id/live': {
-      id: '/projects/$id/live'
-      path: '/live'
-      fullPath: '/projects/$id/live'
-      preLoaderRoute: typeof ProjectsIdLiveRouteImport
-      parentRoute: typeof ProjectsIdRoute
-    }
-    '/projects/$id/inspection': {
-      id: '/projects/$id/inspection'
-      path: '/inspection'
-      fullPath: '/projects/$id/inspection'
-      preLoaderRoute: typeof ProjectsIdInspectionRouteImport
-      parentRoute: typeof ProjectsIdRoute
-    }
-    '/projects/$id/history': {
-      id: '/projects/$id/history'
-      path: '/history'
-      fullPath: '/projects/$id/history'
-      preLoaderRoute: typeof ProjectsIdHistoryRouteImport
-      parentRoute: typeof ProjectsIdRoute
-    }
-    '/projects/$id/fortnox': {
-      id: '/projects/$id/fortnox'
-      path: '/fortnox'
-      fullPath: '/projects/$id/fortnox'
-      preLoaderRoute: typeof ProjectsIdFortnoxRouteImport
-      parentRoute: typeof ProjectsIdRoute
-    }
-    '/projects/$id/autologout': {
-      id: '/projects/$id/autologout'
-      path: '/autologout'
-      fullPath: '/projects/$id/autologout'
-      preLoaderRoute: typeof ProjectsIdAutologoutRouteImport
-      parentRoute: typeof ProjectsIdRoute
-    }
-    '/projects/$id/access': {
-      id: '/projects/$id/access'
-      path: '/access'
-      fullPath: '/projects/$id/access'
-      preLoaderRoute: typeof ProjectsIdAccessRouteImport
-      parentRoute: typeof ProjectsIdRoute
-    }
-    '/lovable/email/suppression': {
-      id: '/lovable/email/suppression'
-      path: '/lovable/email/suppression'
-      fullPath: '/lovable/email/suppression'
-      preLoaderRoute: typeof LovableEmailSuppressionRouteImport
+    '/blogg_/$slug': {
+      id: '/blogg_/$slug'
+      path: '/blogg/$slug'
+      fullPath: '/blogg/$slug'
+      preLoaderRoute: typeof BloggSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/recommend': {
-      id: '/api/public/recommend'
-      path: '/api/public/recommend'
-      fullPath: '/api/public/recommend'
-      preLoaderRoute: typeof ApiPublicRecommendRouteImport
+    '/checkin/$token': {
+      id: '/checkin/$token'
+      path: '/checkin/$token'
+      fullPath: '/checkin/$token'
+      preLoaderRoute: typeof CheckinTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/email/unsubscribe': {
+      id: '/email/unsubscribe'
+      path: '/email/unsubscribe'
+      fullPath: '/email/unsubscribe'
+      preLoaderRoute: typeof EmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projects/$id': {
+      id: '/projects/$id'
+      path: '/projects/$id'
+      fullPath: '/projects/$id'
+      preLoaderRoute: typeof ProjectsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/skv/$id': {
+      id: '/skv/$id'
+      path: '/skv/$id'
+      fullPath: '/skv/$id'
+      preLoaderRoute: typeof SkvIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/facts.json': {
@@ -1240,88 +1163,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFactsDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/transactional/send': {
-      id: '/lovable/email/transactional/send'
-      path: '/lovable/email/transactional/send'
-      fullPath: '/lovable/email/transactional/send'
-      preLoaderRoute: typeof LovableEmailTransactionalSendRouteImport
+    '/api/public/recommend': {
+      id: '/api/public/recommend'
+      path: '/api/public/recommend'
+      fullPath: '/api/public/recommend'
+      preLoaderRoute: typeof ApiPublicRecommendRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/transactional/preview': {
-      id: '/lovable/email/transactional/preview'
-      path: '/lovable/email/transactional/preview'
-      fullPath: '/lovable/email/transactional/preview'
-      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+    '/lovable/email/suppression': {
+      id: '/lovable/email/suppression'
+      path: '/lovable/email/suppression'
+      fullPath: '/lovable/email/suppression'
+      preLoaderRoute: typeof LovableEmailSuppressionRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lovable/email/queue/process': {
-      id: '/lovable/email/queue/process'
-      path: '/lovable/email/queue/process'
-      fullPath: '/lovable/email/queue/process'
-      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
-      parentRoute: typeof rootRouteImport
+    '/projects/$id/': {
+      id: '/projects/$id/'
+      path: '/'
+      fullPath: '/projects/$id/'
+      preLoaderRoute: typeof ProjectsIdIndexRouteImport
+      parentRoute: typeof ProjectsIdRoute
     }
-    '/lovable/email/auth/webhook': {
-      id: '/lovable/email/auth/webhook'
-      path: '/lovable/email/auth/webhook'
-      fullPath: '/lovable/email/auth/webhook'
-      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
-      parentRoute: typeof rootRouteImport
+    '/projects/$id/access': {
+      id: '/projects/$id/access'
+      path: '/access'
+      fullPath: '/projects/$id/access'
+      preLoaderRoute: typeof ProjectsIdAccessRouteImport
+      parentRoute: typeof ProjectsIdRoute
     }
-    '/lovable/email/auth/preview': {
-      id: '/lovable/email/auth/preview'
-      path: '/lovable/email/auth/preview'
-      fullPath: '/lovable/email/auth/preview'
-      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
-      parentRoute: typeof rootRouteImport
+    '/projects/$id/autologout': {
+      id: '/projects/$id/autologout'
+      path: '/autologout'
+      fullPath: '/projects/$id/autologout'
+      preLoaderRoute: typeof ProjectsIdAutologoutRouteImport
+      parentRoute: typeof ProjectsIdRoute
     }
-    '/api/public/r/$token': {
-      id: '/api/public/r/$token'
-      path: '/api/public/r/$token'
-      fullPath: '/api/public/r/$token'
-      preLoaderRoute: typeof ApiPublicRTokenRouteImport
-      parentRoute: typeof rootRouteImport
+    '/projects/$id/fortnox': {
+      id: '/projects/$id/fortnox'
+      path: '/fortnox'
+      fullPath: '/projects/$id/fortnox'
+      preLoaderRoute: typeof ProjectsIdFortnoxRouteImport
+      parentRoute: typeof ProjectsIdRoute
     }
-    '/api/public/payments/webhook': {
-      id: '/api/public/payments/webhook'
-      path: '/api/public/payments/webhook'
-      fullPath: '/api/public/payments/webhook'
-      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
-      parentRoute: typeof rootRouteImport
+    '/projects/$id/history': {
+      id: '/projects/$id/history'
+      path: '/history'
+      fullPath: '/projects/$id/history'
+      preLoaderRoute: typeof ProjectsIdHistoryRouteImport
+      parentRoute: typeof ProjectsIdRoute
     }
-    '/api/public/hooks/send-renewal-reminders': {
-      id: '/api/public/hooks/send-renewal-reminders'
-      path: '/api/public/hooks/send-renewal-reminders'
-      fullPath: '/api/public/hooks/send-renewal-reminders'
-      preLoaderRoute: typeof ApiPublicHooksSendRenewalRemindersRouteImport
-      parentRoute: typeof rootRouteImport
+    '/projects/$id/inspection': {
+      id: '/projects/$id/inspection'
+      path: '/inspection'
+      fullPath: '/projects/$id/inspection'
+      preLoaderRoute: typeof ProjectsIdInspectionRouteImport
+      parentRoute: typeof ProjectsIdRoute
     }
-    '/api/public/hooks/send-project-activation-reminders': {
-      id: '/api/public/hooks/send-project-activation-reminders'
-      path: '/api/public/hooks/send-project-activation-reminders'
-      fullPath: '/api/public/hooks/send-project-activation-reminders'
-      preLoaderRoute: typeof ApiPublicHooksSendProjectActivationRemindersRouteImport
-      parentRoute: typeof rootRouteImport
+    '/projects/$id/live': {
+      id: '/projects/$id/live'
+      path: '/live'
+      fullPath: '/projects/$id/live'
+      preLoaderRoute: typeof ProjectsIdLiveRouteImport
+      parentRoute: typeof ProjectsIdRoute
     }
-    '/api/public/hooks/send-activation-reminders': {
-      id: '/api/public/hooks/send-activation-reminders'
-      path: '/api/public/hooks/send-activation-reminders'
-      fullPath: '/api/public/hooks/send-activation-reminders'
-      preLoaderRoute: typeof ApiPublicHooksSendActivationRemindersRouteImport
-      parentRoute: typeof rootRouteImport
+    '/projects/$id/print': {
+      id: '/projects/$id/print'
+      path: '/print'
+      fullPath: '/projects/$id/print'
+      preLoaderRoute: typeof ProjectsIdPrintRouteImport
+      parentRoute: typeof ProjectsIdRoute
     }
-    '/api/public/hooks/indexnow': {
-      id: '/api/public/hooks/indexnow'
-      path: '/api/public/hooks/indexnow'
-      fullPath: '/api/public/hooks/indexnow'
-      preLoaderRoute: typeof ApiPublicHooksIndexnowRouteImport
-      parentRoute: typeof rootRouteImport
+    '/projects/$id/team': {
+      id: '/projects/$id/team'
+      path: '/team'
+      fullPath: '/projects/$id/team'
+      preLoaderRoute: typeof ProjectsIdTeamRouteImport
+      parentRoute: typeof ProjectsIdRoute
     }
-    '/api/public/hooks/expire-projects': {
-      id: '/api/public/hooks/expire-projects'
-      path: '/api/public/hooks/expire-projects'
-      fullPath: '/api/public/hooks/expire-projects'
-      preLoaderRoute: typeof ApiPublicHooksExpireProjectsRouteImport
+    '/api/public/fortnox/callback': {
+      id: '/api/public/fortnox/callback'
+      path: '/api/public/fortnox/callback'
+      fullPath: '/api/public/fortnox/callback'
+      preLoaderRoute: typeof ApiPublicFortnoxCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/auto-checkout': {
@@ -1331,11 +1254,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksAutoCheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/fortnox/callback': {
-      id: '/api/public/fortnox/callback'
-      path: '/api/public/fortnox/callback'
-      fullPath: '/api/public/fortnox/callback'
-      preLoaderRoute: typeof ApiPublicFortnoxCallbackRouteImport
+    '/api/public/hooks/expire-projects': {
+      id: '/api/public/hooks/expire-projects'
+      path: '/api/public/hooks/expire-projects'
+      fullPath: '/api/public/hooks/expire-projects'
+      preLoaderRoute: typeof ApiPublicHooksExpireProjectsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/indexnow': {
+      id: '/api/public/hooks/indexnow'
+      path: '/api/public/hooks/indexnow'
+      fullPath: '/api/public/hooks/indexnow'
+      preLoaderRoute: typeof ApiPublicHooksIndexnowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/send-activation-reminders': {
+      id: '/api/public/hooks/send-activation-reminders'
+      path: '/api/public/hooks/send-activation-reminders'
+      fullPath: '/api/public/hooks/send-activation-reminders'
+      preLoaderRoute: typeof ApiPublicHooksSendActivationRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/send-project-activation-reminders': {
+      id: '/api/public/hooks/send-project-activation-reminders'
+      path: '/api/public/hooks/send-project-activation-reminders'
+      fullPath: '/api/public/hooks/send-project-activation-reminders'
+      preLoaderRoute: typeof ApiPublicHooksSendProjectActivationRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/send-renewal-reminders': {
+      id: '/api/public/hooks/send-renewal-reminders'
+      path: '/api/public/hooks/send-renewal-reminders'
+      fullPath: '/api/public/hooks/send-renewal-reminders'
+      preLoaderRoute: typeof ApiPublicHooksSendRenewalRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/payments/webhook': {
+      id: '/api/public/payments/webhook'
+      path: '/api/public/payments/webhook'
+      fullPath: '/api/public/payments/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/r/$token': {
+      id: '/api/public/r/$token'
+      path: '/api/public/r/$token'
+      fullPath: '/api/public/r/$token'
+      preLoaderRoute: typeof ApiPublicRTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/webhook': {
+      id: '/lovable/email/auth/webhook'
+      path: '/lovable/email/auth/webhook'
+      fullPath: '/lovable/email/auth/webhook'
+      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/queue/process': {
+      id: '/lovable/email/queue/process'
+      path: '/lovable/email/queue/process'
+      fullPath: '/lovable/email/queue/process'
+      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/transactional/send': {
+      id: '/lovable/email/transactional/send'
+      path: '/lovable/email/transactional/send'
+      fullPath: '/lovable/email/transactional/send'
+      preLoaderRoute: typeof LovableEmailTransactionalSendRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/email/open/$messageId': {
