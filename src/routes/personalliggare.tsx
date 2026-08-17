@@ -19,11 +19,11 @@ export const Route = createFileRoute("/personalliggare")({
         content:
           "Personalliggare online för byggbranschen. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. QR-incheckning i mobilen, uppfyller Skatteverkets krav. 249 kr/mån per projekt.",
       },
-      { property: "og:title", content: "Personalliggare – digital personalliggare för byggbranschen" },
+      { property: "og:title", content: "Personalliggare – elektronisk personalliggare för byggbranschen" },
       {
         property: "og:description",
         content:
-          "Digital personalliggare som uppfyller Skatteverkets krav. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Bara skanna QR-koden.",
+          "Elektronisk personalliggare som uppfyller Skatteverkets krav. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Bara skanna QR-koden.",
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare" },
       { property: "og:type", content: "article" },
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/personalliggare")({
           url: HERO_IMAGE_URL,
           name: "Personalliggare utan krångel – Byggliggaren",
           caption:
-            "Digital personalliggare för byggbranschen – QR-incheckning i mobil och webbläsare, uppfyller Skatteverkets krav.",
+            "Elektronisk personalliggare för byggbranschen – QR-incheckning i mobil och webbläsare, uppfyller Skatteverkets krav.",
           description:
             "Byggarbetare med Byggliggaren-appen: personalliggare med QR-kod för incheckning på byggarbetsplats.",
           creditText: "Byggliggaren",

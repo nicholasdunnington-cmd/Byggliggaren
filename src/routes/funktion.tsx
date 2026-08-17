@@ -30,7 +30,7 @@ export const Route = createFileRoute("/funktion")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "HowTo",
-          name: "Så kommer du igång med Byggliggaren – digital personalliggare på 5 minuter",
+          name: "Så kommer du igång med Byggliggaren – elektronisk personalliggare på 5 minuter",
           description:
             "Skapa en elektronisk personalliggare för din byggarbetsplats och uppfyll Skatteverkets krav i fyra steg.",
           totalTime: "PT5M",

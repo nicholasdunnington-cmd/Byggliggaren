@@ -8,22 +8,22 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 export const Route = createFileRoute("/personalliggare-app")({
   head: () => ({
     meta: [
-      { title: "Personalliggare app & online – digital personalliggare i mobilen | Byggliggaren" },
+      { title: "Personalliggare app & online – elektronisk personalliggare i mobilen | Byggliggaren" },
       {
         name: "description",
         content:
-          "Personalliggare app och online – digital och elektronisk personalliggare direkt i mobilen. QR-incheckning utan nedladdning, fungerar i webbläsare och som app. 249 kr/mån per projekt.",
+          "Personalliggare app och online – elektronisk personalliggare direkt i mobilen. QR-incheckning utan nedladdning, fungerar i webbläsare och som app. 249 kr/mån per projekt.",
       },
       {
         name: "keywords",
         content:
-          "personalliggare app, digital personalliggare app, elektronisk personalliggare app, personalliggare online, digital personalliggare online, elektronisk personalliggare online, personalliggare mobil, digital personalliggare mobil, elektronisk personalliggare mobil, personalliggare i mobilen, personalliggare webb, personalliggare utan app, personalliggare app iPhone, personalliggare app Android, personalliggare företag, digital personalliggare företag, personalliggare hantverkare, personalliggare app QR-kod",
+          "personalliggare app, elektronisk personalliggare app, elektronisk personalliggare app, personalliggare online, elektronisk personalliggare online, elektronisk personalliggare online, personalliggare mobil, elektronisk personalliggare mobil, elektronisk personalliggare mobil, personalliggare i mobilen, personalliggare webb, personalliggare utan app, personalliggare app iPhone, personalliggare app Android, personalliggare företag, elektronisk personalliggare företag, personalliggare hantverkare, personalliggare app QR-kod",
       },
-      { property: "og:title", content: "Personalliggare app & online – digital personalliggare i mobilen" },
+      { property: "og:title", content: "Personalliggare app & online – elektronisk personalliggare i mobilen" },
       {
         property: "og:description",
         content:
-          "Digital och elektronisk personalliggare som fungerar både som app och online i webbläsaren. QR-incheckning i mobilen, ingen installation, 249 kr/mån per projekt.",
+          "Elektronisk personalliggare som fungerar både som app och online i webbläsaren. QR-incheckning i mobilen, ingen installation, 249 kr/mån per projekt.",
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-app" },
       { property: "og:type", content: "article" },
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/personalliggare-app")({
             },
             {
               "@type": "Question",
-              name: "Vad är skillnaden mellan digital och elektronisk personalliggare?",
+              name: "Vad är skillnaden mellan elektronisk personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
                 text: "Ingen — begreppen används synonymt i lagtexten. Skatteverket kräver att personalliggaren förs elektroniskt/digitalt sedan 2016. Både app- och webblösningar räknas som elektronisk personalliggare så länge de uppfyller kraven.",

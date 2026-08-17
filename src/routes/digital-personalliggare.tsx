@@ -8,23 +8,23 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 export const Route = createFileRoute("/digital-personalliggare")({
   head: () => ({
     meta: [
-      { title: "Digital personalliggare – enkel och billig från 249 kr/mån | Byggliggaren" },
+      { title: "Elektronisk personalliggare – enkel och billig från 249 kr/mån | Byggliggaren" },
       {
         name: "description",
         content:
-          "Digital personalliggare för byggbranschen. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. QR-incheckning i mobilen, uppfyller Skatteverkets krav. 249 kr/mån per projekt – säg upp när du vill.",
+          "Elektronisk personalliggare för byggbranschen. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. QR-incheckning i mobilen, uppfyller Skatteverkets krav. 249 kr/mån per projekt – säg upp när du vill.",
       },
       {
         name: "keywords",
         content:
-          "digital personalliggare, digital personalliggare bygg, elektronisk personalliggare, ID06, ID06 personalliggare, närvaroregistrering bygg, byggarbetsplatsregistrering, entreprenad personalliggare, mark och anläggning personalliggare, infrastrukturprojekt personalliggare, digital personalliggare app, digital personalliggare pris, digital personalliggare gratis, bästa digitala personalliggaren, digital personalliggare jämförelse, digital personalliggare för småföretag, digital personalliggare utan app, digital personalliggare QR-kod",
+          "elektronisk personalliggare, elektronisk personalliggare bygg, elektronisk personalliggare, ID06, ID06 personalliggare, närvaroregistrering bygg, byggarbetsplatsregistrering, entreprenad personalliggare, mark och anläggning personalliggare, infrastrukturprojekt personalliggare, elektronisk personalliggare app, elektronisk personalliggare pris, elektronisk personalliggare gratis, bästa elektroniska personalliggaren, elektronisk personalliggare jämförelse, elektronisk personalliggare för småföretag, elektronisk personalliggare utan app, elektronisk personalliggare QR-kod",
 
       },
-      { property: "og:title", content: "Digital personalliggare – 249 kr/mån per projekt" },
+      { property: "og:title", content: "Elektronisk personalliggare – 249 kr/mån per projekt" },
       {
         property: "og:description",
         content:
-          "Digital personalliggare som uppfyller Skatteverkets krav. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. QR-incheckning, igång på fem minuter.",
+          "Elektronisk personalliggare som uppfyller Skatteverkets krav. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. QR-incheckning, igång på fem minuter.",
       },
       { property: "og:url", content: "https://byggliggaren.com/digital-personalliggare" },
       { property: "og:type", content: "article" },
@@ -39,15 +39,15 @@ export const Route = createFileRoute("/digital-personalliggare")({
           mainEntity: [
             {
               "@type": "Question",
-              name: "Vad är en digital personalliggare?",
+              name: "Vad är en elektronisk personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "En digital personalliggare är en elektronisk närvarolista för byggarbetsplatser. Alla som arbetar checkar in och ut digitalt, oftast via QR-kod i mobilen, och uppgifterna sparas så att Skatteverket kan kontrollera dem direkt på plats.",
+                text: "En elektronisk personalliggare är en elektronisk närvarolista för byggarbetsplatser. Alla som arbetar checkar in och ut digitalt, oftast via QR-kod i mobilen, och uppgifterna sparas så att Skatteverket kan kontrollera dem direkt på plats.",
               },
             },
             {
               "@type": "Question",
-              name: "Vad kostar en digital personalliggare?",
+              name: "Vad kostar en elektronisk personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
                 text: "Byggliggaren kostar 249 kr per månad och aktivt byggprojekt. Inga uppstartsavgifter och ingen bindningstid. Obegränsat antal personer och företag ingår.",
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/digital-personalliggare")({
             },
             {
               "@type": "Question",
-              name: "Finns det en gratis digital personalliggare?",
+              name: "Finns det en gratis elektronisk personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
                 text: "Gratisalternativ finns men har oftast begränsningar i antal projekt, personer eller export. Byggliggaren har en fri provperiod och därefter en fast kostnad på 249 kr/mån per projekt utan dolda avgifter.",
@@ -63,7 +63,7 @@ export const Route = createFileRoute("/digital-personalliggare")({
             },
             {
               "@type": "Question",
-              name: "Behöver man installera en app för digital personalliggare?",
+              name: "Behöver man installera en app för elektronisk personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
                 text: "Nej, inte med Byggliggaren. Tjänsten är helt webbaserad. Arbetarna skannar en QR-kod på arbetsplatsen och checkar in direkt i mobilens webbläsare — ingen App Store eller Google Play behövs.",
@@ -71,7 +71,7 @@ export const Route = createFileRoute("/digital-personalliggare")({
             },
             {
               "@type": "Question",
-              name: "Vilken digital personalliggare är bäst för småföretag?",
+              name: "Vilken elektronisk personalliggare är bäst för småföretag?",
               acceptedAnswer: {
                 "@type": "Answer",
                 text: "För småföretag, enmansföretag och underentreprenörer är Byggliggaren ofta det mest prisvärda valet — full Skatteverket-kompatibilitet, QR-incheckning utan app och pris per aktivt projekt i stället för fast årsabonnemang.",
