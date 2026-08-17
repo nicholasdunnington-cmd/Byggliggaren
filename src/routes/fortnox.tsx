@@ -5,7 +5,7 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { Button } from "@/components/ui/button";
 import fortnoxLogo from "@/assets/fortnox-logo.jpg.asset.json";
-import byggliggarenLogo from "@/assets/logo.jpeg";
+import byggliggarenLogo from "@/assets/logo.webp";
 
 export const Route = createFileRoute("/fortnox")({
   head: () => ({

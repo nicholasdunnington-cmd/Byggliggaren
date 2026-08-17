@@ -1,7 +1,7 @@
 import { createFileRoute, Outlet, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import logo from "@/assets/logo.jpeg";
+import logo from "@/assets/logo.webp";
 import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({

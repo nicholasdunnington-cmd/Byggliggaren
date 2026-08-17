@@ -3,7 +3,7 @@ import { LogOut, Shield, Receipt } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { RecommendButton } from "@/components/RecommendButton";
-import logo from "@/assets/logo.jpeg";
+import logo from "@/assets/logo.webp";
 
 function isStandalone() {
   if (typeof window === "undefined") return false;

@@ -75,7 +75,7 @@ export const Route = createFileRoute("/")({
     links: [
       { rel: "canonical", href: "https://byggliggaren.com/" },
       // Förhandsladda hjältebilden (LCP) så första intrycket kommer direkt.
-      { rel: "preload", as: "image", href: heroQrCheckin, fetchpriority: "high" },
+      { rel: "preload", as: "image", href: heroQrCheckin},
       { rel: "preconnect", href: "https://www.googletagmanager.com" },
     ],
 

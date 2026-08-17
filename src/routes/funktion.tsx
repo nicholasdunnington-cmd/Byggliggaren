@@ -4,7 +4,7 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import funktionSteps from "@/assets/funktion-steps.webp";
-import logo from "@/assets/logo.jpeg";
+import logo from "@/assets/logo.webp";
 
 export const Route = createFileRoute("/funktion")({
   head: () => ({
