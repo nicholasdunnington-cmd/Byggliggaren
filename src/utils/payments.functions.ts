@@ -141,6 +141,26 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         }
       }
 
+      // Optional coupon: gives a percentage off the first month only (duration: once),
+      // so month 2 and onwards are charged at the ordinary price. VAT follows the
+      // discounted amount automatically since the price is VAT-inclusive.
+      let discounts: { coupon: string }[] | undefined;
+      let appliedCoupon: { code: string; percent: number } | null = null;
+      if (data.couponCode) {
+        const { resolveCouponPercent, ensureStripeOnceCoupon, normalizeCode } = await import(
+          "@/lib/coupons.server"
+        );
+        const percent = await resolveCouponPercent(data.couponCode);
+        if (!percent) throw new Error("Ogiltig kupongkod");
+        const couponId = await ensureStripeOnceCoupon(stripe, percent);
+        discounts = [{ coupon: couponId }];
+        appliedCoupon = { code: normalizeCode(data.couponCode), percent };
+      }
+      if (appliedCoupon) {
+        (subscriptionData.metadata as Record<string, string>).couponCode = appliedCoupon.code;
+        (subscriptionData.metadata as Record<string, string>).couponPercent = String(appliedCoupon.percent);
+      }
+
       const session = await stripe.checkout.sessions.create({
         line_items: [{ price: stripePrice.id, quantity: 1 }],
         mode: "subscription",
@@ -149,6 +169,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         customer: customerId,
         metadata: { projectId: data.projectId, userId },
         subscription_data: subscriptionData,
+        ...(discounts ? { discounts } : {}),
       });
 
       return { clientSecret: session.client_secret ?? "" } satisfies CheckoutSessionResult;
