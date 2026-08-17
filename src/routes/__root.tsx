@@ -136,7 +136,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           url: "https://byggliggaren.com",
           sameAs: ["https://personalliggare.io", "https://www.personalliggare.io"],
           description:
-            "Elektronisk personalliggare för byggbranschen. Enkel, billig och uppfyller Skatteverkets krav på elektronisk personalliggare.",
+            "Elektronisk personalliggare för byggbranschen. QR-incheckning i mobilen, app och webb ingår, 22 språk. Möter Skatteverkets krav. 249 kr/mån per projekt (exkl. moms).",
         }),
       },
       // Google tag (gtag.js) laddas efter första målningen (se RootComponent)
