@@ -42,7 +42,7 @@ export function CheckinQr({ value, size, withLogo, className, style }: Props) {
               height: logoSize,
               width: logoSize,
               excavate: true,
-　          }
+           }
           : undefined
       }
     />
