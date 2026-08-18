@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle } from "lucide-react";
+import { FAQ_GROUPS, FAQ_ITEMS } from "@/data/landing-faq";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { supabase } from "@/integrations/supabase/client";
 import { MarketingHeader } from "@/components/MarketingHeader";
@@ -244,22 +245,34 @@ function Landing() {
             </div>
 
             <div className="mt-6 md:mt-8 rounded-xl border border-border bg-card p-4 md:p-5">
-              <h2 className="text-sm font-medium text-muted-foreground uppercase tracking-wide">Vanliga frågor</h2>
+              <h2 id="faq" className="text-base md:text-lg font-semibold tracking-tight">FAQ – Vanliga frågor</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Svar på det viktigaste om elektronisk personalliggare, personalliggare för bygg och vad det kostar.
+                Svar på de vanligaste frågorna om personalliggare, elektronisk personalliggare och
+                Skatteverkets krav på byggarbetsplatser.
               </p>
-              <Accordion type="single" collapsible className="mt-3">
-                {FAQ_ITEMS.map((item, i) => (
-                  <AccordionItem key={item.q} value={`faq-${i}`} className="border-border">
-                    <AccordionTrigger className="text-left text-sm font-medium py-3 hover:no-underline">
-                      {item.q}
-                    </AccordionTrigger>
-                    <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
-                      {item.a}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
+              {FAQ_GROUPS.map((group) => (
+                <section key={group.title} className="mt-5">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    {group.title}
+                  </h3>
+                  <Accordion type="single" collapsible className="mt-2">
+                    {group.items.map((item) => (
+                      <AccordionItem
+                        key={item.q}
+                        value={item.q}
+                        className="border-border"
+                      >
+                        <AccordionTrigger className="text-left text-sm font-medium py-3 hover:no-underline">
+                          {item.q}
+                        </AccordionTrigger>
+                        <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
+                          {item.a}
+                        </AccordionContent>
+                      </AccordionItem>
+                    ))}
+                  </Accordion>
+                </section>
+              ))}
             </div>
           </div>
 
@@ -290,48 +303,7 @@ function Landing() {
   );
 }
 
-const FAQ_ITEMS: { q: string; a: string }[] = [
-  {
-    q: "Vad är en elektronisk personalliggare?",
-    a: "En elektronisk personalliggare är en digital närvarolista för byggarbetsplatsen. Alla som arbetar på plats checkar in och ut digitalt, och uppgifterna sparas så att Skatteverket kan kontrollera vilka som varit på arbetsplatsen och när.",
-  },
-  {
-    q: "När är personalliggare för bygg ett krav?",
-    a: "Personalliggare krävs på byggarbetsplatser där den totala byggkostnaden överstiger fyra prisbasbelopp. Byggherren ansvarar för att liggaren finns och hålls tillgänglig, medan varje företag på plats ansvarar för att deras egen personal registreras.",
-  },
-  {
-    q: "Vad händer om personalliggaren saknas vid kontroll?",
-    a: "Skatteverket kan besöka byggarbetsplatsen utan förvarning. Saknas personalliggaren, eller är den inte uppdaterad, kan kontrollavgift tas ut – både för avsaknad av liggare och per person som inte är registrerad.",
-  },
-  {
-    q: "Vad kostar en elektronisk personalliggare hos Byggliggaren?",
-    a: "249 kr per månad och aktivt projekt, exklusive moms. Obegränsat antal personer och företag ingår, liksom både webb och app. Ingen bindningstid – du betalar bara för de projekt som är aktiva.",
-  },
-  {
-    q: "Vad är skillnaden mellan elektronisk personalliggare, digital liggare och e-liggare?",
-    a: "Ingen — det är tre vanliga namn på samma typ av digital närvaroregistrering. Byggliggaren är en elektronisk personalliggare (eller digital liggare) för bygg, där arbetarna checkar in och ut digitalt via QR-kod.",
-  },
-  {
-    q: "Hur checkar arbetarna in och ut?",
-    a: "Arbetaren skannar QR-koden på arbetsplatsen med mobilkameran och checkar in med ett tryck. Utcheckning fungerar likadant. Ingen inloggning eller app-installation krävs för arbetaren.",
-  },
-  {
-    q: "Behöver jag installera en app eller köpa hårdvara?",
-    a: "Nej. Byggliggaren fungerar direkt i webbläsaren och kan installeras som app om du vill – appen ingår i priset. Du behöver ingen terminal, inga kort och ingen annan hårdvara. Skriv ut QR-koden och kom igång.",
-  },
-  {
-    q: "Stödjer personalliggaren flera språk?",
-    a: "Ja, in- och utcheckning finns på 22 språk, bland annat polska, litauiska, tyska, engelska och ukrainska. Arbetaren väljer själv språk innan incheckning.",
-  },
-  {
-    q: "Hur länge ska uppgifterna sparas?",
-    a: "Uppgifterna i personalliggaren ska hållas tillgängliga för Skatteverket under pågående byggverksamhet och två år efter att byggverksamheten avslutats. I Byggliggaren sparas historiken digitalt och kan exporteras till CSV eller PDF vid kontroll.",
-  },
-  {
-    q: "Hur snabbt kan jag komma igång?",
-    a: "På några minuter. Du skapar projektet, lägger till företag och personer, aktiverar projektet och skriver ut QR-koden i A4-format till arbetsplatsen.",
-  },
-];
+
 
 function HeroRotator() {
   const [index, setIndex] = useState(0);
