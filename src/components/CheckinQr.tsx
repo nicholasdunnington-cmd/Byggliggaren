@@ -1,0 +1,50 @@
+import { QRCodeSVG } from "qrcode.react";
+import logo from "@/assets/logo.jpeg";
+
+// Projekt som skapas från och med detta datum får Byggliggarens logga
+// centrerad i QR-koden. Äldre projekt behåller sin ursprungliga QR-kod
+// oförändrad, så redan utskrivna skyltar ser exakt likadana ut.
+export const QR_LOGO_SINCE = "2026-08-18T00:00:00.000Z";
+
+export function projectHasLogoQr(createdAt?: string | null) {
+  if (!createdAt) return false;
+  const created = new Date(createdAt);
+  if (Number.isNaN(created.getTime())) return false;
+  return created.getTime() >= new Date(QR_LOGO_SINCE).getTime();
+}
+
+type Props = {
+  value: string;
+  /** Renderad pixelstorlek på QR-koden. */
+  size: number;
+  withLogo: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+};
+
+export function CheckinQr({ value, size, withLogo, className, style }: Props) {
+  // Med logga i mitten används högsta felkorrigeringsnivån (H) så att koden
+  // fortfarande läses av utan problem trots att en del moduler döljs.
+  const logoSize = Math.round(size * 0.2);
+
+  return (
+    <QRCodeSVG
+      value={value}
+      size={size}
+      level={withLogo ? "H" : "M"}
+      className={className}
+      style={style}
+      marginSize={withLogo ? 1 : 0}
+      imageSettings={
+        withLogo
+          ? {
+              src: logo,
+              height: logoSize,
+              width: logoSize,
+              excavate: true,
+           }
+          : undefined
+      }
+    />
+  );
+}

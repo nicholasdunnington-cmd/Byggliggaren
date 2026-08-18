@@ -2,7 +2,7 @@ import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
+import { CheckinQr, projectHasLogoQr } from "@/components/CheckinQr";
 import { fetchProject } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -195,7 +195,7 @@ function Dashboard() {
         <div className="border border-border rounded-md bg-card p-6 flex flex-col items-center">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4 self-start">QR-kod</h2>
           <div className="bg-white p-4 border border-border rounded-sm">
-            <QRCodeSVG value={checkinUrl} size={220} level="M" />
+            <CheckinQr value={checkinUrl} size={220} withLogo={projectHasLogoQr(project.created_at)} />
           </div>
           <a href={checkinUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline mt-3 break-all text-center">{checkinUrl}</a>
           <Link to="/projects/$id/print" params={{ id }} className="mt-4 w-full">

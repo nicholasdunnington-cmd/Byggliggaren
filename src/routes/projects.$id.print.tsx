@@ -1,6 +1,6 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { QRCodeSVG } from "qrcode.react";
+import { CheckinQr, projectHasLogoQr } from "@/components/CheckinQr";
 import { fetchProject } from "@/lib/queries";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -77,7 +77,13 @@ function Print() {
             Elektronisk personalliggare
           </div>
           <div style={{ padding: "3mm", border: "1px solid #000", background: "#fff" }}>
-            <QRCodeSVG value={url} size={400} level="M" className="print-qr" style={{ width: "100mm", height: "100mm" }} />
+            <CheckinQr
+              value={url}
+              size={400}
+              withLogo={projectHasLogoQr(project.created_at)}
+              className="print-qr"
+              style={{ width: "100mm", height: "100mm" }}
+            />
           </div>
           <p style={{ fontSize: "7mm" }} className="font-bold mt-[3mm]">
             Skanna för in-/utcheckning
