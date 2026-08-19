@@ -128,7 +128,7 @@ function AutoLogout() {
 
 
   return (
-    <div className="max-w-2xl">
+    <div className="max-w-2xl space-y-6">
       <div className="border border-border rounded-md bg-card p-6">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-1 flex items-center gap-2">
           <Clock className="h-4 w-4" /> Automatisk utcheckning
