@@ -126,6 +126,17 @@ function Checkin() {
     refetchInterval: 30000,
   });
 
+  // Recensionsförfrågan för arbetare: 15 incheckningar eller 25 dagar.
+  const callReview = useServerFn(getWorkerReviewEligibility);
+  const { data: reviewCheck } = useQuery({
+    queryKey: ["checkin-review-eligibility", employeeId],
+    queryFn: () => callReview({ data: { token, employeeId } }),
+    enabled: !!employeeId && !!project,
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  });
+
+
   // Remember last user on this device, per project
   useEffect(() => {
     if (!project) return;
