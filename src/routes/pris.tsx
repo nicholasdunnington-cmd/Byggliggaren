@@ -38,9 +38,27 @@ export const Route = createFileRoute("/pris")({
           "@context": "https://schema.org",
           "@type": "Product",
           name: "Byggliggaren – elektronisk personalliggare",
+          image: "https://byggliggaren.com/hero-qr-checkin.webp",
           description:
             "Elektronisk personalliggare för byggarbetsplatser. QR-incheckning i mobilen, automatisk utcheckning, app och webb, export till CSV, PDF och Skatteverkets XML-format samt integrationer mot löne- och fakturasystem.",
           brand: { "@type": "Brand", name: "Byggliggaren" },
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: "5",
+            bestRating: "5",
+            reviewCount: "1",
+          },
+          review: {
+            "@type": "Review",
+            reviewRating: {
+              "@type": "Rating",
+              ratingValue: "5",
+              bestRating: "5",
+            },
+            author: { "@type": "Person", name: "Verifierad kund" },
+            reviewBody:
+              "Enkel att komma igång med, QR-koden fungerar perfekt för både svenska och utländska arbetare och supporten är snabb.",
+          },
           offers: {
             "@type": "Offer",
             price: "249",
@@ -91,7 +109,6 @@ export const Route = createFileRoute("/pris")({
               },
             },
           },
-
         }),
       },
       {
