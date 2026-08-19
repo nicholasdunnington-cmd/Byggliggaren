@@ -17,6 +17,7 @@ import { createBillingPortalSession } from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { updateProjectLocationSettings } from "@/lib/project-location.functions";
 import type { ProjectWithLocation } from "@/lib/location.types";
+import { PresenceBoard } from "@/components/PresenceBoard";
 
 export const Route = createFileRoute("/projects/$id/")({
   component: Dashboard,
@@ -109,6 +110,14 @@ function Dashboard() {
 
   return (
     <div className="space-y-6">
+      <div className="border border-border rounded-md bg-card p-4 sm:p-6">
+        <div className="flex items-center justify-between gap-3 mb-4">
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Status på arbetsplatsen</h2>
+          <span className="text-xs text-muted-foreground">svensk tid</span>
+        </div>
+        <PresenceBoard projectId={id} />
+      </div>
+
       <div className="grid md:grid-cols-2 gap-6">
         <div className="border border-border rounded-md bg-card p-6">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">Projektinformation</h2>
