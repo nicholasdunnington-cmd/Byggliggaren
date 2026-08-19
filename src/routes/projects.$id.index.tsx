@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CheckinQr, projectHasLogoQr } from "@/components/CheckinQr";
 import { fetchProject } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,13 +9,11 @@ import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Pencil, Printer, CalendarDays, Loader2, MapPin } from "lucide-react";
+import { Pencil, Printer, CalendarDays, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { createBillingPortalSession } from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
-import { updateProjectLocationSettings } from "@/lib/project-location.functions";
 import type { ProjectWithLocation } from "@/lib/location.types";
 import { PresenceBoard } from "@/components/PresenceBoard";
 
