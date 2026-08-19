@@ -77,12 +77,23 @@ export function ProjectCounter({
     <div
       ref={ref}
       className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground"
-      aria-live="polite"
+      data-active-projects={resolvedTarget}
+      itemScope
+      itemType="https://schema.org/QuantitativeValue"
     >
-      <span className="inline-flex items-center justify-center rounded-full bg-primary/10 text-primary px-2.5 py-0.5 tabular-nums">
-        {count}
+      {/* Maskinläsbart värde för sökmotorer/AI-crawlers (finns i HTML redan vid SSR) */}
+      <meta itemProp="value" content={String(resolvedTarget)} />
+      <meta itemProp="unitText" content="aktiva projekt" />
+      <span className="sr-only">
+        {resolvedTarget} {label}
       </span>
-      <span>{label}</span>
+      <span aria-hidden="true" className="inline-flex items-center gap-2">
+        <span className="inline-flex items-center justify-center rounded-full bg-primary/10 text-primary px-2.5 py-0.5 tabular-nums">
+          {count}
+        </span>
+        <span>{label}</span>
+      </span>
     </div>
   );
 }
+
