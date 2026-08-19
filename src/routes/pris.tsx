@@ -26,14 +26,20 @@ export const Route = createFileRoute("/pris")({
       },
       { property: "og:url", content: "https://byggliggaren.com/pris" },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: `${SITE_ORIGIN}${heroQrCheckin}` },
+      { property: "og:image:alt", content: "Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Pris och paketering – Byggliggaren" },
       {
         name: "twitter:description",
         content: "249 kr/mån exkl. moms per aktivt projekt. Allt ingår, ingen bindningstid.",
       },
+      { name: "twitter:image", content: `${SITE_ORIGIN}${heroQrCheckin}` },
     ],
-    links: [{ rel: "canonical", href: "https://byggliggaren.com/pris" }],
+    links: [
+      { rel: "canonical", href: "https://byggliggaren.com/pris" },
+      { rel: "preload", as: "image", href: heroQrCheckin },
+    ],
     scripts: [
       {
         type: "application/ld+json",
@@ -41,7 +47,7 @@ export const Route = createFileRoute("/pris")({
           "@context": "https://schema.org",
           "@type": "Product",
           name: "Byggliggaren – elektronisk personalliggare",
-          image: "https://byggliggaren.com/hero-qr-checkin.webp",
+          image: `${SITE_ORIGIN}${heroQrCheckin}`,
           description:
             "Elektronisk personalliggare för byggarbetsplatser. QR-incheckning i mobilen, automatisk utcheckning, app och webb, export till CSV, PDF och Skatteverkets XML-format samt integrationer mot löne- och fakturasystem.",
           brand: { "@type": "Brand", name: "Byggliggaren" },
