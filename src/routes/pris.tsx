@@ -64,10 +64,12 @@ export const Route = createFileRoute("/pris")({
               ratingValue: "5",
               bestRating: "5",
             },
-            author: { "@type": "Person", name: "Verifierad kund" },
+            author: { "@type": "Person", name: "Marcus Ahlin" },
+            publisher: { "@type": "Organization", name: "Google" },
             reviewBody:
-              "Enkel att komma igång med, QR-koden fungerar perfekt för både svenska och utländska arbetare och supporten är snabb.",
+              "Smidigt! Tar bort admin, också bra med flera språk",
           },
+
           offers: {
             "@type": "Offer",
             price: "249",
@@ -252,6 +254,31 @@ function PrisPage() {
               </p>
             </div>
           </section>
+
+          {/* Google review */}
+          <section className="mt-8 max-w-2xl">
+            <div className="rounded-2xl border bg-card p-5">
+              <div className="flex items-center gap-2">
+                <span className="text-accent text-lg leading-none" aria-hidden="true">★★★★★</span>
+                <span className="text-sm font-semibold">5,0 av 5</span>
+                <span className="text-sm text-muted-foreground">· 1 recension på Google</span>
+              </div>
+              <blockquote className="mt-3 text-base">
+                &rdquo;Smidigt! Tar bort admin, också bra med flera språk&rdquo;
+              </blockquote>
+              <div className="mt-2 text-sm text-muted-foreground">Marcus Ahlin, Google-recension</div>
+              <a
+                href="https://www.google.se/search?ibp=gwp;0,7&q=Byggliggaren.com&ludocid=8022238724288866023&lsig=AB86z5W-7vC8gdJryPEYSfPf13_i#lkt=LocalPoiReviews"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-block text-sm font-medium text-primary underline"
+              >
+                Läs och skriv recensioner på Google
+              </a>
+            </div>
+          </section>
+
+
 
           {/* What's included */}
           <h2 className="text-2xl font-semibold mt-14">Det här ingår i priset</h2>
