@@ -39,6 +39,36 @@ function AutoLogout() {
     DAYS.map((_, i) => ({ weekday: i, enabled: false, time_local: "18:00" })),
   );
   const [saving, setSaving] = useState(false);
+  const qc = useQueryClient();
+  const updateLocation = useServerFn(updateProjectLocationSettings);
+  const { data: rawProject } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
+  const project = rawProject as unknown as ProjectWithLocation | undefined;
+  const [captureLocation, setCaptureLocation] = useState(false);
+  const [radiusMeters, setRadiusMeters] = useState(200);
+  const [locationSaving, setLocationSaving] = useState(false);
+
+  useEffect(() => {
+    if (!project) return;
+    setCaptureLocation(project.capture_location ?? false);
+    setRadiusMeters(project.location_radius_meters ?? 200);
+  }, [project?.capture_location, project?.location_radius_meters]);
+
+  async function saveLocationSettings(nextCapture: boolean, nextRadius: number) {
+    if (!project) return;
+    setLocationSaving(true);
+    try {
+      const res = await updateLocation({
+        data: { projectId: id, captureLocation: nextCapture, radiusMeters: nextRadius },
+      });
+      toast.success(res.geocoded ? "Platskontroll aktiverad och adressen geokodad" : "Inställningar sparade");
+      await qc.invalidateQueries({ queryKey: ["project", id] });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte spara platsinställningar");
+    } finally {
+      setLocationSaving(false);
+    }
+  }
+
 
   const { data, isLoading } = useQuery({
     queryKey: ["project_auto_checkout", id],
