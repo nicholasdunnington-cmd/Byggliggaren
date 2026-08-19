@@ -107,6 +107,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+      <ReviewPrompt
+        eligible={reviewEligible}
+        storageKey={`review-prompt:owner:${userId ?? "anon"}`}
+        title="Nöjd med Byggliggaren?"
+        body="Ge oss gärna en recension på Google – det tar 30 sekunder och hjälper oss mycket."
+      />
+
     </div>
   );
 }
