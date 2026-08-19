@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle } from "lucide-react";
-import { FAQ_GROUPS, FAQ_ITEMS } from "@/data/landing-faq";
+import { FAQ_ITEMS } from "@/data/landing-faq";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { supabase } from "@/integrations/supabase/client";
 import { MarketingHeader } from "@/components/MarketingHeader";
@@ -250,29 +250,22 @@ function Landing() {
                 Svar på de vanligaste frågorna om personalliggare, elektronisk personalliggare och
                 Skatteverkets krav på byggarbetsplatser.
               </p>
-              {FAQ_GROUPS.map((group) => (
-                <section key={group.title} className="mt-5">
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    {group.title}
-                  </h3>
-                  <Accordion type="single" collapsible className="mt-2">
-                    {group.items.map((item) => (
-                      <AccordionItem
-                        key={item.q}
-                        value={item.q}
-                        className="border-border"
-                      >
-                        <AccordionTrigger className="text-left text-sm font-medium py-3 hover:no-underline">
-                          {item.q}
-                        </AccordionTrigger>
-                        <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
-                          {item.a}
-                        </AccordionContent>
-                      </AccordionItem>
-                    ))}
-                  </Accordion>
-                </section>
-              ))}
+              <Accordion type="single" collapsible className="mt-4">
+                {FAQ_ITEMS.map((item) => (
+                  <AccordionItem
+                    key={item.q}
+                    value={item.q}
+                    className="border-border"
+                  >
+                    <AccordionTrigger className="text-left text-sm font-medium py-3 hover:no-underline">
+                      {item.q}
+                    </AccordionTrigger>
+                    <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
+                      {item.a}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
             </div>
           </div>
 
