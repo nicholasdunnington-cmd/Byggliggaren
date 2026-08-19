@@ -50,6 +50,9 @@ function Access() {
     },
   });
 
+  const admins = (members ?? []).filter((m) => m.role !== "viewer");
+  const viewers = (members ?? []).filter((m) => m.role === "viewer");
+
   async function inviteWithRole(rawEmail: string, role: "admin" | "viewer", setBusy: (v: boolean) => void) {
     const value = rawEmail.trim().toLowerCase();
     if (!value || !value.includes("@")) {
