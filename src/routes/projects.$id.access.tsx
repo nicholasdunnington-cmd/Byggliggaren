@@ -27,6 +27,8 @@ function Access() {
   const { id } = useParams({ from: "/projects/$id/access" });
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [viewerEmail, setViewerEmail] = useState("");
+  const [viewerSubmitting, setViewerSubmitting] = useState(false);
 
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   const { data: me } = useQuery({
