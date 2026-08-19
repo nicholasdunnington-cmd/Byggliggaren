@@ -29,17 +29,6 @@ function Dashboard() {
   const [open, setOpen] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const openPortal = useServerFn(createBillingPortalSession);
-  const updateLocation = useServerFn(updateProjectLocationSettings);
-
-  const [captureLocation, setCaptureLocation] = useState(false);
-  const [radiusMeters, setRadiusMeters] = useState(200);
-  const [locationSaving, setLocationSaving] = useState(false);
-
-  useEffect(() => {
-    if (!project) return;
-    setCaptureLocation(project.capture_location ?? false);
-    setRadiusMeters(project.location_radius_meters ?? 200);
-  }, [project?.capture_location, project?.location_radius_meters]);
 
   async function handleExtend() {
     if (portalLoading) return;
