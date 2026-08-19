@@ -5,6 +5,9 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
+
+const SITE_ORIGIN = "https://byggliggaren.com";
 
 export const Route = createFileRoute("/pris")({
   head: () => ({
