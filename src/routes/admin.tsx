@@ -85,6 +85,12 @@ function AdminLayout() {
       <main className="mx-auto max-w-6xl px-4 py-6">
         <Outlet />
       </main>
+      <ReviewPrompt
+        eligible={reviewEligible}
+        storageKey={`review-prompt:owner:${userId ?? "anon"}`}
+        title="Nöjd med Byggliggaren?"
+        body="Ge oss gärna en recension på Google – det tar 30 sekunder och hjälper oss mycket."
+      />
     </div>
   );
 }
