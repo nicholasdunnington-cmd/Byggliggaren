@@ -49,7 +49,7 @@ export async function fetchEmployees(projectId: string) {
 export async function fetchCheckIns(projectId: string) {
   const { data, error } = await supabase
     .from("check_ins")
-    .select("*, employees(name, role, companies(name))")
+    .select("*, employees(name, role, phone, companies(name))")
     .eq("project_id", projectId)
     .order("ts", { ascending: false })
     .limit(1000);
