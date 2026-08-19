@@ -131,56 +131,126 @@ function Access() {
 
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Laddar…</p>
-        ) : !members || members.length === 0 ? (
-          <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">
-            Inga co-administratörer än.
-          </p>
         ) : (
-          <div className="border border-border rounded-md bg-card overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-2.5">E-post</th>
-                  <th className="px-4 py-2.5">Status</th>
-                  {isOwner && <th className="px-4 py-2.5 text-right">Åtgärd</th>}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {members.map((m) => (
-                  <tr key={m.id}>
-                    <td className="px-4 py-3 font-medium flex items-center gap-2">
-                      <Mail className="h-3.5 w-3.5 text-muted-foreground" />
-                      {m.invited_email}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {m.accepted_at ? (
-                        <span className="inline-flex items-center gap-1.5 text-foreground">
-                          <Check className="h-3.5 w-3.5 text-green-600" /> Aktiv
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5" /> Väntar på inloggning
-                        </span>
-                      )}
-                    </td>
-                    {isOwner && (
-                      <td className="px-4 py-3 text-right">
-                        <Button variant="ghost" size="sm" onClick={() => remove(m.id)} aria-label="Ta bort">
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <MemberTable
+            rows={admins}
+            isOwner={isOwner}
+            onRemove={remove}
+            emptyText="Inga co-administratörer än."
+          />
         )}
 
         <p className="text-xs text-muted-foreground mt-4">
           Inbjudningar aktiveras automatiskt när den inbjudna personen loggar in med samma e-postadress. De behöver ett konto på Byggliggaren.
         </p>
       </section>
+
+      <section>
+        <h2 className="text-base font-semibold flex items-center gap-2 mb-1">
+          <Eye className="h-4 w-4 text-muted-foreground" />
+          Visningsbehörighet (byggherre m.fl.)
+        </h2>
+        <p className="text-sm text-muted-foreground mb-4">
+          Bjud in t.ex. byggherre, beställare eller revisor med enbart läsbehörighet. De kan se projektet, företag, personer och in-/utcheckningar – men kan inte ändra, lägga till eller ta bort något.
+        </p>
+
+        {isOwner ? (
+          <form onSubmit={inviteViewer} className="flex flex-col sm:flex-row gap-2 mb-6">
+            <div className="flex-1 space-y-1.5">
+              <Label htmlFor="viewer-email" className="sr-only">E-postadress</Label>
+              <Input
+                id="viewer-email"
+                type="email"
+                placeholder="byggherre@exempel.se"
+                value={viewerEmail}
+                onChange={(e) => setViewerEmail(e.target.value)}
+                required
+              />
+            </div>
+            <CtaPill type="submit" disabled={viewerSubmitting} size="sm" leftIcon={<Eye className="h-3.5 w-3.5" />}>
+              {viewerSubmitting ? "Bjuder in…" : "Bjud in som visning"}
+            </CtaPill>
+          </form>
+        ) : (
+          <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-4 mb-6">
+            Endast projektets ägare kan bjuda in eller ta bort visningsbehörigheter.
+          </p>
+        )}
+
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground">Laddar…</p>
+        ) : (
+          <MemberTable
+            rows={viewers}
+            isOwner={isOwner}
+            onRemove={remove}
+            emptyText="Ingen med enbart visningsbehörighet än."
+          />
+        )}
+      </section>
+    </div>
+  );
+}
+
+function MemberTable({
+  rows,
+  isOwner,
+  onRemove,
+  emptyText,
+}: {
+  rows: Member[];
+  isOwner: boolean;
+  onRemove: (id: string) => void;
+  emptyText: string;
+}) {
+  if (rows.length === 0) {
+    return (
+      <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">
+        {emptyText}
+      </p>
+    );
+  }
+  return (
+    <div className="border border-border rounded-md bg-card overflow-hidden">
+      <table className="w-full text-sm">
+        <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
+          <tr>
+            <th className="px-4 py-2.5">E-post</th>
+            <th className="px-4 py-2.5">Status</th>
+            {isOwner && <th className="px-4 py-2.5 text-right">Åtgärd</th>}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {rows.map((m) => (
+            <tr key={m.id}>
+              <td className="px-4 py-3 font-medium">
+                <span className="flex items-center gap-2">
+                  <Mail className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                  <span className="break-all">{m.invited_email}</span>
+                </span>
+              </td>
+              <td className="px-4 py-3 text-muted-foreground">
+                {m.accepted_at ? (
+                  <span className="inline-flex items-center gap-1.5 text-foreground">
+                    <Check className="h-3.5 w-3.5 text-green-600" /> Aktiv
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5" /> Väntar på inloggning
+                  </span>
+                )}
+              </td>
+              {isOwner && (
+                <td className="px-4 py-3 text-right">
+                  <Button variant="ghost" size="sm" onClick={() => onRemove(m.id)} aria-label="Ta bort">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }
