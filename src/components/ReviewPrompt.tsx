@@ -62,7 +62,7 @@ export function ReviewPrompt({
       aria-label={title}
       className="no-print fixed inset-x-3 bottom-3 z-50 sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-[340px] animate-in fade-in slide-in-from-bottom-4 duration-500"
     >
-      <div className="rounded-xl border border-border bg-card shadow-lg p-4">
+      <div className="relative rounded-xl border border-border bg-card shadow-lg p-4">
         <button
           onClick={() => remember(`later:${Date.now() + SNOOZE_DAYS * 86_400_000}`)}
           aria-label="Stäng"
