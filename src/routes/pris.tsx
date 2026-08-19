@@ -64,10 +64,12 @@ export const Route = createFileRoute("/pris")({
               ratingValue: "5",
               bestRating: "5",
             },
-            author: { "@type": "Person", name: "Verifierad kund" },
+            author: { "@type": "Person", name: "Marcus Ahlin" },
+            publisher: { "@type": "Organization", name: "Google" },
             reviewBody:
-              "Enkel att komma igång med, QR-koden fungerar perfekt för både svenska och utländska arbetare och supporten är snabb.",
+              "Smidigt! Tar bort admin, också bra med flera språk",
           },
+
           offers: {
             "@type": "Offer",
             price: "249",
