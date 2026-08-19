@@ -1,9 +1,13 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { LogOut, Shield, Receipt } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { RecommendButton } from "@/components/RecommendButton";
+import { ReviewPrompt } from "@/components/ReviewPrompt";
+import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
+
 
 function isStandalone() {
   if (typeof window === "undefined") return false;
@@ -18,11 +22,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [email, setEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [canRecommend, setCanRecommend] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [reviewEligible, setReviewEligible] = useState(false);
+  const checkReview = useServerFn(getOwnerReviewEligibility);
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
       setEmail(data.user?.email ?? null);
       if (data.user) {
+        setUserId(data.user.id);
         const [{ data: role }, { data: activeProjects }] = await Promise.all([
           supabase
             .from("user_roles")
@@ -42,6 +50,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       }
     });
   }, []);
+
+  // Recensionsförfrågan: visas diskret när användaren varit inloggad 15 gånger
+  // eller haft kontot i minst 25 dagar.
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    checkReview({})
+      .then((res) => { if (!cancelled) setReviewEligible(!!res?.eligible); })
+      .catch(() => { /* tyst */ });
+    return () => { cancelled = true; };
+  }, [userId, checkReview]);
+
+
 
 
   async function logout() {
@@ -86,6 +107,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+      <ReviewPrompt
+        eligible={reviewEligible}
+        storageKey={`review-prompt:owner:${userId ?? "anon"}`}
+        title="Nöjd med Byggliggaren?"
+        body="Ge oss gärna en recension på Google – det tar 30 sekunder och hjälper oss mycket."
+      />
+
     </div>
   );
 }

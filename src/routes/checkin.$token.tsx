@@ -17,6 +17,9 @@ import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin } from "luc
 import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { RecommendButton } from "@/components/RecommendButton";
+import { ReviewPrompt } from "@/components/ReviewPrompt";
+import { getWorkerReviewEligibility } from "@/lib/review-prompt.functions";
+
 
 import { sendOrQueueCheckin, installOfflineFlusher, getQueueSize } from "@/lib/checkin-offline";
 import logo from "@/assets/logo.webp";
@@ -122,6 +125,17 @@ function Checkin() {
     enabled: !!employeeId && !!project,
     refetchInterval: 30000,
   });
+
+  // Recensionsförfrågan för arbetare: 15 incheckningar eller 25 dagar.
+  const callReview = useServerFn(getWorkerReviewEligibility);
+  const { data: reviewCheck } = useQuery({
+    queryKey: ["checkin-review-eligibility", employeeId],
+    queryFn: () => callReview({ data: { token, employeeId } }),
+    enabled: !!employeeId && !!project,
+    staleTime: 60 * 60 * 1000,
+    retry: false,
+  });
+
 
   // Remember last user on this device, per project
   useEffect(() => {
@@ -476,9 +490,24 @@ function Checkin() {
       <footer className="py-4 text-center text-xs text-muted-foreground">
         <a href="/gdpr" className="hover:text-foreground hover:underline">{t.gdpr}</a>
       </footer>
+
+      <ReviewPrompt
+        eligible={!!reviewCheck?.eligible}
+        storageKey={`review-prompt:worker:${employeeId}`}
+        title={lang === "sv" ? "Nöjd med Byggliggaren?" : "Happy with Byggliggaren?"}
+        body={
+          lang === "sv"
+            ? "Ge oss gärna en recension på Google – det tar 30 sekunder."
+            : "Please leave us a Google review – it only takes 30 seconds."
+        }
+        ctaLabel={lang === "sv" ? "Ge oss en recension" : "Leave a review"}
+        laterLabel={lang === "sv" ? "Senare" : "Later"}
+      />
     </div>
   );
 }
+
+
 
 function StandaloneCloseButton() {
   const [isStandalone, setIsStandalone] = useState(false);
