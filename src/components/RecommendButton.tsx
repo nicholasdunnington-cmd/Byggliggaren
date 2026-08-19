@@ -9,6 +9,7 @@ import { CtaPill } from "@/components/CtaPill";
 import { createRecommendation } from "@/lib/recommendations.functions";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { supabase } from "@/integrations/supabase/client";
+import { REVIEW_URL } from "@/components/ReviewPrompt";
 
 type Props = {
   /** "link" = header text link (default), "ghost" = bordered pill button */
