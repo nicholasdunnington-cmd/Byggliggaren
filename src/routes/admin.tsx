@@ -1,6 +1,9 @@
 import { createFileRoute, Outlet, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { ReviewPrompt } from "@/components/ReviewPrompt";
+import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
 import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send } from "lucide-react";
 
@@ -23,9 +26,23 @@ export const Route = createFileRoute("/admin")({
 function AdminLayout() {
   const navigate = useNavigate();
   const [email, setEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [reviewEligible, setReviewEligible] = useState(false);
+  const checkReview = useServerFn(getOwnerReviewEligibility);
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
+    supabase.auth.getUser().then(({ data }) => {
+      setEmail(data.user?.email ?? null);
+      setUserId(data.user?.id ?? null);
+    });
   }, []);
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    checkReview({})
+      .then((res) => { if (!cancelled) setReviewEligible(!!res?.eligible); })
+      .catch(() => { /* tyst */ });
+    return () => { cancelled = true; };
+  }, [userId, checkReview]);
   async function logout() {
     await supabase.auth.signOut();
     navigate({ to: "/" });
@@ -68,6 +85,12 @@ function AdminLayout() {
       <main className="mx-auto max-w-6xl px-4 py-6">
         <Outlet />
       </main>
+      <ReviewPrompt
+        eligible={reviewEligible}
+        storageKey={`review-prompt:owner:${userId ?? "anon"}`}
+        title="Nöjd med Byggliggaren?"
+        body="Ge oss gärna en recension på Google – det tar 30 sekunder och hjälper oss mycket."
+      />
     </div>
   );
 }
