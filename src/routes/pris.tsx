@@ -55,7 +55,43 @@ export const Route = createFileRoute("/pris")({
               billingIncrement: 1,
               unitText: "aktivt projekt per månad",
             },
+            hasMerchantReturnPolicy: {
+              "@type": "MerchantReturnPolicy",
+              applicableCountry: "SE",
+              returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+              merchantReturnLink: "https://byggliggaren.com/terms",
+              description:
+                "Digital tjänst utan bindningstid. Du kan avaktivera projektet när som helst och betalningen upphör – redan påbörjad månad återbetalas inte.",
+            },
+            shippingDetails: {
+              "@type": "OfferShippingDetails",
+              shippingRate: {
+                "@type": "MonetaryAmount",
+                value: "0",
+                currency: "SEK",
+              },
+              shippingDestination: {
+                "@type": "DefinedRegion",
+                addressCountry: "SE",
+              },
+              deliveryTime: {
+                "@type": "ShippingDeliveryTime",
+                handlingTime: {
+                  "@type": "QuantitativeValue",
+                  minValue: 0,
+                  maxValue: 0,
+                  unitCode: "DAY",
+                },
+                transitTime: {
+                  "@type": "QuantitativeValue",
+                  minValue: 0,
+                  maxValue: 0,
+                  unitCode: "DAY",
+                },
+              },
+            },
           },
+
         }),
       },
       {
