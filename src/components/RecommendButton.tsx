@@ -131,11 +131,23 @@ export function RecommendButton({ variant = "link", label = "Rekommendera", clas
               />
             </div>
           </div>
-          <DialogFooter className="pt-2">
+          <DialogFooter className="pt-2 flex-col items-stretch gap-3">
             <CtaPill size="sm" onClick={handleSend} disabled={!valid || sending}>
               {sending && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
               Skicka rekommendation
             </CtaPill>
+            <a
+              href={REVIEW_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
+            >
+              <GoogleGLogo />
+              Ge oss en recension på Google
+            </a>
+            <p className="text-center text-xs text-muted-foreground">
+              Vi uppskattar det mycket – det hjälper oss att utveckla tjänsten.
+            </p>
           </DialogFooter>
         </DialogContent>
       </Dialog>
