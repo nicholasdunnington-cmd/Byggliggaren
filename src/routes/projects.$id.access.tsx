@@ -85,26 +85,8 @@ function Access() {
     if (ok) setViewerEmail("");
   }
 
-  async function legacyInvite() {
-    const value = email.trim().toLowerCase();
-    const { error } = await supabase.from("project_members").insert({
-      project_id: id,
-      invited_email: value,
-      invited_by: me!.id,
-      role: "admin",
-    });
-    if (error) {
-      if (error.code === "23505") toast.error("Den e-posten är redan inbjuden");
-      else toast.error(error.message);
-      return;
-    }
-    toast.success("Inbjudan skapad. Personen får åtkomst nästa gång de loggar in.");
-    setEmail("");
-    refetch();
-  }
-
   async function remove(memberId: string) {
-    if (!confirm("Ta bort denna co-admin?")) return;
+    if (!confirm("Ta bort denna behörighet?")) return;
     const { error } = await supabase.from("project_members").delete().eq("id", memberId);
     if (error) return toast.error(error.message);
     toast.success("Borttagen");
