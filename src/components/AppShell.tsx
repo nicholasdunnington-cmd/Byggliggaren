@@ -22,11 +22,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [email, setEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [canRecommend, setCanRecommend] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [reviewEligible, setReviewEligible] = useState(false);
+  const checkReview = useServerFn(getOwnerReviewEligibility);
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
       setEmail(data.user?.email ?? null);
       if (data.user) {
+        setUserId(data.user.id);
         const [{ data: role }, { data: activeProjects }] = await Promise.all([
           supabase
             .from("user_roles")
@@ -46,6 +50,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       }
     });
   }, []);
+
+  // Recensionsförfrågan: visas diskret när användaren varit inloggad 15 gånger
+  // eller haft kontot i minst 25 dagar.
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    checkReview({})
+      .then((res) => { if (!cancelled) setReviewEligible(!!res?.eligible); })
+      .catch(() => { /* tyst */ });
+    return () => { cancelled = true; };
+  }, [userId, checkReview]);
+
+
 
 
   async function logout() {
