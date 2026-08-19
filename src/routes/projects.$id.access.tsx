@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ShieldCheck, Trash2, UserPlus, Mail, Check, Clock } from "lucide-react";
+import { ShieldCheck, Trash2, UserPlus, Mail, Check, Clock, Eye } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/projects/$id/access")({
