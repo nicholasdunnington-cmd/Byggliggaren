@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CheckinQr, projectHasLogoQr } from "@/components/CheckinQr";
 import { fetchProject } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,13 +9,11 @@ import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Pencil, Printer, CalendarDays, Loader2, MapPin } from "lucide-react";
+import { Pencil, Printer, CalendarDays, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { createBillingPortalSession } from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
-import { updateProjectLocationSettings } from "@/lib/project-location.functions";
 import type { ProjectWithLocation } from "@/lib/location.types";
 import { PresenceBoard } from "@/components/PresenceBoard";
 
@@ -31,17 +29,6 @@ function Dashboard() {
   const [open, setOpen] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const openPortal = useServerFn(createBillingPortalSession);
-  const updateLocation = useServerFn(updateProjectLocationSettings);
-
-  const [captureLocation, setCaptureLocation] = useState(false);
-  const [radiusMeters, setRadiusMeters] = useState(200);
-  const [locationSaving, setLocationSaving] = useState(false);
-
-  useEffect(() => {
-    if (!project) return;
-    setCaptureLocation(project.capture_location ?? false);
-    setRadiusMeters(project.location_radius_meters ?? 200);
-  }, [project?.capture_location, project?.location_radius_meters]);
 
   async function handleExtend() {
     if (portalLoading) return;
@@ -62,21 +49,6 @@ function Dashboard() {
     }
   }
 
-  async function saveLocationSettings(nextCapture: boolean, nextRadius: number) {
-    if (!project) return;
-    setLocationSaving(true);
-    try {
-      const res = await updateLocation({
-        data: { projectId: id, captureLocation: nextCapture, radiusMeters: nextRadius },
-      });
-      toast.success(res.geocoded ? "Platskontroll aktiverad och adressen geokodad" : "Inställningar sparade");
-      await qc.invalidateQueries({ queryKey: ["project", id] });
-    } catch (e: any) {
-      toast.error(e?.message ?? "Kunde inte spara platsinställningar");
-    } finally {
-      setLocationSaving(false);
-    }
-  }
 
   if (isLoading || !project) return <p className="text-sm text-muted-foreground">Laddar…</p>;
 
@@ -213,58 +185,6 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="border border-border rounded-md bg-card p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <MapPin className="h-5 w-5 text-primary" />
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Platskontroll vid incheckning</h2>
-        </div>
-        <p className="text-sm text-muted-foreground mb-4">
-          När detta är aktiverat sparas arbetarens geografiska position vid varje incheckning.
-          Positionen visas sedan i historiken utan att blockera incheckningen.
-        </p>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-4">
-          <div className="flex items-center gap-3">
-            <Switch
-              id="capture-location"
-              checked={captureLocation}
-              onCheckedChange={(checked) => {
-                setCaptureLocation(checked);
-                void saveLocationSettings(checked, radiusMeters);
-              }}
-              disabled={locationSaving}
-            />
-            <Label htmlFor="capture-location" className="font-medium">
-              {captureLocation ? "Aktiverad" : "Inaktiverad"}
-            </Label>
-          </div>
-          {captureLocation && (
-            <div className="flex items-center gap-2">
-              <Label htmlFor="radius" className="text-sm whitespace-nowrap">Tillåten avvikelse:</Label>
-              <Input
-                id="radius"
-                type="number"
-                min={10}
-                max={10000}
-                value={radiusMeters}
-                onChange={(e) => setRadiusMeters(Number(e.target.value))}
-                onBlur={() => saveLocationSettings(captureLocation, radiusMeters)}
-                className="w-28"
-                disabled={locationSaving}
-              />
-              <span className="text-sm text-muted-foreground">meter</span>
-            </div>
-          )}
-        </div>
-        {captureLocation && (
-          <div className="text-xs text-muted-foreground">
-            {project.address_lat && project.address_lng ? (
-              <span>Projektadressen är geokodad ({project.address_lat.toFixed(5)}, {project.address_lng.toFixed(5)}).</span>
-            ) : (
-              <span>Projektadressen kunde inte geokodas automatiskt – avstånd visas inte förrän den finns.</span>
-            )}
-          </div>
-        )}
-      </div>
     </div>
   );
 }
