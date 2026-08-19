@@ -213,58 +213,6 @@ function Dashboard() {
         </div>
       </div>
 
-      <div className="border border-border rounded-md bg-card p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <MapPin className="h-5 w-5 text-primary" />
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Platskontroll vid incheckning</h2>
-        </div>
-        <p className="text-sm text-muted-foreground mb-4">
-          När detta är aktiverat sparas arbetarens geografiska position vid varje incheckning.
-          Positionen visas sedan i historiken utan att blockera incheckningen.
-        </p>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-4">
-          <div className="flex items-center gap-3">
-            <Switch
-              id="capture-location"
-              checked={captureLocation}
-              onCheckedChange={(checked) => {
-                setCaptureLocation(checked);
-                void saveLocationSettings(checked, radiusMeters);
-              }}
-              disabled={locationSaving}
-            />
-            <Label htmlFor="capture-location" className="font-medium">
-              {captureLocation ? "Aktiverad" : "Inaktiverad"}
-            </Label>
-          </div>
-          {captureLocation && (
-            <div className="flex items-center gap-2">
-              <Label htmlFor="radius" className="text-sm whitespace-nowrap">Tillåten avvikelse:</Label>
-              <Input
-                id="radius"
-                type="number"
-                min={10}
-                max={10000}
-                value={radiusMeters}
-                onChange={(e) => setRadiusMeters(Number(e.target.value))}
-                onBlur={() => saveLocationSettings(captureLocation, radiusMeters)}
-                className="w-28"
-                disabled={locationSaving}
-              />
-              <span className="text-sm text-muted-foreground">meter</span>
-            </div>
-          )}
-        </div>
-        {captureLocation && (
-          <div className="text-xs text-muted-foreground">
-            {project.address_lat && project.address_lng ? (
-              <span>Projektadressen är geokodad ({project.address_lat.toFixed(5)}, {project.address_lng.toFixed(5)}).</span>
-            ) : (
-              <span>Projektadressen kunde inte geokodas automatiskt – avstånd visas inte förrän den finns.</span>
-            )}
-          </div>
-        )}
-      </div>
     </div>
   );
 }
