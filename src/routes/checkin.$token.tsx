@@ -507,7 +507,7 @@ function Checkin() {
   );
 }
 
-}
+
 
 function StandaloneCloseButton() {
   const [isStandalone, setIsStandalone] = useState(false);
