@@ -48,22 +48,51 @@ function Access() {
     },
   });
 
-  async function invite(e: React.FormEvent) {
-    e.preventDefault();
-    const value = email.trim().toLowerCase();
+  async function inviteWithRole(rawEmail: string, role: "admin" | "viewer", setBusy: (v: boolean) => void) {
+    const value = rawEmail.trim().toLowerCase();
     if (!value || !value.includes("@")) {
       toast.error("Ange en giltig e-postadress");
-      return;
+      return false;
     }
-    if (!me) return;
-    setSubmitting(true);
+    if (!me) return false;
+    setBusy(true);
     const { error } = await supabase.from("project_members").insert({
       project_id: id,
       invited_email: value,
       invited_by: me.id,
+      role,
+    });
+    setBusy(false);
+    if (error) {
+      if (error.code === "23505") toast.error("Den e-posten är redan inbjuden");
+      else toast.error(error.message);
+      return false;
+    }
+    toast.success("Inbjudan skapad. Personen får åtkomst nästa gång de loggar in.");
+    refetch();
+    return true;
+  }
+
+  async function invite(e: React.FormEvent) {
+    e.preventDefault();
+    const ok = await inviteWithRole(email, "admin", setSubmitting);
+    if (ok) setEmail("");
+  }
+
+  async function inviteViewer(e: React.FormEvent) {
+    e.preventDefault();
+    const ok = await inviteWithRole(viewerEmail, "viewer", setViewerSubmitting);
+    if (ok) setViewerEmail("");
+  }
+
+  async function legacyInvite() {
+    const value = email.trim().toLowerCase();
+    const { error } = await supabase.from("project_members").insert({
+      project_id: id,
+      invited_email: value,
+      invited_by: me!.id,
       role: "admin",
     });
-    setSubmitting(false);
     if (error) {
       if (error.code === "23505") toast.error("Den e-posten är redan inbjuden");
       else toast.error(error.message);
