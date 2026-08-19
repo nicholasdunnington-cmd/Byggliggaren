@@ -49,21 +49,6 @@ function Dashboard() {
     }
   }
 
-  async function saveLocationSettings(nextCapture: boolean, nextRadius: number) {
-    if (!project) return;
-    setLocationSaving(true);
-    try {
-      const res = await updateLocation({
-        data: { projectId: id, captureLocation: nextCapture, radiusMeters: nextRadius },
-      });
-      toast.success(res.geocoded ? "Platskontroll aktiverad och adressen geokodad" : "Inställningar sparade");
-      await qc.invalidateQueries({ queryKey: ["project", id] });
-    } catch (e: any) {
-      toast.error(e?.message ?? "Kunde inte spara platsinställningar");
-    } finally {
-      setLocationSaving(false);
-    }
-  }
 
   if (isLoading || !project) return <p className="text-sm text-muted-foreground">Laddar…</p>;
 
