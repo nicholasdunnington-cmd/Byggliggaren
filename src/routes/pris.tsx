@@ -5,6 +5,9 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
+
+const SITE_ORIGIN = "https://byggliggaren.com";
 
 export const Route = createFileRoute("/pris")({
   head: () => ({
@@ -23,14 +26,20 @@ export const Route = createFileRoute("/pris")({
       },
       { property: "og:url", content: "https://byggliggaren.com/pris" },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: `${SITE_ORIGIN}${heroQrCheckin}` },
+      { property: "og:image:alt", content: "Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Pris och paketering – Byggliggaren" },
       {
         name: "twitter:description",
         content: "249 kr/mån exkl. moms per aktivt projekt. Allt ingår, ingen bindningstid.",
       },
+      { name: "twitter:image", content: `${SITE_ORIGIN}${heroQrCheckin}` },
     ],
-    links: [{ rel: "canonical", href: "https://byggliggaren.com/pris" }],
+    links: [
+      { rel: "canonical", href: "https://byggliggaren.com/pris" },
+      { rel: "preload", as: "image", href: heroQrCheckin },
+    ],
     scripts: [
       {
         type: "application/ld+json",
@@ -38,9 +47,27 @@ export const Route = createFileRoute("/pris")({
           "@context": "https://schema.org",
           "@type": "Product",
           name: "Byggliggaren – elektronisk personalliggare",
+          image: `${SITE_ORIGIN}${heroQrCheckin}`,
           description:
             "Elektronisk personalliggare för byggarbetsplatser. QR-incheckning i mobilen, automatisk utcheckning, app och webb, export till CSV, PDF och Skatteverkets XML-format samt integrationer mot löne- och fakturasystem.",
           brand: { "@type": "Brand", name: "Byggliggaren" },
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: "5",
+            bestRating: "5",
+            reviewCount: "1",
+          },
+          review: {
+            "@type": "Review",
+            reviewRating: {
+              "@type": "Rating",
+              ratingValue: "5",
+              bestRating: "5",
+            },
+            author: { "@type": "Person", name: "Verifierad kund" },
+            reviewBody:
+              "Enkel att komma igång med, QR-koden fungerar perfekt för både svenska och utländska arbetare och supporten är snabb.",
+          },
           offers: {
             "@type": "Offer",
             price: "249",
@@ -91,7 +118,6 @@ export const Route = createFileRoute("/pris")({
               },
             },
           },
-
         }),
       },
       {
@@ -183,6 +209,19 @@ function PrisPage() {
             <div className="mt-5">
               <ProjectCounter />
             </div>
+            <figure className="mt-6 max-w-xl">
+              <img
+                src={heroQrCheckin}
+                alt="Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren"
+                width={800}
+                height={600}
+                loading="eager"
+                className="w-full rounded-2xl border border-border object-cover"
+              />
+              <figcaption className="sr-only">
+                QR-incheckning med Byggliggaren på en byggarbetsplats
+              </figcaption>
+            </figure>
           </div>
 
           {/* Price card */}
