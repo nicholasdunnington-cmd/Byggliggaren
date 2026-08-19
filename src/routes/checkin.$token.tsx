@@ -490,8 +490,23 @@ function Checkin() {
       <footer className="py-4 text-center text-xs text-muted-foreground">
         <a href="/gdpr" className="hover:text-foreground hover:underline">{t.gdpr}</a>
       </footer>
+
+      <ReviewPrompt
+        eligible={!!reviewCheck?.eligible}
+        storageKey={`review-prompt:worker:${employeeId}`}
+        title={lang === "sv" ? "Nöjd med Byggliggaren?" : "Happy with Byggliggaren?"}
+        body={
+          lang === "sv"
+            ? "Ge oss gärna en recension på Google – det tar 30 sekunder."
+            : "Please leave us a Google review – it only takes 30 seconds."
+        }
+        ctaLabel={lang === "sv" ? "Ge oss en recension" : "Leave a review"}
+        laterLabel={lang === "sv" ? "Senare" : "Later"}
+      />
     </div>
   );
+}
+
 }
 
 function StandaloneCloseButton() {
