@@ -1,12 +1,18 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { CtaPill } from "@/components/CtaPill";
 import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Clock } from "lucide-react";
+import { Clock, MapPin } from "lucide-react";
 import { toast } from "sonner";
+import { fetchProject } from "@/lib/queries";
+import { updateProjectLocationSettings } from "@/lib/project-location.functions";
+import type { ProjectWithLocation } from "@/lib/location.types";
 
 export const Route = createFileRoute("/projects/$id/autologout")({
   component: AutoLogout,
