@@ -26,9 +26,23 @@ export const Route = createFileRoute("/admin")({
 function AdminLayout() {
   const navigate = useNavigate();
   const [email, setEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
+  const [reviewEligible, setReviewEligible] = useState(false);
+  const checkReview = useServerFn(getOwnerReviewEligibility);
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setEmail(data.user?.email ?? null));
+    supabase.auth.getUser().then(({ data }) => {
+      setEmail(data.user?.email ?? null);
+      setUserId(data.user?.id ?? null);
+    });
   }, []);
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    checkReview({})
+      .then((res) => { if (!cancelled) setReviewEligible(!!res?.eligible); })
+      .catch(() => { /* tyst */ });
+    return () => { cancelled = true; };
+  }, [userId, checkReview]);
   async function logout() {
     await supabase.auth.signOut();
     navigate({ to: "/" });
