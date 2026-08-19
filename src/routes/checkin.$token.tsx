@@ -17,6 +17,9 @@ import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin } from "luc
 import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { RecommendButton } from "@/components/RecommendButton";
+import { ReviewPrompt } from "@/components/ReviewPrompt";
+import { getWorkerReviewEligibility } from "@/lib/review-prompt.functions";
+
 
 import { sendOrQueueCheckin, installOfflineFlusher, getQueueSize } from "@/lib/checkin-offline";
 import logo from "@/assets/logo.webp";
