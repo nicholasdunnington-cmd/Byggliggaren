@@ -209,6 +209,19 @@ function PrisPage() {
             <div className="mt-5">
               <ProjectCounter />
             </div>
+            <figure className="mt-6 max-w-xl">
+              <img
+                src={heroQrCheckin}
+                alt="Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren"
+                width={800}
+                height={600}
+                loading="eager"
+                className="w-full rounded-2xl border border-border object-cover"
+              />
+              <figcaption className="sr-only">
+                QR-incheckning med Byggliggaren på en byggarbetsplats
+              </figcaption>
+            </figure>
           </div>
 
           {/* Price card */}
