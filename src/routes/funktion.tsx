@@ -77,10 +77,10 @@ function FunktionPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
       <main className="flex-1 mx-auto max-w-6xl w-full px-4 py-10 md:py-14">
-        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-center">
+        <h1 className="text-2xl md:text-4xl font-semibold tracking-tight text-center">
           Så fungerar Byggliggaren
         </h1>
-        <p className="mt-3 text-muted-foreground text-center max-w-xl mx-auto">
+        <p className="mt-3 text-base md:text-lg leading-relaxed text-muted-foreground text-center max-w-xl mx-auto">
           Fyra enkla steg. Ingen installation, ingen krånglig onboarding — du är igång på fem minuter.
         </p>
 
@@ -107,7 +107,7 @@ function FunktionPage() {
         </div>
 
         <section className="mt-16">
-          <h2 className="text-xl md:text-2xl font-semibold text-center">
+          <h2 className="text-lg md:text-xl font-semibold text-center">
             Så här ser det ut i praktiken
           </h2>
 
@@ -193,7 +193,7 @@ function FunktionPage() {
         </section>
 
         <section className="mt-16">
-          <h2 className="text-xl md:text-2xl font-semibold text-center">
+          <h2 className="text-lg md:text-xl font-semibold text-center">
             Fler funktioner som ingår
           </h2>
           <div className="mt-8 grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">

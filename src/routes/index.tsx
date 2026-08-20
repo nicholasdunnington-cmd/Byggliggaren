@@ -203,12 +203,12 @@ function Landing() {
               för bygg
             </h1>
 
-            <div className="mt-3 md:mt-4 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
-              <p className="flex flex-wrap items-baseline gap-x-1.5">
+            <div className="mt-3 md:mt-4 min-w-0 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
+              <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
                 <span className="text-2xl md:text-3xl font-bold text-brand-accent">249 kr</span>
-                <span className="text-sm md:text-base font-semibold text-foreground">/mån per projekt</span>
+                <span className="text-sm md:text-base font-semibold text-foreground break-words">/mån per projekt</span>
               </p>
-              <p className="mt-1 text-sm md:text-base text-muted-foreground flex flex-wrap items-center gap-x-1.5">
+              <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm md:text-base text-muted-foreground break-words [text-wrap:pretty]">
                 Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
                 <span className="text-muted-foreground/50">·</span> Webb + app ingår
               </p>
