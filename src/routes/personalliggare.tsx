@@ -39,6 +39,17 @@ export const Route = createFileRoute("/personalliggare")({
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Byggliggaren", item: "https://byggliggaren.com/" },
+            { "@type": "ListItem", position: 2, name: "Personalliggare", item: "https://byggliggaren.com/personalliggare" },
+          ],
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
           "@type": "ImageObject",
           contentUrl: HERO_IMAGE_URL,
           url: HERO_IMAGE_URL,
