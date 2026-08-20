@@ -127,27 +127,54 @@ async function handleCheckoutCompleted(session: any) {
     { onConflict: "stripe_invoice_id" }
   );
 
-  // Notify admin that a project was activated and paid.
+  // Notify admin that a project was activated and paid, and send the
+  // account holder a confirmation + receipt email.
   try {
     const { data: profile } = await (sb.from("profiles") as any)
       .select("email, full_name")
       .eq("id", userId)
       .maybeSingle();
-    const amount = Number(session.amount_total ?? 0) / 100;
+    const gross = Number(session.amount_total ?? 0) / 100;
     const currency = String(session.currency ?? "sek").toUpperCase();
+    const fmt = (v: number) =>
+      `${v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+    const net = gross / 1.25;
+    const vat = gross - net;
+    const customerEmail: string | null =
+      profile?.email ?? session.customer_details?.email ?? null;
+
     const { sendAdminNotification } = await import("@/lib/admin-notify.server");
     await sendAdminNotification({
       event: "project_activated",
-      userEmail: profile?.email ?? session.customer_details?.email ?? null,
+      userEmail: customerEmail,
       userName: profile?.full_name ?? null,
       projectName: project?.name ?? null,
       projectAddress: project?.address ?? null,
       projectCity: project?.city ?? null,
-      amountLabel: `${amount.toLocaleString("sv-SE", { minimumFractionDigits: 2 })} ${currency} inkl. moms`,
+      amountLabel: `${fmt(gross)} inkl. moms`,
       idempotencyKey: `admin-activated-${session.id}`,
     });
+
+    if (customerEmail) {
+      const { queueTemplateEmail } = await import("@/lib/queue-email.server");
+      await queueTemplateEmail({
+        templateName: "project-receipt",
+        to: customerEmail,
+        idempotencyKey: `project-receipt-${session.id}`,
+        templateData: {
+          projectName: project?.name ?? null,
+          projectAddress: project?.address ?? null,
+          projectCity: project?.city ?? null,
+          netLabel: fmt(net),
+          vatLabel: fmt(vat),
+          amountLabel: fmt(gross),
+          periodLabel: `${new Date(now * 1000).toLocaleDateString("sv-SE")} – ${new Date(periodEnd * 1000).toLocaleDateString("sv-SE")}`,
+          receiptUrl: "https://byggliggaren.com/kvitton",
+        },
+      });
+    }
   } catch (err) {
-    console.error("Admin activation notification failed", err);
+    console.error("Activation notifications failed", err);
   }
 }
 
