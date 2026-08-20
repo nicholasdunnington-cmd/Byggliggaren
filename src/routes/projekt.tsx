@@ -56,7 +56,8 @@ function ProjectsList() {
     const f = new FormData(e.currentTarget);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return toast.error("Du måste vara inloggad");
-    if (projects && projects.length >= MAX_PROJECTS) {
+    const ownedCount = (projects ?? []).filter((p) => p.owner_id === user.id).length;
+    if (ownedCount >= MAX_PROJECTS) {
       return toast.error(`Du har nått maxgränsen på ${MAX_PROJECTS} projekt. Ta bort ett befintligt projekt för att skapa ett nytt.`);
     }
     const payload = {
