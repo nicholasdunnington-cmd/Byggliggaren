@@ -24,9 +24,18 @@ export function MarketingFooter() {
           Så fungerar det
         </Link>
         <span>·</span>
+        <Link to="/elektronisk-personalliggare" className="hover:text-foreground hover:underline">
+          Elektronisk personalliggare
+        </Link>
+        <span>·</span>
+        <Link to="/digital-personalliggare" className="hover:text-foreground hover:underline">
+          Digital personalliggare
+        </Link>
+        <span>·</span>
         <Link to="/pris" className="hover:text-foreground hover:underline">
           Pris
         </Link>
+
         <span>·</span>
         <Link to="/gdpr" className="hover:text-foreground hover:underline">
           GDPR
