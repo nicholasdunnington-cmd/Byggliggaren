@@ -256,6 +256,16 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
         let html = await render(element)
         const plainText = await render(element, { plainText: true })
 
+        // Rewrite site links through the click tracker so we can see if the
+        // recipient actually visited the site because of the email.
+        html = html.replace(
+          /href="(https:\/\/(?:www\.)?byggliggaren\.com[^"]*)"/g,
+          (match, url: string) => {
+            if (url.includes('/api/public/email/') || url.includes('/unsubscribe')) return match
+            return `href="https://byggliggaren.com/api/public/email/click/${messageId}?u=${encodeURIComponent(url)}"`
+          },
+        )
+
         // Inject a 1x1 open-tracking pixel before </body>
         const trackingPixel = `<img src="https://byggliggaren.com/api/public/email/open/${messageId}.gif" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;" />`
         if (html.includes('</body>')) {

@@ -17,22 +17,65 @@ export const adminListEmailActivity = createServerFn({ method: "GET" })
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // Latest status per message_id (dedupe)
+    // Latest status per message_id (dedupe) + flags aggregated over all rows
     const { data: logs, error } = await supabaseAdmin
       .from("email_send_log")
       .select("id,message_id,template_name,recipient_email,status,error_message,created_at")
       .order("created_at", { ascending: false })
-      .limit(500);
+      .limit(2000);
     if (error) throw new Error(error.message);
 
+    const FAILED = ["failed", "dlq"];
+    const flagsByKey = new Map<
+      string,
+      { opened: boolean; opened_at: string | null; clicked: boolean; clicked_at: string | null; bounced: boolean; bounce_reason: string | null; failed: boolean }
+    >();
+    for (const row of (logs ?? []) as Array<any>) {
+      const key = row.message_id ?? row.id;
+      const f =
+        flagsByKey.get(key) ??
+        {
+          opened: false,
+          opened_at: null,
+          clicked: false,
+          clicked_at: null,
+          bounced: false,
+          bounce_reason: null,
+          failed: false,
+        };
+      if (row.status === "opened") {
+        f.opened = true;
+        if (!f.opened_at || row.created_at < f.opened_at) f.opened_at = row.created_at;
+      }
+      if (row.status === "clicked") {
+        f.clicked = true;
+        if (!f.clicked_at || row.created_at < f.clicked_at) f.clicked_at = row.created_at;
+      }
+      if (row.status === "bounced" || row.status === "complained") {
+        f.bounced = true;
+        f.bounce_reason = f.bounce_reason ?? row.error_message ?? row.status;
+      }
+      if (FAILED.includes(row.status)) f.failed = true;
+      flagsByKey.set(key, f);
+    }
+
+    // Primary row per email = latest delivery status (ignore engagement rows)
     const seen = new Set<string>();
-    const dedup: typeof logs = [] as any;
-    for (const row of logs ?? []) {
-      const key = (row as any).message_id ?? (row as any).id;
+    const dedup: Array<any> = [];
+    const engagement = new Set(["opened", "clicked"]);
+    for (const row of (logs ?? []) as Array<any>) {
+      const key = row.message_id ?? row.id;
+      if (seen.has(key) || engagement.has(row.status)) continue;
+      seen.add(key);
+      dedup.push({ ...row, ...(flagsByKey.get(key) ?? {}) });
+    }
+    for (const row of (logs ?? []) as Array<any>) {
+      const key = row.message_id ?? row.id;
       if (seen.has(key)) continue;
       seen.add(key);
-      dedup.push(row);
+      dedup.push({ ...row, ...(flagsByKey.get(key) ?? {}) });
     }
+    dedup.sort((a, b) => b.created_at.localeCompare(a.created_at));
 
     // Daily totals last 7 days (deduped by message_id)
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
