@@ -227,21 +227,34 @@ function OutreachSender() {
   );
 }
 
-function EmailLogTable({
-  title,
-  rows,
-}: {
-  title: string;
-  rows: Array<{
-    id: string;
-    message_id: string | null;
-    template_name: string | null;
-    recipient_email: string | null;
-    status: string | null;
-    error_message: string | null;
-    created_at: string;
-  }>;
-}) {
+type LogRow = {
+  id: string;
+  message_id: string | null;
+  template_name: string | null;
+  recipient_email: string | null;
+  status: string | null;
+  error_message: string | null;
+  created_at: string;
+  opened?: boolean;
+  opened_at?: string | null;
+  clicked?: boolean;
+  clicked_at?: string | null;
+  bounced?: boolean;
+  bounce_reason?: string | null;
+  failed?: boolean;
+};
+
+function Flag({ on, yes, no, at }: { on: boolean; yes: string; no: string; at?: string | null }) {
+  if (!on) return <span className="text-xs text-muted-foreground">{no}</span>;
+  return (
+    <span className="text-xs font-medium text-green-600">
+      {yes}
+      {at && <span className="block font-normal text-muted-foreground">{formatDateTime(at)}</span>}
+    </span>
+  );
+}
+
+function EmailLogTable({ title, rows }: { title: string; rows: Array<LogRow> }) {
   return (
     <Card>
       <CardHeader>
@@ -255,28 +268,14 @@ function EmailLogTable({
           <p className="text-sm text-muted-foreground">Inga poster.</p>
         ) : (
           (() => {
-            // Deduplicate by message_id, keeping latest status (opened > sent > pending)
-            const statusRank: Record<string, number> = {
-              opened: 5, sent: 4, dlq: 3, failed: 3, bounced: 3, complained: 3,
-              suppressed: 2, pending: 1,
-            };
-            const byMsg = new Map<string, typeof rows[number]>();
-            for (const r of rows) {
-              const key = r.message_id ?? r.id;
-              const prev = byMsg.get(key);
-              if (!prev) { byMsg.set(key, r); continue; }
-              const a = statusRank[r.status ?? ""] ?? 0;
-              const b = statusRank[prev.status ?? ""] ?? 0;
-              if (a > b || (a === b && r.created_at > prev.created_at)) byMsg.set(key, r);
-            }
-            const deduped = Array.from(byMsg.values()).sort((a, b) =>
-              b.created_at.localeCompare(a.created_at),
-            );
-            const openedCount = deduped.filter((r) => r.status === "opened").length;
+            const openedCount = rows.filter((r) => r.opened).length;
+            const clickedCount = rows.filter((r) => r.clicked).length;
+            const bouncedCount = rows.filter((r) => r.bounced).length;
             return (
               <>
-                <div className="text-xs text-muted-foreground mb-2">
-                  {deduped.length} mail · {openedCount} öppnade
+                <div className="mb-2 text-xs text-muted-foreground">
+                  {rows.length} mail · {openedCount} öppnade · {clickedCount} besökte sidan ·{" "}
+                  {bouncedCount} bounce
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
@@ -286,17 +285,42 @@ function EmailLogTable({
                         <th className="py-2 pr-3">Mottagare</th>
                         <th className="py-2 pr-3">Mall</th>
                         <th className="py-2 pr-3">Status</th>
+                        <th className="py-2 pr-3">Bounce</th>
+                        <th className="py-2 pr-3">Öppnat</th>
+                        <th className="py-2 pr-3">Besök</th>
                         <th className="py-2 pr-3">Fel</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {deduped.slice(0, 100).map((r) => (
-                        <tr key={r.id} className="border-t border-border">
-                          <td className="py-2 pr-3 whitespace-nowrap">{formatDateTime(r.created_at)}</td>
-                          <td className="py-2 pr-3">{r.recipient_email}</td>
+                      {rows.slice(0, 100).map((r) => (
+                        <tr key={r.id} className="border-t border-border align-top">
+                          <td className="py-2 pr-3 whitespace-nowrap">
+                            {formatDateTime(r.created_at)}
+                          </td>
+                          <td className="py-2 pr-3 break-all">{r.recipient_email}</td>
                           <td className="py-2 pr-3 text-muted-foreground">{r.template_name}</td>
                           <td className="py-2 pr-3">{statusBadge(r.status ?? "")}</td>
-                          <td className="py-2 pr-3 text-destructive text-xs">{r.error_message}</td>
+                          <td className="py-2 pr-3 whitespace-nowrap">
+                            {r.bounced ? (
+                              <span className="text-xs font-medium text-destructive">
+                                Ja
+                                {r.bounce_reason && (
+                                  <span className="block font-normal text-muted-foreground">
+                                    {r.bounce_reason}
+                                  </span>
+                                )}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">Nej</span>
+                            )}
+                          </td>
+                          <td className="py-2 pr-3 whitespace-nowrap">
+                            <Flag on={!!r.opened} yes="Ja" no="Nej" at={r.opened_at} />
+                          </td>
+                          <td className="py-2 pr-3 whitespace-nowrap">
+                            <Flag on={!!r.clicked} yes="Ja" no="Nej" at={r.clicked_at} />
+                          </td>
+                          <td className="py-2 pr-3 text-xs text-destructive">{r.error_message}</td>
                         </tr>
                       ))}
                     </tbody>
