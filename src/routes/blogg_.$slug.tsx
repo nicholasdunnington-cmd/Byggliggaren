@@ -120,7 +120,7 @@ export const Route = createFileRoute("/blogg_/$slug")({
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
       <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-12">
-        <h1 className="text-3xl font-semibold">Inlägget hittades inte</h1>
+        <h1 className="text-2xl md:text-4xl font-semibold">Inlägget hittades inte</h1>
         <Link to="/blogg" className="mt-4 inline-block text-primary hover:underline">
           ← Tillbaka till bloggen
         </Link>
@@ -131,7 +131,7 @@ export const Route = createFileRoute("/blogg_/$slug")({
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
       <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-12">
-        <h1 className="text-3xl font-semibold">Något gick fel</h1>
+        <h1 className="text-2xl md:text-4xl font-semibold">Något gick fel</h1>
         <p className="mt-2 text-muted-foreground">{error.message}</p>
       </main>
     </div>
@@ -151,13 +151,13 @@ function BlogPostPage() {
           <time className="text-xs uppercase tracking-wide text-muted-foreground">
             {formatDate(post.date)}
           </time>
-          <h1 className="mt-2 text-3xl md:text-4xl font-semibold tracking-tight">
+          <h1 className="mt-2 text-2xl md:text-4xl font-semibold tracking-tight">
             {post.title}
           </h1>
           <div className="mt-8 space-y-6 text-base leading-relaxed text-foreground">
             {post.content.map((block: BlogPost["content"][number], i: number) =>
               block.type === "h2" ? (
-                <h2 key={i} className="text-xl font-semibold tracking-tight">
+                <h2 key={i} className="text-lg md:text-xl font-semibold tracking-tight">
                   {block.text}
                 </h2>
               ) : (
@@ -168,7 +168,7 @@ function BlogPostPage() {
         </article>
         {post.faq?.length ? (
           <section className="mt-12">
-            <h2 className="text-2xl font-semibold tracking-tight">Vanliga frågor</h2>
+            <h2 className="text-lg md:text-xl font-semibold tracking-tight">Vanliga frågor</h2>
             <dl className="mt-6 space-y-6">
               {post.faq.map((f: { q: string; a: string }, i: number) => (
                 <div key={i} className="border-b border-border pb-4">

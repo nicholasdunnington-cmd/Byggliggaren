@@ -200,10 +200,10 @@ function PrisPage() {
         <div className="mx-auto max-w-5xl px-4 py-10 md:py-14">
           {/* Hero */}
           <div className="max-w-3xl">
-            <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
+            <h1 className="text-2xl md:text-4xl font-semibold tracking-tight leading-tight">
               Pris och paketering
             </h1>
-            <p className="mt-4 text-lg text-muted-foreground">
+            <p className="mt-4 text-base md:text-lg leading-relaxed text-muted-foreground">
               Ett paket, ett pris. Du betalar 249 kr per månad och aktivt byggprojekt (exkl. moms) –
               allt som behövs för att uppfylla Skatteverkets krav ingår. Inga uppstartsavgifter,
               inga licenser per användare och ingen bindningstid.
@@ -281,7 +281,7 @@ function PrisPage() {
 
 
           {/* What's included */}
-          <h2 className="text-2xl font-semibold mt-14">Det här ingår i priset</h2>
+          <h2 className="text-lg md:text-xl font-semibold mt-14">Det här ingår i priset</h2>
           <p className="mt-2 text-muted-foreground max-w-2xl">
             Ingen funktionsuppdelning i brons, silver och guld. Alla kunder får samma kompletta
             tjänst från första dagen.
@@ -324,7 +324,7 @@ function PrisPage() {
           </section>
 
           {/* Not included / no hidden costs */}
-          <h2 className="text-2xl font-semibold mt-14">Det här betalar du aldrig för</h2>
+          <h2 className="text-lg md:text-xl font-semibold mt-14">Det här betalar du aldrig för</h2>
           <section className="mt-6 grid sm:grid-cols-2 gap-3">
             <NoRow text="Uppstarts- eller installationsavgift" />
             <NoRow text="Licens per användare eller arbetare" />
@@ -335,7 +335,7 @@ function PrisPage() {
           </section>
 
           {/* Comparison */}
-          <h2 className="text-2xl font-semibold mt-14">Så skiljer sig prismodellen</h2>
+          <h2 className="text-lg md:text-xl font-semibold mt-14">Så skiljer sig prismodellen</h2>
           <div className="mt-4 overflow-hidden rounded-xl border border-border">
             <table className="w-full text-sm">
               <thead className="bg-surface text-left">
@@ -364,7 +364,7 @@ function PrisPage() {
           </p>
 
           {/* FAQ */}
-          <h2 className="text-2xl font-semibold mt-14">Vanliga frågor om priset</h2>
+          <h2 className="text-lg md:text-xl font-semibold mt-14">Vanliga frågor om priset</h2>
           <div className="mt-4 space-y-4">
             <Faq q="Vad kostar Byggliggaren?">
               249 kr per månad exklusive moms (311,25 kr inkl. moms) per aktivt byggprojekt.
@@ -404,7 +404,7 @@ function PrisPage() {
 
           {/* CTA */}
           <div className="mt-12 p-6 rounded-xl border border-border bg-card">
-            <h2 className="text-xl font-semibold">Igång på fem minuter</h2>
+            <h2 className="text-lg md:text-xl font-semibold">Igång på fem minuter</h2>
             <p className="mt-2 text-muted-foreground">
               Skapa projektet, skriv ut QR-koden och låt arbetarna checka in. 249 kr/mån exkl. moms
               per aktivt projekt.
