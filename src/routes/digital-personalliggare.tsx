@@ -8,13 +8,13 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 export const Route = createFileRoute("/digital-personalliggare")({
   head: () => ({
     meta: [
-      { title: "Elektronisk personalliggare – enkel och billig från 249 kr/mån | Byggliggaren" },
+      { title: "Digital personalliggare för bygg – 249 kr/mån | Byggliggaren" },
       {
         name: "description",
         content:
-          "Elektronisk personalliggare för byggbranschen. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. QR-incheckning i mobilen, uppfyller Skatteverkets krav. 249 kr/mån per projekt – säg upp när du vill.",
+          "Digital personalliggare för bygg med QR-incheckning via mobilen. 249 kr/mån per aktivt projekt, utan bindningstid.",
       },
-      { property: "og:title", content: "Elektronisk personalliggare – 249 kr/mån per projekt" },
+      { property: "og:title", content: "Digital personalliggare för bygg – 249 kr/mån per projekt" },
       {
         property: "og:description",
         content:

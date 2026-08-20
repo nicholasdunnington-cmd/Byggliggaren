@@ -13,11 +13,11 @@ const HERO_IMAGE_URL = `https://byggliggaren.com${heroImage.url}`;
 export const Route = createFileRoute("/personalliggare")({
   head: () => ({
     meta: [
-      { title: "Personalliggare – digital lösning för Skatteverkets krav" },
+      { title: "Personalliggare – regler, krav och elektronisk lösning | Byggliggaren" },
       {
         name: "description",
         content:
-          "Personalliggare online för byggbranschen. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. QR-incheckning i mobilen, uppfyller Skatteverkets krav. 249 kr/mån per projekt.",
+          "Lär dig vad en personalliggare är, när den krävs och vilka regler som gäller. Läs om elektronisk personalliggare och byggbranschens krav.",
       },
       { property: "og:title", content: "Personalliggare – elektronisk personalliggare för byggbranschen" },
       {

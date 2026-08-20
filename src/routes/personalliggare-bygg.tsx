@@ -7,7 +7,7 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 export const Route = createFileRoute("/personalliggare-bygg")({
   head: () => ({
     meta: [
-      { title: "Personalliggare bygg – jämförelse, pris och krav 2026 | Byggliggaren" },
+      { title: "Personalliggare bygg – regler, krav och pris 2026 | Byggliggaren" },
       {
         name: "description",
         content:

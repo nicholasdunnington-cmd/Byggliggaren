@@ -36,7 +36,6 @@ export const Route = createFileRoute("/elektronisk-personalliggare")({
             name: "Byggliggaren",
             url: "https://byggliggaren.com",
           },
-          primaryImageOfPage: undefined,
         }),
       },
       {
