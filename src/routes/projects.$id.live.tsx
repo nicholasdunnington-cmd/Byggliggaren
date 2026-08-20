@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchCheckIns } from "@/lib/queries";
 import { computeLivePresence, formatTime } from "@/lib/presence";
 import { supabase } from "@/integrations/supabase/client";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/projects/$id/live")({
   component: Live,
@@ -21,6 +23,57 @@ function startOfMonth(d = new Date()) {
   return new Date(d.getFullYear(), d.getMonth(), 1);
 }
 
+type PeriodKey = "today" | "week" | "month" | "prev_month" | "30d" | "all" | "custom";
+
+const PERIOD_LABELS: Record<PeriodKey, string> = {
+  today: "Idag",
+  week: "Senaste 7 dagarna",
+  month: "Denna månad",
+  prev_month: "Förra månaden",
+  "30d": "Senaste 30 dagarna",
+  all: "Hela projektet",
+  custom: "Anpassad period",
+};
+
+function periodRange(key: PeriodKey, customFrom: string, customTo: string) {
+  const now = new Date();
+  const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+  switch (key) {
+    case "today":
+      return { from: new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), to: endOfToday };
+    case "week":
+      return { from: endOfToday - 7 * 86400000, to: endOfToday };
+    case "30d":
+      return { from: endOfToday - 30 * 86400000, to: endOfToday };
+    case "prev_month": {
+      const from = new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime();
+      return { from, to: startOfMonth(now).getTime() };
+    }
+    case "all":
+      return { from: 0, to: endOfToday };
+    case "custom": {
+      const from = customFrom ? new Date(`${customFrom}T00:00:00`).getTime() : 0;
+      const to = customTo
+        ? new Date(`${customTo}T00:00:00`).getTime() + 86400000
+        : endOfToday;
+      return { from, to };
+    }
+    case "month":
+    default:
+      return { from: startOfMonth(now).getTime(), to: endOfToday };
+  }
+}
+
+function rangeLabel(key: PeriodKey, from: number, to: number) {
+  if (key === "month") return new Date().toLocaleDateString("sv-SE", { month: "long", year: "numeric" });
+  if (key === "prev_month")
+    return new Date(from).toLocaleDateString("sv-SE", { month: "long", year: "numeric" });
+  if (key === "all") return "Hela projektet";
+  if (key === "today") return new Date(from).toLocaleDateString("sv-SE");
+  const fmt = (ms: number) => new Date(ms).toLocaleDateString("sv-SE");
+  return `${fmt(from)} – ${fmt(Math.min(to, Date.now()) - 1)}`;
+}
+
 function formatHours(ms: number) {
   const totalMin = Math.max(0, Math.round(ms / 60000));
   const h = Math.floor(totalMin / 60);
@@ -32,9 +85,9 @@ function formatHours(ms: number) {
  * Pairs in/out check-ins per employee. Any unmatched IN today is paired with now.
  * Returns ms accumulated this calendar month per employee + per company.
  */
-function computeMonthlyTotals(rows: Row[]) {
-  const monthStart = startOfMonth().getTime();
-  const now = Date.now();
+function computeMonthlyTotals(rows: Row[], from: number, to: number) {
+  const monthStart = from;
+  const now = Math.min(to, Date.now());
   // sort ascending by ts
   const sorted = [...rows].sort((a, b) => a.ts.localeCompare(b.ts));
   const openIn: Record<string, number> = {};
@@ -103,9 +156,34 @@ function Live() {
   const rows = (data ?? []) as Row[];
   const onSite = computeLivePresence(rows);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const totals = useMemo(() => computeMonthlyTotals(rows), [rows, tick]);
+  const [period, setPeriod] = useState<PeriodKey>("month");
+  const [customFrom, setCustomFrom] = useState("");
+  const [customTo, setCustomTo] = useState("");
+  const { from, to } = periodRange(period, customFrom, customTo);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const totals = useMemo(() => computeMonthlyTotals(rows, from, to), [rows, tick, from, to]);
 
-  const monthLabel = new Date().toLocaleDateString("sv-SE", { month: "long", year: "numeric" });
+  const monthLabel = rangeLabel(period, from, to);
+
+  const periodPicker = (
+    <div className="flex flex-wrap items-center gap-2">
+      <Select value={period} onValueChange={(v) => setPeriod(v as PeriodKey)}>
+        <SelectTrigger className="h-9 w-[180px]"><SelectValue /></SelectTrigger>
+        <SelectContent>
+          {(Object.keys(PERIOD_LABELS) as PeriodKey[]).map((k) => (
+            <SelectItem key={k} value={k}>{PERIOD_LABELS[k]}</SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {period === "custom" && (
+        <div className="flex items-center gap-2">
+          <Input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="h-9 w-auto" />
+          <span className="text-muted-foreground text-sm">–</span>
+          <Input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="h-9 w-auto" />
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="grid lg:grid-cols-2 gap-6">
@@ -137,13 +215,14 @@ function Live() {
 
       {/* Ackumulerad tid */}
       <div className="space-y-6">
+        {periodPicker}
         <div>
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
             <h2 className="text-lg font-semibold">Tid per anställd</h2>
             <span className="text-xs text-muted-foreground capitalize">{monthLabel}</span>
           </div>
           {totals.employees.length === 0 ? (
-            <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">Ingen registrerad tid denna månad.</p>
+            <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">Ingen registrerad tid för den valda perioden.</p>
           ) : (
             <div className="border border-border rounded-md bg-card overflow-hidden">
               <table className="w-full text-sm">
