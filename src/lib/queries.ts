@@ -3,10 +3,17 @@ import { supabase } from "@/integrations/supabase/client";
 export async function fetchProjects() {
   const { data: { session } } = await supabase.auth.getSession();
   if (!session?.user) return [];
+  // Claim any pending invitations first so shared projects become visible.
+  try {
+    await supabase.rpc("claim_project_invites");
+  } catch {
+    /* non-fatal */
+  }
+  // No owner filter: RLS returns owned projects plus projects shared with the
+  // user (co-admins and read-only viewers such as byggherre).
   const { data, error } = await supabase
     .from("projects")
     .select("*")
-    .eq("owner_id", session.user.id)
     .order("created_at", { ascending: false });
   if (error) throw error;
   return data;
