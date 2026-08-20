@@ -222,7 +222,7 @@ function Live() {
             <span className="text-xs text-muted-foreground capitalize">{monthLabel}</span>
           </div>
           {totals.employees.length === 0 ? (
-            <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">Ingen registrerad tid för valda period.</p>
+            <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">Ingen registrerad tid för den valda perioden.</p>
           ) : (
             <div className="border border-border rounded-md bg-card overflow-hidden">
               <table className="w-full text-sm">
