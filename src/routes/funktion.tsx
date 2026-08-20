@@ -29,6 +29,17 @@ export const Route = createFileRoute("/funktion")({
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Byggliggaren", item: "https://byggliggaren.com/" },
+            { "@type": "ListItem", position: 2, name: "Så fungerar det", item: "https://byggliggaren.com/funktion" },
+          ],
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
           "@type": "HowTo",
           name: "Så kommer du igång med Byggliggaren – elektronisk personalliggare på 5 minuter",
           description:

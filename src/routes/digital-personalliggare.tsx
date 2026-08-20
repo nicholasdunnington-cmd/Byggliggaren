@@ -8,13 +8,13 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 export const Route = createFileRoute("/digital-personalliggare")({
   head: () => ({
     meta: [
-      { title: "Elektronisk personalliggare – enkel och billig från 249 kr/mån | Byggliggaren" },
+      { title: "Digital personalliggare för bygg – 249 kr/mån | Byggliggaren" },
       {
         name: "description",
         content:
-          "Elektronisk personalliggare för byggbranschen. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. QR-incheckning i mobilen, uppfyller Skatteverkets krav. 249 kr/mån per projekt – säg upp när du vill.",
+          "Digital personalliggare för bygg med QR-incheckning via mobilen. 249 kr/mån per aktivt projekt, utan bindningstid.",
       },
-      { property: "og:title", content: "Elektronisk personalliggare – 249 kr/mån per projekt" },
+      { property: "og:title", content: "Digital personalliggare för bygg – 249 kr/mån per projekt" },
       {
         property: "og:description",
         content:
@@ -25,6 +25,17 @@ export const Route = createFileRoute("/digital-personalliggare")({
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/digital-personalliggare" }],
     scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Byggliggaren", item: "https://byggliggaren.com/" },
+            { "@type": "ListItem", position: 2, name: "Digital personalliggare", item: "https://byggliggaren.com/digital-personalliggare" },
+          ],
+        }),
+      },
       {
         type: "application/ld+json",
         children: JSON.stringify({
@@ -126,7 +137,8 @@ function DigitalPersonalliggarePage() {
             byggarbetsplats registreras med namn, personnummer och arbetsgivare. Skillnaden mot
             en pappersliggare är att uppgifterna sparas i ett datasystem som Skatteverket kan
             granska direkt. Sedan 1 januari 2016 är digital personalliggare ett lagkrav i
-            byggbranschen — pappersliggare är inte längre tillåten.
+            byggbranschen — pappersliggare är inte längre tillåten. Skatteverket använder begreppet
+            <Link to="/elektronisk-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80"> elektronisk personalliggare</Link> i lagtexten.
           </p>
 
           <h2 className="text-2xl font-semibold mt-10">Så fungerar en digital personalliggare med QR-kod</h2>

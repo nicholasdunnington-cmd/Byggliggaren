@@ -13,11 +13,11 @@ const HERO_IMAGE_URL = `https://byggliggaren.com${heroImage.url}`;
 export const Route = createFileRoute("/personalliggare")({
   head: () => ({
     meta: [
-      { title: "Personalliggare – digital lösning för Skatteverkets krav" },
+      { title: "Personalliggare – regler, krav och elektronisk lösning | Byggliggaren" },
       {
         name: "description",
         content:
-          "Personalliggare online för byggbranschen. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. QR-incheckning i mobilen, uppfyller Skatteverkets krav. 249 kr/mån per projekt.",
+          "Lär dig vad en personalliggare är, när den krävs och vilka regler som gäller. Läs om elektronisk personalliggare och byggbranschens krav.",
       },
       { property: "og:title", content: "Personalliggare – elektronisk personalliggare för byggbranschen" },
       {
@@ -35,6 +35,17 @@ export const Route = createFileRoute("/personalliggare")({
 
     links: [{ rel: "canonical", href: "https://byggliggaren.com/personalliggare" }],
     scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Byggliggaren", item: "https://byggliggaren.com/" },
+            { "@type": "ListItem", position: 2, name: "Personalliggare", item: "https://byggliggaren.com/personalliggare" },
+          ],
+        }),
+      },
       {
         type: "application/ld+json",
         children: JSON.stringify({
@@ -164,7 +175,8 @@ function PersonalliggarePage() {
           <h2 className="text-2xl font-semibold mt-10">Roller och ansvar – byggherre, huvudentreprenör och underentreprenör</h2>
           <p className="mt-3 text-muted-foreground">
             Ansvaret för personalliggaren är delat. <span className="text-foreground font-medium">Byggherren</span> är
-            juridiskt ansvarig för att en elektronisk personalliggare finns på byggarbetsplatsen och ska anmäla
+            juridiskt ansvarig för att en <Link to="/elektronisk-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">elektronisk
+            personalliggare</Link> finns på byggarbetsplatsen och ska anmäla
             byggarbetsplatsen till Skatteverket. <span className="text-foreground font-medium">Huvudentreprenören</span> eller
             <span className="text-foreground font-medium"> totalentreprenören</span> ansvarar oftast för det praktiska — att
             sätta upp QR-koden, hålla koll på närvaron och se till att alla underentreprenörer registrerar sin
@@ -178,7 +190,8 @@ function PersonalliggarePage() {
             sig — bara att personalliggaren uppfyller reglerna kring registrering och närvaro. Skillnaden mellan
             ID06 och en personalliggare som Byggliggaren är att ID06 är ett separat behörighetssystem med kort
             och kortläsare, medan Byggliggaren är en ren digital personalliggare där incheckning sker via QR-kod
-            i mobilen — utan dyra kort, läsare eller långa abonnemang.
+            i mobilen — utan dyra kort, läsare eller långa abonnemang. Läs mer om vår <Link to="/digital-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">digitala
+            personalliggare</Link> eller om reglerna för <Link to="/personalliggare-bygg" className="text-primary underline underline-offset-2 hover:opacity-80">personalliggare bygg</Link>.
           </p>
 
           <h2 className="text-2xl font-semibold mt-10">Varför Byggliggaren?</h2>

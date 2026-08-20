@@ -9,11 +9,11 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 export const Route = createFileRoute("/jamfor")({
   head: () => ({
     meta: [
-      { title: "Jämför personalliggare 2026 – Byggliggaren vs Infobric, Personalkollen, Nuba" },
+      { title: "Jämför personalliggare 2026 – digitala lösningar för bygg" },
       {
         name: "description",
         content:
-          "Oberoende jämförelse av elektronisk personalliggare för bygg 2026. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Pris, ID06-stöd, QR-incheckning, bindningstid och SKV-export sida vid sida.",
+          "Jämför digitala personalliggare för bygg. Se pris, ID06, QR-incheckning, mobil, funktioner och bindningstid.",
       },
       { property: "og:title", content: "Jämför personalliggare 2026 – webb + app ingår från 249 kr/mån" },
       {
@@ -27,6 +27,17 @@ export const Route = createFileRoute("/jamfor")({
 
     links: [{ rel: "canonical", href: "https://byggliggaren.com/jamfor" }],
     scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Byggliggaren", item: "https://byggliggaren.com/" },
+            { "@type": "ListItem", position: 2, name: "Jämför personalliggare", item: "https://byggliggaren.com/jamfor" },
+          ],
+        }),
+      },
       {
         type: "application/ld+json",
         children: JSON.stringify({

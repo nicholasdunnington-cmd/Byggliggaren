@@ -7,7 +7,7 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 export const Route = createFileRoute("/personalliggare-bygg")({
   head: () => ({
     meta: [
-      { title: "Personalliggare bygg – jämförelse, pris och krav 2026 | Byggliggaren" },
+      { title: "Personalliggare bygg – regler, krav och pris 2026 | Byggliggaren" },
       {
         name: "description",
         content:
@@ -25,6 +25,17 @@ export const Route = createFileRoute("/personalliggare-bygg")({
 
     links: [{ rel: "canonical", href: "https://byggliggaren.com/personalliggare-bygg" }],
     scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Byggliggaren", item: "https://byggliggaren.com/" },
+            { "@type": "ListItem", position: 2, name: "Personalliggare bygg", item: "https://byggliggaren.com/personalliggare-bygg" },
+          ],
+        }),
+      },
       {
         type: "application/ld+json",
         children: JSON.stringify({
@@ -154,7 +165,8 @@ function PersonalliggareByggPage() {
             startavgifter, ingen bindningstid och inget årsabonnemang. Obegränsat antal personer och företag
             per projekt. Letar du efter en gratis personalliggare-app eller en personalliggare utan
             abonnemang och kort som ID06? Byggliggaren är det billigaste sättet att komma igång med en
-            elektronisk personalliggare snabbt — du betalar bara för byggprojekt som faktiskt pågår.
+            <Link to="/elektronisk-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">elektronisk personalliggare</Link> snabbt — du
+            betalar bara för byggprojekt som faktiskt pågår.
           </p>
 
           <h2 className="text-2xl font-semibold mt-10">Personalliggare bygg – jämförelse mellan alternativ</h2>
