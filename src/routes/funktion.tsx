@@ -199,14 +199,14 @@ function FunktionPage() {
           <div className="mt-8 grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
             <div className="border border-border rounded-xl bg-card p-5">
               <h3 className="font-semibold text-sm">Valfri platsloggning</h3>
-              <p className="mt-2 text-base text-muted-foreground leading-snug">
+              <p className="mt-2 text-sm text-muted-foreground leading-snug">
                 Som projektägare kan du slå på platsloggning så att arbetarens position sparas vid
                 incheckning. Positionen visas sedan i historiken utan att blockera inloggningen.
               </p>
             </div>
             <div className="border border-border rounded-xl bg-card p-5">
               <h3 className="font-semibold text-sm">Automatisk utcheckning</h3>
-              <p className="mt-2 text-base text-muted-foreground leading-snug">
+              <p className="mt-2 text-sm text-muted-foreground leading-snug">
                 Ställ in per veckodag när alla senast ska loggas ut. En säkerhetskontroll ser till
                 att glömda incheckningar inte ligger kvar över natten.
               </p>
