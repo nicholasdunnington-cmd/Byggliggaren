@@ -260,7 +260,7 @@ export const BLOG_POSTS: BlogPost[] = [
     date: "2026-07-18",
     updatedAt: "2026-07-18",
     excerpt:
-      "Får man fortfarande använda pappersliggare på bygget 2026? Så här är det – och varför elektronisk personalliggare är det självklara valet för entreprenörer som vill undvika kontrollavgifter.",
+      "Får man fortfarande använda pappersliggare på bygget 2026? Så här är det – och varför [elektronisk personalliggare](/elektronisk-personalliggare) är det självklara valet för entreprenörer som vill undvika kontrollavgifter.",
     keywords: [
       "elektronisk personalliggare",
       "pappersliggare bygg",
@@ -1244,7 +1244,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "personalliggare betyder",
       "personalliggare definition",
       "personalliggare skatteverket",
-      "elektronisk personalliggare",
+      "[elektronisk personalliggare](/elektronisk-personalliggare)",
       "digital personalliggare",
       "personalliggare bygg",
       "personalliggare restaurang",
@@ -1400,7 +1400,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "personalliggare bygg app",
       "digital personalliggare bygg",
       "mobil personalliggare",
-      "elektronisk personalliggare bygg",
+      "[elektronisk personalliggare](/elektronisk-personalliggare) bygg",
       "personalliggare bygg pris",
       "bästa personalliggaren bygg",
       "personalliggare små byggföretag",
@@ -1470,7 +1470,7 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "varfor-behovs-elektronisk-personalliggare-bygg",
-    title: "Varför behövs elektronisk personalliggare inom bygg?",
+    title: "Varför behövs [elektronisk personalliggare](/elektronisk-personalliggare) inom bygg?",
     date: "2026-05-27",
     excerpt:
       "Elektronisk personalliggare är ett lagkrav på svenska byggarbetsplatser. Här förklarar vi varför den behövs, vem som har ansvaret och hur en smart digital lösning underlättar vardagen.",
@@ -1591,7 +1591,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "personalliggare skatteverket krav",
       "ID06 personalliggare",
       "personalliggare utan ID06",
-      "elektronisk personalliggare",
+      "[elektronisk personalliggare](/elektronisk-personalliggare)",
       "digital personalliggare",
       "kontrollavgift personalliggare",
       "personalliggare kostnad",
