@@ -208,7 +208,7 @@ function Landing() {
                 <span className="text-2xl md:text-3xl font-bold text-brand-accent">249 kr</span>
                 <span className="text-sm md:text-base font-semibold text-foreground">/mån per projekt</span>
               </p>
-              <p className="mt-1 text-base text-muted-foreground whitespace-nowrap">
+              <p className="mt-1 text-sm md:text-base text-muted-foreground flex flex-wrap items-center gap-x-1.5">
                 Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
                 <span className="text-muted-foreground/50">·</span> Webb + app ingår
               </p>

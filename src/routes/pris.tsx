@@ -431,7 +431,7 @@ function PrisPage() {
 
 function Row({ text }: { text: string }) {
   return (
-    <li className="flex items-start gap-2 text-base">
+    <li className="flex items-start gap-2 text-sm">
       <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
         <Check className="h-3 w-3" />
       </span>
@@ -460,7 +460,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
         </span>
         <div>
           <h3 className="font-semibold text-foreground text-sm">{title}</h3>
-          <p className="mt-1.5 text-base text-muted-foreground leading-snug">{children}</p>
+          <p className="mt-1.5 text-sm text-muted-foreground leading-snug">{children}</p>
         </div>
       </div>
     </div>
@@ -482,7 +482,7 @@ function Faq({ q, children }: { q: string; children: React.ReactNode }) {
   return (
     <div className="rounded-xl border border-border bg-card p-4">
       <h3 className="font-semibold">{q}</h3>
-      <p className="mt-1.5 text-base text-muted-foreground">{children}</p>
+      <p className="mt-1.5 text-sm text-muted-foreground">{children}</p>
     </div>
   );
 }
