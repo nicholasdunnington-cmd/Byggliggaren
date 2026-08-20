@@ -216,7 +216,7 @@ function PersonalliggarePage() {
 
 function Row({ text }: { text: string }) {
   return (
-    <li className="flex items-start gap-2 text-sm">
+    <li className="flex items-start gap-2 text-base">
       <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
       <span>{text}</span>
     </li>

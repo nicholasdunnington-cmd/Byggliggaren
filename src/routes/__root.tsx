@@ -25,7 +25,7 @@ function NotFoundComponent() {
       <div className="max-w-md text-center">
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Sidan kunde inte hittas</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-base text-muted-foreground">
           Länken kan vara bruten eller så har sidan flyttats. Kontrollera adressen eller gå tillbaka till startsidan.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -65,7 +65,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
           Något gick fel
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-2 text-base text-muted-foreground">
           Sidan kunde inte laddas. Försök igen eller gå tillbaka till startsidan.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">

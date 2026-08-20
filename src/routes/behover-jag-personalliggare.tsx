@@ -254,7 +254,7 @@ function BehoverJagPersonalliggarePage() {
 
         <section className="mt-12 border-t border-border pt-8">
           <h2 className="text-lg font-semibold">Kort om reglerna</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-2 text-base text-muted-foreground">
             Elektronisk personalliggare krävs på byggarbetsplatser där den totala byggkostnaden
             överstiger fyra prisbasbelopp. Alla som arbetar på platsen ska checka in och ut, och
             uppgifterna ska sparas i två år. Saknas liggaren vid kontroll tas en kontrollavgift på
@@ -280,7 +280,7 @@ function ResultCard({ verdict }: { verdict: Verdict }) {
           </div>
           <div>
             <h2 className="text-lg font-semibold text-gray-900">Personalliggare krävs sannolikt</h2>
-            <p className="mt-2 text-sm text-gray-600 leading-relaxed">
+            <p className="mt-2 text-base text-gray-600 leading-relaxed">
               Baserat på dina svar verkar projektet falla inom Skatteverkets krav. Sätt upp en
               elektronisk personalliggare innan arbetet börjar för att undvika kontrollavgift på
               12 500 kr.
@@ -299,7 +299,7 @@ function ResultCard({ verdict }: { verdict: Verdict }) {
           </div>
           <div>
             <h2 className="text-lg font-semibold text-gray-900">Osäkert – det beror på detaljerna</h2>
-            <p className="mt-2 text-sm text-gray-600 leading-relaxed">
+            <p className="mt-2 text-base text-gray-600 leading-relaxed">
               Regler kan bero på detaljer i projektet. Kontrollera med Skatteverket för att vara
               säker. Många väljer att sätta upp personalliggare ändå — det är enkelt och kostar bara
               249 kr/mån per projekt.
@@ -317,7 +317,7 @@ function ResultCard({ verdict }: { verdict: Verdict }) {
         </div>
         <div>
           <h2 className="text-lg font-semibold text-gray-900">Ingen personalliggare behövs</h2>
-          <p className="mt-2 text-sm text-gray-600 leading-relaxed">
+          <p className="mt-2 text-base text-gray-600 leading-relaxed">
             Baserat på dina svar omfattas inte projektet av kravet på elektronisk personalliggare.
             Är du osäker — dubbelkolla alltid med Skatteverket.
           </p>

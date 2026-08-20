@@ -167,14 +167,14 @@ function Card({ icon, title, children }: { icon: React.ReactNode; title: string;
   return (
     <div className="border border-border rounded-lg bg-card p-4">
       <div className="flex items-center gap-2 text-primary">{icon}<span className="font-semibold text-foreground text-sm">{title}</span></div>
-      <p className="mt-2 text-sm text-muted-foreground leading-snug">{children}</p>
+      <p className="mt-2 text-base text-muted-foreground leading-snug">{children}</p>
     </div>
   );
 }
 
 function Row({ text }: { text: string }) {
   return (
-    <li className="flex items-start gap-2 text-sm">
+    <li className="flex items-start gap-2 text-base">
       <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
       <span>{text}</span>
     </li>

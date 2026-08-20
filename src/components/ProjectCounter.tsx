@@ -88,7 +88,7 @@ export function ProjectCounter({
         {resolvedTarget} {label}
       </span>
       <span aria-hidden="true" className="inline-flex items-center gap-2">
-        <span className="inline-flex items-center justify-center rounded-full bg-primary/10 text-primary px-2.5 py-0.5 tabular-nums">
+        <span className="inline-flex items-center justify-center text-primary tabular-nums">
           {count}
         </span>
         <span>{label}</span>

@@ -111,7 +111,7 @@ function FortnoxLandingPage() {
                   <span className="text-2xl md:text-3xl font-bold text-brand-accent">249 kr</span>
                   <span className="text-sm md:text-base font-semibold text-foreground">/mån per projekt</span>
                 </p>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1 text-base text-muted-foreground">
                   Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
                   <span className="text-muted-foreground/50">·</span> Integrationen ingår
                 </p>
@@ -242,7 +242,7 @@ function Bullet({ children }: { children: React.ReactNode }) {
 
 function Row({ text }: { text: string }) {
   return (
-    <li className="flex items-start gap-2 text-sm">
+    <li className="flex items-start gap-2 text-base">
       <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
       <span>{text}</span>
     </li>

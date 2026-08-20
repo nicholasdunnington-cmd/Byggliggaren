@@ -76,7 +76,7 @@ function KravPage() {
           prisbasbelopp. Gör de oannonserade kontrollbesök och saknas en korrekt förd liggare
           utgår kontrollavgift direkt på plats — både mot byggherre och entreprenör.
         </p>
-        <p className="mt-3 text-sm text-muted-foreground">
+        <p className="mt-3 text-base text-muted-foreground">
           Faktagranskad 14 juni 2026. Källa: {" "}
           <a
             href="https://www.skatteverket.se/foretag/arbetsgivare/personalliggare/personalliggarebyggbranschen.4.3810a01c150939e893f19c.html"
@@ -115,7 +115,7 @@ function KravPage() {
         <section className="mt-10 space-y-6">
           <div>
             <h2 className="text-xl font-semibold">Lagkrav 2016 – elektronisk personalliggare i byggbranschen</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-base text-muted-foreground">
               Sedan 1 januari 2016 är det lagkrav på elektronisk personalliggare i byggbranschen. Reglerna
               infördes för att motverka svartarbete och ge Skatteverket möjlighet att göra kontrollbesök
               direkt på byggarbetsplatsen. Pappersliggare är inte tillåten — liggaren måste vara digital
@@ -125,7 +125,7 @@ function KravPage() {
 
           <div>
             <h2 className="text-xl font-semibold">Fyra prisbasbelopp – när blir det krav?</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-base text-muted-foreground">
               Kravet på elektronisk personalliggare gäller på byggarbetsplatser där den totala byggkostnaden
               överstiger fyra prisbasbelopp (236 800 kr 2026), om inget undantag gäller. Det räcker alltså med ett ganska litet
               byggprojekt för att lagkravet ska gälla — och byggherren ska anmäla arbetsplatsen till
@@ -135,7 +135,7 @@ function KravPage() {
 
           <div>
             <h2 className="text-xl font-semibold">Kontrollbesök, kontrollavgift och böter</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-base text-muted-foreground">
               Skatteverket gör oannonserade kontrollbesök på byggarbetsplatser. Saknas en korrekt förd
               elektronisk personalliggare tas en kontrollavgift ut på <span className="font-medium text-foreground">12 500 kr</span> per
               kontroll, plus <span className="font-medium text-foreground">2 500 kr</span> per oregistrerad person
@@ -146,7 +146,7 @@ function KravPage() {
 
           <div>
             <h2 className="text-xl font-semibold">Lagring – hur länge ska personalliggaren sparas?</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-base text-muted-foreground">
               Personalliggaren ska finnas tillgänglig under hela byggprojektet och sparas i två år efter
               avslutad byggverksamhet. Byggliggaren lagrar din personalliggare säkert i molnet i flera år
               utan extra kostnad — så att du alltid kan visa upp historiken vid en kontroll.
@@ -155,7 +155,7 @@ function KravPage() {
 
           <div>
             <h2 className="text-xl font-semibold">Kan man beställa personalliggare hos Skatteverket?</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-base text-muted-foreground">
               Nej. Skatteverket säljer eller tillhandahåller inte personalliggare — myndigheten anger
               reglerna och gör kontroller. Du väljer själv en leverantör av elektronisk
               personalliggare. Det enda du <em>anmäler</em> till Skatteverket är själva byggarbetsplatsen,
@@ -165,7 +165,7 @@ function KravPage() {
 
           <div>
             <h2 className="text-xl font-semibold">Skatteverket personalliggare bygg – kontrollbesöket steg för steg</h2>
-            <p className="mt-2 text-sm text-muted-foreground">
+            <p className="mt-2 text-base text-muted-foreground">
               Skatteverkets handläggare kommer oannonserat till byggarbetsplatsen. De begär att se
               personalliggaren på plats — antingen i mobil, surfplatta eller dator. Liggaren ska visa
               alla som är på plats just nu samt historik. Saknas uppgifter eller är liggaren förd på
@@ -181,7 +181,7 @@ function KravPage() {
             <BookOpen className="h-5 w-5 text-primary" />
             Relaterade artiklar
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-base text-muted-foreground">
             Fördjupa dig i regler, krav och kontrollavgifter för personalliggare.
           </p>
           <div className="mt-4 grid sm:grid-cols-3 gap-4">
@@ -225,7 +225,7 @@ function Card({ icon, title, children }: { icon: React.ReactNode; title: string;
   return (
     <div className="border border-border rounded-lg bg-card p-4">
       <div className="flex items-center gap-2 text-primary">{icon}<span className="font-semibold text-foreground text-sm">{title}</span></div>
-      <p className="mt-2 text-sm text-muted-foreground leading-snug">{children}</p>
+      <p className="mt-2 text-base text-muted-foreground leading-snug">{children}</p>
     </div>
   );
 }

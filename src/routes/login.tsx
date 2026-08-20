@@ -201,7 +201,7 @@ function LoginPage() {
         {isStandalone ? null : (
           <div className="max-w-md mx-auto text-center">
             <h1 className="text-[1.35rem] md:text-3xl font-bold tracking-tight leading-[1.15]">
-              <span className="inline-block bg-highlight text-highlight-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">
+              <span className="inline-block">
                 {t.loginSectionTitle}
               </span>
             </h1>

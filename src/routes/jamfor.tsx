@@ -203,7 +203,7 @@ function JamforPage() {
           <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-lg border border-border bg-card p-5">
             <div className="flex-1">
               <p className="font-medium">Starta med Byggliggaren idag</p>
-              <p className="text-sm text-muted-foreground">249 kr/mån per projekt · webb + app ingår · obegränsat antal användare · säg upp när du vill.</p>
+              <p className="text-base text-muted-foreground">249 kr/mån per projekt · webb + app ingår · obegränsat antal användare · säg upp när du vill.</p>
 
             </div>
             <CtaPill to="/login" className="activate-pulse">Kom igång nu</CtaPill>
@@ -239,7 +239,7 @@ function JamforPage() {
             <Faq q="Behöver jag ID06?" a="Nej. Skatteverket kräver elektronisk personalliggare — inte ID06. Endast Infobric Ease förutsätter ID06-hårdvara av leverantörerna ovan." />
             <Faq q="Kan jag säga upp när jag vill?" a="Hos Byggliggaren betalar du per aktivt projekt och kan avaktivera när som helst — ingen bindningstid. Övriga har normalt månads- eller årsavtal." />
             <Faq q="Klarar alla SKV-export?" a="Ja, samtliga jämförda leverantörer exporterar i Skatteverkets XML-format vid inspektion." />
-            <p className="mt-4 text-sm text-muted-foreground">
+            <p className="mt-4 text-base text-muted-foreground">
               Se hela prisbilden på{" "}
               <Link to="/pris" className="text-primary hover:underline">
                 pris för elektronisk personalliggare – 249 kr per projekt och månad
@@ -268,7 +268,7 @@ function JamforPage() {
               <ProjectCounter />
             </div>
           </div>
-          <p className="mt-8 text-sm text-muted-foreground">
+          <p className="mt-8 text-base text-muted-foreground">
             Djupare jämförelser:{" "}
             <Link to="/byggliggaren-vs-infobric" className="text-primary hover:underline">Byggliggaren vs Infobric</Link>
             {" · "}
@@ -289,7 +289,7 @@ function Faq({ q, a }: { q: string; a: string }) {
   return (
     <div>
       <h3 className="font-medium">{q}</h3>
-      <p className="mt-1 text-sm text-muted-foreground">{a}</p>
+      <p className="mt-1 text-base text-muted-foreground">{a}</p>
     </div>
   );
 }
