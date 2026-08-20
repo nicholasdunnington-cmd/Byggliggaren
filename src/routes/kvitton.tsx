@@ -97,14 +97,14 @@ function ReceiptsPage() {
         <Receipt className="h-6 w-6 text-muted-foreground" />
         Betalningshistorik
       </h1>
-      <p className="text-base text-muted-foreground mb-6">Kvitton genereras automatiskt när ett projekt aktiveras och vid varje månadsbetalning.</p>
+      <p className="text-sm text-muted-foreground mb-6">Kvitton genereras automatiskt när ett projekt aktiveras och vid varje månadsbetalning.</p>
 
       {isLoading ? (
-        <p className="text-base text-muted-foreground">Laddar…</p>
+        <p className="text-sm text-muted-foreground">Laddar…</p>
       ) : !receipts || receipts.length === 0 ? (
         <div className="border border-dashed border-border rounded-md p-12 text-center">
           <p className="text-muted-foreground">Inga kvitton än.</p>
-          <p className="text-base text-muted-foreground mt-1">Aktivera ett projekt för att se ditt första kvitto här.</p>
+          <p className="text-sm text-muted-foreground mt-1">Aktivera ett projekt för att se ditt första kvitto här.</p>
         </div>
       ) : (
         <>
@@ -113,15 +113,15 @@ function ReceiptsPage() {
               <article key={r.id} className="rounded-md border border-border bg-card p-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-base font-medium">{r.project_name || "—"}</p>
+                    <p className="text-sm font-medium">{r.project_name || "—"}</p>
                     <p className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString("sv-SE")} · {r.receipt_number || "—"}</p>
                   </div>
-                  <p className="font-mono text-base">{fmt(r.amount, r.currency)}</p>
+                  <p className="font-mono text-sm">{fmt(r.amount, r.currency)}</p>
                 </div>
 
                 <div className="space-y-1">
                   <p className="text-xs uppercase text-muted-foreground">Period</p>
-                  <p className="text-base text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {r.period_start && r.period_end
                       ? `${new Date(r.period_start).toLocaleDateString("sv-SE")} – ${new Date(r.period_end).toLocaleDateString("sv-SE")}`
                       : "—"}
