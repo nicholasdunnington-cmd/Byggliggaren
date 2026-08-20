@@ -114,7 +114,7 @@ function VsInfobricPage() {
 
           <VsCta />
 
-          <p className="mt-8 text-sm text-muted-foreground">
+          <p className="mt-8 text-base text-muted-foreground">
             Se även:{" "}
             <Link to="/byggliggaren-vs-eliggaren" className="text-primary hover:underline">
               Byggliggaren vs E-liggaren

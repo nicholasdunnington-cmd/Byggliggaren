@@ -144,7 +144,7 @@ function PersonalliggareTjansterPage() {
                 <h2 className="text-xl font-semibold">
                   {i + 1}. {s.name}
                 </h2>
-                <p className="mt-2 text-sm text-muted-foreground">{s.focus}</p>
+                <p className="mt-2 text-base text-muted-foreground">{s.focus}</p>
                 <dl className="mt-3 grid sm:grid-cols-2 gap-3 text-sm">
                   <div>
                     <dt className="font-medium">Prismodell</dt>
@@ -168,7 +168,7 @@ function PersonalliggareTjansterPage() {
               "Kan utländska arbetare checka in på sitt eget språk?",
               "Går det att visa liggaren och exportera XML direkt vid ett kontrollbesök?",
             ].map((t) => (
-              <li key={t} className="flex gap-2 text-sm text-muted-foreground">
+              <li key={t} className="flex gap-2 text-base text-muted-foreground">
                 <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-accent text-brand-accent-foreground"><Check className="h-3 w-3" /></span>
                 <span>{t}</span>
               </li>
@@ -193,7 +193,7 @@ function PersonalliggareTjansterPage() {
 
           <VsCta />
 
-          <p className="mt-8 text-sm text-muted-foreground">
+          <p className="mt-8 text-base text-muted-foreground">
             Djupare jämförelser:{" "}
             <Link to="/byggliggaren-vs-infobric" className="text-primary hover:underline">
               vs Infobric

@@ -80,7 +80,7 @@ function PersonalliggareByggPage() {
             Byggliggaren är en personalliggare för bygg som uppfyller Skatteverkets krav på elektronisk
             personalliggare i byggbranschen. Gjord för mindre byggprojekt — enkelt, billigt och utan app.
           </p>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 text-base text-muted-foreground">
             Faktagranskad 14 juni 2026 mot {" "}
             <a
               href="https://www.skatteverket.se/foretag/arbetsgivare/personalliggare/personalliggarebyggbranschen.4.3810a01c150939e893f19c.html"
@@ -211,7 +211,7 @@ function PersonalliggareByggPage() {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-sm text-muted-foreground">
+          <p className="mt-3 text-base text-muted-foreground">
             För stora byggprojekt med behörighetskrav är ID06-baserade system fortfarande
             naturliga. För småföretag, enmansföretag, underentreprenörer och privatpersoner
             som behöver uppfylla lagkravet utan onödig komplexitet är Byggliggaren en
@@ -253,7 +253,7 @@ function PersonalliggareByggPage() {
               <BookOpen className="h-5 w-5 text-primary" />
               Relaterade artiklar
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="mt-1 text-base text-muted-foreground">
               Läs mer om personalliggare för bygg och hur du väljer rätt lösning.
             </p>
             <div className="mt-4 grid sm:grid-cols-3 gap-4">
@@ -283,7 +283,7 @@ function PersonalliggareByggPage() {
 
 function Row({ text }: { text: string }) {
   return (
-    <li className="flex items-start gap-2 text-sm">
+    <li className="flex items-start gap-2 text-base">
       <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
       <span>{text}</span>
     </li>

@@ -180,7 +180,7 @@ function BlogPostPage() {
           </section>
         ) : null}
         <div className="mt-12 p-6 rounded-2xl bg-muted/50 border border-border">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-base text-muted-foreground">
             Osäker på om just ditt projekt behöver en personalliggare?
           </p>
           <CtaPill

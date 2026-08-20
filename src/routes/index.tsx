@@ -199,7 +199,7 @@ function Landing() {
             </div>
 
             <h1 className="text-[1.15rem] md:text-5xl font-bold tracking-tight leading-[1.15] whitespace-nowrap md:whitespace-normal">
-              <span className="inline-block bg-highlight text-highlight-foreground px-2 md:px-3 py-0.5 md:py-1 rounded-md">Elektronisk Personalliggare</span>{" "}
+              <span className="inline-block">Elektronisk Personalliggare</span>{" "}
               för bygg
             </h1>
 
@@ -208,7 +208,7 @@ function Landing() {
                 <span className="text-2xl md:text-3xl font-bold text-brand-accent">249 kr</span>
                 <span className="text-sm md:text-base font-semibold text-foreground">/mån per projekt</span>
               </p>
-              <p className="mt-1 text-sm text-muted-foreground whitespace-nowrap">
+              <p className="mt-1 text-base text-muted-foreground whitespace-nowrap">
                 Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
                 <span className="text-muted-foreground/50">·</span> Webb + app ingår
               </p>
@@ -246,7 +246,7 @@ function Landing() {
 
             <div className="mt-6 md:mt-8 rounded-xl border border-border bg-card p-4 md:p-5">
               <h2 id="faq" className="text-base md:text-lg font-semibold tracking-tight">FAQ – Vanliga frågor</h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-base text-muted-foreground">
                 Svar på de vanligaste frågorna om personalliggare, elektronisk personalliggare och
                 Skatteverkets krav på byggarbetsplatser.
               </p>

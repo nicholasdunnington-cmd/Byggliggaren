@@ -153,7 +153,7 @@ function Stat({ icon, title, children }: { icon: React.ReactNode; title: string;
     <div className="rounded-xl border border-border bg-surface p-4">
       <div className="text-brand-accent">{icon}</div>
       <div className="mt-2 font-medium text-foreground">{title}</div>
-      <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{children}</p>
+      <p className="mt-1 text-base text-muted-foreground leading-relaxed">{children}</p>
     </div>
   );
 }
