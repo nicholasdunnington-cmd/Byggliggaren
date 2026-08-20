@@ -6,6 +6,7 @@ import { template as adminNotificationTemplate } from './admin-notification'
 import { template as outreachSatisfactionTemplate } from './outreach-satisfaction'
 import { template as recommendationTemplate } from './recommendation'
 import { template as nudgeNewRegistrantTemplate } from './nudge-new-registrant'
+import { template as projectReceiptTemplate } from './project-receipt'
 
 
 export interface TemplateEntry {
@@ -31,4 +32,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'outreach-satisfaction': outreachSatisfactionTemplate,
   'recommendation': recommendationTemplate,
   'nudge-new-registrant': nudgeNewRegistrantTemplate,
+  'project-receipt': projectReceiptTemplate,
 }
