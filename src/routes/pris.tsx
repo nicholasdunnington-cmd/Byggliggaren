@@ -230,11 +230,11 @@ function PrisPage() {
           <section className="mt-8 max-w-2xl">
             <div className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-6">
               <div className="text-sm font-semibold text-primary">Byggliggaren Komplett</div>
-              <div className="mt-3 flex items-end gap-2">
-                <span className="text-4xl md:text-5xl font-bold tracking-tight">249 kr</span>
-                <span className="pb-1 text-sm text-muted-foreground">/mån</span>
+              <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 min-w-0">
+                <span className="text-3xl md:text-4xl font-bold tracking-tight">249 kr</span>
+                <span className="text-sm text-muted-foreground">/mån</span>
               </div>
-              <div className="mt-1 text-sm text-muted-foreground">
+              <div className="mt-1 text-sm text-muted-foreground break-words [text-wrap:pretty]">
                 per aktivt projekt · exkl. moms (311,25 kr inkl. moms)
               </div>
               <ul className="mt-5 space-y-2">
