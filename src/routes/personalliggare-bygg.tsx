@@ -154,7 +154,8 @@ function PersonalliggareByggPage() {
             startavgifter, ingen bindningstid och inget årsabonnemang. Obegränsat antal personer och företag
             per projekt. Letar du efter en gratis personalliggare-app eller en personalliggare utan
             abonnemang och kort som ID06? Byggliggaren är det billigaste sättet att komma igång med en
-            elektronisk personalliggare snabbt — du betalar bara för byggprojekt som faktiskt pågår.
+            <Link to="/elektronisk-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">elektronisk personalliggare</Link> snabbt — du
+            betalar bara för byggprojekt som faktiskt pågår.
           </p>
 
           <h2 className="text-2xl font-semibold mt-10">Personalliggare bygg – jämförelse mellan alternativ</h2>

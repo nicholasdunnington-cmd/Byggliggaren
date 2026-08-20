@@ -126,7 +126,8 @@ function DigitalPersonalliggarePage() {
             byggarbetsplats registreras med namn, personnummer och arbetsgivare. Skillnaden mot
             en pappersliggare är att uppgifterna sparas i ett datasystem som Skatteverket kan
             granska direkt. Sedan 1 januari 2016 är digital personalliggare ett lagkrav i
-            byggbranschen — pappersliggare är inte längre tillåten.
+            byggbranschen — pappersliggare är inte längre tillåten. Skatteverket använder begreppet
+            <Link to="/elektronisk-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80"> elektronisk personalliggare</Link> i lagtexten.
           </p>
 
           <h2 className="text-2xl font-semibold mt-10">Så fungerar en digital personalliggare med QR-kod</h2>

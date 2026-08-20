@@ -164,7 +164,8 @@ function PersonalliggarePage() {
           <h2 className="text-2xl font-semibold mt-10">Roller och ansvar – byggherre, huvudentreprenör och underentreprenör</h2>
           <p className="mt-3 text-muted-foreground">
             Ansvaret för personalliggaren är delat. <span className="text-foreground font-medium">Byggherren</span> är
-            juridiskt ansvarig för att en elektronisk personalliggare finns på byggarbetsplatsen och ska anmäla
+            juridiskt ansvarig för att en <Link to="/elektronisk-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">elektronisk
+            personalliggare</Link> finns på byggarbetsplatsen och ska anmäla
             byggarbetsplatsen till Skatteverket. <span className="text-foreground font-medium">Huvudentreprenören</span> eller
             <span className="text-foreground font-medium"> totalentreprenören</span> ansvarar oftast för det praktiska — att
             sätta upp QR-koden, hålla koll på närvaron och se till att alla underentreprenörer registrerar sin
@@ -178,7 +179,8 @@ function PersonalliggarePage() {
             sig — bara att personalliggaren uppfyller reglerna kring registrering och närvaro. Skillnaden mellan
             ID06 och en personalliggare som Byggliggaren är att ID06 är ett separat behörighetssystem med kort
             och kortläsare, medan Byggliggaren är en ren digital personalliggare där incheckning sker via QR-kod
-            i mobilen — utan dyra kort, läsare eller långa abonnemang.
+            i mobilen — utan dyra kort, läsare eller långa abonnemang. Läs mer om vår <Link to="/digital-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">digitala
+            personalliggare</Link> eller om reglerna för <Link to="/personalliggare-bygg" className="text-primary underline underline-offset-2 hover:opacity-80">personalliggare bygg</Link>.
           </p>
 
           <h2 className="text-2xl font-semibold mt-10">Varför Byggliggaren?</h2>
