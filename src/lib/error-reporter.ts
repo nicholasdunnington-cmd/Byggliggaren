@@ -18,9 +18,13 @@ const IGNORED_MESSAGE_PATTERNS = [
   "react devtools",
   // Browser extension noise (Norton/McAfee/Outlook add-ins on Chrome/Windows)
   "object not found matching id",
+  "the object can not be found here",
+  "object can not be found here",
   "methodname:update",
   "extension context invalidated",
   "chrome-extension://",
+  "moz-extension://",
+  "safari-extension://",
   // Transient network drops (Safari/iOS wording when a fetch is aborted because
   // the phone lost signal, switched network, or the tab was backgrounded).
   "load failed",
