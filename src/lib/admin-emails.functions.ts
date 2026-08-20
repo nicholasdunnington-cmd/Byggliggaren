@@ -59,14 +59,23 @@ export const adminListEmailActivity = createServerFn({ method: "GET" })
       flagsByKey.set(key, f);
     }
 
+    // Primary row per email = latest delivery status (ignore engagement rows)
     const seen = new Set<string>();
     const dedup: Array<any> = [];
+    const engagement = new Set(["opened", "clicked"]);
+    for (const row of (logs ?? []) as Array<any>) {
+      const key = row.message_id ?? row.id;
+      if (seen.has(key) || engagement.has(row.status)) continue;
+      seen.add(key);
+      dedup.push({ ...row, ...(flagsByKey.get(key) ?? {}) });
+    }
     for (const row of (logs ?? []) as Array<any>) {
       const key = row.message_id ?? row.id;
       if (seen.has(key)) continue;
       seen.add(key);
       dedup.push({ ...row, ...(flagsByKey.get(key) ?? {}) });
     }
+    dedup.sort((a, b) => b.created_at.localeCompare(a.created_at));
 
     // Daily totals last 7 days (deduped by message_id)
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
