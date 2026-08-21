@@ -348,7 +348,7 @@ function PrisPage() {
           {/* Comparison */}
           <h2 className="text-lg md:text-xl font-semibold mt-14">Så skiljer sig prismodellen</h2>
           <div className="mt-4 overflow-hidden rounded-xl border border-border">
-            <table className="w-full text-sm">
+            <table className="w-full table-fixed text-sm [&_td]:break-words [&_td]:p-2 [&_th]:p-2 sm:[&_td]:p-3 sm:[&_th]:p-3">
               <thead className="bg-surface text-left">
                 <tr>
                   <th className="p-3 font-semibold">&nbsp;</th>
