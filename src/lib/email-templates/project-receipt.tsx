@@ -60,9 +60,11 @@ const ProjectReceipt = ({
       </Section>
 
       <Text style={styles.validity}>
-        Kvittot och fakturan finns som PDF under Kvitton när du är inloggad. Prenumerationen
-        förnyas automatiskt varje månad tills projektet avaktiveras.
+        Knappen ovan laddar ner fakturan/kvittot som PDF direkt. Den finns också alltid sparad under
+        Kvitton när du är inloggad. Prenumerationen förnyas automatiskt varje månad tills projektet
+        avaktiveras.
       </Text>
+
 
       <Text style={styles.smallNote}>
         Har du frågor om fakturan? Svara på det här mailet och vi hjälper dig.
