@@ -19,7 +19,7 @@ export function MarketingFooter() {
       </div>
 
       <div>Valverick AB · 559573-1869 · Stockholm, Sverige</div>
-      <div className="mt-1 flex justify-center gap-3 text-[11px] text-muted-foreground/70">
+      <div className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-1 px-4 text-[11px] text-muted-foreground/70">
         <Link to="/funktion" className="hover:text-foreground hover:underline">
           Så fungerar det
         </Link>
