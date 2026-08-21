@@ -43,7 +43,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/om-oss", changefreq: "monthly", priority: "0.6" },
           { path: "/gdpr", changefreq: "monthly", priority: "0.5" },
           { path: "/terms", changefreq: "monthly", priority: "0.5" },
-          { path: "/kvitton", changefreq: "monthly", priority: "0.4" },
+          
         ];
 
         // Blog posts
