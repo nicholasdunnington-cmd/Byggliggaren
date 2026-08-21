@@ -257,6 +257,7 @@ function PersonalliggareByggPage() {
             <Link to="/personalliggare-elektriker" className="text-primary underline underline-offset-2 hover:opacity-80">Elektriker</Link>{" · "}
             <Link to="/personalliggare-vvs" className="text-primary underline underline-offset-2 hover:opacity-80">VVS</Link>{" · "}
             <Link to="/personalliggare-anlaggning" className="text-primary underline underline-offset-2 hover:opacity-80">Anläggning</Link>{" · "}
+            <Link to="/personalliggare-brf" className="text-primary underline underline-offset-2 hover:opacity-80">Bostadsrättsförening</Link>{" · "}
             <Link to="/personalliggare-rot-id06" className="text-primary underline underline-offset-2 hover:opacity-80">ROT/underentreprenörer</Link>
           </p>
           <div className="mt-4 grid sm:grid-cols-2 gap-4">
