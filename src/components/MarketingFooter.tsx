@@ -19,65 +19,28 @@ export function MarketingFooter() {
       </div>
 
       <div>Valverick AB · 559573-1869 · Stockholm, Sverige</div>
-      <div className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-1 px-4 text-[11px] text-muted-foreground/70">
-        <Link to="/funktion" className="hover:text-foreground hover:underline">
-          Så fungerar det
-        </Link>
-        <span>·</span>
-        <Link to="/elektronisk-personalliggare" className="hover:text-foreground hover:underline">
-          Elektronisk personalliggare
-        </Link>
-        <span>·</span>
-        <Link to="/digital-personalliggare" className="hover:text-foreground hover:underline">
-          Digital personalliggare
-        </Link>
-        <span>·</span>
-        <Link to="/pris" className="hover:text-foreground hover:underline">
-          Pris
-        </Link>
-
-        <span>·</span>
-        <Link to="/gdpr" className="hover:text-foreground hover:underline">
-          GDPR
-        </Link>
-        <span>·</span>
-        <Link to="/terms" className="hover:text-foreground hover:underline">
-          Användarvillkor
-        </Link>
-        <span>·</span>
-        <Link to="/om-oss" className="hover:text-foreground hover:underline">
-          Om oss
-        </Link>
+      <div className={ROW}>
+        <Link to="/funktion" className={LINK}>Så fungerar det</Link>
+        <Link to="/elektronisk-personalliggare" className={LINK}>Elektronisk personalliggare</Link>
+        <Link to="/digital-personalliggare" className={LINK}>Digital personalliggare</Link>
+        <Link to="/pris" className={LINK}>Pris</Link>
+        <Link to="/gdpr" className={LINK}>GDPR</Link>
+        <Link to="/terms" className={LINK}>Användarvillkor</Link>
+        <Link to="/om-oss" className={LINK}>Om oss</Link>
       </div>
 
       <div className="mt-3">
         <div className="text-[11px] font-semibold text-muted-foreground">Branscher</div>
-        <div className="mt-1 flex flex-wrap justify-center gap-3 text-[11px] text-muted-foreground/70">
-          <Link to="/personalliggare-bygg" className="hover:text-foreground hover:underline">
-            Personalliggare bygg
-          </Link>
-          <span>·</span>
-          <Link to="/personalliggare-elektriker" className="hover:text-foreground hover:underline">
-            Elektriker
-          </Link>
-          <span>·</span>
-          <Link to="/personalliggare-vvs" className="hover:text-foreground hover:underline">
-            VVS
-          </Link>
-          <span>·</span>
-          <Link to="/personalliggare-anlaggning" className="hover:text-foreground hover:underline">
-            Anläggning
-          </Link>
-          <span>·</span>
-          <Link to="/personalliggare-brf" className="hover:text-foreground hover:underline">
-            Bostadsrättsförening
-          </Link>
-          <span>·</span>
-          <Link to="/personalliggare-rot-id06" className="hover:text-foreground hover:underline">
-            ROT och underentreprenörer
-          </Link>
+        <div className={ROW}>
+          <Link to="/personalliggare-bygg" className={LINK}>Personalliggare bygg</Link>
+          <Link to="/personalliggare-elektriker" className={LINK}>Elektriker</Link>
+          <Link to="/personalliggare-vvs" className={LINK}>VVS</Link>
+          <Link to="/personalliggare-anlaggning" className={LINK}>Anläggning</Link>
+          <Link to="/personalliggare-brf" className={LINK}>Bostadsrättsförening</Link>
+          <Link to="/personalliggare-rot-id06" className={LINK}>ROT och underentreprenörer</Link>
         </div>
       </div>
+
 
 
 
