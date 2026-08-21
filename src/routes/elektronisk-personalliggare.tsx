@@ -65,7 +65,7 @@ function ElektroniskPersonalliggarePage() {
             Uppfyller Skatteverkets krav på elektronisk personalliggare
           </div>
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
-            Elektronisk personalliggare för bygg
+            Elektronisk personalliggare – lagkravet och de tekniska kraven
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
             Byggliggaren är en elektronisk personalliggare för byggarbetsplatser. Personalen

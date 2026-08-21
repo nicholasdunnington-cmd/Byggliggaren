@@ -101,7 +101,7 @@ function DigitalPersonalliggarePage() {
             Uppfyller Skatteverkets krav på elektronisk personalliggare
           </div>
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
-            Digital personalliggare för byggbranschen
+            Digital personalliggare – app, QR-incheckning och funktioner
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
             Byggliggaren är en digital personalliggare som uppfyller Skatteverkets krav på
