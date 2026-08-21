@@ -3,6 +3,8 @@ import { ArrowRight, ShieldCheck, Check, BookOpen } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+
 
 export const Route = createFileRoute("/personalliggare-bygg")({
   head: () => ({
@@ -80,7 +82,9 @@ function PersonalliggareByggPage() {
       <MarketingHeader />
       <main className="flex-1">
         <article className="mx-auto max-w-3xl px-4 py-10 md:py-14">
+          <Breadcrumbs items={[{ label: "Hem", to: "/" }, { label: "Personalliggare bygg" }]} />
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-4">
+
             <ShieldCheck className="h-3.5 w-3.5" />
             Uppfyller Skatteverkets krav i byggbranschen
           </div>
