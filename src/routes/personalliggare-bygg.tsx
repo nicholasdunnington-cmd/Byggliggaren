@@ -247,6 +247,42 @@ function PersonalliggareByggPage() {
             för att kontrollera gränsfallen.
           </p>
 
+          <h2 className="text-2xl font-semibold mt-12">Personalliggare för din bransch</h2>
+          <p className="mt-3 text-muted-foreground">
+            Reglerna är samma för alla, men vardagen skiljer sig. Läs den sida som ligger närmast ditt arbete:{" "}
+            <Link to="/personalliggare-elektriker" className="text-primary underline underline-offset-2 hover:opacity-80">Elektriker</Link>{" · "}
+            <Link to="/personalliggare-vvs" className="text-primary underline underline-offset-2 hover:opacity-80">VVS</Link>{" · "}
+            <Link to="/personalliggare-anlaggning" className="text-primary underline underline-offset-2 hover:opacity-80">Anläggning</Link>{" · "}
+            <Link to="/personalliggare-rot-id06" className="text-primary underline underline-offset-2 hover:opacity-80">ROT/underentreprenörer</Link>
+          </p>
+          <div className="mt-4 grid sm:grid-cols-2 gap-4">
+            <PillarCard to="/personalliggare-elektriker" title="Elektriker" text="Underentreprenör på flera byggen samtidigt – incheckning utan ID06-kort." />
+            <PillarCard to="/personalliggare-vvs" title="VVS-företag" text="Stambyten och badrum kring gränsen på fyra prisbasbelopp." />
+            <PillarCard to="/personalliggare-anlaggning" title="Anläggning" text="Väg, mark och ledningsarbete på utspridda arbetsplatser." />
+            <PillarCard to="/personalliggare-rot-id06" title="ROT och underentreprenörer" text="ROT-jobb och UE-kedjor utan kort och kortläsare." />
+          </div>
+
+          <h2 className="text-2xl font-semibold mt-10">Elektronisk eller digital personalliggare?</h2>
+          <p className="mt-3 text-muted-foreground">
+            <Link to="/elektronisk-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">Elektronisk personalliggare</Link>{" "}
+            är lagtermen och de tekniska kraven.{" "}
+            <Link to="/digital-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">Digital personalliggare</Link>{" "}
+            handlar om produkten: app, QR-incheckning och funktioner i praktiken. Se även{" "}
+            <Link to="/funktion" className="text-primary underline underline-offset-2 hover:opacity-80">så fungerar det</Link>.
+          </p>
+
+          <h2 className="text-2xl font-semibold mt-10">Regler och krav</h2>
+          <p className="mt-3 text-muted-foreground">
+            Hela regelverket, kontrollavgifter och ansvar finns på{" "}
+            <Link to="/krav" className="text-primary underline underline-offset-2 hover:opacity-80">Skatteverkets krav</Link>. Är du
+            osäker på om just ditt projekt omfattas, gör{" "}
+            <Link to="/behover-jag-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">testet: behöver jag personalliggare?</Link>{" "}
+            Vill du jämföra system, se{" "}
+            <Link to="/jamfor" className="text-primary underline underline-offset-2 hover:opacity-80">jämförelsen</Link> och{" "}
+            <Link to="/pris" className="text-primary underline underline-offset-2 hover:opacity-80">priset</Link>.
+          </p>
+
+
 
 
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">

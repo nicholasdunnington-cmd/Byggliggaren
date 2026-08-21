@@ -29,6 +29,7 @@ import { Route as KvittonRouteImport } from './routes/kvitton'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as PersonalliggareRouteImport } from './routes/personalliggare'
+import { Route as PersonalliggareAnlaggningRouteImport } from './routes/personalliggare-anlaggning'
 import { Route as PersonalliggareAppRouteImport } from './routes/personalliggare-app'
 import { Route as PersonalliggareByggRouteImport } from './routes/personalliggare-bygg'
 import { Route as PersonalliggareElektrikerRouteImport } from './routes/personalliggare-elektriker'
@@ -186,6 +187,12 @@ const PersonalliggareRoute = PersonalliggareRouteImport.update({
   path: '/personalliggare',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PersonalliggareAnlaggningRoute =
+  PersonalliggareAnlaggningRouteImport.update({
+    id: '/personalliggare-anlaggning',
+    path: '/personalliggare-anlaggning',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PersonalliggareAppRoute = PersonalliggareAppRouteImport.update({
   id: '/personalliggare-app',
   path: '/personalliggare-app',
@@ -482,6 +489,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
+  '/personalliggare-anlaggning': typeof PersonalliggareAnlaggningRoute
   '/personalliggare-app': typeof PersonalliggareAppRoute
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/personalliggare-elektriker': typeof PersonalliggareElektrikerRoute
@@ -555,6 +563,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
+  '/personalliggare-anlaggning': typeof PersonalliggareAnlaggningRoute
   '/personalliggare-app': typeof PersonalliggareAppRoute
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/personalliggare-elektriker': typeof PersonalliggareElektrikerRoute
@@ -629,6 +638,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
+  '/personalliggare-anlaggning': typeof PersonalliggareAnlaggningRoute
   '/personalliggare-app': typeof PersonalliggareAppRoute
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
   '/personalliggare-elektriker': typeof PersonalliggareElektrikerRoute
@@ -705,6 +715,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/om-oss'
     | '/personalliggare'
+    | '/personalliggare-anlaggning'
     | '/personalliggare-app'
     | '/personalliggare-bygg'
     | '/personalliggare-elektriker'
@@ -778,6 +789,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/om-oss'
     | '/personalliggare'
+    | '/personalliggare-anlaggning'
     | '/personalliggare-app'
     | '/personalliggare-bygg'
     | '/personalliggare-elektriker'
@@ -851,6 +863,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/om-oss'
     | '/personalliggare'
+    | '/personalliggare-anlaggning'
     | '/personalliggare-app'
     | '/personalliggare-bygg'
     | '/personalliggare-elektriker'
@@ -926,6 +939,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OmOssRoute: typeof OmOssRoute
   PersonalliggareRoute: typeof PersonalliggareRoute
+  PersonalliggareAnlaggningRoute: typeof PersonalliggareAnlaggningRoute
   PersonalliggareAppRoute: typeof PersonalliggareAppRoute
   PersonalliggareByggRoute: typeof PersonalliggareByggRoute
   PersonalliggareElektrikerRoute: typeof PersonalliggareElektrikerRoute
@@ -1104,6 +1118,13 @@ declare module '@tanstack/react-router' {
       path: '/personalliggare'
       fullPath: '/personalliggare'
       preLoaderRoute: typeof PersonalliggareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-anlaggning': {
+      id: '/personalliggare-anlaggning'
+      path: '/personalliggare-anlaggning'
+      fullPath: '/personalliggare-anlaggning'
+      preLoaderRoute: typeof PersonalliggareAnlaggningRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/personalliggare-app': {
@@ -1545,6 +1566,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OmOssRoute: OmOssRoute,
   PersonalliggareRoute: PersonalliggareRoute,
+  PersonalliggareAnlaggningRoute: PersonalliggareAnlaggningRoute,
   PersonalliggareAppRoute: PersonalliggareAppRoute,
   PersonalliggareByggRoute: PersonalliggareByggRoute,
   PersonalliggareElektrikerRoute: PersonalliggareElektrikerRoute,
