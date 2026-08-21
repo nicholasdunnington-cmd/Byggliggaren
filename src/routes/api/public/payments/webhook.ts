@@ -106,7 +106,7 @@ async function handleCheckoutCompleted(session: any) {
     return;
   }
   const { data: project } = await (sb.from("projects") as any)
-    .select("name, address, city")
+    .select("name, address, city, byggherre, huvudentreprenor, org_nr")
     .eq("id", projectId)
     .maybeSingle();
 
