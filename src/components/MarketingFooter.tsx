@@ -69,6 +69,10 @@ export function MarketingFooter() {
             Anläggning
           </Link>
           <span>·</span>
+          <Link to="/personalliggare-brf" className="hover:text-foreground hover:underline">
+            Bostadsrättsförening
+          </Link>
+          <span>·</span>
           <Link to="/personalliggare-rot-id06" className="hover:text-foreground hover:underline">
             ROT och underentreprenörer
           </Link>
