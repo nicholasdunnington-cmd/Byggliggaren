@@ -113,19 +113,23 @@ async function handleCheckoutCompleted(session: any) {
   const now = Math.floor(Date.now() / 1000);
   const periodEnd = now + 30 * 24 * 60 * 60;
 
-  await (sb.from("receipts") as any).upsert(
-    {
-      user_id: userId,
-      project_id: projectId,
-      project_name: project?.name ?? "",
-      amount: session.amount_total ?? 0,
-      currency: (session.currency ?? "sek").toLowerCase(),
-      stripe_invoice_id: session.invoice ?? session.id,
-      period_start: new Date(now * 1000).toISOString(),
-      period_end: new Date(periodEnd * 1000).toISOString(),
-    },
-    { onConflict: "stripe_invoice_id" }
-  );
+  const { data: receiptRow } = await (sb.from("receipts") as any)
+    .upsert(
+      {
+        user_id: userId,
+        project_id: projectId,
+        project_name: project?.name ?? "",
+        amount: session.amount_total ?? 0,
+        currency: (session.currency ?? "sek").toLowerCase(),
+        stripe_invoice_id: session.invoice ?? session.id,
+        period_start: new Date(now * 1000).toISOString(),
+        period_end: new Date(periodEnd * 1000).toISOString(),
+      },
+      { onConflict: "stripe_invoice_id" }
+    )
+    .select("*")
+    .maybeSingle();
+
 
   // Notify admin that a project was activated and paid, and send the
   // account holder a confirmation + receipt email.
