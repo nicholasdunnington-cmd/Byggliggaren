@@ -257,12 +257,14 @@ function PersonalliggareByggPage() {
             <Link to="/personalliggare-elektriker" className="text-primary underline underline-offset-2 hover:opacity-80">Elektriker</Link>{" · "}
             <Link to="/personalliggare-vvs" className="text-primary underline underline-offset-2 hover:opacity-80">VVS</Link>{" · "}
             <Link to="/personalliggare-anlaggning" className="text-primary underline underline-offset-2 hover:opacity-80">Anläggning</Link>{" · "}
+            <Link to="/personalliggare-brf" className="text-primary underline underline-offset-2 hover:opacity-80">Bostadsrättsförening</Link>{" · "}
             <Link to="/personalliggare-rot-id06" className="text-primary underline underline-offset-2 hover:opacity-80">ROT/underentreprenörer</Link>
           </p>
           <div className="mt-4 grid sm:grid-cols-2 gap-4">
             <PillarCard to="/personalliggare-elektriker" title="Elektriker" text="Underentreprenör på flera byggen samtidigt – incheckning utan ID06-kort." />
             <PillarCard to="/personalliggare-vvs" title="VVS-företag" text="Stambyten och badrum kring gränsen på fyra prisbasbelopp." />
             <PillarCard to="/personalliggare-anlaggning" title="Anläggning" text="Väg, mark och ledningsarbete på utspridda arbetsplatser." />
+            <PillarCard to="/personalliggare-brf" title="Bostadsrättsförening" text="Stambyte och fasadrenovering – styrelsen är byggherre och ansvarig." />
             <PillarCard to="/personalliggare-rot-id06" title="ROT och underentreprenörer" text="ROT-jobb och UE-kedjor utan kort och kortläsare." />
           </div>
 
