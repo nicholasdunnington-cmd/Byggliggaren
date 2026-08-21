@@ -1,6 +1,13 @@
 import { Link } from "@tanstack/react-router";
 import { StickyMobileCta } from "@/components/StickyMobileCta";
 
+// Länkrader: varje länk hålls hel på en rad, punktavgränsare läggs in med CSS
+// så att inga lösa "·" hamnar sist på en rad vid radbrytning.
+const ROW =
+  "mt-1 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 text-[11px] text-muted-foreground/70 " +
+  "[&>a:not(:last-child)]:after:ml-3 [&>a:not(:last-child)]:after:text-muted-foreground/40 [&>a:not(:last-child)]:after:content-['·']";
+const LINK = "whitespace-nowrap hover:text-foreground hover:underline";
+
 export function MarketingFooter() {
   return (
     <>
