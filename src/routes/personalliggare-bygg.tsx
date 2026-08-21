@@ -264,6 +264,7 @@ function PersonalliggareByggPage() {
             <PillarCard to="/personalliggare-elektriker" title="Elektriker" text="Underentreprenör på flera byggen samtidigt – incheckning utan ID06-kort." />
             <PillarCard to="/personalliggare-vvs" title="VVS-företag" text="Stambyten och badrum kring gränsen på fyra prisbasbelopp." />
             <PillarCard to="/personalliggare-anlaggning" title="Anläggning" text="Väg, mark och ledningsarbete på utspridda arbetsplatser." />
+            <PillarCard to="/personalliggare-brf" title="Bostadsrättsförening" text="Stambyte och fasadrenovering – styrelsen är byggherre och ansvarig." />
             <PillarCard to="/personalliggare-rot-id06" title="ROT och underentreprenörer" text="ROT-jobb och UE-kedjor utan kort och kortläsare." />
           </div>
 
