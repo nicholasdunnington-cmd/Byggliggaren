@@ -81,7 +81,7 @@ function KravPage() {
           <ArrowLeft className="h-4 w-4" /> Tillbaka
         </Link>
 
-        <h1 className="text-3xl font-semibold tracking-tight">Personalliggare Skatteverket – krav, regler och kontrollavgift</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Skatteverkets krav på personalliggare 2026 – regler och kontrollavgift</h1>
         <p className="mt-2 text-muted-foreground">
           Skatteverket kräver elektronisk personalliggare på alla byggarbetsplatser över fyra
           prisbasbelopp. Gör de oannonserade kontrollbesök och saknas en korrekt förd liggare

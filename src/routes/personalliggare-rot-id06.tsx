@@ -74,7 +74,7 @@ function PersonalliggareRotId06Page() {
             Skatteverket-kompatibel utan ID06-tvång
           </div>
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
-            Personalliggare för ROT, ID06 och underentreprenörer
+            Personalliggare vid ROT-arbete och för underentreprenörer utan ID06
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
             Byggliggaren är en digital och elektronisk personalliggare byggd för entreprenörer,
