@@ -106,26 +106,30 @@ async function handleCheckoutCompleted(session: any) {
     return;
   }
   const { data: project } = await (sb.from("projects") as any)
-    .select("name, address, city")
+    .select("name, address, city, byggherre, huvudentreprenor, org_nr")
     .eq("id", projectId)
     .maybeSingle();
 
   const now = Math.floor(Date.now() / 1000);
   const periodEnd = now + 30 * 24 * 60 * 60;
 
-  await (sb.from("receipts") as any).upsert(
-    {
-      user_id: userId,
-      project_id: projectId,
-      project_name: project?.name ?? "",
-      amount: session.amount_total ?? 0,
-      currency: (session.currency ?? "sek").toLowerCase(),
-      stripe_invoice_id: session.invoice ?? session.id,
-      period_start: new Date(now * 1000).toISOString(),
-      period_end: new Date(periodEnd * 1000).toISOString(),
-    },
-    { onConflict: "stripe_invoice_id" }
-  );
+  const { data: receiptRow } = await (sb.from("receipts") as any)
+    .upsert(
+      {
+        user_id: userId,
+        project_id: projectId,
+        project_name: project?.name ?? "",
+        amount: session.amount_total ?? 0,
+        currency: (session.currency ?? "sek").toLowerCase(),
+        stripe_invoice_id: session.invoice ?? session.id,
+        period_start: new Date(now * 1000).toISOString(),
+        period_end: new Date(periodEnd * 1000).toISOString(),
+      },
+      { onConflict: "stripe_invoice_id" }
+    )
+    .select("*")
+    .maybeSingle();
+
 
   // Notify admin that a project was activated and paid, and send the
   // account holder a confirmation + receipt email.
@@ -156,6 +160,31 @@ async function handleCheckoutCompleted(session: any) {
     });
 
     if (customerEmail) {
+      // Generate the invoice PDF, store it and hand the email a direct
+      // download link (outgoing mail cannot carry file attachments).
+      let invoiceUrl = "https://byggliggaren.com/kvitton";
+      try {
+        if (receiptRow?.id) {
+          const { buildReceiptPdf } = await import("@/lib/receipt-pdf.server");
+          const { bytes, filename } = await buildReceiptPdf(
+            receiptRow as any,
+            project as any,
+            "https://byggliggaren.com",
+          );
+          const path = `${userId}/${receiptRow.id}/${filename}`;
+          await sb.storage.from("receipts").upload(path, bytes, {
+            contentType: "application/pdf",
+            upsert: true,
+          });
+          const { data: signed } = await sb.storage
+            .from("receipts")
+            .createSignedUrl(path, 60 * 60 * 24 * 365, { download: filename });
+          if (signed?.signedUrl) invoiceUrl = signed.signedUrl;
+        }
+      } catch (e) {
+        console.error("Receipt PDF generation failed", e);
+      }
+
       const { queueTemplateEmail } = await import("@/lib/queue-email.server");
       await queueTemplateEmail({
         templateName: "project-receipt",
@@ -169,10 +198,11 @@ async function handleCheckoutCompleted(session: any) {
           vatLabel: fmt(vat),
           amountLabel: fmt(gross),
           periodLabel: `${new Date(now * 1000).toLocaleDateString("sv-SE")} – ${new Date(periodEnd * 1000).toLocaleDateString("sv-SE")}`,
-          receiptUrl: "https://byggliggaren.com/kvitton",
+          receiptUrl: invoiceUrl,
         },
       });
     }
+
   } catch (err) {
     console.error("Activation notifications failed", err);
   }
