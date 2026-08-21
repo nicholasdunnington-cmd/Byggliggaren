@@ -3,6 +3,8 @@ import { ArrowRight, ShieldCheck, Check, BookOpen } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
+
 
 export const Route = createFileRoute("/personalliggare-bygg")({
   head: () => ({
@@ -80,7 +82,9 @@ function PersonalliggareByggPage() {
       <MarketingHeader />
       <main className="flex-1">
         <article className="mx-auto max-w-3xl px-4 py-10 md:py-14">
+          <Breadcrumbs items={[{ label: "Hem", to: "/" }, { label: "Personalliggare bygg" }]} />
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-4">
+
             <ShieldCheck className="h-3.5 w-3.5" />
             Uppfyller Skatteverkets krav i byggbranschen
           </div>
@@ -247,6 +251,42 @@ function PersonalliggareByggPage() {
             för att kontrollera gränsfallen.
           </p>
 
+          <h2 className="text-2xl font-semibold mt-12">Personalliggare för din bransch</h2>
+          <p className="mt-3 text-muted-foreground">
+            Reglerna är samma för alla, men vardagen skiljer sig. Läs den sida som ligger närmast ditt arbete:{" "}
+            <Link to="/personalliggare-elektriker" className="text-primary underline underline-offset-2 hover:opacity-80">Elektriker</Link>{" · "}
+            <Link to="/personalliggare-vvs" className="text-primary underline underline-offset-2 hover:opacity-80">VVS</Link>{" · "}
+            <Link to="/personalliggare-anlaggning" className="text-primary underline underline-offset-2 hover:opacity-80">Anläggning</Link>{" · "}
+            <Link to="/personalliggare-rot-id06" className="text-primary underline underline-offset-2 hover:opacity-80">ROT/underentreprenörer</Link>
+          </p>
+          <div className="mt-4 grid sm:grid-cols-2 gap-4">
+            <PillarCard to="/personalliggare-elektriker" title="Elektriker" text="Underentreprenör på flera byggen samtidigt – incheckning utan ID06-kort." />
+            <PillarCard to="/personalliggare-vvs" title="VVS-företag" text="Stambyten och badrum kring gränsen på fyra prisbasbelopp." />
+            <PillarCard to="/personalliggare-anlaggning" title="Anläggning" text="Väg, mark och ledningsarbete på utspridda arbetsplatser." />
+            <PillarCard to="/personalliggare-rot-id06" title="ROT och underentreprenörer" text="ROT-jobb och UE-kedjor utan kort och kortläsare." />
+          </div>
+
+          <h2 className="text-2xl font-semibold mt-10">Elektronisk eller digital personalliggare?</h2>
+          <p className="mt-3 text-muted-foreground">
+            <Link to="/elektronisk-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">Elektronisk personalliggare</Link>{" "}
+            är lagtermen och de tekniska kraven.{" "}
+            <Link to="/digital-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">Digital personalliggare</Link>{" "}
+            handlar om produkten: app, QR-incheckning och funktioner i praktiken. Se även{" "}
+            <Link to="/funktion" className="text-primary underline underline-offset-2 hover:opacity-80">så fungerar det</Link>.
+          </p>
+
+          <h2 className="text-2xl font-semibold mt-10">Regler och krav</h2>
+          <p className="mt-3 text-muted-foreground">
+            Hela regelverket, kontrollavgifter och ansvar finns på{" "}
+            <Link to="/krav" className="text-primary underline underline-offset-2 hover:opacity-80">Skatteverkets krav</Link>. Är du
+            osäker på om just ditt projekt omfattas, gör{" "}
+            <Link to="/behover-jag-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">testet: behöver jag personalliggare?</Link>{" "}
+            Vill du jämföra system, se{" "}
+            <Link to="/jamfor" className="text-primary underline underline-offset-2 hover:opacity-80">jämförelsen</Link> och{" "}
+            <Link to="/pris" className="text-primary underline underline-offset-2 hover:opacity-80">priset</Link>.
+          </p>
+
+
 
 
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
@@ -307,6 +347,15 @@ function ArticleCard({ href, title, excerpt }: { href: string; title: string; ex
     <Link to={href} className="group block border border-border rounded-lg bg-card p-4 hover:border-primary/50 transition-colors">
       <h3 className="font-semibold text-sm group-hover:text-primary transition-colors">{title}</h3>
       <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{excerpt}</p>
+    </Link>
+  );
+}
+
+function PillarCard({ to, title, text }: { to: string; title: string; text: string }) {
+  return (
+    <Link to={to} className="group block border border-border rounded-lg bg-card p-4 hover:border-primary/50 transition-colors">
+      <h3 className="font-semibold text-base group-hover:text-primary transition-colors">{title}</h3>
+      <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{text}</p>
     </Link>
   );
 }

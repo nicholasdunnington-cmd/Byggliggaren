@@ -50,6 +50,33 @@ export function MarketingFooter() {
         </Link>
       </div>
 
+      <div className="mt-3">
+        <div className="text-[11px] font-semibold text-muted-foreground">Branscher</div>
+        <div className="mt-1 flex flex-wrap justify-center gap-3 text-[11px] text-muted-foreground/70">
+          <Link to="/personalliggare-bygg" className="hover:text-foreground hover:underline">
+            Personalliggare bygg
+          </Link>
+          <span>·</span>
+          <Link to="/personalliggare-elektriker" className="hover:text-foreground hover:underline">
+            Elektriker
+          </Link>
+          <span>·</span>
+          <Link to="/personalliggare-vvs" className="hover:text-foreground hover:underline">
+            VVS
+          </Link>
+          <span>·</span>
+          <Link to="/personalliggare-anlaggning" className="hover:text-foreground hover:underline">
+            Anläggning
+          </Link>
+          <span>·</span>
+          <Link to="/personalliggare-rot-id06" className="hover:text-foreground hover:underline">
+            ROT och underentreprenörer
+          </Link>
+        </div>
+      </div>
+
+
+
     </footer>
     <StickyMobileCta />
     </>

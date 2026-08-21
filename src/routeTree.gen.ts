@@ -29,11 +29,14 @@ import { Route as KvittonRouteImport } from './routes/kvitton'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as PersonalliggareRouteImport } from './routes/personalliggare'
+import { Route as PersonalliggareAnlaggningRouteImport } from './routes/personalliggare-anlaggning'
 import { Route as PersonalliggareAppRouteImport } from './routes/personalliggare-app'
 import { Route as PersonalliggareByggRouteImport } from './routes/personalliggare-bygg'
+import { Route as PersonalliggareElektrikerRouteImport } from './routes/personalliggare-elektriker'
 import { Route as PersonalliggareMarkAnlaggningRouteImport } from './routes/personalliggare-mark-anlaggning'
 import { Route as PersonalliggareRotId06RouteImport } from './routes/personalliggare-rot-id06'
 import { Route as PersonalliggareTjansterRouteImport } from './routes/personalliggare-tjanster'
+import { Route as PersonalliggareVvsRouteImport } from './routes/personalliggare-vvs'
 import { Route as PrisRouteImport } from './routes/pris'
 import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -184,6 +187,12 @@ const PersonalliggareRoute = PersonalliggareRouteImport.update({
   path: '/personalliggare',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PersonalliggareAnlaggningRoute =
+  PersonalliggareAnlaggningRouteImport.update({
+    id: '/personalliggare-anlaggning',
+    path: '/personalliggare-anlaggning',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PersonalliggareAppRoute = PersonalliggareAppRouteImport.update({
   id: '/personalliggare-app',
   path: '/personalliggare-app',
@@ -194,6 +203,12 @@ const PersonalliggareByggRoute = PersonalliggareByggRouteImport.update({
   path: '/personalliggare-bygg',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PersonalliggareElektrikerRoute =
+  PersonalliggareElektrikerRouteImport.update({
+    id: '/personalliggare-elektriker',
+    path: '/personalliggare-elektriker',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PersonalliggareMarkAnlaggningRoute =
   PersonalliggareMarkAnlaggningRouteImport.update({
     id: '/personalliggare-mark-anlaggning',
@@ -208,6 +223,11 @@ const PersonalliggareRotId06Route = PersonalliggareRotId06RouteImport.update({
 const PersonalliggareTjansterRoute = PersonalliggareTjansterRouteImport.update({
   id: '/personalliggare-tjanster',
   path: '/personalliggare-tjanster',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareVvsRoute = PersonalliggareVvsRouteImport.update({
+  id: '/personalliggare-vvs',
+  path: '/personalliggare-vvs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrisRoute = PrisRouteImport.update({
@@ -469,11 +489,14 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
+  '/personalliggare-anlaggning': typeof PersonalliggareAnlaggningRoute
   '/personalliggare-app': typeof PersonalliggareAppRoute
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
+  '/personalliggare-elektriker': typeof PersonalliggareElektrikerRoute
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-tjanster': typeof PersonalliggareTjansterRoute
+  '/personalliggare-vvs': typeof PersonalliggareVvsRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -540,11 +563,14 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
+  '/personalliggare-anlaggning': typeof PersonalliggareAnlaggningRoute
   '/personalliggare-app': typeof PersonalliggareAppRoute
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
+  '/personalliggare-elektriker': typeof PersonalliggareElektrikerRoute
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-tjanster': typeof PersonalliggareTjansterRoute
+  '/personalliggare-vvs': typeof PersonalliggareVvsRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -612,11 +638,14 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
+  '/personalliggare-anlaggning': typeof PersonalliggareAnlaggningRoute
   '/personalliggare-app': typeof PersonalliggareAppRoute
   '/personalliggare-bygg': typeof PersonalliggareByggRoute
+  '/personalliggare-elektriker': typeof PersonalliggareElektrikerRoute
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-tjanster': typeof PersonalliggareTjansterRoute
+  '/personalliggare-vvs': typeof PersonalliggareVvsRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -686,11 +715,14 @@ export interface FileRouteTypes {
     | '/login'
     | '/om-oss'
     | '/personalliggare'
+    | '/personalliggare-anlaggning'
     | '/personalliggare-app'
     | '/personalliggare-bygg'
+    | '/personalliggare-elektriker'
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-rot-id06'
     | '/personalliggare-tjanster'
+    | '/personalliggare-vvs'
     | '/pris'
     | '/projekt'
     | '/sitemap.xml'
@@ -757,11 +789,14 @@ export interface FileRouteTypes {
     | '/login'
     | '/om-oss'
     | '/personalliggare'
+    | '/personalliggare-anlaggning'
     | '/personalliggare-app'
     | '/personalliggare-bygg'
+    | '/personalliggare-elektriker'
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-rot-id06'
     | '/personalliggare-tjanster'
+    | '/personalliggare-vvs'
     | '/pris'
     | '/projekt'
     | '/sitemap.xml'
@@ -828,11 +863,14 @@ export interface FileRouteTypes {
     | '/login'
     | '/om-oss'
     | '/personalliggare'
+    | '/personalliggare-anlaggning'
     | '/personalliggare-app'
     | '/personalliggare-bygg'
+    | '/personalliggare-elektriker'
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-rot-id06'
     | '/personalliggare-tjanster'
+    | '/personalliggare-vvs'
     | '/pris'
     | '/projekt'
     | '/sitemap.xml'
@@ -901,11 +939,14 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OmOssRoute: typeof OmOssRoute
   PersonalliggareRoute: typeof PersonalliggareRoute
+  PersonalliggareAnlaggningRoute: typeof PersonalliggareAnlaggningRoute
   PersonalliggareAppRoute: typeof PersonalliggareAppRoute
   PersonalliggareByggRoute: typeof PersonalliggareByggRoute
+  PersonalliggareElektrikerRoute: typeof PersonalliggareElektrikerRoute
   PersonalliggareMarkAnlaggningRoute: typeof PersonalliggareMarkAnlaggningRoute
   PersonalliggareRotId06Route: typeof PersonalliggareRotId06Route
   PersonalliggareTjansterRoute: typeof PersonalliggareTjansterRoute
+  PersonalliggareVvsRoute: typeof PersonalliggareVvsRoute
   PrisRoute: typeof PrisRoute
   ProjektRoute: typeof ProjektRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -1079,6 +1120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonalliggareRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/personalliggare-anlaggning': {
+      id: '/personalliggare-anlaggning'
+      path: '/personalliggare-anlaggning'
+      fullPath: '/personalliggare-anlaggning'
+      preLoaderRoute: typeof PersonalliggareAnlaggningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/personalliggare-app': {
       id: '/personalliggare-app'
       path: '/personalliggare-app'
@@ -1091,6 +1139,13 @@ declare module '@tanstack/react-router' {
       path: '/personalliggare-bygg'
       fullPath: '/personalliggare-bygg'
       preLoaderRoute: typeof PersonalliggareByggRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-elektriker': {
+      id: '/personalliggare-elektriker'
+      path: '/personalliggare-elektriker'
+      fullPath: '/personalliggare-elektriker'
+      preLoaderRoute: typeof PersonalliggareElektrikerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/personalliggare-mark-anlaggning': {
@@ -1112,6 +1167,13 @@ declare module '@tanstack/react-router' {
       path: '/personalliggare-tjanster'
       fullPath: '/personalliggare-tjanster'
       preLoaderRoute: typeof PersonalliggareTjansterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-vvs': {
+      id: '/personalliggare-vvs'
+      path: '/personalliggare-vvs'
+      fullPath: '/personalliggare-vvs'
+      preLoaderRoute: typeof PersonalliggareVvsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pris': {
@@ -1504,11 +1566,14 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OmOssRoute: OmOssRoute,
   PersonalliggareRoute: PersonalliggareRoute,
+  PersonalliggareAnlaggningRoute: PersonalliggareAnlaggningRoute,
   PersonalliggareAppRoute: PersonalliggareAppRoute,
   PersonalliggareByggRoute: PersonalliggareByggRoute,
+  PersonalliggareElektrikerRoute: PersonalliggareElektrikerRoute,
   PersonalliggareMarkAnlaggningRoute: PersonalliggareMarkAnlaggningRoute,
   PersonalliggareRotId06Route: PersonalliggareRotId06Route,
   PersonalliggareTjansterRoute: PersonalliggareTjansterRoute,
+  PersonalliggareVvsRoute: PersonalliggareVvsRoute,
   PrisRoute: PrisRoute,
   ProjektRoute: ProjektRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
