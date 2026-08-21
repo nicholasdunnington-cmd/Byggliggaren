@@ -346,3 +346,12 @@ function ArticleCard({ href, title, excerpt }: { href: string; title: string; ex
     </Link>
   );
 }
+
+function PillarCard({ to, title, text }: { to: string; title: string; text: string }) {
+  return (
+    <Link to={to} className="group block border border-border rounded-lg bg-card p-4 hover:border-primary/50 transition-colors">
+      <h3 className="font-semibold text-base group-hover:text-primary transition-colors">{title}</h3>
+      <p className="mt-1 text-sm text-muted-foreground leading-relaxed">{text}</p>
+    </Link>
+  );
+}
