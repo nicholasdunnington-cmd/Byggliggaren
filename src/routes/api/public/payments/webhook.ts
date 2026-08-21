@@ -160,6 +160,31 @@ async function handleCheckoutCompleted(session: any) {
     });
 
     if (customerEmail) {
+      // Generate the invoice PDF, store it and hand the email a direct
+      // download link (outgoing mail cannot carry file attachments).
+      let invoiceUrl = "https://byggliggaren.com/kvitton";
+      try {
+        if (receiptRow?.id) {
+          const { buildReceiptPdf } = await import("@/lib/receipt-pdf.server");
+          const { bytes, filename } = await buildReceiptPdf(
+            receiptRow as any,
+            project as any,
+            "https://byggliggaren.com",
+          );
+          const path = `${userId}/${receiptRow.id}/${filename}`;
+          await sb.storage.from("receipts").upload(path, bytes, {
+            contentType: "application/pdf",
+            upsert: true,
+          });
+          const { data: signed } = await sb.storage
+            .from("receipts")
+            .createSignedUrl(path, 60 * 60 * 24 * 365, { download: filename });
+          if (signed?.signedUrl) invoiceUrl = signed.signedUrl;
+        }
+      } catch (e) {
+        console.error("Receipt PDF generation failed", e);
+      }
+
       const { queueTemplateEmail } = await import("@/lib/queue-email.server");
       await queueTemplateEmail({
         templateName: "project-receipt",
@@ -173,10 +198,11 @@ async function handleCheckoutCompleted(session: any) {
           vatLabel: fmt(vat),
           amountLabel: fmt(gross),
           periodLabel: `${new Date(now * 1000).toLocaleDateString("sv-SE")} – ${new Date(periodEnd * 1000).toLocaleDateString("sv-SE")}`,
-          receiptUrl: "https://byggliggaren.com/kvitton",
+          receiptUrl: invoiceUrl,
         },
       });
     }
+
   } catch (err) {
     console.error("Activation notifications failed", err);
   }
