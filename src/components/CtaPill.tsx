@@ -56,7 +56,7 @@ export const CtaPill = React.forwardRef<HTMLElement, Props>(function CtaPill(
   const inner = (
     <span
       className={cn(
-        "group inline-flex items-center rounded-full font-semibold shadow-sm transition-colors",
+        "group inline-flex max-w-full items-center rounded-full font-semibold shadow-sm transition-colors",
         isOutline
           ? "bg-transparent text-foreground border-2 border-border hover:bg-muted hover:border-muted-foreground/30"
           : "bg-primary text-primary-foreground hover:bg-primary/90",
@@ -66,17 +66,18 @@ export const CtaPill = React.forwardRef<HTMLElement, Props>(function CtaPill(
       )}
     >
       <span className={cn(
-        "inline-flex items-center justify-center rounded-full transition-colors",
+        "inline-flex shrink-0 items-center justify-center rounded-full transition-colors",
         isOutline ? "bg-muted text-foreground group-hover:bg-muted-foreground/20" : "bg-primary-foreground/15 group-hover:bg-primary-foreground/25",
         s.circle,
       )}>
         {leftIcon ?? <ArrowRight className={s.icon} />}
       </span>
-      <span className="whitespace-nowrap">{children}</span>
+      <span className="min-w-0 text-left [text-wrap:balance] sm:whitespace-nowrap">{children}</span>
     </span>
   );
 
-  const wrapperCls = cn("inline-flex disabled:opacity-50 disabled:pointer-events-none", className);
+  const wrapperCls = cn("inline-flex max-w-full disabled:opacity-50 disabled:pointer-events-none", className);
+
 
   if ("href" in rest && rest.href) {
     return <a ref={ref as React.Ref<HTMLAnchorElement>} {...(rest as React.AnchorHTMLAttributes<HTMLAnchorElement>)} className={wrapperCls}>{inner}</a>;
