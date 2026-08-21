@@ -35,6 +35,7 @@ import { Route as PersonalliggareElektrikerRouteImport } from './routes/personal
 import { Route as PersonalliggareMarkAnlaggningRouteImport } from './routes/personalliggare-mark-anlaggning'
 import { Route as PersonalliggareRotId06RouteImport } from './routes/personalliggare-rot-id06'
 import { Route as PersonalliggareTjansterRouteImport } from './routes/personalliggare-tjanster'
+import { Route as PersonalliggareVvsRouteImport } from './routes/personalliggare-vvs'
 import { Route as PrisRouteImport } from './routes/pris'
 import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -215,6 +216,11 @@ const PersonalliggareRotId06Route = PersonalliggareRotId06RouteImport.update({
 const PersonalliggareTjansterRoute = PersonalliggareTjansterRouteImport.update({
   id: '/personalliggare-tjanster',
   path: '/personalliggare-tjanster',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareVvsRoute = PersonalliggareVvsRouteImport.update({
+  id: '/personalliggare-vvs',
+  path: '/personalliggare-vvs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrisRoute = PrisRouteImport.update({
@@ -482,6 +488,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-tjanster': typeof PersonalliggareTjansterRoute
+  '/personalliggare-vvs': typeof PersonalliggareVvsRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -554,6 +561,7 @@ export interface FileRoutesByTo {
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-tjanster': typeof PersonalliggareTjansterRoute
+  '/personalliggare-vvs': typeof PersonalliggareVvsRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -627,6 +635,7 @@ export interface FileRoutesById {
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-tjanster': typeof PersonalliggareTjansterRoute
+  '/personalliggare-vvs': typeof PersonalliggareVvsRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -702,6 +711,7 @@ export interface FileRouteTypes {
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-rot-id06'
     | '/personalliggare-tjanster'
+    | '/personalliggare-vvs'
     | '/pris'
     | '/projekt'
     | '/sitemap.xml'
@@ -774,6 +784,7 @@ export interface FileRouteTypes {
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-rot-id06'
     | '/personalliggare-tjanster'
+    | '/personalliggare-vvs'
     | '/pris'
     | '/projekt'
     | '/sitemap.xml'
@@ -846,6 +857,7 @@ export interface FileRouteTypes {
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-rot-id06'
     | '/personalliggare-tjanster'
+    | '/personalliggare-vvs'
     | '/pris'
     | '/projekt'
     | '/sitemap.xml'
@@ -920,6 +932,7 @@ export interface RootRouteChildren {
   PersonalliggareMarkAnlaggningRoute: typeof PersonalliggareMarkAnlaggningRoute
   PersonalliggareRotId06Route: typeof PersonalliggareRotId06Route
   PersonalliggareTjansterRoute: typeof PersonalliggareTjansterRoute
+  PersonalliggareVvsRoute: typeof PersonalliggareVvsRoute
   PrisRoute: typeof PrisRoute
   ProjektRoute: typeof ProjektRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -1133,6 +1146,13 @@ declare module '@tanstack/react-router' {
       path: '/personalliggare-tjanster'
       fullPath: '/personalliggare-tjanster'
       preLoaderRoute: typeof PersonalliggareTjansterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-vvs': {
+      id: '/personalliggare-vvs'
+      path: '/personalliggare-vvs'
+      fullPath: '/personalliggare-vvs'
+      preLoaderRoute: typeof PersonalliggareVvsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pris': {
@@ -1531,6 +1551,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalliggareMarkAnlaggningRoute: PersonalliggareMarkAnlaggningRoute,
   PersonalliggareRotId06Route: PersonalliggareRotId06Route,
   PersonalliggareTjansterRoute: PersonalliggareTjansterRoute,
+  PersonalliggareVvsRoute: PersonalliggareVvsRoute,
   PrisRoute: PrisRoute,
   ProjektRoute: ProjektRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
