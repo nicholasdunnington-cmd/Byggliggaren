@@ -165,6 +165,62 @@ function ProjectsList() {
                 <Field name="address" label="Adress" />
                 <Field name="city" label="Ort" />
               </div>
+              {!isBygg && (
+                <div className="space-y-2 rounded-md border border-border p-2.5">
+                  <p className="text-[11px] leading-snug text-muted-foreground">
+                    Har du flera verksamhetsställen? Varje lokal får sin egen personalliggare och egen QR-kod.
+                  </p>
+                  {extraSites.map((site, idx) => (
+                    <div key={idx} className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-medium">Verksamhetsställe {idx + 2}</span>
+                        <button
+                          type="button"
+                          onClick={() => setExtraSites((prev) => prev.filter((_, i) => i !== idx))}
+                          className="text-xs text-muted-foreground hover:text-foreground underline"
+                        >
+                          Ta bort
+                        </button>
+                      </div>
+                      <Input
+                        value={site.name}
+                        onChange={(e) =>
+                          setExtraSites((prev) => prev.map((s, i) => (i === idx ? { ...s, name: e.target.value } : s)))
+                        }
+                        placeholder="Namn på arbetsställe"
+                        className="h-9 w-full min-w-0 text-sm"
+                      />
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <Input
+                          value={site.address}
+                          onChange={(e) =>
+                            setExtraSites((prev) => prev.map((s, i) => (i === idx ? { ...s, address: e.target.value } : s)))
+                          }
+                          placeholder="Adress"
+                          className="h-9 w-full min-w-0 text-sm"
+                        />
+                        <Input
+                          value={site.city}
+                          onChange={(e) =>
+                            setExtraSites((prev) => prev.map((s, i) => (i === idx ? { ...s, city: e.target.value } : s)))
+                          }
+                          placeholder="Ort"
+                          className="h-9 w-full min-w-0 text-sm"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => setExtraSites((prev) => [...prev, { name: "", address: "", city: "" }])}
+                  >
+                    <Plus className="h-3.5 w-3.5 mr-1.5" />Lägg till verksamhetsställe
+                  </Button>
+                </div>
+              )}
               {isBygg ? (
                 <>
                   <Field name="byggherre" label="Byggherre" />
