@@ -34,10 +34,22 @@ export const Route = createFileRoute("/projekt")({
   component: ProjectsList,
 });
 
+const INDUSTRIES = [
+  { value: "bygg", label: "Bygg och anläggning" },
+  { value: "restaurang", label: "Restaurang, café och catering" },
+  { value: "frisor", label: "Frisör, skönhets- och kroppsvård" },
+  { value: "fordonsservice", label: "Fordonsservice och bilverkstad" },
+  { value: "livsmedelsgrossist", label: "Livsmedels- och tobaksgrossist" },
+  { value: "tvatteri", label: "Tvätteri" },
+] as const;
+
 function ProjectsList() {
   const { data: projects, refetch, isLoading } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
   const [open, setOpen] = useState(false);
+  const [industry, setIndustry] = useState<string>("bygg");
+  const isBygg = industry === "bygg";
   const navigate = useNavigate();
+
 
   const MAX_PROJECTS = 10;
   const today = new Date().toISOString().slice(0, 10);
@@ -113,32 +125,59 @@ function ProjectsList() {
               <DialogTitle className="text-base">Nytt projekt</DialogTitle>
             </DialogHeader>
             <form onSubmit={onCreate} className="space-y-2.5 px-4 pb-4 pt-3">
-              <Field name="name" label="Projektnamn" required />
+              <div className="min-w-0 space-y-1">
+                <Label htmlFor="industry" className="text-xs text-muted-foreground">Bransch *</Label>
+                <select
+                  id="industry"
+                  name="industry"
+                  value={industry}
+                  onChange={(e) => setIndustry(e.target.value)}
+                  className="h-9 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-2 text-sm"
+                >
+                  {INDUSTRIES.map((i) => (
+                    <option key={i.value} value={i.value}>{i.label}</option>
+                  ))}
+                </select>
+              </div>
+              <Field name="name" label={isBygg ? "Projektnamn" : "Namn på arbetsställe"} required />
               <div className="grid grid-cols-2 gap-2.5">
                 <Field name="address" label="Adress" />
                 <Field name="city" label="Ort" />
               </div>
-              <Field name="byggherre" label="Byggherre" />
-              <Field name="huvudentreprenor" label="Huvudentreprenör" />
+              {isBygg ? (
+                <>
+                  <Field name="byggherre" label="Byggherre" />
+                  <Field name="huvudentreprenor" label="Huvudentreprenör" />
+                </>
+              ) : (
+                <Field name="huvudentreprenor" label="Verksamhetsansvarig (företag)" />
+              )}
               <div className="grid grid-cols-2 gap-2.5">
                 <Field name="org_nr" label="Org.nummer" />
-                <Field name="skv_id" label="SKV ID" />
+                {isBygg && <Field name="skv_id" label="SKV ID" />}
               </div>
-              <p className="text-[11px] leading-snug text-muted-foreground -mt-0.5">
-                Saknar du SKV ID?{" "}
-                <a
-                  href="https://auth.funktionstjanster.se/web/app/v2/68a6db1b897fa1039c3b3d40/67dace697e15efe89cf3d575/?lang=sv&fetchForCustomer=true&returnUrl=https://sso.skatteverket.se/ms/ms_web/login.do?id%3Dforetag.byggliggare&returnIdParam=providerid&refId=odxlg0osj#/ds/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-primary hover:underline"
-                >
-                  Registrera projekt hos Skatteverket
-                </a>
-              </p>
+              {isBygg ? (
+                <p className="text-[11px] leading-snug text-muted-foreground -mt-0.5">
+                  Saknar du SKV ID?{" "}
+                  <a
+                    href="https://auth.funktionstjanster.se/web/app/v2/68a6db1b897fa1039c3b3d40/67dace697e15efe89cf3d575/?lang=sv&fetchForCustomer=true&returnUrl=https://sso.skatteverket.se/ms/ms_web/login.do?id%3Dforetag.byggliggare&returnIdParam=providerid&refId=odxlg0osj#/ds/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-primary hover:underline"
+                  >
+                    Registrera projekt hos Skatteverket
+                  </a>
+                </p>
+              ) : (
+                <p className="text-[11px] leading-snug text-muted-foreground -mt-0.5">
+                  För den här branschen behövs ingen anmälan av byggarbetsplats till Skatteverket – liggaren förs per verksamhetslokal.
+                </p>
+              )}
               <div className="grid grid-cols-2 gap-2.5">
                 <Field name="start_date" label="Startdatum" type="date" />
-                <Field name="end_date" label="Slutdatum" type="date" />
+                <Field name="end_date" label={isBygg ? "Slutdatum" : "Slutdatum (valfritt)"} type="date" />
               </div>
+
               <p className="text-[11px] leading-snug text-muted-foreground">
                 Projektet skapas inaktivt. Aktivera för 249 kr/mån exkl. moms (311,25 kr inkl. moms) för att börja registrera incheckningar.
               </p>
