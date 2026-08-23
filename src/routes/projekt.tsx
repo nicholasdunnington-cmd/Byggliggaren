@@ -128,6 +128,8 @@ function ProjectsList() {
     });
     setOpen(false);
     setExtraSites([]);
+    setOngoing(false);
+
 
     await refetch();
     if (readPostLoginIntent() === "fortnox") {
