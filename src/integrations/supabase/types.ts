@@ -667,6 +667,7 @@ export type Database = {
           end_date: string | null
           huvudentreprenor: string
           id: string
+          industry: string
           location_radius_meters: number
           name: string
           org_nr: string
@@ -691,6 +692,7 @@ export type Database = {
           end_date?: string | null
           huvudentreprenor?: string
           id?: string
+          industry?: string
           location_radius_meters?: number
           name: string
           org_nr?: string
@@ -715,6 +717,7 @@ export type Database = {
           end_date?: string | null
           huvudentreprenor?: string
           id?: string
+          industry?: string
           location_radius_meters?: number
           name?: string
           org_nr?: string
