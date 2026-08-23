@@ -86,9 +86,26 @@ function ProjectsList() {
       start_date: (f.get("start_date") as string) || null,
       end_date: (f.get("end_date") as string) || null,
     };
-    if (!payload.name) return toast.error("Projektnamn krävs");
+    if (!payload.name) return toast.error(isBygg ? "Projektnamn krävs" : "Namn på arbetsställe krävs");
+    const extras = isBygg ? [] : extraSites.filter((s) => s.name.trim());
+    if (ownedCount + 1 + extras.length > MAX_PROJECTS) {
+      return toast.error(`Du kan max ha ${MAX_PROJECTS} arbetsställen. Ta bort något befintligt eller lägg till färre.`);
+    }
     const { data, error } = await supabase.from("projects").insert(payload).select().single();
     if (error) return toast.error(error.message);
+    if (extras.length) {
+      const { error: extraError } = await supabase.from("projects").insert(
+        extras.map((s) => ({
+          ...payload,
+          name: s.name.trim(),
+          address: s.address.trim(),
+          city: s.city.trim(),
+        })),
+      );
+      if (extraError) toast.error(`Kunde inte skapa alla arbetsställen: ${extraError.message}`);
+      else toast.success(`${extras.length + 1} arbetsställen skapade`);
+    }
+
     // Fire-and-forget admin notification
     void sendTransactionalEmail({
       templateName: "admin-notification",
