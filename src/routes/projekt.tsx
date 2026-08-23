@@ -47,6 +47,8 @@ function ProjectsList() {
   const { data: projects, refetch, isLoading } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
   const [open, setOpen] = useState(false);
   const [industry, setIndustry] = useState<string>("bygg");
+  const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
+
   const isBygg = industry === "bygg";
   const navigate = useNavigate();
 
