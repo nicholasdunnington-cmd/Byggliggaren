@@ -33,11 +33,11 @@ export const Route = createFileRoute("/personalliggare-for/restaurang")({
   head: () =>
     industryHead({
       slug: "restaurang",
-      title: "Personalliggare för restaurang | Byggliggaren",
+      title: "Personalliggare för restaurang, café & bar | Byggliggaren",
       description:
-        "Personalliggare restaurang: digital in- och utcheckning för kök, café och catering. Möter Skatteverkets krav. 249 kr/mån exkl. moms.",
-      ogTitle: "Personalliggare för restaurang – enkelt och lagenligt",
-      crumbLabel: "Restaurang",
+        "Personalliggare för restaurang, café, bar och catering. Digital in- och utcheckning som möter Skatteverkets krav. 249 kr/mån exkl. moms.",
+      ogTitle: "Personalliggare för restaurang, café & bar – enkelt och lagenligt",
+      crumbLabel: "Restaurang, café & bar",
       faq: FAQ,
     }),
   component: RestaurangPage,
