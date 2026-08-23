@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useMemo, useState } from "react";
 import { adminSignupSources } from "@/lib/signup-sources.functions";
+import { industryLabel, industryShort } from "@/lib/industry";
 
 function fmtDate(iso: string | null) {
   if (!iso) return "–";
@@ -31,6 +32,12 @@ export function SignupSources() {
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [users]);
 
+  const byIndustry = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const u of users) m.set(u.industry, (m.get(u.industry) ?? 0) + 1);
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  }, [users]);
+
   const keywords = useMemo(() => {
     const m = new Map<string, number>();
     for (const u of users) if (u.keyword) m.set(u.keyword, (m.get(u.keyword) ?? 0) + 1);
@@ -53,13 +60,24 @@ export function SignupSources() {
         <p className="px-4 py-3 text-sm text-muted-foreground">Ingen data</p>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 px-4 py-3 border-b border-border">
+          <div className="grid gap-4 sm:grid-cols-3 px-4 py-3 border-b border-border">
             <div>
               <div className="text-xs font-medium text-muted-foreground mb-1.5">Kanaler</div>
               <ul className="space-y-1 text-sm">
                 {bySource.map(([k, v]) => (
                   <li key={k} className="flex justify-between gap-3">
                     <span className="truncate">{k}</span>
+                    <span className="tabular-nums text-muted-foreground text-xs">{v}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <div className="text-xs font-medium text-muted-foreground mb-1.5">Branscher</div>
+              <ul className="space-y-1 text-sm">
+                {byIndustry.map(([k, v]) => (
+                  <li key={k} className="flex justify-between gap-3">
+                    <span className="truncate">{industryLabel(k)}</span>
                     <span className="tabular-nums text-muted-foreground text-xs">{v}</span>
                   </li>
                 ))}
@@ -92,6 +110,7 @@ export function SignupSources() {
                 <tr>
                   <th className="text-left px-4 py-2 font-medium">Person</th>
                   <th className="text-left px-2 py-2 font-medium">Registrerad</th>
+                  <th className="text-left px-2 py-2 font-medium">Bransch</th>
                   <th className="text-left px-2 py-2 font-medium">Källa</th>
                   <th className="text-left px-4 py-2 font-medium">Sökord</th>
                 </tr>
@@ -114,6 +133,22 @@ export function SignupSources() {
                       <td className="px-2 py-2 whitespace-nowrap text-xs text-muted-foreground tabular-nums">
                         {fmtDate(u.created_at)}
                       </td>
+                      <td className="px-2 py-2 whitespace-nowrap">
+                        <span
+                          className="inline-block px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium"
+                          title={
+                            industryLabel(u.industry) +
+                            (u.industry_source === "project"
+                              ? " · från registrerat projekt"
+                              : u.industry_source === "landing"
+                                ? " · gissad från landningssida"
+                                : " · antagen (bygg)")
+                          }
+                        >
+                          {industryShort(u.industry)}
+                          {u.industry_source !== "project" && "*"}
+                        </span>
+                      </td>
                       <td className="px-2 py-2 whitespace-nowrap text-xs">{u.source}</td>
                       <td className="px-4 py-2 text-xs">
                         {u.keyword ? (
@@ -125,10 +160,15 @@ export function SignupSources() {
                     </tr>
                     {open === u.user_id && (
                       <tr className="border-b border-border/50 bg-surface/50">
-                        <td colSpan={4} className="px-4 py-3 text-xs space-y-1">
+                        <td colSpan={5} className="px-4 py-3 text-xs space-y-1">
                           <div>
                             <span className="text-muted-foreground">Första besök: </span>
                             {fmtDate(u.first_seen)}
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">Bransch: </span>
+                            {industryLabel(u.industry)}
+                            {u.industry_source !== "project" && " (antagen)"}
                           </div>
                           <div>
                             <span className="text-muted-foreground">Landningssida: </span>
