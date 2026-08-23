@@ -142,7 +142,7 @@ export function IndustryPage(props: IndustryPageProps) {
             {related.map((r, i) => (
               <span key={r.to}>
                 {i > 0 && " · "}
-                <Link to={r.to} className="text-primary hover:underline">
+                <Link to={r.to as never} className="text-primary hover:underline">
                   {r.label}
                 </Link>
               </span>
