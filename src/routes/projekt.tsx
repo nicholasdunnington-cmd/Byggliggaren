@@ -74,6 +74,8 @@ function ProjectsList() {
     }
     const payload = {
       owner_id: user.id,
+      industry: String(f.get("industry") || "bygg"),
+
       name: String(f.get("name") || "").trim(),
       address: String(f.get("address") || "").trim(),
       city: String(f.get("city") || "").trim(),
