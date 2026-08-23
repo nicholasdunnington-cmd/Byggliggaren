@@ -47,6 +47,8 @@ function ProjectsList() {
   const { data: projects, refetch, isLoading } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
   const [open, setOpen] = useState(false);
   const [industry, setIndustry] = useState<string>("bygg");
+  const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
+
   const isBygg = industry === "bygg";
   const navigate = useNavigate();
 
@@ -86,9 +88,26 @@ function ProjectsList() {
       start_date: (f.get("start_date") as string) || null,
       end_date: (f.get("end_date") as string) || null,
     };
-    if (!payload.name) return toast.error("Projektnamn krävs");
+    if (!payload.name) return toast.error(isBygg ? "Projektnamn krävs" : "Namn på arbetsställe krävs");
+    const extras = isBygg ? [] : extraSites.filter((s) => s.name.trim());
+    if (ownedCount + 1 + extras.length > MAX_PROJECTS) {
+      return toast.error(`Du kan max ha ${MAX_PROJECTS} arbetsställen. Ta bort något befintligt eller lägg till färre.`);
+    }
     const { data, error } = await supabase.from("projects").insert(payload).select().single();
     if (error) return toast.error(error.message);
+    if (extras.length) {
+      const { error: extraError } = await supabase.from("projects").insert(
+        extras.map((s) => ({
+          ...payload,
+          name: s.name.trim(),
+          address: s.address.trim(),
+          city: s.city.trim(),
+        })),
+      );
+      if (extraError) toast.error(`Kunde inte skapa alla arbetsställen: ${extraError.message}`);
+      else toast.success(`${extras.length + 1} arbetsställen skapade`);
+    }
+
     // Fire-and-forget admin notification
     void sendTransactionalEmail({
       templateName: "admin-notification",
@@ -104,6 +123,8 @@ function ProjectsList() {
       },
     });
     setOpen(false);
+    setExtraSites([]);
+
     await refetch();
     if (readPostLoginIntent() === "fortnox") {
       clearPostLoginIntent();
@@ -146,6 +167,62 @@ function ProjectsList() {
                 <Field name="address" label="Adress" />
                 <Field name="city" label="Ort" />
               </div>
+              {!isBygg && (
+                <div className="space-y-2 rounded-md border border-border p-2.5">
+                  <p className="text-[11px] leading-snug text-muted-foreground">
+                    Har du flera verksamhetsställen? Varje lokal får sin egen personalliggare och egen QR-kod.
+                  </p>
+                  {extraSites.map((site, idx) => (
+                    <div key={idx} className="space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-medium">Verksamhetsställe {idx + 2}</span>
+                        <button
+                          type="button"
+                          onClick={() => setExtraSites((prev) => prev.filter((_, i) => i !== idx))}
+                          className="text-xs text-muted-foreground hover:text-foreground underline"
+                        >
+                          Ta bort
+                        </button>
+                      </div>
+                      <Input
+                        value={site.name}
+                        onChange={(e) =>
+                          setExtraSites((prev) => prev.map((s, i) => (i === idx ? { ...s, name: e.target.value } : s)))
+                        }
+                        placeholder="Namn på arbetsställe"
+                        className="h-9 w-full min-w-0 text-sm"
+                      />
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <Input
+                          value={site.address}
+                          onChange={(e) =>
+                            setExtraSites((prev) => prev.map((s, i) => (i === idx ? { ...s, address: e.target.value } : s)))
+                          }
+                          placeholder="Adress"
+                          className="h-9 w-full min-w-0 text-sm"
+                        />
+                        <Input
+                          value={site.city}
+                          onChange={(e) =>
+                            setExtraSites((prev) => prev.map((s, i) => (i === idx ? { ...s, city: e.target.value } : s)))
+                          }
+                          placeholder="Ort"
+                          className="h-9 w-full min-w-0 text-sm"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => setExtraSites((prev) => [...prev, { name: "", address: "", city: "" }])}
+                  >
+                    <Plus className="h-3.5 w-3.5 mr-1.5" />Lägg till verksamhetsställe
+                  </Button>
+                </div>
+              )}
               {isBygg ? (
                 <>
                   <Field name="byggherre" label="Byggherre" />
@@ -181,7 +258,9 @@ function ProjectsList() {
               </div>
 
               <p className="text-[11px] leading-snug text-muted-foreground">
-                Projektet skapas inaktivt. Aktivera för 249 kr/mån exkl. moms (311,25 kr inkl. moms) för att börja registrera incheckningar.
+                {isBygg
+                  ? "Projektet skapas inaktivt. Aktivera för 249 kr/mån exkl. moms (311,25 kr inkl. moms) för att börja registrera incheckningar."
+                  : "Arbetsstället skapas inaktivt. Aktivera för 249 kr/mån exkl. moms (311,25 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>
               <DialogFooter className="pt-1">
                 <Button type="submit" className="w-full sm:w-auto">Skapa projekt</Button>
