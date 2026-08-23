@@ -8,8 +8,8 @@ import { CtaPill } from "@/components/CtaPill";
 const INDUSTRIES = [
   {
     to: "/personalliggare-for/restaurang",
-    title: "Personalliggare för restaurang",
-    text: "Kök, café, pizzeria och catering med extrapersonal vid rusning – incheckning på platta eller mobil vid personalingången.",
+    title: "Personalliggare för restaurang, café & bar",
+    text: "Restaurang, café, bar, pizzeria och catering med extrapersonal vid rusning – incheckning på platta eller mobil vid personalingången.",
   },
   {
     to: "/personalliggare-for/frisor",
