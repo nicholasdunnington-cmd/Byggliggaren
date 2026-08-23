@@ -123,6 +123,8 @@ function ProjectsList() {
       },
     });
     setOpen(false);
+    setExtraSites([]);
+
     await refetch();
     if (readPostLoginIntent() === "fortnox") {
       clearPostLoginIntent();
@@ -256,7 +258,9 @@ function ProjectsList() {
               </div>
 
               <p className="text-[11px] leading-snug text-muted-foreground">
-                Projektet skapas inaktivt. Aktivera för 249 kr/mån exkl. moms (311,25 kr inkl. moms) för att börja registrera incheckningar.
+                {isBygg
+                  ? "Projektet skapas inaktivt. Aktivera för 249 kr/mån exkl. moms (311,25 kr inkl. moms) för att börja registrera incheckningar."
+                  : "Arbetsstället skapas inaktivt. Aktivera för 249 kr/mån exkl. moms (311,25 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>
               <DialogFooter className="pt-1">
                 <Button type="submit" className="w-full sm:w-auto">Skapa projekt</Button>
