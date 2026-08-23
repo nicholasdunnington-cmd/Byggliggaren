@@ -38,7 +38,7 @@ export const Route = createFileRoute("/projekt")({
 
 const INDUSTRIES = [
   { value: "bygg", label: "Bygg och anläggning" },
-  { value: "restaurang", label: "Restaurang, café och catering" },
+  { value: "restaurang", label: "Restaurang, café, bar och catering" },
   { value: "frisor", label: "Frisör, skönhets- och kroppsvård" },
   { value: "fordonsservice", label: "Fordonsservice och bilverkstad" },
   { value: "livsmedelsgrossist", label: "Livsmedels- och tobaksgrossist" },
