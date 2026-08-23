@@ -162,7 +162,9 @@ function Team() {
                 <div className="space-y-1.5"><Label>Org.nummer</Label><Input name="org_nr" /></div>
                 <div className="space-y-1.5"><Label>Kontaktperson</Label><Input name="contact_person" /></div>
                 <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" /></div>
-                <a href="https://id06.se/vara-tjanster/foretagskoll/" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>
+                {isBygg && (
+                  <a href="https://id06.se/vara-tjanster/foretagskoll/" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>
+                )}
                 <DialogFooter><CtaPill type="submit" size="sm">Spara</CtaPill></DialogFooter>
               </form>
             </DialogContent>
@@ -235,7 +237,9 @@ function Team() {
                 <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" /></div>
                 <div className="space-y-1.5"><Label>E-post</Label><Input name="email" type="email" /></div>
                 <div className="space-y-1.5"><Label>Roll</Label><Input name="role" placeholder="t.ex. Snickare" /></div>
-                <a href="https://ccv.id06.se/card" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>
+                {isBygg && (
+                  <a href="https://ccv.id06.se/card" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>
+                )}
                 <DialogFooter><CtaPill type="submit" size="sm">Spara</CtaPill></DialogFooter>
               </form>
             </DialogContent>
