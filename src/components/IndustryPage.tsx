@@ -4,6 +4,8 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CtaPill } from "@/components/CtaPill";
+import { ProjectCounter } from "@/components/ProjectCounter";
+
 
 export type Faq = { q: string; a: string };
 
@@ -63,14 +65,20 @@ export function IndustryPage(props: IndustryPageProps) {
           </div>
 
           {/* TODO: ersätt med riktigt kundfoto för {crumbLabel} */}
-          <img
-            src={image.src}
-            alt={image.alt}
-            width={1200}
-            height={800}
-            loading="lazy"
-            className="mt-8 w-full rounded-lg border border-border object-cover"
-          />
+          <div className="relative mt-8">
+            <img
+              src={image.src}
+              alt={image.alt}
+              width={1200}
+              height={800}
+              loading="lazy"
+              className="w-full rounded-lg border border-border object-cover"
+            />
+            <div className="absolute bottom-2 right-2 max-w-[calc(100%-1rem)] rounded-md bg-background/90 backdrop-blur px-2.5 py-1.5 border border-border shadow-sm">
+              <ProjectCounter />
+            </div>
+          </div>
+
 
           <h2 className="text-2xl font-semibold mt-12">{pain.heading}</h2>
           {pain.paragraphs.map((p) => (
