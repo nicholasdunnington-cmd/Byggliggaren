@@ -427,6 +427,7 @@ export const adminAnalytics = createServerFn({ method: "GET" })
         is_admin: boolean;
         has_active_project: boolean;
         has_project: boolean;
+        industry: string | null;
       }
     > = {};
     if (userIds.size > 0) {
@@ -434,13 +435,21 @@ export const adminAnalytics = createServerFn({ method: "GET" })
       const [profileRes, rolesRes, projectsRes] = await Promise.all([
         supabaseAdmin.from("profiles").select("id,email,full_name").in("id", ids),
         supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin").in("user_id", ids),
-        supabaseAdmin.from("projects").select("owner_id,active").in("owner_id", ids),
+        supabaseAdmin.from("projects").select("owner_id,active,industry").in("owner_id", ids),
       ]);
       const adminIds = new Set((rolesRes.data ?? []).map((r: any) => r.user_id));
       ownerIds = new Set((projectsRes.data ?? []).map((p: any) => p.owner_id));
       const activeOwners = new Set(
         (projectsRes.data ?? []).filter((p: any) => p.active).map((p: any) => p.owner_id),
       );
+      // Bransch per ägare — projekt utan angiven bransch räknas som bygg (äldre data)
+      const industryByOwner = new Map<string, string>();
+      for (const p of (projectsRes.data ?? []) as any[]) {
+        if (!p.owner_id) continue;
+        if (!industryByOwner.has(p.owner_id)) {
+          industryByOwner.set(p.owner_id, (p.industry as string) || "bygg");
+        }
+      }
       profiles = Object.fromEntries(
         (profileRes.data ?? []).map((p) => [
           p.id as string,
@@ -450,6 +459,7 @@ export const adminAnalytics = createServerFn({ method: "GET" })
             is_admin: adminIds.has(p.id as string),
             has_active_project: activeOwners.has(p.id as string),
             has_project: ownerIds.has(p.id as string),
+            industry: industryByOwner.get(p.id as string) ?? null,
           },
         ]),
       );
