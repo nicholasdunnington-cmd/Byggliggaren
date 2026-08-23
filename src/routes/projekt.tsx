@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { fetchProjects } from "@/lib/queries";
 import { readPostLoginIntent, clearPostLoginIntent } from "@/lib/post-login-redirect";
@@ -48,6 +50,8 @@ function ProjectsList() {
   const [open, setOpen] = useState(false);
   const [industry, setIndustry] = useState<string>("bygg");
   const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
+  const [ongoing, setOngoing] = useState(false);
+
 
   const isBygg = industry === "bygg";
   const navigate = useNavigate();
@@ -86,7 +90,7 @@ function ProjectsList() {
       org_nr: String(f.get("org_nr") || "").trim(),
       skv_id: String(f.get("skv_id") || "").trim(),
       start_date: (f.get("start_date") as string) || null,
-      end_date: (f.get("end_date") as string) || null,
+      end_date: ongoing ? null : (f.get("end_date") as string) || null,
     };
     if (!payload.name) return toast.error(isBygg ? "Projektnamn krävs" : "Namn på arbetsställe krävs");
     const extras = isBygg ? [] : extraSites.filter((s) => s.name.trim());
@@ -124,6 +128,8 @@ function ProjectsList() {
     });
     setOpen(false);
     setExtraSites([]);
+    setOngoing(false);
+
 
     await refetch();
     if (readPostLoginIntent() === "fortnox") {
@@ -254,8 +260,17 @@ function ProjectsList() {
               )}
               <div className="grid grid-cols-2 gap-2.5">
                 <Field name="start_date" label="Startdatum" type="date" />
-                <Field name="end_date" label={isBygg ? "Slutdatum" : "Slutdatum (valfritt)"} type="date" />
+                {ongoing ? (
+                  <Field name="end_date_placeholder" label="Slutdatum" type="text" disabled placeholder="Tillsvidare" />
+                ) : (
+                  <Field name="end_date" label={isBygg ? "Slutdatum" : "Slutdatum (valfritt)"} type="date" />
+                )}
               </div>
+              <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+                <Checkbox checked={ongoing} onCheckedChange={(v) => setOngoing(v === true)} />
+                Tillsvidare (inget slutdatum)
+              </label>
+
 
               <p className="text-[11px] leading-snug text-muted-foreground">
                 {isBygg
@@ -351,7 +366,7 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
   );
 }
 
-function Field({ name, label, type = "text", required }: { name: string; label: string; type?: string; required?: boolean }) {
+function Field({ name, label, type = "text", required, disabled, placeholder }: { name: string; label: string; type?: string; required?: boolean; disabled?: boolean; placeholder?: string }) {
   return (
     <div className="min-w-0 space-y-1">
       <Label htmlFor={name} className="text-xs text-muted-foreground">{label}{required && " *"}</Label>
@@ -360,8 +375,11 @@ function Field({ name, label, type = "text", required }: { name: string; label: 
         name={name}
         type={type}
         required={required}
+        disabled={disabled}
+        placeholder={placeholder}
         className="h-9 w-full min-w-0 max-w-full appearance-none text-sm"
       />
     </div>
   );
 }
+
