@@ -11,7 +11,7 @@ export function MarketingHeader({
   minimal?: boolean;
 }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const hideBlog = pathname.startsWith("/personalliggare-for");
+  const hideBlog = pathname.startsWith("/personalliggare-for/");
 
   const [isStandalone, setIsStandalone] = useState(false);
   useEffect(() => {
