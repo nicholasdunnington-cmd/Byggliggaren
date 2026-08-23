@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import logo from "@/assets/logo.webp";
 import { CtaPill } from "@/components/CtaPill";
@@ -10,6 +10,9 @@ export function MarketingHeader({
   maxWidth?: string;
   minimal?: boolean;
 }) {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const hideBlog = pathname.startsWith("/personalliggare-for/");
+
   const [isStandalone, setIsStandalone] = useState(false);
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -37,9 +40,11 @@ export function MarketingHeader({
               <Link to="/jamfor" className="hidden sm:inline text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
                 Jämför
               </Link>
-              <Link to="/blogg" className="hidden xs:inline text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
-                Blogg
-              </Link>
+              {!hideBlog && (
+                <Link to="/blogg" className="hidden xs:inline text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
+                  Blogg
+                </Link>
+              )}
             </>
           )}
           <CtaPill to="/login" variant="ghost" size="sm" className="shrink-0 whitespace-nowrap">Logga in</CtaPill>
