@@ -48,6 +48,18 @@ export function MarketingFooter() {
         </div>
       </div>
 
+      <div className="mt-3">
+        <div className="text-[11px] font-semibold text-muted-foreground">Fler branscher vi stödjer</div>
+        <div className={ROW}>
+          <Link to="/personalliggare-for" className={LINK}>Alla branscher</Link>
+          <Link to="/personalliggare-for/restaurang" className={LINK}>Restaurang</Link>
+          <Link to="/personalliggare-for/frisor" className={LINK}>Frisör</Link>
+          <Link to="/personalliggare-for/fordonsservice" className={LINK}>Fordonsservice</Link>
+          <Link to="/personalliggare-for/livsmedelsgrossist" className={LINK}>Livsmedelsgrossist</Link>
+          <Link to="/personalliggare-for/tvatteri" className={LINK}>Tvätteri</Link>
+        </div>
+      </div>
+
 
 
 
