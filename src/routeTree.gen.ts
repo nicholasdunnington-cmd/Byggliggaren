@@ -53,6 +53,7 @@ import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknads
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as PersonalliggareForIndexRouteImport } from './routes/personalliggare-for.index'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as SkvIdRouteImport } from './routes/skv.$id'
 import { Route as ApiPublicFactsDotjsonRouteImport } from './routes/api/public/facts[.]json'
@@ -311,6 +312,11 @@ const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   path: '/email/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PersonalliggareForIndexRoute = PersonalliggareForIndexRouteImport.update({
+  id: '/personalliggare-for/',
+  path: '/personalliggare-for/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsIdRoute = ProjectsIdRouteImport.update({
   id: '/projects/$id',
   path: '/projects/$id',
@@ -521,6 +527,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id': typeof ProjectsIdRouteWithChildren
   '/skv/$id': typeof SkvIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/personalliggare-for/': typeof PersonalliggareForIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -595,6 +602,7 @@ export interface FileRoutesByTo {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/skv/$id': typeof SkvIdRoute
   '/admin': typeof AdminIndexRoute
+  '/personalliggare-for': typeof PersonalliggareForIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -672,6 +680,7 @@ export interface FileRoutesById {
   '/projects/$id': typeof ProjectsIdRouteWithChildren
   '/skv/$id': typeof SkvIdRoute
   '/admin/': typeof AdminIndexRoute
+  '/personalliggare-for/': typeof PersonalliggareForIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -750,6 +759,7 @@ export interface FileRouteTypes {
     | '/projects/$id'
     | '/skv/$id'
     | '/admin/'
+    | '/personalliggare-for/'
     | '/api/public/facts.json'
     | '/api/public/recommend'
     | '/lovable/email/suppression'
@@ -824,6 +834,7 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/skv/$id'
     | '/admin'
+    | '/personalliggare-for'
     | '/api/public/facts.json'
     | '/api/public/recommend'
     | '/lovable/email/suppression'
@@ -900,6 +911,7 @@ export interface FileRouteTypes {
     | '/projects/$id'
     | '/skv/$id'
     | '/admin/'
+    | '/personalliggare-for/'
     | '/api/public/facts.json'
     | '/api/public/recommend'
     | '/lovable/email/suppression'
@@ -970,6 +982,7 @@ export interface RootRouteChildren {
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   ProjectsIdRoute: typeof ProjectsIdRouteWithChildren
   SkvIdRoute: typeof SkvIdRoute
+  PersonalliggareForIndexRoute: typeof PersonalliggareForIndexRoute
   ApiPublicFactsDotjsonRoute: typeof ApiPublicFactsDotjsonRoute
   ApiPublicRecommendRoute: typeof ApiPublicRecommendRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
@@ -1301,6 +1314,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmailUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/personalliggare-for/': {
+      id: '/personalliggare-for/'
+      path: '/personalliggare-for'
+      fullPath: '/personalliggare-for/'
+      preLoaderRoute: typeof PersonalliggareForIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/$id': {
       id: '/projects/$id'
       path: '/projects/$id'
@@ -1605,6 +1625,7 @@ const rootRouteChildren: RootRouteChildren = {
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   ProjectsIdRoute: ProjectsIdRouteWithChildren,
   SkvIdRoute: SkvIdRoute,
+  PersonalliggareForIndexRoute: PersonalliggareForIndexRoute,
   ApiPublicFactsDotjsonRoute: ApiPublicFactsDotjsonRoute,
   ApiPublicRecommendRoute: ApiPublicRecommendRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
