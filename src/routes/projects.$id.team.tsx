@@ -1,7 +1,7 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { fetchCompanies, fetchEmployees } from "@/lib/queries";
+import { fetchCompanies, fetchEmployees, fetchProject } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
@@ -31,6 +31,11 @@ function Team() {
     queryKey: ["employees", id],
     queryFn: () => fetchEmployees(id),
   });
+  const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
+  const isBygg = (project as { industry?: string } | undefined)?.industry !== undefined
+    ? (project as { industry?: string }).industry === "bygg"
+    : true;
+
 
   const [companyOpen, setCompanyOpen] = useState(false);
   const [personOpen, setPersonOpen] = useState(false);
