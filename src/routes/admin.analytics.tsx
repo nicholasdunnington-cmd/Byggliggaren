@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { adminAnalytics } from "@/lib/admin.functions";
 import { getSearchConsoleInsights } from "@/lib/gsc.functions";
 import { SignupSources } from "@/components/admin/SignupSources";
+import { industryFromPath, industryLabel, industryShort } from "@/lib/industry";
 
 export const Route = createFileRoute("/admin/analytics")({
   component: AdminAnalytics,
@@ -127,6 +128,8 @@ type VisitorRow = {
   platform: "App" | "Webb";
   userKind: "admin" | "active" | "inactive" | null;
   hasProject: boolean;
+  industry: string | null;
+  industryAssumed: boolean;
 
 };
 
@@ -179,6 +182,7 @@ function AdminAnalytics() {
       is_admin?: boolean;
       has_active_project?: boolean;
       has_project?: boolean;
+      industry?: string | null;
     }
 
   > = (data as any)?.profiles ?? {};
@@ -284,6 +288,25 @@ function AdminAnalytics() {
             : "inactive";
       const isApp = ordered.some((v) => (v.platform ?? "").toLowerCase() === "app");
 
+      // Bransch: från personens projekt (registrerade utan bransch = bygg),
+      // annars gissad från vilka branschsidor besökaren tittat på.
+      let industry: string | null = profile?.industry ?? null;
+      let industryAssumed = false;
+      if (!industry && user_id) {
+        industry = "bygg";
+        industryAssumed = true;
+      }
+      if (!industry) {
+        for (const pth of [...pageCount.keys()]) {
+          const guess = industryFromPath(pth);
+          if (guess) {
+            industry = guess;
+            industryAssumed = true;
+            break;
+          }
+        }
+      }
+
       const engaged = ordered.length > 1 || totalSeconds > 20 || clicks > 0;
       visitors.push({
         visitor_id,
@@ -309,6 +332,8 @@ function AdminAnalytics() {
         platform: isApp ? "App" : "Webb",
         userKind,
         hasProject: !!profile?.has_project,
+        industry,
+        industryAssumed,
 
       });
     });
@@ -427,6 +452,16 @@ function AdminAnalytics() {
       }))
       .sort((a, b) => b.visitors - a.visitors);
 
+    // Branscher
+    const indMap = new Map<string, number>();
+    visitors.forEach((vr) => {
+      const k = vr.industry ?? "okand";
+      indMap.set(k, (indMap.get(k) ?? 0) + 1);
+    });
+    const industries: [string, number][] = [...indMap.entries()]
+      .map(([k, v]) => [k === "okand" ? "Okänd bransch" : industryLabel(k), v] as [string, number])
+      .sort((a, b) => b[1] - a[1]);
+
     // Devices
     const devMap = new Map<string, number>();
     visitors.forEach((vr) => devMap.set(vr.device, (devMap.get(vr.device) ?? 0) + 1));
@@ -478,6 +513,7 @@ function AdminAnalytics() {
       entryPages,
       exitPages,
       sources: sources.slice(0, 10),
+      industries,
       devices,
       clicks,
     };
@@ -622,6 +658,10 @@ function AdminAnalytics() {
               </ul>
             </Section>
 
+            <Section title="Branscher" subtitle="Per besökare — registrerade utan angiven bransch räknas som bygg">
+              <BarList rows={analysis.industries} />
+            </Section>
+
             <Section title="Enheter">
               <BarList rows={analysis.devices} />
             </Section>
@@ -712,6 +752,7 @@ function AdminAnalytics() {
                     <th className="text-left px-2 py-2 font-medium">Senast</th>
                     <th className="text-left px-2 py-2 font-medium">Föregående</th>
                     <th className="text-left px-2 py-2 font-medium">Källa</th>
+                    <th className="text-left px-2 py-2 font-medium">Bransch</th>
                     <th className="text-left px-2 py-2 font-medium">Plattform</th>
                     <th className="text-left px-2 py-2 font-medium">Enhet</th>
                     <th className="text-left px-2 py-2 font-medium">Mest sedda sida</th>
@@ -795,6 +836,19 @@ function AdminAnalytics() {
                         )}
                       </td>
                       <td className="px-2 py-2">{v.source}</td>
+                      <td className="px-2 py-2 whitespace-nowrap">
+                        {v.industry ? (
+                          <span
+                            className="inline-block px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium"
+                            title={industryLabel(v.industry) + (v.industryAssumed ? " · antagen" : " · från registrerat projekt")}
+                          >
+                            {industryShort(v.industry)}
+                            {v.industryAssumed && "*"}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground/40 text-[10px] italic">–</span>
+                        )}
+                      </td>
                       <td className="px-2 py-2">
                         <span
                           className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-medium ${

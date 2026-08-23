@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { industryFromPath } from "@/lib/industry";
 
 const EXCLUDED_EMAILS = new Set(["nicholas.dunnington@gmail.com"]);
 
@@ -17,6 +18,8 @@ export type SignupSource = {
   referrer: string | null;
   landing_path: string | null;
   first_seen: string | null;
+  industry: string;
+  industry_source: "project" | "landing" | "default";
 };
 
 function chunk<T>(arr: T[], size: number): T[][] {
@@ -99,6 +102,22 @@ export const adminSignupSources = createServerFn({ method: "GET" })
     const ids = users.map((u) => u.id as string);
     if (ids.length === 0) return { users: [] as SignupSource[] };
 
+    // Bransch per registrerad person — från deras projekt. Projekt utan bransch
+    // (äldre data) räknas som bygg.
+    const industryByUser = new Map<string, string>();
+    for (const part of chunk(ids, 100)) {
+      const { data } = await supabaseAdmin
+        .from("projects")
+        .select("owner_id,industry,created_at")
+        .in("owner_id", part)
+        .order("created_at", { ascending: true });
+      for (const r of data ?? []) {
+        const owner = (r as any).owner_id as string | null;
+        if (!owner || industryByUser.has(owner)) continue;
+        industryByUser.set(owner, ((r as any).industry as string) || "bygg");
+      }
+    }
+
     // 1) Hitta alla enheter (visitor_id) som kopplats till varje användare
     const visitorToUser = new Map<string, string>();
     for (const part of chunk(ids, 100)) {
@@ -176,6 +195,15 @@ export const adminSignupSources = createServerFn({ method: "GET" })
         if (source === "Google Ads") note = "Sökord finns i Google Ads (gclid loggad)";
         else if (source.startsWith("Google")) note = "Google lämnar inte ut sökord – se Search Console";
       }
+      const landingPath = first?.path ?? (meta.landing_path as string) ?? null;
+      const projectIndustry = industryByUser.get(u.id as string) ?? null;
+      const landingIndustry = projectIndustry ? null : industryFromPath(landingPath);
+      const industry = projectIndustry ?? landingIndustry ?? "bygg";
+      const industry_source: SignupSource["industry_source"] = projectIndustry
+        ? "project"
+        : landingIndustry
+          ? "landing"
+          : "default";
       return {
         user_id: u.id as string,
         email: (u.email as string) ?? null,
@@ -187,8 +215,10 @@ export const adminSignupSources = createServerFn({ method: "GET" })
         keyword: kw.keyword,
         keyword_note: note,
         referrer,
-        landing_path: first?.path ?? (meta.landing_path as string) ?? null,
+        landing_path: landingPath,
         first_seen: first?.ts ?? null,
+        industry,
+        industry_source,
       };
     });
 
