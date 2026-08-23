@@ -88,7 +88,7 @@ function ProjectsList() {
       org_nr: String(f.get("org_nr") || "").trim(),
       skv_id: String(f.get("skv_id") || "").trim(),
       start_date: (f.get("start_date") as string) || null,
-      end_date: (f.get("end_date") as string) || null,
+      end_date: ongoing ? null : (f.get("end_date") as string) || null,
     };
     if (!payload.name) return toast.error(isBygg ? "Projektnamn krävs" : "Namn på arbetsställe krävs");
     const extras = isBygg ? [] : extraSites.filter((s) => s.name.trim());
