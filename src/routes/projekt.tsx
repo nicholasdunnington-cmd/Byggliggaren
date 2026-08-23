@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { fetchProjects } from "@/lib/queries";
 import { readPostLoginIntent, clearPostLoginIntent } from "@/lib/post-login-redirect";
