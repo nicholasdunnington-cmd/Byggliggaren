@@ -256,8 +256,17 @@ function ProjectsList() {
               )}
               <div className="grid grid-cols-2 gap-2.5">
                 <Field name="start_date" label="Startdatum" type="date" />
-                <Field name="end_date" label={isBygg ? "Slutdatum" : "Slutdatum (valfritt)"} type="date" />
+                {ongoing ? (
+                  <Field name="end_date_placeholder" label="Slutdatum" type="text" disabled placeholder="Tillsvidare" />
+                ) : (
+                  <Field name="end_date" label={isBygg ? "Slutdatum" : "Slutdatum (valfritt)"} type="date" />
+                )}
               </div>
+              <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+                <Checkbox checked={ongoing} onCheckedChange={(v) => setOngoing(v === true)} />
+                Tillsvidare (inget slutdatum)
+              </label>
+
 
               <p className="text-[11px] leading-snug text-muted-foreground">
                 {isBygg
