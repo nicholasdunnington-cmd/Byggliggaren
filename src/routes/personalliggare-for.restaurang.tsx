@@ -46,30 +46,30 @@ export const Route = createFileRoute("/personalliggare-for/restaurang")({
 function RestaurangPage() {
   return (
     <IndustryPage
-      industry="restaurang"
-      crumbLabel="Restaurang"
-      badge="För restaurang, café, pizzeria och catering"
+      industry="restaurang, café och bar"
+      crumbLabel="Restaurang, café & bar"
+      badge="För restaurang, café, bar, pizzeria och catering"
       image={{
         src: heroImage,
-        alt: "Kökspersonal i restaurang checkar in i personalliggare på en platta",
+        alt: "Kökspersonal i restaurang, café och bar checkar in i personalliggare på en platta",
       }}
-      intro="Restaurangbranschen har Sveriges rörligaste personalstyrka. Byggliggaren ger dig en digital personalliggare där kockar, servitörer, diskare och extrapersonal checkar in på några sekunder – och där du kan visa liggaren direkt i mobilen när Skatteverket står i dörren."
+      intro="Restaurang, café och bar har Sveriges rörligaste personalstyrka. Byggliggaren ger dig en digital personalliggare där kockar, baristor, servitörer, diskare och extrapersonal checkar in på några sekunder – och där du kan visa liggaren direkt i mobilen när Skatteverket står i dörren."
       pain={{
-        heading: "Restaurangens verklighet: hög omsättning och extrapass",
+        heading: "Restaurang, café och bar: hög omsättning och extrapass",
         paragraphs: [
-          "Få branscher byter personal så ofta som restaurang. Timanställda, säsongspersonal, studenter som tar ett pass i veckan och inhyrda från bemanningsföretag rör sig in och ut ur köket. En pappersliggare i en mapp bakom kassan hinner sällan bli uppdaterad när det står 40 kuvert i kö.",
-          "Vid rusning är det dessutom vanligt att någon rycker in i sista minuten. Den som kommer in för att hjälpa till två timmar en fredagskväll ska registreras precis som ordinarie personal – och det är exakt de passen som saknas i liggaren när kontrollanten räknar huvuden i köket.",
-          "Konsekvensen är kännbar. Skatteverkets kontroller i restaurangbranschen är oanmälda och sker när det är full drift. Saknas registreringar tas kontrollavgift ut på plats, oavsett om personen var lönerapporterad eller inte.",
+          "Få branscher byter personal så ofta som restaurang, café och bar. Timanställda, säsongspersonal, studenter som tar ett pass i veckan och inhyrda från bemanningsföretag rör sig in och ut ur köket och baren. En pappersliggare i en mapp bakom kassan hinner sällan bli uppdaterad när det står 40 kuvert i kö eller kön ringlar sig till baren.",
+          "Vid rusning är det dessutom vanligt att någon rycker in i sista minuten. Den som kommer in för att hjälpa till två timmar en fredagskväll ska registreras precis som ordinarie personal – och det är exakt de passen som saknas i liggaren när kontrollanten räknar huvuden i köket och bakom baren.",
+          "Konsekvensen är kännbar. Skatteverkets kontroller i restaurang-, café- och barbranschen är oanmälda och sker när det är full drift. Saknas registreringar tas kontrollavgift ut på plats, oavsett om personen var lönerapporterad eller inte.",
         ],
       }}
       rules={{
-        heading: "Regelverk — vad gäller för just restaurang",
+        heading: "Regelverk — vad gäller för restaurang, café och bar",
         paragraphs: [
-          "Restaurangverksamhet omfattas av kravet på personalliggare enligt skatteförfarandelagen. Kravet gäller alla former av näringsverksamhet där mat och dryck tillagas och serveras: restaurang, pizzeria, café, konditori, bar, nattklubb, lunchservering, food truck och cateringkök.",
+          "Restaurang-, café- och barverksamhet omfattas av kravet på personalliggare enligt skatteförfarandelagen. Kravet gäller alla former av näringsverksamhet där mat och dryck tillagas och serveras: restaurang, pizzeria, café, konditori, bar, nattklubb, lunchservering, food truck och cateringkök. Så snart det finns anställda, inhyrda eller timvikarier i lokalen gäller kravet.",
           "Verksamhetsansvarig är den som bedriver näringsverksamheten i lokalen – bolaget eller den enskilda näringsidkaren. Ansvaret kan inte flyttas till en anställd restaurangchef, även om denne sköter det praktiska. Liggaren ska finnas tillgänglig i verksamhetslokalen och uppgifterna ska sparas i två år.",
         ],
         bullets: [
-          "Alla verksamma i lokalen registreras – anställda, timvikarier, inhyrda och praktikanter",
+          "Alla verksamma i lokalen registreras – anställda, timvikarier, inhyrda, praktikanter och extrapersonal",
           "Registrering ska ske när arbetet börjar och när det slutar, inte i efterhand",
           "Undantag: enskild näringsverksamhet där bara du eller du och närstående arbetar",
           "Liggaren ska kunna visas direkt vid oanmält kontrollbesök",
@@ -77,11 +77,11 @@ function RestaurangPage() {
         ],
       }}
       how={{
-        heading: "Så fungerar Byggliggaren för restaurang",
+        heading: "Så fungerar Byggliggaren för restaurang, café och bar",
         items: [
           {
             title: "QR-incheckning vid personalingången",
-            text: "Skriv ut QR-koden och sätt upp den där personalen kommer in. Kocken skannar med sin egen mobil, eller på en platta på väggen – ingen kortläsare och ingen utbildning behövs.",
+            text: "Skriv ut QR-koden och sätt upp den där personalen kommer in. Kocken eller baristan skannar med sin egen mobil, eller på en platta på väggen – ingen kortläsare och ingen utbildning behövs.",
           },
           {
             title: "Realtidsvy vid kontroll",
@@ -97,10 +97,10 @@ function RestaurangPage() {
           },
         ],
       }}
-      faqHeading="Vanliga frågor om personalliggare i restaurang"
+      faqHeading="Vanliga frågor om personalliggare i restaurang, café och bar"
       faq={FAQ}
       closing={{
-        heading: "Sätt upp restaurangens personalliggare idag",
+        heading: "Sätt upp personalliggaren för restaurang, café eller bar idag",
         text: "Skapa arbetsstället, skriv ut QR-koden och sätt upp den vid personalingången. Klart på fem minuter, 249 kr/mån exkl. moms utan bindningstid.",
       }}
       related={[
