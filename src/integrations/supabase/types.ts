@@ -672,6 +672,9 @@ export type Database = {
           name: string
           org_nr: string
           owner_id: string | null
+          payment_failed_at: string | null
+          payment_failed_count: number
+          payment_failed_invoice_url: string | null
           qr_token: string
           skv_id: string
           start_date: string | null
@@ -699,6 +702,9 @@ export type Database = {
           name: string
           org_nr?: string
           owner_id?: string | null
+          payment_failed_at?: string | null
+          payment_failed_count?: number
+          payment_failed_invoice_url?: string | null
           qr_token?: string
           skv_id?: string
           start_date?: string | null
@@ -726,6 +732,9 @@ export type Database = {
           name?: string
           org_nr?: string
           owner_id?: string | null
+          payment_failed_at?: string | null
+          payment_failed_count?: number
+          payment_failed_invoice_url?: string | null
           qr_token?: string
           skv_id?: string
           start_date?: string | null
