@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
+import { TERMS_VERSION, TERMS_UPDATED_AT, formatTermsDate } from "@/lib/terms";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
