@@ -249,6 +249,9 @@ async function handleWebhook(req: Request, env: StripeEnv) {
     case "invoice.payment_succeeded":
       await handleInvoicePaid(event.data.object, env);
       break;
+    case "invoice.payment_failed":
+      await handleInvoicePaymentFailed(event.data.object, env);
+      break;
     default:
       console.log("Unhandled event:", event.type);
   }
