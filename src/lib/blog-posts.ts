@@ -68,8 +68,9 @@ export const BLOG_POSTS: BlogPost[] = [
       { q: "Vad kostar en digital personalliggare hos Byggliggaren?", a: "249 kr per månad och aktivt projekt, exklusive moms. Obegränsat antal personer och företag ingår. Ingen bindningstid." },
     ],
   },
-
+  {
     slug: "vilken-personalliggare-litet-byggforetag-2026",
+
     title: "Vilken personalliggare ska ett litet byggföretag välja 2026?",
     date: "2026-07-18",
     updatedAt: "2026-07-18",
