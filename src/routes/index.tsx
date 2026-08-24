@@ -261,7 +261,7 @@ function Landing() {
                       {item.q}
                     </AccordionTrigger>
                     <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
-                      {item.a}
+                      {item.answer ?? item.a}
                     </AccordionContent>
                   </AccordionItem>
                 ))}
