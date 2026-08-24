@@ -271,6 +271,22 @@ function ProjectsList() {
                 Tillsvidare (inget slutdatum)
               </label>
 
+              <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
+                <Checkbox
+                  className="mt-0.5"
+                  checked={acceptedTerms}
+                  onCheckedChange={(v) => setAcceptedTerms(v === true)}
+                />
+                <span className="leading-snug">
+                  Jag godkänner{" "}
+                  <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                    användarvillkoren
+                  </a>{" "}
+                  (version {TERMS_VERSION})
+                </span>
+              </label>
+
+
 
               <p className="text-[11px] leading-snug text-muted-foreground">
                 {isBygg
