@@ -21,6 +21,12 @@ const CORE_PATHS = [
   "/behover-jag-personalliggare",
   "/blogg",
   "/om-oss",
+  "/personalliggare-for",
+  "/personalliggare-for/restaurang",
+  "/personalliggare-for/frisor",
+  "/personalliggare-for/fordonsservice",
+  "/personalliggare-for/livsmedelsgrossist",
+  "/personalliggare-for/tvatteri",
 ];
 
 function recentBlogUrls(now: Date): string[] {
