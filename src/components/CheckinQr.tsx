@@ -25,7 +25,11 @@ type Props = {
 export function CheckinQr({ value, size, withLogo, className, style }: Props) {
   // Med logga i mitten används högsta felkorrigeringsnivån (H) så att koden
   // fortfarande läses av utan problem trots att en del moduler döljs.
-  const logoSize = Math.round(size * 0.2);
+  // Loggan är liggande (ca 1034x336 px) – behåll proportionerna så att den
+  // inte ser uttöjd ut i mitten av koden.
+  const LOGO_ASPECT = 1034 / 336;
+  const logoWidth = Math.round(size * 0.26);
+  const logoHeight = Math.round(logoWidth / LOGO_ASPECT);
 
   return (
     <QRCodeSVG
@@ -39,8 +43,8 @@ export function CheckinQr({ value, size, withLogo, className, style }: Props) {
         withLogo
           ? {
               src: logo,
-              height: logoSize,
-              width: logoSize,
+              height: logoHeight,
+              width: logoWidth,
               excavate: true,
            }
           : undefined
@@ -48,3 +52,4 @@ export function CheckinQr({ value, size, withLogo, className, style }: Props) {
     />
   );
 }
+
