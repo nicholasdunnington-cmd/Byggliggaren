@@ -185,6 +185,21 @@ export const FAQ_GROUPS: FaqGroup[] = [
         q: "Hur snabbt kan jag komma igång?",
         a: "På några minuter. Du skapar projektet, lägger till företag och personer, aktiverar projektet och skriver ut QR-koden i A4-format till arbetsplatsen.",
       },
+      {
+        q: "Kan Byggliggaren användas för andra branscher än bygg?",
+        a: "Byggliggaren är optimerad för byggbranschen, men fungerar även för andra branscher där personalliggare krävs: restaurang, café och bar, frisör & skönhetsvård, fordonsservice, livsmedelsgrossist och tvätteri. Läs mer på respektive branschsida.",
+        answer: (
+          <>
+            Byggliggaren är optimerad för byggbranschen, men fungerar även för andra branscher där personalliggare krävs:{" "}
+            <a href="/personalliggare-for/restaurang" className="underline text-primary hover:text-primary/80">restaurang, café och bar</a>,{" "}
+            <a href="/personalliggare-for/frisor" className="underline text-primary hover:text-primary/80">frisör &amp; skönhetsvård</a>,{" "}
+            <a href="/personalliggare-for/fordonsservice" className="underline text-primary hover:text-primary/80">fordonsservice</a>,{" "}
+            <a href="/personalliggare-for/livsmedelsgrossist" className="underline text-primary hover:text-primary/80">livsmedelsgrossist</a> och{" "}
+            <a href="/personalliggare-for/tvatteri" className="underline text-primary hover:text-primary/80">tvätteri</a>.{" "}
+            I dessa branscher kan du ange flera verksamhetsställen och anpassa fälten efter behov.
+          </>
+        ),
+      },
     ],
   },
 ];
