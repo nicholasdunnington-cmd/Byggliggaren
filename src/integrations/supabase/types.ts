@@ -677,6 +677,8 @@ export type Database = {
           start_date: string | null
           stripe_customer_id: string | null
           stripe_subscription_id: string | null
+          terms_accepted_at: string | null
+          terms_version: string | null
         }
         Insert: {
           active?: boolean
@@ -702,6 +704,8 @@ export type Database = {
           start_date?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
+          terms_accepted_at?: string | null
+          terms_version?: string | null
         }
         Update: {
           active?: boolean
@@ -727,6 +731,8 @@ export type Database = {
           start_date?: string | null
           stripe_customer_id?: string | null
           stripe_subscription_id?: string | null
+          terms_accepted_at?: string | null
+          terms_version?: string | null
         }
         Relationships: []
       }
