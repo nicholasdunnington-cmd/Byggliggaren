@@ -52,6 +52,7 @@ function ProjectsList() {
   const [industry, setIndustry] = useState<string>("bygg");
   const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
   const [ongoing, setOngoing] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
 
   const isBygg = industry === "bygg";
