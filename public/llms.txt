@@ -109,6 +109,12 @@ Nej. Byggliggaren är en webbaserad tjänst. Både administratörer och hantverk
 - [Om oss](https://byggliggaren.com/om-oss): Företaget bakom Byggliggaren, kontaktuppgifter och affärsidé.
 - [Blogg](https://byggliggaren.com/blogg): Artiklar om digital personalliggare, Skatteverkets krav och tips för byggbranschen.
 - [Personalliggare vid privat bygge 2026](https://byggliggaren.com/blogg/personalliggare-bygg-privatpersoner-vad-galler-2026): Huvudregeln och undantagen för privatbostad, näringsfastighet och dödsbo.
+- [Personalliggare för fler branscher](https://byggliggaren.com/personalliggare-for): Hubb för branscher utanför bygg som omfattas av kravet på personalliggare.
+- [Restaurang, café & bar](https://byggliggaren.com/personalliggare-for/restaurang): Personalliggare för restaurang, café, bar, pizzeria och catering.
+- [Frisör & skönhetsvård](https://byggliggaren.com/personalliggare-for/frisor): Personalliggare för salong, stolshyrare och skönhetsvård.
+- [Fordonsservice](https://byggliggaren.com/personalliggare-for/fordonsservice): Personalliggare för bilverkstad, däckhotell och rekond.
+- [Livsmedelsgrossist](https://byggliggaren.com/personalliggare-for/livsmedelsgrossist): Personalliggare för lager, terminal och partihandel.
+- [Tvätteri](https://byggliggaren.com/personalliggare-for/tvatteri): Personalliggare för industritvätt, kemtvätt och textilservice.
 - [GDPR](https://byggliggaren.com/gdpr): Integritetspolicy och GDPR-information.
 - [Användarvillkor](https://byggliggaren.com/terms): Villkor för tjänsten.
 
