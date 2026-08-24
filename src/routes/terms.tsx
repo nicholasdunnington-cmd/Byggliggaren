@@ -19,6 +19,9 @@ function TermsPage() {
       <MarketingHeader />
       <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-12">
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Användarvillkor</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Version {TERMS_VERSION} · Senast uppdaterad {formatTermsDate(TERMS_UPDATED_AT)}
+        </p>
         <p className="mt-4 text-muted-foreground">
           Byggliggaren tillhandahålls av Valverick AB (org.nr 559573-1869). Genom att skapa konto eller använda tjänsten accepterar du dessa användarvillkor.
         </p>
