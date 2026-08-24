@@ -5,8 +5,9 @@ import heroImage from "@/assets/bransch-livsmedelsgrossist.jpg";
 const FAQ: Faq[] = [
   {
     q: "Måste en livsmedelsgrossist föra personalliggare?",
-    a: "Ja. Kravet på personalliggare gäller partihandel med livsmedel och tobak sedan reglerna utökades 2018. Det omfattar grossistverksamhet där livsmedel eller tobaksvaror lagras, hanteras och säljs vidare till andra företag – lager, terminal och plockverksamhet i partihandelsledet.",
+    a: "Ja. Kravet på personalliggare gäller partihandel med livsmedel, drycker och tobak sedan reglerna utökades 2018. Det omfattar grossistverksamhet där livsmedel, drycker eller tobaksvaror lagras, hanteras och säljs vidare till andra företag – lager, terminal och plockverksamhet i partihandelsledet.",
   },
+
   {
     q: "Vilka undantag finns för livsmedels- och tobaksgrossister?",
     a: "Enskild näringsverksamhet där bara du själv, eller du och dina närstående, är verksamma är undantagen. Ren detaljhandel som livsmedelsbutik omfattas inte av branschkravet, och inte heller tillverkande livsmedelsindustri – det är partihandelsledet som är utpekat. Har du både butik och grossistverksamhet är det grossistdelen som ska ha liggare.",
@@ -65,7 +66,8 @@ function LivsmedelsgrossistPage() {
       rules={{
         heading: "Regelverk — vad gäller för just livsmedelsgrossister",
         paragraphs: [
-          "Partihandel med livsmedel och tobaksvaror blev en personalliggarbransch när reglerna utökades den 1 juli 2018. Kravet gäller grossistledet: verksamhet där varorna lagras och säljs vidare till andra företag, inte detaljhandelsbutiken och inte den tillverkande livsmedelsindustrin.",
+          "Partihandel med livsmedel, drycker och tobaksvaror blev en personalliggarbransch när reglerna utökades den 1 juli 2018. Kravet gäller grossistledet: verksamhet där varorna lagras och säljs vidare till andra företag, inte detaljhandelsbutiken och inte den tillverkande livsmedelsindustrin.",
+
           "Verksamhetsansvarig är den som bedriver näringsverksamheten i lokalen. Liggaren förs per verksamhetslokal, vilket innebär en liggare per lager eller terminal. Uppgifterna ska finnas tillgängliga i lokalen och sparas i två år.",
         ],
         bullets: [

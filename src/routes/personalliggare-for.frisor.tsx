@@ -5,8 +5,9 @@ import heroImage from "@/assets/bransch-frisor.jpg";
 const FAQ: Faq[] = [
   {
     q: "Måste en frisörsalong föra personalliggare?",
-    a: "Ja. Frisörverksamhet omfattas av kravet på personalliggare, och sedan reglerna utökades gäller det hela kropps- och skönhetsvårdsbranschen – nagelsalong, hudvård, massage, fotvård och liknande skönhetsvård. Alla som är verksamma i salongen ska registreras när de börjar och slutar arbeta.",
+    a: "Ja. Frisörverksamhet och all annan hårvård omfattas av kravet på personalliggare. Sedan reglerna utökades gäller det även hela kropps- och skönhetsvårdsbranschen – nagelsalong, hudvård, makeup, massage, manikyr, pedikyr, piercing, solsprayning, tandblekning och tatuering. Alla som är verksamma i salongen ska registreras när de börjar och slutar arbeta.",
   },
+
   {
     q: "Vilka undantag finns för frisörer?",
     a: "Driver du salongen som enskild näringsidkare och arbetar helt själv behövs ingen liggare. Detsamma gäller om bara du och dina närstående är verksamma. Anställer du en frisör, tar in en elev eller låter någon utanför familjen arbeta i salongen gäller kravet från första dagen.",
@@ -65,11 +66,13 @@ function FrisorPage() {
       rules={{
         heading: "Regelverk — vad gäller för just frisörer",
         paragraphs: [
-          "Frisörverksamhet har omfattats av kravet på personalliggare sedan reglerna infördes, och kravet gäller i dag hela kropps- och skönhetsvårdsbranschen. Det innebär att även nagelsalong, hudvård, hårborttagning, massage, fotvård och liknande verksamhet ska föra personalliggare i sin lokal.",
+          "Frisörverksamhet och all typ av hårvård har omfattats av kravet på personalliggare sedan reglerna infördes, och kravet gäller i dag hela kropps- och skönhetsvårdsbranschen. Det innebär att även nagelsalong, hudvård, hårborttagning, makeup, manikyr, pedikyr, massage, piercing, solsprayning, tandblekning och tatuering ska föra personalliggare i sin lokal.",
+
           "Verksamhetsansvarig är den som bedriver näringsverksamheten i salongen. Bedrivs flera verksamheter i samma lokal – till exempel en salong med en hyresstol eller en hudterapeut i ett eget rum – ansvarar varje näringsidkare för sin egen personal och sin egen liggare.",
         ],
         bullets: [
-          "Gäller frisör samt övrig kropps- och skönhetsvård i samma lokal",
+          "Gäller frisör, hårvård och övrig kropps- och skönhetsvård i samma lokal",
+
           "Anställda, deltid, timanställda, praktikanter och elever ska registreras",
           "Stolshyrare med egen verksamhet ansvarar för sin egen liggare",
           "Undantag: enskild näringsverksamhet där bara du eller närstående arbetar",

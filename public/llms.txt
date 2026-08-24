@@ -115,7 +115,9 @@ Nej. Byggliggaren är en webbaserad tjänst. Både administratörer och hantverk
 - [Fordonsservice](https://byggliggaren.com/personalliggare-for/fordonsservice): Personalliggare för bilverkstad, däckhotell och rekond.
 - [Livsmedelsgrossist](https://byggliggaren.com/personalliggare-for/livsmedelsgrossist): Personalliggare för lager, terminal och partihandel.
 - [Tvätteri](https://byggliggaren.com/personalliggare-for/tvatteri): Personalliggare för industritvätt, kemtvätt och textilservice.
+- [Vilka branscher har lagkrav på personalliggare 2026](https://byggliggaren.com/blogg/vilka-branscher-har-lagkrav-pa-personalliggare-2026): Full lista över branscher och verksamheter som måste föra personalliggare enligt Skatteverket.
 - [GDPR](https://byggliggaren.com/gdpr): Integritetspolicy och GDPR-information.
+
 - [Användarvillkor](https://byggliggaren.com/terms): Villkor för tjänsten.
 
 ## Maskinläsbara fakta

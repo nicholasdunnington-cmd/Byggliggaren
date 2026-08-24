@@ -5,8 +5,9 @@ import heroImage from "@/assets/bransch-fordonsservice.jpg";
 const FAQ: Faq[] = [
   {
     q: "Måste en bilverkstad föra personalliggare?",
-    a: "Ja. Fordonsserviceverksamhet omfattas av kravet på personalliggare sedan reglerna utökades 2018. Det gäller reparation och underhåll av motorfordon: bilverkstad, däckverkstad, däckhotell, rekond, bilglas, lackering och liknande service på fordon.",
+    a: "Ja. Fordonsserviceverksamhet omfattas av kravet på personalliggare sedan reglerna utökades 2018. Det gäller reparation och underhåll av motorfordon: bilverkstad, däckverkstad, däckhotell, rekond, bilglas, lackering, plåtarbeten, tvätt och hjulskifte.",
   },
+
   {
     q: "Vilka undantag finns för fordonsservice?",
     a: "Enskild näringsverksamhet där bara du själv arbetar är undantagen, liksom verksamhet där enbart du och dina närstående är verksamma. Så snart du har en anställd mekaniker, en lärling eller inhyrd personal i verkstaden gäller kravet. Ren fordonsförsäljning utan serviceverkstad omfattas inte av branschkravet.",
@@ -65,11 +66,13 @@ function FordonsservicePage() {
       rules={{
         heading: "Regelverk — vad gäller för just fordonsservice",
         paragraphs: [
-          "Fordonsserviceverksamhet blev en personalliggarbransch när reglerna utökades den 1 juli 2018. Kravet omfattar reparation och underhåll av motorfordon – bilverkstad, däckverkstad och däckhotell, rekonditionering, bilglas och lackering. Rena bilhandelsföretag utan serviceverksamhet omfattas inte enbart genom försäljningen.",
+          "Fordonsserviceverksamhet blev en personalliggarbransch när reglerna utökades den 1 juli 2018. Kravet omfattar reparation och underhåll av motorfordon – bilverkstad, däckverkstad och däckhotell, rekonditionering, bilglas, lackering, plåtarbeten, tvätt och hjulskifte. Som fordonsservice räknas underhåll och reparationer av motordrivna fordon som avses i lagen (2001:559) om vägtrafikdefinitioner. Rena bilhandelsföretag utan serviceverksamhet omfattas inte enbart genom försäljningen.",
+
           "Verksamhetsansvarig är den som bedriver näringsverksamheten i lokalen. Bedriver flera bolag verksamhet i samma verkstad ansvarar varje bolag för sin egen personal. Liggaren ska finnas tillgänglig i lokalen där arbetet utförs och uppgifterna sparas i två år.",
         ],
         bullets: [
-          "Gäller reparation och underhåll av motorfordon, inklusive däck och rekond",
+          "Gäller reparation och underhåll av motorfordon, inklusive bilverkstad, däckservice, lackering, plåtarbeten, glasarbeten, tvätt och rekond",
+
           "Egen liggare per verksamhetslokal – däckhall och verkstad kan vara skilda arbetsställen",
           "Säsongspersonal, lärlingar och inhyrda ska registreras",
           "Undantag: enskild näringsverksamhet med bara dig eller närstående verksamma",
