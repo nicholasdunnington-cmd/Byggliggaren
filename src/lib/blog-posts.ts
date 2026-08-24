@@ -1,5 +1,7 @@
+import ogBranches2026 from "@/assets/og-blog-branches-personalliggare-2026.jpg";
 import ogElektroniskSemester from "@/assets/og-blog-elektronisk-personalliggare-semester-opt.jpg";
 import ogSmidigApp from "@/assets/og-blog-smidig-app-personalliggare.jpg";
+
 
 export type BlogPost = {
   slug: string;
@@ -16,6 +18,57 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "vilka-branscher-har-lagkrav-pa-personalliggare-2026",
+    title: "Vilka branscher har lagkrav på personalliggare 2026 (full lista)?",
+    date: "2026-08-24",
+    updatedAt: "2026-08-24",
+    excerpt:
+      "Full lista 2026: vilka branscher och verksamheter måste föra personalliggare enligt Skatteverket? Bygg, restaurang, frisör, fordonsservice, skönhetsvård, tvätteri och livsmedelsgrossist – med detaljerade undergrupper.",
+    keywords: [
+      "vilka branscher har lagkrav på personalliggare",
+      "personalliggare branscher 2026",
+      "personalliggare lagkrav",
+      "vilka företag måste ha personalliggare",
+      "personalliggare bygg restaurang frisör",
+      "Skatteverket personalliggare branscher",
+      "elektronisk personalliggare branscher",
+      "personalliggare fordonsservice",
+      "personalliggare livsmedelsgrossist",
+      "personalliggare tvätteri",
+    ],
+    ogImage: ogBranches2026,
+    content: [
+      { type: "p", text: "Personalliggare är ett lagkrav i flera branscher i Sverige, men vilka gäller det egentligen? Här går vi igenom vilka branscher och verksamheter som måste föra personalliggare. Är du osäker på vad en personalliggare är kan du läsa vår [enkla guide till personalliggare](/personalliggare) först." },
+      { type: "h2", text: "Vad är en personalliggare?" },
+      { type: "p", text: "En personalliggare är en dokumentation över vilka personer som arbetar i en verksamhet och när de är på plats. Syftet är att motverka svartarbete och säkerställa rättvis konkurrens mellan företag." },
+      { type: "h2", text: "Branscher med krav på personalliggare" },
+      { type: "p", text: "Enligt Skatteverket gäller lagkravet på personalliggare för följande branscher: byggbranschen (elektronisk personalliggare), restaurang och café, fordonsservice, frisör/hårvård, kropps- och skönhetsvård, tvätteribranschen samt livsmedels- och tobaksgrossist. Driver du verksamhet inom någon av dessa branscher måste du föra en korrekt och uppdaterad personalliggare." },
+      { type: "h2", text: "Personalliggare för byggbranschen" },
+      { type: "p", text: "I byggbranschen ska personalliggaren föras elektroniskt. Du som är byggherre ska anmäla varje byggarbetsplats till Skatteverket innan det faktiska byggandet startar. Byggliggaren är en elektronisk personalliggare för bygg som fungerar direkt i webbläsaren och appen. Läs mer i inlägget [personalliggare bygg regler 2026](/personalliggare-bygg)." },
+      { type: "h2", text: "Personalliggare för restaurang och café" },
+      { type: "p", text: "Kravet på personalliggare omfattar restaurangverksamhet i bred bemärkelse. Det inkluderar gatukök, kaféer, personalmatsalar, cateringverksamhet, centralkök, pizzabutiker och liknande ställen där man kan hämta mat. Med Byggliggaren kan du enkelt skapa en [digital personalliggare för restaurang, café och bar](/personalliggare-for/restaurang)." },
+      { type: "h2", text: "Personalliggare för fordonsservice" },
+      { type: "p", text: "Som fordonsservice räknas underhåll och reparationer av motordrivna fordon som avses i lagen (2001:559) om vägtrafikdefinitioner. Med motordrivet fordon avses ett fordon som för framdrivande är försett med motor, dock inte ett sådant eldrivet fordon som är att anse som cykel. Exempel på åtgärder som ingår är bilverkstad och reparationer, däckservice, lackering, plåtarbeten, glasarbeten, tvätt och rekonditionering, hjulskifte och däckservice. Läs mer om [personalliggare för fordonsservice](/personalliggare-for/fordonsservice)." },
+      { type: "h2", text: "Personalliggare för frisör och hårvård" },
+      { type: "p", text: "Alla olika typer av hårvård omfattas av kravet på personalliggare. Det gäller frisörsalonger, hårvårdsverksamhet och andra verksamheter inom hårvård. Läs mer om [personalliggare för frisör och skönhetsvård](/personalliggare-for/frisor)." },
+      { type: "h2", text: "Personalliggare för kropps- och skönhetsvård" },
+      { type: "p", text: "Kropps- och skönhetsvårdsbranschen omfattas också av personalliggarkravet. Detaljerade exempel är hudvård, makeup, manikyr, pedikyr, massage, piercing, solsprayning, tandblekning och tatuering. Dessa verksamheter kan också använda [personalliggare för frisör och skönhetsvård](/personalliggare-for/frisor)." },
+      { type: "h2", text: "Personalliggare för tvätteri" },
+      { type: "p", text: "Med tvätteriverksamhet avses rengöring av textilier eller jämförbara material samt uthyrning, färgning, lagning eller ändring av textilier i samband med sådan verksamhet. Läs mer om [personalliggare för tvätteri](/personalliggare-for/tvatteri)." },
+      { type: "h2", text: "Personalliggare för livsmedels- och tobaksgrossist" },
+      { type: "p", text: "Partihandel med livsmedel, drycker och tobak omfattas av kravet på personalliggare. Det gäller grossistverksamhet där varorna lagras och säljs vidare till andra företag. Läs mer om [personalliggare för livsmedelsgrossist](/personalliggare-for/livsmedelsgrossist)." },
+      { type: "h2", text: "Kom igång med Byggliggaren för din bransch" },
+      { type: "p", text: "Oavsett om du driver verksamhet inom bygg, restaurang, fordonsservice, frisör, skönhetsvård, tvätteri eller livsmedelsgrossist kan du använda Byggliggaren. Skapa ett projekt per arbetsställe, skriv ut QR-koden och låt personalen checka in på några sekunder. [Kom igång med Byggliggaren](/login) för 249 kr per månad och aktivt projekt, exklusive moms." },
+    ],
+    faq: [
+      { q: "Vilka branscher har lagkrav på personalliggare 2026?", a: "Byggbranschen, restaurang och café, fordonsservice, frisör och hårvård, kropps- och skönhetsvård, tvätteri samt livsmedels- och tobaksgrossist." },
+      { q: "Måste personalliggaren vara elektronisk i alla branscher?", a: "I byggbranschen ska personalliggaren föras elektroniskt enligt Skatteverkets krav. I vissa andra branscher kan pappersliggare vara tillåtna, men en digital personalliggare är smidigare och säkrare." },
+      { q: "Vad ingår i fordonsservice?", a: "Bilverkstad, reparationer, däckservice, lackering, plåtarbeten, glasarbeten, tvätt och rekonditionering samt hjulskifte." },
+      { q: "Vad ingår i kropps- och skönhetsvård?", a: "Hudvård, makeup, manikyr, pedikyr, massage, piercing, solsprayning, tandblekning och tatuering." },
+      { q: "Vad kostar en digital personalliggare hos Byggliggaren?", a: "249 kr per månad och aktivt projekt, exklusive moms. Obegränsat antal personer och företag ingår. Ingen bindningstid." },
+    ],
+  },
+
     slug: "vilken-personalliggare-litet-byggforetag-2026",
     title: "Vilken personalliggare ska ett litet byggföretag välja 2026?",
     date: "2026-07-18",
