@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
+
 // FAQ-innehåll för startsidan. Används både för visningen och för
 // FAQPage-schemat (JSON-LD), så att svaren alltid är identiska.
-export type FaqItem = { q: string; a: string };
+export type FaqItem = { q: string; a: string; answer?: ReactNode };
 export type FaqGroup = { title: string; items: FaqItem[] };
 
 export const FAQ_GROUPS: FaqGroup[] = [
