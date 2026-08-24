@@ -133,8 +133,18 @@ function IndustryHubPage() {
             <Link to="/om-oss" className="text-primary underline underline-offset-2 hover:opacity-80">
               om oss
             </Link>
+            . Vill du veta exakt vilka branscher som omfattas av lagkravet? Läs vår
+            fulla lista:{" "}
+            <Link
+              to="/blogg/$slug"
+              params={{ slug: "vilka-branscher-har-lagkrav-pa-personalliggare-2026" }}
+              className="text-primary underline underline-offset-2 hover:opacity-80"
+            >
+              Vilka branscher har lagkrav på personalliggare 2026
+            </Link>
             .
           </p>
+
         </article>
       </main>
       <MarketingFooter />
