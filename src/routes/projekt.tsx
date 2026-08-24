@@ -134,6 +134,7 @@ function ProjectsList() {
     setOpen(false);
     setExtraSites([]);
     setOngoing(false);
+    setAcceptedTerms(false);
 
 
     await refetch();
