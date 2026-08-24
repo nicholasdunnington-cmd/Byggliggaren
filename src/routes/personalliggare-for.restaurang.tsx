@@ -5,8 +5,9 @@ import heroImage from "@/assets/bransch-restaurang.jpg";
 const FAQ: Faq[] = [
   {
     q: "Måste en restaurang föra personalliggare?",
-    a: "Ja. Restaurangverksamhet är en av de branscher där Skatteverket kräver personalliggare, och kravet omfattar även pizzeria, café, bar, food truck, lunchrestaurang och cateringverksamhet. Alla som är verksamma i lokalen ska registreras när de börjar och slutar arbeta – även den som bara hjälper till en kvart i disken.",
+    a: "Ja. Restaurangverksamhet är en av de branscher där Skatteverket kräver personalliggare, och kravet omfattar även gatukök, kaféer, personalmatsalar, cateringverksamhet, centralkök, pizzabutiker och liknande ställen där man kan hämta mat. Alla som är verksamma i lokalen ska registreras när de börjar och slutar arbeta – även den som bara hjälper till en kvart i disken.",
   },
+
   {
     q: "Vilka undantag finns för restauranger?",
     a: "Enskild näringsverksamhet där bara du själv arbetar behöver ingen liggare, och detsamma gäller om enbart du och dina närstående är verksamma i verksamheten. Så snart en enda anställd, timvikarie eller inhyrd person arbetar i lokalen gäller kravet. Undantaget för närstående faller också bort om verksamheten drivs som aktiebolag med anställda utanför familjen.",
@@ -65,7 +66,8 @@ function RestaurangPage() {
       rules={{
         heading: "Regelverk — vad gäller för restaurang, café och bar",
         paragraphs: [
-          "Restaurang-, café- och barverksamhet omfattas av kravet på personalliggare enligt skatteförfarandelagen. Kravet gäller alla former av näringsverksamhet där mat och dryck tillagas och serveras: restaurang, pizzeria, café, konditori, bar, nattklubb, lunchservering, food truck och cateringkök. Så snart det finns anställda, inhyrda eller timvikarier i lokalen gäller kravet.",
+          "Restaurang-, café- och barverksamhet omfattas av kravet på personalliggare enligt skatteförfarandelagen. Kravet gäller alla former av näringsverksamhet där mat och dryck tillagas och serveras: restaurang, pizzeria, café, konditori, bar, nattklubb, lunchservering, gatukök, personalmatsal, centralkök, cateringkök och ställen där man kan hämta mat. Så snart det finns anställda, inhyrda eller timvikarier i lokalen gäller kravet.",
+
           "Verksamhetsansvarig är den som bedriver näringsverksamheten i lokalen – bolaget eller den enskilda näringsidkaren. Ansvaret kan inte flyttas till en anställd restaurangchef, även om denne sköter det praktiska. Liggaren ska finnas tillgänglig i verksamhetslokalen och uppgifterna ska sparas i två år.",
         ],
         bullets: [
