@@ -586,6 +586,18 @@ function UserGroup({
                       )}
                     </td>
 
+                    <td className="px-3 py-2 text-xs whitespace-nowrap">
+                      {p.terms_version ? (
+                        <span>
+                          <span className="font-medium">v{p.terms_version}</span>
+                          {p.terms_accepted_at ? (
+                            <span className="text-muted-foreground"> – godkänd {fmtDate(p.terms_accepted_at)}</span>
+                          ) : null}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">Ej loggad (före {TERMS_VERSION})</span>
+                      )}
+                    </td>
                     <td className="px-3 py-2 text-right tabular-nums">{p.login_unique_users}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{p.login_total}</td>
                     <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
