@@ -95,6 +95,29 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
     },
     { onConflict: "stripe_invoice_id" }
   );
+
+  // Betalningen gick igenom – nollställ eventuell varning om nekat kort.
+  await (sb.from("projects") as any)
+    .update({ payment_failed_count: 0, payment_failed_at: null, payment_failed_invoice_url: null })
+    .eq("id", project.id);
+}
+
+async function handleInvoicePaymentFailed(invoice: any, env: StripeEnv) {
+  const sb = getSupabase();
+  const stripe = createStripeClient(env);
+  const hydrated = (!invoice.hosted_invoice_url || !resolveSubscriptionId(invoice)) && invoice.id?.startsWith("in_")
+    ? await stripe.invoices.retrieve(invoice.id)
+    : invoice;
+  const subId = resolveSubscriptionId(hydrated);
+  if (!subId) return;
+  const attempts = Number(hydrated.attempt_count ?? 1) || 1;
+  await (sb.from("projects") as any)
+    .update({
+      payment_failed_count: attempts,
+      payment_failed_at: new Date().toISOString(),
+      payment_failed_invoice_url: hydrated.hosted_invoice_url ?? null,
+    })
+    .eq("stripe_subscription_id", subId);
 }
 
 async function handleCheckoutCompleted(session: any) {
