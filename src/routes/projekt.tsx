@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Plus, MapPin, ArrowRight, CheckCircle2, AlertCircle, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { sendTransactionalEmail } from "@/lib/email/send";
+import { TERMS_VERSION } from "@/lib/terms";
 
 export const Route = createFileRoute("/projekt")({
   head: () => ({
@@ -51,6 +52,7 @@ function ProjectsList() {
   const [industry, setIndustry] = useState<string>("bygg");
   const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
   const [ongoing, setOngoing] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
 
 
   const isBygg = industry === "bygg";
@@ -91,8 +93,11 @@ function ProjectsList() {
       skv_id: String(f.get("skv_id") || "").trim(),
       start_date: (f.get("start_date") as string) || null,
       end_date: ongoing ? null : (f.get("end_date") as string) || null,
+      terms_version: TERMS_VERSION,
+      terms_accepted_at: new Date().toISOString(),
     };
     if (!payload.name) return toast.error(isBygg ? "Projektnamn krävs" : "Namn på arbetsställe krävs");
+    if (!acceptedTerms) return toast.error("Du behöver godkänna användarvillkoren");
     const extras = isBygg ? [] : extraSites.filter((s) => s.name.trim());
     if (ownedCount + 1 + extras.length > MAX_PROJECTS) {
       return toast.error(`Du kan max ha ${MAX_PROJECTS} arbetsställen. Ta bort något befintligt eller lägg till färre.`);
@@ -129,6 +134,7 @@ function ProjectsList() {
     setOpen(false);
     setExtraSites([]);
     setOngoing(false);
+    setAcceptedTerms(false);
 
 
     await refetch();
@@ -270,6 +276,22 @@ function ProjectsList() {
                 <Checkbox checked={ongoing} onCheckedChange={(v) => setOngoing(v === true)} />
                 Tillsvidare (inget slutdatum)
               </label>
+
+              <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
+                <Checkbox
+                  className="mt-0.5"
+                  checked={acceptedTerms}
+                  onCheckedChange={(v) => setAcceptedTerms(v === true)}
+                />
+                <span className="leading-snug">
+                  Jag godkänner{" "}
+                  <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                    användarvillkoren
+                  </a>{" "}
+                  (version {TERMS_VERSION})
+                </span>
+              </label>
+
 
 
               <p className="text-[11px] leading-snug text-muted-foreground">

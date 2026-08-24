@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { adminListProjects, adminSetProjectActive, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats } from "@/lib/admin.functions";
+import { TERMS_VERSION } from "@/lib/terms";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, AlertCircle, ChevronRight, User, ArrowUpDown, ArrowUp, ArrowDown, Trash2, ShieldAlert, Mail, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -48,6 +49,8 @@ type Project = {
   stripe_customer_id?: string | null;
   cancel_at_period_end?: boolean | null;
   current_period_end?: string | null;
+  terms_version?: string | null;
+  terms_accepted_at?: string | null;
   owner: { email: string | null; full_name: string | null } | null;
 
   login_total: number;
@@ -534,6 +537,7 @@ function UserGroup({
                 <th className="text-left px-3 py-2">Slutdatum</th>
                 <th className="text-left px-3 py-2">Prenumeration</th>
 
+                <th className="text-left px-3 py-2">Avtalsvillkor</th>
                 <th className="text-right px-3 py-2 cursor-pointer select-none" onClick={() => toggleSort("users")}>Unika<SortIcon k="users" /></th>
                 <th className="text-right px-3 py-2 cursor-pointer select-none" onClick={() => toggleSort("logins")}>Inloggningar<SortIcon k="logins" /></th>
                 <th className="text-right px-3 py-2 cursor-pointer select-none" onClick={() => toggleSort("avg")}>Snitt/anv<SortIcon k="avg" /></th>
@@ -583,6 +587,18 @@ function UserGroup({
                       )}
                     </td>
 
+                    <td className="px-3 py-2 text-xs whitespace-nowrap">
+                      {p.terms_version ? (
+                        <span>
+                          <span className="font-medium">v{p.terms_version}</span>
+                          {p.terms_accepted_at ? (
+                            <span className="text-muted-foreground"> – godkänd {fmtDate(p.terms_accepted_at)}</span>
+                          ) : null}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">Ej loggad (före {TERMS_VERSION})</span>
+                      )}
+                    </td>
                     <td className="px-3 py-2 text-right tabular-nums">{p.login_unique_users}</td>
                     <td className="px-3 py-2 text-right tabular-nums">{p.login_total}</td>
                     <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
