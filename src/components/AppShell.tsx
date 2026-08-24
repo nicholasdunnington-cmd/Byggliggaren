@@ -107,7 +107,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 py-6">
+        <PaymentIssueBanner />
+        {children}
+      </main>
       <ReviewPrompt
         eligible={reviewEligible}
         storageKey={`review-prompt:owner:${userId ?? "anon"}`}
