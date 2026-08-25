@@ -280,6 +280,8 @@ function RootComponent() {
       <Outlet />
       <Toaster />
       <InstallAppPrompt />
+      <CouponNotice />
+
       <AppSplash />
     </QueryClientProvider>
   );
