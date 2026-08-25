@@ -9,6 +9,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
+import { CouponNotice } from "@/components/CouponNotice";
 import { supabase } from "@/integrations/supabase/client";
 import { trackPageView, initClickTracking } from "@/lib/tracker";
 import { initErrorReporter, reportError } from "@/lib/error-reporter";
@@ -280,6 +281,8 @@ function RootComponent() {
       <Outlet />
       <Toaster />
       <InstallAppPrompt />
+      <CouponNotice />
+
       <AppSplash />
     </QueryClientProvider>
   );
