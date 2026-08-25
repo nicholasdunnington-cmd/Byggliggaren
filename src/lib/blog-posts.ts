@@ -18,6 +18,50 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "sa-registrerar-du-och-kommer-igang-med-personalliggare-2026",
+    title: "Så registrerar du och kommer igång med en personalliggare 2026",
+    date: "2026-08-25",
+    updatedAt: "2026-08-25",
+    excerpt:
+      "Steg för steg: så registrerar du dig och kommer igång med en elektronisk personalliggare på under tio minuter – för bygg, restaurang, café och bar, frisör och skönhetsvård, fordonsservice, tvätteri och livsmedelsgrossist.",
+    keywords: [
+      "registrera personalliggare",
+      "komma igång med personalliggare",
+      "elektronisk personalliggare 2026",
+      "digital personalliggare registrering",
+      "skapa personalliggare",
+      "personalliggare QR-kod",
+      "personalliggare bygg restaurang frisör",
+    ],
+    content: [
+      { type: "p", text: "Att komma igång med en personalliggare tar några minuter – inte några dagar. Här är hela vägen från registrering till att första personen checkar in med sin mobil. Vill du först veta vad kravet innebär kan du läsa vår [guide till personalliggare](/personalliggare)." },
+      { type: "h2", text: "Steg 1 – Registrera konto" },
+      { type: "p", text: "Gå till [inloggnings- och registreringssidan](/login) och skapa ett konto med din e-postadress eller med Google. Ingen installation, inget kort krävs för att registrera dig och du kan skapa ditt första projekt direkt." },
+      { type: "h2", text: "Steg 2 – Skapa projekt eller arbetsställe" },
+      { type: "p", text: "Skapa ett projekt per arbetsplats eller verksamhetsställe. Du väljer bransch i en dropdown, anger adress, startdatum och antingen slutdatum eller \"tillsvidare\". För övriga branscher kan du lägga till flera verksamhetsställen i samma flöde, och fält som byggherre och huvudentreprenör visas bara när de är relevanta." },
+      { type: "h2", text: "Steg 3 – Skriv ut QR-koden" },
+      { type: "p", text: "Varje projekt får en färdig utskriftsvy anpassad för A4. Sätt upp QR-koden vid entrén, i bodén eller i personalutrymmet. Läs mer om hur [QR-incheckning fungerar](/digital-personalliggare)." },
+      { type: "h2", text: "Steg 4 – Låt personalen checka in" },
+      { type: "p", text: "Personalen skannar QR-koden med sin egen mobilkamera och checkar in på under fem sekunder – ingen app att installera och stöd för 25+ språk. Du ser vilka som är inne i realtid och kan exportera till CSV, PDF eller Skatteverkets XML-format inför en kontroll." },
+      { type: "h2", text: "Steg 5 – Aktivera projektet" },
+      { type: "p", text: "När projektet ska vara skarpt aktiverar du det för 249 kr per månad och aktivt projekt, exklusive moms. Obegränsat antal personer och företag ingår, ingen bindningstid, och fakturan kommer automatiskt via e-post varje månad." },
+      { type: "h2", text: "Registrering per bransch – välj din" },
+      { type: "p", text: "Byggliggaren fungerar för alla branscher med lagkrav på personalliggare. Läs mer om just din verksamhet: [personalliggare för bygg och anläggning](/personalliggare-bygg), [restaurang, café och bar](/personalliggare-for/restaurang), [frisör och skönhetsvård](/personalliggare-for/frisor), [fordonsservice och bilverkstad](/personalliggare-for/fordonsservice), [livsmedels- och tobaksgrossist](/personalliggare-for/livsmedelsgrossist) och [tvätteri och textilservice](/personalliggare-for/tvatteri). En översikt av alla branscher finns på [personalliggare för fler branscher](/personalliggare-for) och en full lista över lagkraven i inlägget [vilka branscher har lagkrav på personalliggare 2026](/blogg/vilka-branscher-har-lagkrav-pa-personalliggare-2026)." },
+      { type: "h2", text: "Inom bygg: anmäl byggarbetsplatsen först" },
+      { type: "p", text: "Är du byggherre ska byggarbetsplatsen anmälas till Skatteverket innan byggandet startar. Vi har en steg-för-steg-guide för [hur du anmäler byggarbetsplatsen](/blogg/anmala-byggarbetsplats-skatteverket-steg-for-steg-2026), och du kan läsa om [lagkraven](/krav) samt testa om ditt projekt omfattas i vårt [1-minutstest](/behover-jag-personalliggare)." },
+      { type: "h2", text: "Kom igång nu" },
+      { type: "p", text: "Registrera dig, skapa projektet och skriv ut QR-koden – du kan vara igång innan kaffet är klart. [Kom igång med Byggliggaren](/login) för 249 kr/mån per aktivt projekt, exkl. moms, utan bindningstid." },
+    ],
+    faq: [
+      { q: "Hur registrerar jag en personalliggare?", a: "Skapa ett konto på byggliggaren.com, lägg upp ett projekt eller verksamhetsställe med adress och datum, skriv ut QR-koden och låt personalen checka in med sin mobil. Det tar under tio minuter." },
+      { q: "Behöver jag installera en app?", a: "Nej. Byggliggaren är webbaserad. Personalen skannar QR-koden med mobilkameran och checkar in direkt i webbläsaren." },
+      { q: "Vilka branscher kan registrera sig?", a: "Bygg och anläggning, restaurang, café och bar, frisör och kropps- och skönhetsvård, fordonsservice, tvätteri samt livsmedels- och tobaksgrossist." },
+      { q: "Vad kostar det att komma igång?", a: "249 kr per månad och aktivt projekt, exklusive moms. Obegränsat antal personer och företag ingår och det finns ingen bindningstid." },
+      { q: "Måste jag anmäla byggarbetsplatsen till Skatteverket?", a: "Ja, inom byggbranschen ska byggherren anmäla byggarbetsplatsen till Skatteverket innan det faktiska byggandet påbörjas." },
+    ],
+  },
+  {
+
     slug: "vilka-branscher-har-lagkrav-pa-personalliggare-2026",
     title: "Vilka branscher har lagkrav på personalliggare 2026 (full lista)?",
     date: "2026-08-24",
