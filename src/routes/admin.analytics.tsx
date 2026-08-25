@@ -331,8 +331,6 @@ function AdminAnalytics() {
         pages: [...pageCount.keys()],
         isReturning: sessions.size > 1,
         engaged,
-      couponShown,
-      couponClicked,
         user_id,
         initials,
         displayName,
