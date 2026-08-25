@@ -130,6 +130,8 @@ type VisitorRow = {
   hasProject: boolean;
   industry: string | null;
   industryAssumed: boolean;
+  couponShown: boolean;
+  couponClicked: boolean;
 
 };
 
@@ -308,6 +310,9 @@ function AdminAnalytics() {
       }
 
       const engaged = ordered.length > 1 || totalSeconds > 20 || clicks > 0;
+      const visitorEvents = eventsByVisitor.get(visitor_id) ?? [];
+      const couponShown = visitorEvents.some((e) => e.event_name === "coupon_notice_shown");
+      const couponClicked = visitorEvents.some((e) => e.event_name === "coupon_notice_cta");
       visitors.push({
         visitor_id,
         seq: 0,
@@ -326,6 +331,8 @@ function AdminAnalytics() {
         pages: [...pageCount.keys()],
         isReturning: sessions.size > 1,
         engaged,
+      couponShown,
+      couponClicked,
         user_id,
         initials,
         displayName,
@@ -334,6 +341,8 @@ function AdminAnalytics() {
         hasProject: !!profile?.has_project,
         industry,
         industryAssumed,
+        couponShown,
+        couponClicked,
 
       });
     });
@@ -498,6 +507,8 @@ function AdminAnalytics() {
     const totalVisitors = visitors.length;
     const returning = visitors.filter((v) => v.isReturning).length;
     const engaged = visitors.filter((v) => v.engaged).length;
+    const couponShown = visitors.filter((v) => v.couponShown).length;
+    const couponClicked = visitors.filter((v) => v.couponClicked).length;
     const avgSessionSec =
       visitors.reduce((acc, v) => acc + v.totalSeconds, 0) /
       Math.max(1, visitors.reduce((a, v) => a + v.sessions, 0));
@@ -604,6 +615,16 @@ function AdminAnalytics() {
               hint={pct(analysis.engaged, analysis.totalVisitors)}
             />
             <Stat label="Snitt-tid / session" value={fmtDuration(analysis.avgSessionSec)} />
+            <Stat
+              label="Såg kupongnotis"
+              value={analysis.couponShown}
+              hint={pct(analysis.couponShown, analysis.totalVisitors)}
+            />
+            <Stat
+              label="Klickade kupong-CTA"
+              value={analysis.couponClicked}
+              hint={pct(analysis.couponClicked, analysis.couponShown)}
+            />
           </div>
 
           <div className="grid lg:grid-cols-3 gap-4">
@@ -815,6 +836,22 @@ function AdminAnalytics() {
                           })}
                         </span>
                         <span className="text-muted-foreground/60 ml-1">({fmtRelative(v.lastSeen)})</span>
+                        {v.couponShown && (
+                          <span
+                            className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 text-[10px] font-medium"
+                            title="Fick upp kupongnotisen (TESTA20)"
+                          >
+                            kupong
+                          </span>
+                        )}
+                        {v.couponClicked && (
+                          <span
+                            className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-green-600/15 text-green-700 text-[10px] font-medium"
+                            title="Klickade på kupongnotisens CTA"
+                          >
+                            kupong-CTA
+                          </span>
+                        )}
                         {v.isReturning && (
                           <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium">
                             återk.
