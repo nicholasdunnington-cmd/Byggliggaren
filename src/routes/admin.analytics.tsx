@@ -516,6 +516,8 @@ function AdminAnalytics() {
       totalVisitors,
       returning,
       engaged,
+      couponShown,
+      couponClicked,
       avgSessionSec,
       pageViews: views.length,
       topPages: topPages.slice(0, 12),
