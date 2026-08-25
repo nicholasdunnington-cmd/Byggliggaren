@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { X, Tag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { trackEvent } from "@/lib/tracker";
 
 const STORAGE_KEY = "coupon-notice:testa20:dismissed";
 
@@ -37,7 +38,10 @@ export function CouponNotice() {
     // Befintliga kunder (inloggade) ska inte se erbjudandet.
     supabase.auth.getSession().then(({ data }) => {
       if (cancelled || data.session) return;
-      const t = setTimeout(() => setShow(true), 4000);
+      const t = setTimeout(() => {
+        setShow(true);
+        void trackEvent("coupon_notice_shown", "TESTA20");
+      }, 4000);
       return () => clearTimeout(t);
     });
     return () => {
@@ -74,7 +78,10 @@ export function CouponNotice() {
         </p>
         <Link
           to="/login"
-          onClick={dismiss}
+          onClick={() => {
+            void trackEvent("coupon_notice_cta", "TESTA20");
+            dismiss();
+          }}
           className="mt-3 inline-flex items-center justify-center rounded-full bg-brand-accent px-4 py-2 text-sm font-semibold text-brand-accent-foreground hover:opacity-90"
         >
           Kom igång – 249 kr/mån exkl. moms
