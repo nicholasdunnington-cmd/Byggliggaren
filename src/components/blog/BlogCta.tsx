@@ -7,8 +7,9 @@ import type { BlogCtaConfig } from "@/lib/blog-cta";
 
 export type CtaPlacement = "topp" | "mitt" | "botten" | "sticky";
 
-export function trackBlogCta(slug: string, placement: CtaPlacement, target: string) {
-  void trackEvent("blog_cta_click", `${placement}:${target}`, { slug, placement, target });
+export function trackBlogCta(slug: string, placement: CtaPlacement, target: unknown) {
+  const to = String(target);
+  void trackEvent("blog_cta_click", `${placement}:${to}`, { slug, placement, target: to });
 }
 
 /** Kompakt erbjudandekort direkt efter första stycket. */
