@@ -29,6 +29,20 @@ function Dashboard() {
   const [open, setOpen] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const openPortal = useServerFn(createBillingPortalSession);
+  const { data: latestReceiptOren } = useQuery({
+    queryKey: ["project-latest-receipt", id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("receipts")
+        .select("amount")
+        .eq("project_id", id)
+        .gt("amount", 0)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data?.amount ?? null;
+    },
+  });
 
   async function handleExtend() {
     if (portalLoading) return;
