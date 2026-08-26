@@ -28,7 +28,30 @@ function Dashboard() {
   const project = rawProject as unknown as ProjectWithLocation | undefined;
   const [open, setOpen] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const cancelSub = useServerFn(cancelProjectSubscription);
   const openPortal = useServerFn(createBillingPortalSession);
+
+  async function handleCancel() {
+    if (cancelling) return;
+    setCancelling(true);
+    try {
+      const res = await cancelSub({ data: { projectId: id, environment: getStripeEnvironment() } });
+      const date = res?.cancelAt ? new Date(res.cancelAt).toLocaleDateString("sv-SE") : null;
+      toast.success(
+        date
+          ? `Projektet avslutas ${date}. Ingen ytterligare debitering görs.`
+          : "Projektet avslutas vid periodens slut.",
+      );
+      setCancelOpen(false);
+      await qc.invalidateQueries({ queryKey: ["project", id] });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte avaktivera projektet");
+    } finally {
+      setCancelling(false);
+    }
+  }
   const { data: latestReceiptOren } = useQuery({
     queryKey: ["project-latest-receipt", id],
     queryFn: async () => {
