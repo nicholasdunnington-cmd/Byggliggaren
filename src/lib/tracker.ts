@@ -1,4 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
+import { trackPageViewServer } from "@/lib/tracking.functions";
+
 
 const SESSION_KEY = "bl_session_id";
 const VISITOR_KEY = "bl_visitor_id";
@@ -155,16 +157,20 @@ export async function trackPageView(path: string) {
   void trackLanding(path);
 
   const user_id = await getUserId();
-  await supabase.from("page_views").insert({
-    path,
-    session_id: getSessionId(),
-    visitor_id: getVisitorId(),
-    referrer: document.referrer || null,
-    user_agent: navigator.userAgent,
-    platform: getPlatform(),
-    user_id,
-  } as any);
+  void trackPageViewServer({
+    data: {
+      path,
+      session_id: getSessionId(),
+      visitor_id: getVisitorId(),
+      referrer: document.referrer || null,
+      user_agent: navigator.userAgent || null,
+      platform: getPlatform(),
+      user_id,
+    },
+  });
+
 }
+
 
 export async function trackEvent(eventName: string, target?: string, meta?: Record<string, unknown>) {
   if (typeof window === "undefined") return;

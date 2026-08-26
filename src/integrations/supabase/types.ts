@@ -489,6 +489,7 @@ export type Database = {
           path: string
           platform: string | null
           referrer: string | null
+          region: string | null
           session_id: string
           ts: string
           user_agent: string | null
@@ -502,6 +503,7 @@ export type Database = {
           path: string
           platform?: string | null
           referrer?: string | null
+          region?: string | null
           session_id: string
           ts?: string
           user_agent?: string | null
@@ -515,6 +517,7 @@ export type Database = {
           path?: string
           platform?: string | null
           referrer?: string | null
+          region?: string | null
           session_id?: string
           ts?: string
           user_agent?: string | null

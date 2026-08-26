@@ -21,7 +21,9 @@ type View = {
   ts: string;
   user_id?: string | null;
   platform?: string | null;
+  region?: string | null;
 };
+
 type Evt = {
   path: string;
   event_name: string;
@@ -132,8 +134,9 @@ type VisitorRow = {
   industryAssumed: boolean;
   couponShown: boolean;
   couponClicked: boolean;
-
+  region: string | null;
 };
+
 
 function initialsFrom(name: string | null | undefined, email: string | null | undefined): string | null {
   const n = (name ?? "").trim();
@@ -257,9 +260,17 @@ function AdminAnalytics() {
 
       const ua = ordered[ordered.length - 1].user_agent;
       const ref = ordered[0].referrer;
+      const regionCounts = new Map<string, number>();
+      ordered.forEach((v) => {
+        if (v.region) regionCounts.set(v.region, (regionCounts.get(v.region) ?? 0) + 1);
+      });
+      const region = regionCounts.size > 0
+        ? [...regionCounts.entries()].sort((a, b) => b[1] - a[1])[0][0]
+        : null;
       const clicks = (eventsByVisitor.get(visitor_id) ?? []).filter(
         (e) => e.event_name === "click",
       ).length;
+
 
       // latest known user_id for this visitor (login can happen mid-session)
       let user_id: string | null = null;
@@ -341,8 +352,9 @@ function AdminAnalytics() {
         industryAssumed,
         couponShown,
         couponClicked,
-
+        region,
       });
+
     });
 
     // Page engagement: views + avg-time per page (computed from session navigations)
@@ -474,6 +486,22 @@ function AdminAnalytics() {
     visitors.forEach((vr) => devMap.set(vr.device, (devMap.get(vr.device) ?? 0) + 1));
     const devices = [...devMap.entries()].sort((a, b) => b[1] - a[1]);
 
+    // Regioner / län
+    const regionMap = new Map<string, { visitors: Set<string> }>();
+    visitors.forEach((vr) => {
+      if (!vr.region) return;
+      let s = regionMap.get(vr.region);
+      if (!s) {
+        s = { visitors: new Set() };
+        regionMap.set(vr.region, s);
+      }
+      s.visitors.add(vr.visitor_id);
+    });
+    const regions: [string, number][] = [...regionMap.entries()]
+      .map(([k, s]) => [k, s.visitors.size] as [string, number])
+      .sort((a, b) => b[1] - a[1]);
+
+
     // Clicks (engagement)
     const clickMap = new Map<string, { count: number; visitors: Set<string> }>();
     events
@@ -526,8 +554,10 @@ function AdminAnalytics() {
       sources: sources.slice(0, 10),
       industries,
       devices,
+      regions,
       clicks,
     };
+
   }, [views, events, profiles]);
 
   const selectedVisitor = useMemo(
@@ -690,6 +720,16 @@ function AdminAnalytics() {
 
           <div className="grid lg:grid-cols-2 gap-4">
             <Section
+              title="Län / regioner"
+              subtitle="Unika besökare per län i Sverige (visas när nya besök kommer in)"
+            >
+              <BarList rows={analysis.regions} />
+            </Section>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-4">
+            <Section
+
               title="Var de kommer in"
               subtitle="Första sidan i besöket (landningssida) + vanligaste källa"
             >
@@ -773,6 +813,7 @@ function AdminAnalytics() {
                     <th className="text-left px-2 py-2 font-medium">Senast</th>
                     <th className="text-left px-2 py-2 font-medium">Föregående</th>
                     <th className="text-left px-2 py-2 font-medium">Källa</th>
+                    <th className="text-left px-2 py-2 font-medium">Län</th>
                     <th className="text-left px-2 py-2 font-medium">Bransch</th>
                     <th className="text-left px-2 py-2 font-medium">Plattform</th>
                     <th className="text-left px-2 py-2 font-medium">Enhet</th>
@@ -781,6 +822,7 @@ function AdminAnalytics() {
                     <th className="text-right px-2 py-2 font-medium">Sess.</th>
                     <th className="text-right px-2 py-2 font-medium">Klick</th>
                     <th className="text-right px-4 py-2 font-medium">Tid</th>
+
                   </tr>
                 </thead>
                 <tbody>
@@ -873,6 +915,12 @@ function AdminAnalytics() {
                         )}
                       </td>
                       <td className="px-2 py-2">{v.source}</td>
+                      <td className="px-2 py-2 text-xs">
+                        {v.region || (
+                          <span className="text-muted-foreground/40 italic">–</span>
+                        )}
+                      </td>
+
                       <td className="px-2 py-2 whitespace-nowrap">
                         {v.industry ? (
                           <span
@@ -911,8 +959,8 @@ function AdminAnalytics() {
                   ))}
                   {analysis.visitors.length === 0 && (
                     <tr>
-                      <td className="px-4 py-3 text-muted-foreground" colSpan={11}>
-                        Inga besökare i perioden
+                        <td className="px-4 py-3 text-muted-foreground" colSpan={12}>
+                          Inga besökare i perioden
                       </td>
                     </tr>
                   )}
