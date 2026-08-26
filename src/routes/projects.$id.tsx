@@ -335,11 +335,11 @@ function ProjectLayout() {
               <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="activate-pulse">Aktivera projekt</CtaPill>
               {startLabel ? (
                 <p className="text-xs text-muted-foreground text-right max-w-[17rem]">
-                  Du betalar idag – 30-dagarsperioden börjar först {startLabel} (startdatum).
+                  Du betalar direkt idag. Projektets angivna startdatum är {startLabel}.
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground text-right max-w-[17rem]">
-                  30-dagarsperioden räknas från startdatumet.
+                  Nästa förnyelse sker månadsvis från aktiveringsdagen.
                 </p>
               )}
             </div>
