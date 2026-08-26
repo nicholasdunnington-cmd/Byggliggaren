@@ -352,8 +352,9 @@ function AdminAnalytics() {
         industryAssumed,
         couponShown,
         couponClicked,
-
+        region,
       });
+
     });
 
     // Page engagement: views + avg-time per page (computed from session navigations)
