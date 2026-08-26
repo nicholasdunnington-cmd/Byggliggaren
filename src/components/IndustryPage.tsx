@@ -58,7 +58,7 @@ export function IndustryPage(props: IndustryPageProps) {
           <p className="mt-3 text-base text-muted-foreground">{intro}</p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <CtaPill to="/login">Kom igång – 249 kr/mån exkl. moms</CtaPill>
+            <CtaPill to="/login">Kom igång – 299 kr/mån exkl. moms</CtaPill>
             <Link to="/personalliggare-for" className="text-sm font-medium text-primary hover:underline">
               Se alla branscher vi stödjer →
             </Link>
@@ -141,7 +141,7 @@ export function IndustryPage(props: IndustryPageProps) {
             </h2>
             <p className="mt-2 text-muted-foreground">{closing.text}</p>
             <div className="mt-4">
-              <CtaPill to="/login">Kom igång – 249 kr/mån exkl. moms</CtaPill>
+              <CtaPill to="/login">Kom igång – 299 kr/mån exkl. moms</CtaPill>
             </div>
           </div>
 

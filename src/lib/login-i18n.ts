@@ -32,11 +32,11 @@ export type LoginDict = {
 
 const en: LoginDict = {
   title: "Sign in or create an account",
-  subtitle: "No account yet? Use the buttons below – you'll be registered automatically. SEK 249/month per project (excl. VAT).",
+  subtitle: "No account yet? Use the buttons below – you'll be registered automatically. SEK 299/month per project (excl. VAT).",
   bullets: [
     "Meets the Swedish Tax Agency's requirements",
     "No ID06 needed",
-    "SEK 249/month per project (excl. VAT)",
+    "SEK 299/month per project (excl. VAT)",
     "Cancel anytime",
   ],
   counterLabel: "active projects on Byggliggaren",
@@ -67,11 +67,11 @@ const en: LoginDict = {
 
 const sv: LoginDict = {
   title: "Logga in eller skapa konto",
-  subtitle: "Saknar du konto? Använd samma knappar nedan – du registreras automatiskt. 249 kr/månad per projekt (exkl. moms).",
+  subtitle: "Saknar du konto? Använd samma knappar nedan – du registreras automatiskt. 299 kr/månad per projekt (exkl. moms).",
   bullets: [
     "Möter Skatteverkets krav",
     "Inget ID06 behövs",
-    "249 kr/månad per projekt (exkl. moms)",
+    "299 kr/månad per projekt (exkl. moms)",
     "Säg upp när du vill",
   ],
   counterLabel: "pågående projekt på Byggliggaren",
@@ -103,7 +103,7 @@ const sv: LoginDict = {
 const no: LoginDict = {
   title: "Logg inn eller opprett konto",
   subtitle: "Har du ingen konto? Bruk knappene under – du registreres automatisk.",
-  bullets: ["Oppfyller Skatteetatens krav", "Ingen ID06 nødvendig", "249 SEK/måned per prosjekt", "Si opp når du vil"],
+  bullets: ["Oppfyller Skatteetatens krav", "Ingen ID06 nødvendig", "299 SEK/måned per prosjekt", "Si opp når du vil"],
   counterLabel: "aktive prosjekter på Byggliggaren",
   checkinSectionTitle: "Sjekk inn på prosjekt",
   checkinSectionSubtitle: "For arbeidere – skann QR-koden på innsjekkingsskiltet.",
@@ -131,7 +131,7 @@ const no: LoginDict = {
 const da: LoginDict = {
   title: "Log ind eller opret konto",
   subtitle: "Har du ingen konto? Brug knapperne nedenfor – du oprettes automatisk.",
-  bullets: ["Opfylder skattemyndighedens krav", "Intet ID06 nødvendigt", "249 SEK/måned pr. projekt", "Opsig når du vil"],
+  bullets: ["Opfylder skattemyndighedens krav", "Intet ID06 nødvendigt", "299 SEK/måned pr. projekt", "Opsig når du vil"],
   counterLabel: "aktive projekter på Byggliggaren",
   checkinSectionTitle: "Tjek ind på projekt",
   checkinSectionSubtitle: "For arbejdere – scan QR-koden på check-in-skiltet.",
@@ -159,7 +159,7 @@ const da: LoginDict = {
 const de: LoginDict = {
   title: "Anmelden oder Konto erstellen",
   subtitle: "Noch kein Konto? Verwenden Sie die Schaltflächen unten – Sie werden automatisch registriert.",
-  bullets: ["Erfüllt die Anforderungen der schwedischen Steuerbehörde", "Kein ID06 nötig", "249 SEK/Monat pro Projekt", "Jederzeit kündbar"],
+  bullets: ["Erfüllt die Anforderungen der schwedischen Steuerbehörde", "Kein ID06 nötig", "299 SEK/Monat pro Projekt", "Jederzeit kündbar"],
   counterLabel: "aktive Projekte auf Byggliggaren",
   checkinSectionTitle: "Auf Projekt einchecken",
   checkinSectionSubtitle: "Für Arbeiter – QR-Code auf dem Check-in-Schild scannen.",
@@ -187,7 +187,7 @@ const de: LoginDict = {
 const fr: LoginDict = {
   title: "Se connecter ou créer un compte",
   subtitle: "Pas encore de compte ? Utilisez les boutons ci-dessous – vous serez inscrit automatiquement.",
-  bullets: ["Conforme aux exigences de l'administration fiscale suédoise", "ID06 non requis", "249 SEK/mois par projet", "Résiliez à tout moment"],
+  bullets: ["Conforme aux exigences de l'administration fiscale suédoise", "ID06 non requis", "299 SEK/mois par projet", "Résiliez à tout moment"],
   counterLabel: "projets actifs sur Byggliggaren",
   checkinSectionTitle: "Pointer sur un projet",
   checkinSectionSubtitle: "Pour les ouvriers – scannez le QR code du panneau de pointage.",
@@ -215,7 +215,7 @@ const fr: LoginDict = {
 const es: LoginDict = {
   title: "Inicia sesión o crea una cuenta",
   subtitle: "¿No tienes cuenta? Usa los botones de abajo – te registrarás automáticamente.",
-  bullets: ["Cumple los requisitos de la Agencia Tributaria sueca", "No se necesita ID06", "249 SEK/mes por proyecto", "Cancela cuando quieras"],
+  bullets: ["Cumple los requisitos de la Agencia Tributaria sueca", "No se necesita ID06", "299 SEK/mes por proyecto", "Cancela cuando quieras"],
   counterLabel: "proyectos activos en Byggliggaren",
   checkinSectionTitle: "Fichar en un proyecto",
   checkinSectionSubtitle: "Para trabajadores – escanea el QR del cartel de fichaje.",
@@ -243,7 +243,7 @@ const es: LoginDict = {
 const pt: LoginDict = {
   title: "Entrar ou criar conta",
   subtitle: "Não tem conta? Use os botões abaixo – será registado automaticamente.",
-  bullets: ["Cumpre os requisitos da autoridade fiscal sueca", "Sem ID06", "249 SEK/mês por projeto", "Cancele quando quiser"],
+  bullets: ["Cumpre os requisitos da autoridade fiscal sueca", "Sem ID06", "299 SEK/mês por projeto", "Cancele quando quiser"],
   counterLabel: "projetos ativos no Byggliggaren",
   checkinSectionTitle: "Fazer check-in num projeto",
   checkinSectionSubtitle: "Para trabalhadores – leia o QR do letreiro de check-in.",
@@ -271,7 +271,7 @@ const pt: LoginDict = {
 const it: LoginDict = {
   title: "Accedi o crea un account",
   subtitle: "Non hai un account? Usa i pulsanti qui sotto – verrai registrato automaticamente.",
-  bullets: ["Soddisfa i requisiti dell'Agenzia delle Entrate svedese", "ID06 non richiesto", "249 SEK/mese per progetto", "Disdici quando vuoi"],
+  bullets: ["Soddisfa i requisiti dell'Agenzia delle Entrate svedese", "ID06 non richiesto", "299 SEK/mese per progetto", "Disdici quando vuoi"],
   counterLabel: "progetti attivi su Byggliggaren",
   checkinSectionTitle: "Timbra su un progetto",
   checkinSectionSubtitle: "Per i lavoratori – scansiona il QR del cartello di check-in.",
@@ -299,7 +299,7 @@ const it: LoginDict = {
 const pl: LoginDict = {
   title: "Zaloguj się lub utwórz konto",
   subtitle: "Nie masz konta? Użyj przycisków poniżej – zostaniesz zarejestrowany automatycznie.",
-  bullets: ["Spełnia wymogi szwedzkiego urzędu skarbowego", "ID06 niepotrzebne", "249 SEK/miesiąc za projekt", "Anuluj w dowolnej chwili"],
+  bullets: ["Spełnia wymogi szwedzkiego urzędu skarbowego", "ID06 niepotrzebne", "299 SEK/miesiąc za projekt", "Anuluj w dowolnej chwili"],
   counterLabel: "aktywne projekty w Byggliggaren",
   checkinSectionTitle: "Zamelduj się na projekcie",
   checkinSectionSubtitle: "Dla pracowników – zeskanuj kod QR na tablicy meldunkowej.",
@@ -327,7 +327,7 @@ const pl: LoginDict = {
 const ru: LoginDict = {
   title: "Войти или создать аккаунт",
   subtitle: "Нет аккаунта? Используйте кнопки ниже – регистрация произойдёт автоматически.",
-  bullets: ["Соответствует требованиям налоговой Швеции", "ID06 не нужен", "249 SEK/мес. за проект", "Отмена в любое время"],
+  bullets: ["Соответствует требованиям налоговой Швеции", "ID06 не нужен", "299 SEK/мес. за проект", "Отмена в любое время"],
   counterLabel: "активных проектов в Byggliggaren",
   checkinSectionTitle: "Отметиться на объекте",
   checkinSectionSubtitle: "Для рабочих – отсканируйте QR-код на табличке отметки.",
@@ -355,7 +355,7 @@ const ru: LoginDict = {
 const uk: LoginDict = {
   title: "Увійти або створити акаунт",
   subtitle: "Немає акаунта? Скористайтесь кнопками нижче – реєстрація автоматична.",
-  bullets: ["Відповідає вимогам податкової Швеції", "ID06 не потрібен", "249 SEK/міс за проєкт", "Скасуйте будь-коли"],
+  bullets: ["Відповідає вимогам податкової Швеції", "ID06 не потрібен", "299 SEK/міс за проєкт", "Скасуйте будь-коли"],
   counterLabel: "активних проєктів на Byggliggaren",
   checkinSectionTitle: "Відмітитись на об'єкті",
   checkinSectionSubtitle: "Для працівників – скануйте QR-код на табличці.",
@@ -383,7 +383,7 @@ const uk: LoginDict = {
 const ar: LoginDict = {
   title: "تسجيل الدخول أو إنشاء حساب",
   subtitle: "ليس لديك حساب؟ استخدم الأزرار أدناه – سيتم تسجيلك تلقائيًا.",
-  bullets: ["يستوفي متطلبات مصلحة الضرائب السويدية", "لا يلزم ID06", "249 كرونة/شهر لكل مشروع", "إلغاء في أي وقت"],
+  bullets: ["يستوفي متطلبات مصلحة الضرائب السويدية", "لا يلزم ID06", "299 كرونة/شهر لكل مشروع", "إلغاء في أي وقت"],
   counterLabel: "مشاريع نشطة على Byggliggaren",
   checkinSectionTitle: "تسجيل الحضور في مشروع",
   checkinSectionSubtitle: "للعمال – امسح رمز QR على لوحة تسجيل الحضور.",
@@ -411,7 +411,7 @@ const ar: LoginDict = {
 const tr: LoginDict = {
   title: "Giriş yap veya hesap oluştur",
   subtitle: "Hesabın yok mu? Aşağıdaki düğmeleri kullan – otomatik olarak kaydolursun.",
-  bullets: ["İsveç Vergi Dairesi gereksinimlerini karşılar", "ID06 gerekmez", "Proje başına 249 SEK/ay", "İstediğin zaman iptal et"],
+  bullets: ["İsveç Vergi Dairesi gereksinimlerini karşılar", "ID06 gerekmez", "Proje başına 299 SEK/ay", "İstediğin zaman iptal et"],
   counterLabel: "Byggliggaren'da aktif proje",
   checkinSectionTitle: "Projeye giriş yap",
   checkinSectionSubtitle: "İşçiler için – giriş tabelasındaki QR kodu tara.",
@@ -439,7 +439,7 @@ const tr: LoginDict = {
 const hu: LoginDict = {
   title: "Jelentkezz be vagy hozz létre fiókot",
   subtitle: "Nincs még fiókod? Használd a lenti gombokat – automatikusan regisztrálunk.",
-  bullets: ["Megfelel a svéd adóhatóság előírásainak", "ID06 nem szükséges", "249 SEK/hó projektenként", "Bármikor lemondható"],
+  bullets: ["Megfelel a svéd adóhatóság előírásainak", "ID06 nem szükséges", "299 SEK/hó projektenként", "Bármikor lemondható"],
   counterLabel: "aktív projekt a Byggliggaren-en",
   checkinSectionTitle: "Bejelentkezés projektre",
   checkinSectionSubtitle: "Munkásoknak – olvasd be a QR-kódot a bejelentkező táblán.",
@@ -467,7 +467,7 @@ const hu: LoginDict = {
 const et: LoginDict = {
   title: "Logi sisse või loo konto",
   subtitle: "Kontot pole? Kasuta allolevaid nuppe – registreerime automaatselt.",
-  bullets: ["Vastab Rootsi maksuameti nõuetele", "ID06 pole vaja", "249 SEK/kuus projekti kohta", "Tühista igal ajal"],
+  bullets: ["Vastab Rootsi maksuameti nõuetele", "ID06 pole vaja", "299 SEK/kuus projekti kohta", "Tühista igal ajal"],
   counterLabel: "aktiivset projekti Byggliggarenis",
   checkinSectionTitle: "Registreeri end objektile",
   checkinSectionSubtitle: "Töölistele – skanni QR-kood registreerimissildil.",
@@ -495,7 +495,7 @@ const et: LoginDict = {
 const lv: LoginDict = {
   title: "Pieslēdzies vai izveido kontu",
   subtitle: "Nav konta? Izmanto pogas zemāk – reģistrēsim automātiski.",
-  bullets: ["Atbilst Zviedrijas VID prasībām", "ID06 nav vajadzīgs", "249 SEK/mēnesī par projektu", "Atceļ jebkurā brīdī"],
+  bullets: ["Atbilst Zviedrijas VID prasībām", "ID06 nav vajadzīgs", "299 SEK/mēnesī par projektu", "Atceļ jebkurā brīdī"],
   counterLabel: "aktīvi projekti Byggliggaren",
   checkinSectionTitle: "Pieteikties objektā",
   checkinSectionSubtitle: "Strādniekiem – noskenē QR kodu uz pieteikšanās plāksnes.",
@@ -523,7 +523,7 @@ const lv: LoginDict = {
 const lt: LoginDict = {
   title: "Prisijunk arba sukurk paskyrą",
   subtitle: "Neturi paskyros? Naudok mygtukus žemiau – užregistruosime automatiškai.",
-  bullets: ["Atitinka Švedijos mokesčių inspekcijos reikalavimus", "ID06 nereikalingas", "249 SEK/mėn už projektą", "Atšauk bet kada"],
+  bullets: ["Atitinka Švedijos mokesčių inspekcijos reikalavimus", "ID06 nereikalingas", "299 SEK/mėn už projektą", "Atšauk bet kada"],
   counterLabel: "aktyvūs projektai Byggliggaren",
   checkinSectionTitle: "Registruotis objekte",
   checkinSectionSubtitle: "Darbuotojams – nuskaityk QR kodą ant registracijos lentelės.",
@@ -551,7 +551,7 @@ const lt: LoginDict = {
 const hr: LoginDict = {
   title: "Prijavi se ili otvori račun",
   subtitle: "Nemaš račun? Koristi gumbe ispod – automatski ćemo te registrirati.",
-  bullets: ["Ispunjava zahtjeve švedske porezne uprave", "ID06 nije potreban", "249 SEK/mjesec po projektu", "Otkaži kad želiš"],
+  bullets: ["Ispunjava zahtjeve švedske porezne uprave", "ID06 nije potreban", "299 SEK/mjesec po projektu", "Otkaži kad želiš"],
   counterLabel: "aktivnih projekata na Byggliggaren",
   checkinSectionTitle: "Prijava na projekt",
   checkinSectionSubtitle: "Za radnike – skeniraj QR kod na prijavnoj ploči.",
@@ -581,7 +581,7 @@ const bs: LoginDict = { ...hr, emailPlaceholder: "ime@firma.ba" };
 const el: LoginDict = {
   title: "Σύνδεση ή δημιουργία λογαριασμού",
   subtitle: "Δεν έχεις λογαριασμό; Χρησιμοποίησε τα κουμπιά παρακάτω – θα εγγραφείς αυτόματα.",
-  bullets: ["Πληροί τις απαιτήσεις της σουηδικής εφορίας", "Δεν χρειάζεται ID06", "249 SEK/μήνα ανά έργο", "Ακύρωση όποτε θες"],
+  bullets: ["Πληροί τις απαιτήσεις της σουηδικής εφορίας", "Δεν χρειάζεται ID06", "299 SEK/μήνα ανά έργο", "Ακύρωση όποτε θες"],
   counterLabel: "ενεργά έργα στο Byggliggaren",
   checkinSectionTitle: "Δήλωση παρουσίας σε έργο",
   checkinSectionSubtitle: "Για εργάτες – σκάναρε το QR στην πινακίδα.",
@@ -609,7 +609,7 @@ const el: LoginDict = {
 const be: LoginDict = {
   title: "Увайдзі або стварыся акаўнт",
   subtitle: "Няма акаўнта? Скарыстай кнопкі ніжэй – зарэгіструем аўтаматычна.",
-  bullets: ["Адпавядае патрабаванням падатковай Швецыі", "ID06 не патрэбны", "249 SEK/мес за праект", "Адмяні ў любы час"],
+  bullets: ["Адпавядае патрабаванням падатковай Швецыі", "ID06 не патрэбны", "299 SEK/мес за праект", "Адмяні ў любы час"],
   counterLabel: "актыўных праектаў у Byggliggaren",
   checkinSectionTitle: "Адзначыцца на аб'екце",
   checkinSectionSubtitle: "Для рабочых – адсканіруй QR-код на таблічцы.",

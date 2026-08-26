@@ -98,7 +98,7 @@ function IndustryHubPage() {
           </p>
 
           <div className="mt-6">
-            <CtaPill to="/login">Kom igång – 249 kr/mån exkl. moms</CtaPill>
+            <CtaPill to="/login">Kom igång – 299 kr/mån exkl. moms</CtaPill>
           </div>
 
           <div className="mt-10 grid sm:grid-cols-2 gap-4">

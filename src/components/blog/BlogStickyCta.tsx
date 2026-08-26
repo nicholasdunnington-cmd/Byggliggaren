@@ -29,7 +29,7 @@ export function BlogStickyCta({ slug, cta }: { slug: string; cta: BlogCtaConfig 
       <div className="mx-auto max-w-4xl px-4 py-3 flex items-center justify-between gap-4">
         <div className="min-w-0 text-sm leading-snug">
           <div className="font-semibold text-foreground [text-wrap:pretty]">
-            249 kr/mån per projekt (exkl. moms) · Webb + app ingår
+            299 kr/mån per projekt (exkl. moms) · Webb + app ingår
           </div>
           <div className="text-xs text-muted-foreground [text-wrap:pretty]">
             Ingen bindningstid · 20 % rabatt första månaden med koden TESTA20

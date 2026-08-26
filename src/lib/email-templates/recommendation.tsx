@@ -23,7 +23,7 @@ const Recommendation = ({
     <Text style={styles.text}>
       Byggliggaren är en digital personalliggare som uppfyller Skatteverkets krav – incheckning
       med QR-kod, fungerar i webbläsaren och som app.{" "}
-      <strong style={{ color: BRAND.foreground }}>249 kr exkl. moms per månad och projekt</strong>,
+      <strong style={{ color: BRAND.foreground }}>299 kr exkl. moms per månad och projekt</strong>,
       ingen bindningstid.
     </Text>
     <Section style={{ margin: "0 0 24px" }}>

@@ -36,13 +36,13 @@ export const Route = createFileRoute("/personalliggare-elektriker")({
       {
         name: "description",
         content:
-          "Personalliggare för elektriker och elfirmor. QR-incheckning i mobilen, inget ID06-krav och flera projekt samtidigt. 249 kr/mån per projekt exkl. moms.",
+          "Personalliggare för elektriker och elfirmor. QR-incheckning i mobilen, inget ID06-krav och flera projekt samtidigt. 299 kr/mån per projekt exkl. moms.",
       },
       { property: "og:title", content: "Personalliggare för elektriker – QR-incheckning utan ID06" },
       {
         property: "og:description",
         content:
-          "Elektronisk personalliggare för elfirmor och elektriker som jobbar som underentreprenör på flera byggen. QR-incheckning, inget ID06-kort. 249 kr/mån per projekt.",
+          "Elektronisk personalliggare för elfirmor och elektriker som jobbar som underentreprenör på flera byggen. QR-incheckning, inget ID06-kort. 299 kr/mån per projekt.",
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-elektriker" },
       { property: "og:type", content: "article" },
@@ -108,7 +108,7 @@ function ElektrikerPage() {
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <CtaPill to="/login">Skapa projekt – 249 kr/mån exkl. moms</CtaPill>
+            <CtaPill to="/login">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
             <Link to="/personalliggare-bygg" className="text-sm font-medium text-primary hover:underline">
               Läs hela guiden om personalliggare för bygg →
             </Link>
@@ -189,7 +189,7 @@ function ElektrikerPage() {
               på elektronisk personalliggare – utan bindningstid.
             </p>
             <div className="mt-4">
-              <CtaPill to="/login">Skapa projekt – 249 kr/mån exkl. moms</CtaPill>
+              <CtaPill to="/login">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
             </div>
           </div>
 

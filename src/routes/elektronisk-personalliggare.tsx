@@ -70,7 +70,7 @@ function ElektroniskPersonalliggarePage() {
           <p className="mt-4 text-lg text-muted-foreground">
             Byggliggaren är en elektronisk personalliggare för byggarbetsplatser. Personalen
             registrerar sig med mobilen genom att skanna en QR-kod vid entrén — utan ID06-bricka,
-            kortläsare eller installation. Igång på fem minuter, 249 kr per månad och aktivt
+            kortläsare eller installation. Igång på fem minuter, 299 kr per månad och aktivt
             projekt (exkl. moms).
           </p>
 
@@ -91,7 +91,7 @@ function ElektroniskPersonalliggarePage() {
             <Card icon={<ShieldCheck className="h-5 w-5" />} title="Möter Skatteverkets krav">
               Namn, personnummer, arbetsgivare och tider loggas — med XML-export vid kontroll.
             </Card>
-            <Card icon={<Wallet className="h-5 w-5" />} title="249 kr/mån per projekt">
+            <Card icon={<Wallet className="h-5 w-5" />} title="299 kr/mån per projekt">
               Obegränsat antal personer och företag. Ingen bindningstid.
             </Card>
           </section>
@@ -143,7 +143,7 @@ function ElektroniskPersonalliggarePage() {
 
           <h2 className="text-2xl font-semibold mt-10">Vad kostar en elektronisk personalliggare?</h2>
           <ul className="mt-3 space-y-2">
-            <Row text="249 kr per månad och aktivt projekt (exkl. moms) — du betalar bara när projektet pågår" />
+            <Row text="299 kr per månad och aktivt projekt (exkl. moms) — du betalar bara när projektet pågår" />
             <Row text="Obegränsat antal personer, företag och underentreprenörer ingår" />
             <Row text="Webb och app ingår i priset — inga extra licenser" />
             <Row text="Ingen bindningstid och inga uppstartsavgifter" />

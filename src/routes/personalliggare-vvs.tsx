@@ -25,7 +25,7 @@ const FAQ = [
   },
   {
     q: "Vi har fem småjobb igång parallellt – behöver vi fem liggare?",
-    a: "Ja, en liggare per byggarbetsplats är vad Skatteverket kräver. I Byggliggaren skapar du ett projekt per adress och betalar 249 kr/mån exkl. moms bara för de projekt som faktiskt är aktiva. Avslutade jobb arkiveras och kostar inget.",
+    a: "Ja, en liggare per byggarbetsplats är vad Skatteverket kräver. I Byggliggaren skapar du ett projekt per adress och betalar 299 kr/mån exkl. moms bara för de projekt som faktiskt är aktiva. Avslutade jobb arkiveras och kostar inget.",
   },
 ];
 
@@ -36,13 +36,13 @@ export const Route = createFileRoute("/personalliggare-vvs")({
       {
         name: "description",
         content:
-          "Personalliggare för VVS-företag vid stambyte och badrumsrenovering. QR-incheckning i mobilen, inget ID06-krav. 249 kr/mån per aktivt projekt exkl. moms.",
+          "Personalliggare för VVS-företag vid stambyte och badrumsrenovering. QR-incheckning i mobilen, inget ID06-krav. 299 kr/mån per aktivt projekt exkl. moms.",
       },
       { property: "og:title", content: "Personalliggare för VVS-företag – stambyte och badrum" },
       {
         property: "og:description",
         content:
-          "Digital personalliggare för VVS: lägg till underentreprenörer direkt via QR-kod och håll ordning på flera parallella jobb. 249 kr/mån per aktivt projekt.",
+          "Digital personalliggare för VVS: lägg till underentreprenörer direkt via QR-kod och håll ordning på flera parallella jobb. 299 kr/mån per aktivt projekt.",
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-vvs" },
       { property: "og:type", content: "article" },
@@ -108,7 +108,7 @@ function VvsPage() {
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <CtaPill to="/login">Skapa projekt – 249 kr/mån exkl. moms</CtaPill>
+            <CtaPill to="/login">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
             <Link to="/personalliggare-bygg" className="text-sm font-medium text-primary hover:underline">
               Läs hela guiden om personalliggare för bygg →
             </Link>
@@ -187,7 +187,7 @@ function VvsPage() {
               bindningstid.
             </p>
             <div className="mt-4">
-              <CtaPill to="/login">Skapa projekt – 249 kr/mån exkl. moms</CtaPill>
+              <CtaPill to="/login">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
             </div>
           </div>
 

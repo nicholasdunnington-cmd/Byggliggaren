@@ -112,9 +112,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Elektronisk personalliggare för bygg | Byggliggaren" },
       { property: "og:title", content: "Elektronisk personalliggare för bygg | Byggliggaren" },
       { name: "twitter:title", content: "Elektronisk personalliggare för bygg | Byggliggaren" },
-      { name: "description", content: "Elektronisk personalliggare med QR-incheckning i mobilen. App och webb ingår, 22 språk. Möter Skatteverkets krav. 249 kr/mån per projekt (exkl. moms)." },
-      { property: "og:description", content: "Elektronisk personalliggare med QR-incheckning i mobilen. App och webb ingår, 22 språk. Möter Skatteverkets krav. 249 kr/mån per projekt (exkl. moms)." },
-      { name: "twitter:description", content: "Elektronisk personalliggare med QR-incheckning i mobilen. App och webb ingår, 22 språk. Möter Skatteverkets krav. 249 kr/mån per projekt (exkl. moms)." },
+      { name: "description", content: "Elektronisk personalliggare med QR-incheckning i mobilen. App och webb ingår, 22 språk. Möter Skatteverkets krav. 299 kr/mån per projekt (exkl. moms)." },
+      { property: "og:description", content: "Elektronisk personalliggare med QR-incheckning i mobilen. App och webb ingår, 22 språk. Möter Skatteverkets krav. 299 kr/mån per projekt (exkl. moms)." },
+      { name: "twitter:description", content: "Elektronisk personalliggare med QR-incheckning i mobilen. App och webb ingår, 22 språk. Möter Skatteverkets krav. 299 kr/mån per projekt (exkl. moms)." },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/kGFEuS2X4GRbYwHUA8JU5MmWhKA2/social-images/social-1779300096319-IMG_6493.webp" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/kGFEuS2X4GRbYwHUA8JU5MmWhKA2/social-images/social-1779300096319-IMG_6493.webp" },
 
@@ -142,7 +142,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           url: "https://byggliggaren.com",
           sameAs: ["https://personalliggare.io", "https://www.personalliggare.io"],
           description:
-            "Elektronisk personalliggare för byggbranschen. QR-incheckning i mobilen, app och webb ingår, 22 språk. Möter Skatteverkets krav. 249 kr/mån per projekt (exkl. moms).",
+            "Elektronisk personalliggare för byggbranschen. QR-incheckning i mobilen, app och webb ingår, 22 språk. Möter Skatteverkets krav. 299 kr/mån per projekt (exkl. moms).",
         }),
       },
       // Google tag (gtag.js) laddas efter första målningen (se RootComponent)

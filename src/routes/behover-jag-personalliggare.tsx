@@ -242,7 +242,7 @@ function BehoverJagPersonalliggarePage() {
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground [text-wrap:pretty]">
                   Använd koden <span className="font-semibold text-foreground">TESTA20</span> vid
-                  aktivering. 249 kr/mån per projekt exkl. moms — ingen bindningstid.
+                  aktivering. 299 kr/mån per projekt exkl. moms — ingen bindningstid.
                 </p>
               </div>
             )}
@@ -250,7 +250,7 @@ function BehoverJagPersonalliggarePage() {
 
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <CtaPill to="/login" className="activate-pulse">Starta ett projekt — 249 kr/mån</CtaPill>
+              <CtaPill to="/login" className="activate-pulse">Starta ett projekt — 299 kr/mån</CtaPill>
               <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5">
                 <RotateCcw className="h-4 w-4" /> Gör om testet
               </Button>
@@ -317,7 +317,7 @@ function ResultCard({ verdict }: { verdict: Verdict }) {
             <p className="mt-2 text-base text-gray-600 leading-relaxed">
               Regler kan bero på detaljer i projektet. Kontrollera med Skatteverket för att vara
               säker. Många väljer att sätta upp personalliggare ändå — det är enkelt och kostar bara
-              249 kr/mån per projekt.
+              299 kr/mån per projekt.
             </p>
           </div>
         </div>

@@ -81,9 +81,9 @@ export const template = {
     projectName: "Kv. Björken 12",
     projectAddress: "Storgatan 1",
     projectCity: "Falun",
-    netLabel: "249,00 SEK",
+    netLabel: "299,00 SEK",
     vatLabel: "62,25 SEK",
-    amountLabel: "311,25 SEK",
+    amountLabel: "373,75 SEK",
     periodLabel: "2026-08-20 – 2026-09-20",
   },
 } satisfies TemplateEntry;

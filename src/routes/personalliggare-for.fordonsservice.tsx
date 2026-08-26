@@ -26,7 +26,7 @@ const FAQ: Faq[] = [
   },
   {
     q: "Hur kommer jag igång med Byggliggaren för verkstaden?",
-    a: "Skapa ett konto, lägg upp verkstaden som arbetsställe och skriv ut QR-koden. Sätt upp den vid verkstadsporten eller i omklädningsrummet – mekanikerna skannar med mobilen, även med handskarna på fungerar det på en platta. 249 kr per månad exkl. moms utan bindningstid.",
+    a: "Skapa ett konto, lägg upp verkstaden som arbetsställe och skriv ut QR-koden. Sätt upp den vid verkstadsporten eller i omklädningsrummet – mekanikerna skannar med mobilen, även med handskarna på fungerar det på en platta. 299 kr per månad exkl. moms utan bindningstid.",
   },
 ];
 
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/personalliggare-for/fordonsservice")({
       slug: "fordonsservice",
       title: "Personalliggare för fordonsservice | Byggliggaren",
       description:
-        "Personalliggare fordonsservice: digital incheckning för bilverkstad, däckhotell och rekond. Möter Skatteverkets krav. 249 kr/mån exkl. moms.",
+        "Personalliggare fordonsservice: digital incheckning för bilverkstad, däckhotell och rekond. Möter Skatteverkets krav. 299 kr/mån exkl. moms.",
       ogTitle: "Personalliggare för fordonsservice – enkelt och lagenligt",
       crumbLabel: "Fordonsservice",
       faq: FAQ,
@@ -104,7 +104,7 @@ function FordonsservicePage() {
       faq={FAQ}
       closing={{
         heading: "Sätt upp verkstadens personalliggare inför säsongen",
-        text: "Lägg upp arbetsstället, skriv ut QR-koden och sätt upp den vid porten. 249 kr/mån exkl. moms, utan bindningstid.",
+        text: "Lägg upp arbetsstället, skriv ut QR-koden och sätt upp den vid porten. 299 kr/mån exkl. moms, utan bindningstid.",
       }}
       related={[
         { to: "/personalliggare-for", label: "Alla branscher vi stödjer" },

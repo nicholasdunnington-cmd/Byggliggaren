@@ -84,7 +84,7 @@ export function CouponNotice() {
           }}
           className="mt-3 inline-flex items-center justify-center rounded-full bg-brand-accent px-4 py-2 text-sm font-semibold text-brand-accent-foreground hover:opacity-90"
         >
-          Kom igång – 249 kr/mån exkl. moms
+          Kom igång – 299 kr/mån exkl. moms
         </Link>
       </div>
     </div>

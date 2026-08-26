@@ -25,7 +25,7 @@ const NudgeNewRegistrant = ({ ctaUrl = TRACKED_URL }: NudgeNewRegistrantProps) =
     </Text>
     <Text style={styles.text}>
       Priset är lika enkelt:{" "}
-      <strong style={{ color: BRAND.foreground }}>249 kr exkl. moms per månad och projekt.</strong>
+      <strong style={{ color: BRAND.foreground }}>299 kr exkl. moms per månad och projekt.</strong>
     </Text>
     <Text style={styles.text}>
       Är det inte dags att utmana er nuvarande personalliggare? Skapa ert första projekt och testa

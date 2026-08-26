@@ -12,13 +12,13 @@ export const Route = createFileRoute("/personalliggare-app")({
       {
         name: "description",
         content:
-          "Personalliggare app och online – elektronisk personalliggare direkt i mobilen. QR-incheckning utan nedladdning, fungerar i webbläsare och som app. 249 kr/mån per projekt.",
+          "Personalliggare app och online – elektronisk personalliggare direkt i mobilen. QR-incheckning utan nedladdning, fungerar i webbläsare och som app. 299 kr/mån per projekt.",
       },
       { property: "og:title", content: "Personalliggare app & online – elektronisk personalliggare i mobilen" },
       {
         property: "og:description",
         content:
-          "Elektronisk personalliggare som fungerar både som app och online i webbläsaren. QR-incheckning i mobilen, ingen installation, 249 kr/mån per projekt.",
+          "Elektronisk personalliggare som fungerar både som app och online i webbläsaren. QR-incheckning i mobilen, ingen installation, 299 kr/mån per projekt.",
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-app" },
       { property: "og:type", content: "article" },
@@ -143,7 +143,7 @@ function PersonalliggareAppPage() {
           <p className="mt-3 text-muted-foreground">
             Byggliggaren används av allt från enmansföretag och snickare till större
             byggentreprenörer och mark-/anläggningsfirmor. Prismodellen är densamma oavsett
-            storlek: 249 kr per aktivt projekt och månad, obegränsat antal personer.
+            storlek: 299 kr per aktivt projekt och månad, obegränsat antal personer.
           </p>
           <ul className="mt-3 space-y-2">
             <Row text="Personalliggare app för byggföretag och byggfirmor" />

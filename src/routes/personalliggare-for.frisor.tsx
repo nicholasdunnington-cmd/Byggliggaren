@@ -26,7 +26,7 @@ const FAQ: Faq[] = [
   },
   {
     q: "Hur kommer jag igång med Byggliggaren för min salong?",
-    a: "Skapa ett konto, lägg upp salongen som arbetsställe och skriv ut QR-koden. Sätt upp den i personalutrymmet eller vid receptionen – personalen checkar in på surfplattan eller med sin egen mobil. Ingen kortläsare, ingen installation, 249 kr per månad exkl. moms utan bindningstid.",
+    a: "Skapa ett konto, lägg upp salongen som arbetsställe och skriv ut QR-koden. Sätt upp den i personalutrymmet eller vid receptionen – personalen checkar in på surfplattan eller med sin egen mobil. Ingen kortläsare, ingen installation, 299 kr per månad exkl. moms utan bindningstid.",
   },
 ];
 
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/personalliggare-for/frisor")({
       slug: "frisor",
       title: "Personalliggare för frisör | Byggliggaren",
       description:
-        "Personalliggare frisör och salong: digital incheckning för anställda, deltid och elever. Möter Skatteverkets krav. 249 kr/mån exkl. moms.",
+        "Personalliggare frisör och salong: digital incheckning för anställda, deltid och elever. Möter Skatteverkets krav. 299 kr/mån exkl. moms.",
       ogTitle: "Personalliggare för frisör – enkelt och lagenligt",
       crumbLabel: "Frisör",
       faq: FAQ,
@@ -104,7 +104,7 @@ function FrisorPage() {
       faq={FAQ}
       closing={{
         heading: "Kom igång med salongens personalliggare",
-        text: "Skapa arbetsstället, skriv ut QR-koden och sätt upp den i personalutrymmet. 249 kr/mån exkl. moms, utan bindningstid.",
+        text: "Skapa arbetsstället, skriv ut QR-koden och sätt upp den i personalutrymmet. 299 kr/mån exkl. moms, utan bindningstid.",
       }}
       related={[
         { to: "/personalliggare-for", label: "Alla branscher vi stödjer" },

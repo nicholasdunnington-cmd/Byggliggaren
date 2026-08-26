@@ -160,7 +160,7 @@ function ElektroniskPersonalliggareByggbranschenPage() {
 
           <h2 className="text-2xl font-semibold mt-10">Kostnad och avtal för byggföretag</h2>
           <ul className="mt-3 space-y-2">
-            <Row text="249 kr per månad och aktivt projekt (exkl. moms)" />
+            <Row text="299 kr per månad och aktivt projekt (exkl. moms)" />
             <Row text="Obegränsat antal användare, företag och underentreprenörer" />
             <Row text="Webb och app ingår — inga licenser per anställd" />
             <Row text="Ingen bindningstid, ingen hårdvara och ingen installation" />

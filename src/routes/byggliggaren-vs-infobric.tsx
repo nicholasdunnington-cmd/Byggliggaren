@@ -5,7 +5,7 @@ import { VsTable, VsCta, VsFaq, type VsRow } from "@/components/VsComparison";
 
 const TITLE = "Byggliggaren vs Infobric – jämför elektronisk personalliggare och pris 2026";
 const DESC =
-  "Byggliggaren vs Infobric Ease: jämför funktion och pris för elektronisk personalliggare 2026. QR-incheckning utan ID06-kort, 249 kr/mån per projekt exkl. moms, webb + app ingår.";
+  "Byggliggaren vs Infobric Ease: jämför funktion och pris för elektronisk personalliggare 2026. QR-incheckning utan ID06-kort, 299 kr/mån per projekt exkl. moms, webb + app ingår.";
 const URL = "https://byggliggaren.com/byggliggaren-vs-infobric";
 
 export const Route = createFileRoute("/byggliggaren-vs-infobric")({
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/byggliggaren-vs-infobric")({
 });
 
 const ROWS: VsRow[] = [
-  { feature: "Pris per aktivt projekt/mån", byggliggaren: "249 kr exkl. moms", other: "Publiceras inte öppet – offert/paketpris" },
+  { feature: "Pris per aktivt projekt/mån", byggliggaren: "299 kr exkl. moms", other: "Publiceras inte öppet – offert/paketpris" },
   { feature: "Uppstartsavgift", byggliggaren: "0 kr", other: "Förekommer" },
   { feature: "Bindningstid", byggliggaren: "Ingen – avaktivera när du vill", other: "Vanligt med avtalsperiod" },
   { feature: "Pris per användare", byggliggaren: "0 kr – obegränsat ingår", other: "Kopplat till kort/licenser" },
@@ -66,7 +66,7 @@ function VsInfobricPage() {
           <p className="mt-4 text-lg text-muted-foreground">
             Två elektroniska personalliggare med olika utgångspunkt. Infobric Ease är byggt kring
             ID06-flödet och större byggprojekt med hårdvara på plats. Byggliggaren är byggt för små
-            och medelstora entreprenader: QR-incheckning i mobilen, fast pris 249 kr/mån per aktivt
+            och medelstora entreprenader: QR-incheckning i mobilen, fast pris 299 kr/mån per aktivt
             projekt (exkl. moms) och ingen bindningstid.
           </p>
 
@@ -82,7 +82,7 @@ function VsInfobricPage() {
 
           <h2 className="text-2xl font-semibold mt-10">Pris: vad betalar du faktiskt?</h2>
           <p className="mt-3 text-muted-foreground">
-            Byggliggaren kostar 249 kr per månad och aktivt projekt exklusive moms. Obegränsat antal
+            Byggliggaren kostar 299 kr per månad och aktivt projekt exklusive moms. Obegränsat antal
             personer, obegränsat antal underentreprenörer, webbgränssnitt och app ingår. Infobric
             prissätter i paket och per offert, vilket gör att totalkostnaden beror på antal kort,
             hårdvara och avtalslängd.

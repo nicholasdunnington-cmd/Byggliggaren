@@ -5,7 +5,7 @@ import { VsTable, VsCta, VsFaq, type VsRow } from "@/components/VsComparison";
 
 const TITLE = "Byggliggaren vs E-liggaren – elektronisk personalliggare, funktion och pris 2026";
 const DESC =
-  "Byggliggaren vs E-liggaren: jämför funktion och pris för elektronisk personalliggare 2026. QR-incheckning i mobilen, 249 kr/mån per aktivt projekt exkl. moms, webb + app ingår.";
+  "Byggliggaren vs E-liggaren: jämför funktion och pris för elektronisk personalliggare 2026. QR-incheckning i mobilen, 299 kr/mån per aktivt projekt exkl. moms, webb + app ingår.";
 const URL = "https://byggliggaren.com/byggliggaren-vs-eliggaren";
 
 export const Route = createFileRoute("/byggliggaren-vs-eliggaren")({
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/byggliggaren-vs-eliggaren")({
 });
 
 const ROWS: VsRow[] = [
-  { feature: "Pris per aktivt projekt/mån", byggliggaren: "249 kr exkl. moms", other: "Abonnemang per företag/projekt – se leverantör" },
+  { feature: "Pris per aktivt projekt/mån", byggliggaren: "299 kr exkl. moms", other: "Abonnemang per företag/projekt – se leverantör" },
   { feature: "Uppstartsavgift", byggliggaren: "0 kr", other: "Varierar" },
   { feature: "Bindningstid", byggliggaren: "Ingen", other: "Vanligen månads- eller årsavtal" },
   { feature: "Betala bara för aktiva projekt", byggliggaren: true, other: "Varierar" },
@@ -66,7 +66,7 @@ function VsEliggarenPage() {
           <p className="mt-4 text-lg text-muted-foreground">
             Både Byggliggaren och E-liggaren är elektroniska personalliggare som uppfyller
             Skatteverkets krav. Den stora skillnaden ligger i prismodell och hur snabbt du är igång:
-            Byggliggaren kostar 249 kr/mån per aktivt projekt exkl. moms, utan uppstartsavgift och
+            Byggliggaren kostar 299 kr/mån per aktivt projekt exkl. moms, utan uppstartsavgift och
             utan bindningstid — och du betalar aldrig för projekt som ligger vilande.
           </p>
 
@@ -75,7 +75,7 @@ function VsEliggarenPage() {
           <h2 className="text-2xl font-semibold mt-12">Prismodellen är den viktigaste skillnaden</h2>
           <p className="mt-3 text-muted-foreground">
             Många personalliggartjänster prissätts per företag eller per anställd, vilket blir dyrt
-            när arbetslaget växlar mellan projekt. Byggliggaren tar 249 kr per månad och aktivt
+            när arbetslaget växlar mellan projekt. Byggliggaren tar 299 kr per månad och aktivt
             projekt exklusive moms — obegränsat antal personer och underentreprenörer ingår. Är
             projektet klart avaktiverar du det och slutar betala.
           </p>

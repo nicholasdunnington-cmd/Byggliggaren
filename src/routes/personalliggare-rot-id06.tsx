@@ -12,7 +12,7 @@ export const Route = createFileRoute("/personalliggare-rot-id06")({
       {
         name: "description",
         content:
-          "Elektronisk personalliggare för ROT-arbeten, ID06 och underentreprenörer. Uppfyller Skatteverkets krav – utan att du tvingas köpa ID06-kort. 249 kr/mån per projekt.",
+          "Elektronisk personalliggare för ROT-arbeten, ID06 och underentreprenörer. Uppfyller Skatteverkets krav – utan att du tvingas köpa ID06-kort. 299 kr/mån per projekt.",
       },
       { property: "og:title", content: "Personalliggare för ROT, ID06 och underentreprenörer" },
       {

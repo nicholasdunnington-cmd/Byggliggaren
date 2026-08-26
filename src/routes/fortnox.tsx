@@ -14,7 +14,7 @@ export const Route = createFileRoute("/fortnox")({
       {
         name: "description",
         content:
-          "Koppla personalliggaren till Fortnox och skicka arbetade timmar per person och företag som tidrapportering eller fakturaunderlag. Timmarna räknas automatiskt från in- och utcheckningar. 249 kr/mån per projekt, exkl. moms.",
+          "Koppla personalliggaren till Fortnox och skicka arbetade timmar per person och företag som tidrapportering eller fakturaunderlag. Timmarna räknas automatiskt från in- och utcheckningar. 299 kr/mån per projekt, exkl. moms.",
       },
       { property: "og:title", content: "Fortnox-integration – skicka arbetade timmar från personalliggaren" },
       {
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/fortnox")({
               name: "Kostar Fortnox-integrationen extra?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Nej. Integrationen ingår i priset 249 kr per månad och aktivt projekt, exkl. moms. Du behöver ett eget Fortnox-konto.",
+                text: "Nej. Integrationen ingår i priset 299 kr per månad och aktivt projekt, exkl. moms. Du behöver ett eget Fortnox-konto.",
               },
             },
           ],
@@ -108,7 +108,7 @@ function FortnoxLandingPage() {
 
               <div className="mt-4 md:mt-5 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
                 <p className="flex flex-wrap items-baseline gap-x-1.5">
-                  <span className="text-2xl md:text-3xl font-bold text-brand-accent">249 kr</span>
+                  <span className="text-2xl md:text-3xl font-bold text-brand-accent">299 kr</span>
                   <span className="text-sm md:text-base font-semibold text-foreground">/mån per projekt</span>
                 </p>
                 <p className="mt-1 text-base text-muted-foreground">
@@ -174,7 +174,7 @@ function FortnoxLandingPage() {
             <Row text="Endast avslutade pass räknas, så underlaget blir aldrig uppblåst" />
             <Row text="Automatisk matchning mot anställda och kunder i Fortnox" />
             <Row text="Välj själv mellan löneunderlag och fakturaunderlag – eller använd båda" />
-            <Row text="Ingen extra kostnad: integrationen ingår i 249 kr/mån per projekt, exkl. moms" />
+            <Row text="Ingen extra kostnad: integrationen ingår i 299 kr/mån per projekt, exkl. moms" />
           </ul>
 
           <h2 className="text-2xl font-semibold mt-10">Vanliga frågor</h2>
@@ -204,7 +204,7 @@ function FortnoxLandingPage() {
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
             <h2 className="text-xl font-semibold">Koppla Fortnox till din personalliggare</h2>
             <p className="mt-2 text-muted-foreground">
-              Skapa ett projekt, aktivera det och koppla Fortnox på under fem minuter. 249 kr/mån
+              Skapa ett projekt, aktivera det och koppla Fortnox på under fem minuter. 299 kr/mån
               per aktivt projekt, exkl. moms – ingen bindningstid.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-4">

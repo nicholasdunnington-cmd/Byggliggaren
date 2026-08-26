@@ -26,7 +26,7 @@ const FAQ: Faq[] = [
   },
   {
     q: "Hur kommer jag igång med Byggliggaren för grossistverksamheten?",
-    a: "Lägg upp varje lager eller terminal som ett eget arbetsställe, skriv ut QR-koden och sätt upp den vid personalingången och vid lastkajen. Personalen checkar in med mobilen eller på en platta vid ingången. 249 kr per månad och arbetsställe exkl. moms, utan bindningstid.",
+    a: "Lägg upp varje lager eller terminal som ett eget arbetsställe, skriv ut QR-koden och sätt upp den vid personalingången och vid lastkajen. Personalen checkar in med mobilen eller på en platta vid ingången. 299 kr per månad och arbetsställe exkl. moms, utan bindningstid.",
   },
 ];
 
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/personalliggare-for/livsmedelsgrossist")(
       slug: "livsmedelsgrossist",
       title: "Personalliggare för livsmedelsgrossist | Byggliggaren",
       description:
-        "Personalliggare livsmedelsgrossist: digital incheckning för lager och terminal med skiftgång. Möter Skatteverkets krav. 249 kr/mån exkl. moms.",
+        "Personalliggare livsmedelsgrossist: digital incheckning för lager och terminal med skiftgång. Möter Skatteverkets krav. 299 kr/mån exkl. moms.",
       ogTitle: "Personalliggare för livsmedelsgrossist – enkelt och lagenligt",
       crumbLabel: "Livsmedelsgrossist",
       faq: FAQ,
@@ -103,7 +103,7 @@ function LivsmedelsgrossistPage() {
       faq={FAQ}
       closing={{
         heading: "Kom igång med lagrets personalliggare",
-        text: "Lägg upp arbetsstället, skriv ut QR-koden och sätt upp den vid personalingången och lastkajen. 249 kr/mån exkl. moms, utan bindningstid.",
+        text: "Lägg upp arbetsstället, skriv ut QR-koden och sätt upp den vid personalingången och lastkajen. 299 kr/mån exkl. moms, utan bindningstid.",
       }}
       related={[
         { to: "/personalliggare-for", label: "Alla branscher vi stödjer" },

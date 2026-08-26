@@ -132,7 +132,7 @@ function ElektroniskPersonalliggareByggPage() {
             <Card icon={<Zap className="h-5 w-5" />} title="Igång samma dag">
               Skapa projektet, skriv ut koden och börja registrera – ingen hårdvara behövs.
             </Card>
-            <Card icon={<Wallet className="h-5 w-5" />} title="249 kr/mån per projekt">
+            <Card icon={<Wallet className="h-5 w-5" />} title="299 kr/mån per projekt">
               Obegränsat antal personer och underentreprenörer. Exkl. moms, ingen bindningstid.
             </Card>
           </section>
@@ -206,7 +206,7 @@ function ElektroniskPersonalliggareByggPage() {
 
           <h2 className="text-2xl font-semibold mt-10">Vad kostar en elektronisk personalliggare för bygg?</h2>
           <ul className="mt-3 space-y-2">
-            <Row text="249 kr per månad och aktivt projekt (exkl. moms) — du betalar bara när projektet pågår" />
+            <Row text="299 kr per månad och aktivt projekt (exkl. moms) — du betalar bara när projektet pågår" />
             <Row text="Obegränsat antal personer, företag och underentreprenörer ingår" />
             <Row text="Webb och app ingår i priset — inga extra licenser per användare" />
             <Row text="Ingen hårdvara, ingen installation och inga uppstartsavgifter" />

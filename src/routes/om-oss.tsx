@@ -11,7 +11,7 @@ export const Route = createFileRoute("/om-oss")({
   head: () => ({
     meta: [
       { title: "Om Byggliggaren – elektronisk personalliggare byggd för byggarbetsplatsen" },
-      { name: "description", content: "Byggliggaren är en svensk personalliggare byggd för små och medelstora byggprojekt. Igång på fem minuter, 249 kr/mån per projekt exkl. moms, webb och app ingår." },
+      { name: "description", content: "Byggliggaren är en svensk personalliggare byggd för små och medelstora byggprojekt. Igång på fem minuter, 299 kr/mån per projekt exkl. moms, webb och app ingår." },
       { property: "og:title", content: "Om Byggliggaren – personalliggare utan krångel" },
       { property: "og:description", content: "Vi bygger personalliggaren för dem som faktiskt står på bygget. Enkel, snabb och prisvärd – webb och app ingår." },
       { property: "og:url", content: "https://byggliggaren.com/om-oss" },
@@ -93,7 +93,7 @@ function OmOssPage() {
           <Stat icon={<ShieldCheck className="h-5 w-5" />} title="Möter kraven">
             Strukturerad data och export i Skatteverkets format vid kontroll.
           </Stat>
-          <Stat icon={<Wallet className="h-5 w-5" />} title="249 kr/mån">
+          <Stat icon={<Wallet className="h-5 w-5" />} title="299 kr/mån">
             Per aktivt projekt, exkl. moms. Ingen bindningstid.
           </Stat>
           <Stat icon={<Languages className="h-5 w-5" />} title="22 språk">
@@ -117,7 +117,7 @@ function OmOssPage() {
               behöver leta efter lösenord.
             </Bullet>
             <Bullet title="Ett pris, inga överraskningar">
-              249 kr per månad och aktivt projekt (exkl. moms). Obegränsat antal personer och
+              299 kr per månad och aktivt projekt (exkl. moms). Obegränsat antal personer och
               företag. Pausa när projektet är klart, starta igen när nästa drar igång.
             </Bullet>
           </ul>
