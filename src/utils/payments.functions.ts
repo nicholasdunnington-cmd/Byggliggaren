@@ -245,7 +245,7 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
 
     const latestInvoice = invoiceList.data.find((invoice) => {
       const amountPaid = Number(invoice.amount_paid ?? invoice.total ?? 0);
-      return invoice.status === "paid" || amountPaid > 0;
+      return invoice.status === "paid" && amountPaid > 0;
     });
 
     if (latestInvoice?.id) {
