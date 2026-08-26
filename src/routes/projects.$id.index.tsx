@@ -134,6 +134,47 @@ function Dashboard() {
           <Row label="Månadskostnad" value={project.active ? monthlyLabel : `${monthlyLabel} vid aktivering`} />
           <Row label="Nästa betalning" value={nextPaymentLabel} />
 
+          {project.active && !project.cancel_at_period_end && (
+            <div className="mt-1 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setCancelOpen(true)}
+                className="text-xs text-muted-foreground underline underline-offset-2 hover:text-destructive transition-colors"
+              >
+                Avaktivera projekt
+              </button>
+            </div>
+          )}
+
+          <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Avaktivera projekt?</DialogTitle>
+                <DialogDescription className="pt-2 space-y-2">
+                  <span className="block">
+                    Projektet är aktivt fram till slutet av innevarande betalperiod
+                    {activeUntilDate ? <> (<span className="font-medium text-foreground">{activeUntilDate}</span>)</> : null}.
+                  </span>
+                  <span className="block">
+                    <span className="font-medium text-foreground">Ingen ytterligare debitering</span> görs. All data och
+                    historik finns kvar och du kan återaktivera projektet när som helst.
+                  </span>
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter className="gap-2 sm:gap-2">
+                <Button variant="outline" onClick={() => setCancelOpen(false)} disabled={cancelling}>
+                  Avbryt
+                </Button>
+                <Button variant="destructive" onClick={handleCancel} disabled={cancelling}>
+                  {cancelling ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <PowerOff className="h-4 w-4 mr-1.5" />}
+                  Avaktivera
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+
+
 
           {project.active && (
             <>
