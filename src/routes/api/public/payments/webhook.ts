@@ -172,7 +172,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
         amount: session.amount_total ?? 0,
         currency: (session.currency ?? "sek").toLowerCase(),
         stripe_invoice_id: session.invoice ?? session.id,
-        period_start: new Date(now * 1000).toISOString(),
+        period_start: new Date(paidFrom * 1000).toISOString(),
         period_end: new Date(periodEnd * 1000).toISOString(),
       },
       { onConflict: "stripe_invoice_id" }
@@ -247,7 +247,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
           netLabel: fmt(net),
           vatLabel: fmt(vat),
           amountLabel: fmt(gross),
-          periodLabel: `${new Date(now * 1000).toLocaleDateString("sv-SE")} – ${new Date(periodEnd * 1000).toLocaleDateString("sv-SE")}`,
+          periodLabel: `${new Date(paidFrom * 1000).toLocaleDateString("sv-SE")} – ${new Date(periodEnd * 1000).toLocaleDateString("sv-SE")}`,
           receiptUrl: invoiceUrl,
         },
       });
@@ -270,7 +270,7 @@ async function handleWebhook(req: Request, env: StripeEnv) {
       await handleSubscriptionDeleted(event.data.object);
       break;
     case "checkout.session.completed":
-      await handleCheckoutCompleted(event.data.object);
+      await handleCheckoutCompleted(event.data.object, env);
       break;
     case "invoice.paid":
     case "invoice.payment_succeeded":
