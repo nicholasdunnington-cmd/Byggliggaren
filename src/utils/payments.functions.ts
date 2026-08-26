@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import type Stripe from "stripe";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { logStripeProblem, resolveOrCreateCustomer } from "./payments.server";
@@ -65,7 +64,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       // Charge the full monthly fee immediately at activation. Do not set a
       // future billing_cycle_anchor from the project start date, because that
       // creates a 0 kr first invoice and postpones the first real charge.
-      const subscriptionData: Stripe.Checkout.SessionCreateParams.SubscriptionData = {
+      const subscriptionData: { metadata: Record<string, string> } = {
         metadata: { projectId: data.projectId, userId },
       };
 
