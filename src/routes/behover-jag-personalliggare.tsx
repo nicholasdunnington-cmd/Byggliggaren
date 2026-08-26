@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowLeft, CheckCircle2, AlertCircle, XCircle, RotateCcw } from "lucide-react";
+import { ArrowLeft, CheckCircle2, AlertCircle, XCircle, RotateCcw, Tag } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
@@ -233,6 +233,21 @@ function BehoverJagPersonalliggarePage() {
         {verdict && (
           <section className="mt-8" aria-live="polite">
             <ResultCard verdict={verdict} />
+
+            {(verdict === "sannolikt" || verdict === "osakert") && (
+              <div className="mt-4 rounded-xl border border-brand-accent/40 bg-brand-accent/5 p-4">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
+                  <Tag className="h-4 w-4 text-brand-accent" />
+                  Testa med 20 % rabatt första månaden
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground [text-wrap:pretty]">
+                  Använd koden <span className="font-semibold text-foreground">TESTA20</span> vid
+                  aktivering. 249 kr/mån per projekt exkl. moms — ingen bindningstid.
+                </p>
+              </div>
+            )}
+
+
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <CtaPill to="/login" className="activate-pulse">Starta ett projekt — 249 kr/mån</CtaPill>
