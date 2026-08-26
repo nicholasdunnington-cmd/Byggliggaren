@@ -1,8 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { HelpCircle } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
-import { CtaPill } from "@/components/CtaPill";
+import { BlogCtaTop, BlogCtaMid, BlogCtaBottom } from "@/components/blog/BlogCta";
+import { BlogStickyCta } from "@/components/blog/BlogStickyCta";
+import { RelatedPosts } from "@/components/blog/RelatedPosts";
+import { getCtaConfig, getRelatedPosts } from "@/lib/blog-cta";
 import { getPost, formatDate, type BlogPost } from "@/lib/blog-posts";
 
 // Parse inline markdown-style links [label](href) inside paragraph text.
