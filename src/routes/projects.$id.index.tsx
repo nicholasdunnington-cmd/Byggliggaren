@@ -9,10 +9,10 @@ import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { Pencil, Printer, CalendarDays, Loader2 } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Pencil, Printer, CalendarDays, Loader2, PowerOff } from "lucide-react";
 import { toast } from "sonner";
-import { createBillingPortalSession } from "@/utils/payments.functions";
+import { createBillingPortalSession, cancelProjectSubscription } from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 import type { ProjectWithLocation } from "@/lib/location.types";
 import { PresenceBoard } from "@/components/PresenceBoard";
@@ -28,7 +28,30 @@ function Dashboard() {
   const project = rawProject as unknown as ProjectWithLocation | undefined;
   const [open, setOpen] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const cancelSub = useServerFn(cancelProjectSubscription);
   const openPortal = useServerFn(createBillingPortalSession);
+
+  async function handleCancel() {
+    if (cancelling) return;
+    setCancelling(true);
+    try {
+      const res = await cancelSub({ data: { projectId: id, environment: getStripeEnvironment() } });
+      const date = res?.cancelAt ? new Date(res.cancelAt).toLocaleDateString("sv-SE") : null;
+      toast.success(
+        date
+          ? `Projektet avslutas ${date}. Ingen ytterligare debitering görs.`
+          : "Projektet avslutas vid periodens slut.",
+      );
+      setCancelOpen(false);
+      await qc.invalidateQueries({ queryKey: ["project", id] });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte avaktivera projektet");
+    } finally {
+      setCancelling(false);
+    }
+  }
   const { data: latestReceiptOren } = useQuery({
     queryKey: ["project-latest-receipt", id],
     queryFn: async () => {
@@ -133,6 +156,47 @@ function Dashboard() {
           <Row label="Status" value={project.active ? "Aktivt" : "Inaktivt"} />
           <Row label="Månadskostnad" value={project.active ? monthlyLabel : `${monthlyLabel} vid aktivering`} />
           <Row label="Nästa betalning" value={nextPaymentLabel} />
+
+          {project.active && !project.cancel_at_period_end && (
+            <div className="mt-1 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setCancelOpen(true)}
+                className="text-xs text-muted-foreground underline underline-offset-2 hover:text-destructive transition-colors"
+              >
+                Avaktivera projekt
+              </button>
+            </div>
+          )}
+
+          <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
+            <DialogContent className="max-w-md">
+              <DialogHeader>
+                <DialogTitle>Avaktivera projekt?</DialogTitle>
+                <DialogDescription className="pt-2 space-y-2">
+                  <span className="block">
+                    Projektet är aktivt fram till slutet av innevarande betalperiod
+                    {activeUntilDate ? <> (<span className="font-medium text-foreground">{activeUntilDate}</span>)</> : null}.
+                  </span>
+                  <span className="block">
+                    <span className="font-medium text-foreground">Ingen ytterligare debitering</span> görs. All data och
+                    historik finns kvar och du kan återaktivera projektet när som helst.
+                  </span>
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter className="gap-2 sm:gap-2">
+                <Button variant="outline" onClick={() => setCancelOpen(false)} disabled={cancelling}>
+                  Avbryt
+                </Button>
+                <Button variant="destructive" onClick={handleCancel} disabled={cancelling}>
+                  {cancelling ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <PowerOff className="h-4 w-4 mr-1.5" />}
+                  Avaktivera
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+
+
 
 
           {project.active && (
