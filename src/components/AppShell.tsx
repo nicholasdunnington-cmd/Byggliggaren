@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { RecommendButton } from "@/components/RecommendButton";
 import { PaymentIssueBanner } from "@/components/PaymentIssueBanner";
 import { ReviewPrompt } from "@/components/ReviewPrompt";
+import { PriceHikeNotice } from "@/components/PriceHikeNotice";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
 
@@ -117,6 +118,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         title="Nöjd med Byggliggaren?"
         body="Ge oss gärna en recension på Google – det tar 30 sekunder och hjälper oss mycket."
       />
+      <PriceHikeNotice userId={userId} show={canRecommend} />
 
     </div>
   );
