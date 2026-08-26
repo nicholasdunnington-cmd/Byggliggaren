@@ -813,6 +813,7 @@ function AdminAnalytics() {
                     <th className="text-left px-2 py-2 font-medium">Senast</th>
                     <th className="text-left px-2 py-2 font-medium">Föregående</th>
                     <th className="text-left px-2 py-2 font-medium">Källa</th>
+                    <th className="text-left px-2 py-2 font-medium">Län</th>
                     <th className="text-left px-2 py-2 font-medium">Bransch</th>
                     <th className="text-left px-2 py-2 font-medium">Plattform</th>
                     <th className="text-left px-2 py-2 font-medium">Enhet</th>
@@ -821,6 +822,7 @@ function AdminAnalytics() {
                     <th className="text-right px-2 py-2 font-medium">Sess.</th>
                     <th className="text-right px-2 py-2 font-medium">Klick</th>
                     <th className="text-right px-4 py-2 font-medium">Tid</th>
+
                   </tr>
                 </thead>
                 <tbody>
