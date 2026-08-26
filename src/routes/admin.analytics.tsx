@@ -554,8 +554,10 @@ function AdminAnalytics() {
       sources: sources.slice(0, 10),
       industries,
       devices,
+      regions,
       clicks,
     };
+
   }, [views, events, profiles]);
 
   const selectedVisitor = useMemo(
