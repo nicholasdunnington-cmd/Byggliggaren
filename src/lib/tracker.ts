@@ -158,14 +158,17 @@ export async function trackPageView(path: string) {
 
   const user_id = await getUserId();
   void trackPageViewServer({
-    path,
-    session_id: getSessionId(),
-    visitor_id: getVisitorId(),
-    referrer: document.referrer || null,
-    user_agent: navigator.userAgent || null,
-    platform: getPlatform(),
-    user_id,
+    data: {
+      path,
+      session_id: getSessionId(),
+      visitor_id: getVisitorId(),
+      referrer: document.referrer || null,
+      user_agent: navigator.userAgent || null,
+      platform: getPlatform(),
+      user_id,
+    },
   });
+
 }
 
 
