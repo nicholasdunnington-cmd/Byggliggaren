@@ -54,7 +54,7 @@ export async function buildReceiptPdf(
   const storedOren = Number(receipt.amount) || 0;
   const paidGross = new Date(receipt.created_at).getTime() >= Date.UTC(2026, 7, 1);
   const grossOren =
-    paidGross || storedOren >= 37375 ? storedOren : Math.round(storedOren * (1 + VAT_RATE));
+    paidGross || storedOren >= 31125 ? storedOren : Math.round(storedOren * (1 + VAT_RATE));
   const netOren = Math.round(grossOren / (1 + VAT_RATE));
   const vatOren = grossOren - netOren;
   const totalOren = grossOren;
