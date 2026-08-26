@@ -1,3 +1,4 @@
+import type { LinkProps } from "@tanstack/react-router";
 import { BLOG_POSTS, type BlogPost } from "@/lib/blog-posts";
 
 export type BlogIntent = "regler" | "kom-igang";
@@ -9,9 +10,9 @@ export type BlogCtaConfig = {
   /** Kort säljande text. */
   body: string;
   /** Primär åtgärd. */
-  primary: { to: string; label: string };
+  primary: { to: LinkProps["to"]; label: string };
   /** Sekundär åtgärd. */
-  secondary: { to: string; label: string };
+  secondary: { to: LinkProps["to"]; label: string };
 };
 
 const REGLER_HINTS = [
