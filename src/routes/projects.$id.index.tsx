@@ -29,6 +29,20 @@ function Dashboard() {
   const [open, setOpen] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const openPortal = useServerFn(createBillingPortalSession);
+  const { data: latestReceiptOren } = useQuery({
+    queryKey: ["project-latest-receipt", id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("receipts")
+        .select("amount")
+        .eq("project_id", id)
+        .gt("amount", 0)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data?.amount ?? null;
+    },
+  });
 
   async function handleExtend() {
     if (portalLoading) return;
@@ -80,6 +94,20 @@ function Dashboard() {
     ? new Date(project.current_period_end).toLocaleDateString("sv-SE")
     : null;
 
+  const netMonthly =
+    latestReceiptOren && latestReceiptOren > 0
+      ? Math.round(latestReceiptOren / 1.25) / 100
+      : 299;
+  const monthlyLabel = `${netMonthly.toLocaleString("sv-SE")} kr/mån exkl. moms`;
+
+  const nextPaymentLabel = !project.active
+    ? "—"
+    : !project.stripe_customer_id
+      ? "Ingen automatisk förnyelse"
+      : project.cancel_at_period_end
+        ? `Ingen – avslutas ${activeUntilDate ?? ""}`.trim()
+        : (activeUntilDate ?? "—");
+
   return (
     <div className="space-y-6">
       <div className="border border-border rounded-md bg-card p-4 sm:p-6">
@@ -102,6 +130,10 @@ function Dashboard() {
           <Row label="SKV ID" value={project.skv_id} />
           <Row label="Startdatum" value={project.start_date} />
           <Row label="Slutdatum" value={project.end_date} />
+          <Row label="Status" value={project.active ? "Aktivt" : "Inaktivt"} />
+          <Row label="Månadskostnad" value={project.active ? monthlyLabel : `${monthlyLabel} vid aktivering`} />
+          <Row label="Nästa betalning" value={nextPaymentLabel} />
+
 
           {project.active && (
             <>
