@@ -486,6 +486,22 @@ function AdminAnalytics() {
     visitors.forEach((vr) => devMap.set(vr.device, (devMap.get(vr.device) ?? 0) + 1));
     const devices = [...devMap.entries()].sort((a, b) => b[1] - a[1]);
 
+    // Regioner / län
+    const regionMap = new Map<string, { visitors: Set<string> }>();
+    visitors.forEach((vr) => {
+      if (!vr.region) return;
+      let s = regionMap.get(vr.region);
+      if (!s) {
+        s = { visitors: new Set() };
+        regionMap.set(vr.region, s);
+      }
+      s.visitors.add(vr.visitor_id);
+    });
+    const regions: [string, number][] = [...regionMap.entries()]
+      .map(([k, s]) => [k, s.visitors.size] as [string, number])
+      .sort((a, b) => b[1] - a[1]);
+
+
     // Clicks (engagement)
     const clickMap = new Map<string, { count: number; visitors: Set<string> }>();
     events
