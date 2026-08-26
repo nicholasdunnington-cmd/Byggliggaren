@@ -142,10 +142,26 @@ export const Route = createFileRoute("/blogg_/$slug")({
 
 function BlogPostPage() {
   const { post } = Route.useLoaderData();
+  const cta = getCtaConfig(post);
+  const related = getRelatedPosts(post, 3);
+
+  const blocks = post.content;
+  // CTA högt upp: efter första stycket. CTA i mitten: ca 50 % in, före ett h2.
+  const topIndex = blocks.findIndex((b) => b.type === "p");
+  const midTarget = Math.floor(blocks.length / 2);
+  let midIndex = -1;
+  for (let i = midTarget; i < blocks.length; i++) {
+    if (blocks[i].type === "h2" && i > topIndex + 2) {
+      midIndex = i;
+      break;
+    }
+  }
+  if (midIndex === -1 && blocks.length > topIndex + 4) midIndex = blocks.length - 1;
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
-      <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-12">
+      <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-12 pb-28 md:pb-32">
         <Link to="/blogg" className="text-sm text-muted-foreground hover:text-primary">
           ← Tillbaka till bloggen
         </Link>
@@ -157,15 +173,17 @@ function BlogPostPage() {
             {post.title}
           </h1>
           <div className="mt-8 space-y-6 text-base leading-relaxed text-foreground">
-            {post.content.map((block: BlogPost["content"][number], i: number) =>
-              block.type === "h2" ? (
-                <h2 key={i} className="text-lg md:text-xl font-semibold tracking-tight">
-                  {block.text}
-                </h2>
-              ) : (
-                <p key={i}>{renderInlineLinks(block.text)}</p>
-              )
-            )}
+            {blocks.map((block: BlogPost["content"][number], i: number) => (
+              <div key={i} className="space-y-6">
+                {block.type === "h2" ? (
+                  <h2 className="text-lg md:text-xl font-semibold tracking-tight">{block.text}</h2>
+                ) : (
+                  <p>{renderInlineLinks(block.text)}</p>
+                )}
+                {i === topIndex ? <BlogCtaTop slug={post.slug} cta={cta} /> : null}
+                {i === midIndex ? <BlogCtaMid slug={post.slug} cta={cta} /> : null}
+              </div>
+            ))}
           </div>
         </article>
         {post.faq?.length ? (
@@ -181,21 +199,12 @@ function BlogPostPage() {
             </dl>
           </section>
         ) : null}
-        <div className="mt-12 p-6 rounded-2xl bg-muted/50 border border-border">
-          <p className="text-sm text-muted-foreground">
-            Osäker på om just ditt projekt behöver en personalliggare?
-          </p>
-          <CtaPill
-            to="/behover-jag-personalliggare"
-            variant="primary"
-            size="sm"
-            className="mt-3"
-            leftIcon={<HelpCircle className="h-3.5 w-3.5" />}
-          >
-            Testa om jag behöver en personalliggare
-          </CtaPill>
+        <RelatedPosts posts={related} />
+        <div className="mt-12">
+          <BlogCtaBottom slug={post.slug} cta={cta} />
         </div>
       </main>
+      <BlogStickyCta slug={post.slug} cta={cta} />
       <MarketingFooter />
     </div>
   );
