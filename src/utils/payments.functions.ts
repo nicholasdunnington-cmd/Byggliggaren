@@ -61,6 +61,10 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         stripePrice = prices.data[0];
       }
 
+      if (!stripePrice.unit_amount || stripePrice.unit_amount <= 0) {
+        throw new Error("Stripe-priset saknar belopp. Aktivering måste debitera fullt pris direkt.");
+      }
+
       const now = Math.floor(Date.now() / 1000);
       const startTs = project.start_date
         ? Math.floor(new Date(`${String(project.start_date).slice(0, 10)}T00:00:00Z`).getTime() / 1000)
@@ -94,7 +98,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
           }
       > = [{ price: stripePrice.id, quantity: 1 }];
 
-      if (hasFutureStart && stripePrice.unit_amount) {
+      if (hasFutureStart) {
         // Customer approval/activation must charge today. For projects that
         // start later, the recurring Stripe subscription waits until the paid
         // 30-day activation period has elapsed, while this one-time line takes
