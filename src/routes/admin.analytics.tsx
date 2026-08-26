@@ -959,8 +959,8 @@ function AdminAnalytics() {
                   ))}
                   {analysis.visitors.length === 0 && (
                     <tr>
-                      <td className="px-4 py-3 text-muted-foreground" colSpan={11}>
-                        Inga besökare i perioden
+                        <td className="px-4 py-3 text-muted-foreground" colSpan={12}>
+                          Inga besökare i perioden
                       </td>
                     </tr>
                   )}
