@@ -21,7 +21,9 @@ type View = {
   ts: string;
   user_id?: string | null;
   platform?: string | null;
+  region?: string | null;
 };
+
 type Evt = {
   path: string;
   event_name: string;
