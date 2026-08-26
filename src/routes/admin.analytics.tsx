@@ -260,9 +260,17 @@ function AdminAnalytics() {
 
       const ua = ordered[ordered.length - 1].user_agent;
       const ref = ordered[0].referrer;
+      const regionCounts = new Map<string, number>();
+      ordered.forEach((v) => {
+        if (v.region) regionCounts.set(v.region, (regionCounts.get(v.region) ?? 0) + 1);
+      });
+      const region = regionCounts.size > 0
+        ? [...regionCounts.entries()].sort((a, b) => b[1] - a[1])[0][0]
+        : null;
       const clicks = (eventsByVisitor.get(visitor_id) ?? []).filter(
         (e) => e.event_name === "click",
       ).length;
+
 
       // latest known user_id for this visitor (login can happen mid-session)
       let user_id: string | null = null;
