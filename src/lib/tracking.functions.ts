@@ -125,7 +125,8 @@ export const trackPageViewServer = createServerFn({ method: "POST" })
         user_id: data.user_id ?? null,
         country,
         city,
-        region,
+        region: region as any,
+
       });
 
       if (error) {
