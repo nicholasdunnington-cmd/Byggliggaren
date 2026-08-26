@@ -1,4 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
+import { trackPageViewServer } from "@/lib/tracking.functions";
+
 
 const SESSION_KEY = "bl_session_id";
 const VISITOR_KEY = "bl_visitor_id";
