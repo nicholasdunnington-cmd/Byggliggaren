@@ -30,7 +30,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       // Verify ownership via RLS
       const { data: project, error: projErr } = await supabase
         .from("projects")
-        .select("id")
+        .select("id, name, start_date")
         .eq("id", data.projectId)
         .maybeSingle();
       if (projErr || !project) throw new Error("Project not found");
@@ -61,12 +61,61 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         stripePrice = prices.data[0];
       }
 
-      // Charge the full monthly fee immediately at activation. Do not set a
-      // future billing_cycle_anchor from the project start date, because that
-      // creates a 0 kr first invoice and postpones the first real charge.
-      const subscriptionData: { metadata: Record<string, string> } = {
-        metadata: { projectId: data.projectId, userId },
+      if (!stripePrice.unit_amount || stripePrice.unit_amount <= 0) {
+        throw new Error("Stripe-priset saknar belopp. Aktivering måste debitera fullt pris direkt.");
+      }
+
+      const now = Math.floor(Date.now() / 1000);
+      const startTs = project.start_date
+        ? Math.floor(new Date(`${String(project.start_date).slice(0, 10)}T00:00:00Z`).getTime() / 1000)
+        : null;
+      const hasFutureStart = Boolean(startTs && startTs > now);
+      const activationPaidFrom = hasFutureStart && startTs ? startTs : now;
+      const activationPaidUntil = activationPaidFrom + 30 * 24 * 60 * 60;
+
+      const subscriptionData: {
+        metadata: Record<string, string>;
+        trial_end?: number;
+      } = {
+        metadata: {
+          projectId: data.projectId,
+          userId,
+          activationPaidFrom: String(activationPaidFrom),
+          activationPaidUntil: String(activationPaidUntil),
+        },
       };
+
+      const lineItems: Array<
+        | { price: string; quantity: number }
+        | {
+            price_data: {
+              currency: string;
+              unit_amount: number;
+              product_data: { name: string };
+              tax_behavior?: "inclusive" | "exclusive";
+            };
+            quantity: number;
+          }
+      > = [{ price: stripePrice.id, quantity: 1 }];
+
+      if (hasFutureStart) {
+        // Customer approval/activation must charge today. For projects that
+        // start later, the recurring Stripe subscription waits until the paid
+        // 30-day activation period has elapsed, while this one-time line takes
+        // the full first payment immediately and produces a paid invoice.
+        subscriptionData.trial_end = activationPaidUntil;
+        lineItems.push({
+          price_data: {
+            currency: stripePrice.currency,
+            unit_amount: stripePrice.unit_amount,
+            product_data: { name: project.name ? `Aktivering – ${project.name}` : "Aktivering Byggliggaren" },
+            ...(stripePrice.tax_behavior === "inclusive" || stripePrice.tax_behavior === "exclusive"
+              ? { tax_behavior: stripePrice.tax_behavior }
+              : {}),
+          },
+          quantity: 1,
+        });
+      }
 
       // Optional coupon: gives a percentage off the first month only (duration: once),
       // so month 2 and onwards are charged at the ordinary price. VAT follows the
@@ -92,12 +141,17 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       }
 
       const session = await stripe.checkout.sessions.create({
-        line_items: [{ price: stripePrice.id, quantity: 1 }],
+        line_items: lineItems,
         mode: "subscription",
         ui_mode: "embedded_page",
         return_url: data.returnUrl,
         customer: customerId,
-        metadata: { projectId: data.projectId, userId },
+        metadata: {
+          projectId: data.projectId,
+          userId,
+          activationPaidFrom: String(activationPaidFrom),
+          activationPaidUntil: String(activationPaidUntil),
+        },
         subscription_data: subscriptionData,
         ...(discounts ? { discounts } : {}),
       });
@@ -224,7 +278,7 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
     const { supabase, userId } = context;
     const { data: project, error } = await supabase
       .from("projects")
-      .select("id, name, stripe_subscription_id")
+      .select("id, name, start_date, stripe_subscription_id")
       .eq("id", data.projectId)
       .maybeSingle();
 
@@ -253,6 +307,30 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
         ? await stripe.invoices.retrieve(latestInvoice.id)
         : latestInvoice;
       const line = invoice.lines?.data?.[0];
+      const isInitialSubscriptionInvoice = invoice.billing_reason === "subscription_create";
+      let activationPaidFrom: number | null = null;
+      let activationPaidUntil: number | null = null;
+      if (isInitialSubscriptionInvoice) {
+        try {
+          const subscription: any = await stripe.subscriptions.retrieve(project.stripe_subscription_id);
+          const fromMetadata = Number(subscription.metadata?.activationPaidFrom);
+          const untilMetadata = Number(subscription.metadata?.activationPaidUntil);
+          if (Number.isFinite(fromMetadata) && Number.isFinite(untilMetadata) && untilMetadata > fromMetadata) {
+            activationPaidFrom = Math.floor(fromMetadata);
+            activationPaidUntil = Math.floor(untilMetadata);
+          }
+        } catch {
+          /* fallback below */
+        }
+        if (!activationPaidFrom || !activationPaidUntil) {
+          const invoiceCreated = Number(invoice.created ?? Math.floor(Date.now() / 1000));
+          const startTs = project.start_date
+            ? Math.floor(new Date(`${String(project.start_date).slice(0, 10)}T00:00:00Z`).getTime() / 1000)
+            : null;
+          activationPaidFrom = startTs && startTs > invoiceCreated ? startTs : invoiceCreated;
+          activationPaidUntil = activationPaidFrom + 30 * 24 * 60 * 60;
+        }
+      }
       await (supabaseAdmin.from("receipts") as any).upsert(
         {
           user_id: userId,
@@ -263,8 +341,12 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
           stripe_invoice_id: invoice.id,
           stripe_hosted_invoice_url: invoice.hosted_invoice_url ?? null,
           stripe_pdf_url: invoice.invoice_pdf ?? null,
-          period_start: line?.period?.start ? new Date(line.period.start * 1000).toISOString() : null,
-          period_end: line?.period?.end ? new Date(line.period.end * 1000).toISOString() : null,
+          period_start: activationPaidFrom
+            ? new Date(activationPaidFrom * 1000).toISOString()
+            : line?.period?.start ? new Date(line.period.start * 1000).toISOString() : null,
+          period_end: activationPaidUntil
+            ? new Date(activationPaidUntil * 1000).toISOString()
+            : line?.period?.end ? new Date(line.period.end * 1000).toISOString() : null,
         },
         { onConflict: "stripe_invoice_id" },
       );
