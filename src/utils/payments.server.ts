@@ -1,0 +1,72 @@
+import type Stripe from "stripe";
+
+import type { StripeEnv } from "@/lib/stripe.server";
+
+function normalizeMessage(value: string): string {
+  return value.slice(0, 4000);
+}
+
+export async function logStripeProblem(input: {
+  userId?: string | null;
+  userEmail?: string | null;
+  projectId?: string | null;
+  environment: StripeEnv;
+  source: string;
+  message: string;
+  reason?: string | null;
+  stack?: string | null;
+}) {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.from("error_logs").insert({
+      user_id: input.userId ?? null,
+      user_email: input.userEmail ?? null,
+      path: input.projectId ? `/projects/${input.projectId}` : null,
+      source: input.source,
+      message: normalizeMessage(input.message),
+      reason: [
+        `Stripe ${input.environment}`,
+        input.projectId ? `project:${input.projectId}` : null,
+        input.reason,
+      ].filter(Boolean).join(" · ").slice(0, 1000),
+      stack: input.stack ? input.stack.slice(0, 8000) : null,
+      user_agent: null,
+    });
+  } catch (logError) {
+    console.error("Stripe problem could not be written to error log", logError);
+  }
+}
+
+export async function resolveOrCreateCustomer(
+  stripe: Stripe,
+  options: { email?: string; userId?: string },
+): Promise<string> {
+  if (options.userId && !/^[a-zA-Z0-9_-]+$/.test(options.userId)) {
+    throw new Error("Invalid userId");
+  }
+  if (options.userId) {
+    const found = await stripe.customers.search({
+      query: `metadata['userId']:'${options.userId}'`,
+      limit: 1,
+    });
+    const existingByUserId = found.data[0];
+    if (existingByUserId) return existingByUserId.id;
+  }
+  if (options.email) {
+    const existing = await stripe.customers.list({ email: options.email, limit: 1 });
+    const customer = existing.data[0];
+    if (customer) {
+      if (options.userId && customer.metadata?.userId !== options.userId) {
+        await stripe.customers.update(customer.id, {
+          metadata: { ...customer.metadata, userId: options.userId },
+        });
+      }
+      return customer.id;
+    }
+  }
+  const created = await stripe.customers.create({
+    ...(options.email && { email: options.email }),
+    ...(options.userId && { metadata: { userId: options.userId } }),
+  });
+  return created.id;
+}

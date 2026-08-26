@@ -1,74 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
+import type Stripe from "stripe";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { logStripeProblem, resolveOrCreateCustomer } from "./payments.server";
 
 type CheckoutSessionResult =
   | { clientSecret: string }
   | { error: string };
-
-async function logStripeProblem(input: {
-  userId?: string | null;
-  userEmail?: string | null;
-  projectId?: string | null;
-  environment: StripeEnv;
-  source: string;
-  message: string;
-  reason?: string | null;
-  stack?: string | null;
-}) {
-  try {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("error_logs").insert({
-      user_id: input.userId ?? null,
-      user_email: input.userEmail ?? null,
-      path: input.projectId ? `/projects/${input.projectId}` : null,
-      source: input.source,
-      message: input.message.slice(0, 4000),
-      reason: [
-        `Stripe ${input.environment}`,
-        input.projectId ? `project:${input.projectId}` : null,
-        input.reason,
-      ].filter(Boolean).join(" · ").slice(0, 1000),
-      stack: input.stack ? input.stack.slice(0, 8000) : null,
-      user_agent: null,
-    });
-  } catch (logError) {
-    console.error("Stripe problem could not be written to error log", logError);
-  }
-}
-
-async function resolveOrCreateCustomer(
-  stripe: ReturnType<typeof createStripeClient>,
-  options: { email?: string; userId?: string },
-): Promise<string> {
-  if (options.userId && !/^[a-zA-Z0-9_-]+$/.test(options.userId)) {
-    throw new Error("Invalid userId");
-  }
-  if (options.userId) {
-    const found = await stripe.customers.search({
-      query: `metadata['userId']:'${options.userId}'`,
-      limit: 1,
-    });
-    if (found.data.length) return found.data[0].id;
-  }
-  if (options.email) {
-    const existing = await stripe.customers.list({ email: options.email, limit: 1 });
-    if (existing.data.length) {
-      const customer = existing.data[0];
-      if (options.userId && customer.metadata?.userId !== options.userId) {
-        await stripe.customers.update(customer.id, {
-          metadata: { ...customer.metadata, userId: options.userId },
-        });
-      }
-      return customer.id;
-    }
-  }
-  const created = await stripe.customers.create({
-    ...(options.email && { email: options.email }),
-    ...(options.userId && { metadata: { userId: options.userId } }),
-  });
-  return created.id;
-}
 
 export const createProjectCheckoutSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -93,7 +31,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       // Verify ownership via RLS
       const { data: project, error: projErr } = await supabase
         .from("projects")
-        .select("id, owner_id, start_date")
+        .select("id")
         .eq("id", data.projectId)
         .maybeSingle();
       if (projErr || !project) throw new Error("Project not found");
@@ -124,22 +62,12 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         stripePrice = prices.data[0];
       }
 
-      // Charge full 249 kr immediately, but anchor the 30-day period to start_date
-      // so no days are "lost" between payment and project start.
-      // proration_behavior: 'none' → no pro-rating for the gap; first cycle covers
-      // through start_date, subsequent renewals are 30 days from the anchor.
-      const subscriptionData: Record<string, unknown> = {
+      // Charge the full monthly fee immediately at activation. Do not set a
+      // future billing_cycle_anchor from the project start date, because that
+      // creates a 0 kr first invoice and postpones the first real charge.
+      const subscriptionData: Stripe.Checkout.SessionCreateParams.SubscriptionData = {
         metadata: { projectId: data.projectId, userId },
       };
-      if (project.start_date) {
-        const startMs = new Date(`${project.start_date}T00:00:00Z`).getTime();
-        // Stripe requires billing_cycle_anchor to be in the future.
-        if (Number.isFinite(startMs) && startMs > Date.now() + 60 * 1000) {
-          subscriptionData.billing_cycle_anchor = Math.floor(startMs / 1000);
-          // proration_behavior is only accepted together with an anchor.
-          subscriptionData.proration_behavior = "none";
-        }
-      }
 
       // Optional coupon: gives a percentage off the first month only (duration: once),
       // so month 2 and onwards are charged at the ordinary price. VAT follows the
@@ -157,8 +85,11 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         appliedCoupon = { code: normalizeCode(data.couponCode), percent };
       }
       if (appliedCoupon) {
-        (subscriptionData.metadata as Record<string, string>).couponCode = appliedCoupon.code;
-        (subscriptionData.metadata as Record<string, string>).couponPercent = String(appliedCoupon.percent);
+        subscriptionData.metadata = {
+          ...subscriptionData.metadata,
+          couponCode: appliedCoupon.code,
+          couponPercent: String(appliedCoupon.percent),
+        };
       }
 
       const session = await stripe.checkout.sessions.create({
@@ -328,7 +259,7 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
           user_id: userId,
           project_id: project.id,
           project_name: project.name ?? "",
-        amount: invoice.amount_paid ?? invoice.total ?? 0,
+          amount: invoice.amount_paid ?? invoice.total ?? 0,
           currency: (invoice.currency ?? "sek").toLowerCase(),
           stripe_invoice_id: invoice.id,
           stripe_hosted_invoice_url: invoice.hosted_invoice_url ?? null,
