@@ -120,7 +120,7 @@ async function handleInvoicePaymentFailed(invoice: any, env: StripeEnv) {
     .eq("stripe_subscription_id", subId);
 }
 
-async function handleCheckoutCompleted(session: any) {
+async function handleCheckoutCompleted(session: any, env: StripeEnv) {
   const sb = getSupabase();
   const projectId = session.metadata?.projectId;
   const userId = session.metadata?.userId;
@@ -129,12 +129,39 @@ async function handleCheckoutCompleted(session: any) {
     return;
   }
   const { data: project } = await (sb.from("projects") as any)
-    .select("name, address, city, byggherre, huvudentreprenor, org_nr")
+    .select("name, address, city, byggherre, huvudentreprenor, org_nr, start_date")
     .eq("id", projectId)
     .maybeSingle();
 
   const now = Math.floor(Date.now() / 1000);
-  const periodEnd = now + 30 * 24 * 60 * 60;
+  // The customer pays for a full month at activation. When the project starts
+  // later, that paid period runs from the start date, so the next charge must
+  // land 30 days after the start date instead of 30 days from today.
+  const startTs = project?.start_date
+    ? Math.floor(new Date(`${String(project.start_date).slice(0, 10)}T00:00:00Z`).getTime() / 1000)
+    : null;
+  const paidFrom = startTs && startTs > now ? startTs : now;
+  const periodEnd = paidFrom + 30 * 24 * 60 * 60;
+
+  // Push Stripe's next invoice to the end of the paid period (no extra charge).
+  if (periodEnd > now + 30 * 24 * 60 * 60) {
+    try {
+      const subId = typeof session.subscription === "string"
+        ? session.subscription
+        : session.subscription?.id;
+      if (subId) {
+        const { createStripeClient } = await import("@/lib/stripe.server");
+        const stripe = createStripeClient(env);
+        await stripe.subscriptions.update(subId, {
+          trial_end: periodEnd,
+          proration_behavior: "none",
+        });
+      }
+    } catch (e) {
+      console.error("Could not defer next billing date", e);
+    }
+  }
+
 
   const { data: receiptRow } = await (sb.from("receipts") as any)
     .upsert(
