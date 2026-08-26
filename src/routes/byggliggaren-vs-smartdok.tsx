@@ -5,7 +5,7 @@ import { VsTable, VsCta, VsFaq, type VsRow } from "@/components/VsComparison";
 
 const TITLE = "Byggliggaren vs SmartDok – elektronisk personalliggare, funktion och pris 2026";
 const DESC =
-  "Byggliggaren vs SmartDok: jämför funktion och pris för elektronisk personalliggare 2026. Fast pris 249 kr/mån per aktivt projekt exkl. moms, QR-incheckning och webb + app ingår.";
+  "Byggliggaren vs SmartDok: jämför funktion och pris för elektronisk personalliggare 2026. Fast pris 299 kr/mån per aktivt projekt exkl. moms, QR-incheckning och webb + app ingår.";
 const URL = "https://byggliggaren.com/byggliggaren-vs-smartdok";
 
 export const Route = createFileRoute("/byggliggaren-vs-smartdok")({
@@ -38,7 +38,7 @@ export const Route = createFileRoute("/byggliggaren-vs-smartdok")({
 });
 
 const ROWS: VsRow[] = [
-  { feature: "Pris per aktivt projekt/mån", byggliggaren: "249 kr exkl. moms", other: "Licens per användare/mån" },
+  { feature: "Pris per aktivt projekt/mån", byggliggaren: "299 kr exkl. moms", other: "Licens per användare/mån" },
   { feature: "Prismodell", byggliggaren: "Per aktivt projekt", other: "Per anställd" },
   { feature: "Uppstartsavgift", byggliggaren: "0 kr", other: "Förekommer" },
   { feature: "Bindningstid", byggliggaren: "Ingen", other: "Vanligen avtalsperiod" },
@@ -65,7 +65,7 @@ function VsSmartdokPage() {
           <p className="mt-4 text-lg text-muted-foreground">
             SmartDok är en bred plattform för tidrapportering, dokumentation och HMS där
             personalliggare är en del av helheten. Byggliggaren gör en sak: elektronisk
-            personalliggare som möter Skatteverkets krav — 249 kr/mån per aktivt projekt exkl. moms,
+            personalliggare som möter Skatteverkets krav — 299 kr/mån per aktivt projekt exkl. moms,
             QR-incheckning i mobilen och ingen bindningstid.
           </p>
 
@@ -74,7 +74,7 @@ function VsSmartdokPage() {
           <h2 className="text-2xl font-semibold mt-12">Per anställd eller per projekt?</h2>
           <p className="mt-3 text-muted-foreground">
             Plattformar som SmartDok licensieras normalt per anställd, vilket passar företag som vill
-            digitalisera hela arbetsflödet. Byggliggaren tar i stället 249 kr per aktivt projekt och
+            digitalisera hela arbetsflödet. Byggliggaren tar i stället 299 kr per aktivt projekt och
             månad exklusive moms, oavsett hur många som checkar in. För byggföretag med varierande
             arbetslag och underentreprenörer blir totalkostnaden ofta betydligt lägre och lättare att
             förutse.
@@ -103,7 +103,7 @@ function VsSmartdokPage() {
             />
             <VsFaq
               q="Vad kostar det per anställd?"
-              a="Ingenting. Priset är 249 kr per månad och aktivt projekt exklusive moms, med obegränsat antal personer och företag."
+              a="Ingenting. Priset är 299 kr per månad och aktivt projekt exklusive moms, med obegränsat antal personer och företag."
             />
             <VsFaq
               q="Uppfyller Byggliggaren Skatteverkets krav?"

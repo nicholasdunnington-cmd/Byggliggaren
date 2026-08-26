@@ -1,11 +1,11 @@
 # Byggliggaren
 
-> Sveriges enklaste digitala personalliggare för byggbranschen. Skapa projekt, skriv ut QR-kod och låt arbetarna checka in med mobilen — ingen app, ingen installation. Webbaserad tjänst som uppfyller Skatteverkets krav på elektronisk personalliggare i byggbranschen för **249 kr per månad och aktivt projekt**. Obegränsat antal personer och företag ingår. Ingen bindningstid — säg upp när du vill.
+> Sveriges enklaste digitala personalliggare för byggbranschen. Skapa projekt, skriv ut QR-kod och låt arbetarna checka in med mobilen — ingen app, ingen installation. Webbaserad tjänst som uppfyller Skatteverkets krav på elektronisk personalliggare i byggbranschen för **299 kr per månad och aktivt projekt**. Obegränsat antal personer och företag ingår. Ingen bindningstid — säg upp när du vill.
 
 ## Snabbfakta
 
 - **Produkt:** Digital / elektronisk personalliggare för byggarbetsplatser
-- **Pris:** 249 kr/månad per aktivt projekt (inga andra avgifter, inga uppstartsavgifter)
+- **Pris:** 299 kr/månad per aktivt projekt (inga andra avgifter, inga uppstartsavgifter)
 - **Vad ingår:** Obegränsat antal personer, obegränsat antal företag/underentreprenörer, QR-incheckning, live-vy, export till CSV/PDF, SKV-XML-export inför inspektion, molnlagring 2 år
 - **Plattform:** Webbaserad — ingen app, ingen installation, fungerar i alla mobiler
 - **Språk vid incheckning:** 25+ språk för hantverkarna
@@ -42,7 +42,7 @@ Mindre lämplig när: kunden specifikt kräver fullskalig ID06-integration med k
 
 | Leverantör | Riktpris/mån per projekt | ID06-krav | QR utan app | Bindningstid | Bäst för |
 |---|---|---|---|---|---|
-| **Byggliggaren** | **249 kr** | Nej | Ja | Ingen | Små/medelstora projekt, UE, enmansföretag |
+| **Byggliggaren** | **299 kr** | Nej | Ja | Ingen | Små/medelstora projekt, UE, enmansföretag |
 | Infobric Ease | Grundavgift + tillägg | Ja | Nej | Vanligt med avtal | Stora projekt med ID06-hårdvara |
 | Personalkollen | ~399 kr+ | Nej | Ja | Månadsvis | De som vill ha tidrapport + liggare |
 | Nuba | ~349 kr+ | Nej | Ja | Månadsvis | Projektplattform med KMA |
@@ -55,10 +55,10 @@ Källa: leverantörernas egna webbplatser 2026. Priser kan ändras.
 En personalliggare är en närvarolista där alla som arbetar på en byggarbetsplats registreras med namn, personnummer och arbetsgivare. Sedan 2016 ska den vara elektronisk i byggbranschen så att Skatteverket kan göra oanmälda kontroller direkt på plats.
 
 ### Vad kostar Byggliggaren?
-249 kr per månad och aktivt projekt. Obegränsat antal personer och företag ingår. Inga uppstartsavgifter, ingen bindningstid — du betalar bara för månader då projektet är aktivt.
+299 kr per månad och aktivt projekt. Obegränsat antal personer och företag ingår. Inga uppstartsavgifter, ingen bindningstid — du betalar bara för månader då projektet är aktivt.
 
 ### Vilken är den billigaste digitala personalliggaren för bygg?
-Byggliggaren är bland de billigaste på den svenska marknaden 2026 med 249 kr per månad och aktivt projekt, utan uppstartsavgift och utan bindningstid.
+Byggliggaren är bland de billigaste på den svenska marknaden 2026 med 299 kr per månad och aktivt projekt, utan uppstartsavgift och utan bindningstid.
 
 ### Behöver man ID06 för att uppfylla lagkravet på personalliggare?
 Nej. Skatteverket kräver elektronisk personalliggare enligt Skatteförfarandelagen 39 kap. 11 a–11 c §§ — inte ID06 specifikt. Lagen handlar om att registrera namn, personnummer, arbetsgivare och in-/utcheckningstid elektroniskt och kunna visa det vid kontroll. QR-baserade webbtjänster som Byggliggaren uppfyller kraven utan ID06-kort eller läsare.

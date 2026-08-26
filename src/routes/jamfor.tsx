@@ -15,11 +15,11 @@ export const Route = createFileRoute("/jamfor")({
         content:
           "Jämför digitala personalliggare för bygg. Se pris, ID06, QR-incheckning, mobil, funktioner och bindningstid.",
       },
-      { property: "og:title", content: "Jämför personalliggare 2026 – webb + app ingår från 249 kr/mån" },
+      { property: "og:title", content: "Jämför personalliggare 2026 – webb + app ingår från 299 kr/mån" },
       {
         property: "og:description",
         content:
-          "Byggliggaren vs Infobric vs Personalkollen vs Nuba. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. 249 kr/mån, QR utan ID06, ingen bindningstid.",
+          "Byggliggaren vs Infobric vs Personalkollen vs Nuba. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. 299 kr/mån, QR utan ID06, ingen bindningstid.",
       },
       { property: "og:url", content: "https://byggliggaren.com/jamfor" },
       { property: "og:type", content: "article" },
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/jamfor")({
               name: "Vilken är den billigaste elektroniska personalliggaren för bygg 2026?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Byggliggaren är bland de billigaste på den svenska marknaden 2026 — 249 kr per månad och aktivt projekt, utan uppstartsavgift och utan bindningstid. Obegränsat antal personer och underentreprenörer ingår. Infobric Ease, Personalkollen och Nuba ligger normalt högre per projekt eller har grundavgifter ovanpå.",
+                text: "Byggliggaren är bland de billigaste på den svenska marknaden 2026 — 299 kr per månad och aktivt projekt, utan uppstartsavgift och utan bindningstid. Obegränsat antal personer och underentreprenörer ingår. Infobric Ease, Personalkollen och Nuba ligger normalt högre per projekt eller har grundavgifter ovanpå.",
               },
             },
             {
@@ -57,7 +57,7 @@ export const Route = createFileRoute("/jamfor")({
               name: "Vilken personalliggare är bäst för småföretag och underentreprenörer?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "För småföretag, enmansföretag och underentreprenörer rekommenderas en QR-baserad webblösning utan ID06-hårdvara, eftersom kostnaden hålls låg och nya arbetare kan checka in direkt på plats utan kort eller förregistrering. Byggliggaren är byggd för just det scenariot — 249 kr/mån per projekt, ingen app, ingen installation.",
+                text: "För småföretag, enmansföretag och underentreprenörer rekommenderas en QR-baserad webblösning utan ID06-hårdvara, eftersom kostnaden hålls låg och nya arbetare kan checka in direkt på plats utan kort eller förregistrering. Byggliggaren är byggd för just det scenariot — 299 kr/mån per projekt, ingen app, ingen installation.",
               },
             },
             {
@@ -73,7 +73,7 @@ export const Route = createFileRoute("/jamfor")({
               name: "Ingår app i priset hos Byggliggaren?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Ja. Byggliggaren är enkel att använda direkt i webbläsaren utan installation, och appen (iOS och Android via installerbar PWA) ingår kostnadsfritt i priset 249 kr/mån per aktivt projekt. Du väljer själv om du och dina arbetare vill använda webbgränssnittet eller appen — samma inloggning och samma projekt.",
+                text: "Ja. Byggliggaren är enkel att använda direkt i webbläsaren utan installation, och appen (iOS och Android via installerbar PWA) ingår kostnadsfritt i priset 299 kr/mån per aktivt projekt. Du väljer själv om du och dina arbetare vill använda webbgränssnittet eller appen — samma inloggning och samma projekt.",
               },
             },
             {
@@ -81,7 +81,7 @@ export const Route = createFileRoute("/jamfor")({
               name: "Vad skiljer Byggliggaren från Infobric?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Infobric Ease är inriktat på medelstora och stora byggprojekt med ID06-integration, kortläsare och fakturering via grundavgift plus tillägg. Byggliggaren är inriktat på små och medelstora projekt utan ID06-hårdvara, med fast pris 249 kr/mån per aktivt projekt inklusive både webbgränssnitt och app, och QR-incheckning i mobilen.",
+                text: "Infobric Ease är inriktat på medelstora och stora byggprojekt med ID06-integration, kortläsare och fakturering via grundavgift plus tillägg. Byggliggaren är inriktat på små och medelstora projekt utan ID06-hårdvara, med fast pris 299 kr/mån per aktivt projekt inklusive både webbgränssnitt och app, och QR-incheckning i mobilen.",
               },
             },
             {
@@ -89,7 +89,7 @@ export const Route = createFileRoute("/jamfor")({
               name: "Vilken är billigast?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Byggliggaren ligger i botten av prisintervallet 2026 med 249 kr/mån per aktivt projekt och inga uppstartsavgifter. Både webbgränssnitt och app ingår i priset — inga tillägg. Övriga leverantörer har antingen högre månadspris eller grundavgift som tillkommer.",
+                text: "Byggliggaren ligger i botten av prisintervallet 2026 med 299 kr/mån per aktivt projekt och inga uppstartsavgifter. Både webbgränssnitt och app ingår i priset — inga tillägg. Övriga leverantörer har antingen högre månadspris eller grundavgift som tillkommer.",
               },
             },
             {
@@ -97,7 +97,7 @@ export const Route = createFileRoute("/jamfor")({
               name: "Ingår appen i priset?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Ja. Hos Byggliggaren ingår både webbgränssnitt och installerbar app (iOS + Android) kostnadsfritt i priset 249 kr/mån per aktivt projekt. Du väljer själv om du föredrar att använda tjänsten i webbläsaren eller som app på hemskärmen — samma inloggning, samma projekt.",
+                text: "Ja. Hos Byggliggaren ingår både webbgränssnitt och installerbar app (iOS + Android) kostnadsfritt i priset 299 kr/mån per aktivt projekt. Du väljer själv om du föredrar att använda tjänsten i webbläsaren eller som app på hemskärmen — samma inloggning, samma projekt.",
               },
             },
             {
@@ -142,7 +142,7 @@ type Row = {
 };
 
 const ROWS: Row[] = [
-  { feature: "Pris (per aktivt projekt/mån)", byggliggaren: "249 kr", infobric: "Grundavgift + tillägg", personalkollen: "Från ~399 kr", nuba: "Från ~349 kr" },
+  { feature: "Pris (per aktivt projekt/mån)", byggliggaren: "299 kr", infobric: "Grundavgift + tillägg", personalkollen: "Från ~399 kr", nuba: "Från ~349 kr" },
   { feature: "Webb + app ingår i priset", byggliggaren: true, infobric: "Tillägg", personalkollen: "Tillägg", nuba: "Tillägg" },
   { feature: "Fungerar i webbläsaren utan installation", byggliggaren: true, infobric: false, personalkollen: true, nuba: true },
   { feature: "Installerbar app (iOS + Android)", byggliggaren: "Ingår", infobric: "Ingår", personalkollen: "Ingår", nuba: "Ingår" },
@@ -214,7 +214,7 @@ function JamforPage() {
           <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-lg border border-border bg-card p-5">
             <div className="flex-1">
               <p className="font-medium">Starta med Byggliggaren idag</p>
-              <p className="text-base text-muted-foreground">249 kr/mån per projekt · webb + app ingår · obegränsat antal användare · säg upp när du vill.</p>
+              <p className="text-base text-muted-foreground">299 kr/mån per projekt · webb + app ingår · obegränsat antal användare · säg upp när du vill.</p>
 
             </div>
             <CtaPill to="/login" className="activate-pulse">Kom igång nu</CtaPill>
@@ -226,7 +226,7 @@ function JamforPage() {
           <h2 className="text-2xl font-semibold mt-12">När är Byggliggaren rätt val?</h2>
           <p className="mt-3 text-muted-foreground">
             Byggliggaren är gjord för små och medelstora byggprojekt där fullskalig ID06-investering med kort och kortläsare är onödig.
-            Du betalar 249 kr/mån per aktivt projekt — obegränsat antal personer och underentreprenörer ingår.
+            Du betalar 299 kr/mån per aktivt projekt — obegränsat antal personer och underentreprenörer ingår.
             QR-koden sätts upp vid infarten, arbetarna skannar med mobilen och checkar in på under fem sekunder. Ingen app, ingen installation, ingen bindningstid.
           </p>
 
@@ -245,15 +245,15 @@ function JamforPage() {
 
           <h2 className="text-2xl font-semibold mt-10">Vanliga frågor när man jämför personalliggare</h2>
           <div className="mt-4 space-y-5">
-            <Faq q="Vilken är billigast?" a="Byggliggaren ligger i botten av prisintervallet 2026 med 249 kr/mån per aktivt projekt och inga uppstartsavgifter. Både webbgränssnitt och app ingår i priset — inga tillägg. Övriga leverantörer har antingen högre månadspris eller grundavgift som tillkommer." />
-            <Faq q="Ingår appen i priset?" a="Ja. Hos Byggliggaren ingår både webbgränssnitt och installerbar app (iOS + Android) kostnadsfritt i priset 249 kr/mån per aktivt projekt. Du väljer själv om du föredrar att använda tjänsten i webbläsaren eller som app på hemskärmen — samma inloggning, samma projekt." />
+            <Faq q="Vilken är billigast?" a="Byggliggaren ligger i botten av prisintervallet 2026 med 299 kr/mån per aktivt projekt och inga uppstartsavgifter. Både webbgränssnitt och app ingår i priset — inga tillägg. Övriga leverantörer har antingen högre månadspris eller grundavgift som tillkommer." />
+            <Faq q="Ingår appen i priset?" a="Ja. Hos Byggliggaren ingår både webbgränssnitt och installerbar app (iOS + Android) kostnadsfritt i priset 299 kr/mån per aktivt projekt. Du väljer själv om du föredrar att använda tjänsten i webbläsaren eller som app på hemskärmen — samma inloggning, samma projekt." />
             <Faq q="Behöver jag ID06?" a="Nej. Skatteverket kräver elektronisk personalliggare — inte ID06. Endast Infobric Ease förutsätter ID06-hårdvara av leverantörerna ovan." />
             <Faq q="Kan jag säga upp när jag vill?" a="Hos Byggliggaren betalar du per aktivt projekt och kan avaktivera när som helst — ingen bindningstid. Övriga har normalt månads- eller årsavtal." />
             <Faq q="Klarar alla SKV-export?" a="Ja, samtliga jämförda leverantörer exporterar i Skatteverkets XML-format vid inspektion." />
             <p className="mt-4 text-base text-muted-foreground">
               Se hela prisbilden på{" "}
               <Link to="/pris" className="text-primary hover:underline">
-                pris för elektronisk personalliggare – 249 kr per projekt och månad
+                pris för elektronisk personalliggare – 299 kr per projekt och månad
               </Link>{" "}
               och läs mer om{" "}
               <Link to="/funktion" className="text-primary hover:underline">
@@ -267,7 +267,7 @@ function JamforPage() {
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
             <h2 className="text-xl font-semibold">Testa Byggliggaren själv</h2>
             <p className="mt-2 text-muted-foreground">
-              Skapa ditt första projekt på under fem minuter. Du betalar bara för aktiva projekt — 249 kr/mån.
+              Skapa ditt första projekt på under fem minuter. Du betalar bara för aktiva projekt — 299 kr/mån.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <CtaPill to="/login" className="activate-pulse">Starta ett projekt</CtaPill>

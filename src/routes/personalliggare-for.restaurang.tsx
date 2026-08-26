@@ -26,7 +26,7 @@ const FAQ: Faq[] = [
   },
   {
     q: "Hur kommer jag igång med Byggliggaren för min restaurang?",
-    a: "Skapa ett konto, lägg upp restaurangen som ett arbetsställe, skriv ut QR-koden och sätt upp den vid personalingången eller i omklädningsrummet. Personalen checkar in med sin egen mobil på några sekunder, eller på en platta du sätter på väggen. Det kostar 249 kr per månad exkl. moms utan bindningstid.",
+    a: "Skapa ett konto, lägg upp restaurangen som ett arbetsställe, skriv ut QR-koden och sätt upp den vid personalingången eller i omklädningsrummet. Personalen checkar in med sin egen mobil på några sekunder, eller på en platta du sätter på väggen. Det kostar 299 kr per månad exkl. moms utan bindningstid.",
   },
 ];
 
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/personalliggare-for/restaurang")({
       slug: "restaurang",
       title: "Personalliggare för restaurang, café & bar | Byggliggaren",
       description:
-        "Personalliggare för restaurang, café, bar och catering. Digital in- och utcheckning som möter Skatteverkets krav. 249 kr/mån exkl. moms.",
+        "Personalliggare för restaurang, café, bar och catering. Digital in- och utcheckning som möter Skatteverkets krav. 299 kr/mån exkl. moms.",
       ogTitle: "Personalliggare för restaurang, café & bar – enkelt och lagenligt",
       crumbLabel: "Restaurang, café & bar",
       faq: FAQ,
@@ -103,7 +103,7 @@ function RestaurangPage() {
       faq={FAQ}
       closing={{
         heading: "Sätt upp personalliggaren för restaurang, café eller bar idag",
-        text: "Skapa arbetsstället, skriv ut QR-koden och sätt upp den vid personalingången. Klart på fem minuter, 249 kr/mån exkl. moms utan bindningstid.",
+        text: "Skapa arbetsstället, skriv ut QR-koden och sätt upp den vid personalingången. Klart på fem minuter, 299 kr/mån exkl. moms utan bindningstid.",
       }}
       related={[
         { to: "/personalliggare-for", label: "Alla branscher vi stödjer" },

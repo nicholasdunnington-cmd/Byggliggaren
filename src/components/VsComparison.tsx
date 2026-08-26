@@ -56,7 +56,7 @@ export function VsCta() {
     <div className="mt-12 p-6 rounded-lg border border-border bg-card">
       <h2 className="text-xl font-semibold">Testa Byggliggaren själv</h2>
       <p className="mt-2 text-muted-foreground">
-        Skapa ditt första projekt på under fem minuter. 249 kr/mån per aktivt projekt (exkl. moms) —
+        Skapa ditt första projekt på under fem minuter. 299 kr/mån per aktivt projekt (exkl. moms) —
         webb + app ingår, ingen bindningstid.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">

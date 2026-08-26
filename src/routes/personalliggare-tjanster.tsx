@@ -20,7 +20,7 @@ const SERVICES: Service[] = [
   {
     name: "Byggliggaren",
     focus: "Elektronisk personalliggare med QR-incheckning i mobilen, webb + app i samma pris.",
-    pricing: "249 kr/mån per aktivt projekt, exkl. moms. Ingen uppstartsavgift, ingen bindningstid.",
+    pricing: "299 kr/mån per aktivt projekt, exkl. moms. Ingen uppstartsavgift, ingen bindningstid.",
     fit: "Små och medelstora entreprenader, ROT, mark och underentreprenörer som vill vara igång på fem minuter.",
   },
   {
@@ -179,7 +179,7 @@ function PersonalliggareTjansterPage() {
           <div className="mt-4 space-y-5">
             <VsFaq
               q="Vilken personalliggare är billigast?"
-              a="Byggliggaren ligger lågt i prisintervallet 2026 med 249 kr per månad och aktivt projekt exklusive moms, utan uppstartsavgift och utan kostnad per person. Tjänster som prissätts per anställd blir normalt dyrare när arbetslaget växer."
+              a="Byggliggaren ligger lågt i prisintervallet 2026 med 299 kr per månad och aktivt projekt exklusive moms, utan uppstartsavgift och utan kostnad per person. Tjänster som prissätts per anställd blir normalt dyrare när arbetslaget växer."
             />
             <VsFaq
               q="Måste personalliggaren vara elektronisk?"

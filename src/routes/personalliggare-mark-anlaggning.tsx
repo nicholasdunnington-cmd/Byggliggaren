@@ -12,7 +12,7 @@ export const Route = createFileRoute("/personalliggare-mark-anlaggning")({
       {
         name: "description",
         content:
-          "Elektronisk personalliggare för markentreprenad, anläggning, grävfirma, rivning och snickeri. QR-incheckning i mobilen – uppfyller Skatteverkets krav. 249 kr/mån per projekt.",
+          "Elektronisk personalliggare för markentreprenad, anläggning, grävfirma, rivning och snickeri. QR-incheckning i mobilen – uppfyller Skatteverkets krav. 299 kr/mån per projekt.",
       },
       { property: "og:title", content: "Personalliggare för mark, anläggning och rivning" },
       {
@@ -135,7 +135,7 @@ function PersonalliggareMarkPage() {
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
             <h2 className="text-xl font-semibold">Kom igång med mark- eller anläggningsprojektet</h2>
             <p className="mt-2 text-muted-foreground">
-              Skapa projekt, skriv ut QR-koden, klart. 249 kr/mån per aktivt projekt.
+              Skapa projekt, skriv ut QR-koden, klart. 299 kr/mån per aktivt projekt.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-4">
               <Link to="/login" className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90">

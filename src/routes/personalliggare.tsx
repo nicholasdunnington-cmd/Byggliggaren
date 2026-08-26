@@ -202,7 +202,7 @@ function PersonalliggarePage() {
             bara per aktivt projekt.
           </p>
           <ul className="mt-3 space-y-2">
-            <Row text="249 kr per månad och aktivt projekt — ingen bindningstid" />
+            <Row text="299 kr per månad och aktivt projekt — ingen bindningstid" />
             <Row text="Obegränsat antal personer och företag" />
             <Row text="QR-incheckning utan app — fungerar på alla mobiler" />
             <Row text="Stöd för utländska arbetare på 25+ språk" />

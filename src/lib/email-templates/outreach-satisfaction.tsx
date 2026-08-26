@@ -24,7 +24,7 @@ const OutreachSatisfaction = ({ ctaUrl = TRACKED_URL }: OutreachSatisfactionProp
       komplexiteten för både företag och personal.
     </Text>
     <Text style={styles.text}>
-      Och priset är enkelt: <strong style={{ color: BRAND.foreground }}>249 kr exkl. moms per månad.</strong>
+      Och priset är enkelt: <strong style={{ color: BRAND.foreground }}>299 kr exkl. moms per månad.</strong>
     </Text>
     <Text style={styles.text}>
       Nyfikna? Kika gärna in på{" "}

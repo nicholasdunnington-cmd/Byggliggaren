@@ -29,7 +29,7 @@ const FAQ = [
   },
   {
     q: "Vad kostar det för en förening med ett enda projekt?",
-    a: "249 kr per månad och aktivt projekt, exkl. moms, utan bindningstid. Föreningen betalar bara under de månader entreprenaden pågår och stänger av när projektet är klart. Uppgifterna sparas i två år efter avslutat projekt, som lagen kräver.",
+    a: "299 kr per månad och aktivt projekt, exkl. moms, utan bindningstid. Föreningen betalar bara under de månader entreprenaden pågår och stänger av när projektet är klart. Uppgifterna sparas i två år efter avslutat projekt, som lagen kräver.",
   },
 ];
 
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/personalliggare-brf")({
       {
         name: "description",
         content:
-          "Personalliggare för bostadsrättsförening vid stambyte, fasad- och takrenovering. Så uppfyller styrelsen Skatteverkets krav. 249 kr/mån per projekt exkl. moms.",
+          "Personalliggare för bostadsrättsförening vid stambyte, fasad- och takrenovering. Så uppfyller styrelsen Skatteverkets krav. 299 kr/mån per projekt exkl. moms.",
       },
       { property: "og:title", content: "Personalliggare för bostadsrättsförening – enkelt för styrelsen" },
       {
@@ -112,7 +112,7 @@ function BrfPage() {
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <CtaPill to="/login">Skapa projekt – 249 kr/mån exkl. moms</CtaPill>
+            <CtaPill to="/login">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
             <Link to="/personalliggare-bygg" className="text-sm font-medium text-primary hover:underline">
               Läs hela guiden om personalliggare för bygg →
             </Link>
@@ -180,7 +180,7 @@ function BrfPage() {
           <h2 className="text-2xl font-semibold mt-10">Enkelt nog för en styrelse som jobbar ideellt</h2>
           <p className="mt-3 text-muted-foreground">
             En styrelse har inte tid med implementeringsprojekt, kortleverantörer och årsabonnemang.
-            Byggliggaren kräver ingen utrustning i boden och ingen utbildning: du betalar 249 kr per månad
+            Byggliggaren kräver ingen utrustning i boden och ingen utbildning: du betalar 299 kr per månad
             och aktivt projekt exkl. moms, utan bindningstid, och stänger av när entreprenaden är klar.
             Föreningen kan bjuda in projektledare eller förvaltare med visningsbehörighet så att de ser
             liggaren utan att kunna ändra något.
@@ -216,7 +216,7 @@ function BrfPage() {
               elektronisk personalliggare – utan bindningstid.
             </p>
             <div className="mt-4">
-              <CtaPill to="/login">Skapa projekt – 249 kr/mån exkl. moms</CtaPill>
+              <CtaPill to="/login">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
             </div>
           </div>
 

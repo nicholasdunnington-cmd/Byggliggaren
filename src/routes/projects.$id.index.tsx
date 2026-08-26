@@ -132,7 +132,7 @@ function Dashboard() {
                   {project.stripe_customer_id
                     ? project.cancel_at_period_end
                       ? " – förnyas inte, prenumerationen avslutas då."
-                      : " – förnyas därefter automatiskt med 249 kr/mån exkl. moms (311,25 kr inkl. moms)."
+                      : " – förnyas därefter automatiskt med 299 kr/mån exkl. moms (373,75 kr inkl. moms)."
                     : ""}
                 </p>
               )}

@@ -12,17 +12,17 @@ const SITE_ORIGIN = "https://byggliggaren.com";
 export const Route = createFileRoute("/pris")({
   head: () => ({
     meta: [
-      { title: "Pris och paketering – 249 kr/mån per projekt | Byggliggaren" },
+      { title: "Pris och paketering – 299 kr/mån per projekt | Byggliggaren" },
       {
         name: "description",
         content:
-          "Transparent prissättning för elektronisk personalliggare: 249 kr/mån (exkl. moms) per aktivt projekt. Allt ingår – obegränsat antal personer, QR-incheckning, automatisk utcheckning, export och integrationer mot löne- och fakturasystem. Ingen uppstartsavgift, ingen bindningstid.",
+          "Transparent prissättning för elektronisk personalliggare: 299 kr/mån (exkl. moms) per aktivt projekt. Allt ingår – obegränsat antal personer, QR-incheckning, automatisk utcheckning, export och integrationer mot löne- och fakturasystem. Ingen uppstartsavgift, ingen bindningstid.",
       },
-      { property: "og:title", content: "Pris och paketering – 249 kr/mån per projekt" },
+      { property: "og:title", content: "Pris och paketering – 299 kr/mån per projekt" },
       {
         property: "og:description",
         content:
-          "Ett pris, allt ingår. 249 kr/mån exkl. moms per aktivt projekt. QR-incheckning, automatisk utcheckning, export och integrationer mot löne- och fakturasystem ingår.",
+          "Ett pris, allt ingår. 299 kr/mån exkl. moms per aktivt projekt. QR-incheckning, automatisk utcheckning, export och integrationer mot löne- och fakturasystem ingår.",
       },
       { property: "og:url", content: "https://byggliggaren.com/pris" },
       { property: "og:type", content: "website" },
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/pris")({
       { name: "twitter:title", content: "Pris och paketering – Byggliggaren" },
       {
         name: "twitter:description",
-        content: "249 kr/mån exkl. moms per aktivt projekt. Allt ingår, ingen bindningstid.",
+        content: "299 kr/mån exkl. moms per aktivt projekt. Allt ingår, ingen bindningstid.",
       },
       { name: "twitter:image", content: `${SITE_ORIGIN}${heroQrCheckin}` },
     ],
@@ -83,13 +83,13 @@ export const Route = createFileRoute("/pris")({
 
           offers: {
             "@type": "Offer",
-            price: "249",
+            price: "299",
             priceCurrency: "SEK",
             availability: "https://schema.org/InStock",
             url: "https://byggliggaren.com/pris",
             priceSpecification: {
               "@type": "UnitPriceSpecification",
-              price: "249",
+              price: "299",
               priceCurrency: "SEK",
               valueAddedTaxIncluded: false,
               billingIncrement: 1,
@@ -144,7 +144,7 @@ export const Route = createFileRoute("/pris")({
               name: "Vad kostar Byggliggaren?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "249 kr per månad exklusive moms (311,25 kr inkl. moms) per aktivt byggprojekt. Obegränsat antal personer, företag och underentreprenörer ingår.",
+                text: "299 kr per månad exklusive moms (373,75 kr inkl. moms) per aktivt byggprojekt. Obegränsat antal personer, företag och underentreprenörer ingår.",
               },
             },
             {
@@ -215,7 +215,7 @@ function PrisPage() {
               Pris och paketering
             </h1>
             <p className="mt-4 text-base md:text-lg leading-relaxed text-muted-foreground">
-              Ett paket, ett pris. Du betalar 249 kr per månad och aktivt byggprojekt (exkl. moms) –
+              Ett paket, ett pris. Du betalar 299 kr per månad och aktivt byggprojekt (exkl. moms) –
               allt som behövs för att uppfylla Skatteverkets krav ingår. Inga uppstartsavgifter,
               inga licenser per användare och ingen bindningstid.
             </p>
@@ -242,11 +242,11 @@ function PrisPage() {
             <div className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-6">
               <div className="text-sm font-semibold text-primary">Byggliggaren Komplett</div>
               <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 min-w-0">
-                <span className="text-3xl md:text-4xl font-bold tracking-tight">249 kr</span>
+                <span className="text-3xl md:text-4xl font-bold tracking-tight">299 kr</span>
                 <span className="text-sm text-muted-foreground">/mån</span>
               </div>
               <div className="mt-1 text-sm text-muted-foreground break-words [text-wrap:pretty]">
-                per aktivt projekt · exkl. moms (311,25 kr inkl. moms)
+                per aktivt projekt · exkl. moms (373,75 kr inkl. moms)
               </div>
               <ul className="mt-5 space-y-2">
                 <Row text="Obegränsat antal personer" />
@@ -357,7 +357,7 @@ function PrisPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                <CompareRow label="Prismodell" ours="249 kr/mån per aktivt projekt" theirs="Grundabonnemang + tillägg" />
+                <CompareRow label="Prismodell" ours="299 kr/mån per aktivt projekt" theirs="Grundabonnemang + tillägg" />
                 <CompareRow label="Uppstartsavgift" ours="0 kr" theirs="Vanligt förekommande" />
                 <CompareRow label="Bindningstid" ours="Ingen" theirs="Ofta 12 månader" />
                 <CompareRow label="Antal personer" ours="Obegränsat" theirs="Ofta stafflat pris" />
@@ -378,7 +378,7 @@ function PrisPage() {
           <h2 className="text-lg md:text-xl font-semibold mt-14">Vanliga frågor om priset</h2>
           <div className="mt-4 space-y-4">
             <Faq q="Vad kostar Byggliggaren?">
-              249 kr per månad exklusive moms (311,25 kr inkl. moms) per aktivt byggprojekt.
+              299 kr per månad exklusive moms (373,75 kr inkl. moms) per aktivt byggprojekt.
               Obegränsat antal personer, företag och underentreprenörer ingår.
             </Faq>
             <Faq q="Finns det någon uppstartsavgift eller bindningstid?">
@@ -417,7 +417,7 @@ function PrisPage() {
           <div className="mt-12 p-6 rounded-xl border border-border bg-card">
             <h2 className="text-lg md:text-xl font-semibold">Igång på fem minuter</h2>
             <p className="mt-2 text-muted-foreground">
-              Skapa projektet, skriv ut QR-koden och låt arbetarna checka in. 249 kr/mån exkl. moms
+              Skapa projektet, skriv ut QR-koden och låt arbetarna checka in. 299 kr/mån exkl. moms
               per aktivt projekt.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-4">

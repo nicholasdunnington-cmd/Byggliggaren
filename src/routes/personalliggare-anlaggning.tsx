@@ -25,7 +25,7 @@ const FAQ = [
   },
   {
     q: "Kan flera underentreprenörer använda samma liggare?",
-    a: "Ja, och det är precis vad lagen förutsätter: en gemensam liggare per byggarbetsplats där varje arbetsgivare registrerar sin egen personal. Obegränsat antal företag och personer ingår i priset på 249 kr/mån exkl. moms per aktivt projekt.",
+    a: "Ja, och det är precis vad lagen förutsätter: en gemensam liggare per byggarbetsplats där varje arbetsgivare registrerar sin egen personal. Obegränsat antal företag och personer ingår i priset på 299 kr/mån exkl. moms per aktivt projekt.",
   },
   {
     q: "Vad gör vi om arbetsområdet flyttar sig längs sträckan?",
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/personalliggare-anlaggning")({
       {
         name: "description",
         content:
-          "Personalliggare för anläggning, väg- och markarbete. Flexibel incheckning med QR eller GPS på utspridda arbetsplatser. 249 kr/mån per projekt exkl. moms.",
+          "Personalliggare för anläggning, väg- och markarbete. Flexibel incheckning med QR eller GPS på utspridda arbetsplatser. 299 kr/mån per projekt exkl. moms.",
       },
       { property: "og:title", content: "Personalliggare för anläggningsarbete – flexibel incheckning" },
       {
@@ -112,7 +112,7 @@ function AnlaggningPage() {
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <CtaPill to="/login">Skapa projekt – 249 kr/mån exkl. moms</CtaPill>
+            <CtaPill to="/login">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
             <Link to="/personalliggare-bygg" className="text-sm font-medium text-primary hover:underline">
               Läs hela guiden om personalliggare för bygg →
             </Link>
@@ -187,7 +187,7 @@ function AnlaggningPage() {
               hårdvara, ingen bindningstid.
             </p>
             <div className="mt-4">
-              <CtaPill to="/login">Skapa projekt – 249 kr/mån exkl. moms</CtaPill>
+              <CtaPill to="/login">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
             </div>
           </div>
 

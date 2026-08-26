@@ -17,7 +17,7 @@ export function BlogCtaTop({ slug, cta }: { slug: string; cta: BlogCtaConfig }) 
   return (
     <aside className="not-prose rounded-2xl border border-border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="text-lg font-semibold text-foreground [text-wrap:pretty]">249 kr/mån per projekt</span>
+        <span className="text-lg font-semibold text-foreground [text-wrap:pretty]">299 kr/mån per projekt</span>
         <span className="text-sm text-muted-foreground">exkl. moms</span>
       </div>
       <ul className="mt-3 grid gap-1.5 text-sm text-muted-foreground sm:grid-cols-2">
@@ -97,7 +97,7 @@ export function BlogCtaBottom({ slug, cta }: { slug: string; cta: BlogCtaConfig 
         </Link>
       </div>
       <p className="mt-3 text-xs text-muted-foreground [text-wrap:pretty]">
-        249 kr/mån per projekt (exkl. moms) · Ingen bindningstid · Rabattkod TESTA20 ger 20 % första månaden
+        299 kr/mån per projekt (exkl. moms) · Ingen bindningstid · Rabattkod TESTA20 ger 20 % första månaden
       </p>
     </aside>
   );

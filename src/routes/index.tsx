@@ -45,18 +45,18 @@ const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Digital personalliggare för bygg – 249 kr/mån | Byggliggaren" },
+      { title: "Digital personalliggare för bygg – 299 kr/mån | Byggliggaren" },
       {
         name: "description",
         content:
-          "Digital personalliggare för bygg från 249 kr/mån. QR-incheckning med mobilen, ingen ID06-bricka och ingen bindningstid.",
+          "Digital personalliggare för bygg från 299 kr/mån. QR-incheckning med mobilen, ingen ID06-bricka och ingen bindningstid.",
       },
 
-      { property: "og:title", content: "Digital personalliggare för bygg – 249 kr/mån | Byggliggaren" },
+      { property: "og:title", content: "Digital personalliggare för bygg – 299 kr/mån | Byggliggaren" },
       {
         property: "og:description",
         content:
-          "Digital personalliggare för bygg från 249 kr/mån. QR-incheckning med mobilen, ingen ID06-bricka och ingen bindningstid.",
+          "Digital personalliggare för bygg från 299 kr/mån. QR-incheckning med mobilen, ingen ID06-bricka och ingen bindningstid.",
       },
 
       { property: "og:url", content: "https://byggliggaren.com/" },
@@ -90,9 +90,9 @@ export const Route = createFileRoute("/")({
             "Enkel elektronisk personalliggare för byggbranschen. Använd direkt i webbläsaren utan installation, eller installera som app på iOS/Android — app ingår kostnadsfritt i priset. Uppfyller Skatteverkets krav, incheckning via QR-kod i mobilen.",
           offers: {
             "@type": "Offer",
-            price: "249",
+            price: "299",
             priceCurrency: "SEK",
-            description: "249 kr per månad och projekt · webb och app ingår",
+            description: "299 kr per månad och projekt · webb och app ingår",
           },
 
         }),
@@ -205,7 +205,7 @@ function Landing() {
 
             <div className="mt-3 md:mt-4 min-w-0 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
               <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
-                <span className="text-2xl md:text-3xl font-bold text-brand-accent">249 kr</span>
+                <span className="text-2xl md:text-3xl font-bold text-brand-accent">299 kr</span>
                 <span className="text-sm md:text-base font-semibold text-foreground break-words">/mån per projekt</span>
               </p>
               <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm md:text-base text-muted-foreground break-words [text-wrap:pretty]">
@@ -240,7 +240,7 @@ function Landing() {
             </div>
 
             <div className="mt-6 md:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
-              <CtaPill to="/login" variant="outline" size="sm">Skapa projekt – 249 kr/mån exkl. moms</CtaPill>
+              <CtaPill to="/login" variant="outline" size="sm">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
               <InstallAppButton variant="outline" size="sm" label="Installera app" />
             </div>
 
@@ -278,7 +278,7 @@ function Landing() {
               <Feature icon={<Zap className="h-5 w-5" />} title="Igång på fem minuter">
                 Skapa projektet, lägg till företag och personer, skriv ut QR-koden. Klart.
               </Feature>
-              <Feature icon={<Wallet className="h-5 w-5" />} title="249 kr per projekt och månad (exkl. moms)">
+              <Feature icon={<Wallet className="h-5 w-5" />} title="299 kr per projekt och månad (exkl. moms)">
                 Endast aktiva projekt kostar. Du betalar bara för det som faktiskt pågår.
               </Feature>
             </ul>

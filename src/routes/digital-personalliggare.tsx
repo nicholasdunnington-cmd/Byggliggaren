@@ -8,13 +8,13 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 export const Route = createFileRoute("/digital-personalliggare")({
   head: () => ({
     meta: [
-      { title: "Digital personalliggare för bygg – 249 kr/mån | Byggliggaren" },
+      { title: "Digital personalliggare för bygg – 299 kr/mån | Byggliggaren" },
       {
         name: "description",
         content:
-          "Digital personalliggare för bygg med QR-incheckning via mobilen. 249 kr/mån per aktivt projekt, utan bindningstid.",
+          "Digital personalliggare för bygg med QR-incheckning via mobilen. 299 kr/mån per aktivt projekt, utan bindningstid.",
       },
-      { property: "og:title", content: "Digital personalliggare för bygg – 249 kr/mån per projekt" },
+      { property: "og:title", content: "Digital personalliggare för bygg – 299 kr/mån per projekt" },
       {
         property: "og:description",
         content:
@@ -55,7 +55,7 @@ export const Route = createFileRoute("/digital-personalliggare")({
               name: "Vad kostar en elektronisk personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Byggliggaren kostar 249 kr per månad och aktivt byggprojekt. Inga uppstartsavgifter och ingen bindningstid. Obegränsat antal personer och företag ingår.",
+                text: "Byggliggaren kostar 299 kr per månad och aktivt byggprojekt. Inga uppstartsavgifter och ingen bindningstid. Obegränsat antal personer och företag ingår.",
               },
             },
             {
@@ -63,7 +63,7 @@ export const Route = createFileRoute("/digital-personalliggare")({
               name: "Finns det en gratis elektronisk personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Gratisalternativ finns men har oftast begränsningar i antal projekt, personer eller export. Byggliggaren har en fri provperiod och därefter en fast kostnad på 249 kr/mån per projekt utan dolda avgifter.",
+                text: "Gratisalternativ finns men har oftast begränsningar i antal projekt, personer eller export. Byggliggaren har en fri provperiod och därefter en fast kostnad på 299 kr/mån per projekt utan dolda avgifter.",
               },
             },
             {
@@ -106,7 +106,7 @@ function DigitalPersonalliggarePage() {
           <p className="mt-4 text-lg text-muted-foreground">
             Byggliggaren är en digital personalliggare som uppfyller Skatteverkets krav på
             elektronisk personalliggare. Arbetarna checkar in via QR-kod i mobilen — ingen app,
-            ingen installation. Igång på fem minuter, 249 kr per månad och aktivt projekt.
+            ingen installation. Igång på fem minuter, 299 kr per månad och aktivt projekt.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
@@ -126,7 +126,7 @@ function DigitalPersonalliggarePage() {
             <Card icon={<ShieldCheck className="h-5 w-5" />} title="Möter Skatteverkets krav">
               Strukturerad data och XML-export enligt Skatteverkets format vid kontrollbesök.
             </Card>
-            <Card icon={<Wallet className="h-5 w-5" />} title="249 kr/mån per projekt">
+            <Card icon={<Wallet className="h-5 w-5" />} title="299 kr/mån per projekt">
               Obegränsat antal personer och företag. Ingen bindningstid — säg upp när du vill.
             </Card>
           </section>
@@ -156,7 +156,7 @@ function DigitalPersonalliggarePage() {
             är aktivt eller inte. Byggliggaren bryter den modellen:
           </p>
           <ul className="mt-3 space-y-2">
-            <Row text="249 kr per månad och aktivt projekt — du betalar bara för månader då projektet pågår" />
+            <Row text="299 kr per månad och aktivt projekt — du betalar bara för månader då projektet pågår" />
             <Row text="Inga uppstartsavgifter, inga kortavgifter, inget årsabonnemang" />
             <Row text="Obegränsat antal personer, företag och underentreprenörer ingår" />
             <Row text="Säg upp eller pausa när du vill" />

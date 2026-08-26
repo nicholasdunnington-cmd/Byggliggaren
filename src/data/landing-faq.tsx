@@ -35,7 +35,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Hur skaffar man personalliggare?",
-        a: "Du väljer en tjänst för elektronisk personalliggare, anmäler byggarbetsplatsen till Skatteverket och ser till att liggaren finns tillgänglig på plats. I Byggliggaren skapar du projektet, lägger till företag och personer, aktiverar projektet för 249 kr/mån exkl. moms och skriver ut QR-koden i A4 – klart på några minuter.",
+        a: "Du väljer en tjänst för elektronisk personalliggare, anmäler byggarbetsplatsen till Skatteverket och ser till att liggaren finns tillgänglig på plats. I Byggliggaren skapar du projektet, lägger till företag och personer, aktiverar projektet för 299 kr/mån exkl. moms och skriver ut QR-koden i A4 – klart på några minuter.",
       },
       {
         q: "Måste personalliggaren vara elektronisk?",
@@ -167,7 +167,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Vad kostar en elektronisk personalliggare hos Byggliggaren?",
-        a: "249 kr per månad och aktivt projekt, exklusive moms. Obegränsat antal personer och företag ingår, liksom både webb och app. Ingen bindningstid – du betalar bara för de projekt som är aktiva.",
+        a: "299 kr per månad och aktivt projekt, exklusive moms. Obegränsat antal personer och företag ingår, liksom både webb och app. Ingen bindningstid – du betalar bara för de projekt som är aktiva.",
       },
       {
         q: "Hur checkar arbetarna in och ut?",

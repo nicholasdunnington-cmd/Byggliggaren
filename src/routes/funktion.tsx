@@ -45,7 +45,7 @@ export const Route = createFileRoute("/funktion")({
           description:
             "Skapa en elektronisk personalliggare för din byggarbetsplats och uppfyll Skatteverkets krav i fyra steg.",
           totalTime: "PT5M",
-          estimatedCost: { "@type": "MonetaryAmount", currency: "SEK", value: "249" },
+          estimatedCost: { "@type": "MonetaryAmount", currency: "SEK", value: "299" },
           step: [
             {
               "@type": "HowToStep",
@@ -110,7 +110,7 @@ function FunktionPage() {
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
           <CtaPill to="/login" size="lg" className="activate-pulse">Starta ett projekt</CtaPill>
           <span className="text-sm text-muted-foreground">
-            249 kr/månad per projekt · säg upp när du vill
+            299 kr/månad per projekt · säg upp när du vill
           </span>
         </div>
         <div className="mt-3 flex justify-center">
@@ -228,7 +228,7 @@ function FunktionPage() {
         <div className="mt-14 flex flex-col sm:flex-row items-center justify-center gap-4">
           <CtaPill to="/login" size="lg" className="activate-pulse">Starta ett projekt</CtaPill>
           <span className="text-sm text-muted-foreground">
-            249 kr/månad per projekt · säg upp när du vill
+            299 kr/månad per projekt · säg upp när du vill
           </span>
         </div>
         <div className="mt-3 flex justify-center">

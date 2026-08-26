@@ -13,9 +13,9 @@ export const Route = createFileRoute("/personalliggare-bygg")({
       {
         name: "description",
         content:
-          "Personalliggare bygg som uppfyller Skatteverkets krav. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. QR-incheckning från 249 kr/mån per projekt.",
+          "Personalliggare bygg som uppfyller Skatteverkets krav. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. QR-incheckning från 299 kr/mån per projekt.",
       },
-      { property: "og:title", content: "Personalliggare bygg – elektronisk personalliggare från 249 kr/mån" },
+      { property: "og:title", content: "Personalliggare bygg – elektronisk personalliggare från 299 kr/mån" },
       {
         property: "og:description",
         content:
@@ -65,7 +65,7 @@ export const Route = createFileRoute("/personalliggare-bygg")({
               name: "Vad kostar en personalliggare bygg-app?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Byggliggaren kostar 249 kr per månad och aktivt projekt. Obegränsat antal personer och företag ingår. Säg upp när du vill.",
+                text: "Byggliggaren kostar 299 kr per månad och aktivt projekt. Obegränsat antal personer och företag ingår. Säg upp när du vill.",
               },
             },
           ],
@@ -165,7 +165,7 @@ function PersonalliggareByggPage() {
 
           <h2 className="text-2xl font-semibold mt-10">Pris – billig personalliggare bygg utan bindningstid</h2>
           <p className="mt-3 text-muted-foreground">
-            <span className="font-semibold text-foreground">249 kr per månad och aktivt projekt.</span> Inga
+            <span className="font-semibold text-foreground">299 kr per månad och aktivt projekt.</span> Inga
             startavgifter, ingen bindningstid och inget årsabonnemang. Obegränsat antal personer och företag
             per projekt. Letar du efter en gratis personalliggare-app eller en personalliggare utan
             abonnemang och kort som ID06? Byggliggaren är det billigaste sättet att komma igång med en
@@ -191,7 +191,7 @@ function PersonalliggareByggPage() {
               <tbody className="text-muted-foreground">
                 <tr className="border-t border-border">
                   <td className="p-3 text-foreground">Pris</td>
-                  <td className="p-3">249 kr/mån per aktivt projekt</td>
+                  <td className="p-3">299 kr/mån per aktivt projekt</td>
                   <td className="p-3">Från ~500 kr/mån + kortavgifter</td>
                 </tr>
                 <tr className="border-t border-border">
@@ -319,7 +319,7 @@ function PersonalliggareByggPage() {
               <ArticleCard
                 href="/blogg/personalliggare-app-bygg-utan-id06-2026"
                 title="Personalliggare utan ID06"
-                excerpt="Så väljer du rätt digitalt system för små byggföretag – från 249 kr/mån."
+                excerpt="Så väljer du rätt digitalt system för små byggföretag – från 299 kr/mån."
               />
               <ArticleCard
                 href="/blogg/skatteverket-kontroll-personalliggare-bygg-2026"

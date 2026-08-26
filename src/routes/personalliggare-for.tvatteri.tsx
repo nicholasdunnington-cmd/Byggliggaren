@@ -25,7 +25,7 @@ const FAQ: Faq[] = [
   },
   {
     q: "Hur kommer jag igång med Byggliggaren för tvätteriet?",
-    a: "Skapa ett konto, lägg upp varje anläggning som ett arbetsställe och skriv ut QR-koderna. Sätt upp dem vid personalingången till tvätthallen – personalen checkar in på en platta eller med sin egen mobil. 249 kr per månad och arbetsställe exkl. moms, utan bindningstid.",
+    a: "Skapa ett konto, lägg upp varje anläggning som ett arbetsställe och skriv ut QR-koderna. Sätt upp dem vid personalingången till tvätthallen – personalen checkar in på en platta eller med sin egen mobil. 299 kr per månad och arbetsställe exkl. moms, utan bindningstid.",
   },
 ];
 
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/personalliggare-for/tvatteri")({
       slug: "tvatteri",
       title: "Personalliggare för tvätteri | Byggliggaren",
       description:
-        "Personalliggare tvätteri: digital incheckning för industritvätt och kemtvätt med deltidspersonal och flera anläggningar. 249 kr/mån exkl. moms.",
+        "Personalliggare tvätteri: digital incheckning för industritvätt och kemtvätt med deltidspersonal och flera anläggningar. 299 kr/mån exkl. moms.",
       ogTitle: "Personalliggare för tvätteri – enkelt och lagenligt",
       crumbLabel: "Tvätteri",
       faq: FAQ,
@@ -101,7 +101,7 @@ function TvatteriPage() {
       faq={FAQ}
       closing={{
         heading: "Kom igång med tvätteriets personalliggare",
-        text: "Lägg upp anläggningen, skriv ut QR-koden och sätt upp den vid ingången till tvätthallen. 249 kr/mån exkl. moms, utan bindningstid.",
+        text: "Lägg upp anläggningen, skriv ut QR-koden och sätt upp den vid ingången till tvätthallen. 299 kr/mån exkl. moms, utan bindningstid.",
       }}
       related={[
         { to: "/personalliggare-for", label: "Alla branscher vi stödjer" },

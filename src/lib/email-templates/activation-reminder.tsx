@@ -51,7 +51,7 @@ const ActivationReminder = ({
           byggherre.
         </Text>
         <Text style={stepRow}>
-          <span style={stepNum}>2</span> Aktivera för 249 kr/månad — säg upp
+          <span style={stepNum}>2</span> Aktivera för 299 kr/månad — säg upp
           när du vill.
         </Text>
         <Text style={stepRow}>
