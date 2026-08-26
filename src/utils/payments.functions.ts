@@ -69,7 +69,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       const startTs = project.start_date
         ? Math.floor(new Date(`${String(project.start_date).slice(0, 10)}T00:00:00Z`).getTime() / 1000)
         : null;
-      const hasFutureStart = Boolean(startTs && startTs > now + 24 * 60 * 60);
+      const hasFutureStart = Boolean(startTs && startTs > now);
       const activationPaidFrom = hasFutureStart && startTs ? startTs : now;
       const activationPaidUntil = activationPaidFrom + 30 * 24 * 60 * 60;
 

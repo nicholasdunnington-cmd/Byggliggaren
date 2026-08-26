@@ -308,7 +308,7 @@ function ProjectLayout() {
 
       {project && !project.active && !waitingForActivation && (() => {
         const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;
-        const deferredStart = Number.isFinite(startMs) && startMs > Date.now() + 24 * 60 * 60 * 1000;
+        const deferredStart = Number.isFinite(startMs) && startMs > Date.now();
         const startLabel = deferredStart
           ? new Date(startMs).toLocaleDateString("sv-SE")
           : null;
