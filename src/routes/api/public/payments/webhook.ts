@@ -245,8 +245,8 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
       .select("email, full_name")
       .eq("id", userId)
       .maybeSingle();
-    const gross = Number(session.amount_total ?? 0) / 100;
-    const currency = String(session.currency ?? "sek").toUpperCase();
+    const gross = checkoutAmount / 100;
+    const currency = String(session.currency ?? hydratedInvoice?.currency ?? "sek").toUpperCase();
     const fmt = (v: number) =>
       `${v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
     const net = gross / 1.25;

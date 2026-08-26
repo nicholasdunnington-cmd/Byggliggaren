@@ -274,7 +274,7 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
     const { supabase, userId } = context;
     const { data: project, error } = await supabase
       .from("projects")
-      .select("id, name, stripe_subscription_id")
+      .select("id, name, start_date, stripe_subscription_id")
       .eq("id", data.projectId)
       .maybeSingle();
 
@@ -303,6 +303,30 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
         ? await stripe.invoices.retrieve(latestInvoice.id)
         : latestInvoice;
       const line = invoice.lines?.data?.[0];
+      const isInitialSubscriptionInvoice = invoice.billing_reason === "subscription_create";
+      let activationPaidFrom: number | null = null;
+      let activationPaidUntil: number | null = null;
+      if (isInitialSubscriptionInvoice) {
+        try {
+          const subscription: any = await stripe.subscriptions.retrieve(project.stripe_subscription_id);
+          const fromMetadata = Number(subscription.metadata?.activationPaidFrom);
+          const untilMetadata = Number(subscription.metadata?.activationPaidUntil);
+          if (Number.isFinite(fromMetadata) && Number.isFinite(untilMetadata) && untilMetadata > fromMetadata) {
+            activationPaidFrom = Math.floor(fromMetadata);
+            activationPaidUntil = Math.floor(untilMetadata);
+          }
+        } catch {
+          /* fallback below */
+        }
+        if (!activationPaidFrom || !activationPaidUntil) {
+          const invoiceCreated = Number(invoice.created ?? Math.floor(Date.now() / 1000));
+          const startTs = project.start_date
+            ? Math.floor(new Date(`${String(project.start_date).slice(0, 10)}T00:00:00Z`).getTime() / 1000)
+            : null;
+          activationPaidFrom = startTs && startTs > invoiceCreated ? startTs : invoiceCreated;
+          activationPaidUntil = activationPaidFrom + 30 * 24 * 60 * 60;
+        }
+      }
       await (supabaseAdmin.from("receipts") as any).upsert(
         {
           user_id: userId,
@@ -313,8 +337,12 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
           stripe_invoice_id: invoice.id,
           stripe_hosted_invoice_url: invoice.hosted_invoice_url ?? null,
           stripe_pdf_url: invoice.invoice_pdf ?? null,
-          period_start: line?.period?.start ? new Date(line.period.start * 1000).toISOString() : null,
-          period_end: line?.period?.end ? new Date(line.period.end * 1000).toISOString() : null,
+          period_start: activationPaidFrom
+            ? new Date(activationPaidFrom * 1000).toISOString()
+            : line?.period?.start ? new Date(line.period.start * 1000).toISOString() : null,
+          period_end: activationPaidUntil
+            ? new Date(activationPaidUntil * 1000).toISOString()
+            : line?.period?.end ? new Date(line.period.end * 1000).toISOString() : null,
         },
         { onConflict: "stripe_invoice_id" },
       );
