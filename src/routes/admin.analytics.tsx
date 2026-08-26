@@ -725,10 +725,11 @@ function AdminAnalytics() {
             >
               <BarList rows={analysis.regions} />
             </Section>
-
+          </div>
 
           <div className="grid lg:grid-cols-2 gap-4">
             <Section
+
               title="Var de kommer in"
               subtitle="Första sidan i besöket (landningssida) + vanligaste källa"
             >
