@@ -63,6 +63,11 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
   const hydratedInvoice = (!invoice.invoice_pdf || !invoice.hosted_invoice_url || !resolveSubscriptionId(invoice)) && invoice.id?.startsWith("in_")
     ? await stripe.invoices.retrieve(invoice.id)
     : invoice;
+  const paidAmount = Number(hydratedInvoice.amount_paid ?? hydratedInvoice.total ?? 0);
+  if (paidAmount <= 0) {
+    console.log("invoice.paid ignored zero-amount invoice", hydratedInvoice.id);
+    return;
+  }
   // Resolve project via subscription id
   const subId = resolveSubscriptionId(hydratedInvoice);
   if (!subId) {
@@ -85,7 +90,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
       user_id: project.owner_id,
       project_id: project.id,
       project_name: project.name ?? "",
-      amount: hydratedInvoice.amount_paid ?? hydratedInvoice.total ?? 0,
+      amount: paidAmount,
       currency: (hydratedInvoice.currency ?? "sek").toLowerCase(),
       stripe_invoice_id: hydratedInvoice.id,
       stripe_hosted_invoice_url: hydratedInvoice.hosted_invoice_url ?? null,
@@ -142,6 +147,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
     : null;
   const paidFrom = startTs && startTs > now ? startTs : now;
   const periodEnd = paidFrom + 30 * 24 * 60 * 60;
+  const checkoutAmount = Number(session.amount_total ?? 0);
 
   // Push Stripe's next invoice to the end of the paid period (no extra charge).
   if (periodEnd > now + 30 * 24 * 60 * 60) {
@@ -163,13 +169,18 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
   }
 
 
+  if (checkoutAmount <= 0) {
+    console.log("checkout.session.completed ignored zero-amount session", session.id);
+    return;
+  }
+
   const { data: receiptRow } = await (sb.from("receipts") as any)
     .upsert(
       {
         user_id: userId,
         project_id: projectId,
         project_name: project?.name ?? "",
-        amount: session.amount_total ?? 0,
+        amount: checkoutAmount,
         currency: (session.currency ?? "sek").toLowerCase(),
         stripe_invoice_id: session.invoice ?? session.id,
         period_start: new Date(paidFrom * 1000).toISOString(),
