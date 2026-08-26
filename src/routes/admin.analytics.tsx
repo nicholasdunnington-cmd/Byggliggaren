@@ -915,6 +915,12 @@ function AdminAnalytics() {
                         )}
                       </td>
                       <td className="px-2 py-2">{v.source}</td>
+                      <td className="px-2 py-2 text-xs">
+                        {v.region || (
+                          <span className="text-muted-foreground/40 italic">–</span>
+                        )}
+                      </td>
+
                       <td className="px-2 py-2 whitespace-nowrap">
                         {v.industry ? (
                           <span
