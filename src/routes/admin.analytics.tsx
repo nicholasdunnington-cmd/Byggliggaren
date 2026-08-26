@@ -720,6 +720,15 @@ function AdminAnalytics() {
 
           <div className="grid lg:grid-cols-2 gap-4">
             <Section
+              title="Län / regioner"
+              subtitle="Unika besökare per län i Sverige (visas när nya besök kommer in)"
+            >
+              <BarList rows={analysis.regions} />
+            </Section>
+
+
+          <div className="grid lg:grid-cols-2 gap-4">
+            <Section
               title="Var de kommer in"
               subtitle="Första sidan i besöket (landningssida) + vanligaste källa"
             >
