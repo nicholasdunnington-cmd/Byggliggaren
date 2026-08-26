@@ -14,6 +14,34 @@ function getSupabase() {
 }
 
 const ACTIVE_STATUSES = new Set(["active", "trialing", "past_due"]);
+const THIRTY_DAYS_SECONDS = 30 * 24 * 60 * 60;
+
+function toUnixStartOfDay(value: unknown): number | null {
+  if (!value) return null;
+  const ts = Math.floor(new Date(`${String(value).slice(0, 10)}T00:00:00Z`).getTime() / 1000);
+  return Number.isFinite(ts) ? ts : null;
+}
+
+function metadataUnix(value: unknown): number | null {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : null;
+}
+
+function activationPeriod(input: {
+  metadata?: Record<string, unknown> | null;
+  projectStartDate?: unknown;
+  referenceTs: number;
+}) {
+  const metadataStart = metadataUnix(input.metadata?.activationPaidFrom);
+  const metadataEnd = metadataUnix(input.metadata?.activationPaidUntil);
+  if (metadataStart && metadataEnd && metadataEnd > metadataStart) {
+    return { start: metadataStart, end: metadataEnd };
+  }
+
+  const projectStart = toUnixStartOfDay(input.projectStartDate);
+  const paidFrom = projectStart && projectStart > input.referenceTs ? projectStart : input.referenceTs;
+  return { start: paidFrom, end: paidFrom + THIRTY_DAYS_SECONDS };
+}
 
 async function applySubscription(subscription: any) {
   const projectId = subscription.metadata?.projectId;
@@ -74,10 +102,28 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
     console.log("invoice.paid without subscription", invoice.id);
     return;
   }
-  const { data: project } = await (sb.from("projects") as any)
-    .select("id, owner_id, name")
+  let { data: project } = await (sb.from("projects") as any)
+    .select("id, owner_id, name, start_date")
     .eq("stripe_subscription_id", subId)
     .maybeSingle();
+
+  let subscriptionMetadata: Record<string, unknown> | null = null;
+  if (!project?.owner_id) {
+    try {
+      const subscription: any = await stripe.subscriptions.retrieve(subId);
+      subscriptionMetadata = subscription.metadata ?? null;
+      const projectId = subscription.metadata?.projectId;
+      if (projectId) {
+        const { data: projectByMetadata } = await (sb.from("projects") as any)
+          .select("id, owner_id, name, start_date")
+          .eq("id", projectId)
+          .maybeSingle();
+        project = projectByMetadata;
+      }
+    } catch (e) {
+      console.error("invoice.paid: could not resolve subscription metadata", e);
+    }
+  }
   if (!project?.owner_id) {
     console.error("invoice.paid: no project for subscription", subId);
     return;
@@ -85,6 +131,13 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
 
 
   const line = hydratedInvoice.lines?.data?.[0];
+  const invoiceCreated = Number(hydratedInvoice.created ?? Math.floor(Date.now() / 1000));
+  const initialActivationPeriod = activationPeriod({
+    metadata: subscriptionMetadata,
+    projectStartDate: project.start_date,
+    referenceTs: invoiceCreated,
+  });
+  const isInitialSubscriptionInvoice = hydratedInvoice.billing_reason === "subscription_create";
   await (sb.from("receipts") as any).upsert(
     {
       user_id: project.owner_id,
@@ -95,8 +148,12 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
       stripe_invoice_id: hydratedInvoice.id,
       stripe_hosted_invoice_url: hydratedInvoice.hosted_invoice_url ?? null,
       stripe_pdf_url: hydratedInvoice.invoice_pdf ?? null,
-      period_start: line?.period?.start ? new Date(line.period.start * 1000).toISOString() : null,
-      period_end: line?.period?.end ? new Date(line.period.end * 1000).toISOString() : null,
+      period_start: isInitialSubscriptionInvoice
+        ? new Date(initialActivationPeriod.start * 1000).toISOString()
+        : line?.period?.start ? new Date(line.period.start * 1000).toISOString() : null,
+      period_end: isInitialSubscriptionInvoice
+        ? new Date(initialActivationPeriod.end * 1000).toISOString()
+        : line?.period?.end ? new Date(line.period.end * 1000).toISOString() : null,
     },
     { onConflict: "stripe_invoice_id" }
   );
@@ -138,35 +195,22 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
     .eq("id", projectId)
     .maybeSingle();
 
-  const now = Math.floor(Date.now() / 1000);
-  // The customer pays for a full month at activation. When the project starts
-  // later, that paid period runs from the start date, so the next charge must
-  // land 30 days after the start date instead of 30 days from today.
-  const startTs = project?.start_date
-    ? Math.floor(new Date(`${String(project.start_date).slice(0, 10)}T00:00:00Z`).getTime() / 1000)
+  const stripe = createStripeClient(env);
+  const invoiceId = typeof session.invoice === "string" ? session.invoice : session.invoice?.id;
+  const hydratedInvoice = invoiceId?.startsWith("in_")
+    ? await stripe.invoices.retrieve(invoiceId)
     : null;
-  const paidFrom = startTs && startTs > now ? startTs : now;
-  const periodEnd = paidFrom + 30 * 24 * 60 * 60;
-  const checkoutAmount = Number(session.amount_total ?? 0);
-
-  // Push Stripe's next invoice to the end of the paid period (no extra charge).
-  if (periodEnd > now + 30 * 24 * 60 * 60) {
-    try {
-      const subId = typeof session.subscription === "string"
-        ? session.subscription
-        : session.subscription?.id;
-      if (subId) {
-        const { createStripeClient } = await import("@/lib/stripe.server");
-        const stripe = createStripeClient(env);
-        await stripe.subscriptions.update(subId, {
-          trial_end: periodEnd,
-          proration_behavior: "none",
-        });
-      }
-    } catch (e) {
-      console.error("Could not defer next billing date", e);
-    }
-  }
+  const referenceTs = Number(session.created ?? hydratedInvoice?.created ?? Math.floor(Date.now() / 1000));
+  const { start: paidFrom, end: periodEnd } = activationPeriod({
+    metadata: session.metadata ?? null,
+    projectStartDate: project?.start_date,
+    referenceTs,
+  });
+  const checkoutAmount = Number(
+    session.amount_total && session.amount_total > 0
+      ? session.amount_total
+      : hydratedInvoice?.amount_paid ?? hydratedInvoice?.total ?? 0,
+  );
 
 
   if (checkoutAmount <= 0) {
@@ -181,8 +225,10 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
         project_id: projectId,
         project_name: project?.name ?? "",
         amount: checkoutAmount,
-        currency: (session.currency ?? "sek").toLowerCase(),
-        stripe_invoice_id: session.invoice ?? session.id,
+        currency: (session.currency ?? hydratedInvoice?.currency ?? "sek").toLowerCase(),
+        stripe_invoice_id: hydratedInvoice?.id ?? invoiceId ?? session.id,
+        stripe_hosted_invoice_url: hydratedInvoice?.hosted_invoice_url ?? null,
+        stripe_pdf_url: hydratedInvoice?.invoice_pdf ?? null,
         period_start: new Date(paidFrom * 1000).toISOString(),
         period_end: new Date(periodEnd * 1000).toISOString(),
       },

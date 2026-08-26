@@ -30,7 +30,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       // Verify ownership via RLS
       const { data: project, error: projErr } = await supabase
         .from("projects")
-        .select("id")
+        .select("id, name, start_date")
         .eq("id", data.projectId)
         .maybeSingle();
       if (projErr || !project) throw new Error("Project not found");
@@ -61,12 +61,57 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         stripePrice = prices.data[0];
       }
 
-      // Charge the full monthly fee immediately at activation. Do not set a
-      // future billing_cycle_anchor from the project start date, because that
-      // creates a 0 kr first invoice and postpones the first real charge.
-      const subscriptionData: { metadata: Record<string, string> } = {
-        metadata: { projectId: data.projectId, userId },
+      const now = Math.floor(Date.now() / 1000);
+      const startTs = project.start_date
+        ? Math.floor(new Date(`${String(project.start_date).slice(0, 10)}T00:00:00Z`).getTime() / 1000)
+        : null;
+      const hasFutureStart = Boolean(startTs && startTs > now + 24 * 60 * 60);
+      const activationPaidFrom = hasFutureStart && startTs ? startTs : now;
+      const activationPaidUntil = activationPaidFrom + 30 * 24 * 60 * 60;
+
+      const subscriptionData: {
+        metadata: Record<string, string>;
+        trial_end?: number;
+      } = {
+        metadata: {
+          projectId: data.projectId,
+          userId,
+          activationPaidFrom: String(activationPaidFrom),
+          activationPaidUntil: String(activationPaidUntil),
+        },
       };
+
+      const lineItems: Array<
+        | { price: string; quantity: number }
+        | {
+            price_data: {
+              currency: string;
+              unit_amount: number;
+              product_data: { name: string };
+              tax_behavior?: "inclusive" | "exclusive";
+            };
+            quantity: number;
+          }
+      > = [{ price: stripePrice.id, quantity: 1 }];
+
+      if (hasFutureStart && stripePrice.unit_amount) {
+        // Customer approval/activation must charge today. For projects that
+        // start later, the recurring Stripe subscription waits until the paid
+        // 30-day activation period has elapsed, while this one-time line takes
+        // the full first payment immediately and produces a paid invoice.
+        subscriptionData.trial_end = activationPaidUntil;
+        lineItems.push({
+          price_data: {
+            currency: stripePrice.currency,
+            unit_amount: stripePrice.unit_amount,
+            product_data: { name: project.name ? `Aktivering – ${project.name}` : "Aktivering Byggliggaren" },
+            ...(stripePrice.tax_behavior === "inclusive" || stripePrice.tax_behavior === "exclusive"
+              ? { tax_behavior: stripePrice.tax_behavior }
+              : {}),
+          },
+          quantity: 1,
+        });
+      }
 
       // Optional coupon: gives a percentage off the first month only (duration: once),
       // so month 2 and onwards are charged at the ordinary price. VAT follows the
@@ -92,12 +137,17 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       }
 
       const session = await stripe.checkout.sessions.create({
-        line_items: [{ price: stripePrice.id, quantity: 1 }],
+        line_items: lineItems,
         mode: "subscription",
         ui_mode: "embedded_page",
         return_url: data.returnUrl,
         customer: customerId,
-        metadata: { projectId: data.projectId, userId },
+        metadata: {
+          projectId: data.projectId,
+          userId,
+          activationPaidFrom: String(activationPaidFrom),
+          activationPaidUntil: String(activationPaidUntil),
+        },
         subscription_data: subscriptionData,
         ...(discounts ? { discounts } : {}),
       });
