@@ -134,8 +134,9 @@ type VisitorRow = {
   industryAssumed: boolean;
   couponShown: boolean;
   couponClicked: boolean;
-
+  region: string | null;
 };
+
 
 function initialsFrom(name: string | null | undefined, email: string | null | undefined): string | null {
   const n = (name ?? "").trim();
