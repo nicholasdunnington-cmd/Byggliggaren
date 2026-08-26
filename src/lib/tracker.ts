@@ -157,16 +157,17 @@ export async function trackPageView(path: string) {
   void trackLanding(path);
 
   const user_id = await getUserId();
-  await supabase.from("page_views").insert({
+  void trackPageViewServer({
     path,
     session_id: getSessionId(),
     visitor_id: getVisitorId(),
     referrer: document.referrer || null,
-    user_agent: navigator.userAgent,
+    user_agent: navigator.userAgent || null,
     platform: getPlatform(),
     user_id,
-  } as any);
+  });
 }
+
 
 export async function trackEvent(eventName: string, target?: string, meta?: Record<string, unknown>) {
   if (typeof window === "undefined") return;
