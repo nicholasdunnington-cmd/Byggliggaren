@@ -22,6 +22,7 @@ type View = {
   user_id?: string | null;
   platform?: string | null;
   region?: string | null;
+  city?: string | null;
 };
 
 type Evt = {
@@ -135,6 +136,7 @@ type VisitorRow = {
   couponShown: boolean;
   couponClicked: boolean;
   region: string | null;
+  city: string | null;
 };
 
 
@@ -261,11 +263,16 @@ function AdminAnalytics() {
       const ua = ordered[ordered.length - 1].user_agent;
       const ref = ordered[0].referrer;
       const regionCounts = new Map<string, number>();
+      const cityCounts = new Map<string, number>();
       ordered.forEach((v) => {
         if (v.region) regionCounts.set(v.region, (regionCounts.get(v.region) ?? 0) + 1);
+        if (v.city) cityCounts.set(v.city, (cityCounts.get(v.city) ?? 0) + 1);
       });
       const region = regionCounts.size > 0
         ? [...regionCounts.entries()].sort((a, b) => b[1] - a[1])[0][0]
+        : null;
+      const city = cityCounts.size > 0
+        ? [...cityCounts.entries()].sort((a, b) => b[1] - a[1])[0][0]
         : null;
       const clicks = (eventsByVisitor.get(visitor_id) ?? []).filter(
         (e) => e.event_name === "click",
@@ -353,6 +360,7 @@ function AdminAnalytics() {
         couponShown,
         couponClicked,
         region,
+        city,
       });
 
     });
@@ -813,7 +821,7 @@ function AdminAnalytics() {
                     <th className="text-left px-2 py-2 font-medium">Senast</th>
                     <th className="text-left px-2 py-2 font-medium">Föregående</th>
                     <th className="text-left px-2 py-2 font-medium">Källa</th>
-                    <th className="text-left px-2 py-2 font-medium">Län</th>
+                    <th className="text-left px-2 py-2 font-medium">Plats</th>
                     <th className="text-left px-2 py-2 font-medium">Bransch</th>
                     <th className="text-left px-2 py-2 font-medium">Plattform</th>
                     <th className="text-left px-2 py-2 font-medium">Enhet</th>
@@ -916,7 +924,15 @@ function AdminAnalytics() {
                       </td>
                       <td className="px-2 py-2">{v.source}</td>
                       <td className="px-2 py-2 text-xs">
-                        {v.region || (
+                        {v.city || v.region ? (
+                          <span>
+                            {v.city && <span className="font-medium">{v.city}</span>}
+                            {v.city && v.region && <span className="text-muted-foreground/60">, </span>}
+                            {v.region && (
+                              <span className={v.city ? "text-muted-foreground" : "font-medium"}>{v.region}</span>
+                            )}
+                          </span>
+                        ) : (
                           <span className="text-muted-foreground/40 italic">–</span>
                         )}
                       </td>
