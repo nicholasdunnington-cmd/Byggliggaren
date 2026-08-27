@@ -821,7 +821,7 @@ function AdminAnalytics() {
                     <th className="text-left px-2 py-2 font-medium">Senast</th>
                     <th className="text-left px-2 py-2 font-medium">Föregående</th>
                     <th className="text-left px-2 py-2 font-medium">Källa</th>
-                    <th className="text-left px-2 py-2 font-medium">Län</th>
+                    <th className="text-left px-2 py-2 font-medium">Plats</th>
                     <th className="text-left px-2 py-2 font-medium">Bransch</th>
                     <th className="text-left px-2 py-2 font-medium">Plattform</th>
                     <th className="text-left px-2 py-2 font-medium">Enhet</th>
@@ -924,7 +924,15 @@ function AdminAnalytics() {
                       </td>
                       <td className="px-2 py-2">{v.source}</td>
                       <td className="px-2 py-2 text-xs">
-                        {v.region || (
+                        {v.city || v.region ? (
+                          <span>
+                            {v.city && <span className="font-medium">{v.city}</span>}
+                            {v.city && v.region && <span className="text-muted-foreground/60">, </span>}
+                            {v.region && (
+                              <span className={v.city ? "text-muted-foreground" : "font-medium"}>{v.region}</span>
+                            )}
+                          </span>
+                        ) : (
                           <span className="text-muted-foreground/40 italic">–</span>
                         )}
                       </td>
