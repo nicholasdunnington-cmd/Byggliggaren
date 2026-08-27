@@ -22,6 +22,7 @@ type View = {
   user_id?: string | null;
   platform?: string | null;
   region?: string | null;
+  city?: string | null;
 };
 
 type Evt = {
@@ -135,6 +136,7 @@ type VisitorRow = {
   couponShown: boolean;
   couponClicked: boolean;
   region: string | null;
+  city: string | null;
 };
 
 
