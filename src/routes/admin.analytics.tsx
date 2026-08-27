@@ -263,11 +263,16 @@ function AdminAnalytics() {
       const ua = ordered[ordered.length - 1].user_agent;
       const ref = ordered[0].referrer;
       const regionCounts = new Map<string, number>();
+      const cityCounts = new Map<string, number>();
       ordered.forEach((v) => {
         if (v.region) regionCounts.set(v.region, (regionCounts.get(v.region) ?? 0) + 1);
+        if (v.city) cityCounts.set(v.city, (cityCounts.get(v.city) ?? 0) + 1);
       });
       const region = regionCounts.size > 0
         ? [...regionCounts.entries()].sort((a, b) => b[1] - a[1])[0][0]
+        : null;
+      const city = cityCounts.size > 0
+        ? [...cityCounts.entries()].sort((a, b) => b[1] - a[1])[0][0]
         : null;
       const clicks = (eventsByVisitor.get(visitor_id) ?? []).filter(
         (e) => e.event_name === "click",
@@ -355,6 +360,7 @@ function AdminAnalytics() {
         couponShown,
         couponClicked,
         region,
+        city,
       });
 
     });
