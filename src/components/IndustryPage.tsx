@@ -25,10 +25,16 @@ export type IndustryPageProps = {
   faq: Faq[];
   closing: { heading: string; text: string };
   related: { to: string; label: string }[];
+  /** Extra brödsmula mellan hubben och den här sidan, t.ex. Fordonsservice */
+  parentCrumb?: { label: string; to: string };
+  /** Egen H1 om standardformuleringen inte passar */
+  h1?: string;
+  /** Egen text under H1 (ersätter standardstycket om byggbranschen) */
+  lead?: string;
 };
 
 export function IndustryPage(props: IndustryPageProps) {
-  const { industry, crumbLabel, badge, image, intro, pain, rules, how, faqHeading, faq, closing, related } = props;
+  const { industry, crumbLabel, badge, image, intro, pain, rules, how, faqHeading, faq, closing, related, parentCrumb, h1, lead } = props;
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
