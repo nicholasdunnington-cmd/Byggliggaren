@@ -42,6 +42,10 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/personalliggare-for/restaurang", changefreq: "monthly", priority: "0.8" },
           { path: "/personalliggare-for/frisor", changefreq: "monthly", priority: "0.8" },
           { path: "/personalliggare-for/fordonsservice", changefreq: "monthly", priority: "0.8" },
+          { path: "/personalliggare-for/fordonsservice/fordonsverkstad", changefreq: "monthly", priority: "0.7" },
+          { path: "/personalliggare-for/fordonsservice/dackverkstad", changefreq: "monthly", priority: "0.7" },
+          { path: "/personalliggare-for/fordonsservice/bilvard", changefreq: "monthly", priority: "0.7" },
+          { path: "/personalliggare-for/fordonsservice/plat-och-lackverkstad", changefreq: "monthly", priority: "0.7" },
           { path: "/personalliggare-for/livsmedelsgrossist", changefreq: "monthly", priority: "0.8" },
           { path: "/personalliggare-for/tvatteri", changefreq: "monthly", priority: "0.8" },
 
