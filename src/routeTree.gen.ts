@@ -67,6 +67,7 @@ import { Route as PersonalliggareForFordonsserviceIndexRouteImport } from './rou
 import { Route as PersonalliggareForFordonsserviceBilvardRouteImport } from './routes/personalliggare-for.fordonsservice.bilvard'
 import { Route as PersonalliggareForFordonsserviceDackverkstadRouteImport } from './routes/personalliggare-for.fordonsservice.dackverkstad'
 import { Route as PersonalliggareForFordonsserviceFordonsverkstadRouteImport } from './routes/personalliggare-for.fordonsservice.fordonsverkstad'
+import { Route as PersonalliggareForFordonsservicePlatOchLackverkstadRouteImport } from './routes/personalliggare-for.fordonsservice.plat-och-lackverkstad'
 import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index'
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
 import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
@@ -398,6 +399,12 @@ const PersonalliggareForFordonsserviceFordonsverkstadRoute =
     path: '/personalliggare-for/fordonsservice/fordonsverkstad',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PersonalliggareForFordonsservicePlatOchLackverkstadRoute =
+  PersonalliggareForFordonsservicePlatOchLackverkstadRouteImport.update({
+    id: '/personalliggare-for/fordonsservice/plat-och-lackverkstad',
+    path: '/personalliggare-for/fordonsservice/plat-och-lackverkstad',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ProjectsIdIndexRoute = ProjectsIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -594,6 +601,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-for/fordonsservice/bilvard': typeof PersonalliggareForFordonsserviceBilvardRoute
   '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
   '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
+  '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
@@ -677,6 +685,7 @@ export interface FileRoutesByTo {
   '/personalliggare-for/fordonsservice/bilvard': typeof PersonalliggareForFordonsserviceBilvardRoute
   '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
   '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
+  '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
@@ -763,6 +772,7 @@ export interface FileRoutesById {
   '/personalliggare-for/fordonsservice/bilvard': typeof PersonalliggareForFordonsserviceBilvardRoute
   '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
   '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
+  '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
@@ -850,6 +860,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/fordonsservice/bilvard'
     | '/personalliggare-for/fordonsservice/dackverkstad'
     | '/personalliggare-for/fordonsservice/fordonsverkstad'
+    | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/fortnox'
@@ -933,6 +944,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/fordonsservice/bilvard'
     | '/personalliggare-for/fordonsservice/dackverkstad'
     | '/personalliggare-for/fordonsservice/fordonsverkstad'
+    | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/fortnox'
@@ -1018,6 +1030,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/fordonsservice/bilvard'
     | '/personalliggare-for/fordonsservice/dackverkstad'
     | '/personalliggare-for/fordonsservice/fordonsverkstad'
+    | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/fortnox'
@@ -1097,6 +1110,7 @@ export interface RootRouteChildren {
   PersonalliggareForFordonsserviceBilvardRoute: typeof PersonalliggareForFordonsserviceBilvardRoute
   PersonalliggareForFordonsserviceDackverkstadRoute: typeof PersonalliggareForFordonsserviceDackverkstadRoute
   PersonalliggareForFordonsserviceFordonsverkstadRoute: typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
+  PersonalliggareForFordonsservicePlatOchLackverkstadRoute: typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   PersonalliggareForFordonsserviceIndexRoute: typeof PersonalliggareForFordonsserviceIndexRoute
   ApiPublicFortnoxCallbackRoute: typeof ApiPublicFortnoxCallbackRoute
   ApiPublicHooksAutoCheckoutRoute: typeof ApiPublicHooksAutoCheckoutRoute
@@ -1524,6 +1538,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonalliggareForFordonsserviceFordonsverkstadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/personalliggare-for/fordonsservice/plat-och-lackverkstad': {
+      id: '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
+      path: '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
+      fullPath: '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
+      preLoaderRoute: typeof PersonalliggareForFordonsservicePlatOchLackverkstadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/$id/': {
       id: '/projects/$id/'
       path: '/'
@@ -1808,6 +1829,8 @@ const rootRouteChildren: RootRouteChildren = {
     PersonalliggareForFordonsserviceDackverkstadRoute,
   PersonalliggareForFordonsserviceFordonsverkstadRoute:
     PersonalliggareForFordonsserviceFordonsverkstadRoute,
+  PersonalliggareForFordonsservicePlatOchLackverkstadRoute:
+    PersonalliggareForFordonsservicePlatOchLackverkstadRoute,
   PersonalliggareForFordonsserviceIndexRoute:
     PersonalliggareForFordonsserviceIndexRoute,
   ApiPublicFortnoxCallbackRoute: ApiPublicFortnoxCallbackRoute,
