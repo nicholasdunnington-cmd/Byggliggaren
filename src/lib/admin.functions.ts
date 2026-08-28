@@ -111,7 +111,7 @@ export const adminListAllProjects = createServerFn({ method: "GET" })
 
 export const adminSetProjectActive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { projectId: string; active: boolean; freeMonth?: boolean }) => {
+  .inputValidator((data: { projectId: string; active: boolean; freeMonth?: boolean; freeMonths?: number }) => {
     if (!data.projectId) throw new Error("Missing projectId");
     return data;
   })
@@ -119,13 +119,19 @@ export const adminSetProjectActive = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
 
-    const update: { active: boolean; current_period_end?: string; cancel_at_period_end?: boolean } = { active: data.active };
-    if (data.active && data.freeMonth) {
+    const update: { active: boolean; current_period_end?: string | null; cancel_at_period_end?: boolean } = { active: data.active };
+    const months = data.freeMonths ?? (data.freeMonth ? 1 : 0);
+    if (data.active && months > 0) {
       const end = new Date();
-      end.setMonth(end.getMonth() + 1);
+      end.setMonth(end.getMonth() + months);
       update.current_period_end = end.toISOString();
       update.cancel_at_period_end = true;
+    } else if (data.active && data.freeMonths === 0) {
+      // Fritt tillsvidare – ingen betalperiod satt
+      update.current_period_end = null;
+      update.cancel_at_period_end = false;
     }
+
 
     const { error } = await supabaseAdmin
       .from("projects")
