@@ -14,8 +14,13 @@ export const Route = createFileRoute("/projects/$id/print")({
         children: `
 .print-sheet {
   width: 186mm;
+  max-width: 100%;
   box-sizing: border-box;
   padding: 8mm;
+}
+@media screen and (max-width: 640px) {
+  .print-sheet { padding: 5mm; }
+  .print-qr { width: 78vw !important; height: 78vw !important; }
 }
 @media print {
   @page { size: A4 portrait; margin: 10mm; }
