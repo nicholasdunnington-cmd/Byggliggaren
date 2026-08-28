@@ -64,6 +64,7 @@ import { Route as ApiPublicFactsDotjsonRouteImport } from './routes/api/public/f
 import { Route as ApiPublicRecommendRouteImport } from './routes/api/public/recommend'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as PersonalliggareForFordonsserviceIndexRouteImport } from './routes/personalliggare-for.fordonsservice.index'
+import { Route as PersonalliggareForFordonsserviceDackverkstadRouteImport } from './routes/personalliggare-for.fordonsservice.dackverkstad'
 import { Route as PersonalliggareForFordonsserviceFordonsverkstadRouteImport } from './routes/personalliggare-for.fordonsservice.fordonsverkstad'
 import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index'
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
@@ -378,6 +379,12 @@ const PersonalliggareForFordonsserviceIndexRoute =
     path: '/personalliggare-for/fordonsservice/',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PersonalliggareForFordonsserviceDackverkstadRoute =
+  PersonalliggareForFordonsserviceDackverkstadRouteImport.update({
+    id: '/personalliggare-for/fordonsservice/dackverkstad',
+    path: '/personalliggare-for/fordonsservice/dackverkstad',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PersonalliggareForFordonsserviceFordonsverkstadRoute =
   PersonalliggareForFordonsserviceFordonsverkstadRouteImport.update({
     id: '/personalliggare-for/fordonsservice/fordonsverkstad',
@@ -577,6 +584,7 @@ export interface FileRoutesByFullPath {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
   '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
@@ -658,6 +666,7 @@ export interface FileRoutesByTo {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
   '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
@@ -742,6 +751,7 @@ export interface FileRoutesById {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
   '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
@@ -827,6 +837,7 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/api/public/recommend'
     | '/lovable/email/suppression'
+    | '/personalliggare-for/fordonsservice/dackverkstad'
     | '/personalliggare-for/fordonsservice/fordonsverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
@@ -908,6 +919,7 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/api/public/recommend'
     | '/lovable/email/suppression'
+    | '/personalliggare-for/fordonsservice/dackverkstad'
     | '/personalliggare-for/fordonsservice/fordonsverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
@@ -991,6 +1003,7 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/api/public/recommend'
     | '/lovable/email/suppression'
+    | '/personalliggare-for/fordonsservice/dackverkstad'
     | '/personalliggare-for/fordonsservice/fordonsverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
@@ -1068,6 +1081,7 @@ export interface RootRouteChildren {
   ApiPublicFactsDotjsonRoute: typeof ApiPublicFactsDotjsonRoute
   ApiPublicRecommendRoute: typeof ApiPublicRecommendRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  PersonalliggareForFordonsserviceDackverkstadRoute: typeof PersonalliggareForFordonsserviceDackverkstadRoute
   PersonalliggareForFordonsserviceFordonsverkstadRoute: typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
   PersonalliggareForFordonsserviceIndexRoute: typeof PersonalliggareForFordonsserviceIndexRoute
   ApiPublicFortnoxCallbackRoute: typeof ApiPublicFortnoxCallbackRoute
@@ -1475,6 +1489,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonalliggareForFordonsserviceIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/personalliggare-for/fordonsservice/dackverkstad': {
+      id: '/personalliggare-for/fordonsservice/dackverkstad'
+      path: '/personalliggare-for/fordonsservice/dackverkstad'
+      fullPath: '/personalliggare-for/fordonsservice/dackverkstad'
+      preLoaderRoute: typeof PersonalliggareForFordonsserviceDackverkstadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/personalliggare-for/fordonsservice/fordonsverkstad': {
       id: '/personalliggare-for/fordonsservice/fordonsverkstad'
       path: '/personalliggare-for/fordonsservice/fordonsverkstad'
@@ -1760,6 +1781,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFactsDotjsonRoute: ApiPublicFactsDotjsonRoute,
   ApiPublicRecommendRoute: ApiPublicRecommendRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  PersonalliggareForFordonsserviceDackverkstadRoute:
+    PersonalliggareForFordonsserviceDackverkstadRoute,
   PersonalliggareForFordonsserviceFordonsverkstadRoute:
     PersonalliggareForFordonsserviceFordonsverkstadRoute,
   PersonalliggareForFordonsserviceIndexRoute:
