@@ -30,7 +30,7 @@ const FAQ: Faq[] = [
   },
 ];
 
-export const Route = createFileRoute("/personalliggare-for/fordonsservice")({
+export const Route = createFileRoute("/personalliggare-for/fordonsservice/")({
   head: () =>
     industryHead({
       slug: "fordonsservice",
