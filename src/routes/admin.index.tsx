@@ -115,6 +115,7 @@ function AdminProjects() {
         <Stat label="Arbetarinloggningar/dag (snitt 7 dgr)" value={stats?.workerLoginsPerDay ?? "–"} />
       </div>
 
+      <AllProjectsSection />
 
 
       <div className="space-y-1.5">
