@@ -30,7 +30,7 @@ const FAQ: Faq[] = [
   },
 ];
 
-export const Route = createFileRoute("/personalliggare-for/fordonsservice")({
+export const Route = createFileRoute("/personalliggare-for/fordonsservice/")({
   head: () =>
     industryHead({
       slug: "fordonsservice",
@@ -107,9 +107,12 @@ function FordonsservicePage() {
         text: "Lägg upp arbetsstället, skriv ut QR-koden och sätt upp den vid porten. 299 kr/mån exkl. moms, utan bindningstid.",
       }}
       related={[
+        { to: "/personalliggare-for/fordonsservice/fordonsverkstad", label: "Fordonsverkstad" },
+        { to: "/personalliggare-for/fordonsservice/dackverkstad", label: "Däckverkstad" },
+        { to: "/personalliggare-for/fordonsservice/bilvard", label: "Bilvård och rekond" },
+        { to: "/personalliggare-for/fordonsservice/plat-och-lackverkstad", label: "Plåt- och lackverkstad" },
         { to: "/personalliggare-for", label: "Alla branscher vi stödjer" },
         { to: "/pris", label: "Pris" },
-        { to: "/om-oss", label: "Om oss" },
       ]}
     />
   );

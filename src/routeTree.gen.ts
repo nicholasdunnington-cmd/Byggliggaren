@@ -54,7 +54,6 @@ import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as PersonalliggareForIndexRouteImport } from './routes/personalliggare-for.index'
-import { Route as PersonalliggareForFordonsserviceRouteImport } from './routes/personalliggare-for.fordonsservice'
 import { Route as PersonalliggareForFrisorRouteImport } from './routes/personalliggare-for.frisor'
 import { Route as PersonalliggareForLivsmedelsgrossistRouteImport } from './routes/personalliggare-for.livsmedelsgrossist'
 import { Route as PersonalliggareForRestaurangRouteImport } from './routes/personalliggare-for.restaurang'
@@ -64,6 +63,11 @@ import { Route as SkvIdRouteImport } from './routes/skv.$id'
 import { Route as ApiPublicFactsDotjsonRouteImport } from './routes/api/public/facts[.]json'
 import { Route as ApiPublicRecommendRouteImport } from './routes/api/public/recommend'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
+import { Route as PersonalliggareForFordonsserviceIndexRouteImport } from './routes/personalliggare-for.fordonsservice.index'
+import { Route as PersonalliggareForFordonsserviceBilvardRouteImport } from './routes/personalliggare-for.fordonsservice.bilvard'
+import { Route as PersonalliggareForFordonsserviceDackverkstadRouteImport } from './routes/personalliggare-for.fordonsservice.dackverkstad'
+import { Route as PersonalliggareForFordonsserviceFordonsverkstadRouteImport } from './routes/personalliggare-for.fordonsservice.fordonsverkstad'
+import { Route as PersonalliggareForFordonsservicePlatOchLackverkstadRouteImport } from './routes/personalliggare-for.fordonsservice.plat-och-lackverkstad'
 import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index'
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
 import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
@@ -322,12 +326,6 @@ const PersonalliggareForIndexRoute = PersonalliggareForIndexRouteImport.update({
   path: '/personalliggare-for/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PersonalliggareForFordonsserviceRoute =
-  PersonalliggareForFordonsserviceRouteImport.update({
-    id: '/personalliggare-for/fordonsservice',
-    path: '/personalliggare-for/fordonsservice',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const PersonalliggareForFrisorRoute =
   PersonalliggareForFrisorRouteImport.update({
     id: '/personalliggare-for/frisor',
@@ -377,6 +375,36 @@ const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
   path: '/lovable/email/suppression',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PersonalliggareForFordonsserviceIndexRoute =
+  PersonalliggareForFordonsserviceIndexRouteImport.update({
+    id: '/personalliggare-for/fordonsservice/',
+    path: '/personalliggare-for/fordonsservice/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PersonalliggareForFordonsserviceBilvardRoute =
+  PersonalliggareForFordonsserviceBilvardRouteImport.update({
+    id: '/personalliggare-for/fordonsservice/bilvard',
+    path: '/personalliggare-for/fordonsservice/bilvard',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PersonalliggareForFordonsserviceDackverkstadRoute =
+  PersonalliggareForFordonsserviceDackverkstadRouteImport.update({
+    id: '/personalliggare-for/fordonsservice/dackverkstad',
+    path: '/personalliggare-for/fordonsservice/dackverkstad',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PersonalliggareForFordonsserviceFordonsverkstadRoute =
+  PersonalliggareForFordonsserviceFordonsverkstadRouteImport.update({
+    id: '/personalliggare-for/fordonsservice/fordonsverkstad',
+    path: '/personalliggare-for/fordonsservice/fordonsverkstad',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const PersonalliggareForFordonsservicePlatOchLackverkstadRoute =
+  PersonalliggareForFordonsservicePlatOchLackverkstadRouteImport.update({
+    id: '/personalliggare-for/fordonsservice/plat-och-lackverkstad',
+    path: '/personalliggare-for/fordonsservice/plat-och-lackverkstad',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ProjectsIdIndexRoute = ProjectsIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -559,7 +587,6 @@ export interface FileRoutesByFullPath {
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
-  '/personalliggare-for/fordonsservice': typeof PersonalliggareForFordonsserviceRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
   '/personalliggare-for/restaurang': typeof PersonalliggareForRestaurangRoute
@@ -571,6 +598,10 @@ export interface FileRoutesByFullPath {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/personalliggare-for/fordonsservice/bilvard': typeof PersonalliggareForFordonsserviceBilvardRoute
+  '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
+  '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
+  '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
@@ -579,6 +610,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
+  '/personalliggare-for/fordonsservice/': typeof PersonalliggareForFordonsserviceIndexRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
   '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
@@ -640,7 +672,6 @@ export interface FileRoutesByTo {
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
-  '/personalliggare-for/fordonsservice': typeof PersonalliggareForFordonsserviceRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
   '/personalliggare-for/restaurang': typeof PersonalliggareForRestaurangRoute
@@ -651,6 +682,10 @@ export interface FileRoutesByTo {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/personalliggare-for/fordonsservice/bilvard': typeof PersonalliggareForFordonsserviceBilvardRoute
+  '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
+  '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
+  '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
@@ -659,6 +694,7 @@ export interface FileRoutesByTo {
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
+  '/personalliggare-for/fordonsservice': typeof PersonalliggareForFordonsserviceIndexRoute
   '/projects/$id': typeof ProjectsIdIndexRoute
   '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
@@ -722,7 +758,6 @@ export interface FileRoutesById {
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
-  '/personalliggare-for/fordonsservice': typeof PersonalliggareForFordonsserviceRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
   '/personalliggare-for/restaurang': typeof PersonalliggareForRestaurangRoute
@@ -734,6 +769,10 @@ export interface FileRoutesById {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/personalliggare-for/fordonsservice/bilvard': typeof PersonalliggareForFordonsserviceBilvardRoute
+  '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
+  '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
+  '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
@@ -742,6 +781,7 @@ export interface FileRoutesById {
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
+  '/personalliggare-for/fordonsservice/': typeof PersonalliggareForFordonsserviceIndexRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
   '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
@@ -806,7 +846,6 @@ export interface FileRouteTypes {
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/email/unsubscribe'
-    | '/personalliggare-for/fordonsservice'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
     | '/personalliggare-for/restaurang'
@@ -818,6 +857,10 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/api/public/recommend'
     | '/lovable/email/suppression'
+    | '/personalliggare-for/fordonsservice/bilvard'
+    | '/personalliggare-for/fordonsservice/dackverkstad'
+    | '/personalliggare-for/fordonsservice/fordonsverkstad'
+    | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/fortnox'
@@ -826,6 +869,7 @@ export interface FileRouteTypes {
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
+    | '/personalliggare-for/fordonsservice/'
     | '/projects/$id/'
     | '/api/public/fortnox/callback'
     | '/api/public/hooks/auto-checkout'
@@ -887,7 +931,6 @@ export interface FileRouteTypes {
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/email/unsubscribe'
-    | '/personalliggare-for/fordonsservice'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
     | '/personalliggare-for/restaurang'
@@ -898,6 +941,10 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/api/public/recommend'
     | '/lovable/email/suppression'
+    | '/personalliggare-for/fordonsservice/bilvard'
+    | '/personalliggare-for/fordonsservice/dackverkstad'
+    | '/personalliggare-for/fordonsservice/fordonsverkstad'
+    | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/fortnox'
@@ -906,6 +953,7 @@ export interface FileRouteTypes {
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
+    | '/personalliggare-for/fordonsservice'
     | '/projects/$id'
     | '/api/public/fortnox/callback'
     | '/api/public/hooks/auto-checkout'
@@ -968,7 +1016,6 @@ export interface FileRouteTypes {
     | '/blogg_/$slug'
     | '/checkin/$token'
     | '/email/unsubscribe'
-    | '/personalliggare-for/fordonsservice'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
     | '/personalliggare-for/restaurang'
@@ -980,6 +1027,10 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/api/public/recommend'
     | '/lovable/email/suppression'
+    | '/personalliggare-for/fordonsservice/bilvard'
+    | '/personalliggare-for/fordonsservice/dackverkstad'
+    | '/personalliggare-for/fordonsservice/fordonsverkstad'
+    | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/fortnox'
@@ -988,6 +1039,7 @@ export interface FileRouteTypes {
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
+    | '/personalliggare-for/fordonsservice/'
     | '/projects/$id/'
     | '/api/public/fortnox/callback'
     | '/api/public/hooks/auto-checkout'
@@ -1045,7 +1097,6 @@ export interface RootRouteChildren {
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
-  PersonalliggareForFordonsserviceRoute: typeof PersonalliggareForFordonsserviceRoute
   PersonalliggareForFrisorRoute: typeof PersonalliggareForFrisorRoute
   PersonalliggareForLivsmedelsgrossistRoute: typeof PersonalliggareForLivsmedelsgrossistRoute
   PersonalliggareForRestaurangRoute: typeof PersonalliggareForRestaurangRoute
@@ -1056,6 +1107,11 @@ export interface RootRouteChildren {
   ApiPublicFactsDotjsonRoute: typeof ApiPublicFactsDotjsonRoute
   ApiPublicRecommendRoute: typeof ApiPublicRecommendRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  PersonalliggareForFordonsserviceBilvardRoute: typeof PersonalliggareForFordonsserviceBilvardRoute
+  PersonalliggareForFordonsserviceDackverkstadRoute: typeof PersonalliggareForFordonsserviceDackverkstadRoute
+  PersonalliggareForFordonsserviceFordonsverkstadRoute: typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
+  PersonalliggareForFordonsservicePlatOchLackverkstadRoute: typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
+  PersonalliggareForFordonsserviceIndexRoute: typeof PersonalliggareForFordonsserviceIndexRoute
   ApiPublicFortnoxCallbackRoute: typeof ApiPublicFortnoxCallbackRoute
   ApiPublicHooksAutoCheckoutRoute: typeof ApiPublicHooksAutoCheckoutRoute
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
@@ -1391,13 +1447,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonalliggareForIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/personalliggare-for/fordonsservice': {
-      id: '/personalliggare-for/fordonsservice'
-      path: '/personalliggare-for/fordonsservice'
-      fullPath: '/personalliggare-for/fordonsservice'
-      preLoaderRoute: typeof PersonalliggareForFordonsserviceRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/personalliggare-for/frisor': {
       id: '/personalliggare-for/frisor'
       path: '/personalliggare-for/frisor'
@@ -1459,6 +1508,41 @@ declare module '@tanstack/react-router' {
       path: '/lovable/email/suppression'
       fullPath: '/lovable/email/suppression'
       preLoaderRoute: typeof LovableEmailSuppressionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-for/fordonsservice/': {
+      id: '/personalliggare-for/fordonsservice/'
+      path: '/personalliggare-for/fordonsservice'
+      fullPath: '/personalliggare-for/fordonsservice/'
+      preLoaderRoute: typeof PersonalliggareForFordonsserviceIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-for/fordonsservice/bilvard': {
+      id: '/personalliggare-for/fordonsservice/bilvard'
+      path: '/personalliggare-for/fordonsservice/bilvard'
+      fullPath: '/personalliggare-for/fordonsservice/bilvard'
+      preLoaderRoute: typeof PersonalliggareForFordonsserviceBilvardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-for/fordonsservice/dackverkstad': {
+      id: '/personalliggare-for/fordonsservice/dackverkstad'
+      path: '/personalliggare-for/fordonsservice/dackverkstad'
+      fullPath: '/personalliggare-for/fordonsservice/dackverkstad'
+      preLoaderRoute: typeof PersonalliggareForFordonsserviceDackverkstadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-for/fordonsservice/fordonsverkstad': {
+      id: '/personalliggare-for/fordonsservice/fordonsverkstad'
+      path: '/personalliggare-for/fordonsservice/fordonsverkstad'
+      fullPath: '/personalliggare-for/fordonsservice/fordonsverkstad'
+      preLoaderRoute: typeof PersonalliggareForFordonsserviceFordonsverkstadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-for/fordonsservice/plat-och-lackverkstad': {
+      id: '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
+      path: '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
+      fullPath: '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
+      preLoaderRoute: typeof PersonalliggareForFordonsservicePlatOchLackverkstadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projects/$id/': {
@@ -1728,7 +1812,6 @@ const rootRouteChildren: RootRouteChildren = {
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
-  PersonalliggareForFordonsserviceRoute: PersonalliggareForFordonsserviceRoute,
   PersonalliggareForFrisorRoute: PersonalliggareForFrisorRoute,
   PersonalliggareForLivsmedelsgrossistRoute:
     PersonalliggareForLivsmedelsgrossistRoute,
@@ -1740,6 +1823,16 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFactsDotjsonRoute: ApiPublicFactsDotjsonRoute,
   ApiPublicRecommendRoute: ApiPublicRecommendRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  PersonalliggareForFordonsserviceBilvardRoute:
+    PersonalliggareForFordonsserviceBilvardRoute,
+  PersonalliggareForFordonsserviceDackverkstadRoute:
+    PersonalliggareForFordonsserviceDackverkstadRoute,
+  PersonalliggareForFordonsserviceFordonsverkstadRoute:
+    PersonalliggareForFordonsserviceFordonsverkstadRoute,
+  PersonalliggareForFordonsservicePlatOchLackverkstadRoute:
+    PersonalliggareForFordonsservicePlatOchLackverkstadRoute,
+  PersonalliggareForFordonsserviceIndexRoute:
+    PersonalliggareForFordonsserviceIndexRoute,
   ApiPublicFortnoxCallbackRoute: ApiPublicFortnoxCallbackRoute,
   ApiPublicHooksAutoCheckoutRoute: ApiPublicHooksAutoCheckoutRoute,
   ApiPublicHooksExpireProjectsRoute: ApiPublicHooksExpireProjectsRoute,

@@ -25,10 +25,16 @@ export type IndustryPageProps = {
   faq: Faq[];
   closing: { heading: string; text: string };
   related: { to: string; label: string }[];
+  /** Extra brödsmula mellan hubben och den här sidan, t.ex. Fordonsservice */
+  parentCrumb?: { label: string; to: string };
+  /** Egen H1 om standardformuleringen inte passar */
+  h1?: string;
+  /** Egen text under H1 (ersätter standardstycket om byggbranschen) */
+  lead?: string;
 };
 
 export function IndustryPage(props: IndustryPageProps) {
-  const { industry, crumbLabel, badge, image, intro, pain, rules, how, faqHeading, faq, closing, related } = props;
+  const { industry, crumbLabel, badge, image, intro, pain, rules, how, faqHeading, faq, closing, related, parentCrumb, h1, lead } = props;
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -39,9 +45,11 @@ export function IndustryPage(props: IndustryPageProps) {
             items={[
               { label: "Hem", to: "/" },
               { label: "Personalliggare för fler branscher", to: "/personalliggare-for" },
+              ...(parentCrumb ? [{ label: parentCrumb.label, to: parentCrumb.to }] : []),
               { label: crumbLabel },
             ]}
           />
+
 
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-4">
             <ShieldCheck className="h-3.5 w-3.5" />
@@ -49,11 +57,11 @@ export function IndustryPage(props: IndustryPageProps) {
           </div>
 
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
-            Personalliggare för {industry} — enkelt och lagenligt
+            {h1 ?? `Personalliggare för ${industry} — enkelt och lagenligt`}
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Byggliggaren startade i byggbranschen och är byggt för dess krav på personalliggare — samma
-            beprövade system fungerar lika bra för {industry}.
+            {lead ??
+              `Byggliggaren startade i byggbranschen och är byggt för dess krav på personalliggare — samma beprövade system fungerar lika bra för ${industry}.`}
           </p>
           <p className="mt-3 text-base text-muted-foreground">{intro}</p>
 
@@ -170,8 +178,20 @@ export function industryHead(opts: {
   ogTitle: string;
   crumbLabel: string;
   faq: Faq[];
+  /** Mellanliggande brödsmula, t.ex. { label: "Fordonsservice", slug: "fordonsservice" } */
+  parentCrumb?: { label: string; slug: string };
 }) {
   const url = `https://byggliggaren.com/personalliggare-for/${opts.slug}`;
+  const parentItems = opts.parentCrumb
+    ? [
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: opts.parentCrumb.label,
+          item: `https://byggliggaren.com/personalliggare-for/${opts.parentCrumb.slug}`,
+        },
+      ]
+    : [];
   return {
     meta: [
       { title: opts.title },
@@ -197,7 +217,8 @@ export function industryHead(opts: {
               name: "Personalliggare för fler branscher",
               item: "https://byggliggaren.com/personalliggare-for",
             },
-            { "@type": "ListItem", position: 3, name: opts.crumbLabel, item: url },
+            ...parentItems,
+            { "@type": "ListItem", position: 3 + parentItems.length, name: opts.crumbLabel, item: url },
           ],
         }),
       },
