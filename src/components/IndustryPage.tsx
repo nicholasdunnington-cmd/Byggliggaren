@@ -45,9 +45,11 @@ export function IndustryPage(props: IndustryPageProps) {
             items={[
               { label: "Hem", to: "/" },
               { label: "Personalliggare för fler branscher", to: "/personalliggare-for" },
+              ...(parentCrumb ? [{ label: parentCrumb.label, to: parentCrumb.to }] : []),
               { label: crumbLabel },
             ]}
           />
+
 
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-4">
             <ShieldCheck className="h-3.5 w-3.5" />
