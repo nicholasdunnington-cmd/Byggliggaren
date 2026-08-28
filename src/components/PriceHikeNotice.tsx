@@ -56,7 +56,7 @@ export function PriceHikeNotice({ userId, show }: { userId: string | null; show:
         </p>
         <p className="mt-2 text-sm text-muted-foreground [text-wrap:pretty]">
           <span className="font-semibold text-foreground">Dina aktiva projekt påverkas inte</span>{" "}
-          – de ligger självklart kvar på oförändrad prisnivå så länge de är aktiva och slutförda.
+          – de ligger självklart kvar på oförändrad prisnivå så länge de är aktiva, både slutförda och ej slutförda.
         </p>
         <button
           type="button"
