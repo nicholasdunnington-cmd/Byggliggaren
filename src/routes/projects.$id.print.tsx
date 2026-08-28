@@ -61,8 +61,18 @@ function Print() {
 
   return (
     <div className="print-wrap min-h-screen w-full bg-white text-black flex items-start justify-center p-4">
-      <div className="no-print fixed top-4 right-4 z-10">
-        <Button variant="outline" onClick={() => window.print()}>Skriv ut</Button>
+      <div className="no-print fixed top-4 right-4 z-50">
+        <Button
+          variant="outline"
+          className="shadow-md bg-white"
+          onClick={() => window.print()}
+          onTouchEnd={(e) => {
+            e.preventDefault();
+            window.print();
+          }}
+        >
+          Skriv ut
+        </Button>
       </div>
       <div className="print-sheet bg-white text-black border-2 border-black flex flex-col items-center text-center gap-[4mm]">
         <div className="flex flex-col items-center w-full">
