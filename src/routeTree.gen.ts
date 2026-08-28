@@ -64,6 +64,7 @@ import { Route as ApiPublicFactsDotjsonRouteImport } from './routes/api/public/f
 import { Route as ApiPublicRecommendRouteImport } from './routes/api/public/recommend'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as PersonalliggareForFordonsserviceIndexRouteImport } from './routes/personalliggare-for.fordonsservice.index'
+import { Route as PersonalliggareForFordonsserviceFordonsverkstadRouteImport } from './routes/personalliggare-for.fordonsservice.fordonsverkstad'
 import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index'
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
 import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
@@ -377,6 +378,12 @@ const PersonalliggareForFordonsserviceIndexRoute =
     path: '/personalliggare-for/fordonsservice/',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PersonalliggareForFordonsserviceFordonsverkstadRoute =
+  PersonalliggareForFordonsserviceFordonsverkstadRouteImport.update({
+    id: '/personalliggare-for/fordonsservice/fordonsverkstad',
+    path: '/personalliggare-for/fordonsservice/fordonsverkstad',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ProjectsIdIndexRoute = ProjectsIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -570,6 +577,7 @@ export interface FileRoutesByFullPath {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
@@ -650,6 +658,7 @@ export interface FileRoutesByTo {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
@@ -733,6 +742,7 @@ export interface FileRoutesById {
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
+  '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
@@ -817,6 +827,7 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/api/public/recommend'
     | '/lovable/email/suppression'
+    | '/personalliggare-for/fordonsservice/fordonsverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/fortnox'
@@ -897,6 +908,7 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/api/public/recommend'
     | '/lovable/email/suppression'
+    | '/personalliggare-for/fordonsservice/fordonsverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/fortnox'
@@ -979,6 +991,7 @@ export interface FileRouteTypes {
     | '/api/public/facts.json'
     | '/api/public/recommend'
     | '/lovable/email/suppression'
+    | '/personalliggare-for/fordonsservice/fordonsverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/fortnox'
@@ -1055,6 +1068,7 @@ export interface RootRouteChildren {
   ApiPublicFactsDotjsonRoute: typeof ApiPublicFactsDotjsonRoute
   ApiPublicRecommendRoute: typeof ApiPublicRecommendRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  PersonalliggareForFordonsserviceFordonsverkstadRoute: typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
   PersonalliggareForFordonsserviceIndexRoute: typeof PersonalliggareForFordonsserviceIndexRoute
   ApiPublicFortnoxCallbackRoute: typeof ApiPublicFortnoxCallbackRoute
   ApiPublicHooksAutoCheckoutRoute: typeof ApiPublicHooksAutoCheckoutRoute
@@ -1461,6 +1475,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonalliggareForFordonsserviceIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/personalliggare-for/fordonsservice/fordonsverkstad': {
+      id: '/personalliggare-for/fordonsservice/fordonsverkstad'
+      path: '/personalliggare-for/fordonsservice/fordonsverkstad'
+      fullPath: '/personalliggare-for/fordonsservice/fordonsverkstad'
+      preLoaderRoute: typeof PersonalliggareForFordonsserviceFordonsverkstadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects/$id/': {
       id: '/projects/$id/'
       path: '/'
@@ -1739,6 +1760,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFactsDotjsonRoute: ApiPublicFactsDotjsonRoute,
   ApiPublicRecommendRoute: ApiPublicRecommendRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  PersonalliggareForFordonsserviceFordonsverkstadRoute:
+    PersonalliggareForFordonsserviceFordonsverkstadRoute,
   PersonalliggareForFordonsserviceIndexRoute:
     PersonalliggareForFordonsserviceIndexRoute,
   ApiPublicFortnoxCallbackRoute: ApiPublicFortnoxCallbackRoute,
