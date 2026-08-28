@@ -79,6 +79,35 @@ export const adminListProjects = createServerFn({ method: "GET" })
     });
   });
 
+/** Flat list of every project (including admin-owned) for the superadmin overview. */
+export const adminListAllProjects = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const { data: projects, error } = await supabaseAdmin
+      .from("projects")
+      .select("id,name,address,city,industry,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+
+    const ownerIds = [...new Set((projects ?? []).map((p) => p.owner_id).filter(Boolean))] as string[];
+    let ownersMap: Record<string, { email: string | null; full_name: string | null }> = {};
+    if (ownerIds.length) {
+      const { data: owners } = await supabaseAdmin
+        .from("profiles")
+        .select("id,email,full_name")
+        .in("id", ownerIds);
+      ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email, full_name: o.full_name }]));
+    }
+
+    return (projects ?? []).map((p) => ({
+      ...p,
+      owner: p.owner_id ? ownersMap[p.owner_id] ?? null : null,
+    }));
+  });
+
 
 export const adminSetProjectActive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
