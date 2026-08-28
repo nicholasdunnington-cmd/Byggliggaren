@@ -178,8 +178,20 @@ export function industryHead(opts: {
   ogTitle: string;
   crumbLabel: string;
   faq: Faq[];
+  /** Mellanliggande brödsmula, t.ex. { label: "Fordonsservice", slug: "fordonsservice" } */
+  parentCrumb?: { label: string; slug: string };
 }) {
   const url = `https://byggliggaren.com/personalliggare-for/${opts.slug}`;
+  const parentItems = opts.parentCrumb
+    ? [
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: opts.parentCrumb.label,
+          item: `https://byggliggaren.com/personalliggare-for/${opts.parentCrumb.slug}`,
+        },
+      ]
+    : [];
   return {
     meta: [
       { title: opts.title },
