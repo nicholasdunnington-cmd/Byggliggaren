@@ -57,11 +57,11 @@ export function IndustryPage(props: IndustryPageProps) {
           </div>
 
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
-            Personalliggare för {industry} — enkelt och lagenligt
+            {h1 ?? `Personalliggare för ${industry} — enkelt och lagenligt`}
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Byggliggaren startade i byggbranschen och är byggt för dess krav på personalliggare — samma
-            beprövade system fungerar lika bra för {industry}.
+            {lead ??
+              `Byggliggaren startade i byggbranschen och är byggt för dess krav på personalliggare — samma beprövade system fungerar lika bra för ${industry}.`}
           </p>
           <p className="mt-3 text-base text-muted-foreground">{intro}</p>
 
