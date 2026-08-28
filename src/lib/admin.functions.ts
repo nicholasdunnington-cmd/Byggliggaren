@@ -79,10 +79,39 @@ export const adminListProjects = createServerFn({ method: "GET" })
     });
   });
 
+/** Flat list of every project (including admin-owned) for the superadmin overview. */
+export const adminListAllProjects = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const { data: projects, error } = await supabaseAdmin
+      .from("projects")
+      .select("id,name,address,city,industry,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+
+    const ownerIds = [...new Set((projects ?? []).map((p) => p.owner_id).filter(Boolean))] as string[];
+    let ownersMap: Record<string, { email: string | null; full_name: string | null }> = {};
+    if (ownerIds.length) {
+      const { data: owners } = await supabaseAdmin
+        .from("profiles")
+        .select("id,email,full_name")
+        .in("id", ownerIds);
+      ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email, full_name: o.full_name }]));
+    }
+
+    return (projects ?? []).map((p) => ({
+      ...p,
+      owner: p.owner_id ? ownersMap[p.owner_id] ?? null : null,
+    }));
+  });
+
 
 export const adminSetProjectActive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { projectId: string; active: boolean; freeMonth?: boolean }) => {
+  .inputValidator((data: { projectId: string; active: boolean; freeMonth?: boolean; freeMonths?: number }) => {
     if (!data.projectId) throw new Error("Missing projectId");
     return data;
   })
@@ -90,13 +119,19 @@ export const adminSetProjectActive = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
 
-    const update: { active: boolean; current_period_end?: string; cancel_at_period_end?: boolean } = { active: data.active };
-    if (data.active && data.freeMonth) {
+    const update: { active: boolean; current_period_end?: string | null; cancel_at_period_end?: boolean } = { active: data.active };
+    const months = data.freeMonths ?? (data.freeMonth ? 1 : 0);
+    if (data.active && months > 0) {
       const end = new Date();
-      end.setMonth(end.getMonth() + 1);
+      end.setMonth(end.getMonth() + months);
       update.current_period_end = end.toISOString();
       update.cancel_at_period_end = true;
+    } else if (data.active && data.freeMonths === 0) {
+      // Fritt tillsvidare – ingen betalperiod satt
+      update.current_period_end = null;
+      update.cancel_at_period_end = false;
     }
+
 
     const { error } = await supabaseAdmin
       .from("projects")

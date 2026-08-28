@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListProjects, adminSetProjectActive, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats } from "@/lib/admin.functions";
+import { adminListProjects, adminListAllProjects, adminSetProjectActive, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats } from "@/lib/admin.functions";
 import { TERMS_VERSION } from "@/lib/terms";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, AlertCircle, ChevronRight, User, ArrowUpDown, ArrowUp, ArrowDown, Trash2, ShieldAlert, Mail, Loader2 } from "lucide-react";
@@ -115,6 +115,7 @@ function AdminProjects() {
         <Stat label="Arbetarinloggningar/dag (snitt 7 dgr)" value={stats?.workerLoginsPerDay ?? "–"} />
       </div>
 
+      <AllProjectsSection />
 
 
       <div className="space-y-1.5">
@@ -149,7 +150,201 @@ function AdminProjects() {
   );
 }
 
+type AllProject = {
+  id: string;
+  name: string;
+  address: string | null;
+  city?: string | null;
+  industry?: string | null;
+  owner_id: string | null;
+  active: boolean;
+  start_date: string | null;
+  end_date: string | null;
+  created_at: string;
+  stripe_subscription_id: string | null;
+  cancel_at_period_end?: boolean | null;
+  current_period_end?: string | null;
+  owner: { email: string | null; full_name: string | null } | null;
+};
+
+function AllProjectsSection() {
+  const listAllFn = useServerFn(adminListAllProjects);
+  const setActiveFn = useServerFn(adminSetProjectActive);
+  const qc = useQueryClient();
+  const [filter, setFilter] = useState("");
+  const [onlyInactive, setOnlyInactive] = useState(false);
+
+  const { data, isLoading } = useQuery({ queryKey: ["admin", "all-projects"], queryFn: () => listAllFn() });
+
+  const mutation = useMutation({
+    mutationFn: (vars: { projectId: string; active: boolean; freeMonths?: number }) => setActiveFn({ data: vars }),
+    onSuccess: (_d, vars) => {
+      toast.success(vars.active ? "Projekt aktiverat utan betalning" : "Projekt inaktiverat");
+      qc.invalidateQueries({ queryKey: ["admin", "all-projects"] });
+      qc.invalidateQueries({ queryKey: ["admin", "projects"] });
+      qc.invalidateQueries({ queryKey: ["admin", "overview-stats"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const rows = useMemo(() => {
+    const q = filter.trim().toLowerCase();
+    return ((data ?? []) as AllProject[])
+      .filter((p) => (onlyInactive ? !p.active : true))
+      .filter((p) =>
+        !q
+          ? true
+          : [p.name, p.address, p.city, p.owner?.email, p.owner?.full_name]
+              .filter(Boolean)
+              .some((v) => String(v).toLowerCase().includes(q)),
+      );
+  }, [data, filter, onlyInactive]);
+
+  const activeCount = ((data ?? []) as AllProject[]).filter((p) => p.active).length;
+
+  function activate(p: AllProject, months: number) {
+    const label = months === 0 ? "tillsvidare (utan betalning)" : `${months} mån utan betalning`;
+    if (confirm(`Aktivera ${p.name} – ${label}?`)) {
+      mutation.mutate({ projectId: p.id, active: true, freeMonths: months });
+    }
+  }
+
+  return (
+    <div className="border border-border rounded-md bg-card overflow-hidden">
+      <div className="px-4 py-3 border-b border-border space-y-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold">
+            Alla projekt{" "}
+            <span className="text-sm font-normal text-muted-foreground">
+              ({data?.length ?? 0} st · {activeCount} aktiva)
+            </span>
+          </h2>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+            <input type="checkbox" checked={onlyInactive} onChange={(e) => setOnlyInactive(e.target.checked)} />
+            Visa bara inaktiva
+          </label>
+        </div>
+        <Input
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          placeholder="Sök projekt, ort eller e-post…"
+          className="h-9 text-sm"
+        />
+      </div>
+      {isLoading ? (
+        <p className="p-4 text-sm text-muted-foreground">Laddar…</p>
+      ) : rows.length === 0 ? (
+        <p className="p-4 text-sm text-muted-foreground">Inga projekt matchar.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm min-w-[980px]">
+            <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
+              <tr>
+                <th className="text-left px-4 py-2">Projekt</th>
+                <th className="text-left px-3 py-2">Ägare</th>
+                <th className="text-left px-3 py-2 whitespace-nowrap">Skapat</th>
+                <th className="text-left px-3 py-2 whitespace-nowrap">Startdatum</th>
+                <th className="text-left px-3 py-2">Status</th>
+                <th className="text-left px-3 py-2 whitespace-nowrap">Nästa betalning</th>
+                <th className="text-left px-3 py-2 whitespace-nowrap">Slutdatum</th>
+                <th className="text-right px-4 py-2">Åtgärder</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {rows.map((p) => {
+                const busy = mutation.isPending && mutation.variables?.projectId === p.id;
+                return (
+                  <tr key={p.id}>
+                    <td className="px-4 py-2">
+                      <Link to="/projects/$id" params={{ id: p.id }} className="font-medium text-primary hover:underline">
+                        {p.name}
+                      </Link>
+                      <div className="text-xs text-muted-foreground">
+                        {[p.address, p.city].filter(Boolean).join(", ") || "–"}
+                      </div>
+                    </td>
+                    <td className="px-3 py-2 text-xs break-all">{p.owner?.email ?? "–"}</td>
+                    <td className="px-3 py-2 text-xs text-muted-foreground whitespace-nowrap">{fmtDate(p.created_at)}</td>
+                    <td className="px-3 py-2 text-xs whitespace-nowrap">{fmtDate(p.start_date)}</td>
+                    <td className="px-3 py-2 whitespace-nowrap">
+                      {p.active ? (
+                        <span className="inline-flex items-center gap-1 text-success text-xs font-medium">
+                          <CheckCircle2 className="h-3 w-3" />Aktiv
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-muted-foreground text-xs">
+                          <AlertCircle className="h-3 w-3" />Inaktiv
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-xs whitespace-nowrap">
+                      {!p.active ? (
+                        <span className="text-muted-foreground">–</span>
+                      ) : p.cancel_at_period_end ? (
+                        <span className="text-destructive">
+                          Ingen{p.current_period_end ? ` – t.o.m. ${fmtDate(p.current_period_end)}` : ""}
+                        </span>
+                      ) : p.current_period_end ? (
+                        <span className="text-success">{fmtDate(p.current_period_end)}</span>
+                      ) : p.stripe_subscription_id ? (
+                        <span className="text-muted-foreground">Löpande</span>
+                      ) : (
+                        <span className="text-muted-foreground">Kostnadsfritt</span>
+                      )}
+                    </td>
+                    <td className="px-3 py-2 text-xs whitespace-nowrap">
+                      {p.end_date ? (
+                        <span className={new Date(p.end_date) < new Date() ? "text-destructive font-medium" : ""}>
+                          {fmtDate(p.end_date)}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">Tillsvidare</span>
+                      )}
+                    </td>
+                    <td className="px-4 py-2">
+                      <div className="flex flex-wrap justify-end gap-1.5">
+                        {p.active ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={busy}
+                            onClick={() => {
+                              if (confirm(`Inaktivera ${p.name}?`)) mutation.mutate({ projectId: p.id, active: false });
+                            }}
+                          >
+                            Inaktivera
+                          </Button>
+                        ) : (
+                          <>
+                            <Button size="sm" disabled={busy} onClick={() => activate(p, 1)}>
+                              Aktivera 1 mån
+                            </Button>
+                            <Button size="sm" variant="outline" disabled={busy} onClick={() => activate(p, 3)}>
+                              3 mån
+                            </Button>
+                            <Button size="sm" variant="outline" disabled={busy} onClick={() => activate(p, 0)}>
+                              Tillsvidare
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="px-4 py-2 border-t border-border text-[11px] text-muted-foreground">
+        Aktivering här sker utan betalning i Stripe. "Tillsvidare" ger fri åtkomst utan slutdatum.
+      </p>
+    </div>
+  );
+}
+
 function WorkersSection() {
+
   const listWorkersFn = useServerFn(adminListWorkers);
   const { data, isLoading } = useQuery({ queryKey: ["admin", "workers"], queryFn: () => listWorkersFn() });
   const workers = data ?? [];
