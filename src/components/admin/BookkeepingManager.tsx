@@ -75,6 +75,10 @@ export function BookkeepingManager() {
   const [openVoucher, setOpenVoucher] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [monthKey, setMonthKey] = useState(() => new Date().toISOString().slice(0, 7));
+  const [reportYear, setReportYear] = useState(() => String(new Date().getFullYear()));
+  const [attachment, setAttachment] = useState<{ url: string; name: string; isPdf: boolean } | null>(null);
+  const [attachmentLoading, setAttachmentLoading] = useState<string | null>(null);
+
 
   // Nytt verifikat
   const [date, setDate] = useState(todayIso());
