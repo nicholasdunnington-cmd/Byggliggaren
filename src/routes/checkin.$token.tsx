@@ -470,22 +470,25 @@ function Checkin() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-3">
-          <Button
+        <div className="grid grid-cols-1 gap-4 pt-2">
+          <button
+            type="button"
             disabled={!employeeId || busy}
             onClick={() => act("in")}
-            className="h-20 text-xl font-semibold bg-success hover:bg-success/90 text-success-foreground"
+            className="flex h-20 w-full items-center justify-center gap-3 rounded-2xl bg-[#108542] text-xl font-black tracking-tight text-white shadow-[0_8px_0_0_#0c6b35] transition-all active:translate-y-[4px] active:shadow-[0_4px_0_0_#0c6b35] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 disabled:active:shadow-[0_8px_0_0_#0c6b35]"
           >
-            <LogIn className="h-6 w-6 mr-2" />{t.checkIn}
-          </Button>
-          <Button
+            <LogIn className="h-7 w-7" strokeWidth={3} />
+            {t.checkIn}
+          </button>
+          <button
+            type="button"
             disabled={!employeeId || busy}
             onClick={() => act("out")}
-            variant="destructive"
-            className="h-20 text-xl font-semibold"
+            className="flex h-20 w-full items-center justify-center gap-3 rounded-2xl bg-[#c52b30] text-xl font-black tracking-tight text-white shadow-[0_8px_0_0_#9b2226] transition-all active:translate-y-[4px] active:shadow-[0_4px_0_0_#9b2226] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 disabled:active:shadow-[0_8px_0_0_#9b2226]"
           >
-            <LogOut className="h-6 w-6 mr-2" />{t.checkOut}
-          </Button>
+            <LogOut className="h-7 w-7" strokeWidth={3} />
+            {t.checkOut}
+          </button>
         </div>
 
         <section className="mt-8 rounded-lg border border-border bg-muted/40 p-4">
