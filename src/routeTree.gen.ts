@@ -62,7 +62,6 @@ import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as SkvIdRouteImport } from './routes/skv.$id'
 import { Route as ApiPublicFactsDotjsonRouteImport } from './routes/api/public/facts[.]json'
 import { Route as ApiPublicRecommendRouteImport } from './routes/api/public/recommend'
-import { Route as ApiPublicTmpBokforingImportRouteImport } from './routes/api/public/tmp-bokforing-import'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as PersonalliggareForFordonsserviceIndexRouteImport } from './routes/personalliggare-for.fordonsservice.index'
 import { Route as PersonalliggareForFordonsserviceBilvardRouteImport } from './routes/personalliggare-for.fordonsservice.bilvard'
@@ -371,12 +370,6 @@ const ApiPublicRecommendRoute = ApiPublicRecommendRouteImport.update({
   path: '/api/public/recommend',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicTmpBokforingImportRoute =
-  ApiPublicTmpBokforingImportRouteImport.update({
-    id: '/api/public/tmp-bokforing-import',
-    path: '/api/public/tmp-bokforing-import',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
   id: '/lovable/email/suppression',
   path: '/lovable/email/suppression',
@@ -604,7 +597,6 @@ export interface FileRoutesByFullPath {
   '/personalliggare-for/': typeof PersonalliggareForIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
-  '/api/public/tmp-bokforing-import': typeof ApiPublicTmpBokforingImportRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/personalliggare-for/fordonsservice/bilvard': typeof PersonalliggareForFordonsserviceBilvardRoute
   '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
@@ -689,7 +681,6 @@ export interface FileRoutesByTo {
   '/personalliggare-for': typeof PersonalliggareForIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
-  '/api/public/tmp-bokforing-import': typeof ApiPublicTmpBokforingImportRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/personalliggare-for/fordonsservice/bilvard': typeof PersonalliggareForFordonsserviceBilvardRoute
   '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
@@ -777,7 +768,6 @@ export interface FileRoutesById {
   '/personalliggare-for/': typeof PersonalliggareForIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
-  '/api/public/tmp-bokforing-import': typeof ApiPublicTmpBokforingImportRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/personalliggare-for/fordonsservice/bilvard': typeof PersonalliggareForFordonsserviceBilvardRoute
   '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
@@ -866,7 +856,6 @@ export interface FileRouteTypes {
     | '/personalliggare-for/'
     | '/api/public/facts.json'
     | '/api/public/recommend'
-    | '/api/public/tmp-bokforing-import'
     | '/lovable/email/suppression'
     | '/personalliggare-for/fordonsservice/bilvard'
     | '/personalliggare-for/fordonsservice/dackverkstad'
@@ -951,7 +940,6 @@ export interface FileRouteTypes {
     | '/personalliggare-for'
     | '/api/public/facts.json'
     | '/api/public/recommend'
-    | '/api/public/tmp-bokforing-import'
     | '/lovable/email/suppression'
     | '/personalliggare-for/fordonsservice/bilvard'
     | '/personalliggare-for/fordonsservice/dackverkstad'
@@ -1038,7 +1026,6 @@ export interface FileRouteTypes {
     | '/personalliggare-for/'
     | '/api/public/facts.json'
     | '/api/public/recommend'
-    | '/api/public/tmp-bokforing-import'
     | '/lovable/email/suppression'
     | '/personalliggare-for/fordonsservice/bilvard'
     | '/personalliggare-for/fordonsservice/dackverkstad'
@@ -1119,7 +1106,6 @@ export interface RootRouteChildren {
   PersonalliggareForIndexRoute: typeof PersonalliggareForIndexRoute
   ApiPublicFactsDotjsonRoute: typeof ApiPublicFactsDotjsonRoute
   ApiPublicRecommendRoute: typeof ApiPublicRecommendRoute
-  ApiPublicTmpBokforingImportRoute: typeof ApiPublicTmpBokforingImportRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   PersonalliggareForFordonsserviceBilvardRoute: typeof PersonalliggareForFordonsserviceBilvardRoute
   PersonalliggareForFordonsserviceDackverkstadRoute: typeof PersonalliggareForFordonsserviceDackverkstadRoute
@@ -1517,13 +1503,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRecommendRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/tmp-bokforing-import': {
-      id: '/api/public/tmp-bokforing-import'
-      path: '/api/public/tmp-bokforing-import'
-      fullPath: '/api/public/tmp-bokforing-import'
-      preLoaderRoute: typeof ApiPublicTmpBokforingImportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/lovable/email/suppression': {
       id: '/lovable/email/suppression'
       path: '/lovable/email/suppression'
@@ -1843,7 +1822,6 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalliggareForIndexRoute: PersonalliggareForIndexRoute,
   ApiPublicFactsDotjsonRoute: ApiPublicFactsDotjsonRoute,
   ApiPublicRecommendRoute: ApiPublicRecommendRoute,
-  ApiPublicTmpBokforingImportRoute: ApiPublicTmpBokforingImportRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   PersonalliggareForFordonsserviceBilvardRoute:
     PersonalliggareForFordonsserviceBilvardRoute,
