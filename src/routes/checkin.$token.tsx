@@ -335,7 +335,18 @@ function Checkin() {
       <header className="border-b border-border px-4 pt-2 pb-3">
         <div className="flex items-center justify-between">
           <img src={logo} alt="Byggliggaren" className="h-8 w-auto rounded" />
-          {LangPicker}
+          <div className="flex items-center gap-2">
+            {now && (
+              <div className="flex items-center gap-1.5 rounded-full bg-muted/60 px-2.5 py-1 text-sm font-semibold tabular-nums text-foreground">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
+                </span>
+                {now.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm" })}
+              </div>
+            )}
+            {LangPicker}
+          </div>
         </div>
         <div className="text-center mt-1">
           <div className="flex items-center justify-center gap-2 text-muted-foreground text-xs uppercase tracking-widest">
