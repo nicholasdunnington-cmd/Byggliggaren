@@ -35,6 +35,168 @@ export type Database = {
         }
         Relationships: []
       }
+      bookkeeping_accounts: {
+        Row: {
+          account_number: string
+          account_type: string
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          account_number: string
+          account_type: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          account_number?: string
+          account_type?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      bookkeeping_template_lines: {
+        Row: {
+          account_number: string
+          created_at: string
+          id: string
+          is_debit: boolean
+          sort_order: number
+          template_id: string
+        }
+        Insert: {
+          account_number: string
+          created_at?: string
+          id?: string
+          is_debit: boolean
+          sort_order?: number
+          template_id: string
+        }
+        Update: {
+          account_number?: string
+          created_at?: string
+          id?: string
+          is_debit?: boolean
+          sort_order?: number
+          template_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookkeeping_template_lines_account_number_fkey"
+            columns: ["account_number"]
+            isOneToOne: false
+            referencedRelation: "bookkeeping_accounts"
+            referencedColumns: ["account_number"]
+          },
+          {
+            foreignKeyName: "bookkeeping_template_lines_template_id_fkey"
+            columns: ["template_id"]
+            isOneToOne: false
+            referencedRelation: "bookkeeping_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bookkeeping_templates: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      bookkeeping_voucher_lines: {
+        Row: {
+          account_number: string
+          created_at: string
+          credit: number
+          debit: number
+          id: string
+          voucher_id: string
+        }
+        Insert: {
+          account_number: string
+          created_at?: string
+          credit?: number
+          debit?: number
+          id?: string
+          voucher_id: string
+        }
+        Update: {
+          account_number?: string
+          created_at?: string
+          credit?: number
+          debit?: number
+          id?: string
+          voucher_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookkeeping_voucher_lines_account_number_fkey"
+            columns: ["account_number"]
+            isOneToOne: false
+            referencedRelation: "bookkeeping_accounts"
+            referencedColumns: ["account_number"]
+          },
+          {
+            foreignKeyName: "bookkeeping_voucher_lines_voucher_id_fkey"
+            columns: ["voucher_id"]
+            isOneToOne: false
+            referencedRelation: "bookkeeping_vouchers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bookkeeping_vouchers: {
+        Row: {
+          attachment_path: string | null
+          created_at: string
+          created_by: string
+          description: string
+          id: string
+          voucher_date: string
+          voucher_number: number
+        }
+        Insert: {
+          attachment_path?: string | null
+          created_at?: string
+          created_by: string
+          description: string
+          id?: string
+          voucher_date: string
+          voucher_number: number
+        }
+        Update: {
+          attachment_path?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string
+          id?: string
+          voucher_date?: string
+          voucher_number?: number
+        }
+        Relationships: []
+      }
       check_in_audits: {
         Row: {
           action: string
