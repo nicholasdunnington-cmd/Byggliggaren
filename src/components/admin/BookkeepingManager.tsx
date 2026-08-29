@@ -726,6 +726,134 @@ export function BookkeepingManager() {
           </Card>
         </TabsContent>
 
+        {/* Resultat & balansräkning */}
+        <TabsContent value="report">
+          <Card>
+            <CardHeader>
+              <CardTitle>Resultat- och balansräkning</CardTitle>
+              <CardDescription>Sammanställning per räkenskapsår utifrån bokförda verifikat.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-1.5 max-w-[200px]">
+                <Label>Räkenskapsår</Label>
+                <Select value={reportYear} onValueChange={setReportYear}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {yearOptions.map((y) => (
+                      <SelectItem key={y} value={y}>{y}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-lg border border-border p-3">
+                  <p className="text-xs text-muted-foreground">Intäkter</p>
+                  <p className="text-lg font-semibold">{money(report.revenueTotal)} kr</p>
+                </div>
+                <div className="rounded-lg border border-border p-3">
+                  <p className="text-xs text-muted-foreground">Kostnader</p>
+                  <p className="text-lg font-semibold">{money(report.expenseTotal)} kr</p>
+                </div>
+                <div className="rounded-lg border border-border p-3">
+                  <p className="text-xs text-muted-foreground">Resultat</p>
+                  <p className={`text-lg font-semibold ${report.result < 0 ? "text-destructive" : "text-green-600"}`}>
+                    {money(report.result)} kr
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid gap-6 lg:grid-cols-2">
+                {/* Resultaträkning */}
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold">Resultaträkning {reportYear}</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <tbody>
+                        <tr><td className="pt-2 pb-1 font-medium text-muted-foreground" colSpan={3}>Intäkter</td></tr>
+                        {report.revenue.map((r) => (
+                          <tr key={r.account_number} className="border-t border-border/60">
+                            <td className="py-1 font-mono w-16">{r.account_number}</td>
+                            <td className="py-1">{r.name}</td>
+                            <td className="py-1 text-right">{money(r.amount)}</td>
+                          </tr>
+                        ))}
+                        <tr className="border-t border-border font-medium">
+                          <td className="py-1.5" colSpan={2}>Summa intäkter</td>
+                          <td className="py-1.5 text-right">{money(report.revenueTotal)}</td>
+                        </tr>
+                        <tr><td className="pt-4 pb-1 font-medium text-muted-foreground" colSpan={3}>Kostnader</td></tr>
+                        {report.expense.map((r) => (
+                          <tr key={r.account_number} className="border-t border-border/60">
+                            <td className="py-1 font-mono w-16">{r.account_number}</td>
+                            <td className="py-1">{r.name}</td>
+                            <td className="py-1 text-right">{money(r.amount)}</td>
+                          </tr>
+                        ))}
+                        <tr className="border-t border-border font-medium">
+                          <td className="py-1.5" colSpan={2}>Summa kostnader</td>
+                          <td className="py-1.5 text-right">{money(report.expenseTotal)}</td>
+                        </tr>
+                        <tr className="border-t-2 border-foreground font-semibold">
+                          <td className="py-2" colSpan={2}>Resultat efter finansiella poster</td>
+                          <td className="py-2 text-right">{money(report.result)}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Balansräkning */}
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold">Balansräkning per {reportYear}-12-31</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <tbody>
+                        <tr><td className="pt-2 pb-1 font-medium text-muted-foreground" colSpan={3}>Tillgångar</td></tr>
+                        {report.assets.map((r) => (
+                          <tr key={r.account_number} className="border-t border-border/60">
+                            <td className="py-1 font-mono w-16">{r.account_number}</td>
+                            <td className="py-1">{r.name}</td>
+                            <td className="py-1 text-right">{money(r.amount)}</td>
+                          </tr>
+                        ))}
+                        <tr className="border-t border-border font-medium">
+                          <td className="py-1.5" colSpan={2}>Summa tillgångar</td>
+                          <td className="py-1.5 text-right">{money(report.assetsTotal)}</td>
+                        </tr>
+                        <tr><td className="pt-4 pb-1 font-medium text-muted-foreground" colSpan={3}>Eget kapital och skulder</td></tr>
+                        {[...report.equity, ...report.liabilities].map((r) => (
+                          <tr key={r.account_number} className="border-t border-border/60">
+                            <td className="py-1 font-mono w-16">{r.account_number}</td>
+                            <td className="py-1">{r.name}</td>
+                            <td className="py-1 text-right">{money(r.amount)}</td>
+                          </tr>
+                        ))}
+                        <tr className="border-t border-border/60">
+                          <td className="py-1 font-mono w-16">–</td>
+                          <td className="py-1">Årets resultat</td>
+                          <td className="py-1 text-right">{money(report.result)}</td>
+                        </tr>
+                        <tr className="border-t border-border font-medium">
+                          <td className="py-1.5" colSpan={2}>Summa eget kapital och skulder</td>
+                          <td className="py-1.5 text-right">{money(report.equitySideTotal)}</td>
+                        </tr>
+                        <tr className="border-t-2 border-foreground font-semibold">
+                          <td className="py-2" colSpan={2}>Kontrollsumma</td>
+                          <td className={`py-2 text-right ${Math.abs(report.diff) < 0.005 ? "text-green-600" : "text-destructive"}`}>
+                            {Math.abs(report.diff) < 0.005 ? "Balanserar" : `Diff ${money(report.diff)}`}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+
         {/* Huvudbok */}
         <TabsContent value="ledger">
           <Card>
