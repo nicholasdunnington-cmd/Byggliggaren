@@ -538,9 +538,20 @@ export function BookkeepingManager() {
                               </table>
                             </div>
                             {v.attachment_path && (
-                              <Button variant="outline" size="sm" onClick={() => openAttachment(v.attachment_path!)}>
-                                <Paperclip className="h-4 w-4 mr-1.5" />Visa underlag
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={attachmentLoading === v.attachment_path}
+                                onClick={() => openAttachment(v.attachment_path!)}
+                              >
+                                {attachmentLoading === v.attachment_path ? (
+                                  <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                                ) : (
+                                  <Paperclip className="h-4 w-4 mr-1.5" />
+                                )}
+                                Visa underlag
                               </Button>
+
                             )}
                           </div>
                         )}
