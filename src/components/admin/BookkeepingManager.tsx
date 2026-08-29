@@ -10,10 +10,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
-  BookOpen, FileDown, FileSpreadsheet, Loader2, Paperclip, Plus, Receipt, Scale, Search, Trash2,
+  BookOpen, ExternalLink, FileDown, FileSpreadsheet, Loader2, Paperclip, PieChart, Plus, Receipt,
+  Scale, Search, Trash2,
 } from "lucide-react";
+
 
 type Account = {
   id: string;
