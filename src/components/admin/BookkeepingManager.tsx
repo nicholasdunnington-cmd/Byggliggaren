@@ -196,6 +196,57 @@ export function BookkeepingManager() {
     return Array.from(keys).sort().reverse();
   }, [vouchers]);
 
+  const yearOptions = useMemo(() => {
+    const years = new Set(vouchers.map((v) => v.voucher_date.slice(0, 4)));
+    years.add(String(new Date().getFullYear()));
+    return Array.from(years).sort().reverse();
+  }, [vouchers]);
+
+  // Resultat- och balansräkning för valt räkenskapsår
+  const report = useMemo(() => {
+    const voucherYear = new Map(vouchers.map((v) => [v.id, v.voucher_date.slice(0, 4)]));
+    const accByNr = new Map(accounts.map((a) => [a.account_number, a]));
+    const sums = new Map<string, number>(); // saldo debet-kredit inom året
+    for (const l of allLines) {
+      if (voucherYear.get(l.voucher_id) !== reportYear) continue;
+      const cur = sums.get(l.account_number) ?? 0;
+      sums.set(l.account_number, cur + Number(l.debit || 0) - Number(l.credit || 0));
+    }
+    const group = (types: string[], signFlip: boolean) =>
+      Array.from(sums.entries())
+        .filter(([nr]) => types.includes(accByNr.get(nr)?.account_type ?? ""))
+        .map(([nr, saldo]) => ({
+          account_number: nr,
+          name: accByNr.get(nr)?.name ?? "",
+          amount: signFlip ? -saldo : saldo,
+        }))
+        .filter((r) => Math.abs(r.amount) >= 0.005)
+        .sort((a, b) => a.account_number.localeCompare(b.account_number));
+
+    const revenue = group(["revenue"], true);
+    const expense = group(["expense"], false);
+    const assets = group(["asset"], false);
+    const liabilities = group(["liability"], true);
+    const equity = group(["equity"], true);
+
+    const sum = (rows: { amount: number }[]) => rows.reduce((s, r) => s + r.amount, 0);
+    const revenueTotal = sum(revenue);
+    const expenseTotal = sum(expense);
+    const result = revenueTotal - expenseTotal;
+    const assetsTotal = sum(assets);
+    const liabilitiesTotal = sum(liabilities);
+    const equityTotal = sum(equity);
+    const equitySideTotal = liabilitiesTotal + equityTotal + result;
+
+    return {
+      revenue, expense, assets, liabilities, equity,
+      revenueTotal, expenseTotal, result,
+      assetsTotal, liabilitiesTotal, equityTotal, equitySideTotal,
+      diff: assetsTotal - equitySideTotal,
+    };
+  }, [allLines, vouchers, accounts, reportYear]);
+
+
   const monthVouchers = useMemo(
     () => vouchers.filter((v) => v.voucher_date.startsWith(monthKey)).sort((a, b) => a.voucher_number - b.voucher_number),
     [vouchers, monthKey],
