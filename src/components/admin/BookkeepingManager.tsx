@@ -10,10 +10,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
-  BookOpen, FileDown, FileSpreadsheet, Loader2, Paperclip, Plus, Receipt, Scale, Search, Trash2,
+  BookOpen, ExternalLink, FileDown, FileSpreadsheet, Loader2, Paperclip, PieChart, Plus, Receipt,
+  Scale, Search, Trash2,
 } from "lucide-react";
+
 
 type Account = {
   id: string;
@@ -70,6 +75,10 @@ export function BookkeepingManager() {
   const [openVoucher, setOpenVoucher] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [monthKey, setMonthKey] = useState(() => new Date().toISOString().slice(0, 7));
+  const [reportYear, setReportYear] = useState(() => String(new Date().getFullYear()));
+  const [attachment, setAttachment] = useState<{ url: string; name: string; isPdf: boolean } | null>(null);
+  const [attachmentLoading, setAttachmentLoading] = useState<string | null>(null);
+
 
   // Nytt verifikat
   const [date, setDate] = useState(todayIso());
@@ -187,6 +196,57 @@ export function BookkeepingManager() {
     return Array.from(keys).sort().reverse();
   }, [vouchers]);
 
+  const yearOptions = useMemo(() => {
+    const years = new Set(vouchers.map((v) => v.voucher_date.slice(0, 4)));
+    years.add(String(new Date().getFullYear()));
+    return Array.from(years).sort().reverse();
+  }, [vouchers]);
+
+  // Resultat- och balansräkning för valt räkenskapsår
+  const report = useMemo(() => {
+    const voucherYear = new Map(vouchers.map((v) => [v.id, v.voucher_date.slice(0, 4)]));
+    const accByNr = new Map(accounts.map((a) => [a.account_number, a]));
+    const sums = new Map<string, number>(); // saldo debet-kredit inom året
+    for (const l of allLines) {
+      if (voucherYear.get(l.voucher_id) !== reportYear) continue;
+      const cur = sums.get(l.account_number) ?? 0;
+      sums.set(l.account_number, cur + Number(l.debit || 0) - Number(l.credit || 0));
+    }
+    const group = (types: string[], signFlip: boolean) =>
+      Array.from(sums.entries())
+        .filter(([nr]) => types.includes(accByNr.get(nr)?.account_type ?? ""))
+        .map(([nr, saldo]) => ({
+          account_number: nr,
+          name: accByNr.get(nr)?.name ?? "",
+          amount: signFlip ? -saldo : saldo,
+        }))
+        .filter((r) => Math.abs(r.amount) >= 0.005)
+        .sort((a, b) => a.account_number.localeCompare(b.account_number));
+
+    const revenue = group(["revenue"], true);
+    const expense = group(["expense"], false);
+    const assets = group(["asset"], false);
+    const liabilities = group(["liability"], true);
+    const equity = group(["equity"], true);
+
+    const sum = (rows: { amount: number }[]) => rows.reduce((s, r) => s + r.amount, 0);
+    const revenueTotal = sum(revenue);
+    const expenseTotal = sum(expense);
+    const result = revenueTotal - expenseTotal;
+    const assetsTotal = sum(assets);
+    const liabilitiesTotal = sum(liabilities);
+    const equityTotal = sum(equity);
+    const equitySideTotal = liabilitiesTotal + equityTotal + result;
+
+    return {
+      revenue, expense, assets, liabilities, equity,
+      revenueTotal, expenseTotal, result,
+      assetsTotal, liabilitiesTotal, equityTotal, equitySideTotal,
+      diff: assetsTotal - equitySideTotal,
+    };
+  }, [allLines, vouchers, accounts, reportYear]);
+
+
   const monthVouchers = useMemo(
     () => vouchers.filter((v) => v.voucher_date.startsWith(monthKey)).sort((a, b) => a.voucher_number - b.voucher_number),
     [vouchers, monthKey],
@@ -279,12 +339,24 @@ export function BookkeepingManager() {
   }
 
   async function openAttachment(path: string) {
-    const { data, error } = await supabase.storage
-      .from("bookkeeping-attachments")
-      .createSignedUrl(path, 120);
-    if (error || !data?.signedUrl) return toast.error("Kunde inte öppna underlaget");
-    window.open(data.signedUrl, "_blank");
+    setAttachmentLoading(path);
+    try {
+      const { data, error } = await supabase.storage
+        .from("bookkeeping-attachments")
+        .createSignedUrl(path, 3600);
+      if (error || !data?.signedUrl) throw error ?? new Error("Ingen länk");
+      setAttachment({
+        url: data.signedUrl,
+        name: path,
+        isPdf: path.toLowerCase().endsWith(".pdf"),
+      });
+    } catch (e) {
+      toast.error((e as Error).message || "Kunde inte öppna underlaget");
+    } finally {
+      setAttachmentLoading(null);
+    }
   }
+
 
   function journalData() {
     return {
@@ -396,7 +468,9 @@ export function BookkeepingManager() {
         <TabsList className="flex-wrap h-auto">
           <TabsTrigger value="vouchers" className="gap-1.5"><Receipt className="h-4 w-4" />Verifikat</TabsTrigger>
           <TabsTrigger value="new" className="gap-1.5"><Plus className="h-4 w-4" />Nytt verifikat</TabsTrigger>
+          <TabsTrigger value="report" className="gap-1.5"><PieChart className="h-4 w-4" />Resultat &amp; balans</TabsTrigger>
           <TabsTrigger value="balance" className="gap-1.5"><Scale className="h-4 w-4" />Balanskontroll</TabsTrigger>
+
           <TabsTrigger value="ledger" className="gap-1.5"><BookOpen className="h-4 w-4" />Huvudbok</TabsTrigger>
           <TabsTrigger value="journal" className="gap-1.5"><FileDown className="h-4 w-4" />Journal</TabsTrigger>
         </TabsList>
@@ -466,9 +540,20 @@ export function BookkeepingManager() {
                               </table>
                             </div>
                             {v.attachment_path && (
-                              <Button variant="outline" size="sm" onClick={() => openAttachment(v.attachment_path!)}>
-                                <Paperclip className="h-4 w-4 mr-1.5" />Visa underlag
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={attachmentLoading === v.attachment_path}
+                                onClick={() => openAttachment(v.attachment_path!)}
+                              >
+                                {attachmentLoading === v.attachment_path ? (
+                                  <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                                ) : (
+                                  <Paperclip className="h-4 w-4 mr-1.5" />
+                                )}
+                                Visa underlag
                               </Button>
+
                             )}
                           </div>
                         )}
@@ -641,6 +726,134 @@ export function BookkeepingManager() {
           </Card>
         </TabsContent>
 
+        {/* Resultat & balansräkning */}
+        <TabsContent value="report">
+          <Card>
+            <CardHeader>
+              <CardTitle>Resultat- och balansräkning</CardTitle>
+              <CardDescription>Sammanställning per räkenskapsår utifrån bokförda verifikat.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="space-y-1.5 max-w-[200px]">
+                <Label>Räkenskapsår</Label>
+                <Select value={reportYear} onValueChange={setReportYear}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {yearOptions.map((y) => (
+                      <SelectItem key={y} value={y}>{y}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-lg border border-border p-3">
+                  <p className="text-xs text-muted-foreground">Intäkter</p>
+                  <p className="text-lg font-semibold">{money(report.revenueTotal)} kr</p>
+                </div>
+                <div className="rounded-lg border border-border p-3">
+                  <p className="text-xs text-muted-foreground">Kostnader</p>
+                  <p className="text-lg font-semibold">{money(report.expenseTotal)} kr</p>
+                </div>
+                <div className="rounded-lg border border-border p-3">
+                  <p className="text-xs text-muted-foreground">Resultat</p>
+                  <p className={`text-lg font-semibold ${report.result < 0 ? "text-destructive" : "text-green-600"}`}>
+                    {money(report.result)} kr
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid gap-6 lg:grid-cols-2">
+                {/* Resultaträkning */}
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold">Resultaträkning {reportYear}</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <tbody>
+                        <tr><td className="pt-2 pb-1 font-medium text-muted-foreground" colSpan={3}>Intäkter</td></tr>
+                        {report.revenue.map((r) => (
+                          <tr key={r.account_number} className="border-t border-border/60">
+                            <td className="py-1 font-mono w-16">{r.account_number}</td>
+                            <td className="py-1">{r.name}</td>
+                            <td className="py-1 text-right">{money(r.amount)}</td>
+                          </tr>
+                        ))}
+                        <tr className="border-t border-border font-medium">
+                          <td className="py-1.5" colSpan={2}>Summa intäkter</td>
+                          <td className="py-1.5 text-right">{money(report.revenueTotal)}</td>
+                        </tr>
+                        <tr><td className="pt-4 pb-1 font-medium text-muted-foreground" colSpan={3}>Kostnader</td></tr>
+                        {report.expense.map((r) => (
+                          <tr key={r.account_number} className="border-t border-border/60">
+                            <td className="py-1 font-mono w-16">{r.account_number}</td>
+                            <td className="py-1">{r.name}</td>
+                            <td className="py-1 text-right">{money(r.amount)}</td>
+                          </tr>
+                        ))}
+                        <tr className="border-t border-border font-medium">
+                          <td className="py-1.5" colSpan={2}>Summa kostnader</td>
+                          <td className="py-1.5 text-right">{money(report.expenseTotal)}</td>
+                        </tr>
+                        <tr className="border-t-2 border-foreground font-semibold">
+                          <td className="py-2" colSpan={2}>Resultat efter finansiella poster</td>
+                          <td className="py-2 text-right">{money(report.result)}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Balansräkning */}
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold">Balansräkning per {reportYear}-12-31</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <tbody>
+                        <tr><td className="pt-2 pb-1 font-medium text-muted-foreground" colSpan={3}>Tillgångar</td></tr>
+                        {report.assets.map((r) => (
+                          <tr key={r.account_number} className="border-t border-border/60">
+                            <td className="py-1 font-mono w-16">{r.account_number}</td>
+                            <td className="py-1">{r.name}</td>
+                            <td className="py-1 text-right">{money(r.amount)}</td>
+                          </tr>
+                        ))}
+                        <tr className="border-t border-border font-medium">
+                          <td className="py-1.5" colSpan={2}>Summa tillgångar</td>
+                          <td className="py-1.5 text-right">{money(report.assetsTotal)}</td>
+                        </tr>
+                        <tr><td className="pt-4 pb-1 font-medium text-muted-foreground" colSpan={3}>Eget kapital och skulder</td></tr>
+                        {[...report.equity, ...report.liabilities].map((r) => (
+                          <tr key={r.account_number} className="border-t border-border/60">
+                            <td className="py-1 font-mono w-16">{r.account_number}</td>
+                            <td className="py-1">{r.name}</td>
+                            <td className="py-1 text-right">{money(r.amount)}</td>
+                          </tr>
+                        ))}
+                        <tr className="border-t border-border/60">
+                          <td className="py-1 font-mono w-16">–</td>
+                          <td className="py-1">Årets resultat</td>
+                          <td className="py-1 text-right">{money(report.result)}</td>
+                        </tr>
+                        <tr className="border-t border-border font-medium">
+                          <td className="py-1.5" colSpan={2}>Summa eget kapital och skulder</td>
+                          <td className="py-1.5 text-right">{money(report.equitySideTotal)}</td>
+                        </tr>
+                        <tr className="border-t-2 border-foreground font-semibold">
+                          <td className="py-2" colSpan={2}>Kontrollsumma</td>
+                          <td className={`py-2 text-right ${Math.abs(report.diff) < 0.005 ? "text-green-600" : "text-destructive"}`}>
+                            {Math.abs(report.diff) < 0.005 ? "Balanserar" : `Diff ${money(report.diff)}`}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+
         {/* Huvudbok */}
         <TabsContent value="ledger">
           <Card>
@@ -720,6 +933,38 @@ export function BookkeepingManager() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={!!attachment} onOpenChange={(o) => !o && setAttachment(null)}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle className="flex flex-wrap items-center gap-3 text-base">
+              Underlag
+              {attachment && (
+                <a
+                  href={attachment.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-sm font-normal text-primary underline"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />Öppna i ny flik
+                </a>
+              )}
+            </DialogTitle>
+          </DialogHeader>
+          {attachment && (
+            attachment.isPdf ? (
+              <iframe src={attachment.url} title="Underlag" className="w-full h-[70vh] rounded-md border border-border" />
+            ) : (
+              <img
+                src={attachment.url}
+                alt="Underlag"
+                className="w-full max-h-[70vh] object-contain rounded-md border border-border bg-muted"
+              />
+            )
+          )}
+        </DialogContent>
+      </Dialog>
+
     </div>
   );
 }
