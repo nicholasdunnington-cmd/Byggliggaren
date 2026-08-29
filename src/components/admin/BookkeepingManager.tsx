@@ -288,12 +288,24 @@ export function BookkeepingManager() {
   }
 
   async function openAttachment(path: string) {
-    const { data, error } = await supabase.storage
-      .from("bookkeeping-attachments")
-      .createSignedUrl(path, 120);
-    if (error || !data?.signedUrl) return toast.error("Kunde inte öppna underlaget");
-    window.open(data.signedUrl, "_blank");
+    setAttachmentLoading(path);
+    try {
+      const { data, error } = await supabase.storage
+        .from("bookkeeping-attachments")
+        .createSignedUrl(path, 3600);
+      if (error || !data?.signedUrl) throw error ?? new Error("Ingen länk");
+      setAttachment({
+        url: data.signedUrl,
+        name: path,
+        isPdf: path.toLowerCase().endsWith(".pdf"),
+      });
+    } catch (e) {
+      toast.error((e as Error).message || "Kunde inte öppna underlaget");
+    } finally {
+      setAttachmentLoading(null);
+    }
   }
+
 
   function journalData() {
     return {
