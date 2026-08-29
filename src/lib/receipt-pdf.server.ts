@@ -138,16 +138,22 @@ export async function buildReceiptPdf(
     .replace(/[,\s]+$/, "")
     .trim();
   const cityLine = [postal, String(project?.city ?? "").trim()].filter(Boolean).join(" ");
-  const customerName =
-    String(project?.byggherre ?? "").trim() ||
+  const companyName =
     String(project?.huvudentreprenor ?? "").trim() ||
-    String(receipt.project_name ?? "").trim();
+    String(project?.byggherre ?? "").trim();
+  const customerName =
+    companyName || String(receipt.project_name ?? "").trim();
 
   page.drawText("Kund", { x: margin, y, size: 10, font: fontBold, color: muted });
   y -= 15;
-  for (const row of [customerName, street, cityLine]) {
-    if (!row) continue;
-    page.drawText(row, { x: margin, y, size: 10, font, color: text });
+  if (companyName && String(receipt.project_name ?? "").trim()) {
+    // Företagsnamn först, projektnamn som referensrad under
+    for (const row of [companyName, `Projekt: ${String(receipt.project_name).trim()}`]) {
+      page.drawText(row, { x: margin, y, size: 10, font, color: text });
+      y -= 13;
+    }
+  } else {
+    page.drawText(customerName, { x: margin, y, size: 10, font, color: text });
     y -= 13;
   }
   if (project?.org_nr) {
@@ -158,6 +164,11 @@ export async function buildReceiptPdf(
       font,
       color: text,
     });
+    y -= 13;
+  }
+  for (const row of [street, cityLine]) {
+    if (!row) continue;
+    page.drawText(row, { x: margin, y, size: 10, font, color: text });
     y -= 13;
   }
   y -= 14;
