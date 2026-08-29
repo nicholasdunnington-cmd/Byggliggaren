@@ -119,6 +119,14 @@ function Checkin() {
   const [done, setDone] = useState<null | "in" | "out">(null);
   const [busy, setBusy] = useState(false);
 
+  // Live clock shown in the header.
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
   const { data: myStatus } = useQuery({
     queryKey: ["checkin-my-status", employeeId, token],
     queryFn: () => callStatus({ data: { token, employeeId } }),
