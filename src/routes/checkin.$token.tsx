@@ -119,6 +119,14 @@ function Checkin() {
   const [done, setDone] = useState<null | "in" | "out">(null);
   const [busy, setBusy] = useState(false);
 
+  // Live clock shown in the header.
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const id = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
   const { data: myStatus } = useQuery({
     queryKey: ["checkin-my-status", employeeId, token],
     queryFn: () => callStatus({ data: { token, employeeId } }),
@@ -327,7 +335,18 @@ function Checkin() {
       <header className="border-b border-border px-4 pt-2 pb-3">
         <div className="flex items-center justify-between">
           <img src={logo} alt="Byggliggaren" className="h-8 w-auto rounded" />
-          {LangPicker}
+          <div className="flex items-center gap-2">
+            {now && (
+              <div className="flex items-center gap-1.5 rounded-full bg-muted/60 px-2.5 py-1 text-sm font-semibold tabular-nums text-foreground">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
+                </span>
+                {now.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm" })}
+              </div>
+            )}
+            {LangPicker}
+          </div>
         </div>
         <div className="text-center mt-1">
           <div className="flex items-center justify-center gap-2 text-muted-foreground text-xs uppercase tracking-widest">
@@ -451,22 +470,25 @@ function Checkin() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-3">
-          <Button
+        <div className="grid grid-cols-1 gap-4 pt-2">
+          <button
+            type="button"
             disabled={!employeeId || busy}
             onClick={() => act("in")}
-            className="h-20 text-xl font-semibold bg-success hover:bg-success/90 text-success-foreground"
+            className="flex h-20 w-full items-center justify-center gap-3 rounded-2xl bg-[#108542] text-xl font-black tracking-tight text-white shadow-[0_8px_0_0_#0c6b35] transition-all active:translate-y-[4px] active:shadow-[0_4px_0_0_#0c6b35] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 disabled:active:shadow-[0_8px_0_0_#0c6b35]"
           >
-            <LogIn className="h-6 w-6 mr-2" />{t.checkIn}
-          </Button>
-          <Button
+            <LogIn className="h-7 w-7" strokeWidth={3} />
+            {t.checkIn}
+          </button>
+          <button
+            type="button"
             disabled={!employeeId || busy}
             onClick={() => act("out")}
-            variant="destructive"
-            className="h-20 text-xl font-semibold"
+            className="flex h-20 w-full items-center justify-center gap-3 rounded-2xl bg-[#c52b30] text-xl font-black tracking-tight text-white shadow-[0_8px_0_0_#9b2226] transition-all active:translate-y-[4px] active:shadow-[0_4px_0_0_#9b2226] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 disabled:active:shadow-[0_8px_0_0_#9b2226]"
           >
-            <LogOut className="h-6 w-6 mr-2" />{t.checkOut}
-          </Button>
+            <LogOut className="h-7 w-7" strokeWidth={3} />
+            {t.checkOut}
+          </button>
         </div>
 
         <section className="mt-8 rounded-lg border border-border bg-muted/40 p-4">
