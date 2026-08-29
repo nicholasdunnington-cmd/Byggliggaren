@@ -1,0 +1,725 @@
+import { useMemo, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import { toast } from "sonner";
+import {
+  BookOpen, FileDown, FileSpreadsheet, Loader2, Paperclip, Plus, Receipt, Scale, Search, Trash2,
+} from "lucide-react";
+
+type Account = {
+  id: string;
+  account_number: string;
+  name: string;
+  account_type: string;
+};
+
+type VoucherLine = {
+  id: string;
+  voucher_id: string;
+  account_number: string;
+  debit: number;
+  credit: number;
+};
+
+type Voucher = {
+  id: string;
+  voucher_number: number;
+  voucher_date: string;
+  description: string;
+  attachment_path: string | null;
+  created_at: string;
+};
+
+type Template = { id: string; name: string; description: string | null };
+type TemplateLine = { id: string; template_id: string; account_number: string; is_debit: boolean; sort_order: number };
+
+type DraftLine = { account_number: string; debit: string; credit: string };
+
+const money = (n: number) =>
+  Number(n || 0).toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const TYPE_LABEL: Record<string, string> = {
+  asset: "Tillgång",
+  liability: "Skuld",
+  equity: "Eget kapital",
+  revenue: "Intäkt",
+  expense: "Kostnad",
+};
+
+const MONTHS_SV = [
+  "Januari", "Februari", "Mars", "April", "Maj", "Juni",
+  "Juli", "Augusti", "September", "Oktober", "November", "December",
+];
+
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+export function BookkeepingManager() {
+  const qc = useQueryClient();
+  const [search, setSearch] = useState("");
+  const [openVoucher, setOpenVoucher] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+  const [monthKey, setMonthKey] = useState(() => new Date().toISOString().slice(0, 7));
+
+  // Nytt verifikat
+  const [date, setDate] = useState(todayIso());
+  const [description, setDescription] = useState("");
+  const [templateId, setTemplateId] = useState<string>("");
+  const [lines, setLines] = useState<DraftLine[]>([
+    { account_number: "", debit: "", credit: "" },
+    { account_number: "", debit: "", credit: "" },
+  ]);
+  const [file, setFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const accountsQ = useQuery({
+    queryKey: ["bk-accounts"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("bookkeeping_accounts")
+        .select("id, account_number, name, account_type")
+        .order("account_number");
+      if (error) throw error;
+      return data as Account[];
+    },
+  });
+
+  const vouchersQ = useQuery({
+    queryKey: ["bk-vouchers"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("bookkeeping_vouchers")
+        .select("id, voucher_number, voucher_date, description, attachment_path, created_at")
+        .order("voucher_number", { ascending: false });
+      if (error) throw error;
+      return data as Voucher[];
+    },
+  });
+
+  const linesQ = useQuery({
+    queryKey: ["bk-voucher-lines"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("bookkeeping_voucher_lines")
+        .select("id, voucher_id, account_number, debit, credit");
+      if (error) throw error;
+      return data as VoucherLine[];
+    },
+  });
+
+  const templatesQ = useQuery({
+    queryKey: ["bk-templates"],
+    queryFn: async () => {
+      const [{ data: t, error: e1 }, { data: tl, error: e2 }] = await Promise.all([
+        supabase.from("bookkeeping_templates").select("id, name, description").order("name"),
+        supabase
+          .from("bookkeeping_template_lines")
+          .select("id, template_id, account_number, is_debit, sort_order")
+          .order("sort_order"),
+      ]);
+      if (e1) throw e1;
+      if (e2) throw e2;
+      return { templates: (t ?? []) as Template[], templateLines: (tl ?? []) as TemplateLine[] };
+    },
+  });
+
+  const accounts = accountsQ.data ?? [];
+  const accountName = (nr: string) => accounts.find((a) => a.account_number === nr)?.name ?? "";
+  const vouchers = vouchersQ.data ?? [];
+  const allLines = linesQ.data ?? [];
+
+  const linesByVoucher = useMemo(() => {
+    const m = new Map<string, VoucherLine[]>();
+    for (const l of allLines) {
+      if (!m.has(l.voucher_id)) m.set(l.voucher_id, []);
+      m.get(l.voucher_id)!.push(l);
+    }
+    return m;
+  }, [allLines]);
+
+  const filteredVouchers = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return vouchers;
+    return vouchers.filter(
+      (v) =>
+        v.description.toLowerCase().includes(q) ||
+        String(v.voucher_number).includes(q) ||
+        v.voucher_date.includes(q),
+    );
+  }, [vouchers, search]);
+
+  const balances = useMemo(() => {
+    const m = new Map<string, { debit: number; credit: number }>();
+    for (const l of allLines) {
+      const cur = m.get(l.account_number) ?? { debit: 0, credit: 0 };
+      cur.debit += Number(l.debit || 0);
+      cur.credit += Number(l.credit || 0);
+      m.set(l.account_number, cur);
+    }
+    return Array.from(m.entries())
+      .map(([account_number, v]) => ({
+        account_number,
+        name: accountName(account_number),
+        type: accounts.find((a) => a.account_number === account_number)?.account_type ?? "",
+        ...v,
+        saldo: v.debit - v.credit,
+      }))
+      .sort((a, b) => a.account_number.localeCompare(b.account_number));
+  }, [allLines, accounts]);
+
+  const totalDebit = balances.reduce((s, b) => s + b.debit, 0);
+  const totalCredit = balances.reduce((s, b) => s + b.credit, 0);
+  const inBalance = Math.abs(totalDebit - totalCredit) < 0.005;
+
+  const monthOptions = useMemo(() => {
+    const keys = new Set(vouchers.map((v) => v.voucher_date.slice(0, 7)));
+    keys.add(new Date().toISOString().slice(0, 7));
+    return Array.from(keys).sort().reverse();
+  }, [vouchers]);
+
+  const monthVouchers = useMemo(
+    () => vouchers.filter((v) => v.voucher_date.startsWith(monthKey)).sort((a, b) => a.voucher_number - b.voucher_number),
+    [vouchers, monthKey],
+  );
+
+  const monthLabel = (key: string) => {
+    const [y, m] = key.split("-");
+    return `${MONTHS_SV[Number(m) - 1]} ${y}`;
+  };
+
+  function applyTemplate(id: string) {
+    setTemplateId(id);
+    const tl = (templatesQ.data?.templateLines ?? []).filter((l) => l.template_id === id);
+    if (!tl.length) return;
+    setLines(
+      tl
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map((l) => ({ account_number: l.account_number, debit: l.is_debit ? "" : "", credit: "" })),
+    );
+    const t = templatesQ.data?.templates.find((x) => x.id === id);
+    if (t && !description) setDescription(t.name);
+  }
+
+  const draftDebit = lines.reduce((s, l) => s + (parseFloat(l.debit.replace(",", ".")) || 0), 0);
+  const draftCredit = lines.reduce((s, l) => s + (parseFloat(l.credit.replace(",", ".")) || 0), 0);
+  const draftBalanced = Math.abs(draftDebit - draftCredit) < 0.005 && draftDebit > 0;
+
+  async function saveVoucher() {
+    if (!description.trim()) return toast.error("Ange beskrivning");
+    const rows = lines
+      .map((l) => ({
+        account_number: l.account_number,
+        debit: parseFloat(l.debit.replace(",", ".")) || 0,
+        credit: parseFloat(l.credit.replace(",", ".")) || 0,
+      }))
+      .filter((l) => l.account_number);
+    if (rows.length < 2) return toast.error("Minst två konteringsrader krävs");
+    if (!draftBalanced) return toast.error("Debet och kredit måste vara lika");
+
+    setSaving(true);
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      const userId = userData.user?.id;
+      if (!userId) throw new Error("Ingen inloggad användare");
+
+      const nextNumber = (vouchers[0]?.voucher_number ?? 0) + 1;
+      let attachmentPath: string | null = null;
+      if (file) {
+        const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+        attachmentPath = `voucher-${nextNumber}-${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from("bookkeeping-attachments")
+          .upload(attachmentPath, file, { upsert: false });
+        if (upErr) throw upErr;
+      }
+
+      const { data: voucher, error: vErr } = await supabase
+        .from("bookkeeping_vouchers")
+        .insert({
+          voucher_number: nextNumber,
+          voucher_date: date,
+          description: description.trim(),
+          attachment_path: attachmentPath,
+          created_by: userId,
+        })
+        .select("id")
+        .single();
+      if (vErr) throw vErr;
+
+      const { error: lErr } = await supabase
+        .from("bookkeeping_voucher_lines")
+        .insert(rows.map((r) => ({ ...r, voucher_id: voucher.id })));
+      if (lErr) throw lErr;
+
+      toast.success(`Verifikat V${nextNumber} sparat`);
+      setDescription("");
+      setTemplateId("");
+      setFile(null);
+      setLines([
+        { account_number: "", debit: "", credit: "" },
+        { account_number: "", debit: "", credit: "" },
+      ]);
+      qc.invalidateQueries({ queryKey: ["bk-vouchers"] });
+      qc.invalidateQueries({ queryKey: ["bk-voucher-lines"] });
+    } catch (e) {
+      toast.error((e as Error).message || "Kunde inte spara verifikatet");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function openAttachment(path: string) {
+    const { data, error } = await supabase.storage
+      .from("bookkeeping-attachments")
+      .createSignedUrl(path, 120);
+    if (error || !data?.signedUrl) return toast.error("Kunde inte öppna underlaget");
+    window.open(data.signedUrl, "_blank");
+  }
+
+  function journalData() {
+    return {
+      label: monthLabel(monthKey),
+      periodStart: `${monthKey}-01`,
+      periodEnd: new Date(Number(monthKey.slice(0, 4)), Number(monthKey.slice(5, 7)), 0)
+        .toISOString()
+        .slice(0, 10),
+      vouchers: monthVouchers.map((v) => ({
+        voucher_number: v.voucher_number,
+        voucher_date: v.voucher_date,
+        description: v.description,
+        lines: (linesByVoucher.get(v.id) ?? []).map((l) => ({
+          account_number: l.account_number,
+          account_name: accountName(l.account_number),
+          debit: Number(l.debit || 0),
+          credit: Number(l.credit || 0),
+        })),
+      })),
+    };
+  }
+
+  async function exportPdf() {
+    setExporting(true);
+    try {
+      const [{ pdf }, { MonthlyJournalPDF }] = await Promise.all([
+        import("@react-pdf/renderer"),
+        import("./MonthlyJournalPDF"),
+      ]);
+      const blob = await pdf(<MonthlyJournalPDF journal={journalData()} />).toBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `verifikationsjournal-${monthKey}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success("PDF exporterad");
+    } catch (e) {
+      toast.error((e as Error).message || "Kunde inte skapa PDF");
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  function exportCsv() {
+    const j = journalData();
+    const rows: string[][] = [
+      [`Verifikationsjournal ${j.label}`],
+      [`Period ${j.periodStart} – ${j.periodEnd}`],
+      [],
+      ["Verifikat", "Datum", "Beskrivning", "Konto", "Benämning", "Debet", "Kredit"],
+    ];
+    for (const v of j.vouchers) {
+      for (const l of v.lines) {
+        rows.push([
+          `V${v.voucher_number}`,
+          v.voucher_date,
+          v.description,
+          l.account_number,
+          l.account_name,
+          l.debit.toFixed(2),
+          l.credit.toFixed(2),
+        ]);
+      }
+    }
+    const csv = rows.map((r) => r.join(";")).join("\n");
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `verifikationsjournal-${monthKey}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("CSV exporterad");
+  }
+
+  const loading = accountsQ.isLoading || vouchersQ.isLoading || linesQ.isLoading;
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Verifikat</CardDescription>
+            <CardTitle className="text-2xl">{vouchers.length}</CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Summa debet</CardDescription>
+            <CardTitle className="text-2xl">{money(totalDebit)} kr</CardTitle>
+          </CardHeader>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Balans</CardDescription>
+            <CardTitle className="text-2xl">
+              {inBalance ? (
+                <span className="text-green-600">Balanserar</span>
+              ) : (
+                <span className="text-destructive">Diff {money(totalDebit - totalCredit)} kr</span>
+              )}
+            </CardTitle>
+          </CardHeader>
+        </Card>
+      </div>
+
+      <Tabs defaultValue="vouchers" className="space-y-4">
+        <TabsList className="flex-wrap h-auto">
+          <TabsTrigger value="vouchers" className="gap-1.5"><Receipt className="h-4 w-4" />Verifikat</TabsTrigger>
+          <TabsTrigger value="new" className="gap-1.5"><Plus className="h-4 w-4" />Nytt verifikat</TabsTrigger>
+          <TabsTrigger value="balance" className="gap-1.5"><Scale className="h-4 w-4" />Balanskontroll</TabsTrigger>
+          <TabsTrigger value="ledger" className="gap-1.5"><BookOpen className="h-4 w-4" />Huvudbok</TabsTrigger>
+          <TabsTrigger value="journal" className="gap-1.5"><FileDown className="h-4 w-4" />Journal</TabsTrigger>
+        </TabsList>
+
+        {/* Verifikat */}
+        <TabsContent value="vouchers">
+          <Card>
+            <CardHeader>
+              <CardTitle>Verifikat</CardTitle>
+              <CardDescription>Klicka på ett verifikat för att se konteringen.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="relative max-w-sm">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  className="pl-9"
+                  placeholder="Sök nummer, datum eller text…"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+              {loading ? (
+                <div className="py-8 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+              ) : !filteredVouchers.length ? (
+                <p className="py-6 text-center text-muted-foreground">Inga verifikat hittades</p>
+              ) : (
+                <div className="space-y-2">
+                  {filteredVouchers.map((v) => {
+                    const vl = linesByVoucher.get(v.id) ?? [];
+                    const d = vl.reduce((s, l) => s + Number(l.debit || 0), 0);
+                    const isOpen = openVoucher === v.id;
+                    return (
+                      <div key={v.id} className="rounded-lg border border-border">
+                        <button
+                          type="button"
+                          onClick={() => setOpenVoucher(isOpen ? null : v.id)}
+                          className="w-full text-left px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 hover:bg-muted/50"
+                        >
+                          <span className="font-mono text-sm font-semibold">V{v.voucher_number}</span>
+                          <span className="text-sm text-muted-foreground">{v.voucher_date}</span>
+                          <span className="text-sm font-medium break-words">{v.description}</span>
+                          <span className="ml-auto text-sm font-semibold">{money(d)} kr</span>
+                          {v.attachment_path && <Paperclip className="h-4 w-4 text-muted-foreground" />}
+                        </button>
+                        {isOpen && (
+                          <div className="border-t border-border px-3 py-3 space-y-2">
+                            <div className="overflow-x-auto">
+                              <table className="w-full text-sm">
+                                <thead className="text-muted-foreground">
+                                  <tr>
+                                    <th className="text-left font-medium py-1">Konto</th>
+                                    <th className="text-left font-medium py-1">Benämning</th>
+                                    <th className="text-right font-medium py-1">Debet</th>
+                                    <th className="text-right font-medium py-1">Kredit</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {vl.map((l) => (
+                                    <tr key={l.id} className="border-t border-border/60">
+                                      <td className="py-1 font-mono">{l.account_number}</td>
+                                      <td className="py-1">{accountName(l.account_number)}</td>
+                                      <td className="py-1 text-right">{Number(l.debit) ? money(Number(l.debit)) : "–"}</td>
+                                      <td className="py-1 text-right">{Number(l.credit) ? money(Number(l.credit)) : "–"}</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                            {v.attachment_path && (
+                              <Button variant="outline" size="sm" onClick={() => openAttachment(v.attachment_path!)}>
+                                <Paperclip className="h-4 w-4 mr-1.5" />Visa underlag
+                              </Button>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Nytt verifikat */}
+        <TabsContent value="new">
+          <Card>
+            <CardHeader>
+              <CardTitle>Registrera verifikat</CardTitle>
+              <CardDescription>
+                Nästa nummer blir V{(vouchers[0]?.voucher_number ?? 0) + 1}. Debet och kredit måste vara lika.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="bk-date">Datum</Label>
+                  <Input id="bk-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+                </div>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="bk-desc">Beskrivning</Label>
+                  <Input
+                    id="bk-desc"
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                    placeholder="T.ex. Lovable månadsavgift"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Konteringsmall (valfritt)</Label>
+                <Select value={templateId} onValueChange={applyTemplate}>
+                  <SelectTrigger><SelectValue placeholder="Välj mall…" /></SelectTrigger>
+                  <SelectContent>
+                    {(templatesQ.data?.templates ?? []).map((t) => (
+                      <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Konteringsrader</Label>
+                {lines.map((l, i) => (
+                  <div key={i} className="grid gap-2 sm:grid-cols-[1fr_120px_120px_40px]">
+                    <Select
+                      value={l.account_number}
+                      onValueChange={(val) =>
+                        setLines((p) => p.map((x, j) => (j === i ? { ...x, account_number: val } : x)))
+                      }
+                    >
+                      <SelectTrigger><SelectValue placeholder="Konto" /></SelectTrigger>
+                      <SelectContent>
+                        {accounts.map((a) => (
+                          <SelectItem key={a.id} value={a.account_number}>
+                            {a.account_number} – {a.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Input
+                      inputMode="decimal"
+                      placeholder="Debet"
+                      value={l.debit}
+                      onChange={(e) => setLines((p) => p.map((x, j) => (j === i ? { ...x, debit: e.target.value } : x)))}
+                    />
+                    <Input
+                      inputMode="decimal"
+                      placeholder="Kredit"
+                      value={l.credit}
+                      onChange={(e) => setLines((p) => p.map((x, j) => (j === i ? { ...x, credit: e.target.value } : x)))}
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Ta bort rad"
+                      onClick={() => setLines((p) => p.filter((_, j) => j !== i))}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ))}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setLines((p) => [...p, { account_number: "", debit: "", credit: "" }])}
+                >
+                  <Plus className="h-4 w-4 mr-1.5" />Lägg till rad
+                </Button>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                <span>Debet: <strong>{money(draftDebit)}</strong> kr</span>
+                <span>Kredit: <strong>{money(draftCredit)}</strong> kr</span>
+                {draftDebit + draftCredit > 0 && (
+                  <Badge variant={draftBalanced ? "default" : "destructive"}>
+                    {draftBalanced ? "Balanserar" : "Balanserar inte"}
+                  </Badge>
+                )}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="bk-file">Underlag (kvitto/faktura, valfritt)</Label>
+                <Input
+                  id="bk-file"
+                  type="file"
+                  accept="image/*,application/pdf"
+                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+                />
+              </div>
+
+              <Button onClick={saveVoucher} disabled={saving}>
+                {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+                Spara verifikat
+              </Button>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Balanskontroll */}
+        <TabsContent value="balance">
+          <Card>
+            <CardHeader>
+              <CardTitle>Balanskontroll</CardTitle>
+              <CardDescription>Saldo per konto samt kontroll att debet = kredit.</CardDescription>
+            </CardHeader>
+            <CardContent className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-muted-foreground">
+                  <tr>
+                    <th className="text-left font-medium py-1.5">Konto</th>
+                    <th className="text-left font-medium py-1.5">Benämning</th>
+                    <th className="text-left font-medium py-1.5">Typ</th>
+                    <th className="text-right font-medium py-1.5">Debet</th>
+                    <th className="text-right font-medium py-1.5">Kredit</th>
+                    <th className="text-right font-medium py-1.5">Saldo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {balances.map((b) => (
+                    <tr key={b.account_number} className="border-t border-border/60">
+                      <td className="py-1.5 font-mono">{b.account_number}</td>
+                      <td className="py-1.5">{b.name}</td>
+                      <td className="py-1.5 text-muted-foreground">{TYPE_LABEL[b.type] ?? b.type}</td>
+                      <td className="py-1.5 text-right">{money(b.debit)}</td>
+                      <td className="py-1.5 text-right">{money(b.credit)}</td>
+                      <td className="py-1.5 text-right font-medium">{money(b.saldo)}</td>
+                    </tr>
+                  ))}
+                  <tr className="border-t-2 border-foreground font-semibold">
+                    <td className="py-2" colSpan={3}>Totalt</td>
+                    <td className="py-2 text-right">{money(totalDebit)}</td>
+                    <td className="py-2 text-right">{money(totalCredit)}</td>
+                    <td className="py-2 text-right">{money(totalDebit - totalCredit)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Huvudbok */}
+        <TabsContent value="ledger">
+          <Card>
+            <CardHeader>
+              <CardTitle>Huvudbok</CardTitle>
+              <CardDescription>Alla konteringar grupperade per konto.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              {balances.map((b) => {
+                const rows = allLines
+                  .filter((l) => l.account_number === b.account_number)
+                  .map((l) => {
+                    const v = vouchers.find((x) => x.id === l.voucher_id);
+                    return { ...l, v };
+                  })
+                  .sort((a, b2) => (a.v?.voucher_number ?? 0) - (b2.v?.voucher_number ?? 0));
+                return (
+                  <div key={b.account_number}>
+                    <h3 className="text-sm font-semibold mb-1">
+                      {b.account_number} – {b.name}{" "}
+                      <span className="text-muted-foreground font-normal">saldo {money(b.saldo)} kr</span>
+                    </h3>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm">
+                        <tbody>
+                          {rows.map((r) => (
+                            <tr key={r.id} className="border-t border-border/60">
+                              <td className="py-1 font-mono w-16">V{r.v?.voucher_number ?? "?"}</td>
+                              <td className="py-1 w-24 text-muted-foreground">{r.v?.voucher_date}</td>
+                              <td className="py-1">{r.v?.description}</td>
+                              <td className="py-1 text-right w-24">{Number(r.debit) ? money(Number(r.debit)) : "–"}</td>
+                              <td className="py-1 text-right w-24">{Number(r.credit) ? money(Number(r.credit)) : "–"}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Journal */}
+        <TabsContent value="journal">
+          <Card>
+            <CardHeader>
+              <CardTitle>Verifikationsjournal per månad</CardTitle>
+              <CardDescription>Exportera månadens verifikat till PDF eller CSV.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="space-y-1.5">
+                  <Label>Månad</Label>
+                  <Select value={monthKey} onValueChange={setMonthKey}>
+                    <SelectTrigger className="min-w-[180px]"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {monthOptions.map((k) => (
+                        <SelectItem key={k} value={k}>{monthLabel(k)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button variant="outline" onClick={exportCsv}>
+                  <FileSpreadsheet className="h-4 w-4 mr-1.5" />CSV
+                </Button>
+                <Button variant="outline" onClick={exportPdf} disabled={exporting}>
+                  {exporting ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <FileDown className="h-4 w-4 mr-1.5" />}
+                  PDF
+                </Button>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                {monthVouchers.length} verifikat i {monthLabel(monthKey)}.
+              </p>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
