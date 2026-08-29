@@ -933,6 +933,38 @@ export function BookkeepingManager() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={!!attachment} onOpenChange={(o) => !o && setAttachment(null)}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle className="flex flex-wrap items-center gap-3 text-base">
+              Underlag
+              {attachment && (
+                <a
+                  href={attachment.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1 text-sm font-normal text-primary underline"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />Öppna i ny flik
+                </a>
+              )}
+            </DialogTitle>
+          </DialogHeader>
+          {attachment && (
+            attachment.isPdf ? (
+              <iframe src={attachment.url} title="Underlag" className="w-full h-[70vh] rounded-md border border-border" />
+            ) : (
+              <img
+                src={attachment.url}
+                alt="Underlag"
+                className="w-full max-h-[70vh] object-contain rounded-md border border-border bg-muted"
+              />
+            )
+          )}
+        </DialogContent>
+      </Dialog>
+
     </div>
   );
 }
