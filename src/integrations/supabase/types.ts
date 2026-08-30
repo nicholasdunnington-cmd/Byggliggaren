@@ -997,6 +997,127 @@ export type Database = {
         }
         Relationships: []
       }
+      revenue_journal_invoices: {
+        Row: {
+          created_at: string
+          gross_amount: number
+          id: string
+          journal_id: string
+          net_amount: number
+          paid_at: string | null
+          receipt_id: string
+          receipt_number: string | null
+          stripe_invoice_id: string | null
+          stripe_reference: string | null
+          vat_amount: number
+        }
+        Insert: {
+          created_at?: string
+          gross_amount?: number
+          id?: string
+          journal_id: string
+          net_amount?: number
+          paid_at?: string | null
+          receipt_id: string
+          receipt_number?: string | null
+          stripe_invoice_id?: string | null
+          stripe_reference?: string | null
+          vat_amount?: number
+        }
+        Update: {
+          created_at?: string
+          gross_amount?: number
+          id?: string
+          journal_id?: string
+          net_amount?: number
+          paid_at?: string | null
+          receipt_id?: string
+          receipt_number?: string | null
+          stripe_invoice_id?: string | null
+          stripe_reference?: string | null
+          vat_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "revenue_journal_invoices_journal_id_fkey"
+            columns: ["journal_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_journals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      revenue_journals: {
+        Row: {
+          accounts: Json | null
+          created_at: string
+          currency: string
+          gross_amount: number
+          id: string
+          invoice_count: number
+          net_amount: number
+          period_month: string
+          posted_at: string | null
+          posted_by: string | null
+          status: string
+          stripe_evidence: Json | null
+          stripe_fees: number
+          stripe_net: number
+          updated_at: string
+          vat_amount: number
+          voucher_id: string | null
+          voucher_number: number | null
+        }
+        Insert: {
+          accounts?: Json | null
+          created_at?: string
+          currency?: string
+          gross_amount?: number
+          id?: string
+          invoice_count?: number
+          net_amount?: number
+          period_month: string
+          posted_at?: string | null
+          posted_by?: string | null
+          status?: string
+          stripe_evidence?: Json | null
+          stripe_fees?: number
+          stripe_net?: number
+          updated_at?: string
+          vat_amount?: number
+          voucher_id?: string | null
+          voucher_number?: number | null
+        }
+        Update: {
+          accounts?: Json | null
+          created_at?: string
+          currency?: string
+          gross_amount?: number
+          id?: string
+          invoice_count?: number
+          net_amount?: number
+          period_month?: string
+          posted_at?: string | null
+          posted_by?: string | null
+          status?: string
+          stripe_evidence?: Json | null
+          stripe_fees?: number
+          stripe_net?: number
+          updated_at?: string
+          vat_amount?: number
+          voucher_id?: string | null
+          voucher_number?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "revenue_journals_voucher_id_fkey"
+            columns: ["voucher_id"]
+            isOneToOne: false
+            referencedRelation: "bookkeeping_vouchers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       skv_shares: {
         Row: {
           created_at: string
