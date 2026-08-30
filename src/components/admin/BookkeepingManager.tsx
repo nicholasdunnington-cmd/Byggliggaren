@@ -497,7 +497,7 @@ export function BookkeepingManager() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Verifikat</CardDescription>
@@ -522,6 +522,23 @@ export function BookkeepingManager() {
             </CardTitle>
           </CardHeader>
         </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Konto avstämt</CardDescription>
+            <CardTitle className="text-2xl">
+              {accountsReconciled ? (
+                <span className="text-green-600">Avstämt</span>
+              ) : (
+                <span className="text-destructive">Ej avstämt</span>
+              )}
+            </CardTitle>
+            <CardDescription className="text-xs">
+              {reconQ.data?.reconciled_at
+                ? `Senast markerat ${new Date(reconQ.data.reconciled_at).toLocaleDateString("sv-SE")}`
+                : "Fyll i banksaldon under Bankavstämning"}
+            </CardDescription>
+          </CardHeader>
+        </Card>
       </div>
 
       <Tabs defaultValue="vouchers" className="space-y-4">
@@ -529,7 +546,9 @@ export function BookkeepingManager() {
           <TabsTrigger value="vouchers" className="gap-1.5"><Receipt className="h-4 w-4" />Verifikat</TabsTrigger>
           <TabsTrigger value="new" className="gap-1.5"><Plus className="h-4 w-4" />Nytt verifikat</TabsTrigger>
           <TabsTrigger value="report" className="gap-1.5"><PieChart className="h-4 w-4" />Resultat &amp; balans</TabsTrigger>
+          <TabsTrigger value="bank" className="gap-1.5"><Landmark className="h-4 w-4" />Bankavstämning</TabsTrigger>
           <TabsTrigger value="balance" className="gap-1.5"><Scale className="h-4 w-4" />Balanskontroll</TabsTrigger>
+
 
           <TabsTrigger value="ledger" className="gap-1.5"><BookOpen className="h-4 w-4" />Huvudbok</TabsTrigger>
           <TabsTrigger value="journal" className="gap-1.5"><FileDown className="h-4 w-4" />Journal</TabsTrigger>
