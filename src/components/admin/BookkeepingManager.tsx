@@ -1146,3 +1146,18 @@ export function BookkeepingManager() {
     </div>
   );
 }
+
+function Row({ label, value, strong, tone }: {
+  label: string;
+  value: string;
+  strong?: boolean;
+  tone?: "ok" | "warn";
+}) {
+  const toneClass = tone === "ok" ? "text-green-600" : tone === "warn" ? "text-destructive" : "";
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <span className="text-muted-foreground">{label}</span>
+      <span className={`tabular-nums ${strong ? "font-semibold" : ""} ${toneClass}`}>{value}</span>
+    </div>
+  );
+}
