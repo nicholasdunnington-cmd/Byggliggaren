@@ -51,7 +51,7 @@ export function monthLabelSv(month: string) {
   return `${MONTHS_SV[Number(m) - 1]} ${y}`;
 }
 
-function splitVat(gross: number) {
+export function splitVat(gross: number) {
   const net = Math.round(gross / 1.25);
   return { net, vat: gross - net };
 }
