@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
-  BookOpen, ExternalLink, FileDown, FileSpreadsheet, Landmark, Loader2, Paperclip, PieChart, Plus,
+  BookOpen, Coins, ExternalLink, FileDown, FileSpreadsheet, Landmark, Loader2, Paperclip, PieChart, Plus,
   Receipt, RefreshCw, Scale, Search, Trash2,
 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
@@ -23,6 +23,7 @@ import {
   getBankReconciliation, getStripeBalanceSummary, saveBankReconciliation,
 } from "@/lib/bookkeeping-reconcile.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
+import { RevenueJournals } from "@/components/admin/RevenueJournals";
 
 
 
@@ -555,6 +556,10 @@ export function BookkeepingManager() {
           <TabsTrigger value="ledger" className="gap-1.5"><BookOpen className="h-4 w-4" />Huvudbok</TabsTrigger>
           <TabsTrigger value="journal" className="gap-1.5"><FileDown className="h-4 w-4" />Journal</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="revenue">
+          <RevenueJournals />
+        </TabsContent>
 
         {/* Verifikat */}
         <TabsContent value="vouchers">
