@@ -15,9 +15,16 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
-  BookOpen, ExternalLink, FileDown, FileSpreadsheet, Loader2, Paperclip, PieChart, Plus, Receipt,
-  Scale, Search, Trash2,
+  BookOpen, ExternalLink, FileDown, FileSpreadsheet, Landmark, Loader2, Paperclip, PieChart, Plus,
+  Receipt, RefreshCw, Scale, Search, Trash2,
 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  getBankReconciliation, getStripeBalanceSummary, saveBankReconciliation,
+} from "@/lib/bookkeeping-reconcile.functions";
+import { getStripeEnvironment } from "@/lib/stripe";
+
+
 
 
 type Account = {
@@ -246,6 +253,59 @@ export function BookkeepingManager() {
     };
   }, [allLines, vouchers, accounts, reportYear]);
 
+  // ---- Bankavstämning ----
+  const fetchStripeBalance = useServerFn(getStripeBalanceSummary);
+  const fetchReconciliation = useServerFn(getBankReconciliation);
+  const persistReconciliation = useServerFn(saveBankReconciliation);
+  const [lunarInput, setLunarInput] = useState("");
+  const [savingRecon, setSavingRecon] = useState(false);
+
+  const reconQ = useQuery({
+    queryKey: ["bookkeeping", "reconciliation"],
+    queryFn: async () => {
+      const res = await fetchReconciliation({});
+      setLunarInput(res.lunar_balance === null ? "" : String(res.lunar_balance));
+      return res;
+    },
+  });
+
+  const stripeQ = useQuery({
+    queryKey: ["bookkeeping", "stripe-balance", reportYear],
+    queryFn: () => fetchStripeBalance({ data: { environment: getStripeEnvironment(), year: reportYear } }),
+    staleTime: 60_000,
+  });
+
+  const bookedLunar = balances.find((b) => b.account_number === "1931")?.saldo ?? 0;
+  const bookedStripe = balances.find((b) => b.account_number === "1941")?.saldo ?? 0;
+  const bookedStripeFees = balances.find((b) => b.account_number === "6571")?.saldo ?? 0;
+  const stripeData = stripeQ.data && stripeQ.data.ok ? stripeQ.data : null;
+  const stripeActual = stripeData ? stripeData.available + stripeData.pending : null;
+  const lunarActual = reconQ.data?.lunar_balance ?? null;
+  const lunarDiff = lunarActual === null ? null : lunarActual - bookedLunar;
+  const stripeDiff = stripeActual === null ? null : stripeActual - bookedStripe;
+  const accountsReconciled =
+    lunarDiff !== null && stripeDiff !== null &&
+    Math.abs(lunarDiff) < 0.5 && Math.abs(stripeDiff) < 0.5;
+
+  async function saveLunar(markReconciled: boolean) {
+    setSavingRecon(true);
+    try {
+      const raw = lunarInput.replace(/\s/g, "").replace(",", ".");
+      const num = raw === "" ? null : Number(raw);
+      if (raw !== "" && Number.isNaN(num)) {
+        toast.error("Ange ett giltigt saldo");
+        return;
+      }
+      await persistReconciliation({ data: { lunar_balance: num, markReconciled } });
+      await reconQ.refetch();
+      toast.success(markReconciled ? "Konto markerat som avstämt" : "Saldo sparat");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Kunde inte spara");
+    } finally {
+      setSavingRecon(false);
+    }
+  }
+
 
   const monthVouchers = useMemo(
     () => vouchers.filter((v) => v.voucher_date.startsWith(monthKey)).sort((a, b) => a.voucher_number - b.voucher_number),
@@ -437,7 +497,7 @@ export function BookkeepingManager() {
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Verifikat</CardDescription>
@@ -462,6 +522,23 @@ export function BookkeepingManager() {
             </CardTitle>
           </CardHeader>
         </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardDescription>Konto avstämt</CardDescription>
+            <CardTitle className="text-2xl">
+              {accountsReconciled ? (
+                <span className="text-green-600">Avstämt</span>
+              ) : (
+                <span className="text-destructive">Ej avstämt</span>
+              )}
+            </CardTitle>
+            <CardDescription className="text-xs">
+              {reconQ.data?.reconciled_at
+                ? `Senast markerat ${new Date(reconQ.data.reconciled_at).toLocaleDateString("sv-SE")}`
+                : "Fyll i banksaldon under Bankavstämning"}
+            </CardDescription>
+          </CardHeader>
+        </Card>
       </div>
 
       <Tabs defaultValue="vouchers" className="space-y-4">
@@ -469,7 +546,9 @@ export function BookkeepingManager() {
           <TabsTrigger value="vouchers" className="gap-1.5"><Receipt className="h-4 w-4" />Verifikat</TabsTrigger>
           <TabsTrigger value="new" className="gap-1.5"><Plus className="h-4 w-4" />Nytt verifikat</TabsTrigger>
           <TabsTrigger value="report" className="gap-1.5"><PieChart className="h-4 w-4" />Resultat &amp; balans</TabsTrigger>
+          <TabsTrigger value="bank" className="gap-1.5"><Landmark className="h-4 w-4" />Bankavstämning</TabsTrigger>
           <TabsTrigger value="balance" className="gap-1.5"><Scale className="h-4 w-4" />Balanskontroll</TabsTrigger>
+
 
           <TabsTrigger value="ledger" className="gap-1.5"><BookOpen className="h-4 w-4" />Huvudbok</TabsTrigger>
           <TabsTrigger value="journal" className="gap-1.5"><FileDown className="h-4 w-4" />Journal</TabsTrigger>
@@ -684,7 +763,106 @@ export function BookkeepingManager() {
           </Card>
         </TabsContent>
 
+        {/* Bankavstämning */}
+        <TabsContent value="bank">
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center justify-between gap-2 text-base">
+                  Stripe-konto
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => stripeQ.refetch()}
+                    disabled={stripeQ.isFetching}
+                  >
+                    {stripeQ.isFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                  </Button>
+                </CardTitle>
+                <CardDescription>Hämtas direkt från Stripe (kostnadsfritt). Avgifter för {reportYear}.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2 text-sm">
+                {stripeQ.isLoading && <p className="text-muted-foreground">Hämtar saldo…</p>}
+                {stripeQ.data && !stripeQ.data.ok && (
+                  <p className="text-destructive">{stripeQ.data.error}</p>
+                )}
+                {stripeData && (
+                  <>
+                    <Row label="Tillgängligt saldo" value={`${money(stripeData.available)} ${stripeData.currency}`} />
+                    <Row label="På väg in (pending)" value={`${money(stripeData.pending)} ${stripeData.currency}`} />
+                    <Row label="Totalt på Stripe" value={`${money(stripeData.available + stripeData.pending)} ${stripeData.currency}`} strong />
+                    <div className="pt-2 border-t border-border/60" />
+                    <Row label={`Stripeavgifter ${reportYear}`} value={`${money(stripeData.fees)} kr`} />
+                    <Row label="Bokfört på 6571 Banktjänster Stripe" value={`${money(bookedStripeFees)} kr`} />
+                    <Row
+                      label="Diff avgifter"
+                      value={`${money(stripeData.fees - bookedStripeFees)} kr`}
+                      tone={Math.abs(stripeData.fees - bookedStripeFees) < 0.5 ? "ok" : "warn"}
+                    />
+                    <div className="pt-2 border-t border-border/60" />
+                    <Row label="Bokfört på 1941 Bankkonto Stripe" value={`${money(bookedStripe)} kr`} />
+                    <Row
+                      label="Diff mot bokföring"
+                      value={stripeDiff === null ? "–" : `${money(stripeDiff)} kr`}
+                      tone={stripeDiff !== null && Math.abs(stripeDiff) < 0.5 ? "ok" : "warn"}
+                      strong
+                    />
+                    <p className="text-xs text-muted-foreground pt-1">
+                      {stripeData.transactions} transaktioner {reportYear} · brutto {money(stripeData.gross)} kr · netto {money(stripeData.net)} kr
+                    </p>
+                  </>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base">Lunar-konto</CardTitle>
+                <CardDescription>Fyll i saldot du ser i Lunar-appen för att stämma av mot bokföringen.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                <div className="space-y-1.5">
+                  <Label htmlFor="lunar-balance">Saldo på Lunar-konto (kr)</Label>
+                  <Input
+                    id="lunar-balance"
+                    inputMode="decimal"
+                    placeholder="0,00"
+                    value={lunarInput}
+                    onChange={(e) => setLunarInput(e.target.value)}
+                  />
+                  {reconQ.data?.lunar_updated_at && (
+                    <p className="text-xs text-muted-foreground">
+                      Senast uppdaterat {new Date(reconQ.data.lunar_updated_at).toLocaleString("sv-SE")}
+                    </p>
+                  )}
+                </div>
+                <Row label="Bokfört på 1931 Bankkonto Lunar" value={`${money(bookedLunar)} kr`} />
+                <Row
+                  label="Diff mot bokföring"
+                  value={lunarDiff === null ? "–" : `${money(lunarDiff)} kr`}
+                  tone={lunarDiff !== null && Math.abs(lunarDiff) < 0.5 ? "ok" : "warn"}
+                  strong
+                />
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button onClick={() => saveLunar(false)} disabled={savingRecon}>
+                    {savingRecon && <Loader2 className="h-4 w-4 animate-spin mr-1.5" />}Spara saldo
+                  </Button>
+                  <Button variant="outline" onClick={() => saveLunar(true)} disabled={savingRecon}>
+                    Markera konto avstämt
+                  </Button>
+                </div>
+                <div className="pt-2 border-t border-border/60">
+                  <Badge variant={accountsReconciled ? "default" : "destructive"}>
+                    {accountsReconciled ? "Konto avstämt" : "Konto ej avstämt"}
+                  </Badge>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
         {/* Balanskontroll */}
+
         <TabsContent value="balance">
           <Card>
             <CardHeader>
@@ -965,6 +1143,21 @@ export function BookkeepingManager() {
         </DialogContent>
       </Dialog>
 
+    </div>
+  );
+}
+
+function Row({ label, value, strong, tone }: {
+  label: string;
+  value: string;
+  strong?: boolean;
+  tone?: "ok" | "warn";
+}) {
+  const toneClass = tone === "ok" ? "text-green-600" : tone === "warn" ? "text-destructive" : "";
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <span className="text-muted-foreground">{label}</span>
+      <span className={`tabular-nums ${strong ? "font-semibold" : ""} ${toneClass}`}>{value}</span>
     </div>
   );
 }
