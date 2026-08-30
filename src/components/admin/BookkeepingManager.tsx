@@ -253,6 +253,59 @@ export function BookkeepingManager() {
     };
   }, [allLines, vouchers, accounts, reportYear]);
 
+  // ---- Bankavstämning ----
+  const fetchStripeBalance = useServerFn(getStripeBalanceSummary);
+  const fetchReconciliation = useServerFn(getBankReconciliation);
+  const persistReconciliation = useServerFn(saveBankReconciliation);
+  const [lunarInput, setLunarInput] = useState("");
+  const [savingRecon, setSavingRecon] = useState(false);
+
+  const reconQ = useQuery({
+    queryKey: ["bookkeeping", "reconciliation"],
+    queryFn: async () => {
+      const res = await fetchReconciliation({});
+      setLunarInput(res.lunar_balance === null ? "" : String(res.lunar_balance));
+      return res;
+    },
+  });
+
+  const stripeQ = useQuery({
+    queryKey: ["bookkeeping", "stripe-balance", reportYear],
+    queryFn: () => fetchStripeBalance({ data: { environment: getStripeEnvironment(), year: reportYear } }),
+    staleTime: 60_000,
+  });
+
+  const bookedLunar = balances.find((b) => b.account_number === "1931")?.saldo ?? 0;
+  const bookedStripe = balances.find((b) => b.account_number === "1941")?.saldo ?? 0;
+  const bookedStripeFees = balances.find((b) => b.account_number === "6571")?.saldo ?? 0;
+  const stripeData = stripeQ.data && stripeQ.data.ok ? stripeQ.data : null;
+  const stripeActual = stripeData ? stripeData.available + stripeData.pending : null;
+  const lunarActual = reconQ.data?.lunar_balance ?? null;
+  const lunarDiff = lunarActual === null ? null : lunarActual - bookedLunar;
+  const stripeDiff = stripeActual === null ? null : stripeActual - bookedStripe;
+  const accountsReconciled =
+    lunarDiff !== null && stripeDiff !== null &&
+    Math.abs(lunarDiff) < 0.5 && Math.abs(stripeDiff) < 0.5;
+
+  async function saveLunar(markReconciled: boolean) {
+    setSavingRecon(true);
+    try {
+      const raw = lunarInput.replace(/\s/g, "").replace(",", ".");
+      const num = raw === "" ? null : Number(raw);
+      if (raw !== "" && Number.isNaN(num)) {
+        toast.error("Ange ett giltigt saldo");
+        return;
+      }
+      await persistReconciliation({ data: { lunar_balance: num, markReconciled } });
+      await reconQ.refetch();
+      toast.success(markReconciled ? "Konto markerat som avstämt" : "Saldo sparat");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Kunde inte spara");
+    } finally {
+      setSavingRecon(false);
+    }
+  }
+
 
   const monthVouchers = useMemo(
     () => vouchers.filter((v) => v.voucher_date.startsWith(monthKey)).sort((a, b) => a.voucher_number - b.voucher_number),
