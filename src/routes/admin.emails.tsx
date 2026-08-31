@@ -242,6 +242,7 @@ type LogRow = {
   bounced?: boolean;
   bounce_reason?: string | null;
   failed?: boolean;
+  unsubscribed?: boolean;
 };
 
 function Flag({ on, yes, no, at }: { on: boolean; yes: string; no: string; at?: string | null }) {
