@@ -359,19 +359,34 @@ export function BookkeepingManager() {
     const costRows = rows.filter((l) => REVERSE_COST_ACCOUNTS.includes(l.account_number));
 
     if (on) {
-      const base = costRows.reduce((s, l) => s + num(l.debit), 0)
-        || num(rows.find((l) => l.account_number === "1931")?.credit ?? "");
+      const base = costRows.reduce((s, l) => s + num(l.debit) + num(l.credit), 0)
+        || rows.filter((l) => l.account_number === "1931")
+             .reduce((s, l) => s + num(l.debit) + num(l.credit), 0);
       if (!base) {
         toast.error("Fyll i belopp på 6540/5910 (debet) eller 1931 (kredit) först");
         onFail();
         return prev;
       }
       const vat = Math.round(base * 0.25 * 100) / 100;
-      const out = rows.filter((l) => !["2614", "2615"].includes(l.account_number));
+      const out = rows
+        .filter((l) => !["2614", "2615"].includes(l.account_number))
+        .map((l) => {
+          // Säkerställ rätt sida: kostnadskonto = debet, 1931 = kredit
+          if (REVERSE_COST_ACCOUNTS.includes(l.account_number)) {
+            const amt = num(l.debit) + num(l.credit);
+            return { ...l, debit: fmt(amt), credit: "" };
+          }
+          if (l.account_number === "1931") {
+            const amt = num(l.debit) + num(l.credit);
+            return { ...l, debit: "", credit: fmt(amt) };
+          }
+          return l;
+        });
       out.push({ account_number: "2614", debit: fmt(vat), credit: "" });
       out.push({ account_number: "2615", debit: "", credit: fmt(vat) });
       return out;
     }
+
 
     return rows.filter((l) => !["2614", "2615"].includes(l.account_number));
   }
