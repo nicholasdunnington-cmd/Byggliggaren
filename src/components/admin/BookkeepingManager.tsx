@@ -106,6 +106,8 @@ export function BookkeepingManager() {
   const [editDate, setEditDate] = useState(todayIso());
   const [editDescription, setEditDescription] = useState("");
   const [editLines, setEditLines] = useState<DraftLine[]>([]);
+  const [editReverseCharge, setEditReverseCharge] = useState(false);
+
   const [editFile, setEditFile] = useState<File | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
 
