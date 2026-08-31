@@ -711,22 +711,27 @@ export function BookkeepingManager() {
                                 </tbody>
                               </table>
                             </div>
-                            {v.attachment_path && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                disabled={attachmentLoading === v.attachment_path}
-                                onClick={() => openAttachment(v.attachment_path!)}
-                              >
-                                {attachmentLoading === v.attachment_path ? (
-                                  <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
-                                ) : (
-                                  <Paperclip className="h-4 w-4 mr-1.5" />
-                                )}
-                                Visa underlag
+                            <div className="flex flex-wrap gap-2">
+                              {v.attachment_path && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  disabled={attachmentLoading === v.attachment_path}
+                                  onClick={() => openAttachment(v.attachment_path!)}
+                                >
+                                  {attachmentLoading === v.attachment_path ? (
+                                    <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                                  ) : (
+                                    <Paperclip className="h-4 w-4 mr-1.5" />
+                                  )}
+                                  Visa underlag
+                                </Button>
+                              )}
+                              <Button variant="secondary" size="sm" onClick={() => startEdit(v)}>
+                                <Pencil className="h-4 w-4 mr-1.5" />
+                                Redigera
                               </Button>
-
-                            )}
+                            </div>
                           </div>
                         )}
                       </div>
