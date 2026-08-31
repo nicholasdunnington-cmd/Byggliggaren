@@ -439,6 +439,7 @@ export function BookkeepingManager() {
       setDescription("");
       setTemplateId("");
       setFile(null);
+      setReverseCharge(false);
       setLines([
         { account_number: "", debit: "", credit: "" },
         { account_number: "", debit: "", credit: "" },
@@ -882,7 +883,7 @@ export function BookkeepingManager() {
                 <Checkbox
                   id="bk-reverse"
                   checked={reverseCharge}
-                  onCheckedChange={(c) => toggleReverseCharge(c === true)}
+                  onCheckedChange={(c: boolean | "indeterminate") => toggleReverseCharge(c === true)}
                 />
                 <div className="space-y-0.5">
                   <Label htmlFor="bk-reverse" className="cursor-pointer">Omvänd skattskyldighet</Label>
