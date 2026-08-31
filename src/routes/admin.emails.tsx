@@ -322,6 +322,13 @@ function EmailLogTable({ title, rows }: { title: string; rows: Array<LogRow> }) 
                           <td className="py-2 pr-3 whitespace-nowrap">
                             <Flag on={!!r.clicked} yes="Ja" no="Nej" at={r.clicked_at} />
                           </td>
+                          <td className="py-2 pr-3 whitespace-nowrap">
+                            {r.unsubscribed ? (
+                              <span className="text-xs font-medium text-destructive">Ja</span>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">Nej</span>
+                            )}
+                          </td>
                           <td className="py-2 pr-3 text-xs text-destructive">{r.error_message}</td>
                         </tr>
                       ))}
