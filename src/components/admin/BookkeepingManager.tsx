@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
-  BookOpen, Coins, ExternalLink, FileDown, FileSpreadsheet, Landmark, Loader2, Paperclip, PieChart, Plus,
+  BookOpen, Coins, ExternalLink, FileDown, FileSpreadsheet, Landmark, Loader2, Paperclip, Pencil, PieChart, Plus,
   Receipt, RefreshCw, Scale, Search, Trash2,
 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
