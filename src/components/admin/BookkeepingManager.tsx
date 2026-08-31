@@ -352,54 +352,30 @@ export function BookkeepingManager() {
 
   const REVERSE_COST_ACCOUNTS = ["6540", "5910"];
 
-  /** Omvänd skattskyldighet: flyttar 20% av kostnadskonton (6540/5910, debet) till 2614 och 20% av 1931 (kredit) till 2615. */
+  /** Omvänd skattskyldighet: kostnadskonto (debet) och 1931 (kredit) lämnas oförändrade.
+   *  25% av kostnadsunderlaget läggs som debet på 2614 och kredit på 2615. */
   function applyReverseCharge(prev: DraftLine[], on: boolean, onFail: () => void): DraftLine[] {
     const rows = prev.map((l) => ({ ...l }));
     const costRows = rows.filter((l) => REVERSE_COST_ACCOUNTS.includes(l.account_number));
-    const base1931 = rows.find((l) => l.account_number === "1931");
 
     if (on) {
-      const grossCost = costRows.reduce((s, l) => s + num(l.debit), 0);
-      const gross1931 = num(base1931?.credit ?? "");
-      if (!grossCost && !gross1931) {
-        toast.error("Fyll i belopp på 6540/5910 (debet) och 1931 (kredit) först");
+      const base = costRows.reduce((s, l) => s + num(l.debit), 0)
+        || num(rows.find((l) => l.account_number === "1931")?.credit ?? "");
+      if (!base) {
+        toast.error("Fyll i belopp på 6540/5910 (debet) eller 1931 (kredit) först");
         onFail();
         return prev;
       }
+      const vat = Math.round(base * 0.25 * 100) / 100;
       const out = rows.filter((l) => !["2614", "2615"].includes(l.account_number));
-      if (grossCost) {
-        let vatTotal = 0;
-        costRows.forEach((l) => {
-          const gross = num(l.debit);
-          const vat = Math.round(gross * 0.2 * 100) / 100;
-          l.debit = fmt(gross - vat);
-          vatTotal += vat;
-        });
-        out.push({ account_number: "2614", debit: fmt(vatTotal), credit: "" });
-      }
-      if (base1931 && gross1931) {
-        const vat = Math.round(gross1931 * 0.2 * 100) / 100;
-        base1931.credit = fmt(gross1931 - vat);
-        out.push({ account_number: "2615", debit: "", credit: fmt(vat) });
-      }
+      out.push({ account_number: "2614", debit: fmt(vat), credit: "" });
+      out.push({ account_number: "2615", debit: "", credit: fmt(vat) });
       return out;
     }
 
-    // Återställ: lägg tillbaka momsen på ursprungskontona (proportionellt om flera kostnadskonton)
-    const vat2614 = num(rows.find((l) => l.account_number === "2614")?.debit ?? "");
-    const vat2615 = num(rows.find((l) => l.account_number === "2615")?.credit ?? "");
-    const netTotal = costRows.reduce((s, l) => s + num(l.debit), 0);
-    if (vat2614 && netTotal) {
-      let left = vat2614;
-      costRows.forEach((l, i) => {
-        const share = i === costRows.length - 1 ? left : Math.round((num(l.debit) / netTotal) * vat2614 * 100) / 100;
-        left = Math.round((left - share) * 100) / 100;
-        l.debit = fmt(num(l.debit) + share);
-      });
-    }
-    if (base1931 && vat2615) base1931.credit = fmt(num(base1931.credit) + vat2615);
     return rows.filter((l) => !["2614", "2615"].includes(l.account_number));
   }
+
 
   function toggleReverseCharge(on: boolean) {
     setReverseCharge(on);
