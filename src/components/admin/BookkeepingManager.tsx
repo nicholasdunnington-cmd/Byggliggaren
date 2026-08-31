@@ -839,7 +839,7 @@ export function BookkeepingManager() {
               <div className="space-y-2">
                 <Label>Konteringsrader</Label>
                 {lines.map((l, i) => (
-                  <div key={i} className="grid gap-2 sm:grid-cols-[1fr_120px_120px_40px]">
+                  <div key={i} className="grid gap-2 sm:grid-cols-[1fr_120px_120px_auto_40px] items-center">
                     <Select
                       value={l.account_number}
                       onValueChange={(val) =>
@@ -867,6 +867,16 @@ export function BookkeepingManager() {
                       value={l.credit}
                       onChange={(e) => setLines((p) => p.map((x, j) => (j === i ? { ...x, credit: e.target.value } : x)))}
                     />
+                    <label className="flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap">
+                      <Checkbox
+                        checked={!!l.credit && !l.debit}
+                        aria-label="Byt mellan debet och kredit"
+                        onCheckedChange={() =>
+                          setLines((p) => p.map((x, j) => (j === i ? { ...x, debit: x.credit, credit: x.debit } : x)))
+                        }
+                      />
+                      Kredit
+                    </label>
                     <Button
                       type="button"
                       variant="ghost"
@@ -877,6 +887,7 @@ export function BookkeepingManager() {
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
+
                 ))}
                 <Button
                   type="button"
@@ -1334,7 +1345,7 @@ export function BookkeepingManager() {
             <div className="space-y-2">
               <Label>Konteringsrader</Label>
               {editLines.map((l, i) => (
-                <div key={i} className="grid gap-2 sm:grid-cols-[1fr_120px_120px_40px]">
+                <div key={i} className="grid gap-2 sm:grid-cols-[1fr_120px_120px_auto_40px] items-center">
                   <Select
                     value={l.account_number}
                     onValueChange={(val) =>
@@ -1362,6 +1373,16 @@ export function BookkeepingManager() {
                     value={l.credit}
                     onChange={(e) => setEditLines((p) => p.map((x, j) => (j === i ? { ...x, credit: e.target.value } : x)))}
                   />
+                  <label className="flex items-center gap-1.5 text-xs text-muted-foreground whitespace-nowrap">
+                    <Checkbox
+                      checked={!!l.credit && !l.debit}
+                      aria-label="Byt mellan debet och kredit"
+                      onCheckedChange={() =>
+                        setEditLines((p) => p.map((x, j) => (j === i ? { ...x, debit: x.credit, credit: x.debit } : x)))
+                      }
+                    />
+                    Kredit
+                  </label>
                   <Button
                     type="button"
                     variant="ghost"
@@ -1372,6 +1393,7 @@ export function BookkeepingManager() {
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
+
               ))}
               <Button
                 type="button"
