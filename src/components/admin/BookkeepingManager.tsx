@@ -344,6 +344,49 @@ export function BookkeepingManager() {
   const draftCredit = lines.reduce((s, l) => s + (parseFloat(l.credit.replace(",", ".")) || 0), 0);
   const draftBalanced = Math.abs(draftDebit - draftCredit) < 0.005 && draftDebit > 0;
 
+  const num = (v: string) => parseFloat(v.replace(",", ".")) || 0;
+  const fmt = (n: number) => (n ? n.toFixed(2) : "");
+
+  /** Omvänd skattskyldighet: flyttar 20% av 6540 (debet) till 2614 och 20% av 1931 (kredit) till 2615. */
+  function toggleReverseCharge(on: boolean) {
+    setReverseCharge(on);
+    setLines((prev) => {
+      const rows = prev.map((l) => ({ ...l }));
+      const base6540 = rows.find((l) => l.account_number === "6540");
+      const base1931 = rows.find((l) => l.account_number === "1931");
+
+      if (on) {
+        const gross6540 = num(base6540?.debit ?? "");
+        const gross1931 = num(base1931?.credit ?? "");
+        if (!gross6540 && !gross1931) {
+          toast.error("Fyll i belopp på 6540 (debet) och 1931 (kredit) först");
+          setReverseCharge(false);
+          return prev;
+        }
+        const out = rows.filter((l) => !["2614", "2615"].includes(l.account_number));
+        if (base6540 && gross6540) {
+          const vat = Math.round(gross6540 * 0.2 * 100) / 100;
+          base6540.debit = fmt(gross6540 - vat);
+          out.push({ account_number: "2614", debit: fmt(vat), credit: "" });
+        }
+        if (base1931 && gross1931) {
+          const vat = Math.round(gross1931 * 0.2 * 100) / 100;
+          base1931.credit = fmt(gross1931 - vat);
+          out.push({ account_number: "2615", debit: "", credit: fmt(vat) });
+        }
+        return out;
+      }
+
+      // Återställ: lägg tillbaka momsen på ursprungskontona
+      const vat2614 = num(rows.find((l) => l.account_number === "2614")?.debit ?? "");
+      const vat2615 = num(rows.find((l) => l.account_number === "2615")?.credit ?? "");
+      if (base6540 && vat2614) base6540.debit = fmt(num(base6540.debit) + vat2614);
+      if (base1931 && vat2615) base1931.credit = fmt(num(base1931.credit) + vat2615);
+      return rows.filter((l) => !["2614", "2615"].includes(l.account_number));
+    });
+  }
+
+
   async function saveVoucher() {
     if (!description.trim()) return toast.error("Ange beskrivning");
     const rows = lines
