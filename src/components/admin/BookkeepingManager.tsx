@@ -407,6 +407,84 @@ export function BookkeepingManager() {
     }
   }
 
+  const editDebit = editLines.reduce((s, l) => s + (parseFloat(l.debit.replace(",", ".")) || 0), 0);
+  const editCredit = editLines.reduce((s, l) => s + (parseFloat(l.credit.replace(",", ".")) || 0), 0);
+  const editBalanced = Math.abs(editDebit - editCredit) < 0.005 && editDebit > 0;
+
+  function startEdit(v: Voucher) {
+    const vl = linesByVoucher.get(v.id) ?? [];
+    setEditVoucher(v);
+    setEditDate(v.voucher_date);
+    setEditDescription(v.description);
+    setEditFile(null);
+    setEditLines(
+      vl.map((l) => ({
+        account_number: l.account_number,
+        debit: Number(l.debit) ? String(Number(l.debit)) : "",
+        credit: Number(l.credit) ? String(Number(l.credit)) : "",
+      })),
+    );
+  }
+
+  async function saveVoucherEdit() {
+    if (!editVoucher) return;
+    if (!editDescription.trim()) return toast.error("Ange beskrivning");
+    const rows = editLines
+      .map((l) => ({
+        account_number: l.account_number,
+        debit: parseFloat(l.debit.replace(",", ".")) || 0,
+        credit: parseFloat(l.credit.replace(",", ".")) || 0,
+      }))
+      .filter((l) => l.account_number);
+    if (rows.length < 2) return toast.error("Minst två konteringsrader krävs");
+    if (!editBalanced) return toast.error("Debet och kredit måste vara lika");
+
+    setSavingEdit(true);
+    try {
+      let attachmentPath = editVoucher.attachment_path;
+      if (editFile) {
+        const ext = editFile.name.split(".").pop()?.toLowerCase() || "png";
+        attachmentPath = `voucher-${editVoucher.voucher_number}-${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from("bookkeeping-attachments")
+          .upload(attachmentPath, editFile, { upsert: false });
+        if (upErr) throw upErr;
+      }
+
+      const { error: vErr } = await supabase
+        .from("bookkeeping_vouchers")
+        .update({
+          voucher_date: editDate,
+          description: editDescription.trim(),
+          attachment_path: attachmentPath,
+        })
+        .eq("id", editVoucher.id);
+      if (vErr) throw vErr;
+
+      const { error: delErr } = await supabase
+        .from("bookkeeping_voucher_lines")
+        .delete()
+        .eq("voucher_id", editVoucher.id);
+      if (delErr) throw delErr;
+
+      const { error: insErr } = await supabase
+        .from("bookkeeping_voucher_lines")
+        .insert(rows.map((r) => ({ ...r, voucher_id: editVoucher.id })));
+      if (insErr) throw insErr;
+
+      toast.success(`Verifikat V${editVoucher.voucher_number} uppdaterat`);
+      setEditVoucher(null);
+      qc.invalidateQueries({ queryKey: ["bk-vouchers"] });
+      qc.invalidateQueries({ queryKey: ["bk-voucher-lines"] });
+    } catch (e) {
+      toast.error((e as Error).message || "Kunde inte spara ändringarna");
+    } finally {
+      setSavingEdit(false);
+    }
+  }
+
+
+
   async function openAttachment(path: string) {
     setAttachmentLoading(path);
     try {
