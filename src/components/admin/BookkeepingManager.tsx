@@ -1150,6 +1150,112 @@ export function BookkeepingManager() {
         </DialogContent>
       </Dialog>
 
+      {/* Redigera verifikat */}
+      <Dialog open={!!editVoucher} onOpenChange={(o) => !o && setEditVoucher(null)}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-base">
+              Redigera verifikat {editVoucher ? `V${editVoucher.voucher_number}` : ""}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="bk-edit-date">Datum</Label>
+                <Input id="bk-edit-date" type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="bk-edit-desc">Beskrivning</Label>
+                <Input id="bk-edit-desc" value={editDescription} onChange={(e) => setEditDescription(e.target.value)} />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Konteringsrader</Label>
+              {editLines.map((l, i) => (
+                <div key={i} className="grid gap-2 sm:grid-cols-[1fr_120px_120px_40px]">
+                  <Select
+                    value={l.account_number}
+                    onValueChange={(val) =>
+                      setEditLines((p) => p.map((x, j) => (j === i ? { ...x, account_number: val } : x)))
+                    }
+                  >
+                    <SelectTrigger><SelectValue placeholder="Konto" /></SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((a) => (
+                        <SelectItem key={a.id} value={a.account_number}>
+                          {a.account_number} – {a.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Input
+                    inputMode="decimal"
+                    placeholder="Debet"
+                    value={l.debit}
+                    onChange={(e) => setEditLines((p) => p.map((x, j) => (j === i ? { ...x, debit: e.target.value } : x)))}
+                  />
+                  <Input
+                    inputMode="decimal"
+                    placeholder="Kredit"
+                    value={l.credit}
+                    onChange={(e) => setEditLines((p) => p.map((x, j) => (j === i ? { ...x, credit: e.target.value } : x)))}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Ta bort rad"
+                    onClick={() => setEditLines((p) => p.filter((_, j) => j !== i))}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setEditLines((p) => [...p, { account_number: "", debit: "", credit: "" }])}
+              >
+                <Plus className="h-4 w-4 mr-1.5" />Lägg till rad
+              </Button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <span>Debet: <strong>{money(editDebit)}</strong> kr</span>
+              <span>Kredit: <strong>{money(editCredit)}</strong> kr</span>
+              {editDebit + editCredit > 0 && (
+                <Badge variant={editBalanced ? "default" : "destructive"}>
+                  {editBalanced ? "Balanserar" : "Balanserar inte"}
+                </Badge>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="bk-edit-file">Byt underlag (valfritt)</Label>
+              <Input
+                id="bk-edit-file"
+                type="file"
+                accept="image/*,application/pdf"
+                onChange={(e) => setEditFile(e.target.files?.[0] ?? null)}
+              />
+              {editVoucher?.attachment_path && !editFile && (
+                <p className="text-xs text-muted-foreground break-all">Nuvarande: {editVoucher.attachment_path}</p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={saveVoucherEdit} disabled={savingEdit}>
+                {savingEdit ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+                Spara ändringar
+              </Button>
+              <Button variant="ghost" onClick={() => setEditVoucher(null)} disabled={savingEdit}>Avbryt</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
     </div>
   );
 }
