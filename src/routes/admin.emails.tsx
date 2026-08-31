@@ -242,6 +242,7 @@ type LogRow = {
   bounced?: boolean;
   bounce_reason?: string | null;
   failed?: boolean;
+  unsubscribed?: boolean;
 };
 
 function Flag({ on, yes, no, at }: { on: boolean; yes: string; no: string; at?: string | null }) {
@@ -268,15 +269,16 @@ function EmailLogTable({ title, rows }: { title: string; rows: Array<LogRow> }) 
           <p className="text-sm text-muted-foreground">Inga poster.</p>
         ) : (
           (() => {
-            const openedCount = rows.filter((r) => r.opened).length;
-            const clickedCount = rows.filter((r) => r.clicked).length;
-            const bouncedCount = rows.filter((r) => r.bounced).length;
-            return (
-              <>
-                <div className="mb-2 text-xs text-muted-foreground">
-                  {rows.length} mail · {openedCount} öppnade · {clickedCount} besökte sidan ·{" "}
-                  {bouncedCount} bounce
-                </div>
+                const openedCount = rows.filter((r) => r.opened).length;
+                const clickedCount = rows.filter((r) => r.clicked).length;
+                const bouncedCount = rows.filter((r) => r.bounced).length;
+                const unsubCount = rows.filter((r) => r.unsubscribed).length;
+                return (
+                  <>
+                    <div className="mb-2 text-xs text-muted-foreground">
+                      {rows.length} mail · {openedCount} öppnade · {clickedCount} besökte sidan ·{" "}
+                      {bouncedCount} bounce · {unsubCount} avregistrerade
+                    </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead className="text-left text-muted-foreground">
@@ -288,6 +290,7 @@ function EmailLogTable({ title, rows }: { title: string; rows: Array<LogRow> }) 
                         <th className="py-2 pr-3">Bounce</th>
                         <th className="py-2 pr-3">Öppnat</th>
                         <th className="py-2 pr-3">Besök</th>
+                        <th className="py-2 pr-3">Avreg.</th>
                         <th className="py-2 pr-3">Fel</th>
                       </tr>
                     </thead>
@@ -319,6 +322,13 @@ function EmailLogTable({ title, rows }: { title: string; rows: Array<LogRow> }) 
                           </td>
                           <td className="py-2 pr-3 whitespace-nowrap">
                             <Flag on={!!r.clicked} yes="Ja" no="Nej" at={r.clicked_at} />
+                          </td>
+                          <td className="py-2 pr-3 whitespace-nowrap">
+                            {r.unsubscribed ? (
+                              <span className="text-xs font-medium text-destructive">Ja</span>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">Nej</span>
+                            )}
                           </td>
                           <td className="py-2 pr-3 text-xs text-destructive">{r.error_message}</td>
                         </tr>

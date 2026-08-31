@@ -59,6 +59,16 @@ export const adminListEmailActivity = createServerFn({ method: "GET" })
       flagsByKey.set(key, f);
     }
 
+    // Load suppressed (unsubscribed) emails once to flag recipients.
+    const { data: suppressedRows } = await supabaseAdmin
+      .from("suppressed_emails")
+      .select("email");
+    const suppressedSet = new Set<string>(
+      ((suppressedRows ?? []) as Array<{ email: string }>).map((r) =>
+        (r.email ?? "").toLowerCase(),
+      ),
+    );
+
     // Primary row per email = latest delivery status (ignore engagement rows)
     const seen = new Set<string>();
     const dedup: Array<any> = [];
@@ -74,6 +84,9 @@ export const adminListEmailActivity = createServerFn({ method: "GET" })
       if (seen.has(key)) continue;
       seen.add(key);
       dedup.push({ ...row, ...(flagsByKey.get(key) ?? {}) });
+    }
+    for (const row of dedup) {
+      row.unsubscribed = suppressedSet.has((row.recipient_email ?? "").toLowerCase());
     }
     dedup.sort((a, b) => b.created_at.localeCompare(a.created_at));
 
