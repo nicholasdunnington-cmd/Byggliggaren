@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
-  BookOpen, Coins, ExternalLink, FileDown, FileSpreadsheet, Landmark, Loader2, Paperclip, PieChart, Plus,
+  BookOpen, Coins, ExternalLink, FileDown, FileSpreadsheet, Landmark, Loader2, Paperclip, Pencil, PieChart, Plus,
   Receipt, RefreshCw, Scale, Search, Trash2,
 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
@@ -98,6 +98,14 @@ export function BookkeepingManager() {
   ]);
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
+
+  // Redigera verifikat
+  const [editVoucher, setEditVoucher] = useState<Voucher | null>(null);
+  const [editDate, setEditDate] = useState(todayIso());
+  const [editDescription, setEditDescription] = useState("");
+  const [editLines, setEditLines] = useState<DraftLine[]>([]);
+  const [editFile, setEditFile] = useState<File | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const accountsQ = useQuery({
     queryKey: ["bk-accounts"],
@@ -399,6 +407,84 @@ export function BookkeepingManager() {
     }
   }
 
+  const editDebit = editLines.reduce((s, l) => s + (parseFloat(l.debit.replace(",", ".")) || 0), 0);
+  const editCredit = editLines.reduce((s, l) => s + (parseFloat(l.credit.replace(",", ".")) || 0), 0);
+  const editBalanced = Math.abs(editDebit - editCredit) < 0.005 && editDebit > 0;
+
+  function startEdit(v: Voucher) {
+    const vl = linesByVoucher.get(v.id) ?? [];
+    setEditVoucher(v);
+    setEditDate(v.voucher_date);
+    setEditDescription(v.description);
+    setEditFile(null);
+    setEditLines(
+      vl.map((l) => ({
+        account_number: l.account_number,
+        debit: Number(l.debit) ? String(Number(l.debit)) : "",
+        credit: Number(l.credit) ? String(Number(l.credit)) : "",
+      })),
+    );
+  }
+
+  async function saveVoucherEdit() {
+    if (!editVoucher) return;
+    if (!editDescription.trim()) return toast.error("Ange beskrivning");
+    const rows = editLines
+      .map((l) => ({
+        account_number: l.account_number,
+        debit: parseFloat(l.debit.replace(",", ".")) || 0,
+        credit: parseFloat(l.credit.replace(",", ".")) || 0,
+      }))
+      .filter((l) => l.account_number);
+    if (rows.length < 2) return toast.error("Minst två konteringsrader krävs");
+    if (!editBalanced) return toast.error("Debet och kredit måste vara lika");
+
+    setSavingEdit(true);
+    try {
+      let attachmentPath = editVoucher.attachment_path;
+      if (editFile) {
+        const ext = editFile.name.split(".").pop()?.toLowerCase() || "png";
+        attachmentPath = `voucher-${editVoucher.voucher_number}-${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from("bookkeeping-attachments")
+          .upload(attachmentPath, editFile, { upsert: false });
+        if (upErr) throw upErr;
+      }
+
+      const { error: vErr } = await supabase
+        .from("bookkeeping_vouchers")
+        .update({
+          voucher_date: editDate,
+          description: editDescription.trim(),
+          attachment_path: attachmentPath,
+        })
+        .eq("id", editVoucher.id);
+      if (vErr) throw vErr;
+
+      const { error: delErr } = await supabase
+        .from("bookkeeping_voucher_lines")
+        .delete()
+        .eq("voucher_id", editVoucher.id);
+      if (delErr) throw delErr;
+
+      const { error: insErr } = await supabase
+        .from("bookkeeping_voucher_lines")
+        .insert(rows.map((r) => ({ ...r, voucher_id: editVoucher.id })));
+      if (insErr) throw insErr;
+
+      toast.success(`Verifikat V${editVoucher.voucher_number} uppdaterat`);
+      setEditVoucher(null);
+      qc.invalidateQueries({ queryKey: ["bk-vouchers"] });
+      qc.invalidateQueries({ queryKey: ["bk-voucher-lines"] });
+    } catch (e) {
+      toast.error((e as Error).message || "Kunde inte spara ändringarna");
+    } finally {
+      setSavingEdit(false);
+    }
+  }
+
+
+
   async function openAttachment(path: string) {
     setAttachmentLoading(path);
     try {
@@ -625,22 +711,27 @@ export function BookkeepingManager() {
                                 </tbody>
                               </table>
                             </div>
-                            {v.attachment_path && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                disabled={attachmentLoading === v.attachment_path}
-                                onClick={() => openAttachment(v.attachment_path!)}
-                              >
-                                {attachmentLoading === v.attachment_path ? (
-                                  <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
-                                ) : (
-                                  <Paperclip className="h-4 w-4 mr-1.5" />
-                                )}
-                                Visa underlag
+                            <div className="flex flex-wrap gap-2">
+                              {v.attachment_path && (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  disabled={attachmentLoading === v.attachment_path}
+                                  onClick={() => openAttachment(v.attachment_path!)}
+                                >
+                                  {attachmentLoading === v.attachment_path ? (
+                                    <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                                  ) : (
+                                    <Paperclip className="h-4 w-4 mr-1.5" />
+                                  )}
+                                  Visa underlag
+                                </Button>
+                              )}
+                              <Button variant="secondary" size="sm" onClick={() => startEdit(v)}>
+                                <Pencil className="h-4 w-4 mr-1.5" />
+                                Redigera
                               </Button>
-
-                            )}
+                            </div>
                           </div>
                         )}
                       </div>
@@ -1147,6 +1238,112 @@ export function BookkeepingManager() {
               />
             )
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Redigera verifikat */}
+      <Dialog open={!!editVoucher} onOpenChange={(o) => !o && setEditVoucher(null)}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-base">
+              Redigera verifikat {editVoucher ? `V${editVoucher.voucher_number}` : ""}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="bk-edit-date">Datum</Label>
+                <Input id="bk-edit-date" type="date" value={editDate} onChange={(e) => setEditDate(e.target.value)} />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="bk-edit-desc">Beskrivning</Label>
+                <Input id="bk-edit-desc" value={editDescription} onChange={(e) => setEditDescription(e.target.value)} />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Konteringsrader</Label>
+              {editLines.map((l, i) => (
+                <div key={i} className="grid gap-2 sm:grid-cols-[1fr_120px_120px_40px]">
+                  <Select
+                    value={l.account_number}
+                    onValueChange={(val) =>
+                      setEditLines((p) => p.map((x, j) => (j === i ? { ...x, account_number: val } : x)))
+                    }
+                  >
+                    <SelectTrigger><SelectValue placeholder="Konto" /></SelectTrigger>
+                    <SelectContent>
+                      {accounts.map((a) => (
+                        <SelectItem key={a.id} value={a.account_number}>
+                          {a.account_number} – {a.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Input
+                    inputMode="decimal"
+                    placeholder="Debet"
+                    value={l.debit}
+                    onChange={(e) => setEditLines((p) => p.map((x, j) => (j === i ? { ...x, debit: e.target.value } : x)))}
+                  />
+                  <Input
+                    inputMode="decimal"
+                    placeholder="Kredit"
+                    value={l.credit}
+                    onChange={(e) => setEditLines((p) => p.map((x, j) => (j === i ? { ...x, credit: e.target.value } : x)))}
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Ta bort rad"
+                    onClick={() => setEditLines((p) => p.filter((_, j) => j !== i))}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              ))}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setEditLines((p) => [...p, { account_number: "", debit: "", credit: "" }])}
+              >
+                <Plus className="h-4 w-4 mr-1.5" />Lägg till rad
+              </Button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <span>Debet: <strong>{money(editDebit)}</strong> kr</span>
+              <span>Kredit: <strong>{money(editCredit)}</strong> kr</span>
+              {editDebit + editCredit > 0 && (
+                <Badge variant={editBalanced ? "default" : "destructive"}>
+                  {editBalanced ? "Balanserar" : "Balanserar inte"}
+                </Badge>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="bk-edit-file">Byt underlag (valfritt)</Label>
+              <Input
+                id="bk-edit-file"
+                type="file"
+                accept="image/*,application/pdf"
+                onChange={(e) => setEditFile(e.target.files?.[0] ?? null)}
+              />
+              {editVoucher?.attachment_path && !editFile && (
+                <p className="text-xs text-muted-foreground break-all">Nuvarande: {editVoucher.attachment_path}</p>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <Button onClick={saveVoucherEdit} disabled={savingEdit}>
+                {savingEdit ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+                Spara ändringar
+              </Button>
+              <Button variant="ghost" onClick={() => setEditVoucher(null)} disabled={savingEdit}>Avbryt</Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
 
