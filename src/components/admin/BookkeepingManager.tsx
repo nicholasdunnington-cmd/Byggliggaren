@@ -99,6 +99,14 @@ export function BookkeepingManager() {
   const [file, setFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
 
+  // Redigera verifikat
+  const [editVoucher, setEditVoucher] = useState<Voucher | null>(null);
+  const [editDate, setEditDate] = useState(todayIso());
+  const [editDescription, setEditDescription] = useState("");
+  const [editLines, setEditLines] = useState<DraftLine[]>([]);
+  const [editFile, setEditFile] = useState<File | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+
   const accountsQ = useQuery({
     queryKey: ["bk-accounts"],
     queryFn: async () => {
