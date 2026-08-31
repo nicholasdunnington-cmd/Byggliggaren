@@ -289,6 +289,7 @@ function EmailLogTable({ title, rows }: { title: string; rows: Array<LogRow> }) 
                         <th className="py-2 pr-3">Bounce</th>
                         <th className="py-2 pr-3">Öppnat</th>
                         <th className="py-2 pr-3">Besök</th>
+                        <th className="py-2 pr-3">Avreg.</th>
                         <th className="py-2 pr-3">Fel</th>
                       </tr>
                     </thead>
