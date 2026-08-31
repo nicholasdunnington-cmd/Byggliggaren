@@ -269,15 +269,16 @@ function EmailLogTable({ title, rows }: { title: string; rows: Array<LogRow> }) 
           <p className="text-sm text-muted-foreground">Inga poster.</p>
         ) : (
           (() => {
-            const openedCount = rows.filter((r) => r.opened).length;
-            const clickedCount = rows.filter((r) => r.clicked).length;
-            const bouncedCount = rows.filter((r) => r.bounced).length;
-            return (
-              <>
-                <div className="mb-2 text-xs text-muted-foreground">
-                  {rows.length} mail · {openedCount} öppnade · {clickedCount} besökte sidan ·{" "}
-                  {bouncedCount} bounce
-                </div>
+                const openedCount = rows.filter((r) => r.opened).length;
+                const clickedCount = rows.filter((r) => r.clicked).length;
+                const bouncedCount = rows.filter((r) => r.bounced).length;
+                const unsubCount = rows.filter((r) => r.unsubscribed).length;
+                return (
+                  <>
+                    <div className="mb-2 text-xs text-muted-foreground">
+                      {rows.length} mail · {openedCount} öppnade · {clickedCount} besökte sidan ·{" "}
+                      {bouncedCount} bounce · {unsubCount} avregistrerade
+                    </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead className="text-left text-muted-foreground">
