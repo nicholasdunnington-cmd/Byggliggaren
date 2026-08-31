@@ -877,6 +877,21 @@ export function BookkeepingManager() {
                 </Button>
               </div>
 
+              <div className="flex items-start gap-2 rounded-md border p-3">
+                <Checkbox
+                  id="bk-reverse"
+                  checked={reverseCharge}
+                  onCheckedChange={(c) => toggleReverseCharge(c === true)}
+                />
+                <div className="space-y-0.5">
+                  <Label htmlFor="bk-reverse" className="cursor-pointer">Omvänd skattskyldighet</Label>
+                  <p className="text-xs text-muted-foreground">
+                    20% av beloppet på 6540 flyttas till 2614 (debet) och 20% av beloppet på 1931 flyttas till 2615 (kredit).
+                  </p>
+                </div>
+              </div>
+
+
               <div className="flex flex-wrap items-center gap-3 text-sm">
                 <span>Debet: <strong>{money(draftDebit)}</strong> kr</span>
                 <span>Kredit: <strong>{money(draftCredit)}</strong> kr</span>
