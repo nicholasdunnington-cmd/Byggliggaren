@@ -352,47 +352,32 @@ export function BookkeepingManager() {
 
   const REVERSE_COST_ACCOUNTS = ["6540", "5910"];
 
-  /** Omvänd skattskyldighet: kostnadskonto alltid debet, bankkonto (19xx) alltid kredit.
-   *  25% av kostnadsunderlaget läggs som debet på 2614 och kredit på 2615. */
-  const isBankAccount = (acc: string) => /^19\d\d$/.test(acc);
+  /** Omvänd skattskyldighet: befintliga rader rörs aldrig.
+   *  25% av debet på kostnadskontot läggs som debet 2614 och kredit 2615. */
   const isCostAccount = (acc: string) =>
     REVERSE_COST_ACCOUNTS.includes(acc) || /^[5-7]\d{3}$/.test(acc);
 
-  function normalizeSides(rows: DraftLine[]): DraftLine[] {
-    return rows.map((l) => {
-      const amt = num(l.debit) + num(l.credit);
-      if (!amt) return l;
-      if (isCostAccount(l.account_number)) return { ...l, debit: fmt(amt), credit: "" };
-      if (isBankAccount(l.account_number)) return { ...l, debit: "", credit: fmt(amt) };
-      return l;
-    });
-  }
-
   function applyReverseCharge(prev: DraftLine[], on: boolean, onFail: () => void): DraftLine[] {
-    const rows = prev.map((l) => ({ ...l }));
+    const rows = prev
+      .filter((l) => !["2614", "2615"].includes(l.account_number))
+      .map((l) => ({ ...l }));
 
-    if (on) {
-      const costRows = rows.filter((l) => isCostAccount(l.account_number));
-      const base = costRows.reduce((s, l) => s + num(l.debit) + num(l.credit), 0)
-        || rows.filter((l) => isBankAccount(l.account_number))
-             .reduce((s, l) => s + num(l.debit) + num(l.credit), 0);
-      if (!base) {
-        toast.error("Fyll i belopp på kostnadskonto (debet) eller bankkonto (kredit) först");
-        onFail();
-        return prev;
-      }
-      const vat = Math.round(base * 0.25 * 100) / 100;
-      const out = normalizeSides(
-        rows.filter((l) => !["2614", "2615"].includes(l.account_number)),
-      );
-      out.push({ account_number: "2614", debit: fmt(vat), credit: "" });
-      out.push({ account_number: "2615", debit: "", credit: fmt(vat) });
-      return out;
+    if (!on) return rows;
+
+    const base = rows
+      .filter((l) => isCostAccount(l.account_number))
+      .reduce((s, l) => s + num(l.debit), 0);
+    if (!base) {
+      toast.error("Fyll i debetbelopp på kostnadskonto (t.ex. 6540 eller 5910) först");
+      onFail();
+      return prev;
     }
-
-    // Av: ta bort momsraderna men behåll rätt sidor på övriga rader
-    return normalizeSides(rows.filter((l) => !["2614", "2615"].includes(l.account_number)));
+    const vat = Math.round(base * 0.25 * 100) / 100;
+    rows.push({ account_number: "2614", debit: fmt(vat), credit: "" });
+    rows.push({ account_number: "2615", debit: "", credit: fmt(vat) });
+    return rows;
   }
+
 
 
 
