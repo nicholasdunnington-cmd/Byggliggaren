@@ -352,44 +352,48 @@ export function BookkeepingManager() {
 
   const REVERSE_COST_ACCOUNTS = ["6540", "5910"];
 
-  /** Omvänd skattskyldighet: kostnadskonto (debet) och 1931 (kredit) lämnas oförändrade.
+  /** Omvänd skattskyldighet: kostnadskonto alltid debet, bankkonto (19xx) alltid kredit.
    *  25% av kostnadsunderlaget läggs som debet på 2614 och kredit på 2615. */
+  const isBankAccount = (acc: string) => /^19\d\d$/.test(acc);
+  const isCostAccount = (acc: string) =>
+    REVERSE_COST_ACCOUNTS.includes(acc) || /^[5-7]\d{3}$/.test(acc);
+
+  function normalizeSides(rows: DraftLine[]): DraftLine[] {
+    return rows.map((l) => {
+      const amt = num(l.debit) + num(l.credit);
+      if (!amt) return l;
+      if (isCostAccount(l.account_number)) return { ...l, debit: fmt(amt), credit: "" };
+      if (isBankAccount(l.account_number)) return { ...l, debit: "", credit: fmt(amt) };
+      return l;
+    });
+  }
+
   function applyReverseCharge(prev: DraftLine[], on: boolean, onFail: () => void): DraftLine[] {
     const rows = prev.map((l) => ({ ...l }));
-    const costRows = rows.filter((l) => REVERSE_COST_ACCOUNTS.includes(l.account_number));
 
     if (on) {
+      const costRows = rows.filter((l) => isCostAccount(l.account_number));
       const base = costRows.reduce((s, l) => s + num(l.debit) + num(l.credit), 0)
-        || rows.filter((l) => l.account_number === "1931")
+        || rows.filter((l) => isBankAccount(l.account_number))
              .reduce((s, l) => s + num(l.debit) + num(l.credit), 0);
       if (!base) {
-        toast.error("Fyll i belopp på 6540/5910 (debet) eller 1931 (kredit) först");
+        toast.error("Fyll i belopp på kostnadskonto (debet) eller bankkonto (kredit) först");
         onFail();
         return prev;
       }
       const vat = Math.round(base * 0.25 * 100) / 100;
-      const out = rows
-        .filter((l) => !["2614", "2615"].includes(l.account_number))
-        .map((l) => {
-          // Säkerställ rätt sida: kostnadskonto = debet, 1931 = kredit
-          if (REVERSE_COST_ACCOUNTS.includes(l.account_number)) {
-            const amt = num(l.debit) + num(l.credit);
-            return { ...l, debit: fmt(amt), credit: "" };
-          }
-          if (l.account_number === "1931") {
-            const amt = num(l.debit) + num(l.credit);
-            return { ...l, debit: "", credit: fmt(amt) };
-          }
-          return l;
-        });
+      const out = normalizeSides(
+        rows.filter((l) => !["2614", "2615"].includes(l.account_number)),
+      );
       out.push({ account_number: "2614", debit: fmt(vat), credit: "" });
       out.push({ account_number: "2615", debit: "", credit: fmt(vat) });
       return out;
     }
 
-
-    return rows.filter((l) => !["2614", "2615"].includes(l.account_number));
+    // Av: ta bort momsraderna men behåll rätt sidor på övriga rader
+    return normalizeSides(rows.filter((l) => !["2614", "2615"].includes(l.account_number)));
   }
+
 
 
   function toggleReverseCharge(on: boolean) {
