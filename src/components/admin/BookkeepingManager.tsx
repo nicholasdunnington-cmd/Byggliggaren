@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -438,6 +439,7 @@ export function BookkeepingManager() {
       setDescription("");
       setTemplateId("");
       setFile(null);
+      setReverseCharge(false);
       setLines([
         { account_number: "", debit: "", credit: "" },
         { account_number: "", debit: "", credit: "" },
@@ -881,7 +883,7 @@ export function BookkeepingManager() {
                 <Checkbox
                   id="bk-reverse"
                   checked={reverseCharge}
-                  onCheckedChange={(c) => toggleReverseCharge(c === true)}
+                  onCheckedChange={(c: boolean | "indeterminate") => toggleReverseCharge(c === true)}
                 />
                 <div className="space-y-0.5">
                   <Label htmlFor="bk-reverse" className="cursor-pointer">Omvänd skattskyldighet</Label>
