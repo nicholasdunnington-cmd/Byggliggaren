@@ -917,7 +917,7 @@ export function BookkeepingManager() {
                 <div className="space-y-0.5">
                   <Label htmlFor="bk-reverse" className="cursor-pointer">Omvänd skattskyldighet</Label>
                   <p className="text-xs text-muted-foreground">
-                    20% av beloppet på 6540 flyttas till 2614 (debet) och 20% av beloppet på 1931 flyttas till 2615 (kredit).
+                    20% av beloppet på 6540 och 5910 flyttas till 2614 (debet) och 20% av beloppet på 1931 flyttas till 2615 (kredit).
                   </p>
                 </div>
               </div>
@@ -1412,7 +1412,7 @@ export function BookkeepingManager() {
               <div className="space-y-0.5">
                 <Label htmlFor="bk-edit-reverse" className="cursor-pointer">Omvänd skattskyldighet</Label>
                 <p className="text-xs text-muted-foreground">
-                  20% av beloppet på 6540 flyttas till 2614 (debet) och 20% av beloppet på 1931 flyttas till 2615 (kredit).
+                  20% av beloppet på 6540 och 5910 flyttas till 2614 (debet) och 20% av beloppet på 1931 flyttas till 2615 (kredit).
                 </p>
               </div>
             </div>
