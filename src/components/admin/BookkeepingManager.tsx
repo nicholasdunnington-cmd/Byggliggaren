@@ -97,6 +97,7 @@ export function BookkeepingManager() {
     { account_number: "", debit: "", credit: "" },
   ]);
   const [file, setFile] = useState<File | null>(null);
+  const [reverseCharge, setReverseCharge] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // Redigera verifikat
