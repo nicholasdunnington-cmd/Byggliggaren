@@ -273,6 +273,90 @@ export function BookkeepingManager() {
     };
   }, [allLines, vouchers, accounts, reportYear]);
 
+  // ---- Momsrapport (Skatteverkets momsdeklaration) ----
+  const quarterOptions = useMemo(() => {
+    const keys = new Set<string>();
+    for (const v of vouchers) {
+      const y = v.voucher_date.slice(0, 4);
+      const q = Math.floor((Number(v.voucher_date.slice(5, 7)) - 1) / 3) + 1;
+      keys.add(`${y}-Q${q}`);
+    }
+    const d = new Date();
+    keys.add(`${d.getFullYear()}-Q${Math.floor(d.getMonth() / 3) + 1}`);
+    return Array.from(keys).sort().reverse();
+  }, [vouchers]);
+
+  const vat = useMemo(() => {
+    let label = "";
+    let inPeriod: (date: string) => boolean;
+    if (vatPeriodType === "month") {
+      label = `${MONTHS_SV[Number(vatMonth.slice(5, 7)) - 1]} ${vatMonth.slice(0, 4)}`;
+      inPeriod = (d) => d.slice(0, 7) === vatMonth;
+    } else if (vatPeriodType === "quarter") {
+      const [y, q] = vatQuarter.split("-Q");
+      const qn = Number(q);
+      label = `Kvartal ${qn} ${y}`;
+      inPeriod = (d) =>
+        d.slice(0, 4) === y && Math.floor((Number(d.slice(5, 7)) - 1) / 3) + 1 === qn;
+    } else {
+      label = `Helår ${vatYear}`;
+      inPeriod = (d) => d.slice(0, 4) === vatYear;
+    }
+
+    const voucherDate = new Map(vouchers.map((v) => [v.id, v.voucher_date]));
+    // net = debet - kredit per konto inom perioden
+    const net = new Map<string, number>();
+    for (const l of allLines) {
+      const d = voucherDate.get(l.voucher_id);
+      if (!d || !inPeriod(d)) continue;
+      net.set(
+        l.account_number,
+        (net.get(l.account_number) ?? 0) + Number(l.debit || 0) - Number(l.credit || 0),
+      );
+    }
+    const debitOf = (nr: string) => net.get(nr) ?? 0;
+    const creditOf = (nr: string) => -(net.get(nr) ?? 0);
+
+    // Ruta 05: momspliktig försäljning exkl. moms — samtliga 3xxx-konton (kredit)
+    const salesRows = Array.from(net.entries())
+      .filter(([nr]) => /^3\d{3}$/.test(nr))
+      .map(([nr, v]) => ({ account_number: nr, name: accountName(nr), amount: -v }))
+      .filter((r) => Math.abs(r.amount) >= 0.005)
+      .sort((a, b) => a.account_number.localeCompare(b.account_number));
+
+    const box05 = salesRows.reduce((s, r) => s + r.amount, 0);
+    const box10 = creditOf("2611");
+    const vat2613 = debitOf("2613"); // EU (Irland) – omvänd skattskyldighet
+    const vat2614 = debitOf("2614"); // utanför EU (USA)
+    const vat2641 = debitOf("2641"); // ingående moms svensk
+    const box20 = vat2613 * 4; // underlag = moms / 0,25
+    const box21 = vat2614 * 4;
+    const box30 = creditOf("2615");
+    const box48 = vat2613 + vat2614 + vat2641;
+    const box49 = box10 + box30 - box48;
+
+    const rows = [
+      { box: "05", label: "Momspliktig försäljning som inte ingår i annan ruta (exkl. moms)", amount: box05 },
+      { box: "10", label: "Utgående moms 25 %", amount: box10 },
+      { box: "20", label: "Inköp av tjänster från annat EU-land (underlag)", amount: box20 },
+      { box: "21", label: "Inköp av tjänster från land utanför EU (underlag)", amount: box21 },
+      { box: "30", label: "Utgående moms på inköp i ruta 20 och 21 (omvänd skattskyldighet)", amount: box30 },
+      { box: "48", label: "Ingående moms att dra av", amount: box48 },
+    ];
+
+    const detail = [
+      { account_number: "2611", name: accountName("2611") || "Utgående moms 25 %", amount: box10, box: "10" },
+      { account_number: "2613", name: accountName("2613"), amount: vat2613, box: "48 (underlag ruta 20)" },
+      { account_number: "2614", name: accountName("2614"), amount: vat2614, box: "48 (underlag ruta 21)" },
+      { account_number: "2641", name: accountName("2641"), amount: vat2641, box: "48" },
+      { account_number: "2615", name: accountName("2615"), amount: box30, box: "30" },
+    ].filter((r) => Math.abs(r.amount) >= 0.005 || r.account_number === "2611");
+
+    return { label, rows, detail, salesRows, box49 };
+  }, [allLines, vouchers, accounts, vatPeriodType, vatMonth, vatQuarter, vatYear]);
+
+
+
   // ---- Bankavstämning ----
   const fetchStripeBalance = useServerFn(getStripeBalanceSummary);
   const fetchReconciliation = useServerFn(getBankReconciliation);
