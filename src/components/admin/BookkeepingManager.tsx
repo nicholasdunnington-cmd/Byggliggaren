@@ -1176,6 +1176,159 @@ export function BookkeepingManager() {
         </TabsContent>
 
         {/* Resultat & balansräkning */}
+        {/* Momsrapport */}
+        <TabsContent value="vat">
+          <Card>
+            <CardHeader>
+              <CardTitle>Momsrapport</CardTitle>
+              <CardDescription>
+                Automatiskt uträknade belopp per ruta i Skatteverkets momsdeklaration, baserat på bokförda verifikat.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex flex-wrap gap-3">
+                <div className="space-y-1.5 w-[150px]">
+                  <Label>Period</Label>
+                  <Select value={vatPeriodType} onValueChange={(v) => setVatPeriodType(v as typeof vatPeriodType)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="month">Månad</SelectItem>
+                      <SelectItem value="quarter">Kvartal</SelectItem>
+                      <SelectItem value="year">Helår</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5 w-[170px]">
+                  <Label>Redovisningsperiod</Label>
+                  {vatPeriodType === "month" ? (
+                    <Select value={vatMonth} onValueChange={setVatMonth}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {monthOptions.map((m) => (
+                          <SelectItem key={m} value={m}>
+                            {MONTHS_SV[Number(m.slice(5, 7)) - 1]} {m.slice(0, 4)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : vatPeriodType === "quarter" ? (
+                    <Select value={vatQuarter} onValueChange={setVatQuarter}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {quarterOptions.map((q) => (
+                          <SelectItem key={q} value={q}>{q.replace("-Q", " · Kvartal ")}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Select value={vatYear} onValueChange={setVatYear}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {yearOptions.map((y) => (
+                          <SelectItem key={y} value={y}>{y}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-border overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/50">
+                    <tr>
+                      <th className="text-left p-2 w-16">Ruta</th>
+                      <th className="text-left p-2">Beskrivning</th>
+                      <th className="text-right p-2 w-32">Belopp (kr)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {vat.rows.map((r) => (
+                      <tr key={r.box} className="border-t border-border/60">
+                        <td className="p-2 font-mono font-medium">{r.box}</td>
+                        <td className="p-2">{r.label}</td>
+                        <td className="p-2 text-right tabular-nums">
+                          {Math.round(r.amount).toLocaleString("sv-SE")}
+                        </td>
+                      </tr>
+                    ))}
+                    <tr className="border-t-2 border-foreground bg-muted/30 font-semibold">
+                      <td className="p-2 font-mono">49</td>
+                      <td className="p-2">
+                        Moms att betala eller få tillbaka
+                        <span className="ml-1 font-normal text-muted-foreground">
+                          ({vat.box49 >= 0 ? "att betala" : "att få tillbaka"})
+                        </span>
+                      </td>
+                      <td className={`p-2 text-right tabular-nums ${vat.box49 >= 0 ? "" : "text-green-600"}`}>
+                        {Math.round(vat.box49).toLocaleString("sv-SE")}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Period: {vat.label}. Belopp avrundas till hela kronor enligt Skatteverkets e-tjänst.
+                Ruta 20 och 21 beräknas som underlag (moms ÷ 0,25) från konto 2613 (EU) och 2614 (utanför EU).
+              </p>
+
+              <div className="grid gap-6 lg:grid-cols-2">
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold">Momskonton i perioden</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead className="text-muted-foreground">
+                        <tr>
+                          <th className="text-left py-1 w-16">Konto</th>
+                          <th className="text-left py-1">Namn</th>
+                          <th className="text-right py-1">Belopp</th>
+                          <th className="text-right py-1 w-32">Ruta</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {vat.detail.map((r) => (
+                          <tr key={r.account_number} className="border-t border-border/60">
+                            <td className="py-1 font-mono">{r.account_number}</td>
+                            <td className="py-1">{r.name || "—"}</td>
+                            <td className="py-1 text-right tabular-nums">{money(r.amount)}</td>
+                            <td className="py-1 text-right text-muted-foreground">{r.box}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold">Försäljning i ruta 05</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <tbody>
+                        {vat.salesRows.length === 0 && (
+                          <tr><td className="py-2 text-muted-foreground">Ingen försäljning i perioden.</td></tr>
+                        )}
+                        {vat.salesRows.map((r) => (
+                          <tr key={r.account_number} className="border-t border-border/60">
+                            <td className="py-1 font-mono w-16">{r.account_number}</td>
+                            <td className="py-1">{r.name || "—"}</td>
+                            <td className="py-1 text-right tabular-nums">{money(r.amount)}</td>
+                          </tr>
+                        ))}
+                        <tr className="border-t border-border font-medium">
+                          <td className="py-1.5" colSpan={2}>Summa ruta 05</td>
+                          <td className="py-1.5 text-right tabular-nums">
+                            {money(vat.salesRows.reduce((s, r) => s + r.amount, 0))}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         <TabsContent value="report">
           <Card>
             <CardHeader>
