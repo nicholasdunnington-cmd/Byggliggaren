@@ -85,6 +85,13 @@ export function BookkeepingManager() {
   const [exporting, setExporting] = useState(false);
   const [monthKey, setMonthKey] = useState(() => new Date().toISOString().slice(0, 7));
   const [reportYear, setReportYear] = useState(() => String(new Date().getFullYear()));
+  const [vatPeriodType, setVatPeriodType] = useState<"month" | "quarter" | "year">("month");
+  const [vatMonth, setVatMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [vatQuarter, setVatQuarter] = useState(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-Q${Math.floor(d.getMonth() / 3) + 1}`;
+  });
+  const [vatYear, setVatYear] = useState(() => String(new Date().getFullYear()));
   const [attachment, setAttachment] = useState<{ url: string; name: string; isPdf: boolean } | null>(null);
   const [attachmentLoading, setAttachmentLoading] = useState<string | null>(null);
 
@@ -265,6 +272,90 @@ export function BookkeepingManager() {
       diff: assetsTotal - equitySideTotal,
     };
   }, [allLines, vouchers, accounts, reportYear]);
+
+  // ---- Momsrapport (Skatteverkets momsdeklaration) ----
+  const quarterOptions = useMemo(() => {
+    const keys = new Set<string>();
+    for (const v of vouchers) {
+      const y = v.voucher_date.slice(0, 4);
+      const q = Math.floor((Number(v.voucher_date.slice(5, 7)) - 1) / 3) + 1;
+      keys.add(`${y}-Q${q}`);
+    }
+    const d = new Date();
+    keys.add(`${d.getFullYear()}-Q${Math.floor(d.getMonth() / 3) + 1}`);
+    return Array.from(keys).sort().reverse();
+  }, [vouchers]);
+
+  const vat = useMemo(() => {
+    let label = "";
+    let inPeriod: (date: string) => boolean;
+    if (vatPeriodType === "month") {
+      label = `${MONTHS_SV[Number(vatMonth.slice(5, 7)) - 1]} ${vatMonth.slice(0, 4)}`;
+      inPeriod = (d) => d.slice(0, 7) === vatMonth;
+    } else if (vatPeriodType === "quarter") {
+      const [y, q] = vatQuarter.split("-Q");
+      const qn = Number(q);
+      label = `Kvartal ${qn} ${y}`;
+      inPeriod = (d) =>
+        d.slice(0, 4) === y && Math.floor((Number(d.slice(5, 7)) - 1) / 3) + 1 === qn;
+    } else {
+      label = `Helår ${vatYear}`;
+      inPeriod = (d) => d.slice(0, 4) === vatYear;
+    }
+
+    const voucherDate = new Map(vouchers.map((v) => [v.id, v.voucher_date]));
+    // net = debet - kredit per konto inom perioden
+    const net = new Map<string, number>();
+    for (const l of allLines) {
+      const d = voucherDate.get(l.voucher_id);
+      if (!d || !inPeriod(d)) continue;
+      net.set(
+        l.account_number,
+        (net.get(l.account_number) ?? 0) + Number(l.debit || 0) - Number(l.credit || 0),
+      );
+    }
+    const debitOf = (nr: string) => net.get(nr) ?? 0;
+    const creditOf = (nr: string) => -(net.get(nr) ?? 0);
+
+    // Ruta 05: momspliktig försäljning exkl. moms — samtliga 3xxx-konton (kredit)
+    const salesRows = Array.from(net.entries())
+      .filter(([nr]) => /^3\d{3}$/.test(nr))
+      .map(([nr, v]) => ({ account_number: nr, name: accountName(nr), amount: -v }))
+      .filter((r) => Math.abs(r.amount) >= 0.005)
+      .sort((a, b) => a.account_number.localeCompare(b.account_number));
+
+    const box05 = salesRows.reduce((s, r) => s + r.amount, 0);
+    const box10 = creditOf("2611");
+    const vat2613 = debitOf("2613"); // EU (Irland) – omvänd skattskyldighet
+    const vat2614 = debitOf("2614"); // utanför EU (USA)
+    const vat2641 = debitOf("2641"); // ingående moms svensk
+    const box20 = vat2613 * 4; // underlag = moms / 0,25
+    const box21 = vat2614 * 4;
+    const box30 = creditOf("2615");
+    const box48 = vat2613 + vat2614 + vat2641;
+    const box49 = box10 + box30 - box48;
+
+    const rows = [
+      { box: "05", label: "Momspliktig försäljning som inte ingår i annan ruta (exkl. moms)", amount: box05 },
+      { box: "10", label: "Utgående moms 25 %", amount: box10 },
+      { box: "20", label: "Inköp av tjänster från annat EU-land (underlag)", amount: box20 },
+      { box: "21", label: "Inköp av tjänster från land utanför EU (underlag)", amount: box21 },
+      { box: "30", label: "Utgående moms på inköp i ruta 20 och 21 (omvänd skattskyldighet)", amount: box30 },
+      { box: "48", label: "Ingående moms att dra av", amount: box48 },
+    ];
+
+    const detail = [
+      { account_number: "2611", name: accountName("2611") || "Utgående moms 25 %", amount: box10, box: "10" },
+      { account_number: "2613", name: accountName("2613"), amount: vat2613, box: "48 (underlag ruta 20)" },
+      { account_number: "2614", name: accountName("2614"), amount: vat2614, box: "48 (underlag ruta 21)" },
+      { account_number: "2641", name: accountName("2641"), amount: vat2641, box: "48" },
+      { account_number: "2615", name: accountName("2615"), amount: box30, box: "30" },
+    ].filter((r) => Math.abs(r.amount) >= 0.005 || r.account_number === "2611");
+
+    return { label, rows, detail, salesRows, box49 };
+  }, [allLines, vouchers, accounts, vatPeriodType, vatMonth, vatQuarter, vatYear]);
+
+
 
   // ---- Bankavstämning ----
   const fetchStripeBalance = useServerFn(getStripeBalanceSummary);
@@ -688,6 +779,7 @@ export function BookkeepingManager() {
           <TabsTrigger value="vouchers" className="gap-1.5"><Receipt className="h-4 w-4" />Verifikat</TabsTrigger>
           <TabsTrigger value="new" className="gap-1.5"><Plus className="h-4 w-4" />Nytt verifikat</TabsTrigger>
           <TabsTrigger value="report" className="gap-1.5"><PieChart className="h-4 w-4" />Resultat &amp; balans</TabsTrigger>
+          <TabsTrigger value="vat" className="gap-1.5"><FileSpreadsheet className="h-4 w-4" />Momsrapport</TabsTrigger>
           <TabsTrigger value="bank" className="gap-1.5"><Landmark className="h-4 w-4" />Bankavstämning</TabsTrigger>
           <TabsTrigger value="revenue" className="gap-1.5"><Coins className="h-4 w-4" />Intäktsjournaler</TabsTrigger>
           <TabsTrigger value="balance" className="gap-1.5"><Scale className="h-4 w-4" />Balanskontroll</TabsTrigger>
@@ -1084,6 +1176,159 @@ export function BookkeepingManager() {
         </TabsContent>
 
         {/* Resultat & balansräkning */}
+        {/* Momsrapport */}
+        <TabsContent value="vat">
+          <Card>
+            <CardHeader>
+              <CardTitle>Momsrapport</CardTitle>
+              <CardDescription>
+                Automatiskt uträknade belopp per ruta i Skatteverkets momsdeklaration, baserat på bokförda verifikat.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="flex flex-wrap gap-3">
+                <div className="space-y-1.5 w-[150px]">
+                  <Label>Period</Label>
+                  <Select value={vatPeriodType} onValueChange={(v) => setVatPeriodType(v as typeof vatPeriodType)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="month">Månad</SelectItem>
+                      <SelectItem value="quarter">Kvartal</SelectItem>
+                      <SelectItem value="year">Helår</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5 w-[170px]">
+                  <Label>Redovisningsperiod</Label>
+                  {vatPeriodType === "month" ? (
+                    <Select value={vatMonth} onValueChange={setVatMonth}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {monthOptions.map((m) => (
+                          <SelectItem key={m} value={m}>
+                            {MONTHS_SV[Number(m.slice(5, 7)) - 1]} {m.slice(0, 4)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : vatPeriodType === "quarter" ? (
+                    <Select value={vatQuarter} onValueChange={setVatQuarter}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {quarterOptions.map((q) => (
+                          <SelectItem key={q} value={q}>{q.replace("-Q", " · Kvartal ")}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <Select value={vatYear} onValueChange={setVatYear}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        {yearOptions.map((y) => (
+                          <SelectItem key={y} value={y}>{y}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-border overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="bg-muted/50">
+                    <tr>
+                      <th className="text-left p-2 w-16">Ruta</th>
+                      <th className="text-left p-2">Beskrivning</th>
+                      <th className="text-right p-2 w-32">Belopp (kr)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {vat.rows.map((r) => (
+                      <tr key={r.box} className="border-t border-border/60">
+                        <td className="p-2 font-mono font-medium">{r.box}</td>
+                        <td className="p-2">{r.label}</td>
+                        <td className="p-2 text-right tabular-nums">
+                          {Math.round(r.amount).toLocaleString("sv-SE")}
+                        </td>
+                      </tr>
+                    ))}
+                    <tr className="border-t-2 border-foreground bg-muted/30 font-semibold">
+                      <td className="p-2 font-mono">49</td>
+                      <td className="p-2">
+                        Moms att betala eller få tillbaka
+                        <span className="ml-1 font-normal text-muted-foreground">
+                          ({vat.box49 >= 0 ? "att betala" : "att få tillbaka"})
+                        </span>
+                      </td>
+                      <td className={`p-2 text-right tabular-nums ${vat.box49 >= 0 ? "" : "text-green-600"}`}>
+                        {Math.round(vat.box49).toLocaleString("sv-SE")}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Period: {vat.label}. Belopp avrundas till hela kronor enligt Skatteverkets e-tjänst.
+                Ruta 20 och 21 beräknas som underlag (moms ÷ 0,25) från konto 2613 (EU) och 2614 (utanför EU).
+              </p>
+
+              <div className="grid gap-6 lg:grid-cols-2">
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold">Momskonton i perioden</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead className="text-muted-foreground">
+                        <tr>
+                          <th className="text-left py-1 w-16">Konto</th>
+                          <th className="text-left py-1">Namn</th>
+                          <th className="text-right py-1">Belopp</th>
+                          <th className="text-right py-1 w-32">Ruta</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {vat.detail.map((r) => (
+                          <tr key={r.account_number} className="border-t border-border/60">
+                            <td className="py-1 font-mono">{r.account_number}</td>
+                            <td className="py-1">{r.name || "—"}</td>
+                            <td className="py-1 text-right tabular-nums">{money(r.amount)}</td>
+                            <td className="py-1 text-right text-muted-foreground">{r.box}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <h3 className="text-sm font-semibold">Försäljning i ruta 05</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <tbody>
+                        {vat.salesRows.length === 0 && (
+                          <tr><td className="py-2 text-muted-foreground">Ingen försäljning i perioden.</td></tr>
+                        )}
+                        {vat.salesRows.map((r) => (
+                          <tr key={r.account_number} className="border-t border-border/60">
+                            <td className="py-1 font-mono w-16">{r.account_number}</td>
+                            <td className="py-1">{r.name || "—"}</td>
+                            <td className="py-1 text-right tabular-nums">{money(r.amount)}</td>
+                          </tr>
+                        ))}
+                        <tr className="border-t border-border font-medium">
+                          <td className="py-1.5" colSpan={2}>Summa ruta 05</td>
+                          <td className="py-1.5 text-right tabular-nums">
+                            {money(vat.salesRows.reduce((s, r) => s + r.amount, 0))}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
         <TabsContent value="report">
           <Card>
             <CardHeader>
