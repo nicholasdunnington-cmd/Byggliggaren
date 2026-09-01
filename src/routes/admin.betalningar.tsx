@@ -31,8 +31,19 @@ function badge(status: string | null) {
     canceled: "bg-muted text-muted-foreground",
     unpaid: "bg-destructive/15 text-destructive",
   };
+  const labels: Record<string, string> = {
+    active: "aktiv",
+    trialing: "aktiv (förbetald period)",
+    past_due: "obetald faktura",
+    canceled: "avslutad",
+    unpaid: "obetald",
+  };
   const cls = map[status ?? ""] ?? "bg-muted text-muted-foreground";
-  return <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${cls}`}>{status ?? "okänd"}</span>;
+  return (
+    <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${cls}`}>
+      {labels[status ?? ""] ?? status ?? "okänd"}
+    </span>
+  );
 }
 
 function AdminPayments() {
