@@ -1,0 +1,1 @@
+INSERT INTO public.bookkeeping_accounts (account_number, name, description, account_type) VALUES ('2613', 'Ingående moms omvänd skattskyldighet, Irland', 'Ingående moms omvänd skattskyldighet, Irland', 'liability') ON CONFLICT (account_number) DO NOTHING;
