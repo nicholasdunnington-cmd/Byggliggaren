@@ -635,172 +635,6 @@ function AdminAnalytics() {
         <p className="text-sm text-muted-foreground">Laddar…</p>
       ) : (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <Stat label="Unika besökare" value={analysis.totalVisitors} />
-            <Stat
-              label="Nya"
-              value={analysis.totalVisitors - analysis.returning}
-              hint={`${pct(analysis.totalVisitors - analysis.returning, analysis.totalVisitors)}`}
-            />
-            <Stat
-              label="Återkommande"
-              value={analysis.returning}
-              hint={pct(analysis.returning, analysis.totalVisitors)}
-            />
-            <Stat
-              label="Engagerade"
-              value={analysis.engaged}
-              hint={pct(analysis.engaged, analysis.totalVisitors)}
-            />
-            <Stat label="Snitt-tid / session" value={fmtDuration(analysis.avgSessionSec)} />
-            <Stat
-              label="Såg kupongnotis"
-              value={analysis.couponShown}
-              hint={pct(analysis.couponShown, analysis.totalVisitors)}
-            />
-            <Stat
-              label="Klickade kupong-CTA"
-              value={analysis.couponClicked}
-              hint={pct(analysis.couponClicked, analysis.couponShown)}
-            />
-          </div>
-
-          <div className="grid lg:grid-cols-3 gap-4">
-            <Section title="Var de fastnar" subtitle="Sidor sorterat efter unika besökare">
-              <table className="w-full text-sm">
-                <thead className="text-xs text-muted-foreground">
-                  <tr className="border-b border-border">
-                    <th className="text-left px-4 py-2 font-medium">Sida</th>
-                    <th className="text-right px-2 py-2 font-medium">Besökare</th>
-                    <th className="text-right px-2 py-2 font-medium">Snitt-tid</th>
-                    <th className="text-right px-4 py-2 font-medium">Lämnar</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {analysis.topPages.map((p) => (
-                    <tr key={p.path} className="border-b border-border/50">
-                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">{p.path}</td>
-                      <td className="px-2 py-2 text-right tabular-nums">{p.uniques}</td>
-                      <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
-                        {fmtDuration(p.avgDwell)}
-                      </td>
-                      <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
-                        {Math.round(p.exitRate * 100)}%
-                      </td>
-                    </tr>
-                  ))}
-                  {analysis.topPages.length === 0 && (
-                    <tr>
-                      <td className="px-4 py-3 text-muted-foreground" colSpan={4}>
-                        Ingen data
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </Section>
-
-            <Section title="Hur de hittar hit" subtitle="Källa & andel engagerade">
-              <ul className="divide-y divide-border">
-                {analysis.sources.map((s) => (
-                  <li key={s.source} className="px-4 py-2.5 flex items-center justify-between gap-3 text-sm">
-                    <span className="truncate">{s.source}</span>
-                    <span className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span className="tabular-nums">{s.visitors} bes.</span>
-                      <span className="tabular-nums">{Math.round(s.engagedRate * 100)}% eng.</span>
-                    </span>
-                  </li>
-                ))}
-                {analysis.sources.length === 0 && (
-                  <li className="px-4 py-3 text-sm text-muted-foreground">Ingen data</li>
-                )}
-              </ul>
-            </Section>
-
-            <Section title="Branscher" subtitle="Per besökare — registrerade utan angiven bransch räknas som bygg">
-              <BarList rows={analysis.industries} />
-            </Section>
-
-            <Section title="Enheter">
-              <BarList rows={analysis.devices} />
-            </Section>
-          </div>
-
-          <div className="grid lg:grid-cols-2 gap-4">
-            <Section
-              title="Län / regioner"
-              subtitle="Unika besökare per län i Sverige (visas när nya besök kommer in)"
-            >
-              <BarList rows={analysis.regions} />
-            </Section>
-          </div>
-
-          <div className="grid lg:grid-cols-2 gap-4">
-            <Section
-
-              title="Var de kommer in"
-              subtitle="Första sidan i besöket (landningssida) + vanligaste källa"
-            >
-              <table className="w-full text-sm">
-                <thead className="text-xs text-muted-foreground">
-                  <tr className="border-b border-border">
-                    <th className="text-left px-4 py-2 font-medium">Sida</th>
-                    <th className="text-left px-2 py-2 font-medium">Främsta källa</th>
-                    <th className="text-right px-2 py-2 font-medium">Sess.</th>
-                    <th className="text-right px-4 py-2 font-medium">Andel</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {analysis.entryPages.map((p) => (
-                    <tr key={p.path} className="border-b border-border/50">
-                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">{p.path}</td>
-                      <td className="px-2 py-2 text-xs text-muted-foreground truncate max-w-[10rem]">{p.topSource}</td>
-                      <td className="px-2 py-2 text-right tabular-nums">{p.sessions}</td>
-                      <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
-                        {Math.round(p.share * 100)}%
-                      </td>
-                    </tr>
-                  ))}
-                  {analysis.entryPages.length === 0 && (
-                    <tr><td className="px-4 py-3 text-muted-foreground" colSpan={4}>Ingen data</td></tr>
-                  )}
-                </tbody>
-              </table>
-            </Section>
-
-            <Section
-              title="Var de lämnar"
-              subtitle="Sista sidan i besöket — höga andelar = möjliga friktionspunkter"
-            >
-              <table className="w-full text-sm">
-                <thead className="text-xs text-muted-foreground">
-                  <tr className="border-b border-border">
-                    <th className="text-left px-4 py-2 font-medium">Sida</th>
-                    <th className="text-right px-2 py-2 font-medium">Sess.</th>
-                    <th className="text-right px-2 py-2 font-medium">Andel</th>
-                    <th className="text-right px-4 py-2 font-medium">Exit-rate</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {analysis.exitPages.map((p) => (
-                    <tr key={p.path} className="border-b border-border/50">
-                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">{p.path}</td>
-                      <td className="px-2 py-2 text-right tabular-nums">{p.sessions}</td>
-                      <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
-                        {Math.round(p.share * 100)}%
-                      </td>
-                      <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
-                        {Math.round(p.exitRate * 100)}%
-                      </td>
-                    </tr>
-                  ))}
-                  {analysis.exitPages.length === 0 && (
-                    <tr><td className="px-4 py-3 text-muted-foreground" colSpan={4}>Ingen data</td></tr>
-                  )}
-                </tbody>
-              </table>
-            </Section>
-          </div>
 
           <Section
             title="Besökare"
@@ -984,6 +818,173 @@ function AdminAnalytics() {
               </table>
             </div>
           </Section>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <Stat label="Unika besökare" value={analysis.totalVisitors} />
+            <Stat
+              label="Nya"
+              value={analysis.totalVisitors - analysis.returning}
+              hint={`${pct(analysis.totalVisitors - analysis.returning, analysis.totalVisitors)}`}
+            />
+            <Stat
+              label="Återkommande"
+              value={analysis.returning}
+              hint={pct(analysis.returning, analysis.totalVisitors)}
+            />
+            <Stat
+              label="Engagerade"
+              value={analysis.engaged}
+              hint={pct(analysis.engaged, analysis.totalVisitors)}
+            />
+            <Stat label="Snitt-tid / session" value={fmtDuration(analysis.avgSessionSec)} />
+            <Stat
+              label="Såg kupongnotis"
+              value={analysis.couponShown}
+              hint={pct(analysis.couponShown, analysis.totalVisitors)}
+            />
+            <Stat
+              label="Klickade kupong-CTA"
+              value={analysis.couponClicked}
+              hint={pct(analysis.couponClicked, analysis.couponShown)}
+            />
+          </div>
+
+          <div className="grid lg:grid-cols-3 gap-4">
+            <Section title="Var de fastnar" subtitle="Sidor sorterat efter unika besökare">
+              <table className="w-full text-sm">
+                <thead className="text-xs text-muted-foreground">
+                  <tr className="border-b border-border">
+                    <th className="text-left px-4 py-2 font-medium">Sida</th>
+                    <th className="text-right px-2 py-2 font-medium">Besökare</th>
+                    <th className="text-right px-2 py-2 font-medium">Snitt-tid</th>
+                    <th className="text-right px-4 py-2 font-medium">Lämnar</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {analysis.topPages.map((p) => (
+                    <tr key={p.path} className="border-b border-border/50">
+                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">{p.path}</td>
+                      <td className="px-2 py-2 text-right tabular-nums">{p.uniques}</td>
+                      <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
+                        {fmtDuration(p.avgDwell)}
+                      </td>
+                      <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
+                        {Math.round(p.exitRate * 100)}%
+                      </td>
+                    </tr>
+                  ))}
+                  {analysis.topPages.length === 0 && (
+                    <tr>
+                      <td className="px-4 py-3 text-muted-foreground" colSpan={4}>
+                        Ingen data
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </Section>
+
+            <Section title="Hur de hittar hit" subtitle="Källa & andel engagerade">
+              <ul className="divide-y divide-border">
+                {analysis.sources.map((s) => (
+                  <li key={s.source} className="px-4 py-2.5 flex items-center justify-between gap-3 text-sm">
+                    <span className="truncate">{s.source}</span>
+                    <span className="flex items-center gap-3 text-xs text-muted-foreground">
+                      <span className="tabular-nums">{s.visitors} bes.</span>
+                      <span className="tabular-nums">{Math.round(s.engagedRate * 100)}% eng.</span>
+                    </span>
+                  </li>
+                ))}
+                {analysis.sources.length === 0 && (
+                  <li className="px-4 py-3 text-sm text-muted-foreground">Ingen data</li>
+                )}
+              </ul>
+            </Section>
+
+            <Section title="Branscher" subtitle="Per besökare — registrerade utan angiven bransch räknas som bygg">
+              <BarList rows={analysis.industries} />
+            </Section>
+
+            <Section title="Enheter">
+              <BarList rows={analysis.devices} />
+            </Section>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-4">
+            <Section
+              title="Län / regioner"
+              subtitle="Unika besökare per län i Sverige (visas när nya besök kommer in)"
+            >
+              <BarList rows={analysis.regions} />
+            </Section>
+          </div>
+
+          <div className="grid lg:grid-cols-2 gap-4">
+            <Section
+
+              title="Var de kommer in"
+              subtitle="Första sidan i besöket (landningssida) + vanligaste källa"
+            >
+              <table className="w-full text-sm">
+                <thead className="text-xs text-muted-foreground">
+                  <tr className="border-b border-border">
+                    <th className="text-left px-4 py-2 font-medium">Sida</th>
+                    <th className="text-left px-2 py-2 font-medium">Främsta källa</th>
+                    <th className="text-right px-2 py-2 font-medium">Sess.</th>
+                    <th className="text-right px-4 py-2 font-medium">Andel</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {analysis.entryPages.map((p) => (
+                    <tr key={p.path} className="border-b border-border/50">
+                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">{p.path}</td>
+                      <td className="px-2 py-2 text-xs text-muted-foreground truncate max-w-[10rem]">{p.topSource}</td>
+                      <td className="px-2 py-2 text-right tabular-nums">{p.sessions}</td>
+                      <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
+                        {Math.round(p.share * 100)}%
+                      </td>
+                    </tr>
+                  ))}
+                  {analysis.entryPages.length === 0 && (
+                    <tr><td className="px-4 py-3 text-muted-foreground" colSpan={4}>Ingen data</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </Section>
+
+            <Section
+              title="Var de lämnar"
+              subtitle="Sista sidan i besöket — höga andelar = möjliga friktionspunkter"
+            >
+              <table className="w-full text-sm">
+                <thead className="text-xs text-muted-foreground">
+                  <tr className="border-b border-border">
+                    <th className="text-left px-4 py-2 font-medium">Sida</th>
+                    <th className="text-right px-2 py-2 font-medium">Sess.</th>
+                    <th className="text-right px-2 py-2 font-medium">Andel</th>
+                    <th className="text-right px-4 py-2 font-medium">Exit-rate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {analysis.exitPages.map((p) => (
+                    <tr key={p.path} className="border-b border-border/50">
+                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">{p.path}</td>
+                      <td className="px-2 py-2 text-right tabular-nums">{p.sessions}</td>
+                      <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
+                        {Math.round(p.share * 100)}%
+                      </td>
+                      <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
+                        {Math.round(p.exitRate * 100)}%
+                      </td>
+                    </tr>
+                  ))}
+                  {analysis.exitPages.length === 0 && (
+                    <tr><td className="px-4 py-3 text-muted-foreground" colSpan={4}>Ingen data</td></tr>
+                  )}
+                </tbody>
+              </table>
+            </Section>
+          </div>
 
           {selectedVisitor && (
             <Section
