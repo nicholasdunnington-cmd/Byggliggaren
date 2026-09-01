@@ -85,6 +85,13 @@ export function BookkeepingManager() {
   const [exporting, setExporting] = useState(false);
   const [monthKey, setMonthKey] = useState(() => new Date().toISOString().slice(0, 7));
   const [reportYear, setReportYear] = useState(() => String(new Date().getFullYear()));
+  const [vatPeriodType, setVatPeriodType] = useState<"month" | "quarter" | "year">("month");
+  const [vatMonth, setVatMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [vatQuarter, setVatQuarter] = useState(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-Q${Math.floor(d.getMonth() / 3) + 1}`;
+  });
+  const [vatYear, setVatYear] = useState(() => String(new Date().getFullYear()));
   const [attachment, setAttachment] = useState<{ url: string; name: string; isPdf: boolean } | null>(null);
   const [attachmentLoading, setAttachmentLoading] = useState<string | null>(null);
 
