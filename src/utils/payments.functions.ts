@@ -101,10 +101,13 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
 
       if (hasFutureStart) {
         // Customer approval/activation must charge today. For projects that
-        // start later, the recurring Stripe subscription waits until the paid
-        // 30-day activation period has elapsed, while this one-time line takes
-        // the full first payment immediately and produces a paid invoice.
-        subscriptionData.trial_end = activationPaidUntil;
+        // start later, the one-time line takes the full first payment
+        // immediately, and the recurring subscription starts its first
+        // billing cycle when the paid 30-day period ends. Using
+        // billing_cycle_anchor (instead of a trial) keeps the subscription
+        // status "active" from day one.
+        subscriptionData.billing_cycle_anchor = activationPaidUntil;
+        subscriptionData.proration_behavior = "none";
         lineItems.push({
           price_data: {
             currency: stripePrice.currency,
