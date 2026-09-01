@@ -75,7 +75,8 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
 
       const subscriptionData: {
         metadata: Record<string, string>;
-        trial_end?: number;
+        billing_cycle_anchor?: number;
+        proration_behavior?: "none" | "create_prorations";
       } = {
         metadata: {
           projectId: data.projectId,
