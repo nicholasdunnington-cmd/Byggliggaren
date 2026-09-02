@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle, Plug } from "lucide-react";
+import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle } from "lucide-react";
+import fortnoxLogo from "@/assets/fortnox-logo.jpg.asset.json";
+
 import { FAQ_ITEMS } from "@/data/landing-faq";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { supabase } from "@/integrations/supabase/client";
