@@ -222,7 +222,8 @@ function Landing() {
                   </p>
                   <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm md:text-base text-muted-foreground break-words [text-wrap:pretty]">
                     Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
-                    <span className="text-muted-foreground/50">·</span> Webb + app ingår
+                    <span className="text-muted-foreground/50">·</span> Webb + app ingår{" "}
+                    <span className="text-muted-foreground/50">·</span> Fortnox integration
                   </p>
                 </div>
                 <a
