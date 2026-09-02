@@ -299,9 +299,9 @@ function ProjectsList() {
                   ? "Projektet skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) för att börja registrera incheckningar."
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>
-              <DialogFooter className="pt-1">
-                <Button type="submit" className="w-full sm:w-auto">Skapa projekt</Button>
-              </DialogFooter>
+              <div className="sticky bottom-0 -mx-4 px-4 py-3 bg-background/95 backdrop-blur border-t border-border mt-2">
+                <Button type="submit" className="w-full">Skapa projekt</Button>
+              </div>
             </form>
 
           </DialogContent>
