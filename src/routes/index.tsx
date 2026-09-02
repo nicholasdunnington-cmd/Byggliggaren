@@ -222,11 +222,21 @@ function Landing() {
               </p>
               <a
                 href="/fortnox"
-                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-brand-accent/30 bg-brand-accent/10 px-2.5 py-1 text-xs md:text-sm font-medium text-foreground hover:bg-brand-accent/15 transition-colors"
+                className="mt-2 inline-flex items-center gap-2 rounded-full border border-border bg-background px-2 py-1 text-xs md:text-sm font-medium text-foreground hover:border-brand-accent/40 transition-colors"
               >
-                <Plug className="h-3.5 w-3.5 text-brand-accent" aria-hidden="true" />
-                Integration mot Fortnox – bokföring &amp; fakturering
+                <span className="inline-flex items-center rounded-sm bg-white px-1.5 py-1">
+                  <img
+                    src={fortnoxLogo.url}
+                    alt="Fortnox"
+                    className="h-3.5 md:h-4 w-auto"
+                    width={110}
+                    height={20}
+                    loading="lazy"
+                  />
+                </span>
+                <span className="pr-1">Integration mot Fortnox – bokföring &amp; fakturering</span>
               </a>
+
             </div>
 
             <ul className="mt-4 md:mt-5 space-y-3 text-base md:text-lg text-muted-foreground leading-snug">
