@@ -214,31 +214,33 @@ function Landing() {
             </h1>
 
             <div className="mt-3 md:mt-4 min-w-0 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
-              <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
-                <span className="text-2xl md:text-3xl font-bold text-brand-accent">299 kr</span>
-                <span className="text-sm md:text-base font-semibold text-foreground break-words">/mån per projekt</span>
-              </p>
-              <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm md:text-base text-muted-foreground break-words [text-wrap:pretty]">
-                Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
-                <span className="text-muted-foreground/50">·</span> Webb + app ingår
-              </p>
-              <a
-                href="/fortnox"
-                className="mt-2 inline-flex items-center gap-2 rounded-full border border-border bg-background px-2 py-1 text-xs md:text-sm font-medium text-foreground hover:border-brand-accent/40 transition-colors"
-              >
-                <span className="inline-flex items-center rounded-sm bg-white px-1.5 py-1">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+                    <span className="text-2xl md:text-3xl font-bold text-brand-accent">299 kr</span>
+                    <span className="text-sm md:text-base font-semibold text-foreground break-words">/mån per projekt</span>
+                  </p>
+                  <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm md:text-base text-muted-foreground break-words [text-wrap:pretty]">
+                    Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
+                    <span className="text-muted-foreground/50">·</span> Webb + app ingår
+                  </p>
+                </div>
+                <a
+                  href="/fortnox"
+                  className="shrink-0 inline-flex items-center bg-white px-2 py-1.5 rounded-sm"
+                  title="Integration mot Fortnox – bokföring & fakturering"
+                  aria-label="Integration mot Fortnox – bokföring & fakturering"
+                >
                   <img
                     src={fortnoxLogo.url}
                     alt="Fortnox"
-                    className="h-3.5 md:h-4 w-auto"
+                    className="h-5 md:h-6 w-auto"
                     width={110}
                     height={20}
                     loading="lazy"
                   />
-                </span>
-                <span className="pr-1">Integration mot Fortnox – bokföring &amp; fakturering</span>
-              </a>
-
+                </a>
+              </div>
             </div>
 
             <ul className="mt-4 md:mt-5 space-y-3 text-base md:text-lg text-muted-foreground leading-snug">
