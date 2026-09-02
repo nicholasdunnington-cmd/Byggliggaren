@@ -102,7 +102,7 @@ export const Route = createFileRoute("/")({
             "@type": "Offer",
             price: "299",
             priceCurrency: "SEK",
-            description: "299 kr per månad och projekt · webb, app och integration mot Bokio & Fortnox ingår",
+            description: "299 kr per månad och projekt · webb, app och Fortnox-integration ingår",
           },
 
         }),
