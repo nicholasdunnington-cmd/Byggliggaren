@@ -172,7 +172,7 @@ function FortnoxPage() {
       <div className="space-y-2">
         <h2 className="text-lg font-semibold">Integrationspartners</h2>
         <p className="text-sm text-muted-foreground">
-          Koppla Byggliggaren till systemen du redan använder. Vi har färdiga integrationer mot både Fortnox och Bokio.
+          Koppla Byggliggaren till Fortnox och exportera timmar som faktura- eller löneunderlag.
         </p>
       </div>
 
