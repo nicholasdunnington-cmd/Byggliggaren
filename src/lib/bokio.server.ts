@@ -135,6 +135,7 @@ async function access(userId: string): Promise<{ token: string; tenantId: string
   const t = await tokenRequest(
     new URLSearchParams({ grant_type: "refresh_token", refresh_token: data.refresh_token }),
   );
+  if (!t.tenant_id) throw new Error("Bokio returnerade inget företagsid vid tokenförnyelse.");
   await storeTokens(userId, t);
   return { token: t.access_token, tenantId: t.tenant_id };
 }
