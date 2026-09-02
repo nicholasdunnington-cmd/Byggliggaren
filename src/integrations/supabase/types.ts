@@ -35,6 +35,112 @@ export type Database = {
         }
         Relationships: []
       }
+      bokio_connections: {
+        Row: {
+          access_token: string
+          created_at: string
+          expires_at: string
+          refresh_token: string
+          scopes: string
+          tenant_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token: string
+          created_at?: string
+          expires_at: string
+          refresh_token: string
+          scopes?: string
+          tenant_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          expires_at?: string
+          refresh_token?: string
+          scopes?: string
+          tenant_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bokio_exports: {
+        Row: {
+          created_at: string
+          id: string
+          mode: string
+          period_end: string
+          period_start: string
+          project_id: string
+          result: Json | null
+          rows_count: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mode: string
+          period_end: string
+          period_start: string
+          project_id: string
+          result?: Json | null
+          rows_count?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mode?: string
+          period_end?: string
+          period_start?: string
+          project_id?: string
+          result?: Json | null
+          rows_count?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bokio_exports_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bokio_oauth_states: {
+        Row: {
+          created_at: string
+          project_id: string | null
+          state: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          project_id?: string | null
+          state: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          project_id?: string | null
+          state?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bokio_oauth_states_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookkeeping_accounts: {
         Row: {
           account_number: string
