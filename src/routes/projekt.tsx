@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { fetchProjects } from "@/lib/queries";
 import { readPostLoginIntent, clearPostLoginIntent } from "@/lib/post-login-redirect";
 import { supabase } from "@/integrations/supabase/client";
@@ -155,11 +155,11 @@ function ProjectsList() {
           <DialogTrigger asChild>
             <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">Nytt projekt</CtaPill>
           </DialogTrigger>
-          <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto p-0">
-            <DialogHeader className="sticky top-0 z-10 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">
+          <DialogContent className="max-w-md max-h-[85vh] overflow-hidden p-0 flex flex-col">
+            <DialogHeader className="shrink-0 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">
               <DialogTitle className="text-base">Nytt projekt</DialogTitle>
             </DialogHeader>
-            <form onSubmit={onCreate} className="space-y-2.5 px-4 pb-4 pt-3">
+            <form onSubmit={onCreate} className="space-y-2.5 px-4 pb-4 pt-3 overflow-y-auto flex-1">
               <div className="min-w-0 space-y-1">
                 <Label htmlFor="industry" className="text-xs text-muted-foreground">Bransch *</Label>
                 <select
@@ -299,9 +299,9 @@ function ProjectsList() {
                   ? "Projektet skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) för att börja registrera incheckningar."
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>
-              <DialogFooter className="pt-1">
-                <Button type="submit" className="w-full sm:w-auto">Skapa projekt</Button>
-              </DialogFooter>
+              <div className="sticky bottom-0 -mx-4 px-4 py-3 bg-background/95 backdrop-blur border-t border-border mt-2">
+                <Button type="submit" className="w-full">Skapa projekt</Button>
+              </div>
             </form>
 
           </DialogContent>
