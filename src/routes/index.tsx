@@ -220,10 +220,12 @@ function Landing() {
                     <span className="text-2xl md:text-3xl font-bold text-brand-accent">299 kr</span>
                     <span className="text-sm md:text-base font-semibold text-foreground break-words">/mån per projekt</span>
                   </p>
-                  <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 text-sm md:text-base text-muted-foreground break-words [text-wrap:pretty]">
+                  <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs md:text-base text-muted-foreground break-words [text-wrap:pretty]">
                     Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
-                    <span className="text-muted-foreground/50">·</span> Webb + app ingår{" "}
-                    <span className="text-muted-foreground/50">·</span> Fortnox integration
+                    <span className="whitespace-nowrap">
+                      <span className="text-muted-foreground/50">·</span> Webb + app ingår{" "}
+                      <span className="text-muted-foreground/50">·</span> Fortnox integration
+                    </span>
                   </p>
                 </div>
                 <a
