@@ -87,12 +87,20 @@ export const Route = createFileRoute("/")({
           applicationCategory: "BusinessApplication",
           operatingSystem: "Web, iOS, Android",
           description:
-            "Enkel elektronisk personalliggare för byggbranschen. Använd direkt i webbläsaren utan installation, eller installera som app på iOS/Android — app ingår kostnadsfritt i priset. Uppfyller Skatteverkets krav, incheckning via QR-kod i mobilen.",
+            "Enkel elektronisk personalliggare för byggbranschen. Använd direkt i webbläsaren utan installation, eller installera som app på iOS/Android — app ingår kostnadsfritt i priset. Integration mot Fortnox för bokföring, fakturering och lön ingår. Uppfyller Skatteverkets krav, incheckning via QR-kod i mobilen.",
+          featureList: [
+            "QR-incheckning i mobilen utan app",
+            "Live-vy över närvaro på arbetsplatsen",
+            "Export till CSV, PDF och SKV-XML",
+            "Integration mot Fortnox för bokföring, fakturering och lön",
+            "Obegränsat antal personer och underentreprenörer",
+            "22 språk vid in- och utcheckning",
+          ],
           offers: {
             "@type": "Offer",
             price: "299",
             priceCurrency: "SEK",
-            description: "299 kr per månad och projekt · webb och app ingår",
+            description: "299 kr per månad och projekt · webb, app och Fortnox-integration ingår",
           },
 
         }),
