@@ -212,6 +212,13 @@ function Landing() {
                 Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
                 <span className="text-muted-foreground/50">·</span> Webb + app ingår
               </p>
+              <a
+                href="/fortnox"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-brand-accent/30 bg-brand-accent/10 px-2.5 py-1 text-xs md:text-sm font-medium text-foreground hover:bg-brand-accent/15 transition-colors"
+              >
+                <Plug className="h-3.5 w-3.5 text-brand-accent" aria-hidden="true" />
+                Integration mot Fortnox – bokföring &amp; fakturering
+              </a>
             </div>
 
             <ul className="mt-4 md:mt-5 space-y-3 text-base md:text-lg text-muted-foreground leading-snug">
