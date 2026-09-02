@@ -78,6 +78,7 @@ import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.
 import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
 import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print'
 import { Route as ProjectsIdTeamRouteImport } from './routes/projects.$id.team'
+import { Route as ApiPublicBokioCallbackRouteImport } from './routes/api/public/bokio/callback'
 import { Route as ApiPublicFortnoxCallbackRouteImport } from './routes/api/public/fortnox/callback'
 import { Route as ApiPublicHooksAutoCheckoutRouteImport } from './routes/api/public/hooks/auto-checkout'
 import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
@@ -456,6 +457,11 @@ const ProjectsIdTeamRoute = ProjectsIdTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ApiPublicBokioCallbackRoute = ApiPublicBokioCallbackRouteImport.update({
+  id: '/api/public/bokio/callback',
+  path: '/api/public/bokio/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFortnoxCallbackRoute =
   ApiPublicFortnoxCallbackRouteImport.update({
     id: '/api/public/fortnox/callback',
@@ -619,6 +625,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/personalliggare-for/fordonsservice/': typeof PersonalliggareForFordonsserviceIndexRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
+  '/api/public/bokio/callback': typeof ApiPublicBokioCallbackRoute
   '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
@@ -704,6 +711,7 @@ export interface FileRoutesByTo {
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/personalliggare-for/fordonsservice': typeof PersonalliggareForFordonsserviceIndexRoute
   '/projects/$id': typeof ProjectsIdIndexRoute
+  '/api/public/bokio/callback': typeof ApiPublicBokioCallbackRoute
   '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
@@ -792,6 +800,7 @@ export interface FileRoutesById {
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/personalliggare-for/fordonsservice/': typeof PersonalliggareForFordonsserviceIndexRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
+  '/api/public/bokio/callback': typeof ApiPublicBokioCallbackRoute
   '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
@@ -881,6 +890,7 @@ export interface FileRouteTypes {
     | '/projects/$id/team'
     | '/personalliggare-for/fordonsservice/'
     | '/projects/$id/'
+    | '/api/public/bokio/callback'
     | '/api/public/fortnox/callback'
     | '/api/public/hooks/auto-checkout'
     | '/api/public/hooks/expire-projects'
@@ -966,6 +976,7 @@ export interface FileRouteTypes {
     | '/projects/$id/team'
     | '/personalliggare-for/fordonsservice'
     | '/projects/$id'
+    | '/api/public/bokio/callback'
     | '/api/public/fortnox/callback'
     | '/api/public/hooks/auto-checkout'
     | '/api/public/hooks/expire-projects'
@@ -1053,6 +1064,7 @@ export interface FileRouteTypes {
     | '/projects/$id/team'
     | '/personalliggare-for/fordonsservice/'
     | '/projects/$id/'
+    | '/api/public/bokio/callback'
     | '/api/public/fortnox/callback'
     | '/api/public/hooks/auto-checkout'
     | '/api/public/hooks/expire-projects'
@@ -1124,6 +1136,7 @@ export interface RootRouteChildren {
   PersonalliggareForFordonsserviceFordonsverkstadRoute: typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
   PersonalliggareForFordonsservicePlatOchLackverkstadRoute: typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   PersonalliggareForFordonsserviceIndexRoute: typeof PersonalliggareForFordonsserviceIndexRoute
+  ApiPublicBokioCallbackRoute: typeof ApiPublicBokioCallbackRoute
   ApiPublicFortnoxCallbackRoute: typeof ApiPublicFortnoxCallbackRoute
   ApiPublicHooksAutoCheckoutRoute: typeof ApiPublicHooksAutoCheckoutRoute
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
@@ -1627,6 +1640,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdTeamRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/api/public/bokio/callback': {
+      id: '/api/public/bokio/callback'
+      path: '/api/public/bokio/callback'
+      fullPath: '/api/public/bokio/callback'
+      preLoaderRoute: typeof ApiPublicBokioCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/fortnox/callback': {
       id: '/api/public/fortnox/callback'
       path: '/api/public/fortnox/callback'
@@ -1854,6 +1874,7 @@ const rootRouteChildren: RootRouteChildren = {
     PersonalliggareForFordonsservicePlatOchLackverkstadRoute,
   PersonalliggareForFordonsserviceIndexRoute:
     PersonalliggareForFordonsserviceIndexRoute,
+  ApiPublicBokioCallbackRoute: ApiPublicBokioCallbackRoute,
   ApiPublicFortnoxCallbackRoute: ApiPublicFortnoxCallbackRoute,
   ApiPublicHooksAutoCheckoutRoute: ApiPublicHooksAutoCheckoutRoute,
   ApiPublicHooksExpireProjectsRoute: ApiPublicHooksExpireProjectsRoute,
