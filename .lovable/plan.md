@@ -1,65 +1,90 @@
+# Plan: Bokio-integration (spegel av Fortnox)
 
-Stort uppdrag uppdelat i fem block. Jag ber om godkännande innan jag bygger eftersom omfattningen är betydande och vissa val (t.ex. Search Console-koppling) påverkar vad som är möjligt.
+## Mål
+Bygga en Bokio-integration som speglar den befintliga Fortnox-integrationen: användaren kopplar sitt Bokio-företag via OAuth, hämtar kunder och skickar arbetade timmar från Byggliggaren till Bokio som **fakturautkast** (fakturaunderlag) eller **journalverifikat** (löne-/bokföringsunderlag). Fortnox behålls oförändrat – båda integrationsvalen ska finnas sida vid sida.
 
-## 1. Projektöversikt – användningsstatistik
+## Vad du fyller i Bokio Developer Portal nu
+I fältet **Callback URLs** lägger du in (https krävs):
+```
+https://byggliggaren.com/api/public/bokio/callback
+https://www.byggliggaren.com/api/public/bokio/callback
+https://id-preview--ca279a98-57d0-4a6f-8a70-6bae21c10c38.lovable.app/api/public/bokio/callback
+```
+Lämna appen i **Test**-läge tills integrationen är byggd och testad. Spara sedan `client_id` och `client_secret` (behövs i steg 1).
 
-Lägg till per projekt i `/admin`:
-- Unika användare som loggat in (distinct `user_id` i `auth_audit`/sessioner per projekt)
-- Totalt antal inloggningar
-- Senaste inloggning
-- Snitt inloggningar/användare
-- Sorterbara kolumner
+## Bakgrund som styr designen (bekräftat via Bokios API-dokumentation)
+- API-base: `https://api.bokio.se/v1`. OAuth Authorization Code grant, `/authorize` + `/token` med Basic auth `client_id:client_secret`.
+- Token-svaret innehåller `tenant_id` (= Bokio-företagsid/companyId) som används i alla Company API-anrop: `/companies/{companyId}/...`.
+- Refresh-token **roterar** vid varje förnyelse (ny refresh_token returneras) – måste sparas varje gång.
+- Bokio har **ingen** tidrapports-/personalendpoint (till skillnad från Fortnox). Därför mappas Fortnox "Tidrapportering"-läge → Bokio **journalverifikat** (`journal-entries:write`) och "Fakturaunderlag" → Bokio **fakturautkast** (`invoices:write`).
+- Scopes vi begär: `customers:read customers:write invoices:read invoices:write journal-entries:write company-information:read chart-of-accounts:read`.
 
-**Tekniskt problem:** Vi loggar idag inte "inloggning per projekt". `page_views` har `session_id`/`visitor_id` men inte `project_id` eller `user_id`. Två alternativ:
-- **A (rekommenderas):** Tolka "inloggning i projekt" som projektmedlemmars besök på `/projects/$id/*`. Lägg till en lättviktig `project_visits`-tabell som loggas i `projects.$id.tsx` loader när en inloggad användare öppnar projektet. Snabbt och exakt framåt — historik blir tom tills data samlas in.
-- **B:** Härled från `page_views` via path-matching `/projects/<uuid>` och korsa med `profiles`. Funkar retroaktivt men kräver att vi börjar skicka `user_id` i tracker (gör vi inte idag) → ger bara visitor_id, inte unika användare.
+## Steg för steg
 
-Jag föreslår **A** + visa "samlas in sedan X" tills data finns.
+### 1. Hemligheter (via add_secret)
+Lägg till (användaren tillhandahåller värden från Bokio Developer Portal):
+- `BOKIO_CLIENT_ID`
+- `BOKIO_CLIENT_SECRET`
+- `BOKIO_REDIRECT_URI` (default `https://byggliggaren.com/api/public/bokio/callback`)
 
-## 2. Rensa projektägare
+### 2. Databasmigrering (spegel av Fortnox-tabeller, ny fil i `supabase/migrations/`)
+- `public.bokio_connections`: `user_id` PK (ref auth.users), `access_token`, `refresh_token`, `tenant_id uuid` (Bokio-företag), `expires_at`, `scopes`, tidsstämplpar. RLS på (endast service_role).
+- `public.bokio_oauth_states`: `state` PK, `user_id`, `project_id`, `created_at`. RLS på.
+- `public.bokio_exports`: `id`, `project_id`, `user_id`, `mode`, `period_start`, `period_end`, `rows_count`, `result jsonb`, `created_at`. GRANT SELECT till authenticated + RLS-policy speglande Fortnox ("Owners can view their bokio exports"). Index på `(project_id, created_at desc)`.
+- Varje `CREATE TABLE` följs av GRANT + `ENABLE ROW LEVEL SECURITY`.
 
-Filtrera bort i `adminListProjects`:
-- Projekt utan `owner_id`
-- Projekt där ägarens e-post är `nicholas.dunnington@gmail.com`
+### 3. Serverlib: `src/lib/bokio.server.ts` (server-only, speglar `fortnox.server.ts`)
+- `BOKIO_SCOPES`, `bokioRedirectUri()`, `credentials()`, `buildAuthorizeUrl(state)`.
+- `tokenRequest()` → Basic auth, hanterar roterande refresh_token.
+- `storeTokens()` upsertar connection **inkl. tenant_id**.
+- `exchangeCode()`, `getConnection()`, `disconnect()`.
+- `accessToken(userId)`: förnyar om <60s kvar, sparar ny refresh_token.
+- `bokioFetch<T>(userId, path, init)`: anropar `https://api.bokio.se/v1/companies/{tenantId}{path}` med `Authorization: Bearer`. Tydlig felhantering.
 
-(Datan raderas inte, bara dold i Super Admin.)
+### 4. Exportlib: `src/lib/bokio-export.server.ts` (speglar `fortnox-export.server.ts`)
+- Återanvänder `loadProjectHours` från `fortnox-hours.server.ts` (redan generisk – räknar timmar ur in/ut-checkningar per person och företag).
+- `runInvoiceExport()`: för varje företag som matchat en Bokio-kund, `POST /companies/{tenantId}/invoices` med lineItems (namn, period, `DeliveredQuantity`=timmar, `unitPrice`=timpris, valuta SEK). Skapar utkast. Loggar till `bokio_exports`.
+- `runJournalExport()`: `POST /companies/{tenantId}/journal-entries` med ett verifikat per företag/period (debet/kredit-rad för arbetade timmar). Loggar till `bokio_exports`.
+- `logExport()` gemensam hjälp.
 
-## 3. Bygg om Analytics-sidan
+### 5. Serverfunktioner: `src/lib/bokio.functions.ts` (spegel av `fortnox.functions.ts`)
+Alla `.middleware([requireSupabaseAuth])`:
+- `getBokioStatus` – connected + connectedAt.
+- `startBokioConnect` – skapar oauth-state, returnerar authorize-URL.
+- `disconnectBokio`.
+- `listBokioCustomers` – `GET /companies/{tenantId}/customers?pageSize=100` → `{id, name, orgNr}` för matchning.
+- `getProjectHours` – återanvänd befintlig (kan importera från `fortnox.functions.ts` eller flytta `getProjectHours` till en delad modul för tydlighet).
+- `exportInvoicesToBokio`, `exportJournalToBokio`.
+- `listBokioExports`.
 
-Nytt `/admin/analytics`:
-- KPI: unika besökare, sessioner, sidvisningar, snittid, bounce, nya vs återkommande (per dag, intervallväxlare 7/30/90 dgr)
-- Trafikkällor: parsa `referrer` → Google/Bing/DDG/Direct/Social/Referral
-- Populärast: top sidor, top blogginlägg (filtrera path startsWith `/blogg/`), top landningssidor (första path per session)
-- Trender: dag/vecka/månad (Recharts)
-- Top 10-listor
+### 6. Callback-route: `src/routes/api/public/bokio/callback.ts`
+Speglar `fortnox/callback.ts`: validerar `code`+`state`, slår upp/rensar oauth-state inom 15 min, anropar `exchangeCode()`, omdirigerar till `/projects/{id}/bokio?bokio=ok|denied|error|expired`.
 
-**SEO-insikter (sökord/CTR/impressions/position):** kräver Google Search Console-data. Connector `GOOGLE_SEARCH_CONSOLE_API_KEY` finns redan som secret. Jag bygger en server-fn som hämtar via Search Analytics API (senaste 28 dagar, top queries + pages). Förutsätter att domänen är verifierad i GSC.
+### 7. UI: `src/routes/projects.$id.bokio.tsx` (speglar `projects.$id.fortnox.tsx`)
+- Rubrik "Integrationspartners" + kort som presenterar Bokio.
+- Connect/Disconnect-knapp, status, toast vid `?bokio=`-param.
+- Periodval + lägesväljare: "Fakturautkast per företag" / "Löne-/bokföringsunderlag (journal)".
+- Timmar räknas automatiskt; tabell med företagsmatchning mot Bokio-kunder (auto-ifyll via org.nr).
+- Timpris-fält (fakturaläge). Skicka-knapp. Export-historik.
+- Lägg till Bokio-logga (enligt riktlinjer, oförändrad på vit yta) när logga finns.
 
-⚠️ **Verifiera:** Är `byggliggaren.com` verifierad property i Google Search Console under det konto API-nyckeln tillhör? Annars returnerar API:t tomt.
+### 8. Projekt-flikar: `src/components/ProjectTabs.tsx`
+Ersätter nuvarande enda flik "Integrationspartners" med två: **Fortnox** (`/projects/$id/fortnox`) och **Bokio** (`/projects/$id/bokio`).
 
-## 4. SEO – sökordsuppdatering
+### 9. Marknads-/SEO-ytor (Bokio nämns bredvid Fortnox)
+- Pris-chip på startsidan (`src/routes/index.tsx`): "Integration mot Bokio & Fortnox".
+- FAQ (`src/data/landing-faq.tsx`): uppdatera Fortnox-svaret till att nämna både Bokio och Fortnox.
+- `src/routes/api/public/facts.json.ts`: `accountingIntegration`/`invoicingIntegration` + lägg till Bokio i `integrations`-arrayen.
+- `public/llms.txt`: lägg till Bokio som redovisnings-/faktureringsintegration.
+- `src/routes/fortnox.tsx`-intro: ändra "fler är på väg" → nämna Bokio som tillgängligt alternativ.
 
-- Utöka `head()` (title/description/og) på relevanta routes med primära sökord: `personalliggare-bygg`, `digital-personalliggare`, `personalliggare`, `krav`, `index`
-- Sekundära sökord (ID06, entreprenad, mark & anläggning, infrastruktur, närvaroregistrering) flätas in i H2/H3 + FAQ på samma sidor
-- Lägg till FAQPage JSON-LD på `personalliggare-bygg` och `digital-personalliggare`
-- Verifiera canonical + og:url på alla leaf-routes
-- Sitemap.xml: redan dynamisk, OK
-- robots.txt: redan OK
-- Skapa en ny artikel-stub eller landningssida för "ID06 personalliggare"? **Bekräfta** om du vill ha en ny sida eller bara optimera befintliga.
+## Verifiering
+- Typecheck/build via plattformen (tsgo + build).
+- Kontrollera migreringen innehåller GRANT + RLS på alla tre tabeller.
+- Smoke-testa callback-routen (utan secrets → tydligt felmeddelande; kräver secrets för fullt flöde).
+- Preview: navigera till `/projects/{id}/bokio`, verifiera connect-knapp renderar och att Fortnox-flödet är opåverkat.
+- Bekräfta ProjectTabs visar båda flikarna utan horisontell scroll på mobil.
 
-## 5. Nollställ betalningsstatistik
-
-`/admin/betalningar` dashboard:
-- Sätt alla aggregat (totalt intag, MRR, etc.) till 0 — visa "Statistik nollställd YYYY-MM-DD. Räknar om från nästa betalning."
-- Spara nollställnings-datum i en ny tabell `admin_settings` (key/value) så framtida statistik räknas från det datumet
-- Receipts/subscriptions-data i DB rörs INTE
-- Rogers projekt (`Jula Etapp 6`) påverkas inte (ingen ändring i `projects`-tabellen)
-
-## Frågor innan jag börjar
-
-1. **Inloggningsstatistik per projekt:** OK med alternativ A (samla in framåt, ingen historik)?
-2. **Search Console:** Är `byggliggaren.com` verifierad i Google Search Console under det konto API-nyckeln tillhör? Om nej — vill du att jag bara bygger UI:t med tom data tills det är gjort?
-3. **Ny landningssida för ID06** eller bara optimera befintliga sidor?
-4. **Nollställ-datum för betalningar:** ska jag använda dagens datum (2026-06-19), eller ett specifikt datum?
-
-Jag estimerar ~8-10 filer att skapa/ändra. Säg till om något ska prioriteras eller skjutas upp.
+## Öppet / kräver användaren
+- `BOKIO_CLIENT_ID` och `BOKIO_CLIENT_SECRET` från Bokio Developer Portal (läggs in som secrets).
+- Godkännande av Bokio-appens scopes vid första inloggning i Test-läge.
