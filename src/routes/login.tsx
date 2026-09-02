@@ -355,7 +355,8 @@ function LoginControls({
         <Label htmlFor="email" className="text-xs text-muted-foreground">{t.email}</Label>
         <Input
           id="email"
-          type="email"
+          type="text"
+          inputMode="email"
           autoComplete="email"
           required
           value={email}
