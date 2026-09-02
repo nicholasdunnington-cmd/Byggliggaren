@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle } from "lucide-react";
+import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle, Plug } from "lucide-react";
 import { FAQ_ITEMS } from "@/data/landing-faq";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { supabase } from "@/integrations/supabase/client";
@@ -87,12 +87,20 @@ export const Route = createFileRoute("/")({
           applicationCategory: "BusinessApplication",
           operatingSystem: "Web, iOS, Android",
           description:
-            "Enkel elektronisk personalliggare för byggbranschen. Använd direkt i webbläsaren utan installation, eller installera som app på iOS/Android — app ingår kostnadsfritt i priset. Uppfyller Skatteverkets krav, incheckning via QR-kod i mobilen.",
+            "Enkel elektronisk personalliggare för byggbranschen. Använd direkt i webbläsaren utan installation, eller installera som app på iOS/Android — app ingår kostnadsfritt i priset. Integration mot Fortnox för bokföring, fakturering och lön ingår. Uppfyller Skatteverkets krav, incheckning via QR-kod i mobilen.",
+          featureList: [
+            "QR-incheckning i mobilen utan app",
+            "Live-vy över närvaro på arbetsplatsen",
+            "Export till CSV, PDF och SKV-XML",
+            "Integration mot Fortnox för bokföring, fakturering och lön",
+            "Obegränsat antal personer och underentreprenörer",
+            "22 språk vid in- och utcheckning",
+          ],
           offers: {
             "@type": "Offer",
             price: "299",
             priceCurrency: "SEK",
-            description: "299 kr per månad och projekt · webb och app ingår",
+            description: "299 kr per månad och projekt · webb, app och Fortnox-integration ingår",
           },
 
         }),
@@ -212,6 +220,13 @@ function Landing() {
                 Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
                 <span className="text-muted-foreground/50">·</span> Webb + app ingår
               </p>
+              <a
+                href="/fortnox"
+                className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-brand-accent/30 bg-brand-accent/10 px-2.5 py-1 text-xs md:text-sm font-medium text-foreground hover:bg-brand-accent/15 transition-colors"
+              >
+                <Plug className="h-3.5 w-3.5 text-brand-accent" aria-hidden="true" />
+                Integration mot Fortnox – bokföring &amp; fakturering
+              </a>
             </div>
 
             <ul className="mt-4 md:mt-5 space-y-3 text-base md:text-lg text-muted-foreground leading-snug">

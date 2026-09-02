@@ -167,7 +167,24 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Vad kostar en elektronisk personalliggare hos Byggliggaren?",
-        a: "299 kr per månad och aktivt projekt, exklusive moms. Obegränsat antal personer och företag ingår, liksom både webb och app. Ingen bindningstid – du betalar bara för de projekt som är aktiva.",
+        a: "299 kr per månad och aktivt projekt, exklusive moms. Obegränsat antal personer och företag ingår, liksom både webb och app samt integrationen mot Fortnox. Ingen bindningstid – du betalar bara för de projekt som är aktiva.",
+      },
+      {
+        q: "Har Byggliggaren integration mot redovisnings- och faktureringssystem?",
+        a: "Ja. Byggliggaren har en färdig integration mot Fortnox, ett av Sveriges vanligaste system för bokföring, fakturering och lön. Du kopplar ditt Fortnox-konto med BankID-inloggning och kan sedan föra över underlag från personalliggaren utan att fylla i uppgifterna manuellt. Integrationen ingår i priset 299 kr/mån per projekt.",
+        answer: (
+          <>
+            Ja. Byggliggaren har en färdig{" "}
+            <a href="/fortnox" className="underline text-primary hover:text-primary/80">integration mot Fortnox</a>{" "}
+            – ett av Sveriges vanligaste system för bokföring, fakturering och lön. Du kopplar ditt Fortnox-konto
+            med BankID och kan sedan föra över underlag från personalliggaren utan manuell inmatning.
+            Integrationen ingår i priset 299 kr/mån per projekt.
+          </>
+        ),
+      },
+      {
+        q: "Kan jag fakturera och bokföra utifrån personalliggaren?",
+        a: "Ja. Arbetade timmar och närvaro i Byggliggaren kan användas som underlag för fakturering, lön och bokföring. Med Fortnox-integrationen skickas underlaget vidare till Fortnox, och du kan även exportera till CSV, PDF eller SKV-XML om du använder ett annat redovisningssystem.",
       },
       {
         q: "Hur checkar arbetarna in och ut?",

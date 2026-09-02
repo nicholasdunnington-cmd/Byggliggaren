@@ -146,6 +146,7 @@ function ElektroniskPersonalliggarePage() {
             <Row text="299 kr per månad och aktivt projekt (exkl. moms) — du betalar bara när projektet pågår" />
             <Row text="Obegränsat antal personer, företag och underentreprenörer ingår" />
             <Row text="Webb och app ingår i priset — inga extra licenser" />
+            <Row text="Integration mot Fortnox för bokföring, fakturering och lön ingår" />
             <Row text="Ingen bindningstid och inga uppstartsavgifter" />
           </ul>
           <p className="mt-3 text-muted-foreground">
