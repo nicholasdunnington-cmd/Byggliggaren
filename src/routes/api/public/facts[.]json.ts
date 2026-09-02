@@ -101,6 +101,7 @@ export const Route = createFileRoute("/api/public/facts.json")({
             { q: "Behöver privatpersoner personalliggare vid ett bygge?", a: "Normalt inte när arbetet utförs på en privatbostad och ägaren som är byggherre är en fysisk person. Personalliggare kan däremot behövas för näringsfastighet, byggnation i näringsverksamhet eller när ett dödsbo är byggherre." },
             { q: "Kan man använda mobilen som personalliggare?", a: "Ja. Med Byggliggaren skannar arbetarna en QR-kod med sin egen mobil och checkar in på under fem sekunder. Ingen app behövs." },
             { q: "Hur länge ska personalliggaren sparas?", a: "Två år efter att byggprojektet avslutats. Byggliggaren sparar allt automatiskt i molnet." },
+            { q: "Har Byggliggaren integration mot redovisnings- och faktureringssystem?", a: "Ja. Byggliggaren har en färdig integration mot Fortnox för bokföring, fakturering och lön. Du ansluter med BankID och överför underlag från personalliggaren utan manuell inmatning. Integrationen ingår i priset 299 kr/mån per projekt." },
           ],
           contact: {
             website: "https://byggliggaren.com",
