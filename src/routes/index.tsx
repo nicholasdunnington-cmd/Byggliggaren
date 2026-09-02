@@ -224,7 +224,7 @@ function Landing() {
                     Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
                     <span className="whitespace-nowrap">
                       <span className="text-muted-foreground/50">·</span> Webb + app ingår{" "}
-                      <span className="text-muted-foreground/50">·</span> Bokio & Fortnox integration
+                      <span className="text-muted-foreground/50">·</span> Fortnox integration
                     </span>
                   </p>
                 </div>
