@@ -24,7 +24,7 @@ function IntegrationPartnersPage() {
         >
           <div className="h-8 flex items-center">
             <img
-              src={fortnoxLogo.src}
+              src={fortnoxLogo.url}
               alt="Fortnox"
               className="h-7 w-auto bg-white rounded-sm"
               loading="lazy"
