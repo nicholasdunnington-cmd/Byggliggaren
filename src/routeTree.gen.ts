@@ -72,6 +72,7 @@ import { Route as PersonalliggareForFordonsservicePlatOchLackverkstadRouteImport
 import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index'
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
 import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
+import { Route as ProjectsIdBokioRouteImport } from './routes/projects.$id.bokio'
 import { Route as ProjectsIdFortnoxRouteImport } from './routes/projects.$id.fortnox'
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
 import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
@@ -427,6 +428,11 @@ const ProjectsIdAutologoutRoute = ProjectsIdAutologoutRouteImport.update({
   path: '/autologout',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdBokioRoute = ProjectsIdBokioRouteImport.update({
+  id: '/bokio',
+  path: '/bokio',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdFortnoxRoute = ProjectsIdFortnoxRouteImport.update({
   id: '/fortnox',
   path: '/fortnox',
@@ -617,6 +623,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
+  '/projects/$id/bokio': typeof ProjectsIdBokioRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
@@ -703,6 +710,7 @@ export interface FileRoutesByTo {
   '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
+  '/projects/$id/bokio': typeof ProjectsIdBokioRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
@@ -792,6 +800,7 @@ export interface FileRoutesById {
   '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
+  '/projects/$id/bokio': typeof ProjectsIdBokioRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
@@ -882,6 +891,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
+    | '/projects/$id/bokio'
     | '/projects/$id/fortnox'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
@@ -968,6 +978,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
+    | '/projects/$id/bokio'
     | '/projects/$id/fortnox'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
@@ -1056,6 +1067,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
+    | '/projects/$id/bokio'
     | '/projects/$id/fortnox'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
@@ -1598,6 +1610,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdAutologoutRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/bokio': {
+      id: '/projects/$id/bokio'
+      path: '/bokio'
+      fullPath: '/projects/$id/bokio'
+      preLoaderRoute: typeof ProjectsIdBokioRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/fortnox': {
       id: '/projects/$id/fortnox'
       path: '/fortnox'
@@ -1789,6 +1808,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 interface ProjectsIdRouteChildren {
   ProjectsIdAccessRoute: typeof ProjectsIdAccessRoute
   ProjectsIdAutologoutRoute: typeof ProjectsIdAutologoutRoute
+  ProjectsIdBokioRoute: typeof ProjectsIdBokioRoute
   ProjectsIdFortnoxRoute: typeof ProjectsIdFortnoxRoute
   ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
   ProjectsIdInspectionRoute: typeof ProjectsIdInspectionRoute
@@ -1801,6 +1821,7 @@ interface ProjectsIdRouteChildren {
 const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdAccessRoute: ProjectsIdAccessRoute,
   ProjectsIdAutologoutRoute: ProjectsIdAutologoutRoute,
+  ProjectsIdBokioRoute: ProjectsIdBokioRoute,
   ProjectsIdFortnoxRoute: ProjectsIdFortnoxRoute,
   ProjectsIdHistoryRoute: ProjectsIdHistoryRoute,
   ProjectsIdInspectionRoute: ProjectsIdInspectionRoute,
