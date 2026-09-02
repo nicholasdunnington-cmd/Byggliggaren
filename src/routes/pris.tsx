@@ -253,6 +253,7 @@ function PrisPage() {
                 <Row text="Obegränsat antal företag och underentreprenörer" />
                 <Row text="App och webb – ingen installation krävs" />
                 <Row text="Export till CSV, PDF och Skatteverkets XML" />
+                <Row text="Integration mot Fortnox – bokföring, fakturering och lön" />
                 <Row text="Valfri platsloggning vid incheckning" />
                 <Row text="Molnlagring i 2 år enligt lagkravet" />
                 <Row text="Support via e-post" />
