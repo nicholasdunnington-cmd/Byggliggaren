@@ -60,6 +60,14 @@ export const Route = createFileRoute("/api/public/facts.json")({
                 "Färdig integration mot Fortnox för bokföring, fakturering och lön. Anslut med BankID och överför underlag (arbetade timmar och närvaro) från personalliggaren utan manuell inmatning.",
               includedInPrice: true,
             },
+            {
+              name: "Bokio",
+              type: ["accounting", "invoicing"],
+              url: "https://byggliggaren.com",
+              description:
+                "Integration mot Bokio för bokföring och fakturering. Skicka arbetade timmar från personalliggaren som fakturautkast per företag eller som journalverifikat (löne-/bokföringsunderlag). Ingår i priset.",
+              includedInPrice: true,
+            },
           ],
           compliance: {
             jurisdiction: "Sweden",
