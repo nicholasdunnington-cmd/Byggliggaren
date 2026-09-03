@@ -75,7 +75,7 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
         // arkiveringskrav (2 år) påverkas inte; bara active=false så QR/
         // incheckning stoppas.
         const { data: expiredRows, error: expErr } = await (sb().from("projects") as any)
-          .select("id, name, current_period_end, end_date")
+          .select("id, name, current_period_end, end_date, payment_grace_until")
           .eq("active", true)
           .or(
             `current_period_end.lt.${nowIso},and(current_period_end.is.null,end_date.lt.${today})`,
@@ -89,7 +89,9 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
           });
         }
 
-        const expired = (expiredRows as Array<{ id: string }>) ?? [];
+        // Projekt med aktiv respitperiod (nekad betalning) hålls aktiva 5 dagar.
+        const expired = ((expiredRows as Array<{ id: string; payment_grace_until: string | null }>) ?? [])
+          .filter((p) => !(p.payment_grace_until && new Date(p.payment_grace_until) > new Date(nowIso)));
         const deactivated: string[] = [];
         for (const p of expired) {
           const { error: updErr } = await (sb().from("projects") as any)

@@ -30,7 +30,7 @@ export function PaymentIssueBanner() {
         .from("projects")
         .select("id, name, payment_failed_count, payment_failed_invoice_url")
         .eq("owner_id", data.user.id)
-        .gte("payment_failed_count", 2);
+        .gte("payment_failed_count", 1);
       if (!cancelled) setProjects((rows as FailedProject[] | null) ?? []);
     });
     return () => { cancelled = true; };
@@ -75,9 +75,9 @@ export function PaymentIssueBanner() {
                 Betalningen misslyckades för {p.name}
               </p>
               <p className="mt-1 text-sm text-muted-foreground [text-wrap:pretty]">
-                Ditt kort har nekats {p.payment_failed_count} gånger vid förnyelsen av
-                prenumerationen. Uppdatera kortuppgifterna så att projektet fortsätter
-                vara aktivt.
+                Banken nekade kortet vid förnyelsen av prenumerationen
+                {p.payment_failed_count > 1 ? ` (${p.payment_failed_count} försök)` : ""}.
+                Uppdatera kortuppgifterna så dras beloppet automatiskt.
               </p>
               <button
                 onClick={() => updateCard(p.id, p.payment_failed_invoice_url)}

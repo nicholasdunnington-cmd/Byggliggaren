@@ -160,7 +160,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
 
   // Betalningen gick igenom – nollställ eventuell varning om nekat kort.
   await (sb.from("projects") as any)
-    .update({ payment_failed_count: 0, payment_failed_at: null, payment_failed_invoice_url: null })
+    .update({ payment_failed_count: 0, payment_failed_at: null, payment_failed_invoice_url: null, payment_grace_until: null })
     .eq("id", project.id);
 }
 
