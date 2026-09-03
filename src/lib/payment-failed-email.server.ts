@@ -23,7 +23,7 @@ function generateToken(): string {
 }
 
 async function ensureUnsubscribeToken(
-  client: ReturnType<typeof createClient>,
+  client: any,
   email: string,
 ): Promise<string | null> {
   const { data: existing } = await (client.from("email_unsubscribe_tokens") as any)
