@@ -171,14 +171,16 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Har Byggliggaren integration mot redovisnings- och faktureringssystem?",
-        a: "Ja. Byggliggaren har färdiga integrationer mot både Fortnox och Bokio – två av Sveriges vanligaste system för bokföring, fakturering och lön. Du kopplar ditt konto med BankID/inloggning och kan sedan föra över underlag från personalliggaren utan att fylla i uppgifterna manuellt. Integrationerna ingår i priset 299 kr/mån per projekt.",
+        a: "Ja. Byggliggaren har färdiga integrationer mot både Fortnox och Bokio – två av Sveriges vanligaste system för bokföring, fakturering och lön. Du kopplar ditt konto med BankID/inloggning och kan sedan föra över underlag från personalliggaren utan att fylla i uppgifterna manuellt. Integrationerna ingår i priset 299 kr/mån per projekt. Observera att integrationspartnern (Fortnox eller Bokio) kan ta ut en egen separat avgift för att använda deras system och kopplingen – den avgiften tillkommer utöver Byggliggarens pris.",
         answer: (
           <>
             Ja. Byggliggaren har färdiga integrationer mot både{" "}
             <a href="/fortnox" className="underline text-primary hover:text-primary/80">Fortnox</a> och Bokio –
             två av Sveriges vanligaste system för bokföring, fakturering och lön. Du kopplar ditt konto med
             BankID/inloggning och kan sedan föra över underlag från personalliggaren utan manuell inmatning.
-            Integrationerna ingår i priset 299 kr/mån per projekt.
+            Integrationerna ingår i priset 299 kr/mån per projekt. Observera att integrationspartnern (Fortnox
+            eller Bokio) kan ta ut en egen separat avgift för att använda deras system och kopplingen – den
+            avgiften tillkommer utöver Byggliggarens pris.
           </>
         ),
       },
