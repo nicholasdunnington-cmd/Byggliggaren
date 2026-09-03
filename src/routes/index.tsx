@@ -251,7 +251,7 @@ function Landing() {
                 <strong className="font-semibold text-foreground">Enkel och smidig</strong> – sköt personalliggaren i webbläsaren eller appen.
               </Bullet>
               <Bullet>
-                <strong className="font-semibold text-foreground">Appen ingår</strong> kostnadsfritt i priset och fungerar direkt i webbläsaren.
+                <strong className="font-semibold text-foreground">App eller webb</strong> – använd den kostnadsfria appen (iOS/Android) eller tjänsten direkt i webbläsaren, båda ingår i priset.
               </Bullet>
               <Bullet>
                 <strong className="font-semibold text-foreground">Obegränsat antal</strong> personer och företag – ett fast pris per projekt.
