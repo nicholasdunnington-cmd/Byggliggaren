@@ -173,13 +173,35 @@ async function handleInvoicePaymentFailed(invoice: any, env: StripeEnv) {
   const subId = resolveSubscriptionId(hydrated);
   if (!subId) return;
   const attempts = Number(hydrated.attempt_count ?? 1) || 1;
-  await (sb.from("projects") as any)
+  // Projektet ska hållas aktivt i 5 dagar från första nekade betalningen.
+  const graceUntil = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
+  const { data: failedProjects } = await (sb.from("projects") as any)
     .update({
       payment_failed_count: attempts,
       payment_failed_at: new Date().toISOString(),
       payment_failed_invoice_url: hydrated.hosted_invoice_url ?? null,
+      payment_grace_until: graceUntil,
+      active: true,
     })
-    .eq("stripe_subscription_id", subId);
+    .eq("stripe_subscription_id", subId)
+    .select("id, name, owner_id");
+
+  const amountDue = Number(hydrated.amount_due ?? 0);
+  const amountLabel = amountDue
+    ? `${(amountDue / 100).toLocaleString("sv-SE", { minimumFractionDigits: 2 })} kr`
+    : null;
+  const { sendPaymentFailedEmail } = await import("@/lib/payment-failed-email.server");
+  for (const p of (failedProjects as Array<{ id: string; name: string | null; owner_id: string | null }>) ?? []) {
+    if (!p.owner_id) continue;
+    await sendPaymentFailedEmail({
+      projectId: p.id,
+      projectName: p.name,
+      ownerId: p.owner_id,
+      invoiceId: hydrated.id ?? null,
+      attempt: attempts,
+      amountLabel,
+    });
+  }
 }
 
 async function handleCheckoutCompleted(session: any, env: StripeEnv) {
