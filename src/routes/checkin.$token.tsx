@@ -96,7 +96,16 @@ function Checkin() {
     const isRtl = RTL_LANGS.includes(lang);
     document.documentElement.lang = lang;
     document.documentElement.dir = isRtl ? "rtl" : "ltr";
+    // Sidan har egna språk (22 st). Automatisk översättning i webbläsaren
+    // skriver om texterna och kan krascha vyn, så den stängs av här.
+    document.documentElement.setAttribute("translate", "no");
+    document.documentElement.classList.add("notranslate");
+    return () => {
+      document.documentElement.removeAttribute("translate");
+      document.documentElement.classList.remove("notranslate");
+    };
   }, [lang]);
+
   const t = DICTS[lang];
 
   const callDirectory = useServerFn(getCheckinDirectory);
