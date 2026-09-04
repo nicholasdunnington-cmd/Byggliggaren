@@ -163,15 +163,25 @@ export function initErrorReporter() {
 
   window.addEventListener("unhandledrejection", (e) => {
     const reason: any = (e as PromiseRejectionEvent).reason;
-    const message =
-      (reason && (reason.message || (typeof reason === "string" ? reason : JSON.stringify(reason)))) ||
-      "Unhandled promise rejection";
+    let serialized = "";
+    try {
+      serialized = typeof reason === "string" ? reason : JSON.stringify(reason) ?? "";
+    } catch {
+      serialized = "";
+    }
+    const message = (reason && (reason.message || serialized)) || "";
+    // Tomma avvisningar ({} , null, [], "") bär ingen information och kommer
+    // nästan alltid från webbläsartillägg eller avbrutna nätverksanrop.
+    // De loggas inte – de går inte att åtgärda och dränker riktiga fel.
+    const empty = ["", "{}", "[]", "null", "undefined"];
+    if (empty.includes(String(message).trim())) return;
     void reportError({
       message: String(message).slice(0, 1000),
       stack: reason?.stack ?? null,
       source: "unhandledrejection",
     });
   });
+
 
   const origError = console.error;
   console.error = (...args: unknown[]) => {
