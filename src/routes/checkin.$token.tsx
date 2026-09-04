@@ -25,8 +25,19 @@ import { sendOrQueueCheckin, installOfflineFlusher, getQueueSize } from "@/lib/c
 import logo from "@/assets/logo.webp";
 
 export const Route = createFileRoute("/checkin/$token")({
+  head: () => ({
+    meta: [
+      { title: "Incheckning | Byggliggaren" },
+      { name: "description", content: "Checka in och ut på byggarbetsplatsen med QR-kod. Sidan finns på 22 språk." },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "google", content: "notranslate" },
+      { property: "og:title", content: "Incheckning | Byggliggaren" },
+      { property: "og:description", content: "Checka in och ut på byggarbetsplatsen med QR-kod." },
+    ],
+  }),
   component: Checkin,
 });
+
 
 type Pos = { lat: number; lng: number; accuracy: number };
 
