@@ -25,8 +25,19 @@ import { sendOrQueueCheckin, installOfflineFlusher, getQueueSize } from "@/lib/c
 import logo from "@/assets/logo.webp";
 
 export const Route = createFileRoute("/checkin/$token")({
+  head: () => ({
+    meta: [
+      { title: "Incheckning | Byggliggaren" },
+      { name: "description", content: "Checka in och ut på byggarbetsplatsen med QR-kod. Sidan finns på 22 språk." },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "google", content: "notranslate" },
+      { property: "og:title", content: "Incheckning | Byggliggaren" },
+      { property: "og:description", content: "Checka in och ut på byggarbetsplatsen med QR-kod." },
+    ],
+  }),
   component: Checkin,
 });
+
 
 type Pos = { lat: number; lng: number; accuracy: number };
 
@@ -96,7 +107,16 @@ function Checkin() {
     const isRtl = RTL_LANGS.includes(lang);
     document.documentElement.lang = lang;
     document.documentElement.dir = isRtl ? "rtl" : "ltr";
+    // Sidan har egna språk (22 st). Automatisk översättning i webbläsaren
+    // skriver om texterna och kan krascha vyn, så den stängs av här.
+    document.documentElement.setAttribute("translate", "no");
+    document.documentElement.classList.add("notranslate");
+    return () => {
+      document.documentElement.removeAttribute("translate");
+      document.documentElement.classList.remove("notranslate");
+    };
   }, [lang]);
+
   const t = DICTS[lang];
 
   const callDirectory = useServerFn(getCheckinDirectory);
