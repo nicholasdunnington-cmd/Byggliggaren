@@ -34,6 +34,10 @@ const IGNORED_MESSAGE_PATTERNS = [
   "failed to fetch",
   "cancelled",
   "annullerad",
+  // Browser layout timing noise — a ResizeObserver measured during a frame
+  // whose layout then changed again before delivery. Harmless; Chrome logs it.
+  "resizeobserver loop completed with undelivered notifications",
+  "resizeobserver loop limit exceeded",
 ];
 
 
