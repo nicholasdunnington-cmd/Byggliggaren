@@ -170,6 +170,8 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
         return new Response(
           JSON.stringify({
             scheduledCancel: toCancel.length,
+            frozen: frozen.length,
+            frozenIds: frozen,
             cancelResults,
             deactivated: deactivated.length,
             deactivatedIds: deactivated,
