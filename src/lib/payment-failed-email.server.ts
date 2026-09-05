@@ -7,7 +7,7 @@ import { TEMPLATES } from "@/lib/email-templates/registry";
 const SITE_NAME = "Byggliggaren";
 const SENDER_DOMAIN = "notify.byggliggaren.com";
 const FROM_DOMAIN = "byggliggaren.com";
-const TEMPLATE_NAME = "payment-failed";
+
 
 function sb() {
   return createClient(
@@ -55,13 +55,16 @@ export async function sendPaymentFailedEmail(input: {
   invoiceId?: string | null;
   attempt: number;
   amountLabel?: string | null;
+  /** "first" = dagen betalningen nekades, "final" = dag 5 (sista påminnelsen). */
+  stage?: "first" | "final";
 }): Promise<void> {
   try {
     const client = sb();
+    const TEMPLATE_NAME = input.stage === "final" ? "payment-failed-final" : "payment-failed";
     const template = TEMPLATES[TEMPLATE_NAME];
     if (!template) return;
 
-    const messageId = `payment-failed-${input.projectId}-${input.invoiceId ?? "na"}-${input.attempt}`;
+    const messageId = `${TEMPLATE_NAME}-${input.projectId}-${input.invoiceId ?? "na"}-${input.attempt}`;
     const { data: existingLog } = await (client.from("email_send_log") as any)
       .select("status")
       .eq("message_id", messageId)

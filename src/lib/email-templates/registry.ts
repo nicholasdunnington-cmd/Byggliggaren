@@ -8,6 +8,7 @@ import { template as recommendationTemplate } from './recommendation'
 import { template as nudgeNewRegistrantTemplate } from './nudge-new-registrant'
 import { template as projectReceiptTemplate } from './project-receipt'
 import { template as paymentFailedTemplate } from './payment-failed'
+import { template as paymentFailedFinalTemplate } from './payment-failed-final'
 
 
 export interface TemplateEntry {
@@ -35,4 +36,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'nudge-new-registrant': nudgeNewRegistrantTemplate,
   'project-receipt': projectReceiptTemplate,
   'payment-failed': paymentFailedTemplate,
+  'payment-failed-final': paymentFailedFinalTemplate,
 }

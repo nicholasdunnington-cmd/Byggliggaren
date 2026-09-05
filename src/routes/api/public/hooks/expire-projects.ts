@@ -70,10 +70,73 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
           }
         }
 
-        // 2) Deactivate projects where the paid period has expired.
+        // 2) Frys projekt där respitperioden (5 dagar efter nekad betalning)
+        // har löpt ut. Historik behålls (SKV-fil m.m. kan hämtas), men
+        // in-/utcheckning stoppas. Prenumerationen avslutas i Stripe så att en
+        // eventuell återaktivering sker till ordinarie pris på hemsidan.
+        const { data: graceRows, error: graceErr } = await (sb().from("projects") as any)
+          .select("id, name, owner_id, stripe_subscription_id, payment_failed_count, payment_grace_until, payment_failed_invoice_url")
+          .eq("active", true)
+          .gte("payment_failed_count", 1)
+          .not("payment_grace_until", "is", null)
+          .lte("payment_grace_until", nowIso);
+
+        if (graceErr) console.error("expire-projects grace query error", graceErr);
+
+        const frozen: string[] = [];
+        for (const p of ((graceRows as Array<{
+          id: string;
+          name: string | null;
+          owner_id: string | null;
+          stripe_subscription_id: string | null;
+          payment_failed_count: number;
+        }>) ?? [])) {
+          // Sista påminnelsen (dag 5) innan projektet fryses.
+          if (p.owner_id) {
+            try {
+              const { sendPaymentFailedEmail } = await import("@/lib/payment-failed-email.server");
+              await sendPaymentFailedEmail({
+                projectId: p.id,
+                projectName: p.name,
+                ownerId: p.owner_id,
+                invoiceId: "grace-day5",
+                attempt: p.payment_failed_count ?? 1,
+                stage: "final",
+              });
+            } catch (e) {
+              console.error("expire-projects final reminder failed", p.id, e);
+            }
+          }
+
+          if (p.stripe_subscription_id) {
+            for (const env of ["live", "sandbox"] as StripeEnv[]) {
+              try {
+                await createStripeClient(env).subscriptions.cancel(p.stripe_subscription_id);
+                break;
+              } catch {
+                continue;
+              }
+            }
+          }
+
+          const { error: freezeErr } = await (sb().from("projects") as any)
+            .update({
+              active: false,
+              stripe_subscription_id: null,
+              cancel_at_period_end: false,
+              current_period_end: null,
+              payment_grace_until: null,
+            })
+            .eq("id", p.id);
+          if (freezeErr) console.error("expire-projects freeze error", p.id, freezeErr);
+          else frozen.push(p.id);
+        }
+
+        // 3) Deactivate projects where the paid period has expired.
         // Data (check_ins, employees, companies) is retained — Skatteverkets
         // arkiveringskrav (2 år) påverkas inte; bara active=false så QR/
         // incheckning stoppas.
+
         const { data: expiredRows, error: expErr } = await (sb().from("projects") as any)
           .select("id, name, current_period_end, end_date, payment_grace_until")
           .eq("active", true)
@@ -107,6 +170,8 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
         return new Response(
           JSON.stringify({
             scheduledCancel: toCancel.length,
+            frozen: frozen.length,
+            frozenIds: frozen,
             cancelResults,
             deactivated: deactivated.length,
             deactivatedIds: deactivated,
