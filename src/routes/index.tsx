@@ -47,18 +47,18 @@ const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Digital personalliggare för bygg – 299 kr/mån | Byggliggaren" },
+      { title: "Elektronisk personalliggare för bygg – 299 kr/mån | Byggliggaren" },
       {
         name: "description",
         content:
-          "Digital personalliggare för bygg från 299 kr/mån. QR-incheckning med mobilen, ingen ID06-bricka och ingen bindningstid.",
+          "Elektronisk personalliggare för bygg från 299 kr/mån. QR-incheckning med mobilen, ingen ID06-bricka och ingen bindningstid.",
       },
 
-      { property: "og:title", content: "Digital personalliggare för bygg – 299 kr/mån | Byggliggaren" },
+      { property: "og:title", content: "Elektronisk personalliggare för bygg – 299 kr/mån | Byggliggaren" },
       {
         property: "og:description",
         content:
-          "Digital personalliggare för bygg från 299 kr/mån. QR-incheckning med mobilen, ingen ID06-bricka och ingen bindningstid.",
+          "Elektronisk personalliggare för bygg från 299 kr/mån. QR-incheckning med mobilen, ingen ID06-bricka och ingen bindningstid.",
       },
 
       { property: "og:url", content: "https://byggliggaren.com/" },
