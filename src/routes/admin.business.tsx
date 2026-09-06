@@ -321,7 +321,7 @@ function ProjectsWorkers({ data }: { data: BusinessAnalytics }) {
             <XAxis dataKey="month" fontSize={11} />
             <YAxis fontSize={11} allowDecimals={false} />
             <Tooltip />
-            <Area type="monotone" dataKey="newProjects" name="Nya projekt" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.15} />
+            <Area type="monotone" dataKey="newProjects" name="Nya projekt" stroke="var(--primary)" fill="var(--primary)" fillOpacity={0.15} />
             <Area type="monotone" dataKey="activeWorkers" name="Aktiva arbetare" stroke="#f97316" fill="#f97316" fillOpacity={0.12} />
           </AreaChart>
         </ResponsiveContainer>
@@ -420,7 +420,7 @@ function Trends({ data }: { data: BusinessAnalytics }) {
               <XAxis dataKey="month" fontSize={10} />
               <YAxis fontSize={10} allowDecimals={false} />
               <Tooltip />
-              <Bar dataKey="newCustomers" name="Nya kunder" fill="hsl(var(--primary))" />
+              <Bar dataKey="newCustomers" name="Nya kunder" fill="var(--primary)" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -446,7 +446,7 @@ function Trends({ data }: { data: BusinessAnalytics }) {
               <XAxis dataKey="month" fontSize={10} />
               <YAxis fontSize={10} allowDecimals={false} />
               <Tooltip />
-              <Line type="monotone" dataKey="activeUsers" name="Aktiva användare" stroke="hsl(var(--primary))" dot={false} />
+              <Line type="monotone" dataKey="activeUsers" name="Aktiva användare" stroke="var(--primary)" dot={false} />
               <Line type="monotone" dataKey="activeWorkers" name="Aktiva arbetare" stroke="#f97316" dot={false} />
             </LineChart>
           </ResponsiveContainer>
