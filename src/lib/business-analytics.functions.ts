@@ -50,7 +50,7 @@ async function fetchAll<T>(
   const out: T[] = [];
   const size = 1000;
   for (let page = 0; page < 40; page++) {
-    let q = supabaseAdmin.from(table).select(columns).range(page * size, page * size + size - 1);
+    let q = (supabaseAdmin as any).from(table).select(columns).range(page * size, page * size + size - 1);
     if (build) q = build(q);
     const { data, error } = await q;
     if (error) throw new Error(`${table}: ${error.message}`);
