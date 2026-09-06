@@ -66,6 +66,7 @@ function AdminLayout() {
           </div>
           <nav className="flex flex-col gap-1 text-sm sm:flex-row sm:items-center sm:ml-4">
             <NavItem to="/admin" icon={<LayoutDashboard className="h-4 w-4" />}>Projekt</NavItem>
+            <NavItem to="/admin/business" icon={<BarChart3 className="h-4 w-4" />}>Analytics</NavItem>
             <NavItem to="/admin/betalningar" icon={<CreditCard className="h-4 w-4" />}>Betalningar</NavItem>
             <NavItem to="/admin/analytics" icon={<BarChart3 className="h-4 w-4" />}>Besökare</NavItem>
             <NavItem to="/admin/marknadsforing" icon={<Megaphone className="h-4 w-4" />}>Marknadsföring</NavItem>

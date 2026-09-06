@@ -47,6 +47,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminBetalningarRouteImport } from './routes/admin.betalningar'
 import { Route as AdminBokforingRouteImport } from './routes/admin.bokforing'
+import { Route as AdminBusinessRouteImport } from './routes/admin.business'
 import { Route as AdminEmailTemplatesRouteImport } from './routes/admin.email-templates'
 import { Route as AdminEmailsRouteImport } from './routes/admin.emails'
 import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
@@ -293,6 +294,11 @@ const AdminBetalningarRoute = AdminBetalningarRouteImport.update({
 const AdminBokforingRoute = AdminBokforingRouteImport.update({
   id: '/bokforing',
   path: '/bokforing',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBusinessRoute = AdminBusinessRouteImport.update({
+  id: '/business',
+  path: '/business',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminEmailTemplatesRoute = AdminEmailTemplatesRouteImport.update({
@@ -605,6 +611,7 @@ export interface FileRoutesByFullPath {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
+  '/admin/business': typeof AdminBusinessRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
@@ -694,6 +701,7 @@ export interface FileRoutesByTo {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
+  '/admin/business': typeof AdminBusinessRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
@@ -784,6 +792,7 @@ export interface FileRoutesById {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
+  '/admin/business': typeof AdminBusinessRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
@@ -876,6 +885,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
+    | '/admin/business'
     | '/admin/email-templates'
     | '/admin/emails'
     | '/admin/errors'
@@ -965,6 +975,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
+    | '/admin/business'
     | '/admin/email-templates'
     | '/admin/emails'
     | '/admin/errors'
@@ -1054,6 +1065,7 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
+    | '/admin/business'
     | '/admin/email-templates'
     | '/admin/emails'
     | '/admin/errors'
@@ -1447,6 +1459,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminBokforingRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/business': {
+      id: '/admin/business'
+      path: '/business'
+      fullPath: '/admin/business'
+      preLoaderRoute: typeof AdminBusinessRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/email-templates': {
       id: '/admin/email-templates'
       path: '/email-templates'
@@ -1804,6 +1823,7 @@ interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminBetalningarRoute: typeof AdminBetalningarRoute
   AdminBokforingRoute: typeof AdminBokforingRoute
+  AdminBusinessRoute: typeof AdminBusinessRoute
   AdminEmailTemplatesRoute: typeof AdminEmailTemplatesRoute
   AdminEmailsRoute: typeof AdminEmailsRoute
   AdminErrorsRoute: typeof AdminErrorsRoute
@@ -1815,6 +1835,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminBetalningarRoute: AdminBetalningarRoute,
   AdminBokforingRoute: AdminBokforingRoute,
+  AdminBusinessRoute: AdminBusinessRoute,
   AdminEmailTemplatesRoute: AdminEmailTemplatesRoute,
   AdminEmailsRoute: AdminEmailsRoute,
   AdminErrorsRoute: AdminErrorsRoute,
