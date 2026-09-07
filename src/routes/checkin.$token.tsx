@@ -522,8 +522,18 @@ function Checkin() {
 
         <div className="mt-6 flex flex-col items-center gap-2">
           <InstallAppButton variant="ghost" label="Använd app" className="w-full max-w-[260px] justify-center" />
+          {(project as any).phonebook_enabled && (
+            <Button
+              variant="ghost"
+              className="w-full max-w-[260px] justify-center gap-2 border border-border"
+              onClick={() => { window.location.href = `/telefonbok/${token}`; }}
+            >
+              <BookUser className="h-4 w-4" /> Telefonbok
+            </Button>
+          )}
           <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px]" />
         </div>
+
 
 
         <StandaloneCloseButton />
