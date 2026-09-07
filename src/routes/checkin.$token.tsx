@@ -463,6 +463,14 @@ function Checkin() {
               <div>
                 <label className="block text-sm font-medium mb-1">{t.phone}</label>
                 <Input value={regPhone} onChange={(e) => setRegPhone(e.target.value)} inputMode="tel" autoComplete="tel" />
+                {(project as any).phonebook_enabled && (
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    {lang === "sv"
+                      ? "Projektet har en telefonbok. Genom att registrera dig godkänner du att ditt namn, din uppgift och ditt mobilnummer visas för andra på samma projekt."
+                      : "This site has a phonebook. By registering you agree that your name, role and mobile number are shown to others on the same project."}
+                  </p>
+                )}
+
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">{t.role}</label>
