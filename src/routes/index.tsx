@@ -259,6 +259,10 @@ function Landing() {
               <Bullet>
                 <strong className="font-semibold text-foreground">22 språk</strong> – bland annat polska, litauiska, tyska, engelska och ukrainska.
               </Bullet>
+              <Bullet>
+                <strong className="font-semibold text-foreground">Telefonbok</strong> – valfri funktion där alla på projektet snabbt hittar telefonnummer till övriga på arbetsplatsen.
+              </Bullet>
+
             </ul>
 
 
