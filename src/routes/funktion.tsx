@@ -3,6 +3,7 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { CheckinQr } from "@/components/CheckinQr";
 import funktionSteps from "@/assets/funktion-steps.webp";
 import logo from "@/assets/logo.webp";
 
@@ -127,25 +128,32 @@ function FunktionPage() {
               <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
                 QR-skylt på arbetsplatsen
               </div>
-              <div className="w-full max-w-[200px] aspect-[3/4] bg-white rounded-lg shadow-sm border border-border flex flex-col items-center justify-between p-4">
-                <img src={logo} alt="Byggliggaren" className="h-6 w-auto object-contain" />
+              <div className="jobsite-wall w-full max-w-[250px] p-4 sm:p-5">
+                <div className="relative mx-auto w-full max-w-[200px] aspect-[1/1.414] bg-card border border-border shadow-xl px-5 py-6 flex flex-col items-center">
+                  <span aria-hidden="true" className="sign-screw left-2 top-2" />
+                  <span aria-hidden="true" className="sign-screw right-2 top-2" />
+                  <span aria-hidden="true" className="sign-screw bottom-2 left-2" />
+                  <span aria-hidden="true" className="sign-screw bottom-2 right-2" />
 
-                <div
-                  aria-hidden="true"
-                  className="w-28 h-28 grid grid-cols-8 grid-rows-8 gap-[2px]"
-                >
-                  {Array.from({ length: 64 }).map((_, i) => {
-                    const on = ((i * 37 + 13) % 7) % 2 === 0;
-                    return (
-                      <div
-                        key={i}
-                        className={on ? "bg-foreground" : "bg-transparent"}
-                      />
-                    );
-                  })}
-                </div>
-                <div className="text-[10px] font-semibold tracking-wide text-foreground">
-                  PERSONALLIGGARE
+                  <img src={logo} alt="Byggliggaren" className="h-7 w-auto object-contain" />
+                  <p className="mt-2 text-[8px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Elektronisk personalliggare
+                  </p>
+
+                  <div className="mt-4 bg-card p-2 border border-border">
+                    <CheckinQr
+                      value="https://byggliggaren.com"
+                      size={132}
+                      withLogo
+                      className="block h-auto w-full"
+                    />
+                  </div>
+
+                  <p className="mt-4 text-[11px] font-bold uppercase text-card-foreground">
+                    Skanna för in-/utcheckning
+                  </p>
+                  <p className="mt-auto text-[8px] text-muted-foreground">byggliggaren.com</p>
+                  <div aria-hidden="true" className="sign-glare absolute inset-0 pointer-events-none" />
                 </div>
               </div>
               <p className="mt-4 text-xs text-muted-foreground text-center">
