@@ -77,6 +77,11 @@ function TermsPage() {
           Valverick AB:s maximala ansvar är begränsat till det belopp kunden betalat för tjänsten under de senaste 12 månaderna.
         </p>
 
+        <h2 className="mt-8 text-xl font-semibold">Telefonbok på projekt</h2>
+        <p className="mt-2 text-muted-foreground">
+          Kunden kan välja att aktivera en telefonbok för ett projekt. När telefonboken är aktiverad godkänner den som registrerar sig på projektet att namn, uppgift/roll och mobilnummer visas för övriga personer som är registrerade på samma projekt. Uppgifterna delas inte utanför projektet. Kunden ansvarar för att informera personalen och kan stänga av telefonboken när som helst.
+        </p>
+
         <h2 className="mt-8 text-xl font-semibold">Personuppgifter</h2>
         <p className="mt-2 text-muted-foreground">
           Kunden ansvarar för att behandling av personuppgifter sker i enlighet med gällande dataskyddslagstiftning.
@@ -84,6 +89,7 @@ function TermsPage() {
         <p className="mt-2 text-muted-foreground">
           Valverick AB behandlar personuppgifter endast i den omfattning som krävs för att tillhandahålla tjänsten.
         </p>
+
 
         <h2 className="mt-8 text-xl font-semibold">Uppsägning och avstängning</h2>
         <p className="mt-2 text-muted-foreground">
