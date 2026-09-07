@@ -72,6 +72,7 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
         location_radius_meters: project.location_radius_meters,
         address_lat: project.address_lat,
         address_lng: project.address_lng,
+        phonebook_enabled: (project as any).phonebook_enabled === true,
       },
       projectId: project.id,
       active: project.active,
@@ -79,6 +80,37 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
       companies: companies ?? [],
     };
   });
+
+export const getProjectPhonebook = createServerFn({ method: "POST" })
+  .inputValidator((data: { token: string }) => {
+    if (!TOKEN_RE.test(data.token)) throw new Error("Ogiltig token");
+    return data;
+  })
+  .handler(async ({ data }) => {
+    const project = await resolveActiveProject(data.token);
+    if ((project as any).phonebook_enabled !== true) {
+      return { enabled: false as const, projectName: project.name, entries: [] };
+    }
+    const supabase = await getAdmin();
+    const { data: rows, error } = await supabase
+      .from("employees")
+      .select("id, name, role, phone, companies!inner(name, project_id)")
+      .eq("companies.project_id", project.id)
+      .order("name");
+    if (error) throw new Error(error.message);
+    return {
+      enabled: true as const,
+      projectName: project.name,
+      entries: (rows ?? []).map((r: any) => ({
+        id: r.id,
+        name: r.name as string,
+        role: (r.role as string) || "",
+        phone: (r.phone as string) || "",
+        company: (r.companies?.name as string) || "",
+      })),
+    };
+  });
+
 
 export const getMyCheckinStatus = createServerFn({ method: "POST" })
   .inputValidator((data: { token: string; employeeId: string }) => {

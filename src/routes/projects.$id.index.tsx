@@ -157,6 +157,34 @@ function Dashboard() {
           <Row label="Månadskostnad" value={project.active ? monthlyLabel : `${monthlyLabel} vid aktivering`} />
           <Row label="Nästa betalning" value={nextPaymentLabel} />
 
+          <div className="mt-3 rounded-md border border-border bg-muted/30 p-3">
+            <label className="flex items-start gap-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 accent-primary"
+                checked={(project as any).phonebook_enabled === true}
+                onChange={async (e) => {
+                  const enabled = e.target.checked;
+                  const { error } = await supabase
+                    .from("projects")
+                    .update({ phonebook_enabled: enabled } as any)
+                    .eq("id", id);
+                  if (error) return toast.error(error.message);
+                  toast.success(enabled ? "Telefonbok aktiverad" : "Telefonbok avaktiverad");
+                  qc.invalidateQueries({ queryKey: ["project", id] });
+                }}
+              />
+              <span>
+                <span className="block text-sm font-medium">Telefonbok för projektet</span>
+                <span className="block text-xs text-muted-foreground">
+                  Alla på projektet kan se namn, uppgift och mobilnummer till övriga på samma projekt.
+                  Personer godkänner delningen när de registrerar sig.
+                </span>
+              </span>
+            </label>
+          </div>
+
+
           {project.active && !project.cancel_at_period_end && (
             <div className="mt-1 flex justify-end">
               <button

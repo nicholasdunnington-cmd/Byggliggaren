@@ -62,6 +62,7 @@ import { Route as PersonalliggareForRestaurangRouteImport } from './routes/perso
 import { Route as PersonalliggareForTvatteriRouteImport } from './routes/personalliggare-for.tvatteri'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
 import { Route as SkvIdRouteImport } from './routes/skv.$id'
+import { Route as TelefonbokTokenRouteImport } from './routes/telefonbok.$token'
 import { Route as ApiPublicFactsDotjsonRouteImport } from './routes/api/public/facts[.]json'
 import { Route as ApiPublicRecommendRouteImport } from './routes/api/public/recommend'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
@@ -375,6 +376,11 @@ const SkvIdRoute = SkvIdRouteImport.update({
   path: '/skv/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TelefonbokTokenRoute = TelefonbokTokenRouteImport.update({
+  id: '/telefonbok/$token',
+  path: '/telefonbok/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFactsDotjsonRoute = ApiPublicFactsDotjsonRouteImport.update({
   id: '/api/public/facts.json',
   path: '/api/public/facts.json',
@@ -625,6 +631,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-for/tvatteri': typeof PersonalliggareForTvatteriRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
   '/skv/$id': typeof SkvIdRoute
+  '/telefonbok/$token': typeof TelefonbokTokenRoute
   '/admin/': typeof AdminIndexRoute
   '/personalliggare-for/': typeof PersonalliggareForIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
@@ -714,6 +721,7 @@ export interface FileRoutesByTo {
   '/personalliggare-for/restaurang': typeof PersonalliggareForRestaurangRoute
   '/personalliggare-for/tvatteri': typeof PersonalliggareForTvatteriRoute
   '/skv/$id': typeof SkvIdRoute
+  '/telefonbok/$token': typeof TelefonbokTokenRoute
   '/admin': typeof AdminIndexRoute
   '/personalliggare-for': typeof PersonalliggareForIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
@@ -806,6 +814,7 @@ export interface FileRoutesById {
   '/personalliggare-for/tvatteri': typeof PersonalliggareForTvatteriRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
   '/skv/$id': typeof SkvIdRoute
+  '/telefonbok/$token': typeof TelefonbokTokenRoute
   '/admin/': typeof AdminIndexRoute
   '/personalliggare-for/': typeof PersonalliggareForIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
@@ -899,6 +908,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/tvatteri'
     | '/projects/$id'
     | '/skv/$id'
+    | '/telefonbok/$token'
     | '/admin/'
     | '/personalliggare-for/'
     | '/api/public/facts.json'
@@ -988,6 +998,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/restaurang'
     | '/personalliggare-for/tvatteri'
     | '/skv/$id'
+    | '/telefonbok/$token'
     | '/admin'
     | '/personalliggare-for'
     | '/api/public/facts.json'
@@ -1079,6 +1090,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/tvatteri'
     | '/projects/$id'
     | '/skv/$id'
+    | '/telefonbok/$token'
     | '/admin/'
     | '/personalliggare-for/'
     | '/api/public/facts.json'
@@ -1163,6 +1175,7 @@ export interface RootRouteChildren {
   PersonalliggareForTvatteriRoute: typeof PersonalliggareForTvatteriRoute
   ProjectsIdRoute: typeof ProjectsIdRouteWithChildren
   SkvIdRoute: typeof SkvIdRoute
+  TelefonbokTokenRoute: typeof TelefonbokTokenRoute
   PersonalliggareForIndexRoute: typeof PersonalliggareForIndexRoute
   ApiPublicFactsDotjsonRoute: typeof ApiPublicFactsDotjsonRoute
   ApiPublicRecommendRoute: typeof ApiPublicRecommendRoute
@@ -1564,6 +1577,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SkvIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/telefonbok/$token': {
+      id: '/telefonbok/$token'
+      path: '/telefonbok/$token'
+      fullPath: '/telefonbok/$token'
+      preLoaderRoute: typeof TelefonbokTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/facts.json': {
       id: '/api/public/facts.json'
       path: '/api/public/facts.json'
@@ -1923,6 +1943,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalliggareForTvatteriRoute: PersonalliggareForTvatteriRoute,
   ProjectsIdRoute: ProjectsIdRouteWithChildren,
   SkvIdRoute: SkvIdRoute,
+  TelefonbokTokenRoute: TelefonbokTokenRoute,
   PersonalliggareForIndexRoute: PersonalliggareForIndexRoute,
   ApiPublicFactsDotjsonRoute: ApiPublicFactsDotjsonRoute,
   ApiPublicRecommendRoute: ApiPublicRecommendRoute,

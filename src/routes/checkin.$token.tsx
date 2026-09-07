@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin } from "lucide-react";
+import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin, BookUser } from "lucide-react";
 import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { RecommendButton } from "@/components/RecommendButton";
@@ -463,6 +463,14 @@ function Checkin() {
               <div>
                 <label className="block text-sm font-medium mb-1">{t.phone}</label>
                 <Input value={regPhone} onChange={(e) => setRegPhone(e.target.value)} inputMode="tel" autoComplete="tel" />
+                {(project as any).phonebook_enabled && (
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    {lang === "sv"
+                      ? "Projektet har en telefonbok. Genom att registrera dig godkänner du att ditt namn, din uppgift och ditt mobilnummer visas för andra på samma projekt."
+                      : "This site has a phonebook. By registering you agree that your name, role and mobile number are shown to others on the same project."}
+                  </p>
+                )}
+
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">{t.role}</label>
@@ -522,8 +530,18 @@ function Checkin() {
 
         <div className="mt-6 flex flex-col items-center gap-2">
           <InstallAppButton variant="ghost" label="Använd app" className="w-full max-w-[260px] justify-center" />
+          {(project as any).phonebook_enabled && (
+            <Button
+              variant="ghost"
+              className="w-full max-w-[260px] justify-center gap-2 border border-border"
+              onClick={() => { window.location.href = `/telefonbok/${token}`; }}
+            >
+              <BookUser className="h-4 w-4" /> Telefonbok
+            </Button>
+          )}
           <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px]" />
         </div>
+
 
 
         <StandaloneCloseButton />
