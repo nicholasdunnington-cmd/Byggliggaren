@@ -18,6 +18,38 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "skatteverket-ovantade-besok-byggarbetsplatser-2026",
+    title: "Skatteverket gör oanmälda besök på byggarbetsplatser – så är du förberedd",
+    date: "2026-09-07",
+    updatedAt: "2026-09-07",
+    excerpt:
+      "Skatteverket satsar på oanmälda kontrollbesök på byggarbetsplatser. Så ser du till att din elektroniska personalliggare håller vid ett oväntat besök.",
+    keywords: [
+      "Skatteverket kontroll byggarbetsplats",
+      "oanmält besök Skatteverket bygg",
+      "elektronisk personalliggare kontroll",
+      "personalliggare bygg 2026",
+      "kontrollavgift personalliggare",
+    ],
+    content: [
+      { type: "p", text: "Skatteverket har dragit igång en ny satsning där byggarbetsplatser får oanmälda besök. Tidningen Byggnadsarbetaren rapporterar om satsningen i artikeln [Skatteverket i ny satsning: byggarbetsplatser får oväntade besök](https://www.byggnadsarbetaren.se/skatteverket-i-ny-satsning-byggarbetsplatser-far-ovantade-besok/). Poängen med ett oanmält besök är just att liggaren ska vara korrekt hela tiden – inte städas till i efterhand." },
+      { type: "h2", text: "Vad kontrolleras vid ett besök?" },
+      { type: "p", text: "Kontrollanterna jämför vilka som faktiskt är på plats med vilka som är incheckade i personalliggaren. De tittar också på att byggarbetsplatsen är anmäld, att varje företag på plats har en egen liggare och att uppgifterna kan visas direkt vid besöket. Läs mer om [lagkraven](/krav) och om [Skatteverkets kontroll av personalliggare](/blogg/skatteverket-kontroll-personalliggare-bygg-2026)." },
+      { type: "h2", text: "Vad kostar ett fel?" },
+      { type: "p", text: "Saknas liggaren eller är den inte uppdaterad kan kontrollavgift tas ut, med ytterligare avgift per person som inte är dokumenterad. Det blir snabbt dyrare än att ha ordning från start – och de vanligaste misstagen är enkla att undvika, se [5 vanliga misstag vid Skatteverkets kontroll](/blogg/5-vanliga-misstag-skatteverkets-kontroll-bygg-2026)." },
+      { type: "h2", text: "Så är du förberedd" },
+      { type: "p", text: "Med en elektronisk personalliggare checkar personalen in genom att skanna en QR-kod med mobilen, och du ser i realtid vilka som är inne. Vid ett besök visar du liggaren direkt i mobilen eller exporterar till Skatteverkets XML-format, CSV eller PDF. Är du byggherre – kom ihåg att [anmäla byggarbetsplatsen](/blogg/anmala-byggarbetsplats-skatteverket-steg-for-steg-2026) innan byggandet startar." },
+      { type: "h2", text: "Kom igång innan besöket" },
+      { type: "p", text: "Skapa projektet, skriv ut QR-koden och låt personalen checka in – det tar under tio minuter. [Kom igång med Byggliggaren](/login) för 299 kr/mån per aktivt projekt, exkl. moms, utan bindningstid." },
+    ],
+    faq: [
+      { q: "Måste Skatteverket meddela ett kontrollbesök i förväg?", a: "Nej. Skatteverket får göra oanmälda kontrollbesök på byggarbetsplatser, vilket innebär att personalliggaren måste vara korrekt förd vid varje tidpunkt." },
+      { q: "Vad händer om personalliggaren inte är uppdaterad?", a: "Skatteverket kan besluta om kontrollavgift, med ett tillägg per person som är på plats men inte dokumenterad i liggaren." },
+      { q: "Hur visar jag liggaren vid ett besök?", a: "Med en elektronisk personalliggare visar du incheckade personer direkt i mobilen och kan exportera underlag till Skatteverkets XML-format, CSV eller PDF." },
+    ],
+  },
+  {
+
     slug: "sa-registrerar-du-och-kommer-igang-med-personalliggare-2026",
     title: "Så registrerar du och kommer igång med en personalliggare 2026",
     date: "2026-08-25",
