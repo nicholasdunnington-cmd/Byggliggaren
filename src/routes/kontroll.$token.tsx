@@ -34,11 +34,12 @@ function InspectorShare() {
   async function open(itemId: string) {
     try {
       const { url } = await getUrl({ data: { token, itemId } });
-      window.open(url, "_blank", "noopener,noreferrer");
+      window.location.assign(url);
     } catch (err: any) {
       toast.error(err?.message ?? "Kunde inte öppna dokumentet");
     }
   }
+
 
   const groups: Array<{ title: string; test: (t: string) => boolean }> = [
     { title: "Arbetsmiljö", test: (t) => t === "arbetsmiljoplan" || t === "riskbedomning" },
