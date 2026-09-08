@@ -41,11 +41,12 @@ function WorkerDocuments() {
   async function open(documentId: string) {
     try {
       const { url } = await getUrl({ data: { token, employeeId: employeeId!, documentId } });
-      window.open(url, "_blank", "noopener,noreferrer");
+      window.location.assign(url);
     } catch (err: any) {
       toast.error(err?.message ?? "Kunde inte öppna dokumentet");
     }
   }
+
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
