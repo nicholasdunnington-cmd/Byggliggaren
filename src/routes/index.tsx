@@ -263,7 +263,7 @@ function Landing() {
                 <strong className="font-semibold text-foreground">Telefonbok</strong> – valfri funktion där alla på projektet snabbt hittar telefonnummer till övriga på arbetsplatsen.
               </Bullet>
               <Bullet>
-                <strong className="font-semibold text-foreground">Obligatoriska dokument</strong> – valfritt tillägg (99 kr/mån per projekt): samla arbetsmiljöplan, riskbedömning och F-skattebevis och visa dem direkt vid kontroll.
+                <strong className="font-semibold text-foreground">Obligatoriska dokument</strong> – samla arbetsmiljöplan, riskbedömning och F-skattebevis och visa vid inspektion (valfritt tillägg).
               </Bullet>
 
             </ul>
