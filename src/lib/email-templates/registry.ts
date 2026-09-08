@@ -9,6 +9,8 @@ import { template as nudgeNewRegistrantTemplate } from './nudge-new-registrant'
 import { template as projectReceiptTemplate } from './project-receipt'
 import { template as paymentFailedTemplate } from './payment-failed'
 import { template as paymentFailedFinalTemplate } from './payment-failed-final'
+import { template as documentShareTemplate } from './document-share'
+
 
 
 export interface TemplateEntry {

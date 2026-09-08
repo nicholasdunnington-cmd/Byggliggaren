@@ -224,25 +224,17 @@ export const uploadProjectDocument = createServerFn({ method: "POST" })
     });
     if (upErr) throw new Error(upErr.message);
 
-    const { data: existing } = await sb
+    let lookup = sb
       .from("project_documents")
       .select("id, storage_path")
       .eq("project_id", data.projectId)
-      .eq("document_type", data.documentType)
-      .is("subcontractor_id", data.subcontractorId ? undefined : null)
-      .maybeSingle();
+      .eq("document_type", data.documentType);
+    lookup = data.subcontractorId
+      ? lookup.eq("subcontractor_id", data.subcontractorId)
+      : lookup.is("subcontractor_id", null);
+    const { data: existing } = await lookup.maybeSingle();
+    const current = existing as { id: string; storage_path: string | null } | null;
 
-    let current = existing as { id: string; storage_path: string | null } | null;
-    if (data.subcontractorId) {
-      const { data: row } = await sb
-        .from("project_documents")
-        .select("id, storage_path")
-        .eq("project_id", data.projectId)
-        .eq("document_type", data.documentType)
-        .eq("subcontractor_id", data.subcontractorId)
-        .maybeSingle();
-      current = row as any;
-    }
 
     const payload = {
       project_id: data.projectId,
