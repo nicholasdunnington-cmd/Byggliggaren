@@ -147,15 +147,36 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
     console.log("invoice.paid without subscription", invoice.id);
     return;
   }
-  // Dokumenttillägget har egen prenumeration – betalstatus sätts där, inget kvitto på liggaren.
+  // Dokumenttillägget har egen prenumeration – betalstatus sätts där,
+  // men kvitto/faktura hamnar på samma ställe som projektaktiveringen.
   const { data: addonProject } = await (sb.from("projects") as any)
-    .select("id")
+    .select("id, owner_id, name")
     .eq("documents_addon_subscription_id", subId)
     .maybeSingle();
   if (addonProject?.id) {
     await (sb.from("projects") as any)
       .update({ documents_addon_active: true, documents_addon_status: "active", documents_retention_until: null })
       .eq("id", addonProject.id);
+    if (addonProject.owner_id) {
+      const addonLine = hydratedInvoice.lines?.data?.[0];
+      await (sb.from("receipts") as any).upsert(
+        {
+          user_id: addonProject.owner_id,
+          project_id: addonProject.id,
+          project_name: `${addonProject.name ?? ""} – Obligatoriska dokument`.trim(),
+          amount: paidAmount,
+          currency: (hydratedInvoice.currency ?? "sek").toLowerCase(),
+          stripe_invoice_id: hydratedInvoice.id,
+          stripe_hosted_invoice_url: hydratedInvoice.hosted_invoice_url ?? null,
+          stripe_pdf_url: hydratedInvoice.invoice_pdf ?? null,
+          period_start: addonLine?.period?.start
+            ? new Date(addonLine.period.start * 1000).toISOString()
+            : null,
+          period_end: addonLine?.period?.end ? new Date(addonLine.period.end * 1000).toISOString() : null,
+        },
+        { onConflict: "stripe_invoice_id" },
+      );
+    }
     return;
   }
 
