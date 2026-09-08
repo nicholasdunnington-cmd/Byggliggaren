@@ -271,7 +271,7 @@ function DocumentsAdmin() {
           </p>
           <p className="mt-4 text-lg font-semibold">{ADDON_PRICE_LABEL} per projekt</p>
           <Button className="mt-4 h-11 w-full sm:w-auto" onClick={() => setCheckoutOpen(true)}>
-            Aktivera för 99 kr/mån
+            Aktivera för 123,75 kr/mån inkl. moms
           </Button>
           {data.addon.status === "past_due" && (
             <p className="mt-3 text-sm text-destructive">

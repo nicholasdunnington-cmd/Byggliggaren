@@ -392,22 +392,36 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
     return { synced: true, source: "subscription" as const };
   });
 
-/* ---------------- Tillägget "Obligatoriska dokument" (99 kr/mån exkl. moms) ---------------- */
+/* ---------------- Tillägget "Obligatoriska dokument" (99 kr/mån exkl. moms = 123,75 kr inkl. moms) ---------------- */
 
-const DOCUMENTS_ADDON_LOOKUP_KEY = "byggliggaren_documents_addon_monthly";
+// Priset debiteras inkl. moms, precis som projektpriset: 99 kr exkl. moms + 25 % = 123,75 kr.
+const DOCUMENTS_ADDON_LOOKUP_KEY = "byggliggaren_documents_addon_monthly_vat";
+const DOCUMENTS_ADDON_GROSS_ORE = 12375;
 
 async function ensureDocumentsAddonPrice(stripe: ReturnType<typeof createStripeClient>) {
   const existing = await stripe.prices.list({ lookup_keys: [DOCUMENTS_ADDON_LOOKUP_KEY], active: true, limit: 1 });
-  if (existing.data[0]) return existing.data[0];
-  const product = await stripe.products.create({
-    name: "Byggliggaren – Obligatoriska dokument",
-    description: "Tillägg per projekt: arbetsmiljöplan, riskbedömningar, F-skattebevis och bygglov samlat.",
-  });
+  const found = existing.data[0];
+  if (found && found.unit_amount === DOCUMENTS_ADDON_GROSS_ORE) return found;
+
+  const productId =
+    typeof found?.product === "string" ? found.product : (found?.product as { id?: string } | undefined)?.id;
+  const product =
+    productId ??
+    (
+      await stripe.products.create({
+        name: "Byggliggaren – Obligatoriska dokument",
+        description:
+          "Tillägg per projekt: arbetsmiljöplan, riskbedömningar, F-skattebevis och bygglov samlat. 99 kr/mån exkl. moms (123,75 kr inkl. moms).",
+      })
+    ).id;
+
+  if (found) await stripe.prices.update(found.id, { lookup_key: null as unknown as string });
+
   return stripe.prices.create({
-    product: product.id,
+    product,
     currency: "sek",
-    unit_amount: 9900,
-    tax_behavior: "exclusive",
+    unit_amount: DOCUMENTS_ADDON_GROSS_ORE,
+    tax_behavior: "inclusive",
     recurring: { interval: "month" },
     lookup_key: DOCUMENTS_ADDON_LOOKUP_KEY,
   });
