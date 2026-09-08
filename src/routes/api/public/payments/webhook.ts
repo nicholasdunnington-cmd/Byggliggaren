@@ -299,6 +299,8 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
     console.error("checkout.session.completed missing metadata", session.id);
     return;
   }
+  // Dokumenttillägget kvitteras via invoice.paid – ingen aktiveringsmail/kvitto här.
+  if (isDocumentsAddon(session.metadata)) return;
   const { data: project } = await (sb.from("projects") as any)
     .select("name, address, city, byggherre, huvudentreprenor, org_nr, start_date")
     .eq("id", projectId)
