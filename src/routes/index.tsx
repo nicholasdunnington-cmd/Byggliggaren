@@ -263,7 +263,7 @@ function Landing() {
                 <strong className="font-semibold text-foreground">Telefonbok</strong> – valfri funktion där alla på projektet snabbt hittar telefonnummer till övriga på arbetsplatsen.
               </Bullet>
               <Bullet>
-                <strong className="font-semibold text-foreground">Obligatoriska dokument</strong> – samla arbetsmiljöplan, riskbedömning och F-skattebevis och visa vid inspektion (valfritt tillägg).
+                <strong className="font-semibold text-foreground">Obligatoriska dokument</strong> – <strong className="font-semibold text-foreground">arbetsmiljöplan, riskbedömning och F-skattebevis redo för inspektion (valfritt tillägg)</strong>.
               </Bullet>
 
             </ul>
