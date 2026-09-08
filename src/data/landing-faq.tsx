@@ -193,6 +193,14 @@ export const FAQ_GROUPS: FaqGroup[] = [
         a: "Arbetaren skannar QR-koden på arbetsplatsen med mobilkameran och checkar in med ett tryck. Utcheckning fungerar likadant. Ingen inloggning eller app-installation krävs för arbetaren.",
       },
       {
+        q: "Finns det en telefonbok för arbetsplatsen?",
+        a: "Ja. Med funktionen Telefonbok, som aktiveras kostnadsfritt per projekt, hittar alla på projektet snabbt namn, roll och mobilnummer till övriga på samma arbetsplats. Arbetaren når telefonboken direkt från incheckningssidan, och varje arbetare godkänner att numret delas inom projektet.",
+      },
+      {
+        q: "Kan jag samla obligatoriska dokument för byggprojektet i Byggliggaren?",
+        a: "Ja. Med tillägget Obligatoriska dokument (99 kr/mån per projekt, exkl. moms) samlar du arbetsmiljöplan, riskbedömning, F-skattebevis för underentreprenörer och andra viktiga dokument på en plats. Vid en oanmäld kontroll visar du dokumenten direkt i mobilen eller delar en tidsbegränsad läslänk via QR-kod eller e-post till kontrollanten.",
+      },
+      {
         q: "Behöver jag installera en app eller köpa hårdvara?",
         a: "Nej. Byggliggaren fungerar direkt i webbläsaren och kan installeras som app om du vill – appen ingår i priset. Du behöver ingen terminal, inga kort och ingen annan hårdvara. Skriv ut QR-koden och kom igång.",
       },
