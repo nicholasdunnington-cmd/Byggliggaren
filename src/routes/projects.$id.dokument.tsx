@@ -269,9 +269,27 @@ function DocumentsAdmin() {
             Samla arbetsmiljöplan, riskbedömningar och F-skattebevis på samma plats och visa dem
             direkt på arbetsplatsen.
           </p>
+          <ul className="mt-4 divide-y divide-border rounded-md border border-border bg-card">
+            {DOCUMENT_TYPES.map((t) => (
+              <li
+                key={t}
+                className="flex items-center justify-between gap-3 border-l-4 border-l-destructive/60 p-3"
+              >
+                <p className="text-sm font-medium">{DOC_LABELS[t]}</p>
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive">
+                  <FileWarning className="h-3.5 w-3.5" /> Saknas
+                </span>
+              </li>
+            ))}
+          </ul>
           <p className="mt-4 text-lg font-semibold">{ADDON_PRICE_LABEL} per projekt</p>
           <Button className="mt-4 h-11 w-full sm:w-auto" onClick={() => setCheckoutOpen(true)}>
             Aktivera för 123,75 kr/mån inkl. moms
+          </Button>
+          <Button asChild variant="outline" className="mt-2 h-11 w-full gap-1.5 sm:w-auto">
+            <Link to="/projects/$id/kontroll" params={{ id }}>
+              <ShieldCheck className="h-4 w-4" /> Se hur kontrolläget ser ut
+            </Link>
           </Button>
           {data.addon.status === "past_due" && (
             <p className="mt-3 text-sm text-destructive">
