@@ -43,7 +43,36 @@ function activationPeriod(input: {
   return { start: paidFrom, end: paidFrom + THIRTY_DAYS_SECONDS };
 }
 
+const DOCUMENTS_RETENTION_DAYS = 30;
+
+function isDocumentsAddon(metadata: any): boolean {
+  return metadata?.addon === "documents";
+}
+
+async function applyDocumentsAddon(subscription: any) {
+  const projectId = subscription.metadata?.projectId;
+  if (!projectId) return;
+  const isActive = ACTIVE_STATUSES.has(subscription.status);
+  const item = subscription.items?.data?.[0];
+  const periodEnd = item?.current_period_end ?? subscription.current_period_end;
+  await (getSupabase().from("projects") as any)
+    .update({
+      documents_addon_active: isActive,
+      documents_addon_status: subscription.status ?? null,
+      documents_addon_subscription_id: subscription.id,
+      documents_addon_customer_id: subscription.customer,
+      documents_addon_cancel_at_period_end: subscription.cancel_at_period_end ?? false,
+      documents_addon_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
+      ...(isActive ? { documents_retention_until: null } : {}),
+    })
+    .eq("id", projectId);
+}
+
 async function applySubscription(subscription: any) {
+  if (isDocumentsAddon(subscription.metadata)) {
+    await applyDocumentsAddon(subscription);
+    return;
+  }
   const projectId = subscription.metadata?.projectId;
   if (!projectId) {
     console.error("No projectId in subscription metadata", subscription.id);
@@ -66,10 +95,26 @@ async function applySubscription(subscription: any) {
 async function handleSubscriptionDeleted(subscription: any) {
   const projectId = subscription.metadata?.projectId;
   if (!projectId) return;
+  if (isDocumentsAddon(subscription.metadata)) {
+    // Dokumenten raderas inte direkt – de behålls i 30 dagar och kan exporteras.
+    await (getSupabase().from("projects") as any)
+      .update({
+        documents_addon_active: false,
+        documents_addon_status: "canceled",
+        documents_addon_subscription_id: null,
+        documents_addon_cancel_at_period_end: false,
+        documents_retention_until: new Date(
+          Date.now() + DOCUMENTS_RETENTION_DAYS * 24 * 60 * 60 * 1000,
+        ).toISOString(),
+      })
+      .eq("id", projectId);
+    return;
+  }
   await (getSupabase().from("projects") as any)
     .update({ active: false, cancel_at_period_end: false })
     .eq("id", projectId);
 }
+
 
 function resolveSubscriptionId(invoice: any): string | null {
   // Stripe Basil/Dahlia moved `subscription` to parent.subscription_details.
