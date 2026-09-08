@@ -200,11 +200,6 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
           const paths = ((docs as Array<{ storage_path: string | null }>) ?? [])
             .map((d) => d.storage_path)
             .filter((v): v is string => Boolean(v));
-          const { data: shareItems } = await (sb().from("document_share_items") as any)
-            .select("storage_path")
-            .in("share_id", [])
-            .limit(0);
-          void shareItems;
           if (paths.length) {
             await sb().storage.from("project-documents").remove(paths);
           }
