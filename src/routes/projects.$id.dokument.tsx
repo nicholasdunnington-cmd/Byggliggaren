@@ -45,6 +45,7 @@ import {
 import {
   ADDON_PRICE_LABEL,
   AUTHORITIES,
+  DOCUMENT_TYPES,
   DOC_LABELS,
   DOC_WHY,
   MAX_FILE_BYTES,
@@ -269,9 +270,27 @@ function DocumentsAdmin() {
             Samla arbetsmiljöplan, riskbedömningar och F-skattebevis på samma plats och visa dem
             direkt på arbetsplatsen.
           </p>
+          <ul className="mt-4 divide-y divide-border rounded-md border border-border bg-card">
+            {DOCUMENT_TYPES.map((t) => (
+              <li
+                key={t}
+                className="flex items-center justify-between gap-3 border-l-4 border-l-destructive/60 p-3"
+              >
+                <p className="text-sm font-medium">{DOC_LABELS[t]}</p>
+                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive">
+                  <FileWarning className="h-3.5 w-3.5" /> Saknas
+                </span>
+              </li>
+            ))}
+          </ul>
           <p className="mt-4 text-lg font-semibold">{ADDON_PRICE_LABEL} per projekt</p>
           <Button className="mt-4 h-11 w-full sm:w-auto" onClick={() => setCheckoutOpen(true)}>
             Aktivera för 123,75 kr/mån inkl. moms
+          </Button>
+          <Button asChild variant="outline" className="mt-2 h-11 w-full gap-1.5 sm:w-auto">
+            <Link to="/projects/$id/kontroll" params={{ id }}>
+              <ShieldCheck className="h-4 w-4" /> Se hur kontrolläget ser ut
+            </Link>
           </Button>
           {data.addon.status === "past_due" && (
             <p className="mt-3 text-sm text-destructive">
@@ -295,9 +314,21 @@ function DocumentsAdmin() {
     );
   }
 
-  const sections: Array<{ title: string; rows: DocumentRow[]; muted?: boolean }> = [
+  const sections: Array<{
+    title: string;
+    rows: DocumentRow[];
+    muted?: boolean;
+    subcontractors?: boolean;
+    empty?: string;
+  }> = [
     { title: "Arbetsmiljö", rows: rows.filter((r) => r.documentType === "arbetsmiljoplan" || r.documentType === "riskbedomning") },
-    { title: "Underentreprenörer", rows: rows.filter((r) => r.documentType === "f_skattebevis") },
+    {
+      title: "Underentreprenörer",
+      rows: rows.filter((r) => r.documentType === "f_skattebevis"),
+      subcontractors: true,
+      empty:
+        "Inga företag är registrerade i projektet ännu. Lägg till företagen under Företag – sedan får du en rad per företag här.",
+    },
     { title: "Övrigt", rows: rows.filter((r) => r.documentType === "bygglov"), muted: true },
   ];
 
@@ -350,20 +381,34 @@ function DocumentsAdmin() {
       {sections.map((s) => (
         <section key={s.title} className={s.muted ? "mt-8 opacity-90" : "mt-6"}>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{s.title}</h2>
+          {s.subcontractors && s.rows.length > 0 && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Ett företag per rad – ladda upp eller ersätt F-skattebeviset för varje företag i projektet.
+            </p>
+          )}
           <ul className="mt-2 divide-y divide-border rounded-md border border-border bg-card">
             {s.rows.length === 0 && (
               <li className="p-4 text-sm text-muted-foreground">
-                Inga underentreprenörer är registrerade i projektet ännu.
+                {s.empty ?? "Inget att visa ännu."}
               </li>
             )}
             {s.rows.map((row) => (
-              <li key={row.key} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <li
+                key={row.key}
+                className={`flex flex-col gap-2 border-l-4 p-3 sm:flex-row sm:items-center sm:justify-between ${
+                  row.filename ? "border-l-success bg-success/5" : "border-l-destructive/60 bg-destructive/5"
+                }`}
+              >
                 <button type="button" className="min-w-0 text-left" onClick={() => setDetail(row)}>
                   <p className="truncate text-sm font-medium">
-                    {DOC_LABELS[row.documentType]}
                     {row.subcontractorName ? (
-                      <span className="text-muted-foreground"> · {row.subcontractorName}</span>
-                    ) : null}
+                      <>
+                        {row.subcontractorName}
+                        <span className="text-muted-foreground"> · {DOC_LABELS[row.documentType]}</span>
+                      </>
+                    ) : (
+                      DOC_LABELS[row.documentType]
+                    )}
                   </p>
                   <span className="mt-1 inline-flex">
                     <StatusPill row={row} />
