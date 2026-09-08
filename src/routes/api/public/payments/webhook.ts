@@ -147,10 +147,23 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
     console.log("invoice.paid without subscription", invoice.id);
     return;
   }
+  // Dokumenttillägget har egen prenumeration – betalstatus sätts där, inget kvitto på liggaren.
+  const { data: addonProject } = await (sb.from("projects") as any)
+    .select("id")
+    .eq("documents_addon_subscription_id", subId)
+    .maybeSingle();
+  if (addonProject?.id) {
+    await (sb.from("projects") as any)
+      .update({ documents_addon_active: true, documents_addon_status: "active", documents_retention_until: null })
+      .eq("id", addonProject.id);
+    return;
+  }
+
   let { data: project } = await (sb.from("projects") as any)
     .select("id, owner_id, name, start_date")
     .eq("stripe_subscription_id", subId)
     .maybeSingle();
+
 
   let subscriptionMetadata: Record<string, unknown> | null = null;
   if (!project?.owner_id) {
@@ -217,6 +230,14 @@ async function handleInvoicePaymentFailed(invoice: any, env: StripeEnv) {
     : invoice;
   const subId = resolveSubscriptionId(hydrated);
   if (!subId) return;
+
+  // Nekad betalning på dokumenttillägget låser modulen men raderar inga dokument.
+  const { data: addonFailed } = await (sb.from("projects") as any)
+    .update({ documents_addon_status: "past_due" })
+    .eq("documents_addon_subscription_id", subId)
+    .select("id");
+  if (((addonFailed as any[]) ?? []).length) return;
+
   const attempts = Number(hydrated.attempt_count ?? 1) || 1;
   // Projektet ska hållas aktivt i 5 dagar från första nekade betalningen.
   const graceUntil = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
