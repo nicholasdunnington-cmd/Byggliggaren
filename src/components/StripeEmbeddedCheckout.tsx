@@ -1,6 +1,6 @@
 import { EmbeddedCheckoutProvider, EmbeddedCheckout } from "@stripe/react-stripe-js";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
-import { createProjectCheckoutSession } from "@/utils/payments.functions";
+import { createProjectCheckoutSession, createDocumentsAddonCheckout } from "@/utils/payments.functions";
 import { reportError } from "@/lib/error-reporter";
 
 interface Props {
@@ -8,12 +8,25 @@ interface Props {
   projectId: string;
   returnUrl?: string;
   couponCode?: string;
+  /** Checkout för tillägget Obligatoriska dokument (99 kr/mån) i stället för projektpriset. */
+  documentsAddon?: boolean;
 }
 
-export function StripeEmbeddedCheckoutForm({ priceId, projectId, returnUrl, couponCode }: Props) {
+export function StripeEmbeddedCheckoutForm({ priceId, projectId, returnUrl, couponCode, documentsAddon }: Props) {
   const fetchClientSecret = async (): Promise<string> => {
     const environment = getStripeEnvironment();
     try {
+      if (documentsAddon) {
+        const addon = await createDocumentsAddonCheckout({
+          data: {
+            projectId,
+            returnUrl: returnUrl || `${window.location.origin}/projects/${projectId}/dokument?addon=success`,
+            environment,
+          },
+        });
+        if (!addon?.clientSecret) throw new Error("Stripe returnerade ingen checkout-nyckel");
+        return addon.clientSecret;
+      }
       const result = await createProjectCheckoutSession({
         data: {
           priceId,
@@ -28,6 +41,7 @@ export function StripeEmbeddedCheckoutForm({ priceId, projectId, returnUrl, coup
       if (!result.clientSecret) throw new Error("Stripe returnerade ingen checkout-nyckel");
       return result.clientSecret;
     } catch (error) {
+
       const message = error instanceof Error ? error.message : "Stripe checkout kunde inte startas";
       void reportError({
         message: `Stripe checkout client failed: ${message}`,
