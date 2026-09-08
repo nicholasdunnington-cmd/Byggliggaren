@@ -381,20 +381,34 @@ function DocumentsAdmin() {
       {sections.map((s) => (
         <section key={s.title} className={s.muted ? "mt-8 opacity-90" : "mt-6"}>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{s.title}</h2>
+          {s.subcontractors && s.rows.length > 0 && (
+            <p className="mt-1 text-xs text-muted-foreground">
+              Ett företag per rad – ladda upp eller ersätt F-skattebeviset för varje företag i projektet.
+            </p>
+          )}
           <ul className="mt-2 divide-y divide-border rounded-md border border-border bg-card">
             {s.rows.length === 0 && (
               <li className="p-4 text-sm text-muted-foreground">
-                Inga underentreprenörer är registrerade i projektet ännu.
+                {s.empty ?? "Inget att visa ännu."}
               </li>
             )}
             {s.rows.map((row) => (
-              <li key={row.key} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <li
+                key={row.key}
+                className={`flex flex-col gap-2 border-l-4 p-3 sm:flex-row sm:items-center sm:justify-between ${
+                  row.filename ? "border-l-success bg-success/5" : "border-l-destructive/60 bg-destructive/5"
+                }`}
+              >
                 <button type="button" className="min-w-0 text-left" onClick={() => setDetail(row)}>
                   <p className="truncate text-sm font-medium">
-                    {DOC_LABELS[row.documentType]}
                     {row.subcontractorName ? (
-                      <span className="text-muted-foreground"> · {row.subcontractorName}</span>
-                    ) : null}
+                      <>
+                        {row.subcontractorName}
+                        <span className="text-muted-foreground"> · {DOC_LABELS[row.documentType]}</span>
+                      </>
+                    ) : (
+                      DOC_LABELS[row.documentType]
+                    )}
                   </p>
                   <span className="mt-1 inline-flex">
                     <StatusPill row={row} />
