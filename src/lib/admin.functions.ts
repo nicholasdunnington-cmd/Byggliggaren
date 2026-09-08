@@ -88,7 +88,7 @@ export const adminListAllProjects = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,address,city,industry,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end")
+      .select("id,name,address,city,industry,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end,documents_addon_active,documents_addon_status")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
@@ -132,6 +132,39 @@ export const adminSetProjectActive = createServerFn({ method: "POST" })
       update.cancel_at_period_end = false;
     }
 
+
+    const { error } = await supabaseAdmin
+      .from("projects")
+      .update(update)
+      .eq("id", data.projectId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** Slå på/av dokumenttillägget ("Obligatoriska dokument") manuellt utan Stripe. */
+export const adminSetDocumentsAddon = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { projectId: string; active: boolean }) => {
+    if (!data.projectId) throw new Error("Missing projectId");
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const update = data.active
+      ? {
+          documents_addon_active: true,
+          documents_addon_status: "admin_active",
+          documents_addon_cancel_at_period_end: false,
+          documents_addon_period_end: null,
+          documents_retention_until: null,
+        }
+      : {
+          documents_addon_active: false,
+          documents_addon_status: "admin_inactive",
+          documents_addon_cancel_at_period_end: false,
+        };
 
     const { error } = await supabaseAdmin
       .from("projects")

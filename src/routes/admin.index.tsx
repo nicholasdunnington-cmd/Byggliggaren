@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListProjects, adminListAllProjects, adminSetProjectActive, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats } from "@/lib/admin.functions";
+import { adminListProjects, adminListAllProjects, adminSetProjectActive, adminSetDocumentsAddon, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats } from "@/lib/admin.functions";
 import { TERMS_VERSION } from "@/lib/terms";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, AlertCircle, ChevronRight, User, ArrowUpDown, ArrowUp, ArrowDown, Trash2, ShieldAlert, Mail, Loader2 } from "lucide-react";
@@ -165,11 +165,14 @@ type AllProject = {
   cancel_at_period_end?: boolean | null;
   current_period_end?: string | null;
   owner: { email: string | null; full_name: string | null } | null;
+  documents_addon_active?: boolean | null;
+  documents_addon_status?: string | null;
 };
 
 function AllProjectsSection() {
   const listAllFn = useServerFn(adminListAllProjects);
   const setActiveFn = useServerFn(adminSetProjectActive);
+  const setDocsFn = useServerFn(adminSetDocumentsAddon);
   const qc = useQueryClient();
   const [filter, setFilter] = useState("");
   const [onlyInactive, setOnlyInactive] = useState(false);
@@ -183,6 +186,15 @@ function AllProjectsSection() {
       qc.invalidateQueries({ queryKey: ["admin", "all-projects"] });
       qc.invalidateQueries({ queryKey: ["admin", "projects"] });
       qc.invalidateQueries({ queryKey: ["admin", "overview-stats"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const docsMutation = useMutation({
+    mutationFn: (vars: { projectId: string; active: boolean }) => setDocsFn({ data: vars }),
+    onSuccess: (_d, vars) => {
+      toast.success(vars.active ? "Dokumenttillägg aktiverat" : "Dokumenttillägg avaktiverat");
+      qc.invalidateQueries({ queryKey: ["admin", "all-projects"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -327,6 +339,19 @@ function AllProjectsSection() {
                             </Button>
                           </>
                         )}
+                        <Button
+                          size="sm"
+                          variant={p.documents_addon_active ? "outline" : "secondary"}
+                          disabled={docsMutation.isPending && docsMutation.variables?.projectId === p.id}
+                          onClick={() => {
+                            const turningOn = !p.documents_addon_active;
+                            if (confirm(turningOn ? `Aktivera dokumenttillägget för ${p.name} (utan betalning)?` : `Avaktivera dokumenttillägget för ${p.name}?`)) {
+                              docsMutation.mutate({ projectId: p.id, active: turningOn });
+                            }
+                          }}
+                        >
+                          {p.documents_addon_active ? "Tillägg aktivt" : "Aktivera tillägg"}
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -337,7 +362,7 @@ function AllProjectsSection() {
         </div>
       )}
       <p className="px-4 py-2 border-t border-border text-[11px] text-muted-foreground">
-        Aktivering här sker utan betalning i Stripe. "Tillsvidare" ger fri åtkomst utan slutdatum.
+        Aktivering här sker utan betalning i Stripe. "Tillsvidare" ger fri åtkomst utan slutdatum. "Aktivera tillägg" slår på/av dokumenttillägget (Obligatoriska dokument) utan Stripe.
       </p>
     </div>
   );
