@@ -13,11 +13,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin, BookUser } from "lucide-react";
+import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin, BookUser, FileText } from "lucide-react";
 import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { RecommendButton } from "@/components/RecommendButton";
 import { ReviewPrompt } from "@/components/ReviewPrompt";
+import { getWorkerDocumentsAvailability } from "@/lib/documents-access.functions";
 import { getWorkerReviewEligibility } from "@/lib/review-prompt.functions";
 
 
@@ -156,10 +157,18 @@ function Checkin() {
 
   // Recensionsförfrågan för arbetare: 15 incheckningar eller 25 dagar.
   const callReview = useServerFn(getWorkerReviewEligibility);
+  const callDocsAvailability = useServerFn(getWorkerDocumentsAvailability);
+  const { data: docsAvailability } = useQuery({
+    queryKey: ["checkin-docs-availability", employeeId, token, (myStatus as any)?.type],
+    queryFn: () => callDocsAvailability({ data: { token, employeeId } }),
+    enabled: !!employeeId && !!project,
+  });
+
   const { data: reviewCheck } = useQuery({
     queryKey: ["checkin-review-eligibility", employeeId],
     queryFn: () => callReview({ data: { token, employeeId } }),
     enabled: !!employeeId && !!project,
+
     staleTime: 60 * 60 * 1000,
     retry: false,
   });
@@ -539,6 +548,16 @@ function Checkin() {
               <BookUser className="h-4 w-4" /> Telefonbok
             </Button>
           )}
+          {docsAvailability?.show && (
+            <Button
+              variant="ghost"
+              className="w-full max-w-[260px] justify-center gap-2 border border-border"
+              onClick={() => { window.location.href = `/dokument/${token}?e=${employeeId}`; }}
+            >
+              <FileText className="h-4 w-4" /> {lang === "sv" ? "Obligatoriska dokument" : "Required documents"}
+            </Button>
+          )}
+
           <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px]" />
         </div>
 

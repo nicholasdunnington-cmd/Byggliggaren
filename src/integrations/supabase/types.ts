@@ -434,6 +434,97 @@ export type Database = {
           },
         ]
       }
+      document_share_items: {
+        Row: {
+          created_at: string
+          document_id: string | null
+          document_type: string
+          file_size: number | null
+          id: string
+          mime_type: string | null
+          original_filename: string | null
+          share_id: string
+          storage_path: string
+          subcontractor_name: string | null
+        }
+        Insert: {
+          created_at?: string
+          document_id?: string | null
+          document_type: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          original_filename?: string | null
+          share_id: string
+          storage_path: string
+          subcontractor_name?: string | null
+        }
+        Update: {
+          created_at?: string
+          document_id?: string | null
+          document_type?: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          original_filename?: string | null
+          share_id?: string
+          storage_path?: string
+          subcontractor_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_share_items_share_id_fkey"
+            columns: ["share_id"]
+            isOneToOne: false
+            referencedRelation: "document_shares"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      document_shares: {
+        Row: {
+          authority: string
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          project_id: string
+          recipient_email: string | null
+          share_method: string
+          token: string
+        }
+        Insert: {
+          authority: string
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          project_id: string
+          recipient_email?: string | null
+          share_method: string
+          token: string
+        }
+        Update: {
+          authority?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          project_id?: string
+          recipient_email?: string | null
+          share_method?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_shares_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_send_log: {
         Row: {
           created_at: string
@@ -853,6 +944,69 @@ export type Database = {
           },
         ]
       }
+      project_documents: {
+        Row: {
+          created_at: string
+          document_type: string
+          file_size: number | null
+          id: string
+          mime_type: string | null
+          original_filename: string | null
+          project_id: string
+          storage_path: string | null
+          subcontractor_id: string | null
+          updated_at: string
+          uploaded_at: string | null
+          uploaded_by: string | null
+          visible_to_workers: boolean
+        }
+        Insert: {
+          created_at?: string
+          document_type: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          original_filename?: string | null
+          project_id: string
+          storage_path?: string | null
+          subcontractor_id?: string | null
+          updated_at?: string
+          uploaded_at?: string | null
+          uploaded_by?: string | null
+          visible_to_workers?: boolean
+        }
+        Update: {
+          created_at?: string
+          document_type?: string
+          file_size?: number | null
+          id?: string
+          mime_type?: string | null
+          original_filename?: string | null
+          project_id?: string
+          storage_path?: string | null
+          subcontractor_id?: string | null
+          updated_at?: string
+          uploaded_at?: string | null
+          uploaded_by?: string | null
+          visible_to_workers?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_documents_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_documents_subcontractor_id_fkey"
+            columns: ["subcontractor_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_logins: {
         Row: {
           id: string
@@ -935,6 +1089,13 @@ export type Database = {
           city: string
           created_at: string
           current_period_end: string | null
+          documents_addon_active: boolean
+          documents_addon_cancel_at_period_end: boolean
+          documents_addon_customer_id: string | null
+          documents_addon_period_end: string | null
+          documents_addon_status: string | null
+          documents_addon_subscription_id: string | null
+          documents_retention_until: string | null
           end_date: string | null
           huvudentreprenor: string
           id: string
@@ -967,6 +1128,13 @@ export type Database = {
           city?: string
           created_at?: string
           current_period_end?: string | null
+          documents_addon_active?: boolean
+          documents_addon_cancel_at_period_end?: boolean
+          documents_addon_customer_id?: string | null
+          documents_addon_period_end?: string | null
+          documents_addon_status?: string | null
+          documents_addon_subscription_id?: string | null
+          documents_retention_until?: string | null
           end_date?: string | null
           huvudentreprenor?: string
           id?: string
@@ -999,6 +1167,13 @@ export type Database = {
           city?: string
           created_at?: string
           current_period_end?: string | null
+          documents_addon_active?: boolean
+          documents_addon_cancel_at_period_end?: boolean
+          documents_addon_customer_id?: string | null
+          documents_addon_period_end?: string | null
+          documents_addon_status?: string | null
+          documents_addon_subscription_id?: string | null
+          documents_retention_until?: string | null
           end_date?: string | null
           huvudentreprenor?: string
           id?: string

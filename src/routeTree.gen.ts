@@ -54,7 +54,9 @@ import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
 import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknadsforing'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
+import { Route as DokumentTokenRouteImport } from './routes/dokument.$token'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as KontrollTokenRouteImport } from './routes/kontroll.$token'
 import { Route as PersonalliggareForIndexRouteImport } from './routes/personalliggare-for.index'
 import { Route as PersonalliggareForFrisorRouteImport } from './routes/personalliggare-for.frisor'
 import { Route as PersonalliggareForLivsmedelsgrossistRouteImport } from './routes/personalliggare-for.livsmedelsgrossist'
@@ -75,10 +77,12 @@ import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
 import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
 import { Route as ProjectsIdBokioRouteImport } from './routes/projects.$id.bokio'
+import { Route as ProjectsIdDokumentRouteImport } from './routes/projects.$id.dokument'
 import { Route as ProjectsIdFortnoxRouteImport } from './routes/projects.$id.fortnox'
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
 import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
 import { Route as ProjectsIdIntegrationerRouteImport } from './routes/projects.$id.integrationer'
+import { Route as ProjectsIdKontrollRouteImport } from './routes/projects.$id.kontroll'
 import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
 import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print'
 import { Route as ProjectsIdTeamRouteImport } from './routes/projects.$id.team'
@@ -332,9 +336,19 @@ const CheckinTokenRoute = CheckinTokenRouteImport.update({
   path: '/checkin/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DokumentTokenRoute = DokumentTokenRouteImport.update({
+  id: '/dokument/$token',
+  path: '/dokument/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   id: '/email/unsubscribe',
   path: '/email/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KontrollTokenRoute = KontrollTokenRouteImport.update({
+  id: '/kontroll/$token',
+  path: '/kontroll/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PersonalliggareForIndexRoute = PersonalliggareForIndexRouteImport.update({
@@ -446,6 +460,11 @@ const ProjectsIdBokioRoute = ProjectsIdBokioRouteImport.update({
   path: '/bokio',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdDokumentRoute = ProjectsIdDokumentRouteImport.update({
+  id: '/dokument',
+  path: '/dokument',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdFortnoxRoute = ProjectsIdFortnoxRouteImport.update({
   id: '/fortnox',
   path: '/fortnox',
@@ -464,6 +483,11 @@ const ProjectsIdInspectionRoute = ProjectsIdInspectionRouteImport.update({
 const ProjectsIdIntegrationerRoute = ProjectsIdIntegrationerRouteImport.update({
   id: '/integrationer',
   path: '/integrationer',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdKontrollRoute = ProjectsIdKontrollRouteImport.update({
+  id: '/kontroll',
+  path: '/kontroll',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
 const ProjectsIdLiveRoute = ProjectsIdLiveRouteImport.update({
@@ -624,7 +648,9 @@ export interface FileRoutesByFullPath {
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
+  '/dokument/$token': typeof DokumentTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/kontroll/$token': typeof KontrollTokenRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
   '/personalliggare-for/restaurang': typeof PersonalliggareForRestaurangRoute
@@ -644,10 +670,12 @@ export interface FileRoutesByFullPath {
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
+  '/projects/$id/dokument': typeof ProjectsIdDokumentRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/integrationer': typeof ProjectsIdIntegrationerRoute
+  '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
@@ -715,7 +743,9 @@ export interface FileRoutesByTo {
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
+  '/dokument/$token': typeof DokumentTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/kontroll/$token': typeof KontrollTokenRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
   '/personalliggare-for/restaurang': typeof PersonalliggareForRestaurangRoute
@@ -734,10 +764,12 @@ export interface FileRoutesByTo {
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
+  '/projects/$id/dokument': typeof ProjectsIdDokumentRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/integrationer': typeof ProjectsIdIntegrationerRoute
+  '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
@@ -807,7 +839,9 @@ export interface FileRoutesById {
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
+  '/dokument/$token': typeof DokumentTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/kontroll/$token': typeof KontrollTokenRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
   '/personalliggare-for/restaurang': typeof PersonalliggareForRestaurangRoute
@@ -827,10 +861,12 @@ export interface FileRoutesById {
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
+  '/projects/$id/dokument': typeof ProjectsIdDokumentRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/integrationer': typeof ProjectsIdIntegrationerRoute
+  '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
@@ -901,7 +937,9 @@ export interface FileRouteTypes {
     | '/admin/marknadsforing'
     | '/blogg/$slug'
     | '/checkin/$token'
+    | '/dokument/$token'
     | '/email/unsubscribe'
+    | '/kontroll/$token'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
     | '/personalliggare-for/restaurang'
@@ -921,10 +959,12 @@ export interface FileRouteTypes {
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
+    | '/projects/$id/dokument'
     | '/projects/$id/fortnox'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/integrationer'
+    | '/projects/$id/kontroll'
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
@@ -992,7 +1032,9 @@ export interface FileRouteTypes {
     | '/admin/marknadsforing'
     | '/blogg/$slug'
     | '/checkin/$token'
+    | '/dokument/$token'
     | '/email/unsubscribe'
+    | '/kontroll/$token'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
     | '/personalliggare-for/restaurang'
@@ -1011,10 +1053,12 @@ export interface FileRouteTypes {
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
+    | '/projects/$id/dokument'
     | '/projects/$id/fortnox'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/integrationer'
+    | '/projects/$id/kontroll'
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
@@ -1083,7 +1127,9 @@ export interface FileRouteTypes {
     | '/admin/marknadsforing'
     | '/blogg_/$slug'
     | '/checkin/$token'
+    | '/dokument/$token'
     | '/email/unsubscribe'
+    | '/kontroll/$token'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
     | '/personalliggare-for/restaurang'
@@ -1103,10 +1149,12 @@ export interface FileRouteTypes {
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
+    | '/projects/$id/dokument'
     | '/projects/$id/fortnox'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
     | '/projects/$id/integrationer'
+    | '/projects/$id/kontroll'
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
@@ -1168,7 +1216,9 @@ export interface RootRouteChildren {
   UnsubscribeRoute: typeof UnsubscribeRoute
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
+  DokumentTokenRoute: typeof DokumentTokenRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
+  KontrollTokenRoute: typeof KontrollTokenRoute
   PersonalliggareForFrisorRoute: typeof PersonalliggareForFrisorRoute
   PersonalliggareForLivsmedelsgrossistRoute: typeof PersonalliggareForLivsmedelsgrossistRoute
   PersonalliggareForRestaurangRoute: typeof PersonalliggareForRestaurangRoute
@@ -1521,11 +1571,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckinTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dokument/$token': {
+      id: '/dokument/$token'
+      path: '/dokument/$token'
+      fullPath: '/dokument/$token'
+      preLoaderRoute: typeof DokumentTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/email/unsubscribe': {
       id: '/email/unsubscribe'
       path: '/email/unsubscribe'
       fullPath: '/email/unsubscribe'
       preLoaderRoute: typeof EmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kontroll/$token': {
+      id: '/kontroll/$token'
+      path: '/kontroll/$token'
+      fullPath: '/kontroll/$token'
+      preLoaderRoute: typeof KontrollTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/personalliggare-for/': {
@@ -1668,6 +1732,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdBokioRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/dokument': {
+      id: '/projects/$id/dokument'
+      path: '/dokument'
+      fullPath: '/projects/$id/dokument'
+      preLoaderRoute: typeof ProjectsIdDokumentRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/fortnox': {
       id: '/projects/$id/fortnox'
       path: '/fortnox'
@@ -1694,6 +1765,13 @@ declare module '@tanstack/react-router' {
       path: '/integrationer'
       fullPath: '/projects/$id/integrationer'
       preLoaderRoute: typeof ProjectsIdIntegrationerRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
+    '/projects/$id/kontroll': {
+      id: '/projects/$id/kontroll'
+      path: '/kontroll'
+      fullPath: '/projects/$id/kontroll'
+      preLoaderRoute: typeof ProjectsIdKontrollRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
     '/projects/$id/live': {
@@ -1869,10 +1947,12 @@ interface ProjectsIdRouteChildren {
   ProjectsIdAccessRoute: typeof ProjectsIdAccessRoute
   ProjectsIdAutologoutRoute: typeof ProjectsIdAutologoutRoute
   ProjectsIdBokioRoute: typeof ProjectsIdBokioRoute
+  ProjectsIdDokumentRoute: typeof ProjectsIdDokumentRoute
   ProjectsIdFortnoxRoute: typeof ProjectsIdFortnoxRoute
   ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
   ProjectsIdInspectionRoute: typeof ProjectsIdInspectionRoute
   ProjectsIdIntegrationerRoute: typeof ProjectsIdIntegrationerRoute
+  ProjectsIdKontrollRoute: typeof ProjectsIdKontrollRoute
   ProjectsIdLiveRoute: typeof ProjectsIdLiveRoute
   ProjectsIdPrintRoute: typeof ProjectsIdPrintRoute
   ProjectsIdTeamRoute: typeof ProjectsIdTeamRoute
@@ -1883,10 +1963,12 @@ const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdAccessRoute: ProjectsIdAccessRoute,
   ProjectsIdAutologoutRoute: ProjectsIdAutologoutRoute,
   ProjectsIdBokioRoute: ProjectsIdBokioRoute,
+  ProjectsIdDokumentRoute: ProjectsIdDokumentRoute,
   ProjectsIdFortnoxRoute: ProjectsIdFortnoxRoute,
   ProjectsIdHistoryRoute: ProjectsIdHistoryRoute,
   ProjectsIdInspectionRoute: ProjectsIdInspectionRoute,
   ProjectsIdIntegrationerRoute: ProjectsIdIntegrationerRoute,
+  ProjectsIdKontrollRoute: ProjectsIdKontrollRoute,
   ProjectsIdLiveRoute: ProjectsIdLiveRoute,
   ProjectsIdPrintRoute: ProjectsIdPrintRoute,
   ProjectsIdTeamRoute: ProjectsIdTeamRoute,
@@ -1935,7 +2017,9 @@ const rootRouteChildren: RootRouteChildren = {
   UnsubscribeRoute: UnsubscribeRoute,
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,
+  DokumentTokenRoute: DokumentTokenRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
+  KontrollTokenRoute: KontrollTokenRoute,
   PersonalliggareForFrisorRoute: PersonalliggareForFrisorRoute,
   PersonalliggareForLivsmedelsgrossistRoute:
     PersonalliggareForLivsmedelsgrossistRoute,

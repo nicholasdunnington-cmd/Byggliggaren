@@ -167,6 +167,46 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
           }
         }
 
+        // 4) Obligatoriska dokument: starta 30 dagars retention när projektet
+        // avslutas, och radera filerna permanent när perioden löpt ut.
+        const retentionUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        const { data: inactiveWithDocs } = await (sb().from("projects") as any)
+          .select("id")
+          .eq("active", false)
+          .is("documents_retention_until", null);
+        let retentionStarted = 0;
+        for (const p of ((inactiveWithDocs as Array<{ id: string }>) ?? [])) {
+          const { data: docs } = await (sb().from("project_documents") as any)
+            .select("id")
+            .eq("project_id", p.id)
+            .limit(1);
+          if (!((docs as any[]) ?? []).length) continue;
+          await (sb().from("projects") as any)
+            .update({ documents_retention_until: retentionUntil })
+            .eq("id", p.id);
+          retentionStarted++;
+        }
+
+        const { data: purgeProjects } = await (sb().from("projects") as any)
+          .select("id")
+          .eq("active", false)
+          .not("documents_retention_until", "is", null)
+          .lte("documents_retention_until", nowIso);
+        let documentsPurged = 0;
+        for (const p of ((purgeProjects as Array<{ id: string }>) ?? [])) {
+          const { data: docs } = await (sb().from("project_documents") as any)
+            .select("id, storage_path")
+            .eq("project_id", p.id);
+          const paths = ((docs as Array<{ storage_path: string | null }>) ?? [])
+            .map((d) => d.storage_path)
+            .filter((v): v is string => Boolean(v));
+          if (paths.length) {
+            await sb().storage.from("project-documents").remove(paths);
+          }
+          await (sb().from("project_documents") as any).delete().eq("project_id", p.id);
+          documentsPurged += paths.length;
+        }
+
         return new Response(
           JSON.stringify({
             scheduledCancel: toCancel.length,
@@ -175,9 +215,12 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
             cancelResults,
             deactivated: deactivated.length,
             deactivatedIds: deactivated,
+            retentionStarted,
+            documentsPurged,
           }),
           { headers: { "Content-Type": "application/json" } },
         );
+
       },
     },
   },

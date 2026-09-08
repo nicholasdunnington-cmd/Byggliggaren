@@ -43,7 +43,36 @@ function activationPeriod(input: {
   return { start: paidFrom, end: paidFrom + THIRTY_DAYS_SECONDS };
 }
 
+const DOCUMENTS_RETENTION_DAYS = 30;
+
+function isDocumentsAddon(metadata: any): boolean {
+  return metadata?.addon === "documents";
+}
+
+async function applyDocumentsAddon(subscription: any) {
+  const projectId = subscription.metadata?.projectId;
+  if (!projectId) return;
+  const isActive = ACTIVE_STATUSES.has(subscription.status);
+  const item = subscription.items?.data?.[0];
+  const periodEnd = item?.current_period_end ?? subscription.current_period_end;
+  await (getSupabase().from("projects") as any)
+    .update({
+      documents_addon_active: isActive,
+      documents_addon_status: subscription.status ?? null,
+      documents_addon_subscription_id: subscription.id,
+      documents_addon_customer_id: subscription.customer,
+      documents_addon_cancel_at_period_end: subscription.cancel_at_period_end ?? false,
+      documents_addon_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
+      ...(isActive ? { documents_retention_until: null } : {}),
+    })
+    .eq("id", projectId);
+}
+
 async function applySubscription(subscription: any) {
+  if (isDocumentsAddon(subscription.metadata)) {
+    await applyDocumentsAddon(subscription);
+    return;
+  }
   const projectId = subscription.metadata?.projectId;
   if (!projectId) {
     console.error("No projectId in subscription metadata", subscription.id);
@@ -66,10 +95,26 @@ async function applySubscription(subscription: any) {
 async function handleSubscriptionDeleted(subscription: any) {
   const projectId = subscription.metadata?.projectId;
   if (!projectId) return;
+  if (isDocumentsAddon(subscription.metadata)) {
+    // Dokumenten raderas inte direkt – de behålls i 30 dagar och kan exporteras.
+    await (getSupabase().from("projects") as any)
+      .update({
+        documents_addon_active: false,
+        documents_addon_status: "canceled",
+        documents_addon_subscription_id: null,
+        documents_addon_cancel_at_period_end: false,
+        documents_retention_until: new Date(
+          Date.now() + DOCUMENTS_RETENTION_DAYS * 24 * 60 * 60 * 1000,
+        ).toISOString(),
+      })
+      .eq("id", projectId);
+    return;
+  }
   await (getSupabase().from("projects") as any)
     .update({ active: false, cancel_at_period_end: false })
     .eq("id", projectId);
 }
+
 
 function resolveSubscriptionId(invoice: any): string | null {
   // Stripe Basil/Dahlia moved `subscription` to parent.subscription_details.
@@ -102,10 +147,23 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
     console.log("invoice.paid without subscription", invoice.id);
     return;
   }
+  // Dokumenttillägget har egen prenumeration – betalstatus sätts där, inget kvitto på liggaren.
+  const { data: addonProject } = await (sb.from("projects") as any)
+    .select("id")
+    .eq("documents_addon_subscription_id", subId)
+    .maybeSingle();
+  if (addonProject?.id) {
+    await (sb.from("projects") as any)
+      .update({ documents_addon_active: true, documents_addon_status: "active", documents_retention_until: null })
+      .eq("id", addonProject.id);
+    return;
+  }
+
   let { data: project } = await (sb.from("projects") as any)
     .select("id, owner_id, name, start_date")
     .eq("stripe_subscription_id", subId)
     .maybeSingle();
+
 
   let subscriptionMetadata: Record<string, unknown> | null = null;
   if (!project?.owner_id) {
@@ -172,6 +230,14 @@ async function handleInvoicePaymentFailed(invoice: any, env: StripeEnv) {
     : invoice;
   const subId = resolveSubscriptionId(hydrated);
   if (!subId) return;
+
+  // Nekad betalning på dokumenttillägget låser modulen men raderar inga dokument.
+  const { data: addonFailed } = await (sb.from("projects") as any)
+    .update({ documents_addon_status: "past_due" })
+    .eq("documents_addon_subscription_id", subId)
+    .select("id");
+  if (((addonFailed as any[]) ?? []).length) return;
+
   const attempts = Number(hydrated.attempt_count ?? 1) || 1;
   // Projektet ska hållas aktivt i 5 dagar från första nekade betalningen.
   const graceUntil = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
