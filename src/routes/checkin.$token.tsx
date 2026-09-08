@@ -156,10 +156,17 @@ function Checkin() {
 
   // Recensionsförfrågan för arbetare: 15 incheckningar eller 25 dagar.
   const callReview = useServerFn(getWorkerReviewEligibility);
+  const { data: docsAvailability } = useQuery({
+    queryKey: ["checkin-docs-availability", employeeId, token, (myStatus as any)?.type],
+    queryFn: () => callDocsAvailability({ data: { token, employeeId } }),
+    enabled: !!employeeId && !!project,
+  });
+
   const { data: reviewCheck } = useQuery({
     queryKey: ["checkin-review-eligibility", employeeId],
     queryFn: () => callReview({ data: { token, employeeId } }),
     enabled: !!employeeId && !!project,
+
     staleTime: 60 * 60 * 1000,
     retry: false,
   });
@@ -539,6 +546,16 @@ function Checkin() {
               <BookUser className="h-4 w-4" /> Telefonbok
             </Button>
           )}
+          {docsAvailability?.show && (
+            <Button
+              variant="ghost"
+              className="w-full max-w-[260px] justify-center gap-2 border border-border"
+              onClick={() => { window.location.href = `/dokument/${token}?e=${employeeId}`; }}
+            >
+              <FileText className="h-4 w-4" /> {lang === "sv" ? "Obligatoriska dokument" : "Required documents"}
+            </Button>
+          )}
+
           <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px]" />
         </div>
 

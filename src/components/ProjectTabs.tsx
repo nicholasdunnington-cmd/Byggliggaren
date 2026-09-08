@@ -7,6 +7,8 @@ const tabs = [
   { to: "/projects/$id/history", label: "Historik", exact: false },
   { to: "/projects/$id/inspection", label: "Inspektion", exact: false },
   { to: "/projects/$id/autologout", label: "Inställningar stämpelklocka", exact: false },
+  { to: "/projects/$id/dokument", label: "Obligatoriska dokument", exact: false },
+
   { to: "/projects/$id/integrationer", label: "Integrationspartners", exact: false },
   { to: "/projects/$id/access", label: "Behörigheter", exact: false },
 ] as const;
