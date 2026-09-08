@@ -54,7 +54,9 @@ import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
 import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknadsforing'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
+import { Route as DokumentTokenRouteImport } from './routes/dokument.$token'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as KontrollTokenRouteImport } from './routes/kontroll.$token'
 import { Route as PersonalliggareForIndexRouteImport } from './routes/personalliggare-for.index'
 import { Route as PersonalliggareForFrisorRouteImport } from './routes/personalliggare-for.frisor'
 import { Route as PersonalliggareForLivsmedelsgrossistRouteImport } from './routes/personalliggare-for.livsmedelsgrossist'
@@ -332,9 +334,19 @@ const CheckinTokenRoute = CheckinTokenRouteImport.update({
   path: '/checkin/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DokumentTokenRoute = DokumentTokenRouteImport.update({
+  id: '/dokument/$token',
+  path: '/dokument/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   id: '/email/unsubscribe',
   path: '/email/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KontrollTokenRoute = KontrollTokenRouteImport.update({
+  id: '/kontroll/$token',
+  path: '/kontroll/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PersonalliggareForIndexRoute = PersonalliggareForIndexRouteImport.update({
@@ -624,7 +636,9 @@ export interface FileRoutesByFullPath {
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
+  '/dokument/$token': typeof DokumentTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/kontroll/$token': typeof KontrollTokenRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
   '/personalliggare-for/restaurang': typeof PersonalliggareForRestaurangRoute
@@ -715,7 +729,9 @@ export interface FileRoutesByTo {
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
+  '/dokument/$token': typeof DokumentTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/kontroll/$token': typeof KontrollTokenRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
   '/personalliggare-for/restaurang': typeof PersonalliggareForRestaurangRoute
@@ -807,7 +823,9 @@ export interface FileRoutesById {
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
+  '/dokument/$token': typeof DokumentTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/kontroll/$token': typeof KontrollTokenRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
   '/personalliggare-for/restaurang': typeof PersonalliggareForRestaurangRoute
@@ -901,7 +919,9 @@ export interface FileRouteTypes {
     | '/admin/marknadsforing'
     | '/blogg/$slug'
     | '/checkin/$token'
+    | '/dokument/$token'
     | '/email/unsubscribe'
+    | '/kontroll/$token'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
     | '/personalliggare-for/restaurang'
@@ -992,7 +1012,9 @@ export interface FileRouteTypes {
     | '/admin/marknadsforing'
     | '/blogg/$slug'
     | '/checkin/$token'
+    | '/dokument/$token'
     | '/email/unsubscribe'
+    | '/kontroll/$token'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
     | '/personalliggare-for/restaurang'
@@ -1083,7 +1105,9 @@ export interface FileRouteTypes {
     | '/admin/marknadsforing'
     | '/blogg_/$slug'
     | '/checkin/$token'
+    | '/dokument/$token'
     | '/email/unsubscribe'
+    | '/kontroll/$token'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
     | '/personalliggare-for/restaurang'
@@ -1168,7 +1192,9 @@ export interface RootRouteChildren {
   UnsubscribeRoute: typeof UnsubscribeRoute
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
+  DokumentTokenRoute: typeof DokumentTokenRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
+  KontrollTokenRoute: typeof KontrollTokenRoute
   PersonalliggareForFrisorRoute: typeof PersonalliggareForFrisorRoute
   PersonalliggareForLivsmedelsgrossistRoute: typeof PersonalliggareForLivsmedelsgrossistRoute
   PersonalliggareForRestaurangRoute: typeof PersonalliggareForRestaurangRoute
@@ -1521,11 +1547,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CheckinTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dokument/$token': {
+      id: '/dokument/$token'
+      path: '/dokument/$token'
+      fullPath: '/dokument/$token'
+      preLoaderRoute: typeof DokumentTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/email/unsubscribe': {
       id: '/email/unsubscribe'
       path: '/email/unsubscribe'
       fullPath: '/email/unsubscribe'
       preLoaderRoute: typeof EmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kontroll/$token': {
+      id: '/kontroll/$token'
+      path: '/kontroll/$token'
+      fullPath: '/kontroll/$token'
+      preLoaderRoute: typeof KontrollTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/personalliggare-for/': {
@@ -1935,7 +1975,9 @@ const rootRouteChildren: RootRouteChildren = {
   UnsubscribeRoute: UnsubscribeRoute,
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,
+  DokumentTokenRoute: DokumentTokenRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
+  KontrollTokenRoute: KontrollTokenRoute,
   PersonalliggareForFrisorRoute: PersonalliggareForFrisorRoute,
   PersonalliggareForLivsmedelsgrossistRoute:
     PersonalliggareForLivsmedelsgrossistRoute,
