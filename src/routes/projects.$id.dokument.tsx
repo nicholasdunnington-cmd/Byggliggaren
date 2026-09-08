@@ -314,9 +314,21 @@ function DocumentsAdmin() {
     );
   }
 
-  const sections: Array<{ title: string; rows: DocumentRow[]; muted?: boolean }> = [
+  const sections: Array<{
+    title: string;
+    rows: DocumentRow[];
+    muted?: boolean;
+    subcontractors?: boolean;
+    empty?: string;
+  }> = [
     { title: "Arbetsmiljö", rows: rows.filter((r) => r.documentType === "arbetsmiljoplan" || r.documentType === "riskbedomning") },
-    { title: "Underentreprenörer", rows: rows.filter((r) => r.documentType === "f_skattebevis") },
+    {
+      title: "Underentreprenörer",
+      rows: rows.filter((r) => r.documentType === "f_skattebevis"),
+      subcontractors: true,
+      empty:
+        "Inga företag är registrerade i projektet ännu. Lägg till företagen under Företag – sedan får du en rad per företag här.",
+    },
     { title: "Övrigt", rows: rows.filter((r) => r.documentType === "bygglov"), muted: true },
   ];
 
