@@ -391,3 +391,109 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
 
     return { synced: true, source: "subscription" as const };
   });
+
+/* ---------------- Tillägget "Obligatoriska dokument" (99 kr/mån exkl. moms) ---------------- */
+
+const DOCUMENTS_ADDON_LOOKUP_KEY = "byggliggaren_documents_addon_monthly";
+
+async function ensureDocumentsAddonPrice(stripe: ReturnType<typeof createStripeClient>) {
+  const existing = await stripe.prices.list({ lookup_keys: [DOCUMENTS_ADDON_LOOKUP_KEY], active: true, limit: 1 });
+  if (existing.data[0]) return existing.data[0];
+  const product = await stripe.products.create({
+    name: "Byggliggaren – Obligatoriska dokument",
+    description: "Tillägg per projekt: arbetsmiljöplan, riskbedömningar, F-skattebevis och bygglov samlat.",
+  });
+  return stripe.prices.create({
+    product: product.id,
+    currency: "sek",
+    unit_amount: 9900,
+    tax_behavior: "exclusive",
+    recurring: { interval: "month" },
+    lookup_key: DOCUMENTS_ADDON_LOOKUP_KEY,
+  });
+}
+
+export const createDocumentsAddonCheckout = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { projectId: string; returnUrl: string; environment: StripeEnv }) => {
+    if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    try {
+      const { data: project, error } = await supabase
+        .from("projects")
+        .select("id, name, stripe_customer_id")
+        .eq("id", data.projectId)
+        .maybeSingle();
+      if (error || !project) throw new Error("Project not found");
+
+      const stripe = createStripeClient(data.environment);
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: profile } = await supabaseAdmin
+        .from("profiles")
+        .select("email")
+        .eq("id", userId)
+        .maybeSingle();
+      const email = (profile?.email as string | undefined) ?? undefined;
+      const customerId =
+        (project.stripe_customer_id as string | null) ||
+        (await resolveOrCreateCustomer(stripe, { email, userId }));
+
+      const price = await ensureDocumentsAddonPrice(stripe);
+      const session = await stripe.checkout.sessions.create({
+        line_items: [{ price: price.id, quantity: 1 }],
+        mode: "subscription",
+        ui_mode: "embedded_page",
+        return_url: data.returnUrl,
+        customer: customerId,
+        metadata: { projectId: data.projectId, userId, addon: "documents" },
+        subscription_data: {
+          metadata: { projectId: data.projectId, userId, addon: "documents" },
+        },
+      });
+      return { clientSecret: session.client_secret ?? "" };
+    } catch (err) {
+      const message = getStripeErrorMessage(err);
+      await logStripeProblem({
+        userId,
+        projectId: data.projectId,
+        environment: data.environment,
+        source: "stripe.documents-addon",
+        message: `Documents addon checkout failed: ${message}`,
+        stack: err instanceof Error ? err.stack ?? null : null,
+      });
+      return { error: message };
+    }
+  });
+
+export const cancelDocumentsAddon = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { projectId: string; environment: StripeEnv }) => {
+    if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: project, error } = await supabase
+      .from("projects")
+      .select("documents_addon_subscription_id")
+      .eq("id", data.projectId)
+      .maybeSingle();
+    const subId = (project as any)?.documents_addon_subscription_id as string | null | undefined;
+    if (error || !subId) throw new Error("Det finns ingen aktiv dokumentprenumeration för projektet");
+
+    const stripe = createStripeClient(data.environment);
+    const sub = (await stripe.subscriptions.update(subId, { cancel_at_period_end: true })) as unknown as {
+      current_period_end?: number;
+    };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await (supabaseAdmin.from("projects") as any)
+      .update({ documents_addon_cancel_at_period_end: true })
+      .eq("id", data.projectId);
+    return {
+      success: true,
+      cancelAt: sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null,
+    };
+  });
