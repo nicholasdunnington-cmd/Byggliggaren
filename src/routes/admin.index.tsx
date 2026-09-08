@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListProjects, adminListAllProjects, adminSetProjectActive, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats } from "@/lib/admin.functions";
+import { adminListProjects, adminListAllProjects, adminSetProjectActive, adminSetDocumentsAddon, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats } from "@/lib/admin.functions";
 import { TERMS_VERSION } from "@/lib/terms";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, AlertCircle, ChevronRight, User, ArrowUpDown, ArrowUp, ArrowDown, Trash2, ShieldAlert, Mail, Loader2 } from "lucide-react";
@@ -165,11 +165,14 @@ type AllProject = {
   cancel_at_period_end?: boolean | null;
   current_period_end?: string | null;
   owner: { email: string | null; full_name: string | null } | null;
+  documents_addon_active?: boolean | null;
+  documents_addon_status?: string | null;
 };
 
 function AllProjectsSection() {
   const listAllFn = useServerFn(adminListAllProjects);
   const setActiveFn = useServerFn(adminSetProjectActive);
+  const setDocsFn = useServerFn(adminSetDocumentsAddon);
   const qc = useQueryClient();
   const [filter, setFilter] = useState("");
   const [onlyInactive, setOnlyInactive] = useState(false);
