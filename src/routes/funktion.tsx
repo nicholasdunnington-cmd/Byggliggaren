@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Check } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
@@ -231,6 +232,83 @@ function FunktionPage() {
               </p>
             </div>
           </div>
+        </section>
+
+        <section className="mt-16">
+          <h2 className="text-lg md:text-xl font-semibold text-center">
+            Vad ingår och vad är tillägg?
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground text-center max-w-xl mx-auto">
+            Allt du behöver för en godkänd elektronisk personalliggare ingår i grundpriset. Välj
+            tillägg om du behöver mer.
+          </p>
+
+          <div className="mt-8 max-w-3xl mx-auto overflow-hidden rounded-2xl border border-border">
+            {/* Header row */}
+            <div className="grid grid-cols-[1fr_88px_88px] sm:grid-cols-[1fr_120px_120px] bg-surface">
+              <div className="px-4 sm:px-5 py-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Funktion
+              </div>
+              <div className="flex items-center justify-center py-3 text-xs font-semibold uppercase tracking-wide text-primary">
+                Ingår
+              </div>
+              <div className="flex items-center justify-center py-3 text-xs font-semibold uppercase tracking-wide text-brand-accent">
+                Tillägg
+              </div>
+            </div>
+
+            {/* Included features */}
+            {[
+              "App (iOS/Android)",
+              "Inloggning i webbläsare",
+              "QR-incheckning med mobilen",
+              "Automatisk utcheckning",
+              "Export till Skatteverket (CSV, PDF, SKV-XML)",
+              "Integration mot Fortnox & Bokio",
+              "Telefonbok för projektet",
+              "Valfri platsloggning",
+            ].map((label, i) => (
+              <div
+                key={label}
+                className={`grid grid-cols-[1fr_88px_88px] sm:grid-cols-[1fr_120px_120px] border-t border-border bg-card ${i % 2 ? "" : "bg-muted/20"}`}
+              >
+                <div className="px-4 sm:px-5 py-3 text-sm font-medium text-card-foreground">{label}</div>
+                <div className="flex items-center justify-center py-3">
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-success/15 text-success">
+                    <Check className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+                <div className="flex items-center justify-center py-3">
+                  <span className="h-1.5 w-1.5 rounded-full bg-border" aria-hidden="true" />
+                </div>
+              </div>
+            ))}
+
+            {/* Add-on feature */}
+            <div className="grid grid-cols-[1fr_88px_88px] sm:grid-cols-[1fr_120px_120px] border-t-2 border-brand-accent/40 bg-brand-accent/5">
+              <div className="px-4 sm:px-5 py-4">
+                <div className="text-sm font-semibold text-card-foreground">
+                  Obligatoriska dokument
+                </div>
+                <div className="text-xs text-muted-foreground mt-0.5">
+                  Arbetsmiljöplan, riskbedömning & F-skattebevis redo vid inspektion. 99 kr/mån per
+                  projekt (exkl. moms).
+                </div>
+              </div>
+              <div className="flex items-center justify-center py-4">
+                <span className="h-1.5 w-1.5 rounded-full bg-border" aria-hidden="true" />
+              </div>
+              <div className="flex items-center justify-center py-4">
+                <span className="grid h-6 w-6 place-items-center rounded-full bg-brand-accent/20 text-brand-accent">
+                  <Check className="h-3.5 w-3.5" />
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-3 text-xs text-muted-foreground text-center max-w-xl mx-auto">
+            Alla priser är exklusive moms. Grundpris: 299 kr/mån per aktivt projekt.
+          </p>
         </section>
 
         <div className="mt-14 flex flex-col sm:flex-row items-center justify-center gap-4">
