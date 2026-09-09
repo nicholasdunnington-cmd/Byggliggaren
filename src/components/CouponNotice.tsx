@@ -5,6 +5,22 @@ import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/tracker";
 
 const STORAGE_KEY = "coupon-notice:testa20:dismissed";
+const PAGEVIEW_KEY = "coupon-notice:pageviews";
+
+// Räkna unika sidvisningar (session) – kupongen visas först från tredje sidan.
+function countPageview(): number {
+  try {
+    const seen: string[] = JSON.parse(sessionStorage.getItem(PAGEVIEW_KEY) ?? "[]");
+    const path = window.location.pathname;
+    if (!seen.includes(path)) {
+      seen.push(path);
+      sessionStorage.setItem(PAGEVIEW_KEY, JSON.stringify(seen.slice(-50)));
+    }
+    return seen.length;
+  } catch {
+    return 0;
+  }
+}
 
 // Notisen visas bara på öppna marknadssidor – aldrig på landningssidan,
 // inloggningsflödet, incheckning eller inloggade vyer.
@@ -30,6 +46,11 @@ export function CouponNotice() {
 
   useEffect(() => {
     if (!routeAllowed) {
+      setShow(false);
+      return;
+    }
+    // Visa först när besökaren klickat in på minst tre sidor.
+    if (countPageview() < 3) {
       setShow(false);
       return;
     }
