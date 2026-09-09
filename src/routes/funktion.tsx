@@ -109,16 +109,6 @@ function FunktionPage() {
           />
         </div>
 
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <CtaPill to="/login" size="lg" className="activate-pulse">Starta ett projekt</CtaPill>
-          <span className="text-sm text-muted-foreground">
-            299 kr/månad per projekt · säg upp när du vill
-          </span>
-        </div>
-        <div className="mt-3 flex justify-center">
-          <ProjectCounter />
-        </div>
-
         <section className="mt-16">
           <h2 className="text-lg md:text-xl font-semibold text-center">
             Så här ser det ut i praktiken
@@ -214,28 +204,6 @@ function FunktionPage() {
 
         <section className="mt-16">
           <h2 className="text-lg md:text-xl font-semibold text-center">
-            Fler funktioner som ingår
-          </h2>
-          <div className="mt-8 grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
-            <div className="border border-border rounded-xl bg-card p-5">
-              <h3 className="font-semibold text-sm">Valfri platsloggning</h3>
-              <p className="mt-2 text-sm text-muted-foreground leading-snug">
-                Som projektägare kan du slå på platsloggning så att arbetarens position sparas vid
-                incheckning. Positionen visas sedan i historiken utan att blockera inloggningen.
-              </p>
-            </div>
-            <div className="border border-border rounded-xl bg-card p-5">
-              <h3 className="font-semibold text-sm">Automatisk utcheckning</h3>
-              <p className="mt-2 text-sm text-muted-foreground leading-snug">
-                Ställ in per veckodag när alla senast ska loggas ut. En säkerhetskontroll ser till
-                att glömda incheckningar inte ligger kvar över natten.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-16">
-          <h2 className="text-lg md:text-xl font-semibold text-center">
             Vad ingår och vad är tillägg?
           </h2>
           <p className="mt-2 text-sm text-muted-foreground text-center max-w-xl mx-auto">
@@ -310,16 +278,6 @@ function FunktionPage() {
             Alla priser är exklusive moms. Grundpris: 299 kr/mån per aktivt projekt.
           </p>
         </section>
-
-        <div className="mt-14 flex flex-col sm:flex-row items-center justify-center gap-4">
-          <CtaPill to="/login" size="lg" className="activate-pulse">Starta ett projekt</CtaPill>
-          <span className="text-sm text-muted-foreground">
-            299 kr/månad per projekt · säg upp när du vill
-          </span>
-        </div>
-        <div className="mt-3 flex justify-center">
-          <ProjectCounter />
-        </div>
       </main>
       <MarketingFooter />
     </div>
