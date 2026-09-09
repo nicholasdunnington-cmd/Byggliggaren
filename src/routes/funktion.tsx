@@ -2,8 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
-import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { CheckinQr } from "@/components/CheckinQr";
 import funktionSteps from "@/assets/funktion-steps.webp";
 import logo from "@/assets/logo.webp";
