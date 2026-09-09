@@ -49,6 +49,11 @@ export function CouponNotice() {
       setShow(false);
       return;
     }
+    // Visa först när besökaren klickat in på minst tre sidor.
+    if (countPageview() < 3) {
+      setShow(false);
+      return;
+    }
     if (localStorage.getItem(STORAGE_KEY)) return;
     let cancelled = false;
     // Befintliga kunder (inloggade) ska inte se erbjudandet.
