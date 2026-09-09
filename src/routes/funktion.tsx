@@ -117,32 +117,36 @@ function FunktionPage() {
               <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-3">
                 QR-skylt på arbetsplatsen
               </div>
-              <div className="jobsite-wall w-full max-w-[250px] p-4 sm:p-5">
-                <div className="relative mx-auto w-full max-w-[200px] aspect-[1/1.414] bg-card border border-border shadow-xl px-5 py-6 flex flex-col items-center">
-                  <span aria-hidden="true" className="sign-screw left-2 top-2" />
-                  <span aria-hidden="true" className="sign-screw right-2 top-2" />
-                  <span aria-hidden="true" className="sign-screw bottom-2 left-2" />
-                  <span aria-hidden="true" className="sign-screw bottom-2 right-2" />
-
-                  <img src={logo} alt="Byggliggaren" className="h-7 w-auto object-contain" />
-                  <p className="mt-2 text-[8px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    Elektronisk personalliggare
+              <div className="w-full max-w-[250px] bg-card text-card-foreground border-2 border-foreground shadow-sm">
+                <div className="flex flex-col items-center px-4 pb-4 pt-5 text-center">
+                  <p className="max-w-full break-words text-[18px] font-bold leading-tight">
+                    Projekt Vasagatan 12
                   </p>
+                  <img src={logo} alt="Byggliggaren" className="mt-4 h-10 w-auto max-w-full object-contain" />
+                  <p className="mt-3 text-[9px] font-medium uppercase tracking-[0.28em]">
+                    Elektronisk<br />personalliggare
+                  </p>
+                </div>
 
-                  <div className="mt-4 bg-card p-2 border border-border">
-                    <CheckinQr
-                      value="https://byggliggaren.com"
-                      size={132}
-                      withLogo
-                      className="block h-auto w-full"
-                    />
+                <div className="border-y-2 border-foreground bg-card p-3">
+                  <CheckinQr
+                    value="https://byggliggaren.com/checkin/projekt-vasagatan-12"
+                    size={220}
+                    withLogo
+                    className="block h-auto w-full"
+                  />
+                </div>
+
+                <div className="px-4 py-5 text-center">
+                  <p className="text-[16px] font-bold leading-snug">
+                    Skanna för in-<br />/utcheckning
+                  </p>
+                  <p className="mt-3 break-all text-[8px] leading-relaxed">
+                    byggliggaren.com/checkin/projekt-vasagatan-12
+                  </p>
+                  <div className="mt-4 border-t border-foreground pt-2 text-[7px] leading-snug">
+                    byggliggaren.com · Personalliggaren ska finnas<br />tillgänglig på arbetsplatsen
                   </div>
-
-                  <p className="mt-4 text-[11px] font-bold uppercase text-card-foreground">
-                    Skanna för in-/utcheckning
-                  </p>
-                  <p className="mt-auto text-[8px] text-muted-foreground">byggliggaren.com</p>
-                  <div aria-hidden="true" className="sign-glare absolute inset-0 pointer-events-none" />
                 </div>
               </div>
               <p className="mt-4 text-xs text-muted-foreground text-center">
