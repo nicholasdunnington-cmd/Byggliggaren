@@ -123,6 +123,20 @@ function DocumentsAdmin() {
 
   const rows = data?.rows ?? [];
   const readOnly = data ? !data.project.active : false;
+  const notBygg = !!data && (data.project.industry ?? "bygg") !== "bygg";
+
+  if (notBygg) {
+    return (
+      <div className="border border-dashed border-border rounded-md p-10 text-center">
+        <p className="text-muted-foreground">
+          Obligatoriska dokument är en funktion för bygg- och anläggningsprojekt.
+        </p>
+        <Button asChild variant="outline" size="sm" className="mt-4">
+          <Link to="/projects/$id" params={{ id }}>Tillbaka till projektet</Link>
+        </Button>
+      </div>
+    );
+  }
 
   function pickFile(row: DocumentRow) {
     pendingRow.current = row;

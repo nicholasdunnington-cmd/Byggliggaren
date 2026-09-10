@@ -459,7 +459,7 @@ function ProjectLayout() {
 
 
 
-      <ProjectTabs id={id} />
+      <ProjectTabs id={id} industry={project?.industry} />
       <Outlet />
     </AppShell>
   );

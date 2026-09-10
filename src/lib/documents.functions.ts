@@ -33,7 +33,7 @@ async function requireProjectAdmin(context: any, projectId: string) {
   const { data: project, error: projErr } = await sb
     .from("projects")
     .select(
-      "id, name, active, documents_addon_active, documents_addon_status, documents_addon_period_end, documents_addon_cancel_at_period_end, documents_addon_subscription_id, documents_retention_until",
+      "id, name, active, industry, documents_addon_active, documents_addon_status, documents_addon_period_end, documents_addon_cancel_at_period_end, documents_addon_subscription_id, documents_retention_until",
     )
     .eq("id", projectId)
     .maybeSingle();
@@ -63,7 +63,7 @@ export const getDocumentsOverview = createServerFn({ method: "POST" })
       // Ingen dokumentdata bakom paywallen.
       return {
         addon,
-        project: { id: project.id, name: project.name, active: project.active === true },
+        project: { id: project.id, name: project.name, active: project.active === true, industry: (project.industry as string | null) ?? "bygg" },
         retention: { locked: false, daysLeft: null },
         rows: [],
         missingCount: 0,
@@ -133,7 +133,7 @@ export const getDocumentsOverview = createServerFn({ method: "POST" })
 
     return {
       addon,
-      project: { id: project.id, name: project.name, active: project.active === true },
+      project: { id: project.id, name: project.name, active: project.active === true, industry: (project.industry as string | null) ?? "bygg" },
       retention: retentionInfo({
         active: project.active === true,
         documents_retention_until: project.documents_retention_until ?? null,

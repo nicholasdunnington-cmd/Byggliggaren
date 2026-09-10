@@ -16,14 +16,18 @@ const tabs = [
 const activeClass = "border-primary text-foreground";
 const inactiveClass = "border-transparent text-muted-foreground hover:text-foreground";
 
-export function ProjectTabs({ id }: { id: string }) {
+export function ProjectTabs({ id, industry }: { id: string; industry?: string | null }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const partnerActive = pathname.includes("/fortnox") || pathname.includes("/bokio");
+  // Obligatoriska dokument är en byggspecifik funktion (arbetsmiljöplan, F-skattebevis m.m.)
+  const visibleTabs = (industry ?? "bygg") === "bygg"
+    ? tabs
+    : tabs.filter((t) => t.to !== "/projects/$id/dokument");
 
   return (
     <nav className="border-b border-border no-print -mx-4 px-4 mb-6 overflow-x-auto">
       <div className="flex gap-1 min-w-max">
-        {tabs.map((t) => {
+        {visibleTabs.map((t) => {
           const forceActive = t.to === "/projects/$id/integrationer" && partnerActive;
           return (
             <Link
