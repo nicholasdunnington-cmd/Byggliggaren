@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { TriangleAlert, RefreshCw, Home } from "lucide-react";
+import logo from "@/assets/logo.webp";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
