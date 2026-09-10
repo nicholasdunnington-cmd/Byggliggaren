@@ -123,6 +123,7 @@ function DocumentsAdmin() {
 
   const rows = data?.rows ?? [];
   const readOnly = data ? !data.project.active : false;
+  const notBygg = !!data && (data.project.industry ?? "bygg") !== "bygg";
 
   function pickFile(row: DocumentRow) {
     pendingRow.current = row;
