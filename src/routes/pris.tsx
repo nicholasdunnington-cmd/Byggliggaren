@@ -208,214 +208,222 @@ function PrisPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
       <main className="flex-1">
-        <div className="mx-auto max-w-5xl px-4 py-10 md:py-14">
-          {/* Hero */}
-          <div className="max-w-3xl">
-            <h1 className="text-2xl md:text-4xl font-semibold tracking-tight leading-tight">
-              Pris och paketering
-            </h1>
-            <p className="mt-4 text-base md:text-lg leading-relaxed text-muted-foreground">
-              Ett paket, ett pris. Du betalar 299 kr per månad och aktivt byggprojekt (exkl. moms) –
-              allt som behövs för att uppfylla Skatteverkets krav ingår. Inga uppstartsavgifter,
-              inga licenser per användare och ingen bindningstid.
-            </p>
-            <div className="mt-5">
-              <ProjectCounter />
+        <div className="mx-auto max-w-6xl px-4 py-8 md:py-14 space-y-10 md:space-y-16">
+
+          {/* Hero + pris i två spalter */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 md:items-start">
+            {/* Vänster: rubrik, intro, bild */}
+            <div className="min-w-0">
+              <h1 className="text-2xl md:text-4xl font-semibold tracking-tight leading-tight">
+                Pris och paketering
+              </h1>
+              <p className="mt-4 text-base md:text-lg leading-relaxed text-muted-foreground">
+                Ett paket, ett pris. Du betalar 299 kr per månad och aktivt byggprojekt (exkl. moms) –
+                allt som behövs för att uppfylla Skatteverkets krav ingår. Inga uppstartsavgifter,
+                inga licenser per användare och ingen bindningstid.
+              </p>
+              <div className="mt-5">
+                <ProjectCounter />
+              </div>
+              <figure className="mt-6">
+                <img
+                  src={heroQrCheckin}
+                  alt="Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren"
+                  width={800}
+                  height={600}
+                  loading="eager"
+                  className="w-full rounded-2xl border border-border object-cover"
+                />
+                <figcaption className="sr-only">
+                  QR-incheckning med Byggliggaren på en byggarbetsplats
+                </figcaption>
+              </figure>
             </div>
-            <figure className="mt-6 max-w-xl">
-              <img
-                src={heroQrCheckin}
-                alt="Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren"
-                width={800}
-                height={600}
-                loading="eager"
-                className="w-full rounded-2xl border border-border object-cover"
-              />
-              <figcaption className="sr-only">
-                QR-incheckning med Byggliggaren på en byggarbetsplats
-              </figcaption>
-            </figure>
+
+            {/* Höger: priskort + recension */}
+            <div className="min-w-0 space-y-6 md:mt-0">
+              <div className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-6">
+                <div className="text-sm font-semibold text-primary">Byggliggaren Komplett</div>
+                <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 min-w-0">
+                  <span className="text-3xl md:text-4xl font-bold tracking-tight">299 kr</span>
+                  <span className="text-sm text-muted-foreground">/mån</span>
+                </div>
+                <div className="mt-1 text-sm text-muted-foreground break-words [text-wrap:pretty]">
+                  per aktivt projekt · exkl. moms (373,75 kr inkl. moms)
+                </div>
+                <ul className="mt-5 space-y-2">
+                  <Row text="Obegränsat antal personer" />
+                  <Row text="Obegränsat antal företag och underentreprenörer" />
+                  <Row text="App och webb – ingen installation krävs" />
+                  <Row text="Export till CSV, PDF och Skatteverkets XML" />
+                  <Row text="Integration mot Fortnox – bokföring, fakturering och lön" />
+                  <Row text="Valfri platsloggning vid incheckning" />
+                  <Row text="Molnlagring i 2 år enligt lagkravet" />
+                  <Row text="Support via e-post" />
+                </ul>
+                <div className="mt-6">
+                  <CtaPill to="/login" className="activate-pulse">Starta ett projekt</CtaPill>
+                </div>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Månadsvis debitering så länge projektet är aktivt. Avaktivera när du vill.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border bg-card p-5">
+                <div className="flex items-center gap-2">
+                  <span className="text-accent text-lg leading-none" aria-hidden="true">★★★★★</span>
+                  <span className="text-sm font-semibold">5,0 av 5</span>
+                  <span className="text-sm text-muted-foreground">· 1 recension på Google</span>
+                </div>
+                <blockquote className="mt-3 text-base">
+                  &rdquo;Smidigt! Tar bort admin, också bra med flera språk&rdquo;
+                </blockquote>
+                <div className="mt-2 text-sm text-muted-foreground">Marcus Ahlin, Google-recension</div>
+                <a
+                  href="https://www.google.se/search?ibp=gwp;0,7&q=Byggliggaren.com&ludocid=8022238724288866023&lsig=AB86z5W-7vC8gdJryPEYSfPf13_i#lkt=LocalPoiReviews"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-block text-sm font-medium text-primary underline"
+                >
+                  Läs och skriv recensioner på Google
+                </a>
+              </div>
+            </div>
           </div>
 
-          {/* Price card */}
-          <section className="mt-8 max-w-2xl">
-            <div className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-6">
-              <div className="text-sm font-semibold text-primary">Byggliggaren Komplett</div>
-              <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 min-w-0">
-                <span className="text-3xl md:text-4xl font-bold tracking-tight">299 kr</span>
-                <span className="text-sm text-muted-foreground">/mån</span>
+          {/* Det här ingår i priset */}
+          <section>
+            <h2 className="text-lg md:text-xl font-semibold">Det här ingår i priset</h2>
+            <p className="mt-2 text-muted-foreground max-w-2xl">
+              Ingen funktionsuppdelning i brons, silver och guld. Alla kunder får samma kompletta
+              tjänst från första dagen.
+            </p>
+            <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <Card title="QR-incheckning i mobilen">
+                Arbetarna skannar QR-koden på plats och checkar in på några sekunder. Ingen app-
+                installation, ingen kortläsare och inget kortsystem behövs.
+              </Card>
+              <Card title="Obegränsat antal personer">
+                Lägg till hela arbetslaget och alla underentreprenörer utan extra licenskostnad.
+                Team kan återanvändas mellan projekt.
+              </Card>
+              <Card title="Möter Skatteverkets krav">
+                Liggaren innehåller de uppgifter lagen kräver och kan visas direkt vid kontrollbesök.
+              </Card>
+              <Card title="Export och rapporter">
+                CSV för lön och uppföljning, PDF för dokumentation och XML i Skatteverkets format.
+              </Card>
+              <Card title="Automatisk utcheckning">
+                En inbyggd säkerhetskontroll ser till att glömda inloggningar inte ligger kvar över
+                natten. Du sätter själv reglerna per veckodag så att närvaroliggaren alltid speglar
+                verkligheten.
+              </Card>
+              <Card title="Kvitto och faktura varje månad">
+                Kvitto skapas automatiskt vid varje debitering och finns samlat i ditt konto.
+              </Card>
+              <Card title="Integrationer mot löne- och fakturasystem">
+                Färdiga kopplingar mot populära system. Arbetade timmar och underlag kan överföras
+                utan manuell dubbelarbete. Fler integrationer läggs löpande till.
+              </Card>
+              <Card title={`${LANGUAGES.length} språk i app och webb`}>
+                Arbetarna checkar in på sitt eget språk. Polska, litauiska, tyska, engelska,
+                ukrainska och många fler ingår utan extra kostnad.
+              </Card>
+              <Card title="Valfri platsloggning vid incheckning">
+                Som projektägare kan du aktivera platsloggning så att arbetarens position sparas
+                vid incheckning. Positionen visas i historiken utan att blockera inloggningen.
+              </Card>
+            </div>
+          </section>
+
+          {/* Ej inkluderat + jämförelse sida vid sida */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12 md:items-start">
+            <section>
+              <h2 className="text-lg md:text-xl font-semibold">Det här betalar du aldrig för</h2>
+              <div className="mt-6 grid sm:grid-cols-2 gap-3">
+                <NoRow text="Uppstarts- eller installationsavgift" />
+                <NoRow text="Licens per användare eller arbetare" />
+                <NoRow text="Bindningstid eller årsavtal" />
+                <NoRow text="Avgift för appen – den ingår" />
+                <NoRow text="Hårdvara, kortläsare eller ID06-kort" />
+                <NoRow text="Extra kostnad för export till Skatteverket" />
               </div>
-              <div className="mt-1 text-sm text-muted-foreground break-words [text-wrap:pretty]">
-                per aktivt projekt · exkl. moms (373,75 kr inkl. moms)
-              </div>
-              <ul className="mt-5 space-y-2">
-                <Row text="Obegränsat antal personer" />
-                <Row text="Obegränsat antal företag och underentreprenörer" />
-                <Row text="App och webb – ingen installation krävs" />
-                <Row text="Export till CSV, PDF och Skatteverkets XML" />
-                <Row text="Integration mot Fortnox – bokföring, fakturering och lön" />
-                <Row text="Valfri platsloggning vid incheckning" />
-                <Row text="Molnlagring i 2 år enligt lagkravet" />
-                <Row text="Support via e-post" />
-              </ul>
-              <div className="mt-6">
-                <CtaPill to="/login" className="activate-pulse">Starta ett projekt</CtaPill>
+            </section>
+
+            <section>
+              <h2 className="text-lg md:text-xl font-semibold">Så skiljer sig prismodellen</h2>
+              <div className="mt-6 overflow-hidden rounded-xl border border-border">
+                <table className="w-full table-fixed text-sm [&_td]:break-words [&_td]:p-2 [&_th]:p-2 sm:[&_td]:p-3 sm:[&_th]:p-3">
+                  <thead className="bg-surface text-left">
+                    <tr>
+                      <th className="p-3 font-semibold">&nbsp;</th>
+                      <th className="p-3 font-semibold">Byggliggaren</th>
+                      <th className="p-3 font-semibold text-muted-foreground">Typisk aktör</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    <CompareRow label="Prismodell" ours="299 kr/mån per aktivt projekt" theirs="Grundabonnemang + tillägg" />
+                    <CompareRow label="Uppstartsavgift" ours="0 kr" theirs="Vanligt förekommande" />
+                    <CompareRow label="Bindningstid" ours="Ingen" theirs="Ofta 12 månader" />
+                    <CompareRow label="Antal personer" ours="Obegränsat" theirs="Ofta stafflat pris" />
+                    <CompareRow label="Hårdvara" ours="Behövs inte" theirs="Läsare/terminal vanligt" />
+                  </tbody>
+                </table>
               </div>
               <p className="mt-3 text-xs text-muted-foreground">
-                Månadsvis debitering så länge projektet är aktivt. Avaktivera när du vill.
+                Jämförelsen beskriver vanliga upplägg i branschen. Kontrollera alltid aktuella villkor
+                hos respektive leverantör. Se även vår{" "}
+                <Link to="/jamfor" className="text-primary hover:underline">
+                  detaljerade jämförelse
+                </Link>
+                .
               </p>
+            </section>
+          </div>
+
+          {/* FAQ i två spalter */}
+          <section>
+            <h2 className="text-lg md:text-xl font-semibold">Vanliga frågor om priset</h2>
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Faq q="Vad kostar Byggliggaren?">
+                299 kr per månad exklusive moms (373,75 kr inkl. moms) per aktivt byggprojekt.
+                Obegränsat antal personer, företag och underentreprenörer ingår.
+              </Faq>
+              <Faq q="Finns det någon uppstartsavgift eller bindningstid?">
+                Nej. Ingen uppstartsavgift, ingen licenskostnad per användare och ingen bindningstid.
+                Du betalar bara för de månader projektet är aktivt.
+              </Faq>
+              <Faq q="Kostar det extra med fler arbetare eller underentreprenörer?">
+                Nej. Priset är per projekt, inte per person. Lägg till hur många företag och arbetare
+                du vill.
+              </Faq>
+              <Faq q="Kostar appen extra?">
+                Nej, appen ingår kostnadsfritt och tjänsten fungerar även direkt i webbläsaren.
+              </Faq>
+              <Faq q="Vad händer när projektet är klart?">
+                Du avaktiverar projektet och debiteringen upphör. Liggaren sparas i två år enligt
+                lagkravet och kan exporteras när som helst.
+              </Faq>
+              <Faq q="Hur fungerar automatisk utcheckning?">
+                Byggliggaren har en inbyggd säkerhetskontroll som ser till att glömda inloggningar inte
+                ligger kvar över natten. Du ställer själv in rutiner per veckodag så att närvaron alltid
+                speglar verkligheten.
+              </Faq>
+              <Faq q="Kan Byggliggaren integreras med löne- eller fakturasystem?">
+                Ja. Vi har färdiga kopplingar mot populära löne- och fakturasystem. Arbetade timmar och
+                underlag kan överföras så att du slipper mata in dem manuellt. Fler integrationer
+                läggs löpande till.
+              </Faq>
+              <Faq q="Vad är platsloggning och kostar det extra?">
+                Platsloggning är en valfri funktion där arbetarens geografiska position sparas vid
+                incheckning. Positionen visas i projekthistoriken utan att blockera inloggningen.
+                Funktionen ingår i priset och kan slås på eller av per projekt.
+              </Faq>
             </div>
           </section>
-
-          {/* Google review */}
-          <section className="mt-8 max-w-2xl">
-            <div className="rounded-2xl border bg-card p-5">
-              <div className="flex items-center gap-2">
-                <span className="text-accent text-lg leading-none" aria-hidden="true">★★★★★</span>
-                <span className="text-sm font-semibold">5,0 av 5</span>
-                <span className="text-sm text-muted-foreground">· 1 recension på Google</span>
-              </div>
-              <blockquote className="mt-3 text-base">
-                &rdquo;Smidigt! Tar bort admin, också bra med flera språk&rdquo;
-              </blockquote>
-              <div className="mt-2 text-sm text-muted-foreground">Marcus Ahlin, Google-recension</div>
-              <a
-                href="https://www.google.se/search?ibp=gwp;0,7&q=Byggliggaren.com&ludocid=8022238724288866023&lsig=AB86z5W-7vC8gdJryPEYSfPf13_i#lkt=LocalPoiReviews"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-block text-sm font-medium text-primary underline"
-              >
-                Läs och skriv recensioner på Google
-              </a>
-            </div>
-          </section>
-
-
-
-          {/* What's included */}
-          <h2 className="text-lg md:text-xl font-semibold mt-14">Det här ingår i priset</h2>
-          <p className="mt-2 text-muted-foreground max-w-2xl">
-            Ingen funktionsuppdelning i brons, silver och guld. Alla kunder får samma kompletta
-            tjänst från första dagen.
-          </p>
-          <section className="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <Card title="QR-incheckning i mobilen">
-              Arbetarna skannar QR-koden på plats och checkar in på några sekunder. Ingen app-
-              installation, ingen kortläsare och inget kortsystem behövs.
-            </Card>
-            <Card title="Obegränsat antal personer">
-              Lägg till hela arbetslaget och alla underentreprenörer utan extra licenskostnad.
-              Team kan återanvändas mellan projekt.
-            </Card>
-            <Card title="Möter Skatteverkets krav">
-              Liggaren innehåller de uppgifter lagen kräver och kan visas direkt vid kontrollbesök.
-            </Card>
-            <Card title="Export och rapporter">
-              CSV för lön och uppföljning, PDF för dokumentation och XML i Skatteverkets format.
-            </Card>
-            <Card title="Automatisk utcheckning">
-              En inbyggd säkerhetskontroll ser till att glömda inloggningar inte ligger kvar över
-              natten. Du sätter själv reglerna per veckodag så att närvaroliggaren alltid speglar
-              verkligheten.
-            </Card>
-            <Card title="Kvitto och faktura varje månad">
-              Kvitto skapas automatiskt vid varje debitering och finns samlat i ditt konto.
-            </Card>
-            <Card title="Integrationer mot löne- och fakturasystem">
-              Färdiga kopplingar mot populära system. Arbetade timmar och underlag kan överföras
-              utan manuell dubbelarbete. Fler integrationer läggs löpande till.
-            </Card>
-            <Card title={`${LANGUAGES.length} språk i app och webb`}>
-              Arbetarna checkar in på sitt eget språk. Polska, litauiska, tyska, engelska,
-              ukrainska och många fler ingår utan extra kostnad.
-            </Card>
-            <Card title="Valfri platsloggning vid incheckning">
-              Som projektägare kan du aktivera platsloggning så att arbetarens position sparas
-              vid incheckning. Positionen visas i historiken utan att blockera inloggningen.
-            </Card>
-          </section>
-
-          {/* Not included / no hidden costs */}
-          <h2 className="text-lg md:text-xl font-semibold mt-14">Det här betalar du aldrig för</h2>
-          <section className="mt-6 grid sm:grid-cols-2 gap-3">
-            <NoRow text="Uppstarts- eller installationsavgift" />
-            <NoRow text="Licens per användare eller arbetare" />
-            <NoRow text="Bindningstid eller årsavtal" />
-            <NoRow text="Avgift för appen – den ingår" />
-            <NoRow text="Hårdvara, kortläsare eller ID06-kort" />
-            <NoRow text="Extra kostnad för export till Skatteverket" />
-          </section>
-
-          {/* Comparison */}
-          <h2 className="text-lg md:text-xl font-semibold mt-14">Så skiljer sig prismodellen</h2>
-          <div className="mt-4 overflow-hidden rounded-xl border border-border">
-            <table className="w-full table-fixed text-sm [&_td]:break-words [&_td]:p-2 [&_th]:p-2 sm:[&_td]:p-3 sm:[&_th]:p-3">
-              <thead className="bg-surface text-left">
-                <tr>
-                  <th className="p-3 font-semibold">&nbsp;</th>
-                  <th className="p-3 font-semibold">Byggliggaren</th>
-                  <th className="p-3 font-semibold text-muted-foreground">Typisk aktör</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                <CompareRow label="Prismodell" ours="299 kr/mån per aktivt projekt" theirs="Grundabonnemang + tillägg" />
-                <CompareRow label="Uppstartsavgift" ours="0 kr" theirs="Vanligt förekommande" />
-                <CompareRow label="Bindningstid" ours="Ingen" theirs="Ofta 12 månader" />
-                <CompareRow label="Antal personer" ours="Obegränsat" theirs="Ofta stafflat pris" />
-                <CompareRow label="Hårdvara" ours="Behövs inte" theirs="Läsare/terminal vanligt" />
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Jämförelsen beskriver vanliga upplägg i branschen. Kontrollera alltid aktuella villkor
-            hos respektive leverantör. Se även vår{" "}
-            <Link to="/jamfor" className="text-primary hover:underline">
-              detaljerade jämförelse
-            </Link>
-            .
-          </p>
-
-          {/* FAQ */}
-          <h2 className="text-lg md:text-xl font-semibold mt-14">Vanliga frågor om priset</h2>
-          <div className="mt-4 space-y-4">
-            <Faq q="Vad kostar Byggliggaren?">
-              299 kr per månad exklusive moms (373,75 kr inkl. moms) per aktivt byggprojekt.
-              Obegränsat antal personer, företag och underentreprenörer ingår.
-            </Faq>
-            <Faq q="Finns det någon uppstartsavgift eller bindningstid?">
-              Nej. Ingen uppstartsavgift, ingen licenskostnad per användare och ingen bindningstid.
-              Du betalar bara för de månader projektet är aktivt.
-            </Faq>
-            <Faq q="Kostar det extra med fler arbetare eller underentreprenörer?">
-              Nej. Priset är per projekt, inte per person. Lägg till hur många företag och arbetare
-              du vill.
-            </Faq>
-            <Faq q="Kostar appen extra?">
-              Nej, appen ingår kostnadsfritt och tjänsten fungerar även direkt i webbläsaren.
-            </Faq>
-            <Faq q="Vad händer när projektet är klart?">
-              Du avaktiverar projektet och debiteringen upphör. Liggaren sparas i två år enligt
-              lagkravet och kan exporteras när som helst.
-            </Faq>
-            <Faq q="Hur fungerar automatisk utcheckning?">
-              Byggliggaren har en inbyggd säkerhetskontroll som ser till att glömda inloggningar inte
-              ligger kvar över natten. Du ställer själv in rutiner per veckodag så att närvaron alltid
-              speglar verkligheten.
-            </Faq>
-            <Faq q="Kan Byggliggaren integreras med löne- eller fakturasystem?">
-              Ja. Vi har färdiga kopplingar mot populära löne- och fakturasystem. Arbetade timmar och
-              underlag kan överföras så att du slipper mata in dem manuellt. Fler integrationer
-              läggs löpande till.
-            </Faq>
-            <Faq q="Vad är platsloggning och kostar det extra?">
-              Platsloggning är en valfri funktion där arbetarens geografiska position sparas vid
-              incheckning. Positionen visas i projekthistoriken utan att blockera inloggningen.
-              Funktionen ingår i priset och kan slås på eller av per projekt.
-            </Faq>
-          </div>
 
           {/* CTA */}
-          <div className="mt-12 p-6 rounded-xl border border-border bg-card">
+          <div className="p-6 rounded-xl border border-border bg-card">
             <h2 className="text-lg md:text-xl font-semibold">Igång på fem minuter</h2>
             <p className="mt-2 text-muted-foreground">
               Skapa projektet, skriv ut QR-koden och låt arbetarna checka in. 299 kr/mån exkl. moms
