@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { TriangleAlert, RefreshCw, Home } from "lucide-react";
+import logo from "@/assets/logo.webp";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -61,31 +63,55 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   const router = useRouter();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          Något gick fel
-        </h1>
-        <p className="mt-2 text-base text-muted-foreground">
-          Sidan kunde inte laddas. Försök igen eller gå tillbaka till startsidan.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
+      <div className="w-full max-w-md">
+        <div className="flex flex-col items-center text-center">
+          <img
+            src={logo}
+            alt="Byggliggaren"
+            width={64}
+            height={64}
+            className="h-12 w-12 rounded-lg object-contain"
+          />
+          <div className="mt-5 inline-flex h-14 w-14 items-center justify-center rounded-full border border-border bg-card">
+            <TriangleAlert className="h-7 w-7 text-brand-accent" aria-hidden="true" />
+          </div>
+          <h1 className="mt-5 text-2xl font-bold tracking-tight text-foreground">
+            Tillfälligt tekniskt fel
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+            Det gick inte att ladda sidan just nu. Felet är oftast tillfälligt –
+            försök igen om en stund. Problemet kvarstår? Hör av dig till vår
+            support så hjälper vi dig direkt.
+          </p>
+        </div>
+
+        <div className="mt-7 flex flex-wrap justify-center gap-3">
           <button
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
             Försök igen
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="inline-flex items-center justify-center gap-2 rounded-md border border-input bg-background px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
           >
+            <Home className="h-4 w-4" aria-hidden="true" />
             Till startsidan
           </a>
         </div>
+
+        <p className="mt-6 text-center text-xs text-muted-foreground/70">
+          Behöver du hjälp? Kontakta oss på{" "}
+          <a href="mailto:info@byggliggaren.com" className="font-medium underline underline-offset-2 hover:text-foreground">
+            info@byggliggaren.com
+          </a>
+        </p>
       </div>
     </div>
   );
