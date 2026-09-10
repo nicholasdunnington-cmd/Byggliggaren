@@ -27,7 +27,7 @@ export function ProjectTabs({ id, industry }: { id: string; industry?: string | 
   return (
     <nav className="border-b border-border no-print -mx-4 px-4 mb-6 overflow-x-auto">
       <div className="flex gap-1 min-w-max">
-        {tabs.map((t) => {
+        {visibleTabs.map((t) => {
           const forceActive = t.to === "/projects/$id/integrationer" && partnerActive;
           return (
             <Link
