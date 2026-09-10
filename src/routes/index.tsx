@@ -197,136 +197,146 @@ function Landing() {
       <MarketingHeader />
 
       <main className="flex-1 flex items-start md:items-center">
-        <div className="mx-auto max-w-6xl w-full px-4 pt-2 pb-1 md:py-8 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 md:items-center">
+        <div className="mx-auto max-w-6xl w-full px-4 pt-2 pb-1 md:py-8 space-y-6 md:space-y-10">
 
-          <div className="min-w-0">
-            <div className="relative mb-2 w-full aspect-[16/9] rounded-lg border border-border overflow-hidden bg-muted">
-              <HeroRotator />
-              <div className="absolute bottom-2 right-2 flex flex-col items-end gap-1 bg-background/90 backdrop-blur-sm border border-border rounded-lg px-3 py-2 shadow-lg z-10">
-                <ProjectCounter label="pågående projekt" />
-                <SwedishCityTicker />
-              </div>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 md:items-start">
 
-            <h1 className="text-[1.15rem] md:text-5xl font-bold tracking-tight leading-[1.15] whitespace-nowrap md:whitespace-normal">
-              <span className="inline-block">Elektronisk Personalliggare</span>{" "}
-              för bygg
-            </h1>
-
-            <div className="mt-3 md:mt-4 min-w-0 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
-                    <span className="text-2xl md:text-3xl font-bold text-brand-accent">299 kr</span>
-                    <span className="text-sm md:text-base font-semibold text-foreground break-words">/mån per projekt</span>
-                  </p>
-                  <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs md:text-base text-muted-foreground break-words [text-wrap:pretty]">
-                    Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
-                    <span className="whitespace-nowrap">
-                      <span className="text-muted-foreground/50">·</span> Webb + app ingår{" "}
-                      <span className="text-muted-foreground/50">·</span> Fortnox integration
-                    </span>
-                  </p>
+            {/* Vänster: bild, rubrik, pris, CTA */}
+            <div className="min-w-0">
+              <div className="relative mb-2 w-full aspect-[16/9] rounded-lg border border-border overflow-hidden bg-muted">
+                <HeroRotator />
+                <div className="absolute bottom-2 right-2 flex flex-col items-end gap-1 bg-background/90 backdrop-blur-sm border border-border rounded-lg px-3 py-2 shadow-lg z-10">
+                  <ProjectCounter label="pågående projekt" />
+                  <SwedishCityTicker />
                 </div>
-                <a
-                  href="/fortnox"
-                  className="shrink-0 inline-flex items-center bg-white px-2 py-1.5 rounded-sm"
-                  title="Integration mot Fortnox – bokföring & fakturering"
-                  aria-label="Integration mot Fortnox – bokföring & fakturering"
-                >
-                  <img
-                    src={fortnoxLogo.url}
-                    alt="Fortnox"
-                    className="h-5 md:h-6 w-auto"
-                    width={110}
-                    height={20}
-                    loading="lazy"
-                  />
-                </a>
+              </div>
+
+              <h1 className="text-[1.15rem] md:text-5xl font-bold tracking-tight leading-[1.15] whitespace-nowrap md:whitespace-normal">
+                <span className="inline-block">Elektronisk Personalliggare</span>{" "}
+                för bygg
+              </h1>
+
+              <div className="mt-3 md:mt-4 min-w-0 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+                      <span className="text-2xl md:text-3xl font-bold text-brand-accent">299 kr</span>
+                      <span className="text-sm md:text-base font-semibold text-foreground break-words">/mån per projekt</span>
+                    </p>
+                    <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 text-xs md:text-base text-muted-foreground break-words [text-wrap:pretty]">
+                      Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
+                      <span className="whitespace-nowrap">
+                        <span className="text-muted-foreground/50">·</span> Webb + app ingår{" "}
+                        <span className="text-muted-foreground/50">·</span> Fortnox integration
+                      </span>
+                    </p>
+                  </div>
+                  <a
+                    href="/fortnox"
+                    className="shrink-0 inline-flex items-center bg-white px-2 py-1.5 rounded-sm"
+                    title="Integration mot Fortnox – bokföring & fakturering"
+                    aria-label="Integration mot Fortnox – bokföring & fakturering"
+                  >
+                    <img
+                      src={fortnoxLogo.url}
+                      alt="Fortnox"
+                      className="h-5 md:h-6 w-auto"
+                      width={110}
+                      height={20}
+                      loading="lazy"
+                    />
+                  </a>
+                </div>
+              </div>
+
+              <div className="mt-6 md:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
+                <CtaPill to="/login" variant="outline" size="sm">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
+                <InstallAppButton variant="outline" size="sm" label="Installera app" />
+              </div>
+
+              <div className="mt-4 md:mt-5 flex flex-wrap gap-2">
+                <CtaPill to="/krav" variant="outline" size="sm" leftIcon={<FileText className="h-3.5 w-3.5" />}>
+                  Vad kräver Skatteverket?
+                </CtaPill>
+                <CtaPill to="/behover-jag-personalliggare" variant="outline" size="sm" leftIcon={<HelpCircle className="h-3.5 w-3.5" />}>
+                  Behöver jag en personalliggare?
+                </CtaPill>
               </div>
             </div>
 
-            <ul className="mt-4 md:mt-5 space-y-3 text-base md:text-lg text-muted-foreground leading-snug">
-              <Bullet>
-                <strong className="font-semibold text-foreground">Enkel och smidig</strong> – sköt personalliggaren i webbläsaren eller appen.
-              </Bullet>
-              <Bullet>
-                <strong className="font-semibold text-foreground">App eller webb</strong> – använd den kostnadsfria appen (iOS/Android) eller tjänsten direkt i webbläsaren, båda ingår i priset.
-              </Bullet>
-              <Bullet>
-                <strong className="font-semibold text-foreground">Obegränsat antal</strong> personer och företag – ett fast pris per projekt.
-              </Bullet>
-              <Bullet>
-                <strong className="font-semibold text-foreground">22 språk</strong> – bland annat polska, litauiska, tyska, engelska och ukrainska.
-              </Bullet>
-              <Bullet>
-                <strong className="font-semibold text-foreground">Telefonbok</strong> – valfri funktion där alla på projektet snabbt hittar telefonnummer till övriga på arbetsplatsen.
-              </Bullet>
-              <Bullet>
-                <strong className="font-semibold text-foreground">Obligatoriska dokument</strong> – <strong className="font-semibold text-foreground">arbetsmiljöplan, riskbedömning och F-skattebevis redo för inspektion (valfritt tillägg)</strong>.
-              </Bullet>
+            {/* Höger: vad som ingår + varför viktigt */}
+            <div className="min-w-0 space-y-6 md:space-y-8">
+              <div>
+                <h2 className="text-base md:text-lg font-semibold tracking-tight">Det här ingår i priset</h2>
+                <ul className="mt-4 space-y-3 text-base md:text-lg text-muted-foreground leading-snug">
+                  <Bullet>
+                    <strong className="font-semibold text-foreground">Enkel och smidig</strong> – sköt personalliggaren i webbläsaren eller appen.
+                  </Bullet>
+                  <Bullet>
+                    <strong className="font-semibold text-foreground">App eller webb</strong> – använd den kostnadsfria appen (iOS/Android) eller tjänsten direkt i webbläsaren, båda ingår i priset.
+                  </Bullet>
+                  <Bullet>
+                    <strong className="font-semibold text-foreground">Obegränsat antal</strong> personer och företag – ett fast pris per projekt.
+                  </Bullet>
+                  <Bullet>
+                    <strong className="font-semibold text-foreground">22 språk</strong> – bland annat polska, litauiska, tyska, engelska och ukrainska.
+                  </Bullet>
+                  <Bullet>
+                    <strong className="font-semibold text-foreground">Telefonbok</strong> – valfri funktion där alla på projektet snabbt hittar telefonnummer till övriga på arbetsplatsen.
+                  </Bullet>
+                  <Bullet>
+                    <strong className="font-semibold text-foreground">Obligatoriska dokument</strong> – <strong className="font-semibold text-foreground">arbetsmiljöplan, riskbedömning och F-skattebevis redo för inspektion (valfritt tillägg)</strong>.
+                  </Bullet>
+                </ul>
+              </div>
 
-            </ul>
-
-
-            <div className="mt-4 md:mt-5 flex flex-wrap gap-2">
-              <CtaPill to="/krav" variant="outline" size="sm" leftIcon={<FileText className="h-3.5 w-3.5" />}>
-                Vad kräver Skatteverket?
-              </CtaPill>
-              <CtaPill to="/behover-jag-personalliggare" variant="outline" size="sm" leftIcon={<HelpCircle className="h-3.5 w-3.5" />}>
-                Behöver jag en personalliggare?
-              </CtaPill>
-            </div>
-
-            <div className="mt-6 md:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
-              <CtaPill to="/login" variant="outline" size="sm">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
-              <InstallAppButton variant="outline" size="sm" label="Installera app" />
-            </div>
-
-            <div className="mt-6 md:mt-8 rounded-xl border border-border bg-card p-4 md:p-5">
-              <h2 id="faq" className="text-base md:text-lg font-semibold tracking-tight">FAQ – Vanliga frågor</h2>
-              <p className="mt-1 text-base text-muted-foreground">
-                Svar på de vanligaste frågorna om personalliggare, elektronisk personalliggare och
-                Skatteverkets krav på byggarbetsplatser.
-              </p>
-              <Accordion type="single" collapsible className="mt-4">
-                {FAQ_ITEMS.map((item) => (
-                  <AccordionItem
-                    key={item.q}
-                    value={item.q}
-                    className="border-border"
-                  >
-                    <AccordionTrigger className="text-left text-sm font-medium py-3 hover:no-underline">
-                      {item.q}
-                    </AccordionTrigger>
-                    <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
-                      {item.answer ?? item.a}
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
+              <div className="hidden md:block border border-border rounded-lg bg-card p-7">
+                <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Varför viktigt?</h2>
+                <ul className="mt-4 space-y-3.5">
+                  <Feature icon={<ShieldCheck className="h-5 w-5" />} title="Lagkrav från Skatteverket">
+                    Krav på alla byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Vite vid kontroll utan digital liggare.
+                  </Feature>
+                  <Feature icon={<Zap className="h-5 w-5" />} title="Igång på fem minuter">
+                    Skapa projektet, lägg till företag och personer, skriv ut QR-koden. Klart.
+                  </Feature>
+                  <Feature icon={<Wallet className="h-5 w-5" />} title="299 kr per projekt och månad (exkl. moms)">
+                    Endast aktiva projekt kostar. Du betalar bara för det som faktiskt pågår.
+                  </Feature>
+                </ul>
+                <div className="mt-5 pt-5 border-t border-border space-y-2">
+                  <Row text="Obegränsat antal personer och företag" />
+                  <Row text="Live-vy över vilka som är på plats" />
+                  <Row text="Export till CSV och PDF vid inspektion" />
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="hidden md:block border border-border rounded-lg bg-card p-7">
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Varför viktigt?</h2>
-            <ul className="mt-4 space-y-3.5">
-              <Feature icon={<ShieldCheck className="h-5 w-5" />} title="Lagkrav från Skatteverket">
-                Krav på alla byggarbetsplatser där byggkostnaden överstiger fyra prisbasbelopp. Vite vid kontroll utan digital liggare.
-              </Feature>
-              <Feature icon={<Zap className="h-5 w-5" />} title="Igång på fem minuter">
-                Skapa projektet, lägg till företag och personer, skriv ut QR-koden. Klart.
-              </Feature>
-              <Feature icon={<Wallet className="h-5 w-5" />} title="299 kr per projekt och månad (exkl. moms)">
-                Endast aktiva projekt kostar. Du betalar bara för det som faktiskt pågår.
-              </Feature>
-            </ul>
-            <div className="mt-5 pt-5 border-t border-border space-y-2">
-              <Row text="Obegränsat antal personer och företag" />
-              <Row text="Live-vy över vilka som är på plats" />
-              <Row text="Export till CSV och PDF vid inspektion" />
-            </div>
+          {/* FAQ i fullbredd under */}
+          <div className="rounded-xl border border-border bg-card p-4 md:p-5">
+            <h2 id="faq" className="text-base md:text-lg font-semibold tracking-tight">FAQ – Vanliga frågor</h2>
+            <p className="mt-1 text-base text-muted-foreground">
+              Svar på de vanligaste frågorna om personalliggare, elektronisk personalliggare och
+              Skatteverkets krav på byggarbetsplatser.
+            </p>
+            <Accordion type="single" collapsible className="mt-4">
+              {FAQ_ITEMS.map((item) => (
+                <AccordionItem
+                  key={item.q}
+                  value={item.q}
+                  className="border-border"
+                >
+                  <AccordionTrigger className="text-left text-sm font-medium py-3 hover:no-underline">
+                    {item.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
+                    {item.answer ?? item.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </div>
+
         </div>
       </main>
 
