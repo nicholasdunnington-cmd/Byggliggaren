@@ -19,6 +19,11 @@ const FordonsserviceOutreach = ({ ctaUrl = TRACKED_URL }: FordonsserviceOutreach
   >
     <Text style={styles.text}>Hej!</Text>
     <Text style={styles.text}>
+      Däckskiftarsäsongen närmar sig – den period när flest extrahänder,
+      säsongspersonal och inhyrd hjälp rör sig i verkstaden. Det är också då
+      Skatteverkets kontroller av personalliggare blir som mest kännbara.
+    </Text>
+    <Text style={styles.text}>
       Visste du att fordonsservice är en av de branscher som omfattas av kravet
       på personalliggare? Sedan reglerna utökades 2018 gäller det reparation och
       underhåll av motorfordon – bilverkstad, däckservice, rekond, lackering,
