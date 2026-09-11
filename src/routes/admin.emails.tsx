@@ -263,6 +263,32 @@ function OutreachSender() {
               {sending ? "Skickar…" : "Skicka mail"}
             </Button>
           </div>
+          <div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowPreview((v) => !v)}
+            >
+              {showPreview ? "Dölj förhandsgranskning" : "Visa förhandsgranskning"}
+            </Button>
+          </div>
+          {showPreview && (
+            <div className="rounded-md border border-border overflow-hidden">
+              {preview.isPending ? (
+                <div className="p-4 text-sm text-muted-foreground">Laddar förhandsgranskning…</div>
+              ) : preview.error ? (
+                <div className="p-4 text-sm text-destructive">
+                  Kunde inte förhandsgranska mallen.
+                </div>
+              ) : (
+                <div
+                  className="max-h-[520px] overflow-auto bg-white"
+                  dangerouslySetInnerHTML={{ __html: preview.data?.html ?? "" }}
+                />
+              )}
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>
