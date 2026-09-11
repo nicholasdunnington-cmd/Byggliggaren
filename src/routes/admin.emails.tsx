@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { adminListRecommendations } from "@/lib/recommendations.functions";
+import { adminRenderEmailTemplate } from "@/lib/email-templates.functions";
 
 export const Route = createFileRoute("/admin/emails")({
   head: () => ({
