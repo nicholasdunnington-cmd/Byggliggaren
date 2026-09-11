@@ -193,6 +193,13 @@ function OutreachSender() {
   const [email, setEmail] = useState("");
   const [templateName, setTemplateName] = useState<string>(OUTREACH_TEMPLATES[0].name);
   const [sending, setSending] = useState(false);
+  const [showPreview, setShowPreview] = useState(true);
+
+  const preview = useQuery({
+    queryKey: ["admin", "email-template-preview", templateName],
+    queryFn: () => adminRenderEmailTemplate({ data: { name: templateName } }),
+    enabled: showPreview,
+  });
 
   const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
   const activeTemplate =
