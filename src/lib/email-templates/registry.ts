@@ -10,6 +10,7 @@ import { template as projectReceiptTemplate } from './project-receipt'
 import { template as paymentFailedTemplate } from './payment-failed'
 import { template as paymentFailedFinalTemplate } from './payment-failed-final'
 import { template as documentShareTemplate } from './document-share'
+import { template as fordonsserviceOutreachTemplate } from './fordonsservice-outreach'
 
 
 
@@ -39,4 +40,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'project-receipt': projectReceiptTemplate,
   'payment-failed': paymentFailedTemplate,
   'payment-failed-final': paymentFailedFinalTemplate,
+  'fordonsservice-outreach': fordonsserviceOutreachTemplate,
 }
