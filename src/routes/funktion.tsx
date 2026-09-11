@@ -88,10 +88,10 @@ function FunktionPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
       <main className="flex-1 mx-auto max-w-6xl w-full px-4 py-10 md:py-14">
-        <h1 className="text-2xl md:text-4xl font-semibold tracking-tight text-center">
+        <h1 className="text-2xl md:text-4xl font-semibold tracking-tight">
           Så fungerar Byggliggaren
         </h1>
-        <p className="mt-3 text-base md:text-lg leading-relaxed text-muted-foreground text-center max-w-xl mx-auto">
+        <p className="mt-3 text-base md:text-lg leading-relaxed text-muted-foreground max-w-xl">
           Fyra enkla steg. Ingen installation, ingen krånglig onboarding — du är igång på fem minuter.
         </p>
 
@@ -108,7 +108,7 @@ function FunktionPage() {
         </div>
 
         <section className="mt-16">
-          <h2 className="text-lg md:text-xl font-semibold text-center">
+          <h2 className="text-lg md:text-xl font-semibold">
             Så här ser det ut i praktiken
           </h2>
 
@@ -205,10 +205,10 @@ function FunktionPage() {
         </section>
 
         <section className="mt-16">
-          <h2 className="text-lg md:text-xl font-semibold text-center">
+          <h2 className="text-lg md:text-xl font-semibold">
             Vad ingår och vad är tillägg?
           </h2>
-          <p className="mt-2 text-sm text-muted-foreground text-center max-w-xl mx-auto">
+          <p className="mt-2 text-sm text-muted-foreground max-w-xl">
             Allt du behöver för en godkänd elektronisk personalliggare ingår i grundpriset. Välj
             tillägg om du behöver mer.
           </p>
@@ -276,7 +276,7 @@ function FunktionPage() {
             </div>
           </div>
 
-          <p className="mt-3 text-xs text-muted-foreground text-center max-w-xl mx-auto">
+          <p className="mt-3 text-xs text-muted-foreground max-w-xl">
             Alla priser är exklusive moms. Grundpris: 299 kr/mån per aktivt projekt.
           </p>
         </section>
