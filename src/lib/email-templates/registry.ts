@@ -40,4 +40,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'project-receipt': projectReceiptTemplate,
   'payment-failed': paymentFailedTemplate,
   'payment-failed-final': paymentFailedFinalTemplate,
+  'fordonsservice-outreach': fordonsserviceOutreachTemplate,
 }
