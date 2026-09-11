@@ -54,6 +54,12 @@ const FordonsserviceOutreach = ({ ctaUrl = TRACKED_URL }: FordonsserviceOutreach
       vid en kontroll.
     </Text>
     <Text style={styles.text}>
+      Incheckningen finns på{" "}
+      <strong style={{ color: BRAND.foreground }}>över 20 språk</strong>, så även
+      säsongspersonal och inhyrd hjälp kan checka in rätt från första dagen. Allt
+      som behövs för att möta lagkraven finns med.
+    </Text>
+    <Text style={styles.text}>
       Enkelt och utan bindningstid:{" "}
       <strong style={{ color: BRAND.foreground }}>
         299 kr exkl. moms per månad och projekt
