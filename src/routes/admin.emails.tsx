@@ -57,11 +57,16 @@ function EmailActivityPage() {
   });
 
   const outreach = data.logs.filter((l) => l.template_name === "outreach-satisfaction");
+  const fordonsservice = data.logs.filter((l) => l.template_name === "fordonsservice-outreach");
   const activation = data.logs.filter((l) => l.template_name === "activation-reminder");
   const renewal = data.logs.filter((l) => l.template_name === "renewal-reminder");
-  const other = data.logs.filter(
-    (l) => l.template_name !== "activation-reminder" && l.template_name !== "renewal-reminder",
-  );
+  const outreachNames = new Set([
+    "outreach-satisfaction",
+    "fordonsservice-outreach",
+    "activation-reminder",
+    "renewal-reminder",
+  ]);
+  const other = data.logs.filter((l) => !outreachNames.has(l.template_name ?? ""));
 
   return (
     <div className="space-y-6">
@@ -161,6 +166,7 @@ function EmailActivityPage() {
       </Card>
 
       <EmailLogTable title="Utskick – Nöjda med er personalliggare?" rows={outreach} />
+      <EmailLogTable title="Utskick – Personalliggare fordonsservice" rows={fordonsservice} />
       <EmailLogTable title="Aktiveringspåminnelser" rows={activation} />
       <EmailLogTable title="Förnyelsepåminnelser" rows={renewal} />
       <EmailLogTable title="Övriga mail" rows={other} />
