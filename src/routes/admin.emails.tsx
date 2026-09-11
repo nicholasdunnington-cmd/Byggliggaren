@@ -168,11 +168,29 @@ function EmailActivityPage() {
   );
 }
 
+const OUTREACH_TEMPLATES = [
+  {
+    name: "outreach-satisfaction",
+    label: "Nöjda med er personalliggare?",
+    description:
+      "”Nöjda med er personalliggare?” – skickas från info@byggliggaren.com med länk till hemsidan. Öppning loggas nedan och besök syns i besöksstatistiken. En mottagare i taget.",
+  },
+  {
+    name: "fordonsservice-outreach",
+    label: "Personalliggare fordonsservice",
+    description:
+      "Information om krav på personalliggare för fordonsservice och hur Byggliggaren hjälper. Skickas från info@byggliggaren.com med länk till fordonsservice-sidan. En mottagare i taget.",
+  },
+] as const;
+
 function OutreachSender() {
   const [email, setEmail] = useState("");
+  const [templateName, setTemplateName] = useState<string>(OUTREACH_TEMPLATES[0].name);
   const [sending, setSending] = useState(false);
 
   const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+  const activeTemplate =
+    OUTREACH_TEMPLATES.find((t) => t.name === templateName) ?? OUTREACH_TEMPLATES[0];
 
   async function handleSend() {
     if (!valid || sending) return;
@@ -180,9 +198,9 @@ function OutreachSender() {
     try {
       const recipient = email.trim().toLowerCase();
       await sendTransactionalEmail({
-        templateName: "outreach-satisfaction",
+        templateName,
         recipientEmail: recipient,
-        idempotencyKey: `outreach-satisfaction-${recipient}-${Date.now()}`,
+        idempotencyKey: `${templateName}-${recipient}-${Date.now()}`,
       });
       toast.success(`Mail skickat till ${recipient}`);
       setEmail("");
@@ -199,28 +217,38 @@ function OutreachSender() {
         <CardTitle className="flex items-center gap-2 text-base">
           <Send className="h-4 w-4" /> Skicka utskick
         </CardTitle>
-        <CardDescription>
-          "Nöjda med er personalliggare?" – skickas från info@byggliggaren.com med länk till
-          hemsidan. Öppning loggas nedan och besök syns i besöksstatistiken. En mottagare i taget.
-        </CardDescription>
+        <CardDescription>{activeTemplate.description}</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Input
-            type="email"
-            inputMode="email"
-            autoComplete="off"
-            placeholder="namn@foretag.se"
-            value={email}
-            maxLength={255}
-            onChange={(e) => setEmail(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") handleSend();
-            }}
-          />
-          <Button onClick={handleSend} disabled={!valid || sending} className="shrink-0">
-            {sending ? "Skickar…" : "Skicka mail"}
-          </Button>
+        <div className="flex flex-col gap-2">
+          <select
+            value={templateName}
+            onChange={(e) => setTemplateName(e.target.value)}
+            className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm outline-none focus:ring-1 focus:ring-ring"
+          >
+            {OUTREACH_TEMPLATES.map((t) => (
+              <option key={t.name} value={t.name}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Input
+              type="email"
+              inputMode="email"
+              autoComplete="off"
+              placeholder="namn@foretag.se"
+              value={email}
+              maxLength={255}
+              onChange={(e) => setEmail(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") handleSend();
+              }}
+            />
+            <Button onClick={handleSend} disabled={!valid || sending} className="shrink-0">
+              {sending ? "Skickar…" : "Skicka mail"}
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>
