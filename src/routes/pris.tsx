@@ -5,6 +5,7 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 
 const SITE_ORIGIN = "https://byggliggaren.com";
@@ -222,10 +223,7 @@ function PrisPage() {
                 allt som behövs för att uppfylla Skatteverkets krav ingår. Inga uppstartsavgifter,
                 inga licenser per användare och ingen bindningstid.
               </p>
-              <div className="mt-5">
-                <ProjectCounter />
-              </div>
-              <figure className="mt-6">
+              <figure className="relative mt-6">
                 <img
                   src={heroQrCheckin}
                   alt="Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren"
@@ -234,6 +232,10 @@ function PrisPage() {
                   loading="eager"
                   className="w-full rounded-2xl border border-border object-cover"
                 />
+                <div className="absolute bottom-2 right-2 flex flex-col items-end gap-1 bg-background/90 backdrop-blur-sm border border-border rounded-lg px-3 py-2 shadow-lg z-10">
+                  <ProjectCounter label="pågående projekt" />
+                  <SwedishCityTicker />
+                </div>
                 <figcaption className="sr-only">
                   QR-incheckning med Byggliggaren på en byggarbetsplats
                 </figcaption>
@@ -452,8 +454,8 @@ function PrisPage() {
 function Row({ text }: { text: string }) {
   return (
     <li className="flex items-start gap-2 text-sm">
-      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-        <Check className="h-3 w-3" />
+      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-accent text-brand-accent-foreground">
+        <Check className="h-3 w-3" strokeWidth={3} />
       </span>
       <span>{text}</span>
     </li>
