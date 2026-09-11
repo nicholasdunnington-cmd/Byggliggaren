@@ -52,11 +52,20 @@ async function ensureUnsubscribeToken(email: string): Promise<string | null> {
 export const Route = createFileRoute("/api/public/hooks/send-activation-reminders")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
         const now = new Date();
         const target = new Date(now.getTime() - REMIND_HOURS * 60 * 60 * 1000);
         const windowStart = new Date(target.getTime() - WINDOW_HALF_HOURS * 60 * 60 * 1000);
         const windowEnd = new Date(target.getTime() + WINDOW_HALF_HOURS * 60 * 60 * 1000);
+
+        // Optional manual override: { "email": "x@y.se" } sends to that user now, skipping the window.
+        let forceEmail: string | null = null;
+        try {
+          const body = await request.json();
+          if (body && typeof body.email === "string") forceEmail = body.email.trim().toLowerCase();
+        } catch {
+          // no body — normal cron run
+        }
 
         // Find users who signed up in the window via auth.users -> profiles
         const { data: usersResp, error: usersErr } = await (sb().auth.admin as any).listUsers({
@@ -73,7 +82,9 @@ export const Route = createFileRoute("/api/public/hooks/send-activation-reminder
           email?: string | null;
           created_at?: string;
         }>).filter((u) => {
-          if (!u.created_at || !u.email) return false;
+          if (!u.email) return false;
+          if (forceEmail) return u.email.toLowerCase() === forceEmail;
+          if (!u.created_at) return false;
           const t = new Date(u.created_at).getTime();
           return t >= windowStart.getTime() && t <= windowEnd.getTime();
         });
