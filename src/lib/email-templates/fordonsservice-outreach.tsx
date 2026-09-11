@@ -19,6 +19,11 @@ const FordonsserviceOutreach = ({ ctaUrl = TRACKED_URL }: FordonsserviceOutreach
   >
     <Text style={styles.text}>Hej!</Text>
     <Text style={styles.text}>
+      Däckskiftarsäsongen närmar sig – den period när flest extrahänder,
+      säsongspersonal och inhyrd hjälp rör sig i verkstaden. Det är också då
+      Skatteverkets kontroller av personalliggare blir som mest kännbara.
+    </Text>
+    <Text style={styles.text}>
       Visste du att fordonsservice är en av de branscher som omfattas av kravet
       på personalliggare? Sedan reglerna utökades 2018 gäller det reparation och
       underhåll av motorfordon – bilverkstad, däckservice, rekond, lackering,
@@ -47,6 +52,12 @@ const FordonsserviceOutreach = ({ ctaUrl = TRACKED_URL }: FordonsserviceOutreach
       uppfyller Skatteverkets krav – mekanikerna checkar in och ut med mobilen
       via en QR-kod vid verkstadsporten, och du får en realtidsvy att visa direkt
       vid en kontroll.
+    </Text>
+    <Text style={styles.text}>
+      Incheckningen finns på{" "}
+      <strong style={{ color: BRAND.foreground }}>över 20 språk</strong>, så även
+      säsongspersonal och inhyrd hjälp kan checka in rätt från första dagen. Allt
+      som behövs för att möta lagkraven finns med.
     </Text>
     <Text style={styles.text}>
       Enkelt och utan bindningstid:{" "}

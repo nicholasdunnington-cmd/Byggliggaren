@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { adminListRecommendations } from "@/lib/recommendations.functions";
+import { adminRenderEmailTemplate } from "@/lib/email-templates.functions";
 
 export const Route = createFileRoute("/admin/emails")({
   head: () => ({
@@ -193,6 +194,13 @@ function OutreachSender() {
   const [email, setEmail] = useState("");
   const [templateName, setTemplateName] = useState<string>(OUTREACH_TEMPLATES[0].name);
   const [sending, setSending] = useState(false);
+  const [showPreview, setShowPreview] = useState(true);
+
+  const preview = useQuery({
+    queryKey: ["admin", "email-template-preview", templateName],
+    queryFn: () => adminRenderEmailTemplate({ data: { name: templateName } }),
+    enabled: showPreview,
+  });
 
   const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
   const activeTemplate =
@@ -255,6 +263,32 @@ function OutreachSender() {
               {sending ? "Skickar…" : "Skicka mail"}
             </Button>
           </div>
+          <div>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowPreview((v) => !v)}
+            >
+              {showPreview ? "Dölj förhandsgranskning" : "Visa förhandsgranskning"}
+            </Button>
+          </div>
+          {showPreview && (
+            <div className="rounded-md border border-border overflow-hidden">
+              {preview.isPending ? (
+                <div className="p-4 text-sm text-muted-foreground">Laddar förhandsgranskning…</div>
+              ) : preview.error ? (
+                <div className="p-4 text-sm text-destructive">
+                  Kunde inte förhandsgranska mallen.
+                </div>
+              ) : (
+                <div
+                  className="max-h-[520px] overflow-auto bg-white"
+                  dangerouslySetInnerHTML={{ __html: preview.data?.html ?? "" }}
+                />
+              )}
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>
