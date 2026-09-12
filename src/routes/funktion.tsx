@@ -305,6 +305,12 @@ function FunktionPage() {
               Tillägget Obligatoriska dokument samlar arbetsmiljöplan, riskbedömningar och
               underentreprenörernas F-skattebevis när projektet behöver det.
             </p>
+            <p>
+              När projektet avslutas finns tidigare registreringar kvar för uppföljning och export.
+              Projektansvarig kan därmed skilja på pågående och avslutade arbetsplatser utan att
+              förlora den historik som ska sparas. Samma arbetssätt fungerar i mobil, surfplatta och
+              dator, så kontoret och arbetsplatsen ser samma aktuella information.
+            </p>
           </div>
         </section>
       </main>

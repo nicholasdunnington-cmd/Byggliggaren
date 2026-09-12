@@ -83,7 +83,8 @@ function GdprPage() {
           Du kan även invända mot viss behandling eller begära att den begränsas. Om du anser att
           personuppgifter hanteras felaktigt har du rätt att lämna klagomål till
           Integritetsskyddsmyndigheten. En begäran besvaras efter att vi har kunnat bekräfta din
-          identitet och bedöma vilka lagkrav som gäller för uppgifterna.
+          identitet och bedöma vilka lagkrav som gäller för uppgifterna. Kontakta oss via e-post om
+          du vill använda någon av dina rättigheter eller har frågor om vår personuppgiftshantering.
         </p>
       </main>
       <MarketingFooter />
