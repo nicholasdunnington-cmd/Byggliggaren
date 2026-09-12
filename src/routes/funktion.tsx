@@ -311,6 +311,13 @@ function FunktionPage() {
               förlora den historik som ska sparas. Samma arbetssätt fungerar i mobil, surfplatta och
               dator, så kontoret och arbetsplatsen ser samma aktuella information.
             </p>
+            <p>
+              Om någon glömmer att checka ut kan en behörig projektansvarig rätta registreringen så
+              att liggaren speglar den faktiska närvaron. Alla personer samlas under rätt företag och
+              datum, vilket gör daglig kontroll och senare uppföljning enklare. Det finns ingen gräns
+              för hur många arbetare eller underentreprenörer som kan registreras i ett aktivt
+              projekt, och samma QR-skylt används av hela arbetslaget.
+            </p>
           </div>
         </section>
       </main>
