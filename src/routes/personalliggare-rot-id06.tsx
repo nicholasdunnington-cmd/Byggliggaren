@@ -22,6 +22,7 @@ export const Route = createFileRoute("/personalliggare-rot-id06")({
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-rot-id06" },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/personalliggare-rot-id06" }],
     scripts: [

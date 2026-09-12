@@ -18,6 +18,7 @@ export const Route = createFileRoute("/krav")({
       { property: "og:description", content: "Skatteverkets krav på elektronisk personalliggare i byggbranschen – vad gäller, kontrollavgift och vem som ansvarar. Enkel lösning i webb eller app." },
       { property: "og:url", content: "https://byggliggaren.com/krav" },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
 
     links: [{ rel: "canonical", href: "https://byggliggaren.com/krav" }],

@@ -22,6 +22,8 @@ export const Route = createFileRoute("/funktion")({
           "Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Skapa projekt, skriv ut QR-kod, checka in med mobilen och följ närvaro live.",
       },
       { property: "og:url", content: "https://byggliggaren.com/funktion" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/funktion" }],
     scripts: [

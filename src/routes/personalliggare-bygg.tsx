@@ -23,6 +23,7 @@ export const Route = createFileRoute("/personalliggare-bygg")({
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-bygg" },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
 
     links: [{ rel: "canonical", href: "https://byggliggaren.com/personalliggare-bygg" }],
