@@ -133,104 +133,132 @@ export function InstallAppButton({
 
       {open &&
         createPortal(
-        <>
-      {isIOS() && (
-        <>
-          {/* Animated arrow pointing to Safari's share button (bottom center on iPhone) */}
-          <div className="fixed inset-x-0 bottom-16 z-[2147483646] flex justify-center pointer-events-none">
-            <div className="flex flex-col items-center animate-bounce">
-              <span className="rounded-full bg-primary text-primary-foreground text-xs font-semibold px-3 py-1 shadow-lg mb-1 whitespace-nowrap">
-                Tryck här ↓
-              </span>
-              <svg width="34" height="44" viewBox="0 0 34 44" fill="none" className="drop-shadow-lg">
-                <path d="M17 4 L17 34 M17 34 L6 22 M17 34 L28 22" stroke="hsl(var(--primary))" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-          </div>
-        </>
-      )}
-
-      {(
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Spara Byggliggaren på hemskärmen"
-          className="fixed inset-0 z-[2147483646] flex items-end sm:items-center justify-center bg-black/50 p-3"
-          onClick={() => setOpen(false)}
-        >
           <div
-            className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-xl"
-            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Spara Byggliggaren på hemskärmen"
+            className={`fixed inset-0 z-[2147483646] flex justify-center bg-black/60 p-3 ${
+              isIOS() ? "items-start pt-6" : "items-end sm:items-center"
+            }`}
+            onClick={() => setOpen(false)}
           >
-            <div className="flex items-center justify-between px-5 pt-4 pb-2">
-              <div className="flex items-center gap-2">
-                <div className="rounded-lg bg-primary/10 text-primary p-2">
-                  <Smartphone className="h-5 w-5" />
+            <div
+              className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
+                <div className="flex items-center gap-2">
+                  <div className="rounded-lg bg-primary/10 text-primary p-2">
+                    <Smartphone className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-base font-semibold leading-tight">Lägg till appen på hemskärmen</p>
+                    <p className="text-xs text-muted-foreground">Tar 10 sekunder – ingen App Store behövs</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm font-semibold">Spara Byggliggaren på hemskärmen</p>
-                  <p className="text-xs text-muted-foreground">Använd som app – snabb åtkomst vid incheck</p>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  aria-label="Stäng"
+                  className="-m-1 rounded-md p-2.5 text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-5 w-5" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                aria-label="Stäng"
-                className="-m-1 rounded-md p-2.5 text-muted-foreground hover:text-foreground"
-              >
-                <X className="h-5 w-5" />
-              </button>
+
+              <div className="px-5 pb-5 space-y-4">
+                {/* Plattformsspecifika steg – bara det som gäller just den här telefonen */}
+                {(isIOS() || !isAndroid()) && (
+                  <div className={isIOS() ? "" : "rounded-xl border border-border p-3"}>
+                    {!isIOS() && (
+                      <div className="mb-2 flex items-center gap-2 text-sm font-medium">
+                        <Apple className="h-4 w-4" /> iPhone / iPad (Safari)
+                      </div>
+                    )}
+                    <ol className="space-y-3">
+                      <li className="flex items-start gap-3">
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                          1
+                        </span>
+                        <span className="text-sm leading-snug">
+                          Tryck på{" "}
+                          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 align-middle font-medium text-foreground">
+                            <Share className="h-4 w-4" /> Dela
+                          </span>{" "}
+                          {isIOS() ? "längst ner i Safari" : "i Safari"}
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                          2
+                        </span>
+                        <span className="text-sm leading-snug">
+                          Skrolla ner och välj{" "}
+                          <strong className="text-foreground">Lägg till på hemskärmen</strong>
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                          3
+                        </span>
+                        <span className="text-sm leading-snug">
+                          Tryck <strong className="text-foreground">Lägg till</strong> – klart, ikonen ligger på
+                          hemskärmen
+                        </span>
+                      </li>
+                    </ol>
+                  </div>
+                )}
+
+                {(isAndroid() || (!isIOS() && !isAndroid())) && (
+                  <div className={isAndroid() ? "" : "rounded-xl border border-border p-3"}>
+                    {!isAndroid() && (
+                      <div className="mb-2 flex items-center gap-2 text-sm font-medium">
+                        <Chrome className="h-4 w-4" /> Android (Chrome)
+                      </div>
+                    )}
+                    <ol className="space-y-3">
+                      <li className="flex items-start gap-3">
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                          1
+                        </span>
+                        <span className="text-sm leading-snug">
+                          Tryck på{" "}
+                          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 align-middle font-medium text-foreground">
+                            <MoreVertical className="h-4 w-4" /> menyn
+                          </span>{" "}
+                          uppe till höger i Chrome
+                        </span>
+                      </li>
+                      <li className="flex items-start gap-3">
+                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                          2
+                        </span>
+                        <span className="text-sm leading-snug">
+                          Välj <strong className="text-foreground">Installera app</strong> eller{" "}
+                          <strong className="text-foreground">Lägg till på startskärmen</strong>
+                        </span>
+                      </li>
+                    </ol>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
+                >
+                  Okej, jag gör det nu
+                </button>
+                <p className="text-center text-xs text-muted-foreground">
+                  Gratis och ingår i priset – fungerar direkt i telefonen.
+                </p>
+              </div>
             </div>
+          </div>,
+          document.body
+        )}
 
-            <div className="px-5 pb-5 space-y-3">
-              <div className="rounded-xl border border-border p-3">
-                <div className="flex items-center gap-2 text-sm font-medium">
-                  <Apple className="h-4 w-4" /> iPhone / iPad (Safari)
-                </div>
-                <ol className="mt-2 space-y-1.5 text-sm text-muted-foreground list-decimal pl-5">
-                  <li>Öppna sidan i <strong className="text-foreground">Safari</strong></li>
-                  <li className="flex flex-wrap items-center gap-1">
-                    Tryck på <Share className="h-3.5 w-3.5" /> dela-knappen
-                  </li>
-                  <li>
-                    Välj <strong className="text-foreground">Lägg till på hemskärmen</strong>
-                  </li>
-                </ol>
-              </div>
-
-              <div className="rounded-xl border border-border p-3">
-                <div className="flex items-center gap-2 text-sm font-medium">
-                  <Chrome className="h-4 w-4" /> Android (Chrome)
-                </div>
-                <ol className="mt-2 space-y-1.5 text-sm text-muted-foreground list-decimal pl-5">
-                  <li className="flex flex-wrap items-center gap-1">
-                    Tryck på <MoreVertical className="h-3.5 w-3.5" /> menyn uppe till höger
-                  </li>
-                  <li>
-                    Välj <strong className="text-foreground">Installera app</strong> eller{" "}
-                    <strong className="text-foreground">Lägg till på startskärmen</strong>
-                  </li>
-                </ol>
-              </div>
-
-              <p className="text-xs text-muted-foreground">
-                Ingen App Store krävs – Byggliggaren körs som en app direkt i telefonen.
-              </p>
-
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent"
-              >
-                Stäng
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-        </>,
-        document.body
-      )}
     </>
   );
 }
