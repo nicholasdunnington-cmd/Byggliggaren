@@ -144,13 +144,16 @@ export function InstallAppButton({
         </>
       )}
 
-      {open && (
+      {(
         <div
-          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Spara Byggliggaren på hemskärmen"
+          className="fixed inset-0 z-[2147483646] flex items-end sm:items-center justify-center bg-black/50 p-3"
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-card border border-border shadow-xl overflow-hidden"
+            className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 pt-4 pb-2">
@@ -164,11 +167,12 @@ export function InstallAppButton({
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Stäng"
-                className="rounded-md p-1 text-muted-foreground hover:text-foreground"
+                className="-m-1 rounded-md p-2.5 text-muted-foreground hover:text-foreground"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
