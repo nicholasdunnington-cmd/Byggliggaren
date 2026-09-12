@@ -8,7 +8,7 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 export const Route = createFileRoute("/krav")({
   head: () => ({
     meta: [
-      { title: "Personalliggare Skatteverket – krav, kontrollavgift och regler 2026 | Byggliggaren" },
+      { title: "Personalliggare – Skatteverkets krav och regler 2026" },
       {
         name: "description",
         content:

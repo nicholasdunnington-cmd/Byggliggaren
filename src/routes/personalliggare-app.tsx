@@ -8,7 +8,7 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 export const Route = createFileRoute("/personalliggare-app")({
   head: () => ({
     meta: [
-      { title: "Personalliggare app & online – elektronisk personalliggare i mobilen | Byggliggaren" },
+      { title: "Personalliggare app och online | Byggliggaren" },
       {
         name: "description",
         content:

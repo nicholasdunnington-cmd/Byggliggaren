@@ -10,7 +10,7 @@ import byggliggarenLogo from "@/assets/logo.webp";
 export const Route = createFileRoute("/fortnox")({
   head: () => ({
     meta: [
-      { title: "Fortnox-integration för personalliggare – skicka timmar direkt | Byggliggaren" },
+      { title: "Fortnox-integration för personalliggare | Byggliggaren" },
       {
         name: "description",
         content:

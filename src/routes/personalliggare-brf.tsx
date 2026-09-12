@@ -36,7 +36,7 @@ const FAQ = [
 export const Route = createFileRoute("/personalliggare-brf")({
   head: () => ({
     meta: [
-      { title: "Personalliggare för bostadsrättsförening – krav och lösning | Byggliggaren" },
+      { title: "Personalliggare för BRF – krav och lösning" },
       {
         name: "description",
         content:
