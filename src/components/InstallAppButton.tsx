@@ -76,17 +76,6 @@ const sizes: Record<Size, { pad: string; text: string; circle: string; icon: str
   default: { pad: "pl-2 pr-6 py-2", text: "text-base", circle: "h-9 w-9", icon: "h-4 w-4", gap: "gap-3" },
 };
 
-function Step({ children }: { children: ReactNode }) {
-  return (
-    <li className="flex items-start gap-3">
-      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-        {`${Step.n++}`}
-      </span>
-      <span className="text-sm leading-snug">{children}</span>
-    </li>
-  );
-}
-
 // Helper component that renders a numbered list of steps.
 function Steps({ items }: { items: ReactNode[] }) {
   let n = 1;
