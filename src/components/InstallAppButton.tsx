@@ -98,6 +98,12 @@ export function InstallAppButton({
       return;
     }
     setOpen(true);
+    // Dölj den automatiska installationsbannern så inte två popupar ligger över varandra
+    try {
+      window.dispatchEvent(new CustomEvent("byggliggaren:install-modal-open"));
+    } catch {
+      /* ignore */
+    }
   }
 
   const base =
