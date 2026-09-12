@@ -8,6 +8,10 @@ export const Route = createFileRoute("/terms")({
     meta: [
       { title: "Användarvillkor | Byggliggaren" },
       { name: "description", content: "Villkor för att använda Byggliggaren." },
+      { property: "og:title", content: "Användarvillkor | Byggliggaren" },
+      { property: "og:description", content: "Läs villkoren för konto, projekt, betalning och användning av Byggliggaren." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/terms" }],
   }),
@@ -102,6 +106,34 @@ function TermsPage() {
         <h2 className="mt-8 text-xl font-semibold">Ändringar av villkor</h2>
         <p className="mt-2 text-muted-foreground">
           Vi kan uppdatera dessa användarvillkor. Den senaste versionen finns alltid tillgänglig i tjänsten eller på webbplatsen.
+        </p>
+
+        <h2 className="mt-8 text-xl font-semibold">Support och tillgänglighet</h2>
+        <p className="mt-2 text-muted-foreground">
+          Support lämnas via e-post på svenska. Vi försöker åtgärda fel skyndsamt men lämnar ingen
+          garanti om en viss svarstid eller oavbruten tillgänglighet. Planerat underhåll genomförs så
+          att påverkan begränsas när det är möjligt.
+        </p>
+
+        <h2 className="mt-8 text-xl font-semibold">Immateriella rättigheter</h2>
+        <p className="mt-2 text-muted-foreground">
+          Byggliggaren, dess utformning, programvara och material tillhör Valverick AB eller dess
+          licensgivare. Kunden behåller rätten till de uppgifter som kunden och projektets användare
+          registrerar. Kunden får använda tjänsten under avtalstiden men får inte kopiera, sälja eller
+          försöka kringgå tjänstens tekniska skydd.
+        </p>
+
+        <h2 className="mt-8 text-xl font-semibold">Force majeure</h2>
+        <p className="mt-2 text-muted-foreground">
+          En part ansvarar inte för försening eller utebliven prestation som orsakas av en händelse
+          utanför partens rimliga kontroll, exempelvis myndighetsbeslut, omfattande nätavbrott,
+          naturhändelse, konflikt eller störning hos en nödvändig extern leverantör.
+        </p>
+
+        <h2 className="mt-8 text-xl font-semibold">Tillämplig lag och tvist</h2>
+        <p className="mt-2 text-muted-foreground">
+          Villkoren följer svensk lag. Parterna ska i första hand försöka lösa en tvist genom dialog.
+          Om det inte lyckas avgörs tvisten av svensk allmän domstol.
         </p>
 
         <h2 className="mt-8 text-xl font-semibold">Kontakt</h2>

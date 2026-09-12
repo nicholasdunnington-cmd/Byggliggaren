@@ -7,6 +7,10 @@ export const Route = createFileRoute("/gdpr")({
     meta: [
       { title: "GDPR & Integritetspolicy | Byggliggaren" },
       { name: "description", content: "Så hanterar Byggliggaren personuppgifter i enlighet med GDPR." },
+      { property: "og:title", content: "GDPR och integritetspolicy | Byggliggaren" },
+      { property: "og:description", content: "Läs hur Byggliggaren behandlar, skyddar och lagrar personuppgifter." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/gdpr" }],
   }),
@@ -34,10 +38,53 @@ function GdprPage() {
           Kontouppgifter (namn, e-post), företagsuppgifter, samt incheckningsdata (namn, personnummer eller ID06-nummer,
           tidpunkt, projekt). Uppgifterna sparas så länge det krävs av Skatteverket (minst 2 år).
         </p>
+        <h2 className="mt-8 text-xl font-semibold">Varför uppgifterna behandlas</h2>
+        <p className="mt-2 text-muted-foreground">
+          Uppgifterna behövs för att skapa och administrera konton och projekt, föra den elektroniska
+          personalliggaren, visa aktuell närvaro, skapa exporter och ge support. Behandlingen grundas
+          på avtal när den behövs för att leverera tjänsten, på rättslig förpliktelse när uppgifter
+          måste sparas enligt lag och på berättigat intresse för säkerhet, felsökning och förebyggande
+          av missbruk.
+        </p>
+        <h2 className="mt-8 text-xl font-semibold">Lagring och gallring</h2>
+        <p className="mt-2 text-muted-foreground">
+          Uppgifter i personalliggaren sparas under den tid som krävs enligt tillämpliga regler och
+          normalt minst två år efter utgången av det kalenderår då verksamheten avslutades. Konto- och
+          betalningsunderlag sparas så länge de behövs för avtalet, bokföringen eller rättsliga krav.
+          När uppgifter inte längre behövs raderas eller anonymiseras de enligt våra gallringsrutiner.
+        </p>
+        <h2 className="mt-8 text-xl font-semibold">Delning och personuppgiftsbiträden</h2>
+        <p className="mt-2 text-muted-foreground">
+          Vi delar bara uppgifter med leverantörer som behövs för drift, lagring, betalning,
+          e-postutskick och support. Dessa leverantörer behandlar uppgifter enligt avtal och får inte
+          använda dem för egna ändamål. Uppgifter kan också lämnas till en myndighet när lagen kräver
+          det eller när projektansvarig uttryckligen delar en kontrollvy eller export.
+        </p>
+        <h2 className="mt-8 text-xl font-semibold">Säkerhet</h2>
+        <p className="mt-2 text-muted-foreground">
+          Åtkomst begränsas till behöriga användare och uppgifter överförs via krypterade anslutningar.
+          Vi använder tekniska och organisatoriska skydd för att motverka obehörig åtkomst, ändring,
+          förlust och spridning. Säkerhetskopiering, behörighetskontroller och löpande uppföljning är
+          delar av skyddet. Kunden ansvarar samtidigt för säkra inloggningsuppgifter och för att endast
+          rätt personer får tillgång till projektet.
+        </p>
+        <h2 className="mt-8 text-xl font-semibold">Cookies och lokal lagring</h2>
+        <p className="mt-2 text-muted-foreground">
+          Nödvändig lokal lagring används för inloggning, säkerhet och val som krävs för att tjänsten
+          ska fungera. Besöksmätning aktiveras först efter inloggning. Informationen används för att
+          förstå hur tjänsten fungerar och förbättra den, inte för att sälja personuppgifter.
+        </p>
         <h2 className="mt-8 text-xl font-semibold">Dina rättigheter</h2>
         <p className="mt-2 text-muted-foreground">
           Du har rätt till registerutdrag, rättelse, radering och dataportabilitet. Kontakta oss på
           info@byggliggaren.com.
+        </p>
+        <p className="mt-2 text-muted-foreground">
+          Du kan även invända mot viss behandling eller begära att den begränsas. Om du anser att
+          personuppgifter hanteras felaktigt har du rätt att lämna klagomål till
+          Integritetsskyddsmyndigheten. En begäran besvaras efter att vi har kunnat bekräfta din
+          identitet och bedöma vilka lagkrav som gäller för uppgifterna. Kontakta oss via e-post om
+          du vill använda någon av dina rättigheter eller har frågor om vår personuppgiftshantering.
         </p>
       </main>
       <MarketingFooter />

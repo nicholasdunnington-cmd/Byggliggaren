@@ -12,7 +12,7 @@ export const Route = createFileRoute("/personalliggare-rot-id06")({
       {
         name: "description",
         content:
-          "Elektronisk personalliggare för ROT-arbeten, ID06 och underentreprenörer. Uppfyller Skatteverkets krav – utan att du tvingas köpa ID06-kort. 299 kr/mån per projekt.",
+          "Elektronisk personalliggare för ROT och underentreprenörer. Uppfyll Skatteverkets krav utan krav på ID06-kort. 299 kr/mån per projekt.",
       },
       { property: "og:title", content: "Personalliggare för ROT, ID06 och underentreprenörer" },
       {
@@ -22,6 +22,7 @@ export const Route = createFileRoute("/personalliggare-rot-id06")({
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-rot-id06" },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/personalliggare-rot-id06" }],
     scripts: [
@@ -138,6 +139,21 @@ function PersonalliggareRotId06Page() {
             tillfälle plus 2 500 kr per person som saknas i liggaren om Skatteverket kommer på
             oanmält besök. En digital personalliggare med Byggliggaren tar bort risken helt —
             realtidsdata, XML-export och full historik för minst 2 år bakåt.
+          </p>
+
+          <h2 className="text-2xl font-semibold mt-10">Checklista före ett ROT-projekt</h2>
+          <ul className="mt-3 space-y-2">
+            <Row text="Bedöm den sammanlagda byggkostnaden för hela arbetsplatsen, inte varje faktura för sig" />
+            <Row text="Kontrollera vem som är byggherre och om något undantag från reglerna gäller" />
+            <Row text="Anmäl byggarbetsplatsen innan arbetet börjar när personalliggare krävs" />
+            <Row text="Lägg in samtliga entreprenörer och underentreprenörer i samma liggare" />
+            <Row text="Sätt upp QR-skylten synligt och säkerställ att alla checkar in och ut" />
+          </ul>
+          <p className="mt-3 text-muted-foreground">
+            Huvudentreprenören kan samordna rutinen, men varje arbetsgivare ansvarar för att den egna
+            personalen registreras korrekt. Ett ID06-kort kan vara ett avtalskrav på vissa byggen,
+            men kortet ersätter inte skyldigheten att föra en tillgänglig elektronisk personalliggare.
+            Byggliggaren kan användas både utan ID06 och parallellt med ett befintligt ID06-upplägg.
           </p>
 
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">

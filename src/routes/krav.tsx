@@ -12,12 +12,13 @@ export const Route = createFileRoute("/krav")({
       {
         name: "description",
         content:
-          "Personalliggare Skatteverket: vad gäller, vem ansvarar, vad kostar kontrollavgiften? Komplett guide till Skatteverkets krav på elektronisk personalliggare i bygg. Den smidiga personalliggaren – i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren.",
+          "Läs om Skatteverkets krav på elektronisk personalliggare i bygg, ansvar, beloppsgräns och kontrollavgifter. Uppdaterad guide för 2026.",
       },
       { property: "og:title", content: "Personalliggare Skatteverket – komplett guide till lagkraven" },
       { property: "og:description", content: "Skatteverkets krav på elektronisk personalliggare i byggbranschen – vad gäller, kontrollavgift och vem som ansvarar. Enkel lösning i webb eller app." },
       { property: "og:url", content: "https://byggliggaren.com/krav" },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
 
     links: [{ rel: "canonical", href: "https://byggliggaren.com/krav" }],

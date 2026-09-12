@@ -17,7 +17,7 @@ export const Route = createFileRoute("/pris")({
       {
         name: "description",
         content:
-          "Transparent prissättning för elektronisk personalliggare: 299 kr/mån (exkl. moms) per aktivt projekt. Allt ingår – obegränsat antal personer, QR-incheckning, automatisk utcheckning, export och integrationer mot löne- och fakturasystem. Ingen uppstartsavgift, ingen bindningstid.",
+          "Elektronisk personalliggare för 299 kr/mån exkl. moms per aktivt projekt. Obegränsat antal personer, QR-incheckning, app, webb och export ingår.",
       },
       { property: "og:title", content: "Pris och paketering – 299 kr/mån per projekt" },
       {

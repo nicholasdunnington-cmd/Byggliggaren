@@ -5,7 +5,7 @@ import { VsTable, VsCta, VsFaq, type VsRow } from "@/components/VsComparison";
 
 const TITLE = "Byggliggaren vs SmartDok – jämför pris och funktion";
 const DESC =
-  "Byggliggaren vs SmartDok: jämför funktion och pris för elektronisk personalliggare 2026. Fast pris 299 kr/mån per aktivt projekt exkl. moms, QR-incheckning och webb + app ingår.";
+  "Jämför Byggliggaren och SmartDok: pris, QR-incheckning, app, webb och funktioner för elektronisk personalliggare 2026.";
 const URL = "https://byggliggaren.com/byggliggaren-vs-smartdok";
 
 export const Route = createFileRoute("/byggliggaren-vs-smartdok")({

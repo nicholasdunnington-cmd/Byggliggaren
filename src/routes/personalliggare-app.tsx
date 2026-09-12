@@ -12,7 +12,7 @@ export const Route = createFileRoute("/personalliggare-app")({
       {
         name: "description",
         content:
-          "Personalliggare app och online – elektronisk personalliggare direkt i mobilen. QR-incheckning utan nedladdning, fungerar i webbläsare och som app. 299 kr/mån per projekt.",
+          "Elektronisk personalliggare i app och webbläsare. QR-incheckning direkt i mobilen utan nedladdning. 299 kr/mån per aktivt projekt.",
       },
       { property: "og:title", content: "Personalliggare app & online – elektronisk personalliggare i mobilen" },
       {
@@ -22,6 +22,7 @@ export const Route = createFileRoute("/personalliggare-app")({
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-app" },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/personalliggare-app" }],
     scripts: [
@@ -151,6 +152,21 @@ function PersonalliggareAppPage() {
             <Row text="Elektronisk personalliggare mobil för hantverkare på mindre projekt" />
             <Row text="Personalliggare i mobilen för snickeri, mark, anläggning och ROT" />
           </ul>
+
+          <h2 className="text-2xl font-semibold mt-10">För platschefen – flera projekt i samma vy</h2>
+          <p className="mt-3 text-muted-foreground">
+            Platschefen kan öppna samma konto i mobil, surfplatta eller dator och växla mellan
+            arbetsplatser utan separata installationer. Varje projekt har en egen QR-kod, aktuell
+            närvarolista och historik. Det gör det enkelt att kontrollera bemanningen på morgonen,
+            följa vilka företag som är på plats och ta fram underlag inför ett kontrollbesök.
+          </p>
+          <p className="mt-3 text-muted-foreground">
+            Appen är en installerbar webbapp. Det betyder att den kan läggas på hemskärmen och öppnas
+            som en vanlig app, samtidigt som uppdateringar kommer automatiskt. Arbetare behöver inte
+            installera något alls för att checka in: mobilens kamera och en vanlig webbläsare räcker.
+            Registreringen skickas säkert till projektets personalliggare och blir direkt synlig för
+            behöriga projektansvariga.
+          </p>
 
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
             <h2 className="text-xl font-semibold">Testa personalliggare-appen idag</h2>
