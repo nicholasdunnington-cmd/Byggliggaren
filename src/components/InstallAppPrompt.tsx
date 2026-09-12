@@ -90,11 +90,15 @@ export function InstallAppPrompt() {
       }, 1200);
       return () => {
         window.removeEventListener("beforeinstallprompt", handler);
+        window.removeEventListener("byggliggaren:install-modal-open", hideForModal);
         window.clearTimeout(t);
       };
     }
 
-    return () => window.removeEventListener("beforeinstallprompt", handler);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handler);
+      window.removeEventListener("byggliggaren:install-modal-open", hideForModal);
+    };
   }, []);
 
   function dismiss() {
