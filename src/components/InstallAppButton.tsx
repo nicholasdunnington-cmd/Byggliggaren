@@ -255,7 +255,26 @@ export function InstallAppButton({
                 </p>
               </div>
             </div>
+
+            {isIOS() && (
+              <div className="pointer-events-none fixed inset-x-0 bottom-2 flex flex-col items-center gap-1">
+                <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow-lg">
+                  Dela-knappen finns här nere
+                </span>
+                <svg width="28" height="34" viewBox="0 0 34 44" fill="none" className="animate-bounce drop-shadow-lg">
+                  <path
+                    d="M17 4 L17 34 M17 34 L6 22 M17 34 L28 22"
+                    stroke="currentColor"
+                    className="text-primary"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+            )}
           </div>,
+
           document.body
         )}
 
