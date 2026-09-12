@@ -1,6 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { Smartphone, Share, MoreVertical, X, Apple, Chrome } from "lucide-react";
+import {
+  Smartphone,
+  Share,
+  MoreVertical,
+  X,
+  Apple,
+  Chrome,
+  Menu,
+  Globe,
+  Copy,
+  Check,
+} from "lucide-react";
 
 type BIPEvent = Event & {
   prompt: () => Promise<void>;
@@ -27,6 +38,36 @@ function isAndroid() {
   return /android/i.test(navigator.userAgent);
 }
 
+type Browser = "safari" | "chrome" | "firefox" | "edge" | "samsung" | "other";
+
+function detectBrowser(): Browser {
+  if (typeof navigator === "undefined") return "other";
+  const ua = navigator.userAgent || "";
+  if (/SamsungBrowser/i.test(ua)) return "samsung";
+  if (/EdgiOS|Edg/i.test(ua)) return "edge";
+  if (/FxiOS|Firefox/i.test(ua)) return "firefox";
+  if (/CriOS|Chrome/i.test(ua)) return "chrome";
+  if (/Safari/i.test(ua)) return "safari";
+  return "other";
+}
+
+function browserLabel(b: Browser): string {
+  switch (b) {
+    case "safari":
+      return "Safari";
+    case "chrome":
+      return "Chrome";
+    case "firefox":
+      return "Firefox";
+    case "edge":
+      return "Edge";
+    case "samsung":
+      return "Samsung Internet";
+    default:
+      return "din webbläsare";
+  }
+}
+
 type Variant = "primary" | "outline" | "ghost" | "inline";
 type Size = "sm" | "default";
 
@@ -34,6 +75,55 @@ const sizes: Record<Size, { pad: string; text: string; circle: string; icon: str
   sm: { pad: "px-4 py-2", text: "text-sm", circle: "h-7 w-7", icon: "h-3.5 w-3.5", gap: "gap-2" },
   default: { pad: "pl-2 pr-6 py-2", text: "text-base", circle: "h-9 w-9", icon: "h-4 w-4", gap: "gap-3" },
 };
+
+function Step({ children }: { children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-3">
+      <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+        {`${Step.n++}`}
+      </span>
+      <span className="text-sm leading-snug">{children}</span>
+    </li>
+  );
+}
+
+// Helper component that renders a numbered list of steps.
+function Steps({ items }: { items: ReactNode[] }) {
+  let n = 1;
+  return (
+    <ol className="space-y-3">
+      {items.map((c, i) => (
+        <li key={i} className="flex items-start gap-3">
+          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+            {n++}
+          </span>
+          <span className="text-sm leading-snug">{c}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function Pill({ icon, children }: { icon: ReactNode; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 align-middle font-medium text-foreground">
+      {icon}
+      {children}
+    </span>
+  );
+}
+
+function SectionCard({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+  return (
+    <div className="rounded-xl border border-border p-3">
+      <div className="mb-2 flex items-center gap-2 text-sm font-medium">
+        {icon}
+        {title}
+      </div>
+      {children}
+    </div>
+  );
+}
 
 export function InstallAppButton({
   variant = "primary",
@@ -49,6 +139,7 @@ export function InstallAppButton({
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [installed, setInstalled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
   const s = sizes[size];
 
   useEffect(() => {
@@ -106,6 +197,17 @@ export function InstallAppButton({
     }
   }
 
+  async function copyLink() {
+    const url = typeof window !== "undefined" ? window.location.href : "https://byggliggaren.com";
+    try {
+      await navigator.clipboard?.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      /* ignore */
+    }
+  }
+
   const base =
     "group inline-flex items-center rounded-full font-semibold transition-colors whitespace-nowrap";
   const variants: Record<Variant, string> = {
@@ -121,6 +223,53 @@ export function InstallAppButton({
     variant === "outline"
       ? "bg-muted text-foreground group-hover:bg-muted-foreground/20"
       : "bg-primary-foreground/15 group-hover:bg-primary-foreground/25";
+
+  // Plattform + webbläsare för att visa rätt instruktion
+  const ios = isIOS();
+  const android = isAndroid();
+  const browser = detectBrowser();
+  const isDesktop = !ios && !android;
+  const iosNonSafari = ios && (browser === "chrome" || browser === "firefox" || browser === "edge");
+  const iosSafari = ios && !iosNonSafari;
+
+  // Android webbläsar-beroende steg
+  const androidSteps: ReactNode[] = (() => {
+    if (browser === "samsung") {
+      return [
+        <span key="1">
+          Tryck på <Pill icon={<Menu className="h-4 w-4" />}>menyn</Pill> (tre streck) i Samsung Internet.
+        </span>,
+        <span key="2">
+          Välj <strong className="text-foreground">Lägg till på startskärmen</strong> eller{" "}
+          <strong className="text-foreground">Installera webbapp</strong>.
+        </span>,
+      ];
+    }
+    if (browser === "firefox") {
+      return [
+        <span key="1">
+          Tryck på <Pill icon={<MoreVertical className="h-4 w-4" />}>menyn</Pill> uppe till höger i Firefox.
+        </span>,
+        <span key="2">
+          Välj <strong className="text-foreground">Lägg till på startskärmen</strong>.
+        </span>,
+      ];
+    }
+    // Chrome / Edge / övriga Chromium-baserade
+    return [
+      <span key="1">
+        Tryck på <Pill icon={<MoreVertical className="h-4 w-4" />}>menyn</Pill> uppe till höger i{" "}
+        {browserLabel(browser)}.
+      </span>,
+      <span key="2">
+        Välj <strong className="text-foreground">Installera app</strong> eller{" "}
+        <strong className="text-foreground">Lägg till på startskärmen</strong>.
+      </span>,
+    ];
+  })();
+
+  const androidIcon =
+    browser === "chrome" ? <Chrome className="h-4 w-4" /> : <Globe className="h-4 w-4" />;
 
   return (
     <>
@@ -138,7 +287,7 @@ export function InstallAppButton({
             aria-modal="true"
             aria-label="Spara Byggliggaren på hemskärmen"
             className={`fixed inset-0 z-[2147483646] flex justify-center bg-black/60 p-3 ${
-              isIOS() ? "items-start pt-6" : "items-end sm:items-center"
+              iosSafari ? "items-start pt-6" : "items-end sm:items-center"
             }`}
             onClick={() => setOpen(false)}
           >
@@ -167,79 +316,114 @@ export function InstallAppButton({
               </div>
 
               <div className="px-5 pb-5 space-y-4">
-                {/* Plattformsspecifika steg – bara det som gäller just den här telefonen */}
-                {(isIOS() || !isAndroid()) && (
-                  <div className={isIOS() ? "" : "rounded-xl border border-border p-3"}>
-                    {!isIOS() && (
-                      <div className="mb-2 flex items-center gap-2 text-sm font-medium">
-                        <Apple className="h-4 w-4" /> iPhone / iPad (Safari)
-                      </div>
+                {/* iPhone / iPad i Safari */}
+                {(iosSafari || isDesktop) && (
+                  <div className={iosSafari ? "" : "rounded-xl border border-border p-3"}>
+                    {isDesktop && (
+                      <SectionCard icon={<><Apple className="h-4 w-4" /> iPhone / iPad (Safari)</>} title="">
+                        <Steps
+                          items={[
+                            <span key="1">
+                              Öppna sidan i <strong className="text-foreground">Safari</strong> på din iPhone
+                              och tryck på <Pill icon={<Share className="h-4 w-4" />}>Dela</Pill> längst ner.
+                            </span>,
+                            <span key="2">
+                              Skrolla ner och välj{" "}
+                              <strong className="text-foreground">Lägg till på hemskärmen</strong>.
+                            </span>,
+                            <span key="3">
+                              Tryck <strong className="text-foreground">Lägg till</strong> – klart, ikonen
+                              ligger på hemskärmen.
+                            </span>,
+                          ]}
+                        />
+                      </SectionCard>
                     )}
-                    <ol className="space-y-3">
-                      <li className="flex items-start gap-3">
-                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                          1
-                        </span>
-                        <span className="text-sm leading-snug">
-                          Tryck på{" "}
-                          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 align-middle font-medium text-foreground">
-                            <Share className="h-4 w-4" /> Dela
-                          </span>{" "}
-                          {isIOS() ? "längst ner i Safari" : "i Safari"}
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-3">
-                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                          2
-                        </span>
-                        <span className="text-sm leading-snug">
-                          Skrolla ner och välj{" "}
-                          <strong className="text-foreground">Lägg till på hemskärmen</strong>
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-3">
-                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                          3
-                        </span>
-                        <span className="text-sm leading-snug">
-                          Tryck <strong className="text-foreground">Lägg till</strong> – klart, ikonen ligger på
-                          hemskärmen
-                        </span>
-                      </li>
-                    </ol>
+                    {iosSafari && (
+                      <Steps
+                        items={[
+                          <span key="1">
+                            Tryck på <Pill icon={<Share className="h-4 w-4" />}>Dela</Pill> längst ner i Safari.
+                          </span>,
+                          <span key="2">
+                            Skrolla ner och välj{" "}
+                            <strong className="text-foreground">Lägg till på hemskärmen</strong>.
+                          </span>,
+                          <span key="3">
+                            Tryck <strong className="text-foreground">Lägg till</strong> – klart, ikonen ligger
+                            på hemskärmen.
+                          </span>,
+                        ]}
+                      />
+                    )}
                   </div>
                 )}
 
-                {(isAndroid() || (!isIOS() && !isAndroid())) && (
-                  <div className={isAndroid() ? "" : "rounded-xl border border-border p-3"}>
-                    {!isAndroid() && (
-                      <div className="mb-2 flex items-center gap-2 text-sm font-medium">
-                        <Chrome className="h-4 w-4" /> Android (Chrome)
-                      </div>
+                {/* iPhone / iPad i Chrome, Firefox eller Edge – måste använda Safari */}
+                {iosNonSafari && (
+                  <div className="rounded-xl border border-border p-3 space-y-3">
+                    <div className="flex items-center gap-2 text-sm font-medium">
+                      {browser === "chrome" ? <Chrome className="h-4 w-4" /> : <Globe className="h-4 w-4" />}
+                      Du använder {browserLabel(browser)} på iPhone
+                    </div>
+                    <p className="text-sm leading-snug">
+                      Appen kan bara installeras från <strong className="text-foreground">Safari</strong> på
+                      iPhone – andra webbläsare lägger bara till en vanlig bokmärkeslänk. Öppna sidan i Safari
+                      så installationen blir rätt.
+                    </p>
+                    <Steps
+                      items={[
+                        <span key="1">
+                          Öppna <strong className="text-foreground">Safari</strong> och gå till{" "}
+                          <strong className="text-foreground">byggliggaren.com</strong>.
+                        </span>,
+                        <span key="2">
+                          Tryck på <Pill icon={<Share className="h-4 w-4" />}>Dela</Pill> och välj{" "}
+                          <strong className="text-foreground">Lägg till på hemskärmen</strong>.
+                        </span>,
+                      ]}
+                    />
+                    <button
+                      type="button"
+                      onClick={copyLink}
+                      className="inline-flex items-center gap-1.5 rounded-md border border-input px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent"
+                    >
+                      {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copied ? "Länk kopierad" : "Kopiera länken till Safari"}
+                    </button>
+                  </div>
+                )}
+
+                {/* Android */}
+                {(android || isDesktop) && (
+                  <div className={android ? "" : "rounded-xl border border-border p-3"}>
+                    {isDesktop ? (
+                      <SectionCard
+                        icon={<><androidIcon.type className="h-4 w-4" /> Android (Chrome)</>}
+                        title=""
+                      >
+                        <Steps
+                          items={[
+                            <span key="1">
+                              Tryck på <Pill icon={<MoreVertical className="h-4 w-4" />}>menyn</Pill> uppe till
+                              höger i Chrome.
+                            </span>,
+                            <span key="2">
+                              Välj <strong className="text-foreground">Installera app</strong> eller{" "}
+                              <strong className="text-foreground">Lägg till på startskärmen</strong>.
+                            </span>,
+                          ]}
+                        />
+                      </SectionCard>
+                    ) : (
+                      <>
+                        <div className="mb-2 flex items-center gap-2 text-sm font-medium">
+                          {androidIcon}
+                          {browserLabel(browser)} på Android
+                        </div>
+                        <Steps items={androidSteps} />
+                      </>
                     )}
-                    <ol className="space-y-3">
-                      <li className="flex items-start gap-3">
-                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                          1
-                        </span>
-                        <span className="text-sm leading-snug">
-                          Tryck på{" "}
-                          <span className="inline-flex items-center gap-1 rounded-md bg-muted px-1.5 py-0.5 align-middle font-medium text-foreground">
-                            <MoreVertical className="h-4 w-4" /> menyn
-                          </span>{" "}
-                          uppe till höger i Chrome
-                        </span>
-                      </li>
-                      <li className="flex items-start gap-3">
-                        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-                          2
-                        </span>
-                        <span className="text-sm leading-snug">
-                          Välj <strong className="text-foreground">Installera app</strong> eller{" "}
-                          <strong className="text-foreground">Lägg till på startskärmen</strong>
-                        </span>
-                      </li>
-                    </ol>
                   </div>
                 )}
 
@@ -256,7 +440,8 @@ export function InstallAppButton({
               </div>
             </div>
 
-            {isIOS() && (
+            {/* Peka ner mot Dela-knappen – bara på iPhone i Safari där den faktiskt syns */}
+            {iosSafari && (
               <div className="pointer-events-none fixed inset-x-0 bottom-2 flex flex-col items-center gap-1">
                 <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow-lg">
                   Dela-knappen finns här nere
