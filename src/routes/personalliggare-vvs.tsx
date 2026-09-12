@@ -32,7 +32,7 @@ const FAQ = [
 export const Route = createFileRoute("/personalliggare-vvs")({
   head: () => ({
     meta: [
-      { title: "Personalliggare för VVS-företag – digital & enkel | Byggliggaren" },
+      { title: "Personalliggare för VVS-företag | Byggliggaren" },
       {
         name: "description",
         content:

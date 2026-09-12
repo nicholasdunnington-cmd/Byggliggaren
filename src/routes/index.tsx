@@ -47,7 +47,7 @@ const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Elektronisk personalliggare för bygg – 299 kr/mån | Byggliggaren" },
+      { title: "Elektronisk personalliggare för bygg | Byggliggaren" },
       {
         name: "description",
         content:

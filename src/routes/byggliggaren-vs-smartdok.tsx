@@ -3,7 +3,7 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { VsTable, VsCta, VsFaq, type VsRow } from "@/components/VsComparison";
 
-const TITLE = "Byggliggaren vs SmartDok – elektronisk personalliggare, funktion och pris 2026";
+const TITLE = "Byggliggaren vs SmartDok – jämför pris och funktion";
 const DESC =
   "Byggliggaren vs SmartDok: jämför funktion och pris för elektronisk personalliggare 2026. Fast pris 299 kr/mån per aktivt projekt exkl. moms, QR-incheckning och webb + app ingår.";
 const URL = "https://byggliggaren.com/byggliggaren-vs-smartdok";

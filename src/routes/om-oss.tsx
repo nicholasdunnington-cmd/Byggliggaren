@@ -10,7 +10,7 @@ import omOssHeroAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset
 export const Route = createFileRoute("/om-oss")({
   head: () => ({
     meta: [
-      { title: "Om Byggliggaren – elektronisk personalliggare byggd för byggarbetsplatsen" },
+      { title: "Om Byggliggaren – personalliggare för byggarbetsplatser" },
       { name: "description", content: "Byggliggaren är en svensk personalliggare byggd för små och medelstora byggprojekt. Igång på fem minuter, 299 kr/mån per projekt exkl. moms, webb och app ingår." },
       { property: "og:title", content: "Om Byggliggaren – personalliggare utan krångel" },
       { property: "og:description", content: "Vi bygger personalliggaren för dem som faktiskt står på bygget. Enkel, snabb och prisvärd – webb och app ingår." },

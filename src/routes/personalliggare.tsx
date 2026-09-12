@@ -13,7 +13,7 @@ const HERO_IMAGE_URL = `https://byggliggaren.com${heroImage.url}`;
 export const Route = createFileRoute("/personalliggare")({
   head: () => ({
     meta: [
-      { title: "Personalliggare – regler, krav och elektronisk lösning | Byggliggaren" },
+      { title: "Personalliggare – regler och elektronisk lösning" },
       {
         name: "description",
         content:
