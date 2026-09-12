@@ -14,7 +14,7 @@ export const Route = createFileRoute("/fortnox")({
       {
         name: "description",
         content:
-          "Koppla personalliggaren till Fortnox och skicka arbetade timmar per person och företag som tidrapportering eller fakturaunderlag. Timmarna räknas automatiskt från in- och utcheckningar. 299 kr/mån per projekt, exkl. moms.",
+          "Koppla Byggliggaren till Fortnox. Skicka arbetade timmar som löneunderlag eller fakturaunderlag, automatiskt från in- och utcheckningar.",
       },
       { property: "og:title", content: "Fortnox-integration – skicka arbetade timmar från personalliggaren" },
       {
@@ -176,6 +176,22 @@ function FortnoxLandingPage() {
             <Row text="Välj själv mellan löneunderlag och fakturaunderlag – eller använd båda" />
             <Row text="Ingen extra kostnad: integrationen ingår i 299 kr/mån per projekt, exkl. moms" />
           </ul>
+
+          <h2 className="text-2xl font-semibold mt-10">Från incheckning till färdigt underlag</h2>
+          <p className="mt-3 text-muted-foreground">
+            När en medarbetare checkar in och ut med projektets QR-kod sparas ett avslutat arbetspass.
+            Inför lönekörning eller fakturering väljer du period och granskar de sammanräknade timmarna.
+            Du bestämmer sedan om tiden ska skickas per person som löneunderlag eller per företag som
+            fakturaunderlag. Underlaget hamnar som ett utkast i Fortnox, så att ansvarig person kan
+            kontrollera och godkänna innan något bokförs eller skickas till kund.
+          </p>
+          <p className="mt-3 text-muted-foreground">
+            Det gör kopplingen användbar både för byggföretag som sköter ekonomin själva och för
+            redovisningskonsulter som vill få ett tydligt underlag utan manuella listor. Om en person
+            eller kund inte kan matchas visas det innan överföringen, så att uppgifterna kan rättas.
+            Byggliggaren ersätter alltså inte Fortnox, utan förser ditt befintliga konto med kontrollerade
+            timmar från personalliggaren.
+          </p>
 
           <h2 className="text-2xl font-semibold mt-10">Vanliga frågor</h2>
           <div className="mt-3 space-y-4 text-muted-foreground">

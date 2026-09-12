@@ -13,7 +13,7 @@ export const Route = createFileRoute("/funktion")({
       {
         name: "description",
         content:
-          "Så här fungerar Byggliggaren – den smidiga personalliggaren i webbläsare eller app. App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Skapa projekt, skriv ut QR-kod, checka in med mobilen och följ närvaro live. Valfri platsloggning ingår. Uppfyller Skatteverkets krav på fem minuter.",
+          "Så fungerar Byggliggaren: skapa projekt, skriv ut QR-kod, checka in med mobilen och följ närvaron. Elektronisk personalliggare på fem minuter.",
       },
       { property: "og:title", content: "Så fungerar Byggliggaren – 4 enkla steg" },
       {
@@ -279,6 +279,31 @@ function FunktionPage() {
           <p className="mt-3 text-xs text-muted-foreground max-w-xl">
             Alla priser är exklusive moms. Grundpris: 299 kr/mån per aktivt projekt.
           </p>
+        </section>
+
+        <section className="mt-16 max-w-3xl">
+          <h2 className="text-lg md:text-xl font-semibold">Från första arbetsdag till kontroll</h2>
+          <div className="mt-4 space-y-4 text-muted-foreground">
+            <p>
+              Projektadministratören lägger in arbetsplats, byggherre och de företag som ska arbeta
+              där. Därefter skapas en utskriftsklar A4-skylt med projektets riktiga QR-kod. Arbetaren
+              skannar skylten med mobilkameran, väljer företag och registrerar sin ankomst eller
+              avfärd. Ingen särskild telefon eller kortläsare behöver köpas in.
+            </p>
+            <p>
+              I projektvyn ser behöriga personer vilka som är på plats och kan gå tillbaka i
+              historiken. Uppgifterna kan exporteras som PDF, CSV eller XML i Skatteverkets format.
+              Vid ett oanmält kontrollbesök går det därför snabbt att visa aktuell närvaro och lämna
+              över efterfrågat underlag.
+            </p>
+            <p>
+              Incheckningen finns på fler än 20 språk, bland annat svenska, engelska, polska,
+              ukrainska, tyska och litauiska. Det minskar missförstånd i arbetslag med flera språk.
+              Projektet kan dessutom använda telefonbok och kopplingar till Fortnox eller Bokio.
+              Tillägget Obligatoriska dokument samlar arbetsmiljöplan, riskbedömningar och
+              underentreprenörernas F-skattebevis när projektet behöver det.
+            </p>
+          </div>
         </section>
       </main>
       <MarketingFooter />

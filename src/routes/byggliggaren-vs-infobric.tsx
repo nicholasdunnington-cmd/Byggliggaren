@@ -5,7 +5,7 @@ import { VsTable, VsCta, VsFaq, type VsRow } from "@/components/VsComparison";
 
 const TITLE = "Byggliggaren vs Infobric – jämför pris och funktion";
 const DESC =
-  "Byggliggaren vs Infobric Ease: jämför funktion och pris för elektronisk personalliggare 2026. QR-incheckning utan ID06-kort, 299 kr/mån per projekt exkl. moms, webb + app ingår.";
+  "Jämför Byggliggaren och Infobric Ease: pris, ID06, QR-incheckning, app, webb och funktioner för elektronisk personalliggare 2026.";
 const URL = "https://byggliggaren.com/byggliggaren-vs-infobric";
 
 export const Route = createFileRoute("/byggliggaren-vs-infobric")({
