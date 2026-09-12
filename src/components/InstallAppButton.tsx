@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Smartphone, Share, MoreVertical, X, Apple, Chrome } from "lucide-react";
 
 type BIPEvent = Event & {
