@@ -277,9 +277,9 @@ export function SwedishCityTicker() {
   }, [cities]);
 
   return (
-    <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-      <span>Aktiva projekt i</span>
-      <span key={index} className="font-medium text-primary animate-pulse">
+    <div className="inline-flex items-center text-xs text-muted-foreground">
+      <span>Aktiva projekt i&nbsp;</span>
+      <span key={index} className="font-medium text-primary animate-pulse whitespace-nowrap">
         {cities[index]}
       </span>
     </div>
