@@ -145,6 +145,34 @@ function IndustryHubPage() {
             .
           </p>
 
+          <h2 className="text-2xl font-semibold mt-12">Varför flera branscher omfattas</h2>
+          <p className="mt-3 text-muted-foreground">
+            Reglerna om personalliggare ska göra det möjligt att se vilka som är verksamma på en
+            arbetsplats vid ett kontrollbesök. Därför omfattas flera branscher där personalstyrkan
+            ofta varierar under dagen, där tillfällig personal är vanlig eller där flera företag kan
+            arbeta i samma lokal. Exakt vilka personer som ska registreras beror på verksamheten och
+            deras roll. Företaget behöver därför ha en tydlig rutin för både ordinarie personal,
+            praktikanter, inhyrda och företagare som arbetar på plats.
+          </p>
+
+          <h2 className="text-2xl font-semibold mt-10">En enkel start för verksamheten</h2>
+          <ol className="mt-3 space-y-3 list-decimal list-inside text-muted-foreground">
+            <li><span className="font-medium text-foreground">Skapa arbetsstället</span> med verksamhetens namn, adress och ansvarig person.</li>
+            <li><span className="font-medium text-foreground">Lägg till företag och personal</span> som ska kunna registrera sin arbetstid på plats.</li>
+            <li><span className="font-medium text-foreground">Placera QR-koden synligt</span> vid personalingången, omklädningsrummet eller stämpelplatsen.</li>
+            <li><span className="font-medium text-foreground">Kontrollera närvaron</span> löpande och se till att personalen checkar ut efter arbetspasset.</li>
+            <li><span className="font-medium text-foreground">Visa liggaren direkt</span> i mobilen, surfplattan eller datorn om Skatteverket kommer på besök.</li>
+          </ol>
+
+          <h2 className="text-2xl font-semibold mt-10">Anpassad efter olika arbetsdagar</h2>
+          <p className="mt-3 text-muted-foreground">
+            En restaurang kan behöva hantera korta kvällspass, en däckverkstad stora säsongsvariationer
+            och ett tvätteri skift som börjar tidigt. Byggliggaren använder samma enkla in- och
+            utcheckning oavsett schema. Stöd för fler än 20 språk hjälper personalen att välja rätt,
+            medan den ansvarige får en samlad vy över arbetsstället och en historik som kan exporteras.
+            Välj din bransch ovan för exempel som är anpassade till just den verksamheten.
+          </p>
+
         </article>
       </main>
       <MarketingFooter />

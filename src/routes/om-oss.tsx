@@ -123,6 +123,41 @@ function OmOssPage() {
           </ul>
         </section>
 
+        <section className="mt-14 grid md:grid-cols-2 gap-8 md:gap-10">
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight">Varför vi byggde Byggliggaren</h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+              Många mindre byggföretag behöver en personalliggare för att följa lagen, men inte ett
+              stort verksamhetssystem med kortläsare, långa avtal och utbildningsprojekt. Vi såg ett
+              behov av ett enklare alternativ: en tjänst som går att starta när ett bygge börjar och
+              pausa när det är klart. Därför utgår Byggliggaren från projektet, QR-skylten och den
+              dagliga incheckningen i mobilen.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-2xl font-semibold tracking-tight">Enkelhet med tydliga krav</h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+              Enkelhet betyder inte att viktig information tas bort. Personer och företag ska kunna
+              registreras korrekt, den som ansvarar för arbetsplatsen ska se aktuell närvaro och
+              historiken ska kunna lämnas till Skatteverket. Vårt mål är att varje moment ska vara
+              begripligt även för den som sällan arbetar i administrativa system.
+            </p>
+          </div>
+        </section>
+
+        <section className="mt-14">
+          <h2 className="text-2xl font-semibold tracking-tight">Byggd för arbetsplatsens vardag</h2>
+          <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+            En byggarbetsplats förändras snabbt. Nya underentreprenörer kommer in, arbetslag byts och
+            flera språk används under samma dag. Därför fungerar incheckningen på fler än 20 språk,
+            antalet personer är obegränsat och projektet kan hanteras i både app och webbläsare.
+            Fortnox- och Bokio-kopplingar kan föra arbetade timmar vidare, medan telefonbok och
+            dokumenttillägg hjälper projektet att samla mer av det som behövs på plats. Vi fortsätter
+            att utveckla tjänsten utifrån samma princip: mindre administration och tydligare kontroll
+            för de företag som faktiskt utför arbetet.
+          </p>
+        </section>
+
         <section className="mt-14 rounded-2xl border border-border bg-surface p-6 md:p-8">
           <h2 className="text-xl md:text-2xl font-semibold tracking-tight">Vilka vi är</h2>
           <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
