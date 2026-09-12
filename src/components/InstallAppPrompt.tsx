@@ -74,6 +74,14 @@ export function InstallAppPrompt() {
     };
     window.addEventListener("beforeinstallprompt", handler);
 
+    // När installationsdialogen (knappen) öppnas ska denna banner inte ligga i vägen
+    const hideForModal = () => {
+      localStorage.setItem(DISMISS_KEY, String(Date.now()));
+      setVisible(false);
+      setShowTip(null);
+    };
+    window.addEventListener("byggliggaren:install-modal-open", hideForModal);
+
     // Show on mobile even when beforeinstallprompt never fires (iOS always, Android fallback)
     if (inPreview || isIOS() || isAndroid()) {
       const t = window.setTimeout(() => {
@@ -82,11 +90,15 @@ export function InstallAppPrompt() {
       }, 1200);
       return () => {
         window.removeEventListener("beforeinstallprompt", handler);
+        window.removeEventListener("byggliggaren:install-modal-open", hideForModal);
         window.clearTimeout(t);
       };
     }
 
-    return () => window.removeEventListener("beforeinstallprompt", handler);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", handler);
+      window.removeEventListener("byggliggaren:install-modal-open", hideForModal);
+    };
   }, []);
 
   function dismiss() {

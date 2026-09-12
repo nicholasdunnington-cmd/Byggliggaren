@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Smartphone, Share, MoreVertical, X, Apple, Chrome } from "lucide-react";
 
 type BIPEvent = Event & {
@@ -69,6 +70,19 @@ export function InstallAppButton({
     };
   }, []);
 
+  // Lås bakgrundsscroll + stäng med Escape medan dialogen är öppen
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   if (installed) return null;
 
   async function onClick() {
@@ -84,6 +98,12 @@ export function InstallAppButton({
       return;
     }
     setOpen(true);
+    // Dölj den automatiska installationsbannern så inte två popupar ligger över varandra
+    try {
+      window.dispatchEvent(new CustomEvent("byggliggaren:install-modal-open"));
+    } catch {
+      /* ignore */
+    }
   }
 
   const base =
@@ -111,10 +131,13 @@ export function InstallAppButton({
         {label}
       </button>
 
-      {open && isIOS() && (
+      {open &&
+        createPortal(
+        <>
+      {isIOS() && (
         <>
           {/* Animated arrow pointing to Safari's share button (bottom center on iPhone) */}
-          <div className="fixed inset-x-0 bottom-16 z-[70] flex justify-center pointer-events-none">
+          <div className="fixed inset-x-0 bottom-16 z-[2147483646] flex justify-center pointer-events-none">
             <div className="flex flex-col items-center animate-bounce">
               <span className="rounded-full bg-primary text-primary-foreground text-xs font-semibold px-3 py-1 shadow-lg mb-1 whitespace-nowrap">
                 Tryck här ↓
@@ -127,13 +150,16 @@ export function InstallAppButton({
         </>
       )}
 
-      {open && (
+      {(
         <div
-          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/50 p-3"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Spara Byggliggaren på hemskärmen"
+          className="fixed inset-0 z-[2147483646] flex items-end sm:items-center justify-center bg-black/50 p-3"
           onClick={() => setOpen(false)}
         >
           <div
-            className="w-full max-w-md rounded-2xl bg-card border border-border shadow-xl overflow-hidden"
+            className="w-full max-w-md max-h-[85dvh] overflow-y-auto rounded-2xl bg-card border border-border shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 pt-4 pb-2">
@@ -147,11 +173,12 @@ export function InstallAppButton({
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Stäng"
-                className="rounded-md p-1 text-muted-foreground hover:text-foreground"
+                className="-m-1 rounded-md p-2.5 text-muted-foreground hover:text-foreground"
               >
-                <X className="h-4 w-4" />
+                <X className="h-5 w-5" />
               </button>
             </div>
 
@@ -189,9 +216,20 @@ export function InstallAppButton({
               <p className="text-xs text-muted-foreground">
                 Ingen App Store krävs – Byggliggaren körs som en app direkt i telefonen.
               </p>
+
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm font-medium text-foreground hover:bg-accent"
+              >
+                Stäng
+              </button>
             </div>
           </div>
         </div>
+      )}
+        </>,
+        document.body
       )}
     </>
   );
