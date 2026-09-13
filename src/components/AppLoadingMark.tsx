@@ -3,14 +3,14 @@ export function AppLoadingMark({ label = "Laddar…" }: { label?: string }) {
     <div
       role="status"
       aria-label={label}
-      className="flex flex-col items-center justify-center gap-4"
+      className="flex flex-col items-center justify-center gap-3 rounded-lg border border-border bg-card px-5 py-4 shadow-sm"
     >
       <img
         src="/apple-touch-icon.png"
         alt=""
         width={72}
         height={72}
-        className="h-[72px] w-[72px] rounded-[16px] object-contain shadow-sm"
+        className="h-[72px] w-[72px] rounded-[16px] object-contain"
       />
       {/* Diskret snurrande ring: en färgad kvart-båge (primary) mot en
           neutral bana. Färgerna hämtas från sitens design­token­er så att
