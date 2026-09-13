@@ -99,7 +99,7 @@ export const adminUpdateCompanyLead = createServerFn({ method: "POST" })
   .inputValidator((input: { id: string; status?: string; markEmailed?: boolean }) => input)
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
-    const patch: Record<string, unknown> = {};
+    const patch: { status?: string; last_emailed_at?: string } = {};
     if (data.status) patch.status = data.status.slice(0, 40);
     if (data.markEmailed) patch.last_emailed_at = new Date().toISOString();
     if (Object.keys(patch).length === 0) return { ok: true };
