@@ -64,10 +64,15 @@ function LoginPage() {
   }, [lang]);
   const t = LOGIN_DICTS[lang];
 
-  const { next } = Route.useSearch();
+  // Läs "next" direkt ur URL:en i en effekt i stället för Route.useSearch().
+  // Vid automatisk omdirigering (OAuth/PWA) kan routern redan ha lämnat /login
+  // när komponenten renderas om – useSearch kraschar då internt (routeId).
   useEffect(() => {
-    if (next === "fortnox") setPostLoginIntent("fortnox");
-  }, [next]);
+    if (typeof window === "undefined") return;
+    if (new URLSearchParams(window.location.search).get("next") === "fortnox") {
+      setPostLoginIntent("fortnox");
+    }
+  }, []);
 
   const syncSessionAndOpenProjects = useCallback(async () => {
     const { data } = await supabase.auth.getSession();
