@@ -12,6 +12,7 @@ import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { QrScanButton } from "@/components/QrScanButton";
+import { AppLoadingMark } from "@/components/AppLoadingMark";
 import { LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { LOGIN_DICTS } from "@/lib/login-i18n";
 import { setPostLoginIntent, resolvePostLoginTarget, readPostLoginIntent } from "@/lib/post-login-redirect";
@@ -208,7 +209,7 @@ function LoginPage() {
   if (redirecting) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" aria-label="Loggar in…" />
+        <AppLoadingMark label="Loggar in…" />
       </div>
     );
   }

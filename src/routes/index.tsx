@@ -12,6 +12,7 @@ import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { AppLoadingMark } from "@/components/AppLoadingMark";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json";
 import heroPersonalliggareUtanKrangelAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
@@ -186,7 +187,7 @@ function Landing() {
   if (redirecting) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" aria-label="Loggar in…" />
+        <AppLoadingMark label="Loggar in…" />
       </div>
     );
   }
