@@ -434,6 +434,63 @@ export type Database = {
           },
         ]
       }
+      company_leads: {
+        Row: {
+          city: string | null
+          company_name: string
+          created_at: string
+          created_by: string | null
+          email: string | null
+          id: string
+          industry: string | null
+          last_emailed_at: string | null
+          notes: string | null
+          phone: string | null
+          region: string | null
+          size_hint: string | null
+          source_url: string | null
+          status: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          city?: string | null
+          company_name: string
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          industry?: string | null
+          last_emailed_at?: string | null
+          notes?: string | null
+          phone?: string | null
+          region?: string | null
+          size_hint?: string | null
+          source_url?: string | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          city?: string | null
+          company_name?: string
+          created_at?: string
+          created_by?: string | null
+          email?: string | null
+          id?: string
+          industry?: string | null
+          last_emailed_at?: string | null
+          notes?: string | null
+          phone?: string | null
+          region?: string | null
+          size_hint?: string | null
+          source_url?: string | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       document_share_items: {
         Row: {
           created_at: string

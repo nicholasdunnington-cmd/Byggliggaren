@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { adminListRecommendations } from "@/lib/recommendations.functions";
 import { adminRenderEmailTemplate } from "@/lib/email-templates.functions";
+import { LeadFinder } from "@/components/admin/LeadFinder";
 
 export const Route = createFileRoute("/admin/emails")({
   head: () => ({
@@ -84,6 +85,8 @@ function EmailActivityPage() {
       </div>
 
       <OutreachSender />
+
+      <LeadFinder />
 
       <RecommendationsCard />
 
