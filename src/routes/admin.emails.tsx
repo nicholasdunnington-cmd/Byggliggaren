@@ -85,6 +85,8 @@ function EmailActivityPage() {
 
       <OutreachSender />
 
+      <LeadFinder />
+
       <RecommendationsCard />
 
 
