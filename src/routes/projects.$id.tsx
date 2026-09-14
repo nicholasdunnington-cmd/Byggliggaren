@@ -39,6 +39,15 @@ export const Route = createFileRoute("/projects/$id")({
   component: ProjectLayout,
 });
 
+const CANCEL_REASON_OPTIONS: { value: string; label: string }[] = [
+  { value: "project_completed", label: "Projektet är färdigställt" },
+  { value: "not_needed", label: "Behöver inte personalliggare just nu" },
+  { value: "service_issues", label: "Problem med tjänsten" },
+  { value: "too_expensive", label: "För dyrt" },
+  { value: "switched_provider", label: "Byter till en annan leverantör" },
+  { value: "other", label: "Annan orsak" },
+];
+
 function ProjectLayout() {
   const { id } = useParams({ from: "/projects/$id" });
   const search = useSearch({ from: "/projects/$id" });
