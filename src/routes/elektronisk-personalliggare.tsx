@@ -6,6 +6,9 @@ import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { GoogleReviewCard } from "@/components/GoogleReviewCard";
 import { aggregateRatingJsonLd, reviewsJsonLd } from "@/data/google-reviews";
+import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
+
+const SITE_ORIGIN = "https://byggliggaren.com";
 
 const URL = "https://byggliggaren.com/elektronisk-personalliggare";
 const TITLE = "Elektronisk personalliggare för bygg | Byggliggaren";
@@ -57,6 +60,7 @@ export const Route = createFileRoute("/elektronisk-personalliggare")({
           "@context": "https://schema.org",
           "@type": "Product",
           name: "Byggliggaren – elektronisk personalliggare",
+          image: [`${SITE_ORIGIN}${heroQrCheckin}`],
           description:
             "Elektronisk personalliggare för byggarbetsplatser med QR-incheckning i mobilen, export till Skatteverkets XML och app och webb i priset.",
           brand: { "@type": "Brand", name: "Byggliggaren" },
