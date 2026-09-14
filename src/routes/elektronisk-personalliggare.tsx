@@ -51,6 +51,26 @@ export const Route = createFileRoute("/elektronisk-personalliggare")({
           ],
         }),
       },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: "Byggliggaren – elektronisk personalliggare",
+          description:
+            "Elektronisk personalliggare för byggarbetsplatser med QR-incheckning i mobilen, export till Skatteverkets XML och app och webb i priset.",
+          brand: { "@type": "Brand", name: "Byggliggaren" },
+          aggregateRating: aggregateRatingJsonLd(),
+          review: reviewsJsonLd(),
+          offers: {
+            "@type": "Offer",
+            price: "299",
+            priceCurrency: "SEK",
+            availability: "https://schema.org/InStock",
+            url: URL,
+          },
+        }),
+      },
     ],
   }),
   component: ElektroniskPersonalliggarePage,
