@@ -338,7 +338,7 @@ function AllProjectsSection() {
                 <th className="text-left px-3 py-2 whitespace-nowrap">Skapat</th>
                 <th className="text-left px-3 py-2 whitespace-nowrap">Startdatum</th>
                 <th className="text-left px-3 py-2">Status</th>
-                <th className="text-left px-3 py-2 whitespace-nowrap">Avbrutit</th>
+                <th className="text-left px-3 py-2 whitespace-nowrap">Avbrutit / anledning</th>
 
                 <th className="text-left px-3 py-2 whitespace-nowrap">Nästa betalning</th>
                 <th className="text-left px-3 py-2 whitespace-nowrap">Slutdatum</th>
@@ -840,7 +840,7 @@ function UserGroup({
               <tr>
                 <th className="text-left px-4 py-2 cursor-pointer select-none" onClick={() => toggleSort("name")}>Projekt<SortIcon k="name" /></th>
                 <th className="text-left px-4 py-2">Status</th>
-                <th className="text-left px-3 py-2 whitespace-nowrap">Avbrutit</th>
+                <th className="text-left px-3 py-2 whitespace-nowrap">Avbrutit / anledning</th>
 
                 <th className="text-left px-3 py-2">Slutdatum</th>
                 <th className="text-left px-3 py-2">Prenumeration</th>
