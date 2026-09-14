@@ -7,6 +7,8 @@ import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
+import { GoogleReviewCard } from "@/components/GoogleReviewCard";
+import { aggregateRatingJsonLd, reviewsJsonLd } from "@/data/google-reviews";
 
 const SITE_ORIGIN = "https://byggliggaren.com";
 
@@ -63,24 +65,9 @@ export const Route = createFileRoute("/pris")({
           description:
             "Elektronisk personalliggare för byggarbetsplatser. QR-incheckning i mobilen, automatisk utcheckning, app och webb, export till CSV, PDF och Skatteverkets XML-format samt integrationer mot löne- och fakturasystem.",
           brand: { "@type": "Brand", name: "Byggliggaren" },
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: "5",
-            bestRating: "5",
-            reviewCount: "1",
-          },
-          review: {
-            "@type": "Review",
-            reviewRating: {
-              "@type": "Rating",
-              ratingValue: "5",
-              bestRating: "5",
-            },
-            author: { "@type": "Person", name: "Marcus Ahlin" },
-            publisher: { "@type": "Organization", name: "Google" },
-            reviewBody:
-              "Smidigt! Tar bort admin, också bra med flera språk",
-          },
+          aggregateRating: aggregateRatingJsonLd(),
+          review: reviewsJsonLd(),
+
 
           offers: {
             "@type": "Offer",
@@ -271,25 +258,7 @@ function PrisPage() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border bg-card p-5">
-                <div className="flex items-center gap-2">
-                  <span className="text-accent text-lg leading-none" aria-hidden="true">★★★★★</span>
-                  <span className="text-sm font-semibold">5,0 av 5</span>
-                  <span className="text-sm text-muted-foreground">· 1 recension på Google</span>
-                </div>
-                <blockquote className="mt-3 text-base">
-                  &rdquo;Smidigt! Tar bort admin, också bra med flera språk&rdquo;
-                </blockquote>
-                <div className="mt-2 text-sm text-muted-foreground">Marcus Ahlin, Google-recension</div>
-                <a
-                  href="https://www.google.se/search?ibp=gwp;0,7&q=Byggliggaren.com&ludocid=8022238724288866023&lsig=AB86z5W-7vC8gdJryPEYSfPf13_i#lkt=LocalPoiReviews"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-block text-sm font-medium text-primary underline"
-                >
-                  Läs och skriv recensioner på Google
-                </a>
-              </div>
+              <GoogleReviewCard />
             </div>
           </div>
 

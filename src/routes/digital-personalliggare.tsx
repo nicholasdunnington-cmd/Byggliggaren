@@ -4,6 +4,8 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { GoogleReviewCard } from "@/components/GoogleReviewCard";
+import { aggregateRatingJsonLd, reviewsJsonLd } from "@/data/google-reviews";
 
 export const Route = createFileRoute("/digital-personalliggare")({
   head: () => ({
@@ -83,6 +85,26 @@ export const Route = createFileRoute("/digital-personalliggare")({
               },
             },
           ],
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: "Byggliggaren – digital personalliggare",
+          description:
+            "Digital personalliggare för byggarbetsplatser med QR-incheckning i mobilen, export till Skatteverkets XML och app och webb i priset.",
+          brand: { "@type": "Brand", name: "Byggliggaren" },
+          aggregateRating: aggregateRatingJsonLd(),
+          review: reviewsJsonLd(),
+          offers: {
+            "@type": "Offer",
+            price: "299",
+            priceCurrency: "SEK",
+            availability: "https://schema.org/InStock",
+            url: "https://byggliggaren.com/digital-personalliggare",
+          },
         }),
       },
     ],
@@ -185,6 +207,8 @@ function DigitalPersonalliggarePage() {
             månadsavgifter för funktioner du inte använder. Du betalar per aktivt byggprojekt
             och får full Skatteverket-kompatibilitet — inget mer.
           </p>
+
+          <GoogleReviewCard className="mt-12" />
 
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
             <h2 className="text-xl font-semibold">Kom igång med digital personalliggare idag</h2>

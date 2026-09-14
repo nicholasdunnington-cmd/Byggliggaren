@@ -4,6 +4,8 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { GoogleReviewCard } from "@/components/GoogleReviewCard";
+import { aggregateRatingJsonLd, reviewsJsonLd } from "@/data/google-reviews";
 
 const URL = "https://byggliggaren.com/elektronisk-personalliggare";
 const TITLE = "Elektronisk personalliggare för bygg | Byggliggaren";
@@ -47,6 +49,26 @@ export const Route = createFileRoute("/elektronisk-personalliggare")({
             { "@type": "ListItem", position: 1, name: "Byggliggaren", item: "https://byggliggaren.com/" },
             { "@type": "ListItem", position: 2, name: "Elektronisk personalliggare", item: URL },
           ],
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: "Byggliggaren – elektronisk personalliggare",
+          description:
+            "Elektronisk personalliggare för byggarbetsplatser med QR-incheckning i mobilen, export till Skatteverkets XML och app och webb i priset.",
+          brand: { "@type": "Brand", name: "Byggliggaren" },
+          aggregateRating: aggregateRatingJsonLd(),
+          review: reviewsJsonLd(),
+          offers: {
+            "@type": "Offer",
+            price: "299",
+            priceCurrency: "SEK",
+            availability: "https://schema.org/InStock",
+            url: URL,
+          },
         }),
       },
     ],
@@ -178,6 +200,8 @@ function ElektroniskPersonalliggarePage() {
             </Link>
             .
           </p>
+
+          <GoogleReviewCard className="mt-12" />
 
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
             <h2 className="text-xl font-semibold">Kom igång med elektronisk personalliggare</h2>
