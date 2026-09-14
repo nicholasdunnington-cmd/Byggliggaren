@@ -19,6 +19,20 @@ export const Route = createFileRoute("/admin/")({
   component: AdminProjects,
 });
 
+const CANCEL_REASON_LABELS: Record<string, string> = {
+  project_completed: "Projektet färdigställt",
+  not_needed: "Behöver inte just nu",
+  service_issues: "Problem med tjänsten",
+  too_expensive: "För dyrt",
+  switched_provider: "Bytt leverantör",
+  other: "Annan orsak",
+};
+
+function cancelReasonLabel(r?: string | null) {
+  if (!r) return "Ingen orsak angiven";
+  return CANCEL_REASON_LABELS[r] ?? r;
+}
+
 function fmtDate(s: string | null) {
   if (!s) return "–";
   return new Date(s).toLocaleDateString("sv-SE");
