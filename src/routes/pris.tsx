@@ -7,6 +7,8 @@ import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
+import { GoogleReviewCard } from "@/components/GoogleReviewCard";
+import { aggregateRatingJsonLd, reviewsJsonLd } from "@/data/google-reviews";
 
 const SITE_ORIGIN = "https://byggliggaren.com";
 
