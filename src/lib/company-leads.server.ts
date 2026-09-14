@@ -129,6 +129,8 @@ export async function findCandidateCompanies(
     return [];
   }
 
+  const BIG_FIRM_RE = /(skanska|ncc|peab|veidekke|jm\b|serneke|nccs|rikstäckande|koncern|börsnoterad|50\+|500\+|1000\+)/i;
+
   return (parsed.companies ?? [])
     .filter((c) => c?.company_name && c?.website)
     .slice(0, filters.limit)
@@ -138,7 +140,8 @@ export async function findCandidateCompanies(
       city: c.city ? String(c.city).slice(0, 80) : null,
       size_hint: c.size_hint ? String(c.size_hint).slice(0, 80) : null,
     }))
-    .filter((c) => !!c.website);
+    .filter((c) => !!c.website)
+    .filter((c) => !BIG_FIRM_RE.test(`${c.company_name} ${c.size_hint ?? ""}`));
 }
 
 function normalizeUrl(raw: string): string {
