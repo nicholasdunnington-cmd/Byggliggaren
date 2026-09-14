@@ -14,6 +14,11 @@ export const GOOGLE_REVIEWS: GoogleReview[] = [
     rating: 5,
     body: "Smidigt! Tar bort admin, också bra med flera språk",
   },
+  {
+    author: "Korosh S",
+    rating: 5,
+    body: "Fungerar som det skall - inga krusiduller",
+  },
 ];
 
 export const REVIEW_COUNT = GOOGLE_REVIEWS.length;
