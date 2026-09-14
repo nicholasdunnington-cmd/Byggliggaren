@@ -63,24 +63,9 @@ export const Route = createFileRoute("/pris")({
           description:
             "Elektronisk personalliggare för byggarbetsplatser. QR-incheckning i mobilen, automatisk utcheckning, app och webb, export till CSV, PDF och Skatteverkets XML-format samt integrationer mot löne- och fakturasystem.",
           brand: { "@type": "Brand", name: "Byggliggaren" },
-          aggregateRating: {
-            "@type": "AggregateRating",
-            ratingValue: "5",
-            bestRating: "5",
-            reviewCount: "1",
-          },
-          review: {
-            "@type": "Review",
-            reviewRating: {
-              "@type": "Rating",
-              ratingValue: "5",
-              bestRating: "5",
-            },
-            author: { "@type": "Person", name: "Marcus Ahlin" },
-            publisher: { "@type": "Organization", name: "Google" },
-            reviewBody:
-              "Smidigt! Tar bort admin, också bra med flera språk",
-          },
+          aggregateRating: aggregateRatingJsonLd(),
+          review: reviewsJsonLd(),
+
 
           offers: {
             "@type": "Offer",
