@@ -44,6 +44,7 @@ const CANCEL_REASON_OPTIONS: { value: string; label: string }[] = [
   { value: "not_needed", label: "Behöver inte personalliggare just nu" },
   { value: "service_issues", label: "Problem med tjänsten" },
   { value: "too_expensive", label: "För dyrt" },
+  { value: "missing_feature", label: "Saknar en viktig funktion" },
   { value: "switched_provider", label: "Byter till en annan leverantör" },
   { value: "other", label: "Annan orsak" },
 ];

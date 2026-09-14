@@ -24,6 +24,7 @@ const CANCEL_REASON_LABELS: Record<string, string> = {
   not_needed: "Behöver inte just nu",
   service_issues: "Problem med tjänsten",
   too_expensive: "För dyrt",
+  missing_feature: "Saknar viktig funktion",
   switched_provider: "Bytt leverantör",
   other: "Annan orsak",
 };
