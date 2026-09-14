@@ -258,25 +258,7 @@ function PrisPage() {
                 </p>
               </div>
 
-              <div className="rounded-2xl border bg-card p-5">
-                <div className="flex items-center gap-2">
-                  <span className="text-accent text-lg leading-none" aria-hidden="true">★★★★★</span>
-                  <span className="text-sm font-semibold">5,0 av 5</span>
-                  <span className="text-sm text-muted-foreground">· 1 recension på Google</span>
-                </div>
-                <blockquote className="mt-3 text-base">
-                  &rdquo;Smidigt! Tar bort admin, också bra med flera språk&rdquo;
-                </blockquote>
-                <div className="mt-2 text-sm text-muted-foreground">Marcus Ahlin, Google-recension</div>
-                <a
-                  href="https://www.google.se/search?ibp=gwp;0,7&q=Byggliggaren.com&ludocid=8022238724288866023&lsig=AB86z5W-7vC8gdJryPEYSfPf13_i#lkt=LocalPoiReviews"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-3 inline-block text-sm font-medium text-primary underline"
-                >
-                  Läs och skriv recensioner på Google
-                </a>
-              </div>
+              <GoogleReviewCard />
             </div>
           </div>
 
