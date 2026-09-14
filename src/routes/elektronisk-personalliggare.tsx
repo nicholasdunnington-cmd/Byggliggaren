@@ -4,6 +4,8 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { GoogleReviewCard } from "@/components/GoogleReviewCard";
+import { aggregateRatingJsonLd, reviewsJsonLd } from "@/data/google-reviews";
 
 const URL = "https://byggliggaren.com/elektronisk-personalliggare";
 const TITLE = "Elektronisk personalliggare för bygg | Byggliggaren";
