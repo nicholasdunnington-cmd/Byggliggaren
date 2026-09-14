@@ -306,6 +306,16 @@ function AllProjectsSection() {
                       ) : (
                         <span className="text-muted-foreground">Nej</span>
                       )}
+                      {p.cancel_at_period_end && (
+                        <div className="text-muted-foreground font-normal mt-0.5 max-w-[220px] whitespace-normal">
+                          {cancelReasonLabel(p.cancel_reason)}
+                          {p.cancel_reason_note ? ` – "${p.cancel_reason_note}"` : ""}
+                        </div>
+                      )}
+
+                      ) : (
+                        <span className="text-muted-foreground">Nej</span>
+                      )}
                     </td>
                     <td className="px-3 py-2 text-xs whitespace-nowrap">
                       {!p.active ? (
