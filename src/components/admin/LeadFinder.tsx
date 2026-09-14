@@ -90,26 +90,27 @@ export function LeadFinder() {
           <Building2 className="h-4 w-4" /> Hitta företag
         </CardTitle>
         <CardDescription>
-          Söker upp företag i Sverige och plockar publika e-postadresser från deras egna
-          webbplatser. Endast adresser som faktiskt står på sajten sparas – inget gissas. Skicka
-          utskick direkt från listan.
+          Söker upp företag i valfritt yrkesområde – lämna orten tom för att söka i hela
+          Sverige. Stora rikstäckande firmor filtreras bort automatiskt. Plockar publika
+          e-postadresser från företagens egna webbplatser; inget gissas.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <select
-            value={industry}
-            onChange={(e) => setIndustry(e.target.value)}
-            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-          >
-            {INDUSTRIES.map((i) => (
-              <option key={i} value={i}>
-                {i}
-              </option>
-            ))}
-          </select>
           <Input
-            placeholder="Ort eller län (t.ex. Stockholm)"
+            list="lead-industries"
+            placeholder="Yrkesområde (fritext, t.ex. plattsättare)"
+            value={industry}
+            maxLength={120}
+            onChange={(e) => setIndustry(e.target.value)}
+          />
+          <datalist id="lead-industries">
+            {INDUSTRIES.map((i) => (
+              <option key={i} value={i} />
+            ))}
+          </datalist>
+          <Input
+            placeholder="Ort/län – tomt = hela Sverige"
             value={location}
             maxLength={80}
             onChange={(e) => setLocation(e.target.value)}
