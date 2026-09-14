@@ -372,21 +372,8 @@ function AllProjectsSection() {
                         </span>
                       )}
                     </td>
-                    <td className="px-3 py-2 text-xs whitespace-nowrap">
-                      {p.cancel_at_period_end ? (
-                        <span className="inline-flex items-center gap-1 text-destructive font-medium">
-                          <AlertCircle className="h-3 w-3" />
-                          Ja{p.current_period_end ? ` – t.o.m. ${fmtDate(p.current_period_end)}` : ""}
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground">Nej</span>
-                      )}
-                      {p.cancel_at_period_end && (
-                        <div className="text-muted-foreground font-normal mt-0.5 max-w-[220px] whitespace-normal">
-                          {cancelReasonLabel(p.cancel_reason)}
-                          {p.cancel_reason_note ? ` – "${p.cancel_reason_note}"` : ""}
-                        </div>
-                      )}
+                    <td className="px-3 py-2 text-xs align-top">
+                      <CancelCell {...p} />
                     </td>
                     <td className="px-3 py-2 text-xs whitespace-nowrap">
                       {!p.active ? (
