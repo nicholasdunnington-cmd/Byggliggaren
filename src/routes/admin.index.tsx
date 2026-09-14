@@ -51,6 +51,66 @@ function fmtRelative(s: string | null) {
   return `${d} d sedan`;
 }
 
+/**
+ * Cancellation cell for the admin project lists. Shows the schedule state
+ * (scheduled to end at period end vs already ended vs running), the customer's
+ * recorded reason + date, and whether the customer cancelled "i förtid"
+ * (before the project's planned end_date).
+ *
+ * The reason is shown whenever it exists and the cancellation has not been
+ * reversed by a reactivation — i.e. when the project is inactive OR a
+ * cancellation is still scheduled. This means the reason remains visible after
+ * Stripe deletes the subscription (which resets cancel_at_period_end to false).
+ */
+function CancelCell(p: {
+  active?: boolean;
+  cancel_at_period_end?: boolean | null;
+  current_period_end?: string | null;
+  cancel_reason?: string | null;
+  cancel_reason_note?: string | null;
+  cancel_reason_at?: string | null;
+  end_date?: string | null;
+}) {
+  const scheduled = !!p.cancel_at_period_end;
+  const showCancel = !!p.cancel_reason && (!p.active || scheduled);
+  const early =
+    !!p.cancel_reason_at &&
+    !!p.end_date &&
+    new Date(p.cancel_reason_at).getTime() < new Date(p.end_date).getTime();
+  const earlyUnknown = showCancel && !p.end_date;
+
+  return (
+    <div className="space-y-0.5 max-w-[230px]">
+      <div className={scheduled ? "text-destructive font-medium" : "text-muted-foreground"}>
+        {scheduled ? (
+          <span className="inline-flex items-center gap-1">
+            <AlertCircle className="h-3 w-3" />
+            Sägs upp{p.current_period_end ? ` t.o.m. ${fmtDate(p.current_period_end)}` : ""}
+          </span>
+        ) : !p.active ? (
+          showCancel ? "Avslutat av kund" : "Inaktiv"
+        ) : (
+          "Nej"
+        )}
+      </div>
+
+      {showCancel && (
+        <div className="text-muted-foreground font-normal whitespace-normal">
+          <span className="font-medium text-foreground">{cancelReasonLabel(p.cancel_reason)}</span>
+          {p.cancel_reason_at ? ` · ${fmtDate(p.cancel_reason_at)}` : ""}
+          {p.cancel_reason_note ? ` – "${p.cancel_reason_note}"` : ""}
+        </div>
+      )}
+
+      {showCancel && (
+        <div className={early ? "text-destructive font-medium" : "text-muted-foreground"}>
+          I förtid: {early ? "Ja" : earlyUnknown ? "–" : "Nej"}
+        </div>
+      )}
+    </div>
+  );
+}
+
 type Project = {
   id: string;
   name: string;
