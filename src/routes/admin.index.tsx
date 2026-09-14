@@ -49,6 +49,9 @@ type Project = {
   stripe_customer_id?: string | null;
   cancel_at_period_end?: boolean | null;
   current_period_end?: string | null;
+  cancel_reason?: string | null;
+  cancel_reason_note?: string | null;
+  cancel_reason_at?: string | null;
   terms_version?: string | null;
   terms_accepted_at?: string | null;
   owner: { email: string | null; full_name: string | null } | null;
@@ -164,6 +167,9 @@ type AllProject = {
   stripe_subscription_id: string | null;
   cancel_at_period_end?: boolean | null;
   current_period_end?: string | null;
+  cancel_reason?: string | null;
+  cancel_reason_note?: string | null;
+  cancel_reason_at?: string | null;
   owner: { email: string | null; full_name: string | null } | null;
   documents_addon_active?: boolean | null;
   documents_addon_status?: string | null;
