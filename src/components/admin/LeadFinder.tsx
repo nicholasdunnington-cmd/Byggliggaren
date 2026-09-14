@@ -97,17 +97,18 @@ export function LeadFinder() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <select
+          <Input
+            list="lead-industries"
+            placeholder="Yrkesområde (fritext, t.ex. plattsättare)"
             value={industry}
+            maxLength={120}
             onChange={(e) => setIndustry(e.target.value)}
-            className="h-9 rounded-md border border-input bg-transparent px-3 text-sm"
-          >
+          />
+          <datalist id="lead-industries">
             {INDUSTRIES.map((i) => (
-              <option key={i} value={i}>
-                {i}
-              </option>
+              <option key={i} value={i} />
             ))}
-          </select>
+          </datalist>
           <Input
             placeholder="Ort eller län (t.ex. Stockholm)"
             value={location}
