@@ -245,10 +245,22 @@ export const reactivateProjectSubscription = createServerFn({ method: "POST" })
     return { success: true };
   });
 
+const CANCEL_REASONS = [
+  "project_completed",
+  "service_issues",
+  "too_expensive",
+  "switched_provider",
+  "not_needed",
+  "other",
+] as const;
+
 export const cancelProjectSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { projectId: string; environment: StripeEnv }) => {
+  .inputValidator((data: { projectId: string; environment: StripeEnv; reason?: string; reasonNote?: string }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    if (data.reason && !CANCEL_REASONS.includes(data.reason as (typeof CANCEL_REASONS)[number])) {
+      throw new Error("Invalid reason");
+    }
     return data;
   })
   .handler(async ({ data, context }) => {
@@ -266,11 +278,24 @@ export const cancelProjectSubscription = createServerFn({ method: "POST" })
     const sub = (await stripe.subscriptions.update(project.stripe_subscription_id as string, {
       cancel_at_period_end: true,
     })) as unknown as { current_period_end?: number };
+
+    if (data.reason) {
+      await supabase
+        .from("projects")
+        .update({
+          cancel_reason: data.reason,
+          cancel_reason_note: data.reasonNote?.slice(0, 1000) || null,
+          cancel_reason_at: new Date().toISOString(),
+        })
+        .eq("id", data.projectId);
+    }
+
     return {
       success: true,
       cancelAt: sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null,
     };
   });
+
 
 export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

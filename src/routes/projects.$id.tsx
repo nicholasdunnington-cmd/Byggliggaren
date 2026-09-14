@@ -39,6 +39,15 @@ export const Route = createFileRoute("/projects/$id")({
   component: ProjectLayout,
 });
 
+const CANCEL_REASON_OPTIONS: { value: string; label: string }[] = [
+  { value: "project_completed", label: "Projektet är färdigställt" },
+  { value: "not_needed", label: "Behöver inte personalliggare just nu" },
+  { value: "service_issues", label: "Problem med tjänsten" },
+  { value: "too_expensive", label: "För dyrt" },
+  { value: "switched_provider", label: "Byter till en annan leverantör" },
+  { value: "other", label: "Annan orsak" },
+];
+
 function ProjectLayout() {
   const { id } = useParams({ from: "/projects/$id" });
   const search = useSearch({ from: "/projects/$id" });
@@ -61,6 +70,9 @@ function ProjectLayout() {
   const [reactivating, setReactivating] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
+  const [cancelReasonNote, setCancelReasonNote] = useState("");
+
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -149,8 +161,14 @@ function ProjectLayout() {
     setCancelling(true);
     try {
       const res = await cancelProjectSubscription({
-        data: { projectId: id, environment: getStripeEnvironment() },
+        data: {
+          projectId: id,
+          environment: getStripeEnvironment(),
+          reason: cancelReason || undefined,
+          reasonNote: cancelReasonNote.trim() || undefined,
+        },
       });
+
       const date = res.cancelAt ? new Date(res.cancelAt).toLocaleDateString("sv-SE") : null;
       toast.success(
         date
@@ -402,11 +420,46 @@ function ProjectLayout() {
               </span>
             </DialogDescription>
           </DialogHeader>
+
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Varför avslutar du projektet?</p>
+            <div className="space-y-1.5">
+              {CANCEL_REASON_OPTIONS.map((opt) => (
+                <label
+                  key={opt.value}
+                  className={
+                    "flex items-center gap-2.5 rounded-md border px-3 py-2 text-sm cursor-pointer transition-colors " +
+                    (cancelReason === opt.value ? "border-primary bg-primary/5" : "border-border hover:bg-muted")
+                  }
+                >
+                  <input
+                    type="radio"
+                    name="cancel-reason"
+                    value={opt.value}
+                    checked={cancelReason === opt.value}
+                    onChange={() => setCancelReason(opt.value)}
+                    className="accent-primary"
+                  />
+                  <span>{opt.label}</span>
+                </label>
+              ))}
+            </div>
+            <textarea
+              value={cancelReasonNote}
+              onChange={(e) => setCancelReasonNote(e.target.value)}
+              rows={2}
+              maxLength={500}
+              placeholder="Vill du berätta mer? (frivilligt)"
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+            />
+          </div>
+
           <DialogFooter className="gap-2 sm:gap-2">
             <Button variant="outline" onClick={() => setCancelOpen(false)} disabled={cancelling}>
               Avbryt
             </Button>
-            <Button variant="destructive" onClick={onCancel} disabled={cancelling}>
+            <Button variant="destructive" onClick={onCancel} disabled={cancelling || !cancelReason}>
+
               {cancelling ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <PowerOff className="h-4 w-4 mr-1.5" />}
               Inaktivera
             </Button>

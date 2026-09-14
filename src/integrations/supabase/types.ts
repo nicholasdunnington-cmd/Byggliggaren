@@ -1142,6 +1142,9 @@ export type Database = {
           address_lng: number | null
           byggherre: string
           cancel_at_period_end: boolean
+          cancel_reason: string | null
+          cancel_reason_at: string | null
+          cancel_reason_note: string | null
           capture_location: boolean
           city: string
           created_at: string
@@ -1181,6 +1184,9 @@ export type Database = {
           address_lng?: number | null
           byggherre?: string
           cancel_at_period_end?: boolean
+          cancel_reason?: string | null
+          cancel_reason_at?: string | null
+          cancel_reason_note?: string | null
           capture_location?: boolean
           city?: string
           created_at?: string
@@ -1220,6 +1226,9 @@ export type Database = {
           address_lng?: number | null
           byggherre?: string
           cancel_at_period_end?: boolean
+          cancel_reason?: string | null
+          cancel_reason_at?: string | null
+          cancel_reason_note?: string | null
           capture_location?: boolean
           city?: string
           created_at?: string

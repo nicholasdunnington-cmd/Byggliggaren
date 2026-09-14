@@ -19,6 +19,20 @@ export const Route = createFileRoute("/admin/")({
   component: AdminProjects,
 });
 
+const CANCEL_REASON_LABELS: Record<string, string> = {
+  project_completed: "Projektet färdigställt",
+  not_needed: "Behöver inte just nu",
+  service_issues: "Problem med tjänsten",
+  too_expensive: "För dyrt",
+  switched_provider: "Bytt leverantör",
+  other: "Annan orsak",
+};
+
+function cancelReasonLabel(r?: string | null) {
+  if (!r) return "Ingen orsak angiven";
+  return CANCEL_REASON_LABELS[r] ?? r;
+}
+
 function fmtDate(s: string | null) {
   if (!s) return "–";
   return new Date(s).toLocaleDateString("sv-SE");
@@ -49,6 +63,9 @@ type Project = {
   stripe_customer_id?: string | null;
   cancel_at_period_end?: boolean | null;
   current_period_end?: string | null;
+  cancel_reason?: string | null;
+  cancel_reason_note?: string | null;
+  cancel_reason_at?: string | null;
   terms_version?: string | null;
   terms_accepted_at?: string | null;
   owner: { email: string | null; full_name: string | null } | null;
@@ -164,6 +181,9 @@ type AllProject = {
   stripe_subscription_id: string | null;
   cancel_at_period_end?: boolean | null;
   current_period_end?: string | null;
+  cancel_reason?: string | null;
+  cancel_reason_note?: string | null;
+  cancel_reason_at?: string | null;
   owner: { email: string | null; full_name: string | null } | null;
   documents_addon_active?: boolean | null;
   documents_addon_status?: string | null;
@@ -299,6 +319,12 @@ function AllProjectsSection() {
                         </span>
                       ) : (
                         <span className="text-muted-foreground">Nej</span>
+                      )}
+                      {p.cancel_at_period_end && (
+                        <div className="text-muted-foreground font-normal mt-0.5 max-w-[220px] whitespace-normal">
+                          {cancelReasonLabel(p.cancel_reason)}
+                          {p.cancel_reason_note ? ` – "${p.cancel_reason_note}"` : ""}
+                        </div>
                       )}
                     </td>
                     <td className="px-3 py-2 text-xs whitespace-nowrap">
@@ -804,6 +830,12 @@ function UserGroup({
                         </span>
                       ) : (
                         <span className="text-muted-foreground">Nej</span>
+                      )}
+                      {p.cancel_at_period_end && (
+                        <div className="text-muted-foreground font-normal mt-0.5 max-w-[220px] whitespace-normal">
+                          {cancelReasonLabel(p.cancel_reason)}
+                          {p.cancel_reason_note ? ` – "${p.cancel_reason_note}"` : ""}
+                        </div>
                       )}
                     </td>
                     <td className="px-3 py-2 text-xs whitespace-nowrap">
