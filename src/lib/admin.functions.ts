@@ -23,7 +23,7 @@ export const adminListProjects = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,address,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,stripe_customer_id,cancel_at_period_end,current_period_end,terms_version,terms_accepted_at")
+      .select("id,name,address,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,stripe_customer_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,terms_version,terms_accepted_at")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
@@ -88,7 +88,7 @@ export const adminListAllProjects = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,address,city,industry,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end,documents_addon_active,documents_addon_status")
+      .select("id,name,address,city,industry,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,documents_addon_active,documents_addon_status")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
