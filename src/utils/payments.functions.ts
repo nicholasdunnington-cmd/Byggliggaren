@@ -249,6 +249,7 @@ const CANCEL_REASONS = [
   "project_completed",
   "service_issues",
   "too_expensive",
+  "missing_feature",
   "switched_provider",
   "not_needed",
   "other",
