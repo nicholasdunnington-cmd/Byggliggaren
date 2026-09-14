@@ -3,7 +3,7 @@ export function AppLoadingMark({ label = "Laddar…" }: { label?: string }) {
     <div
       role="status"
       aria-label={label}
-      className="flex flex-col items-center justify-center gap-3 rounded-lg border border-border bg-card px-5 py-4 shadow-sm"
+      className="flex flex-col items-center justify-center gap-3 bg-transparent"
     >
       <img
         src="/apple-touch-icon.png"
