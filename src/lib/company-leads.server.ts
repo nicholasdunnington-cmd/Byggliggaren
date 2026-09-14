@@ -48,8 +48,10 @@ export async function findCandidateCompanies(
 
   const prompt = [
     `Lista upp till ${filters.limit} verkliga svenska företag inom "${filters.industry}".`,
-    filters.location ? `Geografiskt område: ${filters.location}.` : "Hela Sverige.",
+    filters.location ? `Geografiskt område: ${filters.location}.` : "Geografiskt område: hela Sverige, gärna spridning mellan orter.",
     filters.size ? `Företagsstorlek: ${filters.size}.` : "",
+    "VIKTIGT: Uteslut stora rikstäckande koncerner och kända kedjor (t.ex. Skanska, NCC, Peab, Veidekke).",
+    "Ta bara med lokala eller regionala små och medelstora företag med egen webbplats.",
     "Ange företagets officiella webbplats (domän) så exakt du kan.",
     "Gissa inte e-postadresser – bara namn, webbplats, ort och en kort storleksuppgift.",
     "Svara som json.",
