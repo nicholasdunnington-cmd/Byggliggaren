@@ -90,9 +90,9 @@ export function LeadFinder() {
           <Building2 className="h-4 w-4" /> Hitta företag
         </CardTitle>
         <CardDescription>
-          Söker upp företag i Sverige och plockar publika e-postadresser från deras egna
-          webbplatser. Endast adresser som faktiskt står på sajten sparas – inget gissas. Skicka
-          utskick direkt från listan.
+          Söker upp företag i valfritt yrkesområde – lämna orten tom för att söka i hela
+          Sverige. Stora rikstäckande firmor filtreras bort automatiskt. Plockar publika
+          e-postadresser från företagens egna webbplatser; inget gissas.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -110,7 +110,7 @@ export function LeadFinder() {
             ))}
           </datalist>
           <Input
-            placeholder="Ort eller län (t.ex. Stockholm)"
+            placeholder="Ort/län – tomt = hela Sverige"
             value={location}
             maxLength={80}
             onChange={(e) => setLocation(e.target.value)}
