@@ -181,6 +181,8 @@ function ElektroniskPersonalliggarePage() {
             .
           </p>
 
+          <GoogleReviewCard className="mt-12" />
+
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
             <h2 className="text-xl font-semibold">Kom igång med elektronisk personalliggare</h2>
             <p className="mt-2 text-muted-foreground">
