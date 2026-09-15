@@ -250,19 +250,6 @@ function Landing() {
                 </div>
               </div>
 
-              <div className="mt-6 md:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
-                <CtaPill to="/login" variant="outline" size="sm">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
-                <InstallAppButton variant="outline" size="sm" label="Installera app" />
-              </div>
-
-              <div className="mt-4 md:mt-5 flex flex-wrap gap-2">
-                <CtaPill to="/krav" variant="outline" size="sm" leftIcon={<FileText className="h-3.5 w-3.5" />}>
-                  Vad kräver Skatteverket?
-                </CtaPill>
-                <CtaPill to="/behover-jag-personalliggare" variant="outline" size="sm" leftIcon={<HelpCircle className="h-3.5 w-3.5" />}>
-                  Behöver jag en personalliggare?
-                </CtaPill>
-              </div>
             </div>
 
             {/* Höger: vad som ingår + varför viktigt */}
