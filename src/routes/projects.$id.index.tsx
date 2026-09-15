@@ -271,26 +271,30 @@ function Dashboard() {
                 <Pencil className="h-3 w-3" /> Redigera projekt
               </button>
             </DialogTrigger>
-            <DialogContent className="max-w-lg">
-              <DialogHeader><DialogTitle>Redigera projekt</DialogTitle></DialogHeader>
-              <form onSubmit={onSave} className="space-y-3">
-                <Field name="name" label="Projektnamn" defaultValue={project.name} required />
-                <Field name="address" label="Adress" defaultValue={project.address ?? ""} />
-                <Field name="city" label="Ort" defaultValue={project.city ?? ""} />
-                <div className="grid grid-cols-2 gap-3">
+            <DialogContent className="flex h-[min(88dvh,44rem)] max-h-[calc(100dvh-1rem)] max-w-lg flex-col gap-0 overflow-hidden p-0">
+              <DialogHeader className="shrink-0 border-b border-border bg-background px-4 pb-3 pt-4 text-left sm:px-6 sm:pt-5">
+                <DialogTitle>Redigera projekt</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={onSave} className="flex min-h-0 flex-1 flex-col">
+                <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
+                  <Field name="name" label="Projektnamn" defaultValue={project.name} required />
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field name="address" label="Adress" defaultValue={project.address ?? ""} />
+                    <Field name="city" label="Ort" defaultValue={project.city ?? ""} />
+                  </div>
                   <Field name="byggherre" label="Byggherre" defaultValue={project.byggherre ?? ""} />
                   <Field name="huvudentreprenor" label="Huvudentreprenör" defaultValue={project.huvudentreprenor ?? ""} />
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field name="org_nr" label="Org.nummer" defaultValue={project.org_nr ?? ""} />
+                    <Field name="skv_id" label="SKV ID" defaultValue={project.skv_id ?? ""} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <Field name="start_date" label="Startdatum" type="date" defaultValue={project.start_date ?? ""} />
+                    <Field name="end_date" label="Slutdatum" type="date" defaultValue={project.end_date ?? ""} />
+                  </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field name="org_nr" label="Org.nummer" defaultValue={project.org_nr ?? ""} />
-                  <Field name="skv_id" label="SKV ID" defaultValue={project.skv_id ?? ""} />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <Field name="start_date" label="Startdatum" type="date" defaultValue={project.start_date ?? ""} />
-                  <Field name="end_date" label="Slutdatum" type="date" defaultValue={project.end_date ?? ""} />
-                </div>
-                <DialogFooter className="pt-2">
-                  <CtaPill type="submit" size="sm">Spara</CtaPill>
+                <DialogFooter className="shrink-0 border-t border-border bg-background px-4 py-3 sm:px-6">
+                  <CtaPill type="submit" size="sm" className="w-full justify-center sm:w-auto">Spara ändringar</CtaPill>
                 </DialogFooter>
               </form>
             </DialogContent>
