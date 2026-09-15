@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/behover-jag-personalliggare")({
   head: () => ({
     meta: [
-      { title: "Behöver jag personalliggare? Gör testet på 1 minut | Byggliggaren" },
+      { title: "Behöver jag personalliggare? Gör testet | Byggliggaren" },
       {
         name: "description",
         content:
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/behover-jag-personalliggare")({
       },
       { property: "og:url", content: "https://byggliggaren.com/behover-jag-personalliggare" },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       { rel: "canonical", href: "https://byggliggaren.com/behover-jag-personalliggare" },
