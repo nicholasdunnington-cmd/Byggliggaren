@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowLeft, CheckCircle2, AlertCircle, XCircle, RotateCcw, Tag } from "lucide-react";
+import { ArrowLeft, CheckCircle2, AlertCircle, ShieldCheck, RotateCcw, Tag } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/behover-jag-personalliggare")({
   head: () => ({
     meta: [
-      { title: "Behöver jag personalliggare? Gör testet på 1 minut | Byggliggaren" },
+      { title: "Behöver jag personalliggare? Gör testet | Byggliggaren" },
       {
         name: "description",
         content:
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/behover-jag-personalliggare")({
       },
       { property: "og:url", content: "https://byggliggaren.com/behover-jag-personalliggare" },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       { rel: "canonical", href: "https://byggliggaren.com/behover-jag-personalliggare" },
@@ -60,7 +61,7 @@ export const Route = createFileRoute("/behover-jag-personalliggare")({
 });
 
 type Answer = "ja" | "nej" | "osaker";
-type Verdict = "sannolikt" | "osakert" | "behovs-inte";
+type Verdict = "kravs" | "osakert" | "behovs-inte" | "privat-undantag";
 
 interface Question {
   id: keyof Answers;
@@ -69,6 +70,7 @@ interface Question {
 }
 
 interface Answers {
+  privatbyggherre?: Answer;
   typ?: Answer;
   plats?: Answer;
   kostnad?: Answer;
@@ -77,6 +79,15 @@ interface Answers {
 }
 
 const QUESTIONS: Question[] = [
+  {
+    id: "privatbyggherre",
+    text: "Är byggherren en privatperson som låter utföra byggarbetet för eget privat bruk, till exempel en renovering eller tillbyggnad av den egna bostaden, och inte som en del av näringsverksamhet?",
+    options: [
+      { value: "ja", label: "Ja" },
+      { value: "nej", label: "Nej" },
+      { value: "osaker", label: "Osäker" },
+    ],
+  },
   {
     id: "typ",
     text: "Är arbetet bygg-, renoverings-, installations- eller markarbete?",
@@ -121,6 +132,8 @@ const QUESTIONS: Question[] = [
 ];
 
 function evaluate(a: Answers): Verdict | null {
+  if (!a.privatbyggherre) return null;
+  if (a.privatbyggherre === "ja") return "privat-undantag";
   if (!a.typ) return null;
   if (a.typ === "nej") return "behovs-inte";
   if (!a.plats) return null;
@@ -135,7 +148,7 @@ function evaluate(a: Answers): Verdict | null {
     (a.kostnad === "ja" || a.kostnad === "osaker") &&
     a.tid === "ja"
   ) {
-    return a.kostnad === "ja" ? "sannolikt" : "osakert";
+    return a.kostnad === "ja" && a.privatbyggherre === "nej" ? "kravs" : "osakert";
   }
 
   // Clearly not needed: low cost, single actor, short work
@@ -154,9 +167,12 @@ function BehoverJagPersonalliggarePage() {
   // Determine which questions to show progressively
   const visibleQuestions = useMemo(() => {
     const out: Question[] = [QUESTIONS[0]];
-    if (answers.typ === "ja") out.push(QUESTIONS[1]);
+    if (answers.privatbyggherre === "nej" || answers.privatbyggherre === "osaker") {
+      out.push(QUESTIONS[1]);
+    }
+    if (answers.typ === "ja") out.push(QUESTIONS[2]);
     if (answers.typ === "ja" && answers.plats === "ja") {
-      out.push(QUESTIONS[2], QUESTIONS[3], QUESTIONS[4]);
+      out.push(QUESTIONS[3], QUESTIONS[4], QUESTIONS[5]);
     }
     return out;
   }, [answers]);
@@ -165,11 +181,14 @@ function BehoverJagPersonalliggarePage() {
     setAnswers((prev) => {
       const next: Answers = { ...prev, [id]: value };
       // Reset downstream if early answer changes
+      if (id === "privatbyggherre") {
+        return { privatbyggherre: value };
+      }
       if (id === "typ" && value === "nej") {
-        return { typ: "nej" };
+        return { privatbyggherre: prev.privatbyggherre, typ: "nej" };
       }
       if (id === "plats" && value === "nej") {
-        return { typ: prev.typ, plats: "nej" };
+        return { privatbyggherre: prev.privatbyggherre, typ: prev.typ, plats: "nej" };
       }
       return next;
     });
@@ -190,7 +209,7 @@ function BehoverJagPersonalliggarePage() {
 
         <header className="mt-6">
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-            Behöver jag personalliggare? Svara på tre frågor
+            Behöver jag personalliggare? Gör vårt snabbtest
           </h1>
           <p className="mt-3 text-muted-foreground">
             Svara på några korta frågor så ger vi en bedömning om personalliggare sannolikt krävs
@@ -211,18 +230,15 @@ function BehoverJagPersonalliggarePage() {
                 {q.options.map((opt) => {
                   const selected = answers[q.id] === opt.value;
                   return (
-                    <button
+                    <Button
                       key={opt.value}
                       type="button"
+                      variant={selected ? "default" : "outline"}
                       onClick={() => setAnswer(q.id, opt.value)}
-                      className={`px-4 py-2 rounded-md text-sm font-medium border transition-colors ${
-                        selected
-                          ? "bg-primary text-primary-foreground border-primary"
-                          : "bg-background border-border hover:bg-accent hover:text-accent-foreground"
-                      }`}
+                      className="min-w-20"
                     >
                       {opt.label}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -234,7 +250,7 @@ function BehoverJagPersonalliggarePage() {
           <section className="mt-8" aria-live="polite">
             <ResultCard verdict={verdict} />
 
-            {(verdict === "sannolikt" || verdict === "osakert") && (
+            {(verdict === "kravs" || verdict === "osakert") && (
               <div className="mt-4 rounded-xl border border-brand-accent/40 bg-brand-accent/5 p-4">
                 <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
                   <Tag className="h-4 w-4 text-brand-accent" />
@@ -286,57 +302,71 @@ function BehoverJagPersonalliggarePage() {
 }
 
 function ResultCard({ verdict }: { verdict: Verdict }) {
-  if (verdict === "sannolikt") {
+  if (verdict === "kravs") {
     return (
-      <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-red-200">
+      <div className="overflow-hidden rounded-lg border border-primary/25 bg-card shadow-sm">
+        <div className="h-1.5 bg-brand-accent" />
+        <div className="p-5 sm:p-6">
         <div className="flex items-start gap-4">
-          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-red-50">
-            <XCircle className="h-6 w-6 text-red-600" />
+          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <ShieldCheck className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Personalliggare krävs sannolikt</h2>
-            <p className="mt-2 text-base text-gray-600 leading-relaxed">
-              Baserat på dina svar verkar projektet falla inom Skatteverkets krav. Sätt upp en
+            <p className="text-xs font-semibold uppercase text-brand-accent">Ditt resultat</p>
+            <h2 className="mt-1 text-xl font-semibold text-foreground">Du behöver en personalliggare</h2>
+            <p className="mt-2 text-base text-muted-foreground leading-relaxed">
+              Dina svar innebär att projektet omfattas av Skatteverkets krav. Sätt upp en
               elektronisk personalliggare innan arbetet börjar för att undvika kontrollavgift på
               12 500 kr.
             </p>
           </div>
+        </div>
         </div>
       </div>
     );
   }
   if (verdict === "osakert") {
     return (
-      <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-amber-200">
+      <div className="overflow-hidden rounded-lg border border-brand-accent/40 bg-card shadow-sm">
+        <div className="h-1.5 bg-brand-accent" />
+        <div className="p-5 sm:p-6">
         <div className="flex items-start gap-4">
-          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-amber-50">
-            <AlertCircle className="h-6 w-6 text-amber-600" />
+          <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-md bg-brand-accent/10">
+            <AlertCircle className="h-6 w-6 text-brand-accent" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Osäkert – det beror på detaljerna</h2>
-            <p className="mt-2 text-base text-gray-600 leading-relaxed">
+            <p className="text-xs font-semibold uppercase text-brand-accent">Ditt resultat</p>
+            <h2 className="mt-1 text-xl font-semibold text-foreground">Vi behöver veta mer</h2>
+            <p className="mt-2 text-base text-muted-foreground leading-relaxed">
               Regler kan bero på detaljer i projektet. Kontrollera med Skatteverket för att vara
               säker. Många väljer att sätta upp personalliggare ändå — det är enkelt och kostar bara
               299 kr/mån per projekt.
             </p>
           </div>
         </div>
+        </div>
       </div>
     );
   }
+  const isPrivateExemption = verdict === "privat-undantag";
   return (
-    <div className="rounded-xl bg-white p-6 shadow-sm ring-1 ring-green-200">
+    <div className="overflow-hidden rounded-lg border border-primary/25 bg-card shadow-sm">
+      <div className="h-1.5 bg-primary" />
+      <div className="p-5 sm:p-6">
       <div className="flex items-start gap-4">
-        <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-green-50">
-          <CheckCircle2 className="h-6 w-6 text-green-600" />
+        <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-md bg-primary/10">
+          <CheckCircle2 className="h-6 w-6 text-primary" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Ingen personalliggare behövs</h2>
-          <p className="mt-2 text-base text-gray-600 leading-relaxed">
-            Baserat på dina svar omfattas inte projektet av kravet på elektronisk personalliggare.
-            Är du osäker — dubbelkolla alltid med Skatteverket.
+          <p className="text-xs font-semibold uppercase text-brand-accent">Ditt resultat</p>
+          <h2 className="mt-1 text-xl font-semibold text-foreground">Du behöver ingen personalliggare</h2>
+          <p className="mt-2 text-base text-muted-foreground leading-relaxed">
+            {isPrivateExemption
+              ? "När byggherren är en privatperson som bygger för eget privat bruk och inte inom näringsverksamhet gäller undantaget från kravet på personalliggare, oavsett byggkostnad."
+              : "Baserat på dina svar omfattas projektet inte av kravet på elektronisk personalliggare. Är du osäker — dubbelkolla alltid med Skatteverket."}
           </p>
         </div>
+      </div>
       </div>
     </div>
   );
