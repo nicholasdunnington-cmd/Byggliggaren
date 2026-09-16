@@ -111,6 +111,15 @@ function CancelCell(p: {
   );
 }
 
+function IntegrationCell(p: { fortnox_connected?: boolean; bokio_connected?: boolean }) {
+  const integrations = [p.fortnox_connected ? "Fortnox" : null, p.bokio_connected ? "Bokio" : null].filter(Boolean);
+  return integrations.length ? (
+    <span className="font-medium text-foreground">{integrations.join(" + ")}</span>
+  ) : (
+    <span className="text-muted-foreground">Ingen</span>
+  );
+}
+
 type Project = {
   id: string;
   name: string;
@@ -135,6 +144,8 @@ type Project = {
   login_unique_users: number;
   login_last_ts: string | null;
   login_avg_per_user: number;
+  fortnox_connected?: boolean;
+  bokio_connected?: boolean;
 };
 
 type SortKey = "name" | "logins" | "users" | "avg" | "last";
@@ -248,6 +259,8 @@ type AllProject = {
   owner: { email: string | null; full_name: string | null } | null;
   documents_addon_active?: boolean | null;
   documents_addon_status?: string | null;
+  fortnox_connected?: boolean;
+  bokio_connected?: boolean;
 };
 
 function AllProjectsSection() {
@@ -338,6 +351,7 @@ function AllProjectsSection() {
                 <th className="text-left px-3 py-2 whitespace-nowrap">Skapat</th>
                 <th className="text-left px-3 py-2 whitespace-nowrap">Startdatum</th>
                 <th className="text-left px-3 py-2">Status</th>
+                <th className="text-left px-3 py-2">Integrationer</th>
                 <th className="text-left px-3 py-2 whitespace-nowrap">Avbrutit / anledning</th>
 
                 <th className="text-left px-3 py-2 whitespace-nowrap">Nästa betalning</th>
@@ -372,6 +386,7 @@ function AllProjectsSection() {
                         </span>
                       )}
                     </td>
+                    <td className="px-3 py-2 text-xs whitespace-nowrap"><IntegrationCell {...p} /></td>
                     <td className="px-3 py-2 text-xs align-top">
                       <CancelCell {...p} />
                     </td>
@@ -840,6 +855,7 @@ function UserGroup({
               <tr>
                 <th className="text-left px-4 py-2 cursor-pointer select-none" onClick={() => toggleSort("name")}>Projekt<SortIcon k="name" /></th>
                 <th className="text-left px-4 py-2">Status</th>
+                <th className="text-left px-3 py-2">Integrationer</th>
                 <th className="text-left px-3 py-2 whitespace-nowrap">Avbrutit / anledning</th>
 
                 <th className="text-left px-3 py-2">Slutdatum</th>
@@ -870,6 +886,7 @@ function UserGroup({
                         <span className="inline-flex items-center gap-1 text-muted-foreground text-xs"><AlertCircle className="h-3 w-3" />Inaktiv</span>
                       )}
                     </td>
+                    <td className="px-3 py-2 text-xs whitespace-nowrap"><IntegrationCell {...p} /></td>
                     <td className="px-3 py-2 text-xs align-top">
                       <CancelCell {...p} />
                     </td>

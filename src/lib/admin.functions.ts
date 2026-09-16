@@ -37,6 +37,15 @@ export const adminListProjects = createServerFn({ method: "GET" })
       ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email, full_name: o.full_name }]));
     }
 
+    const [fortnoxResult, bokioResult] = ownerIds.length
+      ? await Promise.all([
+          supabaseAdmin.from("fortnox_connections").select("user_id").in("user_id", ownerIds),
+          supabaseAdmin.from("bokio_connections").select("user_id").in("user_id", ownerIds),
+        ])
+      : [{ data: [] }, { data: [] }];
+    const fortnoxOwners = new Set((fortnoxResult.data ?? []).map((row) => row.user_id));
+    const bokioOwners = new Set((bokioResult.data ?? []).map((row) => row.user_id));
+
     // Fetch login aggregates per project
     const projectIds = (projects ?? []).map((p) => p.id);
     const loginStats: Record<string, { total: number; unique: number; lastTs: string | null }> = {};
@@ -67,6 +76,8 @@ export const adminListProjects = createServerFn({ method: "GET" })
         login_unique_users: stats.unique,
         login_last_ts: stats.lastTs,
         login_avg_per_user: stats.unique > 0 ? stats.total / stats.unique : 0,
+        fortnox_connected: !!p.owner_id && fortnoxOwners.has(p.owner_id),
+        bokio_connected: !!p.owner_id && bokioOwners.has(p.owner_id),
       };
     });
 
@@ -102,9 +113,20 @@ export const adminListAllProjects = createServerFn({ method: "GET" })
       ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email, full_name: o.full_name }]));
     }
 
+    const [fortnoxResult, bokioResult] = ownerIds.length
+      ? await Promise.all([
+          supabaseAdmin.from("fortnox_connections").select("user_id").in("user_id", ownerIds),
+          supabaseAdmin.from("bokio_connections").select("user_id").in("user_id", ownerIds),
+        ])
+      : [{ data: [] }, { data: [] }];
+    const fortnoxOwners = new Set((fortnoxResult.data ?? []).map((row) => row.user_id));
+    const bokioOwners = new Set((bokioResult.data ?? []).map((row) => row.user_id));
+
     return (projects ?? []).map((p) => ({
       ...p,
       owner: p.owner_id ? ownersMap[p.owner_id] ?? null : null,
+      fortnox_connected: !!p.owner_id && fortnoxOwners.has(p.owner_id),
+      bokio_connected: !!p.owner_id && bokioOwners.has(p.owner_id),
     }));
   });
 

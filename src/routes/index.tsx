@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle } from "lucide-react";
 import fortnoxLogo from "@/assets/fortnox-logo.jpg.asset.json";
+import bokioLogo from "@/assets/bokio-logo.png.asset.json";
 
 import { FAQ_ITEMS } from "@/data/landing-faq";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -228,25 +229,40 @@ function Landing() {
                       Exkl. moms <span className="text-muted-foreground/50">·</span> Ingen bindningstid{" "}
                       <span className="whitespace-nowrap">
                         <span className="text-muted-foreground/50">·</span> Webb + app ingår{" "}
-                        <span className="text-muted-foreground/50">·</span> Fortnox integration
+                        <span className="text-muted-foreground/50">·</span> Integrationer
                       </span>
                     </p>
                   </div>
-                  <a
-                    href="/fortnox"
-                    className="shrink-0 inline-flex items-center bg-white px-2 py-1.5 rounded-sm"
-                    title="Integration mot Fortnox – bokföring & fakturering"
-                    aria-label="Integration mot Fortnox – bokföring & fakturering"
-                  >
-                    <img
-                      src={fortnoxLogo.url}
-                      alt="Fortnox"
-                      className="h-5 md:h-6 w-auto"
-                      width={110}
-                      height={20}
-                      loading="lazy"
-                    />
-                  </a>
+                  <div className="shrink-0 flex flex-col items-center gap-1">
+                    <a
+                      href="/fortnox"
+                      className="inline-flex h-7 md:h-8 w-28 items-center justify-center bg-white px-2 rounded-sm"
+                      title="Integration mot Fortnox – bokföring & fakturering"
+                      aria-label="Integration mot Fortnox – bokföring & fakturering"
+                    >
+                      <img
+                        src={fortnoxLogo.url}
+                        alt="Fortnox"
+                        className="max-h-5 md:max-h-6 max-w-full w-auto"
+                        width={110}
+                        height={20}
+                        loading="lazy"
+                      />
+                    </a>
+                    <span
+                      className="inline-flex h-7 md:h-8 w-28 items-center justify-center bg-white px-2 rounded-sm"
+                      title="Integration mot Bokio – bokföring & fakturering"
+                    >
+                      <img
+                        src={bokioLogo.url}
+                        alt="Bokio"
+                        className="max-h-5 md:max-h-6 max-w-full w-auto"
+                        width={110}
+                        height={20}
+                        loading="lazy"
+                      />
+                    </span>
+                  </div>
                 </div>
               </div>
 
