@@ -89,6 +89,7 @@ import { Route as ProjectsIdTeamRouteImport } from './routes/projects.$id.team'
 import { Route as ApiPublicBokioCallbackRouteImport } from './routes/api/public/bokio/callback'
 import { Route as ApiPublicFortnoxCallbackRouteImport } from './routes/api/public/fortnox/callback'
 import { Route as ApiPublicHooksAutoCheckoutRouteImport } from './routes/api/public/hooks/auto-checkout'
+import { Route as ApiPublicHooksBokioQuarterReminderRouteImport } from './routes/api/public/hooks/bokio-quarter-reminder'
 import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
 import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
 import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './routes/api/public/hooks/send-activation-reminders'
@@ -522,6 +523,12 @@ const ApiPublicHooksAutoCheckoutRoute =
     path: '/api/public/hooks/auto-checkout',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksBokioQuarterReminderRoute =
+  ApiPublicHooksBokioQuarterReminderRouteImport.update({
+    id: '/api/public/hooks/bokio-quarter-reminder',
+    path: '/api/public/hooks/bokio-quarter-reminder',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksExpireProjectsRoute =
   ApiPublicHooksExpireProjectsRouteImport.update({
     id: '/api/public/hooks/expire-projects',
@@ -684,6 +691,7 @@ export interface FileRoutesByFullPath {
   '/api/public/bokio/callback': typeof ApiPublicBokioCallbackRoute
   '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
+  '/api/public/hooks/bokio-quarter-reminder': typeof ApiPublicHooksBokioQuarterReminderRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
@@ -778,6 +786,7 @@ export interface FileRoutesByTo {
   '/api/public/bokio/callback': typeof ApiPublicBokioCallbackRoute
   '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
+  '/api/public/hooks/bokio-quarter-reminder': typeof ApiPublicHooksBokioQuarterReminderRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
@@ -875,6 +884,7 @@ export interface FileRoutesById {
   '/api/public/bokio/callback': typeof ApiPublicBokioCallbackRoute
   '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
+  '/api/public/hooks/bokio-quarter-reminder': typeof ApiPublicHooksBokioQuarterReminderRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
@@ -973,6 +983,7 @@ export interface FileRouteTypes {
     | '/api/public/bokio/callback'
     | '/api/public/fortnox/callback'
     | '/api/public/hooks/auto-checkout'
+    | '/api/public/hooks/bokio-quarter-reminder'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/send-activation-reminders'
@@ -1067,6 +1078,7 @@ export interface FileRouteTypes {
     | '/api/public/bokio/callback'
     | '/api/public/fortnox/callback'
     | '/api/public/hooks/auto-checkout'
+    | '/api/public/hooks/bokio-quarter-reminder'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/send-activation-reminders'
@@ -1163,6 +1175,7 @@ export interface FileRouteTypes {
     | '/api/public/bokio/callback'
     | '/api/public/fortnox/callback'
     | '/api/public/hooks/auto-checkout'
+    | '/api/public/hooks/bokio-quarter-reminder'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/send-activation-reminders'
@@ -1238,6 +1251,7 @@ export interface RootRouteChildren {
   ApiPublicBokioCallbackRoute: typeof ApiPublicBokioCallbackRoute
   ApiPublicFortnoxCallbackRoute: typeof ApiPublicFortnoxCallbackRoute
   ApiPublicHooksAutoCheckoutRoute: typeof ApiPublicHooksAutoCheckoutRoute
+  ApiPublicHooksBokioQuarterReminderRoute: typeof ApiPublicHooksBokioQuarterReminderRoute
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
   ApiPublicHooksIndexnowRoute: typeof ApiPublicHooksIndexnowRoute
   ApiPublicHooksSendActivationRemindersRoute: typeof ApiPublicHooksSendActivationRemindersRoute
@@ -1816,6 +1830,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksAutoCheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/bokio-quarter-reminder': {
+      id: '/api/public/hooks/bokio-quarter-reminder'
+      path: '/api/public/hooks/bokio-quarter-reminder'
+      fullPath: '/api/public/hooks/bokio-quarter-reminder'
+      preLoaderRoute: typeof ApiPublicHooksBokioQuarterReminderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/expire-projects': {
       id: '/api/public/hooks/expire-projects'
       path: '/api/public/hooks/expire-projects'
@@ -2045,6 +2066,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBokioCallbackRoute: ApiPublicBokioCallbackRoute,
   ApiPublicFortnoxCallbackRoute: ApiPublicFortnoxCallbackRoute,
   ApiPublicHooksAutoCheckoutRoute: ApiPublicHooksAutoCheckoutRoute,
+  ApiPublicHooksBokioQuarterReminderRoute:
+    ApiPublicHooksBokioQuarterReminderRoute,
   ApiPublicHooksExpireProjectsRoute: ApiPublicHooksExpireProjectsRoute,
   ApiPublicHooksIndexnowRoute: ApiPublicHooksIndexnowRoute,
   ApiPublicHooksSendActivationRemindersRoute:
