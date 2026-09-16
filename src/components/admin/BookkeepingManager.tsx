@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import {
-  BookOpen, Coins, ExternalLink, FileDown, FileSpreadsheet, Landmark, Loader2, Paperclip, Pencil, PieChart, Plus,
+  BookOpen, Coins, ExternalLink, FileDown, FileSpreadsheet, Handshake, Landmark, Loader2, Paperclip, Pencil, PieChart, Plus,
   Receipt, RefreshCw, Scale, Search, Trash2,
 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
@@ -25,6 +25,7 @@ import {
 } from "@/lib/bookkeeping-reconcile.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { RevenueJournals } from "@/components/admin/RevenueJournals";
+import { BokioBilling } from "@/components/admin/BokioBilling";
 
 
 
@@ -782,6 +783,7 @@ export function BookkeepingManager() {
           <TabsTrigger value="vat" className="gap-1.5"><FileSpreadsheet className="h-4 w-4" />Momsrapport</TabsTrigger>
           <TabsTrigger value="bank" className="gap-1.5"><Landmark className="h-4 w-4" />Bankavstämning</TabsTrigger>
           <TabsTrigger value="revenue" className="gap-1.5"><Coins className="h-4 w-4" />Intäktsjournaler</TabsTrigger>
+          <TabsTrigger value="bokio" className="gap-1.5"><Handshake className="h-4 w-4" />Bokio fakturering</TabsTrigger>
           <TabsTrigger value="balance" className="gap-1.5"><Scale className="h-4 w-4" />Balanskontroll</TabsTrigger>
 
 
@@ -792,6 +794,10 @@ export function BookkeepingManager() {
 
         <TabsContent value="revenue">
           <RevenueJournals />
+        </TabsContent>
+
+        <TabsContent value="bokio">
+          <BokioBilling />
         </TabsContent>
 
         {/* Verifikat */}
