@@ -42,4 +42,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'payment-failed': paymentFailedTemplate,
   'payment-failed-final': paymentFailedFinalTemplate,
   'fordonsservice-outreach': fordonsserviceOutreachTemplate,
+  'bokio-revenue-share': bokioRevenueShareTemplate,
 }
