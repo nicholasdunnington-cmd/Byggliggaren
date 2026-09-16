@@ -795,6 +795,10 @@ export function BookkeepingManager() {
           <RevenueJournals />
         </TabsContent>
 
+        <TabsContent value="bokio">
+          <BokioBilling />
+        </TabsContent>
+
         {/* Verifikat */}
         <TabsContent value="vouchers">
           <Card>
