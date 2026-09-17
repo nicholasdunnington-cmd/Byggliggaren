@@ -18,6 +18,8 @@ type Props = {
   size?: Size;
   className?: string;
   leftIcon?: React.ReactNode;
+  /** Sträck knappen till hela bredden och vänsterjustera innehållet. */
+  block?: boolean;
 } & (
   | ({ to: LinkProps["to"] } & Omit<LinkProps, "to" | "children" | "className">)
   | ({ href: string; to?: never } & React.AnchorHTMLAttributes<HTMLAnchorElement>)
@@ -25,7 +27,7 @@ type Props = {
 );
 
 export const CtaPill = React.forwardRef<HTMLElement, Props>(function CtaPill(
-  { children, variant = "primary", size = "default", className, leftIcon, ...rest },
+  { children, variant = "primary", size = "default", className, leftIcon, block, ...rest },
   ref,
 ) {
   const s = sizes[size];
@@ -57,6 +59,7 @@ export const CtaPill = React.forwardRef<HTMLElement, Props>(function CtaPill(
     <span
       className={cn(
         "group inline-flex max-w-full items-center rounded-full font-semibold shadow-sm transition-colors",
+        block && "w-full",
         isOutline
           ? "bg-transparent text-foreground border-2 border-border hover:bg-muted hover:border-muted-foreground/30"
           : "bg-primary text-primary-foreground hover:bg-primary/90",
@@ -76,7 +79,11 @@ export const CtaPill = React.forwardRef<HTMLElement, Props>(function CtaPill(
     </span>
   );
 
-  const wrapperCls = cn("inline-flex max-w-full disabled:opacity-50 disabled:pointer-events-none", className);
+  const wrapperCls = cn(
+    "inline-flex max-w-full disabled:opacity-50 disabled:pointer-events-none",
+    block && "w-full",
+    className,
+  );
 
 
   if ("href" in rest && rest.href) {
