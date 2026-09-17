@@ -1607,11 +1607,11 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "personalliggare-app-bygg-utan-id06-2026",
-    title: "Personalliggare bygg app 2026 – utan ID06",
+    title: "Personalliggare-app bygg utan ID06 – 299 kr/mån (2026)",
     date: "2026-06-03",
-    updatedAt: "2026-06-14",
+    updatedAt: "2026-09-17",
     excerpt:
-      "Jämför personalliggare för bygg i mobilen utan ID06. Se krav, funktioner och pris för små byggföretag – från 299 kr per projekt och månad.",
+      "Personalliggare i mobilen utan ID06: QR-incheckning, Skatteverkets krav, prisjämförelse och steg-för-steg. 299 kr/mån per projekt – ingen hårdvara.",
     keywords: [
       "personalliggare app bygg",
       "personalliggare bygg app",
