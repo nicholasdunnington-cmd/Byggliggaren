@@ -75,7 +75,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
 
       const subscriptionData: {
         metadata: Record<string, string>;
-        billing_cycle_anchor?: number;
+        trial_end?: number;
       } = {
         metadata: {
           projectId: data.projectId,
@@ -99,13 +99,14 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       > = [{ price: stripePrice.id, quantity: 1 }];
 
       if (hasFutureStart) {
-        // Customer approval/activation must charge today. For projects that
-        // start later, the one-time line takes the full first payment
-        // immediately, and the recurring subscription starts its first
-        // billing cycle when the paid 30-day period ends. Using
-        // billing_cycle_anchor (instead of a trial) keeps the subscription
-        // status "active" from day one.
-        subscriptionData.billing_cycle_anchor = activationPaidUntil;
+        // Aktivering ska debiteras i dag. För projekt som startar senare tas
+        // hela första månadsbetalningen som en engångsrad direkt, och den
+        // löpande prenumerationen börjar debitera först när den betalda
+        // 30-dagarsperioden tar slut. billing_cycle_anchor kan inte ligga
+        // senare än nästa naturliga faktureringsdatum (Stripe avvisar det),
+        // därför används trial_end – status blir "trialing" fram till dess,
+        // vilket webhooken redan behandlar som aktivt.
+        subscriptionData.trial_end = activationPaidUntil;
         lineItems.push({
           price_data: {
             currency: stripePrice.currency,
