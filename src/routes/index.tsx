@@ -341,14 +341,14 @@ function Landing() {
             </Accordion>
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <CtaPill to="/login" variant="outline" size="sm" className="w-full justify-between">
+              <CtaPill to="/login" variant="outline" size="sm" block>
                 Skapa projekt – 299 kr/mån exkl. moms
               </CtaPill>
-              <InstallAppButton variant="outline" size="sm" label="Installera app" className="w-full justify-between" />
-              <CtaPill to="/krav" variant="outline" size="sm" leftIcon={<FileText className="h-4 w-4" />} className="w-full justify-between">
+              <InstallAppButton variant="outline" size="sm" label="Installera app" block />
+              <CtaPill to="/krav" variant="outline" size="sm" leftIcon={<FileText className="h-4 w-4" />} block>
                 Vad kräver Skatteverket?
               </CtaPill>
-              <CtaPill to="/behover-jag-personalliggare" variant="outline" size="sm" leftIcon={<HelpCircle className="h-4 w-4" />} className="w-full justify-between">
+              <CtaPill to="/behover-jag-personalliggare" variant="outline" size="sm" leftIcon={<HelpCircle className="h-4 w-4" />} block>
                 Behöver jag en personalliggare?
               </CtaPill>
             </div>
