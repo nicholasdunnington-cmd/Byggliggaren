@@ -23,6 +23,7 @@ const INDUSTRIES = [
   "Fordonsservice och verkstäder",
   "Restaurang, café och bar",
   "Frisör och skönhetsvård",
+  "Redovisningsbyrå och bokföringsbyrå",
 ];
 
 const SIZES = ["Alla storlekar", "1–9 anställda", "10–49 anställda", "50+ anställda"];
@@ -30,6 +31,7 @@ const SIZES = ["Alla storlekar", "1–9 anställda", "10–49 anställda", "50+ 
 const OUTREACH_TEMPLATES = [
   { name: "outreach-satisfaction", label: "Nöjda med er personalliggare?" },
   { name: "fordonsservice-outreach", label: "Personalliggare fordonsservice" },
+  { name: "redovisningsbyra-outreach", label: "Redovisningsbyrå – behov hos era kunder?" },
 ];
 
 export function LeadFinder() {
