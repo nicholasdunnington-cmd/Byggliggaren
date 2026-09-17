@@ -18,6 +18,48 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "qr-incheckning-bygg-arbetsplats-2026",
+    title: "QR-incheckning på byggarbetsplatsen – så fungerar det",
+    date: "2026-09-17",
+    updatedAt: "2026-09-17",
+    excerpt:
+      "QR-incheckning på byggarbetsplatsen: personalen skannar en QR-kod vid grinden med sin egen mobil – inga kort, inga läsare, inga startavgifter. Så uppfyller du Skatteverkets krav på personalliggare från 299 kr/mån per aktivt projekt.",
+    keywords: [
+      "QR incheckning bygg arbetsplats",
+      "QR incheckning bygg",
+      "incheckning byggarbetsplats",
+      "QR-kod personalliggare",
+      "QR personalliggare bygg",
+      "incheckning bygg app",
+      "elektronisk personalliggare QR",
+    ],
+    content: [
+      { type: "p", text: "QR-incheckning på byggarbetsplatsen betyder att varje person som arbetar på platsen skannar en QR-kod med sin egen mobil när arbetet börjar och avslutas. Det ersätter ID06-kort, kortläsare och manuella liggare – och uppfyller Skatteverkets krav på personalliggare från 299 kr/mån per aktivt projekt hos [Byggliggaren](/pris). Läs mer om [elektronisk personalliggare för bygg](/personalliggare-bygg)." },
+      { type: "h2", text: "Så fungerar QR-incheckning steg för steg" },
+      { type: "p", text: "1. Byggföretaget skapar projektet i appen eller webben – tar under tio minuter. 2. En färdig A4-skylt med projektets QR-kod skrivs ut och sätts upp vid entrén eller i boden. 3. Varje person skannar koden med mobilens kamera när arbetet börjar. 4. Personen fyller i namn, företag och personnummer – på över 20 språk – direkt i telefonen. 5. Vid slutet av dagen skannas koden igen för utcheckning. Liggaren uppdateras i realtid och du ser direkt vilka som är inne. Läs mer om hur [QR-incheckning och personalliggare fungerar](/digital-personalliggare)." },
+      { type: "h2", text: "Varför QR istället för kort och läsare?" },
+      { type: "p", text: "Kortbaserade system kräver en kortläsare per arbetsplats och ett kort per person – ofta 500–1 000 kr per månad och arbetsplats plus kort- och läsarkostnader, och vanligen 12 månaders bindningstid. Med QR-incheckning har alla redan det som behövs i fickan: mobilen. Ingen hårdvara, ingen väntan på kort, inga tappade kort och ingen extra avgift när en ny underentreprenör kommer till projektet." },
+      { type: "h2", text: "Uppfyller QR-incheckning lagkraven?" },
+      { type: "p", text: "Ja. En elektronisk personalliggare förs enligt Skatteverkets krav när varje incheckning och utcheckning registreras direkt och uppgifterna kan visas vid kontroll samt sparas i två år. Vid Skatteverkets [oanmälda besök](/blogg/skatteverket-ovantade-besok-byggarbetsplatser-2026) visar du liggaren direkt i mobilen, eller exporterar till Skatteverkets XML-format, Excel/CSV eller PDF. En saknad eller felaktig liggare riskerar kontrollavgift på 12 500 kr plus tillägg per odokumenterad person." },
+      { type: "h2", text: "Vem checkar in?" },
+      { type: "p", text: "Alla som arbetar på byggarbetsplatsen – egna anställda, inhyrd personal och underentreprenörer. Varje företag på plats får rätt insyn i liggaren, och antalet personer och företag per projekt är obegränsat. Det finns även stöd för GPS-incheckning och geo-fencing för dig som vill att incheckningen ska kunna ske automatiskt inom arbetsplatsens område." },
+      { type: "h2", text: "Integration med Fortnox och Bokio" },
+      { type: "p", text: "Byggliggaren har färdig integration mot både [Fortnox](/fortnox) och Bokio. Närvarouppgifter och underlag följer med till ditt bokföringsprogram utan dubbelregistrering. Integrationerna ingår från Byggliggarens sida – integrationspartnern kan ta ut en egen avgift." },
+      { type: "h2", text: "Vad kostar QR-incheckning?" },
+      { type: "p", text: "299 kr per månad och aktivt projekt, exklusive moms (373,75 kr inkl. moms). Obegränsat antal personer och företag, app och webb, QR-skylt för A4-utskrift, export till Skatteverket och lagring i molnet ingår. Ingen bindningstid, ingen startavgift – avslutade projekt kostar inget men historiken finns kvar. Se hela [prislistan och jämförelsen](/jamfor)." },
+      { type: "h2", text: "Kom igång idag" },
+      { type: "p", text: "Skapa kontot, starta projektet, skriv ut QR-koden och låt första personen checka in – allt på under tio minuter. [Kom igång med Byggliggaren](/login). Osäker på om ditt projekt omfattas? Gör [testet: behöver jag personalliggare?](/behover-jag-personalliggare)." },
+    ],
+    faq: [
+      { q: "Hur fungerar QR-incheckning på en byggarbetsplats?", a: "En A4-skylt med projektets QR-kod sätts upp vid entrén. Varje person skannar koden med sin egen mobil när arbetet börjar och avslutas, anger namn, företag och personnummer, och personalliggaren uppdateras i realtid. Inga kort eller kortläsare behövs." },
+      { q: "Uppfyller QR-incheckning Skatteverkets krav på personalliggare?", a: "Ja, förutsatt att incheckning och utcheckning registreras direkt, att uppgifterna kan visas vid kontroll och att liggaren sparas i två år. Byggliggaren uppfyller dessa krav och stödjer export till Skatteverkets XML-format." },
+      { q: "Behövs ID06-kort med QR-incheckning?", a: "Nej. QR-incheckningen sker med personens egen mobil, så du slipper kostnaden för kort per person och kortläsare per arbetsplats." },
+      { q: "Vad händer om personalen glömmer att checka ut?", a: "Du ser i realtid vilka som är inne och kan hantera utcheckning i projektvyn. Liggaren ska återspegla närvaron korrekt, så rätta utcheckningar samma dag." },
+      { q: "Vad kostar QR-incheckning för bygg?", a: "Byggliggaren kostar 299 kr per månad och aktivt projekt exklusive moms (373,75 kr inkl. moms), med obegränsat antal personer och företag. Ingen bindningstid, ingen startavgift och ingen hårdvara." },
+      { q: "Kan underentreprenörer använda samma QR-kod?", a: "Ja. Alla företag och personer på arbetsplatsen skannar samma QR-kod och anger sitt företag vid incheckningen. Varje företag får rätt insyn i sin del av liggaren." },
+    ],
+  },
+  {
     slug: "elektronisk-personalliggare-bygg-pris-2026",
     title: "Elektronisk personalliggare bygg – pris 2026 (299 kr/mån)",
     date: "2026-09-17",
