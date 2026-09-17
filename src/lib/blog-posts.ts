@@ -1708,6 +1708,18 @@ export const BLOG_POSTS: BlogPost[] = [
         q: "När krävs personalliggare på ett bygge 2026?",
         a: "Normalt när reglerna gäller och den sammanlagda byggkostnaden överstiger fyra prisbasbelopp, 236 800 kronor år 2026. Undantag finns bland annat för vissa privata byggen.",
       },
+      {
+        q: "Duger en personalliggare-app vid Skatteverkets kontroll?",
+        a: "Ja, så länge lösningen registrerar namn, personnummer, arbetsgivare och tider elektroniskt, sparar uppgifterna i två år och kan visa liggaren direkt på plats. Byggliggaren uppfyller samtliga krav.",
+      },
+      {
+        q: "Behöver arbetarna ladda ner en app?",
+        a: "Nej. Arbetaren skannar en QR-kod vid infarten och checkar in direkt i telefonens webbläsare – ingen nedladdning, inga inlogg och inga fysiska kort.",
+      },
+      {
+        q: "Kan personalliggaren kopplas till Fortnox eller Bokio?",
+        a: "Ja. Byggliggaren har integrationer mot både Fortnox och Bokio så att kund- och abonnemangsuppgifter flödar in i bokföringen automatiskt.",
+      },
     ],
   },
   {
