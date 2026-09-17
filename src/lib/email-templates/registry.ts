@@ -12,6 +12,7 @@ import { template as paymentFailedFinalTemplate } from './payment-failed-final'
 import { template as documentShareTemplate } from './document-share'
 import { template as fordonsserviceOutreachTemplate } from './fordonsservice-outreach'
 import { template as bokioRevenueShareTemplate } from './bokio-revenue-share'
+import { template as redovisningsbyraOutreachTemplate } from './redovisningsbyra-outreach'
 
 
 
@@ -43,4 +44,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'payment-failed-final': paymentFailedFinalTemplate,
   'fordonsservice-outreach': fordonsserviceOutreachTemplate,
   'bokio-revenue-share': bokioRevenueShareTemplate,
+  'redovisningsbyra-outreach': redovisningsbyraOutreachTemplate,
 }
