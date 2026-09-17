@@ -76,7 +76,6 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       const subscriptionData: {
         metadata: Record<string, string>;
         billing_cycle_anchor?: number;
-        proration_behavior?: "none" | "create_prorations";
       } = {
         metadata: {
           projectId: data.projectId,
@@ -107,7 +106,6 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         // billing_cycle_anchor (instead of a trial) keeps the subscription
         // status "active" from day one.
         subscriptionData.billing_cycle_anchor = activationPaidUntil;
-        subscriptionData.proration_behavior = "none";
         lineItems.push({
           price_data: {
             currency: stripePrice.currency,
