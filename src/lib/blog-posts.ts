@@ -1607,11 +1607,11 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "personalliggare-app-bygg-utan-id06-2026",
-    title: "Personalliggare bygg app 2026 – utan ID06",
+    title: "Personalliggare-app bygg utan ID06 – 299 kr/mån (2026)",
     date: "2026-06-03",
-    updatedAt: "2026-06-14",
+    updatedAt: "2026-09-17",
     excerpt:
-      "Jämför personalliggare för bygg i mobilen utan ID06. Se krav, funktioner och pris för små byggföretag – från 299 kr per projekt och månad.",
+      "Personalliggare i mobilen utan ID06: QR-incheckning, Skatteverkets krav, prisjämförelse och steg-för-steg. 299 kr/mån per projekt – ingen hårdvara.",
     keywords: [
       "personalliggare app bygg",
       "personalliggare bygg app",
@@ -1660,6 +1660,31 @@ export const BLOG_POSTS: BlogPost[] = [
         type: "p",
         text: "Traditionella ID06-lösningar kan kosta flera tusen kronor per månad när du räknar in kort, läsare och systemavgifter. För små byggföretag och entreprenörer är det ofta överdrivet. Byggliggaren är en [personalliggare för bygg- och anläggningsbranschen](/personalliggare-bygg) som kostar 299 kr per månad och projekt – inga kort, ingen hårdvara, ingen bindningstid. Det räcker för att uppfylla Skatteverkets krav på personalliggare bygg.",
       },
+      { type: "h2", text: "App utan ID06 vs ID06-system – ärlig jämförelse" },
+      {
+        type: "p",
+        text: "ID06 är branschstandard på stora byggen och ställs ibland som krav i upphandlingar. Men för det juridiska kravet på personalliggare räcker det med en elektronisk registrering som uppfyller Skatteverkets lagkrav. Skillnaden i praktiken: ett ID06-system innebär kortbeställning, läsare, administration och flera tusen kronor per månad. En personalliggare-app som Byggliggaren ger dig samma lagstiftade registrering – namn, personnummer, tider, elektroniskt sparad i två år – direkt i telefonen från 299 kr per månad och projekt. Om en beställare uttryckligen kräver ID06-kort ska du följa det, men för de allra flesta små och medelstora projekt är appen ett fullgott och billigare alternativ.",
+      },
+      { type: "h2", text: "Checklista: uppfyller din lösning lagkraven?" },
+      {
+        type: "p",
+        text: "1) Daglig registrering av alla på plats – inklusive underentreprenörer och inhyrd personal. 2) Uppgifter om namn, personnummer och arbetsgivare. 3) Registrerade tider för in- och utcheckning. 4) Elektronisk lagring i minst två år. 5) Liggaren ska kunna visas upp omedelbart vid oanmält besök från Skatteverket. 6) Byggherren ansvarar – delegera ansvaret skriftligt om en entreprenör driver liggaren. Alla sex punkter täcks av en digital personalliggare i mobilen.",
+      },
+      { type: "h2", text: "Så checkar personalen in med QR-kod" },
+      {
+        type: "p",
+        text: "Du skriver ut en QR-kod på vanligt A4-papper och sätter upp den vid infarten. Arbetaren skannar koden med telefonens kamera, fyller i namn, personnummer och företag – och är registrerad. Vid utcheckning skannar hen koden igen. Ingen app behöver laddas ner av arbetaren, inga inlogg delas ut och inga kort skickas med posten. Du ser i realtid vem som är på plats och kan ta fram hela liggaren på sekunder om Skatteverket kommer på oanmält besök.",
+      },
+      { type: "h2", text: "Koppling till bokföring – Fortnox och Bokio" },
+      {
+        type: "p",
+        text: "Byggliggaren har integrationer mot Fortnox och Bokio, så abonnemang och kunduppgifter flyter in i bokföringen utan dubbelregistrering. För dig som byggföretagare betyder det en papperslös kedja: personalen checkar in via QR, du fakturerar och bokför i samma flöde. Det sparar administrationstid varje månad.",
+      },
+      { type: "h2", text: "Vanliga missuppfattningar om personalliggare utan ID06" },
+      {
+        type: "p",
+        text: "Många tror att lagen kräver ID06 – det gör den inte. Andra tror att en app-lösning inte duger vid kontroll – fel, lagen kräver att uppgifterna är elektroniska och tillgängliga, inte en viss teknik. En tredje missuppfattning är att systemet måste köras av byggherren själv – ansvaret kan delegeras till entreprenören, men skriftligt. Slutligen: kontrollavgiften vid bruten lag är betydligt dyrare än ett års abonnemang, så ekonomin talar tydligt för att ordna liggaren direkt.",
+      },
       { type: "h2", text: "Kom igång på 5 minuter" },
       {
         type: "p",
@@ -1682,6 +1707,18 @@ export const BLOG_POSTS: BlogPost[] = [
       {
         q: "När krävs personalliggare på ett bygge 2026?",
         a: "Normalt när reglerna gäller och den sammanlagda byggkostnaden överstiger fyra prisbasbelopp, 236 800 kronor år 2026. Undantag finns bland annat för vissa privata byggen.",
+      },
+      {
+        q: "Duger en personalliggare-app vid Skatteverkets kontroll?",
+        a: "Ja, så länge lösningen registrerar namn, personnummer, arbetsgivare och tider elektroniskt, sparar uppgifterna i två år och kan visa liggaren direkt på plats. Byggliggaren uppfyller samtliga krav.",
+      },
+      {
+        q: "Behöver arbetarna ladda ner en app?",
+        a: "Nej. Arbetaren skannar en QR-kod vid infarten och checkar in direkt i telefonens webbläsare – ingen nedladdning, inga inlogg och inga fysiska kort.",
+      },
+      {
+        q: "Kan personalliggaren kopplas till Fortnox eller Bokio?",
+        a: "Ja. Byggliggaren har integrationer mot både Fortnox och Bokio så att kund- och abonnemangsuppgifter flödar in i bokföringen automatiskt.",
       },
     ],
   },
