@@ -14,7 +14,7 @@ interface RedovisningsbyraOutreachProps {
 
 const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutreachProps) => (
   <BrandLayout
-    preview="Har någon av era kunder behov av en enklare personalliggare?"
+    preview="Ett enklare alternativ för vissa av era kunder?"
     hideHeader
   >
     <Text style={styles.text}>Hej!</Text>
@@ -33,15 +33,16 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
       tjänst för att förenkla hanteringen.
     </Text>
     <Text style={styles.text}>
-      Där kommer Byggliggaren in som ett enkelt och prisvärt alternativ.
-      Personalen checkar in och ut med mobilen via en QR-kod, incheckningen finns
-      på över 20 språk och liggaren kan visas direkt vid en oanmäld kontroll.
+      För vissa av era kunder kan Byggliggaren vara ett enklare alternativ till
+      andra lösningar. Personalen checkar in och ut med mobilen via en QR-kod,
+      incheckningen finns på över 20 språk och liggaren kan visas direkt vid en
+      oanmäld kontroll.
     </Text>
     <Text style={styles.text}>
       Inga kortläsare eller startavgifter behövs.
     </Text>
     <Text style={styles.text}>
-      För er del är integrationen det viktigaste:{" "}
+      För er del kan integrationen vara det mest intressanta:{" "}
       <strong style={{ color: BRAND.foreground }}>
         full integration mot redovisningssystem
       </strong>{" "}
@@ -63,12 +64,10 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
       </Button>
     </Section>
     <Text style={styles.text}>
-      <strong style={{ color: BRAND.foreground }}>
-        Tror du att någon av era kunder skulle ha nytta av en enklare
-        personalliggare?
-      </strong>{" "}
-      Svara gärna direkt på mailet, även om det bara är ett kort ja. Då berättar
-      jag gärna mer eller visar tjänsten på tio minuter – helt förutsättningslöst.
+      Frågan är helt öppen: ser du något behov bland era kunder, och kan
+      Byggliggaren vara ett enklare alternativ för vissa av dem? Svara gärna om
+      du vill veta mer. Känns det inte aktuellt är det helt lugnt – då behöver
+      du inte göra någonting.
     </Text>
     <Text style={styles.smallNote}>
       Bästa hälsningar,
@@ -82,7 +81,7 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
 
 export const template = {
   component: RedovisningsbyraOutreach,
-  subject: "Har någon av era kunder behov av en enklare personalliggare?",
+  subject: "Kan vi vara ett enklare alternativ för några av era kunder?",
   displayName: "Utskick – Redovisningsbyrå",
   from: "Nicholas – Byggliggaren <info@byggliggaren.com>",
   previewData: { ctaUrl: TRACKED_URL },
