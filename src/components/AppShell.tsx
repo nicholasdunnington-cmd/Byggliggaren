@@ -7,6 +7,7 @@ import { RecommendButton } from "@/components/RecommendButton";
 import { PaymentIssueBanner } from "@/components/PaymentIssueBanner";
 import { ReviewPrompt } from "@/components/ReviewPrompt";
 import { PriceHikeNotice } from "@/components/PriceHikeNotice";
+import { StaleCheckinNotice } from "@/components/StaleCheckinNotice";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
 
@@ -119,6 +120,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         body="Ge oss gärna en recension på Google – det tar 30 sekunder och hjälper oss mycket."
       />
       <PriceHikeNotice userId={userId} show={canRecommend} />
+      <StaleCheckinNotice userId={userId} />
 
     </div>
   );
