@@ -63,12 +63,10 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
       </Button>
     </Section>
     <Text style={styles.text}>
-      <strong style={{ color: BRAND.foreground }}>
-        Tror du att någon av era kunder skulle ha nytta av en enklare
-        personalliggare?
-      </strong>{" "}
-      Svara gärna direkt på mailet, även om det bara är ett kort ja. Då berättar
-      jag gärna mer eller visar tjänsten på tio minuter – helt förutsättningslöst.
+      Frågan är helt öppen: ser du något behov bland era kunder, och kan
+      Byggliggaren vara ett enklare alternativ för vissa av dem? Svara gärna om
+      du vill veta mer. Känns det inte aktuellt passar det också bra, då behöver
+      du inte göra någonting.
     </Text>
     <Text style={styles.smallNote}>
       Bästa hälsningar,
