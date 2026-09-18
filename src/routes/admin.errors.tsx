@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { useState } from "react";
 import { AlertTriangle, Trash2, ChevronDown, ChevronRight, User, Check, RotateCcw, CheckCircle2, Wand2 } from "lucide-react";
+import { LedgerHealthcheck } from "@/components/admin/LedgerHealthcheck";
 
 function buildLovablePrompt(row: {
   message: string;
@@ -110,6 +111,8 @@ function AdminErrors() {
           </Button>
         </div>
       </div>
+
+      <LedgerHealthcheck />
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Laddar…</p>
