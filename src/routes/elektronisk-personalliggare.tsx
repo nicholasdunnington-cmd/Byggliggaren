@@ -60,7 +60,7 @@ export const Route = createFileRoute("/elektronisk-personalliggare")({
           "@context": "https://schema.org",
           "@type": "Product",
           name: "Byggliggaren – elektronisk personalliggare",
-          image: [`${SITE_ORIGIN}${heroQrCheckin}`],
+          image: [`${SITE_ORIGIN}/produkt-personalliggare.webp`],
           description:
             "Elektronisk personalliggare för byggarbetsplatser med QR-incheckning i mobilen, export till Skatteverkets XML och app och webb i priset.",
           brand: { "@type": "Brand", name: "Byggliggaren" },
