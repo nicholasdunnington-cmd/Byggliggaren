@@ -60,13 +60,26 @@ export const BrandLayout = ({
         )}
         <Section style={styles.body}>{children}</Section>
         <Section style={styles.footer}>
-          <Text style={styles.footerTagline}>
+          <Text
+            style={
+              footerBold
+                ? styles.footerTagline
+                : { ...styles.footerTagline, fontWeight: 400, fontFamily }
+            }
+          >
             Den smidiga personalliggaren – i webbläsare eller app.
           </Text>
-          <Text style={styles.footerText}>
+          <Text style={{ ...styles.footerText, fontFamily }}>
             App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren.
             <br />
-            <a href={footerHref} style={{ color: BRAND.primary, fontWeight: 600 }}>
+            <a
+              href={footerHref}
+              style={{
+                color: BRAND.primary,
+                fontWeight: footerBold ? 600 : 400,
+                fontFamily,
+              }}
+            >
               byggliggaren.com
             </a>
           </Text>

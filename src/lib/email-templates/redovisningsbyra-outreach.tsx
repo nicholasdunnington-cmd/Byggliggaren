@@ -24,6 +24,7 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
     hideHeader
     fontFamily={MAIL_FONT}
     footerHref={ctaUrl}
+    footerBold={false}
   >
     <Text style={text}>Hej!</Text>
     <Text style={text}>
