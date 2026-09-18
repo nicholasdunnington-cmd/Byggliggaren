@@ -191,6 +191,12 @@ const OUTREACH_TEMPLATES = [
     description:
       "Information om krav på personalliggare för fordonsservice och hur Byggliggaren hjälper. Skickas från info@byggliggaren.com med länk till fordonsservice-sidan. En mottagare i taget.",
   },
+  {
+    name: "redovisningsbyra-outreach",
+    label: "Redovisningsbyrå – behov hos era kunder?",
+    description:
+      "Personligt utskick till redovisningsbyråer om Byggliggaren som ett enklare alternativ för deras kunder. Skickas från info@byggliggaren.com. En mottagare i taget.",
+  },
 ] as const;
 
 function OutreachSender() {
