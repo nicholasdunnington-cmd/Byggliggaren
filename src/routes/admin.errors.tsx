@@ -111,6 +111,8 @@ function AdminErrors() {
         </div>
       </div>
 
+      <LedgerHealthcheck />
+
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Laddar…</p>
       ) : !rows.length ? (
