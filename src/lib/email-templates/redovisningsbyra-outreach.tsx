@@ -50,8 +50,7 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
     </Text>
     <Text style={text}>
       Ser du något behov bland era kunder, och kan vi vara ett enklare
-      alternativ för några av dem? Svara gärna om du vill veta mer. Känns det
-      inte aktuellt är det helt lugnt.
+      alternativ för några av dem?
     </Text>
     <Section>
       <Text style={signature}>
