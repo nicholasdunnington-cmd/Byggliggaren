@@ -33,9 +33,10 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
       tjänst för att förenkla hanteringen.
     </Text>
     <Text style={styles.text}>
-      Där kommer Byggliggaren in som ett enkelt och prisvärt alternativ.
-      Personalen checkar in och ut med mobilen via en QR-kod, incheckningen finns
-      på över 20 språk och liggaren kan visas direkt vid en oanmäld kontroll.
+      För vissa av era kunder kan Byggliggaren vara ett enklare alternativ till
+      andra lösningar. Personalen checkar in och ut med mobilen via en QR-kod,
+      incheckningen finns på över 20 språk och liggaren kan visas direkt vid en
+      oanmäld kontroll.
     </Text>
     <Text style={styles.text}>
       Inga kortläsare eller startavgifter behövs.
