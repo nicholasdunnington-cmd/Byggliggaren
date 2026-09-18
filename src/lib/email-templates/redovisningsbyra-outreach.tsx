@@ -80,7 +80,7 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
 
 export const template = {
   component: RedovisningsbyraOutreach,
-  subject: "Har någon av era kunder behov av en enklare personalliggare?",
+  subject: "Kan vi vara ett enklare alternativ för några av era kunder?",
   displayName: "Utskick – Redovisningsbyrå",
   from: "Nicholas – Byggliggaren <info@byggliggaren.com>",
   previewData: { ctaUrl: TRACKED_URL },
