@@ -16,13 +16,26 @@ interface BrandLayoutProps {
   preview: string;
   children: React.ReactNode;
   hideHeader?: boolean;
+  /** Optional override for the footer site link (e.g. a tracked outreach URL). */
+  footerHref?: string;
+  /** Optional override for the base font stack (e.g. a plain Arial mail look). */
+  fontFamily?: string;
+  /** Set false to render the footer without bold accents. */
+  footerBold?: boolean;
 }
 
-export const BrandLayout = ({ preview, children, hideHeader = false }: BrandLayoutProps) => (
+export const BrandLayout = ({
+  preview,
+  children,
+  hideHeader = false,
+  footerHref = BRAND.siteUrl,
+  fontFamily,
+  footerBold = true,
+}: BrandLayoutProps) => (
   <Html lang="sv" dir="ltr">
     <Head />
     <Preview>{preview}</Preview>
-    <Body style={styles.main}>
+    <Body style={fontFamily ? { ...styles.main, fontFamily } : styles.main}>
       <Container style={styles.container}>
         {!hideHeader && (
           <Section style={styles.header}>
@@ -47,13 +60,26 @@ export const BrandLayout = ({ preview, children, hideHeader = false }: BrandLayo
         )}
         <Section style={styles.body}>{children}</Section>
         <Section style={styles.footer}>
-          <Text style={styles.footerTagline}>
+          <Text
+            style={
+              footerBold
+                ? styles.footerTagline
+                : { ...styles.footerTagline, fontWeight: 400, fontFamily }
+            }
+          >
             Den smidiga personalliggaren – i webbläsare eller app.
           </Text>
-          <Text style={styles.footerText}>
+          <Text style={{ ...styles.footerText, fontFamily }}>
             App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren.
             <br />
-            <a href={BRAND.siteUrl} style={{ color: BRAND.primary, fontWeight: 600 }}>
+            <a
+              href={footerHref}
+              style={{
+                color: BRAND.primary,
+                fontWeight: footerBold ? 600 : 400,
+                fontFamily,
+              }}
+            >
               byggliggaren.com
             </a>
           </Text>

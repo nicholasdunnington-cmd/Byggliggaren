@@ -1,11 +1,17 @@
 import * as React from "react";
-import { Button, Section, Text } from "@react-email/components";
+import { Section, Text } from "@react-email/components";
 
 import { BRAND, styles } from "./_brand";
 import { BrandLayout } from "./_layout";
 import type { TemplateEntry } from "./registry";
 
 const TRACKED_URL = `${BRAND.siteUrl}/elektronisk-personalliggare?utm_source=email&utm_medium=outreach&utm_campaign=redovisningsbyra-personalliggare`;
+
+/** Standard web-safe stack so the mail renders like a normal Outlook/Gmail message. */
+const MAIL_FONT = "Arial, 'Helvetica Neue', Helvetica, sans-serif";
+
+const text = { ...styles.text, fontFamily: MAIL_FONT, margin: "0 0 18px" } as const;
+const signature = { ...styles.smallNote, fontFamily: MAIL_FONT } as const;
 
 interface RedovisningsbyraOutreachProps {
   /** Tracked link to the landing page. */
@@ -16,66 +22,46 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
   <BrandLayout
     preview="Ett enklare alternativ för vissa av era kunder?"
     hideHeader
+    fontFamily={MAIL_FONT}
+    footerHref={ctaUrl}
+    footerBold={false}
   >
-    <Text style={styles.text}>Hej!</Text>
-    <Text style={styles.text}>
-      Jag heter Nicholas och driver{" "}
-      <strong style={{ color: BRAND.foreground }}>Byggliggaren</strong>. Jag hör
-      av mig eftersom ni som redovisningsbyrå hjälper företagare att förstå och
-      hantera de krav som gäller i deras verksamhet – ibland redan när ett nytt
-      uppdrag eller en ny verksamhet planeras.
+    <Text style={text}>Hej!</Text>
+    <Text style={text}>
+      Jag heter Nicholas och driver Byggliggaren. Jag kontaktar er för att
+      många av era kunder har krav på sig att föra personalliggare, och att
+      majoriteten av lösningarna på marknaden är betydligt krångligare och
+      dyrare än vad behovet motiverar.
     </Text>
-    <Text style={styles.text}>
-      Inom bygg ska personalliggaren vara elektronisk. Krav på personalliggare
-      finns även inom fordonsservice, restaurang, kropps- och skönhetsvård,
-      tvätteri samt partihandel med livsmedel och tobak. Där finns inte samma
-      uttryckliga krav på en elektronisk lösning, men många väljer en digital
-      tjänst för att förenkla hanteringen.
+    <Text style={text}>
+      Det vi vill erbjuda er är därför ett enklare och prisvärt alternativ:
+      personalen checkar in och ut med mobilen via en QR-kod, utan kortläsare
+      eller startavgift, för 299 kr per månad och projekt innan moms. Incheckningen
+      finns på över 20 språk och liggaren visas direkt vid en oanmäld kontroll.
+      Inom bygg ska liggaren vara elektronisk, och för restaurang, frisör,
+      fordonsservice, tvätteri och livsmedelsgrossist finns krav på
+      personalliggare utan samma krav på elektronisk lösning.
     </Text>
-    <Text style={styles.text}>
-      För vissa av era kunder kan Byggliggaren vara ett enklare alternativ till
-      andra lösningar. Personalen checkar in och ut med mobilen via en QR-kod,
-      incheckningen finns på över 20 språk och liggaren kan visas direkt vid en
-      oanmäld kontroll.
+    <Text style={text}>
+      För en redovisningsbyrå är nog kopplingen till redovisningssystemet det
+      mest intressanta. Arbetade timmar per person och projekt går vidare till
+      bokföring och lön utan manuell inmatning, och vi har färdiga kopplingar
+      mot både Fortnox och Bokio.
     </Text>
-    <Text style={styles.text}>
-      Inga kortläsare eller startavgifter behövs.
+    <Text style={text}>
+      Ser du något behov bland era kunder, och kan vi vara ett enklare
+      alternativ för några av dem? Svara gärna om du vill veta mer. Känns det
+      inte aktuellt är det helt lugnt.
     </Text>
-    <Text style={styles.text}>
-      För er del kan integrationen vara det mest intressanta:{" "}
-      <strong style={{ color: BRAND.foreground }}>
-        full integration mot redovisningssystem
-      </strong>{" "}
-      för faktura- och löneunderlag. Arbetade timmar per person och projekt går 
-      vidare till bokföring och lön utan manuell inmatning. Vi har färdiga 
-      kopplingar mot både Fortnox och Bokio.
-    </Text>
-    <Text style={styles.text}>
-      Priset är{" "}
-      <strong style={{ color: BRAND.foreground }}>
-        299 kr exkl. moms per månad och projekt
-      </strong>
-      . App och webblösning ingår, och allt som behövs för att möta 
-      lagkraven finns på plats.
-    </Text>
-    <Section style={{ margin: "0 0 24px" }}>
-      <Button style={styles.button} href={ctaUrl}>
-        Se hur Byggliggaren fungerar
-      </Button>
+    <Section>
+      <Text style={signature}>
+        Bästa hälsningar,
+        <br />
+        Nicholas
+        <br />
+        Byggliggaren.com
+      </Text>
     </Section>
-    <Text style={styles.text}>
-      Frågan är helt öppen: ser du något behov bland era kunder, och kan
-      Byggliggaren vara ett enklare alternativ för vissa av dem? Svara gärna om
-      du vill veta mer. Känns det inte aktuellt är det helt lugnt – då behöver
-      du inte göra någonting.
-    </Text>
-    <Text style={styles.smallNote}>
-      Bästa hälsningar,
-      <br />
-      Nicholas
-      <br />
-      Byggliggaren.com
-    </Text>
   </BrandLayout>
 );
 
