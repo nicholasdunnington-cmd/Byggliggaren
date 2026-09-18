@@ -14,45 +14,48 @@ interface RedovisningsbyraOutreachProps {
 
 const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutreachProps) => (
   <BrandLayout
-    preview="Har era kunder krav på elektronisk personalliggare? Enkel lösning med full integration"
+    preview="Har någon av era kunder behov av en enklare personalliggare?"
     hideHeader
   >
     <Text style={styles.text}>Hej!</Text>
     <Text style={styles.text}>
-      Jag hör av mig till er som redovisningsbyrå, eftersom ni ofta är först att
-      få frågan när Skatteverket kräver{" "}
-      <strong style={{ color: BRAND.foreground }}>elektronisk personalliggare</strong>{" "}
-      hos era kunder – bygg, fordonsservice, restaurang, frisör, tvätteri och
-      livsmedelsgrossist.
+      Jag heter Nicholas och driver{" "}
+      <strong style={{ color: BRAND.foreground }}>Byggliggaren</strong>. Jag hör
+      av mig eftersom ni som redovisningsbyrå hjälper företagare att förstå och
+      hantera de krav som gäller i deras verksamhet – ibland redan när ett nytt
+      uppdrag eller en ny verksamhet planeras.
     </Text>
     <Text style={styles.text}>
-      <strong style={{ color: BRAND.foreground }}>Finns det ett behov hos era kunder?</strong>{" "}
-      Svara gärna direkt på detta mail med en rad om hur många av era kunder som
-      omfattas av kravet i dag – då återkommer jag med ett förslag som passar er
-      kundstock.
+      Inom bygg ska personalliggaren vara elektronisk. Krav på personalliggare
+      finns även inom fordonsservice, restaurang, kropps- och skönhetsvård,
+      tvätteri samt partihandel med livsmedel och tobak. Där finns inte samma
+      uttryckliga krav på en elektronisk lösning, men många väljer en digital
+      tjänst för att förenkla hanteringen.
     </Text>
     <Text style={styles.text}>
-      <strong style={{ color: BRAND.foreground }}>Byggliggaren</strong> är den
-      enklare och mer prisvärda vägen: personalen checkar in och ut med mobilen
-      via en QR-kod, incheckningen finns på över 20 språk och liggaren kan visas
-      direkt vid en oanmäld kontroll. Inga kortläsare, ingen bindningstid.
+      Där kommer Byggliggaren in som ett enkelt och prisvärt alternativ.
+      Personalen checkar in och ut med mobilen via en QR-kod, incheckningen finns
+      på över 20 språk och liggaren kan visas direkt vid en oanmäld kontroll.
+    </Text>
+    <Text style={styles.text}>
+      Inga kortläsare eller startavgifter behövs.
     </Text>
     <Text style={styles.text}>
       För er del är integrationen det viktigaste:{" "}
       <strong style={{ color: BRAND.foreground }}>
         full integration mot redovisningssystem
       </strong>{" "}
-      för fakturaunderlag och löneunderlag – arbetade timmar per person och
-      projekt går vidare till bokföring och lön utan manuell inmatning. Vi har
-      färdiga integrationer mot Fortnox och Bokio.
+      för faktura- och löneunderlag. Arbetade timmar per person och projekt går 
+      vidare till bokföring och lön utan manuell inmatning. Vi har färdiga 
+      kopplingar mot både Fortnox och Bokio.
     </Text>
     <Text style={styles.text}>
       Priset är{" "}
       <strong style={{ color: BRAND.foreground }}>
         299 kr exkl. moms per månad och projekt
       </strong>
-      . App och webblösning ingår båda, och allt som behövs för att möta
-      lagkraven finns med.
+      . App och webblösning ingår, och allt som behövs för att möta 
+      lagkraven finns på plats.
     </Text>
     <Section style={{ margin: "0 0 24px" }}>
       <Button style={styles.button} href={ctaUrl}>
@@ -60,11 +63,17 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
       </Button>
     </Section>
     <Text style={styles.text}>
-      Hör gärna av er om ni vill att jag visar det på tio minuter, eller om ni
-      vill diskutera ett upplägg för era kunder.
+      <strong style={{ color: BRAND.foreground }}>
+        Tror du att någon av era kunder skulle ha nytta av en enklare
+        personalliggare?
+      </strong>{" "}
+      Svara gärna direkt på mailet, även om det bara är ett kort ja. Då berättar
+      jag gärna mer eller visar tjänsten på tio minuter – helt förutsättningslöst.
     </Text>
     <Text style={styles.smallNote}>
-      / Nicholas
+      Bästa hälsningar,
+      <br />
+      Nicholas
       <br />
       Byggliggaren.com
     </Text>
@@ -73,7 +82,7 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
 
 export const template = {
   component: RedovisningsbyraOutreach,
-  subject: "Har era kunder krav på elektronisk personalliggare?",
+  subject: "Har någon av era kunder behov av en enklare personalliggare?",
   displayName: "Utskick – Redovisningsbyrå",
   from: "Nicholas – Byggliggaren <info@byggliggaren.com>",
   previewData: { ctaUrl: TRACKED_URL },
