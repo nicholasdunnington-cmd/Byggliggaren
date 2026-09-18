@@ -22,7 +22,7 @@ export const getStaleCheckinNotice = createServerFn({ method: "GET" })
 
     const { data: projects } = await supabase
       .from("projects")
-      .select("id, name")
+      .select("id, name, start_date, created_at")
       .eq("owner_id", userId)
       .eq("active", true);
 
@@ -30,7 +30,17 @@ export const getStaleCheckinNotice = createServerFn({ method: "GET" })
       return { thresholdHours: THRESHOLD_HOURS, projects: [] as ProjectNotice[] };
     }
 
-    const projectIds = projects.map((p) => p.id);
+    // Visa inget förrän projektet kommit igång och det gått 2 veckor sedan betalning.
+    const { filterNoticeEligibleProjects } = await import("@/lib/notice-eligibility.server");
+    const eligibleProjects = (await filterNoticeEligibleProjects(
+      supabase as any,
+      projects as any[],
+    )) as { id: string; name: string }[];
+    if (eligibleProjects.length === 0) {
+      return { thresholdHours: THRESHOLD_HOURS, projects: [] as ProjectNotice[] };
+    }
+
+    const projectIds = eligibleProjects.map((p) => p.id);
 
     // Projekt som redan har automatisk utcheckning påslagen någon dag – hoppa över dem.
     const { data: autoRows } = await supabase
@@ -40,7 +50,7 @@ export const getStaleCheckinNotice = createServerFn({ method: "GET" })
       .eq("enabled", true);
     const autoEnabled = new Set((autoRows ?? []).map((r) => r.project_id));
 
-    const candidates = projects.filter((p) => !autoEnabled.has(p.id));
+    const candidates = eligibleProjects.filter((p) => !autoEnabled.has(p.id));
     if (candidates.length === 0) {
       return { thresholdHours: THRESHOLD_HOURS, projects: [] as ProjectNotice[] };
     }
