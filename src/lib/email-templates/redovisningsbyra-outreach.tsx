@@ -66,7 +66,7 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
     <Text style={styles.text}>
       Frågan är helt öppen: ser du något behov bland era kunder, och kan
       Byggliggaren vara ett enklare alternativ för vissa av dem? Svara gärna om
-      du vill veta mer. Känns det inte aktuellt passar det också bra, då behöver
+      du vill veta mer. Känns det inte aktuellt är det helt lugnt – då behöver
       du inte göra någonting.
     </Text>
     <Text style={styles.smallNote}>
