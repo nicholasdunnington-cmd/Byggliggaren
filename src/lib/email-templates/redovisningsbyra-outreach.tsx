@@ -41,7 +41,7 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
       Inga kortläsare eller startavgifter behövs.
     </Text>
     <Text style={styles.text}>
-      För er del är integrationen det viktigaste:{" "}
+      För er del kan integrationen vara det mest intressanta:{" "}
       <strong style={{ color: BRAND.foreground }}>
         full integration mot redovisningssystem
       </strong>{" "}
