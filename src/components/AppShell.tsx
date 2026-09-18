@@ -120,6 +120,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         body="Ge oss gärna en recension på Google – det tar 30 sekunder och hjälper oss mycket."
       />
       <PriceHikeNotice userId={userId} show={canRecommend} />
+      <StaleCheckinNotice userId={userId} />
 
     </div>
   );
