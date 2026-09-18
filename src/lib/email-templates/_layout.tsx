@@ -20,6 +20,8 @@ interface BrandLayoutProps {
   footerHref?: string;
   /** Optional override for the base font stack (e.g. a plain Arial mail look). */
   fontFamily?: string;
+  /** Set false to render the footer without bold accents. */
+  footerBold?: boolean;
 }
 
 export const BrandLayout = ({
@@ -28,6 +30,7 @@ export const BrandLayout = ({
   hideHeader = false,
   footerHref = BRAND.siteUrl,
   fontFamily,
+  footerBold = true,
 }: BrandLayoutProps) => (
   <Html lang="sv" dir="ltr">
     <Head />
