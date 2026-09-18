@@ -16,9 +16,16 @@ interface BrandLayoutProps {
   preview: string;
   children: React.ReactNode;
   hideHeader?: boolean;
+  /** Optional override for the footer site link (e.g. a tracked outreach URL). */
+  footerHref?: string;
 }
 
-export const BrandLayout = ({ preview, children, hideHeader = false }: BrandLayoutProps) => (
+export const BrandLayout = ({
+  preview,
+  children,
+  hideHeader = false,
+  footerHref = BRAND.siteUrl,
+}: BrandLayoutProps) => (
   <Html lang="sv" dir="ltr">
     <Head />
     <Preview>{preview}</Preview>
@@ -53,7 +60,7 @@ export const BrandLayout = ({ preview, children, hideHeader = false }: BrandLayo
           <Text style={styles.footerText}>
             App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren.
             <br />
-            <a href={BRAND.siteUrl} style={{ color: BRAND.primary, fontWeight: 600 }}>
+            <a href={footerHref} style={{ color: BRAND.primary, fontWeight: 600 }}>
               byggliggaren.com
             </a>
           </Text>
