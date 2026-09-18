@@ -6,7 +6,6 @@ import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { GoogleReviewCard } from "@/components/GoogleReviewCard";
 import { aggregateRatingJsonLd, reviewsJsonLd } from "@/data/google-reviews";
-import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 
 const SITE_ORIGIN = "https://byggliggaren.com";
 
