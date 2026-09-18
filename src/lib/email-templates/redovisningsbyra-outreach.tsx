@@ -14,7 +14,7 @@ interface RedovisningsbyraOutreachProps {
 
 const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutreachProps) => (
   <BrandLayout
-    preview="Har någon av era kunder behov av en enklare personalliggare?"
+    preview="Ett enklare alternativ för vissa av era kunder?"
     hideHeader
   >
     <Text style={styles.text}>Hej!</Text>
