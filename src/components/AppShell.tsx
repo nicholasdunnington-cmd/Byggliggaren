@@ -8,6 +8,7 @@ import { PaymentIssueBanner } from "@/components/PaymentIssueBanner";
 import { ReviewPrompt } from "@/components/ReviewPrompt";
 import { PriceHikeNotice } from "@/components/PriceHikeNotice";
 import { StaleCheckinNotice } from "@/components/StaleCheckinNotice";
+import { ComplianceNotice } from "@/components/ComplianceNotice";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
 
@@ -121,6 +122,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       />
       <PriceHikeNotice userId={userId} show={canRecommend} />
       <StaleCheckinNotice userId={userId} />
+      <ComplianceNotice userId={userId} />
 
     </div>
   );
