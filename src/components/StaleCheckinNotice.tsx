@@ -3,6 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Clock, X } from "lucide-react";
 import { getStaleCheckinNotice } from "@/lib/open-checkins-notice.functions";
+import { claimNoticeSlot, isOptedOut, setOptedOut } from "@/lib/notice-slot";
+
+const NOTICE_ID = "stale-checkin";
 
 type Notice = {
   projectId: string;
@@ -25,6 +28,7 @@ export function StaleCheckinNotice({ userId }: { userId: string | null }) {
 
   useEffect(() => {
     if (!userId) return;
+    if (isOptedOut(NOTICE_ID, userId)) return;
     let key: string;
     try {
       key = monthKey(userId);
@@ -36,6 +40,7 @@ export function StaleCheckinNotice({ userId }: { userId: string | null }) {
     check({})
       .then((res) => {
         if (cancelled || !res?.projects?.length) return;
+        if (!claimNoticeSlot(NOTICE_ID)) return;
         setNotices(res.projects as Notice[]);
         setThresholdHours(res.thresholdHours ?? 16);
         setVisible(true);
@@ -111,6 +116,15 @@ export function StaleCheckinNotice({ userId }: { userId: string | null }) {
             Senare
           </button>
         </div>
+        <button
+          onClick={() => {
+            if (userId) setOptedOut(NOTICE_ID, userId);
+            setVisible(false);
+          }}
+          className="mt-2 w-full text-left text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+        >
+          Skicka inte information likt detta till mig igen
+        </button>
       </div>
     </div>
   );
