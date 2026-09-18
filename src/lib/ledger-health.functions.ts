@@ -174,71 +174,161 @@ export const adminRunLedgerHealthcheck = createServerFn({ method: "POST" })
           : `${missingPn} personer i aktiva projekt saknar personnummer.`,
     });
 
-    // 8. Skrivtest från början till slut
+    // 8–9. Skrivtest och inspektionsläge – körs i ett eget temporärt testprojekt
+    // som aldrig är aktivt och som raderas direkt efteråt. Ingen kunds
+    // personalliggare berörs.
     let writeCheck: HealthCheck;
-    const testProjectId = activeIds[0] ?? (activeProjects?.[0]?.id as string | undefined);
-    if (!testProjectId) {
+    let inspectionCheck: HealthCheck;
+    const created: {
+      project?: string;
+      company?: string;
+      employee?: string;
+      checkins: string[];
+      share?: string;
+    } = { checkins: [] };
+    try {
+      const { data: proj, error: projErr } = await sb
+        .from("projects")
+        .insert({
+          name: `Systemtest (raderas automatiskt) ${new Date().toISOString()}`,
+          active: false,
+          industry: "bygg",
+        } as any)
+        .select("id")
+        .single();
+      if (projErr) throw new Error(projErr.message);
+      created.project = proj.id;
+      const testProjectId = proj.id as string;
+
+      const { data: co, error: coErr } = await sb
+        .from("companies")
+        .insert({ project_id: testProjectId, name: "Byggliggaren självtest", type: "under" } as any)
+        .select("id")
+        .single();
+      if (coErr) throw new Error(coErr.message);
+      created.company = co.id;
+      const { data: emp, error: empErr } = await sb
+        .from("employees")
+        .insert({ company_id: co.id, name: "Systemtest" } as any)
+        .select("id")
+        .single();
+      if (empErr) throw new Error(empErr.message);
+      created.employee = emp.id;
+      for (const type of ["in", "out"] as const) {
+        const { data: ci, error: ciErr } = await sb
+          .from("check_ins")
+          .insert({ project_id: testProjectId, employee_id: emp.id, type } as any)
+          .select("id")
+          .single();
+        if (ciErr) throw new Error(ciErr.message);
+        created.checkins.push(ci.id);
+      }
+      const { data: back, error: backErr } = await sb
+        .from("check_ins")
+        .select("id, type, ts")
+        .eq("employee_id", emp.id)
+        .order("ts", { ascending: true });
+      if (backErr) throw new Error(backErr.message);
+      const ok = (back ?? []).length === 2 && back![0].type === "in" && back![1].type === "out";
       writeCheck = {
         id: "write",
         title: "Skrivtest: incheckning och utcheckning",
-        status: "skip",
-        detail: "Inget aktivt projekt att testa mot.",
+        status: ok ? "ok" : "fail",
+        detail: ok
+          ? "En testperson checkades in och ut i ett eget temporärt testprojekt, och båda registreringarna kunde läsas tillbaka korrekt. Testprojektet raderades efteråt – ingen kunds personalliggare berörs."
+          : "Testregistreringarna kunde inte läsas tillbaka som förväntat.",
       };
-    } else {
-      const created: { company?: string; employee?: string; checkins: string[] } = { checkins: [] };
+
+      // Inspektionsläge: skapa en delningslänk och läs den som en inspektör gör.
       try {
-        const { data: co, error: coErr } = await sb
-          .from("companies")
-          .insert({ project_id: testProjectId, name: "Byggliggaren självtest", type: "under" } as any)
+        const token = Array.from(crypto.getRandomValues(new Uint8Array(16)))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+        const { data: share, error: shareErr } = await sb
+          .from("document_shares")
+          .insert({
+            project_id: testProjectId,
+            created_by: context.userId,
+            authority: "skatteverket",
+            share_method: "link",
+            token,
+            expires_at: new Date(now + 60 * 60 * 1000).toISOString(),
+          } as any)
           .select("id")
           .single();
-        if (coErr) throw new Error(coErr.message);
-        created.company = co.id;
-        const { data: emp, error: empErr } = await sb
-          .from("employees")
-          .insert({ company_id: co.id, name: "Systemtest" } as any)
+        if (shareErr) throw new Error(shareErr.message);
+        created.share = share.id;
+        const { error: itemErr } = await sb
+          .from("document_share_items")
+          .insert({
+            share_id: share.id,
+            document_type: "arbetsmiljoplan",
+            storage_path: "systemtest/arbetsmiljoplan.pdf",
+            original_filename: "systemtest.pdf",
+            mime_type: "application/pdf",
+          } as any);
+        if (itemErr) throw new Error(itemErr.message);
+
+        const { data: resolved } = await sb
+          .from("document_shares")
+          .select("id, project_id, expires_at, authority")
+          .eq("token", token)
+          .maybeSingle();
+        const { data: sharedItems } = await sb
+          .from("document_share_items")
+          .select("id, document_type")
+          .eq("share_id", share.id);
+        const { data: badToken } = await sb
+          .from("document_shares")
           .select("id")
-          .single();
-        if (empErr) throw new Error(empErr.message);
-        created.employee = emp.id;
-        for (const type of ["in", "out"] as const) {
-          const { data: ci, error: ciErr } = await sb
-            .from("check_ins")
-            .insert({ project_id: testProjectId, employee_id: emp.id, type } as any)
-            .select("id")
-            .single();
-          if (ciErr) throw new Error(ciErr.message);
-          created.checkins.push(ci.id);
-        }
-        const { data: back, error: backErr } = await sb
-          .from("check_ins")
-          .select("id, type, ts")
-          .eq("employee_id", emp.id)
-          .order("ts", { ascending: true });
-        if (backErr) throw new Error(backErr.message);
-        const ok = (back ?? []).length === 2 && back![0].type === "in" && back![1].type === "out";
-        writeCheck = {
-          id: "write",
-          title: "Skrivtest: incheckning och utcheckning",
-          status: ok ? "ok" : "fail",
-          detail: ok
-            ? "En testperson checkades in och ut, och båda registreringarna kunde läsas tillbaka korrekt."
-            : "Testregistreringarna kunde inte läsas tillbaka som förväntat.",
+          .eq("token", "0".repeat(32))
+          .maybeSingle();
+
+        const valid =
+          !!resolved &&
+          resolved.project_id === testProjectId &&
+          new Date(resolved.expires_at as string).getTime() > now &&
+          (sharedItems ?? []).length === 1 &&
+          !badToken;
+        inspectionCheck = {
+          id: "inspection",
+          title: "Inspektionsläge: dela dokument med myndighet",
+          status: valid ? "ok" : "fail",
+          detail: valid
+            ? "En delningslänk skapades, kunde läsas som en inspektör gör med rätt dokument i listan, och en ogiltig länk avvisades. Länken raderades efteråt."
+            : "Delningslänken kunde inte läsas tillbaka som förväntat.",
         };
       } catch (e: any) {
-        writeCheck = {
-          id: "write",
-          title: "Skrivtest: incheckning och utcheckning",
+        inspectionCheck = {
+          id: "inspection",
+          title: "Inspektionsläge: dela dokument med myndighet",
           status: "fail",
           detail: `Testet misslyckades: ${e?.message ?? "okänt fel"}`,
         };
-      } finally {
-        if (created.checkins.length) await sb.from("check_ins").delete().in("id", created.checkins);
-        if (created.employee) await sb.from("employees").delete().eq("id", created.employee);
-        if (created.company) await sb.from("companies").delete().eq("id", created.company);
       }
+    } catch (e: any) {
+      writeCheck = {
+        id: "write",
+        title: "Skrivtest: incheckning och utcheckning",
+        status: "fail",
+        detail: `Testet misslyckades: ${e?.message ?? "okänt fel"}`,
+      };
+      inspectionCheck = {
+        id: "inspection",
+        title: "Inspektionsläge: dela dokument med myndighet",
+        status: "skip",
+        detail: "Kunde inte testas eftersom skrivtestet inte gick igenom.",
+      };
+    } finally {
+      if (created.share) await sb.from("document_share_items").delete().eq("share_id", created.share);
+      if (created.share) await sb.from("document_shares").delete().eq("id", created.share);
+      if (created.checkins.length) await sb.from("check_ins").delete().in("id", created.checkins);
+      if (created.employee) await sb.from("employees").delete().eq("id", created.employee);
+      if (created.company) await sb.from("companies").delete().eq("id", created.company);
+      if (created.project) await sb.from("projects").delete().eq("id", created.project);
     }
     push(writeCheck);
+    push(inspectionCheck);
 
     // 9. Säkerhetskopia
     const { data: oldest } = await sb
