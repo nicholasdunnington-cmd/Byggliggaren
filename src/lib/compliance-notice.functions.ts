@@ -33,13 +33,18 @@ export const getComplianceNotice = createServerFn({ method: "GET" })
 
     const { data: projects } = await supabase
       .from("projects")
-      .select("id, name, org_nr, byggherre, huvudentreprenor, skv_id")
+      .select("id, name, org_nr, byggherre, huvudentreprenor, skv_id, start_date, created_at")
       .eq("owner_id", userId)
       .eq("active", true);
 
     if (!projects || projects.length === 0) return { projects: [] as ComplianceGap[] };
 
-    const projectIds = projects.map((p) => p.id);
+    // Visa inget förrän projektet kommit igång och det gått 2 veckor sedan betalning.
+    const { filterNoticeEligibleProjects } = await import("@/lib/notice-eligibility.server");
+    const eligible = await filterNoticeEligibleProjects(supabase as any, projects as any[]);
+    if (eligible.length === 0) return { projects: [] as ComplianceGap[] };
+
+    const projectIds = eligible.map((p: any) => p.id as string);
 
     const { data: companies } = await supabase
       .from("companies")
@@ -64,7 +69,7 @@ export const getComplianceNotice = createServerFn({ method: "GET" })
     }
 
     const gaps: ComplianceGap[] = [];
-    for (const p of projects) {
+    for (const p of eligible as any[]) {
       const missingFields = Object.keys(FIELD_LABELS)
         .filter((key) => isBlank((p as unknown as Record<string, unknown>)[key]))
         .map((key) => FIELD_LABELS[key]!);
