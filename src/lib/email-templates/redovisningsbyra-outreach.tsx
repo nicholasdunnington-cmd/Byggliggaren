@@ -22,7 +22,7 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
   <BrandLayout
     preview="Ett enklare alternativ för vissa av era kunder?"
     hideHeader
-    footerHref={ctaUrl}
+    fontFamily={MAIL_FONT}
   >
     <Text style={text}>Hej!</Text>
     <Text style={text}>

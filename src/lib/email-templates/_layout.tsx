@@ -18,6 +18,8 @@ interface BrandLayoutProps {
   hideHeader?: boolean;
   /** Optional override for the footer site link (e.g. a tracked outreach URL). */
   footerHref?: string;
+  /** Optional override for the base font stack (e.g. a plain Arial mail look). */
+  fontFamily?: string;
 }
 
 export const BrandLayout = ({
@@ -25,11 +27,12 @@ export const BrandLayout = ({
   children,
   hideHeader = false,
   footerHref = BRAND.siteUrl,
+  fontFamily,
 }: BrandLayoutProps) => (
   <Html lang="sv" dir="ltr">
     <Head />
     <Preview>{preview}</Preview>
-    <Body style={styles.main}>
+    <Body style={fontFamily ? { ...styles.main, fontFamily } : styles.main}>
       <Container style={styles.container}>
         {!hideHeader && (
           <Section style={styles.header}>
