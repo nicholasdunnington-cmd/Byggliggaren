@@ -14,16 +14,16 @@ interface RedovisningsbyraOutreachProps {
 
 const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutreachProps) => (
   <BrandLayout
-    preview="Har era kunder krav på elektronisk personalliggare? Enkel lösning med full integration"
+    preview="Har era kunder krav på personalliggare? Enkel digital lösning med full integration"
     hideHeader
   >
     <Text style={styles.text}>Hej!</Text>
     <Text style={styles.text}>
-      Jag hör av mig till er som redovisningsbyrå, eftersom ni ofta är först att
-      få frågan när Skatteverket kräver{" "}
-      <strong style={{ color: BRAND.foreground }}>elektronisk personalliggare</strong>{" "}
-      hos era kunder – bygg, fordonsservice, restaurang, frisör, tvätteri och
-      livsmedelsgrossist.
+      Jag hör av mig till er som redovisningsbyrå, då ni ofta är en viktig
+      rådgivare när era kunder har frågor om kraven på{" "}
+      <strong style={{ color: BRAND.foreground }}>personalliggare</strong>{" "}
+      – något som gäller för företag inom bygg, fordonsservice, restaurang,
+      frisör, tvätteri och livsmedelsgrossist.
     </Text>
     <Text style={styles.text}>
       <strong style={{ color: BRAND.foreground }}>Finns det ett behov hos era kunder?</strong>{" "}
@@ -73,7 +73,7 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
 
 export const template = {
   component: RedovisningsbyraOutreach,
-  subject: "Har era kunder krav på elektronisk personalliggare?",
+  subject: "Har era kunder krav på personalliggare?",
   displayName: "Utskick – Redovisningsbyrå",
   from: "Nicholas – Byggliggaren <info@byggliggaren.com>",
   previewData: { ctaUrl: TRACKED_URL },
