@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { ProjectWithLocation } from "@/lib/location.types";
+import { haversineMeters, type ProjectWithLocation } from "@/lib/location.types";
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{8,128}$/;
 const UUID_RE = /^[a-f0-9-]{36}$/;
@@ -176,6 +176,25 @@ export const recordCheckIn = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const project = await resolveActiveProject(data.token);
     if (!project.active) throw new Error("Projektet är inte aktivt");
+
+    // Platsbegränsning: stoppa in-/utcheckning för långt från arbetsplatsen.
+    const enforce = (project as any).enforce_location === true;
+    if (enforce && project.address_lat && project.address_lng) {
+      const radius = project.location_radius_meters || 500;
+      if (data.lat === undefined || data.lng === undefined) {
+        throw new Error(
+          "Platsbegränsning är aktiverad på detta projekt. Vi kunde inte läsa din position – tillåt platsåtkomst i webbläsaren och försök igen. / Location restriction is active. We could not read your position – allow location access and try again.",
+        );
+      }
+      const distance = haversineMeters(data.lat, data.lng, project.address_lat, project.address_lng);
+      if (distance > radius) {
+        const km = radius >= 1000 ? `${radius / 1000} km` : `${radius} m`;
+        throw new Error(
+          `Du är för långt från arbetsplatsen (ca ${Math.round(distance)} m). In- och utcheckning kan bara göras inom ${km} från arbetsplatsen. / You are too far from the site (about ${Math.round(distance)} m). Check-in and check-out are only allowed within ${km} of the site.`,
+        );
+      }
+    }
+
     const supabase = await getAdmin();
     // Validate that the employee belongs to this project
     const { data: emp, error: empErr } = await supabase
