@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { adminAnalytics } from "@/lib/admin.functions";
 import { getSearchConsoleInsights } from "@/lib/gsc.functions";
 import { SignupSources } from "@/components/admin/SignupSources";
+import { CompanyVisits } from "@/components/admin/CompanyVisits";
 import { industryFromPath, industryLabel, industryShort } from "@/lib/industry";
 
 export const Route = createFileRoute("/admin/analytics")({
@@ -628,6 +629,8 @@ function AdminAnalytics() {
       </div>
 
       <SignupSources />
+
+      <CompanyVisits />
 
 
 
