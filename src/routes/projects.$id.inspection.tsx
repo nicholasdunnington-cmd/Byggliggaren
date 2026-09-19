@@ -19,6 +19,7 @@ import { exportCsv, exportPdf } from "@/lib/export";
 import { buildSkvXml, downloadXml } from "@/lib/skv-xml";
 import { createSkvShare } from "@/utils/skv.functions";
 import { toast } from "sonner";
+import skatteverketLogo from "@/assets/skatteverket-logo.jpg.asset.json";
 
 export const Route = createFileRoute("/projects/$id/inspection")({
   component: Inspection,
