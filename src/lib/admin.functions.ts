@@ -489,7 +489,7 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     const [viewsRes, eventsRes] = await Promise.all([
       supabaseAdmin
         .from("page_views")
-        .select("path,session_id,visitor_id,referrer,user_agent,ts,user_id,platform,country,city,region")
+        .select("path,session_id,visitor_id,referrer,user_agent,ts,user_id,platform,country,city,region,as_org")
         .gte("ts", since)
         .order("ts", { ascending: false })
         .limit(10000),
