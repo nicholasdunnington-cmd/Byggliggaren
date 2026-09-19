@@ -69,6 +69,7 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
         active: project.active,
         ownerContact,
         capture_location: project.capture_location,
+        enforce_location: (project as any).enforce_location === true,
         location_radius_meters: project.location_radius_meters,
         address_lat: project.address_lat,
         address_lng: project.address_lng,
