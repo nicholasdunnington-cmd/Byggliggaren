@@ -63,6 +63,7 @@ export const updateProjectLocationSettings = createServerFn({ method: "POST" })
       capture_location: data.captureLocation,
       location_radius_meters: data.radiusMeters,
     };
+    if (data.enforceLocation !== undefined) update.enforce_location = data.enforceLocation;
     if (coords) {
       update.address_lat = coords.lat;
       update.address_lng = coords.lng;
