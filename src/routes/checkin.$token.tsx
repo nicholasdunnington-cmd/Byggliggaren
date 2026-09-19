@@ -292,8 +292,8 @@ function Checkin() {
     } catch { /* ignore */ }
 
     try {
-      let location: Pos | null = null;
-      if (project.capture_location) {
+      let location: Pos | null = enforced;
+      if (!location && project.capture_location) {
         location = await readLocation();
         setLocationNote(location ? "" : t.locationDenied);
       }
