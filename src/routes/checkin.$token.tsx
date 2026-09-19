@@ -24,6 +24,7 @@ import { getWorkerReviewEligibility } from "@/lib/review-prompt.functions";
 
 import { sendOrQueueCheckin, installOfflineFlusher, getQueueSize } from "@/lib/checkin-offline";
 import logo from "@/assets/logo.webp";
+import { haversineMeters } from "@/lib/location.types";
 
 export const Route = createFileRoute("/checkin/$token")({
   head: () => ({
@@ -251,6 +252,36 @@ function Checkin() {
 
   async function act(type: "in" | "out") {
     if (!employeeId || !project) return;
+
+    // Platsbegränsning: kontrollera avståndet innan något registreras.
+    let enforced: Pos | null = null;
+    if ((project as any).enforce_location) {
+      const radius = project.location_radius_meters || 500;
+      const km = radius >= 1000 ? `${radius / 1000} km` : `${radius} m`;
+      setBusy(true);
+      enforced = await getPosition(12000, 60000);
+      setBusy(false);
+      if (!enforced) {
+        alert(
+          lang === "sv"
+            ? `Det här projektet har platsbegränsning. Vi kunde inte läsa din position – tillåt platsåtkomst i webbläsaren och försök igen.`
+            : `This site has a location restriction. We could not read your position – allow location access and try again.`,
+        );
+        return;
+      }
+      if (project.address_lat && project.address_lng) {
+        const distance = haversineMeters(enforced.lat, enforced.lng, project.address_lat, project.address_lng);
+        if (distance > radius) {
+          alert(
+            lang === "sv"
+              ? `Du är för långt från arbetsplatsen (ca ${Math.round(distance)} meter). In- och utcheckning kan bara göras inom ${km} från arbetsplatsen.`
+              : `You are too far from the site (about ${Math.round(distance)} metres). Check-in and check-out are only allowed within ${km} of the site.`,
+          );
+          return;
+        }
+      }
+    }
+
     // Optimistic UI: confirm instantly, save in the background.
     const ts = new Date().toISOString();
     setBusy(true);
@@ -261,8 +292,8 @@ function Checkin() {
     } catch { /* ignore */ }
 
     try {
-      let location: Pos | null = null;
-      if (project.capture_location) {
+      let location: Pos | null = enforced;
+      if (!location && project.capture_location) {
         location = await readLocation();
         setLocationNote(location ? "" : t.locationDenied);
       }

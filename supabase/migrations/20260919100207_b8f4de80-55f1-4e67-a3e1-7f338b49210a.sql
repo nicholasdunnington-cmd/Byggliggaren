@@ -1,0 +1,1 @@
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS enforce_location boolean NOT NULL DEFAULT false;

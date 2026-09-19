@@ -1157,6 +1157,7 @@ export type Database = {
           documents_addon_subscription_id: string | null
           documents_retention_until: string | null
           end_date: string | null
+          enforce_location: boolean
           huvudentreprenor: string
           id: string
           industry: string
@@ -1199,6 +1200,7 @@ export type Database = {
           documents_addon_subscription_id?: string | null
           documents_retention_until?: string | null
           end_date?: string | null
+          enforce_location?: boolean
           huvudentreprenor?: string
           id?: string
           industry?: string
@@ -1241,6 +1243,7 @@ export type Database = {
           documents_addon_subscription_id?: string | null
           documents_retention_until?: string | null
           end_date?: string | null
+          enforce_location?: boolean
           huvudentreprenor?: string
           id?: string
           industry?: string

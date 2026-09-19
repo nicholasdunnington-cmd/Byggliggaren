@@ -46,12 +46,51 @@ function AutoLogout() {
   const [captureLocation, setCaptureLocation] = useState(false);
   const [radiusMeters, setRadiusMeters] = useState(200);
   const [locationSaving, setLocationSaving] = useState(false);
+  const [enforceLocation, setEnforceLocation] = useState(false);
+  const [enforceRadius, setEnforceRadius] = useState(500);
+  const [enforceSaving, setEnforceSaving] = useState(false);
 
   useEffect(() => {
     if (!project) return;
     setCaptureLocation(project.capture_location ?? false);
     setRadiusMeters(project.location_radius_meters ?? 200);
-  }, [project?.capture_location, project?.location_radius_meters]);
+    setEnforceLocation(project.enforce_location === true);
+    if (project.enforce_location) {
+      const r = project.location_radius_meters ?? 500;
+      setEnforceRadius([500, 1000, 2000].includes(r) ? r : 500);
+    }
+  }, [project?.capture_location, project?.location_radius_meters, project?.enforce_location]);
+
+  async function saveEnforceSettings(nextEnforce: boolean, nextRadius: number) {
+    if (!project) return;
+    setEnforceSaving(true);
+    try {
+      const res = await updateLocation({
+        data: {
+          projectId: id,
+          captureLocation: nextEnforce ? true : captureLocation,
+          radiusMeters: nextEnforce ? nextRadius : radiusMeters,
+          enforceLocation: nextEnforce,
+        },
+      });
+      if (nextEnforce) {
+        setCaptureLocation(true);
+        setRadiusMeters(nextRadius);
+      }
+      toast.success(
+        nextEnforce
+          ? res.geocoded
+            ? "Platsbegränsning aktiverad och adressen geokodad"
+            : "Platsbegränsning aktiverad"
+          : "Platsbegränsning avstängd",
+      );
+      await qc.invalidateQueries({ queryKey: ["project", id] });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte spara platsbegränsningen");
+    } finally {
+      setEnforceSaving(false);
+    }
+  }
 
   async function saveLocationSettings(nextCapture: boolean, nextRadius: number) {
     if (!project) return;
@@ -259,6 +298,63 @@ function AutoLogout() {
               <span>Projektadressen kunde inte geokodas automatiskt – avstånd visas inte förrän den finns.</span>
             )}
           </div>
+        )}
+      </div>
+
+      <div className="border border-border rounded-md bg-card p-6">
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-1 flex items-center gap-2">
+          <MapPin className="h-4 w-4" /> Platsbegränsning incheckning
+        </h2>
+        <p className="text-sm text-muted-foreground mb-4">
+          Funktionen är <strong>avstängd i grundutförandet</strong>. När den är aktiverad måste arbetaren befinna sig
+          inom valt avstånd från arbetsplatsen för att kunna checka in eller ut. Den som är för långt bort får ett
+          informativt meddelande och registreringen stoppas.
+        </p>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="flex items-center gap-3">
+            <Switch
+              id="enforce-location"
+              checked={enforceLocation}
+              onCheckedChange={(checked) => {
+                setEnforceLocation(checked);
+                void saveEnforceSettings(checked, enforceRadius);
+              }}
+              disabled={enforceSaving || !project}
+            />
+            <Label htmlFor="enforce-location" className="font-medium">
+              {enforceLocation ? "Aktiverad" : "Inaktiverad"}
+            </Label>
+          </div>
+          {enforceLocation && (
+            <div className="flex items-center gap-2">
+              <Label className="text-sm whitespace-nowrap">Tillåtet avstånd:</Label>
+              <Select
+                value={String(enforceRadius)}
+                onValueChange={(v) => {
+                  const r = Number(v);
+                  setEnforceRadius(r);
+                  void saveEnforceSettings(true, r);
+                }}
+                disabled={enforceSaving}
+              >
+                <SelectTrigger className="w-[130px]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="500">500 m</SelectItem>
+                  <SelectItem value="1000">1 km</SelectItem>
+                  <SelectItem value="2000">2 km</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          )}
+        </div>
+        {enforceLocation && (
+          <p className="text-xs text-muted-foreground mt-4">
+            {project?.address_lat && project?.address_lng
+              ? "Projektadressen är geokodad – avståndet räknas från den."
+              : "Projektadressen kunde inte geokodas automatiskt. Kontrollera adressen i projektinställningarna, annars kan avståndet inte kontrolleras."}
+          </p>
         )}
       </div>
     </div>
