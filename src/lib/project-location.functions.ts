@@ -28,11 +28,18 @@ async function geocodeAddress(query: string): Promise<{ lat: number; lng: number
 
 export const updateProjectLocationSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { projectId: string; captureLocation: boolean; radiusMeters: number }) => {
+  .inputValidator((data: { projectId: string; captureLocation: boolean; radiusMeters: number; enforceLocation?: boolean }) => {
     if (!UUID_RE.test(data.projectId)) throw new Error("Ogiltigt projekt");
     const radius = Math.round(Number(data.radiusMeters) || 200);
     if (radius < 10 || radius > 10000) throw new Error("Radien måste vara mellan 10 och 10 000 meter");
-    return { projectId: data.projectId, captureLocation: !!data.captureLocation, radiusMeters: radius };
+    const enforce = data.enforceLocation === undefined ? undefined : !!data.enforceLocation;
+    return {
+      projectId: data.projectId,
+      // Platsbegränsning kräver att positionen hämtas.
+      captureLocation: enforce ? true : !!data.captureLocation,
+      radiusMeters: radius,
+      enforceLocation: enforce,
+    };
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;

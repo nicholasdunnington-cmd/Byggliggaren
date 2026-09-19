@@ -5,6 +5,7 @@ export type CheckInRow = Database["public"]["Tables"]["check_ins"]["Row"];
 
 export type ProjectWithLocation = ProjectRow & {
   capture_location: boolean;
+  enforce_location?: boolean;
   location_radius_meters: number;
   address_lat: number | null;
   address_lng: number | null;
