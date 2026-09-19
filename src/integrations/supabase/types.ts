@@ -899,6 +899,8 @@ export type Database = {
       }
       page_views: {
         Row: {
+          as_org: string | null
+          asn: number | null
           city: string | null
           country: string | null
           id: string
@@ -913,6 +915,8 @@ export type Database = {
           visitor_id: string
         }
         Insert: {
+          as_org?: string | null
+          asn?: number | null
           city?: string | null
           country?: string | null
           id?: string
@@ -927,6 +931,8 @@ export type Database = {
           visitor_id: string
         }
         Update: {
+          as_org?: string | null
+          asn?: number | null
           city?: string | null
           country?: string | null
           id?: string
