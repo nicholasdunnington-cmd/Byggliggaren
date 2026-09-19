@@ -114,6 +114,9 @@ export const trackPageViewServer = createServerFn({ method: "POST" })
       const city = (cf?.city as string | undefined) ?? null;
       const regionRaw = (cf?.region as string | undefined) ?? (cf?.regionCode as string | undefined) ?? null;
       const region = country === "SE" ? normalizeRegion(regionRaw) : normalizeRegion(regionRaw) ?? regionRaw ?? null;
+      const asnRaw = cf?.asn;
+      const asn = typeof asnRaw === "number" ? asnRaw : Number.isFinite(Number(asnRaw)) ? Number(asnRaw) : null;
+      const asOrg = typeof cf?.asOrganization === "string" ? cf.asOrganization.trim() || null : null;
 
       const { error } = await supabaseAdmin.from("page_views").insert({
         path: data.path,
@@ -126,6 +129,8 @@ export const trackPageViewServer = createServerFn({ method: "POST" })
         country,
         city,
         region: region as any,
+        asn,
+        as_org: asOrg,
 
       });
 
