@@ -5,7 +5,6 @@ import { useMemo, useState } from "react";
 import { adminAnalytics } from "@/lib/admin.functions";
 import { getSearchConsoleInsights } from "@/lib/gsc.functions";
 import { SignupSources } from "@/components/admin/SignupSources";
-import { CompanyVisits } from "@/components/admin/CompanyVisits";
 import { industryFromPath, industryLabel, industryShort } from "@/lib/industry";
 
 export const Route = createFileRoute("/admin/analytics")({
@@ -24,6 +23,7 @@ type View = {
   platform?: string | null;
   region?: string | null;
   city?: string | null;
+  as_org?: string | null;
 };
 
 type Evt = {
@@ -138,7 +138,30 @@ type VisitorRow = {
   couponClicked: boolean;
   region: string | null;
   city: string | null;
+  company: string | null;
 };
+
+const NON_COMPANY_NETWORKS = [
+  "telia", "telenor", "tele2", "com hem", "comhem", "bahnhof", "bredband2",
+  "ownit", "hi3g", "tre ", "3 sverige", "boxer", "sappa", "ip-only", "ipo",
+  "iptelecom", "fibra", "allt i ett", "stadsnat", "stadsnät", "open universe",
+  "alltele", "obenetwork", "port80", "serverius", "google", "amazon", "microsoft",
+  "azure", "cloudflare", "digitalocean", "hetzner", "ovh", "linode", "oracle",
+  "akamai", "fastly", "facebook", "apple", "vodafone", "orange", "deutsche telekom",
+  "t-mobile", "verizon", "at&t", "comcast", "charter", "starlink", "datacamp",
+  "m247", "leaseweb", "contabo", "choopa", "vultr", "scaleway", "zscaler",
+  "private customer", "residential", "broadband", "mobile", "mobil", "cellular", "isp",
+];
+
+function companyFromViews(views: View[]): string | null {
+  const counts = new Map<string, number>();
+  for (const view of views) {
+    const org = view.as_org?.trim();
+    if (!org || org.length < 3 || NON_COMPANY_NETWORKS.some((item) => org.toLowerCase().includes(item))) continue;
+    counts.set(org, (counts.get(org) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
 
 
 function initialsFrom(name: string | null | undefined, email: string | null | undefined): string | null {
@@ -362,6 +385,7 @@ function AdminAnalytics() {
         couponClicked,
         region,
         city,
+        company: companyFromViews(ordered),
       });
 
     });
@@ -630,10 +654,6 @@ function AdminAnalytics() {
 
       <SignupSources />
 
-      <CompanyVisits />
-
-
-
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Laddar…</p>
       ) : (
@@ -659,6 +679,7 @@ function AdminAnalytics() {
                     <th className="text-left px-2 py-2 font-medium">Föregående</th>
                     <th className="text-left px-2 py-2 font-medium">Källa</th>
                     <th className="text-left px-2 py-2 font-medium">Plats</th>
+                    <th className="text-left px-2 py-2 font-medium">Företag</th>
                     <th className="text-left px-2 py-2 font-medium">Bransch</th>
                     <th className="text-left px-2 py-2 font-medium">Plattform</th>
                     <th className="text-left px-2 py-2 font-medium">Enhet</th>
@@ -774,6 +795,23 @@ function AdminAnalytics() {
                         )}
                       </td>
 
+                      <td className="px-2 py-2 text-xs">
+                        {v.company ? (
+                          <a
+                            href={`https://www.google.com/search?q=${encodeURIComponent(`${v.company} kontakt e-post`)}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-medium text-primary hover:underline"
+                            onClick={(event) => event.stopPropagation()}
+                            title="Sök efter företagets kontaktuppgifter"
+                          >
+                            {v.company}
+                          </a>
+                        ) : (
+                          <span className="text-muted-foreground/40 italic">–</span>
+                        )}
+                      </td>
+
                       <td className="px-2 py-2 whitespace-nowrap">
                         {v.industry ? (
                           <span
@@ -812,7 +850,7 @@ function AdminAnalytics() {
                   ))}
                   {analysis.visitors.length === 0 && (
                     <tr>
-                        <td className="px-4 py-3 text-muted-foreground" colSpan={12}>
+                        <td className="px-4 py-3 text-muted-foreground" colSpan={13}>
                           Inga besökare i perioden
                       </td>
                     </tr>
