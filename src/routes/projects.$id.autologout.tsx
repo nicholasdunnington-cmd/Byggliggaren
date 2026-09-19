@@ -46,12 +46,51 @@ function AutoLogout() {
   const [captureLocation, setCaptureLocation] = useState(false);
   const [radiusMeters, setRadiusMeters] = useState(200);
   const [locationSaving, setLocationSaving] = useState(false);
+  const [enforceLocation, setEnforceLocation] = useState(false);
+  const [enforceRadius, setEnforceRadius] = useState(500);
+  const [enforceSaving, setEnforceSaving] = useState(false);
 
   useEffect(() => {
     if (!project) return;
     setCaptureLocation(project.capture_location ?? false);
     setRadiusMeters(project.location_radius_meters ?? 200);
-  }, [project?.capture_location, project?.location_radius_meters]);
+    setEnforceLocation(project.enforce_location === true);
+    if (project.enforce_location) {
+      const r = project.location_radius_meters ?? 500;
+      setEnforceRadius([500, 1000, 2000].includes(r) ? r : 500);
+    }
+  }, [project?.capture_location, project?.location_radius_meters, project?.enforce_location]);
+
+  async function saveEnforceSettings(nextEnforce: boolean, nextRadius: number) {
+    if (!project) return;
+    setEnforceSaving(true);
+    try {
+      const res = await updateLocation({
+        data: {
+          projectId: id,
+          captureLocation: nextEnforce ? true : captureLocation,
+          radiusMeters: nextEnforce ? nextRadius : radiusMeters,
+          enforceLocation: nextEnforce,
+        },
+      });
+      if (nextEnforce) {
+        setCaptureLocation(true);
+        setRadiusMeters(nextRadius);
+      }
+      toast.success(
+        nextEnforce
+          ? res.geocoded
+            ? "Platsbegränsning aktiverad och adressen geokodad"
+            : "Platsbegränsning aktiverad"
+          : "Platsbegränsning avstängd",
+      );
+      await qc.invalidateQueries({ queryKey: ["project", id] });
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte spara platsbegränsningen");
+    } finally {
+      setEnforceSaving(false);
+    }
+  }
 
   async function saveLocationSettings(nextCapture: boolean, nextRadius: number) {
     if (!project) return;
