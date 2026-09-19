@@ -99,9 +99,17 @@ function Inspection() {
       )}
 
       <section className="border border-border rounded-md bg-card p-5">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-1">
-          Skatteverket
-        </h3>
+        <div className="flex items-center justify-between gap-4 mb-1">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+            Skatteverket
+          </h3>
+          <img
+            src={skatteverketLogo.url}
+            alt="Skatteverket"
+            className="h-6 w-auto opacity-80"
+            loading="lazy"
+          />
+        </div>
         <p className="text-sm text-muted-foreground mb-4">
           Exportera personalliggaren enligt Skatteverkets schema, eller dela en
           tillfällig länk med Skatteverket som skyddas av ett kort lösenord du
