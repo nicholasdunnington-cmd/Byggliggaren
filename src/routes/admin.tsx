@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ReviewPrompt } from "@/components/ReviewPrompt";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
-import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator } from "lucide-react";
+import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator, Filter, Search } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin – Byggliggaren" }, { name: "robots", content: "noindex" }] }),
