@@ -13,6 +13,39 @@ export type BlogCtaConfig = {
   primary: { to: LinkProps["to"]; label: string };
   /** Sekundär åtgärd. */
   secondary: { to: LinkProps["to"]; label: string };
+  /** Kort erbjudanderad som visas i topp-CTA:n. */
+  offer?: string;
+};
+
+/**
+ * Inlägg med tydlig köpavsikt får egen CTA i stället för den avsiktsstyrda.
+ * Nyckel = inläggets slug.
+ */
+const CTA_OVERRIDES: Record<string, Omit<BlogCtaConfig, "intent">> = {
+  "behover-man-id06-for-personalliggare-2026": {
+    heading: "Personalliggare utan ID06 – kom igång idag",
+    body:
+      "ID06 är ingen lag. Med Byggliggaren checkar personalen in med QR-kod i mobilen – inga kort, inga kortläsare, ingen utbildning. Klarar Skatteverkets kontroll direkt.",
+    primary: { to: "/login", label: "Skapa projekt utan ID06" },
+    secondary: { to: "/personalliggare-rot-id06", label: "Så fungerar det vid ROT och ID06" },
+    offer: "Från 239 kr första månaden med koden TESTA20",
+  },
+  "personalliggare-app-bygg-utan-id06-2026": {
+    heading: "Appen som ersätter ID06-brickan",
+    body:
+      "Ladda ner appen, skanna QR-koden och checka in på två sekunder. Inga brickor, inga läsare – och liggaren kan visas direkt för Skatteverket.",
+    primary: { to: "/login", label: "Skapa projekt utan ID06" },
+    secondary: { to: "/personalliggare-app", label: "Läs om appen" },
+    offer: "Från 239 kr första månaden med koden TESTA20",
+  },
+  "id06-inget-krav-for-personalliggare": {
+    heading: "Klara kravet utan ID06",
+    body:
+      "Namn, personnummer, arbetsgivare och tider räcker. Byggliggaren samlar allt via QR-incheckning och arkiverar automatiskt i två år.",
+    primary: { to: "/login", label: "Skapa projekt utan ID06" },
+    secondary: { to: "/personalliggare-rot-id06", label: "Så fungerar det vid ROT och ID06" },
+    offer: "Från 239 kr första månaden med koden TESTA20",
+  },
 };
 
 const REGLER_HINTS = [
@@ -45,6 +78,8 @@ export function getPostIntent(post: BlogPost): BlogIntent {
 
 export function getCtaConfig(post: BlogPost): BlogCtaConfig {
   const intent = getPostIntent(post);
+  const override = CTA_OVERRIDES[post.slug];
+  if (override) return { intent, ...override };
   if (intent === "regler") {
     return {
       intent,
