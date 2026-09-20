@@ -45,6 +45,12 @@ export function BlogCtaTop({ slug, cta }: { slug: string; cta: BlogCtaConfig }) 
           {cta.secondary.label}
         </Link>
       </div>
+      {cta.offer ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm font-semibold text-primary">
+          <BadgePercent className="h-4 w-4 shrink-0" />
+          <span className="[text-wrap:pretty]">{cta.offer}</span>
+        </div>
+      ) : null}
       <div className="mt-3">
         <ProjectCounter />
       </div>
@@ -58,7 +64,7 @@ export function BlogCtaMid({ slug, cta }: { slug: string; cta: BlogCtaConfig }) 
     <aside className="not-prose rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-primary">
         <BadgePercent className="h-4 w-4 shrink-0" />
-        <span className="[text-wrap:pretty]">20 % rabatt första månaden – kod TESTA20</span>
+        <span className="[text-wrap:pretty]">{cta.offer ?? "20 % rabatt första månaden – kod TESTA20"}</span>
       </div>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground [text-wrap:pretty]">{cta.body}</p>
       <CtaPill
