@@ -28,6 +28,11 @@ const heroAppWebblasare = heroAppWebblasareAsset.url;
 const heroPersonalliggareUtanKrangel = heroPersonalliggareUtanKrangelAsset.url;
 const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
   {
+    src: heroPhonesMockup,
+    alt: "Byggliggaren visas på två mobiler – registrera projekt och checka in med QR-kod",
+    title: "Byggliggaren i mobilen – registrera projekt och checka in med QR-kod",
+  },
+  {
     src: heroQrCheckin,
     alt: "Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren",
     title: "Personalliggare för bygg – QR-incheckning på byggarbetsplats",
@@ -75,7 +80,7 @@ export const Route = createFileRoute("/")({
     links: [
       { rel: "canonical", href: "https://byggliggaren.com/" },
       // Förhandsladda hjältebilden (LCP) så första intrycket kommer direkt.
-      { rel: "preload", as: "image", href: heroQrCheckin},
+      { rel: "preload", as: "image", href: heroPhonesMockup},
       { rel: "preconnect", href: "https://www.googletagmanager.com" },
     ],
 
