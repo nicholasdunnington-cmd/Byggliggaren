@@ -19,6 +19,7 @@ import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json"
 import heroPersonalliggareUtanKrangelAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
 import heroAppWebblasareOptimized from "@/assets/hero-app-webblasare.webp";
 import heroUtanKrangelOptimized from "@/assets/personalliggare-utan-krangel-hero.webp";
+import heroPhonesMockup from "@/assets/hero-phones-mockup.webp";
 
 
 // Delade (stora) original används endast för og:image/schema – i vyn visas
