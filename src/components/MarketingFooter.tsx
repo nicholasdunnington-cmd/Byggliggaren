@@ -28,6 +28,7 @@ export function MarketingFooter() {
       <div>Valverick AB · 559573-1869 · Stockholm, Sverige</div>
       <div className={ROW}>
         <Link to="/funktion" className={LINK}>Så fungerar det</Link>
+        <a href="/anvandarmanual.pdf" target="_blank" rel="noopener" className={LINK}>Användarmanual (PDF)</a>
         <Link to="/elektronisk-personalliggare" className={LINK}>Elektronisk personalliggare</Link>
         <Link to="/digital-personalliggare" className={LINK}>Digital personalliggare</Link>
         <Link to="/pris" className={LINK}>Pris</Link>
