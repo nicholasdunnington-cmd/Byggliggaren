@@ -51,7 +51,9 @@ import { Route as AdminBusinessRouteImport } from './routes/admin.business'
 import { Route as AdminEmailTemplatesRouteImport } from './routes/admin.email-templates'
 import { Route as AdminEmailsRouteImport } from './routes/admin.emails'
 import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
+import { Route as AdminKonverteringRouteImport } from './routes/admin.konvertering'
 import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknadsforing'
+import { Route as AdminSeoRouteImport } from './routes/admin.seo'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as DokumentTokenRouteImport } from './routes/dokument.$token'
@@ -322,9 +324,19 @@ const AdminErrorsRoute = AdminErrorsRouteImport.update({
   path: '/errors',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminKonverteringRoute = AdminKonverteringRouteImport.update({
+  id: '/konvertering',
+  path: '/konvertering',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminMarknadsforingRoute = AdminMarknadsforingRouteImport.update({
   id: '/marknadsforing',
   path: '/marknadsforing',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSeoRoute = AdminSeoRouteImport.update({
+  id: '/seo',
+  path: '/seo',
   getParentRoute: () => AdminRoute,
 } as any)
 const BloggSlugRoute = BloggSlugRouteImport.update({
@@ -652,7 +664,9 @@ export interface FileRoutesByFullPath {
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
+  '/admin/konvertering': typeof AdminKonverteringRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
+  '/admin/seo': typeof AdminSeoRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
@@ -748,7 +762,9 @@ export interface FileRoutesByTo {
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
+  '/admin/konvertering': typeof AdminKonverteringRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
+  '/admin/seo': typeof AdminSeoRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
@@ -845,7 +861,9 @@ export interface FileRoutesById {
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
+  '/admin/konvertering': typeof AdminKonverteringRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
+  '/admin/seo': typeof AdminSeoRoute
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
@@ -944,7 +962,9 @@ export interface FileRouteTypes {
     | '/admin/email-templates'
     | '/admin/emails'
     | '/admin/errors'
+    | '/admin/konvertering'
     | '/admin/marknadsforing'
+    | '/admin/seo'
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/dokument/$token'
@@ -1040,7 +1060,9 @@ export interface FileRouteTypes {
     | '/admin/email-templates'
     | '/admin/emails'
     | '/admin/errors'
+    | '/admin/konvertering'
     | '/admin/marknadsforing'
+    | '/admin/seo'
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/dokument/$token'
@@ -1136,7 +1158,9 @@ export interface FileRouteTypes {
     | '/admin/email-templates'
     | '/admin/emails'
     | '/admin/errors'
+    | '/admin/konvertering'
     | '/admin/marknadsforing'
+    | '/admin/seo'
     | '/blogg_/$slug'
     | '/checkin/$token'
     | '/dokument/$token'
@@ -1564,11 +1588,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminErrorsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/konvertering': {
+      id: '/admin/konvertering'
+      path: '/konvertering'
+      fullPath: '/admin/konvertering'
+      preLoaderRoute: typeof AdminKonverteringRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/marknadsforing': {
       id: '/admin/marknadsforing'
       path: '/marknadsforing'
       fullPath: '/admin/marknadsforing'
       preLoaderRoute: typeof AdminMarknadsforingRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/seo': {
+      id: '/admin/seo'
+      path: '/seo'
+      fullPath: '/admin/seo'
+      preLoaderRoute: typeof AdminSeoRouteImport
       parentRoute: typeof AdminRoute
     }
     '/blogg_/$slug': {
@@ -1946,7 +1984,9 @@ interface AdminRouteChildren {
   AdminEmailTemplatesRoute: typeof AdminEmailTemplatesRoute
   AdminEmailsRoute: typeof AdminEmailsRoute
   AdminErrorsRoute: typeof AdminErrorsRoute
+  AdminKonverteringRoute: typeof AdminKonverteringRoute
   AdminMarknadsforingRoute: typeof AdminMarknadsforingRoute
+  AdminSeoRoute: typeof AdminSeoRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -1958,7 +1998,9 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEmailTemplatesRoute: AdminEmailTemplatesRoute,
   AdminEmailsRoute: AdminEmailsRoute,
   AdminErrorsRoute: AdminErrorsRoute,
+  AdminKonverteringRoute: AdminKonverteringRoute,
   AdminMarknadsforingRoute: AdminMarknadsforingRoute,
+  AdminSeoRoute: AdminSeoRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
