@@ -69,6 +69,8 @@ function AdminLayout() {
             <NavItem to="/admin/business" icon={<BarChart3 className="h-4 w-4" />}>Analytics</NavItem>
             <NavItem to="/admin/betalningar" icon={<CreditCard className="h-4 w-4" />}>Betalningar</NavItem>
             <NavItem to="/admin/analytics" icon={<BarChart3 className="h-4 w-4" />}>Besökare</NavItem>
+            <NavItem to="/admin/konvertering" icon={<Filter className="h-4 w-4" />}>Konvertering</NavItem>
+            <NavItem to="/admin/seo" icon={<Search className="h-4 w-4" />}>SEO &amp; AI-sök</NavItem>
             <NavItem to="/admin/marknadsforing" icon={<Megaphone className="h-4 w-4" />}>Marknadsföring</NavItem>
             <NavItem to="/admin/bokforing" icon={<Calculator className="h-4 w-4" />}>Bokföring</NavItem>
             <NavItem to="/admin/errors" icon={<AlertTriangle className="h-4 w-4" />}>Felloggar</NavItem>
