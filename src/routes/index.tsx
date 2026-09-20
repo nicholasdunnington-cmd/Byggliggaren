@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle } from "lucide-react";
+import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle, BookOpen } from "lucide-react";
 import fortnoxLogo from "@/assets/fortnox-logo.jpg.asset.json";
 import bokioLogo from "@/assets/bokio-logo.png.asset.json";
 
@@ -232,6 +232,15 @@ function Landing() {
                         <span className="text-muted-foreground/50">·</span> Integrationer
                       </span>
                     </p>
+                    <a
+                      href="/anvandarmanual.pdf"
+                      target="_blank"
+                      rel="noopener"
+                      className="mt-2 inline-flex items-center gap-1.5 text-xs md:text-sm font-semibold text-primary hover:underline"
+                    >
+                      <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      Läs användarhandboken
+                    </a>
                   </div>
                   <div className="shrink-0 flex flex-col items-center gap-1">
                     <a
