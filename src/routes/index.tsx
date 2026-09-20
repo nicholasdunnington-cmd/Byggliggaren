@@ -19,6 +19,7 @@ import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json"
 import heroPersonalliggareUtanKrangelAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
 import heroAppWebblasareOptimized from "@/assets/hero-app-webblasare.webp";
 import heroUtanKrangelOptimized from "@/assets/personalliggare-utan-krangel-hero.webp";
+import heroPhonesMockup from "@/assets/hero-phones-mockup.webp";
 
 
 // Delade (stora) original används endast för og:image/schema – i vyn visas
@@ -26,6 +27,11 @@ import heroUtanKrangelOptimized from "@/assets/personalliggare-utan-krangel-hero
 const heroAppWebblasare = heroAppWebblasareAsset.url;
 const heroPersonalliggareUtanKrangel = heroPersonalliggareUtanKrangelAsset.url;
 const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
+  {
+    src: heroPhonesMockup,
+    alt: "Byggliggaren visas på två mobiler – registrera projekt och checka in med QR-kod",
+    title: "Byggliggaren i mobilen – registrera projekt och checka in med QR-kod",
+  },
   {
     src: heroQrCheckin,
     alt: "Byggarbetare checkar in på byggarbetsplats via QR-kod med Byggliggaren",
@@ -74,7 +80,7 @@ export const Route = createFileRoute("/")({
     links: [
       { rel: "canonical", href: "https://byggliggaren.com/" },
       // Förhandsladda hjältebilden (LCP) så första intrycket kommer direkt.
-      { rel: "preload", as: "image", href: heroQrCheckin},
+      { rel: "preload", as: "image", href: heroPhonesMockup},
       { rel: "preconnect", href: "https://www.googletagmanager.com" },
     ],
 
