@@ -51,6 +51,7 @@ import { Route as AdminBusinessRouteImport } from './routes/admin.business'
 import { Route as AdminEmailTemplatesRouteImport } from './routes/admin.email-templates'
 import { Route as AdminEmailsRouteImport } from './routes/admin.emails'
 import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
+import { Route as AdminKonverteringRouteImport } from './routes/admin.konvertering'
 import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknadsforing'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
@@ -320,6 +321,11 @@ const AdminEmailsRoute = AdminEmailsRouteImport.update({
 const AdminErrorsRoute = AdminErrorsRouteImport.update({
   id: '/errors',
   path: '/errors',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminKonverteringRoute = AdminKonverteringRouteImport.update({
+  id: '/konvertering',
+  path: '/konvertering',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminMarknadsforingRoute = AdminMarknadsforingRouteImport.update({
@@ -652,6 +658,7 @@ export interface FileRoutesByFullPath {
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
+  '/admin/konvertering': typeof AdminKonverteringRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -748,6 +755,7 @@ export interface FileRoutesByTo {
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
+  '/admin/konvertering': typeof AdminKonverteringRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -845,6 +853,7 @@ export interface FileRoutesById {
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
+  '/admin/konvertering': typeof AdminKonverteringRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -944,6 +953,7 @@ export interface FileRouteTypes {
     | '/admin/email-templates'
     | '/admin/emails'
     | '/admin/errors'
+    | '/admin/konvertering'
     | '/admin/marknadsforing'
     | '/blogg/$slug'
     | '/checkin/$token'
@@ -1040,6 +1050,7 @@ export interface FileRouteTypes {
     | '/admin/email-templates'
     | '/admin/emails'
     | '/admin/errors'
+    | '/admin/konvertering'
     | '/admin/marknadsforing'
     | '/blogg/$slug'
     | '/checkin/$token'
@@ -1136,6 +1147,7 @@ export interface FileRouteTypes {
     | '/admin/email-templates'
     | '/admin/emails'
     | '/admin/errors'
+    | '/admin/konvertering'
     | '/admin/marknadsforing'
     | '/blogg_/$slug'
     | '/checkin/$token'
@@ -1564,6 +1576,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminErrorsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/konvertering': {
+      id: '/admin/konvertering'
+      path: '/konvertering'
+      fullPath: '/admin/konvertering'
+      preLoaderRoute: typeof AdminKonverteringRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/marknadsforing': {
       id: '/admin/marknadsforing'
       path: '/marknadsforing'
@@ -1946,6 +1965,7 @@ interface AdminRouteChildren {
   AdminEmailTemplatesRoute: typeof AdminEmailTemplatesRoute
   AdminEmailsRoute: typeof AdminEmailsRoute
   AdminErrorsRoute: typeof AdminErrorsRoute
+  AdminKonverteringRoute: typeof AdminKonverteringRoute
   AdminMarknadsforingRoute: typeof AdminMarknadsforingRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -1958,6 +1978,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEmailTemplatesRoute: AdminEmailTemplatesRoute,
   AdminEmailsRoute: AdminEmailsRoute,
   AdminErrorsRoute: AdminErrorsRoute,
+  AdminKonverteringRoute: AdminKonverteringRoute,
   AdminMarknadsforingRoute: AdminMarknadsforingRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
