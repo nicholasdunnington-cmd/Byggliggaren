@@ -689,4 +689,173 @@ export const adminOverviewStats = createServerFn({ method: "GET" })
     };
   });
 
+// ---------------------------------------------------------------------------
+// Rensning av inaktiva konton
+// Ett konto får raderas när:
+//  - senaste inloggning (och kontoskapande) är äldre än 3 månader
+//  - personen inte är registrerad som arbetare på något projekt
+//  - personen inte är inbjuden/medlem på något projekt
+//  - personen inte äger något aktivt projekt
+//  - eventuella egna, avslutade projekt är äldre än 2 år (arkivkravet)
+// ---------------------------------------------------------------------------
+
+const INACTIVE_MONTHS = 3;
+const RETENTION_YEARS = 2;
+
+export type InactiveUserRow = {
+  id: string;
+  email: string | null;
+  full_name: string | null;
+  created_at: string;
+  last_activity_at: string | null;
+  owned_projects: number;
+};
+
+async function collectInactiveUsers(currentUserId: string) {
+  const now = Date.now();
+  const inactiveBefore = now - INACTIVE_MONTHS * 30 * 24 * 3600 * 1000;
+  const retentionBefore = now - RETENTION_YEARS * 365 * 24 * 3600 * 1000;
+
+  // 1. Alla auth-användare med senaste inloggning
+  const authUsers: Array<{ id: string; email: string | null; last_sign_in_at: string | null; created_at: string }> = [];
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
+    if (error) throw new Error(error.message);
+    const users = data?.users ?? [];
+    for (const u of users) {
+      authUsers.push({
+        id: u.id,
+        email: u.email ?? null,
+        last_sign_in_at: (u as any).last_sign_in_at ?? null,
+        created_at: u.created_at,
+      });
+    }
+    if (users.length < 200) break;
+  }
+
+  const [{ data: profiles }, { data: logins }, { data: roles }, { data: projects }, { data: members }, { data: employees }] =
+    await Promise.all([
+      supabaseAdmin.from("profiles").select("id,email,full_name,created_at"),
+      supabaseAdmin.from("project_logins").select("user_id,ts"),
+      supabaseAdmin.from("user_roles").select("user_id,role"),
+      supabaseAdmin.from("projects").select("id,owner_id,active,end_date,created_at,documents_retention_until"),
+      supabaseAdmin.from("project_members").select("user_id,invited_email"),
+      supabaseAdmin.from("employees").select("email,name"),
+    ]);
+
+  const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+  const adminIds = new Set((roles ?? []).filter((r) => r.role === "admin").map((r) => r.user_id));
+
+  const lastLogin = new Map<string, number>();
+  for (const row of logins ?? []) {
+    if (!row.user_id) continue;
+    const ts = new Date(row.ts).getTime();
+    if (!lastLogin.has(row.user_id) || ts > (lastLogin.get(row.user_id) as number)) lastLogin.set(row.user_id, ts);
+  }
+
+  const memberIds = new Set((members ?? []).map((m) => m.user_id).filter(Boolean) as string[]);
+  const memberEmails = new Set((members ?? []).map((m) => (m.invited_email ?? "").toLowerCase()).filter(Boolean));
+  const workerEmails = new Set((employees ?? []).map((e) => (e.email ?? "").toLowerCase()).filter(Boolean));
+  const workerNames = new Set((employees ?? []).map((e) => normalizeName(e.name)).filter(Boolean));
+
+  const ownedByUser = new Map<string, typeof projects>();
+  for (const p of projects ?? []) {
+    if (!p.owner_id) continue;
+    const list = ownedByUser.get(p.owner_id) ?? [];
+    list.push(p);
+    ownedByUser.set(p.owner_id, list as any);
+  }
+
+  const rows: InactiveUserRow[] = [];
+  for (const u of authUsers) {
+    if (u.id === currentUserId) continue;
+    if (adminIds.has(u.id)) continue;
+    const email = (u.email ?? profileMap.get(u.id)?.email ?? "").toLowerCase();
+    if (email && EXCLUDED_OWNER_EMAILS.has(email)) continue;
+
+    // Aktivitet: inloggning i auth, projektinloggning eller kontoskapande
+    const activity = Math.max(
+      u.last_sign_in_at ? new Date(u.last_sign_in_at).getTime() : 0,
+      lastLogin.get(u.id) ?? 0,
+      new Date(u.created_at).getTime(),
+    );
+    if (activity > inactiveBefore) continue;
+
+    // Arbetare på projekt
+    if (email && workerEmails.has(email)) continue;
+    const nm = normalizeName(profileMap.get(u.id)?.full_name ?? null);
+    if (nm && workerNames.has(nm)) continue;
+
+    // Medlem/inbjuden på projekt
+    if (memberIds.has(u.id)) continue;
+    if (email && memberEmails.has(email)) continue;
+
+    // Egna projekt: inget aktivt, och avslutade måste vara äldre än 2 år
+    const owned = (ownedByUser.get(u.id) ?? []) as Array<{
+      active: boolean;
+      end_date: string | null;
+      created_at: string;
+      documents_retention_until: string | null;
+    }>;
+    let blocked = false;
+    for (const p of owned) {
+      if (p.active) { blocked = true; break; }
+      if (p.documents_retention_until && new Date(p.documents_retention_until).getTime() > now) { blocked = true; break; }
+      const ended = p.end_date ? new Date(p.end_date).getTime() : new Date(p.created_at).getTime();
+      if (ended > retentionBefore) { blocked = true; break; }
+    }
+    if (blocked) continue;
+
+    rows.push({
+      id: u.id,
+      email: u.email ?? profileMap.get(u.id)?.email ?? null,
+      full_name: profileMap.get(u.id)?.full_name ?? null,
+      created_at: u.created_at,
+      last_activity_at: activity ? new Date(activity).toISOString() : null,
+      owned_projects: owned.length,
+    });
+  }
+
+  rows.sort((a, b) => (a.last_activity_at ?? "").localeCompare(b.last_activity_at ?? ""));
+  return rows;
+}
+
+export const adminListInactiveUsers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+    return collectInactiveUsers(userId);
+  });
+
+export const adminPurgeInactiveUsers = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { confirmPhrase: string; userIds?: string[] }) => {
+    if (data.confirmPhrase !== "RADERA INAKTIVA") {
+      throw new Error('Skriv "RADERA INAKTIVA" för att bekräfta');
+    }
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    // Räkna alltid om behörigheten på servern – aldrig lita på klientens lista.
+    const eligible = await collectInactiveUsers(userId);
+    const allowed = new Set(eligible.map((u) => u.id));
+    const targets = data.userIds?.length ? data.userIds.filter((id) => allowed.has(id)) : eligible.map((u) => u.id);
+
+    let deleted = 0;
+    const failed: Array<{ id: string; message: string }> = [];
+    for (const id of targets) {
+      const { error } = await supabaseAdmin.auth.admin.deleteUser(id);
+      if (error) {
+        failed.push({ id, message: error.message });
+        continue;
+      }
+      await supabaseAdmin.from("profiles").delete().eq("id", id);
+      deleted++;
+    }
+    return { deleted, skipped: (data.userIds?.length ?? eligible.length) - targets.length, failed };
+  });
 

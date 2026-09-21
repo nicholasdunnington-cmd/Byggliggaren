@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListProjects, adminListAllProjects, adminSetProjectActive, adminSetDocumentsAddon, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats } from "@/lib/admin.functions";
+import { adminListProjects, adminListAllProjects, adminSetProjectActive, adminSetDocumentsAddon, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats, adminListInactiveUsers, adminPurgeInactiveUsers } from "@/lib/admin.functions";
 import { TERMS_VERSION } from "@/lib/terms";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, AlertCircle, ChevronRight, User, ArrowUpDown, ArrowUp, ArrowDown, Trash2, ShieldAlert, Mail, Loader2 } from "lucide-react";
@@ -234,6 +234,7 @@ function AdminProjects() {
       </div>
 
       <OrphanUsersSection users={orphanUsers ?? []} />
+      <InactiveUsersSection />
       <WorkersSection />
     </div>
   );
@@ -619,6 +620,128 @@ function NudgeButton({ email }: { email: string | null }) {
   );
 }
 
+
+function InactiveUsersSection() {
+  const listFn = useServerFn(adminListInactiveUsers);
+  const purgeFn = useServerFn(adminPurgeInactiveUsers);
+  const qc = useQueryClient();
+  const [selected, setSelected] = useState<Record<string, boolean>>({});
+  const [open, setOpen] = useState(false);
+  const [phrase, setPhrase] = useState("");
+
+  const { data, isLoading } = useQuery({ queryKey: ["admin", "inactive-users"], queryFn: () => listFn() });
+  const users = data ?? [];
+  const chosen = users.filter((u) => selected[u.id]).map((u) => u.id);
+
+  const mutation = useMutation({
+    mutationFn: (vars: { confirmPhrase: string; userIds?: string[] }) => purgeFn({ data: vars }),
+    onSuccess: (res: any) => {
+      toast.success(`${res.deleted} konto(n) raderade`);
+      setSelected({});
+      setPhrase("");
+      setOpen(false);
+      qc.invalidateQueries({ queryKey: ["admin", "inactive-users"] });
+      qc.invalidateQueries({ queryKey: ["admin", "users-no-project"] });
+      qc.invalidateQueries({ queryKey: ["admin", "overview-stats"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <div className="border border-border rounded-md bg-card overflow-hidden">
+      <div className="px-4 py-3 border-b border-border">
+        <h2 className="text-lg font-semibold">
+          Inaktiva konton <span className="text-sm font-normal text-muted-foreground">({users.length})</span>
+        </h2>
+        <p className="text-xs text-muted-foreground mt-1">
+          Konton utan inloggning i 3 månader som inte är arbetare på ett projekt, inte har pågående projekt och inte har
+          projekt inom arkivtiden på 2 år.
+        </p>
+      </div>
+
+      {isLoading ? (
+        <p className="p-6 text-sm text-muted-foreground">Laddar…</p>
+      ) : users.length === 0 ? (
+        <p className="p-6 text-sm text-muted-foreground">Inga konton kan raderas just nu.</p>
+      ) : (
+        <>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm min-w-[640px]">
+              <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="text-left px-4 py-2 w-8"></th>
+                  <th className="text-left px-4 py-2">E-post</th>
+                  <th className="text-left px-4 py-2">Namn</th>
+                  <th className="text-left px-4 py-2 whitespace-nowrap">Senaste aktivitet</th>
+                  <th className="text-left px-4 py-2 whitespace-nowrap">Egna projekt</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {users.map((u) => (
+                  <tr key={u.id}>
+                    <td className="px-4 py-2">
+                      <input
+                        type="checkbox"
+                        aria-label={`Välj ${u.email ?? u.id}`}
+                        checked={!!selected[u.id]}
+                        onChange={(e) => setSelected((s) => ({ ...s, [u.id]: e.target.checked }))}
+                      />
+                    </td>
+                    <td className="px-4 py-2 whitespace-nowrap">{u.email ?? "–"}</td>
+                    <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">{u.full_name ?? "–"}</td>
+                    <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">
+                      {u.last_activity_at ? fmtDate(u.last_activity_at) : "–"}
+                    </td>
+                    <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">{u.owned_projects}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="px-4 py-3 border-t border-border flex flex-wrap gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              className="text-destructive border-destructive/40 hover:bg-destructive/10"
+              onClick={() => setOpen(true)}
+            >
+              <Trash2 className="h-3.5 w-3.5 mr-1" />
+              {chosen.length > 0 ? `Radera valda (${chosen.length})` : `Radera alla (${users.length})`}
+            </Button>
+          </div>
+        </>
+      )}
+
+      <Dialog open={open} onOpenChange={(o) => { if (!o) { setPhrase(""); setOpen(false); } }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <ShieldAlert className="h-5 w-5 text-destructive" /> Radera inaktiva konton
+            </DialogTitle>
+            <DialogDescription>
+              {chosen.length > 0 ? `${chosen.length} valda konton` : `Samtliga ${users.length} konton i listan`} raderas
+              permanent tillsammans med eventuella egna projekt vars arkivtid på 2 år har passerat. Åtgärden kan inte ångras.
+            </DialogDescription>
+          </DialogHeader>
+          <div>
+            <Label htmlFor="purge-phrase">Skriv "RADERA INAKTIVA"</Label>
+            <Input id="purge-phrase" value={phrase} onChange={(e) => setPhrase(e.target.value)} placeholder="RADERA INAKTIVA" autoComplete="off" />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setPhrase(""); setOpen(false); }}>Avbryt</Button>
+            <Button
+              variant="destructive"
+              disabled={phrase !== "RADERA INAKTIVA" || mutation.isPending}
+              onClick={() => mutation.mutate({ confirmPhrase: phrase, userIds: chosen.length > 0 ? chosen : undefined })}
+            >
+              {mutation.isPending ? "Raderar…" : "Radera permanent"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
 
 function OrphanUsersSection({ users }: { users: Array<{ id: string; email: string | null; full_name: string | null; created_at: string }> }) {
   const [target, setTarget] = useState<{ id: string; email: string } | null>(null);
