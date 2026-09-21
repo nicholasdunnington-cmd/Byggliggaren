@@ -234,6 +234,7 @@ function AdminProjects() {
       </div>
 
       <OrphanUsersSection users={orphanUsers ?? []} />
+      <InactiveUsersSection />
       <WorkersSection />
     </div>
   );
