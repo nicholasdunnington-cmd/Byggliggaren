@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
+import loadingLogo from "@/assets/byggliggaren-loading-logo.png.asset.json";
 
 /**
  * Snabb splash-skärm för installerad PWA:
- * vit bakgrund, app-ikon och en minimal roterande ring.
+ * sidans bakgrund, app-ikon och en minimal roterande ring.
  * Visas endast i standalone-läge och tonar bort efter ca 700ms.
  */
 export function AppSplash() {
@@ -37,7 +38,7 @@ export function AppSplash() {
         position: "fixed",
         inset: 0,
         zIndex: 9999,
-        background: "#ffffff",
+        background: "var(--color-background)",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -49,7 +50,7 @@ export function AppSplash() {
       }}
     >
       <img
-        src="/apple-touch-icon.png"
+        src={loadingLogo.url}
         alt=""
         width={96}
         height={96}

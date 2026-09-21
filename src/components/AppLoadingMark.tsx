@@ -1,3 +1,5 @@
+import loadingLogo from "@/assets/byggliggaren-loading-logo.png.asset.json";
+
 export function AppLoadingMark({ label = "Laddar…" }: { label?: string }) {
   return (
     <div
@@ -6,7 +8,7 @@ export function AppLoadingMark({ label = "Laddar…" }: { label?: string }) {
       className="flex flex-col items-center justify-center gap-3 bg-transparent"
     >
       <img
-        src="/apple-touch-icon.png"
+        src={loadingLogo.url}
         alt=""
         width={72}
         height={72}
