@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, AlertTriangle, ShieldCheck, Clock, FileWarning, BookOpen } from "lucide-react";
+import { ArrowLeft, AlertTriangle, ShieldCheck, Clock, FileWarning, BookOpen, BadgePercent } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { BlogPriceCompare, BlogTrustRow, BlogShowcase } from "@/components/blog/BlogConversion";
 
 export const Route = createFileRoute("/krav")({
   head: () => ({
