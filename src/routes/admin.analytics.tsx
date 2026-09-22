@@ -904,7 +904,11 @@ function AdminAnalytics() {
                 <tbody>
                   {analysis.topPages.map((p) => (
                     <tr key={p.path} className="border-b border-border/50">
-                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">{p.path}</td>
+                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">
+                        <a href={p.path} target="_blank" rel="noreferrer" className="text-primary hover:underline" title={`Öppna ${p.path}`}>
+                          {p.path}
+                        </a>
+                      </td>
                       <td className="px-2 py-2 text-right tabular-nums">{p.uniques}</td>
                       <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
                         {fmtDuration(p.avgDwell)}
@@ -978,7 +982,11 @@ function AdminAnalytics() {
                 <tbody>
                   {analysis.entryPages.map((p) => (
                     <tr key={p.path} className="border-b border-border/50">
-                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">{p.path}</td>
+                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">
+                        <a href={p.path} target="_blank" rel="noreferrer" className="text-primary hover:underline" title={`Öppna ${p.path}`}>
+                          {p.path}
+                        </a>
+                      </td>
                       <td className="px-2 py-2 text-xs text-muted-foreground truncate max-w-[10rem]">{p.topSource}</td>
                       <td className="px-2 py-2 text-right tabular-nums">{p.sessions}</td>
                       <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
@@ -1009,7 +1017,11 @@ function AdminAnalytics() {
                 <tbody>
                   {analysis.exitPages.map((p) => (
                     <tr key={p.path} className="border-b border-border/50">
-                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">{p.path}</td>
+                      <td className="px-4 py-2 truncate max-w-[14rem] font-mono text-xs">
+                        <a href={p.path} target="_blank" rel="noreferrer" className="text-primary hover:underline" title={`Öppna ${p.path}`}>
+                          {p.path}
+                        </a>
+                      </td>
                       <td className="px-2 py-2 text-right tabular-nums">{p.sessions}</td>
                       <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
                         {Math.round(p.share * 100)}%
