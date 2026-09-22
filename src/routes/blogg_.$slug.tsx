@@ -202,11 +202,15 @@ function BlogPostPage() {
                 <div key={i} className="border-b border-border pb-4">
                   <dt className="text-base font-semibold text-foreground">{f.q}</dt>
                   <dd className="mt-2 text-base leading-relaxed text-muted-foreground">{f.a}</dd>
+                  <BlogFaqCta slug={post.slug} cta={cta} />
                 </div>
               ))}
             </dl>
           </section>
         ) : null}
+        <div className="mt-12">
+          <BlogTrustRow />
+        </div>
         <RelatedPosts posts={related} />
         <div className="mt-12">
           <BlogCtaBottom slug={post.slug} cta={cta} />
