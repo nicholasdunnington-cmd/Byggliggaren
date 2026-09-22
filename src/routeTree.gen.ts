@@ -97,6 +97,7 @@ import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/
 import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './routes/api/public/hooks/send-activation-reminders'
 import { Route as ApiPublicHooksSendProjectActivationRemindersRouteImport } from './routes/api/public/hooks/send-project-activation-reminders'
 import { Route as ApiPublicHooksSendRenewalRemindersRouteImport } from './routes/api/public/hooks/send-renewal-reminders'
+import { Route as ApiPublicHooksSendRevisitReminderRouteImport } from './routes/api/public/hooks/send-revisit-reminder'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicRTokenRouteImport } from './routes/api/public/r/$token'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -570,6 +571,12 @@ const ApiPublicHooksSendRenewalRemindersRoute =
     path: '/api/public/hooks/send-renewal-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksSendRevisitReminderRoute =
+  ApiPublicHooksSendRevisitReminderRouteImport.update({
+    id: '/api/public/hooks/send-revisit-reminder',
+    path: '/api/public/hooks/send-revisit-reminder',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -711,6 +718,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
+  '/api/public/hooks/send-revisit-reminder': typeof ApiPublicHooksSendRevisitReminderRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/r/$token': typeof ApiPublicRTokenRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -808,6 +816,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
+  '/api/public/hooks/send-revisit-reminder': typeof ApiPublicHooksSendRevisitReminderRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/r/$token': typeof ApiPublicRTokenRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -908,6 +917,7 @@ export interface FileRoutesById {
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
+  '/api/public/hooks/send-revisit-reminder': typeof ApiPublicHooksSendRevisitReminderRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/r/$token': typeof ApiPublicRTokenRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -1009,6 +1019,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
+    | '/api/public/hooks/send-revisit-reminder'
     | '/api/public/payments/webhook'
     | '/api/public/r/$token'
     | '/lovable/email/auth/preview'
@@ -1106,6 +1117,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
+    | '/api/public/hooks/send-revisit-reminder'
     | '/api/public/payments/webhook'
     | '/api/public/r/$token'
     | '/lovable/email/auth/preview'
@@ -1205,6 +1217,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
+    | '/api/public/hooks/send-revisit-reminder'
     | '/api/public/payments/webhook'
     | '/api/public/r/$token'
     | '/lovable/email/auth/preview'
@@ -1281,6 +1294,7 @@ export interface RootRouteChildren {
   ApiPublicHooksSendActivationRemindersRoute: typeof ApiPublicHooksSendActivationRemindersRoute
   ApiPublicHooksSendProjectActivationRemindersRoute: typeof ApiPublicHooksSendProjectActivationRemindersRoute
   ApiPublicHooksSendRenewalRemindersRoute: typeof ApiPublicHooksSendRenewalRemindersRoute
+  ApiPublicHooksSendRevisitReminderRoute: typeof ApiPublicHooksSendRevisitReminderRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicRTokenRoute: typeof ApiPublicRTokenRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -1910,6 +1924,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSendRenewalRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/send-revisit-reminder': {
+      id: '/api/public/hooks/send-revisit-reminder'
+      path: '/api/public/hooks/send-revisit-reminder'
+      fullPath: '/api/public/hooks/send-revisit-reminder'
+      preLoaderRoute: typeof ApiPublicHooksSendRevisitReminderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -2118,6 +2139,8 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksSendProjectActivationRemindersRoute,
   ApiPublicHooksSendRenewalRemindersRoute:
     ApiPublicHooksSendRenewalRemindersRoute,
+  ApiPublicHooksSendRevisitReminderRoute:
+    ApiPublicHooksSendRevisitReminderRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicRTokenRoute: ApiPublicRTokenRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
