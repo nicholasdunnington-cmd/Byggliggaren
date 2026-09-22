@@ -3,6 +3,12 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { BlogCtaTop, BlogCtaMid, BlogCtaBottom } from "@/components/blog/BlogCta";
 import { BlogStickyCta } from "@/components/blog/BlogStickyCta";
+import {
+  BlogPriceCompare,
+  BlogTrustRow,
+  BlogShowcase,
+  BlogFaqCta,
+} from "@/components/blog/BlogConversion";
 import { RelatedPosts } from "@/components/blog/RelatedPosts";
 import { getCtaConfig, getRelatedPosts } from "@/lib/blog-cta";
 import { getPost, formatDate, type BlogPost } from "@/lib/blog-posts";
@@ -181,6 +187,8 @@ function BlogPostPage() {
                   <p>{renderInlineLinks(block.text)}</p>
                 )}
                 {i === topIndex ? <BlogCtaTop slug={post.slug} cta={cta} /> : null}
+                {i === topIndex ? <BlogPriceCompare /> : null}
+                {i === midIndex ? <BlogShowcase /> : null}
                 {i === midIndex ? <BlogCtaMid slug={post.slug} cta={cta} /> : null}
               </div>
             ))}
@@ -194,11 +202,15 @@ function BlogPostPage() {
                 <div key={i} className="border-b border-border pb-4">
                   <dt className="text-base font-semibold text-foreground">{f.q}</dt>
                   <dd className="mt-2 text-base leading-relaxed text-muted-foreground">{f.a}</dd>
+                  <BlogFaqCta slug={post.slug} cta={cta} />
                 </div>
               ))}
             </dl>
           </section>
         ) : null}
+        <div className="mt-12">
+          <BlogTrustRow />
+        </div>
         <RelatedPosts posts={related} />
         <div className="mt-12">
           <BlogCtaBottom slug={post.slug} cta={cta} />

@@ -5,7 +5,7 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 import { trackEvent } from "@/lib/tracker";
 import type { BlogCtaConfig } from "@/lib/blog-cta";
 
-export type CtaPlacement = "topp" | "mitt" | "botten" | "sticky";
+export type CtaPlacement = "topp" | "mitt" | "botten" | "sticky" | "faq";
 
 export function trackBlogCta(slug: string, placement: CtaPlacement, target: unknown) {
   const to = String(target);
