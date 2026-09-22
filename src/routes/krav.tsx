@@ -237,6 +237,10 @@ function KravPage() {
             Testa om jag behöver en personalliggare?
           </Link>
         </div>
+        <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
+          <BadgePercent className="h-4 w-4 text-primary" />
+          Från 239 kr första månaden med koden TESTA20
+        </p>
         <div className="mt-3">
           <ProjectCounter />
         </div>
