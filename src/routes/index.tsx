@@ -342,7 +342,10 @@ function Landing() {
                   <AccordionTrigger className="text-left text-sm font-medium py-3 hover:no-underline">
                     {item.q}
                   </AccordionTrigger>
-                  <AccordionContent className="text-sm text-muted-foreground leading-relaxed">
+                  <AccordionContent
+                    forceMount
+                    className="text-sm text-muted-foreground leading-relaxed data-[state=closed]:hidden"
+                  >
                     {item.answer ?? item.a}
                   </AccordionContent>
                 </AccordionItem>
