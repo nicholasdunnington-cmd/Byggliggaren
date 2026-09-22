@@ -46,6 +46,14 @@ const CTA_OVERRIDES: Record<string, Omit<BlogCtaConfig, "intent">> = {
     secondary: { to: "/personalliggare-rot-id06", label: "Så fungerar det vid ROT och ID06" },
     offer: "Från 239 kr första månaden med koden TESTA20",
   },
+  "anmala-byggarbetsplats-skatteverket-steg-for-steg-2026": {
+    heading: "Anmäld arbetsplats? Då återstår liggaren",
+    body:
+      "När arbetsplatsen är anmäld hos Skatteverket måste den elektroniska personalliggaren finnas på plats från dag ett. Skapa projektet i Byggliggaren på tio minuter och skriv ut QR-skylten direkt.",
+    primary: { to: "/login", label: "Skapa projekt – klart idag" },
+    secondary: { to: "/krav", label: "Läs Skatteverkets krav" },
+    offer: "Från 239 kr första månaden med koden TESTA20",
+  },
 };
 
 const REGLER_HINTS = [
