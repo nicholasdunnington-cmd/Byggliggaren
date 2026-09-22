@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Smartphone, Check, Zap, Globe, ArrowRight, QrCode } from "lucide-react";
+import { Smartphone, Check, Zap, Globe, ArrowRight, QrCode, BadgePercent } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { BlogPriceCompare, BlogShowcase, BlogTrustRow } from "@/components/blog/BlogConversion";
 
 export const Route = createFileRoute("/personalliggare-app")({
   head: () => ({
@@ -114,6 +115,10 @@ function PersonalliggareAppPage() {
               Vill du ha en ikon på hemskärmen? "Lägg till på hemskärm" — då blir det en app.
             </Card>
           </section>
+
+          <div className="mt-10">
+            <BlogPriceCompare />
+          </div>
 
           <h2 className="text-2xl font-semibold mt-12">Personalliggare app eller webblösning – varför inte båda?</h2>
           <p className="mt-3 text-muted-foreground">
