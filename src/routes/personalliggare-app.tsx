@@ -137,6 +137,10 @@ function PersonalliggareAppPage() {
             <li><span className="text-foreground font-medium">Se live-status</span> i din app eller webbläsare — exportera XML till Skatteverket när som helst.</li>
           </ol>
 
+          <div className="mt-10">
+            <BlogShowcase />
+          </div>
+
           <h2 className="text-2xl font-semibold mt-10">Digital eller elektronisk personalliggare – vad är skillnaden?</h2>
           <p className="mt-3 text-muted-foreground">
             Ingen. Skatteverket använder termen <em>elektronisk personalliggare</em> i lagtexten,
@@ -173,6 +177,10 @@ function PersonalliggareAppPage() {
             behöriga projektansvariga.
           </p>
 
+          <div className="mt-10">
+            <BlogTrustRow />
+          </div>
+
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
             <h2 className="text-xl font-semibold">Testa personalliggare-appen idag</h2>
             <p className="mt-2 text-muted-foreground">
@@ -187,6 +195,10 @@ function PersonalliggareAppPage() {
                 Mer om digital personalliggare →
               </Link>
             </div>
+            <p className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+              <BadgePercent className="h-4 w-4" />
+              Från 239 kr första månaden med koden TESTA20
+            </p>
           </div>
         </article>
       </main>
