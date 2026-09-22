@@ -1,9 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, AlertTriangle, ShieldCheck, Clock, FileWarning, BookOpen } from "lucide-react";
+import { ArrowLeft, AlertTriangle, ShieldCheck, Clock, FileWarning, BookOpen, BadgePercent } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { BlogPriceCompare, BlogTrustRow, BlogShowcase } from "@/components/blog/BlogConversion";
 
 export const Route = createFileRoute("/krav")({
   head: () => ({
@@ -109,6 +110,10 @@ function KravPage() {
           </div>
         </div>
 
+        <div className="mt-8">
+          <BlogPriceCompare />
+        </div>
+
         <section className="mt-8 grid sm:grid-cols-2 gap-4">
           <Card icon={<ShieldCheck className="h-5 w-5" />} title="När krävs det?">
             När reglerna är tillämpliga och byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026).
@@ -188,6 +193,14 @@ function KravPage() {
 
         </section>
 
+        <div className="mt-10">
+          <BlogShowcase />
+        </div>
+
+        <div className="mt-8">
+          <BlogTrustRow />
+        </div>
+
         <aside className="mt-10">
           <h2 className="text-xl font-semibold flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-primary" />
@@ -224,6 +237,10 @@ function KravPage() {
             Testa om jag behöver en personalliggare?
           </Link>
         </div>
+        <p className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-foreground">
+          <BadgePercent className="h-4 w-4 text-primary" />
+          Från 239 kr första månaden med koden TESTA20
+        </p>
         <div className="mt-3">
           <ProjectCounter />
         </div>
