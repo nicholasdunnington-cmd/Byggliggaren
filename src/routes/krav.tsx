@@ -110,6 +110,10 @@ function KravPage() {
           </div>
         </div>
 
+        <div className="mt-8">
+          <BlogPriceCompare />
+        </div>
+
         <section className="mt-8 grid sm:grid-cols-2 gap-4">
           <Card icon={<ShieldCheck className="h-5 w-5" />} title="När krävs det?">
             När reglerna är tillämpliga och byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026).
@@ -188,6 +192,14 @@ function KravPage() {
           </div>
 
         </section>
+
+        <div className="mt-10">
+          <BlogShowcase />
+        </div>
+
+        <div className="mt-8">
+          <BlogTrustRow />
+        </div>
 
         <aside className="mt-10">
           <h2 className="text-xl font-semibold flex items-center gap-2">
