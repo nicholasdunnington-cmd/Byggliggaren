@@ -1,5 +1,28 @@
 import { supabase } from "@/integrations/supabase/client";
 import { trackPageViewServer } from "@/lib/tracking.functions";
+import { notifyRevisitWithoutProject } from "@/lib/revisit-reminder.functions";
+
+const REVISIT_KEY = "bl_revisit_nudge";
+
+/**
+ * Registrerad men aldrig aktiverat projekt och återvänder till sajten?
+ * Skicka aktiveringspåminnelsen igen. Max en gång per session; servern
+ * spärrar dessutom till var 14:e dag och max tre gånger totalt.
+ */
+async function maybeNudgeRevisit(path: string) {
+  try {
+    if (path.startsWith("/projects") || path.startsWith("/projekt")) return;
+    if (sessionStorage.getItem(REVISIT_KEY)) return;
+    sessionStorage.setItem(REVISIT_KEY, "1");
+  } catch {
+    return;
+  }
+  try {
+    await notifyRevisitWithoutProject({ data: undefined });
+  } catch {
+    // tyst — påminnelser får aldrig störa besöket
+  }
+}
 
 
 const SESSION_KEY = "bl_session_id";
@@ -169,6 +192,7 @@ export async function trackPageView(path: string) {
     },
   });
 
+  if (user_id) void maybeNudgeRevisit(path);
 }
 
 
