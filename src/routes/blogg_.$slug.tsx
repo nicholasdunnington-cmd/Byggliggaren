@@ -187,6 +187,8 @@ function BlogPostPage() {
                   <p>{renderInlineLinks(block.text)}</p>
                 )}
                 {i === topIndex ? <BlogCtaTop slug={post.slug} cta={cta} /> : null}
+                {i === topIndex ? <BlogPriceCompare /> : null}
+                {i === midIndex ? <BlogShowcase /> : null}
                 {i === midIndex ? <BlogCtaMid slug={post.slug} cta={cta} /> : null}
               </div>
             ))}
