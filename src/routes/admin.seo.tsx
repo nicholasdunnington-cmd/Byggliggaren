@@ -63,7 +63,7 @@ function SeoPage() {
           : `Åtgärdstext för ${withIssues.length} sidor kopierad – klistra in den i Lovable-chatten.`,
       );
       const res = await ping({ data: { urls: withIssues.map((p) => p.url) } });
-      toast.success(`SEO-ping skickad för ${res.submitted} sida/or (status ${res.status}).`);
+      toast.success(`SEO-ping skickad för ${res.submitted} sidor (status ${res.status}).`);
     } catch (e: any) {
       toast.error(e?.message ?? "Kunde inte åtgärda.");
     } finally {
