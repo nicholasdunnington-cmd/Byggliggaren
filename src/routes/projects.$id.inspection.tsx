@@ -2,7 +2,9 @@ import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { fetchProject, fetchCheckIns } from "@/lib/queries";
+import { fetchProject, fetchCheckIns, fetchCheckInAudits } from "@/lib/queries";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { computeLivePresence, formatTime, formatDateTime } from "@/lib/presence";
 import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
@@ -16,7 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Download, Eye, FileCode2, Share2, Copy, Loader2 } from "lucide-react";
 import { exportCsv, exportPdf } from "@/lib/export";
-import { buildSkvXml, downloadXml } from "@/lib/skv-xml";
+import { buildSkvXml, downloadXml, skvFilename, type SkvExportMode } from "@/lib/skv-xml";
 import { createSkvShare } from "@/utils/skv.functions";
 import { toast } from "sonner";
 import skatteverketLogo from "@/assets/skatteverket-logo.jpg.asset.json";
@@ -29,29 +31,49 @@ function Inspection() {
   const { id } = useParams({ from: "/projects/$id/inspection" });
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   const { data: checkIns } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id) });
+  const { data: audits } = useQuery({ queryKey: ["checkin-audits-project", id], queryFn: () => fetchCheckInAudits(id) });
   const createShare = useServerFn(createSkvShare);
 
   const [shareOpen, setShareOpen] = useState(false);
   const [shareLoading, setShareLoading] = useState(false);
   const [share, setShare] = useState<{ url: string; password: string; expiresAt: string } | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [mode, setMode] = useState<SkvExportMode>("total");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
 
   const onSite = computeLivePresence(checkIns ?? []);
   const recent = (checkIns ?? []).slice(0, 50);
 
-  const filenameBase = `personalliggare-${(project?.name ?? "projekt").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "projekt"}-${new Date().toISOString().slice(0, 10)}`;
+  function buildXml() {
+    return buildSkvXml(project as any, (checkIns ?? []) as any, {
+      mode,
+      ...(mode === "period"
+        ? {
+            from: from ? new Date(`${from}T00:00:00`).toISOString() : undefined,
+            to: to ? new Date(`${to}T23:59:59`).toISOString() : undefined,
+          }
+        : {}),
+      audits: (audits ?? []) as any,
+    });
+  }
 
   function onExportXml() {
     if (!project) return;
-    const xml = buildSkvXml(project as any, (checkIns ?? []) as any);
-    downloadXml(`${filenameBase}.xml`, xml);
+    if (mode === "period" && (!from || !to)) {
+      toast.error("Ange både från- och till-datum.");
+      return;
+    }
+    downloadXml(skvFilename(project as any), buildXml());
+    setExportOpen(false);
   }
 
   async function onShare() {
     if (!project || shareLoading) return;
     setShareLoading(true);
     try {
-      const xml = buildSkvXml(project as any, (checkIns ?? []) as any);
-      const filename = `${filenameBase}.xml`;
+      const xml = buildXml();
+      const filename = skvFilename(project as any);
       const res = await createShare({ data: { projectId: id, xml, filename } });
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       setShare({
@@ -66,6 +88,7 @@ function Inspection() {
       setShareLoading(false);
     }
   }
+
 
   async function copyText(text: string, label: string) {
     try {
@@ -111,12 +134,13 @@ function Inspection() {
           />
         </div>
         <p className="text-sm text-muted-foreground mb-4">
-          Exportera personalliggaren enligt Skatteverkets schema, eller dela en
-          tillfällig länk med Skatteverket som skyddas av ett kort lösenord du
-          ger muntligen.
+          Exportera personalliggaren enligt Skatteverkets XML-schema (v1.1) för
+          byggverksamhet — totaluttag, valfri period eller en ögonblicksbild av
+          dem som är verksamma just nu. Du kan också dela en tillfällig länk som
+          skyddas av ett kort lösenord du ger muntligen.
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={onExportXml} variant="outline">
+          <Button onClick={() => setExportOpen(true)} variant="outline">
             <FileCode2 className="h-4 w-4 mr-1.5" />
             Exportera XML (SKV)
           </Button>
@@ -129,7 +153,71 @@ function Inspection() {
             Dela med Skatteverket
           </CtaPill>
         </div>
+        <p className="text-xs text-muted-foreground mt-3">
+          Filnamn enligt Skatteverkets format:{" "}
+          <span className="font-mono">{project ? skvFilename(project as any) : "..."}</span>
+        </p>
       </section>
+
+      <Dialog open={exportOpen} onOpenChange={setExportOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Exportera SKV-XML</DialogTitle>
+            <DialogDescription>
+              Välj vad filen ska innehålla. Rättelser av stämplingar följer med
+              som rättelseaktiviteter enligt schemat.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              {(
+                [
+                  ["total", "Totaluttag", "Hela personalliggaren"],
+                  ["period", "Period", "Välj från- och till-datum"],
+                  ["snapshot", "Ögonblicksbild", "De som är verksamma just nu"],
+                ] as const
+              ).map(([value, label, hint]) => (
+                <label key={value} className="flex items-start gap-2 text-sm cursor-pointer">
+                  <input
+                    type="radio"
+                    name="skv-mode"
+                    className="mt-1"
+                    checked={mode === value}
+                    onChange={() => setMode(value)}
+                  />
+                  <span>
+                    <span className="font-medium">{label}</span>
+                    <span className="block text-xs text-muted-foreground">{hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+
+            {mode === "period" && (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="skv-from">Från</Label>
+                  <Input id="skv-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="skv-to">Till</Label>
+                  <Input id="skv-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+                </div>
+              </div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setExportOpen(false)}>Avbryt</Button>
+            <Button onClick={onExportXml}>
+              <FileCode2 className="h-4 w-4 mr-1.5" />
+              Ladda ner XML
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
 
       <section>
         <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-3">På plats nu ({onSite.length})</h3>

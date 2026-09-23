@@ -56,12 +56,38 @@ export async function fetchEmployees(projectId: string) {
 export async function fetchCheckIns(projectId: string) {
   const { data, error } = await supabase
     .from("check_ins")
-    .select("*, employees(name, role, phone, companies(name))")
+    .select("*, employees(name, role, phone, personal_number, companies(name, org_nr))")
     .eq("project_id", projectId)
     .order("ts", { ascending: false })
     .limit(1000);
   if (error) throw error;
   return data;
+}
+
+/** Revisionslogg för projektets stämplingar – används som rättelser i SKV-XML. */
+export async function fetchCheckInAudits(projectId: string) {
+  const { data, error } = await supabase
+    .from("check_in_audits" as any)
+    .select("*")
+    .eq("project_id", projectId)
+    .order("created_at", { ascending: true })
+    .limit(2000);
+  if (error) throw error;
+  const rows = (data ?? []) as any[];
+  const editorIds = [...new Set(rows.map((r) => r.edited_by).filter(Boolean))];
+  let names = new Map<string, { full_name: string | null; email: string | null }>();
+  if (editorIds.length) {
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id, full_name, email")
+      .in("id", editorIds);
+    names = new Map((profiles ?? []).map((p) => [p.id, { full_name: p.full_name, email: p.email }]));
+  }
+  return rows.map((r) => ({
+    ...r,
+    editor_name: names.get(r.edited_by)?.full_name ?? names.get(r.edited_by)?.email ?? null,
+    editor_identity: names.get(r.edited_by)?.email ?? null,
+  }));
 }
 
 export type PreviousTeamCompany = {
