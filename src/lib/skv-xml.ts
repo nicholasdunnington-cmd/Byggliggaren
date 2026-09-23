@@ -1,18 +1,38 @@
-// Genererar XML enligt Skatteverkets schema för personalliggare (byggverksamhet)
-// Referens: https://www.skatteverket.se/download/18.5a85666214dbad743ff56e5/1452519264124/beskrivning_schema.pdf
+// Genererar XML enligt Skatteverkets XML-schema för personalliggare v1.1
+// (byggverksamhet). Referens: beskrivning_schema.pdf, Skatteverket.
+//
+// Struktur:
+//   Personalliggare
+//     Verksamhetstyp            (Bygg)
+//     Skapad/TidpunktSkapad, SkapadAvMjukvara, Mjukvaruversion
+//     FilterBygg                (tom vid totaluttag)
+//       Period/From, Period/Tom (From = Tom vid ögonblicksbild)
+//     ArbetsplatsBygg Identifikationsnummer="..."
+//       Byggherre/Namn, Organisationsnummer
+//       Aktivitetslogg
+//         Aktivitet AktivitetsID="..."
+//           Loggtidpunkt
+//           Rattelse (RattarAktivitet, Rattelsetyp, UtfordAv)
+//           Byggverksamhetsbedrivare/Namn, Organisationsnummer
+//           VerksamPerson/Namn, Identitetsnummer
+//           Arbetspass/Starttidpunkt | Sluttidpunkt
+//           Kommentar
 
-type Project = {
+export const SKV_SOFTWARE_NAME = "Byggliggaren";
+export const SKV_SOFTWARE_VERSION = "1.1";
+
+export type SkvProject = {
   id: string;
-  name: string;
-  address: string | null;
-  city: string | null;
+  name?: string | null;
+  address?: string | null;
+  city?: string | null;
   skv_id: string | null;
   org_nr: string | null;
   byggherre: string | null;
-  huvudentreprenor: string | null;
+  huvudentreprenor?: string | null;
 };
 
-type CheckIn = {
+export type SkvCheckIn = {
   id: string;
   ts: string;
   type: string;
@@ -24,6 +44,34 @@ type CheckIn = {
   } | null;
 };
 
+/** Rad ur check_in_audits – används för att skapa rättelseaktiviteter. */
+export type SkvAudit = {
+  id: string;
+  check_in_id: string;
+  created_at: string;
+  action: string;
+  old_ts: string | null;
+  old_type: string | null;
+  new_ts: string;
+  new_type: string;
+  reason: string | null;
+  editor_name?: string | null;
+  editor_identity?: string | null;
+};
+
+export type SkvExportMode = "total" | "period" | "snapshot";
+
+export type SkvExportOptions = {
+  mode: SkvExportMode;
+  /** ISO-tid, används vid mode "period" */
+  from?: string;
+  /** ISO-tid, används vid mode "period" */
+  to?: string;
+  /** Tidpunkt för ögonblicksbild, default = nu */
+  at?: string;
+  audits?: SkvAudit[];
+};
+
 function esc(s: string | null | undefined): string {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
@@ -32,122 +80,236 @@ function esc(s: string | null | undefined): string {
     .replace(/"/g, "&quot;");
 }
 
-function iso(ts: string): string {
-  // ISO 8601 utan millisekunder, med tidszon
-  const d = new Date(ts);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const tzMin = -d.getTimezoneOffset();
-  const sign = tzMin >= 0 ? "+" : "-";
-  const tz = `${sign}${pad(Math.floor(Math.abs(tzMin) / 60))}:${pad(Math.abs(tzMin) % 60)}`;
-  return (
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` +
-    `T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${tz}`
-  );
+/** YYYY-MM-DDTHH:MM:SS i svensk lokaltid (schemat anger inget tidszonssuffix). */
+export function skvTime(ts: string | Date): string {
+  const d = typeof ts === "string" ? new Date(ts) : ts;
+  const parts = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Stockholm",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "00";
+  return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}:${get("second")}`;
 }
 
-type Pair = { ts: string; type: string };
+/** Filnamn enligt schemat: [Identifikationsnummer]_[YYYY-MM-DD_HHMMSS].xml */
+export function skvFilename(project: Pick<SkvProject, "skv_id">, at: Date = new Date()): string {
+  const stamp = skvTime(at).replace("T", "_").replace(/:/g, "");
+  const ident = (project.skv_id ?? "").trim().replace(/[^A-Za-z0-9-]/g, "") || "personalliggare";
+  return `${ident}_${stamp}.xml`;
+}
 
-export function buildSkvXml(project: Project, checkIns: CheckIn[]): string {
-  // Gruppera registreringar per anställd och företag
-  type Reg = {
-    personnummer: string;
-    namn: string;
-    foretag: string;
-    orgnr: string;
-    incheckning: string;
-    utcheckning?: string;
+type Activity = {
+  activityId: string;
+  loggedAt: string;
+  company?: { name: string; orgNr: string } | null;
+  person: { name: string; identity: string };
+  start?: string;
+  end?: string;
+  comment?: string;
+  correction?: {
+    correctsActivityId: string;
+    type: "Ersatter" | "Makulerar";
+    byName: string;
+    byIdentity: string;
   };
+};
 
-  // Sortera stigande
-  const sorted = [...checkIns].sort((a, b) => a.ts.localeCompare(b.ts));
-  const byEmp = new Map<string, { rows: Pair[]; emp: CheckIn["employees"] }>();
-  for (const r of sorted) {
-    if (!byEmp.has(r.employee_id)) byEmp.set(r.employee_id, { rows: [], emp: r.employees });
-    byEmp.get(r.employee_id)!.rows.push({ ts: r.ts, type: r.type });
+function activityXml(a: Activity): string {
+  const lines: string[] = [];
+  lines.push(`    <Aktivitet AktivitetsID="${esc(a.activityId)}">`);
+  lines.push(`      <Loggtidpunkt>${esc(a.loggedAt)}</Loggtidpunkt>`);
+  if (a.correction) {
+    lines.push(`      <Rattelse>`);
+    lines.push(`        <RattarAktivitet>${esc(a.correction.correctsActivityId)}</RattarAktivitet>`);
+    lines.push(`        <Rattelsetyp>${a.correction.type}</Rattelsetyp>`);
+    lines.push(`        <UtfordAv>`);
+    lines.push(`          <Namn>${esc(a.correction.byName)}</Namn>`);
+    lines.push(`          <Identitetsnummer>${esc(a.correction.byIdentity)}</Identitetsnummer>`);
+    lines.push(`        </UtfordAv>`);
+    lines.push(`      </Rattelse>`);
+  }
+  if (a.company && (a.company.name || a.company.orgNr)) {
+    lines.push(`      <Byggverksamhetsbedrivare>`);
+    lines.push(`        <Namn>${esc(a.company.name)}</Namn>`);
+    lines.push(`        <Organisationsnummer>${esc(a.company.orgNr)}</Organisationsnummer>`);
+    lines.push(`      </Byggverksamhetsbedrivare>`);
+  }
+  lines.push(`      <VerksamPerson>`);
+  lines.push(`        <Namn>${esc(a.person.name)}</Namn>`);
+  lines.push(`        <Identitetsnummer>${esc(a.person.identity)}</Identitetsnummer>`);
+  lines.push(`      </VerksamPerson>`);
+  lines.push(`      <Arbetspass>`);
+  if (a.start) lines.push(`        <Starttidpunkt>${esc(a.start)}</Starttidpunkt>`);
+  if (a.end) lines.push(`        <Sluttidpunkt>${esc(a.end)}</Sluttidpunkt>`);
+  lines.push(`      </Arbetspass>`);
+  if (a.comment) lines.push(`      <Kommentar>${esc(a.comment)}</Kommentar>`);
+  lines.push(`    </Aktivitet>`);
+  return lines.join("\n");
+}
+
+function personOf(r: SkvCheckIn) {
+  return {
+    name: r.employees?.name ?? "",
+    identity: r.employees?.personal_number ?? "",
+  };
+}
+
+function companyOf(r: SkvCheckIn) {
+  const c = r.employees?.companies;
+  if (!c) return null;
+  return { name: c.name ?? "", orgNr: c.org_nr ?? "" };
+}
+
+function buildActivities(checkIns: SkvCheckIn[], audits: SkvAudit[]): Activity[] {
+  const auditsByCheckIn = new Map<string, SkvAudit[]>();
+  for (const a of audits) {
+    if (a.action !== "edit") continue;
+    const list = auditsByCheckIn.get(a.check_in_id) ?? [];
+    list.push(a);
+    auditsByCheckIn.set(a.check_in_id, list);
+  }
+  for (const list of auditsByCheckIn.values()) {
+    list.sort((x, y) => x.created_at.localeCompare(y.created_at));
   }
 
-  const regs: Reg[] = [];
-  for (const [, { rows, emp }] of byEmp) {
-    let openIn: string | null = null;
-    for (const r of rows) {
-      if (r.type === "in") {
-        if (openIn) {
-          // tidigare in utan ut – stäng som öppen
-          regs.push({
-            personnummer: emp?.personal_number ?? "",
-            namn: emp?.name ?? "",
-            foretag: emp?.companies?.name ?? "",
-            orgnr: emp?.companies?.org_nr ?? "",
-            incheckning: openIn,
-          });
-        }
-        openIn = r.ts;
-      } else if (r.type === "out" && openIn) {
-        regs.push({
-          personnummer: emp?.personal_number ?? "",
-          namn: emp?.name ?? "",
-          foretag: emp?.companies?.name ?? "",
-          orgnr: emp?.companies?.org_nr ?? "",
-          incheckning: openIn,
-          utcheckning: r.ts,
-        });
-        openIn = null;
-      }
-    }
-    if (openIn) {
-      regs.push({
-        personnummer: emp?.personal_number ?? "",
-        namn: emp?.name ?? "",
-        foretag: emp?.companies?.name ?? "",
-        orgnr: emp?.companies?.org_nr ?? "",
-        incheckning: openIn,
+  const activities: Activity[] = [];
+  for (const r of checkIns) {
+    const chain = auditsByCheckIn.get(r.id) ?? [];
+    const person = personOf(r);
+    const company = companyOf(r);
+
+    // Ursprunglig aktivitet: värdena innan första rättelsen (om någon finns).
+    const firstAudit = chain[0];
+    const originalTs = firstAudit?.old_ts ?? r.ts;
+    const originalType = firstAudit?.old_type ?? r.type;
+
+    let currentId = r.id;
+    activities.push({
+      activityId: currentId,
+      loggedAt: skvTime(originalTs),
+      company,
+      person,
+      ...(originalType === "in"
+        ? { start: skvTime(originalTs) }
+        : { end: skvTime(originalTs) }),
+    });
+
+    for (const a of chain) {
+      const correctedId = a.id;
+      activities.push({
+        activityId: correctedId,
+        loggedAt: skvTime(a.created_at),
+        company,
+        person,
+        ...(a.new_type === "in" ? { start: skvTime(a.new_ts) } : { end: skvTime(a.new_ts) }),
+        comment: a.reason ?? undefined,
+        correction: {
+          correctsActivityId: currentId,
+          type: "Ersatter",
+          byName: a.editor_name?.trim() || "Projektadministratör",
+          byIdentity: a.editor_identity?.trim() || "",
+        },
       });
+      currentId = correctedId;
     }
   }
 
-  const now = iso(new Date().toISOString());
+  activities.sort((a, b) => a.loggedAt.localeCompare(b.loggedAt));
+  return activities;
+}
 
-  const personerXml = regs
-    .map(
-      (r) => `    <Person>
-      <Personnummer>${esc(r.personnummer)}</Personnummer>
-      <Namn>${esc(r.namn)}</Namn>
-      <Verksamhetsutovare>
-        <Organisationsnummer>${esc(r.orgnr)}</Organisationsnummer>
-        <Namn>${esc(r.foretag)}</Namn>
-      </Verksamhetsutovare>
-      <Narvaroregistrering>
-        <Incheckning>${esc(r.incheckning ? iso(r.incheckning) : "")}</Incheckning>${
-          r.utcheckning ? `\n        <Utcheckning>${esc(iso(r.utcheckning))}</Utcheckning>` : ""
-        }
-      </Narvaroregistrering>
-    </Person>`,
-    )
-    .join("\n");
+/**
+ * Filtrerar registreringar enligt valt läge.
+ * - total: allt
+ * - period: tidpunkt inom [from, to]
+ * - snapshot: senaste incheckning för dem som är verksamma just nu
+ */
+function filterCheckIns(checkIns: SkvCheckIn[], opts: SkvExportOptions): SkvCheckIn[] {
+  const sorted = [...checkIns].sort((a, b) => a.ts.localeCompare(b.ts));
+  if (opts.mode === "period") {
+    const from = opts.from ? new Date(opts.from).getTime() : -Infinity;
+    const to = opts.to ? new Date(opts.to).getTime() : Infinity;
+    return sorted.filter((r) => {
+      const t = new Date(r.ts).getTime();
+      return t >= from && t <= to;
+    });
+  }
+  if (opts.mode === "snapshot") {
+    const at = opts.at ? new Date(opts.at).getTime() : Date.now();
+    // Sista händelsen per person fram till ögonblicket; är den "in" är personen verksam.
+    const last = new Map<string, SkvCheckIn>();
+    for (const r of sorted) {
+      if (new Date(r.ts).getTime() > at) continue;
+      last.set(r.employee_id, r);
+    }
+    return [...last.values()].filter((r) => r.type === "in").sort((a, b) => a.ts.localeCompare(b.ts));
+  }
+  return sorted;
+}
+
+export function buildSkvXml(
+  project: SkvProject,
+  checkIns: SkvCheckIn[],
+  options: SkvExportOptions = { mode: "total" },
+): string {
+  const rows = filterCheckIns(checkIns, options);
+  const relevantIds = new Set(rows.map((r) => r.id));
+  const audits = (options.audits ?? []).filter((a) => relevantIds.has(a.check_in_id));
+  const activities = buildActivities(rows, audits);
+
+  const createdAt = skvTime(new Date());
+
+  let filterXml = `  <FilterBygg />`;
+  if (options.mode === "period") {
+    filterXml = `  <FilterBygg>
+    <Period>
+      <From>${esc(options.from ? skvTime(options.from) : createdAt)}</From>
+      <Tom>${esc(options.to ? skvTime(options.to) : createdAt)}</Tom>
+    </Period>
+  </FilterBygg>`;
+  } else if (options.mode === "snapshot") {
+    const at = skvTime(options.at ?? new Date());
+    filterXml = `  <FilterBygg>
+    <Period>
+      <From>${esc(at)}</From>
+      <Tom>${esc(at)}</Tom>
+    </Period>
+  </FilterBygg>`;
+  }
+
+  const byggherreXml =
+    project.byggherre || project.org_nr
+      ? `    <Byggherre>
+      <Namn>${esc(project.byggherre)}</Namn>
+      <Organisationsnummer>${esc(project.org_nr)}</Organisationsnummer>
+    </Byggherre>
+`
+      : "";
+
+  const loggXml = activities.length
+    ? `    <Aktivitetslogg>
+${activities.map(activityXml).join("\n")}
+    </Aktivitetslogg>`
+    : `    <Aktivitetslogg />`;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<Personalliggare xmlns="http://xmls.skatteverket.se/se/skatteverket/da/personalliggare/4.0" version="4.0">
-  <Identifikation>
-    <PostId>${esc(project.id)}</PostId>
-    <DatumTid>${esc(now)}</DatumTid>
-    <Programnamn>Byggliggaren</Programnamn>
-    <Programversion>1.0</Programversion>
-  </Identifikation>
-  <Arbetsplats>
-    <SkatteverketsId>${esc(project.skv_id)}</SkatteverketsId>
-    <Namn>${esc(project.name)}</Namn>
-    <Adress>${esc([project.address, project.city].filter(Boolean).join(", "))}</Adress>
-  </Arbetsplats>
-  <Byggherre>
-    <Namn>${esc(project.byggherre)}</Namn>
-  </Byggherre>
-  <Huvudentreprenor>
-    <Organisationsnummer>${esc(project.org_nr)}</Organisationsnummer>
-    <Namn>${esc(project.huvudentreprenor)}</Namn>
-  </Huvudentreprenor>
-  <Narvaroregistreringar>
-${personerXml}
-  </Narvaroregistreringar>
+<Personalliggare>
+  <Verksamhetstyp>Bygg</Verksamhetstyp>
+  <Skapad>
+    <TidpunktSkapad>${esc(createdAt)}</TidpunktSkapad>
+    <SkapadAvMjukvara>${esc(SKV_SOFTWARE_NAME)}</SkapadAvMjukvara>
+    <Mjukvaruversion>${esc(SKV_SOFTWARE_VERSION)}</Mjukvaruversion>
+  </Skapad>
+${filterXml}
+  <ArbetsplatsBygg Identifikationsnummer="${esc(project.skv_id)}">
+${byggherreXml}${loggXml}
+  </ArbetsplatsBygg>
 </Personalliggare>
 `;
 }
