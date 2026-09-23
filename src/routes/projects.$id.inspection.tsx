@@ -133,12 +133,13 @@ function Inspection() {
           />
         </div>
         <p className="text-sm text-muted-foreground mb-4">
-          Exportera personalliggaren enligt Skatteverkets schema, eller dela en
-          tillfällig länk med Skatteverket som skyddas av ett kort lösenord du
-          ger muntligen.
+          Exportera personalliggaren enligt Skatteverkets XML-schema (v1.1) för
+          byggverksamhet — totaluttag, valfri period eller en ögonblicksbild av
+          dem som är verksamma just nu. Du kan också dela en tillfällig länk som
+          skyddas av ett kort lösenord du ger muntligen.
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={onExportXml} variant="outline">
+          <Button onClick={() => setExportOpen(true)} variant="outline">
             <FileCode2 className="h-4 w-4 mr-1.5" />
             Exportera XML (SKV)
           </Button>
@@ -151,7 +152,71 @@ function Inspection() {
             Dela med Skatteverket
           </CtaPill>
         </div>
+        <p className="text-xs text-muted-foreground mt-3">
+          Filnamn enligt Skatteverkets format:{" "}
+          <span className="font-mono">{project ? skvFilename(project as any) : "..."}</span>
+        </p>
       </section>
+
+      <Dialog open={exportOpen} onOpenChange={setExportOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Exportera SKV-XML</DialogTitle>
+            <DialogDescription>
+              Välj vad filen ska innehålla. Rättelser av stämplingar följer med
+              som rättelseaktiviteter enligt schemat.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              {(
+                [
+                  ["total", "Totaluttag", "Hela personalliggaren"],
+                  ["period", "Period", "Välj från- och till-datum"],
+                  ["snapshot", "Ögonblicksbild", "De som är verksamma just nu"],
+                ] as const
+              ).map(([value, label, hint]) => (
+                <label key={value} className="flex items-start gap-2 text-sm cursor-pointer">
+                  <input
+                    type="radio"
+                    name="skv-mode"
+                    className="mt-1"
+                    checked={mode === value}
+                    onChange={() => setMode(value)}
+                  />
+                  <span>
+                    <span className="font-medium">{label}</span>
+                    <span className="block text-xs text-muted-foreground">{hint}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+
+            {mode === "period" && (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="skv-from">Från</Label>
+                  <Input id="skv-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="skv-to">Till</Label>
+                  <Input id="skv-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+                </div>
+              </div>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setExportOpen(false)}>Avbryt</Button>
+            <Button onClick={onExportXml}>
+              <FileCode2 className="h-4 w-4 mr-1.5" />
+              Ladda ner XML
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
 
       <section>
         <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-3">På plats nu ({onSite.length})</h3>
