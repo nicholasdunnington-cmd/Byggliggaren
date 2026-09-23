@@ -1,7 +1,29 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { adminSeoAudit, type SeoAudit } from "@/lib/seo-audit.functions";
+import { adminSeoAudit, adminPingIndexNow, type PageAudit, type SeoAudit } from "@/lib/seo-audit.functions";
+import { toast } from "sonner";
+import { Wrench } from "lucide-react";
+
+const SITE = "https://byggliggaren.com";
+
+function pathOf(url: string) {
+  return url.replace(SITE, "") || "/";
+}
+
+function buildFixPrompt(pages: PageAudit[]): string {
+  const list = pages
+    .map((p) => `- ${pathOf(p.url)}:\n  ${p.issues.join("\n  ")}`)
+    .join("\n");
+  return [
+    "Åtgärda dessa SEO-brister på byggliggaren.com:",
+    "",
+    list,
+    "",
+    "Regler: titel max 60 tecken, metabeskrivning max 160 tecken, minst 400 ord unikt innehåll,",
+    "exakt en H1, JSON-LD och canonical ska finnas. Behåll svensk text och befintlig design.",
+  ].join("\n");
+}
 
 export const Route = createFileRoute("/admin/seo")({
   head: () => ({
