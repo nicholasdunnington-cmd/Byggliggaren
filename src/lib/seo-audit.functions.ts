@@ -249,17 +249,43 @@ async function runAudit(days: number) {
   };
 }
 
+const INDEXNOW_KEY = "60ad7c0dc6764558b86ef943f7879b12";
+
+async function assertAdmin(supabase: any, userId: string) {
+  const { data: role } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  if (!role) throw new Error("Forbidden");
+}
+
+export const adminPingIndexNow = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { urls?: string[] }) => ({
+    urls: [...new Set((data?.urls ?? []).filter((u) => typeof u === "string" && u.startsWith(ORIGIN)))].slice(0, 100),
+  }))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    if (data.urls.length === 0) return { submitted: 0, status: 0 };
+    const res = await fetch("https://api.indexnow.org/IndexNow", {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({
+        host: "byggliggaren.com",
+        key: INDEXNOW_KEY,
+        keyLocation: `${ORIGIN}/${INDEXNOW_KEY}.txt`,
+        urlList: data.urls,
+      }),
+    });
+    return { submitted: data.urls.length, status: res.status };
+  });
+
 export const adminSeoAudit = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { days?: number }) => ({ days: Math.min(Math.max(data?.days ?? 28, 7), 90) }))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: role } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (!role) throw new Error("Forbidden");
+    await assertAdmin(context.supabase, context.userId);
     return runAudit(data.days);
   });

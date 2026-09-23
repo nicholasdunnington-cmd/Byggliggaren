@@ -1,7 +1,29 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { adminSeoAudit, type SeoAudit } from "@/lib/seo-audit.functions";
+import { adminSeoAudit, adminPingIndexNow, type PageAudit, type SeoAudit } from "@/lib/seo-audit.functions";
+import { toast } from "sonner";
+import { Wrench } from "lucide-react";
+
+const SITE = "https://byggliggaren.com";
+
+function pathOf(url: string) {
+  return url.replace(SITE, "") || "/";
+}
+
+function buildFixPrompt(pages: PageAudit[]): string {
+  const list = pages
+    .map((p) => `- ${pathOf(p.url)}:\n  ${p.issues.join("\n  ")}`)
+    .join("\n");
+  return [
+    "Åtgärda dessa SEO-brister på byggliggaren.com:",
+    "",
+    list,
+    "",
+    "Regler: titel max 60 tecken, metabeskrivning max 160 tecken, minst 400 ord unikt innehåll,",
+    "exakt en H1, JSON-LD och canonical ska finnas. Behåll svensk text och befintlig design.",
+  ].join("\n");
+}
 
 export const Route = createFileRoute("/admin/seo")({
   head: () => ({
@@ -22,10 +44,32 @@ function Card({ title, value, sub, warn }: { title: string; value: string | numb
 
 function SeoPage() {
   const run = useServerFn(adminSeoAudit);
+  const ping = useServerFn(adminPingIndexNow);
   const [days, setDays] = useState(28);
   const [data, setData] = useState<SeoAudit | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fixing, setFixing] = useState<string | null>(null);
+
+  async function fixInLovable(pages: PageAudit[]) {
+    const withIssues = pages.filter((p) => p.issues.length > 0);
+    if (withIssues.length === 0) return;
+    setFixing(withIssues.length === 1 ? withIssues[0].url : "alla");
+    try {
+      await navigator.clipboard.writeText(buildFixPrompt(withIssues));
+      toast.success(
+        withIssues.length === 1
+          ? "Åtgärdstext kopierad – klistra in den i Lovable-chatten."
+          : `Åtgärdstext för ${withIssues.length} sidor kopierad – klistra in den i Lovable-chatten.`,
+      );
+      const res = await ping({ data: { urls: withIssues.map((p) => p.url) } });
+      toast.success(`SEO-ping skickad för ${res.submitted} sidor (status ${res.status}).`);
+    } catch (e: any) {
+      toast.error(e?.message ?? "Kunde inte åtgärda.");
+    } finally {
+      setFixing(null);
+    }
+  }
 
   async function start() {
     setLoading(true);
@@ -66,6 +110,16 @@ function SeoPage() {
           >
             {loading ? "Granskar…" : "Kör granskning"}
           </button>
+          {data && data.summary.withIssues > 0 && (
+            <button
+              onClick={() => fixInLovable(data.pages)}
+              disabled={fixing !== null}
+              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground disabled:opacity-60"
+            >
+              <Wrench className="h-3.5 w-3.5" />
+              {fixing === "alla" ? "Åtgärdar…" : "Åtgärda alla i Lovable"}
+            </button>
+          )}
         </div>
       </div>
 
@@ -208,11 +262,21 @@ function SeoPage() {
                       {p.issues.length === 0 ? (
                         <span className="text-muted-foreground">Inga</span>
                       ) : (
-                        <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
-                          {p.issues.map((i) => (
-                            <li key={i}>{i}</li>
-                          ))}
-                        </ul>
+                        <div className="space-y-1.5">
+                          <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
+                            {p.issues.map((i) => (
+                              <li key={i}>{i}</li>
+                            ))}
+                          </ul>
+                          <button
+                            onClick={() => fixInLovable([p])}
+                            disabled={fixing !== null}
+                            className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-xs font-medium text-primary hover:bg-muted disabled:opacity-60"
+                          >
+                            <Wrench className="h-3 w-3" />
+                            {fixing === p.url ? "Åtgärdar…" : "Åtgärda i Lovable"}
+                          </button>
+                        </div>
                       )}
                     </td>
                   </tr>
