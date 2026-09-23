@@ -30,29 +30,49 @@ function Inspection() {
   const { id } = useParams({ from: "/projects/$id/inspection" });
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   const { data: checkIns } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id) });
+  const { data: audits } = useQuery({ queryKey: ["checkin-audits-project", id], queryFn: () => fetchCheckInAudits(id) });
   const createShare = useServerFn(createSkvShare);
 
   const [shareOpen, setShareOpen] = useState(false);
   const [shareLoading, setShareLoading] = useState(false);
   const [share, setShare] = useState<{ url: string; password: string; expiresAt: string } | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [mode, setMode] = useState<SkvExportMode>("total");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
 
   const onSite = computeLivePresence(checkIns ?? []);
   const recent = (checkIns ?? []).slice(0, 50);
 
-  const filenameBase = `personalliggare-${(project?.name ?? "projekt").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "projekt"}-${new Date().toISOString().slice(0, 10)}`;
+  function buildXml() {
+    return buildSkvXml(project as any, (checkIns ?? []) as any, {
+      mode,
+      ...(mode === "period"
+        ? {
+            from: from ? new Date(`${from}T00:00:00`).toISOString() : undefined,
+            to: to ? new Date(`${to}T23:59:59`).toISOString() : undefined,
+          }
+        : {}),
+      audits: (audits ?? []) as any,
+    });
+  }
 
   function onExportXml() {
     if (!project) return;
-    const xml = buildSkvXml(project as any, (checkIns ?? []) as any);
-    downloadXml(`${filenameBase}.xml`, xml);
+    if (mode === "period" && (!from || !to)) {
+      toast.error("Ange både från- och till-datum.");
+      return;
+    }
+    downloadXml(skvFilename(project as any), buildXml());
+    setExportOpen(false);
   }
 
   async function onShare() {
     if (!project || shareLoading) return;
     setShareLoading(true);
     try {
-      const xml = buildSkvXml(project as any, (checkIns ?? []) as any);
-      const filename = `${filenameBase}.xml`;
+      const xml = buildXml();
+      const filename = skvFilename(project as any);
       const res = await createShare({ data: { projectId: id, xml, filename } });
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       setShare({
@@ -67,6 +87,7 @@ function Inspection() {
       setShareLoading(false);
     }
   }
+
 
   async function copyText(text: string, label: string) {
     try {
