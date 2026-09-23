@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { fetchProject, fetchCheckIns, fetchCheckInAudits } from "@/lib/queries";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { computeLivePresence, formatTime, formatDateTime } from "@/lib/presence";
 import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
