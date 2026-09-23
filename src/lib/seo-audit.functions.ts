@@ -286,13 +286,6 @@ export const adminSeoAudit = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { days?: number }) => ({ days: Math.min(Math.max(data?.days ?? 28, 7), 90) }))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
-    const { data: role } = await supabase
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId)
-      .eq("role", "admin")
-      .maybeSingle();
-    if (!role) throw new Error("Forbidden");
+    await assertAdmin(context.supabase, context.userId);
     return runAudit(data.days);
   });
