@@ -1665,6 +1665,13 @@ export type Database = {
           read_ct: number
         }[]
       }
+      scheduled_email_queue_counts: {
+        Args: never
+        Returns: {
+          queued: number
+          send_day: string
+        }[]
+      }
       user_has_project_membership: {
         Args: { _project: string; _user: string }
         Returns: boolean
