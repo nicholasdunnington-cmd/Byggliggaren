@@ -2,25 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
-
-// TIMTILLFÄLLIG sondering – tas bort.
-export const skvEncodingReport = createServerFn({ method: "GET" }).handler(async () => {
-  const s = "Ab Entreprenör";
-  const hex = (b: ArrayLike<number> | Uint8Array) =>
-    Array.from(b as ArrayLike<number>, (x) => (x as number).toString(16).padStart(2, "0")).join("");
-  const te = new TextEncoder().encode(s);
-  const buf = Buffer.from(s, "utf8");
-  const blob = new Blob([s], { type: "text/plain" });
-  const blobBytes = new Uint8Array(await blob.arrayBuffer());
-  return {
-    wanted: Buffer.from(new TextEncoder().encode(s)).toString("hex"),
-    textEncoder: hex(te),
-    buffer: hex(buf),
-    blob: hex(blobBytes),
-    hasBlob: typeof Blob !== "undefined",
-  };
-});
-
 import {
   buildSkvXml,
   skvFilename,
@@ -47,9 +28,9 @@ const MODES: SkvExportMode[] = ["total", "period", "snapshot"];
 /**
  * Skapar en delningslänk åt Skatteverket.
  *
- * XML:en byggs här på servern ur databasen – inte ur en sträng klienten skickar in.
- * Det ger samma fil som nedladdningsknappen, och tecknen (å/ä/ö) blir aldrig
- * felkodade på vägen.
+ * XML:en byggs här på servern direkt ur databasen – inte ur en sträng som
+ * klienten skickar in. Det ger exakt samma fil som nedladdningsknappen och
+ * svenska tecken (å/ä/ö) lagras rätt.
  */
 export const createSkvShare = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -113,50 +94,17 @@ export const createSkvShare = createServerFn({ method: "POST" })
     });
     const filename = skvFilename(project as Pick<SkvProject, "skv_id">);
 
-    // TIMTILLFÄLLIG sondering – tas bort.
-    const dbgIdx = xml.indexOf("Entrepren");
-    const dbgSlice = xml.slice(dbgIdx, dbgIdx + 14);
-    console.log("SKVDBG str:", Buffer.from(dbgSlice, "utf8").toString("hex"));
-    console.log("SKVDBG enc:", Buffer.from(new TextEncoder().encode(dbgSlice)).toString("hex"));
-
     const id = crypto.randomUUID();
     const password = generatePassword(5);
     const path = `${userId}/${id}/${filename}`;
 
-    // Binär body – undviker att texten kodas om på vägen.
-    const bytes = new TextEncoder().encode(xml);
     const { error: upErr } = await supabaseAdmin.storage
       .from("skv-exports")
-      .upload(path, bytes, {
+      .upload(path, new TextEncoder().encode(xml), {
         contentType: "application/xml",
         upsert: false,
       });
     if (upErr) throw new Error(upErr.message);
-
-    // TIMTILLFÄLLIG sondering – läs tillbaka de lagrade bytesen.
-    const { data: backBlob } = await supabaseAdmin.storage.from("skv-exports").download(path);
-    if (backBlob) {
-      const back = new Uint8Array(await backBlob.arrayBuffer());
-      const marker = new TextEncoder().encode("Entrepren");
-      let at = -1;
-      for (let i = 0; i + marker.length <= back.length; i++) {
-        let ok = true;
-        for (let j = 0; j < marker.length; j++)
-          if (back[i + j] !== marker[j]) {
-            ok = false;
-            break;
-          }
-        if (ok) {
-          at = i;
-          break;
-        }
-      }
-      console.log(
-        "SKVDBG back:",
-        at >= 0 ? Buffer.from(back.slice(at + marker.length, at + marker.length + 4)).toString("hex") : "not found",
-      );
-    }
-
 
     const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
 
