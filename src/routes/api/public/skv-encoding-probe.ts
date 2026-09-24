@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { buildSkvXml, skvFilename, type SkvAudit, type SkvCheckIn, type SkvProject } from "@/lib/skv-xml";
 
-// Tillfällig sondering: hur ser inbäddade värden ut när de läses på servern?
+// Tillfällig sondering: bygg XML på servern och läs tillbaka de lagrade bytesen.
 export const Route = createFileRoute("/api/public/skv-encoding-probe")({
   server: {
     handlers: {
@@ -8,32 +9,47 @@ export const Route = createFileRoute("/api/public/skv-encoding-probe")({
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const projectId = "a1867939-4602-4ae1-a59d-fbc8f4c3054b";
 
-        const flat = await supabaseAdmin
-          .from("companies")
-          .select("name")
-          .eq("project_id", projectId)
-          .limit(3);
+        const { data: project } = await supabaseAdmin
+          .from("projects")
+          .select("id, name, address, city, skv_id, org_nr, byggherre, huvudentreprenor")
+          .eq("id", projectId)
+          .maybeSingle();
 
-        const embedded = await supabaseAdmin
+        const { data: rows } = await supabaseAdmin
           .from("check_ins")
-          .select("id, employees(name, personal_number, companies(name, org_nr))")
+          .select("id, ts, type, employee_id, employees(name, personal_number, companies(name, org_nr))")
           .eq("project_id", projectId)
-          .limit(3);
+          .order("ts", { ascending: false })
+          .limit(1000);
 
-        const hex = (s: unknown) =>
-          Buffer.from(String(s ?? ""), "utf8").toString("hex");
+        const xml = buildSkvXml(project as SkvProject, (rows ?? []) as SkvCheckIn[], {
+          mode: "total",
+          audits: [] as SkvAudit[],
+        });
+
+        const i = xml.indexOf("Entrepren");
+        const slice = xml.slice(i - 4, i + 14);
+        const filename = skvFilename(project as Pick<SkvProject, "skv_id">);
+
+        const path = "probe/built.xml";
+        const up = await supabaseAdmin.storage
+          .from("skv-exports")
+          .upload(path, new TextEncoder().encode(xml), {
+            contentType: "application/xml",
+            upsert: true,
+          });
+
+        const { data: signed } = await supabaseAdmin.storage
+          .from("skv-exports")
+          .createSignedUrl(path, 600);
 
         return Response.json({
-          flat: (flat.data as any[] | null)?.map((r) => ({ name: r.name, hex: hex(r.name) })) ?? null,
-          flatError: flat.error?.message ?? null,
-          embedded:
-            (embedded.data as any[] | null)?.map((r) => ({
-              company: r.employees?.companies?.name ?? null,
-              companyHex: hex(r.employees?.companies?.name),
-              person: r.employees?.name ?? null,
-              personHex: hex(r.employees?.name),
-            })) ?? null,
-          embeddedError: embedded.error?.message ?? null,
+          filename,
+          activities: (xml.match(/<Aktivitet /g) ?? []).length,
+          slice,
+          sliceHex: Buffer.from(slice, "utf8").toString("hex"),
+          uploadError: up.error?.message ?? null,
+          url: signed?.signedUrl ?? null,
         });
       },
     },
