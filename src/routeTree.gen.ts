@@ -88,6 +88,7 @@ import { Route as ProjectsIdKontrollRouteImport } from './routes/projects.$id.ko
 import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
 import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print'
 import { Route as ProjectsIdTeamRouteImport } from './routes/projects.$id.team'
+import { Route as ProjectsIdTimmarRouteImport } from './routes/projects.$id.timmar'
 import { Route as ApiPublicBokioCallbackRouteImport } from './routes/api/public/bokio/callback'
 import { Route as ApiPublicFortnoxCallbackRouteImport } from './routes/api/public/fortnox/callback'
 import { Route as ApiPublicHooksAutoCheckoutRouteImport } from './routes/api/public/hooks/auto-checkout'
@@ -519,6 +520,11 @@ const ProjectsIdTeamRoute = ProjectsIdTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdTimmarRoute = ProjectsIdTimmarRouteImport.update({
+  id: '/timmar',
+  path: '/timmar',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ApiPublicBokioCallbackRoute = ApiPublicBokioCallbackRouteImport.update({
   id: '/api/public/bokio/callback',
   path: '/api/public/bokio/callback',
@@ -707,6 +713,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
+  '/projects/$id/timmar': typeof ProjectsIdTimmarRoute
   '/personalliggare-for/fordonsservice/': typeof PersonalliggareForFordonsserviceIndexRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
   '/api/public/bokio/callback': typeof ApiPublicBokioCallbackRoute
@@ -805,6 +812,7 @@ export interface FileRoutesByTo {
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
+  '/projects/$id/timmar': typeof ProjectsIdTimmarRoute
   '/personalliggare-for/fordonsservice': typeof PersonalliggareForFordonsserviceIndexRoute
   '/projects/$id': typeof ProjectsIdIndexRoute
   '/api/public/bokio/callback': typeof ApiPublicBokioCallbackRoute
@@ -906,6 +914,7 @@ export interface FileRoutesById {
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
+  '/projects/$id/timmar': typeof ProjectsIdTimmarRoute
   '/personalliggare-for/fordonsservice/': typeof PersonalliggareForFordonsserviceIndexRoute
   '/projects/$id/': typeof ProjectsIdIndexRoute
   '/api/public/bokio/callback': typeof ApiPublicBokioCallbackRoute
@@ -1008,6 +1017,7 @@ export interface FileRouteTypes {
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
+    | '/projects/$id/timmar'
     | '/personalliggare-for/fordonsservice/'
     | '/projects/$id/'
     | '/api/public/bokio/callback'
@@ -1106,6 +1116,7 @@ export interface FileRouteTypes {
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
+    | '/projects/$id/timmar'
     | '/personalliggare-for/fordonsservice'
     | '/projects/$id'
     | '/api/public/bokio/callback'
@@ -1206,6 +1217,7 @@ export interface FileRouteTypes {
     | '/projects/$id/live'
     | '/projects/$id/print'
     | '/projects/$id/team'
+    | '/projects/$id/timmar'
     | '/personalliggare-for/fordonsservice/'
     | '/projects/$id/'
     | '/api/public/bokio/callback'
@@ -1861,6 +1873,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdTeamRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/timmar': {
+      id: '/projects/$id/timmar'
+      path: '/timmar'
+      fullPath: '/projects/$id/timmar'
+      preLoaderRoute: typeof ProjectsIdTimmarRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/api/public/bokio/callback': {
       id: '/api/public/bokio/callback'
       path: '/api/public/bokio/callback'
@@ -2040,6 +2059,7 @@ interface ProjectsIdRouteChildren {
   ProjectsIdLiveRoute: typeof ProjectsIdLiveRoute
   ProjectsIdPrintRoute: typeof ProjectsIdPrintRoute
   ProjectsIdTeamRoute: typeof ProjectsIdTeamRoute
+  ProjectsIdTimmarRoute: typeof ProjectsIdTimmarRoute
   ProjectsIdIndexRoute: typeof ProjectsIdIndexRoute
 }
 
@@ -2056,6 +2076,7 @@ const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdLiveRoute: ProjectsIdLiveRoute,
   ProjectsIdPrintRoute: ProjectsIdPrintRoute,
   ProjectsIdTeamRoute: ProjectsIdTeamRoute,
+  ProjectsIdTimmarRoute: ProjectsIdTimmarRoute,
   ProjectsIdIndexRoute: ProjectsIdIndexRoute,
 }
 
