@@ -214,17 +214,24 @@ const CAMPAIGN_DAYS = 10;
 const SEND_WINDOW_START_HOUR = 9;
 const SEND_WINDOW_END_HOUR = 16;
 
-/** Next 10 weekdays (Mon–Fri), starting tomorrow. */
+/** Next 10 weekdays (Mon–Fri), starting today if it is a weekday. */
 function nextWeekdays(count: number): Date[] {
   const days: Date[] = [];
   const d = new Date();
-  d.setDate(d.getDate() + 1);
   while (days.length < count) {
     const dow = d.getDay();
     if (dow !== 0 && dow !== 6) days.push(new Date(d));
     d.setDate(d.getDate() + 1);
   }
   return days;
+}
+
+function isSameDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
 }
 
 /** Seconds from now until `date` at `hour`:`minute` local time. */
@@ -262,8 +269,15 @@ function BilverkstadBulkSender() {
       const countToday = Math.min(perDay, total - dayIndex * perDay);
       const minuteOffset =
         countToday > 1 ? Math.round((slot / (countToday - 1)) * windowMinutes) : 0;
-      const hour = SEND_WINDOW_START_HOUR + Math.floor(minuteOffset / 60);
-      const minute = minuteOffset % 60;
+      let startMinutes = SEND_WINDOW_START_HOUR * 60;
+      if (isSameDay(days[dayIndex], new Date())) {
+        // Today: start a few minutes from now instead of at 09:00.
+        const now = new Date();
+        startMinutes = Math.max(startMinutes, now.getHours() * 60 + now.getMinutes() + 5);
+      }
+      const totalMinutes = Math.min(startMinutes + minuteOffset, SEND_WINDOW_END_HOUR * 60 - 1);
+      const hour = Math.floor(totalMinutes / 60);
+      const minute = totalMinutes % 60;
       await sendTransactionalEmail({
         templateName: "bilverkstad-outreach",
         recipientEmail: r.email,
