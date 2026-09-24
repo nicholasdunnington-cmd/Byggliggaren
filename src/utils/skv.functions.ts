@@ -2,6 +2,25 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
+
+// TIMTILLFÄLLIG sondering – tas bort.
+export const skvEncodingReport = createServerFn({ method: "GET" }).handler(async () => {
+  const s = "Ab Entreprenör";
+  const hex = (b: ArrayLike<number> | Uint8Array) =>
+    Array.from(b as ArrayLike<number>, (x) => (x as number).toString(16).padStart(2, "0")).join("");
+  const te = new TextEncoder().encode(s);
+  const buf = Buffer.from(s, "utf8");
+  const blob = new Blob([s], { type: "text/plain" });
+  const blobBytes = new Uint8Array(await blob.arrayBuffer());
+  return {
+    wanted: Buffer.from(new TextEncoder().encode(s)).toString("hex"),
+    textEncoder: hex(te),
+    buffer: hex(buf),
+    blob: hex(blobBytes),
+    hasBlob: typeof Blob !== "undefined",
+  };
+});
+
 import {
   buildSkvXml,
   skvFilename,
