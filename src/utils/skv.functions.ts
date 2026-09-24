@@ -11,7 +11,7 @@ import {
   type SkvProject,
 } from "@/lib/skv-xml";
 
-const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // utan 0/O/I/1
+const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ234578"; // utan 0/O/I/1 och 6/9 (lätta att förväxla)
 function generatePassword(len = 5): string {
   const bytes = randomBytes(len);
   let out = "";
