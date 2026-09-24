@@ -7,7 +7,6 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { computeHours, groupByCompany, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
-import { exportCsv } from "@/lib/export";
 
 export const Route = createFileRoute("/projects/$id/timmar")({
   head: () => ({ meta: [{ title: "Arbetade timmar – Byggliggaren" }, { name: "robots", content: "noindex" }] }),
@@ -89,7 +88,13 @@ function HoursPage() {
         Timmar: fmt(e.total),
       })),
     );
-    exportCsv(`timmar_${from}_${to}.csv`, rows as any);
+    const keys = Object.keys(rows[0] ?? {});
+    const esc = (v: unknown) => `"${String(v).replace(/"/g, '""')}"`;
+    const csv = "\uFEFF" + [keys.join(";"), ...rows.map((r: any) => keys.map((k) => esc(r[k])).join(";"))].join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `timmar_${from}_${to}.csv`;
+    a.click();
   }
 
   return (
