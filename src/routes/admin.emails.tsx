@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
-import { adminListEmailActivity } from "@/lib/admin-emails.functions";
+import { adminListEmailActivity, adminScheduledEmailQueue } from "@/lib/admin-emails.functions";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, Mail, Clock, Send, Share2 } from "lucide-react";
@@ -133,6 +133,8 @@ function EmailActivityPage() {
           </div>
         </CardContent>
       </Card>
+
+      <ScheduledQueueCard />
 
       <Card>
         <CardHeader>
