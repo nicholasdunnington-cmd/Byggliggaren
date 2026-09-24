@@ -12,6 +12,7 @@ import { sendTransactionalEmail } from "@/lib/email/send";
 import { adminListRecommendations } from "@/lib/recommendations.functions";
 import { adminRenderEmailTemplate } from "@/lib/email-templates.functions";
 import { LeadFinder } from "@/components/admin/LeadFinder";
+import { BILVERKSTAD_RECIPIENTS } from "@/data/bilverkstad-recipients";
 
 export const Route = createFileRoute("/admin/emails")({
   head: () => ({
@@ -60,6 +61,7 @@ function EmailActivityPage() {
 
   const outreach = data.logs.filter((l) => l.template_name === "outreach-satisfaction");
   const fordonsservice = data.logs.filter((l) => l.template_name === "fordonsservice-outreach");
+  const bilverkstad = data.logs.filter((l) => l.template_name === "bilverkstad-outreach");
   const activation = data.logs.filter((l) => l.template_name === "activation-reminder");
   const renewal = data.logs.filter((l) => l.template_name === "renewal-reminder");
   const outreachNames = new Set([
@@ -85,6 +87,8 @@ function EmailActivityPage() {
       </div>
 
       <OutreachSender />
+
+      <BilverkstadBulkSender />
 
       <LeadFinder />
 
@@ -171,6 +175,7 @@ function EmailActivityPage() {
 
       <EmailLogTable title="Utskick – Nöjda med er personalliggare?" rows={outreach} />
       <EmailLogTable title="Utskick – Personalliggare fordonsservice" rows={fordonsservice} />
+      <EmailLogTable title="Utskick – Bilverkstäder (Autoexperten)" rows={bilverkstad} />
       <EmailLogTable title="Aktiveringspåminnelser" rows={activation} />
       <EmailLogTable title="Förnyelsepåminnelser" rows={renewal} />
       <EmailLogTable title="Övriga mail" rows={other} />
@@ -197,7 +202,68 @@ const OUTREACH_TEMPLATES = [
     description:
       "Personligt utskick till redovisningsbyråer om Byggliggaren som ett enklare alternativ för deras kunder. Skickas från info@byggliggaren.com. En mottagare i taget.",
   },
+  {
+    name: "bilverkstad-outreach",
+    label: "Bilverkstäder (Autoexperten)",
+    description:
+      "Utskick till bilverkstäder med hint om Autoexperten-verkstäder som redan använder tjänsten och koden TESTA20. Skickas från info@byggliggaren.com.",
+  },
 ] as const;
+
+function BilverkstadBulkSender() {
+  const [running, setRunning] = useState(false);
+  const [done, setDone] = useState(0);
+  const total = BILVERKSTAD_RECIPIENTS.length;
+
+  async function sendAll() {
+    if (running) return;
+    const phrase = window.prompt(`Skicka till ${total} verkstäder? Skriv SKICKA för att bekräfta.`);
+    if (phrase !== "SKICKA") return;
+    setRunning(true);
+    setDone(0);
+    for (let i = 0; i < total; i++) {
+      const r = BILVERKSTAD_RECIPIENTS[i];
+      await sendTransactionalEmail({
+        templateName: "bilverkstad-outreach",
+        recipientEmail: r.email,
+        idempotencyKey: `bilverkstad-outreach-${r.email}`,
+      });
+      setDone(i + 1);
+      await new Promise((res) => setTimeout(res, 300));
+    }
+    setRunning(false);
+    toast.success(`Utskick köat till ${total} verkstäder`);
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Send className="h-4 w-4" /> Utskick till Autoexperten-verkstäder
+        </CardTitle>
+        <CardDescription>
+          {total} verkstäder (exkl. Västerås) från autoexperten.se. Varje adress får mailet högst en
+          gång. Avregistrerade adresser hoppas över automatiskt.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <details>
+          <summary className="cursor-pointer text-sm text-muted-foreground">Visa mottagare</summary>
+          <div className="mt-2 max-h-64 overflow-auto text-xs">
+            {BILVERKSTAD_RECIPIENTS.map((r) => (
+              <div key={r.email} className="border-t border-border py-1">
+                {r.title} · {r.city} · {r.email}
+              </div>
+            ))}
+          </div>
+        </details>
+        <Button onClick={sendAll} disabled={running}>
+          {running ? `Skickar… ${done}/${total}` : `Skicka till alla ${total}`}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
 
 function OutreachSender() {
   const [email, setEmail] = useState("");
