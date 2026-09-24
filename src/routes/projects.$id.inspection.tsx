@@ -70,11 +70,24 @@ function Inspection() {
 
   async function onShare() {
     if (!project || shareLoading) return;
+    if (mode === "period" && (!from || !to)) {
+      toast.error("Ange både från- och till-datum.");
+      return;
+    }
     setShareLoading(true);
     try {
-      const xml = buildXml();
-      const filename = skvFilename(project as any);
-      const res = await createShare({ data: { projectId: id, xml, filename } });
+      const res = await createShare({
+        data: {
+          projectId: id,
+          mode,
+          ...(mode === "period"
+            ? {
+                from: from ? new Date(`${from}T00:00:00`).toISOString() : undefined,
+                to: to ? new Date(`${to}T23:59:59`).toISOString() : undefined,
+              }
+            : {}),
+        },
+      });
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       setShare({
         url: `${origin}/skv/${res.id}`,
