@@ -18,7 +18,9 @@ const BilverkstadOutreach = ({ ctaUrl = TRACKED_URL }: BilverkstadOutreachProps)
     <Text style={styles.text}>
       Bilverkstäder omfattas av Skatteverkets krav på personalliggare, och vid en oanmäld kontroll
       ska liggaren stämma med vem som står i verkstaden. Vi har gjort det så enkelt som möjligt:
-      mekanikerna checkar in och ut med mobilen via en QR-kod vid porten.
+      mekanikerna checkar in och ut med mobilen via en QR-kod vid porten. Ni kan också ha
+      personalliggaren direkt på en gemensam dator i verkstaden, så att alla enkelt kan checka in
+      och ut där.
     </Text>
     <Text style={styles.text}>
       Flera verkstäder inom Autoexperten använder redan Byggliggaren, och vi får väldigt bra
