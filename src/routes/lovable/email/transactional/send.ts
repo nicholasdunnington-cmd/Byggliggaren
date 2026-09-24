@@ -299,6 +299,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
 
         const { error: enqueueError } = await supabase.rpc('enqueue_email', {
           queue_name: 'transactional_emails',
+          delay_seconds: delaySeconds,
           payload: {
             message_id: messageId,
             to: effectiveRecipient,
