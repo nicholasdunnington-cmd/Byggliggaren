@@ -196,3 +196,17 @@ export const adminListEmailActivity = createServerFn({ method: "GET" })
       },
     };
   });
+
+export const adminScheduledEmailQueue = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.rpc("scheduled_email_queue_counts");
+    if (error) throw new Error(error.message);
+    const days = ((data ?? []) as Array<{ send_day: string; queued: number }>).map((r) => ({
+      date: r.send_day,
+      queued: Number(r.queued),
+    }));
+    return { days, total: days.reduce((s, d) => s + d.queued, 0) };
+  });
