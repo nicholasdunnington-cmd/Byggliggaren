@@ -210,29 +210,71 @@ const OUTREACH_TEMPLATES = [
   },
 ] as const;
 
+const CAMPAIGN_DAYS = 10;
+const SEND_WINDOW_START_HOUR = 9;
+const SEND_WINDOW_END_HOUR = 16;
+
+/** Next 10 weekdays (Mon–Fri), starting tomorrow. */
+function nextWeekdays(count: number): Date[] {
+  const days: Date[] = [];
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  while (days.length < count) {
+    const dow = d.getDay();
+    if (dow !== 0 && dow !== 6) days.push(new Date(d));
+    d.setDate(d.getDate() + 1);
+  }
+  return days;
+}
+
+/** Seconds from now until `date` at `hour`:`minute` local time. */
+function delayUntil(date: Date, hour: number, minute: number): number {
+  const at = new Date(date);
+  at.setHours(hour, minute, 0, 0);
+  return Math.max(0, Math.floor((at.getTime() - Date.now()) / 1000));
+}
+
 function BilverkstadBulkSender() {
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(0);
   const total = BILVERKSTAD_RECIPIENTS.length;
+  const days = nextWeekdays(CAMPAIGN_DAYS);
+  const perDay = Math.ceil(total / days.length);
+  const windowMinutes = (SEND_WINDOW_END_HOUR - SEND_WINDOW_START_HOUR) * 60;
+  const lastDay = days[days.length - 1];
+  const lastDayLabel = lastDay.toLocaleDateString("sv-SE", {
+    day: "numeric",
+    month: "long",
+  });
 
   async function sendAll() {
     if (running) return;
-    const phrase = window.prompt(`Skicka till ${total} verkstäder? Skriv SKICKA för att bekräfta.`);
+    const phrase = window.prompt(
+      `Schemalägg ${total} mejl över ${days.length} vardagar (ca ${perDay}/dag, 09–16, sista dagen ${lastDayLabel})? Skriv SKICKA för att bekräfta.`,
+    );
     if (phrase !== "SKICKA") return;
     setRunning(true);
     setDone(0);
     for (let i = 0; i < total; i++) {
       const r = BILVERKSTAD_RECIPIENTS[i];
+      const dayIndex = Math.floor(i / perDay);
+      const slot = i % perDay;
+      const countToday = Math.min(perDay, total - dayIndex * perDay);
+      const minuteOffset =
+        countToday > 1 ? Math.round((slot / (countToday - 1)) * windowMinutes) : 0;
+      const hour = SEND_WINDOW_START_HOUR + Math.floor(minuteOffset / 60);
+      const minute = minuteOffset % 60;
       await sendTransactionalEmail({
         templateName: "bilverkstad-outreach",
         recipientEmail: r.email,
         idempotencyKey: `bilverkstad-outreach-${r.email}`,
+        delaySeconds: delayUntil(days[dayIndex], hour, minute),
       });
       setDone(i + 1);
-      await new Promise((res) => setTimeout(res, 300));
+      await new Promise((res) => setTimeout(res, 150));
     }
     setRunning(false);
-    toast.success(`Utskick köat till ${total} verkstäder`);
+    toast.success(`${total} mejl schemalagda över ${days.length} vardagar`);
   }
 
   return (
@@ -242,8 +284,10 @@ function BilverkstadBulkSender() {
           <Send className="h-4 w-4" /> Utskick till Autoexperten-verkstäder
         </CardTitle>
         <CardDescription>
-          {total} verkstäder (exkl. Västerås) från autoexperten.se. Varje adress får mailet högst en
-          gång. Avregistrerade adresser hoppas över automatiskt.
+          {total} verkstäder (exkl. Västerås) från autoexperten.se. Mejlen schemaläggs jämnt över
+          de kommande {days.length} vardagarna (ca {perDay} per dag, 09–16, sista utskick{" "}
+          {lastDayLabel}). Varje adress får mailet högst en gång. Avregistrerade adresser hoppas
+          över automatiskt.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -258,7 +302,7 @@ function BilverkstadBulkSender() {
           </div>
         </details>
         <Button onClick={sendAll} disabled={running}>
-          {running ? `Skickar… ${done}/${total}` : `Skicka till alla ${total}`}
+          {running ? `Schemalägger… ${done}/${total}` : `Schemalägg alla ${total} över 10 vardagar`}
         </Button>
       </CardContent>
     </Card>

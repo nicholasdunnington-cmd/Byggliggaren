@@ -65,6 +65,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
         let idempotencyKey: string
         let messageId: string
         let templateData: Record<string, any> = {}
+        let delaySeconds = 0
         try {
           const body = await request.json()
           templateName = body.templateName || body.template_name
@@ -73,6 +74,11 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
           idempotencyKey = body.idempotencyKey || body.idempotency_key || messageId
           if (body.templateData && typeof body.templateData === 'object') {
             templateData = body.templateData
+          }
+          const rawDelay = Number(body.delaySeconds ?? body.delay_seconds ?? 0)
+          if (Number.isFinite(rawDelay) && rawDelay > 0) {
+            // Cap at 30 days to avoid absurd schedules
+            delaySeconds = Math.min(Math.floor(rawDelay), 30 * 24 * 60 * 60)
           }
         } catch {
           return Response.json(
@@ -293,6 +299,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
 
         const { error: enqueueError } = await supabase.rpc('enqueue_email', {
           queue_name: 'transactional_emails',
+          delay_seconds: delaySeconds,
           payload: {
             message_id: messageId,
             to: effectiveRecipient,

@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.enqueue_email(TEXT, JSONB, INT) FROM anon, authenticated;

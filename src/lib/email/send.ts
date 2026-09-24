@@ -5,6 +5,8 @@ export interface SendTransactionalEmailInput {
   recipientEmail?: string;
   idempotencyKey?: string;
   templateData?: Record<string, unknown>;
+  /** Optional delay in seconds before the email is sent (scheduling). */
+  delaySeconds?: number;
 }
 
 /**
