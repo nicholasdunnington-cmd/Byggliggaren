@@ -5,6 +5,7 @@ const tabs = [
   { to: "/projects/$id/team", label: "Personer & företag", exact: false },
   { to: "/projects/$id/live", label: "På plats", exact: false },
   { to: "/projects/$id/history", label: "Historik", exact: false },
+  { to: "/projects/$id/timmar", label: "Arbetade timmar", exact: false },
   { to: "/projects/$id/inspection", label: "Inspektion", exact: false },
   { to: "/projects/$id/autologout", label: "Inställningar stämpelklocka", exact: false },
   { to: "/projects/$id/dokument", label: "Obligatoriska dokument", exact: false },
