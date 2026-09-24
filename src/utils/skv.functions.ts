@@ -2,6 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
+import {
+  buildSkvXml,
+  skvFilename,
+  type SkvAudit,
+  type SkvCheckIn,
+  type SkvExportMode,
+  type SkvProject,
+} from "@/lib/skv-xml";
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // utan 0/O/I/1
 function generatePassword(len = 5): string {
@@ -15,34 +23,84 @@ function hashPassword(password: string, salt: string): string {
   return createHash("sha256").update(`${salt}:${password}`).digest("hex");
 }
 
+const MODES: SkvExportMode[] = ["total", "period", "snapshot"];
+
+/**
+ * Skapar en delningslänk åt Skatteverket.
+ *
+ * XML:en byggs här på servern direkt ur databasen – inte ur en sträng som
+ * klienten skickar in. Det ger exakt samma fil som nedladdningsknappen och
+ * svenska tecken (å/ä/ö) lagras rätt.
+ */
 export const createSkvShare = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { projectId: string; xml: string; filename: string }) => {
+  .inputValidator((data: { projectId: string; mode?: string; from?: string; to?: string }) => {
     if (!/^[a-f0-9-]{36}$/.test(data.projectId)) throw new Error("Invalid projectId");
-    if (typeof data.xml !== "string" || data.xml.length === 0 || data.xml.length > 10_000_000) {
-      throw new Error("Invalid xml");
-    }
-    if (!/^[a-zA-Z0-9_.-]{1,100}$/.test(data.filename)) throw new Error("Invalid filename");
-    return data;
+    const mode = (data.mode ?? "total") as SkvExportMode;
+    if (!MODES.includes(mode)) throw new Error("Ogiltigt läge");
+    if (mode === "period" && !(data.from && data.to)) throw new Error("Ange från- och till-datum");
+    return { projectId: data.projectId, mode, from: data.from, to: data.to };
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
 
-    // Bekräfta ägarskap
+    // Bekräfta åtkomst via användarens egen session (RLS).
     const { data: project, error: projErr } = await supabase
       .from("projects")
-      .select("id, owner_id")
+      .select("id, name, address, city, skv_id, org_nr, byggherre, huvudentreprenor")
       .eq("id", data.projectId)
       .maybeSingle();
     if (projErr || !project) throw new Error("Project not found");
 
+    const { data: rows, error: rowsErr } = await supabaseAdmin
+      .from("check_ins")
+      .select(
+        "id, ts, type, employee_id, employees(name, personal_number, companies(name, org_nr))",
+      )
+      .eq("project_id", data.projectId)
+      .order("ts", { ascending: false })
+      .limit(1000);
+    if (rowsErr) throw new Error(rowsErr.message);
+
+    const { data: auditRows, error: auditErr } = await supabaseAdmin
+      .from("check_in_audits" as any)
+      .select("*")
+      .eq("project_id", data.projectId)
+      .order("created_at", { ascending: true })
+      .limit(2000);
+    if (auditErr) throw new Error(auditErr.message);
+
+    const editors = [...new Set((auditRows ?? []).map((r: any) => r.edited_by).filter(Boolean))];
+    let names = new Map<string, { full_name: string | null; email: string | null }>();
+    if (editors.length) {
+      const { data: profiles } = await supabaseAdmin
+        .from("profiles")
+        .select("id, full_name, email")
+        .in("id", editors);
+      names = new Map(
+        (profiles ?? []).map((p: any) => [p.id, { full_name: p.full_name, email: p.email }]),
+      );
+    }
+    const audits: SkvAudit[] = (auditRows ?? []).map((r: any) => ({
+      ...r,
+      editor_name: names.get(r.edited_by)?.full_name ?? names.get(r.edited_by)?.email ?? null,
+      editor_identity: names.get(r.edited_by)?.email ?? null,
+    }));
+
+    const xml = buildSkvXml(project as SkvProject, (rows ?? []) as SkvCheckIn[], {
+      mode: data.mode,
+      ...(data.mode === "period" ? { from: data.from, to: data.to } : {}),
+      audits,
+    });
+    const filename = skvFilename(project as Pick<SkvProject, "skv_id">);
+
     const id = crypto.randomUUID();
     const password = generatePassword(5);
-    const path = `${userId}/${id}/${data.filename}`;
+    const path = `${userId}/${id}/${filename}`;
 
     const { error: upErr } = await supabaseAdmin.storage
       .from("skv-exports")
-      .upload(path, new Blob([data.xml], { type: "application/xml" }), {
+      .upload(path, new TextEncoder().encode(xml), {
         contentType: "application/xml",
         upsert: false,
       });
@@ -63,7 +121,7 @@ export const createSkvShare = createServerFn({ method: "POST" })
       throw new Error(insErr.message);
     }
 
-    return { id, password, expiresAt };
+    return { id, password, expiresAt, filename };
   });
 
 export const downloadSkvShare = createServerFn({ method: "POST" })
