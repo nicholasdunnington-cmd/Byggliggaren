@@ -40,9 +40,12 @@ export const createSkvShare = createServerFn({ method: "POST" })
     const password = generatePassword(5);
     const path = `${userId}/${id}/${data.filename}`;
 
+    // Binär body (inte Blob) – annars kan texten bli teckenkodad en gång för
+    // mycket i servermiljön, så att å/ä/ö blir "Ã¥" i filen Skatteverket får.
+    const bytes = new TextEncoder().encode(data.xml);
     const { error: upErr } = await supabaseAdmin.storage
       .from("skv-exports")
-      .upload(path, new Blob([data.xml], { type: "application/xml" }), {
+      .upload(path, bytes, {
         contentType: "application/xml",
         upsert: false,
       });
