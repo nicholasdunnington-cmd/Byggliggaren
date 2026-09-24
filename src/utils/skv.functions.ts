@@ -113,6 +113,12 @@ export const createSkvShare = createServerFn({ method: "POST" })
     });
     const filename = skvFilename(project as Pick<SkvProject, "skv_id">);
 
+    // TIMTILLFÄLLIG sondering – tas bort.
+    const dbgIdx = xml.indexOf("Entrepren");
+    const dbgSlice = xml.slice(dbgIdx, dbgIdx + 14);
+    console.log("SKVDBG str:", Buffer.from(dbgSlice, "utf8").toString("hex"));
+    console.log("SKVDBG enc:", Buffer.from(new TextEncoder().encode(dbgSlice)).toString("hex"));
+
     const id = crypto.randomUUID();
     const password = generatePassword(5);
     const path = `${userId}/${id}/${filename}`;
@@ -126,6 +132,31 @@ export const createSkvShare = createServerFn({ method: "POST" })
         upsert: false,
       });
     if (upErr) throw new Error(upErr.message);
+
+    // TIMTILLFÄLLIG sondering – läs tillbaka de lagrade bytesen.
+    const { data: backBlob } = await supabaseAdmin.storage.from("skv-exports").download(path);
+    if (backBlob) {
+      const back = new Uint8Array(await backBlob.arrayBuffer());
+      const marker = new TextEncoder().encode("Entrepren");
+      let at = -1;
+      for (let i = 0; i + marker.length <= back.length; i++) {
+        let ok = true;
+        for (let j = 0; j < marker.length; j++)
+          if (back[i + j] !== marker[j]) {
+            ok = false;
+            break;
+          }
+        if (ok) {
+          at = i;
+          break;
+        }
+      }
+      console.log(
+        "SKVDBG back:",
+        at >= 0 ? Buffer.from(back.slice(at + marker.length, at + marker.length + 4)).toString("hex") : "not found",
+      );
+    }
+
 
     const expiresAt = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString();
 
