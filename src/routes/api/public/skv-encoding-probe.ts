@@ -1,40 +1,40 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-// Tillfällig sondering: vilka bytes lagras egentligen i Storage?
+// Tillfällig sondering: hur ser inbäddade värden ut när de läses på servern?
 export const Route = createFileRoute("/api/public/skv-encoding-probe")({
   server: {
     handlers: {
       GET: async () => {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const text = "Ab Entreprenör";
-        const bytes = new TextEncoder().encode(text);
-        const out: Record<string, unknown> = { wanted: Buffer.from(bytes).toString("hex") };
+        const projectId = "a1867939-4602-4ae1-a59d-fbc8f4c3054b";
 
-        const paths: Record<string, string> = { raw: "probe/raw.txt", blob: "probe/blob.txt" };
+        const flat = await supabaseAdmin
+          .from("companies")
+          .select("name")
+          .eq("project_id", projectId)
+          .limit(3);
 
-        const upA = await supabaseAdmin.storage
-          .from("skv-exports")
-          .upload(paths.raw, bytes, { contentType: "text/plain", upsert: true });
-        const upB = await supabaseAdmin.storage
-          .from("skv-exports")
-          .upload(paths.blob, new Blob([bytes], { type: "text/plain" }), { upsert: true });
-        out.uploadErrors = { raw: upA.error?.message ?? null, blob: upB.error?.message ?? null };
+        const embedded = await supabaseAdmin
+          .from("check_ins")
+          .select("id, employees(name, personal_number, companies(name, org_nr))")
+          .eq("project_id", projectId)
+          .limit(3);
 
-        const read: Record<string, unknown> = {};
-        const urls: Record<string, unknown> = {};
-        for (const [key, p] of Object.entries(paths)) {
-          const { data: blob, error } = await supabaseAdmin.storage.from("skv-exports").download(p);
-          if (error || !blob) read[key] = { error: error?.message ?? "no blob" };
-          else read[key] = { hex: Buffer.from(new Uint8Array(await blob.arrayBuffer())).toString("hex") };
+        const hex = (s: unknown) =>
+          Buffer.from(String(s ?? ""), "utf8").toString("hex");
 
-          const { data: signed } = await supabaseAdmin.storage
-            .from("skv-exports")
-            .createSignedUrl(p, 600);
-          urls[key] = signed?.signedUrl ?? null;
-        }
-        out.serverReadBack = read;
-        out.signedUrls = urls;
-        return Response.json(out);
+        return Response.json({
+          flat: (flat.data as any[] | null)?.map((r) => ({ name: r.name, hex: hex(r.name) })) ?? null,
+          flatError: flat.error?.message ?? null,
+          embedded:
+            (embedded.data as any[] | null)?.map((r) => ({
+              company: r.employees?.companies?.name ?? null,
+              companyHex: hex(r.employees?.companies?.name),
+              person: r.employees?.name ?? null,
+              personHex: hex(r.employees?.name),
+            })) ?? null,
+          embeddedError: embedded.error?.message ?? null,
+        });
       },
     },
   },
