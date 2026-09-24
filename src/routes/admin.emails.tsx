@@ -53,6 +53,50 @@ function statusBadge(status: string) {
   return <Badge className={map[status] ?? "bg-muted"}>{label}</Badge>;
 }
 
+function ScheduledQueueCard() {
+  const { data } = useQuery({
+    queryKey: ["admin", "scheduled-email-queue"],
+    queryFn: () => adminScheduledEmailQueue(),
+  });
+  const days = data?.days ?? [];
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Clock className="h-4 w-4" /> Schemalagda mail per dag
+        </CardTitle>
+        <CardDescription>
+          Mail som ligger i kön och skickas automatiskt framöver – totalt {data?.total ?? 0} st.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {days.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Inga schemalagda mail i kön just nu.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-muted-foreground">
+                <tr>
+                  <th className="py-2 pr-3">Datum</th>
+                  <th className="py-2 pr-3">Schemalagda</th>
+                </tr>
+              </thead>
+              <tbody>
+                {days.map((d) => (
+                  <tr key={d.date} className="border-t border-border">
+                    <td className="py-2 pr-3 whitespace-nowrap">{d.date}</td>
+                    <td className="py-2 pr-3 font-medium">{d.queued}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 function EmailActivityPage() {
   const { data } = useSuspenseQuery({
     queryKey: ["admin", "email-activity"],
