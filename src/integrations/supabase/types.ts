@@ -897,6 +897,42 @@ export type Database = {
         }
         Relationships: []
       }
+      page_speed_checks: {
+        Row: {
+          bytes: number | null
+          created_at: string
+          id: string
+          page: string
+          source: string
+          status: number | null
+          total_ms: number | null
+          ttfb_ms: number | null
+          url: string
+        }
+        Insert: {
+          bytes?: number | null
+          created_at?: string
+          id?: string
+          page: string
+          source?: string
+          status?: number | null
+          total_ms?: number | null
+          ttfb_ms?: number | null
+          url: string
+        }
+        Update: {
+          bytes?: number | null
+          created_at?: string
+          id?: string
+          page?: string
+          source?: string
+          status?: number | null
+          total_ms?: number | null
+          ttfb_ms?: number | null
+          url?: string
+        }
+        Relationships: []
+      }
       page_views: {
         Row: {
           as_org: string | null

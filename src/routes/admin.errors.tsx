@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { AlertTriangle, Trash2, ChevronDown, ChevronRight, User, Check, RotateCcw, CheckCircle2, Wand2 } from "lucide-react";
 import { LedgerHealthcheck } from "@/components/admin/LedgerHealthcheck";
+import { PageSpeedMonitor } from "@/components/admin/PageSpeedMonitor";
 
 function buildLovablePrompt(row: {
   message: string;
@@ -112,6 +113,7 @@ function AdminErrors() {
         </div>
       </div>
 
+      <PageSpeedMonitor />
       <LedgerHealthcheck />
 
       {isLoading ? (
