@@ -312,7 +312,8 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
             label: templateName,
             idempotency_key: idempotencyKey,
             unsubscribe_token: unsubscribeToken,
-            queued_at: new Date().toISOString(),
+            // For delayed sends, TTL starts at the scheduled send time.
+            queued_at: new Date(Date.now() + delaySeconds * 1000).toISOString(),
           },
         })
 
