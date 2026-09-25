@@ -99,6 +99,7 @@ import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './rou
 import { Route as ApiPublicHooksSendProjectActivationRemindersRouteImport } from './routes/api/public/hooks/send-project-activation-reminders'
 import { Route as ApiPublicHooksSendRenewalRemindersRouteImport } from './routes/api/public/hooks/send-renewal-reminders'
 import { Route as ApiPublicHooksSendRevisitReminderRouteImport } from './routes/api/public/hooks/send-revisit-reminder'
+import { Route as ApiPublicHooksSpeedCheckRouteImport } from './routes/api/public/hooks/speed-check'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicRTokenRouteImport } from './routes/api/public/r/$token'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -583,6 +584,12 @@ const ApiPublicHooksSendRevisitReminderRoute =
     path: '/api/public/hooks/send-revisit-reminder',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksSpeedCheckRoute =
+  ApiPublicHooksSpeedCheckRouteImport.update({
+    id: '/api/public/hooks/speed-check',
+    path: '/api/public/hooks/speed-check',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -726,6 +733,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/hooks/send-revisit-reminder': typeof ApiPublicHooksSendRevisitReminderRoute
+  '/api/public/hooks/speed-check': typeof ApiPublicHooksSpeedCheckRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/r/$token': typeof ApiPublicRTokenRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -825,6 +833,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/hooks/send-revisit-reminder': typeof ApiPublicHooksSendRevisitReminderRoute
+  '/api/public/hooks/speed-check': typeof ApiPublicHooksSpeedCheckRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/r/$token': typeof ApiPublicRTokenRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -927,6 +936,7 @@ export interface FileRoutesById {
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/hooks/send-revisit-reminder': typeof ApiPublicHooksSendRevisitReminderRoute
+  '/api/public/hooks/speed-check': typeof ApiPublicHooksSpeedCheckRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/r/$token': typeof ApiPublicRTokenRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -1030,6 +1040,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-project-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/hooks/send-revisit-reminder'
+    | '/api/public/hooks/speed-check'
     | '/api/public/payments/webhook'
     | '/api/public/r/$token'
     | '/lovable/email/auth/preview'
@@ -1129,6 +1140,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-project-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/hooks/send-revisit-reminder'
+    | '/api/public/hooks/speed-check'
     | '/api/public/payments/webhook'
     | '/api/public/r/$token'
     | '/lovable/email/auth/preview'
@@ -1230,6 +1242,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-project-activation-reminders'
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/hooks/send-revisit-reminder'
+    | '/api/public/hooks/speed-check'
     | '/api/public/payments/webhook'
     | '/api/public/r/$token'
     | '/lovable/email/auth/preview'
@@ -1307,6 +1320,7 @@ export interface RootRouteChildren {
   ApiPublicHooksSendProjectActivationRemindersRoute: typeof ApiPublicHooksSendProjectActivationRemindersRoute
   ApiPublicHooksSendRenewalRemindersRoute: typeof ApiPublicHooksSendRenewalRemindersRoute
   ApiPublicHooksSendRevisitReminderRoute: typeof ApiPublicHooksSendRevisitReminderRoute
+  ApiPublicHooksSpeedCheckRoute: typeof ApiPublicHooksSpeedCheckRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicRTokenRoute: typeof ApiPublicRTokenRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
@@ -1950,6 +1964,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSendRevisitReminderRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/speed-check': {
+      id: '/api/public/hooks/speed-check'
+      path: '/api/public/hooks/speed-check'
+      fullPath: '/api/public/hooks/speed-check'
+      preLoaderRoute: typeof ApiPublicHooksSpeedCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -2162,6 +2183,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksSendRenewalRemindersRoute,
   ApiPublicHooksSendRevisitReminderRoute:
     ApiPublicHooksSendRevisitReminderRoute,
+  ApiPublicHooksSpeedCheckRoute: ApiPublicHooksSpeedCheckRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicRTokenRoute: ApiPublicRTokenRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
