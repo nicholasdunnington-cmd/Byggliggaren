@@ -602,10 +602,13 @@ function AdminAnalytics() {
     if (!selected) return [];
     const v = allViews.filter((x) => x.visitor_id === selected);
     const e = allEvents.filter((x) => x.visitor_id === selected);
-    const items: { ts: string; kind: "view" | "click"; label: string; path: string }[] = [];
+    const items: { ts: string; kind: "view" | "click" | "result"; label: string; path: string }[] = [];
     v.forEach((x) => items.push({ ts: x.ts, kind: "view", label: x.path, path: x.path }));
     e.filter((x) => x.event_name === "click").forEach((x) =>
       items.push({ ts: x.ts, kind: "click", label: x.target ?? "klick", path: x.path }),
+    );
+    e.filter((x) => x.event_name === "liggare_test_result").forEach((x) =>
+      items.push({ ts: x.ts, kind: "result", label: `Testresultat: ${x.target ?? "okänt"}`, path: x.path }),
     );
     return items.sort((a, b) => b.ts.localeCompare(a.ts)).slice(0, 60);
   }, [selected, allViews, allEvents]);
@@ -1049,9 +1052,9 @@ function AdminAnalytics() {
                   <li key={i} className="px-4 py-2 flex items-center justify-between gap-3 text-sm">
                     <span className="flex items-center gap-2 min-w-0">
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${t.kind === "click" ? "bg-primary/10 text-primary" : "bg-surface text-muted-foreground"}`}
+                        className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${t.kind === "click" ? "bg-primary/10 text-primary" : t.kind === "result" ? "bg-brand-accent/15 text-brand-accent" : "bg-surface text-muted-foreground"}`}
                       >
-                        {t.kind === "click" ? "KLICK" : "SIDA"}
+                        {t.kind === "click" ? "KLICK" : t.kind === "result" ? "RESULTAT" : "SIDA"}
                       </span>
                       <span className="truncate font-mono text-xs">{t.label}</span>
                     </span>
