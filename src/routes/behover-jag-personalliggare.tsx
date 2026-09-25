@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { trackEvent } from "@/lib/tracker";
 import { ArrowLeft, CheckCircle2, AlertCircle, ShieldCheck, RotateCcw, Tag } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -163,6 +164,17 @@ function BehoverJagPersonalliggarePage() {
   const [answers, setAnswers] = useState<Answers>({});
 
   const verdict = useMemo(() => evaluate(answers), [answers]);
+
+  useEffect(() => {
+    if (!verdict) return;
+    const labels: Record<string, string> = {
+      kravs: "Personalliggare krävs",
+      osakert: "Osäkert – kan krävas",
+      "behovs-inte": "Behövs inte",
+      "privat-undantag": "Privatperson – undantag",
+    };
+    void trackEvent("liggare_test_result", labels[verdict] ?? verdict, { verdict, answers });
+  }, [verdict]);
 
   // Determine which questions to show progressively
   const visibleQuestions = useMemo(() => {
