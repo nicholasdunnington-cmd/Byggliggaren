@@ -1607,11 +1607,11 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "personalliggare-app-bygg-utan-id06-2026",
-    title: "Personalliggare-app bygg utan ID06 – 299 kr/mån (2026)",
+    title: "Personalliggare-app bygg utan ID06 (2026)",
     date: "2026-06-03",
-    updatedAt: "2026-09-17",
+    updatedAt: "2026-09-26",
     excerpt:
-      "Personalliggare i mobilen utan ID06: QR-incheckning, Skatteverkets krav, prisjämförelse och steg-för-steg. 299 kr/mån per projekt – ingen hårdvara.",
+      "Slipp ID06-kort och kortläsare: personalen checkar in med mobilen via QR-kod. Uppfyller Skatteverkets krav. 299 kr/mån per projekt, igång på 5 minuter.",
     keywords: [
       "personalliggare app bygg",
       "personalliggare bygg app",
@@ -1685,6 +1685,26 @@ export const BLOG_POSTS: BlogPost[] = [
         type: "p",
         text: "Många tror att lagen kräver ID06 – det gör den inte. Andra tror att en app-lösning inte duger vid kontroll – fel, lagen kräver att uppgifterna är elektroniska och tillgängliga, inte en viss teknik. En tredje missuppfattning är att systemet måste köras av byggherren själv – ansvaret kan delegeras till entreprenören, men skriftligt. Slutligen: kontrollavgiften vid bruten lag är betydligt dyrare än ett års abonnemang, så ekonomin talar tydligt för att ordna liggaren direkt.",
       },
+      { type: "h2", text: "Underentreprenörer och inhyrd personal" },
+      {
+        type: "p",
+        text: "Det vanligaste felet vid Skatteverkets kontroller är att underentreprenörernas personal saknas i liggaren. Med en app utan ID06 behöver underentreprenören inte beställa kort eller installera något: deras personal skannar samma QR-kod, anger sin arbetsgivare och syns direkt i närvarovyn. Du ser vilka företag som är på plats och kan exportera liggaren per företag om kontrollanten frågar.",
+      },
+      { type: "h2", text: "Dålig mobiltäckning på bygget?" },
+      {
+        type: "p",
+        text: "Källare, schakt och landsbygd har ofta svag täckning. Byggliggaren sparar in- och utcheckningar i telefonen när uppkopplingen saknas och skickar dem automatiskt när den kommer tillbaka – med den tid då personen faktiskt checkade in. Liggaren blir därför korrekt även där nätet är ojämnt.",
+      },
+      { type: "h2", text: "Vad kostar det att inte ha en personalliggare?" },
+      {
+        type: "p",
+        text: "Saknas liggare eller är den ofullständig vid ett oanmält besök kan Skatteverket ta ut kontrollavgift: 12 500 kr per kontrolltillfälle och 2 500 kr för varje person som arbetar men inte är registrerad. Fem oregistrerade personer ger alltså 25 000 kr – ungefär sju års abonnemang för ett projekt i Byggliggaren.",
+      },
+      { type: "h2", text: "Vem passar en app utan ID06 för?" },
+      {
+        type: "p",
+        text: "Appen passar särskilt enskilda firmor och små byggföretag med 1–30 personer, ROT-entreprenörer, hantverkare som elektriker och VVS-montörer samt mark- och anläggningsföretag med många korta projekt. Där betalar du bara för de projekt som pågår, utan kort, läsare eller bindningstid. Kräver en stor beställare ID06-kort på ett visst projekt kan du följa det kravet där och ändå använda appen på övriga jobb.",
+      },
       { type: "h2", text: "Kom igång på 5 minuter" },
       {
         type: "p",
@@ -1702,7 +1722,7 @@ export const BLOG_POSTS: BlogPost[] = [
       },
       {
         q: "Fungerar en app-baserad personalliggare offline?",
-        a: "Det varierar mellan systemen. Kontrollera hur leverantören hanterar incheckning och synkronisering vid svag eller tillfälligt saknad uppkoppling.",
+        a: "Byggliggaren sparar incheckningar i telefonen när uppkopplingen saknas och skickar dem automatiskt med rätt tid när nätet är tillbaka. Kontrollera hur andra leverantörer hanterar detta.",
       },
       {
         q: "När krävs personalliggare på ett bygge 2026?",
