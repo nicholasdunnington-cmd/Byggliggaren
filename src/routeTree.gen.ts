@@ -42,6 +42,7 @@ import { Route as PrisRouteImport } from './routes/pris'
 import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as TestaRouteImport } from './routes/testa'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
@@ -280,6 +281,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TestaRoute = TestaRouteImport.update({
+  id: '/testa',
+  path: '/testa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
@@ -676,6 +682,7 @@ export interface FileRoutesByFullPath {
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
@@ -777,6 +784,7 @@ export interface FileRoutesByTo {
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
@@ -879,6 +887,7 @@ export interface FileRoutesById {
   '/projekt': typeof ProjektRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
@@ -983,6 +992,7 @@ export interface FileRouteTypes {
     | '/projekt'
     | '/sitemap.xml'
     | '/terms'
+    | '/testa'
     | '/unsubscribe'
     | '/admin/analytics'
     | '/admin/betalningar'
@@ -1084,6 +1094,7 @@ export interface FileRouteTypes {
     | '/projekt'
     | '/sitemap.xml'
     | '/terms'
+    | '/testa'
     | '/unsubscribe'
     | '/admin/analytics'
     | '/admin/betalningar'
@@ -1185,6 +1196,7 @@ export interface FileRouteTypes {
     | '/projekt'
     | '/sitemap.xml'
     | '/terms'
+    | '/testa'
     | '/unsubscribe'
     | '/admin/analytics'
     | '/admin/betalningar'
@@ -1288,6 +1300,7 @@ export interface RootRouteChildren {
   ProjektRoute: typeof ProjektRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  TestaRoute: typeof TestaRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
@@ -1563,6 +1576,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/testa': {
+      id: '/testa'
+      path: '/testa'
+      fullPath: '/testa'
+      preLoaderRoute: typeof TestaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/unsubscribe': {
@@ -2140,6 +2160,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjektRoute: ProjektRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  TestaRoute: TestaRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,

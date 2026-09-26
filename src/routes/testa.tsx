@@ -1,0 +1,333 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { trackEvent } from "@/lib/tracker";
+import { CheckCircle2, AlertCircle, ShieldCheck, RotateCcw, Tag } from "lucide-react";
+import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingFooter } from "@/components/MarketingFooter";
+import { CtaPill } from "@/components/CtaPill";
+import { ProjectCounter } from "@/components/ProjectCounter";
+import { Button } from "@/components/ui/button";
+
+// Kopia av /behover-jag-personalliggare för fysiska annonsutskick, med branschval först.
+export const Route = createFileRoute("/testa")({
+  head: () => ({
+    meta: [
+      { title: "Testa om du behöver personalliggare | Byggliggaren" },
+      {
+        name: "description",
+        content:
+          "Välj bransch och svara på några korta frågor – se på under en minut om Skatteverket kräver personalliggare i din verksamhet.",
+      },
+      { name: "robots", content: "noindex, follow" },
+      { property: "og:title", content: "Testa om du behöver personalliggare" },
+      {
+        property: "og:description",
+        content: "Snabbtest för bygg, restaurang, frisör, bilverkstad, tvätteri och grossist.",
+      },
+      { property: "og:url", content: "https://byggliggaren.com/testa" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: "https://byggliggaren.com/behover-jag-personalliggare" }],
+  }),
+  component: TestaPage,
+});
+
+type Answer = "ja" | "nej" | "osaker";
+type Verdict = "kravs" | "osakert" | "behovs-inte" | "privat-undantag";
+type Industry = "bygg" | "restaurang" | "frisor" | "fordonsservice" | "livsmedelsgrossist" | "tvatteri" | "annan";
+
+const INDUSTRIES: { value: Industry; label: string }[] = [
+  { value: "bygg", label: "Bygg" },
+  { value: "restaurang", label: "Restaurang, café, pizzeria" },
+  { value: "frisor", label: "Frisör & skönhet" },
+  { value: "fordonsservice", label: "Bilverkstad & däck" },
+  { value: "tvatteri", label: "Tvätteri" },
+  { value: "livsmedelsgrossist", label: "Livsmedels-/tobaksgrossist" },
+  { value: "annan", label: "Annan bransch" },
+];
+
+const PLACE: Record<Exclude<Industry, "bygg" | "annan">, { place: string; staff: string }> = {
+  restaurang: { place: "restaurangen, caféet eller baren", staff: "i köket, i serveringen eller i kassan" },
+  frisor: { place: "salongen", staff: "i salongen, t.ex. anställda, stolshyrare eller praktikanter" },
+  fordonsservice: { place: "verkstaden", staff: "i verkstaden, t.ex. mekaniker, däckmontörer eller inhyrda" },
+  tvatteri: { place: "tvätteriet", staff: "i tvätteriet eller vid inlämningen" },
+  livsmedelsgrossist: { place: "lagret eller grossistlokalen", staff: "på lagret eller i lokalen, t.ex. bemanningspersonal" },
+};
+
+interface Question {
+  id: string;
+  text: string;
+  options: { value: Answer; label: string }[];
+}
+
+const YN = [
+  { value: "ja" as Answer, label: "Ja" },
+  { value: "nej" as Answer, label: "Nej" },
+];
+const YNO = [...YN, { value: "osaker" as Answer, label: "Osäker" }];
+
+const BYGG_QUESTIONS: Question[] = [
+  { id: "privatbyggherre", text: "Är byggherren en privatperson som låter utföra arbetet för eget privat bruk, t.ex. renovering av den egna bostaden, och inte som en del av näringsverksamhet?", options: YNO },
+  { id: "typ", text: "Är arbetet bygg-, renoverings-, installations- eller markarbete?", options: YN },
+  { id: "plats", text: "Utförs arbetet på en fysisk byggarbetsplats (t.ex. bostad, lokal eller tomt)?", options: YN },
+  { id: "kostnad", text: "Uppskattas totalkostnaden överstiga 4 prisbasbelopp (236 800 kr år 2026)?", options: YNO },
+  { id: "aktorer", text: "Kommer fler än ett företag eller flera hantverkare arbeta på plats?", options: YN },
+  { id: "tid", text: "Pågår arbetet över mer än en dag eller sker återkommande besök?", options: YN },
+];
+
+function otherQuestions(ind: Exclude<Industry, "bygg" | "annan">): Question[] {
+  const p = PLACE[ind];
+  return [
+    { id: "lokal", text: `Bedriver du verksamheten i en egen lokal, t.ex. ${p.place}?`, options: YN },
+    { id: "personal", text: `Arbetar någon annan än du själv och eventuella delägare ${p.staff}?`, options: YNO },
+  ];
+}
+
+type Answers = Record<string, Answer | undefined>;
+
+function evaluateBygg(a: Answers): Verdict | null {
+  if (!a.privatbyggherre) return null;
+  if (a.privatbyggherre === "ja") return "privat-undantag";
+  if (!a.typ) return null;
+  if (a.typ === "nej") return "behovs-inte";
+  if (!a.plats) return null;
+  if (a.plats === "nej") return "behovs-inte";
+  if (!a.kostnad || !a.aktorer || !a.tid) return null;
+  if (a.aktorer === "ja" && (a.kostnad === "ja" || a.kostnad === "osaker") && a.tid === "ja") {
+    return a.kostnad === "ja" && a.privatbyggherre === "nej" ? "kravs" : "osakert";
+  }
+  if (a.kostnad === "nej" && a.aktorer === "nej" && a.tid === "nej") return "behovs-inte";
+  return "osakert";
+}
+
+function evaluateOther(a: Answers): Verdict | null {
+  if (!a.lokal) return null;
+  if (a.lokal === "nej") return "osakert";
+  if (!a.personal) return null;
+  if (a.personal === "ja") return "kravs";
+  if (a.personal === "osaker") return "osakert";
+  return "behovs-inte";
+}
+
+function TestaPage() {
+  const [industry, setIndustry] = useState<Industry | null>(null);
+  const [answers, setAnswers] = useState<Answers>({});
+
+  const verdict = useMemo<Verdict | null>(() => {
+    if (!industry || industry === "annan") return null;
+    return industry === "bygg" ? evaluateBygg(answers) : evaluateOther(answers);
+  }, [industry, answers]);
+
+  useEffect(() => {
+    if (!verdict) return;
+    const labels: Record<Verdict, string> = {
+      kravs: "Personalliggare krävs",
+      osakert: "Osäkert – kan krävas",
+      "behovs-inte": "Behövs inte",
+      "privat-undantag": "Privatperson – undantag",
+    };
+    void trackEvent("liggare_test_result", `${labels[verdict]} (${industry}, utskick)`, {
+      verdict,
+      industry,
+      answers,
+      source: "print",
+    });
+  }, [verdict]);
+
+  const visibleQuestions = useMemo(() => {
+    if (!industry || industry === "annan") return [];
+    if (industry !== "bygg") {
+      const qs = otherQuestions(industry);
+      return answers.lokal === "ja" ? qs : [qs[0]];
+    }
+    const out: Question[] = [BYGG_QUESTIONS[0]];
+    if (answers.privatbyggherre === "nej" || answers.privatbyggherre === "osaker") out.push(BYGG_QUESTIONS[1]);
+    if (answers.typ === "ja") out.push(BYGG_QUESTIONS[2]);
+    if (answers.typ === "ja" && answers.plats === "ja") out.push(...BYGG_QUESTIONS.slice(3));
+    return out;
+  }, [industry, answers]);
+
+  const setAnswer = (id: string, value: Answer) => {
+    setAnswers((prev) => {
+      const ids = visibleQuestions.map((q) => q.id);
+      const idx = ids.indexOf(id);
+      // Nollställ efterföljande svar när ett tidigt svar ändras till en förgrening
+      const next: Answers = {};
+      ids.slice(0, idx).forEach((k) => (next[k] = prev[k]));
+      next[id] = value;
+      if (value === "ja" || industry === "bygg") {
+        ids.slice(idx + 1).forEach((k) => (next[k] = prev[k]));
+      }
+      return next;
+    });
+  };
+
+  const chooseIndustry = (v: Industry) => {
+    setIndustry(v);
+    setAnswers({});
+    void trackEvent("liggare_test_industry", v, { industry: v, source: "print" });
+  };
+
+  const reset = () => {
+    setIndustry(null);
+    setAnswers({});
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <MarketingHeader />
+      <main className="flex-1 mx-auto max-w-2xl px-4 py-10 w-full">
+        <header>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+            Behöver du personalliggare? Gör testet
+          </h1>
+          <p className="mt-3 text-muted-foreground">
+            Välj din bransch och svara på några korta frågor, så får du en bedömning enligt
+            Skatteverkets regler på under en minut.
+          </p>
+        </header>
+
+        <section className="mt-8 space-y-5">
+          <div className="border border-border rounded-lg bg-card p-5">
+            <div className="flex items-start gap-3">
+              <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-semibold flex items-center justify-center">1</span>
+              <p className="font-medium leading-snug">Vilken bransch är du verksam i?</p>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2 pl-9">
+              {INDUSTRIES.map((opt) => (
+                <Button
+                  key={opt.value}
+                  type="button"
+                  variant={industry === opt.value ? "default" : "outline"}
+                  onClick={() => chooseIndustry(opt.value)}
+                >
+                  {opt.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+
+          {visibleQuestions.map((q, i) => (
+            <div key={`${industry}-${q.id}`} className="border border-border rounded-lg bg-card p-5">
+              <div className="flex items-start gap-3">
+                <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-semibold flex items-center justify-center">
+                  {i + 2}
+                </span>
+                <p className="font-medium leading-snug">{q.text}</p>
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2 pl-9">
+                {q.options.map((opt) => (
+                  <Button
+                    key={opt.value}
+                    type="button"
+                    variant={answers[q.id] === opt.value ? "default" : "outline"}
+                    onClick={() => setAnswer(q.id, opt.value)}
+                    className="min-w-20"
+                  >
+                    {opt.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+
+        {industry === "annan" && (
+          <section className="mt-8 rounded-lg border border-border bg-card p-5">
+            <h2 className="text-xl font-semibold">Kravet gäller vissa branscher</h2>
+            <p className="mt-2 text-muted-foreground">
+              Personalliggare krävs inom bygg, restaurang, frisör- och skönhetsvård, fordonsservice,
+              tvätteri samt livsmedels- och tobaksgrossist. Är du osäker på om din verksamhet räknas
+              dit – kontrollera med Skatteverket.{" "}
+              <Link to="/personalliggare-for" className="text-primary hover:underline">Se branscherna</Link>.
+            </p>
+          </section>
+        )}
+
+        {verdict && (
+          <section className="mt-8" aria-live="polite">
+            <ResultCard verdict={verdict} industry={industry!} />
+
+            {(verdict === "kravs" || verdict === "osakert") && (
+              <div className="mt-4 rounded-xl border border-brand-accent/40 bg-brand-accent/5 p-4">
+                <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
+                  <Tag className="h-4 w-4 text-brand-accent" />
+                  Testa med 20 % rabatt första månaden
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground [text-wrap:pretty]">
+                  Använd koden <span className="font-semibold text-foreground">TESTA20</span> vid
+                  aktivering. 299 kr/mån exkl. moms — ingen bindningstid.
+                </p>
+              </div>
+            )}
+
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <CtaPill to="/login" className="activate-pulse">Kom igång — 299 kr/mån</CtaPill>
+              <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5">
+                <RotateCcw className="h-4 w-4" /> Gör om testet
+              </Button>
+            </div>
+            <div className="mt-3">
+              <ProjectCounter />
+            </div>
+
+            <p className="mt-6 text-xs text-muted-foreground border-t border-border pt-4">
+              Bedömningen är vägledande och baserad på dina svar. Kontrollera alltid med
+              Skatteverket vad som gäller för just din verksamhet.
+            </p>
+          </section>
+        )}
+      </main>
+      <MarketingFooter />
+    </div>
+  );
+}
+
+function ResultCard({ verdict, industry }: { verdict: Verdict; industry: Industry }) {
+  const where = industry === "bygg" ? "projektet" : "verksamheten";
+  const content = {
+    kravs: {
+      icon: <ShieldCheck className="h-6 w-6" />,
+      box: "bg-primary text-primary-foreground",
+      title: "Du behöver en personalliggare",
+      text: `Dina svar innebär att ${where} omfattas av Skatteverkets krav. Saknas liggaren vid ett oanmält besök tas en kontrollavgift på 12 500 kr ut, plus 2 500 kr per person som inte är registrerad.`,
+    },
+    osakert: {
+      icon: <AlertCircle className="h-6 w-6 text-brand-accent" />,
+      box: "bg-brand-accent/10",
+      title: "Personalliggare kan krävas",
+      text: "Det beror på detaljer i din verksamhet. Kontrollera med Skatteverket för att vara säker. Många väljer att ha personalliggare ändå – det är enkelt och kostar 299 kr/mån.",
+    },
+    "behovs-inte": {
+      icon: <CheckCircle2 className="h-6 w-6 text-primary" />,
+      box: "bg-primary/10",
+      title: "Du behöver troligen ingen personalliggare",
+      text:
+        industry === "bygg"
+          ? "Baserat på dina svar omfattas projektet inte av kravet. Är du osäker – dubbelkolla med Skatteverket."
+          : "Arbetar bara du själv och eventuella delägare gäller normalt undantaget. Så fort du anställer eller tar in extrapersonal gäller kravet.",
+    },
+    "privat-undantag": {
+      icon: <CheckCircle2 className="h-6 w-6 text-primary" />,
+      box: "bg-primary/10",
+      title: "Du behöver ingen personalliggare",
+      text: "När byggherren är en privatperson som bygger för eget privat bruk gäller undantaget, oavsett byggkostnad.",
+    },
+  }[verdict];
+  return (
+    <div className="overflow-hidden rounded-lg border border-primary/25 bg-card shadow-sm">
+      <div className="h-1.5 bg-brand-accent" />
+      <div className="p-5 sm:p-6 flex items-start gap-4">
+        <div className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-md ${content.box}`}>
+          {content.icon}
+        </div>
+        <div>
+          <p className="text-xs font-semibold uppercase text-brand-accent">Ditt resultat</p>
+          <h2 className="mt-1 text-xl font-semibold text-foreground">{content.title}</h2>
+          <p className="mt-2 text-base text-muted-foreground leading-relaxed">{content.text}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
