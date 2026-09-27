@@ -3,6 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { X, Tag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { trackEvent } from "@/lib/tracker";
+import { getPublicNoticeSettings } from "@/lib/notices.functions";
 
 const STORAGE_KEY = "coupon-notice:testa20:dismissed";
 const PAGEVIEW_KEY = "coupon-notice:pageviews";
@@ -57,13 +58,15 @@ export function CouponNotice() {
     if (localStorage.getItem(STORAGE_KEY)) return;
     let cancelled = false;
     // Befintliga kunder (inloggade) ska inte se erbjudandet.
-    supabase.auth.getSession().then(({ data }) => {
+    supabase.auth.getSession().then(async ({ data }) => {
       if (cancelled || data.session) return;
-      const t = setTimeout(() => {
+      const cfg = await getPublicNoticeSettings().catch(() => ({ coupon: true }));
+      if (cancelled || !cfg.coupon) return;
+      setTimeout(() => {
+        if (cancelled) return;
         setShow(true);
         void trackEvent("coupon_notice_shown", "TESTA20");
       }, 4000);
-      return () => clearTimeout(t);
     });
     return () => {
       cancelled = true;
