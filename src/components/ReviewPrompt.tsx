@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Star, X } from "lucide-react";
+import { logNotice } from "@/lib/notice-log";
 
 export const REVIEW_URL =
   "https://www.google.se/search?ibp=gwp;0,7&q=Byggliggaren.com&ludocid=8022238724288866023&lsig=AB86z5W-7vC8gdJryPEYSfPf13_i#lkt=LocalPoiReviews&lpg=cid:CgIgAQ%3D%3D";
@@ -15,6 +16,8 @@ type Props = {
   body?: string;
   ctaLabel?: string;
   laterLabel?: string;
+  /** Om satt loggas visning och respons (kräver inloggning). */
+  noticeId?: string;
 };
 
 export function ReviewPrompt({
@@ -24,6 +27,7 @@ export function ReviewPrompt({
   body = "Ge oss gärna en recension – det tar 30 sekunder och hjälper oss enormt.",
   ctaLabel = "Ge oss en recension",
   laterLabel = "Senare",
+  noticeId,
 }: Props) {
   const [visible, setVisible] = useState(false);
 
@@ -41,11 +45,15 @@ export function ReviewPrompt({
       if (Number.isFinite(until) && Date.now() < until) return;
     }
     // Diskret: visa först efter en liten stund så det inte känns påstridigt.
-    const timer = setTimeout(() => setVisible(true), 7000);
+    const timer = setTimeout(() => {
+      setVisible(true);
+      if (noticeId) logNotice(noticeId, "shown");
+    }, 7000);
     return () => clearTimeout(timer);
-  }, [eligible, storageKey]);
+  }, [eligible, storageKey, noticeId]);
 
   function remember(value: string) {
+    if (noticeId) logNotice(noticeId, value === "done" ? "cta" : "later");
     try {
       window.localStorage.setItem(storageKey, value);
     } catch {

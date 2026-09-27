@@ -116,6 +116,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </main>
       <ReviewPrompt
         eligible={reviewEligible}
+        noticeId="review"
         storageKey={`review-prompt:owner:${userId ?? "anon"}`}
         title="Nöjd med Byggliggaren?"
         body="Ge oss gärna en recension på Google – det tar 30 sekunder och hjälper oss mycket."

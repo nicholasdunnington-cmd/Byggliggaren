@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Clock, X } from "lucide-react";
 import { getStaleCheckinNotice } from "@/lib/open-checkins-notice.functions";
+import { logNotice } from "@/lib/notice-log";
 import { claimNoticeSlot, isOptedOut, setOptedOut } from "@/lib/notice-slot";
 
 const NOTICE_ID = "stale-checkin";
@@ -42,6 +43,7 @@ export function StaleCheckinNotice({ userId }: { userId: string | null }) {
         if (cancelled || !res?.projects?.length) return;
         if (!claimNoticeSlot(NOTICE_ID)) return;
         setNotices(res.projects as Notice[]);
+        logNotice("stale_checkin", "shown", (res.projects[0] as Notice).projectId);
         setThresholdHours(res.thresholdHours ?? 16);
         setVisible(true);
         try {
@@ -69,7 +71,10 @@ export function StaleCheckinNotice({ userId }: { userId: string | null }) {
     >
       <div className="relative rounded-xl border border-border bg-card shadow-lg p-4">
         <button
-          onClick={() => setVisible(false)}
+          onClick={() => {
+            logNotice("stale_checkin", "dismiss", primary.projectId);
+            setVisible(false);
+          }}
           aria-label="Stäng"
           className="absolute right-2 top-2 p-1.5 text-muted-foreground hover:text-foreground"
         >
@@ -104,13 +109,19 @@ export function StaleCheckinNotice({ userId }: { userId: string | null }) {
           <Link
             to="/projects/$id/autologout"
             params={{ id: primary.projectId }}
-            onClick={() => setVisible(false)}
+            onClick={() => {
+              logNotice("stale_checkin", "cta", primary.projectId);
+              setVisible(false);
+            }}
             className="inline-flex flex-1 items-center justify-center rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90"
           >
             Slå på automatisk utcheckning
           </Link>
           <button
-            onClick={() => setVisible(false)}
+            onClick={() => {
+              logNotice("stale_checkin", "later", primary.projectId);
+              setVisible(false);
+            }}
             className="rounded-md px-3 py-2 text-xs text-muted-foreground hover:text-foreground"
           >
             Senare
@@ -119,6 +130,7 @@ export function StaleCheckinNotice({ userId }: { userId: string | null }) {
         <button
           onClick={() => {
             if (userId) setOptedOut(NOTICE_ID, userId);
+            logNotice("stale_checkin", "optout", primary.projectId);
             setVisible(false);
           }}
           className="mt-2 w-full text-left text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
