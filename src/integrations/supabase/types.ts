@@ -858,6 +858,36 @@ export type Database = {
           },
         ]
       }
+      notice_events: {
+        Row: {
+          event: string
+          id: string
+          meta: Json | null
+          notice_id: string
+          project_id: string | null
+          ts: string
+          user_id: string
+        }
+        Insert: {
+          event: string
+          id?: string
+          meta?: Json | null
+          notice_id: string
+          project_id?: string | null
+          ts?: string
+          user_id?: string
+        }
+        Update: {
+          event?: string
+          id?: string
+          meta?: Json | null
+          notice_id?: string
+          project_id?: string | null
+          ts?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       page_events: {
         Row: {
           event_name: string
