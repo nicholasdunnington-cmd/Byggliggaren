@@ -12,6 +12,7 @@ import {
 import { RelatedPosts } from "@/components/blog/RelatedPosts";
 import { getCtaConfig, getRelatedPosts } from "@/lib/blog-cta";
 import { getPost, formatDate, type BlogPost } from "@/lib/blog-posts";
+import { getAutoPost } from "@/lib/auto-blog.functions";
 
 // Parse inline markdown-style links [label](href) inside paragraph text.
 function renderInlineLinks(text: string) {
@@ -37,8 +38,8 @@ function renderInlineLinks(text: string) {
 }
 
 export const Route = createFileRoute("/blogg_/$slug")({
-  loader: ({ params }) => {
-    const post = getPost(params.slug);
+  loader: async ({ params }) => {
+    const post = getPost(params.slug) ?? (await getAutoPost({ data: { slug: params.slug } }));
     if (!post) throw notFound();
     // Auto-ping IndexNow for newly published posts (server-side only,
     // fire-and-forget, deduped per server instance).

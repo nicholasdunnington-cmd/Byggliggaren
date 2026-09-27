@@ -35,6 +35,81 @@ export type Database = {
         }
         Relationships: []
       }
+      auto_blog_keywords: {
+        Row: {
+          created_at: string
+          id: string
+          industry: string | null
+          keyword: string
+          source: string
+          used_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          industry?: string | null
+          keyword: string
+          source?: string
+          used_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          industry?: string | null
+          keyword?: string
+          source?: string
+          used_at?: string | null
+        }
+        Relationships: []
+      }
+      auto_blog_posts: {
+        Row: {
+          content: Json
+          created_at: string
+          excerpt: string
+          faq: Json
+          id: string
+          industry: string | null
+          keyword: string
+          keywords: string[]
+          ping_status: string | null
+          published_at: string
+          slug: string
+          status: string
+          title: string
+        }
+        Insert: {
+          content?: Json
+          created_at?: string
+          excerpt: string
+          faq?: Json
+          id?: string
+          industry?: string | null
+          keyword: string
+          keywords?: string[]
+          ping_status?: string | null
+          published_at?: string
+          slug: string
+          status?: string
+          title: string
+        }
+        Update: {
+          content?: Json
+          created_at?: string
+          excerpt?: string
+          faq?: Json
+          id?: string
+          industry?: string | null
+          keyword?: string
+          keywords?: string[]
+          ping_status?: string | null
+          published_at?: string
+          slug?: string
+          status?: string
+          title?: string
+        }
+        Relationships: []
+      }
       bokio_connections: {
         Row: {
           access_token: string

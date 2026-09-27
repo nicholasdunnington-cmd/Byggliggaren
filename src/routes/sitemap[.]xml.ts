@@ -71,6 +71,14 @@ export const Route = createFileRoute("/sitemap.xml")({
             lastmod: post.updatedAt ?? post.date,
           });
         }
+        try {
+          const { listAutoPosts } = await import("@/lib/auto-blog.functions");
+          for (const post of await listAutoPosts()) {
+            entries.push({ path: `/blogg/${post.slug}`, changefreq: "monthly", priority: "0.7", lastmod: post.date });
+          }
+        } catch {
+          /* ignore */
+        }
 
         const urls = entries.map((e) =>
           [
