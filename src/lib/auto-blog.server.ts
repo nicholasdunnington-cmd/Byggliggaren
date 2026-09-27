@@ -259,7 +259,7 @@ export async function generateAutoPost(opts: { force?: boolean } = {}) {
     excerpt: post.excerpt,
     keyword,
     industry,
-    keywords: [keyword, ...post.keywords].slice(0, 8),
+    keywords: [keyword, ...(post.keywords ?? [])].slice(0, 8),
     content: post.content,
     faq: post.faq,
     status: "published",
