@@ -30,6 +30,9 @@ export const getComplianceNotice = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
+    const { loadNoticeSettings } = await import("@/lib/notice-settings.server");
+    const cfg = (await loadNoticeSettings()).compliance;
+    if (!cfg.enabled) return { projects: [] as ComplianceGap[] };
 
     const { data: projects } = await supabase
       .from("projects")
@@ -41,7 +44,7 @@ export const getComplianceNotice = createServerFn({ method: "GET" })
 
     // Visa inget förrän projektet kommit igång och det gått 2 veckor sedan betalning.
     const { filterNoticeEligibleProjects } = await import("@/lib/notice-eligibility.server");
-    const eligible = await filterNoticeEligibleProjects(supabase as any, projects as any[]);
+    const eligible = await filterNoticeEligibleProjects(supabase as any, projects as any[], cfg.min_days_since_payment);
     if (eligible.length === 0) return { projects: [] as ComplianceGap[] };
 
     const projectIds = eligible.map((p: any) => p.id as string);

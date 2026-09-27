@@ -19,6 +19,10 @@ export const getStaleCheckinNotice = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
+    const { loadNoticeSettings } = await import("@/lib/notice-settings.server");
+    const cfg = (await loadNoticeSettings()).stale_checkin;
+    const threshold = cfg.threshold_hours || THRESHOLD_HOURS;
+    if (!cfg.enabled) return { thresholdHours: threshold, projects: [] as ProjectNotice[] };
 
     const { data: projects } = await supabase
       .from("projects")
@@ -27,7 +31,7 @@ export const getStaleCheckinNotice = createServerFn({ method: "GET" })
       .eq("active", true);
 
     if (!projects || projects.length === 0) {
-      return { thresholdHours: THRESHOLD_HOURS, projects: [] as ProjectNotice[] };
+      return { thresholdHours: threshold, projects: [] as ProjectNotice[] };
     }
 
     // Visa inget förrän projektet kommit igång och det gått 2 veckor sedan betalning.
@@ -35,9 +39,10 @@ export const getStaleCheckinNotice = createServerFn({ method: "GET" })
     const eligibleProjects = (await filterNoticeEligibleProjects(
       supabase as any,
       projects as any[],
+      cfg.min_days_since_payment,
     )) as { id: string; name: string }[];
     if (eligibleProjects.length === 0) {
-      return { thresholdHours: THRESHOLD_HOURS, projects: [] as ProjectNotice[] };
+      return { thresholdHours: threshold, projects: [] as ProjectNotice[] };
     }
 
     const projectIds = eligibleProjects.map((p) => p.id);
@@ -52,7 +57,7 @@ export const getStaleCheckinNotice = createServerFn({ method: "GET" })
 
     const candidates = eligibleProjects.filter((p) => !autoEnabled.has(p.id));
     if (candidates.length === 0) {
-      return { thresholdHours: THRESHOLD_HOURS, projects: [] as ProjectNotice[] };
+      return { thresholdHours: threshold, projects: [] as ProjectNotice[] };
     }
 
     const since = new Date(Date.now() - 45 * 86_400_000).toISOString();
@@ -73,7 +78,7 @@ export const getStaleCheckinNotice = createServerFn({ method: "GET" })
       latest.set(key, { projectId: r.project_id, type: r.type, ts: r.ts });
     }
 
-    const cutoff = Date.now() - THRESHOLD_HOURS * 3_600_000;
+    const cutoff = Date.now() - threshold * 3_600_000;
     const perProject = new Map<string, { people: number; maxHours: number }>();
     for (const entry of latest.values()) {
       if (entry.type !== "in") continue;
@@ -97,5 +102,5 @@ export const getStaleCheckinNotice = createServerFn({ method: "GET" })
       }))
       .sort((a, b) => b.maxHours - a.maxHours);
 
-    return { thresholdHours: THRESHOLD_HOURS, projects: result };
+    return { thresholdHours: threshold, projects: result };
   });
