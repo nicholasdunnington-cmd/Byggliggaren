@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { adminSeoAudit, adminPingIndexNow, type PageAudit, type SeoAudit } from "@/lib/seo-audit.functions";
 import { toast } from "sonner";
 import { Wrench } from "lucide-react";
+import { AutoBlogPanel } from "@/components/admin/AutoBlogPanel";
 
 const SITE = "https://byggliggaren.com";
 
@@ -122,6 +123,8 @@ function SeoPage() {
           )}
         </div>
       </div>
+
+      <AutoBlogPanel />
 
       {error && <p className="text-sm text-destructive">{error}</p>}
       {!data && !loading && (

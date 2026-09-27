@@ -2,19 +2,22 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { BLOG_POSTS, formatDate } from "@/lib/blog-posts";
-
-const SORTED_POSTS = [...BLOG_POSTS].sort((a, b) => b.date.localeCompare(a.date));
+import { listAutoPosts } from "@/lib/auto-blog.functions";
 
 export const Route = createFileRoute("/blogg")({
-  loader: () => {
+  loader: async () => {
     if (typeof window === "undefined") {
       import("@/lib/indexnow-auto.server")
         .then((m) => m.maybePingFreshPosts())
         .catch(() => {});
     }
-    return {};
+    const auto = await listAutoPosts();
+    const posts = [...BLOG_POSTS, ...auto]
+      .map((p) => ({ slug: p.slug, title: p.title, date: p.date, excerpt: p.excerpt }))
+      .sort((a, b) => b.date.localeCompare(a.date));
+    return { posts };
   },
-  head: () => ({
+  head: ({ loaderData }) => ({
     meta: [
       { title: "Blogg | Byggliggaren" },
       { name: "description", content: "Artiklar och nyheter om elektronisk personalliggare, Skatteverkets krav och byggbranschen." },
@@ -32,7 +35,7 @@ export const Route = createFileRoute("/blogg")({
           name: "Byggliggaren blogg",
           url: "https://byggliggaren.com/blogg",
           description: "Artiklar om elektronisk personalliggare, Skatteverkets krav och byggbranschen.",
-          blogPost: SORTED_POSTS.map((post) => ({
+          blogPost: (loaderData?.posts ?? []).map((post) => ({
             "@type": "BlogPosting",
             headline: post.title,
             datePublished: post.date,
@@ -47,6 +50,7 @@ export const Route = createFileRoute("/blogg")({
 });
 
 function BloggPage() {
+  const { posts } = Route.useLoaderData();
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
@@ -57,7 +61,7 @@ function BloggPage() {
         </p>
 
         <ul className="mt-10 space-y-8">
-          {SORTED_POSTS.map((post) => (
+          {posts.map((post) => (
             <li key={post.slug} className="border-b border-border pb-8 last:border-b-0">
               <article>
                 <time className="text-xs uppercase tracking-wide text-muted-foreground">
