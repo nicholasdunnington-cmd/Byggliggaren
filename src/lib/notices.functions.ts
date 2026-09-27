@@ -1,0 +1,120 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { normalizeNoticeSettings, type NoticeSettings } from "./notice-settings";
+
+async function assertAdmin(supabase: any, userId: string) {
+  const { data } = await supabase
+    .from("user_roles")
+    .select("role")
+    .eq("user_id", userId)
+    .eq("role", "admin")
+    .maybeSingle();
+  if (!data) throw new Error("Forbidden");
+}
+
+/** Publika av/på-inställningar (innehåller inget känsligt). */
+export const getPublicNoticeSettings = createServerFn({ method: "GET" }).handler(async () => {
+  const { loadNoticeSettings } = await import("./notice-settings.server");
+  const s = await loadNoticeSettings();
+  return { price_hike: s.price_hike.enabled, coupon: s.coupon.enabled };
+});
+
+export const getNoticeSettingsAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { loadNoticeSettings } = await import("./notice-settings.server");
+    return loadNoticeSettings();
+  });
+
+export const saveNoticeSettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: NoticeSettings) => normalizeNoticeSettings(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await (supabaseAdmin as any).from("admin_settings").upsert({
+      key: "notice_settings",
+      value: data,
+      updated_at: new Date().toISOString(),
+      updated_by: context.userId,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+const NOTICE_RE = /^[a-z_]{2,40}$/;
+const EVENT_RE = /^(shown|cta|later|dismiss|optout)$/;
+const UUID_RE = /^[0-9a-f-]{36}$/i;
+
+export const logNoticeEvent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { noticeId: string; event: string; projectId?: string | null }) => {
+    if (!NOTICE_RE.test(d.noticeId) || !EVENT_RE.test(d.event)) throw new Error("Ogiltig");
+    const projectId = d.projectId && UUID_RE.test(d.projectId) ? d.projectId : null;
+    return { noticeId: d.noticeId, event: d.event, projectId };
+  })
+  .handler(async ({ data, context }) => {
+    await (context.supabase as any).from("notice_events").insert({
+      notice_id: data.noticeId,
+      event: data.event,
+      project_id: data.projectId,
+      user_id: context.userId,
+    });
+    return { ok: true };
+  });
+
+export const adminNoticeOverview = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as any;
+    const since = new Date(Date.now() - 365 * 86_400_000).toISOString();
+    const [{ data: events }, { data: projects }, { data: profiles }] = await Promise.all([
+      admin
+        .from("notice_events")
+        .select("notice_id,event,user_id,project_id,ts")
+        .gte("ts", since)
+        .order("ts", { ascending: false })
+        .limit(5000),
+      admin
+        .from("projects")
+        .select("id,name,owner_id,active,created_at,cancel_at_period_end,cancel_reason,cancel_reason_note,cancel_reason_at")
+        .order("created_at", { ascending: false })
+        .limit(2000),
+      admin.from("profiles").select("id,email,full_name").limit(5000),
+    ]);
+    const prof = new Map<string, { email: string | null; full_name: string | null }>();
+    for (const p of profiles ?? []) prof.set(p.id, p);
+
+    const cancellations = (projects ?? [])
+      .filter((p: any) => p.cancel_reason)
+      .map((p: any) => ({
+        project_id: p.id,
+        project_name: p.name,
+        owner_email: prof.get(p.owner_id)?.email ?? null,
+        reason: p.cancel_reason as string,
+        note: p.cancel_reason_note as string | null,
+        at: p.cancel_reason_at as string | null,
+      }))
+      .sort((a: any, b: any) => (b.at ?? "").localeCompare(a.at ?? ""));
+
+    return {
+      events: (events ?? []) as {
+        notice_id: string;
+        event: string;
+        user_id: string;
+        project_id: string | null;
+        ts: string;
+      }[],
+      projects: (projects ?? []).map((p: any) => ({
+        id: p.id as string,
+        name: p.name as string,
+        owner_id: p.owner_id as string | null,
+        owner_email: p.owner_id ? (prof.get(p.owner_id)?.email ?? null) : null,
+        active: !!p.active,
+      })),
+      cancellations,
+    };
+  });
