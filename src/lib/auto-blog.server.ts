@@ -180,6 +180,7 @@ async function writePost(keyword: string, industry: string, titles: string[]) {
     `Länka inline med markdown [text](sökväg) till minst tre av: ${industryPage}, /pris, /krav, /funktion, /behover-jag-personalliggare, /digital-personalliggare. Använd bara dessa sökvägar.`,
     "Struktur: inledande stycke som direkt svarar på sökordet, sedan 5–7 h2-sektioner med 1–2 stycken var. Totalt minst 800 ord. 4–5 FAQ-frågor med konkreta svar.",
     "Ingen markdown förutom länkar. Inga emojis. Ingen fetstil.",
+    `Aktuellt år är ${new Date().getFullYear()}. Nämn aldrig tidigare år som aktuella.`,
   ].join("\n");
   const user = `Sökord: "${keyword}"\nBransch: ${industry}\nUndvik att upprepa dessa befintliga rubriker: ${titles.slice(0, 80).join(" | ")}\n\nExempel på tonläge:\n${styleSample()}`;
   const res = await fetch(AI_URL, {
