@@ -88,7 +88,7 @@ export const adminNoticeOverview = createServerFn({ method: "GET" })
     const prof = new Map<string, { email: string | null; full_name: string | null }>();
     for (const p of profiles ?? []) prof.set(p.id, p);
 
-    const cancellations = (projects ?? [])
+    const cancellations: { project_id: string; project_name: string; owner_email: string | null; reason: string; note: string | null; at: string | null }[] = ((projects ?? []) as any[])
       .filter((p: any) => p.cancel_reason)
       .map((p: any) => ({
         project_id: p.id,
@@ -108,7 +108,7 @@ export const adminNoticeOverview = createServerFn({ method: "GET" })
         project_id: string | null;
         ts: string;
       }[],
-      projects: (projects ?? []).map((p: any) => ({
+      projects: ((projects ?? []) as any[]).map((p: any): { id: string; name: string; owner_id: string | null; owner_email: string | null; active: boolean } => ({
         id: p.id as string,
         name: p.name as string,
         owner_id: p.owner_id as string | null,
