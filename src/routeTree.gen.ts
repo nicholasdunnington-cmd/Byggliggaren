@@ -93,6 +93,7 @@ import { Route as ProjectsIdTeamRouteImport } from './routes/projects.$id.team'
 import { Route as ProjectsIdTimmarRouteImport } from './routes/projects.$id.timmar'
 import { Route as ApiPublicBokioCallbackRouteImport } from './routes/api/public/bokio/callback'
 import { Route as ApiPublicFortnoxCallbackRouteImport } from './routes/api/public/fortnox/callback'
+import { Route as ApiPublicHooksAutoBlogRouteImport } from './routes/api/public/hooks/auto-blog'
 import { Route as ApiPublicHooksAutoCheckoutRouteImport } from './routes/api/public/hooks/auto-checkout'
 import { Route as ApiPublicHooksBokioQuarterReminderRouteImport } from './routes/api/public/hooks/bokio-quarter-reminder'
 import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
@@ -549,6 +550,11 @@ const ApiPublicFortnoxCallbackRoute =
     path: '/api/public/fortnox/callback',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksAutoBlogRoute = ApiPublicHooksAutoBlogRouteImport.update({
+  id: '/api/public/hooks/auto-blog',
+  path: '/api/public/hooks/auto-blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksAutoCheckoutRoute =
   ApiPublicHooksAutoCheckoutRouteImport.update({
     id: '/api/public/hooks/auto-checkout',
@@ -739,6 +745,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/': typeof ProjectsIdIndexRoute
   '/api/public/bokio/callback': typeof ApiPublicBokioCallbackRoute
   '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
+  '/api/public/hooks/auto-blog': typeof ApiPublicHooksAutoBlogRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
   '/api/public/hooks/bokio-quarter-reminder': typeof ApiPublicHooksBokioQuarterReminderRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
@@ -841,6 +848,7 @@ export interface FileRoutesByTo {
   '/projects/$id': typeof ProjectsIdIndexRoute
   '/api/public/bokio/callback': typeof ApiPublicBokioCallbackRoute
   '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
+  '/api/public/hooks/auto-blog': typeof ApiPublicHooksAutoBlogRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
   '/api/public/hooks/bokio-quarter-reminder': typeof ApiPublicHooksBokioQuarterReminderRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
@@ -946,6 +954,7 @@ export interface FileRoutesById {
   '/projects/$id/': typeof ProjectsIdIndexRoute
   '/api/public/bokio/callback': typeof ApiPublicBokioCallbackRoute
   '/api/public/fortnox/callback': typeof ApiPublicFortnoxCallbackRoute
+  '/api/public/hooks/auto-blog': typeof ApiPublicHooksAutoBlogRoute
   '/api/public/hooks/auto-checkout': typeof ApiPublicHooksAutoCheckoutRoute
   '/api/public/hooks/bokio-quarter-reminder': typeof ApiPublicHooksBokioQuarterReminderRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
@@ -1052,6 +1061,7 @@ export interface FileRouteTypes {
     | '/projects/$id/'
     | '/api/public/bokio/callback'
     | '/api/public/fortnox/callback'
+    | '/api/public/hooks/auto-blog'
     | '/api/public/hooks/auto-checkout'
     | '/api/public/hooks/bokio-quarter-reminder'
     | '/api/public/hooks/expire-projects'
@@ -1154,6 +1164,7 @@ export interface FileRouteTypes {
     | '/projects/$id'
     | '/api/public/bokio/callback'
     | '/api/public/fortnox/callback'
+    | '/api/public/hooks/auto-blog'
     | '/api/public/hooks/auto-checkout'
     | '/api/public/hooks/bokio-quarter-reminder'
     | '/api/public/hooks/expire-projects'
@@ -1258,6 +1269,7 @@ export interface FileRouteTypes {
     | '/projects/$id/'
     | '/api/public/bokio/callback'
     | '/api/public/fortnox/callback'
+    | '/api/public/hooks/auto-blog'
     | '/api/public/hooks/auto-checkout'
     | '/api/public/hooks/bokio-quarter-reminder'
     | '/api/public/hooks/expire-projects'
@@ -1337,6 +1349,7 @@ export interface RootRouteChildren {
   PersonalliggareForFordonsserviceIndexRoute: typeof PersonalliggareForFordonsserviceIndexRoute
   ApiPublicBokioCallbackRoute: typeof ApiPublicBokioCallbackRoute
   ApiPublicFortnoxCallbackRoute: typeof ApiPublicFortnoxCallbackRoute
+  ApiPublicHooksAutoBlogRoute: typeof ApiPublicHooksAutoBlogRoute
   ApiPublicHooksAutoCheckoutRoute: typeof ApiPublicHooksAutoCheckoutRoute
   ApiPublicHooksBokioQuarterReminderRoute: typeof ApiPublicHooksBokioQuarterReminderRoute
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
@@ -1947,6 +1960,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFortnoxCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/auto-blog': {
+      id: '/api/public/hooks/auto-blog'
+      path: '/api/public/hooks/auto-blog'
+      fullPath: '/api/public/hooks/auto-blog'
+      preLoaderRoute: typeof ApiPublicHooksAutoBlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/auto-checkout': {
       id: '/api/public/hooks/auto-checkout'
       path: '/api/public/hooks/auto-checkout'
@@ -2212,6 +2232,7 @@ const rootRouteChildren: RootRouteChildren = {
     PersonalliggareForFordonsserviceIndexRoute,
   ApiPublicBokioCallbackRoute: ApiPublicBokioCallbackRoute,
   ApiPublicFortnoxCallbackRoute: ApiPublicFortnoxCallbackRoute,
+  ApiPublicHooksAutoBlogRoute: ApiPublicHooksAutoBlogRoute,
   ApiPublicHooksAutoCheckoutRoute: ApiPublicHooksAutoCheckoutRoute,
   ApiPublicHooksBokioQuarterReminderRoute:
     ApiPublicHooksBokioQuarterReminderRoute,
