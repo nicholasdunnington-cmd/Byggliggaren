@@ -82,7 +82,8 @@ async function compute(from: string, to: string) {
       created_at: string;
       stripe_subscription_id: string | null;
       current_period_end: string | null;
-    }>("projects", "id,owner_id,active,created_at,stripe_subscription_id,current_period_end"),
+      cancel_reason_at: string | null;
+    }>("projects", "id,owner_id,active,created_at,stripe_subscription_id,current_period_end,cancel_reason_at"),
     fetchAll<{ id: string; company_id: string; created_at: string }>("employees", "id,company_id,created_at"),
     fetchAll<{
       id: string;
@@ -285,6 +286,63 @@ async function compute(from: string, to: string) {
     return { month: m, newCustomers, newProjects, activeUsers, activeWorkers: activeWorkersM };
   });
 
+  // --- veckoserie från juni 2026 + prognos
+  const WEEK = 7 * 86_400_000;
+  const nowMs = Date.now();
+  const lostAt = (p: (typeof ownedProjects)[number]): number | null => {
+    if (p.active) return null;
+    const d = p.current_period_end ?? p.cancel_reason_at ?? p.created_at;
+    return Math.min(new Date(d).getTime(), nowMs);
+  };
+  const start0 = new Date("2026-06-01T00:00:00Z").getTime(); // måndag
+  const weekStarts: number[] = [];
+  for (let t = start0; t <= nowMs; t += WEEK) weekStarts.push(t);
+  const custEntries = [...byOwner.values()].filter((c) => c.first);
+  const custLost = (c: (typeof custEntries)[number]): number | null => {
+    if (c.active) return null;
+    const ls = c.projects.map(lostAt).filter((x): x is number => x !== null);
+    return ls.length ? Math.max(...ls) : null;
+  };
+  const weekly = weekStarts.map((ws) => {
+    const we = ws + WEEK;
+    const inW = (t: number | null) => t !== null && t >= ws && t < we;
+    const pc = (p: (typeof ownedProjects)[number]) => new Date(p.created_at).getTime();
+    const cc = (c: (typeof custEntries)[number]) => new Date(c.first!).getTime();
+    const endT = Math.min(we, nowMs);
+    return {
+      week: new Date(ws).toISOString().slice(5, 10),
+      newProjects: ownedProjects.filter((p) => inW(pc(p))).length,
+      lostProjects: -ownedProjects.filter((p) => inW(lostAt(p))).length,
+      totalProjects: ownedProjects.filter((p) => pc(p) < endT && !((lostAt(p) ?? Infinity) < endT)).length,
+      newCustomers: custEntries.filter((c) => inW(cc(c))).length,
+      lostCustomers: -custEntries.filter((c) => inW(custLost(c))).length,
+      totalCustomers: custEntries.filter((c) => cc(c) < endT && !((custLost(c) ?? Infinity) < endT)).length,
+    };
+  });
+  // Snitt netto senaste 2 hela veckorna (14 dagar bakåt)
+  const f14 = nowMs - 14 * 86_400_000;
+  const new14 = ownedProjects.filter((p) => new Date(p.created_at).getTime() >= f14).length;
+  const lost14 = ownedProjects.filter((p) => (lostAt(p) ?? -1) >= f14).length;
+  const netPerWeek = (new14 - lost14) / 2;
+  const LIFE = 182.5 * 86_400_000;
+  const activeNow = ownedProjects.filter((p) => lostAt(p) === null);
+  const forecastAt = (months: number) => {
+    const T = nowMs + months * 30.44 * 86_400_000;
+    const existing = activeNow.filter((p) => new Date(p.created_at).getTime() + LIFE > T).length;
+    // nya projekt tillkommer kontinuerligt, vart och ett ligger kvar 6 mån
+    const windowDays = Math.min(T - nowMs, LIFE) / WEEK;
+    return Math.max(0, Math.round(existing + Math.max(0, netPerWeek) * windowDays));
+  };
+  const projectForecast = {
+    netPerWeek: Math.round(netPerWeek * 10) / 10,
+    new14,
+    lost14,
+    activeNow: activeNow.length,
+    m3: forecastAt(3),
+    m6: forecastAt(6),
+    m9: forecastAt(9),
+  };
+
   // --- KPI + jämförelse mot föregående period
   const kpi = {
     visitors: { value: visitors, prev: visitorsIn(prevFrom, prevTo) },
@@ -355,6 +413,8 @@ async function compute(from: string, to: string) {
     repeat: { ...repeat, projectsFromRepeat },
     referrals,
     trend,
+    weekly,
+    projectForecast,
     insights,
     missing,
   };

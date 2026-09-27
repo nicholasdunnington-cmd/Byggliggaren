@@ -8,6 +8,9 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
+  ComposedChart,
+  Legend,
+  ReferenceLine,
   Line,
   LineChart,
   ResponsiveContainer,
@@ -412,30 +415,56 @@ function Referrals({ data }: { data: BusinessAnalytics }) {
 function Trends({ data }: { data: BusinessAnalytics }) {
   return (
     <div className="grid gap-4 lg:grid-cols-3">
-      <Card title="Kundtillväxt" subtitle="Nya kunder per månad">
-        <div className="h-52">
+      <Card title="Kundtillväxt" subtitle="Nya, tappade och totalt aktiva kunder per vecka sedan juni">
+        <div className="h-60">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data.trend}>
+            <ComposedChart data={data.weekly} stackOffset="sign">
               <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-              <XAxis dataKey="month" fontSize={10} />
+              <XAxis dataKey="week" fontSize={10} />
               <YAxis fontSize={10} allowDecimals={false} />
-              <Tooltip />
-              <Bar dataKey="newCustomers" name="Nya kunder" fill="var(--primary)" />
-            </BarChart>
+              <Tooltip formatter={(v: number) => Math.abs(v)} />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
+              <ReferenceLine y={0} stroke="var(--border)" />
+              <Bar dataKey="newCustomers" name="Nya" stackId="a" fill="var(--primary)" />
+              <Bar dataKey="lostCustomers" name="Tappade" stackId="a" fill="var(--destructive)" />
+              <Line type="monotone" dataKey="totalCustomers" name="Totalt aktiva" stroke="var(--foreground)" strokeWidth={2} dot={false} />
+            </ComposedChart>
           </ResponsiveContainer>
         </div>
       </Card>
-      <Card title="Projekttillväxt" subtitle="Nya projekt per månad">
-        <div className="h-52">
+      <Card title="Projekttillväxt" subtitle="Nya, tappade och totalt aktiva projekt per vecka sedan juni">
+        <div className="h-60">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data.trend}>
+            <ComposedChart data={data.weekly} stackOffset="sign">
               <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-              <XAxis dataKey="month" fontSize={10} />
+              <XAxis dataKey="week" fontSize={10} />
               <YAxis fontSize={10} allowDecimals={false} />
-              <Tooltip />
-              <Bar dataKey="newProjects" name="Nya projekt" fill="#f97316" />
-            </BarChart>
+              <Tooltip formatter={(v: number) => Math.abs(v)} />
+              <Legend wrapperStyle={{ fontSize: 11 }} />
+              <ReferenceLine y={0} stroke="var(--border)" />
+              <Bar dataKey="newProjects" name="Nya" stackId="a" fill="#f97316" />
+              <Bar dataKey="lostProjects" name="Tappade" stackId="a" fill="var(--destructive)" />
+              <Line type="monotone" dataKey="totalProjects" name="Totalt aktiva" stroke="var(--foreground)" strokeWidth={2} dot={false} />
+            </ComposedChart>
           </ResponsiveContainer>
+        </div>
+      </Card>
+      <Card title="Prognos projekt" subtitle="Om nettotakten senaste 2 veckorna fortsätter, projekt ligger kvar 6 mån">
+        <div className="space-y-3 text-sm">
+          <div className="text-muted-foreground">
+            Senaste 14 dagarna: {data.projectForecast.new14} nya, {data.projectForecast.lost14} tappade ={" "}
+            <span className="font-medium text-foreground">{data.projectForecast.netPerWeek} netto/vecka</span>. Aktiva idag: {data.projectForecast.activeNow}.
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {([["3 mån", data.projectForecast.m3], ["6 mån", data.projectForecast.m6], ["9 mån", data.projectForecast.m9]] as const).map(([l, v]) => (
+              <div key={l} className="rounded-md border border-border p-3">
+                <div className="text-xs text-muted-foreground">Om {l}</div>
+                <div className="text-2xl font-semibold tabular-nums">{v}</div>
+                <div className="text-xs text-muted-foreground">projekt</div>
+              </div>
+            ))}
+          </div>
+          <p className="text-xs text-muted-foreground">Efter 6 månader avslutas lika många projekt som tillkommer, så antalet planar ut.</p>
         </div>
       </Card>
       <Card title="Aktiva användare" subtitle="Inloggade administratörer och incheckade arbetare per månad">
