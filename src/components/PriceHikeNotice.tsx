@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { X, Info } from "lucide-react";
+import { getPublicNoticeSettings } from "@/lib/notices.functions";
+import { logNotice } from "@/lib/notice-log";
 
 const STORAGE_PREFIX = "price-hike-299:notice:";
 
@@ -18,11 +20,24 @@ export function PriceHikeNotice({ userId, show }: { userId: string | null; show:
     } catch {
       /* ignore */
     }
-    const t = setTimeout(() => setVisible(true), 1200);
-    return () => clearTimeout(t);
+    let cancelled = false;
+    const t = setTimeout(() => {
+      getPublicNoticeSettings()
+        .then((cfg) => {
+          if (cancelled || !cfg.price_hike) return;
+          setVisible(true);
+          logNotice("price_hike", "shown");
+        })
+        .catch(() => {});
+    }, 1200);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
   }, [userId, show]);
 
   function dismiss() {
+    logNotice("price_hike", "cta");
     if (userId) {
       try {
         localStorage.setItem(STORAGE_PREFIX + userId, "1");

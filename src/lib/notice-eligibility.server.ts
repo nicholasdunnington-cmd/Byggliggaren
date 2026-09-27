@@ -14,6 +14,7 @@ export type NoticeProjectInput = {
 export async function filterNoticeEligibleProjects<T extends NoticeProjectInput>(
   supabase: { from: (t: string) => any },
   projects: T[],
+  minDaysSincePayment: number = MIN_DAYS_SINCE_PAYMENT,
 ): Promise<T[]> {
   if (projects.length === 0) return [];
   const now = Date.now();
@@ -44,7 +45,7 @@ export async function filterNoticeEligibleProjects<T extends NoticeProjectInput>
     if (current === undefined || ts < current) firstPaid.set(r.project_id, ts);
   }
 
-  const cutoff = now - MIN_DAYS_SINCE_PAYMENT * 86_400_000;
+  const cutoff = now - minDaysSincePayment * 86_400_000;
   return started.filter((p) => {
     const paid = firstPaid.get(p.id);
     return paid !== undefined && paid <= cutoff;

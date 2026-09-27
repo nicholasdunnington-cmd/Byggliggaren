@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ReviewPrompt } from "@/components/ReviewPrompt";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
-import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator, Filter, Search } from "lucide-react";
+import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator, Filter, Search, Bell } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   head: () => ({ meta: [{ title: "Admin – Byggliggaren" }, { name: "robots", content: "noindex" }] }),
@@ -73,6 +73,7 @@ function AdminLayout() {
             <NavItem to="/admin/seo" icon={<Search className="h-4 w-4" />}>SEO &amp; AI-sök</NavItem>
             <NavItem to="/admin/marknadsforing" icon={<Megaphone className="h-4 w-4" />}>Marknadsföring</NavItem>
             <NavItem to="/admin/bokforing" icon={<Calculator className="h-4 w-4" />}>Bokföring</NavItem>
+            <NavItem to="/admin/notiser" icon={<Bell className="h-4 w-4" />}>Notiser</NavItem>
             <NavItem to="/admin/errors" icon={<AlertTriangle className="h-4 w-4" />}>Felloggar</NavItem>
             <NavItem to="/admin/email-templates" icon={<Mail className="h-4 w-4" />}>Mailmallar</NavItem>
             <NavItem to="/admin/emails" icon={<Send className="h-4 w-4" />}>Mailaktivitet</NavItem>
@@ -91,6 +92,7 @@ function AdminLayout() {
       </main>
       <ReviewPrompt
         eligible={reviewEligible}
+        noticeId="review"
         storageKey={`review-prompt:owner:${userId ?? "anon"}`}
         title="Nöjd med Byggliggaren?"
         body="Ge oss gärna en recension på Google – det tar 30 sekunder och hjälper oss mycket."

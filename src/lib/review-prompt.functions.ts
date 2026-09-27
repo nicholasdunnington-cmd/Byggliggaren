@@ -9,11 +9,13 @@ const UUID_RE = /^[a-f0-9-]{36}$/;
 const MIN_EVENTS = 15;
 const MIN_DAYS = 25;
 
-function evaluate(count: number, firstTs: string | null | undefined) {
+async function evaluate(count: number, firstTs: string | null | undefined) {
+  const { loadNoticeSettings } = await import("@/lib/notice-settings.server");
+  const cfg = (await loadNoticeSettings()).review;
   const days = firstTs
     ? Math.floor((Date.now() - new Date(firstTs).getTime()) / 86_400_000)
     : 0;
-  return { eligible: count >= MIN_EVENTS || days >= MIN_DAYS, count, days };
+  return { eligible: cfg.enabled && (count >= (cfg.min_events ?? MIN_EVENTS) || days >= (cfg.min_days ?? MIN_DAYS)), count, days };
 }
 
 export const getOwnerReviewEligibility = createServerFn({ method: "GET" })
