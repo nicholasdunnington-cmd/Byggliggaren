@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Link2, ArrowRight } from "lucide-react";
+import { Link2, ArrowRight } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { Button } from "@/components/ui/button";
@@ -260,7 +261,7 @@ function Bullet({ children }: { children: React.ReactNode }) {
 function Row({ text }: { text: string }) {
   return (
     <li className="flex items-start gap-2 text-base">
-      <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
+      <MarketingCheck />
       <span>{text}</span>
     </li>
   );

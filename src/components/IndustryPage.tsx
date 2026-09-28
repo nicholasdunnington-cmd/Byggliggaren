@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { Check, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CtaPill } from "@/components/CtaPill";
@@ -104,7 +105,7 @@ export function IndustryPage(props: IndustryPageProps) {
           <ul className="mt-3 space-y-2">
             {rules.bullets.map((b) => (
               <li key={b} className="flex items-start gap-2 text-base">
-                <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
+                <MarketingCheck />
                 <span>{b}</span>
               </li>
             ))}

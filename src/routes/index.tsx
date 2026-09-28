@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, ShieldCheck, Zap, Wallet, FileText, HelpCircle, BookOpen } from "lucide-react";
+import { ShieldCheck, Zap, Wallet, FileText, HelpCircle, BookOpen } from "lucide-react";
 import fortnoxLogo from "@/assets/fortnox-logo.jpg.asset.json";
 import bokioLogo from "@/assets/bokio-logo.png.asset.json";
 
@@ -8,6 +8,7 @@ import { FAQ_ITEMS } from "@/data/landing-faq";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { supabase } from "@/integrations/supabase/client";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
@@ -430,9 +431,7 @@ function Feature({ icon, title, children }: { icon: React.ReactNode; title: stri
 function Bullet({ children }: { children: React.ReactNode }) {
   return (
     <li className="flex items-start gap-3">
-      <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-accent text-brand-accent-foreground">
-        <Check className="h-4 w-4" strokeWidth={3} />
-      </span>
+      <MarketingCheck size="md" />
       <span>{children}</span>
     </li>
   );
@@ -441,7 +440,7 @@ function Bullet({ children }: { children: React.ReactNode }) {
 function Row({ text }: { text: string }) {
   return (
     <div className="flex items-center gap-2 text-sm">
-      <Check className="h-4 w-4 text-success shrink-0" />
+      <MarketingCheck />
       <span>{text}</span>
     </div>
   );
