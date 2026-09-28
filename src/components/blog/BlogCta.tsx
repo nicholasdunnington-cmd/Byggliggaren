@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { BadgePercent, Check } from "lucide-react";
+import { BadgePercent } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
+import { MarketingCheck } from "@/components/MarketingCheck";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { trackEvent } from "@/lib/tracker";
 import type { BlogCtaConfig } from "@/lib/blog-cta";
@@ -23,7 +24,7 @@ export function BlogCtaTop({ slug, cta }: { slug: string; cta: BlogCtaConfig }) 
       <ul className="mt-3 grid gap-1.5 text-sm text-muted-foreground sm:grid-cols-2">
         {["Webb + app ingår", "Ingen bindningstid", "QR-incheckning", "Möter Skatteverkets krav"].map((t) => (
           <li key={t} className="flex items-start gap-2">
-            <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <MarketingCheck />
             <span className="[text-wrap:pretty]">{t}</span>
           </li>
         ))}

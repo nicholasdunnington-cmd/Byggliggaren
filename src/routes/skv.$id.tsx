@@ -3,9 +3,10 @@ import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { downloadSkvShare } from "@/utils/skv.functions";
 import { Button } from "@/components/ui/button";
+import { MarketingCheck } from "@/components/MarketingCheck";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { FileDown, Lock, Check } from "lucide-react";
+import { FileDown, Lock } from "lucide-react";
 import logo from "@/assets/logo.jpeg";
 import { toast } from "sonner";
 
@@ -61,7 +62,7 @@ function SkvDownloadPage() {
               "Klar att lämnas vid kontroll",
             ].map((t) => (
               <li key={t} className="flex items-start gap-2 text-xs text-muted-foreground">
-                <Check className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
+                <MarketingCheck />
                 <span>{t}</span>
               </li>
             ))}

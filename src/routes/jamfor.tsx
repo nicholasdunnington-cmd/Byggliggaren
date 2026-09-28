@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, X } from "lucide-react";
+import { X } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
@@ -162,7 +163,7 @@ const ROWS: Row[] = [
 
 
 function Cell({ value }: { value: string | boolean }) {
-  if (value === true) return <Check className="h-4 w-4 text-success" aria-label="Ja" />;
+  if (value === true) return <span aria-label="Ja"><MarketingCheck className="mt-0" /></span>;
   if (value === false) return <X className="h-4 w-4 text-muted-foreground" aria-label="Nej" />;
   return <span className="text-sm">{value}</span>;
 }

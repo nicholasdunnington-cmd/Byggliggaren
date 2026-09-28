@@ -1,5 +1,6 @@
-import { BadgeCheck, Check, ShieldCheck } from "lucide-react";
+import { BadgeCheck, ShieldCheck } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
+import { MarketingCheck } from "@/components/MarketingCheck";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { GoogleReviewCard } from "@/components/GoogleReviewCard";
 import { trackBlogCta } from "@/components/blog/BlogCta";
@@ -114,7 +115,7 @@ export function BlogShowcase() {
         {["Inga kort eller kortläsare", "Webb + app ingår", "Historik och export", "Inspektionsläge på plats"].map(
           (t) => (
             <li key={t} className="flex items-start gap-2">
-              <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <MarketingCheck />
               <span className="[text-wrap:pretty]">{t}</span>
             </li>
           ),

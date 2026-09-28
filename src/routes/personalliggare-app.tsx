@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Smartphone, Check, Zap, Globe, ArrowRight, QrCode, BadgePercent } from "lucide-react";
+import { Smartphone, Zap, Globe, ArrowRight, QrCode, BadgePercent } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
@@ -219,7 +220,7 @@ function Card({ icon, title, children }: { icon: React.ReactNode; title: string;
 function Row({ text }: { text: string }) {
   return (
     <li className="flex items-start gap-2 text-base">
-      <Check className="h-4 w-4 text-success shrink-0 mt-0.5" />
+      <MarketingCheck />
       <span>{text}</span>
     </li>
   );

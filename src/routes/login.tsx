@@ -5,11 +5,12 @@ import { lovable } from "@/integrations/lovable";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Mail, Check, Languages, QrCode, LogIn } from "lucide-react";
+import { Mail, Languages, QrCode, LogIn } from "lucide-react";
 
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { QrScanButton } from "@/components/QrScanButton";
 import { AppLoadingMark } from "@/components/AppLoadingMark";
@@ -230,9 +231,7 @@ function LoginPage() {
             <ul className="mt-4 space-y-2.5 text-left text-sm md:text-base text-muted-foreground leading-snug">
               {t.bullets.slice(0, 3).map((b, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-accent text-brand-accent-foreground">
-                    <Check className="h-4 w-4" strokeWidth={3} />
-                  </span>
+                  <MarketingCheck size="md" />
                   <span>{b}</span>
                 </li>
               ))}
