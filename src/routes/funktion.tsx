@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Check } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CheckinQr } from "@/components/CheckinQr";
 import funktionSteps from "@/assets/funktion-steps.webp";
@@ -246,9 +246,7 @@ function FunktionPage() {
               >
                 <div className="px-4 sm:px-5 py-3 text-sm font-medium text-card-foreground">{label}</div>
                 <div className="flex items-center justify-center py-3">
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-success/15 text-success">
-                    <Check className="h-3.5 w-3.5" />
-                  </span>
+                  <MarketingCheck size="md" className="mt-0" />
                 </div>
                 <div className="flex items-center justify-center py-3">
                   <span className="h-1.5 w-1.5 rounded-full bg-border" aria-hidden="true" />
@@ -271,9 +269,7 @@ function FunktionPage() {
                 <span className="h-1.5 w-1.5 rounded-full bg-border" aria-hidden="true" />
               </div>
               <div className="flex items-center justify-center py-4">
-                <span className="grid h-6 w-6 place-items-center rounded-full bg-brand-accent/20 text-brand-accent">
-                  <Check className="h-3.5 w-3.5" />
-                </span>
+                <MarketingCheck size="md" className="mt-0" />
               </div>
             </div>
           </div>

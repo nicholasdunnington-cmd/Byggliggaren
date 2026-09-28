@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, X, ArrowRight } from "lucide-react";
+import { X, ArrowRight } from "lucide-react";
 import { LANGUAGES } from "@/lib/checkin-i18n";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
@@ -423,9 +424,7 @@ function PrisPage() {
 function Row({ text }: { text: string }) {
   return (
     <li className="flex items-start gap-2 text-sm">
-      <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-accent text-brand-accent-foreground">
-        <Check className="h-3 w-3" strokeWidth={3} />
-      </span>
+      <MarketingCheck />
       <span>{text}</span>
     </li>
   );
@@ -446,9 +445,7 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
   return (
     <div className="border border-border rounded-xl bg-card p-4">
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-accent text-brand-accent-foreground">
-          <Check className="h-4 w-4" strokeWidth={3} />
-        </span>
+        <MarketingCheck size="md" />
         <div>
           <h3 className="font-semibold text-foreground text-sm">{title}</h3>
           <p className="mt-1.5 text-sm text-muted-foreground leading-snug">{children}</p>

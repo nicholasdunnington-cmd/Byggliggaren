@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Mail, Check, Zap, ShieldCheck, Wallet, Languages } from "lucide-react";
+import { ArrowLeft, Mail, Zap, ShieldCheck, Wallet, Languages } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
@@ -196,9 +197,7 @@ function Stat({ icon, title, children }: { icon: React.ReactNode; title: string;
 function Bullet({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <li className="flex gap-3">
-      <span className="mt-0.5 shrink-0 h-5 w-5 rounded-full bg-brand-accent flex items-center justify-center">
-        <Check className="h-3 w-3 text-brand-accent-foreground" />
-      </span>
+      <MarketingCheck />
       <span>
         <span className="font-medium text-foreground">{title}. </span>
         <span className="text-[15px] text-muted-foreground leading-relaxed">{children}</span>

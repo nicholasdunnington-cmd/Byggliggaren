@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
+import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { VsCta, VsFaq } from "@/components/VsComparison";
 
@@ -169,7 +169,7 @@ function PersonalliggareTjansterPage() {
               "Går det att visa liggaren och exportera XML direkt vid ett kontrollbesök?",
             ].map((t) => (
               <li key={t} className="flex gap-2 text-base text-muted-foreground">
-                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-accent text-brand-accent-foreground"><Check className="h-3 w-3" /></span>
+                <MarketingCheck />
                 <span>{t}</span>
               </li>
             ))}
