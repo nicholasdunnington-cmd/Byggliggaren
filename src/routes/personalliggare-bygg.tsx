@@ -10,7 +10,7 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 export const Route = createFileRoute("/personalliggare-bygg")({
   head: () => ({
     meta: [
-      { title: "Personalliggare bygg – regler, krav och pris 2026" },
+      { title: "Personalliggare bygg – regler och pris 2026 | Byggliggaren" },
       {
         name: "description",
         content:

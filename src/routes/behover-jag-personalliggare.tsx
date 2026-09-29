@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/behover-jag-personalliggare")({
   head: () => ({
     meta: [
-      { title: "Behöver jag e-liggare? Gör testet på 1 minut | Byggliggaren" },
+      { title: "Behöver jag e-liggare? Gör testet | Byggliggaren" },
       {
         name: "description",
         content:

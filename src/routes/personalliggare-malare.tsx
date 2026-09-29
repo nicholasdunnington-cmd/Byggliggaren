@@ -6,7 +6,7 @@ const D: TradePageData = {
   crumb: "Målare",
   badge: "För målerifirmor och målare",
   h1: "Personalliggare för målare",
-  title: "Personalliggare för målare – QR utan ID06 | Byggliggaren",
+  title: "Personalliggare målare – utan ID06 | Byggliggaren",
   description:
     "Elektronisk personalliggare för målerifirmor. QR-incheckning i mobilen, flera projekt samtidigt och inget ID06-krav. 299 kr/mån per projekt exkl. moms.",
   ogTitle: "Personalliggare för målare och målerifirmor",
