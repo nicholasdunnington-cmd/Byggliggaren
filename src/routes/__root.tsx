@@ -147,6 +147,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      // Förbered anslutningar tidigt så inloggning/data och statistik startar snabbare.
+      { rel: "preconnect", href: "https://laxqosanfzhutpyqnswl.supabase.co", crossOrigin: "anonymous" },
+      { rel: "dns-prefetch", href: "https://laxqosanfzhutpyqnswl.supabase.co" },
+      { rel: "dns-prefetch", href: "https://www.googletagmanager.com" },
       { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
       { rel: "shortcut icon", type: "image/x-icon", href: "/favicon.ico" },
       { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16.png" },
