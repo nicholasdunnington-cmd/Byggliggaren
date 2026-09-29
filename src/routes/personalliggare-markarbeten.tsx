@@ -6,7 +6,7 @@ const D: TradePageData = {
   crumb: "Markarbeten",
   badge: "För markentreprenörer och grävfirmor",
   h1: "Personalliggare för markarbeten",
-  title: "Personalliggare för markarbeten och grävning | Byggliggaren",
+  title: "Personalliggare markarbeten och grävning | Byggliggaren",
   description:
     "Elektronisk personalliggare för mark- och grävfirmor. QR-incheckning i mobilen, fungerar utan bod och täckning. 299 kr/mån per projekt exkl. moms.",
   ogTitle: "Personalliggare för markarbeten – QR-incheckning i fält",

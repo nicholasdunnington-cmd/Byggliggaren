@@ -1824,7 +1824,7 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "varfor-behovs-elektronisk-personalliggare-bygg",
-    title: "Varför behövs [elektronisk personalliggare](/elektronisk-personalliggare) inom bygg?",
+    title: "Varför behövs elektronisk personalliggare inom bygg?",
     date: "2026-05-27",
     excerpt:
       "Elektronisk personalliggare är ett lagkrav på svenska byggarbetsplatser. Här förklarar vi varför den behövs, vem som har ansvaret och hur en smart digital lösning underlättar vardagen.",

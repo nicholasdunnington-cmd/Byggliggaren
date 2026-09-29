@@ -6,7 +6,7 @@ const D: TradePageData = {
   crumb: "Takläggare",
   badge: "För takläggare och plåtslagare",
   h1: "Personalliggare för takläggare",
-  title: "Personalliggare för takläggare – QR i mobilen | Byggliggaren",
+  title: "Personalliggare takläggare – QR i mobilen | Byggliggaren",
   description:
     "Elektronisk personalliggare för takläggare och takfirmor. Checka in med QR-kod i mobilen, även utan bod. 299 kr/mån per projekt exkl. moms.",
   ogTitle: "Personalliggare för takläggare och takfirmor",

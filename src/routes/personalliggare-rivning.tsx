@@ -6,7 +6,7 @@ const D: TradePageData = {
   crumb: "Rivning",
   badge: "För rivnings- och saneringsföretag",
   h1: "Personalliggare för rivning och sanering",
-  title: "Personalliggare för rivning och sanering | Byggliggaren",
+  title: "Personalliggare rivning och sanering | Byggliggaren",
   description:
     "Elektronisk personalliggare för rivnings- och saneringsföretag. QR-incheckning i mobilen, inget ID06-krav. 299 kr/mån per projekt exkl. moms.",
   ogTitle: "Personalliggare för rivningsföretag – QR-incheckning",
