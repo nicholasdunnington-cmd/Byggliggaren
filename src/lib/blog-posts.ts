@@ -18,6 +18,47 @@ export type BlogPost = {
 
 export const BLOG_POSTS: BlogPost[] = [
   {
+    slug: "e-liggare-alternativ-2026",
+    title: "E-liggare – så väljer du rätt elektronisk personalliggare 2026",
+    date: "2026-09-29",
+    updatedAt: "2026-09-29",
+    excerpt:
+      "Letar du efter e-liggare eller elektronisk personalliggare? Här går vi igenom vad lagen kräver, vad en e-liggare ska klara och vad som skiljer alternativen åt – från kortsystem till QR-incheckning i mobilen från 299 kr/mån.",
+    keywords: [
+      "e-liggare",
+      "eliggare",
+      "e liggare",
+      "elektronisk personalliggare",
+      "e-liggare bygg",
+      "e-liggare pris",
+      "e-liggare alternativ",
+      "personalliggare app",
+    ],
+    content: [
+      { type: "p", text: "E-liggare (elektronisk personalliggare) är den digitala ersättningen för pappersliggaren på byggarbetsplatsen. Skatteverket kräver att byggherren för en personalliggare över alla som arbetar på platsen, och en e-liggare gör det enkelt att uppfylla kraven utan papper, kort eller kortläsare. Hos [Byggliggaren](/pris) kostar en e-liggare 299 kr per månad och aktivt projekt, exklusive moms, med incheckning via QR-kod i mobilen. Läs mer om [elektronisk personalliggare](/elektronisk-personalliggare)." },
+      { type: "h2", text: "Vad är en e-liggare?" },
+      { type: "p", text: "En e-liggare är en elektronisk personalliggare där varje person som arbetar på arbetsplatsen checkar in och ut digitalt. Liggaren uppdateras i realtid, kan visas direkt vid Skatteverkets kontroll och sparas i minst två år. Kravet gäller normalt byggprojekt där byggkostnaden överstiger fyra prisbasbelopp – 236 800 kr år 2026 – och ansvaret vilar på byggherren. Osäker på om ditt projekt omfattas? Gör [testet: behöver jag personalliggare?](/behover-jag-personalliggare)." },
+      { type: "h2", text: "Vad ska en e-liggare klara?" },
+      { type: "p", text: "Oavsett vilken leverantör du väljer ska e-liggaren klara fyra saker: 1. Registrera in- och utcheckning direkt när arbetet börjar och avslutas. 2. Visa vilka som är på plats just nu – vid ett [oanmält besök från Skatteverket](/blogg/skatteverket-ovantade-besok-byggarbetsplatser-2026) räcker det inte med att skriva ut en lista i efterhand. 3. Spara uppgifterna i två år efter att projektet avslutats. 4. Hantera alla på platsen – egna anställda, inhyrd personal och underentreprenörer. En saknad eller felaktig liggare riskerar kontrollavgift på 12 500 kr plus tillägg per odokumenterad person." },
+      { type: "h2", text: "Kortsystem eller QR-incheckning?" },
+      { type: "p", text: "Den största skillnaden mellan e-liggare-alternativen är hur personalen checkar in. Kortbaserade system kräver en kortläsare per arbetsplats och ett kort per person – ofta 500–1 000 kr per månad och arbetsplats plus kort- och läsarkostnader, och vanligen 12 månaders bindningstid. Med QR-incheckning skannar varje person en QR-kod med sin egen mobil: ingen hårdvara, inga tappade kort och ingen extra avgift när en ny underentreprenör kommer till projektet. Läs mer om [QR-incheckning på byggarbetsplatsen](/blogg/qr-incheckning-bygg-arbetsplats-2026)." },
+      { type: "h2", text: "Vad kostar en e-liggare 2026?" },
+      { type: "p", text: "Prisbilden 2026: Byggliggaren kostar 299 kr per månad och aktivt projekt exklusive moms (373,75 kr inkl. moms), med obegränsat antal personer och företag, utan bindningstid, startavgift eller hårdvara. Kortbaserade system ligger ofta på cirka 500–1 000 kr per månad och arbetsplats plus avgifter per kort och läsare. Du betalar bara för projekt som pågår – avslutade projekt kostar inget men historiken finns kvar. Se hela [jämförelsen av personalliggare](/jamfor)." },
+      { type: "h2", text: "Export till Skatteverket och integrationer" },
+      { type: "p", text: "En bra e-liggare ska kunna exportera uppgifterna i de format som behövs vid kontroll. Byggliggaren exporterar till Skatteverkets XML-format samt Excel/CSV och PDF, och har färdig integration mot både [Fortnox](/fortnox) och Bokio så att närvarouppgifter och underlag följer med till bokföringen utan dubbelregistrering. Integrationerna ingår från Byggliggarens sida – integrationspartnern kan ta ut en egen avgift." },
+      { type: "h2", text: "Kom igång på under tio minuter" },
+      { type: "p", text: "Skapa kontot, starta projektet, skriv ut QR-koden och låt första personen checka in – allt på under tio minuter. [Kom igång med Byggliggaren](/login) eller läs mer om [personalliggare för bygg](/personalliggare-bygg). Byggliggaren hjälper dig att möta Skatteverkets krav på personalliggare – enkelt, utan hårdvara och utan bindningstid." },
+    ],
+    faq: [
+      { q: "Vad är en e-liggare?", a: "En e-liggare är en elektronisk personalliggare där alla som arbetar på arbetsplatsen checkar in och ut digitalt. Liggaren uppdateras i realtid, kan visas vid Skatteverkets kontroll och sparas i två år." },
+      { q: "Vad kostar en e-liggare?", a: "Byggliggaren kostar 299 kr per månad och aktivt projekt exklusive moms (373,75 kr inkl. moms), med obegränsat antal personer och företag. Ingen bindningstid, startavgift eller hårdvara. Kortbaserade system kostar ofta cirka 500–1 000 kr per månad och arbetsplats plus kort- och läsaravgifter." },
+      { q: "Behövs ID06-kort eller kortläsare med en e-liggare?", a: "Nej, inte med Byggliggaren. Incheckningen sker genom att personen skannar en QR-kod med sin egen mobil, så du slipper kostnaden för kort per person och kortläsare per arbetsplats." },
+      { q: "Vem ansvarar för att personalliggaren förs?", a: "Byggherren ansvarar för att personalliggaren förs på byggarbetsplatsen. Saknas liggaren, eller är den felaktig, riskerar byggherren kontrollavgift på 12 500 kr plus tillägg per odokumenterad person." },
+      { q: "Kan en e-liggare exporteras till Skatteverket?", a: "Ja. Byggliggaren exporterar liggaren till Skatteverkets XML-format samt Excel/CSV och PDF, och liggaren kan visas direkt i mobilen vid en kontroll." },
+      { q: "Fungerar e-liggaren för underentreprenörer?", a: "Ja. Alla företag och personer på arbetsplatsen skannar samma QR-kod och anger sitt företag vid incheckningen. Antalet personer och företag per projekt är obegränsat." },
+    ],
+  },
+  {
     slug: "qr-incheckning-bygg-arbetsplats-2026",
     title: "QR-incheckning på byggarbetsplatsen – så fungerar det",
     date: "2026-09-17",
