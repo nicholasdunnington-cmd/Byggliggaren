@@ -11,17 +11,17 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/behover-jag-personalliggare")({
   head: () => ({
     meta: [
-      { title: "Behöver jag personalliggare? Gör testet | Byggliggaren" },
+      { title: "Behöver jag e-liggare? Gör testet på 1 minut | Byggliggaren" },
       {
         name: "description",
         content:
-          "Testa om du behöver personalliggare på din byggarbetsplats. Enkel lösning i webb eller app om svaret blir ja – app ingår i priset. Få svar på under en minut.",
+          "Testa om du behöver personalliggare (e-liggare) på din byggarbetsplats. Enkel elektronisk lösning i webb eller app om svaret blir ja – svar på under en minut.",
       },
-      { property: "og:title", content: "Behöver jag personalliggare? Gör testet" },
+      { property: "og:title", content: "Behöver jag e-liggare? Gör testet" },
       {
         property: "og:description",
         content:
-          "Snabb guide som bedömer om personalliggare krävs enligt Skatteverkets regler – med enkel lösning i webb eller app när det behövs.",
+          "Snabb guide som bedömer om e-liggare (elektronisk personalliggare) krävs enligt Skatteverkets regler – med enkel lösning i webb eller app när det behövs.",
       },
       { property: "og:url", content: "https://byggliggaren.com/behover-jag-personalliggare" },
       { property: "og:type", content: "article" },
@@ -39,10 +39,18 @@ export const Route = createFileRoute("/behover-jag-personalliggare")({
           mainEntity: [
             {
               "@type": "Question",
-              name: "Behöver jag personalliggare?",
+              name: "Behöver jag e-liggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Personalliggare krävs på byggarbetsplatser där den totala byggkostnaden överstiger fyra prisbasbelopp. Gör testet för att se om det gäller dig.",
+                text: "E-liggare (elektronisk personalliggare) krävs på byggarbetsplatser där den totala byggkostnaden överstiger fyra prisbasbelopp. Gör testet för att se om det gäller dig.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Vad är en e-liggare?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "En e-liggare är en elektronisk personalliggare – ett digitalt system som registrerar vem som befinner sig på en byggarbetsplats, enligt Skatteverkets krav.",
               },
             },
             {
@@ -221,11 +229,12 @@ function BehoverJagPersonalliggarePage() {
 
         <header className="mt-6">
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
-            Behöver jag personalliggare? Gör vårt snabbtest
+            Behöver jag e-liggare? Gör vårt snabbtest
           </h1>
           <p className="mt-3 text-muted-foreground">
-            Svara på några korta frågor så ger vi en bedömning om personalliggare sannolikt krävs
-            på din byggarbetsplats enligt Skatteverkets regler.
+            Svara på några korta frågor så ger vi en bedömning om personalliggare – ofta kallad
+            e-liggare eller elektronisk personalliggare – sannolikt krävs på din byggarbetsplats
+            enligt Skatteverkets regler.
           </p>
         </header>
 
