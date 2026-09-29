@@ -39,10 +39,18 @@ export const Route = createFileRoute("/behover-jag-personalliggare")({
           mainEntity: [
             {
               "@type": "Question",
-              name: "Behöver jag personalliggare?",
+              name: "Behöver jag e-liggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Personalliggare krävs på byggarbetsplatser där den totala byggkostnaden överstiger fyra prisbasbelopp. Gör testet för att se om det gäller dig.",
+                text: "E-liggare (elektronisk personalliggare) krävs på byggarbetsplatser där den totala byggkostnaden överstiger fyra prisbasbelopp. Gör testet för att se om det gäller dig.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Vad är en e-liggare?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "En e-liggare är en elektronisk personalliggare – ett digitalt system som registrerar vem som befinner sig på en byggarbetsplats, enligt Skatteverkets krav.",
               },
             },
             {
