@@ -42,6 +42,12 @@ export function industryFromPath(path: string | null | undefined): string | null
     p.includes("personalliggare-bygg") ||
     p.includes("personalliggare-elektriker") ||
     p.includes("personalliggare-vvs") ||
+    p.includes("personalliggare-snickare") ||
+    p.includes("personalliggare-malare") ||
+    p.includes("personalliggare-plattsattare") ||
+    p.includes("personalliggare-taklaggare") ||
+    p.includes("personalliggare-rivning") ||
+    p.includes("personalliggare-markarbeten") ||
     p.includes("personalliggare-anlaggning") ||
     p.includes("personalliggare-mark-anlaggning") ||
     p.includes("personalliggare-rot-id06")
