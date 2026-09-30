@@ -28,7 +28,7 @@ export const Route = createFileRoute("/admin/email-templates")({
       queryFn: () => adminListEmailTemplates(),
     });
   },
-  errorComponent: EmailTemplatesError,
+  errorComponent: EmailTemplatesError as never,
   notFoundComponent: EmailTemplatesNotFound,
   component: EmailTemplatesPage,
 });

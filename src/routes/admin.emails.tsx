@@ -25,7 +25,7 @@ export const Route = createFileRoute("/admin/emails")({
     });
   },
   errorComponent: ({ error }) => (
-    <div className="text-sm text-destructive">Kunde inte ladda: {error.message}</div>
+    <div className="text-sm text-destructive">Kunde inte ladda: {(error as Error).message}</div>
   ),
   component: EmailActivityPage,
 });
