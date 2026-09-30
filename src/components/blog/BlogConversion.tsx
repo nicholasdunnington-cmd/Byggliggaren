@@ -7,7 +7,6 @@ import { trackBlogCta } from "@/components/blog/BlogCta";
 import type { BlogCtaConfig } from "@/lib/blog-cta";
 import qrSkylt from "@/assets/hero-qr-checkin.webp";
 import narvaroVy from "@/assets/hero-app-webblasare.webp";
-import skatteverketLogo from "@/assets/skatteverket-logo.jpg.asset.json";
 
 /** Prisjämförelse ID06-upplägg mot Byggliggaren – siffror i tabell läses, stycken hoppas över. */
 export function BlogPriceCompare() {
@@ -61,14 +60,6 @@ export function BlogTrustRow() {
           <ShieldCheck className="h-4 w-4 shrink-0 text-primary" />
           Möter Skatteverkets krav
         </span>
-        <img
-          src={skatteverketLogo.url}
-          alt="Skatteverket"
-          width={110}
-          height={28}
-          loading="lazy"
-          className="h-6 w-auto object-contain"
-        />
         <span className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
           <BadgeCheck className="h-4 w-4 shrink-0 text-primary" />
           Arkivering i två år
