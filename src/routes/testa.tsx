@@ -46,7 +46,7 @@ const INDUSTRIES: { value: Industry; label: string; icon: typeof Hammer }[] = [
   { value: "frisor", label: "Frisör & skönhet", icon: Scissors },
   { value: "fordonsservice", label: "Bilverkstad & däck", icon: Car },
   { value: "tvatteri", label: "Tvätteri", icon: WashingMachine },
-  { value: "livsmedelsgrossist", label: "Livsmedels-/tobaksgrossist", icon: Package },
+  { value: "livsmedelsgrossist", label: "Livsmedels-/tobaks­grossist", icon: Package },
   { value: "annan", label: "Annan bransch", icon: CircleHelp },
 ];
 
