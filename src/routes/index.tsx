@@ -23,7 +23,6 @@ import heroUtanKrangelOptimized from "@/assets/personalliggare-utan-krangel-hero
 import {
   AVERAGE_RATING,
   GOOGLE_REVIEWS_URL,
-  REVIEW_COUNT,
   aggregateRatingJsonLd,
   reviewsJsonLd,
 } from "@/data/google-reviews";
