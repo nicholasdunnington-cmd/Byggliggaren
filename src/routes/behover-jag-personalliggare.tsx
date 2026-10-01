@@ -7,6 +7,7 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { Button } from "@/components/ui/button";
+import { MarketingCheck } from "@/components/MarketingCheck";
 
 export const Route = createFileRoute("/behover-jag-personalliggare")({
   head: () => ({
@@ -69,7 +70,7 @@ export const Route = createFileRoute("/behover-jag-personalliggare")({
   component: BehoverJagPersonalliggarePage,
 });
 
-type Answer = "ja" | "nej" | "osaker";
+type Answer = "ja" | "nej";
 type Verdict = "kravs" | "osakert" | "behovs-inte" | "privat-undantag";
 
 interface Question {
@@ -94,7 +95,6 @@ const QUESTIONS: Question[] = [
     options: [
       { value: "ja", label: "Ja" },
       { value: "nej", label: "Nej" },
-      { value: "osaker", label: "Osäker" },
     ],
   },
   {
@@ -119,7 +119,6 @@ const QUESTIONS: Question[] = [
     options: [
       { value: "ja", label: "Ja" },
       { value: "nej", label: "Nej" },
-      { value: "osaker", label: "Osäker" },
     ],
   },
   {
@@ -149,15 +148,15 @@ function evaluate(a: Answers): Verdict | null {
   if (a.plats === "nej") return "behovs-inte";
   if (!a.kostnad || !a.aktorer || !a.tid) return null;
 
-  // Definitely needed: building work on a site, multiple actors, costs over threshold (or unknown), recurring
+  // Definitely needed: building work on a site, multiple actors, costs over threshold, recurring
   if (
     a.typ === "ja" &&
     a.plats === "ja" &&
     a.aktorer === "ja" &&
-    (a.kostnad === "ja" || a.kostnad === "osaker") &&
+    a.kostnad === "ja" &&
     a.tid === "ja"
   ) {
-    return a.kostnad === "ja" && a.privatbyggherre === "nej" ? "kravs" : "osakert";
+    return "kravs";
   }
 
   // Clearly not needed: low cost, single actor, short work
@@ -187,7 +186,7 @@ function BehoverJagPersonalliggarePage() {
   // Determine which questions to show progressively
   const visibleQuestions = useMemo(() => {
     const out: Question[] = [QUESTIONS[0]];
-    if (answers.privatbyggherre === "nej" || answers.privatbyggherre === "osaker") {
+    if (answers.privatbyggherre === "nej") {
       out.push(QUESTIONS[1]);
     }
     if (answers.typ === "ja") out.push(QUESTIONS[2]);
@@ -287,7 +286,7 @@ function BehoverJagPersonalliggarePage() {
 
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <CtaPill to="/login" className="activate-pulse">Starta ett projekt — 299 kr/mån</CtaPill>
+              <CtaPill to="/login" className="activate-pulse">{verdict === "kravs" ? "Kom igång med Byggliggaren" : "Starta ett projekt — 299 kr/mån"}</CtaPill>
               <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5">
                 <RotateCcw className="h-4 w-4" /> Gör om testet
               </Button>
@@ -335,11 +334,15 @@ function ResultCard({ verdict }: { verdict: Verdict }) {
           <div>
             <p className="text-xs font-semibold uppercase text-brand-accent">Ditt resultat</p>
             <h2 className="mt-1 text-xl font-semibold text-foreground">Du behöver en personalliggare</h2>
-            <p className="mt-2 text-base text-muted-foreground leading-relaxed">
-              Dina svar innebär att projektet omfattas av Skatteverkets krav. Sätt upp en
-              elektronisk personalliggare innan arbetet börjar för att undvika kontrollavgift på
-              12 500 kr.
-            </p>
+             <p className="mt-2 text-base text-muted-foreground leading-relaxed">
+               Dina svar tyder på att projektet omfattas av Skatteverkets krav. Med Byggliggaren
+               får ni en elektronisk personalliggare som är enkel att komma igång med – direkt i mobilen eller på webben.
+             </p>
+             <ul className="mt-4 space-y-2 text-sm text-foreground">
+               {["Enkel in- och utcheckning med QR-kod", "Se vilka som är på plats i realtid", "Inga kort eller kortläsare behövs"].map((benefit) => (
+                 <li key={benefit} className="flex items-start gap-2"><MarketingCheck /><span>{benefit}</span></li>
+               ))}
+             </ul>
           </div>
         </div>
         </div>
