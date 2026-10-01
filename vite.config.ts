@@ -42,7 +42,9 @@ export default defineConfig({
         filename: "sw.js",
         manifest: false,
         workbox: {
-          globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff2}"],
+          // Bilder förhämtas inte längre vid första besöket (sparar mobildata/bandbredd);
+          // de cachas i stället när de faktiskt visas (se "images" nedan).
+          globPatterns: ["**/*.{js,css,html,ico,woff2}"],
           navigateFallback: "/",
           navigateFallbackDenylist: [
             /^\/api\//,
