@@ -203,7 +203,7 @@ function TestaPage() {
                     type="button"
                     onClick={() => chooseIndustry(opt.value)}
                     aria-pressed={selected}
-                    className={`group flex flex-col items-center gap-2.5 rounded-xl p-2 -m-2 transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${selected ? "text-primary" : ""}`}
+                    className={`group flex flex-col items-center gap-2.5 rounded-xl p-2 -m-2 min-w-0 transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${selected ? "text-primary" : ""}`}
                   >
                     <span
                       className={`flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full border-2 bg-card shadow-sm transition-all duration-200 group-hover:shadow-md group-hover:border-primary/60 ${
@@ -212,7 +212,7 @@ function TestaPage() {
                     >
                       <Icon className="h-7 w-7 sm:h-8 sm:w-8" strokeWidth={1.75} aria-hidden />
                     </span>
-                    <span className={`text-center text-xs sm:text-sm font-medium leading-tight break-words [overflow-wrap:anywhere] ${selected ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}>
+                    <span className={`max-w-full text-center text-xs sm:text-sm font-medium leading-tight break-words [overflow-wrap:anywhere] ${selected ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}>
                       {opt.label}
                     </span>
                   </button>
