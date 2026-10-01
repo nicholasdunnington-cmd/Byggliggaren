@@ -193,7 +193,7 @@ function TestaPage() {
               <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-semibold flex items-center justify-center">1</span>
               <p className="font-medium leading-snug">Vilken bransch är du verksam i?</p>
             </div>
-            <div className="mt-5 pl-9 grid grid-cols-3 sm:grid-cols-4 gap-x-4 gap-y-6">
+            <div className="mt-5 pl-9 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-6">
               {INDUSTRIES.map((opt) => {
                 const Icon = opt.icon;
                 const selected = industry === opt.value;
@@ -212,7 +212,7 @@ function TestaPage() {
                     >
                       <Icon className="h-7 w-7 sm:h-8 sm:w-8" strokeWidth={1.75} aria-hidden />
                     </span>
-                    <span className={`text-center text-xs sm:text-sm font-medium leading-tight ${selected ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}>
+                    <span className={`text-center text-xs sm:text-sm font-medium leading-tight break-words [overflow-wrap:anywhere] ${selected ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}>
                       {opt.label}
                     </span>
                   </button>
