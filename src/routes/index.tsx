@@ -20,6 +20,13 @@ import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json"
 import heroPersonalliggareUtanKrangelAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
 import heroAppWebblasareOptimized from "@/assets/hero-app-webblasare.webp";
 import heroUtanKrangelOptimized from "@/assets/personalliggare-utan-krangel-hero.webp";
+import {
+  AVERAGE_RATING,
+  GOOGLE_REVIEWS_URL,
+  REVIEW_COUNT,
+  aggregateRatingJsonLd,
+  reviewsJsonLd,
+} from "@/data/google-reviews";
 
 
 // Delade (stora) original används endast för og:image/schema – i vyn visas
@@ -107,6 +114,8 @@ export const Route = createFileRoute("/")({
             priceCurrency: "SEK",
             description: "299 kr per månad och projekt · webb, app och Fortnox-integration ingår",
           },
+          aggregateRating: aggregateRatingJsonLd(),
+          review: reviewsJsonLd(),
 
         }),
       },
@@ -242,6 +251,18 @@ function Landing() {
                 <span className="inline-block">Elektronisk Personalliggare</span>{" "}
                 för bygg
               </h1>
+
+              <a
+                href={GOOGLE_REVIEWS_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${AVERAGE_RATING.toString().replace(".", ",")} av 5 baserat på ${REVIEW_COUNT} Google-recensioner`}
+                className="mt-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm hover:opacity-80 transition-opacity"
+              >
+                <span className="text-brand-accent text-lg leading-none" aria-hidden="true">★★★★★</span>
+                <span className="font-semibold text-foreground">Femstjärnigt på Google</span>
+                <span className="text-muted-foreground">{REVIEW_COUNT} recensioner</span>
+              </a>
 
               <div className="mt-3 md:mt-4 min-w-0 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
                 <div className="flex items-center justify-between gap-3">
