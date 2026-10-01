@@ -19,7 +19,7 @@ const inactiveClass = "border-transparent text-muted-foreground hover:text-foreg
 
 export function ProjectTabs({ id, industry }: { id: string; industry?: string | null }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const partnerActive = pathname.includes("/fortnox") || pathname.includes("/bokio");
+  const partnerActive = pathname.includes("/fortnox") || pathname.includes("/bokio") || pathname.includes("/spiris");
   // Obligatoriska dokument är en byggspecifik funktion (arbetsmiljöplan, F-skattebevis m.m.)
   const visibleTabs = (industry ?? "bygg") === "bygg"
     ? tabs
