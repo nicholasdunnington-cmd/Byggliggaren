@@ -114,6 +114,30 @@ export const Route = createFileRoute("/")({
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
+          "@type": "Organization",
+          "@id": "https://byggliggaren.com/#organization",
+          name: "Byggliggaren",
+          alternateName: "Personalliggare.io",
+          url: "https://byggliggaren.com",
+          logo: "https://byggliggaren.com/logo.jpeg",
+          description:
+            "Svenskt företag som erbjuder en enkel elektronisk personalliggare för byggbranschen och andra branscher med lagkrav på personalliggare. Tjänsten hjälper kunder att möta Skatteverkets krav.",
+          foundingLocation: { "@type": "Country", name: "Sverige" },
+          areaServed: "SE",
+          knowsAbout: [
+            "personalliggare",
+            "elektronisk personalliggare",
+            "e-liggare",
+            "Skatteverkets krav på personalliggare",
+            "byggarbetsplats",
+          ],
+          sameAs: ["https://personalliggare.io"],
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
           "@type": "FAQPage",
           mainEntity: FAQ_ITEMS.map((item) => ({
             "@type": "Question",

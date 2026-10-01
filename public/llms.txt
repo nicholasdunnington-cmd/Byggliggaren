@@ -114,6 +114,14 @@ Nej. Byggliggaren är en webbaserad tjänst. Både administratörer och hantverk
 - [Blogg](https://byggliggaren.com/blogg): Artiklar om digital personalliggare, Skatteverkets krav och tips för byggbranschen.
 - [Personalliggare vid privat bygge 2026](https://byggliggaren.com/blogg/personalliggare-bygg-privatpersoner-vad-galler-2026): Huvudregeln och undantagen för privatbostad, näringsfastighet och dödsbo.
 - [Personalliggare för fler branscher](https://byggliggaren.com/personalliggare-for): Hubb för branscher utanför bygg som omfattas av kravet på personalliggare.
+- [Personalliggare snickare](https://byggliggaren.com/personalliggare-snickare): Personalliggare för snickare och snickerifirmor.
+- [Personalliggare målare](https://byggliggaren.com/personalliggare-malare): Personalliggare för målare och målerifirmor.
+- [Personalliggare plattsättare](https://byggliggaren.com/personalliggare-plattsattare): Personalliggare för plattsättare.
+- [Personalliggare takläggare](https://byggliggaren.com/personalliggare-taklaggare): Personalliggare för takläggare och takfirmor.
+- [Personalliggare rivning](https://byggliggaren.com/personalliggare-rivning): Personalliggare för rivnings- och saneringsarbeten.
+- [Personalliggare markarbeten](https://byggliggaren.com/personalliggare-markarbeten): Personalliggare för markarbeten och grävarbeten.
+- [E-liggare – välj rätt elektronisk personalliggare 2026](https://byggliggaren.com/blogg/e-liggare-alternativ-2026): Guide om e-liggare, kortsystem vs QR-incheckning och vad som krävs.
+- [BRF ansvarig för personalliggaren vid stambyte](https://byggliggaren.com/blogg/brf-ansvarig-personalliggare-stambyte): Vem ansvarar för personalliggaren när en bostadsrättsförening renoverar.
 - [Restaurang, café & bar](https://byggliggaren.com/personalliggare-for/restaurang): Personalliggare för restaurang, café, bar, pizzeria och catering.
 - [Frisör & skönhetsvård](https://byggliggaren.com/personalliggare-for/frisor): Personalliggare för salong, stolshyrare och skönhetsvård.
 - [Fordonsservice](https://byggliggaren.com/personalliggare-for/fordonsservice): Personalliggare för bilverkstad, däckhotell och rekond.
