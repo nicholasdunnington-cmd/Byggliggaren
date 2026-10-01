@@ -36,6 +36,14 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
     return await next();
   } catch (error) {
+    // Navigating away during a request closes the browser connection. This is
+    // not an application failure and should not replace the page with a 500.
+    const failure = error as { code?: string; message?: string; cause?: { code?: string; message?: string } } | null;
+    const code = failure?.code ?? failure?.cause?.code;
+    const message = failure?.message ?? failure?.cause?.message ?? "";
+    if (code === "ECONNRESET" || code === "ABORT_ERR" || /^aborted$/i.test(message)) {
+      return new Response(null, { status: 499 });
+    }
     if (error != null && typeof error === "object" && "statusCode" in error) {
       throw error;
     }
