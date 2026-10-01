@@ -193,7 +193,7 @@ function TestaPage() {
               <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-semibold flex items-center justify-center">1</span>
               <p className="font-medium leading-snug">Vilken bransch är du verksam i?</p>
             </div>
-            <div className="mt-5 pl-9 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-6">
+            <div className="mt-5 pl-9 grid grid-cols-3 sm:grid-cols-4 gap-x-3 sm:gap-x-4 gap-y-6">
               {INDUSTRIES.map((opt) => {
                 const Icon = opt.icon;
                 const selected = industry === opt.value;
