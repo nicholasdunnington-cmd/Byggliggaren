@@ -38,14 +38,16 @@ type Answer = "ja" | "nej";
 type Verdict = "kravs" | "osakert" | "behovs-inte" | "privat-undantag";
 type Industry = "bygg" | "restaurang" | "frisor" | "fordonsservice" | "livsmedelsgrossist" | "tvatteri" | "annan";
 
-const INDUSTRIES: { value: Industry; label: string }[] = [
-  { value: "bygg", label: "Bygg" },
-  { value: "restaurang", label: "Restaurang, café, pizzeria" },
-  { value: "frisor", label: "Frisör & skönhet" },
-  { value: "fordonsservice", label: "Bilverkstad & däck" },
-  { value: "tvatteri", label: "Tvätteri" },
-  { value: "livsmedelsgrossist", label: "Livsmedels-/tobaksgrossist" },
-  { value: "annan", label: "Annan bransch" },
+import { Hammer, UtensilsCrossed, Scissors, Car, WashingMachine, Package, CircleHelp } from "lucide-react";
+
+const INDUSTRIES: { value: Industry; label: string; icon: typeof Hammer }[] = [
+  { value: "bygg", label: "Bygg", icon: Hammer },
+  { value: "restaurang", label: "Restaurang, café, pizzeria", icon: UtensilsCrossed },
+  { value: "frisor", label: "Frisör & skönhet", icon: Scissors },
+  { value: "fordonsservice", label: "Bilverkstad & däck", icon: Car },
+  { value: "tvatteri", label: "Tvätteri", icon: WashingMachine },
+  { value: "livsmedelsgrossist", label: "Livsmedels-/tobaks­grossist", icon: Package },
+  { value: "annan", label: "Annan bransch", icon: CircleHelp },
 ];
 
 const PLACE: Record<Exclude<Industry, "bygg" | "annan">, { place: string; staff: string }> = {
@@ -191,17 +193,31 @@ function TestaPage() {
               <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-semibold flex items-center justify-center">1</span>
               <p className="font-medium leading-snug">Vilken bransch är du verksam i?</p>
             </div>
-            <div className="mt-4 flex flex-wrap gap-2 pl-9">
-              {INDUSTRIES.map((opt) => (
-                <Button
-                  key={opt.value}
-                  type="button"
-                  variant={industry === opt.value ? "default" : "outline"}
-                  onClick={() => chooseIndustry(opt.value)}
-                >
-                  {opt.label}
-                </Button>
-              ))}
+            <div className="mt-5 pl-9 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-6">
+              {INDUSTRIES.map((opt) => {
+                const Icon = opt.icon;
+                const selected = industry === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => chooseIndustry(opt.value)}
+                    aria-pressed={selected}
+                    className={`group flex flex-col items-center gap-2.5 rounded-xl p-2 -m-2 min-w-0 transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${selected ? "text-primary" : ""}`}
+                  >
+                    <span
+                      className={`flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full border-2 bg-card shadow-sm transition-all duration-200 group-hover:shadow-md group-hover:border-primary/60 ${
+                        selected ? "border-brand-accent ring-2 ring-brand-accent/30 text-brand-accent bg-brand-accent/5" : "border-border text-muted-foreground group-hover:text-primary"
+                      }`}
+                    >
+                      <Icon className="h-7 w-7 sm:h-8 sm:w-8" strokeWidth={1.75} aria-hidden />
+                    </span>
+                    <span className={`max-w-full text-center text-xs sm:text-sm font-medium leading-tight break-words [overflow-wrap:anywhere] ${selected ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}>
+                      {opt.label}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
