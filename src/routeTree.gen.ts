@@ -95,6 +95,7 @@ import { Route as ProjectsIdIntegrationerRouteImport } from './routes/projects.$
 import { Route as ProjectsIdKontrollRouteImport } from './routes/projects.$id.kontroll'
 import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
 import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print'
+import { Route as ProjectsIdSpirisRouteImport } from './routes/projects.$id.spiris'
 import { Route as ProjectsIdTeamRouteImport } from './routes/projects.$id.team'
 import { Route as ProjectsIdTimmarRouteImport } from './routes/projects.$id.timmar'
 import { Route as ApiPublicBokioCallbackRouteImport } from './routes/api/public/bokio/callback'
@@ -569,6 +570,11 @@ const ProjectsIdPrintRoute = ProjectsIdPrintRouteImport.update({
   path: '/print',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdSpirisRoute = ProjectsIdSpirisRouteImport.update({
+  id: '/spiris',
+  path: '/spiris',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdTeamRoute = ProjectsIdTeamRouteImport.update({
   id: '/team',
   path: '/team',
@@ -790,6 +796,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
+  '/projects/$id/spiris': typeof ProjectsIdSpirisRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/timmar': typeof ProjectsIdTimmarRoute
   '/personalliggare-for/fordonsservice/': typeof PersonalliggareForFordonsserviceIndexRoute
@@ -900,6 +907,7 @@ export interface FileRoutesByTo {
   '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
+  '/projects/$id/spiris': typeof ProjectsIdSpirisRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/timmar': typeof ProjectsIdTimmarRoute
   '/personalliggare-for/fordonsservice': typeof PersonalliggareForFordonsserviceIndexRoute
@@ -1013,6 +1021,7 @@ export interface FileRoutesById {
   '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
+  '/projects/$id/spiris': typeof ProjectsIdSpirisRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/timmar': typeof ProjectsIdTimmarRoute
   '/personalliggare-for/fordonsservice/': typeof PersonalliggareForFordonsserviceIndexRoute
@@ -1127,6 +1136,7 @@ export interface FileRouteTypes {
     | '/projects/$id/kontroll'
     | '/projects/$id/live'
     | '/projects/$id/print'
+    | '/projects/$id/spiris'
     | '/projects/$id/team'
     | '/projects/$id/timmar'
     | '/personalliggare-for/fordonsservice/'
@@ -1237,6 +1247,7 @@ export interface FileRouteTypes {
     | '/projects/$id/kontroll'
     | '/projects/$id/live'
     | '/projects/$id/print'
+    | '/projects/$id/spiris'
     | '/projects/$id/team'
     | '/projects/$id/timmar'
     | '/personalliggare-for/fordonsservice'
@@ -1349,6 +1360,7 @@ export interface FileRouteTypes {
     | '/projects/$id/kontroll'
     | '/projects/$id/live'
     | '/projects/$id/print'
+    | '/projects/$id/spiris'
     | '/projects/$id/team'
     | '/projects/$id/timmar'
     | '/personalliggare-for/fordonsservice/'
@@ -2068,6 +2080,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdPrintRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/spiris': {
+      id: '/projects/$id/spiris'
+      path: '/spiris'
+      fullPath: '/projects/$id/spiris'
+      preLoaderRoute: typeof ProjectsIdSpirisRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/team': {
       id: '/projects/$id/team'
       path: '/team'
@@ -2283,6 +2302,7 @@ interface ProjectsIdRouteChildren {
   ProjectsIdKontrollRoute: typeof ProjectsIdKontrollRoute
   ProjectsIdLiveRoute: typeof ProjectsIdLiveRoute
   ProjectsIdPrintRoute: typeof ProjectsIdPrintRoute
+  ProjectsIdSpirisRoute: typeof ProjectsIdSpirisRoute
   ProjectsIdTeamRoute: typeof ProjectsIdTeamRoute
   ProjectsIdTimmarRoute: typeof ProjectsIdTimmarRoute
   ProjectsIdIndexRoute: typeof ProjectsIdIndexRoute
@@ -2300,6 +2320,7 @@ const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdKontrollRoute: ProjectsIdKontrollRoute,
   ProjectsIdLiveRoute: ProjectsIdLiveRoute,
   ProjectsIdPrintRoute: ProjectsIdPrintRoute,
+  ProjectsIdSpirisRoute: ProjectsIdSpirisRoute,
   ProjectsIdTeamRoute: ProjectsIdTeamRoute,
   ProjectsIdTimmarRoute: ProjectsIdTimmarRoute,
   ProjectsIdIndexRoute: ProjectsIdIndexRoute,
