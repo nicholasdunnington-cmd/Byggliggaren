@@ -1158,8 +1158,8 @@ export function BookkeepingManager() {
                         <YAxis fontSize={12} tickFormatter={(v) => `${Math.round(Number(v) / 1000)}k`} />
                         <Tooltip formatter={(v) => `${money(Number(v))} kr`} />
                         <Legend />
-                        <Bar dataKey="Lunar" stackId="a" fill="hsl(var(--primary))" />
-                        <Bar dataKey="Stripe" stackId="a" fill="hsl(var(--accent))" />
+                        <Bar dataKey="Lunar" stackId="a" fill="var(--primary)" />
+                        <Bar dataKey="Stripe" stackId="a" fill="var(--brand-accent)" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
