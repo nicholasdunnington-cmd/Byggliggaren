@@ -7,6 +7,7 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { Button } from "@/components/ui/button";
+import { MarketingCheck } from "@/components/MarketingCheck";
 
 // Kopia av /behover-jag-personalliggare för fysiska annonsutskick, med branschval först.
 export const Route = createFileRoute("/testa")({
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/testa")({
   component: TestaPage,
 });
 
-type Answer = "ja" | "nej" | "osaker";
+type Answer = "ja" | "nej";
 type Verdict = "kravs" | "osakert" | "behovs-inte" | "privat-undantag";
 type Industry = "bygg" | "restaurang" | "frisor" | "fordonsservice" | "livsmedelsgrossist" | "tvatteri" | "annan";
 
@@ -65,13 +66,12 @@ const YN = [
   { value: "ja" as Answer, label: "Ja" },
   { value: "nej" as Answer, label: "Nej" },
 ];
-const YNO = [...YN, { value: "osaker" as Answer, label: "Osäker" }];
 
 const BYGG_QUESTIONS: Question[] = [
-  { id: "privatbyggherre", text: "Är byggherren en privatperson som låter utföra arbetet för eget privat bruk, t.ex. renovering av den egna bostaden, och inte som en del av näringsverksamhet?", options: YNO },
+  { id: "privatbyggherre", text: "Är byggherren en privatperson som låter utföra arbetet för eget privat bruk, t.ex. renovering av den egna bostaden, och inte som en del av näringsverksamhet?", options: YN },
   { id: "typ", text: "Är arbetet bygg-, renoverings-, installations- eller markarbete?", options: YN },
   { id: "plats", text: "Utförs arbetet på en fysisk byggarbetsplats (t.ex. bostad, lokal eller tomt)?", options: YN },
-  { id: "kostnad", text: "Uppskattas totalkostnaden överstiga 4 prisbasbelopp (236 800 kr år 2026)?", options: YNO },
+  { id: "kostnad", text: "Uppskattas totalkostnaden överstiga 4 prisbasbelopp (236 800 kr år 2026)?", options: YN },
   { id: "aktorer", text: "Kommer fler än ett företag eller flera hantverkare arbeta på plats?", options: YN },
   { id: "tid", text: "Pågår arbetet över mer än en dag eller sker återkommande besök?", options: YN },
 ];
@@ -80,7 +80,7 @@ function otherQuestions(ind: Exclude<Industry, "bygg" | "annan">): Question[] {
   const p = PLACE[ind];
   return [
     { id: "lokal", text: `Bedriver du verksamheten i en egen lokal, t.ex. ${p.place}?`, options: YN },
-    { id: "personal", text: `Arbetar någon annan än du själv och eventuella delägare ${p.staff}?`, options: YNO },
+    { id: "personal", text: `Arbetar någon annan än du själv och eventuella delägare ${p.staff}?`, options: YN },
   ];
 }
 
@@ -94,9 +94,7 @@ function evaluateBygg(a: Answers): Verdict | null {
   if (!a.plats) return null;
   if (a.plats === "nej") return "behovs-inte";
   if (!a.kostnad || !a.aktorer || !a.tid) return null;
-  if (a.aktorer === "ja" && (a.kostnad === "ja" || a.kostnad === "osaker") && a.tid === "ja") {
-    return a.kostnad === "ja" && a.privatbyggherre === "nej" ? "kravs" : "osakert";
-  }
+  if (a.aktorer === "ja" && a.kostnad === "ja" && a.tid === "ja") return "kravs";
   if (a.kostnad === "nej" && a.aktorer === "nej" && a.tid === "nej") return "behovs-inte";
   return "osakert";
 }
@@ -106,7 +104,6 @@ function evaluateOther(a: Answers): Verdict | null {
   if (a.lokal === "nej") return "osakert";
   if (!a.personal) return null;
   if (a.personal === "ja") return "kravs";
-  if (a.personal === "osaker") return "osakert";
   return "behovs-inte";
 }
 
@@ -142,7 +139,7 @@ function TestaPage() {
       return answers.lokal === "ja" ? qs : [qs[0]];
     }
     const out: Question[] = [BYGG_QUESTIONS[0]];
-    if (answers.privatbyggherre === "nej" || answers.privatbyggherre === "osaker") out.push(BYGG_QUESTIONS[1]);
+    if (answers.privatbyggherre === "nej") out.push(BYGG_QUESTIONS[1]);
     if (answers.typ === "ja") out.push(BYGG_QUESTIONS[2]);
     if (answers.typ === "ja" && answers.plats === "ja") out.push(...BYGG_QUESTIONS.slice(3));
     return out;
@@ -247,7 +244,7 @@ function TestaPage() {
 
         {verdict && (
           <section className="mt-8" aria-live="polite">
-            <ResultCard verdict={verdict} industry={industry!} />
+            <ResultCard verdict={verdict} industry={industry} />
 
             {(verdict === "kravs" || verdict === "osakert") && (
               <div className="mt-4 rounded-xl border border-brand-accent/40 bg-brand-accent/5 p-4">
@@ -263,7 +260,7 @@ function TestaPage() {
             )}
 
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <CtaPill to="/login" className="activate-pulse">Kom igång — 299 kr/mån</CtaPill>
+              <CtaPill to="/login" className="activate-pulse">{verdict === "kravs" ? "Kom igång med Byggliggaren" : "Kom igång — 299 kr/mån"}</CtaPill>
               <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5">
                 <RotateCcw className="h-4 w-4" /> Gör om testet
               </Button>
@@ -284,14 +281,14 @@ function TestaPage() {
   );
 }
 
-function ResultCard({ verdict, industry }: { verdict: Verdict; industry: Industry }) {
+function ResultCard({ verdict, industry }: { verdict: Verdict; industry: Industry | null }) {
   const where = industry === "bygg" ? "projektet" : "verksamheten";
   const content = {
     kravs: {
       icon: <ShieldCheck className="h-6 w-6" />,
       box: "bg-primary text-primary-foreground",
       title: "Du behöver en personalliggare",
-      text: `Dina svar innebär att ${where} omfattas av Skatteverkets krav. Saknas liggaren vid ett oanmält besök tas en kontrollavgift på 12 500 kr ut, plus 2 500 kr per person som inte är registrerad.`,
+      text: `Dina svar tyder på att ${where} omfattas av Skatteverkets krav. Med Byggliggaren kommer ni enkelt igång med en elektronisk personalliggare – direkt i mobilen eller på webben.`,
     },
     osakert: {
       icon: <AlertCircle className="h-6 w-6 text-brand-accent" />,
@@ -326,6 +323,13 @@ function ResultCard({ verdict, industry }: { verdict: Verdict; industry: Industr
           <p className="text-xs font-semibold uppercase text-brand-accent">Ditt resultat</p>
           <h2 className="mt-1 text-xl font-semibold text-foreground">{content.title}</h2>
           <p className="mt-2 text-base text-muted-foreground leading-relaxed">{content.text}</p>
+          {verdict === "kravs" && (
+            <ul className="mt-4 space-y-2 text-sm text-foreground">
+              {["Enkel in- och utcheckning med QR-kod", "Se vilka som är på plats i realtid", "Inga kort eller kortläsare behövs"].map((benefit) => (
+                <li key={benefit} className="flex items-start gap-2"><MarketingCheck /><span>{benefit}</span></li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </div>
