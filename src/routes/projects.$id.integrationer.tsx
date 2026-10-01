@@ -59,6 +59,25 @@ function IntegrationPartnersPage() {
             Öppna Bokio <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
           </span>
         </Link>
+
+        <Link
+          to="/projects/$id/spiris"
+          params={{ id }}
+          className="group border border-border rounded-md p-4 bg-surface hover:border-primary transition-colors flex flex-col gap-3"
+        >
+          <div className="h-8 flex items-center">
+            <span className="text-xl font-semibold tracking-tight">Spiris</span>
+          </div>
+          <div>
+            <div className="font-medium">Spiris (Visma eEkonomi)</div>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              Skapa fakturautkast i Spiris utifrån projektets arbetade timmar.
+            </p>
+          </div>
+          <span className="text-sm font-medium text-primary inline-flex items-center gap-1 mt-auto">
+            Öppna Spiris <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+          </span>
+        </Link>
       </div>
     </div>
   );

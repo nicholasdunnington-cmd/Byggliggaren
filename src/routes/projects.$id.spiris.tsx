@@ -8,7 +8,7 @@ import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Link2, FileText, BookText, Unlink } from "lucide-react";
+import { Link2, FileText, Unlink } from "lucide-react";
 import {
   getSpirisStatus,
   startSpirisConnect,
@@ -40,7 +40,7 @@ function SpirisPage() {
   const { id } = useParams({ from: "/projects/$id/spiris" });
   const [from, setFrom] = useState(monthStart());
   const [to, setTo] = useState(today());
-  const [mode, setMode] = useState<"invoice" | "journal">("invoice");
+  const [articleId, setArticleId] = useState("");
   const [custMap, setCustMap] = useState<Record<string, string>>({});
   const [hourlyRate, setHourlyRate] = useState("650");
 
@@ -50,6 +50,7 @@ function SpirisPage() {
   const hoursFn = useServerFn(getProjectHoursSpiris);
   const customersFn = useServerFn(listSpirisCustomers);
   const invoiceExport = useServerFn(exportInvoicesToSpiris);
+  const articlesFn = useServerFn(listSpirisArticles);
   const exportsFn = useServerFn(listSpirisExports);
 
   useEffect(() => {
@@ -70,6 +71,13 @@ function SpirisPage() {
   const customersQ = useQuery({
     queryKey: ["spiris-customers"],
     queryFn: () => customersFn({}),
+    enabled: connected,
+    retry: false,
+  });
+
+  const articlesQ = useQuery({
+    queryKey: ["spiris-articles"],
+    queryFn: () => articlesFn({}),
     enabled: connected,
     retry: false,
   });
@@ -119,17 +127,20 @@ function SpirisPage() {
 
   const sendMut = useMutation({
     mutationFn: async () => {
-      const mapping = custMap;
-      if (mode === "invoice") {
-        return invoiceExport({
-          data: { projectId: id, from, to, mapping, hourlyRate: Number(hourlyRate.replace(",", ".")) || 0 },
-        });
-      }
-      return journalExport({ data: { projectId: id, from, to, mapping } });
+      return invoiceExport({
+        data: {
+          projectId: id,
+          from,
+          to,
+          mapping: custMap,
+          hourlyRate: Number(hourlyRate.replace(",", ".")) || 0,
+          ...(articleId ? { articleId } : {}),
+        },
+      });
     },
     onSuccess: (res: any) => {
       const errs: string[] = res.errors ?? [];
-      toast.success(`${res.created?.length ?? 0} ${mode === "invoice" ? "fakturautkast" : "verifikat"} skapade i Spiris.`);
+      toast.success(`${res.created?.length ?? 0} fakturautkast skapade i Spiris.`);
       if (res.skipped?.length) toast.warning(`Hoppade över (saknar matchning): ${res.skipped.join(", ")}`);
       if (errs.length) toast.error(errs[0]);
       exportsQ.refetch();
@@ -144,7 +155,7 @@ function SpirisPage() {
       <div className="space-y-2">
         <h2 className="text-lg font-semibold">Integrationspartners</h2>
         <p className="text-sm text-muted-foreground">
-          Koppla Byggliggaren till Spiris och skicka arbetade timmar som fakturautkast eller journalverifikat –
+          Koppla Byggliggaren till Spiris och skicka arbetade timmar som fakturautkast –
           räknat automatiskt från in- och utcheckningar.
         </p>
       </div>
@@ -161,15 +172,15 @@ function SpirisPage() {
             <h3 className="text-sm font-semibold">Vad du kan göra</h3>
             <ul className="text-sm text-muted-foreground space-y-1">
               <li>• Skapa fakturautkast per företag med ditt eget timpris.</li>
-              <li>• Skicka arbetade timmar som journalverifikat (löne-/bokföringsunderlag).</li>
+              <li>• Välj en tjänsteartikel för att få timpris på raderna, annars skapas textrader.</li>
               <li>• Timmarna räknas automatiskt från in- och utcheckningar.</li>
             </ul>
           </div>
           <div className="space-y-1.5">
             <h3 className="text-sm font-semibold">Så gör du</h3>
             <ol className="text-sm text-muted-foreground space-y-1">
-              <li>1. Klicka på <strong>Koppla Spiris</strong> och logga in med ditt Spiris-konto.</li>
-              <li>2. Välj period och om du vill skicka fakturautkast eller journalunderlag.</li>
+              <li>1. Klicka på <strong>Koppla Spiris</strong> och logga in med ditt Spiris-konto (tidigare Visma eEkonomi).</li>
+              <li>2. Välj period, timpris och artikel.</li>
               <li>3. Kontrollera matchningen av kunder – den fylls i automatiskt via org.nr.</li>
               <li>4. Klicka på skicka-knappen längst ner. Klart.</li>
             </ol>
@@ -207,14 +218,8 @@ function SpirisPage() {
             <Input id="b-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="b-mode">Skicka som</Label>
-            <Select value={mode} onValueChange={(v) => setMode(v as "invoice" | "journal")}>
-              <SelectTrigger id="b-mode"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="invoice">Fakturautkast per företag</SelectItem>
-                <SelectItem value="journal">Journalverifikat (löneunderlag)</SelectItem>
-              </SelectContent>
-            </Select>
+            <Label htmlFor="b-rate">Timpris (kr, exkl. moms)</Label>
+            <Input id="b-rate" inputMode="decimal" value={hourlyRate} onChange={(e) => setHourlyRate(e.target.value)} />
           </div>
         </div>
 
@@ -222,14 +227,18 @@ function SpirisPage() {
           Totalt {totals.toFixed(2).replace(".", ",")} timmar i perioden. Endast avslutade pass (in + ut) räknas.
         </p>
 
-        {mode === "invoice" && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="b-rate">Timpris (kr, exkl. moms)</Label>
-              <Input id="b-rate" inputMode="decimal" value={hourlyRate} onChange={(e) => setHourlyRate(e.target.value)} />
-            </div>
-          </div>
-        )}
+        <div className="space-y-1.5 max-w-sm">
+          <Label htmlFor="b-art">Artikel i Spiris</Label>
+          <Select value={articleId || "none"} onValueChange={(v) => setArticleId(v === "none" ? "" : v)} disabled={!connected}>
+            <SelectTrigger id="b-art"><SelectValue placeholder="Välj artikel" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Ingen – endast textrader</SelectItem>
+              {(articlesQ.data ?? []).map((a) => (
+                <SelectItem key={a.id} value={a.id}>{a.number} {a.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {hoursQ.isLoading ? (
@@ -286,12 +295,8 @@ function SpirisPage() {
           onClick={() => sendMut.mutate()}
           disabled={!connected || sendMut.isPending || (hoursQ.data?.companies.length ?? 0) === 0}
         >
-          {mode === "invoice" ? <FileText className="h-4 w-4 mr-1.5" /> : <BookText className="h-4 w-4 mr-1.5" />}
-          {sendMut.isPending
-            ? "Skickar…"
-            : mode === "invoice"
-              ? "Skapa fakturautkast i Spiris"
-              : "Skicka journalunderlag till Spiris"}
+          <FileText className="h-4 w-4 mr-1.5" />
+          {sendMut.isPending ? "Skickar…" : "Skapa fakturautkast i Spiris"}
         </CtaPill>
       </div>
 
@@ -313,7 +318,7 @@ function SpirisPage() {
               {exportsQ.data.map((row) => (
                 <tr key={row.id}>
                   <td className="px-4 py-2.5">{new Date(row.created_at).toLocaleString("sv-SE")}</td>
-                  <td className="px-4 py-2.5 capitalize">{row.mode}</td>
+                  <td className="px-4 py-2.5">Fakturautkast</td>
                   <td className="px-4 py-2.5">{row.period_start}–{row.period_end}</td>
                   <td className="px-4 py-2.5">{row.rows_count}</td>
                 </tr>
