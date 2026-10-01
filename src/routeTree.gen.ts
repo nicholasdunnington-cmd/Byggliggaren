@@ -111,6 +111,7 @@ import { Route as ApiPublicHooksSendRevisitReminderRouteImport } from './routes/
 import { Route as ApiPublicHooksSpeedCheckRouteImport } from './routes/api/public/hooks/speed-check'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicRTokenRouteImport } from './routes/api/public/r/$token'
+import { Route as ApiPublicSpirisCallbackRouteImport } from './routes/api/public/spiris/callback'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -658,6 +659,11 @@ const ApiPublicRTokenRoute = ApiPublicRTokenRouteImport.update({
   path: '/api/public/r/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSpirisCallbackRoute = ApiPublicSpirisCallbackRouteImport.update({
+  id: '/api/public/spiris/callback',
+  path: '/api/public/spiris/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -802,6 +808,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/speed-check': typeof ApiPublicHooksSpeedCheckRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/r/$token': typeof ApiPublicRTokenRoute
+  '/api/public/spiris/callback': typeof ApiPublicSpirisCallbackRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -911,6 +918,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/speed-check': typeof ApiPublicHooksSpeedCheckRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/r/$token': typeof ApiPublicRTokenRoute
+  '/api/public/spiris/callback': typeof ApiPublicSpirisCallbackRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -1023,6 +1031,7 @@ export interface FileRoutesById {
   '/api/public/hooks/speed-check': typeof ApiPublicHooksSpeedCheckRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/r/$token': typeof ApiPublicRTokenRoute
+  '/api/public/spiris/callback': typeof ApiPublicSpirisCallbackRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -1136,6 +1145,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/speed-check'
     | '/api/public/payments/webhook'
     | '/api/public/r/$token'
+    | '/api/public/spiris/callback'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -1245,6 +1255,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/speed-check'
     | '/api/public/payments/webhook'
     | '/api/public/r/$token'
+    | '/api/public/spiris/callback'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -1356,6 +1367,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/speed-check'
     | '/api/public/payments/webhook'
     | '/api/public/r/$token'
+    | '/api/public/spiris/callback'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
     | '/lovable/email/queue/process'
@@ -1442,6 +1454,7 @@ export interface RootRouteChildren {
   ApiPublicHooksSpeedCheckRoute: typeof ApiPublicHooksSpeedCheckRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicRTokenRoute: typeof ApiPublicRTokenRoute
+  ApiPublicSpirisCallbackRoute: typeof ApiPublicSpirisCallbackRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -2167,6 +2180,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicRTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/spiris/callback': {
+      id: '/api/public/spiris/callback'
+      path: '/api/public/spiris/callback'
+      fullPath: '/api/public/spiris/callback'
+      preLoaderRoute: typeof ApiPublicSpirisCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -2378,6 +2398,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksSpeedCheckRoute: ApiPublicHooksSpeedCheckRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicRTokenRoute: ApiPublicRTokenRoute,
+  ApiPublicSpirisCallbackRoute: ApiPublicSpirisCallbackRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
