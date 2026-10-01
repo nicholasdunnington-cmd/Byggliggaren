@@ -256,12 +256,11 @@ function Landing() {
                 href={GOOGLE_REVIEWS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${AVERAGE_RATING.toString().replace(".", ",")} av 5 baserat på ${REVIEW_COUNT} Google-recensioner`}
+                aria-label={`Google Rating ${AVERAGE_RATING.toString().replace(".", ",")}`}
                 className="mt-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm hover:opacity-80 transition-opacity"
               >
                 <span className="text-brand-accent text-lg leading-none" aria-hidden="true">★★★★★</span>
-                <span className="font-semibold text-foreground">Femstjärnigt på Google</span>
-                <span className="text-muted-foreground">{REVIEW_COUNT} recensioner</span>
+                <span className="font-semibold text-foreground">Google Rating</span>
               </a>
 
               <div className="mt-3 md:mt-4 min-w-0 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
