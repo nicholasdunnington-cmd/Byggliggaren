@@ -1651,6 +1651,109 @@ export type Database = {
         }
         Relationships: []
       }
+      spiris_connections: {
+        Row: {
+          access_token: string
+          created_at: string
+          expires_at: string
+          refresh_token: string
+          scopes: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token: string
+          created_at?: string
+          expires_at: string
+          refresh_token: string
+          scopes?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          expires_at?: string
+          refresh_token?: string
+          scopes?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      spiris_exports: {
+        Row: {
+          created_at: string
+          id: string
+          mode: string
+          period_end: string
+          period_start: string
+          project_id: string
+          result: Json | null
+          rows_count: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          mode: string
+          period_end: string
+          period_start: string
+          project_id: string
+          result?: Json | null
+          rows_count?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mode?: string
+          period_end?: string
+          period_start?: string
+          project_id?: string
+          result?: Json | null
+          rows_count?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spiris_exports_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      spiris_oauth_states: {
+        Row: {
+          created_at: string
+          project_id: string | null
+          state: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          project_id?: string | null
+          state: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          project_id?: string | null
+          state?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "spiris_oauth_states_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       suppressed_emails: {
         Row: {
           created_at: string
