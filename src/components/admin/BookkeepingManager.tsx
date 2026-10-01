@@ -26,6 +26,7 @@ import {
 import { getStripeEnvironment } from "@/lib/stripe";
 import { RevenueJournals } from "@/components/admin/RevenueJournals";
 import { BokioBilling } from "@/components/admin/BokioBilling";
+import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis, ResponsiveContainer } from "recharts";
 
 
 
@@ -401,7 +402,7 @@ export function BookkeepingManager() {
         toast.error("Ange ett giltigt saldo");
         return;
       }
-      await persistReconciliation({ data: { lunar_balance: num, markReconciled } });
+      await persistReconciliation({ data: { lunar_balance: num, stripe_balance: stripeActual, markReconciled } });
       await reconQ.refetch();
       toast.success(markReconciled ? "Konto markerat som avstämt" : "Saldo sparat");
     } catch (e) {
@@ -1136,6 +1137,51 @@ export function BookkeepingManager() {
               </CardContent>
             </Card>
           </div>
+
+          <Card className="mt-4">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base">Totalt på Lunar + Stripe per månad</CardTitle>
+              <CardDescription>
+                Saldon sparas varje gång du trycker "Markera konto avstämt" (senaste avstämningen per månad gäller).
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {(reconQ.data?.history ?? []).length === 0 ? (
+                <p className="text-sm text-muted-foreground">Ingen historik ännu – markera kontot som avstämt för att spara månadens saldo.</p>
+              ) : (
+                <>
+                  <div className="h-72">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={(reconQ.data?.history ?? []).map((h) => ({ month: h.month, Lunar: h.lunar, Stripe: h.stripe ?? 0 }))}>
+                        <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                        <XAxis dataKey="month" fontSize={12} />
+                        <YAxis fontSize={12} tickFormatter={(v) => `${Math.round(Number(v) / 1000)}k`} />
+                        <Tooltip formatter={(v) => `${money(Number(v))} kr`} />
+                        <Legend />
+                        <Bar dataKey="Lunar" stackId="a" fill="var(--primary)" />
+                        <Bar dataKey="Stripe" stackId="a" fill="var(--brand-accent)" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                  <table className="w-full text-sm mt-3">
+                    <thead className="text-muted-foreground">
+                      <tr><th className="text-left font-medium py-1">Månad</th><th className="text-right font-medium">Lunar</th><th className="text-right font-medium">Stripe</th><th className="text-right font-medium">Totalt</th></tr>
+                    </thead>
+                    <tbody>
+                      {[...(reconQ.data?.history ?? [])].reverse().map((h) => (
+                        <tr key={h.month} className="border-t border-border/60">
+                          <td className="py-1">{h.month}</td>
+                          <td className="text-right">{money(h.lunar)} kr</td>
+                          <td className="text-right">{h.stripe === null ? "–" : `${money(h.stripe)} kr`}</td>
+                          <td className="text-right font-medium">{money(h.lunar + (h.stripe ?? 0))} kr</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {/* Balanskontroll */}

@@ -84,8 +84,13 @@ export const getBankReconciliation = createServerFn({ method: "GET" })
       lunar_updated_at?: string;
       reconciled_at?: string;
       reconciled_note?: string;
+      history?: Record<string, { lunar: number; stripe: number | null; at: string }>;
     };
+    const history = Object.entries(v.history ?? {})
+      .map(([month, h]) => ({ month, lunar: h.lunar, stripe: h.stripe, at: h.at }))
+      .sort((a, b) => a.month.localeCompare(b.month));
     return {
+      history,
       lunar_balance: typeof v.lunar_balance === "number" ? v.lunar_balance : null,
       lunar_updated_at: v.lunar_updated_at ?? null,
       reconciled_at: v.reconciled_at ?? null,
@@ -95,7 +100,11 @@ export const getBankReconciliation = createServerFn({ method: "GET" })
 
 export const saveBankReconciliation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { lunar_balance?: number | null; markReconciled?: boolean; note?: string }) => ({
+  .inputValidator((d: { lunar_balance?: number | null; stripe_balance?: number | null; markReconciled?: boolean; note?: string }) => ({
+    stripe_balance:
+      d.stripe_balance === null || d.stripe_balance === undefined || Number.isNaN(Number(d.stripe_balance))
+        ? null
+        : Number(d.stripe_balance),
     lunar_balance:
       d.lunar_balance === null || d.lunar_balance === undefined || Number.isNaN(Number(d.lunar_balance))
         ? null
@@ -121,6 +130,13 @@ export const saveBankReconciliation = createServerFn({ method: "POST" })
     if (data.markReconciled) {
       value["reconciled_at"] = now;
       value["reconciled_note"] = data.note;
+      const lunar = data.lunar_balance ?? (typeof prev["lunar_balance"] === "number" ? (prev["lunar_balance"] as number) : null);
+      if (lunar !== null) {
+        const month = new Date().toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" }).slice(0, 7);
+        const history = { ...((prev["history"] as Record<string, unknown>) ?? {}) };
+        history[month] = { lunar, stripe: data.stripe_balance, at: now };
+        value["history"] = history;
+      }
     }
     const { error } = await (supabaseAdmin as any)
       .from("admin_settings")
