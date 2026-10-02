@@ -120,26 +120,38 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         });
       }
 
-      // Optional coupon: gives a percentage off the first month only (duration: once),
-      // so month 2 and onwards are charged at the ordinary price. VAT follows the
-      // discounted amount automatically since the price is VAT-inclusive.
+      // Optional coupon: either a percentage off the first month only (duration: once),
+      // or a free trial period (e.g. GRATIS14 – 14 dagar gratis, kort krävs men inget
+      // dras förrän provperioden tar slut). VAT follows the discounted amount
+      // automatically since the price is VAT-inclusive.
       let discounts: { coupon: string }[] | undefined;
-      let appliedCoupon: { code: string; percent: number } | null = null;
+      let appliedCoupon: { code: string; percent: number; trialDays: number } | null = null;
       if (data.couponCode) {
-        const { resolveCouponPercent, ensureStripeOnceCoupon, normalizeCode } = await import(
-          "@/lib/coupons.server"
-        );
-        const percent = await resolveCouponPercent(data.couponCode);
-        if (!percent) throw new Error("Ogiltig kupongkod");
-        const couponId = await ensureStripeOnceCoupon(stripe, percent);
-        discounts = [{ coupon: couponId }];
-        appliedCoupon = { code: normalizeCode(data.couponCode), percent };
+        const { resolveCoupon, ensureStripeOnceCoupon, normalizeCode, incrementCouponRedemption } =
+          await import("@/lib/coupons.server");
+        const coupon = await resolveCoupon(data.couponCode);
+        if (!coupon) throw new Error("Ogiltig kupongkod");
+        if (coupon.trialDays) {
+          // Gratis provperiod: prenumerationen startar som "trialing" och kortet
+          // debiteras först när perioden tar slut. Kunden kan avbryta innan dess
+          // utan att något dras. Gäller bara projekt utan framtida startdatum
+          // (de har redan en trial_end för aktiveringsperioden).
+          if (!hasFutureStart) {
+            subscriptionData.trial_end = now + coupon.trialDays * 24 * 60 * 60;
+          }
+        } else if (coupon.percent > 0) {
+          const couponId = await ensureStripeOnceCoupon(stripe, coupon.percent);
+          discounts = [{ coupon: couponId }];
+        }
+        appliedCoupon = { code: normalizeCode(data.couponCode), percent: coupon.percent, trialDays: coupon.trialDays ?? 0 };
+        await incrementCouponRedemption(data.couponCode);
       }
       if (appliedCoupon) {
         subscriptionData.metadata = {
           ...subscriptionData.metadata,
           couponCode: appliedCoupon.code,
           couponPercent: String(appliedCoupon.percent),
+          ...(appliedCoupon.trialDays ? { couponTrialDays: String(appliedCoupon.trialDays) } : {}),
         };
       }
 
