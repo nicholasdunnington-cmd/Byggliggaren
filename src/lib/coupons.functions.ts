@@ -5,11 +5,34 @@ export const checkCouponCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { code: string }) => ({ code: String(d?.code ?? "").slice(0, 64) }))
   .handler(async ({ data }) => {
-    const { resolveCouponPercent, normalizeCode } = await import("@/lib/coupons.server");
-    const percent = await resolveCouponPercent(data.code);
-    if (!percent) return { valid: false as const };
-    return { valid: true as const, code: normalizeCode(data.code), percent };
+    const { resolveCoupon, normalizeCode } = await import("@/lib/coupons.server");
+    const coupon = await resolveCoupon(data.code);
+    if (!coupon) return { valid: false as const };
+    return {
+      valid: true as const,
+      code: normalizeCode(data.code),
+      percent: coupon.percent,
+      trialDays: coupon.trialDays ?? 0,
+    };
   });
+
+/** Öppen (utan inloggning): aktuellt kampanjerbjudande för besökar-popupen. */
+export const getPublicCouponOffer = createServerFn({ method: "GET" }).handler(async () => {
+  const { listCoupons } = await import("@/lib/coupons.server");
+  const list = await listCoupons();
+  const offer = list.find((c) => c.enabled && (c.trialDays || c.percent > 0));
+  if (!offer) return null;
+  const remaining = offer.maxRedemptions
+    ? Math.max(0, offer.maxRedemptions - (offer.redeemed ?? 0))
+    : null;
+  if (remaining === 0) return null;
+  return {
+    code: offer.code,
+    percent: offer.percent,
+    trialDays: offer.trialDays ?? 0,
+    remaining,
+  };
+});
 
 export const adminListCoupons = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -20,9 +43,32 @@ export const adminListCoupons = createServerFn({ method: "GET" })
     return listCoupons();
   });
 
+/** Statistik per kupong: visningar och klick på popupen (page_events). */
+export const adminCouponStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { assertAdminUser } = await import("@/lib/coupons-admin.server");
+    await assertAdminUser(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await (supabaseAdmin as any)
+      .from("page_events")
+      .select("event_name, target")
+      .in("event_name", ["coupon_notice_shown", "coupon_notice_cta"]);
+    const map = new Map<string, { code: string; shown: number; cta: number }>();
+    for (const row of data ?? []) {
+      const code = String(row.target ?? "").toUpperCase();
+      if (!code) continue;
+      const entry = map.get(code) ?? { code, shown: 0, cta: 0 };
+      if (row.event_name === "coupon_notice_shown") entry.shown += 1;
+      if (row.event_name === "coupon_notice_cta") entry.cta += 1;
+      map.set(code, entry);
+    }
+    return [...map.values()];
+  });
+
 export const adminSaveCoupons = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { list: { code: string; percent: number; enabled: boolean }[] }) => ({
+  .inputValidator((d: { list: { code: string; percent: number; enabled: boolean; trialDays?: number; maxRedemptions?: number; redeemed?: number }[] }) => ({
     list: Array.isArray(d?.list) ? d.list.slice(0, 50) : [],
   }))
   .handler(async ({ data, context }) => {

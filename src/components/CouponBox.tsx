@@ -4,8 +4,8 @@ import { checkCouponCode } from "@/lib/coupons.functions";
 import { Loader2, TicketPercent, Check, X } from "lucide-react";
 
 interface Props {
-  applied: { code: string; percent: number } | null;
-  onApply: (coupon: { code: string; percent: number } | null) => void;
+  applied: { code: string; percent: number; trialDays?: number } | null;
+  onApply: (coupon: { code: string; percent: number; trialDays?: number } | null) => void;
 }
 
 export function CouponBox({ applied, onApply }: Props) {
@@ -22,7 +22,7 @@ export function CouponBox({ applied, onApply }: Props) {
     try {
       const res = await check({ data: { code } });
       if (res.valid) {
-        onApply({ code: res.code, percent: res.percent });
+        onApply({ code: res.code, percent: res.percent, trialDays: res.trialDays });
         setOpen(false);
       } else {
         setError("Koden är inte giltig.");
@@ -39,7 +39,10 @@ export function CouponBox({ applied, onApply }: Props) {
       <div className="flex items-center justify-between gap-2 rounded-md border border-border bg-surface px-3 py-2 text-sm">
         <span className="flex items-center gap-2 text-foreground">
           <Check className="h-4 w-4 text-success" />
-          Kupong <span className="font-mono">{applied.code}</span> · −{applied.percent}% första månaden
+          Kupong <span className="font-mono">{applied.code}</span>
+          {applied.trialDays
+            ? ` · ${applied.trialDays} dagar gratis – inget dras förrän perioden tar slut`
+            : ` · −${applied.percent}% första månaden`}
         </span>
         <button
           type="button"
@@ -92,7 +95,7 @@ export function CouponBox({ applied, onApply }: Props) {
       </div>
       {error && <p className="mt-1.5 text-xs text-destructive">{error}</p>}
       <p className="mt-1.5 text-xs text-muted-foreground">
-        Rabatten gäller första månaden. Därefter ordinarie pris.
+        Rabattkoder gäller första månaden. Provkoder ger gratis dagar – därefter ordinarie pris.
       </p>
     </div>
   );
