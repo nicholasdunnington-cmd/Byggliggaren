@@ -1,15 +1,37 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-export type CouponDef = { code: string; percent: number; enabled: boolean };
+export type CouponDef = {
+  code: string;
+  percent: number;
+  enabled: boolean;
+  /** Gratis provperiod i dagar (kort krävs, inget dras förrän perioden tar slut). */
+  trialDays?: number;
+  /** Max antal inlösen totalt. Saknas = obegränsat. */
+  maxRedemptions?: number;
+  /** Antal hittills inlösta (räknas upp vid checkout). */
+  redeemed?: number;
+};
 
 export const DEFAULT_COUPONS: CouponDef[] = [
-  { code: "TESTA20", percent: 20, enabled: true },
+  { code: "TESTA20", percent: 20, enabled: false },
+  { code: "GRATIS14", percent: 0, enabled: true, trialDays: 14, maxRedemptions: 100, redeemed: 0 },
 ];
 
 const SETTINGS_KEY = "coupons";
 
 export function normalizeCode(code: string) {
   return (code ?? "").trim().toUpperCase();
+}
+
+function cleanCoupon(c: CouponDef): CouponDef {
+  return {
+    code: normalizeCode(c.code),
+    percent: Math.max(0, Math.min(100, Math.round(Number(c.percent) || 0))),
+    enabled: c.enabled !== false,
+    ...(c.trialDays ? { trialDays: Math.max(1, Math.round(Number(c.trialDays))) } : {}),
+    ...(c.maxRedemptions ? { maxRedemptions: Math.max(1, Math.round(Number(c.maxRedemptions))) } : {}),
+    redeemed: Math.max(0, Math.round(Number(c.redeemed) || 0)),
+  };
 }
 
 export async function listCoupons(): Promise<CouponDef[]> {
@@ -20,23 +42,11 @@ export async function listCoupons(): Promise<CouponDef[]> {
     .maybeSingle();
   const list = (data?.value as { list?: CouponDef[] } | null)?.list;
   if (!Array.isArray(list) || list.length === 0) return DEFAULT_COUPONS;
-  return list
-    .filter((c) => c && typeof c.code === "string")
-    .map((c) => ({
-      code: normalizeCode(c.code),
-      percent: Math.max(0, Math.min(100, Number(c.percent) || 0)),
-      enabled: c.enabled !== false,
-    }));
+  return list.filter((c) => c && typeof c.code === "string").map(cleanCoupon);
 }
 
 export async function saveCoupons(list: CouponDef[], userId: string) {
-  const clean = list
-    .filter((c) => normalizeCode(c.code).length > 0)
-    .map((c) => ({
-      code: normalizeCode(c.code),
-      percent: Math.max(0, Math.min(100, Math.round(Number(c.percent) || 0))),
-      enabled: c.enabled !== false,
-    }));
+  const clean = list.filter((c) => normalizeCode(c.code).length > 0).map(cleanCoupon);
   const { error } = await (supabaseAdmin as any).from("admin_settings").upsert({
     key: SETTINGS_KEY,
     value: { list: clean },
@@ -47,13 +57,40 @@ export async function saveCoupons(list: CouponDef[], userId: string) {
   return clean;
 }
 
-/** Returns the discount percent for a code, or null if unknown/disabled. */
-export async function resolveCouponPercent(code: string): Promise<number | null> {
+/** Returns the coupon definition for a code, or null if unknown/disabled/exhausted. */
+export async function resolveCoupon(code: string): Promise<CouponDef | null> {
   const wanted = normalizeCode(code);
   if (!wanted) return null;
   const list = await listCoupons();
-  const found = list.find((c) => c.code === wanted && c.enabled && c.percent > 0);
-  return found ? found.percent : null;
+  const found = list.find((c) => c.code === wanted && c.enabled);
+  if (!found) return null;
+  if (!found.trialDays && found.percent <= 0) return null;
+  if (found.maxRedemptions && (found.redeemed ?? 0) >= found.maxRedemptions) return null;
+  return found;
+}
+
+/** Returns the discount percent for a code, or null if unknown/disabled. */
+export async function resolveCouponPercent(code: string): Promise<number | null> {
+  const found = await resolveCoupon(code);
+  return found && found.percent > 0 ? found.percent : null;
+}
+
+/**
+ * Räknar upp inlösen-räknaren för en kupong. Anropas när en checkout-session
+ * skapats med kupongen, så maxRedemptions-taket faktiskt gäller.
+ */
+export async function incrementCouponRedemption(code: string): Promise<void> {
+  const wanted = normalizeCode(code);
+  if (!wanted) return;
+  const list = await listCoupons();
+  const idx = list.findIndex((c) => c.code === wanted);
+  if (idx < 0) return;
+  list[idx] = { ...list[idx], redeemed: (list[idx].redeemed ?? 0) + 1 };
+  await (supabaseAdmin as any).from("admin_settings").upsert({
+    key: SETTINGS_KEY,
+    value: { list },
+    updated_at: new Date().toISOString(),
+  });
 }
 
 /**
