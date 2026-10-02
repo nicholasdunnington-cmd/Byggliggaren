@@ -1,16 +1,25 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListCoupons, adminSaveCoupons } from "@/lib/coupons.functions";
+import { adminListCoupons, adminSaveCoupons, adminCouponStats } from "@/lib/coupons.functions";
 import { toast } from "sonner";
 import { Loader2, Plus, Trash2 } from "lucide-react";
 
-type Row = { code: string; percent: number; enabled: boolean };
+type Row = {
+  code: string;
+  percent: number;
+  enabled: boolean;
+  trialDays?: number;
+  maxRedemptions?: number;
+  redeemed?: number;
+};
 
 export function CouponSettings() {
   const list = useServerFn(adminListCoupons);
   const save = useServerFn(adminSaveCoupons);
+  const statsFn = useServerFn(adminCouponStats);
   const { data, isLoading } = useQuery({ queryKey: ["admin", "coupons"], queryFn: () => list({}) });
+  const { data: stats } = useQuery({ queryKey: ["admin", "coupon-stats"], queryFn: () => statsFn({}) });
   const [rows, setRows] = useState<Row[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -35,56 +44,89 @@ export function CouponSettings() {
     }
   }
 
+  const statMap = new Map((stats ?? []).map((s: any) => [s.code, s]));
+
   return (
     <div className="border border-border rounded-md bg-card p-4 space-y-3">
       <div>
         <h2 className="text-sm font-semibold">Kuponger</h2>
         <p className="text-xs text-muted-foreground mt-0.5">
-          Rabatt i procent på bruttopriset (moms justeras automatiskt). Gäller endast första månaden – därefter ordinarie pris.
+          Rabatt i procent gäller första månaden. Provdagar ger gratis period – kort krävs men inget
+          dras förrän perioden tar slut. Max inlösen stoppar koden automatiskt.
         </p>
       </div>
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Hämtar…</p>
       ) : (
-        <div className="space-y-2">
-          {rows.map((row, i) => (
-            <div key={i} className="flex flex-wrap items-center gap-2">
-              <input
-                value={row.code}
-                onChange={(e) => update(i, { code: e.target.value.toUpperCase() })}
-                placeholder="KOD"
-                className="h-9 w-32 rounded-sm border border-border bg-background px-2 text-base sm:text-sm font-mono"
-              />
-              <div className="flex items-center gap-1">
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={row.percent}
-                  onChange={(e) => update(i, { percent: Number(e.target.value) })}
-                  className="h-9 w-20 rounded-sm border border-border bg-background px-2 text-base sm:text-sm"
-                />
-                <span className="text-sm text-muted-foreground">%</span>
+        <div className="space-y-3">
+          {rows.map((row, i) => {
+            const s = statMap.get(row.code) as any;
+            return (
+              <div key={i} className="rounded-sm border border-border p-2.5 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    value={row.code}
+                    onChange={(e) => update(i, { code: e.target.value.toUpperCase() })}
+                    placeholder="KOD"
+                    className="h-9 w-32 rounded-sm border border-border bg-background px-2 text-base sm:text-sm font-mono"
+                  />
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={row.percent}
+                      onChange={(e) => update(i, { percent: Number(e.target.value) })}
+                      className="h-9 w-20 rounded-sm border border-border bg-background px-2 text-base sm:text-sm"
+                    />
+                    <span className="text-sm text-muted-foreground">%</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="number"
+                      min={0}
+                      value={row.trialDays ?? 0}
+                      onChange={(e) => update(i, { trialDays: Number(e.target.value) || undefined })}
+                      className="h-9 w-20 rounded-sm border border-border bg-background px-2 text-base sm:text-sm"
+                    />
+                    <span className="text-sm text-muted-foreground">provdagar</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="number"
+                      min={0}
+                      value={row.maxRedemptions ?? 0}
+                      onChange={(e) => update(i, { maxRedemptions: Number(e.target.value) || undefined })}
+                      className="h-9 w-20 rounded-sm border border-border bg-background px-2 text-base sm:text-sm"
+                    />
+                    <span className="text-sm text-muted-foreground">max inlösen</span>
+                  </div>
+                  <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      checked={row.enabled}
+                      onChange={(e) => update(i, { enabled: e.target.checked })}
+                    />
+                    Aktiv
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setRows((r) => r.filter((_, idx) => idx !== i))}
+                    className="text-muted-foreground hover:text-destructive"
+                    aria-label="Ta bort kupong"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Inlösta: {row.redeemed ?? 0}
+                  {row.maxRedemptions ? ` av ${row.maxRedemptions}` : ""}
+                  {s ? ` · Visad ${s.shown} ggr · Klick ${s.cta} ggr` : ""}
+                </p>
               </div>
-              <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <input
-                  type="checkbox"
-                  checked={row.enabled}
-                  onChange={(e) => update(i, { enabled: e.target.checked })}
-                />
-                Aktiv
-              </label>
-              <button
-                type="button"
-                onClick={() => setRows((r) => r.filter((_, idx) => idx !== i))}
-                className="text-muted-foreground hover:text-destructive"
-                aria-label="Ta bort kupong"
-              >
-                <Trash2 className="h-4 w-4" />
-              </button>
-            </div>
-          ))}
+            );
+          })}
 
           <div className="flex flex-wrap gap-2 pt-1">
             <button

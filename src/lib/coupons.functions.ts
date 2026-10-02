@@ -43,6 +43,29 @@ export const adminListCoupons = createServerFn({ method: "GET" })
     return listCoupons();
   });
 
+/** Statistik per kupong: visningar och klick på popupen (page_events). */
+export const adminCouponStats = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { assertAdminUser } = await import("@/lib/coupons-admin.server");
+    await assertAdminUser(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data } = await (supabaseAdmin as any)
+      .from("page_events")
+      .select("event_name, target")
+      .in("event_name", ["coupon_notice_shown", "coupon_notice_cta"]);
+    const map = new Map<string, { code: string; shown: number; cta: number }>();
+    for (const row of data ?? []) {
+      const code = String(row.target ?? "").toUpperCase();
+      if (!code) continue;
+      const entry = map.get(code) ?? { code, shown: 0, cta: 0 };
+      if (row.event_name === "coupon_notice_shown") entry.shown += 1;
+      if (row.event_name === "coupon_notice_cta") entry.cta += 1;
+      map.set(code, entry);
+    }
+    return [...map.values()];
+  });
+
 export const adminSaveCoupons = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { list: { code: string; percent: number; enabled: boolean; trialDays?: number; maxRedemptions?: number; redeemed?: number }[] }) => ({
