@@ -45,20 +45,22 @@ function getVisitorId(): string {
   }
 }
 
+// Sessionen delas mellan flikar (localStorage) så att en länk som öppnas
+// i flera flikar/förhandsvisningar inte räknas som flera sessioner.
 function getSessionId(): string {
   try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
+    const raw = localStorage.getItem(SESSION_KEY) ?? sessionStorage.getItem(SESSION_KEY);
     const now = Date.now();
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed.ts && now - parsed.ts < SESSION_TTL_MS) {
         parsed.ts = now;
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(parsed));
+        localStorage.setItem(SESSION_KEY, JSON.stringify(parsed));
         return parsed.id;
       }
     }
     const id = uuid();
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ id, ts: now }));
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ id, ts: now }));
     return id;
   } catch {
     return "anon";

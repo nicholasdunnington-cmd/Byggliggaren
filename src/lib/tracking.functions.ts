@@ -118,6 +118,18 @@ export const trackPageViewServer = createServerFn({ method: "POST" })
       const asn = typeof asnRaw === "number" ? asnRaw : Number.isFinite(Number(asnRaw)) ? Number(asnRaw) : null;
       const asOrg = typeof cf?.asOrganization === "string" ? cf.asOrganization.trim() || null : null;
 
+      // Dubblettskydd: samma besökare + sida inom 60 s räknas en gång
+      // (dubbla laddningar, länkskannrar, flera flikar).
+      const since = new Date(Date.now() - 60_000).toISOString();
+      const { data: dup } = await supabaseAdmin
+        .from("page_views")
+        .select("id")
+        .eq("visitor_id", data.visitor_id)
+        .eq("path", data.path)
+        .gte("ts", since)
+        .limit(1);
+      if (dup && dup.length > 0) return { ok: true, deduped: true };
+
       const { error } = await supabaseAdmin.from("page_views").insert({
         path: data.path,
         session_id: data.session_id,
