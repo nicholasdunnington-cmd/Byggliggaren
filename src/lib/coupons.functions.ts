@@ -16,6 +16,24 @@ export const checkCouponCode = createServerFn({ method: "POST" })
     };
   });
 
+/** Öppen (utan inloggning): aktuellt kampanjerbjudande för besökar-popupen. */
+export const getPublicCouponOffer = createServerFn({ method: "GET" }).handler(async () => {
+  const { listCoupons } = await import("@/lib/coupons.server");
+  const list = await listCoupons();
+  const offer = list.find((c) => c.enabled && (c.trialDays || c.percent > 0));
+  if (!offer) return null;
+  const remaining = offer.maxRedemptions
+    ? Math.max(0, offer.maxRedemptions - (offer.redeemed ?? 0))
+    : null;
+  if (remaining === 0) return null;
+  return {
+    code: offer.code,
+    percent: offer.percent,
+    trialDays: offer.trialDays ?? 0,
+    remaining,
+  };
+});
+
 export const adminListCoupons = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
