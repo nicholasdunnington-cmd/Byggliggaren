@@ -21,7 +21,7 @@ export const NOTICE_LABELS: Record<string, string> = {
   compliance: "Uppgifter saknas (org.nr, personnummer m.m.)",
   stale_checkin: "Personer kvar incheckade",
   price_hike: "Uppdaterat pris",
-  coupon: "Kupong TESTA20 (besökare)",
+  coupon: "Kupongerbjudande till besökare (popup)",
 };
 
 export const EVENT_LABELS: Record<string, string> = {
