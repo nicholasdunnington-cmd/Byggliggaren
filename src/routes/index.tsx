@@ -1,8 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ShieldCheck, Zap, Wallet, FileText, HelpCircle, BookOpen } from "lucide-react";
-import fortnoxLogo from "@/assets/fortnox-logo.jpg.asset.json";
-import bokioLogo from "@/assets/bokio-logo.png.asset.json";
 
 import { FAQ_ITEMS } from "@/data/landing-faq";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
