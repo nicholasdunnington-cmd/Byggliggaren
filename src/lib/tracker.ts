@@ -145,6 +145,17 @@ let lastTrackedPath = "";
 const LANDING_KEY = "bl_landing_logged";
 
 /** Loggar kampanj-/sökordsdata (UTM, gclid, referrer) en gång per session. */
+const FLYER_KEY = "bl_source_flyer";
+
+/** Besökare vars första sida är /testa kommer från flygbladsutskicket. */
+export function isFlyerVisitor(): boolean {
+  try {
+    return localStorage.getItem(FLYER_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 async function trackLanding(path: string) {
   try {
     if (sessionStorage.getItem(LANDING_KEY)) return;
@@ -157,6 +168,14 @@ async function trackLanding(path: string) {
     landing_path: path,
     referrer: document.referrer || null,
   };
+  if (path === "/testa" || path.startsWith("/testa/")) {
+    meta.source = "flyer";
+    try {
+      localStorage.setItem(FLYER_KEY, "1");
+    } catch {
+      // ignorera
+    }
+  }
   for (const k of ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "gbraid", "wbraid", "fbclid", "msclkid"]) {
     const v = params.get(k);
     if (v) meta[k] = v;

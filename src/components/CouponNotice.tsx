@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { X, Tag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { trackEvent } from "@/lib/tracker";
+import { trackEvent, isFlyerVisitor } from "@/lib/tracker";
 import { getPublicNoticeSettings } from "@/lib/notices.functions";
 import { getPublicCouponOffer } from "@/lib/coupons.functions";
 
@@ -54,6 +54,11 @@ export function CouponNotice() {
 
   useEffect(() => {
     if (!routeAllowed) {
+      setOffer(null);
+      return;
+    }
+    // Flygbladsbesökare (landade på /testa) erbjuds aldrig kupongen.
+    if (isFlyerVisitor()) {
       setOffer(null);
       return;
     }
