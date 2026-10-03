@@ -18,8 +18,10 @@ import { AppLoadingMark } from "@/components/AppLoadingMark";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json";
 import heroPersonalliggareUtanKrangelAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
-import heroAppWebblasareOptimized from "@/assets/hero-app-webblasare.webp";
-import heroUtanKrangelOptimized from "@/assets/personalliggare-utan-krangel-hero.webp";
+import heroAppWebblasareOptimized from "@/assets/hero-app-webblasare-662.webp";
+import heroUtanKrangelOptimized from "@/assets/personalliggare-utan-krangel-hero-662.webp";
+import fortnoxLogoSmall from "@/assets/fortnox-logo-small.webp";
+import bokioLogoSmall from "@/assets/bokio-logo-small.webp";
 import {
   AVERAGE_RATING,
   GOOGLE_REVIEWS_URL,
