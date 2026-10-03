@@ -296,7 +296,7 @@ function Landing() {
                       aria-label="Integration mot Fortnox – bokföring & fakturering"
                     >
                       <img
-                        src={fortnoxLogo.url}
+                        src={fortnoxLogoSmall}
                         alt="Fortnox"
                         className="max-h-5 md:max-h-6 max-w-full w-auto"
                         width={110}
@@ -309,7 +309,7 @@ function Landing() {
                       title="Integration mot Bokio – bokföring & fakturering"
                     >
                       <img
-                        src={bokioLogo.url}
+                        src={bokioLogoSmall}
                         alt="Bokio"
                         className="max-h-5 md:max-h-6 max-w-full w-auto"
                         width={110}
