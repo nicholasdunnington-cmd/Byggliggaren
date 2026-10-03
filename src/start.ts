@@ -55,7 +55,28 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   }
 });
 
+// Publika marknadssidor ser likadana ut för alla besökare (inloggning sker i
+// webbläsaren), så de får cachas vid kanten i 5 min och serveras direkt
+// medan en ny version hämtas i bakgrunden. Privata delar cachas aldrig.
+const PRIVATE_PREFIXES = ["/api", "/admin", "/projekt", "/projects", "/checkin", "/dokument", "/login", "/kontroll", "/skv", "/kvitton", "/telefonbok", "/email", "/unsubscribe", "/lovable", "/_serverFn"];
+const edgeCacheMiddleware = createMiddleware().server(async ({ next, request }) => {
+  const result = await next();
+  try {
+    if (request.method !== "GET") return result;
+    const url = new URL(request.url);
+    if (url.search) return result;
+    if (PRIVATE_PREFIXES.some((p) => url.pathname === p || url.pathname.startsWith(p + "/"))) return result;
+    const res = ((result as { response?: Response }).response ?? result) as Response;
+    if (res.status !== 200 || !(res.headers.get("content-type") ?? "").includes("text/html")) return result;
+    res.headers.set("cache-control", "public, max-age=0, s-maxage=300, stale-while-revalidate=86400");
+    res.headers.set("cdn-cache-control", "public, max-age=300, stale-while-revalidate=86400");
+  } catch {
+    // headers kan vara låsta – då lämnas svaret orört
+  }
+  return result;
+});
+
 export const startInstance = createStart(() => ({
-  requestMiddleware: [canonicalHostMiddleware, errorMiddleware],
+  requestMiddleware: [canonicalHostMiddleware, edgeCacheMiddleware, errorMiddleware],
   functionMiddleware: [attachSupabaseAuth],
 }));
