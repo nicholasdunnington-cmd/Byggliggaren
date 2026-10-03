@@ -1,8 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ShieldCheck, Zap, Wallet, FileText, HelpCircle, BookOpen } from "lucide-react";
-import fortnoxLogo from "@/assets/fortnox-logo.jpg.asset.json";
-import bokioLogo from "@/assets/bokio-logo.png.asset.json";
 
 import { FAQ_ITEMS } from "@/data/landing-faq";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -18,8 +16,10 @@ import { AppLoadingMark } from "@/components/AppLoadingMark";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json";
 import heroPersonalliggareUtanKrangelAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
-import heroAppWebblasareOptimized from "@/assets/hero-app-webblasare.webp";
-import heroUtanKrangelOptimized from "@/assets/personalliggare-utan-krangel-hero.webp";
+import heroAppWebblasareOptimized from "@/assets/hero-app-webblasare-662.webp";
+import heroUtanKrangelOptimized from "@/assets/personalliggare-utan-krangel-hero-662.webp";
+import fortnoxLogoSmall from "@/assets/fortnox-logo-small.webp";
+import bokioLogoSmall from "@/assets/bokio-logo-small.webp";
 import {
   AVERAGE_RATING,
   GOOGLE_REVIEWS_URL,
@@ -294,7 +294,7 @@ function Landing() {
                       aria-label="Integration mot Fortnox – bokföring & fakturering"
                     >
                       <img
-                        src={fortnoxLogo.url}
+                        src={fortnoxLogoSmall}
                         alt="Fortnox"
                         className="max-h-5 md:max-h-6 max-w-full w-auto"
                         width={110}
@@ -307,7 +307,7 @@ function Landing() {
                       title="Integration mot Bokio – bokföring & fakturering"
                     >
                       <img
-                        src={bokioLogo.url}
+                        src={bokioLogoSmall}
                         alt="Bokio"
                         className="max-h-5 md:max-h-6 max-w-full w-auto"
                         width={110}
