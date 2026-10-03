@@ -57,6 +57,11 @@ export function CouponNotice() {
       setOffer(null);
       return;
     }
+    // Flygbladsbesökare (landade på /testa) erbjuds aldrig kupongen.
+    if (isFlyerVisitor()) {
+      setOffer(null);
+      return;
+    }
     // Visa först när besökaren klickat in på minst tre sidor.
     if (countPageview() < 3) {
       setOffer(null);
