@@ -367,7 +367,7 @@ function AdminAnalytics() {
         device: detectDevice(ua),
         browser: detectBrowser(ua),
         os: detectOS(ua),
-        source: refSource(ref),
+        source: ordered[0].path === "/testa" || ordered[0].path.startsWith("/testa/") ? "Flygblad" : refSource(ref),
         topPage,
         totalSeconds,
         pages: [...pageCount.keys()],
