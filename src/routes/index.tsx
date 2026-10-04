@@ -14,6 +14,11 @@ import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { AppLoadingMark } from "@/components/AppLoadingMark";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
+import heroQrCheckin720 from "@/assets/hero-qr-checkin-720.webp";
+
+// Webbläsaren väljer minsta bild som räcker för skärmen (skarp på alla enheter).
+const HERO_SRCSET = `${heroQrCheckin720} 720w, ${heroQrCheckin} 1179w`;
+const HERO_SIZES = "(min-width: 1152px) 552px, (min-width: 768px) 46vw, 100vw";
 import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json";
 import heroPersonalliggareUtanKrangelAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
 import heroAppWebblasareOptimized from "@/assets/hero-app-webblasare-662.webp";
@@ -81,7 +86,14 @@ export const Route = createFileRoute("/")({
     links: [
       { rel: "canonical", href: "https://byggliggaren.com/" },
       // Förhandsladda hjältebilden (LCP) så första intrycket kommer direkt.
-      { rel: "preload", as: "image", href: heroQrCheckin, fetchPriority: "high" },
+      {
+        rel: "preload",
+        as: "image",
+        href: heroQrCheckin720,
+        imageSrcSet: HERO_SRCSET,
+        imageSizes: HERO_SIZES,
+        fetchPriority: "high",
+      },
       { rel: "preconnect", href: "https://www.googletagmanager.com" },
     ],
 
@@ -441,7 +453,9 @@ function HeroRotator() {
         i > 0 && !mountRest ? null : (
           <img
             key={img.src}
-            src={img.src}
+            src={i === 0 ? heroQrCheckin720 : img.src}
+            srcSet={i === 0 ? HERO_SRCSET : undefined}
+            sizes={i === 0 ? HERO_SIZES : undefined}
             alt={img.alt}
             title={img.title}
             width={1280}
