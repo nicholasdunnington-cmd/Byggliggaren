@@ -155,6 +155,10 @@ export function initErrorReporter() {
   window.addEventListener("error", (e) => {
     const err = (e as ErrorEvent).error;
     const message = err?.message || (e as ErrorEvent).message || "Unknown error";
+    // "Script error." utan fel-objekt kommer från skript på andra domäner
+    // (t.ex. Google-taggen, webbläsartillägg, inbyggda appwebbläsare). Webbläsaren
+    // döljer all information om dem, så de går inte att åtgärda och loggas inte.
+    if (!err && /^script error\.?$/i.test(message.trim())) return;
     void reportError({
       message,
       stack: err?.stack ?? null,
