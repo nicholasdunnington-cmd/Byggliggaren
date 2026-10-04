@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck, Truck, Hammer, ArrowRight } from "lucide-react";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/personalliggare-mark-anlaggning")({
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-mark-anlaggning" },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/personalliggare-mark-anlaggning" }],
     scripts: [
@@ -110,6 +112,8 @@ function PersonalliggareMarkPage() {
             omfattas på samma sätt som traditionella byggprojekt så snart totalkostnaden
             passerar fyra prisbasbelopp.
           </p>
+
+          <SkatteverketSource topic="construction" />
 
           <h2 className="text-2xl font-semibold mt-10">Personalliggare för rivningsentreprenörer</h2>
           <p className="mt-3 text-muted-foreground">

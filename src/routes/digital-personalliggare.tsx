@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck, Zap, Wallet, ArrowRight } from "lucide-react";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/digital-personalliggare")({
       },
       { property: "og:url", content: "https://byggliggaren.com/digital-personalliggare" },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/digital-personalliggare" }],
     scripts: [
@@ -166,6 +168,8 @@ function DigitalPersonalliggarePage() {
             byggbranschen — pappersliggare är inte längre tillåten. Skatteverket använder begreppet
             <Link to="/elektronisk-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80"> elektronisk personalliggare</Link> i lagtexten.
           </p>
+
+          <SkatteverketSource topic="construction" />
 
           <h2 className="text-2xl font-semibold mt-10">Så fungerar en digital personalliggare med QR-kod</h2>
           <ol className="mt-3 space-y-3 list-decimal list-inside text-muted-foreground">

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck } from "lucide-react";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -163,6 +164,8 @@ function PersonalliggarePage() {
             (236 800 kr år 2026), om inget undantag gäller. Ansvaret är delat: byggherren ska tillhandahålla utrustning för
             liggaren, och varje företag på plats ska registrera sin personal.
           </p>
+
+          <SkatteverketSource topic="construction" />
 
           <h2 className="text-2xl font-semibold mt-10">Krav på elektronisk personalliggare</h2>
           <ul className="mt-3 space-y-2">
