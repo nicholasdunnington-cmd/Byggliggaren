@@ -26,7 +26,7 @@ export function MarketingHeader({
     <header className="border-b border-border bg-card">
       <div className={`mx-auto ${maxWidth} px-4 h-14 flex items-center justify-between gap-3`}>
         <Link to={logoTarget} className="flex items-center shrink-0">
-          <img src={logo} alt="Byggliggaren" className="h-7 sm:h-8 w-auto" />
+          <img src={logo} alt="Byggliggaren" width={320} height={104} decoding="async" className="h-7 sm:h-8 w-auto" />
         </Link>
         <nav className="flex min-w-0 items-center gap-2 sm:gap-4 text-sm whitespace-nowrap">
           <Link to="/funktion" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
