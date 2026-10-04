@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, AlertTriangle, ShieldCheck, Clock, FileWarning, BookOpen, BadgePercent } from "lucide-react";
+import { SkatteverketSource, SkatteverketLink } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
@@ -91,12 +92,7 @@ function KravPage() {
         </p>
         <p className="mt-3 text-base text-muted-foreground">
           Faktagranskad 14 juni 2026. Källa: {" "}
-          <a
-            href="https://www.skatteverket.se/foretag/arbetsgivare/personalliggare/personalliggarebyggbranschen.4.3810a01c150939e893f19c.html"
-            className="text-primary underline underline-offset-2 hover:opacity-80"
-          >
-            Skatteverket – personalliggare i byggbranschen
-          </a>.
+          <SkatteverketLink />.
         </p>
 
 
@@ -148,6 +144,7 @@ function KravPage() {
               byggprojekt för att lagkravet ska gälla — och byggherren ska anmäla arbetsplatsen till
               Skatteverket innan arbetet börjar.
             </p>
+            <SkatteverketSource topic="developer" />
           </div>
 
           <div>
@@ -177,6 +174,7 @@ function KravPage() {
               reglerna och gör kontroller. Du väljer själv en leverantör av elektronisk
               personalliggare. Det enda du <em>anmäler</em> till Skatteverket är själva byggarbetsplatsen,
               vilket du gör innan arbetet startar via tjänsten "Anmäl byggarbetsplats" på skatteverket.se.
+              Se <SkatteverketLink topic="developer" />.
             </p>
           </div>
 

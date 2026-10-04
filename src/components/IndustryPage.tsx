@@ -6,6 +6,8 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { SkatteverketLink } from "@/components/SkatteverketSource";
+import { industrySkatteverketTopic } from "@/lib/skatteverket-links";
 
 
 export type Faq = { q: string; a: string };
@@ -112,14 +114,7 @@ export function IndustryPage(props: IndustryPageProps) {
           </ul>
           <p className="mt-3 text-sm text-muted-foreground">
             Källa:{" "}
-            <a
-              href="https://www.skatteverket.se/foretag/drivaforetag/personalliggare.4.html"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-primary underline underline-offset-2 hover:opacity-80"
-            >
-              Skatteverket om personalliggare
-            </a>
+            <SkatteverketLink topic={industrySkatteverketTopic(industry)} />
             . Byggliggaren är ett verktyg som hjälper dig uppfylla kraven – ingen myndighet godkänner enskilda system.
           </p>
 
@@ -202,6 +197,7 @@ export function industryHead(opts: {
       { property: "og:description", content: opts.description },
       { property: "og:url", content: url },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: url }],
     scripts: [

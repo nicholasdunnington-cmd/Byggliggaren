@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Smartphone, Zap, Globe, ArrowRight, QrCode, BadgePercent } from "lucide-react";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -149,6 +150,8 @@ function PersonalliggareAppPage() {
             Byggliggaren uppfyller båda begreppen. Det avgörande är att uppgifterna sparas
             digitalt och kan visas för Skatteverket direkt på plats.
           </p>
+
+          <SkatteverketSource topic="construction" />
 
           <h2 className="text-2xl font-semibold mt-10">För byggföretag, hantverkare och entreprenörer</h2>
           <p className="mt-3 text-muted-foreground">

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Building2, Users, LayoutGrid, ArrowRight, FileSpreadsheet } from "lucide-react";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/elektronisk-personalliggare-byggbranschen
       { property: "og:description", content: DESC },
       { property: "og:url", content: URL },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: URL }],
     scripts: [
@@ -150,6 +152,8 @@ function ElektroniskPersonalliggareByggbranschenPage() {
             kan inte ändra något. Det gör att ansvaret för liggaren kan delas utan att fler behöver
             egna abonnemang.
           </p>
+
+          <SkatteverketSource topic="construction" />
 
           <h2 className="text-2xl font-semibold mt-10">Rutiner som minskar handpåläggningen</h2>
           <ol className="mt-3 space-y-3 list-decimal list-inside text-muted-foreground">

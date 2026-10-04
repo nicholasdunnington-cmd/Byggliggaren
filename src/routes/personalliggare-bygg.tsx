@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ShieldCheck, BookOpen } from "lucide-react";
+import { SkatteverketSource, SkatteverketLink } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -99,12 +100,7 @@ function PersonalliggareByggPage() {
           </p>
           <p className="mt-3 text-base text-muted-foreground">
             Faktagranskad 14 juni 2026 mot {" "}
-            <a
-              href="https://www.skatteverket.se/foretag/arbetsgivare/personalliggare/personalliggarebyggbranschen.4.3810a01c150939e893f19c.html"
-              className="text-primary underline underline-offset-2 hover:opacity-80"
-            >
-              Skatteverkets regler för byggbranschen
-            </a>.
+            <SkatteverketLink />.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -133,6 +129,8 @@ function PersonalliggareByggPage() {
             <Row text="Liggaren ska kunna visas direkt vid Skatteverkets kontroll" />
             <Row text="Kontrollavgift på 12 500 kr per kontroll om liggaren saknas" />
           </ul>
+
+          <SkatteverketSource />
 
           <h2 className="text-2xl font-semibold mt-10">Personalliggare bygg-app eller webb?</h2>
           <p className="mt-3 text-muted-foreground">
@@ -252,6 +250,8 @@ function PersonalliggareByggPage() {
             </Link>{" "}
             för att kontrollera gränsfallen.
           </p>
+
+          <SkatteverketSource topic="developer" />
 
           <h2 className="text-2xl font-semibold mt-12">Personalliggare för din bransch</h2>
           <p className="mt-3 text-muted-foreground">

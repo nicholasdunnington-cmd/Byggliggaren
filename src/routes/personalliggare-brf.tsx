@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Building2, ShieldCheck } from "lucide-react";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -51,6 +52,7 @@ export const Route = createFileRoute("/personalliggare-brf")({
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-brf" },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/personalliggare-brf" }],
     scripts: [
@@ -146,6 +148,8 @@ function BrfPage() {
               testet på en minut
             </Link>.
           </p>
+
+          <SkatteverketSource topic="developer" />
 
           <h2 className="text-2xl font-semibold mt-10">Vanliga BRF-projekt som kräver personalliggare</h2>
           <ul className="mt-3 space-y-2">

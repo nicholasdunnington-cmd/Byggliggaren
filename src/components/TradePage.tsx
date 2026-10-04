@@ -6,6 +6,7 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { SkatteverketLink } from "@/components/SkatteverketSource";
 
 export type TradeFaq = { q: string; a: string };
 
@@ -139,9 +140,7 @@ export function TradePage({ d }: { d: TradePageData }) {
           </p>
           <p className="mt-3 text-sm text-muted-foreground">
             Källa:{" "}
-            <a href="https://www.skatteverket.se/foretag/drivaforetag/personalliggare.4.html" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 hover:opacity-80">
-              Skatteverket om personalliggare
-            </a>
+            <SkatteverketLink />
             . Byggliggaren hjälper dig uppfylla kraven – ingen myndighet godkänner enskilda system.
           </p>
 

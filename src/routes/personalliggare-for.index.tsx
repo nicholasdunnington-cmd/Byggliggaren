@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck, ArrowRight } from "lucide-react";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -51,6 +52,7 @@ export const Route = createFileRoute("/personalliggare-for/")({
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-for" },
       { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/personalliggare-for" }],
     scripts: [
@@ -154,6 +156,8 @@ function IndustryHubPage() {
             deras roll. Företaget behöver därför ha en tydlig rutin för både ordinarie personal,
             praktikanter, inhyrda och företagare som arbetar på plats.
           </p>
+
+          <SkatteverketSource topic="general" />
 
           <h2 className="text-2xl font-semibold mt-10">En enkel start för verksamheten</h2>
           <ol className="mt-3 space-y-3 list-decimal list-inside text-muted-foreground">

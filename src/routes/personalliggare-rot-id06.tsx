@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck, Users, ArrowRight } from "lucide-react";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -111,6 +112,8 @@ function PersonalliggareRotId06Page() {
             över den gränsen — badrumsrenoveringar, tillbyggnader, större köksrenoveringar. Då
             behöver ROT-företaget en digital personalliggare från dag ett.
           </p>
+
+          <SkatteverketSource topic="developer" />
 
           <h2 className="text-2xl font-semibold mt-10">ID06 och personalliggare – vad är skillnaden?</h2>
           <p className="mt-3 text-muted-foreground">

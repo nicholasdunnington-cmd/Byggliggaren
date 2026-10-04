@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ShieldCheck, Zap, Wallet, ArrowRight, QrCode } from "lucide-react";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -43,6 +44,7 @@ export const Route = createFileRoute("/elektronisk-personalliggare-bygg")({
       { property: "og:description", content: DESC },
       { property: "og:url", content: URL },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: URL }],
     scripts: [
@@ -172,6 +174,8 @@ function ElektroniskPersonalliggareByggPage() {
             </Link>
             .
           </p>
+
+          <SkatteverketSource topic="construction" />
 
           <h2 className="text-2xl font-semibold mt-10">Hur fungerar en elektronisk personalliggare i byggbranschen?</h2>
           <p className="mt-3 text-muted-foreground">

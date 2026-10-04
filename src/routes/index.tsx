@@ -5,6 +5,7 @@ import { ShieldCheck, Zap, Wallet, FileText, HelpCircle, BookOpen } from "lucide
 import { FAQ_ITEMS } from "@/data/landing-faq";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { supabase } from "@/integrations/supabase/client";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -75,6 +76,7 @@ export const Route = createFileRoute("/")({
           "Elektronisk personalliggare för bygg från 299 kr/mån. QR-incheckning med mobilen, ingen ID06-bricka och ingen bindningstid.",
       },
 
+      { property: "og:type", content: "website" },
       { property: "og:url", content: "https://byggliggaren.com/" },
       { property: "og:image", content: `https://byggliggaren.com${heroAppWebblasare}` },
       { property: "og:image:alt", content: "Byggliggaren – enkel personalliggare i app eller webbläsare" },
@@ -407,6 +409,7 @@ function Landing() {
                 </AccordionItem>
               ))}
             </Accordion>
+            <SkatteverketSource />
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
               <CtaPill to="/login" variant="outline" size="sm" block>

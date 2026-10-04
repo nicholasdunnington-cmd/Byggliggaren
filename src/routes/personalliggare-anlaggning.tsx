@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin, ShieldCheck } from "lucide-react";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -51,6 +52,7 @@ export const Route = createFileRoute("/personalliggare-anlaggning")({
       },
       { property: "og:url", content: "https://byggliggaren.com/personalliggare-anlaggning" },
       { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/personalliggare-anlaggning" }],
     scripts: [
@@ -167,6 +169,8 @@ function AnlaggningPage() {
               personalliggare för mark, anläggning och rivning
             </Link>.
           </p>
+
+          <SkatteverketSource topic="construction" />
 
           <h2 className="text-2xl font-semibold mt-10">Vanliga frågor om anläggning</h2>
           <div className="mt-4 space-y-4">
