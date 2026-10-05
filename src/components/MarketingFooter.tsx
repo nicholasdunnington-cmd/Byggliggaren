@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { StickyMobileCta } from "@/components/StickyMobileCta";
+import { openCookieSettings } from "@/lib/consent";
 
 // Länkrader: varje länk hålls hel på en rad, punktavgränsare läggs in med CSS
 // så att inga lösa "·" hamnar sist på en rad vid radbrytning.
@@ -35,6 +36,7 @@ export function MarketingFooter() {
         <Link to="/gdpr" className={LINK}>GDPR</Link>
         <Link to="/terms" className={LINK}>Användarvillkor</Link>
         <Link to="/om-oss" className={LINK}>Om oss</Link>
+        <button type="button" onClick={openCookieSettings} className={`${LINK} text-left`}>Cookie-inställningar</button>
       </div>
 
       <div className="mt-3">

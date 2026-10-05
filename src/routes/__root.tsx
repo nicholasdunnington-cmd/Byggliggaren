@@ -18,7 +18,8 @@ import { initErrorReporter, reportError } from "@/lib/error-reporter";
 import { registerServiceWorker } from "@/lib/register-sw";
 import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 import { AppSplash } from "@/components/AppSplash";
-import { trackLoginConversion, trackSignupConversion, GA_MEASUREMENT_ID } from "@/lib/gtag";
+import { trackLoginConversion, trackSignupConversion, loadGoogleTag } from "@/lib/gtag";
+import { CookieConsent } from "@/components/CookieConsent";
 
 import appCss from "../styles.css?url";
 
@@ -231,26 +232,15 @@ function RootComponent() {
   }, [router, queryClient]);
 
 
-  // Google tag laddas när webbläsaren är ledig (eller vid första interaktion)
-  // så att mätningen är kvar men inte bromsar första intrycket.
+  // Google tag laddas när webbläsaren är ledig (eller vid första interaktion),
+  // och bara om besökaren får mätas (samtycke/region).
   useEffect(() => {
     if (typeof window === "undefined") return;
     let loaded = false;
     const load = () => {
       if (loaded) return;
       loaded = true;
-      window.dataLayer = window.dataLayer || [];
-      window.gtag =
-        window.gtag ??
-        function gtag(...args: unknown[]) {
-          window.dataLayer!.push(args);
-        };
-      window.gtag("js", new Date());
-      window.gtag("config", GA_MEASUREMENT_ID);
-      const s = document.createElement("script");
-      s.async = true;
-      s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
-      document.head.appendChild(s);
+      void loadGoogleTag();
       cleanup();
     };
     const events: (keyof WindowEventMap)[] = ["pointerdown", "keydown", "scroll"];
@@ -312,6 +302,7 @@ function RootComponent() {
       <Toaster />
       <InstallAppPrompt />
       <CouponNotice />
+      <CookieConsent />
 
       <AppSplash />
     </QueryClientProvider>
