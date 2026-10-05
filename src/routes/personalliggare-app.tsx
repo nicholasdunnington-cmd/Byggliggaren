@@ -168,6 +168,10 @@ function PersonalliggareAppPage() {
 
           <h2 className="text-2xl font-semibold mt-10">För platschefen – flera projekt i samma vy</h2>
           <p className="mt-3 text-muted-foreground">
+            Läs vår <Link to="/blogg/$slug" params={{ slug: "personalliggare-app-branschguide" }} className="text-primary underline underline-offset-2">branschguide till personalliggare-app</Link> för bygg,
+            restaurang, frisör, fordonsservice, tvätteri och livsmedelsgrossist.
+          </p>
+          <p className="mt-3 text-muted-foreground">
             Platschefen kan öppna samma konto i mobil, surfplatta eller dator och växla mellan
             arbetsplatser utan separata installationer. Varje projekt har en egen QR-kod, aktuell
             närvarolista och historik. Det gör det enkelt att kontrollera bemanningen på morgonen,

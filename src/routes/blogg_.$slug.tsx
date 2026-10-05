@@ -13,6 +13,7 @@ import { RelatedPosts } from "@/components/blog/RelatedPosts";
 import { getCtaConfig, getRelatedPosts } from "@/lib/blog-cta";
 import { getPost, formatDate, type BlogPost } from "@/lib/blog-posts";
 import { getAutoPost } from "@/lib/auto-blog.functions";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 
 // Parse inline markdown-style links [label](href) inside paragraph text.
 function renderInlineLinks(text: string) {
@@ -187,6 +188,7 @@ function BlogPostPage() {
                 ) : (
                   <p>{renderInlineLinks(block.text)}</p>
                 )}
+                {block.sourceTopic ? <SkatteverketSource topic={block.sourceTopic} /> : null}
                 {i === topIndex ? <BlogCtaTop slug={post.slug} cta={cta} /> : null}
                 {i === topIndex ? <BlogPriceCompare /> : null}
                 {i === midIndex ? <BlogShowcase /> : null}

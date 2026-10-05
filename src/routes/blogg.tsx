@@ -24,6 +24,8 @@ export const Route = createFileRoute("/blogg")({
       { property: "og:title", content: "Blogg | Byggliggaren" },
       { property: "og:description", content: "Artiklar om elektronisk personalliggare och byggbranschen." },
       { property: "og:url", content: "https://byggliggaren.com/blogg" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/blogg" }],
     scripts: [

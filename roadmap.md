@@ -1,3 +1,10 @@
+# Blogginlägg: personalliggare-app för våra branscher
+
+- [x] Kontrollera svenska sökningar, befintliga artiklar och officiella regler.
+- [x] Skriv branschguide med interna länkar, källor och sökmetadata.
+- [x] Verifiera artikeln, blogglistan, sitemap och automatisk IndexNow-ping (HTTP 200).
+- [ ] Publicera artikeln så sökmotorerna kan läsa den (kräver publiceringsbesked; liveadressen ger ännu 404).
+
 # Skatteverkets regellänkar
 
 - [x] Verifiera officiella länkar för bygg och övriga branscher.
