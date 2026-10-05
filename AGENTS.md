@@ -1,5 +1,7 @@
 # Project conventions
 
+- Pizzeria marketing drafts in the admin email selector use the user's email app, not the managed transactional sender, because promotional outreach is not transactional email.
+
 - Use `MarketingCheck` for checklist and positive comparison markers on public pages so the landing-page orange check remains consistent sitewide.
 - Keep official personalliggare source URLs in `src/lib/skatteverket-links.ts` and render contextual citations with `SkatteverketSource` so public pages use consistent, industry-relevant sources.
 - Blog content blocks may declare a `sourceTopic` rendered by `SkatteverketSource` beside the paragraph, keeping official citations centralized without embedding source URLs in article copy.- Load Google tag (gtag) only via loadGoogleTag in src/lib/gtag.ts, gated by src/lib/consent.ts (regional cookie consent) — keeps ad/analytics measurement compliant.

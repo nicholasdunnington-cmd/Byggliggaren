@@ -16,7 +16,15 @@ import { BILVERKSTAD_RECIPIENTS } from "@/data/bilverkstad-recipients";
 
 export const Route = createFileRoute("/admin/emails")({
   head: () => ({
-    meta: [{ title: "Mailaktivitet – Admin – Byggliggaren" }, { name: "robots", content: "noindex" }],
+    meta: [
+      { title: "Mailaktivitet – Admin – Byggliggaren" },
+      { name: "robots", content: "noindex" },
+      { name: "description", content: "Hantera mejl och förhandsgranska utskick i Byggliggaren." },
+      { property: "og:title", content: "Mailaktivitet – Admin – Byggliggaren" },
+      { property: "og:description", content: "Hantera mejl och förhandsgranska utskick i Byggliggaren." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
   }),
   loader: async ({ context }) => {
     await context.queryClient.ensureQueryData({
@@ -229,7 +237,34 @@ function EmailActivityPage() {
   );
 }
 
+const PIZZERIA_SUBJECT = "Är er personalliggare redo för en oanmäld kontroll?";
+const PIZZERIA_BODY = `Hej,
+
+Skatteverket kräver att även pizzerior har en personalliggare över vem som arbetar och när. Vid en oanmäld kontroll ska liggaren stämma med vilka som finns i lokalen.
+
+Med Byggliggaren checkar ni in och ut med mobilen via en QR-kod vid ingången, och liggaren kan även vara öppen på en gemensam dator vid kassan så att alla enkelt stämplar där.
+
+Priset är 299 kr exkl. moms per månad, utan bindningstid.
+Testa gratis i 14 dagar med koden GRATIS14 – kortuppgifter krävs, men inget dras om ni avbryter inom 14 dagar. Erbjudandet gäller upp till 100 inlösen, så länge platser finns kvar:
+https://byggliggaren.com/personalliggare-for/restaurang/pizzeria?utm_source=email&utm_medium=outreach&utm_campaign=pizzeria
+
+Liggaren arkiveras i två år och kan exporteras vid kontroll.
+
+Har ni frågor? Svara på det här mejlet så hör jag av mig.
+
+Vänliga hälsningar
+Nicholas – Byggliggaren
+byggliggaren.com
+
+Detta mejl skickas till er i marknadsföringssyfte. Vill du inte ha fler mejl, svara med "Avregistrera".`;
+
 const OUTREACH_TEMPLATES = [
+  {
+    name: "pizzeria-manual",
+    label: "Pizzerior – personalliggare",
+    description:
+      "Öppnas i din e-postapp med mottagare, ämne och text ifyllda. Du skickar själv därifrån. En mottagare i taget.",
+  },
   {
     name: "outreach-satisfaction",
     label: "Nöjda med er personalliggare?",
@@ -371,14 +406,14 @@ function BilverkstadBulkSender() {
 
 function OutreachSender() {
   const [email, setEmail] = useState("");
-  const [templateName, setTemplateName] = useState<string>(OUTREACH_TEMPLATES[0].name);
+  const [templateName, setTemplateName] = useState<string>("outreach-satisfaction");
   const [sending, setSending] = useState(false);
   const [showPreview, setShowPreview] = useState(true);
 
   const preview = useQuery({
     queryKey: ["admin", "email-template-preview", templateName],
     queryFn: () => adminRenderEmailTemplate({ data: { name: templateName } }),
-    enabled: showPreview,
+    enabled: showPreview && templateName !== "pizzeria-manual",
   });
 
   const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
@@ -387,6 +422,11 @@ function OutreachSender() {
 
   async function handleSend() {
     if (!valid || sending) return;
+    if (templateName === "pizzeria-manual") {
+      const recipient = email.trim().toLowerCase();
+      window.location.href = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(PIZZERIA_SUBJECT)}&body=${encodeURIComponent(PIZZERIA_BODY)}`;
+      return;
+    }
     setSending(true);
     try {
       const recipient = email.trim().toLowerCase();
@@ -439,7 +479,7 @@ function OutreachSender() {
               }}
             />
             <Button onClick={handleSend} disabled={!valid || sending} className="shrink-0">
-              {sending ? "Skickar…" : "Skicka mail"}
+              {sending ? "Skickar…" : templateName === "pizzeria-manual" ? "Öppna i e-postapp" : "Skicka mail"}
             </Button>
           </div>
           <div>
@@ -454,7 +494,12 @@ function OutreachSender() {
           </div>
           {showPreview && (
             <div className="rounded-md border border-border overflow-hidden">
-              {preview.isPending ? (
+              {templateName === "pizzeria-manual" ? (
+                <div className="max-h-[520px] overflow-auto bg-card p-4 text-sm text-foreground">
+                  <p className="mb-4">Ämne: {PIZZERIA_SUBJECT}</p>
+                  <p className="whitespace-pre-wrap break-words">{PIZZERIA_BODY}</p>
+                </div>
+              ) : preview.isPending ? (
                 <div className="p-4 text-sm text-muted-foreground">Laddar förhandsgranskning…</div>
               ) : preview.error ? (
                 <div className="p-4 text-sm text-destructive">
