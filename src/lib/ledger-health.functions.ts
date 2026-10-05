@@ -386,7 +386,12 @@ export const adminExportLedgerBackup = createServerFn({ method: "POST" })
           r.employees?.name ?? "",
           r.employees?.personal_number ?? "",
         ]
-          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+          .map((v) => {
+            let s = String(v);
+            // Neutralize spreadsheet formula injection (=, +, -, @, tab, CR).
+            if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+            return `"${s.replace(/"/g, '""')}"`;
+          })
           .join(";"),
       ),
     ].join("\n");

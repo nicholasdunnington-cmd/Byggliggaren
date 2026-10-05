@@ -3,6 +3,26 @@ import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { logStripeProblem, resolveOrCreateCustomer } from "./payments.server";
 
+function assertSafeReturnUrl(raw: unknown): string {
+  if (typeof raw !== "string" || raw.length > 2048) throw new Error("Invalid returnUrl");
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error("Invalid returnUrl");
+  }
+  const host = url.hostname.toLowerCase();
+  const ok =
+    (url.protocol === "https:" &&
+      (host === "byggliggaren.com" ||
+        host.endsWith(".byggliggaren.com") ||
+        host.endsWith(".lovable.app") ||
+        host.endsWith(".lovableproject.com"))) ||
+    ((url.protocol === "http:" || url.protocol === "https:") && (host === "localhost" || host === "127.0.0.1"));
+  if (!ok) throw new Error("Invalid returnUrl");
+  return raw;
+}
+
 type CheckoutSessionResult =
   | { clientSecret: string }
   | { error: string };
@@ -18,6 +38,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
   }) => {
     if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error("Invalid priceId");
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return { ...data, couponCode: (data.couponCode ?? "").slice(0, 64) };
   })
   .handler(async ({ data, context }) => {
@@ -192,6 +213,7 @@ export const createBillingPortalSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; returnUrl: string; environment: StripeEnv }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return data;
   })
   .handler(async ({ data, context }) => {
@@ -468,6 +490,7 @@ export const createDocumentsAddonCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; returnUrl: string; environment: StripeEnv }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return data;
   })
   .handler(async ({ data, context }) => {
