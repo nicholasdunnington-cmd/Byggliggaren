@@ -77,8 +77,9 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
       },
       projectId: project.id,
       active: project.active,
-      employees: employees ?? [],
-      companies: companies ?? [],
+      // Inactive (unpaid) projects do not expose their worker directory.
+      employees: project.active ? employees ?? [] : [],
+      companies: project.active ? companies ?? [] : [],
     };
   });
 
@@ -89,7 +90,7 @@ export const getProjectPhonebook = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }) => {
     const project = await resolveActiveProject(data.token);
-    if ((project as any).phonebook_enabled !== true) {
+    if ((project as any).phonebook_enabled !== true || !project.active) {
       return { enabled: false as const, projectName: project.name, entries: [] };
     }
     const supabase = await getAdmin();
