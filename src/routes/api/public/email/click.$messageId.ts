@@ -8,7 +8,13 @@ function safeTarget(raw: string | null): string {
   try {
     const url = new URL(raw, SITE_URL);
     // Only allow redirects back to our own site.
-    if (url.hostname.endsWith("byggliggaren.com")) return url.toString();
+    const host = url.hostname.toLowerCase();
+    if (
+      (url.protocol === "https:" || url.protocol === "http:") &&
+      (host === "byggliggaren.com" || host.endsWith(".byggliggaren.com"))
+    ) {
+      return url.toString();
+    }
   } catch {
     /* ignore */
   }

@@ -3,6 +3,26 @@ import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { logStripeProblem, resolveOrCreateCustomer } from "./payments.server";
 
+function assertSafeReturnUrl(raw: unknown): string {
+  if (typeof raw !== "string" || raw.length > 2048) throw new Error("Invalid returnUrl");
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error("Invalid returnUrl");
+  }
+  const host = url.hostname.toLowerCase();
+  const ok =
+    (url.protocol === "https:" &&
+      (host === "byggliggaren.com" ||
+        host.endsWith(".byggliggaren.com") ||
+        host.endsWith(".lovable.app") ||
+        host.endsWith(".lovableproject.com"))) ||
+    ((url.protocol === "http:" || url.protocol === "https:") && (host === "localhost" || host === "127.0.0.1"));
+  if (!ok) throw new Error("Invalid returnUrl");
+  return raw;
+}
+
 type CheckoutSessionResult =
   | { clientSecret: string }
   | { error: string };
