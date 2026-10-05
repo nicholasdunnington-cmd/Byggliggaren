@@ -258,7 +258,6 @@ export const reactivateProjectSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; environment: StripeEnv }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
-    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return data;
   })
   .handler(async ({ data, context }) => {
@@ -293,7 +292,6 @@ export const cancelProjectSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; environment: StripeEnv; reason?: string; reasonNote?: string }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
-    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     if (data.reason && !CANCEL_REASONS.includes(data.reason as (typeof CANCEL_REASONS)[number])) {
       throw new Error("Invalid reason");
     }
@@ -337,7 +335,6 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; environment: StripeEnv }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
-    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return data;
   })
   .handler(async ({ data, context }) => {
@@ -549,7 +546,6 @@ export const cancelDocumentsAddon = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; environment: StripeEnv }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
-    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return data;
   })
   .handler(async ({ data, context }) => {
