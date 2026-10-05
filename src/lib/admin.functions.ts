@@ -385,7 +385,10 @@ export const adminListUsersWithoutProjects = createServerFn({ method: "GET" })
       const nm = normalizeName(p.full_name);
       if (nm && workerNames.has(nm)) return false;
       return true;
-    });
+    }).map((p) => ({
+      ...p,
+      last_login: lastLogin.get(p.id) ?? null,
+    }));
   });
 
 export const adminListWorkers = createServerFn({ method: "GET" })
