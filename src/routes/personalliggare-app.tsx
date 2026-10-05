@@ -157,7 +157,10 @@ function PersonalliggareAppPage() {
           <p className="mt-3 text-muted-foreground">
             Byggliggaren används av allt från enmansföretag och snickare till större
             byggentreprenörer och mark-/anläggningsfirmor. Prismodellen är densamma oavsett
-            storlek: 299 kr per aktivt projekt och månad, obegränsat antal personer.
+            storlek: 299 kr per aktivt projekt och månad, obegränsat antal personer. Det gör
+            Byggliggaren till en billig personalliggare app – och ett komplett{" "}
+            <Link to="/personalliggare-system" className="text-primary underline underline-offset-2">personalliggare system</Link>{" "}
+            som du kan köpa på fem minuter.
           </p>
           <ul className="mt-3 space-y-2">
             <Row text="Personalliggare app för byggföretag och byggfirmor" />
