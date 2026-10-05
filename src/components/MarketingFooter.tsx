@@ -35,6 +35,7 @@ export function MarketingFooter() {
         <Link to="/gdpr" className={LINK}>GDPR</Link>
         <Link to="/terms" className={LINK}>Användarvillkor</Link>
         <Link to="/om-oss" className={LINK}>Om oss</Link>
+        <button type="button" onClick={openCookieSettings} className={`${LINK} text-left`}>Cookie-inställningar</button>
       </div>
 
       <div className="mt-3">

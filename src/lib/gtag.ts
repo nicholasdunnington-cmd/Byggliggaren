@@ -1,54 +1,98 @@
 /**
- * Google tag (gtag.js) hjälpfunktioner.
- * Konverteringen räknas först när användaren faktiskt är inne i inloggat läge.
+ * Google tag (gtag.js) – laddas bara när besökaren får mätas
+ * (samtycke givet, eller land där samtycke inte krävs).
  */
-declare global {
-  interface Window {
-    dataLayer?: unknown[];
-    gtag?: (...args: unknown[]) => void;
-  }
-}
+import { canTrack, CONSENT_CHANGED_EVENT } from "@/lib/consent";
 
-/** Mät-ID från Google-taggen du angav. */
+/** Mät-ID från Google-taggen. */
 export const GA_MEASUREMENT_ID = "G-4C0CYCLHKS";
 
-export function gtagEvent(name: string, params: Record<string, unknown> = {}) {
-  if (typeof window === "undefined") return;
-  window.dataLayer = window.dataLayer || [];
-  const fn =
-    window.gtag ??
-    ((...args: unknown[]) => {
-      window.dataLayer!.push(args);
+let loading: Promise<boolean> | undefined;
+
+function setConsent(decision: "granted" | "denied") {
+  (window as unknown as Record<string, boolean>)[`ga-disable-${GA_MEASUREMENT_ID}`] = decision === "denied";
+  window.gtag?.("consent", "update", {
+    ad_storage: decision,
+    ad_user_data: decision,
+    ad_personalization: decision,
+    analytics_storage: decision,
+  });
+}
+
+/** Laddar taggen om mätning är tillåten. Returnerar om den får användas. */
+export function loadGoogleTag(): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  return (loading ??= (async () => {
+    const allowed = await canTrack();
+    if (!allowed) {
+      loading = undefined; // kan laddas senare vid samtycke
+      return false;
+    }
+    window.dataLayer = window.dataLayer || [];
+    window.gtag =
+      window.gtag ??
+      function gtag(...args: unknown[]) {
+        window.dataLayer!.push(args);
+      };
+    window.gtag("consent", "default", {
+      ad_storage: "granted",
+      ad_user_data: "granted",
+      ad_personalization: "granted",
+      analytics_storage: "granted",
     });
-  fn("event", name, { send_to: GA_MEASUREMENT_ID, ...params });
+    setConsent("granted");
+    window.gtag("js", new Date());
+    window.gtag("config", GA_MEASUREMENT_ID);
+    if (!document.querySelector("script[data-google-tag]")) {
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+      s.dataset.googleTag = "";
+      document.head.appendChild(s);
+    }
+    return true;
+  })());
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener(CONSENT_CHANGED_EVENT, (e) => {
+    const d = (e as CustomEvent).detail as "granted" | "denied";
+    if (d === "granted") void loadGoogleTag().then(() => setConsent("granted"));
+    else setConsent("denied");
+  });
+  // Ändrat val i en annan flik
+  window.addEventListener("storage", (e) => {
+    if (e.key !== "cookie_consent") return;
+    if (e.newValue === "granted") void loadGoogleTag().then(() => setConsent("granted"));
+    else if (e.newValue === "denied") setConsent("denied");
+  });
+}
+
+export async function gtagEvent(name: string, params: Record<string, unknown> = {}) {
+  if (typeof window === "undefined") return;
+  if (!(await loadGoogleTag())) return;
+  if (!(await canTrack())) return;
+  window.gtag?.("event", name, { send_to: GA_MEASUREMENT_ID, ...params });
 }
 
 const LOGIN_CONVERSION_KEY = "bl_login_conversion_sent";
 const SIGNUP_CONVERSION_PREFIX = "bl_signup_conversion_";
 
-
-/**
- * Skickar konverteringen "login" en gång per session, och endast när
- * användaren har en giltig session (dvs. är inne i inloggat läge).
- */
-export function trackLoginConversion(userId?: string | null) {
+/** "login" en gång per session när användaren är inloggad. */
+export function trackLoginConversion(_userId?: string | null) {
   if (typeof window === "undefined") return;
   try {
     if (window.sessionStorage.getItem(LOGIN_CONVERSION_KEY)) return;
     window.sessionStorage.setItem(LOGIN_CONVERSION_KEY, "1");
   } catch {
-    // sessionStorage kan vara blockerad – skicka ändå
+    // skicka ändå
   }
-  if (userId) {
-    window.gtag?.("set", { user_id: userId });
-  }
-  gtagEvent("login", { method: "byggliggaren", value: 1 });
+  void gtagEvent("login", { method: "byggliggaren" });
 }
 
 /**
- * Huvudkonverteringen: en person registrerar sig (nytt konto).
- * Skickas exakt en gång per användare (persisteras i localStorage) och
- * endast när kontot är nyskapat (inom 10 minuter) och användaren är inloggad.
+ * Huvudkonverteringen: nytt konto. En gång per användare,
+ * endast när kontot är nyskapat (inom 10 minuter).
  */
 export function trackSignupConversion(user: {
   id: string;
@@ -66,14 +110,11 @@ export function trackSignupConversion(user: {
     if (window.localStorage.getItem(key)) return;
     window.localStorage.setItem(key, "1");
   } catch {
-    // localStorage kan vara blockerad – skicka ändå
+    // skicka ändå
   }
 
-  window.gtag?.("set", { user_id: user.id });
-  gtagEvent("sign_up", { method: "byggliggaren" });
+  void gtagEvent("sign_up", { method: "byggliggaren" });
   // Google Ads-konverteringen "Registrering" är importerad från GA4 och
   // räknar exakt denna händelse – namnet måste matcha.
-  gtagEvent("ads_conversion_Registrering_1", { method: "byggliggaren" });
+  void gtagEvent("ads_conversion_Registrering_1", { method: "byggliggaren" });
 }
-
-

@@ -71,8 +71,21 @@ function GdprPage() {
         <h2 className="mt-8 text-xl font-semibold">Cookies och lokal lagring</h2>
         <p className="mt-2 text-muted-foreground">
           Nödvändig lokal lagring används för inloggning, säkerhet och val som krävs för att tjänsten
-          ska fungera. Besöksmätning aktiveras först efter inloggning. Informationen används för att
-          förstå hur tjänsten fungerar och förbättra den, inte för att sälja personuppgifter.
+          ska fungera. Informationen används för att förstå hur tjänsten fungerar och förbättra den,
+          inte för att sälja personuppgifter.
+        </p>
+        <p className="mt-2 text-muted-foreground">
+          Med ditt samtycke använder vi Google Analytics och Google Ads (mottagare: Google) för
+          besöksstatistik och för att mäta vilka annonser som leder till registreringar. Uppgifter
+          som skickas är bl.a. besökta sidor, enhets- och webbläsarinformation, ungefärlig plats
+          och cookie-ID. Besökare i EES, Storbritannien och Schweiz får frågan innan något sätts.
+          Ditt val sparas med datum i din webbläsare, och du kan när som helst ändra eller ta
+          tillbaka det via "Cookie-inställningar" i sidfoten. Läs mer om hur Google använder
+          uppgifterna på{" "}
+          <a href="https://business.safety.google/privacy/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+            business.safety.google/privacy
+          </a>
+          .
         </p>
         <h2 className="mt-8 text-xl font-semibold">Dina rättigheter</h2>
         <p className="mt-2 text-muted-foreground">
