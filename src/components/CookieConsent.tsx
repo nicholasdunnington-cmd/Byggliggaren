@@ -38,13 +38,12 @@ export function CookieConsent() {
       role="dialog"
       aria-labelledby="cookie-title"
       aria-describedby="cookie-text"
-      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl rounded-lg border border-border bg-card p-4 text-card-foreground shadow-lg sm:inset-x-auto sm:left-4 sm:bottom-4"
+      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-sm rounded-lg border border-border bg-card p-3 text-card-foreground shadow-lg sm:inset-x-auto sm:left-4 sm:bottom-4"
     >
-      <h2 id="cookie-title" className="text-base font-semibold">Cookies</h2>
-      <p id="cookie-text" className="mt-1 text-sm text-muted-foreground">
-        Vi vill använda cookies från Google (Analytics och Ads) för att mäta besök och se vilka
-        annonser som leder till registreringar. Inget sätts förrän du godkänner, och du kan ändra
-        ditt val när som helst via "Cookie-inställningar" längst ner på sidan. Läs mer i vår{" "}
+      <p id="cookie-text" className="text-xs leading-snug text-muted-foreground">
+        <span id="cookie-title" className="font-semibold text-card-foreground">Cookies. </span>
+        Vi använder cookies från Google för statistik och annonsmätning. Du kan när som helst
+        ändra ditt val – läs mer i vår{" "}
         <Link to="/gdpr" className="underline underline-offset-2">integritetspolicy</Link> och hos{" "}
         <a
           href="https://business.safety.google/privacy/"
@@ -56,9 +55,9 @@ export function CookieConsent() {
         </a>
         .
       </p>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Button size="sm" onClick={() => choose("granted")}>Godkänn</Button>
-        <Button size="sm" variant="outline" onClick={() => choose("denied")}>Neka</Button>
+      <div className="mt-2 flex gap-2">
+        <Button size="sm" className="h-7 px-3 text-xs" onClick={() => choose("granted")}>Godkänn</Button>
+        <Button size="sm" variant="outline" className="h-7 px-3 text-xs" onClick={() => choose("denied")}>Neka</Button>
       </div>
     </div>
   );
