@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { StickyMobileCta } from "@/components/StickyMobileCta";
+import { openCookieSettings } from "@/lib/consent";
 
 // Länkrader: varje länk hålls hel på en rad, punktavgränsare läggs in med CSS
 // så att inga lösa "·" hamnar sist på en rad vid radbrytning.
