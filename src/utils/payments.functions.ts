@@ -38,6 +38,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
   }) => {
     if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error("Invalid priceId");
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return { ...data, couponCode: (data.couponCode ?? "").slice(0, 64) };
   })
   .handler(async ({ data, context }) => {
@@ -212,6 +213,7 @@ export const createBillingPortalSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; returnUrl: string; environment: StripeEnv }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return data;
   })
   .handler(async ({ data, context }) => {
@@ -256,6 +258,7 @@ export const reactivateProjectSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; environment: StripeEnv }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return data;
   })
   .handler(async ({ data, context }) => {
@@ -290,6 +293,7 @@ export const cancelProjectSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; environment: StripeEnv; reason?: string; reasonNote?: string }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     if (data.reason && !CANCEL_REASONS.includes(data.reason as (typeof CANCEL_REASONS)[number])) {
       throw new Error("Invalid reason");
     }
@@ -333,6 +337,7 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; environment: StripeEnv }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return data;
   })
   .handler(async ({ data, context }) => {
@@ -488,6 +493,7 @@ export const createDocumentsAddonCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; returnUrl: string; environment: StripeEnv }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return data;
   })
   .handler(async ({ data, context }) => {
@@ -543,6 +549,7 @@ export const cancelDocumentsAddon = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; environment: StripeEnv }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return data;
   })
   .handler(async ({ data, context }) => {
