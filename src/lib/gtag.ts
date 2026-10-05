@@ -70,9 +70,10 @@ export function trackSignupConversion(user: {
   }
 
   window.gtag?.("set", { user_id: user.id });
-  gtagEvent("sign_up", { method: "byggliggaren", value: 1, currency: "SEK" });
-  // Generisk konverteringshändelse (kan importeras/markeras som konvertering)
-  gtagEvent("conversion", { event_label: "sign_up", value: 1, currency: "SEK" });
+  gtagEvent("sign_up", { method: "byggliggaren" });
+  // Google Ads-konverteringen "Registrering" är importerad från GA4 och
+  // räknar exakt denna händelse – namnet måste matcha.
+  gtagEvent("ads_conversion_Registrering_1", { method: "byggliggaren" });
 }
 
 
