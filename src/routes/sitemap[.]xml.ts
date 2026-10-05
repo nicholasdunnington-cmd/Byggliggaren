@@ -32,6 +32,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/personalliggare", changefreq: "monthly", priority: "0.8" },
           { path: "/personalliggare-bygg", changefreq: "monthly", priority: "0.8" },
           { path: "/personalliggare-app", changefreq: "monthly", priority: "0.9" },
+          { path: "/personalliggare-system", changefreq: "monthly", priority: "0.9" },
           { path: "/personalliggare-rot-id06", changefreq: "monthly", priority: "0.9" },
           { path: "/personalliggare-mark-anlaggning", changefreq: "monthly", priority: "0.9" },
           { path: "/personalliggare-elektriker", changefreq: "monthly", priority: "0.9" },

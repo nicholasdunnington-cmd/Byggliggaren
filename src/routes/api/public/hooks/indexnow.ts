@@ -12,6 +12,7 @@ const CORE_PATHS = [
   "/personalliggare",
   "/personalliggare-bygg",
   "/personalliggare-app",
+  "/personalliggare-system",
   "/personalliggare-rot-id06",
   "/personalliggare-mark-anlaggning",
   "/personalliggare-elektriker",
