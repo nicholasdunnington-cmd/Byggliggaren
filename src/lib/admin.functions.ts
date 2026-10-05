@@ -353,6 +353,19 @@ export const adminListUsersWithoutProjects = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
+    // Senaste inloggning per konto (auth.last_sign_in_at)
+    const lastLogin = new Map<string, string>();
+    for (let page = 1; page <= 20; page++) {
+      const { data, error: authErr } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 200 });
+      if (authErr) throw new Error(authErr.message);
+      const users = data?.users ?? [];
+      for (const u of users) {
+        const ts = (u as any).last_sign_in_at ?? null;
+        if (ts) lastLogin.set(u.id, ts);
+      }
+      if (users.length < 200) break;
+    }
+
     const { data: projects } = await supabaseAdmin
       .from("projects")
       .select("owner_id");
@@ -372,7 +385,10 @@ export const adminListUsersWithoutProjects = createServerFn({ method: "GET" })
       const nm = normalizeName(p.full_name);
       if (nm && workerNames.has(nm)) return false;
       return true;
-    });
+    }).map((p) => ({
+      ...p,
+      last_login: lastLogin.get(p.id) ?? null,
+    }));
   });
 
 export const adminListWorkers = createServerFn({ method: "GET" })

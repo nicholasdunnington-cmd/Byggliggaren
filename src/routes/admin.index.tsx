@@ -743,7 +743,7 @@ function InactiveUsersSection() {
   );
 }
 
-function OrphanUsersSection({ users }: { users: Array<{ id: string; email: string | null; full_name: string | null; created_at: string }> }) {
+function OrphanUsersSection({ users }: { users: Array<{ id: string; email: string | null; full_name: string | null; created_at: string; last_login?: string | null }> }) {
   const [target, setTarget] = useState<{ id: string; email: string } | null>(null);
   if (users.length === 0) {
     return (
@@ -766,6 +766,7 @@ function OrphanUsersSection({ users }: { users: Array<{ id: string; email: strin
               <th className="text-left px-4 py-2">E-post</th>
               <th className="text-left px-4 py-2">Namn</th>
               <th className="text-left px-4 py-2 whitespace-nowrap">Registrerad</th>
+              <th className="text-left px-4 py-2 whitespace-nowrap">Senast inloggad</th>
               <th className="text-right px-4 py-2">Åtgärd</th>
             </tr>
           </thead>
@@ -775,6 +776,9 @@ function OrphanUsersSection({ users }: { users: Array<{ id: string; email: strin
                 <td className="px-4 py-2 whitespace-nowrap">{u.email ?? "–"}</td>
                 <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">{u.full_name ?? "–"}</td>
                 <td className="px-4 py-2 text-muted-foreground whitespace-nowrap">{fmtDate(u.created_at)}</td>
+                <td className="px-4 py-2 text-muted-foreground whitespace-nowrap" title={u.last_login ?? undefined}>
+                  {u.last_login ? fmtRelative(u.last_login) : "Aldrig"}
+                </td>
                 <td className="px-4 py-2 text-right">
                   <div className="inline-flex flex-wrap gap-2 justify-end">
                     <NudgeButton email={u.email} />
