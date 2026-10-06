@@ -130,7 +130,7 @@ function AdminPayments() {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <Stat label="Aktiva prenumerationer (efter nollställning)" value={activeAfterReset} />
-        <Stat label="MRR (efter nollställning)" value={fmtMoney(mrr, data?.[0]?.currency ?? "sek")} />
+        <Stat label="MRR exkl. moms (efter nollställning)" value={fmtMoney(mrr, data?.[0]?.currency ?? "sek")} />
         <Stat label="Projekt med Stripe (totalt)" value={data?.length ?? 0} />
       </div>
 
