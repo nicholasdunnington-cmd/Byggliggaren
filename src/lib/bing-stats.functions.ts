@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const SITE = "https://byggliggaren.com/";
+const SITE = "https://www.byggliggaren.com/";
 const API = "https://ssl.bing.com/webmaster/api.svc/json";
 
 async function assertAdmin(supabase: any, userId: string) {
