@@ -5,6 +5,7 @@ import { adminSeoAudit, adminPingIndexNow, type PageAudit, type SeoAudit } from 
 import { toast } from "sonner";
 import { Wrench } from "lucide-react";
 import { AutoBlogPanel } from "@/components/admin/AutoBlogPanel";
+import { BingStatsPanel } from "@/components/admin/BingStatsPanel";
 
 const SITE = "https://byggliggaren.com";
 
@@ -125,6 +126,8 @@ function SeoPage() {
       </div>
 
       <AutoBlogPanel />
+
+      <BingStatsPanel />
 
       {error && <p className="text-sm text-destructive">{error}</p>}
       {!data && !loading && (
