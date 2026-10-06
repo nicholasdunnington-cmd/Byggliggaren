@@ -100,12 +100,18 @@ function AdminPayments() {
     // Approx: count if period_end is in the future AND likely started after reset
     return s.current_period_end * 1000 > resetTs + 1;
   }).length;
+  // MRR exkl. moms (25 %). Projekt utan förväntad betalning inom 30 dagar
+  // räknas bort: avslut markerad (cancel_at_period_end) eller nästa
+  // periodslut ligger mer än 30 dagar fram i tiden.
+  const in30d = Date.now() + 30 * 86_400_000;
   const mrr = (data ?? []).reduce((sum, s) => {
     if (s.status !== "active" && s.status !== "trialing") return sum;
     if (!s.amount) return sum;
     if (!s.current_period_end || s.current_period_end * 1000 <= resetTs) return sum;
+    if (s.cancel_at_period_end) return sum;
+    if (s.current_period_end * 1000 > in30d) return sum;
     const monthly = s.interval === "year" ? s.amount / 12 : s.amount;
-    return sum + monthly;
+    return sum + monthly / 1.25;
   }, 0);
 
   return (
@@ -124,7 +130,7 @@ function AdminPayments() {
 
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <Stat label="Aktiva prenumerationer (efter nollställning)" value={activeAfterReset} />
-        <Stat label="MRR (efter nollställning)" value={fmtMoney(mrr, data?.[0]?.currency ?? "sek")} />
+        <Stat label="MRR exkl. moms (efter nollställning)" value={fmtMoney(mrr, data?.[0]?.currency ?? "sek")} />
         <Stat label="Projekt med Stripe (totalt)" value={data?.length ?? 0} />
       </div>
 
