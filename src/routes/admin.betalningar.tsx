@@ -235,21 +235,21 @@ function AdminPayments() {
             <table className="w-full text-sm">
               <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
-                  <th className="text-left px-4 py-2.5">Projekt</th>
-                  <th className="text-left px-4 py-2.5">Ägare</th>
-                  <th className="text-left px-4 py-2.5">Status</th>
-                  <th className="text-left px-4 py-2.5">Belopp</th>
-                  <th className="text-left px-4 py-2.5">Intervall</th>
-                  <th className="text-left px-4 py-2.5">Nästa förnyelse</th>
-                  <th className="text-left px-4 py-2.5">Säges upp?</th>
+                  <SortTh label="Projekt" sortKey="project" sort={subSort} onSort={toggleSubSort} />
+                  <SortTh label="Ägare" sortKey="owner" sort={subSort} onSort={toggleSubSort} />
+                  <SortTh label="Status" sortKey="status" sort={subSort} onSort={toggleSubSort} />
+                  <SortTh label="Belopp" sortKey="amount" sort={subSort} onSort={toggleSubSort} />
+                  <SortTh label="Intervall" sortKey="interval" sort={subSort} onSort={toggleSubSort} />
+                  <SortTh label="Nästa förnyelse" sortKey="renewal" sort={subSort} onSort={toggleSubSort} />
+                  <SortTh label="Säges upp?" sortKey="cancel" sort={subSort} onSort={toggleSubSort} />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {data.map((s) => (
+                {sortedSubs.map((s) => (
                   <tr key={s.project_id}>
                     <td className="px-4 py-2.5 font-medium">{s.project_name}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">{s.owner_email ?? "–"}</td>
-                    <td className="px-4 py-2.5">{badge(s.status)}</td>
+                    <td className="px-4 py-2.5">{badge(s.status, s.trial_end)}</td>
                     <td className="px-4 py-2.5">{fmtMoney(s.amount, s.currency)}</td>
                     <td className="px-4 py-2.5">{s.interval ?? "–"}</td>
                     <td className="px-4 py-2.5">{fmtTs(s.current_period_end)}</td>
