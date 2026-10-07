@@ -106,10 +106,44 @@ function AdminPayments() {
   const listReceipts = useServerFn(adminListReceipts);
   const fetchPdf = useServerFn(getReceiptPdf);
   const [downloading, setDownloading] = useState<string | null>(null);
+  const [subSort, setSubSort] = useState<{ key: SubSortKey; dir: "asc" | "desc" } | null>(null);
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "subs", env],
     queryFn: () => listSubscriptions({ data: { environment: env } }),
   });
+
+  function toggleSubSort(key: SubSortKey) {
+    setSubSort((cur) =>
+      cur?.key === key
+        ? cur.dir === "asc"
+          ? { key, dir: "desc" }
+          : null
+        : { key, dir: "asc" },
+    );
+  }
+
+  const sortedSubs = useMemo(() => {
+    const rows = (data ?? []) as SubRow[];
+    if (!subSort) return rows;
+    const dir = subSort.dir === "asc" ? 1 : -1;
+    const val = (s: SubRow): string | number => {
+      switch (subSort.key) {
+        case "project": return s.project_name.toLowerCase();
+        case "owner": return (s.owner_email ?? "").toLowerCase();
+        case "status": return statusLabel(s);
+        case "amount": return s.amount ?? -1;
+        case "interval": return s.interval ?? "";
+        case "renewal": return s.current_period_end ?? 0;
+        case "cancel": return s.cancel_at_period_end ? 1 : 0;
+      }
+    };
+    return [...rows].sort((a, b) => {
+      const va = val(a);
+      const vb = val(b);
+      if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+      return String(va).localeCompare(String(vb), "sv-SE") * dir;
+    });
+  }, [data, subSort]);
   const { data: receipts, isLoading: receiptsLoading } = useQuery({
     queryKey: ["admin", "receipts"],
     queryFn: () => listReceipts({ data: { environment: env } }),
