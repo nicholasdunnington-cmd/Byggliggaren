@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
-import { FileText, Loader2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown, FileText, Loader2 } from "lucide-react";
 import { adminListReceipts, adminListSubscriptions } from "@/lib/admin.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { getReceiptPdf } from "@/utils/receipt-pdf.functions";
@@ -23,7 +23,11 @@ function fmtTs(s: number | null) {
   return new Date(s * 1000).toLocaleDateString("sv-SE");
 }
 
-function badge(status: string | null) {
+function badge(status: string | null, trialEnd: number | null) {
+  // "Förbetald period" visas bara medan provperioden faktiskt pågår.
+  // När perioden börjat rulla (trial_end passerat) visas "aktiv".
+  const trialingNow = status === "trialing" && trialEnd != null && trialEnd * 1000 > Date.now();
+  const effective = trialingNow ? "trialing" : status === "trialing" ? "active" : status;
   const map: Record<string, string> = {
     active: "bg-success/15 text-success",
     trialing: "bg-primary/15 text-primary",
@@ -38,11 +42,61 @@ function badge(status: string | null) {
     canceled: "avslutad",
     unpaid: "obetald",
   };
-  const cls = map[status ?? ""] ?? "bg-muted text-muted-foreground";
+  const cls = map[effective ?? ""] ?? "bg-muted text-muted-foreground";
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${cls}`}>
-      {labels[status ?? ""] ?? status ?? "okänd"}
+      {labels[effective ?? ""] ?? effective ?? "okänd"}
     </span>
+  );
+}
+
+type SubRow = {
+  project_id: string;
+  project_name: string;
+  owner_email: string | null;
+  status: string | null;
+  trial_end: number | null;
+  amount: number | null;
+  currency: string | null;
+  interval: string | null;
+  current_period_end: number | null;
+  cancel_at_period_end: boolean | null;
+};
+
+type SubSortKey = "project" | "owner" | "status" | "amount" | "interval" | "renewal" | "cancel";
+
+function statusLabel(s: SubRow) {
+  const trialingNow = s.status === "trialing" && s.trial_end != null && s.trial_end * 1000 > Date.now();
+  return trialingNow ? "aktiv (förbetald period)" : s.status ?? "";
+}
+
+function SortTh({
+  label,
+  sortKey,
+  sort,
+  onSort,
+}: {
+  label: string;
+  sortKey: SubSortKey;
+  sort: { key: SubSortKey; dir: "asc" | "desc" } | null;
+  onSort: (key: SubSortKey) => void;
+}) {
+  const activeSort = sort?.key === sortKey;
+  return (
+    <th className="text-left px-4 py-2.5">
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        className="inline-flex items-center gap-1 uppercase tracking-wide hover:text-foreground"
+      >
+        {label}
+        {activeSort ? (
+          sort.dir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />
+        ) : (
+          <ArrowUpDown className="h-3 w-3 opacity-40" />
+        )}
+      </button>
+    </th>
   );
 }
 
@@ -52,10 +106,44 @@ function AdminPayments() {
   const listReceipts = useServerFn(adminListReceipts);
   const fetchPdf = useServerFn(getReceiptPdf);
   const [downloading, setDownloading] = useState<string | null>(null);
+  const [subSort, setSubSort] = useState<{ key: SubSortKey; dir: "asc" | "desc" } | null>(null);
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "subs", env],
     queryFn: () => listSubscriptions({ data: { environment: env } }),
   });
+
+  function toggleSubSort(key: SubSortKey) {
+    setSubSort((cur) =>
+      cur?.key === key
+        ? cur.dir === "asc"
+          ? { key, dir: "desc" }
+          : null
+        : { key, dir: "asc" },
+    );
+  }
+
+  const sortedSubs = useMemo(() => {
+    const rows = (data ?? []) as SubRow[];
+    if (!subSort) return rows;
+    const dir = subSort.dir === "asc" ? 1 : -1;
+    const val = (s: SubRow): string | number => {
+      switch (subSort.key) {
+        case "project": return s.project_name.toLowerCase();
+        case "owner": return (s.owner_email ?? "").toLowerCase();
+        case "status": return statusLabel(s);
+        case "amount": return s.amount ?? -1;
+        case "interval": return s.interval ?? "";
+        case "renewal": return s.current_period_end ?? 0;
+        case "cancel": return s.cancel_at_period_end ? 1 : 0;
+      }
+    };
+    return [...rows].sort((a, b) => {
+      const va = val(a);
+      const vb = val(b);
+      if (typeof va === "number" && typeof vb === "number") return (va - vb) * dir;
+      return String(va).localeCompare(String(vb), "sv-SE") * dir;
+    });
+  }, [data, subSort]);
   const { data: receipts, isLoading: receiptsLoading } = useQuery({
     queryKey: ["admin", "receipts"],
     queryFn: () => listReceipts({ data: { environment: env } }),
@@ -147,21 +235,21 @@ function AdminPayments() {
             <table className="w-full text-sm">
               <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
-                  <th className="text-left px-4 py-2.5">Projekt</th>
-                  <th className="text-left px-4 py-2.5">Ägare</th>
-                  <th className="text-left px-4 py-2.5">Status</th>
-                  <th className="text-left px-4 py-2.5">Belopp</th>
-                  <th className="text-left px-4 py-2.5">Intervall</th>
-                  <th className="text-left px-4 py-2.5">Nästa förnyelse</th>
-                  <th className="text-left px-4 py-2.5">Säges upp?</th>
+                  <SortTh label="Projekt" sortKey="project" sort={subSort} onSort={toggleSubSort} />
+                  <SortTh label="Ägare" sortKey="owner" sort={subSort} onSort={toggleSubSort} />
+                  <SortTh label="Status" sortKey="status" sort={subSort} onSort={toggleSubSort} />
+                  <SortTh label="Belopp" sortKey="amount" sort={subSort} onSort={toggleSubSort} />
+                  <SortTh label="Intervall" sortKey="interval" sort={subSort} onSort={toggleSubSort} />
+                  <SortTh label="Nästa förnyelse" sortKey="renewal" sort={subSort} onSort={toggleSubSort} />
+                  <SortTh label="Säges upp?" sortKey="cancel" sort={subSort} onSort={toggleSubSort} />
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {data.map((s) => (
+                {sortedSubs.map((s) => (
                   <tr key={s.project_id}>
                     <td className="px-4 py-2.5 font-medium">{s.project_name}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">{s.owner_email ?? "–"}</td>
-                    <td className="px-4 py-2.5">{badge(s.status)}</td>
+                    <td className="px-4 py-2.5">{badge(s.status, s.trial_end)}</td>
                     <td className="px-4 py-2.5">{fmtMoney(s.amount, s.currency)}</td>
                     <td className="px-4 py-2.5">{s.interval ?? "–"}</td>
                     <td className="px-4 py-2.5">{fmtTs(s.current_period_end)}</td>

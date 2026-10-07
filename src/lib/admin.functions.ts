@@ -232,6 +232,7 @@ export const adminListSubscriptions = createServerFn({ method: "GET" })
           currency: string | null;
           interval: string | null;
           cancel_at_period_end: boolean | null;
+          trial_end: number | null;
         } = {
           status: null,
           current_period_end: null,
@@ -239,6 +240,7 @@ export const adminListSubscriptions = createServerFn({ method: "GET" })
           currency: null,
           interval: null,
           cancel_at_period_end: null,
+          trial_end: null,
         };
         try {
           const s: any = await stripe.subscriptions.retrieve(p.stripe_subscription_id!);
@@ -250,6 +252,7 @@ export const adminListSubscriptions = createServerFn({ method: "GET" })
             currency: item?.price?.currency ?? null,
             interval: item?.price?.recurring?.interval ?? null,
             cancel_at_period_end: s.cancel_at_period_end ?? false,
+            trial_end: s.trial_end ?? null,
           };
         } catch {
           /* unreachable subscription — skip */
