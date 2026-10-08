@@ -57,9 +57,28 @@ const STALE_CHUNK_PATTERNS = [
   "error loading dynamically imported module",
   "failed to import",
 ];
+
+// React-internals failure: two halves of the running page end up bound to two
+// different copies of React's module graph (a dependency re-optimisation or a
+// hot update replaces part of the tree that is already mounted). The copy that
+// is rendering no longer owns the hook dispatcher, so React's internal lookup
+// reads null and the whole page blanks:
+// "null is not an object (evaluating 'resolveDispatcher().use')" on Safari and
+// "Cannot read properties of null (reading 'use')" on Chrome. No app code can
+// reach this state — only a fresh document load can — so the same one-shot
+// reload that heals a stale chunk is used here too.
+const MODULE_MISMATCH_PATTERNS = [
+  "resolvedispatcher",
+  "cannot read properties of null (reading 'use')",
+  "cannot read property 'use' of null",
+];
+
 function isStaleChunkMessage(message: string) {
   const m = message.toLowerCase();
-  return STALE_CHUNK_PATTERNS.some((p) => m.includes(p));
+  return (
+    STALE_CHUNK_PATTERNS.some((p) => m.includes(p)) ||
+    MODULE_MISMATCH_PATTERNS.some((p) => m.includes(p))
+  );
 }
 
 const RELOAD_FLAG = "bl_stale_chunk_reload_at";
