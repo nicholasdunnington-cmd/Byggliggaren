@@ -57,9 +57,28 @@ const STALE_CHUNK_PATTERNS = [
   "error loading dynamically imported module",
   "failed to import",
 ];
+
+// React-internals failure: two halves of the running page end up bound to two
+// different copies of React's module graph (a dependency re-optimisation or a
+// hot update replaces part of the tree that is already mounted). The copy that
+// is rendering no longer owns the hook dispatcher, so React's internal lookup
+// reads null and the whole page blanks:
+// "null is not an object (evaluating 'resolveDispatcher().use')" on Safari and
+// "Cannot read properties of null (reading 'use')" on Chrome. No app code can
+// reach this state — only a fresh document load can — so the same one-shot
+// reload that heals a stale chunk is used here too.
+const MODULE_MISMATCH_PATTERNS = [
+  "resolvedispatcher",
+  "cannot read properties of null (reading 'use')",
+  "cannot read property 'use' of null",
+];
+
 function isStaleChunkMessage(message: string) {
   const m = message.toLowerCase();
-  return STALE_CHUNK_PATTERNS.some((p) => m.includes(p));
+  return (
+    STALE_CHUNK_PATTERNS.some((p) => m.includes(p)) ||
+    MODULE_MISMATCH_PATTERNS.some((p) => m.includes(p))
+  );
 }
 
 const RELOAD_FLAG = "bl_stale_chunk_reload_at";
@@ -118,8 +137,10 @@ export async function reportError(input: {
     const message = (input.message || "").trim();
     if (!message) return;
     if (isStaleChunkMessage(message)) {
-      // Old client referencing a hashed chunk that no longer exists after
-      // redeploy. Reload once to pick up the new build; don't log noise.
+      // Either an old client referencing a hashed chunk that no longer exists
+      // after a redeploy, or a page whose module graph split across two React
+      // copies. Both are unfixable from inside the running document; reload
+      // once to pick up a coherent build and don't log the noise.
       reloadForStaleChunk();
       return;
     }
