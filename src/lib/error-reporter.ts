@@ -137,8 +137,10 @@ export async function reportError(input: {
     const message = (input.message || "").trim();
     if (!message) return;
     if (isStaleChunkMessage(message)) {
-      // Old client referencing a hashed chunk that no longer exists after
-      // redeploy. Reload once to pick up the new build; don't log noise.
+      // Either an old client referencing a hashed chunk that no longer exists
+      // after a redeploy, or a page whose module graph split across two React
+      // copies. Both are unfixable from inside the running document; reload
+      // once to pick up a coherent build and don't log the noise.
       reloadForStaleChunk();
       return;
     }
