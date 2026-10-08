@@ -11,7 +11,7 @@ import { BlogPriceCompare, BlogShowcase, BlogTrustRow } from "@/components/blog/
 export const Route = createFileRoute("/personalliggare-app")({
   head: () => ({
     meta: [
-      { title: "Personalliggare app och online | Byggliggaren" },
+      { title: "Personalliggare app & e-liggare app | Byggliggaren" },
       {
         name: "description",
         content:
@@ -130,6 +130,20 @@ function PersonalliggareAppPage() {
             väljer själv — arbetslaget använder oftast QR-koden direkt i mobilen, medan
             platschefen administrerar projektet i webbläsaren.
           </p>
+
+          <h2 className="text-2xl font-semibold mt-10">E-liggare app – samma sak som personalliggare app</h2>
+          <p className="mt-3 text-muted-foreground">
+            Många söker efter en <em>e-liggare app</em> eller <em>eliggare app</em>. E-liggare är
+            bara ett kortare ord för elektronisk personalliggare. Byggliggaren är en e-liggare app
+            där arbetarna checkar in och ut med mobilen via QR-kod, och där du som ansvarig ser
+            vilka som är på plats i realtid. Vår e-liggare app möter Skatteverkets krav och
+            kostar 299 kr per aktivt projekt och månad, utan bindningstid.
+          </p>
+          <ul className="mt-3 space-y-2">
+            <Row text="E-liggare app utan nedladdning – fungerar i mobilens webbläsare" />
+            <Row text="In- och utcheckning på några sekunder med QR-kod" />
+            <Row text="Visa e-liggaren direkt för Skatteverket vid kontroll" />
+          </ul>
 
           <h2 className="text-2xl font-semibold mt-10">Så använder du personalliggare i mobilen</h2>
           <ol className="mt-3 space-y-3 list-decimal list-inside text-muted-foreground">
