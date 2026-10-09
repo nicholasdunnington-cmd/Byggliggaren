@@ -62,7 +62,7 @@ const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
 
 
 export const Route = createFileRoute("/")({
-  head: () => ({
+  head: ({ loaderData }) => loaderData?.brand === "pizza" ? pizzaHead : ({
     meta: [
       { title: "Elektronisk personalliggare för bygg | Byggliggaren" },
       {
