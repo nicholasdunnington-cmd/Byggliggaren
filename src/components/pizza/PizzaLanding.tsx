@@ -3,6 +3,14 @@ import { ArrowRight, BookOpen, LogIn, Store, Smartphone, QrCode, Languages, Shie
 import logo from "@/assets/pizza-logo.webp";
 import hero from "@/assets/pizza-hero.webp";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { MarketingCheck } from "@/components/MarketingCheck";
+
+const BENEFITS = [
+  ["Enkel och smidig", "sköt personalliggaren i webbläsaren eller appen."],
+  ["App eller webb", "använd den kostnadsfria appen eller tjänsten direkt i webbläsaren på en iPad liggande i lokalen, båda ingår i priset."],
+  ["Obegränsat antal personer", "ett fast pris per pizzeria."],
+  ["22 språk", "alla ska kunna använda vår tjänst."],
+];
 
 const INCLUDED = [
   { icon: Store, text: "Obegränsat antal anställda" },
@@ -17,8 +25,9 @@ export function PizzaLanding() {
   return (
     <div className="theme-pizza min-h-screen bg-background text-foreground pb-28 md:pb-10">
       <header className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-4">
-        <Link to="/" aria-label="Pizzaregistret – startsida">
-          <img src={logo} alt="Pizzaregistret" width={64} height={64} className="h-14 w-14 md:h-16 md:w-16" />
+        <Link to="/" aria-label="Pizzaregistret – startsida" className="flex items-center gap-2.5 min-w-0">
+          <img src={logo} alt="Pizzaregistret" width={64} height={64} className="h-14 w-14 md:h-16 md:w-16 shrink-0" />
+          <span className="text-sm md:text-lg font-semibold leading-tight text-primary">Personalliggare för Pizzeria</span>
         </Link>
         <nav className="flex items-center gap-4 md:gap-8 text-sm md:text-base">
           <a href="#ingar" className="hover:underline">Funktion</a>
@@ -55,6 +64,15 @@ export function PizzaLanding() {
           </div>
         </div>
 
+        <ul className="space-y-3">
+          {BENEFITS.map(([title, text]) => (
+            <li key={title} className="flex items-start gap-3 text-base">
+              <MarketingCheck size="md" className="bg-primary text-primary-foreground" />
+              <span><strong className="font-semibold">{title}</strong> – {text}</span>
+            </li>
+          ))}
+        </ul>
+
         <section id="pris" className="rounded-xl border border-border bg-card p-5 md:p-6">
           <p className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-4xl md:text-5xl font-bold">299 kr</span>
@@ -65,7 +83,10 @@ export function PizzaLanding() {
             to="/login"
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground py-3.5 text-lg font-semibold hover:opacity-90"
           >
-            Kom igång <ArrowRight className="h-5 w-5" />
+            <span className="flex flex-col items-center leading-tight">
+              <span className="inline-flex items-center gap-2">Kom igång <ArrowRight className="h-5 w-5" /></span>
+              <span className="text-sm font-normal opacity-90">Ingen bindningstid · 299 skr/verksamhet</span>
+            </span>
           </Link>
           <a href="/anvandarmanual.pdf" target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-2 text-sm underline">
             <BookOpen className="h-4 w-4" /> Läs hur det fungerar
@@ -93,7 +114,7 @@ export function PizzaLanding() {
         </span>
         <span className="flex-1 leading-tight">
           <span className="block text-lg font-semibold">Kom igång</span>
-          <span className="block text-sm opacity-90">299 kr/mån</span>
+          <span className="block text-sm opacity-90">Ingen bindningstid · 299 skr/verksamhet</span>
         </span>
         <ArrowRight className="h-6 w-6" />
       </Link>
