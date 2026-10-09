@@ -14,6 +14,8 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { AppLoadingMark } from "@/components/AppLoadingMark";
+import { PizzaLanding } from "@/components/pizza/PizzaLanding";
+import { getSiteBrand } from "@/lib/site-brand";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 import heroQrCheckin720 from "@/assets/hero-qr-checkin-720.webp";
 
@@ -192,8 +194,18 @@ export const Route = createFileRoute("/")({
       },
     ],
   }),
-  component: Landing,
+  loader: () => ({ brand: getSiteBrand() }),
+  component: HomeSwitch,
 });
+
+function HomeSwitch() {
+  const { brand } = Route.useLoaderData();
+  const [preview, setPreview] = useState(false);
+  useEffect(() => {
+    setPreview(new URLSearchParams(window.location.search).get("site") === "pizza");
+  }, []);
+  return brand === "pizza" || preview ? <PizzaLanding /> : <Landing />;
+}
 
 function Landing() {
   const navigate = useNavigate();
