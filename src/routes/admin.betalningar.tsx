@@ -256,11 +256,35 @@ function AdminPayments() {
 
       <CouponSettings />
 
+      <div className="flex flex-wrap gap-2">
+        {([
+          { key: "active", label: `Aktiva (${subCounts.active})` },
+          { key: "archived", label: `Arkiverade (${subCounts.archived})` },
+          { key: "unpaid", label: `Obetalda (${subCounts.unpaid})` },
+          { key: "all", label: `Visa alla (${subCounts.all})` },
+        ] as { key: SubFilter; label: string }[]).map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            onClick={() => setSubFilter(f.key)}
+            className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
+              subFilter === f.key
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-card text-muted-foreground border-border hover:text-foreground"
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
       <div className="border border-border rounded-md bg-card overflow-hidden">
         {isLoading ? (
           <p className="p-6 text-sm text-muted-foreground">Hämtar från Stripe…</p>
         ) : !data || data.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground">Inga prenumerationer än.</p>
+        ) : filteredSubs.length === 0 ? (
+          <p className="p-6 text-sm text-muted-foreground">Inga prenumerationer matchar filtret.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -276,7 +300,7 @@ function AdminPayments() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {sortedSubs.map((s) => (
+                {filteredSubs.map((s) => (
                   <tr key={s.project_id}>
                     <td className="px-4 py-2.5 font-medium">{s.project_name}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">{s.owner_email ?? "–"}</td>
