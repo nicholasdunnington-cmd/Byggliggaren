@@ -21,6 +21,7 @@ import { AppSplash } from "@/components/AppSplash";
 import { trackLoginConversion, trackSignupConversion, loadGoogleTag } from "@/lib/gtag";
 import { CookieConsent } from "@/components/CookieConsent";
 
+import { getSiteBrand } from "@/lib/site-brand";
 import appCss from "../styles.css?url";
 
 function NotFoundComponent() {
@@ -119,7 +120,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  loader: () => ({ brand: getSiteBrand() }),
+  head: ({ loaderData }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -152,13 +154,26 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://laxqosanfzhutpyqnswl.supabase.co", crossOrigin: "anonymous" },
       { rel: "dns-prefetch", href: "https://laxqosanfzhutpyqnswl.supabase.co" },
       { rel: "dns-prefetch", href: "https://www.googletagmanager.com" },
-      { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
-      { rel: "shortcut icon", type: "image/x-icon", href: "/favicon.ico" },
-      { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16.png" },
-      { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32.png" },
-      { rel: "icon", type: "image/png", sizes: "48x48", href: "/favicon-48.png" },
-      { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
-      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+      ...(loaderData?.brand === "pizza"
+        ? [
+            // Pizzaregistret – egen ikon, påverkar inte Byggliggaren.
+            { rel: "icon", type: "image/x-icon", href: "/pizza-favicon.ico" },
+            { rel: "shortcut icon", type: "image/x-icon", href: "/pizza-favicon.ico" },
+            { rel: "icon", type: "image/png", sizes: "16x16", href: "/pizza-favicon-16.png" },
+            { rel: "icon", type: "image/png", sizes: "32x32", href: "/pizza-favicon-32.png" },
+            { rel: "icon", type: "image/png", sizes: "48x48", href: "/pizza-favicon-48.png" },
+            { rel: "icon", type: "image/png", sizes: "192x192", href: "/pizza-icon-192.png" },
+            { rel: "apple-touch-icon", sizes: "180x180", href: "/pizza-apple-touch-icon.png" },
+          ]
+        : [
+          { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+          { rel: "shortcut icon", type: "image/x-icon", href: "/favicon.ico" },
+          { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16.png" },
+          { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32.png" },
+          { rel: "icon", type: "image/png", sizes: "48x48", href: "/favicon-48.png" },
+          { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
+          { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+          ]),
 
       { rel: "manifest", href: "/site.webmanifest" },
     ],

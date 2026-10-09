@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import loadingLogo from "@/assets/byggliggaren-loading-logo.png.asset.json";
+import byggLoadingLogo from "@/assets/byggliggaren-loading-logo.png.asset.json";
+import pizzaLoadingLogo from "@/assets/pizza-loading-logo.png";
+import { getSiteBrand } from "@/lib/site-brand";
 
 /**
  * Snabb splash-skärm för installerad PWA:
@@ -50,7 +52,7 @@ export function AppSplash() {
       }}
     >
       <img
-        src={loadingLogo.url}
+        src={getSiteBrand() === "pizza" ? pizzaLoadingLogo : byggLoadingLogo.url}
         alt=""
         width={96}
         height={96}
