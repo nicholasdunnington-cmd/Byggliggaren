@@ -128,7 +128,7 @@ export function PizzaLanding() {
       <footer className="mx-auto max-w-5xl px-4 mt-12 pt-6 border-t border-border text-sm text-muted-foreground space-y-2">
         <p className="inline-flex items-center gap-2">
           <Mail className="h-4 w-4" /> Kontakt:{" "}
-          <a href="mailto:info@pizzaregistret.com" className="underline text-foreground">info@pizzaregistret.com</a>
+          <a href="mailto:info@pizzaregistret.se" className="underline text-foreground">info@pizzaregistret.se</a>
         </p>
         <p>
           Besök gärna även vår systersite som erbjuder{" "}
@@ -189,7 +189,7 @@ export const pizzaHead = {
         publisher: {
           "@type": "Organization",
           name: "Valverick AB",
-          email: "info@pizzaregistret.com",
+          email: "info@pizzaregistret.se",
           address: { "@type": "PostalAddress", addressLocality: "Stockholm", addressCountry: "SE" },
         },
       }),
