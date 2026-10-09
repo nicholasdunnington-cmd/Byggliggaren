@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, LogIn, Store, Smartphone, QrCode, Languages, ShieldCheck, Star, Users } from "lucide-react";
+import { ArrowRight, BookOpen, LogIn, Store, Smartphone, QrCode, Languages, ShieldCheck, Star } from "lucide-react";
 import logo from "@/assets/pizza-logo.webp";
 import hero from "@/assets/pizza-hero.webp";
 import { ProjectCounter } from "@/components/ProjectCounter";
+import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { MarketingCheck } from "@/components/MarketingCheck";
 
 const BENEFITS = [
@@ -57,10 +58,9 @@ export function PizzaLanding() {
             </p>
             <div className="mt-4 inline-flex flex-wrap items-center gap-3 rounded-full bg-muted px-4 py-2 text-sm">
               <Star className="h-4 w-4 fill-brand-accent text-brand-accent" />
-              <ProjectCounter label="aktiva verksamheter" />
-              <span className="text-border">|</span>
-              <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4" /> Inga ID06-brickor</span>
+              <span className="inline-flex flex-wrap items-center gap-1">Just nu hjälper vi <ProjectCounter label="verksamheter" /> att möta Skatteverkets krav</span>
             </div>
+            <div className="mt-2 pl-4"><SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /></div>
           </div>
         </div>
 
