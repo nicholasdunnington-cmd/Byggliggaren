@@ -1,4 +1,6 @@
-import loadingLogo from "@/assets/byggliggaren-loading-logo.png.asset.json";
+import byggLoadingLogo from "@/assets/byggliggaren-loading-logo.png.asset.json";
+import pizzaLoadingLogo from "@/assets/pizza-loading-logo.png";
+import { getSiteBrand } from "@/lib/site-brand";
 
 export function AppLoadingMark({ label = "Laddar…" }: { label?: string }) {
   return (
@@ -8,7 +10,7 @@ export function AppLoadingMark({ label = "Laddar…" }: { label?: string }) {
       className="flex flex-col items-center justify-center gap-3 bg-transparent"
     >
       <img
-        src={loadingLogo.url}
+        src={getSiteBrand() === "pizza" ? pizzaLoadingLogo : byggLoadingLogo.url}
         alt=""
         width={72}
         height={72}
