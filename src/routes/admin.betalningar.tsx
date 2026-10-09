@@ -39,7 +39,7 @@ function badge(status: string | null, trialEnd: number | null) {
     active: "aktiv",
     trialing: "aktiv (förbetald period)",
     past_due: "obetald faktura",
-    canceled: "avslutad",
+    canceled: "arkiverad",
     unpaid: "obetald",
   };
   const cls = map[effective ?? ""] ?? "bg-muted text-muted-foreground";
@@ -65,9 +65,17 @@ type SubRow = {
 
 type SubSortKey = "project" | "owner" | "status" | "amount" | "interval" | "renewal" | "cancel";
 
-function statusLabel(s: SubRow) {
+type SubFilter = "active" | "archived" | "unpaid" | "all";
+
+/** Effektiv status: förbetald period visas bara medan den pågår, sedan "active". */
+function effectiveStatus(s: SubRow): string {
   const trialingNow = s.status === "trialing" && s.trial_end != null && s.trial_end * 1000 > Date.now();
-  return trialingNow ? "aktiv (förbetald period)" : s.status ?? "";
+  if (trialingNow) return "trialing";
+  return s.status === "trialing" ? "active" : (s.status ?? "");
+}
+
+function statusLabel(s: SubRow) {
+  return effectiveStatus(s) === "trialing" ? "aktiv (förbetald period)" : effectiveStatus(s);
 }
 
 function SortTh({
@@ -107,6 +115,7 @@ function AdminPayments() {
   const fetchPdf = useServerFn(getReceiptPdf);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [subSort, setSubSort] = useState<{ key: SubSortKey; dir: "asc" | "desc" } | null>(null);
+  const [subFilter, setSubFilter] = useState<SubFilter>("active");
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "subs", env],
     queryFn: () => listSubscriptions({ data: { environment: env } }),
@@ -144,6 +153,28 @@ function AdminPayments() {
       return String(va).localeCompare(String(vb), "sv-SE") * dir;
     });
   }, [data, subSort]);
+
+  const subCounts = useMemo(() => {
+    const rows = (data ?? []) as SubRow[];
+    const c = { active: 0, archived: 0, unpaid: 0, all: rows.length };
+    for (const s of rows) {
+      const st = effectiveStatus(s);
+      if (st === "active" || st === "trialing") c.active++;
+      else if (st === "canceled") c.archived++;
+      else if (st === "past_due" || st === "unpaid") c.unpaid++;
+    }
+    return c;
+  }, [data]);
+
+  const filteredSubs = useMemo(() => {
+    if (subFilter === "all") return sortedSubs;
+    return sortedSubs.filter((s) => {
+      const st = effectiveStatus(s);
+      if (subFilter === "active") return st === "active" || st === "trialing";
+      if (subFilter === "archived") return st === "canceled";
+      return st === "past_due" || st === "unpaid";
+    });
+  }, [sortedSubs, subFilter]);
   const { data: receipts, isLoading: receiptsLoading } = useQuery({
     queryKey: ["admin", "receipts"],
     queryFn: () => listReceipts({ data: { environment: env } }),
@@ -225,11 +256,35 @@ function AdminPayments() {
 
       <CouponSettings />
 
+      <div className="flex flex-wrap gap-2">
+        {([
+          { key: "active", label: `Aktiva (${subCounts.active})` },
+          { key: "archived", label: `Arkiverade (${subCounts.archived})` },
+          { key: "unpaid", label: `Obetalda (${subCounts.unpaid})` },
+          { key: "all", label: `Visa alla (${subCounts.all})` },
+        ] as { key: SubFilter; label: string }[]).map((f) => (
+          <button
+            key={f.key}
+            type="button"
+            onClick={() => setSubFilter(f.key)}
+            className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
+              subFilter === f.key
+                ? "bg-primary text-primary-foreground border-primary"
+                : "bg-card text-muted-foreground border-border hover:text-foreground"
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
       <div className="border border-border rounded-md bg-card overflow-hidden">
         {isLoading ? (
           <p className="p-6 text-sm text-muted-foreground">Hämtar från Stripe…</p>
         ) : !data || data.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground">Inga prenumerationer än.</p>
+        ) : filteredSubs.length === 0 ? (
+          <p className="p-6 text-sm text-muted-foreground">Inga prenumerationer matchar filtret.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -245,7 +300,7 @@ function AdminPayments() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {sortedSubs.map((s) => (
+                {filteredSubs.map((s) => (
                   <tr key={s.project_id}>
                     <td className="px-4 py-2.5 font-medium">{s.project_name}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">{s.owner_email ?? "–"}</td>
