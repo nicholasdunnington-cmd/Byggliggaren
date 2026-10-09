@@ -246,7 +246,7 @@ function buildOrder(region: string | null): string[] {
   return [...priority, ...rest];
 }
 
-export function SwedishCityTicker() {
+export function SwedishCityTicker({ prefix = "Aktiva projekt i" }: { prefix?: string } = {}) {
   const [region, setRegion] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
 
@@ -278,7 +278,7 @@ export function SwedishCityTicker() {
 
   return (
     <div className="inline-flex items-center text-xs text-muted-foreground">
-      <span>Aktiva projekt i&nbsp;</span>
+      <span>{prefix}&nbsp;</span>
       <span key={index} className="font-medium text-primary animate-pulse whitespace-nowrap">
         {cities[index]}
       </span>
