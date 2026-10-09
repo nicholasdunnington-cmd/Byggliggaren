@@ -39,7 +39,7 @@ function badge(status: string | null, trialEnd: number | null) {
     active: "aktiv",
     trialing: "aktiv (förbetald period)",
     past_due: "obetald faktura",
-    canceled: "avslutad",
+    canceled: "arkiverad",
     unpaid: "obetald",
   };
   const cls = map[effective ?? ""] ?? "bg-muted text-muted-foreground";
@@ -65,9 +65,17 @@ type SubRow = {
 
 type SubSortKey = "project" | "owner" | "status" | "amount" | "interval" | "renewal" | "cancel";
 
-function statusLabel(s: SubRow) {
+type SubFilter = "active" | "archived" | "unpaid" | "all";
+
+/** Effektiv status: förbetald period visas bara medan den pågår, sedan "active". */
+function effectiveStatus(s: SubRow): string {
   const trialingNow = s.status === "trialing" && s.trial_end != null && s.trial_end * 1000 > Date.now();
-  return trialingNow ? "aktiv (förbetald period)" : s.status ?? "";
+  if (trialingNow) return "trialing";
+  return s.status === "trialing" ? "active" : (s.status ?? "");
+}
+
+function statusLabel(s: SubRow) {
+  return effectiveStatus(s) === "trialing" ? "aktiv (förbetald period)" : effectiveStatus(s);
 }
 
 function SortTh({
