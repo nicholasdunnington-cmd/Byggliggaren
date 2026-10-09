@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
-// "@tanstack/react-router";
 import { ArrowRight, BookOpen, LogIn, Store, Smartphone, QrCode, Languages, ShieldCheck, Star } from "lucide-react";
 import logo from "@/assets/pizza-logo.webp";
 import hero from "@/assets/pizza-hero.webp";
