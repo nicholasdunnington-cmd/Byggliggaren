@@ -47,6 +47,7 @@ import { Route as PersonalliggareTjansterRouteImport } from './routes/personalli
 import { Route as PersonalliggareVvsRouteImport } from './routes/personalliggare-vvs'
 import { Route as PrisRouteImport } from './routes/pris'
 import { Route as ProjektRouteImport } from './routes/projekt'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TestaRouteImport } from './routes/testa'
@@ -320,6 +321,11 @@ const PrisRoute = PrisRouteImport.update({
 const ProjektRoute = ProjektRouteImport.update({
   id: '/projekt',
   path: '/projekt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -756,6 +762,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-vvs': typeof PersonalliggareVvsRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
@@ -869,6 +876,7 @@ export interface FileRoutesByTo {
   '/personalliggare-vvs': typeof PersonalliggareVvsRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
@@ -983,6 +991,7 @@ export interface FileRoutesById {
   '/personalliggare-vvs': typeof PersonalliggareVvsRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
+  '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
@@ -1099,6 +1108,7 @@ export interface FileRouteTypes {
     | '/personalliggare-vvs'
     | '/pris'
     | '/projekt'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
     | '/testa'
@@ -1212,6 +1222,7 @@ export interface FileRouteTypes {
     | '/personalliggare-vvs'
     | '/pris'
     | '/projekt'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
     | '/testa'
@@ -1325,6 +1336,7 @@ export interface FileRouteTypes {
     | '/personalliggare-vvs'
     | '/pris'
     | '/projekt'
+    | '/robots.txt'
     | '/sitemap.xml'
     | '/terms'
     | '/testa'
@@ -1440,6 +1452,7 @@ export interface RootRouteChildren {
   PersonalliggareVvsRoute: typeof PersonalliggareVvsRoute
   PrisRoute: typeof PrisRoute
   ProjektRoute: typeof ProjektRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   TestaRoute: typeof TestaRoute
@@ -1755,6 +1768,13 @@ declare module '@tanstack/react-router' {
       path: '/projekt'
       fullPath: '/projekt'
       preLoaderRoute: typeof ProjektRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -2390,6 +2410,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalliggareVvsRoute: PersonalliggareVvsRoute,
   PrisRoute: PrisRoute,
   ProjektRoute: ProjektRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   TestaRoute: TestaRoute,
