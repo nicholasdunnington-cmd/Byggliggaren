@@ -14,7 +14,7 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { AppLoadingMark } from "@/components/AppLoadingMark";
-import { PizzaLanding } from "@/components/pizza/PizzaLanding";
+import { PizzaLanding, pizzaHead } from "@/components/pizza/PizzaLanding";
 import { getSiteBrand } from "@/lib/site-brand";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 import heroQrCheckin720 from "@/assets/hero-qr-checkin-720.webp";
@@ -62,7 +62,7 @@ const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
 
 
 export const Route = createFileRoute("/")({
-  head: () => ({
+  head: ({ loaderData }) => loaderData?.brand === "pizza" ? pizzaHead : ({
     meta: [
       { title: "Elektronisk personalliggare för bygg | Byggliggaren" },
       {

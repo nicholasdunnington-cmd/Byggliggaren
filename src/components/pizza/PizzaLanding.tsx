@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { Mail } from "lucide-react";
 import { ArrowRight, BookOpen, LogIn, Store, Smartphone, QrCode, Languages, ShieldCheck, Star } from "lucide-react";
 import logo from "@/assets/pizza-logo.webp";
 import hero from "@/assets/pizza-hero.webp";
@@ -43,7 +44,7 @@ export function PizzaLanding() {
         <div className="grid md:grid-cols-2 gap-6 md:gap-10 md:items-center">
           <img
             src={hero}
-            alt="Medarbetare checkar in med QR-kod vid entrén till en pizzeria"
+            alt="Pizzabagare checkar in i den elektroniska personalliggaren på en iPad framför pizzaugnen"
             width={1280}
             height={720}
             fetchPriority="high"
@@ -51,7 +52,7 @@ export function PizzaLanding() {
           />
           <div>
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.1]">
-              Personalliggare för pizzerior
+              Elektronisk personalliggare för pizzeria
             </h1>
             <p className="mt-3 text-base md:text-lg text-muted-foreground">
               Personalen checkar in med mobilen – du är redo när Skatteverket knackar på.
@@ -103,7 +104,39 @@ export function PizzaLanding() {
             ))}
           </ul>
         </section>
+        <section className="space-y-3 text-base leading-relaxed">
+          <h2 className="text-xl md:text-2xl font-semibold">Pizzeria personalliggare som möter Skatteverkets krav</h2>
+          <p>
+            Restauranger och pizzerior omfattas av kravet på personalliggare. Varje person som arbetar – ägare, anställda,
+            extrapersonal och familjemedlemmar – ska registreras när passet börjar och slutar. Med Pizzaregistret blir det
+            en elektronisk personalliggare för pizzeria som tar sekunder: personalen checkar in med QR-kod i mobilen eller
+            direkt på en iPad vid disken.
+          </p>
+          <h2 className="text-xl md:text-2xl font-semibold pt-2">Pizza personalliggare – redo för oanmäld kontroll</h2>
+          <p>
+            Skatteverket kan komma på oanmält kontrollbesök. Då visar du direkt vem som är på plats och exporterar
+            personalliggaren. Allt sparas säkert i molnet, inga papperslistor, inga ID06-brickor och ingen extra hårdvara.
+          </p>
+          <h2 className="text-xl md:text-2xl font-semibold pt-2">Ett fast pris per pizzeria</h2>
+          <p>
+            299 kr/mån per verksamhet exkl. moms, med obegränsat antal personer, app och webb, 22 språk och ingen
+            bindningstid. Kom igång på några minuter.
+          </p>
+        </section>
       </main>
+
+      <footer className="mx-auto max-w-5xl px-4 mt-12 pt-6 border-t border-border text-sm text-muted-foreground space-y-2">
+        <p className="inline-flex items-center gap-2">
+          <Mail className="h-4 w-4" /> Kontakt:{" "}
+          <a href="mailto:info@pizzaregistret.com" className="underline text-foreground">info@pizzaregistret.com</a>
+        </p>
+        <p>
+          Besök gärna även vår systersite som erbjuder{" "}
+          <a href="https://byggliggaren.com" className="underline text-foreground">Byggliggaren</a> som erbjuder
+          elektronisk personalliggare till byggbranschen och verkstad
+        </p>
+        <p>Valverick AB · 559573-1869 · Stockholm, Sverige</p>
+      </footer>
 
       <Link
         to="/login"
@@ -121,3 +154,45 @@ export function PizzaLanding() {
     </div>
   );
 }
+
+const PIZZA_URL = "https://pizzaregistret.se/";
+const PIZZA_TITLE = "Elektronisk personalliggare pizzeria | Pizzaregistret";
+const PIZZA_DESC =
+  "Elektronisk personalliggare för pizzeria – 299 kr/mån. Pizzeria personalliggare i app eller iPad, obegränsat antal personer, 22 språk, ingen bindningstid.";
+
+/** Head för pizzadomänerna – används bara när brand === "pizza". */
+export const pizzaHead = {
+  meta: [
+    { title: PIZZA_TITLE },
+    { name: "description", content: PIZZA_DESC },
+    { property: "og:title", content: PIZZA_TITLE },
+    { property: "og:description", content: PIZZA_DESC },
+    { property: "og:type", content: "website" },
+    { property: "og:url", content: PIZZA_URL },
+    { property: "og:site_name", content: "Pizzaregistret" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ],
+  links: [{ rel: "canonical", href: PIZZA_URL }],
+  scripts: [
+    {
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: "Pizzaregistret",
+        url: PIZZA_URL,
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web, iOS, Android",
+        description: PIZZA_DESC,
+        keywords: "elektronisk personalliggare pizzeria, pizzeria personalliggare, pizza personalliggare",
+        offers: { "@type": "Offer", price: "299", priceCurrency: "SEK" },
+        publisher: {
+          "@type": "Organization",
+          name: "Valverick AB",
+          email: "info@pizzaregistret.com",
+          address: { "@type": "PostalAddress", addressLocality: "Stockholm", addressCountry: "SE" },
+        },
+      }),
+    },
+  ],
+};
