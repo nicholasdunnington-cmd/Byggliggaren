@@ -65,11 +65,14 @@ const edgeCacheMiddleware = createMiddleware().server(async ({ next, request }) 
     if (request.method !== "GET") return result;
     const url = new URL(request.url);
     if (url.search) return result;
+    // Pizzaregistret-domänerna cachas aldrig delat, så deras sida aldrig kan visas på byggliggaren.com.
+    if (/pizza(ria)?registret\.se/i.test(url.hostname)) return result;
     if (PRIVATE_PREFIXES.some((p) => url.pathname === p || url.pathname.startsWith(p + "/"))) return result;
     const res = ((result as { response?: Response }).response ?? result) as Response;
     if (res.status !== 200 || !(res.headers.get("content-type") ?? "").includes("text/html")) return result;
     res.headers.set("cache-control", "public, max-age=0, s-maxage=300, stale-while-revalidate=86400");
     res.headers.set("cdn-cache-control", "public, max-age=300, stale-while-revalidate=86400");
+    res.headers.append("vary", "host");
   } catch {
     // headers kan vara låsta – då lämnas svaret orört
   }
