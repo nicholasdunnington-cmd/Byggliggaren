@@ -153,6 +153,28 @@ function AdminPayments() {
       return String(va).localeCompare(String(vb), "sv-SE") * dir;
     });
   }, [data, subSort]);
+
+  const subCounts = useMemo(() => {
+    const rows = (data ?? []) as SubRow[];
+    const c = { active: 0, archived: 0, unpaid: 0, all: rows.length };
+    for (const s of rows) {
+      const st = effectiveStatus(s);
+      if (st === "active" || st === "trialing") c.active++;
+      else if (st === "canceled") c.archived++;
+      else if (st === "past_due" || st === "unpaid") c.unpaid++;
+    }
+    return c;
+  }, [data]);
+
+  const filteredSubs = useMemo(() => {
+    if (subFilter === "all") return sortedSubs;
+    return sortedSubs.filter((s) => {
+      const st = effectiveStatus(s);
+      if (subFilter === "active") return st === "active" || st === "trialing";
+      if (subFilter === "archived") return st === "canceled";
+      return st === "past_due" || st === "unpaid";
+    });
+  }, [sortedSubs, subFilter]);
   const { data: receipts, isLoading: receiptsLoading } = useQuery({
     queryKey: ["admin", "receipts"],
     queryFn: () => listReceipts({ data: { environment: env } }),
