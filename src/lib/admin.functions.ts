@@ -208,7 +208,7 @@ export const adminListSubscriptions = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,owner_id,stripe_subscription_id,stripe_customer_id,active")
+      .select("id,name,owner_id,stripe_subscription_id,stripe_customer_id,active,start_date")
       .not("stripe_subscription_id", "is", null);
     if (error) throw new Error(error.message);
 
@@ -261,6 +261,7 @@ export const adminListSubscriptions = createServerFn({ method: "GET" })
           project_id: p.id,
           project_name: p.name,
           active: p.active,
+          start_date: (p as any).start_date ?? null,
           owner_email: p.owner_id ? ownersMap[p.owner_id]?.email ?? null : null,
           ...sub,
         };

@@ -23,10 +23,16 @@ function fmtTs(s: number | null) {
   return new Date(s * 1000).toLocaleDateString("sv-SE");
 }
 
-function badge(status: string | null, trialEnd: number | null) {
-  // "Förbetald period" visas bara medan provperioden faktiskt pågår.
-  // När perioden börjat rulla (trial_end passerat) visas "aktiv".
-  const trialingNow = status === "trialing" && trialEnd != null && trialEnd * 1000 > Date.now();
+/** Förbetald = betalt men projektet har inte startat än. När startdatum nåtts → "aktiv". */
+function isPrepaidPending(status: string | null, trialEnd: number | null, startDate: string | null) {
+  if (status !== "trialing" || trialEnd == null || trialEnd * 1000 <= Date.now()) return false;
+  if (!startDate) return false;
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
+  return startDate.slice(0, 10) > today;
+}
+
+function badge(status: string | null, trialEnd: number | null, startDate: string | null = null) {
+  const trialingNow = isPrepaidPending(status, trialEnd, startDate);
   const effective = trialingNow ? "trialing" : status === "trialing" ? "active" : status;
   const map: Record<string, string> = {
     active: "bg-success/15 text-success",
@@ -56,6 +62,7 @@ type SubRow = {
   owner_email: string | null;
   status: string | null;
   trial_end: number | null;
+  start_date?: string | null;
   amount: number | null;
   currency: string | null;
   interval: string | null;
@@ -67,10 +74,9 @@ type SubSortKey = "project" | "owner" | "status" | "amount" | "interval" | "rene
 
 type SubFilter = "active" | "archived" | "unpaid" | "all";
 
-/** Effektiv status: förbetald period visas bara medan den pågår, sedan "active". */
+/** Effektiv status: förbetald period visas bara innan projektet startat, sedan "active". */
 function effectiveStatus(s: SubRow): string {
-  const trialingNow = s.status === "trialing" && s.trial_end != null && s.trial_end * 1000 > Date.now();
-  if (trialingNow) return "trialing";
+  if (isPrepaidPending(s.status, s.trial_end, s.start_date ?? null)) return "trialing";
   return s.status === "trialing" ? "active" : (s.status ?? "");
 }
 
