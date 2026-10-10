@@ -302,7 +302,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
   // Dokumenttillägget kvitteras via invoice.paid – ingen aktiveringsmail/kvitto här.
   if (isDocumentsAddon(session.metadata)) return;
   const { data: project } = await (sb.from("projects") as any)
-    .select("name, address, city, byggherre, huvudentreprenor, org_nr, start_date")
+    .select("name, address, city, byggherre, huvudentreprenor, org_nr, start_date, site_brand")
     .eq("id", projectId)
     .maybeSingle();
 
