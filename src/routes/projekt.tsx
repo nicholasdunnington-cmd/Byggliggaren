@@ -152,7 +152,7 @@ function ProjectsList() {
   return (
     <AppShell>
       <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold">Projekt</h1>
+        <h1 className="text-2xl font-semibold">{isPizza ? "Verksamheter" : "Projekt"}</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">{isPizza ? "Ny verksamhet" : "Nytt projekt"}</CtaPill>
@@ -162,6 +162,9 @@ function ProjectsList() {
               <DialogTitle className="text-base">{isPizza ? "Ny verksamhet" : "Nytt projekt"}</DialogTitle>
             </DialogHeader>
             <form onSubmit={onCreate} className="space-y-2.5 px-4 pb-4 pt-3 overflow-y-auto flex-1">
+              {isPizza ? (
+                <input type="hidden" name="industry" value="restaurang" />
+              ) : (
               <div className="min-w-0 space-y-1">
                 <Label htmlFor="industry" className="text-xs text-muted-foreground">Bransch *</Label>
                 <select
@@ -176,7 +179,8 @@ function ProjectsList() {
                   ))}
                 </select>
               </div>
-              <Field name="name" label={isBygg ? "Projektnamn" : "Namn på arbetsställe"} required />
+              )}
+              <Field name="name" label={isBygg ? "Projektnamn" : isPizza ? "Pizzerians namn" : "Namn på arbetsställe"} required />
               <div className="grid grid-cols-2 gap-2.5">
                 <Field name="address" label="Adress" />
                 <Field name="city" label="Ort" />
@@ -184,7 +188,7 @@ function ProjectsList() {
               {!isBygg && (
                 <div className="space-y-2 rounded-md border border-border p-2.5">
                   <p className="text-[11px] leading-snug text-muted-foreground">
-                    Har du flera verksamhetsställen? Varje lokal får sin egen personalliggare och egen QR-kod.
+                    {isPizza ? "Har du flera pizzerior? Varje restaurang" : "Har du flera verksamhetsställen? Varje lokal"} får sin egen personalliggare och egen QR-kod.
                   </p>
                   {extraSites.map((site, idx) => (
                     <div key={idx} className="space-y-1.5">
@@ -243,7 +247,7 @@ function ProjectsList() {
                   <Field name="huvudentreprenor" label="Huvudentreprenör" />
                 </>
               ) : (
-                <Field name="huvudentreprenor" label="Verksamhetsansvarig (företag)" />
+                <Field name="huvudentreprenor" label={isPizza ? "Företagsnamn (som driver pizzerian)" : "Verksamhetsansvarig (företag)"} />
               )}
               <div className="grid grid-cols-2 gap-2.5">
                 <Field name="org_nr" label="Org.nummer" />
@@ -263,11 +267,11 @@ function ProjectsList() {
                 </p>
               ) : (
                 <p className="text-[11px] leading-snug text-muted-foreground -mt-0.5">
-                  För den här branschen behövs ingen anmälan av byggarbetsplats till Skatteverket – liggaren förs per verksamhetslokal.
+                  {isPizza ? "Restauranger behöver ingen anmälan av byggarbetsplats till Skatteverket – liggaren förs per restauranglokal." : "För den här branschen behövs ingen anmälan av byggarbetsplats till Skatteverket – liggaren förs per verksamhetslokal."}
                 </p>
               )}
               <div className="grid grid-cols-2 gap-2.5">
-                <Field name="start_date" label="Startdatum" type="date" />
+                <Field name="start_date" label={isPizza ? "Startdatum för liggaren" : "Startdatum"} type="date" />
                 {ongoing ? (
                   <Field name="end_date_placeholder" label="Slutdatum" type="text" disabled placeholder="Tillsvidare" />
                 ) : (
@@ -299,6 +303,7 @@ function ProjectsList() {
               <p className="text-[11px] leading-snug text-muted-foreground">
                 {isBygg
                   ? "Projektet skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) för att börja registrera incheckningar."
+                  : isPizza ? "Verksamheten skapas inaktiv. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per pizzeria för att börja registrera incheckningar."
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>
               <div className="sticky bottom-0 -mx-4 px-4 py-3 bg-background/95 backdrop-blur border-t border-border mt-2">
@@ -314,26 +319,26 @@ function ProjectsList() {
         <p className="text-muted-foreground text-sm">Laddar…</p>
       ) : !projects || projects.length === 0 ? (
         <div className="border border-dashed border-border rounded-md p-12 text-center">
-          <p className="text-muted-foreground">Inga projekt än.</p>
-          <p className="text-sm text-muted-foreground mt-1">Skapa ditt första projekt för att börja.</p>
+          <p className="text-muted-foreground">{isPizza ? "Inga verksamheter än." : "Inga projekt än."}</p>
+          <p className="text-sm text-muted-foreground mt-1">{isPizza ? "Skapa din första verksamhet för att börja." : "Skapa ditt första projekt för att börja."}</p>
         </div>
       ) : (
         <div className="space-y-6">
           {activeProjects.length > 0 && (
             <section>
-              <h2 className="text-sm font-semibold text-foreground mb-2">Aktiva projekt</h2>
+              <h2 className="text-sm font-semibold text-foreground mb-2">{isPizza ? "Aktiva verksamheter" : "Aktiva projekt"}</h2>
               <ProjectList projects={activeProjects} status="active" />
             </section>
           )}
           {pendingProjects.length > 0 && (
             <section>
-              <h2 className="text-sm font-semibold text-foreground mb-2">Projekt ännu ej aktiverat</h2>
+              <h2 className="text-sm font-semibold text-foreground mb-2">{isPizza ? "Inaktiva verksamheter" : "Projekt ännu ej aktiverat"}</h2>
               <ProjectList projects={pendingProjects} status="pending" />
             </section>
           )}
           {archivedProjects.length > 0 && (
             <section>
-              <h2 className="text-sm font-semibold text-muted-foreground mb-2">Avslutade/arkiverade projekt</h2>
+              <h2 className="text-sm font-semibold text-muted-foreground mb-2">{isPizza ? "Avslutade verksamheter" : "Avslutade/arkiverade projekt"}</h2>
               <ProjectList projects={archivedProjects} status="archived" />
             </section>
           )}
