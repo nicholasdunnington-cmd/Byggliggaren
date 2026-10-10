@@ -262,6 +262,7 @@ export const adminListSubscriptions = createServerFn({ method: "GET" })
           project_name: p.name,
           active: p.active,
           start_date: (p as any).start_date ?? null,
+          site_brand: (p as any).site_brand ?? "byggliggaren",
           owner_email: p.owner_id ? ownersMap[p.owner_id]?.email ?? null : null,
           ...sub,
         };
@@ -290,14 +291,14 @@ export const adminListReceipts = createServerFn({ method: "GET" })
     const projectIds = [...new Set((receipts ?? []).map((r) => r.project_id).filter(Boolean))] as string[];
     const ownerIds = [...new Set((receipts ?? []).map((r) => r.user_id).filter(Boolean))] as string[];
 
-    let projectMap: Record<string, { byggherre: string | null; huvudentreprenor: string | null }> = {};
+    let projectMap: Record<string, { byggherre: string | null; huvudentreprenor: string | null; site_brand: string }> = {};
     if (projectIds.length) {
       const { data: projects } = await supabaseAdmin
         .from("projects")
-        .select("id,byggherre,huvudentreprenor")
+        .select("id,byggherre,huvudentreprenor,site_brand")
         .in("id", projectIds);
       projectMap = Object.fromEntries(
-        (projects ?? []).map((p) => [p.id, { byggherre: p.byggherre, huvudentreprenor: p.huvudentreprenor }]),
+        (projects ?? []).map((p) => [p.id, { byggherre: p.byggherre, huvudentreprenor: p.huvudentreprenor, site_brand: p.site_brand }]),
       );
     }
 
@@ -334,6 +335,7 @@ export const adminListReceipts = createServerFn({ method: "GET" })
           owner_email: receipt.user_id ? ownersMap[receipt.user_id]?.email ?? null : null,
           byggherre: receipt.project_id ? projectMap[receipt.project_id]?.byggherre ?? null : null,
           huvudentreprenor: receipt.project_id ? projectMap[receipt.project_id]?.huvudentreprenor ?? null : null,
+          site_brand: (receipt.project_id ? projectMap[receipt.project_id]?.site_brand : null) ?? "byggliggaren",
         };
       }),
     );
