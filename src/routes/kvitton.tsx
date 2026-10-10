@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { getSiteBrand } from "@/lib/site-brand";
 
 export const Route = createFileRoute("/kvitton")({
-  head: () => ({ meta: [{ title: "Kvitton – Byggliggaren" }] }),
+  head: () => ({ meta: [{ title: getSiteBrand() === "pizza" ? "Kvitton – Pizzaregistret" : "Kvitton – Byggliggaren" }] }),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();
     if (!data.session) throw redirect({ to: "/login" });

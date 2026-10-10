@@ -1,4 +1,5 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
+import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -124,12 +125,12 @@ function Inspection() {
         <section className="border border-border rounded-md bg-card p-5">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-3">Projekt</h3>
           <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-            <Info label="Projektnamn" value={project.name} />
+            <Info label={getSiteBrand() === "pizza" ? "Pizzerians namn" : "Projektnamn"} value={project.name} />
             <Info label="Adress" value={project.address} />
-            <Info label="Byggherre" value={project.byggherre} />
-            <Info label="Huvudentreprenör" value={project.huvudentreprenor} />
+            {!(getSiteBrand() === "pizza") && <Info label="Byggherre" value={project.byggherre} />}
+            <Info label={getSiteBrand() === "pizza" ? "Företagsnamn" : "Huvudentreprenör"} value={project.huvudentreprenor} />
             <Info label="Org.nummer" value={project.org_nr} />
-            <Info label="SKV ID" value={project.skv_id} />
+            {!(getSiteBrand() === "pizza") && <Info label="SKV ID" value={project.skv_id} />}
           </div>
         </section>
       )}
@@ -148,7 +149,7 @@ function Inspection() {
         </div>
         <p className="text-sm text-muted-foreground mb-4">
           Exportera personalliggaren enligt Skatteverkets XML-schema (v1.1) för
-          byggverksamhet — totaluttag, valfri period eller en ögonblicksbild av
+          {getSiteBrand() === "pizza" ? "verksamheten" : "byggverksamhet"} — totaluttag, valfri period eller en ögonblicksbild av
           dem som är verksamma just nu. Du kan också dela en tillfällig länk som
           skyddas av ett kort lösenord du ger muntligen.
         </p>

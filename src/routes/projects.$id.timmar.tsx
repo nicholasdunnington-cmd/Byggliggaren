@@ -1,4 +1,5 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
+import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,7 +10,7 @@ import { Download } from "lucide-react";
 import { computeHours, groupByCompany, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
 
 export const Route = createFileRoute("/projects/$id/timmar")({
-  head: () => ({ meta: [{ title: "Arbetade timmar – Byggliggaren" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: getSiteBrand() === "pizza" ? "Arbetade timmar – Pizzaregistret" : "Arbetade timmar – Byggliggaren" }, { name: "robots", content: "noindex" }] }),
   component: HoursPage,
 });
 

@@ -32,7 +32,7 @@ const canonicalHostMiddleware = createMiddleware().server(async ({ next, request
   return next();
 });
 
-const errorMiddleware = createMiddleware().server(async ({ next }) => {
+const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
   try {
     return await next();
   } catch (error) {
@@ -48,7 +48,8 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
       throw error;
     }
     console.error(error);
-    return new Response(renderErrorPage(), {
+    const errHost = request.headers.get("x-forwarded-host") || request.headers.get("host") || "";
+    return new Response(renderErrorPage(/pizza(ria)?registret\.se/i.test(errHost) ? "pizza" : "byggliggaren"), {
       status: 500,
       headers: { "content-type": "text/html; charset=utf-8" },
     });

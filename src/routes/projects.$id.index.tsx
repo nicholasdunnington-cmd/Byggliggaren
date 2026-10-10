@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
+import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
@@ -26,6 +27,7 @@ function Dashboard() {
   const qc = useQueryClient();
   const { data: rawProject, isLoading } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   const project = rawProject as unknown as ProjectWithLocation | undefined;
+  const isPizza = getSiteBrand() === "pizza" || (rawProject as { site_brand?: string } | undefined)?.site_brand === "pizza";
   const [open, setOpen] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -135,7 +137,7 @@ function Dashboard() {
     <div className="space-y-6">
       <div className="border border-border rounded-md bg-card p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-4">
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Status på arbetsplatsen</h2>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{isPizza ? "Status i verksamheten" : "Status på arbetsplatsen"}</h2>
           <span className="text-xs text-muted-foreground">svensk tid</span>
         </div>
         <PresenceBoard projectId={id} />
@@ -143,20 +145,21 @@ function Dashboard() {
 
       <div className="grid md:grid-cols-2 gap-6">
         <div className="border border-border rounded-md bg-card p-6">
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">Projektinformation</h2>
-          <Row label="Projektnamn" value={project.name} />
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">{isPizza ? "Verksamhetsinformation" : "Projektinformation"}</h2>
+          <Row label={isPizza ? "Pizzerians namn" : "Projektnamn"} value={project.name} />
           <Row label="Adress" value={project.address} />
           <Row label="Ort" value={project.city} />
-          <Row label="Byggherre" value={project.byggherre} />
-          <Row label="Huvudentreprenör" value={project.huvudentreprenor} />
+          {!isPizza && <Row label="Byggherre" value={project.byggherre} />}
+          <Row label={isPizza ? "Företagsnamn" : "Huvudentreprenör"} value={project.huvudentreprenor} />
           <Row label="Org.nummer" value={project.org_nr} />
-          <Row label="SKV ID" value={project.skv_id} />
+          {!isPizza && <Row label="SKV ID" value={project.skv_id} />}
           <Row label="Startdatum" value={project.start_date} />
           <Row label="Slutdatum" value={project.end_date} />
           <Row label="Status" value={project.active ? "Aktivt" : "Inaktivt"} />
           <Row label="Månadskostnad" value={project.active ? monthlyLabel : `${monthlyLabel} vid aktivering`} />
           <Row label="Nästa betalning" value={nextPaymentLabel} />
 
+          {!isPizza && (
           <div className="mt-3 rounded-md border border-border bg-muted/30 p-3">
             <label className="flex items-start gap-2.5 cursor-pointer">
               <input
@@ -183,6 +186,7 @@ function Dashboard() {
               </span>
             </label>
           </div>
+          )}
 
 
           {project.active && !project.cancel_at_period_end && (
@@ -192,7 +196,7 @@ function Dashboard() {
                 onClick={() => setCancelOpen(true)}
                 className="text-xs text-muted-foreground underline underline-offset-2 hover:text-destructive transition-colors"
               >
-                Avaktivera projekt
+                {isPizza ? "Avaktivera verksamhet" : "Avaktivera projekt"}
               </button>
             </div>
           )}
@@ -200,7 +204,7 @@ function Dashboard() {
           <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
             <DialogContent className="max-w-md">
               <DialogHeader>
-                <DialogTitle>Avaktivera projekt?</DialogTitle>
+                <DialogTitle>{isPizza ? "Avaktivera verksamhet?" : "Avaktivera projekt?"}</DialogTitle>
                 <DialogDescription className="pt-2 space-y-2">
                   <span className="block">
                     Projektet är aktivt fram till slutet av innevarande betalperiod
@@ -268,25 +272,25 @@ function Dashboard() {
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <button className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                <Pencil className="h-3 w-3" /> Redigera projekt
+                <Pencil className="h-3 w-3" /> {isPizza ? "Redigera verksamhet" : "Redigera projekt"}
               </button>
             </DialogTrigger>
             <DialogContent className="flex h-[min(88dvh,44rem)] max-h-[calc(100dvh-1rem)] max-w-lg flex-col gap-0 overflow-hidden p-0">
               <DialogHeader className="shrink-0 border-b border-border bg-background px-4 pb-3 pt-4 text-left sm:px-6 sm:pt-5">
-                <DialogTitle>Redigera projekt</DialogTitle>
+                <DialogTitle>{isPizza ? "Redigera verksamhet" : "Redigera projekt"}</DialogTitle>
               </DialogHeader>
               <form onSubmit={onSave} className="flex min-h-0 flex-1 flex-col">
                 <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
-                  <Field name="name" label="Projektnamn" defaultValue={project.name} required />
+                  <Field name="name" label={isPizza ? "Pizzerians namn" : "Projektnamn"} defaultValue={project.name} required />
                   <div className="grid grid-cols-2 gap-3">
                     <Field name="address" label="Adress" defaultValue={project.address ?? ""} />
                     <Field name="city" label="Ort" defaultValue={project.city ?? ""} />
                   </div>
-                  <Field name="byggherre" label="Byggherre" defaultValue={project.byggherre ?? ""} />
-                  <Field name="huvudentreprenor" label="Huvudentreprenör" defaultValue={project.huvudentreprenor ?? ""} />
+                  {!isPizza && <Field name="byggherre" label="Byggherre" defaultValue={project.byggherre ?? ""} />}
+                  <Field name="huvudentreprenor" label={isPizza ? "Företagsnamn (som driver pizzerian)" : "Huvudentreprenör"} defaultValue={project.huvudentreprenor ?? ""} />
                   <div className="grid grid-cols-2 gap-3">
                     <Field name="org_nr" label="Org.nummer" defaultValue={project.org_nr ?? ""} />
-                    <Field name="skv_id" label="SKV ID" defaultValue={project.skv_id ?? ""} />
+                    {isPizza ? <input type="hidden" name="skv_id" value={project.skv_id ?? ""} /> : <Field name="skv_id" label="SKV ID" defaultValue={project.skv_id ?? ""} />}
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <Field name="start_date" label="Startdatum" type="date" defaultValue={project.start_date ?? ""} />
@@ -304,7 +308,7 @@ function Dashboard() {
         <div className="border border-border rounded-md bg-card p-6 flex flex-col items-center">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4 self-start">QR-kod</h2>
           <div className="bg-white p-4 border border-border rounded-sm">
-            <CheckinQr value={checkinUrl} size={220} withLogo={projectHasLogoQr(project.created_at)} />
+            <CheckinQr value={checkinUrl} size={220} withLogo={isPizza || projectHasLogoQr(project.created_at)} brand={isPizza ? "pizza" : "byggliggaren"} />
           </div>
           <a href={checkinUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline mt-3 break-all text-center">{checkinUrl}</a>
           <Link to="/projects/$id/print" params={{ id }} className="mt-4 w-full">
