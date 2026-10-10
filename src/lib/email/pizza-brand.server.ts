@@ -18,9 +18,7 @@ export async function isPizzaRecipient(
 ): Promise<boolean> {
   if (label && SKIP_LABELS.has(label)) return false;
   // Auth-mejl (bekräfta konto, magisk länk) från pizzadomänen har pizzalänkar.
-  if (html && /pizz(eria|a)registret\.se/i.test(html) && !/byggliggaren\.com\/(?!api\/public)/i.test(html.replace(/https:\/\/byggliggaren\.com\/?["']/g, ""))) {
-    return true;
-  }
+  if (html && /pizz(eria|a)registret\.se/i.test(html)) return true;
   try {
     const { data: profile } = await supabase
       .from("profiles")
