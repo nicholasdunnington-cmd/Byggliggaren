@@ -27,14 +27,16 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
       .maybeSingle();
 
     let origin: string | null = null;
+    let brand: "byggliggaren" | "pizza" = "byggliggaren";
     try {
       const url = new URL(getRequest().url);
       origin = `${url.protocol}//${url.host}`;
+      if (/pizza(ria)?registret\.se/i.test(url.host)) brand = "pizza";
     } catch {
       origin = null;
     }
 
-    const { bytes, filename } = await buildReceiptPdf(receipt as any, project as any, origin);
+    const { bytes, filename } = await buildReceiptPdf(receipt as any, project as any, origin, brand);
     let binary = "";
     for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
     return { base64: btoa(binary), filename };
