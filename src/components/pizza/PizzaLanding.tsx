@@ -26,19 +26,7 @@ const INCLUDED = [
 export function PizzaLanding() {
   return (
     <div className="theme-pizza min-h-screen bg-background text-foreground pb-28 md:pb-10">
-      <header className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-4">
-        <Link to="/" aria-label="Pizzaregistret – startsida" className="flex items-center gap-2.5 min-w-0">
-          <img src={logo} alt="Pizzaregistret" width={64} height={64} className="h-14 w-14 md:h-16 md:w-16 shrink-0" />
-          <span className="text-sm md:text-lg font-semibold leading-tight text-primary">Personalliggare för Pizzeria</span>
-        </Link>
-        <nav className="flex items-center gap-4 md:gap-8 text-sm md:text-base">
-          <a href="#ingar" className="hover:underline">Funktion</a>
-          <a href="#pris" className="hover:underline">Pris</a>
-          <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold">
-            Logga in <LogIn className="h-4 w-4" />
-          </Link>
-        </nav>
-      </header>
+      <PizzaHeader />
 
       <main className="mx-auto max-w-5xl px-4 space-y-8">
         <div className="grid md:grid-cols-2 gap-6 md:gap-10 md:items-center">
@@ -125,18 +113,7 @@ export function PizzaLanding() {
         </section>
       </main>
 
-      <footer className="mx-auto max-w-5xl px-4 mt-12 pt-6 border-t border-border text-sm text-muted-foreground space-y-2">
-        <p className="inline-flex items-center gap-2">
-          <Mail className="h-4 w-4" /> Kontakt:{" "}
-          <a href="mailto:info@pizzaregistret.se" className="underline text-foreground">info@pizzaregistret.se</a>
-        </p>
-        <p>
-          Besök gärna även vår systersite som erbjuder{" "}
-          <a href="https://byggliggaren.com" className="underline text-foreground">Byggliggaren</a> som erbjuder
-          elektronisk personalliggare till byggbranschen och verkstad
-        </p>
-        <p>Valverick AB · 559573-1869 · Stockholm, Sverige</p>
-      </footer>
+      <PizzaFooter />
 
       <Link
         to="/login"
@@ -196,3 +173,38 @@ export const pizzaHead = {
     },
   ],
 };
+
+export function PizzaHeader() {
+  return (
+    <header className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-4">
+        <Link to="/" aria-label="Pizzaregistret – startsida" className="flex items-center gap-2.5 min-w-0">
+          <img src={logo} alt="Pizzaregistret" width={64} height={64} className="h-14 w-14 md:h-16 md:w-16 shrink-0" />
+          <span className="text-sm md:text-lg font-semibold leading-tight text-primary">Personalliggare för Pizzeria</span>
+        </Link>
+        <nav className="flex items-center gap-4 md:gap-8 text-sm md:text-base">
+          <a href="#ingar" className="hover:underline">Funktion</a>
+          <a href="#pris" className="hover:underline">Pris</a>
+          <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold">
+            Logga in <LogIn className="h-4 w-4" />
+          </Link>
+        </nav>
+      </header>
+  );
+}
+
+export function PizzaFooter() {
+  return (
+      <footer className="mx-auto max-w-5xl px-4 mt-12 pt-6 border-t border-border text-sm text-muted-foreground space-y-2">
+        <p className="inline-flex items-center gap-2">
+          <Mail className="h-4 w-4" /> Kontakt:{" "}
+          <a href="mailto:info@pizzaregistret.se" className="underline text-foreground">info@pizzaregistret.se</a>
+        </p>
+        <p>
+          Besök gärna även vår systersite som erbjuder{" "}
+          <a href="https://byggliggaren.com" className="underline text-foreground">Byggliggaren</a> som erbjuder
+          elektronisk personalliggare till byggbranschen och verkstad
+        </p>
+        <p>Valverick AB · 559573-1869 · Stockholm, Sverige</p>
+      </footer>
+  );
+}
