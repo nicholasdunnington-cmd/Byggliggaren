@@ -22,7 +22,7 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
 
     const { data: project } = await supabase
       .from("projects")
-      .select("byggherre, huvudentreprenor, address, city, org_nr")
+      .select("byggherre, huvudentreprenor, address, city, org_nr, site_brand")
       .eq("id", receipt.project_id)
       .maybeSingle();
 
@@ -31,11 +31,11 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
     try {
       const url = new URL(getRequest().url);
       origin = `${url.protocol}//${url.host}`;
-      if (/pizza(ria)?registret\.se/i.test(url.host)) brand = "pizza";
     } catch {
       origin = null;
     }
 
+    if ((project as any)?.site_brand === "pizza") brand = "pizza";
     const { bytes, filename } = await buildReceiptPdf(receipt as any, project as any, origin, brand);
     let binary = "";
     for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);

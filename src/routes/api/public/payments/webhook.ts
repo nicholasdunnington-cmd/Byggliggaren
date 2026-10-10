@@ -302,7 +302,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
   // Dokumenttillägget kvitteras via invoice.paid – ingen aktiveringsmail/kvitto här.
   if (isDocumentsAddon(session.metadata)) return;
   const { data: project } = await (sb.from("projects") as any)
-    .select("name, address, city, byggherre, huvudentreprenor, org_nr, start_date")
+    .select("name, address, city, byggherre, huvudentreprenor, org_nr, start_date, site_brand")
     .eq("id", projectId)
     .maybeSingle();
 
@@ -388,6 +388,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
             receiptRow as any,
             project as any,
             "https://byggliggaren.com",
+            (project as any)?.site_brand === "pizza" ? "pizza" : "byggliggaren",
           );
           const path = `${userId}/${receiptRow.id}/${filename}`;
           await sb.storage.from("receipts").upload(path, bytes, {
