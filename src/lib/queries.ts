@@ -126,7 +126,8 @@ export async function fetchPreviousTeam(excludeProjectId: string): Promise<Previ
   const { data: projects, error: pErr } = await supabase
     .from("projects")
     .select("id, name")
-    .eq("owner_id", session.user.id);
+    .eq("owner_id", session.user.id)
+    .eq("site_brand", currentBrand());
   if (pErr) throw pErr;
 
   const others = (projects ?? []).filter((p) => p.id !== excludeProjectId);
