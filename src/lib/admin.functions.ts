@@ -509,14 +509,14 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     const since = new Date(Date.now() - data.days * 24 * 60 * 60 * 1000).toISOString();
 
     const [viewsRes, eventsRes] = await Promise.all([
-      supabaseAdmin
+      (supabaseAdmin as any)
         .from("page_views")
         .select("path,session_id,visitor_id,referrer,user_agent,ts,user_id,platform,country,city,region,as_org,site")
         .gte("ts", since)
         .order("ts", { ascending: false })
         .limit(10000),
 
-      supabaseAdmin
+      (supabaseAdmin as any)
         .from("page_events")
         .select("path,event_name,target,session_id,visitor_id,ts,meta,user_id,platform,site")
         .gte("ts", since)
