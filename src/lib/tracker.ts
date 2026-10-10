@@ -188,6 +188,7 @@ async function trackLanding(path: string) {
     session_id: getSessionId(),
     visitor_id: getVisitorId(),
     platform: getPlatform(),
+    site: /pizz(a|eria)registret\.se/i.test(window.location.hostname) ? "pizza" : "byggliggaren",
     user_id: await getUserId(),
   } as any);
 }
@@ -209,6 +210,7 @@ export async function trackPageView(path: string) {
       referrer: document.referrer || null,
       user_agent: navigator.userAgent || null,
       platform: getPlatform(),
+    site: /pizz(a|eria)registret\.se/i.test(window.location.hostname) ? "pizza" : "byggliggaren",
       user_id,
     },
   });
@@ -230,6 +232,7 @@ export async function trackEvent(eventName: string, target?: string, meta?: Reco
     session_id: getSessionId(),
     visitor_id: getVisitorId(),
     platform: getPlatform(),
+    site: /pizz(a|eria)registret\.se/i.test(window.location.hostname) ? "pizza" : "byggliggaren",
     user_id,
   } as any);
 }

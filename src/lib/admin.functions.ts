@@ -23,7 +23,7 @@ export const adminListProjects = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,address,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,stripe_customer_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,terms_version,terms_accepted_at")
+      .select("id,name,address,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,stripe_customer_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,terms_version,terms_accepted_at,site_brand")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
@@ -99,7 +99,7 @@ export const adminListAllProjects = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,address,city,industry,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,documents_addon_active,documents_addon_status")
+      .select("id,name,address,city,industry,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,documents_addon_active,documents_addon_status,site_brand")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
@@ -208,7 +208,7 @@ export const adminListSubscriptions = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,owner_id,stripe_subscription_id,stripe_customer_id,active,start_date")
+      .select("id,name,owner_id,stripe_subscription_id,stripe_customer_id,active,start_date,site_brand")
       .not("stripe_subscription_id", "is", null);
     if (error) throw new Error(error.message);
 
@@ -509,14 +509,14 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     const [viewsRes, eventsRes] = await Promise.all([
       supabaseAdmin
         .from("page_views")
-        .select("path,session_id,visitor_id,referrer,user_agent,ts,user_id,platform,country,city,region,as_org")
+        .select("path,session_id,visitor_id,referrer,user_agent,ts,user_id,platform,country,city,region,as_org,site")
         .gte("ts", since)
         .order("ts", { ascending: false })
         .limit(10000),
 
       supabaseAdmin
         .from("page_events")
-        .select("path,event_name,target,session_id,visitor_id,ts,meta,user_id,platform")
+        .select("path,event_name,target,session_id,visitor_id,ts,meta,user_id,platform,site")
         .gte("ts", since)
         .order("ts", { ascending: false })
         .limit(10000),
