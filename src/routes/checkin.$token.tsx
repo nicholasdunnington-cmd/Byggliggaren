@@ -24,16 +24,18 @@ import { getWorkerReviewEligibility } from "@/lib/review-prompt.functions";
 
 import { sendOrQueueCheckin, installOfflineFlusher, getQueueSize } from "@/lib/checkin-offline";
 import logo from "@/assets/logo.webp";
+import pizzaLogo from "@/assets/pizza-logo.webp";
+import { getSiteBrand } from "@/lib/site-brand";
 import { haversineMeters } from "@/lib/location.types";
 
 export const Route = createFileRoute("/checkin/$token")({
   head: () => ({
     meta: [
-      { title: "Incheckning | Byggliggaren" },
+      { title: getSiteBrand() === "pizza" ? "Incheckning | Pizzaregistret" : "Incheckning | Byggliggaren" },
       { name: "description", content: "Checka in och ut på byggarbetsplatsen med QR-kod. Sidan finns på 22 språk." },
       { name: "robots", content: "noindex, nofollow" },
       { name: "google", content: "notranslate" },
-      { property: "og:title", content: "Incheckning | Byggliggaren" },
+      { property: "og:title", content: getSiteBrand() === "pizza" ? "Incheckning | Pizzaregistret" : "Incheckning | Byggliggaren" },
       { property: "og:description", content: "Checka in och ut på byggarbetsplatsen med QR-kod." },
     ],
   }),
@@ -120,6 +122,7 @@ function Checkin() {
   }, [lang]);
 
   const t = DICTS[lang];
+  const isPizza = getSiteBrand() === "pizza";
 
   const callDirectory = useServerFn(getCheckinDirectory);
   const callStatus = useServerFn(getMyCheckinStatus);
@@ -363,8 +366,8 @@ function Checkin() {
         <div className="flex-1 flex items-center justify-center p-6">
           <div className="text-center max-w-sm">
             <img
-              src={logo}
-              alt="Byggliggaren"
+              src={isPizza ? pizzaLogo : logo}
+              alt={isPizza ? "Pizzaregistret" : "Byggliggaren"}
               className="h-16 w-auto mx-auto mb-4 object-contain"
             />
             <h1 className="text-xl font-semibold">{t.notActiveTitle}</h1>
@@ -394,7 +397,14 @@ function Checkin() {
     <div className="min-h-screen flex flex-col bg-background">
       <header className="border-b border-border px-4 pt-2 pb-3">
         <div className="flex items-center justify-between">
-          <img src={logo} alt="Byggliggaren" className="h-8 w-auto rounded" />
+          {isPizza ? (
+            <span className="flex items-center gap-2">
+              <img src={pizzaLogo} alt="Pizzaregistret" className="h-9 w-9 rounded-full" />
+              <span className="text-xs font-semibold leading-tight text-[#1f4a36]">Personalliggare för Pizzerior</span>
+            </span>
+          ) : (
+            <img src={logo} alt="Byggliggaren" className="h-8 w-auto rounded" />
+          )}
           <div className="flex items-center gap-2">
             {now && (
               <div className="flex items-center gap-1.5 rounded-full bg-muted/60 px-2.5 py-1 text-sm font-semibold tabular-nums text-foreground">
@@ -589,7 +599,7 @@ function Checkin() {
             </Button>
           )}
 
-          <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px]" />
+          {!isPizza && <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px]" />}
         </div>
 
 
@@ -604,7 +614,7 @@ function Checkin() {
       <ReviewPrompt
         eligible={!!reviewCheck?.eligible}
         storageKey={`review-prompt:worker:${employeeId}`}
-        title={lang === "sv" ? "Nöjd med Byggliggaren?" : "Happy with Byggliggaren?"}
+        title={isPizza ? (lang === "sv" ? "Nöjd med Pizzaregistret?" : "Happy with Pizzaregistret?") : lang === "sv" ? "Nöjd med Byggliggaren?" : "Happy with Byggliggaren?"}
         body={
           lang === "sv"
             ? "Ge oss gärna en recension på Google – det tar 30 sekunder."

@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, useParams, redirect, useSearch, useNavigate } from "@tanstack/react-router";
+import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -479,7 +480,7 @@ function ProjectLayout() {
               </span>
               <span className="block rounded-md border border-warning/30 bg-warning/10 p-3 text-foreground">
                 <span className="font-medium">Skatteverkets krav:</span> personalliggare ska sparas i minst
-                <span className="font-medium"> 2 år efter att byggarbetsplatsen färdigställts</span>. Se till att du
+                <span className="font-medium"> {getSiteBrand() === "pizza" ? "2 år efter utgången av det kalenderår då uppgifterna fördes in" : "2 år efter att byggarbetsplatsen färdigställts"}</span>. Se till att du
                 har exporterat och sparat SKV-fil och historik innan du raderar projektet.
               </span>
               <span className="block">

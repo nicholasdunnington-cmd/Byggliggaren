@@ -5,6 +5,8 @@ import { fetchProject } from "@/lib/queries";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo.jpeg";
+import pizzaLogo from "@/assets/pizza-logo.webp";
+import { getSiteBrand } from "@/lib/site-brand";
 
 export const Route = createFileRoute("/projects/$id/print")({
   component: Print,
@@ -57,6 +59,7 @@ function Print() {
   }, [project]);
 
   if (!project) return null;
+  const isPizza = getSiteBrand() === "pizza" || (project as { site_brand?: string }).site_brand === "pizza";
   const url = `${window.location.origin}/checkin/${project.qr_token}`;
 
   return (
@@ -87,7 +90,14 @@ function Print() {
         </div>
 
         <div className="flex flex-col items-center w-full">
-          <img src={logo} alt="Byggliggaren" style={{ height: "18mm" }} className="w-auto mb-[3mm]" />
+          {isPizza ? (
+            <div className="flex items-center gap-[3mm] mb-[3mm]">
+              <img src={pizzaLogo} alt="Pizzaregistret" style={{ height: "18mm", width: "18mm" }} />
+              <span style={{ fontSize: "6mm", color: "#1f4a36" }} className="font-bold">Personalliggare för Pizzerior</span>
+            </div>
+          ) : (
+            <img src={logo} alt="Byggliggaren" style={{ height: "18mm" }} className="w-auto mb-[3mm]" />
+          )}
           <div style={{ fontSize: "3.5mm", letterSpacing: "0.25em" }} className="uppercase mb-[3mm]">
             Elektronisk personalliggare
           </div>
@@ -95,7 +105,8 @@ function Print() {
             <CheckinQr
               value={url}
               size={400}
-              withLogo={projectHasLogoQr(project.created_at)}
+              withLogo={isPizza || projectHasLogoQr(project.created_at)}
+              brand={isPizza ? "pizza" : "byggliggaren"}
               className="print-qr"
               style={{ width: "100mm", height: "100mm" }}
             />
@@ -109,13 +120,13 @@ function Print() {
         </div>
 
         <div className="w-full mt-auto">
-          {project.skv_id && (
+          {!isPizza && project.skv_id && (
             <p style={{ fontSize: "4mm" }} className="mb-[2mm]">
               Skatteverket ID: {project.skv_id}
             </p>
           )}
           <div style={{ fontSize: "3.2mm" }} className="border-t border-black pt-[2mm]">
-            byggliggaren.com · Personalliggaren ska finnas tillgänglig på arbetsplatsen
+            {isPizza ? "pizzaregistret.se · Personalliggaren ska finnas tillgänglig i verksamheten" : "byggliggaren.com · Personalliggaren ska finnas tillgänglig på arbetsplatsen"}
           </div>
         </div>
       </div>

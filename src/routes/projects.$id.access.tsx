@@ -1,4 +1,5 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
+import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -144,17 +145,17 @@ function Access() {
         )}
 
         <p className="text-xs text-muted-foreground mt-4">
-          Inbjudningar aktiveras automatiskt när den inbjudna personen loggar in med samma e-postadress. De behöver ett konto på Byggliggaren.
+          Inbjudningar aktiveras automatiskt när den inbjudna personen loggar in med samma e-postadress. De behöver ett konto på {getSiteBrand() === "pizza" ? "Pizzaregistret" : "Byggliggaren"}.
         </p>
       </section>
 
       <section>
         <h2 className="text-base font-semibold flex items-center gap-2 mb-1">
           <Eye className="h-4 w-4 text-muted-foreground" />
-          Visningsbehörighet (byggherre m.fl.)
+          {getSiteBrand() === "pizza" ? "Visningsbehörighet (revisor m.fl.)" : "Visningsbehörighet (byggherre m.fl.)"}
         </h2>
         <p className="text-sm text-muted-foreground mb-4">
-          Bjud in t.ex. byggherre, beställare eller revisor med enbart läsbehörighet. De kan se projektet, företag, personer och in-/utcheckningar – men kan inte ändra, lägga till eller ta bort något.
+          Bjud in t.ex. {getSiteBrand() === "pizza" ? "redovisningskonsult, delägare" : "byggherre, beställare"} eller revisor med enbart läsbehörighet. De kan se projektet, företag, personer och in-/utcheckningar – men kan inte ändra, lägga till eller ta bort något.
         </p>
 
         {isOwner ? (
@@ -164,7 +165,7 @@ function Access() {
               <Input
                 id="viewer-email"
                 type="email"
-                placeholder="byggherre@exempel.se"
+                placeholder={getSiteBrand() === "pizza" ? "revisor@exempel.se" : "byggherre@exempel.se"}
                 value={viewerEmail}
                 onChange={(e) => setViewerEmail(e.target.value)}
                 required

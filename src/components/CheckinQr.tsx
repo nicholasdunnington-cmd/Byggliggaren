@@ -1,5 +1,6 @@
 import { QRCodeSVG } from "qrcode.react";
 import logo from "@/assets/logo.jpeg";
+import pizzaLogo from "@/assets/pizza-logo.webp";
 
 // Projekt som skapas från och med detta datum får Byggliggarens logga
 // centrerad i QR-koden. Äldre projekt behåller sin ursprungliga QR-kod
@@ -20,15 +21,17 @@ type Props = {
   withLogo: boolean;
   className?: string;
   style?: React.CSSProperties;
+  brand?: "byggliggaren" | "pizza";
 };
 
-export function CheckinQr({ value, size, withLogo, className, style }: Props) {
+export function CheckinQr({ value, size, withLogo, className, style, brand = "byggliggaren" }: Props) {
+  const isPizza = brand === "pizza";
   // Med logga i mitten används högsta felkorrigeringsnivån (H) så att koden
   // fortfarande läses av utan problem trots att en del moduler döljs.
   // Loggan är liggande (ca 1034x336 px) – behåll proportionerna så att den
   // inte ser uttöjd ut i mitten av koden.
-  const LOGO_ASPECT = 1034 / 336;
-  const logoWidth = Math.round(size * 0.26);
+  const LOGO_ASPECT = isPizza ? 1 : 1034 / 336;
+  const logoWidth = Math.round(size * (isPizza ? 0.22 : 0.26));
   const logoHeight = Math.round(logoWidth / LOGO_ASPECT);
 
   return (
@@ -42,7 +45,7 @@ export function CheckinQr({ value, size, withLogo, className, style }: Props) {
       imageSettings={
         withLogo
           ? {
-              src: logo,
+              src: isPizza ? pizzaLogo : logo,
               height: logoHeight,
               width: logoWidth,
               excavate: true,
