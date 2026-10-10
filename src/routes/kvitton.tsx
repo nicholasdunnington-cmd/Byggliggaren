@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Receipt, Download, Loader2 } from "lucide-react";
 import { getReceiptPdf } from "@/utils/receipt-pdf.functions";
 import { toast } from "sonner";
+import { getSiteBrand } from "@/lib/site-brand";
 
 export const Route = createFileRoute("/kvitton")({
   head: () => ({ meta: [{ title: "Kvitton – Byggliggaren" }] }),
@@ -59,6 +60,7 @@ function ReceiptsPage() {
   const { data: receipts, isLoading } = useQuery({ queryKey: ["receipts"], queryFn: fetchReceipts });
   const fetchPdf = useServerFn(getReceiptPdf);
   const [downloading, setDownloading] = useState<string | null>(null);
+  const [isPizza] = useState(() => getSiteBrand() === "pizza");
 
   async function download(id: string) {
     setDownloading(id);
@@ -97,14 +99,14 @@ function ReceiptsPage() {
         <Receipt className="h-6 w-6 text-muted-foreground" />
         Betalningshistorik
       </h1>
-      <p className="text-sm text-muted-foreground mb-6">Kvitton genereras automatiskt när ett projekt aktiveras och vid varje månadsbetalning.</p>
+      <p className="text-sm text-muted-foreground mb-6">{isPizza ? "Kvitton genereras automatiskt när en verksamhet aktiveras och vid varje månadsbetalning." : "Kvitton genereras automatiskt när ett projekt aktiveras och vid varje månadsbetalning."}</p>
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Laddar…</p>
       ) : !receipts || receipts.length === 0 ? (
         <div className="border border-dashed border-border rounded-md p-12 text-center">
           <p className="text-muted-foreground">Inga kvitton än.</p>
-          <p className="text-sm text-muted-foreground mt-1">Aktivera ett projekt för att se ditt första kvitto här.</p>
+          <p className="text-sm text-muted-foreground mt-1">{isPizza ? "Aktivera en verksamhet för att se ditt första kvitto här." : "Aktivera ett projekt för att se ditt första kvitto här."} ditt första kvitto här.</p>
         </div>
       ) : (
         <>
@@ -141,7 +143,7 @@ function ReceiptsPage() {
                 <tr>
                   <th className="px-4 py-2.5">Kvittonr</th>
                   <th className="px-4 py-2.5">Datum</th>
-                  <th className="px-4 py-2.5">Projekt</th>
+                  <th className="px-4 py-2.5">{isPizza ? "Verksamhet" : "Projekt"}</th>
                   <th className="px-4 py-2.5">Period</th>
                   <th className="px-4 py-2.5">Belopp (inkl. moms)</th>
                   <th className="px-4 py-2.5 text-right">Faktura</th>
