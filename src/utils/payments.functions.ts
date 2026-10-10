@@ -16,6 +16,7 @@ function assertSafeReturnUrl(raw: unknown): string {
     (url.protocol === "https:" &&
       (host === "byggliggaren.com" ||
         host.endsWith(".byggliggaren.com") ||
+        /^(www\.)?pizz(a|eria)registret\.se$/.test(host) ||
         host.endsWith(".lovable.app") ||
         host.endsWith(".lovableproject.com"))) ||
     ((url.protocol === "http:" || url.protocol === "https:") && (host === "localhost" || host === "127.0.0.1"));
@@ -51,7 +52,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       // Verify ownership via RLS
       const { data: project, error: projErr } = await supabase
         .from("projects")
-        .select("id, name, start_date")
+        .select("id, name, start_date, site_brand")
         .eq("id", data.projectId)
         .maybeSingle();
       if (projErr || !project) throw new Error("Project not found");
@@ -113,11 +114,30 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
               currency: string;
               unit_amount: number;
               product_data: { name: string };
+              recurring?: { interval: "day" | "week" | "month" | "year"; interval_count?: number };
               tax_behavior?: "inclusive" | "exclusive";
             };
             quantity: number;
           }
       > = [{ price: stripePrice.id, quantity: 1 }];
+
+      // Pizzaregistret: samma pris och belopp, men produktnamnet i kassan och på
+      // Stripes kvitton nämner Pizzaregistret i stället för Byggliggaren.
+      const isPizzaProject = (project as { site_brand?: string }).site_brand === "pizza";
+      if (isPizzaProject && stripePrice.recurring) {
+        lineItems[0] = {
+          price_data: {
+            currency: stripePrice.currency,
+            unit_amount: stripePrice.unit_amount,
+            product_data: { name: "Pizzaregistret – Personalliggaren för Pizzerior" },
+            recurring: { interval: stripePrice.recurring.interval, interval_count: stripePrice.recurring.interval_count },
+            ...(stripePrice.tax_behavior === "inclusive" || stripePrice.tax_behavior === "exclusive"
+              ? { tax_behavior: stripePrice.tax_behavior }
+              : {}),
+          },
+          quantity: 1,
+        } as (typeof lineItems)[number];
+      }
 
       if (hasFutureStart) {
         // Aktivering ska debiteras i dag. För projekt som startar senare tas
@@ -132,7 +152,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
           price_data: {
             currency: stripePrice.currency,
             unit_amount: stripePrice.unit_amount,
-            product_data: { name: project.name ? `Aktivering – ${project.name}` : "Aktivering Byggliggaren" },
+            product_data: { name: project.name ? `Aktivering – ${project.name}` : (isPizzaProject ? "Aktivering Pizzaregistret" : "Aktivering Byggliggaren") },
             ...(stripePrice.tax_behavior === "inclusive" || stripePrice.tax_behavior === "exclusive"
               ? { tax_behavior: stripePrice.tax_behavior }
               : {}),
