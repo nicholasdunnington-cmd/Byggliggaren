@@ -78,7 +78,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             height={64}
             className={isPizza ? "h-16 w-16 rounded-full object-contain" : "h-12 w-12 rounded-lg object-contain"}
           />
-          {isPizza && <p className="mt-2 text-sm font-semibold text-primary">Personalliggare för Pizzerior</p>}
+          {isPizza && <p className="mt-2 text-sm font-semibold text-primary">Personalliggaren för Pizzerior</p>}
           <div className="mt-5 inline-flex h-14 w-14 items-center justify-center rounded-full border border-border bg-card">
             <TriangleAlert className={isPizza ? "h-7 w-7 text-primary" : "h-7 w-7 text-brand-accent"} aria-hidden="true" />
           </div>

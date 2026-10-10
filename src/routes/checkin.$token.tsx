@@ -400,7 +400,7 @@ function Checkin() {
           {isPizza ? (
             <span className="flex items-center gap-2">
               <img src={pizzaLogo} alt="Pizzaregistret" className="h-9 w-9 rounded-full" />
-              <span className="text-xs font-semibold leading-tight text-[#1f4a36]">Personalliggare för Pizzerior</span>
+              <span className="text-xs font-semibold leading-tight text-[#1f4a36]">Personalliggaren för Pizzerior</span>
             </span>
           ) : (
             <img src={logo} alt="Byggliggaren" className="h-8 w-auto rounded" />
