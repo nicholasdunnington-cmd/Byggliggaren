@@ -27,6 +27,11 @@ function pizzaDict(t: LoginDict, lang: Lang): LoginDict {
   if (lang === "sv") {
     return {
       ...t,
+      subtitle: "Saknar du konto? Använd samma knappar nedan – du registreras automatiskt. 299 kr/månad per verksamhet (exkl. moms).",
+      bullets: ["Möter Skatteverkets krav", "Obegränsat antal anställda", "299 kr/månad per verksamhet (exkl. moms)", "Ingen bindningstid"],
+      perProjectMonth: "/mån per verksamhet",
+      loginSectionTitle: "Registrera & administrera verksamhet",
+      checkinSectionTitle: "Checka in / ut på jobbet",
       counterLabel: "verksamheter möter Skatteverkets krav med oss",
       loginSectionSubtitle: "För verksamhetsansvarig – registrera dig & logga in för att hantera verksamheten.",
       checkinSectionSubtitle: "För anställda – skanna QR-koden på incheckningsskylten för in- och utcheckning.",
