@@ -17,6 +17,7 @@ import { Plus, MapPin, ArrowRight, CheckCircle2, AlertCircle, Zap } from "lucide
 import { toast } from "sonner";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { TERMS_VERSION } from "@/lib/terms";
+import { getSiteBrand } from "@/lib/site-brand";
 
 export const Route = createFileRoute("/projekt")({
   head: () => ({
@@ -49,7 +50,8 @@ const INDUSTRIES = [
 function ProjectsList() {
   const { data: projects, refetch, isLoading } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
   const [open, setOpen] = useState(false);
-  const [industry, setIndustry] = useState<string>("bygg");
+  const [isPizza] = useState(() => getSiteBrand() === "pizza");
+  const [industry, setIndustry] = useState<string>(() => (getSiteBrand() === "pizza" ? "restaurang" : "bygg"));
   const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
   const [ongoing, setOngoing] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -153,11 +155,11 @@ function ProjectsList() {
         <h1 className="text-2xl font-semibold">Projekt</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">Nytt projekt</CtaPill>
+            <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">{isPizza ? "Ny verksamhet" : "Nytt projekt"}</CtaPill>
           </DialogTrigger>
           <DialogContent className="max-w-md max-h-[85vh] overflow-hidden p-0 flex flex-col">
             <DialogHeader className="shrink-0 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">
-              <DialogTitle className="text-base">Nytt projekt</DialogTitle>
+              <DialogTitle className="text-base">{isPizza ? "Ny verksamhet" : "Nytt projekt"}</DialogTitle>
             </DialogHeader>
             <form onSubmit={onCreate} className="space-y-2.5 px-4 pb-4 pt-3 overflow-y-auto flex-1">
               <div className="min-w-0 space-y-1">
@@ -300,7 +302,7 @@ function ProjectsList() {
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>
               <div className="sticky bottom-0 -mx-4 px-4 py-3 bg-background/95 backdrop-blur border-t border-border mt-2">
-                <Button type="submit" className="w-full">Skapa projekt</Button>
+                <Button type="submit" className="w-full">{isPizza ? "Skapa verksamhet" : "Skapa projekt"}</Button>
               </div>
             </form>
 
