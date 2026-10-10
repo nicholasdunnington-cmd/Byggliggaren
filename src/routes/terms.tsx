@@ -1,10 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
+import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
+import { BrandedLegal } from "@/components/pizza/BrandedLegal";
+import { getSiteBrand } from "@/lib/site-brand";
 import { TERMS_VERSION, TERMS_UPDATED_AT, formatTermsDate } from "@/lib/terms";
 
 export const Route = createFileRoute("/terms")({
-  head: () => ({
+  loader: () => ({ brand: getSiteBrand() }),
+  head: ({ loaderData }) => brandHead(loaderData?.brand === "pizza", {
     meta: [
       { title: "Användarvillkor | Byggliggaren" },
       { name: "description", content: "Villkor för att använda Byggliggaren." },
@@ -18,11 +22,20 @@ export const Route = createFileRoute("/terms")({
   component: TermsPage,
 });
 
+function brandHead<T extends { meta: any[]; links?: any[] }>(pizza: boolean, h: T): T {
+  if (!pizza) return h;
+  const swap = (v: unknown) => typeof v === "string" ? v.replace(/byggliggaren\.com/g, "pizzaregistret.se").replace(/Byggliggaren/g, "Pizzaregistret").replace(/projekt/g, "verksamhet") : v;
+  return { ...h, meta: h.meta.map((m) => ({ ...m, content: swap(m.content), title: swap(m.title) })).map((m) => Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined))), links: h.links?.map((l) => ({ ...l, href: swap(l.href) })) } as T;
+}
+
 function TermsPage() {
+  const { brand } = Route.useLoaderData();
+  const pizza = brand === "pizza";
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <MarketingHeader />
+    <div className={pizza ? "theme-pizza min-h-screen flex flex-col bg-background text-foreground" : "min-h-screen flex flex-col bg-background"}>
+      {pizza ? <PizzaHeader /> : <MarketingHeader />}
       <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-12">
+        <BrandedLegal pizza={pizza}>
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Användarvillkor</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Version {TERMS_VERSION} · Senast uppdaterad {formatTermsDate(TERMS_UPDATED_AT)}
@@ -140,8 +153,9 @@ function TermsPage() {
         <p className="mt-2 text-muted-foreground">
           📧 info@byggliggaren.com
         </p>
+        </BrandedLegal>
       </main>
-      <MarketingFooter />
+      {pizza ? <PizzaFooter /> : <MarketingFooter />}
     </div>
   );
 }
