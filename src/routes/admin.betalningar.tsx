@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import { SiteFilter, SiteBadge, useAdminSite, matchesSite } from "@/components/admin/SiteFilter";
 import { ArrowDown, ArrowUp, ArrowUpDown, FileText, Loader2 } from "lucide-react";
 import { adminListReceipts, adminListSubscriptions } from "@/lib/admin.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
@@ -122,10 +123,15 @@ function AdminPayments() {
   const [downloading, setDownloading] = useState<string | null>(null);
   const [subSort, setSubSort] = useState<{ key: SubSortKey; dir: "asc" | "desc" } | null>(null);
   const [subFilter, setSubFilter] = useState<SubFilter>("active");
-  const { data, isLoading } = useQuery({
+  const [site, setSite] = useAdminSite();
+  const { data: rawSubs, isLoading } = useQuery({
     queryKey: ["admin", "subs", env],
     queryFn: () => listSubscriptions({ data: { environment: env } }),
   });
+  const data = useMemo(
+    () => rawSubs?.filter((s) => matchesSite(site, (s as { site_brand?: string }).site_brand)),
+    [rawSubs, site],
+  );
 
   function toggleSubSort(key: SubSortKey) {
     setSubSort((cur) =>
@@ -181,10 +187,14 @@ function AdminPayments() {
       return st === "past_due" || st === "unpaid";
     });
   }, [sortedSubs, subFilter]);
-  const { data: receipts, isLoading: receiptsLoading } = useQuery({
+  const { data: rawReceipts, isLoading: receiptsLoading } = useQuery({
     queryKey: ["admin", "receipts"],
     queryFn: () => listReceipts({ data: { environment: env } }),
   });
+  const receipts = useMemo(
+    () => rawReceipts?.filter((r) => matchesSite(site, (r as { site_brand?: string }).site_brand)),
+    [rawReceipts, site],
+  );
 
   async function downloadAppPdf(receiptId: string) {
     setDownloading(receiptId);
@@ -248,6 +258,7 @@ function AdminPayments() {
             Statistik nollställd {new Date(STATS_RESET_DATE).toLocaleDateString("sv-SE")}. KPI:er räknar prenumerationer aktiverade efter nollställningen.
           </p>
         </div>
+        <SiteFilter value={site} onChange={setSite} />
         <span className="text-xs uppercase tracking-wider text-muted-foreground border border-border rounded px-2 py-0.5">
           Miljö: {env === "live" ? "Live" : "Test"}
         </span>
@@ -308,7 +319,7 @@ function AdminPayments() {
               <tbody className="divide-y divide-border">
                 {filteredSubs.map((s) => (
                   <tr key={s.project_id}>
-                    <td className="px-4 py-2.5 font-medium">{s.project_name}</td>
+                    <td className="px-4 py-2.5 font-medium"><span className="inline-flex items-center gap-2">{s.project_name}<SiteBadge value={(s as { site_brand?: string }).site_brand} /></span></td>
                     <td className="px-4 py-2.5 text-muted-foreground">{s.owner_email ?? "–"}</td>
                     <td className="px-4 py-2.5">{badge(s.status, s.trial_end)}</td>
                     <td className="px-4 py-2.5">{fmtMoney(s.amount, s.currency)}</td>
@@ -350,7 +361,7 @@ function AdminPayments() {
                     <tr key={receipt.id}>
                       <td className="px-4 py-2.5 font-mono text-xs">{(receipt as any).receipt_number || "–"}</td>
                       <td className="px-4 py-2.5 text-muted-foreground">{new Date(receipt.created_at).toLocaleDateString("sv-SE")}</td>
-                      <td className="px-4 py-2.5 font-medium">{receipt.project_name || "–"}</td>
+                      <td className="px-4 py-2.5 font-medium"><span className="inline-flex items-center gap-2">{receipt.project_name || "–"}<SiteBadge value={(receipt as { site_brand?: string }).site_brand} /></span></td>
                       <td className="px-4 py-2.5 text-muted-foreground">{receipt.byggherre || "–"}</td>
                       <td className="px-4 py-2.5 text-muted-foreground">{receipt.huvudentreprenor || "–"}</td>
                       <td className="px-4 py-2.5 text-muted-foreground">{receipt.owner_email || "–"}</td>

@@ -25,13 +25,16 @@ export async function fetchProjects() {
 }
 
 export async function fetchProject(id: string) {
-  const { data, error } = await supabase
-    .from("projects")
-    .select("*")
-    .eq("id", id)
-    .eq("site_brand", currentBrand())
-    .single();
+  const { data, error } = await supabase.from("projects").select("*").eq("id", id).single();
   if (error) throw error;
+  if ((data as { site_brand?: string }).site_brand !== currentBrand()) {
+    // Projekt från den andra sajten visas bara för superadmin.
+    const { data: { user } } = await supabase.auth.getUser();
+    const { data: role } = user
+      ? await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle()
+      : { data: null };
+    if (!role) throw new Error("Project not found");
+  }
   return data;
 }
 

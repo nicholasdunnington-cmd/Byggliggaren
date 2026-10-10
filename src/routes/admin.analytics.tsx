@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { SiteFilter, useAdminSite, matchesSite } from "@/components/admin/SiteFilter";
 import { useMemo, useState } from "react";
 import { adminAnalytics } from "@/lib/admin.functions";
 import { getSearchConsoleInsights } from "@/lib/gsc.functions";
@@ -218,8 +219,15 @@ function AdminAnalytics() {
 
   > = (data as any)?.profiles ?? {};
 
-  const allViews = useMemo(() => rawViews.filter((v) => v.visitor_id !== "1"), [rawViews]);
-  const allEvents = useMemo(() => rawEvents.filter((e) => e.visitor_id !== "1"), [rawEvents]);
+  const [site, setSite] = useAdminSite();
+  const allViews = useMemo(
+    () => rawViews.filter((v) => v.visitor_id !== "1" && matchesSite(site, (v as { site?: string }).site)),
+    [rawViews, site],
+  );
+  const allEvents = useMemo(
+    () => rawEvents.filter((e) => e.visitor_id !== "1" && matchesSite(site, (e as { site?: string }).site)),
+    [rawEvents, site],
+  );
 
   const views = useMemo(
     () => (marketingOnly ? allViews.filter((v) => isMarketingPath(v.path)) : allViews),
@@ -623,6 +631,7 @@ function AdminAnalytics() {
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
+          <SiteFilter value={site} onChange={setSite} />
           <label className="flex items-center gap-2 text-xs text-muted-foreground border border-border rounded-md px-2.5 py-1.5 bg-card cursor-pointer">
             <input
               type="checkbox"

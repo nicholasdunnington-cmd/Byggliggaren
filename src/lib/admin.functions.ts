@@ -23,7 +23,7 @@ export const adminListProjects = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,address,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,stripe_customer_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,terms_version,terms_accepted_at")
+      .select("id,name,address,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,stripe_customer_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,terms_version,terms_accepted_at,site_brand")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
@@ -99,7 +99,7 @@ export const adminListAllProjects = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,address,city,industry,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,documents_addon_active,documents_addon_status")
+      .select("id,name,address,city,industry,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,documents_addon_active,documents_addon_status,site_brand")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
@@ -208,7 +208,7 @@ export const adminListSubscriptions = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,owner_id,stripe_subscription_id,stripe_customer_id,active,start_date")
+      .select("id,name,owner_id,stripe_subscription_id,stripe_customer_id,active,start_date,site_brand")
       .not("stripe_subscription_id", "is", null);
     if (error) throw new Error(error.message);
 
@@ -262,6 +262,7 @@ export const adminListSubscriptions = createServerFn({ method: "GET" })
           project_name: p.name,
           active: p.active,
           start_date: (p as any).start_date ?? null,
+          site_brand: (p as any).site_brand ?? "byggliggaren",
           owner_email: p.owner_id ? ownersMap[p.owner_id]?.email ?? null : null,
           ...sub,
         };
@@ -290,14 +291,14 @@ export const adminListReceipts = createServerFn({ method: "GET" })
     const projectIds = [...new Set((receipts ?? []).map((r) => r.project_id).filter(Boolean))] as string[];
     const ownerIds = [...new Set((receipts ?? []).map((r) => r.user_id).filter(Boolean))] as string[];
 
-    let projectMap: Record<string, { byggherre: string | null; huvudentreprenor: string | null }> = {};
+    let projectMap: Record<string, { byggherre: string | null; huvudentreprenor: string | null; site_brand: string }> = {};
     if (projectIds.length) {
       const { data: projects } = await supabaseAdmin
         .from("projects")
-        .select("id,byggherre,huvudentreprenor")
+        .select("id,byggherre,huvudentreprenor,site_brand")
         .in("id", projectIds);
       projectMap = Object.fromEntries(
-        (projects ?? []).map((p) => [p.id, { byggherre: p.byggherre, huvudentreprenor: p.huvudentreprenor }]),
+        (projects ?? []).map((p) => [p.id, { byggherre: p.byggherre, huvudentreprenor: p.huvudentreprenor, site_brand: p.site_brand }]),
       );
     }
 
@@ -334,6 +335,7 @@ export const adminListReceipts = createServerFn({ method: "GET" })
           owner_email: receipt.user_id ? ownersMap[receipt.user_id]?.email ?? null : null,
           byggherre: receipt.project_id ? projectMap[receipt.project_id]?.byggherre ?? null : null,
           huvudentreprenor: receipt.project_id ? projectMap[receipt.project_id]?.huvudentreprenor ?? null : null,
+          site_brand: (receipt.project_id ? projectMap[receipt.project_id]?.site_brand : null) ?? "byggliggaren",
         };
       }),
     );
@@ -507,16 +509,16 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     const since = new Date(Date.now() - data.days * 24 * 60 * 60 * 1000).toISOString();
 
     const [viewsRes, eventsRes] = await Promise.all([
-      supabaseAdmin
+      (supabaseAdmin as any)
         .from("page_views")
-        .select("path,session_id,visitor_id,referrer,user_agent,ts,user_id,platform,country,city,region,as_org")
+        .select("path,session_id,visitor_id,referrer,user_agent,ts,user_id,platform,country,city,region,as_org,site")
         .gte("ts", since)
         .order("ts", { ascending: false })
         .limit(10000),
 
-      supabaseAdmin
+      (supabaseAdmin as any)
         .from("page_events")
-        .select("path,event_name,target,session_id,visitor_id,ts,meta,user_id,platform")
+        .select("path,event_name,target,session_id,visitor_id,ts,meta,user_id,platform,site")
         .gte("ts", since)
         .order("ts", { ascending: false })
         .limit(10000),
