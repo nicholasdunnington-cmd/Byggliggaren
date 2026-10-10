@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { SiteFilter, SiteBadge, useAdminSite, matchesSite } from "@/components/admin/SiteFilter";
 import { adminListProjects, adminListAllProjects, adminSetProjectActive, adminSetDocumentsAddon, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats, adminListInactiveUsers, adminPurgeInactiveUsers } from "@/lib/admin.functions";
 import { TERMS_VERSION } from "@/lib/terms";
 import { Link } from "@tanstack/react-router";
@@ -160,7 +161,12 @@ function AdminProjects() {
   const statsFn = useServerFn(adminOverviewStats);
   const { data: stats } = useQuery({ queryKey: ["admin", "overview-stats"], queryFn: () => statsFn() });
 
-  const { data, isLoading } = useQuery({ queryKey: ["admin", "projects"], queryFn: () => fn() });
+  const [site, setSite] = useAdminSite();
+  const { data: rawProjects, isLoading } = useQuery({ queryKey: ["admin", "projects"], queryFn: () => fn() });
+  const data = useMemo(
+    () => rawProjects?.filter((p) => matchesSite(site, (p as { site_brand?: string }).site_brand)),
+    [rawProjects, site],
+  );
 
   const mutation = useMutation({
     mutationFn: (vars: { projectId: string; active: boolean; freeMonth?: boolean }) =>
@@ -191,7 +197,10 @@ function AdminProjects() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold">Översikt</h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold">Översikt</h1>
+          <SiteFilter value={site} onChange={setSite} />
+        </div>
         <p className="text-sm text-muted-foreground mt-1">Nyckeltal och registrerade användare. Klicka på en användare för detaljer.</p>
       </div>
 
@@ -272,7 +281,12 @@ function AllProjectsSection() {
   const [filter, setFilter] = useState("");
   const [onlyInactive, setOnlyInactive] = useState(false);
 
-  const { data, isLoading } = useQuery({ queryKey: ["admin", "all-projects"], queryFn: () => listAllFn() });
+  const [site] = useAdminSite();
+  const { data: rawAll, isLoading } = useQuery({ queryKey: ["admin", "all-projects"], queryFn: () => listAllFn() });
+  const data = useMemo(
+    () => rawAll?.filter((p) => matchesSite(site, (p as { site_brand?: string }).site_brand)),
+    [rawAll, site],
+  );
 
   const mutation = useMutation({
     mutationFn: (vars: { projectId: string; active: boolean; freeMonths?: number }) => setActiveFn({ data: vars }),
@@ -368,7 +382,8 @@ function AllProjectsSection() {
                     <td className="px-4 py-2">
                       <Link to="/projects/$id" params={{ id: p.id }} className="font-medium text-primary hover:underline">
                         {p.name}
-                      </Link>
+                      </Link>{" "}
+                      <SiteBadge value={(p as { site_brand?: string }).site_brand} />
                       <div className="text-xs text-muted-foreground">
                         {[p.address, p.city].filter(Boolean).join(", ") || "–"}
                       </div>
@@ -1003,7 +1018,7 @@ function UserGroup({
                 return (
                   <tr key={p.id}>
                     <td className="px-4 py-2">
-                      <div className="font-medium">{p.name}</div>
+                      <div className="font-medium flex items-center gap-2">{p.name}<SiteBadge value={(p as { site_brand?: string }).site_brand} /></div>
                       {p.address && <div className="text-xs text-muted-foreground">{p.address}</div>}
                     </td>
                     <td className="px-4 py-2">
