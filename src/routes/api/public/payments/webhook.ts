@@ -388,6 +388,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
             receiptRow as any,
             project as any,
             "https://byggliggaren.com",
+            (project as any)?.site_brand === "pizza" ? "pizza" : "byggliggaren",
           );
           const path = `${userId}/${receiptRow.id}/${filename}`;
           await sb.storage.from("receipts").upload(path, bytes, {

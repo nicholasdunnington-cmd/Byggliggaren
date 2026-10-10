@@ -97,7 +97,8 @@ function ProjectsList() {
       end_date: ongoing ? null : (f.get("end_date") as string) || null,
       terms_version: TERMS_VERSION,
       terms_accepted_at: new Date().toISOString(),
-    };
+      site_brand: isPizza ? "pizza" : "byggliggaren",
+    } as any;
     if (!payload.name) return toast.error(isBygg ? "Projektnamn krävs" : "Namn på arbetsställe krävs");
     if (!acceptedTerms) return toast.error("Du behöver godkänna användarvillkoren");
     const extras = isBygg ? [] : extraSites.filter((s) => s.name.trim());
