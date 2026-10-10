@@ -318,6 +318,7 @@ function LoginPage() {
                   email={email}
                   setEmail={setEmail}
                   t={t}
+                  hideGoogle={isPizza}
                 />
               </section>
 
@@ -377,6 +378,7 @@ function LoginControls({
   email,
   setEmail,
   t,
+  hideGoogle = false,
 }: {
   loading: boolean;
   onGoogle: () => void;
@@ -384,23 +386,29 @@ function LoginControls({
   email: string;
   setEmail: (v: string) => void;
   t: import("@/lib/login-i18n").LoginDict;
+  hideGoogle?: boolean;
 }) {
   return (
     <div className="space-y-4">
-      <button
-        type="button"
-        onClick={onGoogle}
-        disabled={loading}
-        className="w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-semibold text-sm hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
-      >
-        <GoogleIcon />
-        {t.google}
-      </button>
+      {!hideGoogle && (
+        <>
+          <button
+            type="button"
+            onClick={onGoogle}
+            disabled={loading}
+            className="w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-semibold text-sm hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
+          >
+            <GoogleIcon />
+            {t.google}
+          </button>
 
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
-        <div className="relative flex justify-center"><span className="bg-card px-3 text-[11px] uppercase tracking-widest text-muted-foreground">{t.orEmail}</span></div>
-      </div>
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
+            <div className="relative flex justify-center"><span className="bg-card px-3 text-[11px] uppercase tracking-widest text-muted-foreground">{t.orEmail}</span></div>
+          </div>
+        </>
+      )}
+
 
       <form onSubmit={onMagicLink} className="space-y-2">
         <Label htmlFor="email" className="text-xs text-muted-foreground">{t.email}</Label>
