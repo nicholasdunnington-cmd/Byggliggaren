@@ -1,0 +1,189 @@
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Store, QrCode, Smartphone, ShieldCheck, Languages, FileDown, Users, Clock } from "lucide-react";
+import { MarketingCheck } from "@/components/MarketingCheck";
+import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
+
+const SITE = "https://pizzaregistret.se";
+
+function makeHead(path: string, title: string, desc: string) {
+  return {
+    meta: [
+      { title },
+      { name: "description", content: desc },
+      { property: "og:title", content: title },
+      { property: "og:description", content: desc },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: `${SITE}${path}` },
+      { property: "og:site_name", content: "Pizzaregistret" },
+      { name: "twitter:card", content: "summary" },
+    ],
+    links: [{ rel: "canonical", href: `${SITE}${path}` }],
+  };
+}
+
+export const pizzaFunktionHead = makeHead(
+  "/funktion",
+  "Så fungerar personalliggare för pizzeria | Pizzaregistret",
+  "Så fungerar Pizzaregistret: skapa verksamhet, sätt upp QR-koden, personalen checkar in på datorn eller mobilen. Redo för Skatteverkets kontroll.",
+);
+
+export const pizzaPrisHead = makeHead(
+  "/pris",
+  "Pris personalliggare pizzeria – 299 kr/mån | Pizzaregistret",
+  "Pizzaregistret kostar 299 kr/mån per verksamhet exkl. moms. Obegränsat antal anställda, app och webb, 22 språk och ingen bindningstid.",
+);
+
+function Cta({ children = "Kom igång" }: { children?: React.ReactNode }) {
+  return (
+    <Link
+      to="/login"
+      className="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground px-6 py-3 text-base font-semibold hover:opacity-90"
+    >
+      {children} <ArrowRight className="h-5 w-5" />
+    </Link>
+  );
+}
+
+function Check({ children }: { children: React.ReactNode }) {
+  return (
+    <li className="flex items-start gap-3 text-base">
+      <MarketingCheck size="md" className="bg-primary text-primary-foreground" />
+      <span>{children}</span>
+    </li>
+  );
+}
+
+const STEPS = [
+  { icon: Store, title: "1. Skapa din verksamhet", text: "Fyll i pizzerians namn, adress och organisationsnummer. Klart på några minuter." },
+  { icon: QrCode, title: "2. Sätt upp QR-koden", text: "Skriv ut skylten och sätt den vid personalingången eller disken." },
+  { icon: Smartphone, title: "3. Personalen checkar in", text: "På datorn eller iPaden i restaurangen, eller med egen mobil. Ingen app krävs." },
+  { icon: ShieldCheck, title: "4. Redo för kontroll", text: "Visa direkt vem som är på plats och exportera personalliggaren när Skatteverket kommer." },
+];
+
+export function PizzaFunktion() {
+  return (
+    <div className="theme-pizza min-h-screen bg-background text-foreground pb-10">
+      <PizzaHeader />
+      <main className="mx-auto max-w-5xl px-4 space-y-10">
+        <section className="pt-4">
+          <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.1]">
+            Så fungerar personalliggaren för pizzerior
+          </h1>
+          <p className="mt-3 text-base md:text-lg text-muted-foreground max-w-2xl">
+            Fyra enkla steg – sedan sköter sig personalliggaren själv. Personalen checkar in på datorn i restaurangen
+            eller med egen mobil.
+          </p>
+        </section>
+
+        <ol className="grid md:grid-cols-2 gap-4">
+          {STEPS.map(({ icon: Icon, title, text }) => (
+            <li key={title} className="rounded-xl border border-border bg-card p-5">
+              <Icon className="h-7 w-7 text-primary" />
+              <h2 className="mt-3 text-lg font-semibold">{title}</h2>
+              <p className="mt-1 text-muted-foreground">{text}</p>
+            </li>
+          ))}
+        </ol>
+
+        <section>
+          <h2 className="text-xl md:text-2xl font-semibold">Allt du behöver i pizzerian</h2>
+          <ul className="mt-4 space-y-3">
+            <Check><strong>Live-vy</strong> – se vem som jobbar just nu, även från hemmet.</Check>
+            <Check><strong>Obegränsat antal anställda</strong> – ägare, extrapersonal och familjemedlemmar.</Check>
+            <Check><strong>22 språk</strong> – alla i personalen förstår incheckningen.</Check>
+            <Check><strong>Export vid kontroll</strong> – PDF, Excel och CSV direkt i mobilen.</Check>
+            <Check><strong>Inspektionsläge</strong> – visa personalliggaren för Skatteverket på plats.</Check>
+            <Check><strong>Sparas säkert i molnet</strong> – inga papperslistor att tappa bort.</Check>
+          </ul>
+        </section>
+
+        <section className="space-y-3 leading-relaxed">
+          <h2 className="text-xl md:text-2xl font-semibold">Personalliggare i restaurangbranschen</h2>
+          <p>
+            Restauranger och pizzerior ska föra personalliggare. Alla som arbetar ska registreras med namn,
+            personnummer och tid när passet börjar och slutar. Med Pizzaregistret sker det med ett klick – och du
+            är alltid redo för oanmäld kontroll.
+          </p>
+        </section>
+
+        <div className="rounded-xl border border-border bg-card p-6">
+          <h2 className="text-xl font-semibold">Kom igång idag</h2>
+          <p className="mt-1 text-muted-foreground">299 kr/mån per verksamhet · ingen bindningstid</p>
+          <div className="mt-4"><Cta /></div>
+        </div>
+      </main>
+      <PizzaFooter />
+    </div>
+  );
+}
+
+const INCLUDED = [
+  { icon: Users, text: "Obegränsat antal anställda" },
+  { icon: Smartphone, text: "Webb + app" },
+  { icon: QrCode, text: "QR-incheckning" },
+  { icon: Languages, text: "22 språk" },
+  { icon: FileDown, text: "Export vid kontroll" },
+  { icon: Clock, text: "Live-vy över närvaro" },
+];
+
+export function PizzaPris() {
+  return (
+    <div className="theme-pizza min-h-screen bg-background text-foreground pb-10">
+      <PizzaHeader />
+      <main className="mx-auto max-w-5xl px-4 space-y-10">
+        <section className="pt-4">
+          <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.1]">
+            Ett fast pris per pizzeria
+          </h1>
+          <p className="mt-3 text-base md:text-lg text-muted-foreground">
+            Inga startavgifter, ingen hårdvara och ingen bindningstid.
+          </p>
+        </section>
+
+        <section className="rounded-xl border border-border bg-card p-6 max-w-xl">
+          <p className="text-sm font-semibold text-primary">Pizzaregistret</p>
+          <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
+            <span className="text-5xl font-bold">299 kr</span>
+            <span className="text-lg">/mån per verksamhet</span>
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">Exkl. moms (373,75 kr inkl. moms) · Ingen bindningstid</p>
+          <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {INCLUDED.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-2.5 text-sm">
+                <Icon className="h-5 w-5 shrink-0 text-primary" /> {text}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6"><Cta>Kom igång</Cta></div>
+        </section>
+
+        <section>
+          <h2 className="text-xl md:text-2xl font-semibold">Varför Pizzaregistret?</h2>
+          <ul className="mt-4 space-y-3">
+            <Check>Samma pris oavsett hur många som jobbar.</Check>
+            <Check>Säg upp när du vill – betalar bara för aktiva verksamheter.</Check>
+            <Check>Fungerar på datorn, iPaden eller mobilen du redan har.</Check>
+            <Check>Möter Skatteverkets krav på personalliggare i restaurangbranschen.</Check>
+          </ul>
+        </section>
+
+        <section className="space-y-4">
+          <h2 className="text-xl md:text-2xl font-semibold">Vanliga frågor om priset</h2>
+          <div>
+            <h3 className="font-semibold">Har ni bindningstid?</h3>
+            <p className="text-muted-foreground">Nej. Du kan avsluta verksamheten när du vill.</p>
+          </div>
+          <div>
+            <h3 className="font-semibold">Har jag flera pizzerior?</h3>
+            <p className="text-muted-foreground">Varje verksamhet kostar 299 kr/mån. Allt hanteras från samma inloggning.</p>
+          </div>
+          <div>
+            <h3 className="font-semibold">Behöver jag köpa utrustning?</h3>
+            <p className="text-muted-foreground">Nej. Det räcker med en dator, iPad eller personalens egna mobiler.</p>
+          </div>
+        </section>
+      </main>
+      <PizzaFooter />
+    </div>
+  );
+}
