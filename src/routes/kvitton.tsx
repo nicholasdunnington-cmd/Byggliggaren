@@ -24,7 +24,14 @@ async function fetchReceipts() {
     .select("*")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return data;
+  // Visa bara kvitton för den här sajtens projekt (Pizzaregistret vs Byggliggaren).
+  const brand = getSiteBrand() === "pizza" ? "pizza" : "byggliggaren";
+  const { data: own } = await supabase.from("projects").select("id").eq("site_brand", brand);
+  const ids = new Set((own ?? []).map((p) => p.id));
+  return (data ?? []).filter((r) => {
+    const pid = (r as { project_id?: string | null }).project_id;
+    return pid ? ids.has(pid) : brand === "byggliggaren";
+  });
 }
 
 function fmt(amount: number, currency: string) {
