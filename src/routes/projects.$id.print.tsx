@@ -93,7 +93,7 @@ function Print() {
           {isPizza ? (
             <div className="flex items-center gap-[3mm] mb-[3mm]">
               <img src={pizzaLogo} alt="Pizzaregistret" style={{ height: "18mm", width: "18mm" }} />
-              <span style={{ fontSize: "6mm", color: "#1f4a36" }} className="font-bold">Personalliggare för Pizzerior</span>
+              <span style={{ fontSize: "6mm", color: "#1f4a36" }} className="font-bold">Personalliggaren för Pizzerior</span>
             </div>
           ) : (
             <img src={logo} alt="Byggliggaren" style={{ height: "18mm" }} className="w-auto mb-[3mm]" />
