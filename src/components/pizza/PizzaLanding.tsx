@@ -30,6 +30,7 @@ export function PizzaLanding() {
 
       <main className="mx-auto max-w-5xl px-4 space-y-8">
         <div className="grid md:grid-cols-2 gap-6 md:gap-10 md:items-center">
+          <div className="relative">
           <img
             src={hero}
             alt="Pizzabagare checkar in i den elektroniska personalliggaren på en iPad framför pizzaugnen"
@@ -38,18 +39,21 @@ export function PizzaLanding() {
             fetchPriority="high"
             className="w-full aspect-[16/9] object-cover rounded-xl border border-border"
           />
+          <div className="absolute inset-x-2 bottom-2 flex justify-center">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-full bg-muted/90 backdrop-blur px-3 py-1.5 text-xs md:text-sm shadow">
+              <Star className="h-4 w-4 fill-brand-accent text-brand-accent" />
+              <span className="inline-flex flex-wrap items-center gap-1">Just nu hjälper vi <ProjectCounter label="verksamheter" /> att möta Skatteverkets krav</span>
+            </div>
+          </div>
+          </div>
           <div>
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.1]">
               Elektronisk personalliggare för pizzeria
             </h1>
             <p className="mt-3 text-base md:text-lg text-muted-foreground">
-              Personalen checkar in med mobilen – du är redo när Skatteverket knackar på.
+              Personalen checkar in på datorn i restaurangen eller med egen mobil – du är redo när Skatteverket knackar på.
             </p>
-            <div className="mt-4 inline-flex flex-wrap items-center gap-3 rounded-full bg-muted px-4 py-2 text-sm">
-              <Star className="h-4 w-4 fill-brand-accent text-brand-accent" />
-              <span className="inline-flex flex-wrap items-center gap-1">Just nu hjälper vi <ProjectCounter label="verksamheter" /> att möta Skatteverkets krav</span>
-            </div>
-            <div className="mt-2 pl-4"><SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /></div>
+            <div className="mt-4"><SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /></div>
           </div>
         </div>
 
@@ -179,11 +183,11 @@ export function PizzaHeader() {
     <header className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-4">
         <Link to="/" aria-label="Pizzaregistret – startsida" className="flex items-center gap-2.5 min-w-0">
           <img src={logo} alt="Pizzaregistret" width={64} height={64} className="h-14 w-14 md:h-16 md:w-16 shrink-0" />
-          <span className="text-sm md:text-lg font-semibold leading-tight text-primary">Personalliggare för Pizzeria</span>
+          <span className="text-sm md:text-lg font-semibold leading-tight text-primary">Personalliggaren för Pizzerior</span>
         </Link>
         <nav className="flex items-center gap-4 md:gap-8 text-sm md:text-base">
-          <a href="/#ingar" className="hover:underline">Funktion</a>
-          <a href="/#pris" className="hover:underline">Pris</a>
+          <Link to="/funktion" className="hover:underline">Funktion</Link>
+          <Link to="/pris" className="hover:underline">Pris</Link>
           <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold">
             Logga in <LogIn className="h-4 w-4" />
           </Link>
@@ -200,7 +204,7 @@ export function PizzaFooter() {
           <a href="mailto:info@pizzaregistret.se" className="underline text-foreground">info@pizzaregistret.se</a>
         </p>
         <p>
-          Besök gärna även vår systersite som erbjuder{" "}
+          Besök gärna även vår systersite{" "}
           <a href="https://byggliggaren.com" className="underline text-foreground">Byggliggaren</a> som erbjuder
           elektronisk personalliggare till byggbranschen och verkstad
         </p>

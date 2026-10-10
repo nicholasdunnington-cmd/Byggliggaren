@@ -1,3 +1,6 @@
+import { useEffect as usePizzaEffect, useState as usePizzaState } from "react";
+import { getSiteBrand } from "@/lib/site-brand";
+import { PizzaPris, pizzaPrisHead } from "@/components/pizza/PizzaPages";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { X, ArrowRight } from "lucide-react";
 import { LANGUAGES } from "@/lib/checkin-i18n";
@@ -14,7 +17,7 @@ import { aggregateRatingJsonLd, reviewsJsonLd } from "@/data/google-reviews";
 const SITE_ORIGIN = "https://byggliggaren.com";
 
 export const Route = createFileRoute("/pris")({
-  head: () => ({
+  head: ({ loaderData }) => loaderData?.brand === "pizza" ? pizzaPrisHead : ({
     meta: [
       { title: "Pris och paketering – 299 kr/mån per projekt | Byggliggaren" },
       {
@@ -189,7 +192,8 @@ export const Route = createFileRoute("/pris")({
       },
     ],
   }),
-  component: PrisPage,
+  loader: () => ({ brand: getSiteBrand() }),
+  component: BrandSwitch,
 });
 
 function PrisPage() {
@@ -473,4 +477,13 @@ function Faq({ q, children }: { q: string; children: React.ReactNode }) {
       <p className="mt-1.5 text-sm text-muted-foreground">{children}</p>
     </div>
   );
+}
+
+function BrandSwitch() {
+  const { brand } = Route.useLoaderData();
+  const [preview, setPreview] = usePizzaState(false);
+  usePizzaEffect(() => {
+    setPreview(new URLSearchParams(window.location.search).get("site") === "pizza");
+  }, []);
+  return brand === "pizza" || preview ? <PizzaPris /> : <PrisPage />;
 }
