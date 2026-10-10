@@ -182,8 +182,8 @@ export function PizzaHeader() {
           <span className="text-sm md:text-lg font-semibold leading-tight text-primary">Personalliggare för Pizzeria</span>
         </Link>
         <nav className="flex items-center gap-4 md:gap-8 text-sm md:text-base">
-          <a href="#ingar" className="hover:underline">Funktion</a>
-          <a href="#pris" className="hover:underline">Pris</a>
+          <a href="/#ingar" className="hover:underline">Funktion</a>
+          <a href="/#pris" className="hover:underline">Pris</a>
           <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold">
             Logga in <LogIn className="h-4 w-4" />
           </Link>

@@ -18,15 +18,42 @@ import { LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n"
 import { LOGIN_DICTS } from "@/lib/login-i18n";
 import { setPostLoginIntent, resolvePostLoginTarget, readPostLoginIntent } from "@/lib/post-login-redirect";
 import { toast } from "sonner";
+import { getSiteBrand } from "@/lib/site-brand";
+import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
+import type { LoginDict } from "@/lib/login-i18n";
+
+// Pizzaregistret: samma inloggning, egna ord. Påverkar inte Byggliggaren.
+function pizzaDict(t: LoginDict, lang: Lang): LoginDict {
+  if (lang === "sv") {
+    return {
+      ...t,
+      counterLabel: "verksamheter möter Skatteverkets krav med oss",
+      loginSectionSubtitle: "För verksamhetsansvarig – registrera dig & logga in för att hantera verksamheten.",
+      checkinSectionSubtitle: "För anställda – skanna QR-koden på incheckningsskylten för in- och utcheckning.",
+      scanHint: "För anställda: skanna QR-koden på incheckningsskylten",
+    };
+  }
+  return { ...t, counterLabel: t.counterLabel.replace(/\s*(på|on|auf|sur|en|no|su|w|в|на|على)?\s*Byggliggaren('da|-en|is)?/i, "") };
+}
 
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): { next?: "fortnox" } =>
     search.next === "fortnox" ? { next: "fortnox" } : {},
-  head: () => ({
-    meta: [
-      { title: "Logga in eller registrera dig – Byggliggaren" },
-      { name: "description", content: "Logga in eller skapa konto gratis för din elektroniska personalliggare." },
-    ],
+  loader: () => ({ brand: getSiteBrand() }),
+  head: ({ loaderData }) => ({
+    meta:
+      loaderData?.brand === "pizza"
+        ? [
+            { title: "Logga in eller registrera dig – Pizzaregistret" },
+            { name: "description", content: "Logga in eller skapa konto för pizzerians elektroniska personalliggare." },
+            { property: "og:title", content: "Logga in – Pizzaregistret" },
+            { property: "og:description", content: "Logga in eller skapa konto för pizzerians elektroniska personalliggare." },
+            { name: "robots", content: "noindex" },
+          ]
+        : [
+            { title: "Logga in eller registrera dig – Byggliggaren" },
+            { name: "description", content: "Logga in eller skapa konto gratis för din elektroniska personalliggare." },
+          ],
   }),
   component: LoginPage,
 });
@@ -64,7 +91,13 @@ function LoginPage() {
     document.documentElement.lang = lang;
     document.documentElement.dir = RTL_LANGS.includes(lang) ? "rtl" : "ltr";
   }, [lang]);
-  const t = LOGIN_DICTS[lang];
+  const { brand } = Route.useLoaderData();
+  const [previewPizza, setPreviewPizza] = useState(false);
+  useEffect(() => {
+    setPreviewPizza(new URLSearchParams(window.location.search).get("site") === "pizza");
+  }, []);
+  const isPizza = brand === "pizza" || previewPizza;
+  const t = isPizza ? pizzaDict(LOGIN_DICTS[lang], lang) : LOGIN_DICTS[lang];
 
   // Läs "next" direkt ur URL:en i en effekt i stället för Route.useSearch().
   // Vid automatisk omdirigering (OAuth/PWA) kan routern redan ha lämnat /login
@@ -216,8 +249,8 @@ function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <MarketingHeader minimal={isStandalone} />
+    <div className={isPizza ? "theme-pizza min-h-screen flex flex-col bg-background text-foreground pb-10" : "min-h-screen flex flex-col bg-background"}>
+      {isPizza ? <PizzaHeader /> : <MarketingHeader minimal={isStandalone} />}
 
       <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-4 md:py-8">
         {isStandalone ? null : (
@@ -231,7 +264,7 @@ function LoginPage() {
             <ul className="mt-4 space-y-2.5 text-left text-sm md:text-base text-muted-foreground leading-snug">
               {t.bullets.slice(0, 3).map((b, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <MarketingCheck size="md" />
+                  <MarketingCheck size="md" className={isPizza ? "bg-primary text-primary-foreground" : undefined} />
                   <span>{b}</span>
                 </li>
               ))}
@@ -239,7 +272,7 @@ function LoginPage() {
 
             <div className="mt-4 flex flex-col items-center gap-1">
               <ProjectCounter label={t.counterLabel} />
-              <SwedishCityTicker />
+              {isPizza ? <SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /> : <SwedishCityTicker />}
             </div>
           </div>
         )}
@@ -309,7 +342,7 @@ function LoginPage() {
 
       </main>
 
-      <MarketingFooter />
+      {isPizza ? <PizzaFooter /> : <MarketingFooter />}
     </div>
   );
 }
