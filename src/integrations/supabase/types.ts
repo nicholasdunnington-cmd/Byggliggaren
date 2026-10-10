@@ -971,6 +971,7 @@ export type Database = {
           path: string
           platform: string | null
           session_id: string
+          site: string
           target: string | null
           ts: string
           user_id: string | null
@@ -983,6 +984,7 @@ export type Database = {
           path: string
           platform?: string | null
           session_id: string
+          site?: string
           target?: string | null
           ts?: string
           user_id?: string | null
@@ -995,6 +997,7 @@ export type Database = {
           path?: string
           platform?: string | null
           session_id?: string
+          site?: string
           target?: string | null
           ts?: string
           user_id?: string | null
@@ -1050,6 +1053,7 @@ export type Database = {
           referrer: string | null
           region: string | null
           session_id: string
+          site: string
           ts: string
           user_agent: string | null
           user_id: string | null
@@ -1066,6 +1070,7 @@ export type Database = {
           referrer?: string | null
           region?: string | null
           session_id: string
+          site?: string
           ts?: string
           user_agent?: string | null
           user_id?: string | null
@@ -1082,6 +1087,7 @@ export type Database = {
           referrer?: string | null
           region?: string | null
           session_id?: string
+          site?: string
           ts?: string
           user_agent?: string | null
           user_id?: string | null
