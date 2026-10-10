@@ -8,14 +8,20 @@ const KEY = "admin-site-filter";
 export function useAdminSite(): [AdminSite, (s: AdminSite) => void] {
   const [site, setSite] = useState<AdminSite>("all");
   useEffect(() => {
-    const v = window.localStorage.getItem(KEY);
-    if (v === "byggliggaren" || v === "pizza" || v === "all") setSite(v);
+    const read = () => {
+      const v = window.localStorage.getItem(KEY);
+      if (v === "byggliggaren" || v === "pizza" || v === "all") setSite(v);
+    };
+    read();
+    window.addEventListener("admin-site-change", read);
+    return () => window.removeEventListener("admin-site-change", read);
   }, []);
   return [
     site,
     (s) => {
       setSite(s);
       try { window.localStorage.setItem(KEY, s); } catch { /* ignore */ }
+      window.dispatchEvent(new Event("admin-site-change"));
     },
   ];
 }
