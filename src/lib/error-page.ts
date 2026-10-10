@@ -1,9 +1,15 @@
-export function renderErrorPage(): string {
+export function renderErrorPage(brand: "byggliggaren" | "pizza" = "byggliggaren"): string {
+  const pizza = brand === "pizza";
+  const name = pizza ? "Pizzaregistret" : "Byggliggaren";
+  const mail = pizza ? "info@pizzaregistret.se" : "info@byggliggaren.com";
+  const icon = pizza ? "/pizza-icon-192.png" : "/icon-192.png";
+  const primary = pizza ? "#1f4a36" : "#1a3a6b";
+  const primaryHover = pizza ? "#173a2a" : "#162f57";
   return `<!doctype html>
 <html lang="sv">
   <head>
     <meta charset="utf-8" />
-    <title>Tillfälligt tekniskt fel – Byggliggaren</title>
+    <title>Tillfälligt tekniskt fel – ${name}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <style>
@@ -17,8 +23,8 @@ export function renderErrorPage(): string {
       p.lead{color:#475569;margin:0 0 1.75rem}
       .actions{display:flex;gap:.625rem;justify-content:center;flex-wrap:wrap}
       a{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.625rem 1.25rem;border-radius:.5rem;font:inherit;font-size:.9rem;font-weight:500;text-decoration:none;border:1px solid transparent;cursor:pointer}
-      .primary{background:#1a3a6b;color:#fff}
-      .primary:hover{background:#162f57}
+      .primary{background:${primary};color:#fff}
+      .primary:hover{background:${primaryHover}}
       .secondary{background:#fff;color:#0f172a;border-color:#cbd5e1}
       .secondary:hover{background:#f1f5f9}
       .help{margin-top:1.75rem;font-size:.8rem;color:#94a3b8}
@@ -28,7 +34,7 @@ export function renderErrorPage(): string {
   </head>
   <body>
     <div class="card">
-      <img class="logo" src="/icon-192.png" alt="Byggliggaren" width="56" height="56" />
+      <img class="logo" src="${icon}" alt="${name}" width="56" height="56" />
       <div class="icon-wrap">
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
@@ -41,7 +47,7 @@ export function renderErrorPage(): string {
         <a class="primary" href="javascript:location.reload()">Försök igen</a>
         <a class="secondary" href="/">Till startsidan</a>
       </div>
-      <p class="help">Behöver du hjälp? Kontakta oss på <a href="mailto:info@byggliggaren.com">info@byggliggaren.com</a></p>
+      <p class="help">Behöver du hjälp? Kontakta oss på <a href="mailto:${mail}">${mail}</a></p>
     </div>
   </body>
 </html>`;

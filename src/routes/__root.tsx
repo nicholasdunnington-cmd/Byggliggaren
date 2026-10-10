@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { TriangleAlert, RefreshCw, Home } from "lucide-react";
 import logo from "@/assets/logo.webp";
+import pizzaLogo from "@/assets/pizza-logo.webp";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -63,20 +64,23 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     });
   }, [error]);
   const router = useRouter();
+  const isPizza = getSiteBrand() === "pizza";
+  const mail = isPizza ? "info@pizzaregistret.se" : "info@byggliggaren.com";
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10">
+    <div className={`${isPizza ? "theme-pizza " : ""}flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10`}>
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center text-center">
           <img
-            src={logo}
-            alt="Byggliggaren"
+            src={isPizza ? pizzaLogo : logo}
+            alt={isPizza ? "Pizzaregistret" : "Byggliggaren"}
             width={64}
             height={64}
-            className="h-12 w-12 rounded-lg object-contain"
+            className={isPizza ? "h-16 w-16 rounded-full object-contain" : "h-12 w-12 rounded-lg object-contain"}
           />
+          {isPizza && <p className="mt-2 text-sm font-semibold text-primary">Personalliggare för Pizzerior</p>}
           <div className="mt-5 inline-flex h-14 w-14 items-center justify-center rounded-full border border-border bg-card">
-            <TriangleAlert className="h-7 w-7 text-brand-accent" aria-hidden="true" />
+            <TriangleAlert className={isPizza ? "h-7 w-7 text-primary" : "h-7 w-7 text-brand-accent"} aria-hidden="true" />
           </div>
           <h1 className="mt-5 text-2xl font-bold tracking-tight text-foreground">
             Tillfälligt tekniskt fel
@@ -84,7 +88,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           <p className="mt-3 text-base leading-relaxed text-muted-foreground">
             Det gick inte att ladda sidan just nu. Felet är oftast tillfälligt –
             försök igen om en stund. Problemet kvarstår? Hör av dig till vår
-            support så hjälper vi dig direkt.
+            support så hjälper vi dig direkt.{isPizza ? " Personalliggaren och alla incheckningar i din pizzeria är sparade." : ""}
           </p>
         </div>
 
@@ -110,8 +114,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 
         <p className="mt-6 text-center text-xs text-muted-foreground/70">
           Behöver du hjälp? Kontakta oss på{" "}
-          <a href="mailto:info@byggliggaren.com" className="font-medium underline underline-offset-2 hover:text-foreground">
-            info@byggliggaren.com
+          <a href={`mailto:${mail}`} className="font-medium underline underline-offset-2 hover:text-foreground">
+            {mail}
           </a>
         </p>
       </div>

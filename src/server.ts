@@ -18,8 +18,9 @@ async function getServerEntry(): Promise<ServerEntry> {
   return serverEntryPromise;
 }
 
-function brandedErrorResponse(): Response {
-  return new Response(renderErrorPage(), {
+function brandedErrorResponse(request?: Request): Response {
+  const host = request?.headers.get("x-forwarded-host") || request?.headers.get("host") || "";
+  return new Response(renderErrorPage(/pizza(ria)?registret\.se/i.test(host) ? "pizza" : "byggliggaren"), {
     status: 500,
     headers: { "content-type": "text/html; charset=utf-8" },
   });
@@ -62,7 +63,7 @@ function isClientDisconnect(error: unknown): boolean {
 
 // h3 swallows in-handler throws into a normal 500 Response with body
 // {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
-async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
+async function normalizeCatastrophicSsrResponse(response: Response, request?: Request): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) return response;
@@ -77,7 +78,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
     return new Response(null, { status: 499 });
   }
   console.error(captured ?? new Error(`h3 swallowed SSR error: ${body}`));
-  return brandedErrorResponse();
+  return brandedErrorResponse(request);
 }
 
 
@@ -86,14 +87,14 @@ export default {
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return await normalizeCatastrophicSsrResponse(response);
+      return await normalizeCatastrophicSsrResponse(response, request);
     } catch (error) {
       if (isClientDisconnect(error)) {
         return new Response(null, { status: 499 });
       }
       console.error(error);
 
-      return brandedErrorResponse();
+      return brandedErrorResponse(request);
     }
   },
 };
