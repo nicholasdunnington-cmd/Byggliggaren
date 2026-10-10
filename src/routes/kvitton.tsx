@@ -106,7 +106,7 @@ function ReceiptsPage() {
       ) : !receipts || receipts.length === 0 ? (
         <div className="border border-dashed border-border rounded-md p-12 text-center">
           <p className="text-muted-foreground">Inga kvitton än.</p>
-          <p className="text-sm text-muted-foreground mt-1">{isPizza ? "Aktivera en verksamhet för att se ditt första kvitto här." : "Aktivera ett projekt för att se ditt första kvitto här."} ditt första kvitto här.</p>
+          <p className="text-sm text-muted-foreground mt-1">{isPizza ? "Aktivera en verksamhet för att se ditt första kvitto här." : "Aktivera ett projekt för att se ditt första kvitto här."}</p>
         </div>
       ) : (
         <>
