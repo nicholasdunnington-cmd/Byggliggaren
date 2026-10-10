@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { getSiteBrand } from "@/lib/site-brand";
 
 const tabs = [
   { to: "/projects/$id", label: "Översikt", exact: true },
@@ -21,9 +22,13 @@ export function ProjectTabs({ id, industry }: { id: string; industry?: string | 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const partnerActive = pathname.includes("/fortnox") || pathname.includes("/bokio") || pathname.includes("/spiris");
   // Obligatoriska dokument är en byggspecifik funktion (arbetsmiljöplan, F-skattebevis m.m.)
-  const visibleTabs = (industry ?? "bygg") === "bygg"
-    ? tabs
-    : tabs.filter((t) => t.to !== "/projects/$id/dokument");
+  const isPizza = getSiteBrand() === "pizza";
+  const visibleTabs = tabs.filter((t) => {
+    if (t.to === "/projects/$id/dokument") return (industry ?? "bygg") === "bygg" && !isPizza;
+    // Pizzaregistret har inga integrationer.
+    if (t.to === "/projects/$id/integrationer") return !isPizza;
+    return true;
+  });
 
   return (
     <nav className="border-b border-border no-print -mx-4 px-4 mb-6 overflow-x-auto">

@@ -39,21 +39,21 @@ export function PizzaLanding() {
             fetchPriority="high"
             className="w-full aspect-[16/9] object-cover rounded-xl border border-border"
           />
-          <div className="absolute inset-x-2 bottom-2 flex justify-center">
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full bg-muted/90 backdrop-blur px-3 py-1.5 text-xs md:text-sm shadow">
-              <Star className="h-4 w-4 fill-brand-accent text-brand-accent" />
-              <span className="inline-flex flex-wrap items-center gap-1">Just nu hjälper vi <ProjectCounter label="verksamheter" /> att möta Skatteverkets krav</span>
-            </div>
+          <div className="relative -mt-8 mx-3 md:mx-5 rounded-xl border border-border bg-card px-4 py-3 shadow-lg">
+            <p className="flex flex-wrap items-center gap-x-1.5 text-sm md:text-base font-medium">
+              <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
+              Just nu hjälper vi <ProjectCounter label="verksamheter" /> att möta Skatteverkets krav
+            </p>
+            <div className="mt-1 text-sm"><SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /></div>
           </div>
           </div>
           <div>
             <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.1]">
-              Elektronisk personalliggare för pizzeria
+              Elektronisk personalliggare för pizzerior
             </h1>
             <p className="mt-3 text-base md:text-lg text-muted-foreground">
               Personalen checkar in på datorn i restaurangen eller med egen mobil – du är redo när Skatteverket knackar på.
             </p>
-            <div className="mt-4"><SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /></div>
           </div>
         </div>
 
@@ -81,9 +81,6 @@ export function PizzaLanding() {
               <span className="text-sm font-normal opacity-90">Ingen bindningstid · 299 skr/verksamhet</span>
             </span>
           </Link>
-          <a href="/anvandarmanual.pdf" target="_blank" rel="noopener" className="mt-3 inline-flex items-center gap-2 text-sm underline">
-            <BookOpen className="h-4 w-4" /> Läs hur det fungerar
-          </a>
         </section>
 
         <section id="ingar">
