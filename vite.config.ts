@@ -45,6 +45,7 @@ export default defineConfig({
           // Bilder förhämtas inte längre vid första besöket (sparar mobildata/bandbredd);
           // de cachas i stället när de faktiskt visas (se "images" nedan).
           globPatterns: ["**/*.{js,css,html,ico,woff2}"],
+          maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           navigateFallback: "/",
           navigateFallbackDenylist: [
             /^\/api\//,
