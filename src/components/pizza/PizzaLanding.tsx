@@ -6,6 +6,7 @@ import hero from "@/assets/pizza-hero.webp";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { MarketingCheck } from "@/components/MarketingCheck";
+import { InstallAppButton } from "@/components/InstallAppButton";
 
 const BENEFITS = [
   ["Enkel och smidig", "sköt personalliggaren i webbläsaren eller appen."],
@@ -54,6 +55,10 @@ export function PizzaLanding() {
             <p className="mt-3 text-base md:text-lg text-muted-foreground">
               Personalen checkar in på datorn i restaurangen eller med egen mobil – du är redo när Skatteverket knackar på.
             </p>
+            <p className="mt-3 inline-flex rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
+              Första månaden gratis – därefter 299 kr/mån
+            </p>
+            <div className="mt-4"><InstallAppButton variant="outline" label="Installera appen – gratis" /></div>
           </div>
         </div>
 
@@ -71,6 +76,7 @@ export function PizzaLanding() {
             <span className="text-4xl md:text-5xl font-bold">299 kr</span>
             <span className="text-base md:text-lg">/mån per verksamhet</span>
           </p>
+          <p className="mt-1 text-sm font-semibold text-primary">Första månaden gratis – därefter debiteras månadspriset</p>
           <p className="mt-1 text-sm text-muted-foreground">Exkl. moms · Ingen bindningstid · Webb + app ingår</p>
           <Link
             to="/login"
@@ -78,7 +84,7 @@ export function PizzaLanding() {
           >
             <span className="flex flex-col items-center leading-tight">
               <span className="inline-flex items-center gap-2">Kom igång <ArrowRight className="h-5 w-5" /></span>
-              <span className="text-sm font-normal opacity-90">Ingen bindningstid · 299 skr/verksamhet</span>
+              <span className="text-sm font-normal opacity-90">Första månaden gratis · sedan 299 skr/verksamhet</span>
             </span>
           </Link>
         </section>
@@ -109,7 +115,7 @@ export function PizzaLanding() {
           <h2 className="text-xl md:text-2xl font-semibold pt-2">Ett fast pris per pizzeria</h2>
           <p>
             299 kr/mån per verksamhet exkl. moms, med obegränsat antal personer, app och webb, 22 språk och ingen
-            bindningstid. Kom igång på några minuter.
+            bindningstid. Första månaden är gratis – månadspriset debiteras först efter 30 dagar. Kom igång på några minuter.
           </p>
         </section>
       </main>
@@ -125,7 +131,7 @@ export function PizzaLanding() {
         </span>
         <span className="flex-1 leading-tight">
           <span className="block text-lg font-semibold">Kom igång</span>
-          <span className="block text-sm opacity-90">Ingen bindningstid · 299 skr/verksamhet</span>
+          <span className="block text-sm opacity-90">Första månaden gratis · sedan 299 skr/verksamhet</span>
         </span>
         <ArrowRight className="h-6 w-6" />
       </Link>
