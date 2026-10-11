@@ -79,15 +79,6 @@ export function PizzaLanding() {
           </p>
           <p className="mt-1 text-sm font-semibold text-primary">Första månaden gratis – därefter debiteras månadspriset</p>
           <p className="mt-1 text-sm text-muted-foreground">Exkl. moms · Ingen bindningstid · Webb + app ingår</p>
-          <Link
-            to="/login"
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground py-3.5 text-lg font-semibold hover:opacity-90"
-          >
-            <span className="flex flex-col items-center leading-tight">
-              <span className="inline-flex items-center gap-2">Kom igång <ArrowRight className="h-5 w-5" /></span>
-              <span className="text-sm font-normal opacity-90">Första månaden gratis · sedan 299 skr/verksamhet</span>
-            </span>
-          </Link>
         </section>
 
         <section id="ingar">
@@ -163,6 +154,11 @@ export const pizzaHead = {
     { property: "og:url", content: PIZZA_URL },
     { property: "og:site_name", content: "Pizzaregistret" },
     { name: "twitter:card", content: "summary_large_image" },
+    { property: "og:image", content: "https://pizzaregistret.se/pizza-og.jpg" },
+    { property: "og:image:width", content: "1200" },
+    { property: "og:image:height", content: "630" },
+    { property: "og:image:alt", content: "Pizzaregistret – Personalliggaren för Pizzerior" },
+    { name: "twitter:image", content: "https://pizzaregistret.se/pizza-og.jpg" },
   ],
   links: [{ rel: "canonical", href: PIZZA_URL }],
   scripts: [
