@@ -13,6 +13,7 @@ const BENEFITS = [
   ["App eller webb", "använd den kostnadsfria appen eller tjänsten direkt i webbläsaren på en iPad liggande i lokalen, båda ingår i priset."],
   ["Obegränsat antal personer", "ett fast pris per pizzeria."],
   ["22 språk", "alla ska kunna använda vår tjänst."],
+  ["Underlag för lön", "in- och utcheckningarna ger en färdig tidrapport per anställd som kan användas som underlag för lönen."],
 ];
 
 const INCLUDED = [
