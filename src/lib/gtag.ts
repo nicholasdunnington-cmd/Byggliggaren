@@ -114,7 +114,26 @@ export function trackSignupConversion(user: {
   }
 
   void gtagEvent("sign_up", { method: "byggliggaren" });
-  // Google Ads-konverteringen "Registrering" är importerad från GA4 och
-  // räknar exakt denna händelse – namnet måste matcha.
-  void gtagEvent("ads_conversion_Registrering_1", { method: "byggliggaren" });
+  // Google Ads-konverteringen "Registrering" skickas nu från inloggningssidan
+  // (trackRegistrationIntent) för att inte räknas dubbelt.
+}
+
+const LOGIN_INTENT_KEY = "bl_registration_intent_sent";
+
+/**
+ * Registrering enligt affärsdefinitionen: besökaren begär inloggningslänk
+ * eller startar Google-inloggning på inloggningssidan. En gång per session.
+ * Endast Byggliggaren (Google Ads-kontot gäller inte Pizzaregistret).
+ * Följer samtyckesvalet via gtagEvent.
+ */
+export function trackRegistrationIntent(method: "email_link" | "google") {
+  if (typeof window === "undefined") return;
+  if (/pizz(a|eria)registret\.se/i.test(window.location.hostname)) return;
+  try {
+    if (window.sessionStorage.getItem(LOGIN_INTENT_KEY)) return;
+    window.sessionStorage.setItem(LOGIN_INTENT_KEY, "1");
+  } catch {
+    // skicka ändå
+  }
+  void gtagEvent("ads_conversion_Registrering_1", { method });
 }

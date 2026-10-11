@@ -18,6 +18,7 @@ import { LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n"
 import { LOGIN_DICTS } from "@/lib/login-i18n";
 import { setPostLoginIntent, resolvePostLoginTarget, readPostLoginIntent } from "@/lib/post-login-redirect";
 import { toast } from "sonner";
+import { trackRegistrationIntent } from "@/lib/gtag";
 import { getSiteBrand } from "@/lib/site-brand";
 import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
 import type { LoginDict } from "@/lib/login-i18n";
@@ -207,6 +208,7 @@ function LoginPage() {
     });
     setLoading(false);
     if (error) return toast.error(error.message);
+    trackRegistrationIntent("email_link");
     setSent(true);
   }
 
@@ -216,6 +218,7 @@ function LoginPage() {
     // eller extern Safari-flik) släpps knappen efter en stund så den kan tryckas
     // igen. På web hinner popup-flödet klart långt före detta.
     const releaseLoadingTimer = window.setTimeout(() => setLoading(false), 20000);
+    trackRegistrationIntent("google");
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri:
