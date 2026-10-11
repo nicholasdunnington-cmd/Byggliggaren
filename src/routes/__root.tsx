@@ -123,18 +123,20 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
+const PIZZA_ROOT_DESC = "Personalliggare för pizzeria, pizzerior och pizza – första månaden gratis, sedan 299 kr/mån. App eller iPad, obegränsat antal anställda, 22 språk.";
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: () => ({ brand: getSiteBrand() }),
   head: ({ loaderData }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "author", content: "Byggliggaren" },
+      { name: "author", content: loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
       { name: "robots", content: "index, follow" },
       { name: "google-site-verification", content: "uzwUV1mXMKYteAteJhB3HWiHI-7Bn4Acpb_HtDnQAaQ" },
       { name: "msvalidate.01", content: "46954DEB6A50F7D2A64A5937604C8053" },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "Byggliggaren" },
+      { property: "og:site_name", content: loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
       { property: "og:locale", content: "sv_SE" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: loaderData?.brand === "pizza" ? "#1f4a36" : "#0f172a" },
@@ -142,6 +144,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
       { name: "apple-mobile-web-app-title", content: loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
+      ...(loaderData?.brand === "pizza" ? [
+      { title: "Personalliggare pizzeria & pizzerior | Pizzaregistret" },
+      { property: "og:title", content: "Personalliggare pizzeria & pizzerior | Pizzaregistret" },
+      { name: "twitter:title", content: "Personalliggare pizzeria & pizzerior | Pizzaregistret" },
+      { name: "description", content: PIZZA_ROOT_DESC },
+      { property: "og:description", content: PIZZA_ROOT_DESC },
+      { name: "twitter:description", content: PIZZA_ROOT_DESC },
+      { property: "og:image", content: "https://pizzaregistret.se/pizza-og.jpg" },
+      { name: "twitter:image", content: "https://pizzaregistret.se/pizza-og.jpg" },
+      ] : [
       { title: "Elektronisk personalliggare för bygg | Byggliggaren" },
       { property: "og:title", content: "Elektronisk personalliggare för bygg | Byggliggaren" },
       { name: "twitter:title", content: "Elektronisk personalliggare för bygg | Byggliggaren" },
@@ -150,6 +162,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:description", content: "Elektronisk personalliggare med QR-incheckning i mobilen. App och webb ingår, 22 språk. Möter Skatteverkets krav. 299 kr/mån per projekt (exkl. moms)." },
       { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/kGFEuS2X4GRbYwHUA8JU5MmWhKA2/social-images/social-1779300096319-IMG_6493.webp" },
       { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/kGFEuS2X4GRbYwHUA8JU5MmWhKA2/social-images/social-1779300096319-IMG_6493.webp" },
+      ]),
 
     ],
     links: [
@@ -184,7 +197,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify({
+        children: JSON.stringify(loaderData?.brand === "pizza" ? {
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Pizzaregistret",
+          url: "https://pizzaregistret.se",
+          email: "info@pizzaregistret.se",
+          logo: "https://pizzaregistret.se/pizza-icon-512.png",
+          description: PIZZA_ROOT_DESC,
+        } : {
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "Byggliggaren",
