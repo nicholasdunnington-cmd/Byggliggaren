@@ -1,3 +1,4 @@
+import { getSiteBrand } from "@/lib/site-brand";
 import { useEffect, useState } from "react";
 import { Download, ExternalLink, MoreVertical, Share, X } from "lucide-react";
 
@@ -129,7 +130,7 @@ export function InstallAppPrompt() {
   }
 
   function openPublishedSite() {
-    window.open("https://byggliggaren.com", "_blank", "noopener,noreferrer");
+    window.open(getSiteBrand() === "pizza" ? "https://pizzaregistret.se" : "https://byggliggaren.com", "_blank", "noopener,noreferrer");
   }
 
   if (!visible) return null;
@@ -141,7 +142,7 @@ export function InstallAppPrompt() {
           <Download className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium">Installera Byggliggaren</p>
+          <p className="text-sm font-medium">{getSiteBrand() === "pizza" ? "Installera Pizzaregistret" : "Installera Byggliggaren"}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             Lägg till på hemskärmen för snabb åtkomst och kamera för QR-incheckning.
           </p>

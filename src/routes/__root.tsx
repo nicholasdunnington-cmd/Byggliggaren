@@ -137,11 +137,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Byggliggaren" },
       { property: "og:locale", content: "sv_SE" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#0f172a" },
+      { name: "theme-color", content: loaderData?.brand === "pizza" ? "#1f4a36" : "#0f172a" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "apple-mobile-web-app-title", content: "Byggliggaren" },
+      { name: "apple-mobile-web-app-title", content: loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
       { title: "Elektronisk personalliggare för bygg | Byggliggaren" },
       { property: "og:title", content: "Elektronisk personalliggare för bygg | Byggliggaren" },
       { name: "twitter:title", content: "Elektronisk personalliggare för bygg | Byggliggaren" },
@@ -179,7 +179,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
           ]),
 
-      { rel: "manifest", href: "/site.webmanifest" },
+      { rel: "manifest", href: loaderData?.brand === "pizza" ? "/pizza.webmanifest" : "/site.webmanifest" },
     ],
     scripts: [
       {

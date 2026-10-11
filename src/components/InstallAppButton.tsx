@@ -1,3 +1,4 @@
+import { getSiteBrand } from "@/lib/site-brand";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -281,7 +282,7 @@ export function InstallAppButton({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Spara Byggliggaren på hemskärmen"
+            aria-label={getSiteBrand() === "pizza" ? "Spara Pizzaregistret på hemskärmen" : "Spara Byggliggaren på hemskärmen"}
             className={`fixed inset-0 z-[2147483646] flex justify-center bg-black/60 p-3 ${
               iosSafari ? "items-start pt-6" : "items-end sm:items-center"
             }`}
