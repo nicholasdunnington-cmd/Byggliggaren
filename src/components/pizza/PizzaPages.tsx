@@ -136,7 +136,7 @@ export function PizzaPris() {
             Ett fast pris per pizzeria
           </h1>
           <p className="mt-3 text-base md:text-lg text-muted-foreground">
-            Inga startavgifter, ingen hårdvara och ingen bindningstid.
+            Första månaden gratis, inga startavgifter, ingen hårdvara och ingen bindningstid.
           </p>
         </section>
 
@@ -147,6 +147,7 @@ export function PizzaPris() {
             <span className="text-lg">/mån per verksamhet</span>
           </p>
           <p className="mt-1 text-sm text-muted-foreground">Exkl. moms (373,75 kr inkl. moms) · Ingen bindningstid</p>
+          <p className="mt-1 text-sm font-semibold text-primary">Första månaden gratis – därefter debiteras månadspriset</p>
           <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {INCLUDED.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-2.5 text-sm">
