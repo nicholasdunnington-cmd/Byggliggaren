@@ -112,6 +112,13 @@ export function PizzaLanding() {
             Skatteverket kan komma på oanmält kontrollbesök. Då visar du direkt vem som är på plats och exporterar
             personalliggaren. Allt sparas säkert i molnet, inga papperslistor, inga ID06-brickor och ingen extra hårdvara.
           </p>
+          <h2 className="text-xl md:text-2xl font-semibold pt-2">Personalliggare för pizzerior med flera enheter</h2>
+          <p>
+            Driver du flera pizzerior lägger du upp varje pizzeria som en egen verksamhet med egen QR-kod. Du ser
+            personalliggaren för alla pizzerior i samma inloggning, och varje enhet kan visas separat vid kontroll.
+            Pizzaregistret är byggt som personalliggare för pizzerior, pizzabagerier och pizza take away – från den lilla
+            kvarterspizzerian till kedjor med många restauranger.
+          </p>
           <h2 className="text-xl md:text-2xl font-semibold pt-2">Ett fast pris per pizzeria</h2>
           <p>
             299 kr/mån per verksamhet exkl. moms, med obegränsat antal personer, app och webb, 22 språk och ingen
@@ -140,9 +147,9 @@ export function PizzaLanding() {
 }
 
 const PIZZA_URL = "https://pizzaregistret.se/";
-const PIZZA_TITLE = "Elektronisk personalliggare pizzeria | Pizzaregistret";
+const PIZZA_TITLE = "Personalliggare pizzeria & pizzerior | Pizzaregistret";
 const PIZZA_DESC =
-  "Elektronisk personalliggare för pizzeria – 299 kr/mån. Pizzeria personalliggare i app eller iPad, obegränsat antal personer, 22 språk, ingen bindningstid.";
+  "Personalliggare för pizzeria, pizzerior och pizza – första månaden gratis, sedan 299 kr/mån. App eller iPad, obegränsat antal anställda, 22 språk.";
 
 /** Head för pizzadomänerna – används bara när brand === "pizza". */
 export const pizzaHead = {
@@ -168,7 +175,7 @@ export const pizzaHead = {
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web, iOS, Android",
         description: PIZZA_DESC,
-        keywords: "elektronisk personalliggare pizzeria, pizzeria personalliggare, pizza personalliggare",
+        keywords: "personalliggare pizzeria, pizzeria personalliggare, personalliggare pizzerior, personalliggare för pizzerior, pizza personalliggare, personalliggare pizza, elektronisk personalliggare pizzeria, elektronisk personalliggare pizzerior",
         offers: { "@type": "Offer", price: "299", priceCurrency: "SEK" },
         publisher: {
           "@type": "Organization",
