@@ -191,7 +191,7 @@ export function InstallAppButton({
   }
 
   async function copyLink() {
-    const url = typeof window !== "undefined" ? window.location.href : "https://byggliggaren.com";
+    const url = typeof window !== "undefined" ? window.location.href : (getSiteBrand() === "pizza" ? "https://pizzaregistret.se" : "https://byggliggaren.com");
     try {
       await navigator.clipboard?.writeText(url);
       setCopied(true);
@@ -283,7 +283,7 @@ export function InstallAppButton({
             role="dialog"
             aria-modal="true"
             aria-label={getSiteBrand() === "pizza" ? "Spara Pizzaregistret på hemskärmen" : "Spara Byggliggaren på hemskärmen"}
-            className={`fixed inset-0 z-[2147483646] flex justify-center bg-black/60 p-3 ${
+            className={`${getSiteBrand() === "pizza" ? "theme-pizza " : ""}fixed inset-0 z-[2147483646] flex justify-center bg-black/60 p-3 ${
               iosSafari ? "items-start pt-6" : "items-end sm:items-center"
             }`}
             onClick={() => setOpen(false)}
@@ -372,7 +372,7 @@ export function InstallAppButton({
                       items={[
                         <span key="1">
                           Öppna <strong className="text-foreground">Safari</strong> och gå till{" "}
-                          <strong className="text-foreground">byggliggaren.com</strong>.
+                          <strong className="text-foreground">{getSiteBrand() === "pizza" ? "pizzaregistret.se" : "byggliggaren.com"}</strong>.
                         </span>,
                         <span key="2">
                           Tryck på <Pill icon={<Share className="h-4 w-4" />}>Dela</Pill> och välj{" "}

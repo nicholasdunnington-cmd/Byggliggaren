@@ -139,7 +139,12 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         } as (typeof lineItems)[number];
       }
 
-      if (hasFutureStart) {
+      if (isPizzaProject) {
+        // Pizzaregistret: första månaden (30 dagar från start) är alltid gratis.
+        // Kortet sparas nu och månadspriset debiteras först när perioden tar slut.
+        subscriptionData.trial_end = activationPaidUntil;
+        subscriptionData.metadata.pizzaFreeMonth = "1";
+      } else if (hasFutureStart) {
         // Aktivering ska debiteras i dag. För projekt som startar senare tas
         // hela första månadsbetalningen som en engångsrad direkt, och den
         // löpande prenumerationen börjar debitera först när den betalda
@@ -177,7 +182,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
           // debiteras först när perioden tar slut. Kunden kan avbryta innan dess
           // utan att något dras. Gäller bara projekt utan framtida startdatum
           // (de har redan en trial_end för aktiveringsperioden).
-          if (!hasFutureStart) {
+          if (!hasFutureStart && !isPizzaProject) {
             subscriptionData.trial_end = now + coupon.trialDays * 24 * 60 * 60;
           }
         } else if (coupon.percent > 0) {
