@@ -114,9 +114,8 @@ export function trackSignupConversion(user: {
   }
 
   void gtagEvent("sign_up", { method: "byggliggaren" });
-  // Google Ads-konverteringen "Registrering" är importerad från GA4 och
-  // räknar exakt denna händelse – namnet måste matcha.
-  void gtagEvent("ads_conversion_Registrering_1", { method: "byggliggaren" });
+  // Google Ads-konverteringen "Registrering" skickas nu från inloggningssidan
+  // (trackRegistrationIntent) för att inte räknas dubbelt.
 }
 
 const LOGIN_INTENT_KEY = "bl_registration_intent_sent";
