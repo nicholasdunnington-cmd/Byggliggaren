@@ -304,7 +304,7 @@ function ProjectsList() {
               <p className="text-[11px] leading-snug text-muted-foreground">
                 {isBygg
                   ? "Projektet skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) för att börja registrera incheckningar."
-                  : isPizza ? "Verksamheten skapas inaktiv. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per pizzeria för att börja registrera incheckningar."
+                  : isPizza ? "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms) per pizzeria."
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>
               <div className="sticky bottom-0 -mx-4 px-4 py-3 bg-background/95 backdrop-blur border-t border-border mt-2">
@@ -321,7 +321,7 @@ function ProjectsList() {
       ) : !projects || projects.length === 0 ? (
         <div className="border border-dashed border-border rounded-md p-12 text-center">
           <p className="text-muted-foreground">{isPizza ? "Inga verksamheter än." : "Inga projekt än."}</p>
-          <p className="text-sm text-muted-foreground mt-1">{isPizza ? "Skapa din första verksamhet för att börja." : "Skapa ditt första projekt för att börja."}</p>
+          <p className="text-sm text-muted-foreground mt-1">{isPizza ? "Skapa din första verksamhet för att börja – första månaden är gratis." : "Skapa ditt första projekt för att börja."}</p>
         </div>
       ) : (
         <div className="space-y-6">
@@ -333,6 +333,7 @@ function ProjectsList() {
           )}
           {pendingProjects.length > 0 && (
             <section>
+              {isPizza && <p className="mb-2 rounded-md bg-primary/10 px-3 py-2 text-sm font-medium text-primary">Första månaden gratis – aktivera din pizzeria, inget dras de första 30 dagarna.</p>}
               <h2 className="text-sm font-semibold text-foreground mb-2">{isPizza ? "Inaktiva verksamheter" : "Projekt ännu ej aktiverat"}</h2>
               <ProjectList projects={pendingProjects} status="pending" />
             </section>
