@@ -1,0 +1,26 @@
+{
+  "id": "/?app=pizza",
+  "name": "Pizzaregistret – Personalliggaren för Pizzerior",
+  "short_name": "Pizzaregistret",
+  "description": "Elektronisk personalliggare för pizzerior. Personalen checkar in på datorn i restaurangen eller med egen mobil. 22 språk. Möter Skatteverkets krav. 299 kr/mån per verksamhet (exkl. moms).",
+  "lang": "sv-SE",
+  "dir": "ltr",
+  "categories": ["business", "productivity", "food"],
+  "icons": [
+    { "src": "/pizza-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/pizza-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/pizza-icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/pizza-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/pizza-apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ],
+  "theme_color": "#1f4a36",
+  "background_color": "#fbf7ef",
+  "display": "standalone",
+  "orientation": "portrait",
+  "start_url": "/",
+  "scope": "/",
+  "shortcuts": [
+    { "name": "Mina verksamheter", "short_name": "Verksamheter", "url": "/projekt", "icons": [{ "src": "/pizza-icon-192.png", "sizes": "192x192" }] },
+    { "name": "Kvitton", "short_name": "Kvitton", "url": "/kvitton", "icons": [{ "src": "/pizza-icon-192.png", "sizes": "192x192" }] }
+  ]
+}
