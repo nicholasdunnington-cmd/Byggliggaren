@@ -7,7 +7,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * påverkas aldrig: allt nedan körs bara när mottagaren bevisligen är pizzakund.
  */
 export const PIZZA_REPLY_TO = "info@pizzaregistret.se";
-const PIZZA_LOGO = "https://pizzaregistret.se/pizza-icon-192.png";
+const PIZZA_LOGO = "https://pizzaregistret.se/pizza-email-logo.png";
 const SKIP_LABELS = new Set(["admin-notification"]);
 
 export async function isPizzaRecipient(
@@ -45,15 +45,29 @@ export function pizzaBrandEmail<T extends { from?: string; subject?: string; htm
       .replace(/https:\/\/(www\.)?byggliggaren\.com(?!\/api\/)/g, "https://pizzaregistret.se")
       .replace(/(?<![\w./@-])byggliggaren\.com/g, "pizzaregistret.se")
       .replace(/Byggliggaren/g, "Pizzaregistret")
+      .replace(/precis som personalliggaren ska vara\./g, "precis som det ska vara.")
       .replace(/byggprojekt/g, "verksamheter")
       .replace(/#1a3a6b/gi, "#1f4a36")
       .replace(/#14305a/gi, "#173a2a");
+  // Lugnare, stilren pizzadesign: loggan bär namnet, ingen färgplatta i rubriken,
+  // ingen orange accentlinje, diskretare knapp och rubrik.
+  const restyle = (h: string) =>
+    swap(h)
+      .replace(/<span style="display:inline-block;width:40px;height:4px;background-color:#f59332[^"]*"><\/span>/g, "")
+      .replace(/<span style="background-color:#1f4a36;color:#ffffff;padding:2px 10px;border-radius:6px;display:inline-block">([^<]*)<\/span>/g, "$1")
+      .replace(/<td style="vertical-align:middle"><span style="font-size:20px;font-weight:800;color:#1f4a36[^"]*">Pizzaregistret<\/span><\/td>/g, "")
+      .replace(/height:40px;width:auto/g, "height:72px;width:72px")
+      .replace(/font-size:26px;font-weight:800;color:#0f172a;letter-spacing:-0.02em/g, "font-size:22px;font-weight:600;color:#1f2a24;letter-spacing:0")
+      .replace(/font-weight:700;border-radius:999px;padding:14px 28px;letter-spacing:0.01em/g, "font-weight:600;border-radius:6px;padding:12px 24px;letter-spacing:0")
+      .replace(/-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Inter, Helvetica, Arial, sans-serif/g, "Helvetica, Arial, sans-serif")
+      .replace(/Den smidiga personalliggaren – i webbläsare eller app\./g, "Personalliggaren för pizzerior")
+      .replace(/App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren\./g, "Valverick AB · Stockholm");
   const fromAddr = p.from?.match(/<([^>]+)>/)?.[1] ?? p.from ?? "";
   return {
     ...p,
     from: fromAddr ? `Pizzaregistret <${fromAddr}>` : p.from,
     subject: p.subject ? swap(p.subject) : p.subject,
-    html: p.html ? swap(p.html) : p.html,
+    html: p.html ? restyle(p.html) : p.html,
     text: p.text ? swap(p.text) : p.text,
     reply_to: PIZZA_REPLY_TO,
   };
