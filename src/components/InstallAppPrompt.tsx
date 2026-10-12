@@ -1,5 +1,6 @@
 import { getSiteBrand } from "@/lib/site-brand";
 import { useEffect, useState } from "react";
+import { getStoredChoice, isConsentRequiredRegion, CONSENT_CHANGED_EVENT, OPEN_SETTINGS_EVENT } from "@/lib/consent";
 import { Download, ExternalLink, MoreVertical, Share, X } from "lucide-react";
 
 type BIPEvent = Event & {
@@ -59,6 +60,26 @@ export function InstallAppPrompt() {
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [showTip, setShowTip] = useState<"ios" | "android" | null>(null);
   const [previewMode, setPreviewMode] = useState(false);
+  // Visa aldrig samtidigt som cookierutan: vänta tills besökaren gjort sitt val.
+  const [cookieOpen, setCookieOpen] = useState(true);
+
+  useEffect(() => {
+    if (window.location.pathname.startsWith("/checkin") || getStoredChoice() !== null) {
+      setCookieOpen(false);
+    } else {
+      void isConsentRequiredRegion().then((req) => {
+        if (!req || getStoredChoice() !== null) setCookieOpen(false);
+      });
+    }
+    const onChoice = () => setCookieOpen(false);
+    const onOpen = () => setCookieOpen(true);
+    window.addEventListener(CONSENT_CHANGED_EVENT, onChoice);
+    window.addEventListener(OPEN_SETTINGS_EVENT, onOpen);
+    return () => {
+      window.removeEventListener(CONSENT_CHANGED_EVENT, onChoice);
+      window.removeEventListener(OPEN_SETTINGS_EVENT, onOpen);
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -133,7 +154,7 @@ export function InstallAppPrompt() {
     window.open(getSiteBrand() === "pizza" ? "https://pizzaregistret.se" : "https://byggliggaren.com", "_blank", "noopener,noreferrer");
   }
 
-  if (!visible) return null;
+  if (!visible || cookieOpen) return null;
 
   return (
     <div data-install-app-prompt className="no-print fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-xl border border-border bg-card shadow-lg">
