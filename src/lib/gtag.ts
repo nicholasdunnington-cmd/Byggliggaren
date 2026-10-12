@@ -135,5 +135,8 @@ export function trackRegistrationIntent(method: "email_link" | "google") {
   } catch {
     // skicka ändå
   }
+  // "Registrering" matchar exakt GA4-händelsen som Google Ads importerar.
+  void gtagEvent("Registrering", { method });
+  void gtagEvent("sign_up", { method });
   void gtagEvent("ads_conversion_Registrering_1", { method });
 }
