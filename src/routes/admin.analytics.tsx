@@ -673,7 +673,6 @@ function AdminAnalytics() {
         </div>
       </div>
 
-      <SignupSources />
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Laddar…</p>
@@ -886,6 +885,9 @@ function AdminAnalytics() {
               </table>
             </div>
           </Section>
+
+          <SignupSources />
+
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <Stat label="Unika besökare" value={analysis.totalVisitors} />
