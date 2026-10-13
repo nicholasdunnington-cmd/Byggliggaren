@@ -14,6 +14,8 @@ import { template as fordonsserviceOutreachTemplate } from './fordonsservice-out
 import { template as bokioRevenueShareTemplate } from './bokio-revenue-share'
 import { template as redovisningsbyraOutreachTemplate } from './redovisningsbyra-outreach'
 import { template as bilverkstadOutreachTemplate } from './bilverkstad-outreach'
+import { template as pizzaFreeStartTemplate } from './pizza-free-start'
+import { template as pizzaPaymentReceiptTemplate } from './pizza-payment-receipt'
 
 
 
@@ -47,4 +49,6 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'bokio-revenue-share': bokioRevenueShareTemplate,
   'redovisningsbyra-outreach': redovisningsbyraOutreachTemplate,
   'bilverkstad-outreach': bilverkstadOutreachTemplate,
+  'pizza-free-start': pizzaFreeStartTemplate,
+  'pizza-payment-receipt': pizzaPaymentReceiptTemplate,
 }
