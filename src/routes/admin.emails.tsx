@@ -114,11 +114,14 @@ function EmailActivityPage() {
   const outreach = data.logs.filter((l) => l.template_name === "outreach-satisfaction");
   const fordonsservice = data.logs.filter((l) => l.template_name === "fordonsservice-outreach");
   const bilverkstad = data.logs.filter((l) => l.template_name === "bilverkstad-outreach");
+  const bilverkstadReminder = data.logs.filter((l) => l.template_name === "bilverkstad-reminder");
   const activation = data.logs.filter((l) => l.template_name === "activation-reminder");
   const renewal = data.logs.filter((l) => l.template_name === "renewal-reminder");
   const outreachNames = new Set([
     "outreach-satisfaction",
     "fordonsservice-outreach",
+    "bilverkstad-outreach",
+    "bilverkstad-reminder",
     "activation-reminder",
     "renewal-reminder",
   ]);
@@ -141,6 +144,7 @@ function EmailActivityPage() {
       <OutreachSender />
 
       <BilverkstadBulkSender />
+      <BilverkstadBulkSender variant="reminder" />
 
       <LeadFinder />
 
@@ -230,6 +234,7 @@ function EmailActivityPage() {
       <EmailLogTable title="Utskick – Nöjda med er personalliggare?" rows={outreach} />
       <EmailLogTable title="Utskick – Personalliggare fordonsservice" rows={fordonsservice} />
       <EmailLogTable title="Utskick – Bilverkstäder (Autoexperten)" rows={bilverkstad} />
+      <EmailLogTable title="Påminnelse – Bilverkstäder (Autoexperten)" rows={bilverkstadReminder} />
       <EmailLogTable title="Aktiveringspåminnelser" rows={activation} />
       <EmailLogTable title="Förnyelsepåminnelser" rows={renewal} />
       <EmailLogTable title="Övriga mail" rows={other} />
@@ -322,7 +327,9 @@ function delayUntil(date: Date, hour: number, minute: number): number {
   return Math.max(0, Math.floor((at.getTime() - Date.now()) / 1000));
 }
 
-function BilverkstadBulkSender() {
+function BilverkstadBulkSender({ variant = "outreach" }: { variant?: "outreach" | "reminder" }) {
+  const isReminder = variant === "reminder";
+  const templateName = isReminder ? "bilverkstad-reminder" : "bilverkstad-outreach";
   const [running, setRunning] = useState(false);
   const [done, setDone] = useState(0);
   const total = BILVERKSTAD_RECIPIENTS.length;
@@ -360,9 +367,9 @@ function BilverkstadBulkSender() {
       const hour = Math.floor(totalMinutes / 60);
       const minute = totalMinutes % 60;
       await sendTransactionalEmail({
-        templateName: "bilverkstad-outreach",
+        templateName,
         recipientEmail: r.email,
-        idempotencyKey: `bilverkstad-outreach-${r.email}`,
+        idempotencyKey: `${templateName}-${r.email}`,
         delaySeconds: delayUntil(days[dayIndex], hour, minute),
       });
       setDone(i + 1);
@@ -376,9 +383,11 @@ function BilverkstadBulkSender() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <Send className="h-4 w-4" /> Utskick till Autoexperten-verkstäder
+          <Send className="h-4 w-4" />{" "}
+          {isReminder ? "Påminnelse till Autoexperten-verkstäder" : "Utskick till Autoexperten-verkstäder"}
         </CardTitle>
         <CardDescription>
+          {isReminder && "Återkopplar till det tidigare mejlet och frågar om det är intressant. "}
           {total} verkstäder (exkl. Västerås) från autoexperten.se. Mejlen schemaläggs jämnt över
           de kommande {days.length} vardagarna (ca {perDay} per dag, 09–16, sista utskick{" "}
           {lastDayLabel}). Varje adress får mailet högst en gång. Avregistrerade adresser hoppas
