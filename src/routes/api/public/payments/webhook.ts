@@ -181,7 +181,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
   }
 
   let { data: project } = await (sb.from("projects") as any)
-    .select("id, owner_id, name, start_date")
+    .select("id, owner_id, name, start_date, site_brand, address, city, byggherre, huvudentreprenor, org_nr")
     .eq("stripe_subscription_id", subId)
     .maybeSingle();
 
@@ -194,7 +194,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
       const projectId = subscription.metadata?.projectId;
       if (projectId) {
         const { data: projectByMetadata } = await (sb.from("projects") as any)
-          .select("id, owner_id, name, start_date")
+          .select("id, owner_id, name, start_date, site_brand, address, city, byggherre, huvudentreprenor, org_nr")
           .eq("id", projectId)
           .maybeSingle();
         project = projectByMetadata;
@@ -217,7 +217,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
     referenceTs: invoiceCreated,
   });
   const isInitialSubscriptionInvoice = hydratedInvoice.billing_reason === "subscription_create";
-  await (sb.from("receipts") as any).upsert(
+  const { data: receiptRow } = await (sb.from("receipts") as any).upsert(
     {
       user_id: project.owner_id,
       project_id: project.id,
@@ -235,12 +235,59 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
         : line?.period?.end ? new Date(line.period.end * 1000).toISOString() : null,
     },
     { onConflict: "stripe_invoice_id" }
-  );
+  ).select("*").maybeSingle();
 
   // Betalningen gick igenom – nollställ eventuell varning om nekat kort.
   await (sb.from("projects") as any)
     .update({ payment_failed_count: 0, payment_failed_at: null, payment_failed_invoice_url: null, payment_grace_until: null })
     .eq("id", project.id);
+
+  // Pizzaregistret: kvittomejl med egen PDF vid varje betalning (även efter gratismånaden).
+  if (project.site_brand === "pizza" && receiptRow?.id) {
+    try {
+      const { data: profile } = await (sb.from("profiles") as any)
+        .select("email")
+        .eq("id", project.owner_id)
+        .maybeSingle();
+      const email: string | null = profile?.email ?? hydratedInvoice.customer_email ?? null;
+      if (email) {
+        let receiptUrl = "https://pizzaregistret.se/kvitton";
+        try {
+          const { buildReceiptPdf } = await import("@/lib/receipt-pdf.server");
+          const { bytes, filename } = await buildReceiptPdf(receiptRow as any, project as any, "https://pizzaregistret.se", "pizza");
+          const path = `${project.owner_id}/${receiptRow.id}/${filename}`;
+          await sb.storage.from("receipts").upload(path, bytes, { contentType: "application/pdf", upsert: true });
+          const { data: signed } = await sb.storage
+            .from("receipts")
+            .createSignedUrl(path, 60 * 60 * 24 * 365, { download: filename });
+          if (signed?.signedUrl) receiptUrl = signed.signedUrl;
+        } catch (e) {
+          console.error("Pizza receipt PDF failed", e);
+        }
+        const currency = String(hydratedInvoice.currency ?? "sek").toUpperCase();
+        const fmt = (v: number) => `${v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+        const gross = paidAmount / 100;
+        const net = gross / 1.25;
+        const d = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" }) : "");
+        const { queueTemplateEmail } = await import("@/lib/queue-email.server");
+        await queueTemplateEmail({
+          templateName: "pizza-payment-receipt",
+          to: email,
+          idempotencyKey: `pizza-receipt-${hydratedInvoice.id}`,
+          templateData: {
+            projectName: project.name ?? null,
+            netLabel: fmt(net),
+            vatLabel: fmt(gross - net),
+            amountLabel: fmt(gross),
+            periodLabel: receiptRow.period_start ? `${d(receiptRow.period_start)} – ${d(receiptRow.period_end)}` : null,
+            receiptUrl,
+          },
+        });
+      }
+    } catch (e) {
+      console.error("Pizza receipt email failed", e);
+    }
+  }
 }
 
 async function handleInvoicePaymentFailed(invoice: any, env: StripeEnv) {
@@ -325,6 +372,44 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
 
 
   if (checkoutAmount <= 0) {
+    // Pizzaregistret: gratismånad – ingen faktura, men bekräftelse till kund och notis till admin.
+    if ((project as any)?.site_brand === "pizza") {
+      try {
+        const { data: profile } = await (sb.from("profiles") as any)
+          .select("email, full_name")
+          .eq("id", userId)
+          .maybeSingle();
+        const email: string | null = profile?.email ?? session.customer_details?.email ?? null;
+        const freeUntil = new Date(periodEnd * 1000).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
+        const { sendAdminNotification } = await import("@/lib/admin-notify.server");
+        await sendAdminNotification({
+          event: "project_activated",
+          userEmail: email,
+          userName: profile?.full_name ?? null,
+          projectName: project?.name ? `${project.name} (Pizzaregistret)` : "Pizzaregistret",
+          projectAddress: project?.address ?? null,
+          projectCity: project?.city ?? null,
+          amountLabel: `0 kr – gratismånad till ${freeUntil}`,
+          idempotencyKey: `admin-activated-${session.id}`,
+        });
+        if (email) {
+          const { queueTemplateEmail } = await import("@/lib/queue-email.server");
+          await queueTemplateEmail({
+            templateName: "pizza-free-start",
+            to: email,
+            idempotencyKey: `pizza-free-start-${session.id}`,
+            templateData: {
+              projectName: project?.name ?? null,
+              freeUntilLabel: freeUntil,
+              priceLabel: "299 kr/mån exkl. moms (373,75 kr inkl. moms)",
+            },
+          });
+        }
+      } catch (e) {
+        console.error("Pizza free-start notifications failed", e);
+      }
+      return;
+    }
     console.log("checkout.session.completed ignored zero-amount session", session.id);
     return;
   }
