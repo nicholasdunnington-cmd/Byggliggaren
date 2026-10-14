@@ -688,6 +688,14 @@ function AdminAnalytics() {
                 <span className="w-3.5 h-3.5 rounded-full bg-muted ring-2 ring-offset-1 ring-offset-background ring-orange-500" />
                 Har registrerat projekt
               </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-3.5 h-3.5 rounded-sm bg-brand-accent/20 border border-border" />
+                Är/har varit inloggad (befintlig)
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-3.5 h-3.5 rounded-sm bg-card border border-border" />
+                Möjlig ny kund
+              </span>
             </div>
             <div className="overflow-x-auto">
 
@@ -717,7 +725,11 @@ function AdminAnalytics() {
                     <tr
                       key={v.visitor_id}
                       onClick={() => setSelected(v.visitor_id)}
-                      className={`border-b border-border/50 cursor-pointer hover:bg-surface ${selected === v.visitor_id ? "bg-surface" : ""}`}
+                      className={`border-b border-border/50 cursor-pointer ${
+                        v.user_id || v.hasProject || v.pages.some((p) => p.startsWith("/projects") || p.startsWith("/projekt/"))
+                          ? selected === v.visitor_id ? "bg-brand-accent/20" : "bg-brand-accent/10 hover:bg-brand-accent/15"
+                          : selected === v.visitor_id ? "bg-surface" : "hover:bg-surface"
+                      }`}
                     >
                       <td className="px-4 py-2 tabular-nums text-xs text-muted-foreground">
                         <span className="inline-flex items-center gap-2">
