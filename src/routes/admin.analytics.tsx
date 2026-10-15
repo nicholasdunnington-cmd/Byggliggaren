@@ -133,6 +133,7 @@ type VisitorRow = {
   platform: "App" | "Webb";
   userKind: "admin" | "active" | "inactive" | null;
   hasProject: boolean;
+  scannedQr: boolean;
   industry: string | null;
   industryAssumed: boolean;
   couponShown: boolean;
@@ -396,6 +397,7 @@ function AdminAnalytics() {
         platform: isApp ? "App" : "Webb",
         userKind,
         hasProject: !!profile?.has_project,
+        scannedQr: visitorEvents.some((e) => e.event_name === "click" && /skanna|scan|qr/i.test(String((e as any).target ?? ""))),
         industry,
         industryAssumed,
         couponShown,
@@ -726,7 +728,7 @@ function AdminAnalytics() {
                       key={v.visitor_id}
                       onClick={() => setSelected(v.visitor_id)}
                       className={`border-b border-border/50 cursor-pointer ${
-                        v.user_id || v.hasProject || v.pages.some((p) => p.startsWith("/projects") || p.startsWith("/projekt/"))
+                        v.user_id || v.hasProject || v.scannedQr || v.pages.some((p) => p.startsWith("/projects") || p.startsWith("/projekt/"))
                           ? selected === v.visitor_id ? "bg-brand-accent/20" : "bg-brand-accent/10 hover:bg-brand-accent/15"
                           : selected === v.visitor_id ? "bg-surface" : "hover:bg-surface"
                       }`}
