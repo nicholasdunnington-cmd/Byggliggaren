@@ -728,7 +728,7 @@ function AdminAnalytics() {
                       key={v.visitor_id}
                       onClick={() => setSelected(v.visitor_id)}
                       className={`border-b border-border/50 cursor-pointer ${
-                        v.user_id || v.hasProject || v.scannedQr || v.pages.some((p) => p.startsWith("/projects") || p.startsWith("/projekt/"))
+                        v.user_id || v.hasProject || v.scannedQr || v.platform === "App" || v.pages.some((p) => p.startsWith("/projects") || p.startsWith("/projekt/"))
                           ? selected === v.visitor_id ? "bg-brand-accent/20" : "bg-brand-accent/10 hover:bg-brand-accent/15"
                           : selected === v.visitor_id ? "bg-surface" : "hover:bg-surface"
                       }`}
