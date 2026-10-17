@@ -54,11 +54,17 @@ export const Route = createFileRoute("/login")({
             { name: "description", content: "Logga in eller skapa konto för pizzerians elektroniska personalliggare." },
             { property: "og:title", content: "Logga in – Pizzaregistret" },
             { property: "og:description", content: "Logga in eller skapa konto för pizzerians elektroniska personalliggare." },
+            { property: "og:type", content: "website" },
+            { name: "twitter:card", content: "summary" },
             { name: "robots", content: "noindex" },
           ]
         : [
             { title: "Logga in eller registrera dig – Byggliggaren" },
             { name: "description", content: "Logga in eller skapa konto gratis för din elektroniska personalliggare." },
+            { property: "og:title", content: "Logga in eller registrera dig – Byggliggaren" },
+            { property: "og:description", content: "Logga in eller skapa konto gratis för din elektroniska personalliggare." },
+            { property: "og:type", content: "website" },
+            { name: "twitter:card", content: "summary" },
           ],
   }),
   component: LoginPage,
