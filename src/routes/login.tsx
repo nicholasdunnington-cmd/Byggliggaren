@@ -218,7 +218,7 @@ function LoginPage() {
     // eller extern Safari-flik) släpps knappen efter en stund så den kan tryckas
     // igen. På web hinner popup-flödet klart långt före detta.
     const releaseLoadingTimer = window.setTimeout(() => setLoading(false), 20000);
-    trackRegistrationIntent("google");
+    await trackRegistrationIntent("google");
     try {
       const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri:
