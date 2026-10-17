@@ -7,7 +7,7 @@ mock.module("@/lib/consent", () => ({
 }));
 const { trackRegistrationIntent } = await import("./gtag");
 const storage = new Map<string, string>();
-let events: unknown[][] = [];
+let events = [];
 
 beforeEach(() => {
   allowed = true;
@@ -17,10 +17,10 @@ beforeEach(() => {
     window: {
       location: { hostname: "byggliggaren.com" },
       sessionStorage: {
-        getItem: (key: string) => storage.get(key) ?? null,
-        setItem: (key: string, value: string) => storage.set(key, value),
+        getItem: (key) => storage.get(key) ?? null,
+        setItem: (key, value) => storage.set(key, value),
       },
-      gtag: (...args: unknown[]) => events.push(args),
+      gtag: (...args) => events.push(args),
       addEventListener: () => {},
     },
     document: { querySelector: () => ({}) },

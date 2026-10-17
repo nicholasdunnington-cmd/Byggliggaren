@@ -14,6 +14,6 @@
 # Google Ads: registreringsspårning och dagsbudget
 
 - [x] Sänk Byggliggaren till vald budget 125 kr/dag och verifiera klicktak 20 kr; pizza oförändrad.
-- [ ] Rätta och testa samtyckesstyrd registreringsspårning utan återspelning.
+- [x] Rätta och testa samtyckesstyrd registreringsspårning utan återspelning (tre tester och kontroll av signal i webbläsaren; mottagning hos Google ännu ej verifierad).
 - [ ] Publicera spårningsrättningen (väntar på publiceringsbesked).
 - [ ] Stäng av tidigare helg-/vardagsregler (kräver användarens åtgärd i Google Ads).
