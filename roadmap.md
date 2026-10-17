@@ -15,5 +15,6 @@
 
 - [x] Sänk Byggliggaren till vald budget 125 kr/dag och verifiera klicktak 20 kr; pizza oförändrad.
 - [x] Rätta och testa samtyckesstyrd registreringsspårning utan återspelning (tre tester och kontroll av signal i webbläsaren; mottagning hos Google ännu ej verifierad).
+- [ ] Verifiera registreringsanrop och mottagning hos Google på publicerad version; knappflödet skapar signalen men testet visar ännu inget nätverksanrop.
 - [ ] Publicera spårningsrättningen (väntar på publiceringsbesked).
 - [ ] Stäng av tidigare helg-/vardagsregler (kräver användarens åtgärd i Google Ads).
