@@ -140,7 +140,13 @@ export async function trackRegistrationIntent(method: "email_link" | "google") {
   registrationIntentPending = true;
   try {
     // Markera bara en tillåten signal. Blockerade försök spelas aldrig upp senare.
-    const sent = await gtagEvent("ads_conversion_Registrering_1", { method });
+    let finish: (() => void) | undefined;
+    const delivered = new Promise<void>((resolve) => { finish = resolve; });
+    const sent = await gtagEvent("ads_conversion_Registrering_1", {
+      method,
+      event_callback: () => finish?.(),
+      event_timeout: 1500,
+    });
     if (!sent) return;
     try {
       window.sessionStorage.setItem(LOGIN_INTENT_KEY, "1");
@@ -149,6 +155,8 @@ export async function trackRegistrationIntent(method: "email_link" | "google") {
     }
     await gtagEvent("Registrering", { method });
     await gtagEvent("sign_up", { method });
+    // Ge taggen tid före Google-inloggningens sidbyte, men blockera aldrig inloggningen.
+    await Promise.race([delivered, new Promise<void>((resolve) => window.setTimeout(resolve, 1500))]);
   } finally {
     registrationIntentPending = false;
   }

@@ -22,6 +22,7 @@ beforeEach(() => {
       },
       gtag: (...args) => events.push(args),
       addEventListener: () => {},
+      setTimeout,
     },
     document: { querySelector: () => ({}) },
   });
@@ -44,7 +45,7 @@ test("Google-start och begärd länk räknas högst en gång per session", async
   await Promise.all([trackRegistrationIntent("google"), trackRegistrationIntent("email_link")]);
   await trackRegistrationIntent("email_link");
   expect(conversionEvents()).toHaveLength(1);
-  expect(conversionEvents()[0]?.[2]).toEqual({ send_to: "G-4C0CYCLHKS", method: "google" });
+  expect(conversionEvents()[0]?.[2]).toEqual(expect.objectContaining({ send_to: "G-4C0CYCLHKS", method: "google" }));
 });
 
 test("Pizzaregistret skickar ingen Byggliggaren-registrering", async () => {
