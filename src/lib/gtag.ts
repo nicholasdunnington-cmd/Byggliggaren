@@ -32,7 +32,7 @@ export function loadGoogleTag(): Promise<boolean> {
     window.gtag =
       window.gtag ??
       function gtag(...args: unknown[]) {
-        window.dataLayer!.push(args);
+        window.dataLayer?.push(args);
       };
     window.gtag("consent", "default", {
       ad_storage: "granted",
@@ -69,10 +69,11 @@ if (typeof window !== "undefined") {
 }
 
 export async function gtagEvent(name: string, params: Record<string, unknown> = {}) {
-  if (typeof window === "undefined") return;
-  if (!(await loadGoogleTag())) return;
-  if (!(await canTrack())) return;
+  if (typeof window === "undefined") return false;
+  if (!(await loadGoogleTag())) return false;
+  if (!(await canTrack()) || !window.gtag) return false;
   window.gtag?.("event", name, { send_to: GA_MEASUREMENT_ID, ...params });
+  return true;
 }
 
 const LOGIN_CONVERSION_KEY = "bl_login_conversion_sent";
@@ -119,6 +120,7 @@ export function trackSignupConversion(user: {
 }
 
 const LOGIN_INTENT_KEY = "bl_registration_intent_sent";
+let registrationIntentPending = false;
 
 /**
  * Registrering enligt affärsdefinitionen: besökaren begär inloggningslänk
@@ -126,17 +128,28 @@ const LOGIN_INTENT_KEY = "bl_registration_intent_sent";
  * Endast Byggliggaren (Google Ads-kontot gäller inte Pizzaregistret).
  * Följer samtyckesvalet via gtagEvent.
  */
-export function trackRegistrationIntent(method: "email_link" | "google") {
+export async function trackRegistrationIntent(method: "email_link" | "google") {
   if (typeof window === "undefined") return;
   if (/pizz(a|eria)registret\.se/i.test(window.location.hostname)) return;
+  if (registrationIntentPending) return;
   try {
     if (window.sessionStorage.getItem(LOGIN_INTENT_KEY)) return;
-    window.sessionStorage.setItem(LOGIN_INTENT_KEY, "1");
   } catch {
     // skicka ändå
   }
-  // "Registrering" matchar exakt GA4-händelsen som Google Ads importerar.
-  void gtagEvent("Registrering", { method });
-  void gtagEvent("sign_up", { method });
-  void gtagEvent("ads_conversion_Registrering_1", { method });
+  registrationIntentPending = true;
+  try {
+    // Markera bara en tillåten signal. Blockerade försök spelas aldrig upp senare.
+    const sent = await gtagEvent("ads_conversion_Registrering_1", { method });
+    if (!sent) return;
+    try {
+      window.sessionStorage.setItem(LOGIN_INTENT_KEY, "1");
+    } catch {
+      // mätningen fungerar även utan lagring
+    }
+    await gtagEvent("Registrering", { method });
+    await gtagEvent("sign_up", { method });
+  } finally {
+    registrationIntentPending = false;
+  }
 }

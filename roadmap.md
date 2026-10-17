@@ -10,3 +10,10 @@
 - [x] Verifiera officiella länkar för bygg och övriga branscher.
 - [x] Lägg in källänkar intill relevanta regelavsnitt utan att ändra sidornas upplägg.
 - [x] Kontrollera länkar och presentation i förhandsgranskningen.
+
+# Google Ads: registreringsspårning och dagsbudget
+
+- [x] Sänk Byggliggaren till vald budget 125 kr/dag och verifiera klicktak 20 kr; pizza oförändrad.
+- [ ] Rätta och testa samtyckesstyrd registreringsspårning utan återspelning.
+- [ ] Publicera spårningsrättningen (väntar på publiceringsbesked).
+- [ ] Stäng av tidigare helg-/vardagsregler (kräver användarens åtgärd i Google Ads).
