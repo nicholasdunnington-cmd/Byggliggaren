@@ -6,7 +6,7 @@ mock.module("@/lib/consent", () => ({
   CONSENT_CHANGED_EVENT: "bl:consent-changed",
 }));
 const { trackRegistrationIntent } = await import("./gtag");
-const storage = new Map<string, string>();
+const storage = new Map();
 let events = [];
 
 beforeEach(() => {
