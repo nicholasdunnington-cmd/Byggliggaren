@@ -27,6 +27,7 @@ import { Route as JamforRouteImport } from './routes/jamfor'
 import { Route as KravRouteImport } from './routes/krav'
 import { Route as KvittonRouteImport } from './routes/kvitton'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MinaPassRouteImport } from './routes/mina-pass'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as PersonalliggareRouteImport } from './routes/personalliggare'
 import { Route as PersonalliggareAnlaggningRouteImport } from './routes/personalliggare-anlaggning'
@@ -216,6 +217,11 @@ const KvittonRoute = KvittonRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MinaPassRoute = MinaPassRouteImport.update({
+  id: '/mina-pass',
+  path: '/mina-pass',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OmOssRoute = OmOssRouteImport.update({
@@ -748,6 +754,7 @@ export interface FileRoutesByFullPath {
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
+  '/mina-pass': typeof MinaPassRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
   '/personalliggare-anlaggning': typeof PersonalliggareAnlaggningRoute
@@ -863,6 +870,7 @@ export interface FileRoutesByTo {
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
+  '/mina-pass': typeof MinaPassRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
   '/personalliggare-anlaggning': typeof PersonalliggareAnlaggningRoute
@@ -979,6 +987,7 @@ export interface FileRoutesById {
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
+  '/mina-pass': typeof MinaPassRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
   '/personalliggare-anlaggning': typeof PersonalliggareAnlaggningRoute
@@ -1097,6 +1106,7 @@ export interface FileRouteTypes {
     | '/krav'
     | '/kvitton'
     | '/login'
+    | '/mina-pass'
     | '/om-oss'
     | '/personalliggare'
     | '/personalliggare-anlaggning'
@@ -1212,6 +1222,7 @@ export interface FileRouteTypes {
     | '/krav'
     | '/kvitton'
     | '/login'
+    | '/mina-pass'
     | '/om-oss'
     | '/personalliggare'
     | '/personalliggare-anlaggning'
@@ -1327,6 +1338,7 @@ export interface FileRouteTypes {
     | '/krav'
     | '/kvitton'
     | '/login'
+    | '/mina-pass'
     | '/om-oss'
     | '/personalliggare'
     | '/personalliggare-anlaggning'
@@ -1444,6 +1456,7 @@ export interface RootRouteChildren {
   KravRoute: typeof KravRoute
   KvittonRoute: typeof KvittonRoute
   LoginRoute: typeof LoginRoute
+  MinaPassRoute: typeof MinaPassRoute
   OmOssRoute: typeof OmOssRoute
   PersonalliggareRoute: typeof PersonalliggareRoute
   PersonalliggareAnlaggningRoute: typeof PersonalliggareAnlaggningRoute
@@ -1640,6 +1653,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mina-pass': {
+      id: '/mina-pass'
+      path: '/mina-pass'
+      fullPath: '/mina-pass'
+      preLoaderRoute: typeof MinaPassRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/om-oss': {
@@ -2411,6 +2431,7 @@ const rootRouteChildren: RootRouteChildren = {
   KravRoute: KravRoute,
   KvittonRoute: KvittonRoute,
   LoginRoute: LoginRoute,
+  MinaPassRoute: MinaPassRoute,
   OmOssRoute: OmOssRoute,
   PersonalliggareRoute: PersonalliggareRoute,
   PersonalliggareAnlaggningRoute: PersonalliggareAnlaggningRoute,
