@@ -182,7 +182,11 @@
   --highlight: #E9E3D7;
   --highlight-foreground: #343D31;
   --radius: 0.625rem;
+  --loggen-banner: #0F1116;
+  --loggen-banner-foreground: #E6E4EA;
 }
+@utility bg-loggen-banner { background-color: var(--loggen-banner); }
+@utility text-loggen-banner-foreground { color: var(--loggen-banner-foreground); }
 
 /* Typsnitt enligt designbriefen: Manrope för rubriker, Inter för brödtext */
 .theme-loggen {

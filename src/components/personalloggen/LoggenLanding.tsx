@@ -4,6 +4,7 @@ import { Mail } from "lucide-react";
 import { ArrowRight, LogIn, Store, Smartphone, QrCode, Languages, ShieldCheck, Star, CalendarDays, Clock } from "lucide-react";
 import iconAsset from "@/assets/personalloggen-icon.png.asset.json";
 import heroAsset from "@/assets/personalloggen-hero.jpg.asset.json";
+import wordmarkAsset from "@/assets/personalloggen-wordmark.png.asset.json";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { InstallAppButton } from "@/components/InstallAppButton";
 
@@ -242,18 +243,19 @@ export const loggenHead = {
 
 export function LoggenHeader() {
   return (
-    <header className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-4">
-      <Link to="/" aria-label="personalloggen.se – startsida" className="flex items-center gap-2.5 min-w-0">
-        <img src={iconAsset.url} alt="personalloggen.se" width={48} height={48} className="h-11 w-11 md:h-12 md:w-12 shrink-0 rounded-xl" />
-        <span className="text-base md:text-lg font-semibold leading-tight text-foreground" style={{ fontFamily: '"Manrope", "Inter", sans-serif' }}>personalloggen.se</span>
+    <header className="bg-loggen-banner text-loggen-banner-foreground mb-6">
+    <div className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-4">
+      <Link to="/" aria-label="personalloggen.se – startsida" className="flex items-center min-w-0">
+        <img src={wordmarkAsset.url} alt="personalloggen.se" width={2064} height={512} className="h-9 md:h-11 w-auto" />
       </Link>
-      <nav className="flex items-center gap-4 md:gap-8 text-sm md:text-base">
+      <nav className="flex items-center gap-3 md:gap-8 text-sm md:text-base">
         <Link to="/funktion" className="hover:underline">Funktion</Link>
         <Link to="/pris" className="hover:underline">Pris</Link>
         <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold">
           Logga in <LogIn className="h-4 w-4" />
         </Link>
       </nav>
+    </div>
     </header>
   );
 }
