@@ -165,7 +165,7 @@ function ProjectsList() {
               <DialogTitle className="text-base">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</DialogTitle>
             </DialogHeader>
             <form onSubmit={onCreate} className="space-y-2.5 px-4 pb-4 pt-3 overflow-y-auto flex-1">
-              {isPizza ? (
+              {isPizza || isLoggen ? (
                 <input type="hidden" name="industry" value="restaurang" />
               ) : (
               <div className="min-w-0 space-y-1">
