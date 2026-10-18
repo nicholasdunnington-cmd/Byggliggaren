@@ -178,7 +178,7 @@ function Team() {
           <p className="text-sm text-muted-foreground">Laddar…</p>
         ) : !companies || companies.length === 0 ? (
           <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">
-            {getSiteBrand() === "pizza" ? "Inga företag än. Lägg till företaget som driver pizzerian." : "Inga företag än. Lägg till huvudentreprenör och underentreprenörer som arbetar på projektet."}
+            {getSiteBrand() === "pizza" ? "Inga företag än. Lägg till företaget som driver pizzerian." : getSiteBrand() === "personalloggen" ? "Inga företag än. Lägg till företaget som driver verksamheten." : "Inga företag än. Lägg till huvudentreprenör och underentreprenörer som arbetar på projektet."}
           </p>
         ) : (
           <div className="border border-border rounded-md bg-card overflow-hidden">

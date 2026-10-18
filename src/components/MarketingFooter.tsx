@@ -67,6 +67,7 @@ export function MarketingFooter() {
           <Link to="/personalliggare-for/livsmedelsgrossist" className={LINK}>Livsmedelsgrossist</Link>
           <Link to="/personalliggare-for/tvatteri" className={LINK}>Tvätteri</Link>
           <a href="https://pizzaregistret.se/" className={LINK} title="Elektronisk personalliggare för pizzeria – Pizzaregistret">Personalliggare pizzeria – pizzaregistret.se</a>
+          <a href="https://personalloggen.se/" className={LINK} title="Schema, tid och personalliggare för caféer och restauranger – personalloggen.se">Schema & personalliggare café – personalloggen.se</a>
         </div>
       </div>
 
