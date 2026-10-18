@@ -124,6 +124,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 const PIZZA_ROOT_DESC = "Personalliggare för pizzeria, pizzerior och pizza – första månaden gratis, sedan 299 kr/mån. App eller iPad, obegränsat antal anställda, 22 språk.";
+const LOGGEN_ROOT_DESC = "Schemaläggning, tiduppföljning och personalliggare för caféer och restauranger. Första månaden gratis, sedan 699 kr/mån. Möter Skatteverkets krav.";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: () => ({ brand: getSiteBrand() }),
@@ -131,20 +132,29 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "author", content: loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
+      { name: "author", content: loaderData?.brand === "personalloggen" ? "personalloggen.se" : loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
       { name: "robots", content: "index, follow" },
       { name: "google-site-verification", content: "uzwUV1mXMKYteAteJhB3HWiHI-7Bn4Acpb_HtDnQAaQ" },
       { name: "msvalidate.01", content: "46954DEB6A50F7D2A64A5937604C8053" },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
+      { property: "og:site_name", content: loaderData?.brand === "personalloggen" ? "personalloggen.se" : loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
       { property: "og:locale", content: "sv_SE" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: loaderData?.brand === "pizza" ? "#1f4a36" : "#0f172a" },
+      { name: "theme-color", content: loaderData?.brand === "personalloggen" ? "#788873" : loaderData?.brand === "pizza" ? "#1f4a36" : "#0f172a" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "apple-mobile-web-app-title", content: loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
-      ...(loaderData?.brand === "pizza" ? [
+      { name: "apple-mobile-web-app-title", content: loaderData?.brand === "personalloggen" ? "Personalloggen" : loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
+      ...(loaderData?.brand === "personalloggen" ? [
+      { title: "Schema, tid & personalliggare för caféer | personalloggen.se" },
+      { property: "og:title", content: "Schema, tid & personalliggare för caféer | personalloggen.se" },
+      { name: "twitter:title", content: "Schema, tid & personalliggare för caféer | personalloggen.se" },
+      { name: "description", content: LOGGEN_ROOT_DESC },
+      { property: "og:description", content: LOGGEN_ROOT_DESC },
+      { name: "twitter:description", content: LOGGEN_ROOT_DESC },
+      { property: "og:image", content: "https://personalloggen.se/personalloggen-og.jpg" },
+      { name: "twitter:image", content: "https://personalloggen.se/personalloggen-og.jpg" },
+      ] : loaderData?.brand === "pizza" ? [
       { title: "Personalliggare pizzeria & pizzerior | Pizzaregistret" },
       { property: "og:title", content: "Personalliggare pizzeria & pizzerior | Pizzaregistret" },
       { name: "twitter:title", content: "Personalliggare pizzeria & pizzerior | Pizzaregistret" },
@@ -177,7 +187,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://laxqosanfzhutpyqnswl.supabase.co", crossOrigin: "anonymous" },
       { rel: "dns-prefetch", href: "https://laxqosanfzhutpyqnswl.supabase.co" },
       { rel: "dns-prefetch", href: "https://www.googletagmanager.com" },
-      ...(loaderData?.brand === "pizza"
+      ...(loaderData?.brand === "personalloggen"
+        ? [
+            // personalloggen.se – egen ikon, påverkar inte Byggliggaren eller Pizzaregistret.
+            { rel: "icon", type: "image/x-icon", href: "/personalloggen-favicon.ico" },
+            { rel: "shortcut icon", type: "image/x-icon", href: "/personalloggen-favicon.ico" },
+            { rel: "icon", type: "image/png", sizes: "16x16", href: "/personalloggen-favicon-16.png" },
+            { rel: "icon", type: "image/png", sizes: "32x32", href: "/personalloggen-favicon-32.png" },
+            { rel: "icon", type: "image/png", sizes: "48x48", href: "/personalloggen-favicon-48.png" },
+            { rel: "icon", type: "image/png", sizes: "192x192", href: "/personalloggen-icon-192.png" },
+            { rel: "apple-touch-icon", sizes: "180x180", href: "/personalloggen-apple-touch-icon.png" },
+          ]
+        : loaderData?.brand === "pizza"
         ? [
             // Pizzaregistret – egen ikon, påverkar inte Byggliggaren.
             { rel: "icon", type: "image/x-icon", href: "/pizza-favicon.ico" },
@@ -198,12 +219,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
           ]),
 
-      { rel: "manifest", href: loaderData?.brand === "pizza" ? "/pizza.webmanifest" : "/site.webmanifest" },
+      { rel: "manifest", href: loaderData?.brand === "personalloggen" ? "/personalloggen.webmanifest" : loaderData?.brand === "pizza" ? "/pizza.webmanifest" : "/site.webmanifest" },
     ],
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify(loaderData?.brand === "pizza" ? {
+        children: JSON.stringify(loaderData?.brand === "personalloggen" ? {
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "personalloggen.se",
+          url: "https://personalloggen.se",
+          email: "info@personalloggen.se",
+          logo: "https://personalloggen.se/personalloggen-icon-512.png",
+          description: LOGGEN_ROOT_DESC,
+        } : loaderData?.brand === "pizza" ? {
           "@context": "https://schema.org",
           "@type": "Organization",
           name: "Pizzaregistret",
