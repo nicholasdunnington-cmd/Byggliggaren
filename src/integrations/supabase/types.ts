@@ -1630,34 +1630,118 @@ export type Database = {
           },
         ]
       }
+      shift_swaps: {
+        Row: {
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          from_employee_id: string
+          id: string
+          note: string | null
+          project_id: string
+          shift_id: string
+          status: string
+          target_employee_id: string | null
+          to_employee_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          from_employee_id: string
+          id?: string
+          note?: string | null
+          project_id: string
+          shift_id: string
+          status?: string
+          target_employee_id?: string | null
+          to_employee_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          from_employee_id?: string
+          id?: string
+          note?: string | null
+          project_id?: string
+          shift_id?: string
+          status?: string
+          target_employee_id?: string | null
+          to_employee_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shift_swaps_from_employee_id_fkey"
+            columns: ["from_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_swaps_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_swaps_shift_id_fkey"
+            columns: ["shift_id"]
+            isOneToOne: false
+            referencedRelation: "shifts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_swaps_target_employee_id_fkey"
+            columns: ["target_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shift_swaps_to_employee_id_fkey"
+            columns: ["to_employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shifts: {
         Row: {
           created_at: string
+          department: string
           employee_id: string
           end_time: string
           id: string
           note: string | null
           project_id: string
+          published: boolean
           shift_date: string
           start_time: string
         }
         Insert: {
           created_at?: string
+          department?: string
           employee_id: string
           end_time: string
           id?: string
           note?: string | null
           project_id: string
+          published?: boolean
           shift_date: string
           start_time: string
         }
         Update: {
           created_at?: string
+          department?: string
           employee_id?: string
           end_time?: string
           id?: string
           note?: string | null
           project_id?: string
+          published?: boolean
           shift_date?: string
           start_time?: string
         }
@@ -1835,6 +1919,57 @@ export type Database = {
         }
         Relationships: []
       }
+      timesheet_approvals: {
+        Row: {
+          approved_at: string
+          approved_by: string | null
+          approved_hours: number
+          employee_id: string
+          id: string
+          project_id: string
+          scheduled_hours: number
+          week_start: string
+          worked_hours: number
+        }
+        Insert: {
+          approved_at?: string
+          approved_by?: string | null
+          approved_hours?: number
+          employee_id: string
+          id?: string
+          project_id: string
+          scheduled_hours?: number
+          week_start: string
+          worked_hours?: number
+        }
+        Update: {
+          approved_at?: string
+          approved_by?: string | null
+          approved_hours?: number
+          employee_id?: string
+          id?: string
+          project_id?: string
+          scheduled_hours?: number
+          week_start?: string
+          worked_hours?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timesheet_approvals_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "timesheet_approvals_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1861,6 +1996,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_shift_swap: { Args: { _swap_id: string }; Returns: undefined }
       add_check_in: {
         Args: {
           _employee_id: string
@@ -1886,7 +2022,12 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      cancel_shift_swap: { Args: { _swap_id: string }; Returns: undefined }
       claim_project_invites: { Args: never; Returns: number }
+      decide_shift_swap: {
+        Args: { _approve: boolean; _swap_id: string }
+        Returns: undefined
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
@@ -1919,6 +2060,35 @@ export type Database = {
       enqueue_email: {
         Args: { delay_seconds?: number; payload: Json; queue_name: string }
         Returns: number
+      }
+      get_my_colleagues: {
+        Args: never
+        Returns: {
+          id: string
+          name: string
+          project_id: string
+        }[]
+      }
+      get_my_shifts: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          department: string
+          employee_id: string
+          employee_name: string
+          end_time: string
+          id: string
+          is_mine: boolean
+          note: string
+          project_id: string
+          project_name: string
+          shift_date: string
+          start_time: string
+          swap_from: string
+          swap_id: string
+          swap_status: string
+          swap_target: string
+          swap_to: string
+        }[]
       }
       get_project_by_token: {
         Args: { _token: string }
@@ -1957,6 +2127,11 @@ export type Database = {
           source_queue: string
         }
         Returns: number
+      }
+      my_employee_ids: { Args: never; Returns: string[] }
+      offer_shift_swap: {
+        Args: { _note: string; _shift_id: string; _target: string }
+        Returns: string
       }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
