@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import byggLoadingLogo from "@/assets/byggliggaren-loading-logo.png.asset.json";
 import pizzaLoadingLogo from "@/assets/pizza-loading-logo.png";
+import loggenLoadingLogo from "@/assets/personalloggen-loading-logo.png.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
+
+const LOGOS: Record<string, string> = {
+  pizza: pizzaLoadingLogo,
+  personalloggen: loggenLoadingLogo.url,
+  byggliggaren: byggLoadingLogo.url,
+};
 
 /**
  * Snabb splash-skärm för installerad PWA:
@@ -52,7 +59,7 @@ export function AppSplash() {
       }}
     >
       <img
-        src={getSiteBrand() === "pizza" ? pizzaLoadingLogo : byggLoadingLogo.url}
+        src={LOGOS[getSiteBrand()] ?? byggLoadingLogo.url}
         alt=""
         width={96}
         height={96}
