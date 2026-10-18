@@ -59,7 +59,9 @@ function Print() {
   }, [project]);
 
   if (!project) return null;
-  const isPizza = getSiteBrand() === "pizza" || (project as { site_brand?: string }).site_brand === "pizza";
+  const storedBrand = (project as { site_brand?: string }).site_brand;
+  const isPizza = getSiteBrand() === "pizza" || storedBrand === "pizza";
+  const isLoggen = getSiteBrand() === "personalloggen" || storedBrand === "personalloggen";
   const url = `${window.location.origin}/checkin/${project.qr_token}`;
 
   return (
@@ -106,7 +108,7 @@ function Print() {
               value={url}
               size={400}
               withLogo={isPizza || projectHasLogoQr(project.created_at)}
-              brand={isPizza ? "pizza" : "byggliggaren"}
+              brand={isLoggen ? "personalloggen" : isPizza ? "pizza" : "byggliggaren"}
               className="print-qr"
               style={{ width: "100mm", height: "100mm" }}
             />
