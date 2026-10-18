@@ -1,5 +1,5 @@
 import { useEffect as usePizzaEffect, useState as usePizzaState } from "react";
-import { getSiteBrand } from "@/lib/site-brand";
+import { getSiteBrand, readPreviewSite } from "@/lib/site-brand";
 import { PizzaFunktion, pizzaFunktionHead } from "@/components/pizza/PizzaPages";
 import { LoggenFunktion, loggenFunktionHead } from "@/components/personalloggen/LoggenPages";
 import { createFileRoute } from "@tanstack/react-router";
@@ -331,7 +331,7 @@ function BrandSwitch() {
   const { brand } = Route.useLoaderData();
   const [previewSite, setPreviewSite] = usePizzaState<string | null>(null);
   usePizzaEffect(() => {
-    setPreviewSite(new URLSearchParams(window.location.search).get("site"));
+    setPreviewSite(readPreviewSite());
   }, []);
   const effective = previewSite ?? brand;
   if (effective === "personalloggen") return <LoggenFunktion />;

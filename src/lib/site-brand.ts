@@ -13,3 +13,17 @@ const brandFromHost = (host: string | undefined | null): SiteBrand => {
 export const getSiteBrand = createIsomorphicFn()
   .server(() => brandFromHost(getRequestHeader("x-forwarded-host") || getRequestHeader("host")))
   .client(() => brandFromHost(window.location.hostname));
+
+/** Förhandsvisning: ?site=... sparas i fliken så valet följer med vid klick på länkar. */
+export function readPreviewSite(): string | null {
+  try {
+    const p = new URLSearchParams(window.location.search).get("site");
+    if (p) {
+      window.sessionStorage.setItem("preview-site", p);
+      return p;
+    }
+    return window.sessionStorage.getItem("preview-site");
+  } catch {
+    return null;
+  }
+}
