@@ -191,7 +191,7 @@ export function InstallAppButton({
   }
 
   async function copyLink() {
-    const url = typeof window !== "undefined" ? window.location.href : (getSiteBrand() === "pizza" ? "https://pizzaregistret.se" : "https://byggliggaren.com");
+    const url = typeof window !== "undefined" ? window.location.href : (getSiteBrand() === "personalloggen" ? "https://personalloggen.se" : getSiteBrand() === "pizza" ? "https://pizzaregistret.se" : "https://byggliggaren.com");
     try {
       await navigator.clipboard?.writeText(url);
       setCopied(true);
@@ -282,8 +282,8 @@ export function InstallAppButton({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={getSiteBrand() === "pizza" ? "Spara Pizzaregistret på hemskärmen" : "Spara Byggliggaren på hemskärmen"}
-            className={`${getSiteBrand() === "pizza" ? "theme-pizza " : ""}fixed inset-0 z-[2147483646] flex justify-center bg-black/60 p-3 ${
+            aria-label={getSiteBrand() === "personalloggen" ? "Spara personalloggen.se på hemskärmen" : getSiteBrand() === "pizza" ? "Spara Pizzaregistret på hemskärmen" : "Spara Byggliggaren på hemskärmen"}
+            className={`${getSiteBrand() === "personalloggen" ? "theme-loggen " : getSiteBrand() === "pizza" ? "theme-pizza " : ""}fixed inset-0 z-[2147483646] flex justify-center bg-black/60 p-3 ${
               iosSafari ? "items-start pt-6" : "items-end sm:items-center"
             }`}
             onClick={() => setOpen(false)}
@@ -372,7 +372,7 @@ export function InstallAppButton({
                       items={[
                         <span key="1">
                           Öppna <strong className="text-foreground">Safari</strong> och gå till{" "}
-                          <strong className="text-foreground">{getSiteBrand() === "pizza" ? "pizzaregistret.se" : "byggliggaren.com"}</strong>.
+                          <strong className="text-foreground">{getSiteBrand() === "personalloggen" ? "personalloggen.se" : getSiteBrand() === "pizza" ? "pizzaregistret.se" : "byggliggaren.com"}</strong>.
                         </span>,
                         <span key="2">
                           Tryck på <Pill icon={<Share className="h-4 w-4" />}>Dela</Pill> och välj{" "}
