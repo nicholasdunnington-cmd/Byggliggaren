@@ -48,7 +48,7 @@ export async function buildReceiptPdf(
   receipt: ReceiptRow,
   project: ProjectRow | null,
   origin?: string | null,
-  brand: "byggliggaren" | "pizza" = "byggliggaren",
+  brand: "byggliggaren" | "pizza" | "personalloggen" = "byggliggaren",
 ): Promise<{ bytes: Uint8Array; filename: string; receiptNumber: string }> {
   // Stored amount is what the customer actually paid (gross, incl. 25% moms)
   // from 2026-08-01 onwards. Older receipts stored the net amount.
@@ -73,10 +73,23 @@ export async function buildReceiptPdf(
   let y = height - margin;
 
   const isPizza = brand === "pizza";
-  const contact = isPizza ? "info@pizzaregistret.se" : COMPANY_CONTACT;
-  const web = isPizza ? "pizzaregistret.se" : COMPANY_WEB;
+  const isLoggen = brand === "personalloggen";
+  const contact = isLoggen ? "info@personalloggen.se" : isPizza ? "info@pizzaregistret.se" : COMPANY_CONTACT;
+  const web = isLoggen ? "personalloggen.se" : isPizza ? "pizzaregistret.se" : COMPANY_WEB;
   // Logo
-  if (origin && isPizza) {
+  if (origin && isLoggen) {
+    try {
+      const logoRes = await fetch(`${origin}/personalloggen-icon-192.png`);
+      if (logoRes.ok) {
+        const img = await pdf.embedPng(new Uint8Array(await logoRes.arrayBuffer()));
+        page.drawImage(img, { x: margin, y: y - 48, width: 48, height: 48 });
+      }
+    } catch (e) {
+      console.error("Logo embed failed", e);
+    }
+    page.drawText("personalloggen.se", { x: margin + 58, y: y - 22, size: 16, font: fontBold, color: rgb(0.2, 0.24, 0.19) });
+    page.drawText("Schema, tid och personalliggare", { x: margin + 58, y: y - 38, size: 9, font, color: muted });
+  } else if (origin && isPizza) {
     try {
       const logoRes = await fetch(`${origin}/pizza-icon-192.png`);
       if (logoRes.ok) {
@@ -164,7 +177,7 @@ export async function buildReceiptPdf(
   y -= 15;
   if (companyName && String(receipt.project_name ?? "").trim()) {
     // Företagsnamn först, projektnamn som referensrad under
-    for (const row of [companyName, `${isPizza ? "Verksamhet" : "Projekt"}: ${String(receipt.project_name).trim()}`]) {
+    for (const row of [companyName, `${isPizza || isLoggen ? "Verksamhet" : "Projekt"}: ${String(receipt.project_name).trim()}`]) {
       page.drawText(row, { x: margin, y, size: 10, font, color: text });
       y -= 13;
     }
@@ -218,7 +231,7 @@ export async function buildReceiptPdf(
   });
   y -= 16;
 
-  const desc = `${isPizza ? "Aktiv verksamhet" : "Aktivt projekt"} – ${receipt.project_name || ""}`.trim();
+  const desc = `${isPizza || isLoggen ? "Aktiv verksamhet" : "Aktivt projekt"} – ${receipt.project_name || ""}`.trim();
   page.drawText(desc, { x: cols.desc, y, size: 10, font, color: text });
   const periodStr =
     receipt.period_start && receipt.period_end
