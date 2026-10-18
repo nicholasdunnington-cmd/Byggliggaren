@@ -157,6 +157,42 @@
   .no-print { display: none !important; }
 }
 
+/* Personalloggen – varm benvit bas, dämpad salvia, mörk oliv (skandinavisk caféestetik) */
+.theme-loggen {
+  --background: #F7F5EF;
+  --foreground: #343D31;
+  --surface: #EFECE4;
+  --card: #FFFFFF;
+  --card-foreground: #343D31;
+  --popover: #FFFFFF;
+  --popover-foreground: #343D31;
+  --primary: #788873;
+  --primary-foreground: #FFFFFF;
+  --secondary: #E9E3D7;
+  --secondary-foreground: #343D31;
+  --muted: #E9E3D7;
+  --muted-foreground: #6F756A;
+  --accent: #E9E3D7;
+  --accent-foreground: #343D31;
+  --border: #DDDCD2;
+  --input: #DDDCD2;
+  --ring: #788873;
+  --brand-accent: #E6D99B;
+  --brand-accent-foreground: #343D31;
+  --highlight: #E9E3D7;
+  --highlight-foreground: #343D31;
+  --radius: 0.625rem;
+}
+
+/* Typsnitt enligt designbriefen: Manrope för rubriker, Inter för brödtext */
+.theme-loggen {
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+.theme-loggen h1, .theme-loggen h2, .theme-loggen h3, .theme-loggen h4 {
+  font-family: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+}
+
 /* Pizzaregistret – varm krämvit bas, mörkgrön primär, tomatröd accent */
 .theme-pizza {
   --background: oklch(0.975 0.008 85);

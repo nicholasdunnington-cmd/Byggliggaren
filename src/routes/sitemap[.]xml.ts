@@ -16,6 +16,18 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async ({ request }) => {
         const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || "";
+        if (/personalloggen\.se/i.test(host)) {
+          // personalloggen.se har en egen sitemap – inga Byggliggaren- eller pizzasidor.
+          const loggenXml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://personalloggen.se/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://personalloggen.se/funktion</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://personalloggen.se/pris</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+</urlset>`;
+          return new Response(loggenXml, {
+            headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600", Vary: "Host" },
+          });
+        }
         if (/pizza(ria)?registret\.se/i.test(host)) {
           // Pizzaregistret har en egen sitemap – inga Byggliggaren-sidor.
           const pizzaXml = `<?xml version="1.0" encoding="UTF-8"?>

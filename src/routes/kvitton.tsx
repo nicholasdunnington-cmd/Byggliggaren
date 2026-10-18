@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { getSiteBrand } from "@/lib/site-brand";
 
 export const Route = createFileRoute("/kvitton")({
-  head: () => ({ meta: [{ title: getSiteBrand() === "pizza" ? "Kvitton – Pizzaregistret" : "Kvitton – Byggliggaren" }] }),
+  head: () => ({ meta: [{ title: getSiteBrand() === "personalloggen" ? "Kvitton – personalloggen.se" : getSiteBrand() === "pizza" ? "Kvitton – Pizzaregistret" : "Kvitton – Byggliggaren" }] }),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();
     if (!data.session) throw redirect({ to: "/login" });
@@ -24,8 +24,8 @@ async function fetchReceipts() {
     .select("*")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  // Visa bara kvitton för den här sajtens projekt (Pizzaregistret vs Byggliggaren).
-  const brand = getSiteBrand() === "pizza" ? "pizza" : "byggliggaren";
+  // Visa bara kvitton för den här sajtens projekt (Byggliggaren, Pizzaregistret, personalloggen.se).
+  const brand = getSiteBrand();
   const { data: own } = await supabase.from("projects").select("id").eq("site_brand", brand);
   const ids = new Set((own ?? []).map((p) => p.id));
   return (data ?? []).filter((r) => {
@@ -67,7 +67,7 @@ function ReceiptsPage() {
   const { data: receipts, isLoading } = useQuery({ queryKey: ["receipts"], queryFn: fetchReceipts });
   const fetchPdf = useServerFn(getReceiptPdf);
   const [downloading, setDownloading] = useState<string | null>(null);
-  const [isPizza] = useState(() => getSiteBrand() === "pizza");
+  const [isPizza] = useState(() => getSiteBrand() !== "byggliggaren");
 
   async function download(id: string) {
     setDownloading(id);

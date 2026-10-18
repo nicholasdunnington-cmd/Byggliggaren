@@ -12,7 +12,8 @@ import { ComplianceNotice } from "@/components/ComplianceNotice";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
 import pizzaLogo from "@/assets/pizza-logo.webp";
-import { getSiteBrand } from "@/lib/site-brand";
+import loggenIcon from "@/assets/personalloggen-icon.png.asset.json";
+import { getSiteBrand, type SiteBrand } from "@/lib/site-brand";
 
 
 function isStandalone() {
@@ -24,7 +25,9 @@ function isStandalone() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const [isPizza] = useState(() => getSiteBrand() === "pizza");
+  const [brand] = useState<SiteBrand>(() => getSiteBrand());
+  const isPizza = brand === "pizza";
+  const isLoggen = brand === "personalloggen";
   const navigate = useNavigate();
   const [email, setEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -79,18 +82,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className={isPizza ? "theme-pizza min-h-screen bg-background text-foreground" : "min-h-screen bg-background"}>
+    <div className={`${isPizza ? "theme-pizza " : isLoggen ? "theme-loggen " : ""}min-h-screen bg-background text-foreground`}>
       <header className="border-b border-border bg-card no-print">
         <div className="mx-auto max-w-5xl px-4 py-3 flex items-center gap-3">
           <Link to="/projekt" className="flex items-center">
-            {isPizza ? (
+            {isLoggen ? (
+              <span className="flex items-center gap-2"><img src={loggenIcon.url} alt="personalloggen.se" className="h-9 w-9 rounded-lg" /><span className="font-semibold text-xs sm:text-sm leading-tight text-foreground" style={{ fontFamily: '"Manrope", "Inter", sans-serif' }}>personalloggen.se</span></span>
+            ) : isPizza ? (
               <span className="flex items-center gap-2"><img src={pizzaLogo} alt="Pizzaregistret" className="h-9 w-9 rounded-full" /><span className="font-semibold text-xs sm:text-sm leading-tight text-primary">Personalliggaren för Pizzerior</span></span>
             ) : (
               <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
             )}
           </Link>
           <div className="ml-auto flex items-center gap-3 text-sm">
-            {canRecommend && !isPizza && <RecommendButton />}
+            {canRecommend && !isPizza && !isLoggen && <RecommendButton />}
             <Link
               to="/kvitton"
               className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
@@ -125,7 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         eligible={reviewEligible}
         noticeId="review"
         storageKey={`review-prompt:owner:${userId ?? "anon"}`}
-        title={isPizza ? "Nöjd med Pizzaregistret?" : "Nöjd med Byggliggaren?"}
+        title={isLoggen ? "Nöjd med personalloggen.se?" : isPizza ? "Nöjd med Pizzaregistret?" : "Nöjd med Byggliggaren?"}
         body="Ge oss gärna en recension på Google – det tar 30 sekunder och hjälper oss mycket."
       />
       <PriceHikeNotice userId={userId} show={canRecommend} />

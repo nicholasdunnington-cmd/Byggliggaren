@@ -50,8 +50,10 @@ const INDUSTRIES = [
 function ProjectsList() {
   const { data: projects, refetch, isLoading } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
   const [open, setOpen] = useState(false);
-  const [isPizza] = useState(() => getSiteBrand() === "pizza");
-  const [industry, setIndustry] = useState<string>(() => (getSiteBrand() === "pizza" ? "restaurang" : "bygg"));
+  const [brand] = useState(() => getSiteBrand());
+  const isPizza = brand === "pizza";
+  const isLoggen = brand === "personalloggen";
+  const [industry, setIndustry] = useState<string>(() => (brand !== "byggliggaren" ? "restaurang" : "bygg"));
   const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
   const [ongoing, setOngoing] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -97,7 +99,7 @@ function ProjectsList() {
       end_date: ongoing ? null : (f.get("end_date") as string) || null,
       terms_version: TERMS_VERSION,
       terms_accepted_at: new Date().toISOString(),
-      site_brand: isPizza ? "pizza" : "byggliggaren",
+      site_brand: brand,
     } as any;
     if (!payload.name) return toast.error(isBygg ? "Projektnamn krävs" : "Namn på arbetsställe krävs");
     if (!acceptedTerms) return toast.error("Du behöver godkänna användarvillkoren");
@@ -304,6 +306,7 @@ function ProjectsList() {
               <p className="text-[11px] leading-snug text-muted-foreground">
                 {isBygg
                   ? "Projektet skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) för att börja registrera incheckningar."
+                  : isLoggen ? "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 699 kr/mån exkl. moms (873,75 kr inkl. moms) per verksamhet."
                   : isPizza ? "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms) per pizzeria."
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>

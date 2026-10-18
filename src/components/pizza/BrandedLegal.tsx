@@ -21,22 +21,43 @@ const REPLACEMENTS: [RegExp, string][] = [
   [/\bprojekt\b/g, "verksamhet"],
 ];
 
-function swap(s: string) {
-  return REPLACEMENTS.reduce((acc, [re, to]) => acc.replace(re, to), s);
+function swap(s: string, replacements: [RegExp, string][]) {
+  return replacements.reduce((acc, [re, to]) => acc.replace(re, to), s);
 }
 
-function walk(node: ReactNode): ReactNode {
-  if (typeof node === "string") return swap(node);
-  if (Array.isArray(node)) return node.map(walk);
+/** personalloggen.se: speglar Byggliggarens avtalstext med eget varumärke och pris. */
+const LOGGEN_REPLACEMENTS: [RegExp, string][] = [
+  [/info@byggliggaren\.com/g, "info@personalloggen.se"],
+  [/byggliggaren\.com/g, "personalloggen.se"],
+  [/Byggliggaren/g, "personalloggen.se"],
+  [/inom byggverksamhet/g, "inom restaurang- och caféverksamhet"],
+  [/byggverksamhet/g, "restaurang- och caféverksamhet"],
+  [/byggarbetsplatsen/g, "verksamheten"],
+  [/byggarbetsplatser/g, "verksamheter"],
+  [/byggarbetsplats/g, "verksamhet"],
+  [/byggprojekt/g, "verksamheter"],
+  [/projektansvarig/g, "verksamhetsansvarig"],
+  [/projektets/g, "verksamhetens"],
+  [/projektet/g, "verksamheten"],
+  [/Projekt/g, "Verksamhet"],
+  [/\bprojekt\b/g, "verksamhet"],
+  [/299 kr/g, "699 kr"],
+  [/373,75 kr/g, "873,75 kr"],
+];
+
+function walk(node: ReactNode, replacements: [RegExp, string][]): ReactNode {
+  if (typeof node === "string") return swap(node, replacements);
+  if (Array.isArray(node)) return node.map((n) => walk(n, replacements));
   if (isValidElement<{ children?: ReactNode; href?: string }>(node)) {
     const props: Record<string, unknown> = {};
-    if (node.props.children !== undefined) props.children = Children.map(node.props.children, walk);
-    if (typeof node.props.href === "string") props.href = swap(node.props.href);
+    if (node.props.children !== undefined) props.children = Children.map(node.props.children, (c) => walk(c, replacements));
+    if (typeof node.props.href === "string") props.href = swap(node.props.href, replacements);
     return cloneElement(node, props);
   }
   return node;
 }
 
-export function BrandedLegal({ pizza, children }: { pizza: boolean; children: ReactNode }) {
-  return <>{pizza ? walk(children) : children}</>;
+export function BrandedLegal({ pizza, loggen, children }: { pizza?: boolean; loggen?: boolean; children: ReactNode }) {
+  if (loggen) return <>{walk(children, LOGGEN_REPLACEMENTS)}</>;
+  return <>{pizza ? walk(children, REPLACEMENTS) : children}</>;
 }

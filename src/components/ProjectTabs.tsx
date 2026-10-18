@@ -22,11 +22,13 @@ export function ProjectTabs({ id, industry }: { id: string; industry?: string | 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const partnerActive = pathname.includes("/fortnox") || pathname.includes("/bokio") || pathname.includes("/spiris");
   // Obligatoriska dokument är en byggspecifik funktion (arbetsmiljöplan, F-skattebevis m.m.)
-  const isPizza = getSiteBrand() === "pizza";
+  const brand = getSiteBrand();
+  const isPizza = brand === "pizza";
+  const isLoggen = brand === "personalloggen";
   const visibleTabs = tabs.filter((t) => {
-    if (t.to === "/projects/$id/dokument") return (industry ?? "bygg") === "bygg" && !isPizza;
-    // Pizzaregistret har inga integrationer.
-    if (t.to === "/projects/$id/integrationer") return !isPizza;
+    if (t.to === "/projects/$id/dokument") return (industry ?? "bygg") === "bygg" && !isPizza && !isLoggen;
+    // Pizzaregistret och personalloggen.se har inga integrationer.
+    if (t.to === "/projects/$id/integrationer") return !isPizza && !isLoggen;
     return true;
   });
 

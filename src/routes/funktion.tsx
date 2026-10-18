@@ -1,6 +1,7 @@
 import { useEffect as usePizzaEffect, useState as usePizzaState } from "react";
 import { getSiteBrand } from "@/lib/site-brand";
 import { PizzaFunktion, pizzaFunktionHead } from "@/components/pizza/PizzaPages";
+import { LoggenFunktion, loggenFunktionHead } from "@/components/personalloggen/LoggenPages";
 import { createFileRoute } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
@@ -10,7 +11,7 @@ import funktionSteps from "@/assets/funktion-steps.webp";
 import logo from "@/assets/logo.webp";
 
 export const Route = createFileRoute("/funktion")({
-  head: ({ loaderData }) => loaderData?.brand === "pizza" ? pizzaFunktionHead : ({
+  head: ({ loaderData }) => loaderData?.brand === "personalloggen" ? loggenFunktionHead : loaderData?.brand === "pizza" ? pizzaFunktionHead : ({
     meta: [
       { title: "Så fungerar Byggliggaren – 4 enkla steg | Personalliggare" },
       {
@@ -328,9 +329,11 @@ function FunktionPage() {
 
 function BrandSwitch() {
   const { brand } = Route.useLoaderData();
-  const [preview, setPreview] = usePizzaState(false);
+  const [previewSite, setPreviewSite] = usePizzaState<string | null>(null);
   usePizzaEffect(() => {
-    setPreview(new URLSearchParams(window.location.search).get("site") === "pizza");
+    setPreviewSite(new URLSearchParams(window.location.search).get("site"));
   }, []);
-  return brand === "pizza" || preview ? <PizzaFunktion /> : <FunktionPage />;
+  const effective = previewSite ?? brand;
+  if (effective === "personalloggen") return <LoggenFunktion />;
+  return effective === "pizza" ? <PizzaFunktion /> : <FunktionPage />;
 }

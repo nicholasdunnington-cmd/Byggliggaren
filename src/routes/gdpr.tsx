@@ -2,12 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
+import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
 import { BrandedLegal } from "@/components/pizza/BrandedLegal";
 import { getSiteBrand } from "@/lib/site-brand";
 
 export const Route = createFileRoute("/gdpr")({
   loader: () => ({ brand: getSiteBrand() }),
-  head: ({ loaderData }) => brandHead(loaderData?.brand === "pizza", {
+  head: ({ loaderData }) => brandHead(loaderData?.brand === "pizza", loaderData?.brand === "personalloggen", {
     meta: [
       { title: "GDPR & Integritetspolicy | Byggliggaren" },
       { name: "description", content: "Så hanterar Byggliggaren personuppgifter i enlighet med GDPR." },
@@ -21,20 +22,25 @@ export const Route = createFileRoute("/gdpr")({
   component: GdprPage,
 });
 
-function brandHead<T extends { meta: any[]; links?: any[] }>(pizza: boolean, h: T): T {
-  if (!pizza) return h;
-  const swap = (v: unknown) => typeof v === "string" ? v.replace(/byggliggaren\.com/g, "pizzaregistret.se").replace(/Byggliggaren/g, "Pizzaregistret").replace(/projekt/g, "verksamhet") : v;
+function brandHead<T extends { meta: any[]; links?: any[] }>(pizza: boolean, loggen: boolean, h: T): T {
+  if (!pizza && !loggen) return h;
+  const swap = (v: unknown) => typeof v === "string"
+    ? loggen
+      ? v.replace(/byggliggaren\.com/g, "personalloggen.se").replace(/Byggliggaren/g, "personalloggen.se").replace(/projekt/g, "verksamhet")
+      : v.replace(/byggliggaren\.com/g, "pizzaregistret.se").replace(/Byggliggaren/g, "Pizzaregistret").replace(/projekt/g, "verksamhet")
+    : v;
   return { ...h, meta: h.meta.map((m) => ({ ...m, content: swap(m.content), title: swap(m.title) })).map((m) => Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined))), links: h.links?.map((l) => ({ ...l, href: swap(l.href) })) } as T;
 }
 
 function GdprPage() {
   const { brand } = Route.useLoaderData();
   const pizza = brand === "pizza";
+  const loggen = brand === "personalloggen";
   return (
-    <div className={pizza ? "theme-pizza min-h-screen flex flex-col bg-background text-foreground" : "min-h-screen flex flex-col bg-background"}>
-      {pizza ? <PizzaHeader /> : <MarketingHeader />}
+    <div className={pizza ? "theme-pizza min-h-screen flex flex-col bg-background text-foreground" : loggen ? "theme-loggen min-h-screen flex flex-col bg-background text-foreground" : "min-h-screen flex flex-col bg-background"}>
+      {loggen ? <LoggenHeader /> : pizza ? <PizzaHeader /> : <MarketingHeader />}
       <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-12 prose prose-sm">
-        <BrandedLegal pizza={pizza}>
+        <BrandedLegal pizza={pizza} loggen={loggen}>
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Integritetspolicy (GDPR)</h1>
         <p className="mt-4 text-muted-foreground">
           Byggliggaren tillhandahålls av Valverick AB (org.nr 559573-1869). Vi behandlar personuppgifter i enlighet med
@@ -114,7 +120,7 @@ function GdprPage() {
         </p>
         </BrandedLegal>
       </main>
-      {pizza ? <PizzaFooter /> : <MarketingFooter />}
+      {loggen ? <LoggenFooter /> : pizza ? <PizzaFooter /> : <MarketingFooter />}
     </div>
   );
 }

@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { trackRegistrationIntent } from "@/lib/gtag";
 import { getSiteBrand } from "@/lib/site-brand";
 import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
+import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
 import type { LoginDict } from "@/lib/login-i18n";
 
 // Pizzaregistret: samma inloggning, egna ord. Påverkar inte Byggliggaren.
@@ -42,13 +43,42 @@ function pizzaDict(t: LoginDict, lang: Lang): LoginDict {
   return { ...t, counterLabel: t.counterLabel.replace(/\s*(på|on|auf|sur|en|no|su|w|в|на|على)?\s*Byggliggaren('da|-en|is)?/i, "") };
 }
 
+// personalloggen.se: samma inloggning, egna ord. Påverkar inte Byggliggaren eller Pizzaregistret.
+function loggenDict(t: LoginDict, lang: Lang): LoginDict {
+  if (lang === "sv") {
+    return {
+      ...t,
+      subtitle: "Saknar du konto? Använd samma knappar nedan – du registreras automatiskt. Första månaden gratis, därefter 699 kr/månad per verksamhet (exkl. moms).",
+      bullets: ["Schema, tid och personalliggare i samma tjänst", "Obegränsat antal anställda", "Första månaden gratis – därefter 699 kr/mån (exkl. moms)", "Ingen bindningstid"],
+      perProjectMonth: "/mån per verksamhet",
+      loginSectionTitle: "Registrera & administrera verksamhet",
+      checkinSectionTitle: "Checka in / ut på jobbet",
+      counterLabel: "verksamheter möter Skatteverkets krav med oss",
+      loginSectionSubtitle: "För verksamhetsansvarig – registrera dig & logga in för att hantera verksamheten.",
+      checkinSectionSubtitle: "För anställda – skanna QR-koden på incheckningsskylten för in- och utcheckning.",
+      scanHint: "För anställda: skanna QR-koden på incheckningsskylten",
+    };
+  }
+  return { ...t, counterLabel: t.counterLabel.replace(/\s*(på|on|auf|sur|en|no|su|w|в|на|على)?\s*Byggliggaren('da|-en|is)?/i, "") };
+}
+
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): { next?: "fortnox" } =>
     search.next === "fortnox" ? { next: "fortnox" } : {},
   loader: () => ({ brand: getSiteBrand() }),
   head: ({ loaderData }) => ({
     meta:
-      loaderData?.brand === "pizza"
+      loaderData?.brand === "personalloggen"
+        ? [
+            { title: "Logga in eller registrera dig – personalloggen.se" },
+            { name: "description", content: "Logga in eller skapa konto för schema, tid och personalliggare till ditt café eller din restaurang." },
+            { property: "og:title", content: "Logga in – personalloggen.se" },
+            { property: "og:description", content: "Logga in eller skapa konto för schema, tid och personalliggare." },
+            { property: "og:type", content: "website" },
+            { name: "twitter:card", content: "summary" },
+            { name: "robots", content: "noindex" },
+          ]
+        : loaderData?.brand === "pizza"
         ? [
             { title: "Logga in eller registrera dig – Pizzaregistret" },
             { name: "description", content: "Logga in eller skapa konto för pizzerians elektroniska personalliggare." },
@@ -104,12 +134,14 @@ function LoginPage() {
     document.documentElement.dir = RTL_LANGS.includes(lang) ? "rtl" : "ltr";
   }, [lang]);
   const { brand } = Route.useLoaderData();
-  const [previewPizza, setPreviewPizza] = useState(false);
+  const [previewSite, setPreviewSite] = useState<string | null>(null);
   useEffect(() => {
-    setPreviewPizza(new URLSearchParams(window.location.search).get("site") === "pizza");
+    setPreviewSite(new URLSearchParams(window.location.search).get("site"));
   }, []);
-  const isPizza = brand === "pizza" || previewPizza;
-  const t = isPizza ? pizzaDict(LOGIN_DICTS[lang], lang) : LOGIN_DICTS[lang];
+  const effectiveBrand = previewSite ?? brand;
+  const isPizza = effectiveBrand === "pizza";
+  const isLoggen = effectiveBrand === "personalloggen";
+  const t = isLoggen ? loggenDict(LOGIN_DICTS[lang], lang) : isPizza ? pizzaDict(LOGIN_DICTS[lang], lang) : LOGIN_DICTS[lang];
 
   // Läs "next" direkt ur URL:en i en effekt i stället för Route.useSearch().
   // Vid automatisk omdirigering (OAuth/PWA) kan routern redan ha lämnat /login
@@ -263,8 +295,8 @@ function LoginPage() {
   }
 
   return (
-    <div className={isPizza ? "theme-pizza min-h-screen flex flex-col bg-background text-foreground pb-10" : "min-h-screen flex flex-col bg-background"}>
-      {isPizza ? <PizzaHeader /> : <MarketingHeader minimal={isStandalone} />}
+    <div className={isPizza ? "theme-pizza min-h-screen flex flex-col bg-background text-foreground pb-10" : isLoggen ? "theme-loggen min-h-screen flex flex-col bg-background text-foreground pb-10" : "min-h-screen flex flex-col bg-background"}>
+      {isLoggen ? <LoggenHeader /> : isPizza ? <PizzaHeader /> : <MarketingHeader minimal={isStandalone} />}
 
       <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-4 md:py-8">
         {isStandalone ? null : (
@@ -278,7 +310,7 @@ function LoginPage() {
             <ul className="mt-4 space-y-2.5 text-left text-sm md:text-base text-muted-foreground leading-snug">
               {t.bullets.slice(0, 3).map((b, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <MarketingCheck size="md" className={isPizza ? "bg-primary text-primary-foreground" : undefined} />
+                  <MarketingCheck size="md" className={isPizza || isLoggen ? "bg-primary text-primary-foreground" : undefined} />
                   <span>{b}</span>
                 </li>
               ))}
@@ -286,7 +318,7 @@ function LoginPage() {
 
             <div className="mt-4 flex flex-col items-center gap-1">
               <ProjectCounter label={t.counterLabel} />
-              {isPizza ? <SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /> : <SwedishCityTicker />}
+              {isPizza ? <SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /> : isLoggen ? <SwedishCityTicker prefix="Vi är aktiva på caféer och restauranger i" /> : <SwedishCityTicker />}
             </div>
           </div>
         )}
@@ -327,7 +359,7 @@ function LoginPage() {
                   email={email}
                   setEmail={setEmail}
                   t={t}
-                  hideGoogle={isPizza}
+                  hideGoogle={isPizza || isLoggen}
                 />
               </section>
 
@@ -357,7 +389,7 @@ function LoginPage() {
 
       </main>
 
-      {isPizza ? <PizzaFooter /> : <MarketingFooter />}
+      {isLoggen ? <LoggenFooter /> : isPizza ? <PizzaFooter /> : <MarketingFooter />}
     </div>
   );
 }

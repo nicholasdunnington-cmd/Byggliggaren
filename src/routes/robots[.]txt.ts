@@ -17,12 +17,25 @@ Disallow: /api/
 Sitemap: https://pizzaregistret.se/sitemap.xml
 `;
 
+// personalloggen.se: egen sitemap, påverkar inte Byggliggaren eller Pizzaregistret.
+const LOGGEN = `User-agent: *
+Allow: /
+Disallow: /login
+Disallow: /projects/
+Disallow: /projekt
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
+
+Sitemap: https://personalloggen.se/sitemap.xml
+`;
+
 export const Route = createFileRoute("/robots.txt")({
   server: {
     handlers: {
       GET: async ({ request }) => {
         const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || "";
-        const body = /pizza(ria)?registret\.se/i.test(host) ? PIZZA : BYGG;
+        const body = /personalloggen\.se/i.test(host) ? LOGGEN : /pizza(ria)?registret\.se/i.test(host) ? PIZZA : BYGG;
         return new Response(body, {
           headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600", Vary: "Host" },
         });

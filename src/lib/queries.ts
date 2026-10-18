@@ -1,8 +1,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getSiteBrand } from "@/lib/site-brand";
 
-/** Varje sajt visar bara sina egna projekt (Pizzaregistret vs Byggliggaren). */
-const currentBrand = () => (getSiteBrand() === "pizza" ? "pizza" : "byggliggaren");
+/** Varje sajt visar bara sina egna projekt (Byggliggaren, Pizzaregistret, personalloggen.se). */
+const currentBrand = () => getSiteBrand();
 
 export async function fetchProjects() {
   const { data: { session } } = await supabase.auth.getSession();
