@@ -228,7 +228,8 @@ function AdminAnalytics() {
   const visitorSites = useMemo(() => {
     const m = new Map<string, Set<string>>();
     for (const v of allViews) {
-      const k = (v as { site?: string }).site === "pizza" ? "Pizzaregistret" : "Byggliggaren";
+      const site = (v as { site?: string }).site;
+      const k = site === "pizza" ? "Pizzaregistret" : site === "personalloggen" ? "Personalloggen" : "Byggliggaren";
       if (!m.has(v.visitor_id)) m.set(v.visitor_id, new Set());
       m.get(v.visitor_id)!.add(k);
     }
@@ -770,7 +771,7 @@ function AdminAnalytics() {
                       </td>
                       <td className="px-2 py-2 whitespace-nowrap text-xs">
                         {[...(visitorSites.get(v.visitor_id) ?? new Set(["Byggliggaren"]))].map((n) => (
-                          <span key={n} className={`mr-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ${n === "Pizzaregistret" ? "bg-success/15 text-success" : "bg-primary/10 text-primary"}`}>{n}</span>
+                          <span key={n} className={`mr-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ${n === "Byggliggaren" ? "bg-primary/10 text-primary" : "bg-success/15 text-success"}`}>{n}</span>
                         ))}
                       </td>
 
