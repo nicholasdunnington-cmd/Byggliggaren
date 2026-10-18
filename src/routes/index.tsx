@@ -15,6 +15,7 @@ import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { AppLoadingMark } from "@/components/AppLoadingMark";
 import { PizzaLanding, pizzaHead } from "@/components/pizza/PizzaLanding";
+import { LoggenLanding, loggenHead } from "@/components/personalloggen/LoggenLanding";
 import { getSiteBrand } from "@/lib/site-brand";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 import heroQrCheckin720 from "@/assets/hero-qr-checkin-720.webp";
@@ -62,7 +63,7 @@ const HERO_IMAGES: { src: string; alt: string; title?: string }[] = [
 
 
 export const Route = createFileRoute("/")({
-  head: ({ loaderData }) => loaderData?.brand === "pizza" ? pizzaHead : ({
+  head: ({ loaderData }) => loaderData?.brand === "personalloggen" ? loggenHead : loaderData?.brand === "pizza" ? pizzaHead : ({
     meta: [
       { title: "Elektronisk personalliggare för bygg | Byggliggaren" },
       {
@@ -200,11 +201,13 @@ export const Route = createFileRoute("/")({
 
 function HomeSwitch() {
   const { brand } = Route.useLoaderData();
-  const [preview, setPreview] = useState(false);
+  const [previewSite, setPreviewSite] = useState<string | null>(null);
   useEffect(() => {
-    setPreview(new URLSearchParams(window.location.search).get("site") === "pizza");
+    setPreviewSite(new URLSearchParams(window.location.search).get("site"));
   }, []);
-  return brand === "pizza" || preview ? <PizzaLanding /> : <Landing />;
+  const effective = previewSite ?? brand;
+  if (effective === "personalloggen") return <LoggenLanding />;
+  return effective === "pizza" ? <PizzaLanding /> : <Landing />;
 }
 
 function Landing() {
