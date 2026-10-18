@@ -96,6 +96,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
           <div className="ml-auto flex items-center gap-3 text-sm">
             {canRecommend && !isPizza && !isLoggen && <RecommendButton />}
+            {isLoggen && (
+              <Link to="/mina-pass" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+                <CalendarDays className="h-4 w-4" />
+                <span className="hidden sm:inline">Mina pass</span>
+              </Link>
+            )}
             <Link
               to="/kvitton"
               className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
