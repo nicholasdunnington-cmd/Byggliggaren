@@ -242,7 +242,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
     .update({ payment_failed_count: 0, payment_failed_at: null, payment_failed_invoice_url: null, payment_grace_until: null })
     .eq("id", project.id);
 
-  // personalloggen.se: kvittomejl med egen PDF vid varje betalning (även efter gratismånaden).
+  // restaurangboken.se: kvittomejl med egen PDF vid varje betalning (även efter gratismånaden).
   if (project.site_brand === "personalloggen" && receiptRow?.id) {
     try {
       const { data: profile } = await (sb.from("profiles") as any)
@@ -251,10 +251,10 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
         .maybeSingle();
       const email: string | null = profile?.email ?? hydratedInvoice.customer_email ?? null;
       if (email) {
-        let receiptUrl = "https://personalloggen.se/kvitton";
+        let receiptUrl = "https://restaurangboken.se/kvitton";
         try {
           const { buildReceiptPdf } = await import("@/lib/receipt-pdf.server");
-          const { bytes, filename } = await buildReceiptPdf(receiptRow as any, project as any, "https://personalloggen.se", "personalloggen");
+          const { bytes, filename } = await buildReceiptPdf(receiptRow as any, project as any, "https://restaurangboken.se", "personalloggen");
           const path = `${project.owner_id}/${receiptRow.id}/${filename}`;
           await sb.storage.from("receipts").upload(path, bytes, { contentType: "application/pdf", upsert: true });
           const { data: signed } = await sb.storage
@@ -419,7 +419,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
 
 
   if (checkoutAmount <= 0) {
-    // personalloggen.se: gratismånad – ingen faktura, men bekräftelse till kund och notis till admin.
+    // restaurangboken.se: gratismånad – ingen faktura, men bekräftelse till kund och notis till admin.
     if ((project as any)?.site_brand === "personalloggen") {
       try {
         const { data: profile } = await (sb.from("profiles") as any)
@@ -433,7 +433,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
           event: "project_activated",
           userEmail: email,
           userName: profile?.full_name ?? null,
-          projectName: project?.name ? `${project.name} (personalloggen.se)` : "personalloggen.se",
+          projectName: project?.name ? `${project.name} (restaurangboken.se)` : "restaurangboken.se",
           projectAddress: project?.address ?? null,
           projectCity: project?.city ?? null,
           amountLabel: `0 kr – gratismånad till ${freeUntil}`,

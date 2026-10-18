@@ -151,7 +151,7 @@ export function InstallAppPrompt() {
   }
 
   function openPublishedSite() {
-    window.open(getSiteBrand() === "personalloggen" ? "https://personalloggen.se" : getSiteBrand() === "pizza" ? "https://pizzaregistret.se" : "https://byggliggaren.com", "_blank", "noopener,noreferrer");
+    window.open(getSiteBrand() === "personalloggen" ? "https://restaurangboken.se" : getSiteBrand() === "pizza" ? "https://pizzaregistret.se" : "https://byggliggaren.com", "_blank", "noopener,noreferrer");
   }
 
   if (!visible || cookieOpen) return null;
@@ -163,7 +163,7 @@ export function InstallAppPrompt() {
           <Download className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium">{getSiteBrand() === "personalloggen" ? "Installera personalloggen.se" : getSiteBrand() === "pizza" ? "Installera Pizzaregistret" : "Installera Byggliggaren"}</p>
+          <p className="text-sm font-medium">{getSiteBrand() === "personalloggen" ? "Installera restaurangboken.se" : getSiteBrand() === "pizza" ? "Installera Pizzaregistret" : "Installera Byggliggaren"}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
             Lägg till på hemskärmen för snabb åtkomst och kamera för QR-incheckning.
           </p>

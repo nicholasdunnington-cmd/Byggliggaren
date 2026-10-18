@@ -43,7 +43,7 @@ function pizzaDict(t: LoginDict, lang: Lang): LoginDict {
   return { ...t, counterLabel: t.counterLabel.replace(/\s*(på|on|auf|sur|en|no|su|w|в|на|على)?\s*Byggliggaren('da|-en|is)?/i, "") };
 }
 
-// personalloggen.se: samma inloggning, egna ord. Påverkar inte Byggliggaren eller Pizzaregistret.
+// restaurangboken.se: samma inloggning, egna ord. Påverkar inte Byggliggaren eller Pizzaregistret.
 function loggenDict(t: LoginDict, lang: Lang): LoginDict {
   if (lang === "sv") {
     return {
@@ -70,9 +70,9 @@ export const Route = createFileRoute("/login")({
     meta:
       loaderData?.brand === "personalloggen"
         ? [
-            { title: "Logga in eller registrera dig – personalloggen.se" },
+            { title: "Logga in eller registrera dig – restaurangboken.se" },
             { name: "description", content: "Logga in eller skapa konto för schema, tid och personalliggare till ditt café eller din restaurang." },
-            { property: "og:title", content: "Logga in – personalloggen.se" },
+            { property: "og:title", content: "Logga in – restaurangboken.se" },
             { property: "og:description", content: "Logga in eller skapa konto för schema, tid och personalliggare." },
             { property: "og:type", content: "website" },
             { name: "twitter:card", content: "summary" },

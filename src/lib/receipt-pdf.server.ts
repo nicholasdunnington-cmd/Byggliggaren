@@ -74,8 +74,8 @@ export async function buildReceiptPdf(
 
   const isPizza = brand === "pizza";
   const isLoggen = brand === "personalloggen";
-  const contact = isLoggen ? "info@personalloggen.se" : isPizza ? "info@pizzaregistret.se" : COMPANY_CONTACT;
-  const web = isLoggen ? "personalloggen.se" : isPizza ? "pizzaregistret.se" : COMPANY_WEB;
+  const contact = isLoggen ? "info@restaurangboken.se" : isPizza ? "info@pizzaregistret.se" : COMPANY_CONTACT;
+  const web = isLoggen ? "restaurangboken.se" : isPizza ? "pizzaregistret.se" : COMPANY_WEB;
   // Logo
   if (origin && isLoggen) {
     try {
@@ -87,7 +87,7 @@ export async function buildReceiptPdf(
     } catch (e) {
       console.error("Logo embed failed", e);
     }
-    page.drawText("personalloggen.se", { x: margin + 58, y: y - 22, size: 16, font: fontBold, color: rgb(0.2, 0.24, 0.19) });
+    page.drawText("restaurangboken.se", { x: margin + 58, y: y - 22, size: 16, font: fontBold, color: rgb(0.2, 0.24, 0.19) });
     page.drawText("Schema, tid och personalliggare", { x: margin + 58, y: y - 38, size: 9, font, color: muted });
   } else if (origin && isPizza) {
     try {

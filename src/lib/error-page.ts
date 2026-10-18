@@ -1,8 +1,8 @@
 export function renderErrorPage(brand: "byggliggaren" | "pizza" | "personalloggen" = "byggliggaren"): string {
   const pizza = brand === "pizza";
   const loggen = brand === "personalloggen";
-  const name = loggen ? "personalloggen.se" : pizza ? "Pizzaregistret" : "Byggliggaren";
-  const mail = loggen ? "info@personalloggen.se" : pizza ? "info@pizzaregistret.se" : "info@byggliggaren.com";
+  const name = loggen ? "restaurangboken.se" : pizza ? "Pizzaregistret" : "Byggliggaren";
+  const mail = loggen ? "info@restaurangboken.se" : pizza ? "info@pizzaregistret.se" : "info@byggliggaren.com";
   const icon = loggen ? "/personalloggen-icon-192.png" : pizza ? "/pizza-icon-192.png" : "/icon-192.png";
   const primary = loggen ? "#788873" : pizza ? "#1f4a36" : "#1a3a6b";
   const primaryHover = loggen ? "#677663" : pizza ? "#173a2a" : "#162f57";

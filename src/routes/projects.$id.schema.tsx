@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { computeHours, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
 
 export const Route = createFileRoute("/projects/$id/schema")({
-  head: () => ({ meta: [{ title: "Schema – personalloggen.se" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Schema – restaurangboken.se" }, { name: "robots", content: "noindex" }] }),
   component: SchedulePage,
 });
 
@@ -197,7 +197,7 @@ function SchedulePage() {
       <div className="space-y-3">
         <h2 className="text-xl font-semibold">Schema</h2>
         <p className="text-sm text-muted-foreground">
-          Schemaläggning ingår i <a href="https://personalloggen.se" className="underline text-primary">personalloggen.se</a>.
+          Schemaläggning ingår i <a href="https://restaurangboken.se" className="underline text-primary">restaurangboken.se</a>.
         </p>
       </div>
     );

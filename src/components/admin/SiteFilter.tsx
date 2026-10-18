@@ -53,7 +53,7 @@ const OPTIONS: { value: AdminSite; label: string }[] = [
   { value: "all", label: "Alla sajter" },
   { value: "byggliggaren", label: "Byggliggaren" },
   { value: "pizza", label: "Pizzaregistret" },
-  { value: "personalloggen", label: "Personalloggen" },
+  { value: "personalloggen", label: "Restaurangboken" },
 ];
 
 export function SiteFilter({ value, onChange }: { value: AdminSite; onChange: (s: AdminSite) => void }) {

@@ -145,7 +145,7 @@ function Access() {
         )}
 
         <p className="text-xs text-muted-foreground mt-4">
-          Inbjudningar aktiveras automatiskt när den inbjudna personen loggar in med samma e-postadress. De behöver ett konto på {getSiteBrand() === "personalloggen" ? "personalloggen.se" : getSiteBrand() === "pizza" ? "Pizzaregistret" : "Byggliggaren"}.
+          Inbjudningar aktiveras automatiskt när den inbjudna personen loggar in med samma e-postadress. De behöver ett konto på {getSiteBrand() === "personalloggen" ? "restaurangboken.se" : getSiteBrand() === "pizza" ? "Pizzaregistret" : "Byggliggaren"}.
         </p>
       </section>
 

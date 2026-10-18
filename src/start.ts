@@ -49,7 +49,7 @@ const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
     }
     console.error(error);
     const errHost = request.headers.get("x-forwarded-host") || request.headers.get("host") || "";
-    return new Response(renderErrorPage(/personalloggen\.se/i.test(errHost) ? "personalloggen" : /pizza(ria)?registret\.se/i.test(errHost) ? "pizza" : "byggliggaren"), {
+    return new Response(renderErrorPage(/restaurangboken\.se/i.test(errHost) ? "personalloggen" : /pizza(ria)?registret\.se/i.test(errHost) ? "pizza" : "byggliggaren"), {
       status: 500,
       headers: { "content-type": "text/html; charset=utf-8" },
     });
@@ -66,8 +66,8 @@ const edgeCacheMiddleware = createMiddleware().server(async ({ next, request }) 
     if (request.method !== "GET") return result;
     const url = new URL(request.url);
     if (url.search) return result;
-    // Pizza- och Personalloggen-domänerna cachas aldrig delat, så deras sidor aldrig kan visas på byggliggaren.com.
-    if (/pizza(ria)?registret\.se|personalloggen\.se/i.test(url.hostname)) return result;
+    // Pizza- och Restaurangboken-domänerna cachas aldrig delat, så deras sidor aldrig kan visas på byggliggaren.com.
+    if (/pizza(ria)?registret\.se|restaurangboken\.se/i.test(url.hostname)) return result;
     if (PRIVATE_PREFIXES.some((p) => url.pathname === p || url.pathname.startsWith(p + "/"))) return result;
     const res = ((result as { response?: Response }).response ?? result) as Response;
     if (res.status !== 200 || !(res.headers.get("content-type") ?? "").includes("text/html")) return result;

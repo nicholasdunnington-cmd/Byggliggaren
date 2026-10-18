@@ -32,14 +32,14 @@ type LoggenFaq = { q: string; a: string; node?: React.ReactNode };
 
 const LOGGEN_FAQ: LoggenFaq[] = [
   { q: "Måste ett café eller en restaurang ha personalliggare?", a: "Ja. Restauranger och caféer omfattas av kravet på personalliggare enligt skatteförfarandelagen. Alla som arbetar i verksamheten – ägare, anställda, extrapersonal och familjemedlemmar – ska registreras när de börjar och slutar sitt arbetspass." },
-  { q: "Vad ingår i personalloggen.se?", a: "Schemaläggning med veckovy, tiduppföljning per anställd och en elektronisk personalliggare som möter Skatteverkets krav. Personalen checkar in med QR-kod, och du ser både schema och närvaro i samma vy." },
-  { q: "Vad händer om Skatteverket gör ett oanmält kontrollbesök?", a: "Skatteverket kan komma utan förvarning och jämföra personalliggaren med vilka som faktiskt är på plats. Saknas en korrekt personalliggare kan verksamheten få en kontrollavgift. I personalloggen.se visar du direkt vem som är incheckad och kan exportera liggaren." },
-  { q: "Fungerar personalloggen.se som stämpelklocka?", a: "Ja. personalloggen.se är en digital stämpelklocka: personalen stämplar in och ut med QR-kod i mobilen eller på en iPad vid disken. Varje instämpling registreras samtidigt i personalliggaren och jämförs med schemat, så du får arbetad tid per anställd utan separat stämpelklocka." },
+  { q: "Vad ingår i restaurangboken.se?", a: "Schemaläggning med veckovy, tiduppföljning per anställd och en elektronisk personalliggare som möter Skatteverkets krav. Personalen checkar in med QR-kod, och du ser både schema och närvaro i samma vy." },
+  { q: "Vad händer om Skatteverket gör ett oanmält kontrollbesök?", a: "Skatteverket kan komma utan förvarning och jämföra personalliggaren med vilka som faktiskt är på plats. Saknas en korrekt personalliggare kan verksamheten få en kontrollavgift. I restaurangboken.se visar du direkt vem som är incheckad och kan exportera liggaren." },
+  { q: "Fungerar restaurangboken.se som stämpelklocka?", a: "Ja. restaurangboken.se är en digital stämpelklocka: personalen stämplar in och ut med QR-kod i mobilen eller på en iPad vid disken. Varje instämpling registreras samtidigt i personalliggaren och jämförs med schemat, så du får arbetad tid per anställd utan separat stämpelklocka." },
   { q: "Hur fungerar schemaläggningen?", a: "Du lägger in personalens pass i en tydlig veckovy. Personalen ser sitt schema i mobilen, och när passet börjar checkar de in med QR-kod. Du kan enkelt jämföra schemalagd tid med faktiskt arbetad tid." },
   { q: "Kan personalen checka in med egen mobil?", a: "Ja. Personalen skannar verksamhetens QR-kod med mobilen och checkar in på några sekunder, utan att ladda ner någon app. Ni kan också ha en iPad eller dator vid disken där alla checkar in." },
   { q: "Fungerar tjänsten för personal som inte pratar svenska?", a: "Ja. Incheckningen finns på 22 språk, så alla i köket och vid disken kan använda den utan problem." },
   { q: "Kan jag använda tiduppföljningen som underlag för lön?", a: "Ja. Schemat och in- och utcheckningarna ger en tidrapport per anställd som du kan exportera och använda som underlag för lönen." },
-  { q: "Hur mycket kostar personalloggen.se?", a: "Första månaden är gratis. Därefter kostar det 699 kr/mån exkl. moms per verksamhet, med obegränsat antal anställda, schema, tiduppföljning, personalliggare, app och webb – utan bindningstid." },
+  { q: "Hur mycket kostar restaurangboken.se?", a: "Första månaden är gratis. Därefter kostar det 699 kr/mån exkl. moms per verksamhet, med obegränsat antal anställda, schema, tiduppföljning, personalliggare, app och webb – utan bindningstid." },
   { q: "Jag har flera caféer eller restauranger – hur fungerar det?", a: "Varje enhet läggs upp som en egen verksamhet med eget schema och egen QR-kod. Du ser alla enheter i samma inloggning och kan visa varje enhet separat vid kontroll." },
   { q: "Behöver jag köpa någon hårdvara?", a: "Nej. Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator. Inga speciella terminaler behövs." },
 ];
@@ -121,7 +121,7 @@ export function LoggenLanding() {
         <section className="space-y-3 text-base leading-relaxed">
           <h2 className="text-xl md:text-2xl font-semibold">Schemaläggning som håller i vardagen</h2>
           <p>
-            I ett café eller en restaurang ändrar sig veckan snabbt. I personalloggen.se lägger du in passen i en
+            I ett café eller en restaurang ändrar sig veckan snabbt. I restaurangboken.se lägger du in passen i en
             tydlig veckovy, personalen ser sitt schema i mobilen och du ser direkt vem som är på plats. När passet
             börjar checkar personalen in med QR-kod – schemat och närvaron hänger alltid ihop.
           </p>
@@ -135,7 +135,7 @@ export function LoggenLanding() {
           <h2 className="text-xl md:text-2xl font-semibold pt-2">Personalliggare som möter Skatteverkets krav</h2>
           <p>
             Restauranger och caféer omfattas av kravet på personalliggare. Varje person som arbetar – ägare, anställda,
-            extrapersonal och familjemedlemmar – ska registreras när passet börjar och slutar. Med personalloggen.se
+            extrapersonal och familjemedlemmar – ska registreras när passet börjar och slutar. Med restaurangboken.se
             sker det automatiskt vid in- och utcheckning, och vid ett oanmält kontrollbesök visar du liggaren direkt
             eller exporterar den.
           </p>
@@ -153,7 +153,7 @@ export function LoggenLanding() {
         </section>
 
         <section id="faq" className="space-y-3">
-          <h2 className="text-xl md:text-2xl font-semibold">Vanliga frågor om personalloggen.se</h2>
+          <h2 className="text-xl md:text-2xl font-semibold">Vanliga frågor om restaurangboken.se</h2>
           {LOGGEN_FAQ.map((f) => (
             <details key={f.q} className="rounded-xl border border-border bg-card p-4">
               <summary className="cursor-pointer font-semibold">{f.q}</summary>
@@ -182,12 +182,12 @@ export function LoggenLanding() {
   );
 }
 
-const LOGGEN_URL = "https://personalloggen.se/";
+const LOGGEN_URL = "https://restaurangboken.se/";
 const LOGGEN_TITLE = "Stämpelklocka, schema & personalliggare för café";
 const LOGGEN_DESC =
   "Digital stämpelklocka, schemaläggning och personalliggare för café och restaurang. Första månaden gratis, sedan 699 kr/mån. Möter Skatteverkets krav.";
 
-/** Head för personalloggen.se – används bara när brand === "personalloggen". */
+/** Head för restaurangboken.se – används bara när brand === "personalloggen". */
 export const loggenHead = {
   meta: [
     { title: LOGGEN_TITLE },
@@ -196,13 +196,13 @@ export const loggenHead = {
     { property: "og:description", content: LOGGEN_DESC },
     { property: "og:type", content: "website" },
     { property: "og:url", content: LOGGEN_URL },
-    { property: "og:site_name", content: "personalloggen.se" },
+    { property: "og:site_name", content: "restaurangboken.se" },
     { name: "twitter:card", content: "summary_large_image" },
-    { property: "og:image", content: "https://personalloggen.se/personalloggen-og.jpg" },
+    { property: "og:image", content: "https://restaurangboken.se/personalloggen-og.jpg" },
     { property: "og:image:width", content: "1200" },
     { property: "og:image:height", content: "630" },
-    { property: "og:image:alt", content: "personalloggen.se – Schema, tid och personalliggare" },
-    { name: "twitter:image", content: "https://personalloggen.se/personalloggen-og.jpg" },
+    { property: "og:image:alt", content: "restaurangboken.se – Schema, tid och personalliggare" },
+    { name: "twitter:image", content: "https://restaurangboken.se/personalloggen-og.jpg" },
   ],
   links: [{ rel: "canonical", href: LOGGEN_URL }],
   scripts: [
@@ -211,7 +211,7 @@ export const loggenHead = {
       children: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        name: "personalloggen.se",
+        name: "restaurangboken.se",
         url: LOGGEN_URL,
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web, iOS, Android",
@@ -221,7 +221,7 @@ export const loggenHead = {
         publisher: {
           "@type": "Organization",
           name: "Valverick AB",
-          email: "info@personalloggen.se",
+          email: "info@restaurangboken.se",
           address: { "@type": "PostalAddress", addressLocality: "Stockholm", addressCountry: "SE" },
         },
       }),
@@ -245,8 +245,8 @@ export function LoggenHeader() {
   return (
     <header className="bg-loggen-banner text-loggen-banner-foreground mb-6">
     <div className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-4">
-      <Link to="/" aria-label="personalloggen.se – startsida" className="flex items-center min-w-0">
-        <img src={wordmarkAsset.url} alt="personalloggen.se" width={2064} height={512} className="h-9 md:h-11 w-auto" />
+      <Link to="/" aria-label="restaurangboken.se – startsida" className="flex items-center min-w-0">
+        <img src={wordmarkAsset.url} alt="restaurangboken.se" width={2064} height={512} className="h-9 md:h-11 w-auto" />
       </Link>
       <nav className="flex items-center gap-3 md:gap-8 text-sm md:text-base">
         <Link to="/funktion" className="hover:underline">Funktion</Link>
@@ -265,7 +265,7 @@ export function LoggenFooter() {
     <footer className="mx-auto max-w-5xl px-4 mt-12 pt-6 border-t border-border text-sm text-muted-foreground space-y-2">
       <p className="inline-flex items-center gap-2">
         <Mail className="h-4 w-4" /> Kontakt:{" "}
-        <a href="mailto:info@personalloggen.se" className="underline text-foreground">info@personalloggen.se</a>
+        <a href="mailto:info@restaurangboken.se" className="underline text-foreground">info@restaurangboken.se</a>
       </p>
       <p>
         Besök gärna även våra systersajter{" "}

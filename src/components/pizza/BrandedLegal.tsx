@@ -25,11 +25,11 @@ function swap(s: string, replacements: [RegExp, string][]) {
   return replacements.reduce((acc, [re, to]) => acc.replace(re, to), s);
 }
 
-/** personalloggen.se: speglar Byggliggarens avtalstext med eget varumärke och pris. */
+/** restaurangboken.se: speglar Byggliggarens avtalstext med eget varumärke och pris. */
 const LOGGEN_REPLACEMENTS: [RegExp, string][] = [
-  [/info@byggliggaren\.com/g, "info@personalloggen.se"],
-  [/byggliggaren\.com/g, "personalloggen.se"],
-  [/Byggliggaren/g, "personalloggen.se"],
+  [/info@byggliggaren\.com/g, "info@restaurangboken.se"],
+  [/byggliggaren\.com/g, "restaurangboken.se"],
+  [/Byggliggaren/g, "restaurangboken.se"],
   [/inom byggverksamhet/g, "inom restaurang- och caféverksamhet"],
   [/byggverksamhet/g, "restaurang- och caféverksamhet"],
   [/byggarbetsplatsen/g, "verksamheten"],

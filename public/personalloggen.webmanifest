@@ -1,6 +1,6 @@
 {
-  "name": "personalloggen.se",
-  "short_name": "Personalloggen",
+  "name": "restaurangboken.se",
+  "short_name": "Restaurangboken",
   "description": "Schema, tid och personalliggare för caféer och restauranger.",
   "start_url": "/",
   "scope": "/",

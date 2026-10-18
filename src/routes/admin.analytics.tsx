@@ -229,7 +229,7 @@ function AdminAnalytics() {
     const m = new Map<string, Set<string>>();
     for (const v of allViews) {
       const site = (v as { site?: string }).site;
-      const k = site === "pizza" ? "Pizzaregistret" : site === "personalloggen" ? "Personalloggen" : "Byggliggaren";
+      const k = site === "pizza" ? "Pizzaregistret" : site === "personalloggen" ? "Restaurangboken" : "Byggliggaren";
       if (!m.has(v.visitor_id)) m.set(v.visitor_id, new Set());
       m.get(v.visitor_id)!.add(k);
     }
