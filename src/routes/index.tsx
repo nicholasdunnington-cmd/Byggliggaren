@@ -16,7 +16,7 @@ import { InstallAppButton } from "@/components/InstallAppButton";
 import { AppLoadingMark } from "@/components/AppLoadingMark";
 import { PizzaLanding, pizzaHead } from "@/components/pizza/PizzaLanding";
 import { LoggenLanding, loggenHead } from "@/components/personalloggen/LoggenLanding";
-import { getSiteBrand } from "@/lib/site-brand";
+import { getSiteBrand, readPreviewSite } from "@/lib/site-brand";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 import heroQrCheckin720 from "@/assets/hero-qr-checkin-720.webp";
 
@@ -203,7 +203,7 @@ function HomeSwitch() {
   const { brand } = Route.useLoaderData();
   const [previewSite, setPreviewSite] = useState<string | null>(null);
   useEffect(() => {
-    setPreviewSite(new URLSearchParams(window.location.search).get("site"));
+    setPreviewSite(readPreviewSite());
   }, []);
   const effective = previewSite ?? brand;
   if (effective === "personalloggen") return <LoggenLanding />;

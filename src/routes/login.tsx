@@ -19,7 +19,7 @@ import { LOGIN_DICTS } from "@/lib/login-i18n";
 import { setPostLoginIntent, resolvePostLoginTarget, readPostLoginIntent } from "@/lib/post-login-redirect";
 import { toast } from "sonner";
 import { trackRegistrationIntent } from "@/lib/gtag";
-import { getSiteBrand } from "@/lib/site-brand";
+import { getSiteBrand, readPreviewSite } from "@/lib/site-brand";
 import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
 import type { LoginDict } from "@/lib/login-i18n";
@@ -136,7 +136,7 @@ function LoginPage() {
   const { brand } = Route.useLoaderData();
   const [previewSite, setPreviewSite] = useState<string | null>(null);
   useEffect(() => {
-    setPreviewSite(new URLSearchParams(window.location.search).get("site"));
+    setPreviewSite(readPreviewSite());
   }, []);
   const effectiveBrand = previewSite ?? brand;
   const isPizza = effectiveBrand === "pizza";
