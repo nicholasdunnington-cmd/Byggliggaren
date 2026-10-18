@@ -8,6 +8,13 @@
       "when": 1792315010306,
       "tag": "0000_create_shifts",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1792354548709,
+      "tag": "0001_restaurangboken_schedule_flow",
+      "breakpoints": true
     }
   ]
 }

@@ -28,3 +28,7 @@
 - [ ] Cecilia-påminnelse: väntar på mejladress
 - [ ] Skatteverkets kontrollavgifter (12 500 + 2 500 kr) väntar på användarens bekräftelse
 - [ ] Budgetregler i Google Ads: användaren ska stänga av gamla helg-/vardagsreglerna
+
+## Restaurangbokens schema
+- [x] Avdelningar, utkast/publicera, kopiera förra veckan, passbyten, godkänn timmar, Mina pass för personal
+- [ ] Notis (mejl) när schema publiceras – ej byggt än

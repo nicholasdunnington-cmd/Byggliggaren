@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { ChevronLeft, ChevronRight, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Trash2, Copy, Send } from "lucide-react";
 import { toast } from "sonner";
 import { computeHours, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
 
@@ -24,7 +24,11 @@ type Shift = {
   start_time: string;
   end_time: string;
   note: string | null;
+  department: string;
+  published: boolean;
 };
+
+const DEPARTMENTS = ["Matsal", "Kök", "Bar", "Disk"];
 
 type Emp = { id: string; name: string; company_name: string };
 
@@ -100,7 +104,7 @@ function SchedulePage() {
   const [weekStart, setWeekStart] = useState(() => mondayOf(new Date()));
   const [addOpen, setAddOpen] = useState(false);
   const [selected, setSelected] = useState<Shift | null>(null);
-  const [form, setForm] = useState({ employee_id: "", shift_date: "", start_time: "08:00", end_time: "16:00", note: "" });
+  const [form, setForm] = useState({ employee_id: "", shift_date: "", start_time: "08:00", end_time: "16:00", note: "", department: "Matsal" });
   const [saving, setSaving] = useState(false);
 
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => {
@@ -119,7 +123,69 @@ function SchedulePage() {
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["shifts", id] });
     qc.invalidateQueries({ queryKey: ["schema-worked", id] });
+    qc.invalidateQueries({ queryKey: ["swaps", id] });
+    qc.invalidateQueries({ queryKey: ["approvals", id] });
   };
+
+  const { data: swaps } = useQuery({
+    queryKey: ["swaps", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("shift_swaps").select("*, shifts(shift_date, start_time, end_time)").eq("project_id", id).eq("status", "accepted").order("created_at");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const { data: approvals } = useQuery({
+    queryKey: ["approvals", id, from],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("timesheet_approvals").select("*").eq("project_id", id).eq("week_start", from);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const empName = (eid: string | null) => (employees ?? []).find((e) => e.id === eid)?.name ?? "—";
+  const drafts = (shifts ?? []).filter((s) => !s.published);
+
+  async function publishWeek() {
+    const { error } = await supabase.from("shifts").update({ published: true } as any).eq("project_id", id).gte("shift_date", from).lte("shift_date", to).eq("published", false);
+    if (error) return toast.error(error.message);
+    toast.success("Veckans schema är publicerat – personalen ser det under Mina pass");
+    refresh();
+  }
+
+  async function copyLastWeek() {
+    const pf = new Date(days[0]); pf.setDate(pf.getDate() - 7);
+    const pt = new Date(days[6]); pt.setDate(pt.getDate() - 7);
+    const prev = await fetchShifts(id, ymd(pf), ymd(pt));
+    if (prev.length === 0) return toast.error("Förra veckan har inga pass");
+    const rows = prev.map((s) => {
+      const d = new Date(`${s.shift_date}T12:00:00`); d.setDate(d.getDate() + 7);
+      return { project_id: id, employee_id: s.employee_id, shift_date: ymd(d), start_time: s.start_time, end_time: s.end_time, note: s.note, department: s.department, published: false };
+    });
+    const { error } = await supabase.from("shifts").insert(rows as any);
+    if (error) return toast.error(error.message);
+    toast.success(`${rows.length} pass kopierade som utkast`);
+    refresh();
+  }
+
+  async function decideSwap(swapId: string, approve: boolean) {
+    const { error } = await supabase.rpc("decide_shift_swap", { _swap_id: swapId, _approve: approve });
+    if (error) return toast.error(error.message);
+    toast.success(approve ? "Bytet är godkänt och schemat uppdaterat" : "Bytet är avböjt");
+    refresh();
+  }
+
+  async function approveHours(rows: { employee_id: string; scheduled: number; worked: number; approved: number }[]) {
+    const { data: u } = await supabase.auth.getUser();
+    const { error } = await supabase.from("timesheet_approvals").upsert(rows.map((r) => ({
+      project_id: id, employee_id: r.employee_id, week_start: from,
+      scheduled_hours: r.scheduled, worked_hours: r.worked, approved_hours: r.approved,
+      approved_by: u.user?.id ?? null, approved_at: new Date().toISOString(),
+    })), { onConflict: "project_id,employee_id,week_start" });
+    if (error) return toast.error(error.message);
+    toast.success("Timmarna är godkända");
+    refresh();
+  }
 
   const byEmpDay = useMemo(() => {
     const m = new Map<string, Shift[]>();
@@ -169,6 +235,8 @@ function SchedulePage() {
       start_time: form.start_time,
       end_time: form.end_time,
       note: form.note.trim() || null,
+      department: form.department,
+      published: false,
     } as any);
     setSaving(false);
     if (error) return toast.error(error.message);
@@ -210,9 +278,12 @@ function SchedulePage() {
           <h2 className="text-xl font-semibold">Schema</h2>
           <p className="text-sm text-muted-foreground">Planera veckans pass. Personalen checkar in med QR-kod när passet börjar.</p>
         </div>
-        <Button onClick={() => { setForm((f) => ({ ...f, shift_date: todayStr })); setAddOpen(true); }}>
-          <Plus className="h-4 w-4 mr-1.5" /> Lägg till pass
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={copyLastWeek}><Copy className="h-4 w-4 mr-1.5" /> Kopiera förra veckan</Button>
+          <Button onClick={() => { setForm((f) => ({ ...f, shift_date: todayStr })); setAddOpen(true); }}>
+            <Plus className="h-4 w-4 mr-1.5" /> Lägg till pass
+          </Button>
+        </div>
       </div>
 
       <div className="flex items-center gap-3">
@@ -223,6 +294,28 @@ function SchedulePage() {
         <Button variant="outline" size="sm" onClick={() => moveWeek(1)} aria-label="Nästa vecka"><ChevronRight className="h-4 w-4" /></Button>
         <Button variant="ghost" size="sm" onClick={() => setWeekStart(mondayOf(new Date()))}>Den här veckan</Button>
       </div>
+
+      {drafts.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/5 p-3">
+          <p className="text-sm">{drafts.length} pass är utkast och syns inte för personalen än.</p>
+          <Button size="sm" onClick={publishWeek}><Send className="h-4 w-4 mr-1.5" /> Publicera veckan</Button>
+        </div>
+      )}
+
+      {(swaps ?? []).length > 0 && (
+        <div className="space-y-2 rounded-xl border border-border bg-card p-4">
+          <h3 className="text-sm font-semibold">Passbyten att godkänna</h3>
+          {(swaps ?? []).map((sw: any) => (
+            <div key={sw.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span>{empName(sw.from_employee_id)} → {empName(sw.to_employee_id)} · {sw.shifts?.shift_date} {sw.shifts ? `${fmtTime(sw.shifts.start_time)}–${fmtTime(sw.shifts.end_time)}` : ""}{sw.note ? ` · ”${sw.note}”` : ""}</span>
+              <span className="flex gap-2">
+                <Button size="sm" onClick={() => decideSwap(sw.id, true)}>Godkänn</Button>
+                <Button size="sm" variant="outline" onClick={() => decideSwap(sw.id, false)}>Avböj</Button>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Laddar schema…</p>
@@ -257,10 +350,11 @@ function SchedulePage() {
                             <button
                               key={s.id}
                               onClick={() => setSelected(s)}
-                              className="block w-full rounded-md bg-primary/10 px-2 py-1 text-left text-xs font-medium text-foreground hover:bg-primary/20"
+                              className={`block w-full rounded-md px-2 py-1 text-left text-xs font-medium text-foreground hover:bg-primary/20 ${s.published ? "bg-primary/10" : "border border-dashed border-primary/50 bg-background"}`}
                               title={s.note ?? undefined}
                             >
                               {fmtTime(s.start_time)}–{fmtTime(s.end_time)}
+                              <span className="block text-[10px] font-normal text-muted-foreground">{s.department}{s.published ? "" : " · utkast"}</span>
                             </button>
                           ))}
                           <button
@@ -289,7 +383,8 @@ function SchedulePage() {
               <tr>
                 <th className="py-1.5 pr-3 font-semibold">Person</th>
                 <th className="py-1.5 pr-3 font-semibold text-right">Schemalagt</th>
-                <th className="py-1.5 font-semibold text-right">Arbetat</th>
+                <th className="py-1.5 pr-3 font-semibold text-right">Arbetat</th>
+                <th className="py-1.5 font-semibold text-right">Godkänt</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
@@ -297,12 +392,31 @@ function SchedulePage() {
                 <tr key={e.id}>
                   <td className="py-1.5 pr-3">{e.name}</td>
                   <td className="py-1.5 pr-3 text-right tabular-nums">{fmtH(summary.scheduled.get(e.id) ?? 0)} h</td>
-                  <td className="py-1.5 text-right tabular-nums">{fmtH(summary.worked.get(e.id) ?? 0)} h</td>
+                  {(() => {
+                    const sch = summary.scheduled.get(e.id) ?? 0;
+                    const wk = summary.worked.get(e.id) ?? 0;
+                    const dev = Math.abs(wk - sch) >= 0.25;
+                    const ap = (approvals ?? []).find((a: any) => a.employee_id === e.id);
+                    return (
+                      <>
+                        <td className={`py-1.5 pr-3 text-right tabular-nums ${dev ? "text-amber-600 font-medium" : ""}`}>{fmtH(wk)} h</td>
+                        <td className="py-1.5 text-right">
+                          {ap ? <span className="tabular-nums text-primary">{fmtH(Number(ap.approved_hours))} h ✓</span> : (
+                            <span className="inline-flex gap-1">
+                              <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => approveHours([{ employee_id: e.id, scheduled: sch, worked: wk, approved: wk }])}>Arbetat</Button>
+                              {dev && <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => approveHours([{ employee_id: e.id, scheduled: sch, worked: wk, approved: sch }])}>Schema</Button>}
+                            </span>
+                          )}
+                        </td>
+                      </>
+                    );
+                  })()}
                 </tr>
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-xs text-muted-foreground">Arbetad tid räknas från in- och utcheckningar; pass utan utcheckning räknas inte.</p>
+          <Button size="sm" className="mt-3" onClick={() => approveHours(emps.filter((e) => ((summary.scheduled.get(e.id) ?? 0) > 0 || (summary.worked.get(e.id) ?? 0) > 0) && !(approvals ?? []).some((a: any) => a.employee_id === e.id)).map((e) => ({ employee_id: e.id, scheduled: summary.scheduled.get(e.id) ?? 0, worked: summary.worked.get(e.id) ?? 0, approved: summary.worked.get(e.id) ?? 0 })))}>Godkänn veckans timmar</Button>
+          <p className="mt-2 text-xs text-muted-foreground">Gul siffra = avvikelse mot schemat. ”Arbetat” godkänner stämplad tid, ”Schema” godkänner schemalagd tid. Arbetad tid räknas från in- och utcheckningar; pass utan utcheckning räknas inte.</p>
         </div>
       )}
 
@@ -336,6 +450,12 @@ function SchedulePage() {
                 <Label htmlFor="shift-end">Slut</Label>
                 <Input id="shift-end" type="time" value={form.end_time} onChange={(e) => setForm((f) => ({ ...f, end_time: e.target.value }))} required />
               </div>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="shift-dept">Avdelning</Label>
+              <select id="shift-dept" value={form.department} onChange={(e) => setForm((f) => ({ ...f, department: e.target.value }))} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm">
+                {DEPARTMENTS.map((d) => <option key={d} value={d}>{d}</option>)}
+              </select>
             </div>
             <div className="space-y-1">
               <Label htmlFor="shift-note">Anteckning (valfritt)</Label>
