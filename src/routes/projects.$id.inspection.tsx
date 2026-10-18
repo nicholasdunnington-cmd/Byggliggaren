@@ -125,12 +125,12 @@ function Inspection() {
         <section className="border border-border rounded-md bg-card p-5">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-3">Projekt</h3>
           <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
-            <Info label={getSiteBrand() === "pizza" ? "Pizzerians namn" : "Projektnamn"} value={project.name} />
+            <Info label={getSiteBrand() === "pizza" ? "Pizzerians namn" : getSiteBrand() === "personalloggen" ? "Verksamhetens namn" : "Projektnamn"} value={project.name} />
             <Info label="Adress" value={project.address} />
-            {!(getSiteBrand() === "pizza") && <Info label="Byggherre" value={project.byggherre} />}
-            <Info label={getSiteBrand() === "pizza" ? "Företagsnamn" : "Huvudentreprenör"} value={project.huvudentreprenor} />
+            {getSiteBrand() === "byggliggaren" && <Info label="Byggherre" value={project.byggherre} />}
+            <Info label={getSiteBrand() === "byggliggaren" ? "Huvudentreprenör" : "Företagsnamn"} value={project.huvudentreprenor} />
             <Info label="Org.nummer" value={project.org_nr} />
-            {!(getSiteBrand() === "pizza") && <Info label="SKV ID" value={project.skv_id} />}
+            {getSiteBrand() === "byggliggaren" && <Info label="SKV ID" value={project.skv_id} />}
           </div>
         </section>
       )}
@@ -149,7 +149,7 @@ function Inspection() {
         </div>
         <p className="text-sm text-muted-foreground mb-4">
           Exportera personalliggaren enligt Skatteverkets XML-schema (v1.1) för
-          {getSiteBrand() === "pizza" ? "verksamheten" : "byggverksamhet"} — totaluttag, valfri period eller en ögonblicksbild av
+          {getSiteBrand() === "byggliggaren" ? "byggverksamhet" : "verksamheten"} — totaluttag, valfri period eller en ögonblicksbild av
           dem som är verksamma just nu. Du kan också dela en tillfällig länk som
           skyddas av ett kort lösenord du ger muntligen.
         </p>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export type AdminSite = "all" | "byggliggaren" | "pizza";
+export type AdminSite = "all" | "byggliggaren" | "pizza" | "personalloggen";
 
 const KEY = "admin-site-filter";
 
@@ -10,7 +10,7 @@ export function useAdminSite(): [AdminSite, (s: AdminSite) => void] {
   useEffect(() => {
     const read = () => {
       const v = window.localStorage.getItem(KEY);
-      if (v === "byggliggaren" || v === "pizza" || v === "all") setSite(v);
+      if (v === "byggliggaren" || v === "pizza" || v === "personalloggen" || v === "all") setSite(v);
     };
     read();
     window.addEventListener("admin-site-change", read);
@@ -29,28 +29,31 @@ export function useAdminSite(): [AdminSite, (s: AdminSite) => void] {
 /** Sant om raden tillhör vald sajt. Saknat värde räknas som Byggliggaren. */
 export function matchesSite(site: AdminSite, value: string | null | undefined) {
   if (site === "all") return true;
-  return (value === "pizza" ? "pizza" : "byggliggaren") === site;
+  const v = value === "pizza" || value === "personalloggen" ? value : "byggliggaren";
+  return v === site;
 }
 
 export function SiteBadge({ value }: { value: string | null | undefined }) {
   const pizza = value === "pizza";
+  const loggen = value === "personalloggen";
   return (
     <span
       className={
-        pizza
+        pizza || loggen
           ? "inline-flex shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success"
           : "inline-flex shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary"
       }
     >
-      {pizza ? "Pizza" : "Bygg"}
+      {loggen ? "Loggen" : pizza ? "Pizza" : "Bygg"}
     </span>
   );
 }
 
 const OPTIONS: { value: AdminSite; label: string }[] = [
-  { value: "all", label: "Båda sajterna" },
+  { value: "all", label: "Alla sajter" },
   { value: "byggliggaren", label: "Byggliggaren" },
   { value: "pizza", label: "Pizzaregistret" },
+  { value: "personalloggen", label: "Personalloggen" },
 ];
 
 export function SiteFilter({ value, onChange }: { value: AdminSite; onChange: (s: AdminSite) => void }) {

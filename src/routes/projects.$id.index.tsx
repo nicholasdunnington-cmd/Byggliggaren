@@ -27,7 +27,10 @@ function Dashboard() {
   const qc = useQueryClient();
   const { data: rawProject, isLoading } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   const project = rawProject as unknown as ProjectWithLocation | undefined;
-  const isPizza = getSiteBrand() === "pizza" || (rawProject as { site_brand?: string } | undefined)?.site_brand === "pizza";
+  const hostBrand = getSiteBrand();
+  const storedBrand = (rawProject as { site_brand?: string } | undefined)?.site_brand;
+  const isPizza = hostBrand === "pizza" || storedBrand === "pizza";
+  const isLoggen = hostBrand === "personalloggen" || storedBrand === "personalloggen";
   const [open, setOpen] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -308,7 +311,7 @@ function Dashboard() {
         <div className="border border-border rounded-md bg-card p-6 flex flex-col items-center">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4 self-start">QR-kod</h2>
           <div className="bg-white p-4 border border-border rounded-sm">
-            <CheckinQr value={checkinUrl} size={220} withLogo={isPizza || projectHasLogoQr(project.created_at)} brand={isPizza ? "pizza" : "byggliggaren"} />
+            <CheckinQr value={checkinUrl} size={220} withLogo={isPizza || projectHasLogoQr(project.created_at)} brand={isLoggen ? "personalloggen" : isPizza ? "pizza" : "byggliggaren"} />
           </div>
           <a href={checkinUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline mt-3 break-all text-center">{checkinUrl}</a>
           <Link to="/projects/$id/print" params={{ id }} className="mt-4 w-full">

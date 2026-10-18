@@ -17,6 +17,7 @@ function assertSafeReturnUrl(raw: unknown): string {
       (host === "byggliggaren.com" ||
         host.endsWith(".byggliggaren.com") ||
         /^(www\.)?pizz(a|eria)registret\.se$/.test(host) ||
+        /^(www\.)?personalloggen\.se$/.test(host) ||
         host.endsWith(".lovable.app") ||
         host.endsWith(".lovableproject.com"))) ||
     ((url.protocol === "http:" || url.protocol === "https:") && (host === "localhost" || host === "127.0.0.1"));
@@ -121,9 +122,25 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
           }
       > = [{ price: stripePrice.id, quantity: 1 }];
 
-      // Pizzaregistret: samma pris och belopp, men produktnamnet i kassan och på
-      // Stripes kvitton nämner Pizzaregistret i stället för Byggliggaren.
-      const isPizzaProject = (project as { site_brand?: string }).site_brand === "pizza";
+      // Pizzaregistret och personalloggen.se: produktnamnet i kassan och på
+      // Stripes kvitton nämner rätt varumärke i stället för Byggliggaren.
+      const projectBrand = (project as { site_brand?: string }).site_brand;
+      const isPizzaProject = projectBrand === "pizza";
+      const isLoggenProject = projectBrand === "personalloggen";
+      if (isLoggenProject && stripePrice.recurring) {
+        lineItems[0] = {
+          price_data: {
+            currency: stripePrice.currency,
+            unit_amount: stripePrice.unit_amount,
+            product_data: { name: "personalloggen.se – Schema, tid och personalliggare" },
+            recurring: { interval: stripePrice.recurring.interval, interval_count: stripePrice.recurring.interval_count },
+            ...(stripePrice.tax_behavior === "inclusive" || stripePrice.tax_behavior === "exclusive"
+              ? { tax_behavior: stripePrice.tax_behavior }
+              : {}),
+          },
+          quantity: 1,
+        } as (typeof lineItems)[number];
+      }
       if (isPizzaProject && stripePrice.recurring) {
         lineItems[0] = {
           price_data: {
@@ -139,11 +156,11 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         } as (typeof lineItems)[number];
       }
 
-      if (isPizzaProject) {
-        // Pizzaregistret: första månaden (30 dagar från start) är alltid gratis.
+      if (isPizzaProject || isLoggenProject) {
+        // Pizzaregistret och personalloggen.se: första månaden (30 dagar från start) är alltid gratis.
         // Kortet sparas nu och månadspriset debiteras först när perioden tar slut.
         subscriptionData.trial_end = activationPaidUntil;
-        subscriptionData.metadata.pizzaFreeMonth = "1";
+        subscriptionData.metadata[isPizzaProject ? "pizzaFreeMonth" : "loggenFreeMonth"] = "1";
       } else if (hasFutureStart) {
         // Aktivering ska debiteras i dag. För projekt som startar senare tas
         // hela första månadsbetalningen som en engångsrad direkt, och den
@@ -157,7 +174,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
           price_data: {
             currency: stripePrice.currency,
             unit_amount: stripePrice.unit_amount,
-            product_data: { name: project.name ? `Aktivering – ${project.name}` : (isPizzaProject ? "Aktivering Pizzaregistret" : "Aktivering Byggliggaren") },
+            product_data: { name: project.name ? `Aktivering – ${project.name}` : (isPizzaProject ? "Aktivering Pizzaregistret" : isLoggenProject ? "Aktivering personalloggen.se" : "Aktivering Byggliggaren") },
             ...(stripePrice.tax_behavior === "inclusive" || stripePrice.tax_behavior === "exclusive"
               ? { tax_behavior: stripePrice.tax_behavior }
               : {}),
@@ -182,7 +199,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
           // debiteras först när perioden tar slut. Kunden kan avbryta innan dess
           // utan att något dras. Gäller bara projekt utan framtida startdatum
           // (de har redan en trial_end för aktiveringsperioden).
-          if (!hasFutureStart && !isPizzaProject) {
+          if (!hasFutureStart && !isPizzaProject && !isLoggenProject) {
             subscriptionData.trial_end = now + coupon.trialDays * 24 * 60 * 60;
           }
         } else if (coupon.percent > 0) {

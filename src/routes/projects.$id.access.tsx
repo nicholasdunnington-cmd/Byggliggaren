@@ -145,17 +145,17 @@ function Access() {
         )}
 
         <p className="text-xs text-muted-foreground mt-4">
-          Inbjudningar aktiveras automatiskt när den inbjudna personen loggar in med samma e-postadress. De behöver ett konto på {getSiteBrand() === "pizza" ? "Pizzaregistret" : "Byggliggaren"}.
+          Inbjudningar aktiveras automatiskt när den inbjudna personen loggar in med samma e-postadress. De behöver ett konto på {getSiteBrand() === "personalloggen" ? "personalloggen.se" : getSiteBrand() === "pizza" ? "Pizzaregistret" : "Byggliggaren"}.
         </p>
       </section>
 
       <section>
         <h2 className="text-base font-semibold flex items-center gap-2 mb-1">
           <Eye className="h-4 w-4 text-muted-foreground" />
-          {getSiteBrand() === "pizza" ? "Visningsbehörighet (revisor m.fl.)" : "Visningsbehörighet (byggherre m.fl.)"}
+          {getSiteBrand() === "byggliggaren" ? "Visningsbehörighet (byggherre m.fl.)" : "Visningsbehörighet (revisor m.fl.)"}
         </h2>
         <p className="text-sm text-muted-foreground mb-4">
-          Bjud in t.ex. {getSiteBrand() === "pizza" ? "redovisningskonsult, delägare" : "byggherre, beställare"} eller revisor med enbart läsbehörighet. De kan se projektet, företag, personer och in-/utcheckningar – men kan inte ändra, lägga till eller ta bort något.
+          Bjud in t.ex. {getSiteBrand() === "byggliggaren" ? "byggherre, beställare" : "redovisningskonsult, delägare"} eller revisor med enbart läsbehörighet. De kan se projektet, företag, personer och in-/utcheckningar – men kan inte ändra, lägga till eller ta bort något.
         </p>
 
         {isOwner ? (

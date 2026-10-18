@@ -25,17 +25,18 @@ import { getWorkerReviewEligibility } from "@/lib/review-prompt.functions";
 import { sendOrQueueCheckin, installOfflineFlusher, getQueueSize } from "@/lib/checkin-offline";
 import logo from "@/assets/logo.webp";
 import pizzaLogo from "@/assets/pizza-logo.webp";
+import loggenIcon from "@/assets/personalloggen-icon.png.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
 import { haversineMeters } from "@/lib/location.types";
 
 export const Route = createFileRoute("/checkin/$token")({
   head: () => ({
     meta: [
-      { title: getSiteBrand() === "pizza" ? "Incheckning | Pizzaregistret" : "Incheckning | Byggliggaren" },
+      { title: getSiteBrand() === "personalloggen" ? "Incheckning | personalloggen.se" : getSiteBrand() === "pizza" ? "Incheckning | Pizzaregistret" : "Incheckning | Byggliggaren" },
       { name: "description", content: "Checka in och ut på byggarbetsplatsen med QR-kod. Sidan finns på 22 språk." },
       { name: "robots", content: "noindex, nofollow" },
       { name: "google", content: "notranslate" },
-      { property: "og:title", content: getSiteBrand() === "pizza" ? "Incheckning | Pizzaregistret" : "Incheckning | Byggliggaren" },
+      { property: "og:title", content: getSiteBrand() === "personalloggen" ? "Incheckning | personalloggen.se" : getSiteBrand() === "pizza" ? "Incheckning | Pizzaregistret" : "Incheckning | Byggliggaren" },
       { property: "og:description", content: "Checka in och ut på byggarbetsplatsen med QR-kod." },
     ],
   }),
@@ -123,6 +124,7 @@ function Checkin() {
 
   const t = DICTS[lang];
   const isPizza = getSiteBrand() === "pizza";
+  const isLoggen = getSiteBrand() === "personalloggen";
 
   const callDirectory = useServerFn(getCheckinDirectory);
   const callStatus = useServerFn(getMyCheckinStatus);
@@ -366,8 +368,8 @@ function Checkin() {
         <div className="flex-1 flex items-center justify-center p-6">
           <div className="text-center max-w-sm">
             <img
-              src={isPizza ? pizzaLogo : logo}
-              alt={isPizza ? "Pizzaregistret" : "Byggliggaren"}
+              src={isLoggen ? loggenIcon.url : isPizza ? pizzaLogo : logo}
+              alt={isLoggen ? "personalloggen.se" : isPizza ? "Pizzaregistret" : "Byggliggaren"}
               className="h-16 w-auto mx-auto mb-4 object-contain"
             />
             <h1 className="text-xl font-semibold">{t.notActiveTitle}</h1>
@@ -397,7 +399,12 @@ function Checkin() {
     <div className="min-h-screen flex flex-col bg-background">
       <header className="border-b border-border px-4 pt-2 pb-3">
         <div className="flex items-center justify-between">
-          {isPizza ? (
+          {isLoggen ? (
+            <span className="flex items-center gap-2">
+              <img src={loggenIcon.url} alt="personalloggen.se" className="h-9 w-9 rounded-lg" />
+              <span className="text-xs font-semibold leading-tight text-[#788873]">personalloggen.se</span>
+            </span>
+          ) : isPizza ? (
             <span className="flex items-center gap-2">
               <img src={pizzaLogo} alt="Pizzaregistret" className="h-9 w-9 rounded-full" />
               <span className="text-xs font-semibold leading-tight text-[#1f4a36]">Personalliggaren för Pizzerior</span>
@@ -599,7 +606,7 @@ function Checkin() {
             </Button>
           )}
 
-          {!isPizza && <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px]" />}
+          {!isPizza && !isLoggen && <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px]" />}
         </div>
 
 

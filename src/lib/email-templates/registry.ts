@@ -17,6 +17,8 @@ import { template as bilverkstadOutreachTemplate } from './bilverkstad-outreach'
 import { template as bilverkstadReminderTemplate } from './bilverkstad-reminder'
 import { template as pizzaFreeStartTemplate } from './pizza-free-start'
 import { template as pizzaPaymentReceiptTemplate } from './pizza-payment-receipt'
+import { template as loggenFreeStartTemplate } from './loggen-free-start'
+import { template as loggenPaymentReceiptTemplate } from './loggen-payment-receipt'
 
 
 
@@ -53,4 +55,6 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'bilverkstad-reminder': bilverkstadReminderTemplate,
   'pizza-free-start': pizzaFreeStartTemplate,
   'pizza-payment-receipt': pizzaPaymentReceiptTemplate,
+  'loggen-free-start': loggenFreeStartTemplate,
+  'loggen-payment-receipt': loggenPaymentReceiptTemplate,
 }

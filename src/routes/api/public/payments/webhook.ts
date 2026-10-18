@@ -242,6 +242,53 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
     .update({ payment_failed_count: 0, payment_failed_at: null, payment_failed_invoice_url: null, payment_grace_until: null })
     .eq("id", project.id);
 
+  // personalloggen.se: kvittomejl med egen PDF vid varje betalning (även efter gratismånaden).
+  if (project.site_brand === "personalloggen" && receiptRow?.id) {
+    try {
+      const { data: profile } = await (sb.from("profiles") as any)
+        .select("email")
+        .eq("id", project.owner_id)
+        .maybeSingle();
+      const email: string | null = profile?.email ?? hydratedInvoice.customer_email ?? null;
+      if (email) {
+        let receiptUrl = "https://personalloggen.se/kvitton";
+        try {
+          const { buildReceiptPdf } = await import("@/lib/receipt-pdf.server");
+          const { bytes, filename } = await buildReceiptPdf(receiptRow as any, project as any, "https://personalloggen.se", "personalloggen");
+          const path = `${project.owner_id}/${receiptRow.id}/${filename}`;
+          await sb.storage.from("receipts").upload(path, bytes, { contentType: "application/pdf", upsert: true });
+          const { data: signed } = await sb.storage
+            .from("receipts")
+            .createSignedUrl(path, 60 * 60 * 24 * 365, { download: filename });
+          if (signed?.signedUrl) receiptUrl = signed.signedUrl;
+        } catch (e) {
+          console.error("Loggen receipt PDF failed", e);
+        }
+        const currency = String(hydratedInvoice.currency ?? "sek").toUpperCase();
+        const fmt = (v: number) => `${v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+        const gross = paidAmount / 100;
+        const net = gross / 1.25;
+        const d = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" }) : "");
+        const { queueTemplateEmail } = await import("@/lib/queue-email.server");
+        await queueTemplateEmail({
+          templateName: "loggen-payment-receipt",
+          to: email,
+          idempotencyKey: `loggen-receipt-${hydratedInvoice.id}`,
+          templateData: {
+            projectName: project.name ?? null,
+            netLabel: fmt(net),
+            vatLabel: fmt(gross - net),
+            amountLabel: fmt(gross),
+            periodLabel: receiptRow.period_start ? `${d(receiptRow.period_start)} – ${d(receiptRow.period_end)}` : null,
+            receiptUrl,
+          },
+        });
+      }
+    } catch (e) {
+      console.error("Loggen receipt email failed", e);
+    }
+  }
+
   // Pizzaregistret: kvittomejl med egen PDF vid varje betalning (även efter gratismånaden).
   if (project.site_brand === "pizza" && receiptRow?.id) {
     try {
@@ -372,6 +419,44 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
 
 
   if (checkoutAmount <= 0) {
+    // personalloggen.se: gratismånad – ingen faktura, men bekräftelse till kund och notis till admin.
+    if ((project as any)?.site_brand === "personalloggen") {
+      try {
+        const { data: profile } = await (sb.from("profiles") as any)
+          .select("email, full_name")
+          .eq("id", userId)
+          .maybeSingle();
+        const email: string | null = profile?.email ?? session.customer_details?.email ?? null;
+        const freeUntil = new Date(periodEnd * 1000).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
+        const { sendAdminNotification } = await import("@/lib/admin-notify.server");
+        await sendAdminNotification({
+          event: "project_activated",
+          userEmail: email,
+          userName: profile?.full_name ?? null,
+          projectName: project?.name ? `${project.name} (personalloggen.se)` : "personalloggen.se",
+          projectAddress: project?.address ?? null,
+          projectCity: project?.city ?? null,
+          amountLabel: `0 kr – gratismånad till ${freeUntil}`,
+          idempotencyKey: `admin-activated-${session.id}`,
+        });
+        if (email) {
+          const { queueTemplateEmail } = await import("@/lib/queue-email.server");
+          await queueTemplateEmail({
+            templateName: "loggen-free-start",
+            to: email,
+            idempotencyKey: `loggen-free-start-${session.id}`,
+            templateData: {
+              projectName: project?.name ?? null,
+              freeUntilLabel: freeUntil,
+              priceLabel: "699 kr/mån exkl. moms (873,75 kr inkl. moms)",
+            },
+          });
+        }
+      } catch (e) {
+        console.error("Loggen free-start notifications failed", e);
+      }
+      return;
+    }
     // Pizzaregistret: gratismånad – ingen faktura, men bekräftelse till kund och notis till admin.
     if ((project as any)?.site_brand === "pizza") {
       try {

@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo.jpeg";
 import pizzaLogo from "@/assets/pizza-logo.webp";
+import loggenIcon from "@/assets/personalloggen-icon.png.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
 
 export const Route = createFileRoute("/projects/$id/print")({
@@ -59,7 +60,9 @@ function Print() {
   }, [project]);
 
   if (!project) return null;
-  const isPizza = getSiteBrand() === "pizza" || (project as { site_brand?: string }).site_brand === "pizza";
+  const storedBrand = (project as { site_brand?: string }).site_brand;
+  const isPizza = getSiteBrand() === "pizza" || storedBrand === "pizza";
+  const isLoggen = getSiteBrand() === "personalloggen" || storedBrand === "personalloggen";
   const url = `${window.location.origin}/checkin/${project.qr_token}`;
 
   return (
@@ -90,7 +93,12 @@ function Print() {
         </div>
 
         <div className="flex flex-col items-center w-full">
-          {isPizza ? (
+          {isLoggen ? (
+            <div className="flex items-center gap-[3mm] mb-[3mm]">
+              <img src={loggenIcon.url} alt="personalloggen.se" style={{ height: "18mm", width: "18mm" }} />
+              <span style={{ fontSize: "6mm", color: "#788873" }} className="font-bold">personalloggen.se</span>
+            </div>
+          ) : isPizza ? (
             <div className="flex items-center gap-[3mm] mb-[3mm]">
               <img src={pizzaLogo} alt="Pizzaregistret" style={{ height: "18mm", width: "18mm" }} />
               <span style={{ fontSize: "6mm", color: "#1f4a36" }} className="font-bold">Personalliggaren för Pizzerior</span>
@@ -105,8 +113,8 @@ function Print() {
             <CheckinQr
               value={url}
               size={400}
-              withLogo={isPizza || projectHasLogoQr(project.created_at)}
-              brand={isPizza ? "pizza" : "byggliggaren"}
+              withLogo={isPizza || isLoggen || projectHasLogoQr(project.created_at)}
+              brand={isLoggen ? "personalloggen" : isPizza ? "pizza" : "byggliggaren"}
               className="print-qr"
               style={{ width: "100mm", height: "100mm" }}
             />
@@ -120,13 +128,13 @@ function Print() {
         </div>
 
         <div className="w-full mt-auto">
-          {!isPizza && project.skv_id && (
+          {!isPizza && !isLoggen && project.skv_id && (
             <p style={{ fontSize: "4mm" }} className="mb-[2mm]">
               Skatteverket ID: {project.skv_id}
             </p>
           )}
           <div style={{ fontSize: "3.2mm" }} className="border-t border-black pt-[2mm]">
-            {isPizza ? "pizzaregistret.se · Personalliggaren ska finnas tillgänglig i verksamheten" : "byggliggaren.com · Personalliggaren ska finnas tillgänglig på arbetsplatsen"}
+            {isLoggen ? "personalloggen.se · Personalliggaren ska finnas tillgänglig i verksamheten" : isPizza ? "pizzaregistret.se · Personalliggaren ska finnas tillgänglig i verksamheten" : "byggliggaren.com · Personalliggaren ska finnas tillgänglig på arbetsplatsen"}
           </div>
         </div>
       </div>

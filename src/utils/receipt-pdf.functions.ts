@@ -27,7 +27,7 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
       .maybeSingle();
 
     let origin: string | null = null;
-    let brand: "byggliggaren" | "pizza" = "byggliggaren";
+    let brand: "byggliggaren" | "pizza" | "personalloggen" = "byggliggaren";
     try {
       const url = new URL(getRequest().url);
       origin = `${url.protocol}//${url.host}`;
@@ -36,6 +36,7 @@ export const getReceiptPdf = createServerFn({ method: "POST" })
     }
 
     if ((project as any)?.site_brand === "pizza") brand = "pizza";
+    if ((project as any)?.site_brand === "personalloggen") brand = "personalloggen";
     const { bytes, filename } = await buildReceiptPdf(receipt as any, project as any, origin, brand);
     let binary = "";
     for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);

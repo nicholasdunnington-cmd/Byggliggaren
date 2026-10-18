@@ -2,6 +2,7 @@ import { sendLovableEmail } from '@lovable.dev/email-js'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
 import { isPizzaRecipient, pizzaBrandEmail } from '@/lib/email/pizza-brand.server'
+import { isLoggenRecipient, loggenBrandEmail } from '@/lib/email/loggen-brand.server'
 
 const MAX_RETRIES = 5
 const DEFAULT_BATCH_SIZE = 10
@@ -222,7 +223,10 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
             }
 
             try {
-              const branded = (await isPizzaRecipient(supabase, String(payload.to ?? ''), payload.html, payload.label))
+              const to = String(payload.to ?? '')
+              const branded = (await isLoggenRecipient(supabase, to, payload.html, payload.label))
+                ? loggenBrandEmail({ from: payload.from, subject: payload.subject, html: payload.html, text: payload.text })
+                : (await isPizzaRecipient(supabase, to, payload.html, payload.label))
                 ? pizzaBrandEmail({ from: payload.from, subject: payload.subject, html: payload.html, text: payload.text })
                 : { from: payload.from, subject: payload.subject, html: payload.html, text: payload.text, reply_to: undefined as string | undefined }
               await sendLovableEmail(

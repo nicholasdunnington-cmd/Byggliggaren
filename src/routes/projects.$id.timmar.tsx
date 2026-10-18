@@ -10,7 +10,7 @@ import { Download } from "lucide-react";
 import { computeHours, groupByCompany, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
 
 export const Route = createFileRoute("/projects/$id/timmar")({
-  head: () => ({ meta: [{ title: getSiteBrand() === "pizza" ? "Arbetade timmar – Pizzaregistret" : "Arbetade timmar – Byggliggaren" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: getSiteBrand() === "personalloggen" ? "Arbetade timmar – personalloggen.se" : getSiteBrand() === "pizza" ? "Arbetade timmar – Pizzaregistret" : "Arbetade timmar – Byggliggaren" }, { name: "robots", content: "noindex" }] }),
   component: HoursPage,
 });
 
