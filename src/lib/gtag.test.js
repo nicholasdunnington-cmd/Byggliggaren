@@ -55,3 +55,11 @@ test("Pizzaregistret skickar ingen Byggliggaren-registrering", async () => {
   }
   expect(conversionEvents()).toHaveLength(0);
 });
+
+test("personalloggen.se skickar ingen Byggliggaren-registrering", async () => {
+  for (const hostname of ["personalloggen.se", "www.personalloggen.se"]) {
+    window.location.hostname = hostname;
+    await trackRegistrationIntent("email_link");
+  }
+  expect(conversionEvents()).toHaveLength(0);
+});
