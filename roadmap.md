@@ -1,18 +1,20 @@
 # Roadmap
 
 ## Pågående: Tredje vertikalen personalloggen.se
-- [ ] Väntar på kartläggning av pizzavertikalen (subagent)
-- [ ] Varumärkesdetektion: personalloggen.se → brand "personalloggen" i site-brand.ts
-- [ ] Tema: .theme-loggen med briefens färger (salvia #788873, benvit #F7F5EF, oliv #343D31, sand #E9E3D7, gul #E6D99B) + Manrope/Inter via link
-- [ ] Logotyp: enkelt ordmärke "personalloggen.se" + appikon (loggbok/checklista, salviagrön rundad form)
-- [ ] Landingssida: egen variant speglad från PizzaLanding, texter för caféer/restauranger, pris 699 kr/mån, första månaden gratis
-- [ ] Favicons, manifest, og-bild, splash/laddningslogo
-- [ ] E-post: avsändare/branding för personalloggen (spegla pizza-brand.server.ts)
-- [ ] Betalflöde: Stripe-produkt 699 kr/mån, gratismånad, webhook site_brand "personalloggen"
-- [ ] Schema/tidrapportering: ny funktionalitet (veckovy, pass, tiduppföljning) — egen databas + UI
-- [ ] Admin: Vertikal-kolumn ska visa Personalloggen
-- [ ] Byggliggaren och Pizzaregistret får inte påverkas
-- [ ] head-metadata per route (titel ≤60, beskrivning ≤160)
+- [x] Varumärkesdetektion: personalloggen.se → brand "personalloggen" i site-brand.ts
+- [x] Tema: .theme-loggen med briefens färger (salvia #788873, benvit #F7F5EF, oliv #343D31, sand #E9E3D7, gul #E6D99B) + Manrope/Inter via link
+- [x] Logotyp: ordmärke "personalloggen.se" + appikon (loggbok/checklista, salviagrön)
+- [x] Landingssida (hero, FAQ, pris 699 kr/mån, första månaden gratis) + Funktion + Pris-sidor
+- [x] Favicons, manifest, og-bild, splash/laddningslogo, felsida
+- [x] E-post: loggen-brand.server.ts + mallar loggen-free-start / loggen-payment-receipt
+- [x] Betalflöde: Stripe-produkt personalloggen_verksamhet_monthly (699 kr/mån), gratismånad, webhook site_brand "personalloggen", kvitto-PDF med loggenlogga
+- [x] Schema/tidrapportering: tabell shifts + sida /projects/$id/schema (veckovy, pass, schemalagt vs arbetat)
+- [x] Admin: sajtfilter + Vertikal-kolumn visar Personalloggen
+- [x] gtag: ingen Byggliggaren-konvertering på personalloggen.se (testad)
+- [x] head-metadata per route (titel ≤60, beskrivning ≤160)
+- [ ] Koppla domänen personalloggen.se till projektet (kräver domänåtkomst)
+- [ ] Publicera
+- [ ] Testa hela köpflödet på personalloggen.se efter publicering
 
 ## Tidigare öppet
 - [ ] Publicera spårningsrättningen (väntar på publiceringsbesked) + verifiera mottagning hos Google

@@ -25,7 +25,11 @@ export function ProjectTabs({ id, industry }: { id: string; industry?: string | 
   const brand = getSiteBrand();
   const isPizza = brand === "pizza";
   const isLoggen = brand === "personalloggen";
-  const visibleTabs = tabs.filter((t) => {
+  const visibleTabs = [
+    // Schemaläggning finns bara i personalloggen.se.
+    ...(isLoggen ? [{ to: "/projects/$id/schema", label: "Schema", exact: false } as const] : []),
+    ...tabs,
+  ].filter((t) => {
     if (t.to === "/projects/$id/dokument") return (industry ?? "bygg") === "bygg" && !isPizza && !isLoggen;
     // Pizzaregistret och personalloggen.se har inga integrationer.
     if (t.to === "/projects/$id/integrationer") return !isPizza && !isLoggen;
