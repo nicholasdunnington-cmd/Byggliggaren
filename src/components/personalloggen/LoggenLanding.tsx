@@ -4,7 +4,7 @@ import { Mail } from "lucide-react";
 import { ArrowRight, LogIn, Store, Smartphone, QrCode, Languages, ShieldCheck, Star, CalendarDays, Clock } from "lucide-react";
 import iconAsset from "@/assets/personalloggen-icon.png.asset.json";
 import heroAsset from "@/assets/personalloggen-hero.jpg.asset.json";
-import wordmarkAsset from "@/assets/personalloggen-wordmark.png.asset.json";
+import wordmarkAsset from "@/assets/restaurangboken-wordmark.png";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { InstallAppButton } from "@/components/InstallAppButton";
 
