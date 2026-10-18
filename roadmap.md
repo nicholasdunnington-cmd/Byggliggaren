@@ -1,20 +1,22 @@
-# Blogginlägg: personalliggare-app för våra branscher
+# Roadmap
 
-- [x] Kontrollera svenska sökningar, befintliga artiklar och officiella regler.
-- [x] Skriv branschguide med interna länkar, källor och sökmetadata.
-- [x] Verifiera artikeln, blogglistan, sitemap och automatisk IndexNow-ping (HTTP 200).
-- [ ] Publicera artikeln så sökmotorerna kan läsa den (kräver publiceringsbesked; liveadressen ger ännu 404).
+## Pågående: Tredje vertikalen personalloggen.se
+- [ ] Väntar på kartläggning av pizzavertikalen (subagent)
+- [ ] Varumärkesdetektion: personalloggen.se → brand "personalloggen" i site-brand.ts
+- [ ] Tema: .theme-loggen med briefens färger (salvia #788873, benvit #F7F5EF, oliv #343D31, sand #E9E3D7, gul #E6D99B) + Manrope/Inter via link
+- [ ] Logotyp: enkelt ordmärke "personalloggen.se" + appikon (loggbok/checklista, salviagrön rundad form)
+- [ ] Landingssida: egen variant speglad från PizzaLanding, texter för caféer/restauranger, pris 699 kr/mån, första månaden gratis
+- [ ] Favicons, manifest, og-bild, splash/laddningslogo
+- [ ] E-post: avsändare/branding för personalloggen (spegla pizza-brand.server.ts)
+- [ ] Betalflöde: Stripe-produkt 699 kr/mån, gratismånad, webhook site_brand "personalloggen"
+- [ ] Schema/tidrapportering: ny funktionalitet (veckovy, pass, tiduppföljning) — egen databas + UI
+- [ ] Admin: Vertikal-kolumn ska visa Personalloggen
+- [ ] Byggliggaren och Pizzaregistret får inte påverkas
+- [ ] head-metadata per route (titel ≤60, beskrivning ≤160)
 
-# Skatteverkets regellänkar
-
-- [x] Verifiera officiella länkar för bygg och övriga branscher.
-- [x] Lägg in källänkar intill relevanta regelavsnitt utan att ändra sidornas upplägg.
-- [x] Kontrollera länkar och presentation i förhandsgranskningen.
-
-# Google Ads: registreringsspårning och dagsbudget
-
-- [x] Sänk Byggliggaren till vald budget 125 kr/dag och verifiera klicktak 20 kr; pizza oförändrad.
-- [x] Rätta och testa samtyckesstyrd registreringsspårning utan återspelning (tre tester och kontroll av signal i webbläsaren; mottagning hos Google ännu ej verifierad).
-- [ ] Verifiera registreringsanrop och mottagning hos Google på publicerad version; knappflödet skapar signalen men testet visar ännu inget nätverksanrop.
-- [ ] Publicera spårningsrättningen (väntar på publiceringsbesked).
-- [ ] Stäng av tidigare helg-/vardagsregler (kräver användarens åtgärd i Google Ads).
+## Tidigare öppet
+- [ ] Publicera spårningsrättningen (väntar på publiceringsbesked) + verifiera mottagning hos Google
+- [ ] Autoexperten-påminnelsen: skickas manuellt av användaren i admin
+- [ ] Cecilia-påminnelse: väntar på mejladress
+- [ ] Skatteverkets kontrollavgifter (12 500 + 2 500 kr) väntar på användarens bekräftelse
+- [ ] Budgetregler i Google Ads: användaren ska stänga av gamla helg-/vardagsreglerna
