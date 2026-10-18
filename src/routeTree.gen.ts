@@ -97,6 +97,7 @@ import { Route as ProjectsIdIntegrationerRouteImport } from './routes/projects.$
 import { Route as ProjectsIdKontrollRouteImport } from './routes/projects.$id.kontroll'
 import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
 import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print'
+import { Route as ProjectsIdSchemaRouteImport } from './routes/projects.$id.schema'
 import { Route as ProjectsIdSpirisRouteImport } from './routes/projects.$id.spiris'
 import { Route as ProjectsIdTeamRouteImport } from './routes/projects.$id.team'
 import { Route as ProjectsIdTimmarRouteImport } from './routes/projects.$id.timmar'
@@ -582,6 +583,11 @@ const ProjectsIdPrintRoute = ProjectsIdPrintRouteImport.update({
   path: '/print',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdSchemaRoute = ProjectsIdSchemaRouteImport.update({
+  id: '/schema',
+  path: '/schema',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdSpirisRoute = ProjectsIdSpirisRouteImport.update({
   id: '/spiris',
   path: '/spiris',
@@ -810,6 +816,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
+  '/projects/$id/schema': typeof ProjectsIdSchemaRoute
   '/projects/$id/spiris': typeof ProjectsIdSpirisRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/timmar': typeof ProjectsIdTimmarRoute
@@ -923,6 +930,7 @@ export interface FileRoutesByTo {
   '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
+  '/projects/$id/schema': typeof ProjectsIdSchemaRoute
   '/projects/$id/spiris': typeof ProjectsIdSpirisRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/timmar': typeof ProjectsIdTimmarRoute
@@ -1039,6 +1047,7 @@ export interface FileRoutesById {
   '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
+  '/projects/$id/schema': typeof ProjectsIdSchemaRoute
   '/projects/$id/spiris': typeof ProjectsIdSpirisRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
   '/projects/$id/timmar': typeof ProjectsIdTimmarRoute
@@ -1156,6 +1165,7 @@ export interface FileRouteTypes {
     | '/projects/$id/kontroll'
     | '/projects/$id/live'
     | '/projects/$id/print'
+    | '/projects/$id/schema'
     | '/projects/$id/spiris'
     | '/projects/$id/team'
     | '/projects/$id/timmar'
@@ -1269,6 +1279,7 @@ export interface FileRouteTypes {
     | '/projects/$id/kontroll'
     | '/projects/$id/live'
     | '/projects/$id/print'
+    | '/projects/$id/schema'
     | '/projects/$id/spiris'
     | '/projects/$id/team'
     | '/projects/$id/timmar'
@@ -1384,6 +1395,7 @@ export interface FileRouteTypes {
     | '/projects/$id/kontroll'
     | '/projects/$id/live'
     | '/projects/$id/print'
+    | '/projects/$id/schema'
     | '/projects/$id/spiris'
     | '/projects/$id/team'
     | '/projects/$id/timmar'
@@ -2120,6 +2132,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdPrintRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/schema': {
+      id: '/projects/$id/schema'
+      path: '/schema'
+      fullPath: '/projects/$id/schema'
+      preLoaderRoute: typeof ProjectsIdSchemaRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/spiris': {
       id: '/projects/$id/spiris'
       path: '/spiris'
@@ -2342,6 +2361,7 @@ interface ProjectsIdRouteChildren {
   ProjectsIdKontrollRoute: typeof ProjectsIdKontrollRoute
   ProjectsIdLiveRoute: typeof ProjectsIdLiveRoute
   ProjectsIdPrintRoute: typeof ProjectsIdPrintRoute
+  ProjectsIdSchemaRoute: typeof ProjectsIdSchemaRoute
   ProjectsIdSpirisRoute: typeof ProjectsIdSpirisRoute
   ProjectsIdTeamRoute: typeof ProjectsIdTeamRoute
   ProjectsIdTimmarRoute: typeof ProjectsIdTimmarRoute
@@ -2360,6 +2380,7 @@ const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdKontrollRoute: ProjectsIdKontrollRoute,
   ProjectsIdLiveRoute: ProjectsIdLiveRoute,
   ProjectsIdPrintRoute: ProjectsIdPrintRoute,
+  ProjectsIdSchemaRoute: ProjectsIdSchemaRoute,
   ProjectsIdSpirisRoute: ProjectsIdSpirisRoute,
   ProjectsIdTeamRoute: ProjectsIdTeamRoute,
   ProjectsIdTimmarRoute: ProjectsIdTimmarRoute,
