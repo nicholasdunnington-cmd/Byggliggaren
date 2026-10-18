@@ -184,6 +184,15 @@
   --radius: 0.625rem;
 }
 
+/* Typsnitt enligt designbriefen: Manrope för rubriker, Inter för brödtext */
+.theme-loggen {
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+.theme-loggen h1, .theme-loggen h2, .theme-loggen h3, .theme-loggen h4 {
+  font-family: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+}
+
 /* Pizzaregistret – varm krämvit bas, mörkgrön primär, tomatröd accent */
 .theme-pizza {
   --background: oklch(0.975 0.008 85);
