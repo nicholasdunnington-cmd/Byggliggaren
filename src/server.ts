@@ -20,7 +20,7 @@ async function getServerEntry(): Promise<ServerEntry> {
 
 function brandedErrorResponse(request?: Request): Response {
   const host = request?.headers.get("x-forwarded-host") || request?.headers.get("host") || "";
-  return new Response(renderErrorPage(/pizza(ria)?registret\.se/i.test(host) ? "pizza" : "byggliggaren"), {
+  return new Response(renderErrorPage(/personalloggen\.se/i.test(host) ? "personalloggen" : /pizza(ria)?registret\.se/i.test(host) ? "pizza" : "byggliggaren"), {
     status: 500,
     headers: { "content-type": "text/html; charset=utf-8" },
   });

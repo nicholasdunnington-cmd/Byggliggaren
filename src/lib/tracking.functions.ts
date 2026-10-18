@@ -143,7 +143,7 @@ export const trackPageViewServer = createServerFn({ method: "POST" })
         region: region as any,
         asn,
         as_org: asOrg,
-        ...({ site: /pizz(a|eria)registret\.se/i.test(request?.headers.get("x-forwarded-host") || request?.headers.get("host") || "") ? "pizza" : "byggliggaren" } as any),
+        ...({ site: (() => { const h = request?.headers.get("x-forwarded-host") || request?.headers.get("host") || ""; return /personalloggen\.se/i.test(h) ? "personalloggen" : /pizz(a|eria)registret\.se/i.test(h) ? "pizza" : "byggliggaren"; })() } as any),
 
       });
 
