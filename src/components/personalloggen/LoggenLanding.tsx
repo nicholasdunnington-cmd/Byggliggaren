@@ -4,7 +4,7 @@ import { Mail } from "lucide-react";
 import { ArrowRight, LogIn, Store, Smartphone, QrCode, Languages, ShieldCheck, Star, CalendarDays, Clock } from "lucide-react";
 import iconAsset from "@/assets/personalloggen-icon.png.asset.json";
 import heroAsset from "@/assets/personalloggen-hero.jpg.asset.json";
-import wordmarkAsset from "@/assets/personalloggen-wordmark.png.asset.json";
+import wordmarkAsset from "@/assets/restaurangboken-wordmark.png";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { InstallAppButton } from "@/components/InstallAppButton";
 
@@ -246,7 +246,7 @@ export function LoggenHeader() {
     <header className="bg-loggen-banner text-loggen-banner-foreground mb-6">
     <div className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-4">
       <Link to="/" aria-label="restaurangboken.se – startsida" className="flex items-center min-w-0">
-        <img src={wordmarkAsset.url} alt="restaurangboken.se" width={2064} height={512} className="h-9 md:h-11 w-auto" />
+        <img src={wordmarkAsset} alt="restaurangboken.se" width={2064} height={512} className="h-9 md:h-11 w-auto" />
       </Link>
       <nav className="flex items-center gap-3 md:gap-8 text-sm md:text-base">
         <Link to="/funktion" className="hover:underline">Funktion</Link>
