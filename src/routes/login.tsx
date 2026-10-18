@@ -23,6 +23,7 @@ import { getSiteBrand, readPreviewSite } from "@/lib/site-brand";
 import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
 import type { LoginDict } from "@/lib/login-i18n";
+import { emailLoginRedirect, restaurantLinkError } from "@/lib/login-callback";
 
 // Pizzaregistret: samma inloggning, egna ord. Påverkar inte Byggliggaren.
 function pizzaDict(t: LoginDict, lang: Lang): LoginDict {
@@ -105,6 +106,7 @@ function LoginPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [linkError, setLinkError] = useState<string | null>(null);
 
   // Om Google-OAuth returnerar till /login (t.ex. i PWA) ligger tokens i hashen.
   // Visa spinner medan Supabase parsar dem så login-sidan inte blinkar till.
@@ -142,6 +144,15 @@ function LoginPage() {
   const isPizza = effectiveBrand === "pizza";
   const isLoggen = effectiveBrand === "personalloggen";
   const t = isLoggen ? loggenDict(LOGIN_DICTS[lang], lang) : isPizza ? pizzaDict(LOGIN_DICTS[lang], lang) : LOGIN_DICTS[lang];
+
+  useEffect(() => {
+    if (!isLoggen) return;
+    const error = restaurantLinkError(window.location.hash);
+    if (!error) return;
+    setLinkError(error);
+    setRedirecting(false);
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }, [isLoggen]);
 
   // Läs "next" direkt ur URL:en i en effekt i stället för Route.useSearch().
   // Vid automatisk omdirigering (OAuth/PWA) kan routern redan ha lämnat /login
@@ -220,6 +231,7 @@ function LoginPage() {
     e.preventDefault();
     if (!email.trim()) return;
     setLoading(true);
+    setLinkError(null);
 
     // Testkonto: skriv "testbyggliggaren" för att logga in direkt utan mejl.
     if (email.trim().toLowerCase() === "testbyggliggaren") {
@@ -239,9 +251,7 @@ function LoginPage() {
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
       options: {
-        emailRedirectTo: wantsFortnox
-          ? `${window.location.origin}/login?next=fortnox`
-          : `${window.location.origin}/projekt`,
+        emailRedirectTo: emailLoginRedirect(window.location.origin, isLoggen ? "personalloggen" : isPizza ? "pizza" : "byggliggaren", wantsFortnox),
       },
     });
     setLoading(false);
@@ -324,6 +334,7 @@ function LoginPage() {
         )}
 
         <div className="mt-6 max-w-md mx-auto">
+          {linkError && <p role="alert" className="mb-4 text-sm text-destructive">{linkError}</p>}
           {sent ? (
             <div className="rounded-lg border border-border bg-muted/50 p-4">
               <div className="flex items-start gap-3">

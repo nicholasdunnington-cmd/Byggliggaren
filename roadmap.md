@@ -1,5 +1,11 @@
 # Roadmap
 
+## Restaurangbokens inloggning
+- [x] Kontrollera mejllänk och session med riktig inloggning
+- [x] Låt Restaurangbokens mejllänk återvända till inloggningssidan före verksamhetslistan
+- [x] Visa återhämtning för förbrukade länkar och testa att andra sajters länkar är oförändrade
+- [ ] Publicera rättningen och prova en ny mejllänk på restaurangboken.se (väntar på publicering)
+
 ## Pågående: Tredje vertikalen personalloggen.se
 - [x] Varumärkesdetektion: personalloggen.se → brand "personalloggen" i site-brand.ts
 - [x] Tema: .theme-loggen med briefens färger (salvia #788873, benvit #F7F5EF, oliv #343D31, sand #E9E3D7, gul #E6D99B) + Manrope/Inter via link

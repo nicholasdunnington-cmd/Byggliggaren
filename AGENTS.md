@@ -1,5 +1,7 @@
 # Project conventions
 
+- Restaurant email login links return to the public login page on the requesting origin before navigating to protected content, so session hydration cannot race a protected-page redirect.
+
 - Pizzeria marketing drafts in the admin email selector use the user's email app, not the managed transactional sender, because promotional outreach is not transactional email.
 
 - Use `MarketingCheck` for checklist and positive comparison markers on public pages so the landing-page orange check remains consistent sitewide.
