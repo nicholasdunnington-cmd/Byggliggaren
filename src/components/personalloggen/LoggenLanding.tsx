@@ -33,6 +33,7 @@ const LOGGEN_FAQ: LoggenFaq[] = [
   { q: "Måste ett café eller en restaurang ha personalliggare?", a: "Ja. Restauranger och caféer omfattas av kravet på personalliggare enligt skatteförfarandelagen. Alla som arbetar i verksamheten – ägare, anställda, extrapersonal och familjemedlemmar – ska registreras när de börjar och slutar sitt arbetspass." },
   { q: "Vad ingår i personalloggen.se?", a: "Schemaläggning med veckovy, tiduppföljning per anställd och en elektronisk personalliggare som möter Skatteverkets krav. Personalen checkar in med QR-kod, och du ser både schema och närvaro i samma vy." },
   { q: "Vad händer om Skatteverket gör ett oanmält kontrollbesök?", a: "Skatteverket kan komma utan förvarning och jämföra personalliggaren med vilka som faktiskt är på plats. Saknas en korrekt personalliggare kan verksamheten få en kontrollavgift. I personalloggen.se visar du direkt vem som är incheckad och kan exportera liggaren." },
+  { q: "Fungerar personalloggen.se som stämpelklocka?", a: "Ja. personalloggen.se är en digital stämpelklocka: personalen stämplar in och ut med QR-kod i mobilen eller på en iPad vid disken. Varje instämpling registreras samtidigt i personalliggaren och jämförs med schemat, så du får arbetad tid per anställd utan separat stämpelklocka." },
   { q: "Hur fungerar schemaläggningen?", a: "Du lägger in personalens pass i en tydlig veckovy. Personalen ser sitt schema i mobilen, och när passet börjar checkar de in med QR-kod. Du kan enkelt jämföra schemalagd tid med faktiskt arbetad tid." },
   { q: "Kan personalen checka in med egen mobil?", a: "Ja. Personalen skannar verksamhetens QR-kod med mobilen och checkar in på några sekunder, utan att ladda ner någon app. Ni kan också ha en iPad eller dator vid disken där alla checkar in." },
   { q: "Fungerar tjänsten för personal som inte pratar svenska?", a: "Ja. Incheckningen finns på 22 språk, så alla i köket och vid disken kan använda den utan problem." },
@@ -123,6 +124,13 @@ export function LoggenLanding() {
             tydlig veckovy, personalen ser sitt schema i mobilen och du ser direkt vem som är på plats. När passet
             börjar checkar personalen in med QR-kod – schemat och närvaron hänger alltid ihop.
           </p>
+          <h2 className="text-xl md:text-2xl font-semibold pt-2">Digital stämpelklocka för café och restaurang</h2>
+          <p>
+            Ersätt den gamla stämpelklockan med mobilen. Personalen stämplar in och ut genom att skanna verksamhetens
+            QR-kod – ingen extra hårdvara, inga stämpelkort och inga brickor. Instämplingen hamnar direkt i
+            personalliggaren och i tidrapporten, och du ser i realtid vem som är på plats i köket, i kassan eller i
+            serveringen. Glömmer någon att stämpla ut kan du rätta tiden i efterhand.
+          </p>
           <h2 className="text-xl md:text-2xl font-semibold pt-2">Personalliggare som möter Skatteverkets krav</h2>
           <p>
             Restauranger och caféer omfattas av kravet på personalliggare. Varje person som arbetar – ägare, anställda,
@@ -174,9 +182,9 @@ export function LoggenLanding() {
 }
 
 const LOGGEN_URL = "https://personalloggen.se/";
-const LOGGEN_TITLE = "Schema, tid & personalliggare för caféer | personalloggen.se";
+const LOGGEN_TITLE = "Stämpelklocka, schema & personalliggare för café";
 const LOGGEN_DESC =
-  "Schemaläggning, tiduppföljning och personalliggare för caféer och restauranger. Första månaden gratis, sedan 699 kr/mån. Möter Skatteverkets krav.";
+  "Digital stämpelklocka, schemaläggning och personalliggare för café och restaurang. Första månaden gratis, sedan 699 kr/mån. Möter Skatteverkets krav.";
 
 /** Head för personalloggen.se – används bara när brand === "personalloggen". */
 export const loggenHead = {
@@ -207,7 +215,7 @@ export const loggenHead = {
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web, iOS, Android",
         description: LOGGEN_DESC,
-        keywords: "schemaläggning café, schemaläggning restaurang, tiduppföljning restaurang, personalliggare café, personalliggare restaurang, elektronisk personalliggare",
+        keywords: "stämpelklocka, digital stämpelklocka, stämpelklocka restaurang, stämpelklocka café, stämpelklocka app, schemaläggning, schemaläggning café, schemaläggning restaurang, tiduppföljning restaurang, personalliggare café, personalliggare restaurang, elektronisk personalliggare",
         offers: { "@type": "Offer", price: "699", priceCurrency: "SEK" },
         publisher: {
           "@type": "Organization",

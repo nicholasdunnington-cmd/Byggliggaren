@@ -23,8 +23,8 @@ function makeHead(path: string, title: string, desc: string) {
 
 export const loggenFunktionHead = makeHead(
   "/funktion",
-  "Så fungerar schema, tid & personalliggare | personalloggen.se",
-  "Så fungerar personalloggen.se: skapa verksamhet, lägg schemat i veckovyn, personalen checkar in med QR-kod. Redo för Skatteverkets kontroll.",
+  "Schemaläggning & stämpelklocka för restaurang",
+  "Så fungerar stämpelklockan, schemaläggningen och personalliggaren för café och restaurang. Personalen stämplar in med QR-kod i mobilen.",
 );
 
 export const loggenPrisHead = makeHead(
@@ -88,6 +88,7 @@ export function LoggenFunktion() {
           <h2 className="text-xl md:text-2xl font-semibold">Allt du behöver i verksamheten</h2>
           <ul className="mt-4 space-y-3">
             <Check><strong>Schemaläggning med veckovy</strong> – planera passen, personalen ser sitt schema i mobilen.</Check>
+            <Check><strong>Digital stämpelklocka</strong> – personalen stämplar in och ut med QR-kod i mobilen eller på en iPad.</Check>
             <Check><strong>Tiduppföljning</strong> – jämför schemalagd tid med faktiskt arbetad tid per anställd.</Check>
             <Check><strong>Live-vy</strong> – se vem som jobbar just nu, även från hemmet.</Check>
             <Check><strong>Obegränsat antal anställda</strong> – ägare, extrapersonal och familjemedlemmar.</Check>
