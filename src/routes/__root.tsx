@@ -180,7 +180,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       // Personalloggens typsnitt (Manrope rubriker, Inter brödtext) – laddas via link, aldrig @import av URL.
       ...(loaderData?.brand === "personalloggen" ? [
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
-        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" as const },
         { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" },
       ] : []),
       // Förbered anslutningar tidigt så inloggning/data och statistik startar snabbare.
