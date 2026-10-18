@@ -4,7 +4,7 @@ import { getRequestHeader } from "@tanstack/react-start/server";
 export type SiteBrand = "byggliggaren" | "pizza" | "personalloggen";
 
 const brandFromHost = (host: string | undefined | null): SiteBrand => {
-  if (host && /personalloggen\.se/i.test(host)) return "personalloggen";
+  if (host && /(restaurangboken|personalloggen)\.se/i.test(host)) return "personalloggen";
   if (host && /pizza(ria)?registret\.se/i.test(host)) return "pizza";
   return "byggliggaren";
 };

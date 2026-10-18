@@ -125,12 +125,12 @@ let registrationIntentPending = false;
 /**
  * Registrering enligt affärsdefinitionen: besökaren begär inloggningslänk
  * eller startar Google-inloggning på inloggningssidan. En gång per session.
- * Endast Byggliggaren (Google Ads-kontot gäller varken Pizzaregistret eller personalloggen.se).
+ * Endast Byggliggaren (Google Ads-kontot gäller varken Pizzaregistret eller restaurangboken.se).
  * Följer samtyckesvalet via gtagEvent.
  */
 export async function trackRegistrationIntent(method: "email_link" | "google") {
   if (typeof window === "undefined") return;
-  if (/pizz(a|eria)registret\.se|personalloggen\.se/i.test(window.location.hostname)) return;
+  if (/pizz(a|eria)registret\.se|restaurangboken\.se/i.test(window.location.hostname)) return;
   if (registrationIntentPending) return;
   try {
     if (window.sessionStorage.getItem(LOGIN_INTENT_KEY)) return;

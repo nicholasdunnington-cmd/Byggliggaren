@@ -42,7 +42,7 @@ const LoggenFreeStart = ({ projectName, freeUntilLabel, priceLabel }: Props) => 
 export const template = {
   component: LoggenFreeStart,
   subject: "Din gratismånad har börjat",
-  displayName: "personalloggen.se – gratismånad startad",
+  displayName: "restaurangboken.se – gratismånad startad",
   previewData: { projectName: "Café Linnea", freeUntilLabel: "2026-11-17", priceLabel: "699 kr/mån exkl. moms (873,75 kr inkl. moms)" },
 } satisfies TemplateEntry;
 

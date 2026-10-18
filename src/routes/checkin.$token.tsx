@@ -32,11 +32,11 @@ import { haversineMeters } from "@/lib/location.types";
 export const Route = createFileRoute("/checkin/$token")({
   head: () => ({
     meta: [
-      { title: getSiteBrand() === "personalloggen" ? "Incheckning | personalloggen.se" : getSiteBrand() === "pizza" ? "Incheckning | Pizzaregistret" : "Incheckning | Byggliggaren" },
+      { title: getSiteBrand() === "personalloggen" ? "Incheckning | restaurangboken.se" : getSiteBrand() === "pizza" ? "Incheckning | Pizzaregistret" : "Incheckning | Byggliggaren" },
       { name: "description", content: "Checka in och ut på byggarbetsplatsen med QR-kod. Sidan finns på 22 språk." },
       { name: "robots", content: "noindex, nofollow" },
       { name: "google", content: "notranslate" },
-      { property: "og:title", content: getSiteBrand() === "personalloggen" ? "Incheckning | personalloggen.se" : getSiteBrand() === "pizza" ? "Incheckning | Pizzaregistret" : "Incheckning | Byggliggaren" },
+      { property: "og:title", content: getSiteBrand() === "personalloggen" ? "Incheckning | restaurangboken.se" : getSiteBrand() === "pizza" ? "Incheckning | Pizzaregistret" : "Incheckning | Byggliggaren" },
       { property: "og:description", content: "Checka in och ut på byggarbetsplatsen med QR-kod." },
     ],
   }),
@@ -369,7 +369,7 @@ function Checkin() {
           <div className="text-center max-w-sm">
             <img
               src={isLoggen ? loggenIcon.url : isPizza ? pizzaLogo : logo}
-              alt={isLoggen ? "personalloggen.se" : isPizza ? "Pizzaregistret" : "Byggliggaren"}
+              alt={isLoggen ? "restaurangboken.se" : isPizza ? "Pizzaregistret" : "Byggliggaren"}
               className="h-16 w-auto mx-auto mb-4 object-contain"
             />
             <h1 className="text-xl font-semibold">{t.notActiveTitle}</h1>
@@ -401,8 +401,8 @@ function Checkin() {
         <div className="flex items-center justify-between">
           {isLoggen ? (
             <span className="flex items-center gap-2">
-              <img src={loggenIcon.url} alt="personalloggen.se" className="h-9 w-9 rounded-lg" />
-              <span className="text-xs font-semibold leading-tight text-[#788873]">personalloggen.se</span>
+              <img src={loggenIcon.url} alt="restaurangboken.se" className="h-9 w-9 rounded-lg" />
+              <span className="text-xs font-semibold leading-tight text-[#788873]">restaurangboken.se</span>
             </span>
           ) : isPizza ? (
             <span className="flex items-center gap-2">

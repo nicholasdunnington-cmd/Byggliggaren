@@ -3,7 +3,7 @@ import { ArrowRight, Store, QrCode, Smartphone, ShieldCheck, Languages, FileDown
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
 
-const SITE = "https://personalloggen.se";
+const SITE = "https://restaurangboken.se";
 
 function makeHead(path: string, title: string, desc: string) {
   return {
@@ -14,7 +14,7 @@ function makeHead(path: string, title: string, desc: string) {
       { property: "og:description", content: desc },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE}${path}` },
-      { property: "og:site_name", content: "personalloggen.se" },
+      { property: "og:site_name", content: "restaurangboken.se" },
       { name: "twitter:card", content: "summary" },
     ],
     links: [{ rel: "canonical", href: `${SITE}${path}` }],
@@ -29,8 +29,8 @@ export const loggenFunktionHead = makeHead(
 
 export const loggenPrisHead = makeHead(
   "/pris",
-  "Pris – 699 kr/mån, första månaden gratis | personalloggen.se",
-  "personalloggen.se kostar 699 kr/mån per verksamhet exkl. moms. Schema, tiduppföljning, personalliggare, obegränsat antal anställda, app och webb.",
+  "Pris – 699 kr/mån, första månaden gratis | restaurangboken.se",
+  "restaurangboken.se kostar 699 kr/mån per verksamhet exkl. moms. Schema, tiduppföljning, personalliggare, obegränsat antal anställda, app och webb.",
 );
 
 function Cta({ children = "Kom igång" }: { children?: React.ReactNode }) {
@@ -67,7 +67,7 @@ export function LoggenFunktion() {
       <main className="mx-auto max-w-5xl px-4 space-y-10">
         <section className="pt-4">
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.15]">
-            Så fungerar personalloggen.se
+            Så fungerar restaurangboken.se
           </h1>
           <p className="mt-3 text-base md:text-lg text-muted-foreground max-w-2xl">
             Fyra enkla steg – sedan håller schemat, tiderna och personalliggaren ihop av sig själva.
@@ -103,7 +103,7 @@ export function LoggenFunktion() {
           <h2 className="text-xl md:text-2xl font-semibold">Personalliggare i restaurangbranschen</h2>
           <p>
             Restauranger och caféer ska föra personalliggare. Alla som arbetar ska registreras med namn,
-            personnummer och tid när passet börjar och slutar. Med personalloggen.se sker det med ett klick – och du
+            personnummer och tid när passet börjar och slutar. Med restaurangboken.se sker det med ett klick – och du
             är alltid redo för oanmäld kontroll.
           </p>
         </section>
@@ -145,7 +145,7 @@ export function LoggenPris() {
         </section>
 
         <section className="rounded-xl border border-border bg-card p-6 max-w-xl">
-          <p className="text-sm font-semibold text-primary">personalloggen.se</p>
+          <p className="text-sm font-semibold text-primary">restaurangboken.se</p>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
             <span className="text-5xl font-semibold">699 kr</span>
             <span className="text-lg">/mån per verksamhet</span>
@@ -163,7 +163,7 @@ export function LoggenPris() {
         </section>
 
         <section>
-          <h2 className="text-xl md:text-2xl font-semibold">Varför personalloggen.se?</h2>
+          <h2 className="text-xl md:text-2xl font-semibold">Varför restaurangboken.se?</h2>
           <ul className="mt-4 space-y-3">
             <Check>Samma pris oavsett hur många som jobbar.</Check>
             <Check>Schema, tiduppföljning och personalliggare i samma tjänst.</Check>

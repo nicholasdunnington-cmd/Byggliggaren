@@ -68,7 +68,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   const brand = getSiteBrand();
   const isPizza = brand === "pizza";
   const isLoggen = brand === "personalloggen";
-  const mail = isLoggen ? "info@personalloggen.se" : isPizza ? "info@pizzaregistret.se" : "info@byggliggaren.com";
+  const mail = isLoggen ? "info@restaurangboken.se" : isPizza ? "info@pizzaregistret.se" : "info@byggliggaren.com";
 
   return (
     <div className={`${isPizza ? "theme-pizza " : isLoggen ? "theme-loggen " : ""}flex min-h-screen flex-col items-center justify-center bg-background px-4 py-10`}>
@@ -76,13 +76,13 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         <div className="flex flex-col items-center text-center">
           <img
             src={isLoggen ? loggenIcon.url : isPizza ? pizzaLogo : logo}
-            alt={isLoggen ? "personalloggen.se" : isPizza ? "Pizzaregistret" : "Byggliggaren"}
+            alt={isLoggen ? "restaurangboken.se" : isPizza ? "Pizzaregistret" : "Byggliggaren"}
             width={64}
             height={64}
             className={isPizza || isLoggen ? "h-16 w-16 rounded-full object-contain" : "h-12 w-12 rounded-lg object-contain"}
           />
           {isPizza && <p className="mt-2 text-sm font-semibold text-primary">Personalliggaren för Pizzerior</p>}
-          {isLoggen && <p className="mt-2 text-sm font-semibold text-primary">personalloggen.se</p>}
+          {isLoggen && <p className="mt-2 text-sm font-semibold text-primary">restaurangboken.se</p>}
           <div className="mt-5 inline-flex h-14 w-14 items-center justify-center rounded-full border border-border bg-card">
             <TriangleAlert className={isPizza || isLoggen ? "h-7 w-7 text-primary" : "h-7 w-7 text-brand-accent"} aria-hidden="true" />
           </div>
@@ -136,28 +136,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "author", content: loaderData?.brand === "personalloggen" ? "personalloggen.se" : loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
+      { name: "author", content: loaderData?.brand === "personalloggen" ? "restaurangboken.se" : loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
       { name: "robots", content: "index, follow" },
       { name: "google-site-verification", content: "uzwUV1mXMKYteAteJhB3HWiHI-7Bn4Acpb_HtDnQAaQ" },
       { name: "msvalidate.01", content: "46954DEB6A50F7D2A64A5937604C8053" },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: loaderData?.brand === "personalloggen" ? "personalloggen.se" : loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
+      { property: "og:site_name", content: loaderData?.brand === "personalloggen" ? "restaurangboken.se" : loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
       { property: "og:locale", content: "sv_SE" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: loaderData?.brand === "personalloggen" ? "#788873" : loaderData?.brand === "pizza" ? "#1f4a36" : "#0f172a" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
-      { name: "apple-mobile-web-app-title", content: loaderData?.brand === "personalloggen" ? "Personalloggen" : loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
+      { name: "apple-mobile-web-app-title", content: loaderData?.brand === "personalloggen" ? "Restaurangboken" : loaderData?.brand === "pizza" ? "Pizzaregistret" : "Byggliggaren" },
       ...(loaderData?.brand === "personalloggen" ? [
-      { title: "Schema, tid & personalliggare för caféer | personalloggen.se" },
-      { property: "og:title", content: "Schema, tid & personalliggare för caféer | personalloggen.se" },
-      { name: "twitter:title", content: "Schema, tid & personalliggare för caféer | personalloggen.se" },
+      { title: "Schema, tid & personalliggare för caféer | restaurangboken.se" },
+      { property: "og:title", content: "Schema, tid & personalliggare för caféer | restaurangboken.se" },
+      { name: "twitter:title", content: "Schema, tid & personalliggare för caféer | restaurangboken.se" },
       { name: "description", content: LOGGEN_ROOT_DESC },
       { property: "og:description", content: LOGGEN_ROOT_DESC },
       { name: "twitter:description", content: LOGGEN_ROOT_DESC },
-      { property: "og:image", content: "https://personalloggen.se/personalloggen-og.jpg" },
-      { name: "twitter:image", content: "https://personalloggen.se/personalloggen-og.jpg" },
+      { property: "og:image", content: "https://restaurangboken.se/personalloggen-og.jpg" },
+      { name: "twitter:image", content: "https://restaurangboken.se/personalloggen-og.jpg" },
       ] : loaderData?.brand === "pizza" ? [
       { title: "Personalliggare pizzeria & pizzerior | Pizzaregistret" },
       { property: "og:title", content: "Personalliggare pizzeria & pizzerior | Pizzaregistret" },
@@ -181,7 +181,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      // Personalloggens typsnitt (Manrope rubriker, Inter brödtext) – laddas via link, aldrig @import av URL.
+      // Restaurangbokens typsnitt (Manrope rubriker, Inter brödtext) – laddas via link, aldrig @import av URL.
       ...(loaderData?.brand === "personalloggen" ? [
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
         { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" as const },
@@ -193,7 +193,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "dns-prefetch", href: "https://www.googletagmanager.com" },
       ...(loaderData?.brand === "personalloggen"
         ? [
-            // personalloggen.se – egen ikon, påverkar inte Byggliggaren eller Pizzaregistret.
+            // restaurangboken.se – egen ikon, påverkar inte Byggliggaren eller Pizzaregistret.
             { rel: "icon", type: "image/x-icon", href: "/personalloggen-favicon.ico" },
             { rel: "shortcut icon", type: "image/x-icon", href: "/personalloggen-favicon.ico" },
             { rel: "icon", type: "image/png", sizes: "16x16", href: "/personalloggen-favicon-16.png" },
@@ -231,10 +231,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: JSON.stringify(loaderData?.brand === "personalloggen" ? {
           "@context": "https://schema.org",
           "@type": "Organization",
-          name: "personalloggen.se",
-          url: "https://personalloggen.se",
-          email: "info@personalloggen.se",
-          logo: "https://personalloggen.se/personalloggen-icon-512.png",
+          name: "restaurangboken.se",
+          url: "https://restaurangboken.se",
+          email: "info@restaurangboken.se",
+          logo: "https://restaurangboken.se/personalloggen-icon-512.png",
           description: LOGGEN_ROOT_DESC,
         } : loaderData?.brand === "pizza" ? {
           "@context": "https://schema.org",

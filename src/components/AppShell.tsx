@@ -87,7 +87,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto max-w-5xl px-4 py-3 flex items-center gap-3">
           <Link to="/projekt" className="flex items-center">
             {isLoggen ? (
-              <span className="flex items-center gap-2"><img src={loggenIcon.url} alt="personalloggen.se" className="h-9 w-9 rounded-lg" /><span className="font-semibold text-xs sm:text-sm leading-tight text-foreground" style={{ fontFamily: '"Manrope", "Inter", sans-serif' }}>personalloggen.se</span></span>
+              <span className="flex items-center gap-2"><img src={loggenIcon.url} alt="restaurangboken.se" className="h-9 w-9 rounded-lg" /><span className="font-semibold text-xs sm:text-sm leading-tight text-foreground" style={{ fontFamily: '"Manrope", "Inter", sans-serif' }}>restaurangboken.se</span></span>
             ) : isPizza ? (
               <span className="flex items-center gap-2"><img src={pizzaLogo} alt="Pizzaregistret" className="h-9 w-9 rounded-full" /><span className="font-semibold text-xs sm:text-sm leading-tight text-primary">Personalliggaren för Pizzerior</span></span>
             ) : (
@@ -130,7 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         eligible={reviewEligible}
         noticeId="review"
         storageKey={`review-prompt:owner:${userId ?? "anon"}`}
-        title={isLoggen ? "Nöjd med personalloggen.se?" : isPizza ? "Nöjd med Pizzaregistret?" : "Nöjd med Byggliggaren?"}
+        title={isLoggen ? "Nöjd med restaurangboken.se?" : isPizza ? "Nöjd med Pizzaregistret?" : "Nöjd med Byggliggaren?"}
         body="Ge oss gärna en recension på Google – det tar 30 sekunder och hjälper oss mycket."
       />
       <PriceHikeNotice userId={userId} show={canRecommend} />

@@ -17,7 +17,7 @@ function assertSafeReturnUrl(raw: unknown): string {
       (host === "byggliggaren.com" ||
         host.endsWith(".byggliggaren.com") ||
         /^(www\.)?pizz(a|eria)registret\.se$/.test(host) ||
-        /^(www\.)?personalloggen\.se$/.test(host) ||
+        /^(www\.)?restaurangboken\.se$/.test(host) ||
         host.endsWith(".lovable.app") ||
         host.endsWith(".lovableproject.com"))) ||
     ((url.protocol === "http:" || url.protocol === "https:") && (host === "localhost" || host === "127.0.0.1"));
@@ -122,7 +122,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
           }
       > = [{ price: stripePrice.id, quantity: 1 }];
 
-      // Pizzaregistret och personalloggen.se: produktnamnet i kassan och på
+      // Pizzaregistret och restaurangboken.se: produktnamnet i kassan och på
       // Stripes kvitton nämner rätt varumärke i stället för Byggliggaren.
       const projectBrand = (project as { site_brand?: string }).site_brand;
       const isPizzaProject = projectBrand === "pizza";
@@ -132,7 +132,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
           price_data: {
             currency: stripePrice.currency,
             unit_amount: stripePrice.unit_amount,
-            product_data: { name: "personalloggen.se – Schema, tid och personalliggare" },
+            product_data: { name: "restaurangboken.se – Schema, tid och personalliggare" },
             recurring: { interval: stripePrice.recurring.interval, interval_count: stripePrice.recurring.interval_count },
             ...(stripePrice.tax_behavior === "inclusive" || stripePrice.tax_behavior === "exclusive"
               ? { tax_behavior: stripePrice.tax_behavior }
@@ -157,7 +157,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       }
 
       if (isPizzaProject || isLoggenProject) {
-        // Pizzaregistret och personalloggen.se: första månaden (30 dagar från start) är alltid gratis.
+        // Pizzaregistret och restaurangboken.se: första månaden (30 dagar från start) är alltid gratis.
         // Kortet sparas nu och månadspriset debiteras först när perioden tar slut.
         subscriptionData.trial_end = activationPaidUntil;
         subscriptionData.metadata[isPizzaProject ? "pizzaFreeMonth" : "loggenFreeMonth"] = "1";
@@ -174,7 +174,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
           price_data: {
             currency: stripePrice.currency,
             unit_amount: stripePrice.unit_amount,
-            product_data: { name: project.name ? `Aktivering – ${project.name}` : (isPizzaProject ? "Aktivering Pizzaregistret" : isLoggenProject ? "Aktivering personalloggen.se" : "Aktivering Byggliggaren") },
+            product_data: { name: project.name ? `Aktivering – ${project.name}` : (isPizzaProject ? "Aktivering Pizzaregistret" : isLoggenProject ? "Aktivering restaurangboken.se" : "Aktivering Byggliggaren") },
             ...(stripePrice.tax_behavior === "inclusive" || stripePrice.tax_behavior === "exclusive"
               ? { tax_behavior: stripePrice.tax_behavior }
               : {}),

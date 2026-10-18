@@ -1,14 +1,14 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
- * personalloggen.se-kunder får mejl med avsändarnamnet "personalloggen.se", svar
- * till info@personalloggen.se och Personalloggens logga/färger. Avsändaradressen är
+ * restaurangboken.se-kunder får mejl med avsändarnamnet "restaurangboken.se", svar
+ * till info@restaurangboken.se och Restaurangbokens logga/färger. Avsändaradressen är
  * fortfarande projektets verifierade domän (byggliggaren.com). Byggliggaren- och
  * Pizzaregistret-kunder påverkas aldrig: allt nedan körs bara när mottagaren
  * bevisligen är personalloggen-kund.
  */
-export const LOGGEN_REPLY_TO = "info@personalloggen.se";
-const LOGGEN_LOGO = "https://personalloggen.se/personalloggen-email-logo.png";
+export const LOGGEN_REPLY_TO = "info@restaurangboken.se";
+const LOGGEN_LOGO = "https://restaurangboken.se/personalloggen-email-logo.png";
 const SKIP_LABELS = new Set(["admin-notification"]);
 
 export async function isLoggenRecipient(
@@ -18,8 +18,8 @@ export async function isLoggenRecipient(
   label: string | undefined,
 ): Promise<boolean> {
   if (label && SKIP_LABELS.has(label)) return false;
-  // Auth-mejl (bekräfta konto, magisk länk) från personalloggen.se har loggenlänkar.
-  if (html && /personalloggen\.se/i.test(html)) return true;
+  // Auth-mejl (bekräfta konto, magisk länk) från restaurangboken.se har loggenlänkar.
+  if (html && /restaurangboken\.se/i.test(html)) return true;
   try {
     const { data: profile } = await supabase
       .from("profiles")
@@ -43,9 +43,9 @@ export function loggenBrandEmail<T extends { from?: string; subject?: string; ht
     s
       .replace(/https:\/\/[^"']*email-assets\/logo\.jpeg/g, LOGGEN_LOGO)
       .replace(/info@byggliggaren\.com/g, LOGGEN_REPLY_TO)
-      .replace(/https:\/\/(www\.)?byggliggaren\.com(?!\/api\/)/g, "https://personalloggen.se")
-      .replace(/(?<![\w./@-])byggliggaren\.com/g, "personalloggen.se")
-      .replace(/Byggliggaren/g, "personalloggen.se")
+      .replace(/https:\/\/(www\.)?byggliggaren\.com(?!\/api\/)/g, "https://restaurangboken.se")
+      .replace(/(?<![\w./@-])byggliggaren\.com/g, "restaurangboken.se")
+      .replace(/Byggliggaren/g, "restaurangboken.se")
       .replace(/precis som personalliggaren ska vara\./g, "precis som det ska vara.")
       .replace(/byggprojekt/g, "verksamheter")
       .replace(/#1a3a6b/gi, "#788873")
@@ -56,7 +56,7 @@ export function loggenBrandEmail<T extends { from?: string; subject?: string; ht
     swap(h)
       .replace(/<span style="display:inline-block;width:40px;height:4px;background-color:#f59332[^"]*"><\/span>/g, "")
       .replace(/<span style="background-color:#788873;color:#ffffff;padding:2px 10px;border-radius:6px;display:inline-block">([^<]*)<\/span>/g, "$1")
-      .replace(/<td style="vertical-align:middle"><span style="font-size:20px;font-weight:800;color:#788873[^"]*">personalloggen\.se<\/span><\/td>/g, "")
+      .replace(/<td style="vertical-align:middle"><span style="font-size:20px;font-weight:800;color:#788873[^"]*">restaurangboken\.se<\/span><\/td>/g, "")
       .replace(/height:40px;width:auto/g, "height:72px;width:72px")
       .replace(/font-size:26px;font-weight:800;color:#0f172a;letter-spacing:-0.02em/g, "font-size:22px;font-weight:600;color:#343D31;letter-spacing:0")
       .replace(/font-weight:700;border-radius:999px;padding:14px 28px;letter-spacing:0.01em/g, "font-weight:600;border-radius:8px;padding:12px 24px;letter-spacing:0")
@@ -66,7 +66,7 @@ export function loggenBrandEmail<T extends { from?: string; subject?: string; ht
   const fromAddr = p.from?.match(/<([^>]+)>/)?.[1] ?? p.from ?? "";
   return {
     ...p,
-    from: fromAddr ? `personalloggen.se <${fromAddr}>` : p.from,
+    from: fromAddr ? `restaurangboken.se <${fromAddr}>` : p.from,
     subject: p.subject ? swap(p.subject) : p.subject,
     html: p.html ? restyle(p.html) : p.html,
     text: p.text ? swap(p.text) : p.text,

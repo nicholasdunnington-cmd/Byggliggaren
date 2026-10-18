@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getSiteBrand } from "@/lib/site-brand";
 
-/** Varje sajt visar bara sina egna projekt (Byggliggaren, Pizzaregistret, personalloggen.se). */
+/** Varje sajt visar bara sina egna projekt (Byggliggaren, Pizzaregistret, restaurangboken.se). */
 const currentBrand = () => getSiteBrand();
 
 export async function fetchProjects() {

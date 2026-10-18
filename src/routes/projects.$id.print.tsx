@@ -95,8 +95,8 @@ function Print() {
         <div className="flex flex-col items-center w-full">
           {isLoggen ? (
             <div className="flex items-center gap-[3mm] mb-[3mm]">
-              <img src={loggenIcon.url} alt="personalloggen.se" style={{ height: "18mm", width: "18mm" }} />
-              <span style={{ fontSize: "6mm", color: "#788873" }} className="font-bold">personalloggen.se</span>
+              <img src={loggenIcon.url} alt="restaurangboken.se" style={{ height: "18mm", width: "18mm" }} />
+              <span style={{ fontSize: "6mm", color: "#788873" }} className="font-bold">restaurangboken.se</span>
             </div>
           ) : isPizza ? (
             <div className="flex items-center gap-[3mm] mb-[3mm]">
@@ -134,7 +134,7 @@ function Print() {
             </p>
           )}
           <div style={{ fontSize: "3.2mm" }} className="border-t border-black pt-[2mm]">
-            {isLoggen ? "personalloggen.se · Personalliggaren ska finnas tillgänglig i verksamheten" : isPizza ? "pizzaregistret.se · Personalliggaren ska finnas tillgänglig i verksamheten" : "byggliggaren.com · Personalliggaren ska finnas tillgänglig på arbetsplatsen"}
+            {isLoggen ? "restaurangboken.se · Personalliggaren ska finnas tillgänglig i verksamheten" : isPizza ? "pizzaregistret.se · Personalliggaren ska finnas tillgänglig i verksamheten" : "byggliggaren.com · Personalliggaren ska finnas tillgänglig på arbetsplatsen"}
           </div>
         </div>
       </div>

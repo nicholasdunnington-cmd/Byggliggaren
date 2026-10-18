@@ -26,7 +26,7 @@ function brandHead<T extends { meta: any[]; links?: any[] }>(pizza: boolean, log
   if (!pizza && !loggen) return h;
   const swap = (v: unknown) => typeof v === "string"
     ? loggen
-      ? v.replace(/byggliggaren\.com/g, "personalloggen.se").replace(/Byggliggaren/g, "personalloggen.se").replace(/projekt/g, "verksamhet")
+      ? v.replace(/byggliggaren\.com/g, "restaurangboken.se").replace(/Byggliggaren/g, "restaurangboken.se").replace(/projekt/g, "verksamhet")
       : v.replace(/byggliggaren\.com/g, "pizzaregistret.se").replace(/Byggliggaren/g, "Pizzaregistret").replace(/projekt/g, "verksamhet")
     : v;
   return { ...h, meta: h.meta.map((m) => ({ ...m, content: swap(m.content), title: swap(m.title) })).map((m) => Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined))), links: h.links?.map((l) => ({ ...l, href: swap(l.href) })) } as T;
