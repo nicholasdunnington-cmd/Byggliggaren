@@ -1,6 +1,7 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { publishRestaurantShift } from "@/lib/restaurant-schedule.functions";
+import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { fetchProject } from "@/lib/queries";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getSiteBrand } from "@/lib/site-brand";
@@ -16,7 +17,7 @@ import { toast } from "sonner";
 import { computeHours, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
 
 export const Route = createFileRoute("/projects/$id/schema")({
-  head: () => ({ meta: [{ title: "Schema – restaurangboken.se" }, { name: "robots", content: "noindex" }] }),
+  head: () => restaurantPageHead("Schema och tidrapportering", "Planera arbetspass, publicera schema och godkänn personalens arbetade timmar."),
   component: SchedulePage,
 });
 
@@ -415,7 +416,7 @@ function SchedulePage() {
             <thead className="text-left text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="py-1.5 pr-3 font-semibold">Person</th>
-                <th className="py-1.5 pr-3 font-semibold text-right">Schemalagt</th>
+                {scheduling && <th className="py-1.5 pr-3 font-semibold text-right">Schemalagt</th>}
                 <th className="py-1.5 pr-3 font-semibold text-right">Arbetat</th>
                 <th className="py-1.5 font-semibold text-right">Godkänt</th>
               </tr>
@@ -424,7 +425,7 @@ function SchedulePage() {
               {emps.filter((e) => (summary.scheduled.get(e.id) ?? 0) > 0 || (summary.worked.get(e.id) ?? 0) > 0).map((e) => (
                 <tr key={e.id}>
                   <td className="py-1.5 pr-3">{e.name}</td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums">{fmtH(summary.scheduled.get(e.id) ?? 0)} h</td>
+                  {scheduling && <td className="py-1.5 pr-3 text-right tabular-nums">{fmtH(summary.scheduled.get(e.id) ?? 0)} h</td>}
                   {(() => {
                     const sch = scheduling ? summary.scheduled.get(e.id) ?? 0 : 0;
                     const wk = summary.worked.get(e.id) ?? 0;

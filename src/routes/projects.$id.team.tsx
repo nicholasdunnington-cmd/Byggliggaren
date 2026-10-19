@@ -1,5 +1,5 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
-import { restaurantCompanyId } from "@/lib/restaurant-settings";
+import { restaurantCompanyId, restaurantPageHead } from "@/lib/restaurant-settings";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -17,6 +17,7 @@ import { ImportTeamDialog } from "@/components/ImportTeamDialog";
 
 
 export const Route = createFileRoute("/projects/$id/team")({
+  head: () => restaurantPageHead("Personal", "Hantera personal, kontaktuppgifter och roller i din verksamhet."),
   component: Team,
 });
 

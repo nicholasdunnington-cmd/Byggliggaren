@@ -18,12 +18,17 @@ import { toast } from "sonner";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { TERMS_VERSION } from "@/lib/terms";
 import { getSiteBrand } from "@/lib/site-brand";
+import { restaurantPageHead } from "@/lib/restaurant-settings";
 
 export const Route = createFileRoute("/projekt")({
-  head: () => ({
+  head: () => getSiteBrand() === "personalloggen" ? restaurantPageHead("Verksamheter", "Skapa och hantera dina restauranger och caféer i Restaurangboken.") : ({
     meta: [
       { title: "Projekt – Personalliggare" },
       { name: "description", content: "Hantera dina byggprojekt och personalliggare." },
+      { property: "og:title", content: "Projekt – Personalliggare" },
+      { property: "og:description", content: "Hantera dina byggprojekt och personalliggare." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   beforeLoad: async () => {

@@ -18,8 +18,10 @@ import { getStripeEnvironment } from "@/lib/stripe";
 import type { ProjectWithLocation } from "@/lib/location.types";
 import { Switch } from "@/components/ui/switch";
 import { PresenceBoard } from "@/components/PresenceBoard";
+import { restaurantPageHead } from "@/lib/restaurant-settings";
 
 export const Route = createFileRoute("/projects/$id/")({
+  head: () => restaurantPageHead("Verksamhetsöversikt", "Verksamhetsinformation, QR-kod, närvaro och inställningar för schemaläggning."),
   component: Dashboard,
 });
 
