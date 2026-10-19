@@ -1,8 +1,8 @@
 # Roadmap
 
 ## Menyer på alla tre sajter
-- [ ] Använd samma professionella dropdown på Byggliggaren och Pizzaregistret, utan vänsterikoner på alla tre sajter
-- [ ] Kontrollera menyerna i förhandsvisningen
+- [x] Använd samma professionella dropdown på Byggliggaren och Pizzaregistret, utan vänsterikoner på alla tre sajter
+- [x] Kontrollera menyerna i förhandsvisningen
 
 ## Restaurangbokens logga och menyer
 - [x] Använd uppladdad logga offentligt och inloggad
