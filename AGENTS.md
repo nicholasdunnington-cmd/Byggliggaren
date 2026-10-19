@@ -1,6 +1,6 @@
 # Project conventions
 
-- RestaurantBrand and RestaurantStartupMark share the uploaded restaurant wordmark and symbol; restaurant navigation styling is opt-in so the other brands remain unchanged.
+- RestaurantBrand and RestaurantStartupMark share the uploaded restaurant wordmark and symbol; shared marketing NavMenu uses the same dropdown layout with each brand's own portal theme, while restaurant banner trigger styling stays opt-in to preserve brand identity.
 
 - Restaurant staff reuse the existing company/employee relationship; a brand-scoped project creation trigger supplies the operating company so adding staff never requires choosing a company.
 - Restaurant scheduling preferences persist on projects and the schedule route retains worked-hour approval when scheduling is disabled.
