@@ -1,4 +1,5 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
+import { restaurantCompanyId } from "@/lib/restaurant-settings";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -33,6 +34,8 @@ function Team() {
     queryFn: () => fetchEmployees(id),
   });
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
+  const isLoggen = getSiteBrand() === "personalloggen";
+  const [savingPerson, setSavingPerson] = useState(false);
   const isBygg = (project as { industry?: string } | undefined)?.industry !== undefined
     ? (project as { industry?: string }).industry === "bygg"
     : true;
@@ -82,9 +85,11 @@ function Team() {
   async function addPerson(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    if (!companyId) return toast.error("Välj företag");
+    const targetCompany = isLoggen && project ? restaurantCompanyId(companies ?? [], project) : companyId;
+    if (!targetCompany) return toast.error(isLoggen ? "Verksamhetens företag saknas. Ladda om sidan och försök igen." : "Välj företag");
+    if (savingPerson) return;
     const payload = {
-      company_id: companyId,
+      company_id: targetCompany,
       name: String(f.get("name") || "").trim(),
       personal_number: String(f.get("personal_number") || "").trim(),
       phone: String(f.get("phone") || "").trim(),
@@ -92,7 +97,9 @@ function Team() {
       role: String(f.get("role") || "").trim(),
     };
     if (!payload.name) return toast.error("Namn krävs");
+    setSavingPerson(true);
     const { error } = await supabase.from("employees").insert(payload);
+    setSavingPerson(false);
     if (error) return toast.error(error.message);
     setPersonOpen(false);
     setCompanyId("");
@@ -136,7 +143,7 @@ function Team() {
   return (
     <div className="space-y-8">
       {/* Companies */}
-      <section>
+      {!isLoggen && <section>
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-base font-semibold flex min-w-0 items-center gap-2">
             <Building2 className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -207,24 +214,25 @@ function Team() {
             </table>
           </div>
         )}
-      </section>
+      </section>}
 
       {/* People */}
       <section>
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-base font-semibold flex min-w-0 items-center gap-2">
             <User className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <span className="truncate">Personer</span>
+            <span className="truncate">{isLoggen ? "Personal" : "Personer"}</span>
           </h2>
 
           <Dialog open={personOpen} onOpenChange={setPersonOpen}>
             <DialogTrigger asChild>
-              <CtaPill size="sm" disabled={!companies?.length} leftIcon={<Plus className="h-3.5 w-3.5" />}>Lägg till person</CtaPill>
+              <CtaPill size="sm" disabled={isLoggen ? loadingCompanies || !project : !companies?.length} leftIcon={<Plus className="h-3.5 w-3.5" />}>{isLoggen ? "Lägg till personal" : "Lägg till person"}</CtaPill>
             </DialogTrigger>
-            <DialogContent>
-              <DialogHeader><DialogTitle>Ny person</DialogTitle></DialogHeader>
-              <form onSubmit={addPerson} className="space-y-3">
-                <div className="space-y-1.5">
+            <DialogContent className={isLoggen ? "flex h-[min(88dvh,38rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0" : undefined}>
+              <DialogHeader className={isLoggen ? "shrink-0 border-b border-border px-4 py-4 text-left" : undefined}><DialogTitle>{isLoggen ? "Lägg till personal" : "Ny person"}</DialogTitle></DialogHeader>
+              <form onSubmit={addPerson} className={isLoggen ? "flex min-h-0 flex-1 flex-col" : "space-y-3"}>
+                <div className={isLoggen ? "min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 [&_input]:text-base" : "contents"}>
+                {!isLoggen && <div className="space-y-1.5">
                   <Label>Företag *</Label>
                   <Select value={companyId} onValueChange={setCompanyId}>
                     <SelectTrigger><SelectValue placeholder="Välj företag" /></SelectTrigger>
@@ -232,22 +240,23 @@ function Team() {
                       {companies?.map((c) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                </div>
+                </div>}
                 <div className="space-y-1.5"><Label>Namn *</Label><Input name="name" required /></div>
                 <div className="space-y-1.5"><Label>Personnummer</Label><Input name="personal_number" /></div>
-                <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" /></div>
+                <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" type="tel" /></div>
                 <div className="space-y-1.5"><Label>E-post</Label><Input name="email" type="email" /></div>
-                <div className="space-y-1.5"><Label>Roll</Label><Input name="role" placeholder="t.ex. Snickare" /></div>
+                <div className="space-y-1.5"><Label>Roll</Label><Input name="role" placeholder={isLoggen ? "t.ex. Kock eller servitör" : "t.ex. Snickare"} /></div>
                 {isBygg && (
                   <a href="https://ccv.id06.se/card" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>
                 )}
-                <DialogFooter><CtaPill type="submit" size="sm">Spara</CtaPill></DialogFooter>
+                </div>
+                <DialogFooter className={isLoggen ? "shrink-0 border-t border-border px-4 py-3" : undefined}><CtaPill type="submit" size="sm" disabled={savingPerson} className={isLoggen ? "w-full justify-center" : undefined}>{savingPerson ? "Sparar…" : "Spara"}</CtaPill></DialogFooter>
               </form>
             </DialogContent>
           </Dialog>
         </div>
 
-        {!companies?.length ? (
+        {!isLoggen && !companies?.length ? (
           <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-6 text-center">
             Lägg till företag först innan du registrerar personer.
           </p>
@@ -262,7 +271,7 @@ function Team() {
                 <tr>
                   <th className="px-4 py-2.5">Namn</th>
                   <th className="px-4 py-2.5">Roll</th>
-                  <th className="px-4 py-2.5">Företag</th>
+                  {!isLoggen && <th className="px-4 py-2.5">Företag</th>}
                   <th className="px-4 py-2.5 text-right">Åtgärd</th>
                 </tr>
               </thead>
@@ -271,7 +280,7 @@ function Team() {
                   <tr key={e.id}>
                     <td className="px-4 py-3 font-medium">{e.name}</td>
                     <td className="px-4 py-3 text-muted-foreground">{e.role || "—"}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{e.companies?.name}</td>
+                    {!isLoggen && <td className="px-4 py-3 text-muted-foreground">{e.companies?.name}</td>}
                     <td className="px-4 py-3 text-right">
                       <Button variant="ghost" size="sm" onClick={() => setEditPerson(e as EmployeeRow)} aria-label="Redigera"><Pencil className="h-4 w-4" /></Button>
                       <Button variant="ghost" size="sm" onClick={() => deletePerson(e.id)} aria-label="Ta bort"><Trash2 className="h-4 w-4" /></Button>
@@ -302,11 +311,12 @@ function Team() {
 
       {/* Edit person dialog */}
       <Dialog open={!!editPerson} onOpenChange={(o) => !o && setEditPerson(null)}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Redigera person</DialogTitle></DialogHeader>
+        <DialogContent className={isLoggen ? "flex h-[min(88dvh,38rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0" : undefined}>
+          <DialogHeader className={isLoggen ? "shrink-0 border-b border-border px-4 py-4 text-left" : undefined}><DialogTitle>Redigera person</DialogTitle></DialogHeader>
           {editPerson && (
             <EditPersonForm
               key={editPerson.id}
+              isLoggen={isLoggen}
               employee={editPerson}
               companies={companies ?? []}
               onSubmit={saveEditPerson}
@@ -319,18 +329,21 @@ function Team() {
 }
 
 function EditPersonForm({
+  isLoggen,
   employee,
   companies,
   onSubmit,
 }: {
+  isLoggen: boolean;
   employee: EmployeeRow;
   companies: { id: string; name: string }[];
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
 }) {
   const [companyId, setCompanyId] = useState(employee.company_id);
   return (
-    <form onSubmit={onSubmit} className="space-y-3">
-      <div className="space-y-1.5">
+    <form onSubmit={onSubmit} className={isLoggen ? "flex min-h-0 flex-1 flex-col" : "space-y-3"}>
+      <div className={isLoggen ? "min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 [&_input]:text-base" : "contents"}>
+      {!isLoggen && <div className="space-y-1.5">
         <Label>Företag</Label>
         <Select value={companyId} onValueChange={setCompanyId}>
           <SelectTrigger><SelectValue /></SelectTrigger>
@@ -339,13 +352,14 @@ function EditPersonForm({
           </SelectContent>
         </Select>
         <input type="hidden" name="company_id" value={companyId} readOnly />
-      </div>
+      </div>}
       <div className="space-y-1.5"><Label>Namn *</Label><Input name="name" defaultValue={employee.name} required /></div>
       <div className="space-y-1.5"><Label>Personnummer</Label><Input name="personal_number" defaultValue={employee.personal_number ?? ""} /></div>
       <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" defaultValue={employee.phone ?? ""} /></div>
       <div className="space-y-1.5"><Label>E-post</Label><Input name="email" type="email" defaultValue={employee.email ?? ""} /></div>
       <div className="space-y-1.5"><Label>Roll</Label><Input name="role" defaultValue={employee.role ?? ""} /></div>
-      <DialogFooter><CtaPill type="submit" size="sm">Spara</CtaPill></DialogFooter>
+      </div>
+      <DialogFooter className={isLoggen ? "shrink-0 border-t border-border px-4 py-3" : undefined}><CtaPill type="submit" size="sm" className={isLoggen ? "w-full justify-center" : undefined}>Spara</CtaPill></DialogFooter>
     </form>
   );
 }

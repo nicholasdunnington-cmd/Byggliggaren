@@ -57,6 +57,7 @@ function ProjectsList() {
   const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
   const [ongoing, setOngoing] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [creating, setCreating] = useState(false);
 
 
   const isBygg = industry === "bygg";
@@ -77,6 +78,7 @@ function ProjectsList() {
 
   async function onCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (creating) return;
     const f = new FormData(e.currentTarget);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return toast.error("Du måste vara inloggad");
@@ -107,7 +109,9 @@ function ProjectsList() {
     if (ownedCount + 1 + extras.length > MAX_PROJECTS) {
       return toast.error(`Du kan max ha ${MAX_PROJECTS} arbetsställen. Ta bort något befintligt eller lägg till färre.`);
     }
+    setCreating(true);
     const { data, error } = await supabase.from("projects").insert(payload).select().single();
+    setCreating(false);
     if (error) return toast.error(error.message);
     if (extras.length) {
       const { error: extraError } = await supabase.from("projects").insert(
@@ -160,11 +164,12 @@ function ProjectsList() {
           <DialogTrigger asChild>
             <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</CtaPill>
           </DialogTrigger>
-          <DialogContent className="max-w-md max-h-[85vh] overflow-hidden p-0 flex flex-col">
+          <DialogContent className={isLoggen ? "max-w-md h-[min(88dvh,44rem)] max-h-[calc(100dvh-1rem)] overflow-hidden p-0 flex flex-col" : "max-w-md max-h-[85vh] overflow-hidden p-0 flex flex-col"}>
             <DialogHeader className="shrink-0 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">
               <DialogTitle className="text-base">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</DialogTitle>
             </DialogHeader>
-            <form onSubmit={onCreate} className="space-y-2.5 px-4 pb-4 pt-3 overflow-y-auto flex-1">
+            <form onSubmit={onCreate} className={isLoggen ? "flex min-h-0 flex-1 flex-col" : "space-y-2.5 px-4 pb-4 pt-3 overflow-y-auto flex-1"}>
+              <div className={isLoggen ? "min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 [&_input]:text-base" : "contents"}>
               {isPizza || isLoggen ? (
                 <input type="hidden" name="industry" value="restaurang" />
               ) : (
@@ -310,8 +315,9 @@ function ProjectsList() {
                   : isPizza ? "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms) per pizzeria."
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>
-              <div className="sticky bottom-0 -mx-4 px-4 py-3 bg-background/95 backdrop-blur border-t border-border mt-2">
-                <Button type="submit" className="w-full">{isPizza || isLoggen ? "Skapa verksamhet" : "Skapa projekt"}</Button>
+              </div>
+              <div className={isLoggen ? "shrink-0 px-4 py-3 bg-background border-t border-border" : "sticky bottom-0 -mx-4 px-4 py-3 bg-background/95 backdrop-blur border-t border-border mt-2"}>
+                <Button type="submit" className="w-full" disabled={creating}>{creating ? "Skapar…" : isPizza || isLoggen ? "Skapa verksamhet" : "Skapa projekt"}</Button>
               </div>
             </form>
 

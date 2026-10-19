@@ -526,7 +526,7 @@ function ProjectLayout() {
 
 
 
-      <ProjectTabs id={id} industry={project?.industry} />
+      <ProjectTabs id={id} industry={project?.industry} scheduling={project?.scheduling_enabled !== false} />
       <Outlet />
     </AppShell>
   );
