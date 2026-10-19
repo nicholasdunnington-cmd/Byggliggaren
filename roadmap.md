@@ -1,5 +1,10 @@
 # Roadmap
 
+## Restaurangbokens logga och menyer
+- [ ] Använd uppladdad logga offentligt och inloggad
+- [ ] Gör symbolen till startanimation och flik-/appikon
+- [ ] Förfina Restaurangbokens dropdown och kontrollera mobil samt inloggad vy
+
 ## Restaurangbokens personalflöde
 - [x] Förenkla mobilformulär för verksamhet och personal; återanvänd verksamhetens företag
 - [x] Ta bort byggfält, behåll telefonbok och döp fliken till Personal
