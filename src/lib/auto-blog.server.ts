@@ -1,12 +1,18 @@
 import { BLOG_POSTS, type BlogPost } from "@/lib/blog-posts";
 
-const ORIGIN = "https://byggliggaren.com";
+export type BlogSite = "byggliggaren" | "pizza" | "personalloggen";
+export const BLOG_SITES: BlogSite[] = ["byggliggaren", "pizza", "personalloggen"];
+
+type SiteConfig = { origin: string; host: string; name: string; settingsKey: string; defaults: { enabled: boolean; intervalDays: number }; gscFilter: RegExp };
+const SITES: Record<BlogSite, SiteConfig> = {
+  byggliggaren: { origin: "https://byggliggaren.com", host: "byggliggaren.com", name: "Byggliggaren", settingsKey: "auto_blog", defaults: { enabled: true, intervalDays: 2 }, gscFilter: /personalliggare|liggare|id06|skatteverket/i },
+  pizza: { origin: "https://pizzaregistret.se", host: "pizzaregistret.se", name: "Pizzaregistret", settingsKey: "auto_blog_pizza", defaults: { enabled: true, intervalDays: 1 }, gscFilter: /personalliggare|pizz|skatteverket/i },
+  personalloggen: { origin: "https://restaurangboken.se", host: "restaurangboken.se", name: "Restaurangboken", settingsKey: "auto_blog_personalloggen", defaults: { enabled: true, intervalDays: 1 }, gscFilter: /personalliggare|stämpelklocka|schema|restaurang|café|cafe|tidrapport/i },
+};
+export const normalizeSite = (s: unknown): BlogSite => (s === "pizza" || s === "personalloggen" ? s : "byggliggaren");
 const INDEXNOW_KEY = "60ad7c0dc6764558b86ef943f7879b12";
 const AI_URL = "https://ai.gateway.lovable.dev/v1/chat/completions";
-const SETTINGS_KEY = "auto_blog";
-
 export type AutoBlogSettings = { enabled: boolean; intervalDays: number };
-const DEFAULTS: AutoBlogSettings = { enabled: true, intervalDays: 2 };
 
 const INDUSTRY_PAGES: Record<string, string> = {
   bygg: "/personalliggare-bygg",
@@ -22,9 +28,10 @@ async function admin() {
   return supabaseAdmin as any;
 }
 
-export async function loadAutoBlogSettings(): Promise<AutoBlogSettings> {
+export async function loadAutoBlogSettings(site: BlogSite = "byggliggaren"): Promise<AutoBlogSettings> {
   const db = await admin();
-  const { data } = await db.from("admin_settings").select("value").eq("key", SETTINGS_KEY).maybeSingle();
+  const DEFAULTS = SITES[site].defaults;
+  const { data } = await db.from("admin_settings").select("value").eq("key", SITES[site].settingsKey).maybeSingle();
   const v = (data?.value ?? {}) as Partial<AutoBlogSettings>;
   return {
     enabled: typeof v.enabled === "boolean" ? v.enabled : DEFAULTS.enabled,
@@ -32,9 +39,9 @@ export async function loadAutoBlogSettings(): Promise<AutoBlogSettings> {
   };
 }
 
-export async function saveAutoBlogSettings(s: AutoBlogSettings) {
+export async function saveAutoBlogSettings(s: AutoBlogSettings, site: BlogSite = "byggliggaren") {
   const db = await admin();
-  await db.from("admin_settings").upsert({ key: SETTINGS_KEY, value: s }, { onConflict: "key" });
+  await db.from("admin_settings").upsert({ key: SITES[site].settingsKey, value: s }, { onConflict: "key" });
 }
 
 function slugify(s: string) {
@@ -58,7 +65,8 @@ function guessIndustry(k: string): string {
   return "bygg";
 }
 
-async function gscCandidates(): Promise<string[]> {
+async function gscCandidates(site: BlogSite): Promise<string[]> {
+  const ORIGIN = SITES[site].origin;
   const apiKey = process.env.GOOGLE_SEARCH_CONSOLE_API_KEY;
   const lovableKey = process.env.LOVABLE_API_KEY;
   if (!apiKey || !lovableKey) return [];
@@ -81,7 +89,7 @@ async function gscCandidates(): Promise<string[]> {
     if (!res.ok) return [];
     const json = await res.json();
     return ((json.rows ?? []) as any[])
-      .filter((r) => r.position > 8 && r.impressions >= 5 && /personalliggare|liggare|id06|skatteverket/i.test(r.keys[0]))
+      .filter((r) => r.position > 8 && r.impressions >= 5 && SITES[site].gscFilter.test(r.keys[0]))
       .sort((a, b) => b.impressions - a.impressions)
       .map((r) => r.keys[0] as string);
   } catch {
@@ -89,33 +97,35 @@ async function gscCandidates(): Promise<string[]> {
   }
 }
 
-async function existingTitles(db: any): Promise<{ titles: string[]; keywords: Set<string> }> {
-  const { data } = await db.from("auto_blog_posts").select("title, keyword");
-  const titles = [...BLOG_POSTS.map((p) => p.title), ...((data ?? []) as any[]).map((r) => r.title)];
+async function existingTitles(db: any, site: BlogSite): Promise<{ titles: string[]; keywords: Set<string> }> {
+  const { data } = await db.from("auto_blog_posts").select("title, keyword").eq("site", site);
+  const statics = site === "byggliggaren" ? BLOG_POSTS : [];
+  const titles = [...statics.map((p) => p.title), ...((data ?? []) as any[]).map((r) => r.title)];
   const keywords = new Set<string>([
-    ...BLOG_POSTS.flatMap((p) => (p.keywords ?? []).map((k) => k.toLowerCase())),
+    ...statics.flatMap((p) => (p.keywords ?? []).map((k) => k.toLowerCase())),
     ...((data ?? []) as any[]).map((r) => String(r.keyword).toLowerCase()),
   ]);
   return { titles, keywords };
 }
 
-async function pickKeyword(db: any): Promise<{ keyword: string; industry: string; id?: string }> {
-  const { keywords } = await existingTitles(db);
+async function pickKeyword(db: any, site: BlogSite): Promise<{ keyword: string; industry: string; id?: string }> {
+  const { keywords } = await existingTitles(db, site);
   // 1. Manuella sökord först, sedan startlistan
   const { data: list } = await db
     .from("auto_blog_keywords")
     .select("id, keyword, industry, source")
+    .eq("site", site)
     .is("used_at", null)
     .order("source", { ascending: true }) // "manual" < "seed"
     .order("created_at", { ascending: true });
   const manual = ((list ?? []) as any[]).filter((r) => r.source === "manual");
   if (manual[0]) return { keyword: manual[0].keyword, industry: manual[0].industry ?? guessIndustry(manual[0].keyword), id: manual[0].id };
   // 2. Search Console: sökord där vi syns men inte ligger högt
-  for (const k of await gscCandidates()) {
+  for (const k of await gscCandidates(site)) {
     if (!keywords.has(k.toLowerCase())) return { keyword: k, industry: guessIndustry(k) };
   }
   // 3. Startlista – rotera bransch efter senaste inlägget
-  const { data: last } = await db.from("auto_blog_posts").select("industry").order("created_at", { ascending: false }).limit(1);
+  const { data: last } = await db.from("auto_blog_posts").select("industry").eq("site", site).order("created_at", { ascending: false }).limit(1);
   const lastIndustry = last?.[0]?.industry;
   const seeds = ((list ?? []) as any[]).filter((r) => !keywords.has(String(r.keyword).toLowerCase()));
   const pick = seeds.find((r) => r.industry !== lastIndustry) ?? seeds[0];
@@ -166,11 +176,37 @@ function styleSample(): string {
   return s.slice(0, 5000);
 }
 
-async function writePost(keyword: string, industry: string, titles: string[]) {
+const BRAND_PROMPTS: Record<Exclude<BlogSite, "byggliggaren">, string[]> = {
+  pizza: [
+    "Du skriver blogginlägg på svenska för Pizzaregistret (pizzaregistret.se), en elektronisk personalliggare för pizzerior med QR-incheckning på datorn, surfplattan eller i mobilen.",
+    "Använd ett sakligt, konkret och vänligt tonläge med direkt tilltal (du), praktiska steg och exempel från pizzeriavardagen.",
+    "FAKTA du får använda: första månaden gratis, därefter 299 kr/mån per verksamhet exkl. moms, ingen bindningstid, obegränsat antal anställda, app och webb, över 20 språk, export till Skatteverket vid kontroll, igång på några minuter.",
+    "Skatteverkets kontrollavgift för restaurang/pizzeria: 12 500 kr per tillfälle plus 2 500 kr per person som inte är registrerad. Hitta inte på andra belopp, lagparagrafer eller statistik.",
+    "VIKTIGT: Skriv att Pizzaregistret hjälper pizzerior att möta Skatteverkets krav. Skriv ALDRIG att tjänsten är godkänd, certifierad, rekommenderad eller samarbetar med Skatteverket.",
+    "Nämn inte Byggliggaren, Restaurangboken eller byggbranschen.",
+    "Länka inline med markdown [text](sökväg) till minst två av: /, /funktion, /pris, /blogg. Använd bara dessa sökvägar.",
+  ],
+  personalloggen: [
+    "Du skriver blogginlägg på svenska för Restaurangboken (restaurangboken.se), ett verktyg för restauranger, caféer och barer med schemaläggning, digital stämpelklocka, tidrapportering och elektronisk personalliggare via QR-kod.",
+    "Använd ett sakligt, konkret och vänligt tonläge med direkt tilltal (du), praktiska steg och exempel från restaurang- och cafévardagen.",
+    "FAKTA du får använda: första månaden gratis, därefter 699 kr/mån per verksamhet exkl. moms, ingen bindningstid, veckoschema som chefen publicerar, personalen ser sina pass i mobilen och kan få mejl när schemat läggs, passbyten, jämförelse schemalagd mot stämplad tid, attest av arbetade timmar, export av underlag, QR-incheckning, export till Skatteverket vid kontroll.",
+    "Skatteverkets kontrollavgift för restaurang/café: 12 500 kr per tillfälle plus 2 500 kr per person som inte är registrerad. Hitta inte på andra belopp, lagparagrafer eller statistik.",
+    "VIKTIGT: Skriv att Restaurangboken hjälper verksamheter att möta Skatteverkets krav. Skriv ALDRIG att tjänsten är godkänd, certifierad, rekommenderad eller samarbetar med Skatteverket.",
+    "Nämn inte Byggliggaren, Pizzaregistret eller byggbranschen.",
+    "Länka inline med markdown [text](sökväg) till minst två av: /, /funktion, /pris, /blogg. Använd bara dessa sökvägar.",
+  ],
+};
+
+async function writePost(keyword: string, industry: string, titles: string[], site: BlogSite) {
   const key = process.env.LOVABLE_API_KEY;
   if (!key) throw new Error("AI-nyckel saknas");
   const industryPage = INDUSTRY_PAGES[industry] ?? "/personalliggare";
-  const system = [
+  const common = [
+    "Struktur: inledande stycke som direkt svarar på sökordet, sedan 5–7 h2-sektioner med 1–2 stycken var. Totalt minst 800 ord. 4–5 FAQ-frågor med konkreta svar.",
+    "Ingen markdown förutom länkar. Inga emojis. Ingen fetstil.",
+    `Aktuellt år är ${new Date().getFullYear()}. Nämn aldrig tidigare år som aktuella.`,
+  ];
+  const system = site !== "byggliggaren" ? [...BRAND_PROMPTS[site], ...common].join("\n") : [
     "Du skriver blogginlägg på svenska för Byggliggaren (byggliggaren.com), en elektronisk personalliggare med QR-incheckning i mobilen.",
     "Använd exakt samma tonläge som exempeltexterna: sakligt, konkret, kortfattat, direkt tilltal (du), praktiska steg och siffror.",
     "FAKTA du får använda: 299 kr/mån per aktivt projekt, ingen bindningstid, inga kort eller kortläsare, incheckning via QR-kod i egen mobil eller på gemensam dator/surfplatta, över 20 språk, export till Skatteverket vid kontroll, Fortnox- och Bokio-koppling, igång på några minuter, rabattkod TESTA20 ger 20 % första månaden.",
@@ -182,7 +218,7 @@ async function writePost(keyword: string, industry: string, titles: string[]) {
     "Ingen markdown förutom länkar. Inga emojis. Ingen fetstil.",
     `Aktuellt år är ${new Date().getFullYear()}. Nämn aldrig tidigare år som aktuella.`,
   ].join("\n");
-  const user = `Sökord: "${keyword}"\nBransch: ${industry}\nUndvik att upprepa dessa befintliga rubriker: ${titles.slice(0, 80).join(" | ")}\n\nExempel på tonläge:\n${styleSample()}`;
+  const user = `Sökord: "${keyword}"\nBransch: ${industry}\nUndvik att upprepa dessa befintliga rubriker: ${titles.slice(0, 80).join(" | ")}` + (site === "byggliggaren" ? `\n\nExempel på tonläge:\n${styleSample()}` : "");
   const res = await fetch(AI_URL, {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
@@ -209,13 +245,14 @@ async function writePost(keyword: string, industry: string, titles: string[]) {
   return post;
 }
 
-async function pingSearchEngines(url: string): Promise<string> {
+async function pingSearchEngines(url: string, site: BlogSite): Promise<string> {
+  const { origin: ORIGIN, host } = SITES[site];
   const out: string[] = [];
   try {
     const r = await fetch("https://api.indexnow.org/IndexNow", {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8" },
-      body: JSON.stringify({ host: "byggliggaren.com", key: INDEXNOW_KEY, keyLocation: `${ORIGIN}/${INDEXNOW_KEY}.txt`, urlList: [url, `${ORIGIN}/blogg`] }),
+      body: JSON.stringify({ host, key: INDEXNOW_KEY, keyLocation: `${ORIGIN}/${INDEXNOW_KEY}.txt`, urlList: [url, `${ORIGIN}/blogg`] }),
     });
     out.push(`IndexNow ${r.status}`);
   } catch {
@@ -238,24 +275,27 @@ async function pingSearchEngines(url: string): Promise<string> {
   return out.join(", ");
 }
 
-export async function generateAutoPost(opts: { force?: boolean } = {}) {
+export async function generateAutoPost(opts: { force?: boolean; site?: BlogSite } = {}) {
+  const site = normalizeSite(opts.site);
+  const ORIGIN = SITES[site].origin;
   const db = await admin();
-  const settings = await loadAutoBlogSettings();
+  const settings = await loadAutoBlogSettings(site);
   if (!opts.force) {
     if (!settings.enabled) return { skipped: "avstängd" };
-    const { data: last } = await db.from("auto_blog_posts").select("created_at").order("created_at", { ascending: false }).limit(1);
+    const { data: last } = await db.from("auto_blog_posts").select("created_at").eq("site", site).order("created_at", { ascending: false }).limit(1);
     const lastAt = last?.[0]?.created_at ? new Date(last[0].created_at).getTime() : 0;
     if (Date.now() - lastAt < settings.intervalDays * 86400_000 - 3 * 3600_000) return { skipped: "för tidigt" };
   }
-  const { keyword, industry, id } = await pickKeyword(db);
-  const { titles } = await existingTitles(db);
-  const post = await writePost(keyword, industry, titles);
+  const { keyword, industry, id } = await pickKeyword(db, site);
+  const { titles } = await existingTitles(db, site);
+  const post = await writePost(keyword, industry, titles, site);
   let slug = slugify(post.title) || slugify(keyword);
   const taken = BLOG_POSTS.some((p) => p.slug === slug) || (await db.from("auto_blog_posts").select("id").eq("slug", slug).maybeSingle()).data;
   if (taken) slug = `${slug}-${Date.now().toString(36).slice(-4)}`;
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
   const { error } = await db.from("auto_blog_posts").insert({
     slug,
+    site,
     title: post.title,
     excerpt: post.excerpt,
     keyword,
@@ -268,9 +308,9 @@ export async function generateAutoPost(opts: { force?: boolean } = {}) {
   });
   if (error) throw new Error(error.message);
   if (id) await db.from("auto_blog_keywords").update({ used_at: new Date().toISOString() }).eq("id", id);
-  else await db.from("auto_blog_keywords").upsert({ keyword, industry, source: "gsc", used_at: new Date().toISOString() }, { onConflict: "keyword" });
+  else await db.from("auto_blog_keywords").upsert({ site, keyword, industry, source: "gsc", used_at: new Date().toISOString() }, { onConflict: "site,keyword" });
   const url = `${ORIGIN}/blogg/${slug}`;
-  const ping = await pingSearchEngines(url);
+  const ping = await pingSearchEngines(url, site);
   await db.from("auto_blog_posts").update({ ping_status: ping }).eq("slug", slug);
   return { ok: true, slug, url, keyword, ping };
 }
