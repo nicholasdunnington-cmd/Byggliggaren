@@ -27,11 +27,14 @@ export function AutoBlogPanel() {
   const [data, setData] = useState<Awaited<ReturnType<typeof load>> | null>(null);
   const [busy, setBusy] = useState(false);
   const [newKw, setNewKw] = useState("");
+  const [site, setSite] = useState<"byggliggaren" | "pizza" | "personalloggen">("byggliggaren");
+  const host = site === "pizza" ? "https://pizzaregistret.se" : site === "personalloggen" ? "https://restaurangboken.se" : "";
 
-  const refresh = () => load().then(setData).catch((e) => toast.error(e?.message ?? "Kunde inte läsa"));
+  const refresh = () => load({ data: { site } }).then(setData).catch((e) => toast.error(e?.message ?? "Kunde inte läsa"));
   useEffect(() => {
+    setData(null);
     refresh();
-  }, []);
+  }, [site]);
 
   if (!data) return <section className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">Laddar automatisk blogg…</section>;
   const unused = data.keywords.filter((k) => !k.used_at);
@@ -41,6 +44,11 @@ export function AutoBlogPanel() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-sm font-semibold">Automatisk blogg</h2>
+          <div className="mt-2 flex gap-1.5">
+            {([["byggliggaren", "Byggliggaren"], ["pizza", "Pizzaregistret"], ["personalloggen", "Restaurangboken"]] as const).map(([k, l]) => (
+              <button key={k} onClick={() => setSite(k)} className={`rounded-full border px-2.5 py-0.5 text-xs ${site === k ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{l}</button>
+            ))}
+          </div>
           <p className="mt-1 text-xs text-muted-foreground">
             Skriver och publicerar ett nytt inlägg utifrån sökord, alla branscher, och pingar Google och Bing. Körs 07:00.
           </p>
@@ -51,7 +59,7 @@ export function AutoBlogPanel() {
               type="checkbox"
               checked={data.settings.enabled}
               onChange={async (e) => {
-                await save({ data: { ...data.settings, enabled: e.target.checked } });
+                await save({ data: { ...data.settings, enabled: e.target.checked, site } });
                 refresh();
               }}
             />
@@ -60,7 +68,7 @@ export function AutoBlogPanel() {
           <select
             value={data.settings.intervalDays}
             onChange={async (e) => {
-              await save({ data: { ...data.settings, intervalDays: Number(e.target.value) } });
+              await save({ data: { ...data.settings, intervalDays: Number(e.target.value), site } });
               refresh();
             }}
             className="rounded-md border border-border bg-background px-2 py-1 text-sm"
@@ -74,7 +82,7 @@ export function AutoBlogPanel() {
             onClick={async () => {
               setBusy(true);
               try {
-                const r: any = await publish();
+                const r: any = await publish({ data: { site } });
                 toast.success(`Publicerat: ${r.url} (${r.ping})`);
                 refresh();
               } catch (e: any) {
@@ -98,7 +106,7 @@ export function AutoBlogPanel() {
           onSubmit={async (e) => {
             e.preventDefault();
             if (!newKw.trim()) return;
-            await kw({ data: { action: "add", keyword: newKw } });
+            await kw({ data: { action: "add", keyword: newKw, site } });
             setNewKw("");
             refresh();
           }}
@@ -118,7 +126,7 @@ export function AutoBlogPanel() {
               {k.keyword}
               <button
                 onClick={async () => {
-                  await kw({ data: { action: "delete", id: k.id } });
+                  await kw({ data: { action: "delete", id: k.id, site } });
                   refresh();
                 }}
                 className="text-muted-foreground hover:text-destructive"
@@ -152,7 +160,7 @@ export function AutoBlogPanel() {
               <tr key={p.slug} className="border-t border-border align-top">
                 <td className="py-1.5 whitespace-nowrap">{p.published_at}</td>
                 <td className="py-1.5">
-                  <a href={`/blogg/${p.slug}`} target="_blank" rel="noreferrer" className="text-primary hover:underline">{p.title}</a>
+                  <a href={`${host}/blogg/${p.slug}`} target="_blank" rel="noreferrer" className="text-primary hover:underline">{p.title}</a>
                 </td>
                 <td className="py-1.5 text-muted-foreground">{p.keyword}</td>
                 <td className="py-1.5">{INDUSTRY[p.industry] ?? p.industry}</td>
