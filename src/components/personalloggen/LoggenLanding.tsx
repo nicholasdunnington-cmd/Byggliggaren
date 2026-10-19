@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { NavMenu } from "@/components/NavMenu";
 import { Link } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
 import { ArrowRight, LogIn, Store, Smartphone, QrCode, Languages, ShieldCheck, Star, CalendarDays, Clock } from "lucide-react";
