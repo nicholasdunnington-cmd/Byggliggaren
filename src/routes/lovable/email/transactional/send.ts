@@ -112,7 +112,26 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
         // to always send to a fixed address (e.g., site owner from env var).
         const effectiveRecipient = template.to || recipientEmail
 
-        if (!effectiveRecipient) {
+        // A schedule notification is an expected event for one employee, not a
+        // caller-chosen address. Resolve its recipient and content on the server.
+        if (templateName === 'restaurant-shift-published') {
+          const shiftId = templateData.shiftId
+          if (typeof shiftId !== 'string') return Response.json({ error: 'shiftId required' }, { status: 400 })
+          const { data: shift } = await supabase.from('shifts').select('*, employees(name, email, companies(project_id)), projects(name, site_brand, scheduling_enabled)').eq('id', shiftId).single()
+          if (!shift || !shift.published || shift.projects?.site_brand !== 'personalloggen' || shift.projects?.scheduling_enabled === false || shift.employees?.companies?.project_id !== shift.project_id) {
+            return Response.json({ error: 'Invalid publication' }, { status: 403 })
+          }
+          const { data: allowed, error: permissionError } = await supabase.rpc('is_project_member', { _user: user.id, _project: shift.project_id })
+          if (permissionError || !allowed) return Response.json({ error: 'Forbidden' }, { status: 403 })
+          recipientEmail = shift.employees?.email?.trim().toLowerCase() || ''
+          if (!recipientEmail) return Response.json({ success: false, reason: 'missing_employee_email' })
+          templateData = { employeeName: shift.employees?.name, projectName: shift.projects?.name, date: shift.shift_date, start: shift.start_time.slice(0, 5), end: shift.end_time.slice(0, 5) }
+          idempotencyKey = `restaurant-shift-published-${shift.id}`
+        }
+
+        const resolvedRecipient = templateName === 'restaurant-shift-published' ? recipientEmail : effectiveRecipient
+
+        if (!resolvedRecipient) {
           return Response.json(
             {
               error: 'recipientEmail is required (unless the template defines a fixed recipient)',
