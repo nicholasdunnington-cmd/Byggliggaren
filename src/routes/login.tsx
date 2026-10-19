@@ -49,8 +49,8 @@ function loggenDict(t: LoginDict, lang: Lang): LoginDict {
   if (lang === "sv") {
     return {
       ...t,
-      subtitle: "Saknar du konto? Använd samma knappar nedan – du registreras automatiskt. Första månaden gratis, därefter 699 kr/månad per verksamhet (exkl. moms).",
-      bullets: ["Schema, tid och personalliggare i samma tjänst", "Obegränsat antal anställda", "Första månaden gratis – därefter 699 kr/mån (exkl. moms)", "Ingen bindningstid"],
+      subtitle: "Saknar du konto? Använd samma knappar nedan – du registreras automatiskt. Första månaden gratis, därefter 849 kr/månad per verksamhet (exkl. moms).",
+      bullets: ["Schema, tid och personalliggare i samma tjänst", "Obegränsat antal anställda", "Första månaden gratis – därefter 849 kr/mån (exkl. moms)", "Ingen bindningstid"],
       perProjectMonth: "/mån per verksamhet",
       loginSectionTitle: "Registrera & administrera verksamhet",
       checkinSectionTitle: "Checka in / ut på jobbet",

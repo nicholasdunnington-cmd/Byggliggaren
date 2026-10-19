@@ -318,7 +318,7 @@ function ProjectsList() {
               <p className="text-[11px] leading-snug text-muted-foreground">
                 {isBygg
                   ? "Projektet skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) för att börja registrera incheckningar."
-                  : isLoggen ? "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 699 kr/mån exkl. moms (873,75 kr inkl. moms) per verksamhet."
+                  : isLoggen ? "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 849 kr/mån exkl. moms (1 061,25 kr inkl. moms) per verksamhet."
                   : isPizza ? "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms) per pizzeria."
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>

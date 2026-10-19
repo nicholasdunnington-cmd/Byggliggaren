@@ -40,7 +40,7 @@ const LOGGEN_FAQ: LoggenFaq[] = [
   { q: "Kan personalen checka in med egen mobil?", a: "Ja. Personalen skannar verksamhetens QR-kod med mobilen och checkar in på några sekunder, utan att ladda ner någon app. Ni kan också ha en iPad eller dator vid disken där alla checkar in." },
   { q: "Fungerar tjänsten för personal som inte pratar svenska?", a: "Ja. Incheckningen finns på 22 språk, så alla i köket och vid disken kan använda den utan problem." },
   { q: "Kan jag använda tiduppföljningen som underlag för lön?", a: "Ja. Schemat och in- och utcheckningarna ger en tidrapport per anställd som du kan exportera och använda som underlag för lönen." },
-  { q: "Hur mycket kostar restaurangboken.se?", a: "Första månaden är gratis. Därefter kostar det 699 kr/mån exkl. moms per verksamhet, med obegränsat antal anställda, schema, tiduppföljning, personalliggare, app och webb – utan bindningstid." },
+  { q: "Hur mycket kostar restaurangboken.se?", a: "Första månaden är gratis. Därefter kostar det 849 kr/mån exkl. moms per verksamhet, med obegränsat antal anställda, schema, tiduppföljning, personalliggare, app och webb – utan bindningstid." },
   { q: "Jag har flera caféer eller restauranger – hur fungerar det?", a: "Varje enhet läggs upp som en egen verksamhet med eget schema och egen QR-kod. Du ser alla enheter i samma inloggning och kan visa varje enhet separat vid kontroll." },
   { q: "Behöver jag köpa någon hårdvara?", a: "Nej. Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator. Inga speciella terminaler behövs." },
 ];
@@ -76,7 +76,7 @@ export function LoggenLanding() {
               Planera scheman, följ upp arbetstid och hantera personalliggaren på ett och samma ställe – för caféer och fristående restauranger.
             </p>
             <p className="mt-3 inline-flex rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
-              Första månaden gratis – därefter 699 kr/mån
+              Första månaden gratis – därefter 849 kr/mån
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Link
@@ -101,7 +101,7 @@ export function LoggenLanding() {
 
         <section id="pris" className="rounded-xl border border-border bg-card p-5 md:p-6">
           <p className="flex flex-wrap items-baseline gap-x-2">
-            <span className="text-4xl md:text-5xl font-semibold">699 kr</span>
+            <span className="text-4xl md:text-5xl font-semibold">849 kr</span>
             <span className="text-base md:text-lg">/mån per verksamhet</span>
           </p>
           <p className="mt-1 text-sm font-semibold text-primary">Första månaden gratis – därefter debiteras månadspriset</p>
@@ -147,7 +147,7 @@ export function LoggenLanding() {
           </p>
           <h2 className="text-xl md:text-2xl font-semibold pt-2">Ett fast pris per verksamhet</h2>
           <p>
-            699 kr/mån per verksamhet exkl. moms, med obegränsat antal personer, schema, tiduppföljning,
+            849 kr/mån per verksamhet exkl. moms, med obegränsat antal personer, schema, tiduppföljning,
             personalliggare, app och webb, 22 språk och ingen bindningstid. Första månaden är gratis – månadspriset
             debiteras först efter 30 dagar. Kom igång på några minuter.
           </p>
@@ -175,7 +175,7 @@ export function LoggenLanding() {
         </span>
         <span className="flex-1 leading-tight">
           <span className="block text-lg font-semibold">Kom igång</span>
-          <span className="block text-sm opacity-90">Första månaden gratis · sedan 699 kr/verksamhet</span>
+          <span className="block text-sm opacity-90">Första månaden gratis · sedan 849 kr/verksamhet</span>
         </span>
         <ArrowRight className="h-6 w-6" />
       </Link>
@@ -186,7 +186,7 @@ export function LoggenLanding() {
 const LOGGEN_URL = "https://restaurangboken.se/";
 const LOGGEN_TITLE = "Stämpelklocka, schema & personalliggare för café";
 const LOGGEN_DESC =
-  "Digital stämpelklocka, schemaläggning och personalliggare för café och restaurang. Första månaden gratis, sedan 699 kr/mån. Möter Skatteverkets krav.";
+  "Digital stämpelklocka, schemaläggning och personalliggare för café och restaurang. Första månaden gratis, sedan 849 kr/mån. Möter Skatteverkets krav.";
 
 /** Head för restaurangboken.se – används bara när brand === "personalloggen". */
 export const loggenHead = {
@@ -218,7 +218,7 @@ export const loggenHead = {
         operatingSystem: "Web, iOS, Android",
         description: LOGGEN_DESC,
         keywords: "stämpelklocka, digital stämpelklocka, stämpelklocka restaurang, stämpelklocka café, stämpelklocka app, schemaläggning, schemaläggning café, schemaläggning restaurang, tiduppföljning restaurang, personalliggare café, personalliggare restaurang, elektronisk personalliggare",
-        offers: { "@type": "Offer", price: "699", priceCurrency: "SEK" },
+        offers: { "@type": "Offer", price: "849", priceCurrency: "SEK" },
         publisher: {
           "@type": "Organization",
           name: "Valverick AB",

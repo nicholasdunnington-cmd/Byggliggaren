@@ -29,8 +29,8 @@ export const loggenFunktionHead = makeHead(
 
 export const loggenPrisHead = makeHead(
   "/pris",
-  "Pris – 699 kr/mån, första månaden gratis | restaurangboken.se",
-  "restaurangboken.se kostar 699 kr/mån per verksamhet exkl. moms. Schema, tiduppföljning, personalliggare, obegränsat antal anställda, app och webb.",
+  "Pris – 849 kr/mån, första månaden gratis | restaurangboken.se",
+  "restaurangboken.se kostar 849 kr/mån per verksamhet exkl. moms. Schema, tiduppföljning, personalliggare, obegränsat antal anställda, app och webb.",
 );
 
 function Cta({ children = "Kom igång" }: { children?: React.ReactNode }) {
@@ -110,7 +110,7 @@ export function LoggenFunktion() {
 
         <div className="rounded-xl border border-border bg-card p-6">
           <h2 className="text-xl font-semibold">Kom igång idag</h2>
-          <p className="mt-1 text-muted-foreground">699 kr/mån per verksamhet · första månaden gratis · ingen bindningstid</p>
+          <p className="mt-1 text-muted-foreground">849 kr/mån per verksamhet · första månaden gratis · ingen bindningstid</p>
           <div className="mt-4"><Cta /></div>
         </div>
       </main>
@@ -147,10 +147,10 @@ export function LoggenPris() {
         <section className="rounded-xl border border-border bg-card p-6 max-w-xl">
           <p className="text-sm font-semibold text-primary">restaurangboken.se</p>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
-            <span className="text-5xl font-semibold">699 kr</span>
+            <span className="text-5xl font-semibold">849 kr</span>
             <span className="text-lg">/mån per verksamhet</span>
           </p>
-          <p className="mt-1 text-sm text-muted-foreground">Exkl. moms (873,75 kr inkl. moms) · Ingen bindningstid</p>
+          <p className="mt-1 text-sm text-muted-foreground">Exkl. moms (1 061,25 kr inkl. moms) · Ingen bindningstid</p>
           <p className="mt-1 text-sm font-semibold text-primary">Första månaden gratis – därefter debiteras månadspriset</p>
           <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {INCLUDED.map(({ icon: Icon, text }) => (
@@ -181,7 +181,7 @@ export function LoggenPris() {
           </div>
           <div>
             <h3 className="font-semibold">Har jag flera caféer eller restauranger?</h3>
-            <p className="text-muted-foreground">Varje verksamhet kostar 699 kr/mån. Allt hanteras från samma inloggning.</p>
+            <p className="text-muted-foreground">Varje verksamhet kostar 849 kr/mån. Allt hanteras från samma inloggning.</p>
           </div>
           <div>
             <h3 className="font-semibold">Behöver jag köpa utrustning?</h3>
