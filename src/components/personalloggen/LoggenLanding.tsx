@@ -250,10 +250,10 @@ export function LoggenHeader() {
         <img src={wordmarkAsset} alt="restaurangboken.se" width={2064} height={512} className="h-9 md:h-11 w-auto" />
       </Link>
       <nav className="flex items-center gap-3 md:gap-4 text-sm md:text-base">
-        <NavMenu items={[{ to: "/funktion", label: "Funktion" }, { to: "/pris", label: "Pris" }]} />
         <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold">
           Logga in <LogIn className="h-4 w-4" />
         </Link>
+        <NavMenu items={[{ to: "/funktion", label: "Funktion" }, { to: "/pris", label: "Pris" }]} />
       </nav>
     </div>
     </header>

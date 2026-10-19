@@ -242,10 +242,10 @@ export function PizzaHeader() {
           <span className="text-sm md:text-lg font-semibold leading-tight text-primary">Personalliggaren för Pizzerior</span>
         </Link>
         <nav className="flex items-center gap-3 md:gap-4 text-sm md:text-base">
-          <NavMenu items={[{ to: "/funktion", label: "Funktion" }, { to: "/pris", label: "Pris" }]} />
           <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold">
             Logga in <LogIn className="h-4 w-4" />
           </Link>
+          <NavMenu items={[{ to: "/funktion", label: "Funktion" }, { to: "/pris", label: "Pris" }]} />
         </nav>
       </header>
   );
