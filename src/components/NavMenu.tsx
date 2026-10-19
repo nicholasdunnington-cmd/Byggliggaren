@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export type NavItem = { to: string; label: string };
+export type NavItem = { to: "/funktion" | "/pris" | "/jamfor" | "/blogg"; label: string };
 
 /** Tre streck-meny som samlar sidlänkar (Funktion, Pris, Blogg …). */
 export function NavMenu({ items }: { items: NavItem[] }) {
