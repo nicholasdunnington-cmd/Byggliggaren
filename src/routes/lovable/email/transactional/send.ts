@@ -3,6 +3,7 @@ import { render } from '@react-email/components'
 import { createClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
 import { TEMPLATES } from '@/lib/email-templates/registry'
+import { canNotifyRestaurantShift } from '@/lib/restaurant-settings'
 
 // Configuration baked in at scaffold time
 const SITE_NAME = "Byggliggaren"
@@ -122,7 +123,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
             return Response.json({ error: 'Invalid publication' }, { status: 403 })
           }
           const { data: allowed, error: permissionError } = await supabase.rpc('is_project_member', { _user: user.id, _project: shift.project_id })
-          if (permissionError || !allowed) return Response.json({ error: 'Forbidden' }, { status: 403 })
+          if (permissionError || !canNotifyRestaurantShift(shift.projects, shift.published, Boolean(allowed))) return Response.json({ error: 'Forbidden' }, { status: 403 })
           recipientEmail = shift.employees?.email?.trim().toLowerCase() || ''
           if (!recipientEmail) return Response.json({ success: false, reason: 'missing_employee_email' })
           templateData = { employeeName: shift.employees?.name, projectName: shift.projects?.name, date: shift.shift_date, start: shift.start_time.slice(0, 5), end: shift.end_time.slice(0, 5) }

@@ -1,11 +1,12 @@
 # Roadmap
 
 ## Restaurangbokens personalflöde
-- [ ] Förenkla mobilformulär för verksamhet och personal; återanvänd verksamhetens företag
-- [ ] Ta bort byggfält, behåll telefonbok och döp fliken till Personal
-- [ ] Valbar schemaläggning (standard på), med tidrapportering även utan schema
-- [ ] Valbar e-post till berörd personal vid schemapublicering
-- [ ] Testa regler och inloggat mobilflöde; lämna övriga sajter oförändrade
+- [x] Förenkla mobilformulär för verksamhet och personal; återanvänd verksamhetens företag
+- [x] Ta bort byggfält, behåll telefonbok och döp fliken till Personal
+- [x] Valbar schemaläggning (standard på), med tidrapportering även utan schema
+- [x] Valbar e-post till berörd personal vid schemapublicering
+- [x] Testa regler och inloggat mobilflöde; lämna övriga sajter oförändrade
+- [ ] Verifiera mottaget schemamejl efter publicering med ett riktigt personalpass (inget mejl skickat under testen)
 
 ## Restaurangbokens inloggning
 - [x] Kontrollera mejllänk och session med riktig inloggning
@@ -38,4 +39,4 @@
 
 ## Restaurangbokens schema
 - [x] Avdelningar, utkast/publicera, kopiera förra veckan, passbyten, godkänn timmar, Mina pass för personal
-- [ ] Notis (mejl) när schema publiceras – ej byggt än
+- [x] Valbar notis per publicerat personalpass; mottagare och behörighet kontrolleras på servern
