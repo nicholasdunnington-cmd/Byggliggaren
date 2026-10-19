@@ -11,6 +11,16 @@ interface SitemapEntry {
   priority?: string;
 }
 
+async function brandPostUrls(site: "pizza" | "personalloggen", origin: string): Promise<string> {
+  try {
+    const { listAutoPosts } = await import("@/lib/auto-blog.functions");
+    const posts = await listAutoPosts({ data: { site } });
+    return posts.map((p) => `  <url><loc>${origin}/blogg/${p.slug}</loc><lastmod>${p.date}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>\n`).join("");
+  } catch {
+    return "";
+  }
+}
+
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
@@ -23,7 +33,8 @@ export const Route = createFileRoute("/sitemap.xml")({
   <url><loc>https://restaurangboken.se/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://restaurangboken.se/funktion</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/pris</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-</urlset>`;
+  <url><loc>https://restaurangboken.se/blogg</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+${await brandPostUrls("personalloggen", "https://restaurangboken.se")}</urlset>`;
           return new Response(loggenXml, {
             headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600", Vary: "Host" },
           });
@@ -35,7 +46,8 @@ export const Route = createFileRoute("/sitemap.xml")({
   <url><loc>https://pizzaregistret.se/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://pizzaregistret.se/funktion</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pizzaregistret.se/pris</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-</urlset>`;
+  <url><loc>https://pizzaregistret.se/blogg</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+${await brandPostUrls("pizza", "https://pizzaregistret.se")}</urlset>`;
           return new Response(pizzaXml, {
             headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600", Vary: "Host" },
           });
@@ -105,7 +117,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         }
         try {
           const { listAutoPosts } = await import("@/lib/auto-blog.functions");
-          for (const post of await listAutoPosts()) {
+          for (const post of await listAutoPosts({ data: { site: "byggliggaren" } })) {
             entries.push({ path: `/blogg/${post.slug}`, changefreq: "monthly", priority: "0.7", lastmod: post.date });
           }
         } catch {

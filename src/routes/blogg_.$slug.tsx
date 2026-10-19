@@ -14,6 +14,8 @@ import { getCtaConfig, getRelatedPosts } from "@/lib/blog-cta";
 import { getPost, formatDate, type BlogPost } from "@/lib/blog-posts";
 import { getAutoPost } from "@/lib/auto-blog.functions";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
+import { getSiteBrand } from "@/lib/site-brand";
+import { BrandBlogPost, BrandBlogNotFound, brandBlogPostHead } from "@/components/brand-blog/BrandBlog";
 
 // Parse inline markdown-style links [label](href) inside paragraph text.
 function renderInlineLinks(text: string) {
@@ -40,7 +42,13 @@ function renderInlineLinks(text: string) {
 
 export const Route = createFileRoute("/blogg_/$slug")({
   loader: async ({ params }) => {
-    const post = getPost(params.slug) ?? (await getAutoPost({ data: { slug: params.slug } }));
+    const brand = getSiteBrand();
+    if (brand !== "byggliggaren") {
+      const post = await getAutoPost({ data: { slug: params.slug, site: brand } });
+      if (!post) throw notFound();
+      return { post, brand };
+    }
+    const post = getPost(params.slug) ?? (await getAutoPost({ data: { slug: params.slug, site: "byggliggaren" } }));
     if (!post) throw notFound();
     // Auto-ping IndexNow for newly published posts (server-side only,
     // fire-and-forget, deduped per server instance).
@@ -49,11 +57,12 @@ export const Route = createFileRoute("/blogg_/$slug")({
         .then((m) => m.maybePingFreshPosts())
         .catch(() => {});
     }
-    return { post };
+    return { post, brand };
   },
   head: ({ loaderData }) => {
     const post = loaderData?.post;
     if (!post) return {};
+    if (loaderData.brand !== "byggliggaren") return brandBlogPostHead(loaderData.brand, post);
     const url = `https://byggliggaren.com/blogg/${post.slug}`;
     const ogImage = post.ogImage
       ? post.ogImage.startsWith("http")
@@ -126,7 +135,10 @@ export const Route = createFileRoute("/blogg_/$slug")({
 
 
   component: BlogPostPage,
-  notFoundComponent: () => (
+  notFoundComponent: () => {
+    const brand = getSiteBrand();
+    if (brand !== "byggliggaren") return <BrandBlogNotFound site={brand} />;
+    return (
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
       <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-12">
@@ -136,7 +148,8 @@ export const Route = createFileRoute("/blogg_/$slug")({
         </Link>
       </main>
     </div>
-  ),
+  );
+  },
   errorComponent: ({ error }) => (
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
@@ -149,7 +162,12 @@ export const Route = createFileRoute("/blogg_/$slug")({
 });
 
 function BlogPostPage() {
-  const { post } = Route.useLoaderData();
+  const { post, brand } = Route.useLoaderData();
+  if (brand !== "byggliggaren") return <BrandBlogPost site={brand} post={post} />;
+  return <ByggBlogPost post={post} />;
+}
+
+function ByggBlogPost({ post }: { post: BlogPost }) {
   const cta = getCtaConfig(post);
   const related = getRelatedPosts(post, 3);
 

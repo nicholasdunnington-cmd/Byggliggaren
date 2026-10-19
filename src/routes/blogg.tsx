@@ -3,21 +3,31 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { BLOG_POSTS, formatDate } from "@/lib/blog-posts";
 import { listAutoPosts } from "@/lib/auto-blog.functions";
+import { getSiteBrand } from "@/lib/site-brand";
+import { BrandBlogList, brandBlogListHead } from "@/components/brand-blog/BrandBlog";
 
 export const Route = createFileRoute("/blogg")({
   loader: async () => {
+    const brand = getSiteBrand();
+    if (brand !== "byggliggaren") {
+      const auto = await listAutoPosts({ data: { site: brand } });
+      const posts = auto
+        .map((p) => ({ slug: p.slug, title: p.title, date: p.date, excerpt: p.excerpt }))
+        .sort((a, b) => b.date.localeCompare(a.date));
+      return { posts, brand };
+    }
     if (typeof window === "undefined") {
       import("@/lib/indexnow-auto.server")
         .then((m) => m.maybePingFreshPosts())
         .catch(() => {});
     }
-    const auto = await listAutoPosts();
+    const auto = await listAutoPosts({ data: { site: "byggliggaren" } });
     const posts = [...BLOG_POSTS, ...auto]
       .map((p) => ({ slug: p.slug, title: p.title, date: p.date, excerpt: p.excerpt }))
       .sort((a, b) => b.date.localeCompare(a.date));
-    return { posts };
+    return { posts, brand };
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData }) => loaderData && loaderData.brand !== "byggliggaren" ? brandBlogListHead(loaderData.brand, loaderData.posts) : ({
     meta: [
       { title: "Blogg | Byggliggaren" },
       { name: "description", content: "Artiklar och nyheter om elektronisk personalliggare, Skatteverkets krav och byggbranschen." },
@@ -52,7 +62,8 @@ export const Route = createFileRoute("/blogg")({
 });
 
 function BloggPage() {
-  const { posts } = Route.useLoaderData();
+  const { posts, brand } = Route.useLoaderData();
+  if (brand !== "byggliggaren") return <BrandBlogList site={brand} posts={posts} />;
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
