@@ -2,6 +2,7 @@ import byggLoadingLogo from "@/assets/byggliggaren-loading-logo.png.asset.json";
 import pizzaLoadingLogo from "@/assets/pizza-loading-logo.png";
 import loggenLoadingLogo from "@/assets/personalloggen-loading-logo.png.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
+import { RestaurantStartupMark } from "@/components/personalloggen/RestaurantBrand";
 
 const LOGOS: Record<string, string> = {
   pizza: pizzaLoadingLogo,
@@ -10,6 +11,7 @@ const LOGOS: Record<string, string> = {
 };
 
 export function AppLoadingMark({ label = "Laddar…" }: { label?: string }) {
+  if (getSiteBrand() === "personalloggen") return <div role="status" aria-label={label}><RestaurantStartupMark /><span className="sr-only">{label}</span></div>;
   return (
     <div
       role="status"

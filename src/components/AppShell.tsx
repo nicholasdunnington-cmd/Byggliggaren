@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { LogOut, Shield, Receipt, CalendarDays } from "lucide-react";
+import { LogOut, Shield, Receipt, CalendarDays, Menu, Store } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,6 +14,9 @@ import logo from "@/assets/logo.webp";
 import pizzaLogo from "@/assets/pizza-logo.webp";
 import loggenIcon from "@/assets/personalloggen-icon.png.asset.json";
 import { getSiteBrand, type SiteBrand } from "@/lib/site-brand";
+import { RestaurantBrand } from "@/components/personalloggen/RestaurantBrand";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 
 
 function isStandalone() {
@@ -83,18 +86,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={`${isPizza ? "theme-pizza " : isLoggen ? "theme-loggen " : ""}min-h-screen bg-background text-foreground`}>
-      <header className="border-b border-border bg-card no-print">
+      <header className={isLoggen ? "bg-loggen-banner text-loggen-banner-foreground no-print" : "border-b border-border bg-card no-print"}>
         <div className="mx-auto max-w-5xl px-4 py-3 flex items-center gap-3">
-          <Link to="/projekt" className="flex items-center">
+          <Link to="/projekt" className="flex min-w-0 flex-1 items-center">
             {isLoggen ? (
-              <span className="flex items-center gap-2"><img src={loggenIcon.url} alt="restaurangboken.se" className="h-9 w-9 rounded-lg" /><span className="font-semibold text-xs sm:text-sm leading-tight text-foreground" style={{ fontFamily: '"Manrope", "Inter", sans-serif' }}>restaurangboken.se</span></span>
+              <RestaurantBrand />
             ) : isPizza ? (
               <span className="flex items-center gap-2"><img src={pizzaLogo} alt="Pizzaregistret" className="h-9 w-9 rounded-full" /><span className="font-semibold text-xs sm:text-sm leading-tight text-primary">Personalliggaren för Pizzerior</span></span>
             ) : (
               <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
             )}
           </Link>
-          <div className="ml-auto flex items-center gap-3 text-sm">
+          {isLoggen ? (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild><Button aria-label="Meny" variant="ghost" size="icon" className="restaurant-menu-trigger h-10 w-10 shrink-0"><Menu /></Button></DropdownMenuTrigger>
+              <DropdownMenuContent align="end" sideOffset={12} collisionPadding={16} className="theme-loggen restaurant-nav-menu w-72 max-w-[calc(100vw-32px)] rounded-lg p-2">
+                {email && <p className="truncate px-3 py-3 text-xs text-muted-foreground">{email}</p>}
+                <DropdownMenuItem asChild><Link to="/projekt" className="restaurant-nav-item px-3 py-3 text-base"><Store />Verksamheter</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/mina-pass" className="restaurant-nav-item px-3 py-3 text-base"><CalendarDays />Mina pass</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/kvitton" className="restaurant-nav-item px-3 py-3 text-base"><Receipt />Kvitton</Link></DropdownMenuItem>
+                {isAdmin && <DropdownMenuItem asChild><Link to="/admin" className="restaurant-nav-item px-3 py-3 text-base"><Shield />Admin</Link></DropdownMenuItem>}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => void logout()} className="px-3 py-3 text-base cursor-pointer"><LogOut />Logga ut</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : <div className="ml-auto flex items-center gap-3 text-sm">
             {canRecommend && !isPizza && !isLoggen && <RecommendButton />}
             {isLoggen && (
               <Link to="/mina-pass" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
@@ -125,7 +141,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Logga ut</span>
             </button>
-          </div>
+          </div>}
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-6">

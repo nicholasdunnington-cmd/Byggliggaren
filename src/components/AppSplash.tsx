@@ -3,6 +3,7 @@ import byggLoadingLogo from "@/assets/byggliggaren-loading-logo.png.asset.json";
 import pizzaLoadingLogo from "@/assets/pizza-loading-logo.png";
 import loggenLoadingLogo from "@/assets/personalloggen-loading-logo.png.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
+import { RestaurantStartupMark } from "@/components/personalloggen/RestaurantBrand";
 
 const LOGOS: Record<string, string> = {
   pizza: pizzaLoadingLogo,
@@ -39,6 +40,12 @@ export function AppSplash() {
   }, []);
 
   if (!standalone || !visible) return null;
+
+  if (getSiteBrand() === "personalloggen") return (
+    <div aria-hidden className={`theme-loggen restaurant-splash fixed inset-0 z-[9999] flex items-center justify-center bg-background transition-opacity duration-300 ${fading ? "pointer-events-none opacity-0" : "opacity-100"}`}>
+      <RestaurantStartupMark />
+    </div>
+  );
 
   return (
     <div

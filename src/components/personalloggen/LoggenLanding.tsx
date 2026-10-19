@@ -5,7 +5,7 @@ import { Mail } from "lucide-react";
 import { ArrowRight, LogIn, Store, Smartphone, QrCode, Languages, ShieldCheck, Star, CalendarDays, Clock } from "lucide-react";
 import iconAsset from "@/assets/personalloggen-icon.png.asset.json";
 import heroAsset from "@/assets/personalloggen-hero.jpg.asset.json";
-import wordmarkAsset from "@/assets/restaurangboken-wordmark.png";
+import { RestaurantBrand } from "@/components/personalloggen/RestaurantBrand";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { InstallAppButton } from "@/components/InstallAppButton";
 
@@ -245,15 +245,15 @@ export const loggenHead = {
 export function LoggenHeader() {
   return (
     <header className="bg-loggen-banner text-loggen-banner-foreground mb-6">
-    <div className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between gap-4">
-      <Link to="/" aria-label="restaurangboken.se – startsida" className="flex items-center min-w-0">
-        <img src={wordmarkAsset} alt="restaurangboken.se" width={2064} height={512} className="h-9 md:h-11 w-auto" />
+    <div className="mx-auto max-w-5xl px-4 min-h-16 py-3 flex items-center justify-between gap-3">
+      <Link to="/" aria-label="restaurangboken.se – startsida" className="flex flex-1 items-center min-w-0">
+        <RestaurantBrand />
       </Link>
-      <nav className="flex items-center gap-3 md:gap-4 text-sm md:text-base">
+      <nav className="flex shrink-0 items-center gap-2 md:gap-4 text-sm md:text-base">
         <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold">
           Logga in <LogIn className="h-4 w-4" />
         </Link>
-        <NavMenu items={[{ to: "/funktion", label: "Funktion" }, { to: "/pris", label: "Pris" }, { to: "/blogg", label: "Blogg" }]} />
+        <NavMenu polished items={[{ to: "/funktion", label: "Funktion" }, { to: "/pris", label: "Pris" }, { to: "/blogg", label: "Blogg" }]} />
       </nav>
     </div>
     </header>
