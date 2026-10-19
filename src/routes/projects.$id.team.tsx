@@ -1,5 +1,6 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { restaurantCompanyId, restaurantPageHead } from "@/lib/restaurant-settings";
+import { useFormViewport } from "@/hooks/use-form-viewport";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -47,6 +48,7 @@ function Team() {
   const [companyId, setCompanyId] = useState<string>("");
   const [editCompany, setEditCompany] = useState<CompanyRow | null>(null);
   const [editPerson, setEditPerson] = useState<EmployeeRow | null>(null);
+  const formViewport = useFormViewport(isLoggen && (personOpen || Boolean(editPerson)));
 
   async function addCompany(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -229,7 +231,7 @@ function Team() {
             <DialogTrigger asChild>
               <CtaPill size="sm" disabled={isLoggen ? loadingCompanies || !project : !companies?.length} leftIcon={<Plus className="h-3.5 w-3.5" />}>{isLoggen ? "Lägg till personal" : "Lägg till person"}</CtaPill>
             </DialogTrigger>
-            <DialogContent className={isLoggen ? "flex h-[min(88dvh,38rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0" : undefined}>
+            <DialogContent style={formViewport} className={isLoggen ? "flex h-[min(88dvh,38rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0" : undefined}>
               <DialogHeader className={isLoggen ? "shrink-0 border-b border-border px-4 py-4 text-left" : undefined}><DialogTitle>{isLoggen ? "Lägg till personal" : "Ny person"}</DialogTitle></DialogHeader>
               <form onSubmit={addPerson} className={isLoggen ? "flex min-h-0 flex-1 flex-col" : "space-y-3"}>
                 <div className={isLoggen ? "min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 [&_input]:text-base" : "contents"}>
@@ -312,7 +314,7 @@ function Team() {
 
       {/* Edit person dialog */}
       <Dialog open={!!editPerson} onOpenChange={(o) => !o && setEditPerson(null)}>
-        <DialogContent className={isLoggen ? "flex h-[min(88dvh,38rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0" : undefined}>
+        <DialogContent style={formViewport} className={isLoggen ? "flex h-[min(88dvh,38rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0" : undefined}>
           <DialogHeader className={isLoggen ? "shrink-0 border-b border-border px-4 py-4 text-left" : undefined}><DialogTitle>Redigera person</DialogTitle></DialogHeader>
           {editPerson && (
             <EditPersonForm

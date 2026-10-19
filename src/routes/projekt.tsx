@@ -19,6 +19,7 @@ import { sendTransactionalEmail } from "@/lib/email/send";
 import { TERMS_VERSION } from "@/lib/terms";
 import { getSiteBrand } from "@/lib/site-brand";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
+import { useFormViewport } from "@/hooks/use-form-viewport";
 
 export const Route = createFileRoute("/projekt")({
   head: () => getSiteBrand() === "personalloggen" ? restaurantPageHead("Verksamheter", "Skapa och hantera dina restauranger och caféer i Restaurangboken.") : ({
@@ -58,6 +59,7 @@ function ProjectsList() {
   const [brand] = useState(() => getSiteBrand());
   const isPizza = brand === "pizza";
   const isLoggen = brand === "personalloggen";
+  const formViewport = useFormViewport(isLoggen && open);
   const [industry, setIndustry] = useState<string>(() => (brand !== "byggliggaren" ? "restaurang" : "bygg"));
   const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
   const [ongoing, setOngoing] = useState(false);
@@ -169,7 +171,7 @@ function ProjectsList() {
           <DialogTrigger asChild>
             <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</CtaPill>
           </DialogTrigger>
-          <DialogContent className={isLoggen ? "max-w-md h-[min(88dvh,44rem)] max-h-[calc(100dvh-1rem)] overflow-hidden p-0 flex flex-col" : "max-w-md max-h-[85vh] overflow-hidden p-0 flex flex-col"}>
+          <DialogContent style={formViewport} className={isLoggen ? "max-w-md h-[min(88dvh,44rem)] max-h-[calc(100dvh-1rem)] overflow-hidden p-0 flex flex-col" : "max-w-md max-h-[85vh] overflow-hidden p-0 flex flex-col"}>
             <DialogHeader className="shrink-0 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">
               <DialogTitle className="text-base">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</DialogTitle>
             </DialogHeader>

@@ -4,6 +4,7 @@
 - Restaurant scheduling preferences persist on projects and the schedule route retains worked-hour approval when scheduling is disabled.
 - Restaurant publication processes each shift as an individual employee event; the shared email sender validates project-management permission and derives recipient/content from that shift to prevent arbitrary-recipient notifications.
 - Preview brand overrides apply only to localhost and ID preview hosts; production brands remain hostname-controlled to preserve vertical isolation.
+- Restaurant form dialogs follow the visual viewport when the software keyboard opens, keeping fixed submit footers reachable without changing other brands' dialogs.
 
 - Restaurant email login links return to the public login page on the requesting origin before navigating to protected content, so session hydration cannot race a protected-page redirect.
 
