@@ -370,7 +370,7 @@ function LoginPage() {
                   email={email}
                   setEmail={setEmail}
                   t={t}
-                  hideGoogle={isPizza || isLoggen}
+                  hideGoogle={isPizza}
                 />
               </section>
 
