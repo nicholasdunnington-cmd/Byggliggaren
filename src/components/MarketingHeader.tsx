@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import logo from "@/assets/logo.webp";
 import { CtaPill } from "@/components/CtaPill";
+import { NavMenu, type NavItem } from "@/components/NavMenu";
 
 export function MarketingHeader({
   maxWidth = "max-w-6xl",
@@ -28,27 +29,20 @@ export function MarketingHeader({
         <Link to={logoTarget} className="flex items-center shrink-0">
           <img src={logo} alt="Byggliggaren" width={320} height={104} decoding="async" className="h-7 sm:h-8 w-auto" />
         </Link>
-        <nav className="flex min-w-0 items-center gap-2 sm:gap-4 text-sm whitespace-nowrap">
-          <Link to="/funktion" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
-            Funktion
-          </Link>
-          {!minimal && !isStandalone && (
-            <>
-              <Link to="/pris" className="text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
-                Pris
-              </Link>
-              <Link to="/jamfor" className="hidden sm:inline text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
-                Jämför
-              </Link>
-              {!hideBlog && (
-                <Link to="/blogg" className="hidden xs:inline text-muted-foreground hover:text-foreground" activeProps={{ className: "text-foreground font-medium" }}>
-                  Blogg
-                </Link>
-              )}
-            </>
-          )}
+        <nav className="flex min-w-0 items-center gap-2 sm:gap-3 text-sm whitespace-nowrap">
+          <NavMenu
+            items={[
+              { to: "/funktion", label: "Funktion" },
+              ...(!minimal && !isStandalone
+                ? [
+                    { to: "/pris", label: "Pris" } as NavItem,
+                    { to: "/jamfor", label: "Jämför" } as NavItem,
+                    ...(!hideBlog ? [{ to: "/blogg", label: "Blogg" } as NavItem] : []),
+                  ]
+                : []),
+            ]}
+          />
           <CtaPill to="/login" variant="ghost" size="sm" className="shrink-0 whitespace-nowrap">Logga in</CtaPill>
-
         </nav>
       </div>
     </header>

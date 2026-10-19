@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { NavMenu } from "@/components/NavMenu";
 import { Link } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
 import { ArrowRight, BookOpen, LogIn, Store, Smartphone, QrCode, Languages, ShieldCheck, Star } from "lucide-react";
@@ -240,9 +241,8 @@ export function PizzaHeader() {
           <img src={logo} alt="Pizzaregistret" width={64} height={64} className="h-14 w-14 md:h-16 md:w-16 shrink-0" />
           <span className="text-sm md:text-lg font-semibold leading-tight text-primary">Personalliggaren för Pizzerior</span>
         </Link>
-        <nav className="flex items-center gap-4 md:gap-8 text-sm md:text-base">
-          <Link to="/funktion" className="hover:underline">Funktion</Link>
-          <Link to="/pris" className="hover:underline">Pris</Link>
+        <nav className="flex items-center gap-3 md:gap-4 text-sm md:text-base">
+          <NavMenu items={[{ to: "/funktion", label: "Funktion" }, { to: "/pris", label: "Pris" }]} />
           <Link to="/login" className="inline-flex items-center gap-1.5 font-semibold">
             Logga in <LogIn className="h-4 w-4" />
           </Link>
