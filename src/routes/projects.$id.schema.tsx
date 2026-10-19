@@ -1,4 +1,9 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { publishRestaurantShift } from "@/lib/restaurant-schedule.functions";
+import { restaurantPageHead } from "@/lib/restaurant-settings";
+import { fetchProject } from "@/lib/queries";
+import { Checkbox } from "@/components/ui/checkbox";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -12,7 +17,7 @@ import { toast } from "sonner";
 import { computeHours, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
 
 export const Route = createFileRoute("/projects/$id/schema")({
-  head: () => ({ meta: [{ title: "Schema – restaurangboken.se" }, { name: "robots", content: "noindex" }] }),
+  head: () => restaurantPageHead("Schema och tidrapportering", "Planera arbetspass, publicera schema och godkänn personalens arbetade timmar."),
   component: SchedulePage,
 });
 
@@ -101,6 +106,11 @@ function SchedulePage() {
   const { id } = useParams({ from: "/projects/$id/schema" });
   const isLoggen = getSiteBrand() === "personalloggen";
   const qc = useQueryClient();
+  const publishShift = useServerFn(publishRestaurantShift);
+  const [emailOnPublish, setEmailOnPublish] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
+  const scheduling = project?.scheduling_enabled !== false;
   const [weekStart, setWeekStart] = useState(() => mondayOf(new Date()));
   const [addOpen, setAddOpen] = useState(false);
   const [selected, setSelected] = useState<Shift | null>(null);
@@ -147,10 +157,33 @@ function SchedulePage() {
   const drafts = (shifts ?? []).filter((s) => !s.published);
 
   async function publishWeek() {
-    const { error } = await supabase.from("shifts").update({ published: true } as any).eq("project_id", id).gte("shift_date", from).lte("shift_date", to).eq("published", false);
-    if (error) return toast.error(error.message);
-    toast.success("Veckans schema är publicerat – personalen ser det under Mina pass");
-    refresh();
+    if (publishing || !scheduling) return;
+    setPublishing(true);
+    let failedEmails = 0;
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      for (const shift of drafts) {
+        const result = await publishShift({ data: { shiftId: shift.id } });
+        if (result.published && emailOnPublish && session?.access_token) {
+          // Each newly published shift is one event for one recipient.
+          const response = await fetch("/lovable/email/transactional/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+            body: JSON.stringify({ templateName: "restaurant-shift-published", templateData: { shiftId: shift.id } }),
+          });
+          const sent = await response.json();
+          if (!response.ok || !sent.success) failedEmails++;
+        }
+      }
+      toast.success("Veckans schema är publicerat – personalen ser det under Mina pass");
+      if (failedEmails) toast.warning(`${failedEmails} pass kunde inte mejlas. Kontrollera personalens e-postadresser.`);
+      else if (emailOnPublish) toast.success("Schemamejlen är köade för sändning");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Kunde inte publicera alla pass");
+    } finally {
+      setPublishing(false);
+      refresh();
+    }
   }
 
   async function copyLastWeek() {
@@ -275,18 +308,18 @@ function SchedulePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold">Schema</h2>
-          <p className="text-sm text-muted-foreground">Planera veckans pass. Personalen checkar in med QR-kod när passet börjar.</p>
+          <h2 className="text-xl font-semibold">{scheduling ? "Schema" : "Tidrapportering"}</h2>
+          <p className="text-sm text-muted-foreground">{scheduling ? "Planera veckans pass." : "Arbetade och godkända timmar."}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        {scheduling && <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={copyLastWeek}><Copy className="h-4 w-4 mr-1.5" /> Kopiera förra veckan</Button>
           <Button onClick={() => { setForm((f) => ({ ...f, shift_date: todayStr })); setAddOpen(true); }}>
             <Plus className="h-4 w-4 mr-1.5" /> Lägg till pass
           </Button>
-        </div>
+        </div>}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button variant="outline" size="sm" onClick={() => moveWeek(-1)} aria-label="Föregående vecka"><ChevronLeft className="h-4 w-4" /></Button>
         <span className="text-sm font-medium">
           Vecka {days[0].toLocaleDateString("sv-SE", { day: "numeric", month: "short" })} – {days[6].toLocaleDateString("sv-SE", { day: "numeric", month: "short" })}
@@ -295,14 +328,15 @@ function SchedulePage() {
         <Button variant="ghost" size="sm" onClick={() => setWeekStart(mondayOf(new Date()))}>Den här veckan</Button>
       </div>
 
-      {drafts.length > 0 && (
+      {scheduling && drafts.length > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/40 bg-primary/5 p-3">
           <p className="text-sm">{drafts.length} pass är utkast och syns inte för personalen än.</p>
-          <Button size="sm" onClick={publishWeek}><Send className="h-4 w-4 mr-1.5" /> Publicera veckan</Button>
+          <label className="flex items-center gap-2 text-sm"><Checkbox checked={emailOnPublish} onCheckedChange={(v) => setEmailOnPublish(v === true)} />Mejla personalen vid publicering</label>
+          <Button size="sm" disabled={publishing} onClick={publishWeek}><Send className="h-4 w-4 mr-1.5" /> {publishing ? "Publicerar…" : "Publicera veckan"}</Button>
         </div>
       )}
 
-      {(swaps ?? []).length > 0 && (
+      {scheduling && (swaps ?? []).length > 0 && (
         <div className="space-y-2 rounded-xl border border-border bg-card p-4">
           <h3 className="text-sm font-semibold">Passbyten att godkänna</h3>
           {(swaps ?? []).map((sw: any) => (
@@ -317,10 +351,10 @@ function SchedulePage() {
         </div>
       )}
 
-      {isLoading ? (
+      {scheduling && (isLoading ? (
         <p className="text-sm text-muted-foreground">Laddar schema…</p>
       ) : emps.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Lägg till personer under Personer &amp; företag först – sedan kan du schemalägga dem här.</p>
+        <p className="text-sm text-muted-foreground">Lägg till personer under Personal först – sedan kan du schemalägga dem här.</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <table className="w-full text-sm min-w-[760px]">
@@ -373,16 +407,16 @@ function SchedulePage() {
             </tbody>
           </table>
         </div>
-      )}
+      ))}
 
-      {(shifts ?? []).length > 0 && (
-        <div className="rounded-xl border border-border bg-card p-4">
-          <h3 className="text-sm font-semibold">Schemalagt vs arbetat den här veckan</h3>
-          <table className="mt-2 w-full text-sm max-w-xl">
+      {emps.length > 0 && (
+        <div className="overflow-x-auto border-t border-border py-4">
+          <h3 className="text-sm font-semibold">{scheduling ? "Schemalagt vs arbetat den här veckan" : "Arbetade timmar den här veckan"}</h3>
+          <table className="mt-2 w-full min-w-[480px] text-sm max-w-xl">
             <thead className="text-left text-xs uppercase text-muted-foreground">
               <tr>
                 <th className="py-1.5 pr-3 font-semibold">Person</th>
-                <th className="py-1.5 pr-3 font-semibold text-right">Schemalagt</th>
+                {scheduling && <th className="py-1.5 pr-3 font-semibold text-right">Schemalagt</th>}
                 <th className="py-1.5 pr-3 font-semibold text-right">Arbetat</th>
                 <th className="py-1.5 font-semibold text-right">Godkänt</th>
               </tr>
@@ -391,9 +425,9 @@ function SchedulePage() {
               {emps.filter((e) => (summary.scheduled.get(e.id) ?? 0) > 0 || (summary.worked.get(e.id) ?? 0) > 0).map((e) => (
                 <tr key={e.id}>
                   <td className="py-1.5 pr-3">{e.name}</td>
-                  <td className="py-1.5 pr-3 text-right tabular-nums">{fmtH(summary.scheduled.get(e.id) ?? 0)} h</td>
+                  {scheduling && <td className="py-1.5 pr-3 text-right tabular-nums">{fmtH(summary.scheduled.get(e.id) ?? 0)} h</td>}
                   {(() => {
-                    const sch = summary.scheduled.get(e.id) ?? 0;
+                    const sch = scheduling ? summary.scheduled.get(e.id) ?? 0 : 0;
                     const wk = summary.worked.get(e.id) ?? 0;
                     const dev = Math.abs(wk - sch) >= 0.25;
                     const ap = (approvals ?? []).find((a: any) => a.employee_id === e.id);
@@ -404,7 +438,7 @@ function SchedulePage() {
                           {ap ? <span className="tabular-nums text-primary">{fmtH(Number(ap.approved_hours))} h ✓</span> : (
                             <span className="inline-flex gap-1">
                               <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => approveHours([{ employee_id: e.id, scheduled: sch, worked: wk, approved: wk }])}>Arbetat</Button>
-                              {dev && <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => approveHours([{ employee_id: e.id, scheduled: sch, worked: wk, approved: sch }])}>Schema</Button>}
+                              {scheduling && dev && <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => approveHours([{ employee_id: e.id, scheduled: sch, worked: wk, approved: sch }])}>Schema</Button>}
                             </span>
                           )}
                         </td>

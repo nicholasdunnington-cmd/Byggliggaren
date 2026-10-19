@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { template as restaurantShiftPublished } from './restaurant-shift-published'
 import { template as renewalReminderTemplate } from './renewal-reminder'
 import { template as activationReminderTemplate } from './activation-reminder'
 import { template as projectActivationReminderTemplate } from './project-activation-reminder'
@@ -38,6 +39,7 @@ export interface TemplateEntry {
  * Import and register new templates here after creating them in this directory.
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
+  'restaurant-shift-published': restaurantShiftPublished,
   'renewal-reminder': renewalReminderTemplate,
   'activation-reminder': activationReminderTemplate,
   'project-activation-reminder': projectActivationReminderTemplate,

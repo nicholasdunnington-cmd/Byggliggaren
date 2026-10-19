@@ -1324,6 +1324,7 @@ export type Database = {
           payment_grace_until: string | null
           phonebook_enabled: boolean
           qr_token: string
+          scheduling_enabled: boolean
           site_brand: string
           skv_id: string
           start_date: string | null
@@ -1368,6 +1369,7 @@ export type Database = {
           payment_grace_until?: string | null
           phonebook_enabled?: boolean
           qr_token?: string
+          scheduling_enabled?: boolean
           site_brand?: string
           skv_id?: string
           start_date?: string | null
@@ -1412,6 +1414,7 @@ export type Database = {
           payment_grace_until?: string | null
           phonebook_enabled?: boolean
           qr_token?: string
+          scheduling_enabled?: boolean
           site_brand?: string
           skv_id?: string
           start_date?: string | null

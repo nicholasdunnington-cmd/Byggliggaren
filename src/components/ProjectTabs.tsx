@@ -18,7 +18,7 @@ const tabs = [
 const activeClass = "border-primary text-foreground";
 const inactiveClass = "border-transparent text-muted-foreground hover:text-foreground";
 
-export function ProjectTabs({ id, industry }: { id: string; industry?: string | null }) {
+export function ProjectTabs({ id, industry, scheduling = true }: { id: string; industry?: string | null; scheduling?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const partnerActive = pathname.includes("/fortnox") || pathname.includes("/bokio") || pathname.includes("/spiris");
   // Obligatoriska dokument är en byggspecifik funktion (arbetsmiljöplan, F-skattebevis m.m.)
@@ -27,7 +27,7 @@ export function ProjectTabs({ id, industry }: { id: string; industry?: string | 
   const isLoggen = brand === "personalloggen";
   const visibleTabs = [
     // Schemaläggning finns bara i restaurangboken.se.
-    ...(isLoggen ? [{ to: "/projects/$id/schema", label: "Schema", exact: false } as const] : []),
+    ...(isLoggen ? [{ to: "/projects/$id/schema", label: scheduling ? "Schema" : "Tidrapportering", exact: false } as const] : []),
     ...tabs,
   ].filter((t) => {
     if (t.to === "/projects/$id/dokument") return (industry ?? "bygg") === "bygg" && !isPizza && !isLoggen;
@@ -51,7 +51,7 @@ export function ProjectTabs({ id, industry }: { id: string; industry?: string | 
               inactiveProps={{ className: forceActive ? activeClass : inactiveClass }}
               className="px-3 py-2.5 text-sm font-medium border-b-2 transition-colors"
             >
-              {t.label}
+              {isLoggen && t.to === "/projects/$id/team" ? "Personal" : t.label}
             </Link>
           );
         })}

@@ -1,0 +1,5 @@
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS scheduling_enabled boolean NOT NULL DEFAULT true;
+CREATE OR REPLACE FUNCTION public.ensure_restaurant_company() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$ BEGIN IF NEW.site_brand = 'personalloggen' AND NOT EXISTS (SELECT 1 FROM public.companies WHERE project_id = NEW.id) THEN INSERT INTO public.companies(project_id, name, org_nr, contact_person, phone, type) VALUES (NEW.id, COALESCE(NULLIF(NEW.huvudentreprenor,''), NEW.name), NEW.org_nr, '', '', 'main'); END IF; RETURN NEW; END $$;
+CREATE TRIGGER restaurant_company_on_create AFTER INSERT ON public.projects FOR EACH ROW EXECUTE FUNCTION public.ensure_restaurant_company();
+INSERT INTO public.companies(project_id,name,org_nr,contact_person,phone,type) SELECT p.id, COALESCE(NULLIF(p.huvudentreprenor,''),p.name),p.org_nr,'','','main' FROM public.projects p WHERE p.site_brand='personalloggen' AND NOT EXISTS (SELECT 1 FROM public.companies c WHERE c.project_id=p.id);
+COMMENT ON COLUMN public.projects.scheduling_enabled IS 'Restaurant scheduling preference; default enabled. Other brands ignore this field.';

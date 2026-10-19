@@ -16,9 +16,12 @@ import { toast } from "sonner";
 import { createBillingPortalSession, cancelProjectSubscription } from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 import type { ProjectWithLocation } from "@/lib/location.types";
+import { Switch } from "@/components/ui/switch";
 import { PresenceBoard } from "@/components/PresenceBoard";
+import { restaurantPageHead } from "@/lib/restaurant-settings";
 
 export const Route = createFileRoute("/projects/$id/")({
+  head: () => restaurantPageHead("Verksamhetsöversikt", "Verksamhetsinformation, QR-kod, närvaro och inställningar för schemaläggning."),
   component: Dashboard,
 });
 
@@ -103,7 +106,7 @@ function Dashboard() {
       name: String(f.get("name") || "").trim(),
       address: String(f.get("address") || "").trim(),
       city: String(f.get("city") || "").trim(),
-      byggherre: String(f.get("byggherre") || "").trim(),
+      byggherre: isLoggen ? project?.byggherre ?? "" : String(f.get("byggherre") || "").trim(),
       huvudentreprenor: String(f.get("huvudentreprenor") || "").trim(),
       org_nr: String(f.get("org_nr") || "").trim(),
       skv_id: String(f.get("skv_id") || "").trim(),
@@ -138,6 +141,18 @@ function Dashboard() {
 
   return (
     <div className="space-y-6">
+      {isLoggen && <section className="border-b border-border pb-5">
+        <div className="flex items-center justify-between gap-4">
+          <Label htmlFor="restaurant-scheduling" className="text-base">Schemaläggning</Label>
+          <Switch id="restaurant-scheduling" checked={rawProject?.scheduling_enabled !== false} onCheckedChange={async (enabled) => {
+            const { error } = await supabase.from("projects").update({ scheduling_enabled: enabled }).eq("id", id);
+            if (error) return toast.error(error.message);
+            await qc.invalidateQueries({ queryKey: ["project", id] });
+            toast.success(enabled ? "Schemaläggning aktiverad" : "Enbart stämpelklocka och tidrapportering");
+          }} />
+        </div>
+        <p className="mt-2 text-sm text-muted-foreground">{rawProject?.scheduling_enabled !== false ? "Schema, stämpelklocka och tidrapportering" : "Enbart stämpelklocka och tidrapportering"}</p>
+      </section>}
       <div className="border border-border rounded-md bg-card p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-4">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{isPizza ? "Status i verksamheten" : "Status på arbetsplatsen"}</h2>
@@ -152,10 +167,10 @@ function Dashboard() {
           <Row label={isPizza ? "Pizzerians namn" : "Projektnamn"} value={project.name} />
           <Row label="Adress" value={project.address} />
           <Row label="Ort" value={project.city} />
-          {!isPizza && <Row label="Byggherre" value={project.byggherre} />}
-          <Row label={isPizza ? "Företagsnamn" : "Huvudentreprenör"} value={project.huvudentreprenor} />
+          {!isPizza && !isLoggen && <Row label="Byggherre" value={project.byggherre} />}
+          <Row label={isPizza || isLoggen ? "Företagsnamn" : "Huvudentreprenör"} value={project.huvudentreprenor} />
           <Row label="Org.nummer" value={project.org_nr} />
-          {!isPizza && <Row label="SKV ID" value={project.skv_id} />}
+          {!isPizza && !isLoggen && <Row label="SKV ID" value={project.skv_id} />}
           <Row label="Startdatum" value={project.start_date} />
           <Row label="Slutdatum" value={project.end_date} />
           <Row label="Status" value={project.active ? "Aktivt" : "Inaktivt"} />
@@ -289,11 +304,11 @@ function Dashboard() {
                     <Field name="address" label="Adress" defaultValue={project.address ?? ""} />
                     <Field name="city" label="Ort" defaultValue={project.city ?? ""} />
                   </div>
-                  {!isPizza && <Field name="byggherre" label="Byggherre" defaultValue={project.byggherre ?? ""} />}
-                  <Field name="huvudentreprenor" label={isPizza ? "Företagsnamn (som driver pizzerian)" : "Huvudentreprenör"} defaultValue={project.huvudentreprenor ?? ""} />
+                  {!isPizza && !isLoggen && <Field name="byggherre" label="Byggherre" defaultValue={project.byggherre ?? ""} />}
+                  <Field name="huvudentreprenor" label={isPizza ? "Företagsnamn (som driver pizzerian)" : isLoggen ? "Företagsnamn" : "Huvudentreprenör"} defaultValue={project.huvudentreprenor ?? ""} />
                   <div className="grid grid-cols-2 gap-3">
                     <Field name="org_nr" label="Org.nummer" defaultValue={project.org_nr ?? ""} />
-                    {isPizza ? <input type="hidden" name="skv_id" value={project.skv_id ?? ""} /> : <Field name="skv_id" label="SKV ID" defaultValue={project.skv_id ?? ""} />}
+                    {isPizza || isLoggen ? <input type="hidden" name="skv_id" value={project.skv_id ?? ""} /> : <Field name="skv_id" label="SKV ID" defaultValue={project.skv_id ?? ""} />}
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     <Field name="start_date" label="Startdatum" type="date" defaultValue={project.start_date ?? ""} />
