@@ -1,5 +1,12 @@
 # Roadmap
 
+## Restaurangbokens personalflöde
+- [ ] Förenkla mobilformulär för verksamhet och personal; återanvänd verksamhetens företag
+- [ ] Ta bort byggfält, behåll telefonbok och döp fliken till Personal
+- [ ] Valbar schemaläggning (standard på), med tidrapportering även utan schema
+- [ ] Valbar e-post till berörd personal vid schemapublicering
+- [ ] Testa regler och inloggat mobilflöde; lämna övriga sajter oförändrade
+
 ## Restaurangbokens inloggning
 - [x] Kontrollera mejllänk och session med riktig inloggning
 - [x] Låt Restaurangbokens mejllänk återvända till inloggningssidan före verksamhetslistan
