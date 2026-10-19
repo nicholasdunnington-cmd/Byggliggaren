@@ -16,3 +16,4 @@
 - Load Google tag (gtag) only via loadGoogleTag in src/lib/gtag.ts, gated by src/lib/consent.ts (regional cookie consent) — keeps ad/analytics measurement compliant.
 - Registration-intent deduplication is recorded only after an eligible conversion signal, with a pending-send guard; blocked attempts are never replayed because consent cannot authorize past events.
 - Client crashes that mean the running page holds two module graphs (missing hashed chunk, or React's `resolveDispatcher` nulling out) are healed by the one-shot reload in src/lib/error-reporter.ts — add new signatures to that pattern list rather than handling them per component.
+- Auto-blog posts and keywords are scoped by a `site` column (byggliggaren | pizza | personalloggen); every read/write filters by site and the daily hook runs each site independently so one brand never leaks into or blocks another.
