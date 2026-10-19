@@ -110,7 +110,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
         // Resolve effective recipient: template-level `to` takes precedence over
         // the caller-provided recipientEmail. This allows notification templates
         // to always send to a fixed address (e.g., site owner from env var).
-        const effectiveRecipient = template.to || recipientEmail
+        let effectiveRecipient = template.to || recipientEmail
 
         // A schedule notification is an expected event for one employee, not a
         // caller-chosen address. Resolve its recipient and content on the server.
@@ -129,9 +129,9 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
           idempotencyKey = `restaurant-shift-published-${shift.id}`
         }
 
-        const resolvedRecipient = templateName === 'restaurant-shift-published' ? recipientEmail : effectiveRecipient
+        if (templateName === 'restaurant-shift-published') effectiveRecipient = recipientEmail
 
-        if (!resolvedRecipient) {
+        if (!effectiveRecipient) {
           return Response.json(
             {
               error: 'recipientEmail is required (unless the template defines a fixed recipient)',
