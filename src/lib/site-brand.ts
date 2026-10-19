@@ -12,7 +12,14 @@ const brandFromHost = (host: string | undefined | null): SiteBrand => {
 /** Vilken sajt besökaren är på, baserat på domänen (fungerar både vid SSR och i webbläsaren). */
 export const getSiteBrand = createIsomorphicFn()
   .server(() => brandFromHost(getRequestHeader("x-forwarded-host") || getRequestHeader("host")))
-  .client(() => brandFromHost(window.location.hostname));
+  .client(() => {
+    const host = window.location.hostname;
+    if (host === "localhost" || /^id-preview--.*\.lovable\.app$/.test(host)) {
+      const preview = readPreviewSite();
+      if (preview === "personalloggen" || preview === "pizza") return preview;
+    }
+    return brandFromHost(host);
+  });
 
 /** Förhandsvisning: ?site=... sparas i fliken så valet följer med vid klick på länkar. */
 export function readPreviewSite(): string | null {

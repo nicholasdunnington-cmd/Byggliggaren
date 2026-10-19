@@ -1,5 +1,10 @@
 # Project conventions
 
+- Restaurant staff reuse the existing company/employee relationship; a brand-scoped project creation trigger supplies the operating company so adding staff never requires choosing a company.
+- Restaurant scheduling preferences persist on projects and the schedule route retains worked-hour approval when scheduling is disabled.
+- Restaurant publication processes each shift as an individual employee event; the shared email sender validates project-management permission and derives recipient/content from that shift to prevent arbitrary-recipient notifications.
+- Preview brand overrides apply only to localhost and ID preview hosts; production brands remain hostname-controlled to preserve vertical isolation.
+
 - Restaurant email login links return to the public login page on the requesting origin before navigating to protected content, so session hydration cannot race a protected-page redirect.
 
 - Pizzeria marketing drafts in the admin email selector use the user's email app, not the managed transactional sender, because promotional outreach is not transactional email.
