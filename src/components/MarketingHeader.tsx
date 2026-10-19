@@ -2,7 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import logo from "@/assets/logo.webp";
 import { CtaPill } from "@/components/CtaPill";
-import { NavMenu } from "@/components/NavMenu";
+import { NavMenu, type NavItem } from "@/components/NavMenu";
 
 export function MarketingHeader({
   maxWidth = "max-w-6xl",
@@ -35,9 +35,9 @@ export function MarketingHeader({
               { to: "/funktion", label: "Funktion" },
               ...(!minimal && !isStandalone
                 ? [
-                    { to: "/pris", label: "Pris" },
-                    { to: "/jamfor", label: "Jämför" },
-                    ...(!hideBlog ? [{ to: "/blogg", label: "Blogg" }] : []),
+                    { to: "/pris", label: "Pris" } as NavItem,
+                    { to: "/jamfor", label: "Jämför" } as NavItem,
+                    ...(!hideBlog ? [{ to: "/blogg", label: "Blogg" } as NavItem] : []),
                   ]
                 : []),
             ]}
