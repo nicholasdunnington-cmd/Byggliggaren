@@ -128,7 +128,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 const PIZZA_ROOT_DESC = "Personalliggare för pizzeria, pizzerior och pizza – första månaden gratis, sedan 299 kr/mån. App eller iPad, obegränsat antal anställda, 22 språk.";
-const LOGGEN_ROOT_DESC = "Schemaläggning, tiduppföljning och personalliggare för caféer och restauranger. Första månaden gratis, sedan 699 kr/mån. Möter Skatteverkets krav.";
+const LOGGEN_ROOT_DESC = "Schemaläggning, tiduppföljning och personalliggare för caféer och restauranger. Första månaden gratis, sedan 849 kr/mån. Möter Skatteverkets krav.";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   loader: () => ({ brand: getSiteBrand() }),

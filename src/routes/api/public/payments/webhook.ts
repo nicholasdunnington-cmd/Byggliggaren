@@ -448,7 +448,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
             templateData: {
               projectName: project?.name ?? null,
               freeUntilLabel: freeUntil,
-              priceLabel: "699 kr/mån exkl. moms (873,75 kr inkl. moms)",
+              priceLabel: "849 kr/mån exkl. moms (1 061,25 kr inkl. moms)",
             },
           });
         }

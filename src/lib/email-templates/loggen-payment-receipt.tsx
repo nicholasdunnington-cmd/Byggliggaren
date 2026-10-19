@@ -44,7 +44,7 @@ export const template = {
   component: LoggenPaymentReceipt,
   subject: "Kvitto på din betalning",
   displayName: "restaurangboken.se – kvitto månadsbetalning",
-  previewData: { projectName: "Café Linnea", netLabel: "699,00 SEK", vatLabel: "174,75 SEK", amountLabel: "873,75 SEK", periodLabel: "2026-11-17 – 2026-12-17" },
+  previewData: { projectName: "Café Linnea", netLabel: "849,00 SEK", vatLabel: "212,25 SEK", amountLabel: "1 061,25 SEK", periodLabel: "2026-11-17 – 2026-12-17" },
 } satisfies TemplateEntry;
 
 export default LoggenPaymentReceipt;

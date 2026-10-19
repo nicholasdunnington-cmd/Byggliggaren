@@ -189,7 +189,7 @@ const BRAND_PROMPTS: Record<Exclude<BlogSite, "byggliggaren">, string[]> = {
   personalloggen: [
     "Du skriver blogginlägg på svenska för Restaurangboken (restaurangboken.se), ett verktyg för restauranger, caféer och barer med schemaläggning, digital stämpelklocka, tidrapportering och elektronisk personalliggare via QR-kod.",
     "Använd ett sakligt, konkret och vänligt tonläge med direkt tilltal (du), praktiska steg och exempel från restaurang- och cafévardagen.",
-    "FAKTA du får använda: första månaden gratis, därefter 699 kr/mån per verksamhet exkl. moms, ingen bindningstid, veckoschema som chefen publicerar, personalen ser sina pass i mobilen och kan få mejl när schemat läggs, passbyten, jämförelse schemalagd mot stämplad tid, attest av arbetade timmar, export av underlag, QR-incheckning, export till Skatteverket vid kontroll.",
+    "FAKTA du får använda: första månaden gratis, därefter 849 kr/mån per verksamhet exkl. moms, ingen bindningstid, veckoschema som chefen publicerar, personalen ser sina pass i mobilen och kan få mejl när schemat läggs, passbyten, jämförelse schemalagd mot stämplad tid, attest av arbetade timmar, export av underlag, QR-incheckning, export till Skatteverket vid kontroll.",
     "Skatteverkets kontrollavgift för restaurang/café: 12 500 kr per tillfälle plus 2 500 kr per person som inte är registrerad. Hitta inte på andra belopp, lagparagrafer eller statistik.",
     "VIKTIGT: Skriv att Restaurangboken hjälper verksamheter att möta Skatteverkets krav. Skriv ALDRIG att tjänsten är godkänd, certifierad, rekommenderad eller samarbetar med Skatteverket.",
     "Nämn inte Byggliggaren, Pizzaregistret eller byggbranschen.",
