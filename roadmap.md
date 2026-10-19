@@ -1,5 +1,9 @@
 # Roadmap
 
+## Menyer på alla tre sajter
+- [ ] Använd samma professionella dropdown på Byggliggaren och Pizzaregistret, utan vänsterikoner på alla tre sajter
+- [ ] Kontrollera menyerna i förhandsvisningen
+
 ## Restaurangbokens logga och menyer
 - [x] Använd uppladdad logga offentligt och inloggad
 - [x] Gör symbolen till startanimation och flik-/appikon
