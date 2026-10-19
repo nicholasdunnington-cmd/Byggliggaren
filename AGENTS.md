@@ -1,5 +1,7 @@
 # Project conventions
 
+- RestaurantBrand and RestaurantStartupMark share the uploaded restaurant wordmark and symbol; restaurant navigation styling is opt-in so the other brands remain unchanged.
+
 - Restaurant staff reuse the existing company/employee relationship; a brand-scoped project creation trigger supplies the operating company so adding staff never requires choosing a company.
 - Restaurant scheduling preferences persist on projects and the schedule route retains worked-hour approval when scheduling is disabled.
 - Restaurant publication processes each shift as an individual employee event; the shared email sender validates project-management permission and derives recipient/content from that shift to prevent arbitrary-recipient notifications.

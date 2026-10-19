@@ -182,11 +182,26 @@
   --highlight: #E9E3D7;
   --highlight-foreground: #343D31;
   --radius: 0.625rem;
-  --loggen-banner: #0F1116;
-  --loggen-banner-foreground: #E6E4EA;
+  --loggen-banner: oklch(0.163 0.009 274);
+  --loggen-banner-foreground: oklch(0.99 0 0);
+  --restaurant-menu-shadow: 0 16px 48px oklch(0.18 0.01 250 / 0.16);
 }
 @utility bg-loggen-banner { background-color: var(--loggen-banner); }
 @utility text-loggen-banner-foreground { color: var(--loggen-banner-foreground); }
+
+.restaurant-wordmark { width: 290px; max-width: 100%; height: auto; }
+.restaurant-menu-trigger:hover, .restaurant-menu-trigger[data-state=open] { background: color-mix(in oklab, var(--loggen-banner-foreground) 12%, transparent); color: var(--loggen-banner-foreground); }
+.restaurant-nav-menu { box-shadow: var(--restaurant-menu-shadow); }
+.restaurant-nav-item + .restaurant-nav-item { border-top: 1px solid var(--border); }
+.restaurant-nav-item[aria-current=page] { background: var(--accent); }
+.restaurant-startup-symbol { animation: restaurant-mark-arrive 700ms ease-out both; }
+.restaurant-startup-line::after { content: ""; display: block; width: 50%; height: 100%; background: var(--primary); animation: restaurant-load 1.2s ease-in-out infinite; }
+@keyframes restaurant-mark-arrive { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes restaurant-load { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+@media (prefers-reduced-motion: reduce) {
+  .restaurant-startup-symbol, .restaurant-startup-line::after { animation: none; }
+  .restaurant-splash, .restaurant-nav-menu { transition: none; animation: none; }
+}
 
 /* Typsnitt enligt designbriefen: Manrope för rubriker, Inter för brödtext */
 .theme-loggen {
