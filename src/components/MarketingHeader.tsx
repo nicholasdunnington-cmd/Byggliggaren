@@ -30,6 +30,7 @@ export function MarketingHeader({
           <img src={logo} alt="Byggliggaren" width={320} height={104} decoding="async" className="h-7 sm:h-8 w-auto" />
         </Link>
         <nav className="flex min-w-0 items-center gap-2 sm:gap-3 text-sm whitespace-nowrap">
+          <CtaPill to="/login" variant="ghost" size="sm" className="shrink-0 whitespace-nowrap">Logga in</CtaPill>
           <NavMenu
             items={[
               { to: "/funktion", label: "Funktion" },
@@ -42,7 +43,6 @@ export function MarketingHeader({
                 : []),
             ]}
           />
-          <CtaPill to="/login" variant="ghost" size="sm" className="shrink-0 whitespace-nowrap">Logga in</CtaPill>
         </nav>
       </div>
     </header>
