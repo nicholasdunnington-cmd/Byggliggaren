@@ -204,6 +204,7 @@ async function writePost(keyword: string, industry: string, titles: string[], si
   const common = [
     "Struktur: inledande stycke som direkt svarar på sökordet, sedan 5–7 h2-sektioner med 1–2 stycken var. Totalt minst 800 ord. 4–5 FAQ-frågor med konkreta svar.",
     "Ingen markdown förutom länkar. Inga emojis. Ingen fetstil.",
+    "Använd aldrig orden godkänd/godkänt/certifierad i samband med Skatteverket, inte ens i nekande form. Skriv istället 'möter Skatteverkets krav'.",
     `Aktuellt år är ${new Date().getFullYear()}. Nämn aldrig tidigare år som aktuella.`,
   ];
   const system = site !== "byggliggaren" ? [...BRAND_PROMPTS[site], ...common].join("\n") : [
