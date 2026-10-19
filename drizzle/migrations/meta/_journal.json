@@ -22,6 +22,13 @@
       "when": 1792388305476,
       "tag": "0002_restaurant_staff_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792426464850,
+      "tag": "0003_auto_blog_per_site",
+      "breakpoints": true
     }
   ]
 }

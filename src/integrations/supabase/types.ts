@@ -41,6 +41,7 @@ export type Database = {
           id: string
           industry: string | null
           keyword: string
+          site: string
           source: string
           used_at: string | null
         }
@@ -49,6 +50,7 @@ export type Database = {
           id?: string
           industry?: string | null
           keyword: string
+          site?: string
           source?: string
           used_at?: string | null
         }
@@ -57,6 +59,7 @@ export type Database = {
           id?: string
           industry?: string | null
           keyword?: string
+          site?: string
           source?: string
           used_at?: string | null
         }
@@ -74,6 +77,7 @@ export type Database = {
           keywords: string[]
           ping_status: string | null
           published_at: string
+          site: string
           slug: string
           status: string
           title: string
@@ -89,6 +93,7 @@ export type Database = {
           keywords?: string[]
           ping_status?: string | null
           published_at?: string
+          site?: string
           slug: string
           status?: string
           title: string
@@ -104,6 +109,7 @@ export type Database = {
           keywords?: string[]
           ping_status?: string | null
           published_at?: string
+          site?: string
           slug?: string
           status?: string
           title?: string
