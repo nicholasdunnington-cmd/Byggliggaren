@@ -8,6 +8,7 @@ import heroAsset from "@/assets/personalloggen-hero.jpg.asset.json";
 import { RestaurantBrand } from "@/components/personalloggen/RestaurantBrand";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { restaurantShareMeta } from "@/lib/restaurant-share";
 
 const BENEFITS = [
   ["Schema och tid på ett ställe", "planera veckans pass och följ upp arbetstiden – i samma vy som personalliggaren."],
@@ -184,7 +185,7 @@ export function LoggenLanding() {
 }
 
 const LOGGEN_URL = "https://restaurangboken.se/";
-const LOGGEN_TITLE = "Stämpelklocka, schema & personalliggare för café";
+const LOGGEN_TITLE = "Restaurangboken | Stämpelklocka, schema & personalliggare";
 const LOGGEN_DESC =
   "Digital stämpelklocka, schemaläggning och personalliggare för café och restaurang. Första månaden gratis, sedan 849 kr/mån. Möter Skatteverkets krav.";
 
@@ -199,11 +200,7 @@ export const loggenHead = {
     { property: "og:url", content: LOGGEN_URL },
     { property: "og:site_name", content: "restaurangboken.se" },
     { name: "twitter:card", content: "summary_large_image" },
-    { property: "og:image", content: "https://restaurangboken.se/personalloggen-og.jpg" },
-    { property: "og:image:width", content: "1200" },
-    { property: "og:image:height", content: "630" },
-    { property: "og:image:alt", content: "restaurangboken.se – Schema, tid och personalliggare" },
-    { name: "twitter:image", content: "https://restaurangboken.se/personalloggen-og.jpg" },
+    ...restaurantShareMeta,
   ],
   links: [{ rel: "canonical", href: LOGGEN_URL }],
   scripts: [

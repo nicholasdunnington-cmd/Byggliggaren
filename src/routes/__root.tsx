@@ -156,8 +156,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: LOGGEN_ROOT_DESC },
       { property: "og:description", content: LOGGEN_ROOT_DESC },
       { name: "twitter:description", content: LOGGEN_ROOT_DESC },
-      { property: "og:image", content: "https://restaurangboken.se/personalloggen-og.jpg" },
-      { name: "twitter:image", content: "https://restaurangboken.se/personalloggen-og.jpg" },
       ] : loaderData?.brand === "pizza" ? [
       { title: "Personalliggare pizzeria & pizzerior | Pizzaregistret" },
       { property: "og:title", content: "Personalliggare pizzeria & pizzerior | Pizzaregistret" },

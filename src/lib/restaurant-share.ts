@@ -1,4 +1,6 @@
-export const RESTAURANT_SHARE_IMAGE = "https://restaurangboken.se/restaurangboken-og.jpg";
+import shareAsset from "@/assets/restaurangboken-og.jpg.asset.json";
+
+export const RESTAURANT_SHARE_IMAGE = `https://restaurangboken.se${shareAsset.url}`;
 
 export const restaurantShareMeta = [
   { property: "og:image", content: RESTAURANT_SHARE_IMAGE },

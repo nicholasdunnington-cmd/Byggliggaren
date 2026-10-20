@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Store, QrCode, Smartphone, ShieldCheck, Languages, FileDown, Users, Clock, CalendarDays } from "lucide-react";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
+import { restaurantShareMeta } from "@/lib/restaurant-share";
 
 const SITE = "https://restaurangboken.se";
 
@@ -15,7 +16,8 @@ function makeHead(path: string, title: string, desc: string) {
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE}${path}` },
       { property: "og:site_name", content: "restaurangboken.se" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
+      ...restaurantShareMeta,
     ],
     links: [{ rel: "canonical", href: `${SITE}${path}` }],
   };
@@ -23,7 +25,7 @@ function makeHead(path: string, title: string, desc: string) {
 
 export const loggenFunktionHead = makeHead(
   "/funktion",
-  "Schemaläggning & stämpelklocka för restaurang",
+  "Restaurangboken | Schemaläggning & stämpelklocka",
   "Så fungerar stämpelklockan, schemaläggningen och personalliggaren för café och restaurang. Personalen stämplar in med QR-kod i mobilen.",
 );
 
