@@ -1,5 +1,12 @@
 # Roadmap
 
+## Restaurangbokens innehållsgranskning
+- [ ] Sökordsnära startsida, mindre upprepning och tydliga källor
+- [ ] Tre ämnessidor och kontakt, interna länkar samt sitemap
+- [ ] Fem redaktionella guider i befintlig blogg, med synlig avsändare
+- [ ] Kontrollera strukturerad data, sidtitlar, pris och isolering samt prova länkar på mobil och dator
+- [ ] Liveändringar kräver nästa publicering; Search Console och PageSpeed-resultat kräver separat verifiering
+
 ## Restaurangbokens namn och länkförhandsvisning
 - [x] Kontrollerat offentliga namn, sitemap och robots utan att ändra intern varumärkesidentifierare
 - [x] Ny delningsbild med uppladdad Restaurangboken-logga; rätt namn och en bild verifierade i webbläsare och sökmotorernas sidinnehåll på startsida, Funktion, Pris, login och blogg
