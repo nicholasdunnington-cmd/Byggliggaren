@@ -1,9 +1,10 @@
 # Roadmap
 
 ## Restaurangbokens livebetalning och fakturor
-- [ ] Kontrollera liveanslutning, 849 kr/mån och gratis första månad utan avgift
-- [ ] Kontrollera gemensam fakturanummerserie och uppladdad Restaurangboken-logga högst upp
-- [ ] Rätta eventuella fel och testa utan att debitera en riktig kund
+- [x] Kontrollera liveanslutning och öppna verklig Stripe live-ruta: gratisperiod följd av 1 061,25 kr/mån inklusive moms
+- [x] Kontrollera gemensam A-nummerserie i databasen och uppladdad Restaurangboken-logga i genererad PDF
+- [x] Rätta moms, gratisperiodens fabricerade kvitto och fel varumärke i betalhändelser; 26 tester passerar
+- [ ] Publicera rättningarna och verifiera slutförd gratisstart samt första verkliga faktura (kräver publicering och kundens kortbekräftelse; inget köp genomfört)
 
 ## Menyer på alla tre sajter
 - [x] Använd samma professionella dropdown på Byggliggaren och Pizzaregistret, utan vänsterikoner på alla tre sajter
