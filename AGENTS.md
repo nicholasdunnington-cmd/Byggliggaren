@@ -1,5 +1,7 @@
 # Project conventions
 
+- Payment activation notifications use a shared brand-aware admin template and subscription/environment idempotency key; first positive paid invoices cover all verticals after trials, while zero-cost starts are labeled separately to avoid reporting them as payments.
+
 - Restaurant checkout validates its catalog price, applies VAT to the charged total and uses the existing trial; restaurant receipts require a paid Stripe invoice and reuse the global numbering trigger, with the uploaded logo loaded from the trusted restaurant origin to prevent free-month receipts and cross-brand invoice branding.
 
 - RestaurantBrand and RestaurantStartupMark share the uploaded restaurant wordmark and symbol; shared marketing NavMenu uses the same dropdown layout with each brand's own portal theme, while restaurant banner trigger styling stays opt-in to preserve brand identity.

@@ -4,9 +4,11 @@ import { Heading, Section, Text } from "@react-email/components";
 import { styles } from "./_brand";
 import { BrandLayout } from "./_layout";
 import type { TemplateEntry } from "./registry";
+import { ADMIN_NOTIFICATION_EMAIL, adminNotificationSubject, type AdminEvent, type NotificationBrand } from "../admin-notification-rules";
 
 interface AdminNotificationProps {
-  event?: "signup" | "project_created" | "project_activated";
+  event?: AdminEvent;
+  siteBrand?: NotificationBrand;
   userEmail?: string;
   userName?: string;
   projectName?: string;
@@ -16,7 +18,6 @@ interface AdminNotificationProps {
   createdAt?: string;
 }
 
-const ADMIN_EMAIL = "nicholas.dunnington@gmail.com";
 
 const row: React.CSSProperties = {
   fontSize: "15px",
@@ -25,16 +26,11 @@ const row: React.CSSProperties = {
   margin: "0 0 6px",
 };
 
-function eventTitle(event?: string) {
-  if (event === "signup") return "Ny registrering på Byggliggaren";
-  if (event === "project_created") return "Nytt projekt skapat";
-  if (event === "project_activated") return "Projekt aktiverat och betalt";
-  return "Ny händelse på Byggliggaren";
-}
 
 
 const AdminNotification = ({
   event,
+  siteBrand,
   userEmail,
   userName,
   projectName,
@@ -44,16 +40,16 @@ const AdminNotification = ({
   createdAt,
 }: AdminNotificationProps) => {
   return (
-    <BrandLayout preview={eventTitle(event)}>
-      <Heading style={styles.h1}>{eventTitle(event)}</Heading>
+    <BrandLayout preview={adminNotificationSubject(event, siteBrand)} hideHeader fontFamily="Arial, sans-serif" footerBold={false}>
+      <Heading style={{ ...styles.h1, fontFamily: "Arial, sans-serif", fontWeight: 400 }}>{adminNotificationSubject(event, siteBrand)}</Heading>
       <Section style={{ margin: "0 0 24px" }}>
-        {userName && <Text style={row}><strong>Namn:</strong> {userName}</Text>}
-        {userEmail && <Text style={row}><strong>E-post:</strong> {userEmail}</Text>}
-        {projectName && <Text style={row}><strong>Projekt:</strong> {projectName}</Text>}
-        {projectAddress && <Text style={row}><strong>Adress:</strong> {projectAddress}</Text>}
-        {projectCity && <Text style={row}><strong>Ort:</strong> {projectCity}</Text>}
-        {amountLabel && <Text style={row}><strong>Belopp:</strong> {amountLabel}</Text>}
-        {createdAt && <Text style={row}><strong>Tidpunkt:</strong> {createdAt}</Text>}
+        {userName && <Text style={row}>Namn: {userName}</Text>}
+        {userEmail && <Text style={row}>E-post: {userEmail}</Text>}
+        {projectName && <Text style={row}>Projekt: {projectName}</Text>}
+        {projectAddress && <Text style={row}>Adress: {projectAddress}</Text>}
+        {projectCity && <Text style={row}>Ort: {projectCity}</Text>}
+        {amountLabel && <Text style={row}>Belopp: {amountLabel}</Text>}
+        {createdAt && <Text style={row}>Tidpunkt: {createdAt}</Text>}
       </Section>
 
       <Text style={styles.smallNote}>
@@ -65,9 +61,9 @@ const AdminNotification = ({
 
 export const template = {
   component: AdminNotification,
-  subject: (data: Record<string, any>) => eventTitle(data?.event),
+  subject: (data: Record<string, any>) => adminNotificationSubject(data?.event, data?.siteBrand),
   displayName: "Admin notification (Nicholas)",
-  to: ADMIN_EMAIL,
+  to: ADMIN_NOTIFICATION_EMAIL,
   previewData: {
     event: "project_created",
     userEmail: "roger@example.com",
