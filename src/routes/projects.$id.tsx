@@ -492,7 +492,7 @@ function ProjectLayout() {
               </span>
               <span className="block rounded-md border border-warning/30 bg-warning/10 p-3 text-foreground">
                 <span className="font-medium">Skatteverkets krav:</span> personalliggare ska sparas i minst
-                <span className="font-medium"> {getSiteBrand() === "pizza" ? "2 år efter utgången av det kalenderår då uppgifterna fördes in" : "2 år efter att byggarbetsplatsen färdigställts"}</span>. Se till att du
+                <span className="font-medium"> {getSiteBrand() === "byggliggaren" ? "2 år efter att byggarbetsplatsen färdigställts" : "2 år efter utgången av det kalenderår då uppgifterna fördes in"}</span>. Se till att du
                 har exporterat och sparat SKV-fil och historik innan du raderar projektet.
               </span>
               <span className="block">
