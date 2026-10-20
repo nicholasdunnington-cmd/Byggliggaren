@@ -246,7 +246,8 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
   ).select("*").maybeSingle();
 
   if (shouldNotifyFirstPayment(paidAmount, previousPaidCount ?? 0)) {
-    const { data: profile } = await sb.from("profiles").select("email, full_name").eq("id", project.owner_id).maybeSingle();
+    const { data: rawProfile } = await sb.from("profiles").select("email, full_name").eq("id", project.owner_id).maybeSingle();
+    const profile = rawProfile as { email?: string | null; full_name?: string | null } | null;
     const { sendAdminNotification } = await import("@/lib/admin-notify.server");
     await sendAdminNotification({
       event: "project_activated",
@@ -571,7 +572,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
       profile?.email ?? session.customer_details?.email ?? null;
 
     const { sendAdminNotification } = await import("@/lib/admin-notify.server");
-    await sendAdminNotification({
+    if (session.payment_status === "paid") await sendAdminNotification({
       event: "project_activated",
       siteBrand: project?.site_brand ?? "byggliggaren",
       userEmail: customerEmail,
