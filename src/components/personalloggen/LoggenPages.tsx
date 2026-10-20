@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Store, QrCode, Smartphone, ShieldCheck, Languages, FileDown, Users, Clock, CalendarDays } from "lucide-react";
 import { MarketingCheck } from "@/components/MarketingCheck";
+import { Mail } from "lucide-react";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
 
@@ -189,6 +190,101 @@ export function LoggenPris() {
             <h3 className="font-semibold">Behöver jag köpa utrustning?</h3>
             <p className="text-muted-foreground">Nej. Det räcker med en dator, iPad eller personalens egna mobiler.</p>
           </div>
+        </section>
+      </main>
+      <LoggenFooter />
+    </div>
+  );
+}
+
+export const loggenOmOssHead = (() => {
+  const h = makeHead(
+    "/om-oss",
+    "Om restaurangboken.se – schema & personalliggare",
+    "restaurangboken.se samlar schemaläggning, stämpelklocka och personalliggare för café och restaurang. Första månaden gratis, därefter 849 kr/mån exkl. moms.",
+  );
+  return {
+    ...h,
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Valverick AB",
+          alternateName: "restaurangboken.se",
+          url: "https://restaurangboken.se",
+          email: "info@restaurangboken.se",
+          description: "Svensk molnbaserad tjänst för schemaläggning, tidrapportering och personalliggare för caféer och restauranger.",
+        }),
+      },
+    ],
+  };
+})();
+
+export function LoggenOmOss() {
+  return (
+    <div className="theme-loggen min-h-screen bg-background text-foreground pb-10">
+      <LoggenHeader />
+      <main className="mx-auto max-w-4xl px-4 space-y-10">
+        <section className="pt-4">
+          <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.15]">
+            Schema, tid och personalliggare – samlat för café och restaurang
+          </h1>
+          <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-2xl leading-relaxed">
+            restaurangboken.se är en svensk tjänst för caféer och restauranger. Vi samlar schemaläggningen,
+            stämpelklockan och personalliggaren på ett ställe, så att du slipper hålla ihop tre olika system.
+            Personalen ser sitt schema i mobilen, stämplar in med QR-kod och hamnar automatiskt i personalliggaren.
+          </p>
+          <div className="mt-6"><Cta>Starta din verksamhet</Cta></div>
+        </section>
+
+        <section>
+          <h2 className="text-xl md:text-2xl font-semibold">Så tänker vi</h2>
+          <ul className="mt-4 space-y-3">
+            <Check><strong>Schemat först</strong> – lägg veckans pass i veckovyn, personalen ser sitt schema direkt i mobilen.</Check>
+            <Check><strong>Fem sekunder vid disken</strong> – personalen stämplar in med QR-koden i mobilen eller på en iPad i lokalen.</Check>
+            <Check><strong>Uppföljning utan räknande</strong> – jämför schemalagd tid med faktiskt arbetad tid per anställd.</Check>
+            <Check><strong>Kontroll utan inloggning</strong> – kommer Skatteverket på besök visar du personalliggaren direkt på plats.</Check>
+            <Check><strong>Ett pris, inga överraskningar</strong> – första månaden gratis, därefter 849 kr/mån exkl. moms per verksamhet, med obegränsat antal anställda.</Check>
+          </ul>
+        </section>
+
+        <section className="grid md:grid-cols-2 gap-8">
+          <div>
+            <h2 className="text-xl md:text-2xl font-semibold">Varför vi byggde restaurangboken.se</h2>
+            <p className="mt-3 text-muted-foreground leading-relaxed">
+              Caféer och restauranger behöver en personalliggare för att följa lagen, men de flesta behöver också
+              schema och tidrapportering. Vi såg ett behov av en enda enkel tjänst som går att starta direkt, som
+              fungerar på de mobiler och surfplattor som redan finns i lokalen, och som alltid håller verksamheten
+              redo för oanmäld kontroll.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-xl md:text-2xl font-semibold">Enkelhet med tydliga krav</h2>
+            <p className="mt-3 text-muted-foreground leading-relaxed">
+              Enkelhet betyder inte att viktig information tas bort. Personal ska registreras korrekt med namn och
+              personnummer, ägaren ska se aktuell närvaro och historiken ska kunna lämnas till Skatteverket.
+              Incheckningen finns på 22 språk så att alla i köket och vid disken kan använda den.
+            </p>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-border bg-card p-6 md:p-8">
+          <h2 className="text-xl md:text-2xl font-semibold">Vilka vi är</h2>
+          <p className="mt-3 text-muted-foreground leading-relaxed">
+            restaurangboken.se drivs av Valverick AB i Sverige. Vi är ett litet team som bygger, svarar i supporten
+            och pratar direkt med kunderna – hör av dig, du får svar av någon som kan produkten.
+          </p>
+          <div className="mt-6 space-y-1.5 text-muted-foreground">
+            <p className="font-medium text-foreground">Valverick AB</p>
+            <p>Org.nr 559573-1869</p>
+            <a href="mailto:info@restaurangboken.se" className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
+              <Mail className="h-4 w-4" />
+              info@restaurangboken.se
+            </a>
+          </div>
+          <div className="mt-6"><Cta>Kom igång nu</Cta></div>
         </section>
       </main>
       <LoggenFooter />

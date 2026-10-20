@@ -34,6 +34,9 @@ export const Route = createFileRoute("/sitemap.xml")({
   <url><loc>https://restaurangboken.se/funktion</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/pris</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/blogg</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://restaurangboken.se/om-oss</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://restaurangboken.se/gdpr</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://restaurangboken.se/terms</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 ${await brandPostUrls("personalloggen", "https://restaurangboken.se")}</urlset>`;
           return new Response(loggenXml, {
             headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600", Vary: "Host" },
@@ -47,6 +50,9 @@ ${await brandPostUrls("personalloggen", "https://restaurangboken.se")}</urlset>`
   <url><loc>https://pizzaregistret.se/funktion</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pizzaregistret.se/pris</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pizzaregistret.se/blogg</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://pizzaregistret.se/om-oss</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://pizzaregistret.se/gdpr</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://pizzaregistret.se/terms</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 ${await brandPostUrls("pizza", "https://pizzaregistret.se")}</urlset>`;
           return new Response(pizzaXml, {
             headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600", Vary: "Host" },
