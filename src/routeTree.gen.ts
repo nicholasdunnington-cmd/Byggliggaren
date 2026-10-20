@@ -24,6 +24,7 @@ import { Route as FortnoxRouteImport } from './routes/fortnox'
 import { Route as FunktionRouteImport } from './routes/funktion'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as JamforRouteImport } from './routes/jamfor'
+import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as KravRouteImport } from './routes/krav'
 import { Route as KvittonRouteImport } from './routes/kvitton'
 import { Route as LoginRouteImport } from './routes/login'
@@ -39,6 +40,7 @@ import { Route as PersonalliggareMalareRouteImport } from './routes/personalligg
 import { Route as PersonalliggareMarkAnlaggningRouteImport } from './routes/personalliggare-mark-anlaggning'
 import { Route as PersonalliggareMarkarbetenRouteImport } from './routes/personalliggare-markarbeten'
 import { Route as PersonalliggarePlattsattareRouteImport } from './routes/personalliggare-plattsattare'
+import { Route as PersonalliggareRestaurangRouteImport } from './routes/personalliggare-restaurang'
 import { Route as PersonalliggareRivningRouteImport } from './routes/personalliggare-rivning'
 import { Route as PersonalliggareRotId06RouteImport } from './routes/personalliggare-rot-id06'
 import { Route as PersonalliggareSnickareRouteImport } from './routes/personalliggare-snickare'
@@ -49,7 +51,9 @@ import { Route as PersonalliggareVvsRouteImport } from './routes/personalliggare
 import { Route as PrisRouteImport } from './routes/pris'
 import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SchemalaggningRestaurangRouteImport } from './routes/schemalaggning-restaurang'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as StampelklockaCafeRouteImport } from './routes/stampelklocka-cafe'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TestaRouteImport } from './routes/testa'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
@@ -204,6 +208,11 @@ const JamforRoute = JamforRouteImport.update({
   path: '/jamfor',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KontaktRoute = KontaktRouteImport.update({
+  id: '/kontakt',
+  path: '/kontakt',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KravRoute = KravRouteImport.update({
   id: '/krav',
   path: '/krav',
@@ -284,6 +293,12 @@ const PersonalliggarePlattsattareRoute =
     path: '/personalliggare-plattsattare',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PersonalliggareRestaurangRoute =
+  PersonalliggareRestaurangRouteImport.update({
+    id: '/personalliggare-restaurang',
+    path: '/personalliggare-restaurang',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PersonalliggareRivningRoute = PersonalliggareRivningRouteImport.update({
   id: '/personalliggare-rivning',
   path: '/personalliggare-rivning',
@@ -335,9 +350,20 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   path: '/robots.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SchemalaggningRestaurangRoute =
+  SchemalaggningRestaurangRouteImport.update({
+    id: '/schemalaggning-restaurang',
+    path: '/schemalaggning-restaurang',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StampelklockaCafeRoute = StampelklockaCafeRouteImport.update({
+  id: '/stampelklocka-cafe',
+  path: '/stampelklocka-cafe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -751,6 +777,7 @@ export interface FileRoutesByFullPath {
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
   '/jamfor': typeof JamforRoute
+  '/kontakt': typeof KontaktRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
@@ -766,6 +793,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-markarbeten': typeof PersonalliggareMarkarbetenRoute
   '/personalliggare-plattsattare': typeof PersonalliggarePlattsattareRoute
+  '/personalliggare-restaurang': typeof PersonalliggareRestaurangRoute
   '/personalliggare-rivning': typeof PersonalliggareRivningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-snickare': typeof PersonalliggareSnickareRoute
@@ -776,7 +804,9 @@ export interface FileRoutesByFullPath {
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/stampelklocka-cafe': typeof StampelklockaCafeRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -867,6 +897,7 @@ export interface FileRoutesByTo {
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
   '/jamfor': typeof JamforRoute
+  '/kontakt': typeof KontaktRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
@@ -882,6 +913,7 @@ export interface FileRoutesByTo {
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-markarbeten': typeof PersonalliggareMarkarbetenRoute
   '/personalliggare-plattsattare': typeof PersonalliggarePlattsattareRoute
+  '/personalliggare-restaurang': typeof PersonalliggareRestaurangRoute
   '/personalliggare-rivning': typeof PersonalliggareRivningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-snickare': typeof PersonalliggareSnickareRoute
@@ -892,7 +924,9 @@ export interface FileRoutesByTo {
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/stampelklocka-cafe': typeof StampelklockaCafeRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -984,6 +1018,7 @@ export interface FileRoutesById {
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
   '/jamfor': typeof JamforRoute
+  '/kontakt': typeof KontaktRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/login': typeof LoginRoute
@@ -999,6 +1034,7 @@ export interface FileRoutesById {
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-markarbeten': typeof PersonalliggareMarkarbetenRoute
   '/personalliggare-plattsattare': typeof PersonalliggarePlattsattareRoute
+  '/personalliggare-restaurang': typeof PersonalliggareRestaurangRoute
   '/personalliggare-rivning': typeof PersonalliggareRivningRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-snickare': typeof PersonalliggareSnickareRoute
@@ -1009,7 +1045,9 @@ export interface FileRoutesById {
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/robots.txt': typeof RobotsDottxtRoute
+  '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/stampelklocka-cafe': typeof StampelklockaCafeRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -1103,6 +1141,7 @@ export interface FileRouteTypes {
     | '/funktion'
     | '/gdpr'
     | '/jamfor'
+    | '/kontakt'
     | '/krav'
     | '/kvitton'
     | '/login'
@@ -1118,6 +1157,7 @@ export interface FileRouteTypes {
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-markarbeten'
     | '/personalliggare-plattsattare'
+    | '/personalliggare-restaurang'
     | '/personalliggare-rivning'
     | '/personalliggare-rot-id06'
     | '/personalliggare-snickare'
@@ -1128,7 +1168,9 @@ export interface FileRouteTypes {
     | '/pris'
     | '/projekt'
     | '/robots.txt'
+    | '/schemalaggning-restaurang'
     | '/sitemap.xml'
+    | '/stampelklocka-cafe'
     | '/terms'
     | '/testa'
     | '/unsubscribe'
@@ -1219,6 +1261,7 @@ export interface FileRouteTypes {
     | '/funktion'
     | '/gdpr'
     | '/jamfor'
+    | '/kontakt'
     | '/krav'
     | '/kvitton'
     | '/login'
@@ -1234,6 +1277,7 @@ export interface FileRouteTypes {
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-markarbeten'
     | '/personalliggare-plattsattare'
+    | '/personalliggare-restaurang'
     | '/personalliggare-rivning'
     | '/personalliggare-rot-id06'
     | '/personalliggare-snickare'
@@ -1244,7 +1288,9 @@ export interface FileRouteTypes {
     | '/pris'
     | '/projekt'
     | '/robots.txt'
+    | '/schemalaggning-restaurang'
     | '/sitemap.xml'
+    | '/stampelklocka-cafe'
     | '/terms'
     | '/testa'
     | '/unsubscribe'
@@ -1335,6 +1381,7 @@ export interface FileRouteTypes {
     | '/funktion'
     | '/gdpr'
     | '/jamfor'
+    | '/kontakt'
     | '/krav'
     | '/kvitton'
     | '/login'
@@ -1350,6 +1397,7 @@ export interface FileRouteTypes {
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-markarbeten'
     | '/personalliggare-plattsattare'
+    | '/personalliggare-restaurang'
     | '/personalliggare-rivning'
     | '/personalliggare-rot-id06'
     | '/personalliggare-snickare'
@@ -1360,7 +1408,9 @@ export interface FileRouteTypes {
     | '/pris'
     | '/projekt'
     | '/robots.txt'
+    | '/schemalaggning-restaurang'
     | '/sitemap.xml'
+    | '/stampelklocka-cafe'
     | '/terms'
     | '/testa'
     | '/unsubscribe'
@@ -1453,6 +1503,7 @@ export interface RootRouteChildren {
   FunktionRoute: typeof FunktionRoute
   GdprRoute: typeof GdprRoute
   JamforRoute: typeof JamforRoute
+  KontaktRoute: typeof KontaktRoute
   KravRoute: typeof KravRoute
   KvittonRoute: typeof KvittonRoute
   LoginRoute: typeof LoginRoute
@@ -1468,6 +1519,7 @@ export interface RootRouteChildren {
   PersonalliggareMarkAnlaggningRoute: typeof PersonalliggareMarkAnlaggningRoute
   PersonalliggareMarkarbetenRoute: typeof PersonalliggareMarkarbetenRoute
   PersonalliggarePlattsattareRoute: typeof PersonalliggarePlattsattareRoute
+  PersonalliggareRestaurangRoute: typeof PersonalliggareRestaurangRoute
   PersonalliggareRivningRoute: typeof PersonalliggareRivningRoute
   PersonalliggareRotId06Route: typeof PersonalliggareRotId06Route
   PersonalliggareSnickareRoute: typeof PersonalliggareSnickareRoute
@@ -1478,7 +1530,9 @@ export interface RootRouteChildren {
   PrisRoute: typeof PrisRoute
   ProjektRoute: typeof ProjektRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SchemalaggningRestaurangRoute: typeof SchemalaggningRestaurangRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  StampelklockaCafeRoute: typeof StampelklockaCafeRoute
   TermsRoute: typeof TermsRoute
   TestaRoute: typeof TestaRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
@@ -1634,6 +1688,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JamforRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kontakt': {
+      id: '/kontakt'
+      path: '/kontakt'
+      fullPath: '/kontakt'
+      preLoaderRoute: typeof KontaktRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/krav': {
       id: '/krav'
       path: '/krav'
@@ -1739,6 +1800,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonalliggarePlattsattareRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/personalliggare-restaurang': {
+      id: '/personalliggare-restaurang'
+      path: '/personalliggare-restaurang'
+      fullPath: '/personalliggare-restaurang'
+      preLoaderRoute: typeof PersonalliggareRestaurangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/personalliggare-rivning': {
       id: '/personalliggare-rivning'
       path: '/personalliggare-rivning'
@@ -1809,11 +1877,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RobotsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/schemalaggning-restaurang': {
+      id: '/schemalaggning-restaurang'
+      path: '/schemalaggning-restaurang'
+      fullPath: '/schemalaggning-restaurang'
+      preLoaderRoute: typeof SchemalaggningRestaurangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap.xml': {
       id: '/sitemap.xml'
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stampelklocka-cafe': {
+      id: '/stampelklocka-cafe'
+      path: '/stampelklocka-cafe'
+      fullPath: '/stampelklocka-cafe'
+      preLoaderRoute: typeof StampelklockaCafeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -2428,6 +2510,7 @@ const rootRouteChildren: RootRouteChildren = {
   FunktionRoute: FunktionRoute,
   GdprRoute: GdprRoute,
   JamforRoute: JamforRoute,
+  KontaktRoute: KontaktRoute,
   KravRoute: KravRoute,
   KvittonRoute: KvittonRoute,
   LoginRoute: LoginRoute,
@@ -2443,6 +2526,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalliggareMarkAnlaggningRoute: PersonalliggareMarkAnlaggningRoute,
   PersonalliggareMarkarbetenRoute: PersonalliggareMarkarbetenRoute,
   PersonalliggarePlattsattareRoute: PersonalliggarePlattsattareRoute,
+  PersonalliggareRestaurangRoute: PersonalliggareRestaurangRoute,
   PersonalliggareRivningRoute: PersonalliggareRivningRoute,
   PersonalliggareRotId06Route: PersonalliggareRotId06Route,
   PersonalliggareSnickareRoute: PersonalliggareSnickareRoute,
@@ -2453,7 +2537,9 @@ const rootRouteChildren: RootRouteChildren = {
   PrisRoute: PrisRoute,
   ProjektRoute: ProjektRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
+  SchemalaggningRestaurangRoute: SchemalaggningRestaurangRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  StampelklockaCafeRoute: StampelklockaCafeRoute,
   TermsRoute: TermsRoute,
   TestaRoute: TestaRoute,
   UnsubscribeRoute: UnsubscribeRoute,

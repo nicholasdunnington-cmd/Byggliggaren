@@ -9,6 +9,7 @@ import { RestaurantBrand } from "@/components/personalloggen/RestaurantBrand";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 
 const BENEFITS = [
   ["Schema och tid på ett ställe", "planera veckans pass och följ upp arbetstiden – i samma vy som personalliggaren."],
@@ -33,7 +34,7 @@ const INCLUDED = [
 type LoggenFaq = { q: string; a: string; node?: React.ReactNode };
 
 const LOGGEN_FAQ: LoggenFaq[] = [
-  { q: "Måste ett café eller en restaurang ha personalliggare?", a: "Ja. Restauranger och caféer omfattas av kravet på personalliggare enligt skatteförfarandelagen. Alla som arbetar i verksamheten – ägare, anställda, extrapersonal och familjemedlemmar – ska registreras när de börjar och slutar sitt arbetspass." },
+  { q: "Måste ett café eller en restaurang ha personalliggare?", a: "Restauranger och caféer omfattas normalt av kravet på personalliggare, men det finns undantag. De personer som är verksamma och omfattas av reglerna ska registreras när arbetspasset börjar och slutar. Kontrollera vad som gäller för ditt företag hos Skatteverket." },
   { q: "Vad ingår i restaurangboken.se?", a: "Schemaläggning med veckovy, tiduppföljning per anställd och en elektronisk personalliggare som möter Skatteverkets krav. Personalen checkar in med QR-kod, och du ser både schema och närvaro i samma vy." },
   { q: "Vad händer om Skatteverket gör ett oanmält kontrollbesök?", a: "Skatteverket kan komma utan förvarning och jämföra personalliggaren med vilka som faktiskt är på plats. Saknas en korrekt personalliggare kan verksamheten få en kontrollavgift. I restaurangboken.se visar du direkt vem som är incheckad och kan exportera liggaren." },
   { q: "Fungerar restaurangboken.se som stämpelklocka?", a: "Ja. restaurangboken.se är en digital stämpelklocka: personalen stämplar in och ut med QR-kod i mobilen eller på en iPad vid disken. Varje instämpling registreras samtidigt i personalliggaren och jämförs med schemat, så du får arbetad tid per anställd utan separat stämpelklocka." },
@@ -41,7 +42,6 @@ const LOGGEN_FAQ: LoggenFaq[] = [
   { q: "Kan personalen checka in med egen mobil?", a: "Ja. Personalen skannar verksamhetens QR-kod med mobilen och checkar in på några sekunder, utan att ladda ner någon app. Ni kan också ha en iPad eller dator vid disken där alla checkar in." },
   { q: "Fungerar tjänsten för personal som inte pratar svenska?", a: "Ja. Incheckningen finns på 22 språk, så alla i köket och vid disken kan använda den utan problem." },
   { q: "Kan jag använda tiduppföljningen som underlag för lön?", a: "Ja. Schemat och in- och utcheckningarna ger en tidrapport per anställd som du kan exportera och använda som underlag för lönen." },
-  { q: "Hur mycket kostar restaurangboken.se?", a: "Första månaden är gratis. Därefter kostar det 849 kr/mån exkl. moms per verksamhet, med obegränsat antal anställda, schema, tiduppföljning, personalliggare, app och webb – utan bindningstid." },
   { q: "Jag har flera caféer eller restauranger – hur fungerar det?", a: "Varje enhet läggs upp som en egen verksamhet med eget schema och egen QR-kod. Du ser alla enheter i samma inloggning och kan visa varje enhet separat vid kontroll." },
   { q: "Behöver jag köpa någon hårdvara?", a: "Nej. Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator. Inga speciella terminaler behövs." },
 ];
@@ -70,14 +70,12 @@ export function LoggenLanding() {
             </div>
           </div>
           <div>
-            <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.15]">
-              Personalen på plats. Tiderna i ordning.
+            <h1 className="text-3xl md:text-4xl font-semibold leading-tight">
+              Digital personalliggare och stämpelklocka för café och restaurang
             </h1>
+            <p className="mt-3 text-lg font-medium">Personalen på plats. Tiderna i ordning.</p>
             <p className="mt-3 text-base md:text-lg text-muted-foreground">
               Planera scheman, följ upp arbetstid och hantera personalliggaren på ett och samma ställe – för caféer och fristående restauranger.
-            </p>
-            <p className="mt-3 inline-flex rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
-              Första månaden gratis – därefter 849 kr/mån
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Link
@@ -107,6 +105,7 @@ export function LoggenLanding() {
           </p>
           <p className="mt-1 text-sm font-semibold text-primary">Första månaden gratis – därefter debiteras månadspriset</p>
           <p className="mt-1 text-sm text-muted-foreground">Exkl. moms · Ingen bindningstid · Webb + app ingår</p>
+          <Link to="/pris" className="mt-3 inline-block text-primary underline">Se priset och allt som ingår</Link>
         </section>
 
         <section id="ingar">
@@ -126,6 +125,7 @@ export function LoggenLanding() {
             I ett café eller en restaurang ändrar sig veckan snabbt. I restaurangboken.se lägger du in passen i en
             tydlig veckovy, personalen ser sitt schema i mobilen och du ser direkt vem som är på plats. När passet
             börjar checkar personalen in med QR-kod – schemat och närvaron hänger alltid ihop.
+            {" "}<Link to="/schemalaggning-restaurang" className="text-primary underline">Läs om schemaläggning för restaurang.</Link>
           </p>
           <h2 className="text-xl md:text-2xl font-semibold pt-2">Digital stämpelklocka för café och restaurang</h2>
           <p>
@@ -133,25 +133,28 @@ export function LoggenLanding() {
             QR-kod – ingen extra hårdvara, inga stämpelkort och inga brickor. Instämplingen hamnar direkt i
             personalliggaren och i tidrapporten, och du ser i realtid vem som är på plats i köket, i kassan eller i
             serveringen. Glömmer någon att stämpla ut kan du rätta tiden i efterhand.
+            {" "}<Link to="/stampelklocka-cafe" className="text-primary underline">Så fungerar stämpelklockan för café.</Link>
           </p>
           <h2 className="text-xl md:text-2xl font-semibold pt-2">Personalliggare som möter Skatteverkets krav</h2>
           <p>
-            Restauranger och caféer omfattas av kravet på personalliggare. Varje person som arbetar – ägare, anställda,
-            extrapersonal och familjemedlemmar – ska registreras när passet börjar och slutar. Med restaurangboken.se
-            sker det automatiskt vid in- och utcheckning, och vid ett oanmält kontrollbesök visar du liggaren direkt
-            eller exporterar den.
+            Restauranger och caféer omfattas normalt av kravet på personalliggare, men det finns undantag.
+            Registrera de personer som omfattas när arbetspassen börjar och slutar. Restaurangboken hjälper er
+            att samla uppgifterna och visa dem vid kontroll; verksamhetsutövaren ansvarar för att de förs korrekt.
+            {" "}<Link to="/personalliggare-restaurang" className="text-primary underline">Läs om personalliggare för restaurang och vilka regler som gäller.</Link>
           </p>
+          <SkatteverketSource topic="restaurant" />
           <h2 className="text-xl md:text-2xl font-semibold pt-2">Tiduppföljning som blir underlag för lön</h2>
           <p>
             In- och utcheckningarna ger en tidrapport per anställd som du kan exportera och använda som underlag för
             lönen. Jämför schemalagd tid med faktiskt arbetad tid utan papperslappar och manuella summeringar.
           </p>
-          <h2 className="text-xl md:text-2xl font-semibold pt-2">Ett fast pris per verksamhet</h2>
-          <p>
-            849 kr/mån per verksamhet exkl. moms, med obegränsat antal personer, schema, tiduppföljning,
-            personalliggare, app och webb, 22 språk och ingen bindningstid. Första månaden är gratis – månadspriset
-            debiteras först efter 30 dagar. Kom igång på några minuter.
-          </p>
+          <p><Link to="/blogg" className="text-primary underline">Läs våra guider om kontrollbesök, personalrutiner och tidrapportering.</Link></p>
+        </section>
+
+        <section className="border-t border-border pt-6 space-y-3">
+          <h2 className="text-xl font-semibold">Bakom Restaurangboken</h2>
+          <p className="text-muted-foreground leading-relaxed">Tjänsten drivs av Valverick AB, org.nr 559573-1869, i Sverige. Våra regelguider länkar till Skatteverkets egna uppgifter och skiljer lagkrav från hur tjänsten fungerar.</p>
+          <p><Link to="/om-oss" className="text-primary underline">Om oss</Link> · <Link to="/kontakt" className="text-primary underline">Kontakta oss</Link></p>
         </section>
 
         <section id="faq" className="space-y-3">
@@ -176,7 +179,7 @@ export function LoggenLanding() {
         </span>
         <span className="flex-1 leading-tight">
           <span className="block text-lg font-semibold">Kom igång</span>
-          <span className="block text-sm opacity-90">Första månaden gratis · sedan 849 kr/verksamhet</span>
+          <span className="block text-sm opacity-90">Prova första månaden gratis</span>
         </span>
         <ArrowRight className="h-6 w-6" />
       </Link>
@@ -215,7 +218,7 @@ export const loggenHead = {
         operatingSystem: "Web, iOS, Android",
         description: LOGGEN_DESC,
         keywords: "stämpelklocka, digital stämpelklocka, stämpelklocka restaurang, stämpelklocka café, stämpelklocka app, schemaläggning, schemaläggning café, schemaläggning restaurang, tiduppföljning restaurang, personalliggare café, personalliggare restaurang, elektronisk personalliggare",
-        offers: { "@type": "Offer", price: "849", priceCurrency: "SEK" },
+        offers: { "@type": "Offer", price: "849", priceCurrency: "SEK", url: "https://restaurangboken.se/pris", description: "Per månad och verksamhet, exklusive moms. Första månaden gratis." },
         publisher: {
           "@type": "Organization",
           name: "Valverick AB",
@@ -274,7 +277,14 @@ export function LoggenFooter() {
         <Link to="/om-oss" className="underline text-foreground">Om oss</Link>
         <Link to="/gdpr" className="underline text-foreground">GDPR</Link>
         <Link to="/terms" className="underline text-foreground">Användarvillkor</Link>
+        <Link to="/kontakt" className="underline text-foreground">Kontakt</Link>
+        <a href="/sitemap.xml" className="underline text-foreground">Sitemap</a>
       </p>
+      <nav aria-label="Restaurangbokens ämnessidor" className="flex flex-wrap gap-x-4 gap-y-2 pt-2">
+        <Link to="/personalliggare-restaurang" className="underline text-foreground">Personalliggare för restaurang</Link>
+        <Link to="/stampelklocka-cafe" className="underline text-foreground">Stämpelklocka för café</Link>
+        <Link to="/schemalaggning-restaurang" className="underline text-foreground">Schemaläggning</Link>
+      </nav>
     </footer>
   );
 }
