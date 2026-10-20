@@ -1,5 +1,7 @@
 # Project conventions
 
+- Restaurant public branding and share assets use Restaurangboken; retain the internal `personalloggen` site key for existing data isolation, and declare share images on leaf routes only.
+
 - Payment activation notifications use a shared brand-aware admin template and subscription/environment idempotency key; first positive paid invoices cover all verticals after trials, while zero-cost starts are labeled separately to avoid reporting them as payments.
 
 - Restaurant checkout validates its catalog price, applies VAT to the charged total and uses the existing trial; restaurant receipts require a paid Stripe invoice and reuse the global numbering trigger, with the uploaded logo loaded from the trusted restaurant origin to prevent free-month receipts and cross-brand invoice branding.
