@@ -7,7 +7,8 @@ import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import omOssHero from "@/assets/personalliggare-utan-krangel-hero.webp";
 import omOssHeroAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
-import { getSiteBrand } from "@/lib/site-brand";
+import { useEffect, useState } from "react";
+import { getSiteBrand, readPreviewSite } from "@/lib/site-brand";
 import { PizzaOmOss, pizzaOmOssHead } from "@/components/pizza/PizzaPages";
 import { LoggenOmOss, loggenOmOssHead } from "@/components/personalloggen/LoggenPages";
 
@@ -47,8 +48,13 @@ export const Route = createFileRoute("/om-oss")({
 
 function OmOssPage() {
   const { brand } = Route.useLoaderData();
-  if (brand === "personalloggen") return <LoggenOmOss />;
-  if (brand === "pizza") return <PizzaOmOss />;
+  const [previewSite, setPreviewSite] = useState<string | null>(null);
+  useEffect(() => {
+    setPreviewSite(readPreviewSite());
+  }, []);
+  const effective = previewSite ?? brand;
+  if (effective === "personalloggen") return <LoggenOmOss />;
+  if (effective === "pizza") return <PizzaOmOss />;
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <MarketingHeader maxWidth="max-w-4xl" />
