@@ -259,9 +259,9 @@ export function PizzaFooter() {
           <a href="mailto:info@pizzaregistret.se" className="underline text-foreground">info@pizzaregistret.se</a>
         </p>
         <p>
-          Besök gärna även vår systersite{" "}
-          <a href="https://byggliggaren.com" className="underline text-foreground">Byggliggaren</a> som erbjuder
-          elektronisk personalliggare till byggbranschen och verkstad
+          Besök gärna även våra systersajter{" "}
+          <a href="https://byggliggaren.com" className="underline text-foreground">Byggliggaren</a> för byggbranschen och{" "}
+          <a href="https://restaurangboken.se" className="underline text-foreground">Restaurangboken</a> för caféer och restauranger.
         </p>
         <p>Valverick AB · 559573-1869 · Stockholm, Sverige</p>
       </footer>
