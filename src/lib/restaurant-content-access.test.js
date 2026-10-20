@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { restaurantContentAvailable } from "./restaurant-content-access";
 
 describe("Restaurant-only public content", () => {
