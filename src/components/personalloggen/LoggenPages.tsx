@@ -4,6 +4,7 @@ import { MarketingCheck } from "@/components/MarketingCheck";
 import { Mail } from "lucide-react";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 
 const SITE = "https://restaurangboken.se";
 
@@ -32,7 +33,7 @@ export const loggenFunktionHead = makeHead(
 
 export const loggenPrisHead = makeHead(
   "/pris",
-  "Pris – 849 kr/mån, första månaden gratis | restaurangboken.se",
+  "Personalliggare och schema: pris | Restaurangboken",
   "restaurangboken.se kostar 849 kr/mån per verksamhet exkl. moms. Schema, tiduppföljning, personalliggare, obegränsat antal anställda, app och webb.",
 );
 
@@ -105,10 +106,14 @@ export function LoggenFunktion() {
         <section className="space-y-3 leading-relaxed">
           <h2 className="text-xl md:text-2xl font-semibold">Personalliggare i restaurangbranschen</h2>
           <p>
-            Restauranger och caféer ska föra personalliggare. Alla som arbetar ska registreras med namn,
-            personnummer och tid när passet börjar och slutar. Med restaurangboken.se sker det med ett klick – och du
-            är alltid redo för oanmäld kontroll.
+            Restauranger och caféer omfattas normalt av kravet på personalliggare, men det finns undantag.
+            De som omfattas ska registreras med rätt identitetsuppgifter och början och slutet på varje arbetspass.
+            Verksamhetsutövaren ansvarar för att liggaren förs korrekt.
           </p>
+          <SkatteverketSource topic="restaurant" />
+          <Link to="/personalliggare-restaurang" className="block text-primary underline">Personalliggare för restaurang: krav och rutiner</Link>
+          <Link to="/stampelklocka-cafe" className="block text-primary underline">Stämpelklocka för café: incheckning och arbetad tid</Link>
+          <Link to="/schemalaggning-restaurang" className="block text-primary underline">Schemaläggning: från utkast till godkända timmar</Link>
         </section>
 
         <div className="rounded-xl border border-border bg-card p-6">
@@ -140,7 +145,7 @@ export function LoggenPris() {
       <main className="mx-auto max-w-5xl px-4 space-y-10">
         <section className="pt-4">
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.15]">
-            Ett fast pris per verksamhet
+            Pris för personalliggare, stämpelklocka och schema
           </h1>
           <p className="mt-3 text-base md:text-lg text-muted-foreground">
             Första månaden gratis, inga startavgifter, ingen hårdvara och ingen bindningstid.
@@ -174,6 +179,16 @@ export function LoggenPris() {
             <Check>Fungerar på datorn, iPaden eller mobilen du redan har.</Check>
             <Check>Möter Skatteverkets krav på personalliggare i restaurangbranschen.</Check>
           </ul>
+        </section>
+
+        <section className="max-w-3xl space-y-4 leading-relaxed">
+          <h2 className="text-xl md:text-2xl font-semibold">Vad betalar du för?</h2>
+          <p className="text-muted-foreground">Abonnemanget gäller en verksamhet och samlar tre delar: planering av personalens pass, registrering av faktisk närvaro och uppföljning av arbetade timmar. Du behöver inte köpa separata abonnemang för stämpelklocka och schema. Schemaläggning är på som standard, men kan stängas av om verksamheten enbart vill använda personalliggare och tidrapportering. Det ändrar inte månadspriset. Appen och webbläsaren använder samma verksamhet, så ansvarig kan planera vid datorn medan personalen checkar in på mobilen.</p>
+          <p className="text-muted-foreground">Första månaden är gratis utan startavgift. Den gratis perioden är 30 dagar; därefter debiteras abonnemangets månadspris. Beloppet ovan är exklusive moms och priset inklusive moms visas också, så att du kan jämföra kostnaden på samma grund som andra erbjudanden. Har du flera caféer eller restauranger läggs de upp som separata verksamheter, med eget schema och egen QR-kod. Ta därför med antalet verksamheter när du räknar på den sammanlagda kostnaden.</p>
+          <h2 className="text-xl md:text-2xl font-semibold">Jämför hela lösningen, inte bara månadspriset</h2>
+          <p className="text-muted-foreground">När du jämför en digital personalliggare med andra alternativ bör du kontrollera om priset räknas per anställd eller per verksamhet, om schema och tidrapportering ingår och om en särskild terminal måste köpas. Kontrollera också eventuell startavgift, bindningstid och kostnad för export. Vi anger inga konkurrentpriser här eftersom de kan ändras och olika paket kan ha olika innehåll. Jämför aktuella offerter med samma antal arbetsställen och samma funktioner.</p>
+          <p className="text-muted-foreground">En pappersliggare och ett manuellt schema kan fungera i vissa verksamheter men kräver en annan daglig rutin. Restaurangbokens digitala upplägg är till för att samla närvaro och planering samt förenkla granskningen före löneunderlaget. Tidrapportering är inte samma sak som automatisk löneberäkning eller en juridisk garanti. Prova att lägga ett pass, registrera arbetad tid och granska uppgifterna innan du väljer hur ni ska arbeta.</p>
+          <p><Link to="/funktion" className="text-primary underline">Se hur tjänsten fungerar</Link> · <Link to="/kontakt" className="text-primary underline">Fråga oss om abonnemanget</Link></p>
         </section>
 
         <section className="space-y-4">

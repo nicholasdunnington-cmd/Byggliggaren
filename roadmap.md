@@ -1,5 +1,13 @@
 # Roadmap
 
+## Restaurangbokens innehållsgranskning
+- [x] Sökordsnära startsida, mindre upprepning och tydliga Skatteverket-källor utan påhittade omdömen
+- [x] Tre ämnessidor och kontakt, interna länkar samt restaurangens sitemap
+- [x] Fem redaktionella guider över 400 ord i befintlig blogg, med synlig avsändare; automatisk blogg oförändrad
+- [x] Verifierat SoftwareApplication 849 SEK, befintlig FAQPage och Organization, titlar högst 60 tecken och beskrivningar högst 160 tecken
+- [x] Provat ämnessidor, blogg till guide till kontakt, mobilmeny och delningsbild; 15 tester passerar, systersajternas startsidor och sitemaps separata
+- [ ] Liveändringar kräver nästa publicering; Search Console och PageSpeed-mätningar ej verifierade i denna åtgärd
+
 ## Restaurangbokens namn och länkförhandsvisning
 - [x] Kontrollerat offentliga namn, sitemap och robots utan att ändra intern varumärkesidentifierare
 - [x] Ny delningsbild med uppladdad Restaurangboken-logga; rätt namn och en bild verifierade i webbläsare och sökmotorernas sidinnehåll på startsida, Funktion, Pris, login och blogg

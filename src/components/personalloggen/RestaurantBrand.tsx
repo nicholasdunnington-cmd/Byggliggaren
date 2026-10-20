@@ -2,7 +2,7 @@ import wordmark from "@/assets/restaurangboken-wordmark.jpg.asset.json";
 import symbol from "@/assets/restaurangboken-symbol.png.asset.json";
 
 export function RestaurantBrand() {
-  return <img src={wordmark.url} alt="restaurangboken.se" width={1823} height={258} className="restaurant-wordmark block" />;
+  return <img src={wordmark.url} alt="Restaurangboken – schema, stämpelklocka och personalliggare" width={1823} height={258} className="restaurant-wordmark block" />;
 }
 
 export function RestaurantStartupMark() {

@@ -4,6 +4,7 @@ import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
 import { formatDate, type BlogPost } from "@/lib/blog-posts";
 import { restaurantShareMeta, RESTAURANT_SHARE_IMAGE } from "@/lib/restaurant-share";
+import { SkatteverketSource } from "@/components/SkatteverketSource";
 
 export type BrandSite = "pizza" | "personalloggen";
 type ListItem = { slug: string; title: string; date: string; excerpt: string };
@@ -200,11 +201,12 @@ export function BrandBlogPost({ site, post }: { site: BrandSite; post: BlogPost 
             b.type === "h2" ? (
               <h2 key={i} className="pt-2 text-xl font-semibold tracking-tight">{b.text}</h2>
             ) : (
-              <p key={i}>{renderInline(b.text)}</p>
+              <div key={i}><p>{renderInline(b.text)}</p>{site === "personalloggen" && b.sourceTopic ? <SkatteverketSource topic={b.sourceTopic} /> : null}</div>
             ),
           )}
         </div>
       </article>
+      {site === "personalloggen" ? <p className="mt-8 border-t border-border pt-4 text-sm text-muted-foreground">Avsändare: Restaurangboken, Valverick AB. <Link to="/om-oss" className="text-primary underline">Om oss</Link> · <Link to="/kontakt" className="text-primary underline">Kontakt</Link>. Regeluppgifter är vägledning; kontrollera din verksamhets förutsättningar hos Skatteverket.</p> : null}
       <div className="mt-10"><Cta site={site} /></div>
       {post.faq?.length ? (
         <section className="mt-12">

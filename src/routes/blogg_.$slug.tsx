@@ -16,6 +16,7 @@ import { getAutoPost } from "@/lib/auto-blog.functions";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { getSiteBrand } from "@/lib/site-brand";
 import { BrandBlogPost, BrandBlogNotFound, brandBlogPostHead } from "@/components/brand-blog/BrandBlog";
+import { RESTAURANT_GUIDES } from "@/lib/restaurant-guides";
 
 // Parse inline markdown-style links [label](href) inside paragraph text.
 function renderInlineLinks(text: string) {
@@ -44,7 +45,8 @@ export const Route = createFileRoute("/blogg_/$slug")({
   loader: async ({ params }) => {
     const brand = getSiteBrand();
     if (brand !== "byggliggaren") {
-      const post = await getAutoPost({ data: { slug: params.slug, site: brand } });
+      const guide = brand === "personalloggen" ? RESTAURANT_GUIDES.find((post) => post.slug === params.slug) : undefined;
+      const post = guide ?? await getAutoPost({ data: { slug: params.slug, site: brand } });
       if (!post) throw notFound();
       return { post, brand };
     }
