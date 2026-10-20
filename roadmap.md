@@ -1,8 +1,9 @@
 # Roadmap
 
 ## Aktiverings- och betalningsnotiser till Nicholas
-- [ ] Säkerställ första betalda aktivering på alla tre vertikaler och vertikal i ämnesraden
-- [ ] Testa notisregler och kontrollera mejlflödet utan fiktiva kundbetalningar
+- [x] Första positiva betalningen ger brandmärkt notis till Nicholas på alla tre vertikaler; gratisstart märks separat
+- [x] 21 regeltester passerar och alla tre mejl förhandsrenderade; mottagaren är inte spärrad och mejlhanteringen är aktiv
+- [ ] Publicera och verifiera mottagen notis vid nästa verkliga första betalning (väntar på publicering och kundbetalning)
 
 ## Restaurangbokens livebetalning och fakturor
 - [x] Kontrollera liveanslutning och öppna verklig Stripe live-ruta: gratisperiod följd av 1 061,25 kr/mån inklusive moms
