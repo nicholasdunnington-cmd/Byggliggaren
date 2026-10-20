@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { logStripeProblem, resolveOrCreateCustomer } from "./payments.server";
+import { assertRestaurantPrice, RESTAURANT_PRICE_KEY, RESTAURANT_MONTHLY_GROSS_ORE, restaurantTrialEnd, restaurantTrialIsActive } from "@/lib/restaurant-payment-rules";
 
 function assertSafeReturnUrl(raw: unknown): string {
   if (typeof raw !== "string" || raw.length > 2048) throw new Error("Invalid returnUrl");
@@ -40,6 +41,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
   }) => {
     if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error("Invalid priceId");
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Invalid environment");
     data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return { ...data, couponCode: (data.couponCode ?? "").slice(0, 64) };
   })
@@ -57,6 +59,9 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         .eq("id", data.projectId)
         .maybeSingle();
       if (projErr || !project) throw new Error("Project not found");
+      if (project.site_brand === "personalloggen" && data.priceId !== RESTAURANT_PRICE_KEY) {
+        throw new Error("Ogiltigt pris för Restaurangboken.");
+      }
 
       // Fetch user email from profile
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -127,16 +132,15 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       const projectBrand = (project as { site_brand?: string }).site_brand;
       const isPizzaProject = projectBrand === "pizza";
       const isLoggenProject = projectBrand === "personalloggen";
+      if (isLoggenProject) assertRestaurantPrice(stripePrice);
       if (isLoggenProject && stripePrice.recurring) {
         lineItems[0] = {
           price_data: {
             currency: stripePrice.currency,
-            unit_amount: stripePrice.unit_amount,
+            unit_amount: RESTAURANT_MONTHLY_GROSS_ORE,
             product_data: { name: "restaurangboken.se – Schema, tid och personalliggare" },
             recurring: { interval: stripePrice.recurring.interval, interval_count: stripePrice.recurring.interval_count },
-            ...(stripePrice.tax_behavior === "inclusive" || stripePrice.tax_behavior === "exclusive"
-              ? { tax_behavior: stripePrice.tax_behavior }
-              : {}),
+            tax_behavior: "inclusive",
           },
           quantity: 1,
         } as (typeof lineItems)[number];
@@ -159,7 +163,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       if (isPizzaProject || isLoggenProject) {
         // Pizzaregistret och restaurangboken.se: första månaden (30 dagar från start) är alltid gratis.
         // Kortet sparas nu och månadspriset debiteras först när perioden tar slut.
-        subscriptionData.trial_end = activationPaidUntil;
+        subscriptionData.trial_end = isLoggenProject ? restaurantTrialEnd(now, startTs) : activationPaidUntil;
         subscriptionData.metadata[isPizzaProject ? "pizzaFreeMonth" : "loggenFreeMonth"] = "1";
       } else if (hasFutureStart) {
         // Aktivering ska debiteras i dag. För projekt som startar senare tas
@@ -224,6 +228,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         ui_mode: "embedded_page",
         return_url: data.returnUrl,
         customer: customerId,
+        ...(isLoggenProject ? { locale: "sv" as const, adaptive_pricing: { enabled: false } } : {}),
         metadata: {
           projectId: data.projectId,
           userId,
@@ -383,7 +388,7 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
     const { supabase, userId } = context;
     const { data: project, error } = await supabase
       .from("projects")
-      .select("id, name, start_date, stripe_subscription_id")
+      .select("id, name, start_date, stripe_subscription_id, site_brand")
       .eq("id", data.projectId)
       .maybeSingle();
 
@@ -397,6 +402,12 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
 
     const stripe = createStripeClient(data.environment);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (project.site_brand === "personalloggen") {
+      const subscription = await stripe.subscriptions.retrieve(project.stripe_subscription_id);
+      if (restaurantTrialIsActive(subscription, Math.floor(Date.now() / 1000))) {
+        return { synced: true, source: "free_month" as const };
+      }
+    }
     const invoiceList = await stripe.invoices.list({
       subscription: project.stripe_subscription_id,
       limit: 10,
@@ -469,6 +480,11 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
 
     if (existingReceipt?.id) {
       return { synced: true, source: "existing" as const };
+    }
+
+    // Restaurangboken: aldrig fabricera ett betalt kvitto från abonnemangspriset.
+    if (project.site_brand === "personalloggen") {
+      return { synced: false, reason: "awaiting_paid_invoice" as const };
     }
 
     const subscription = await stripe.subscriptions.retrieve(project.stripe_subscription_id);

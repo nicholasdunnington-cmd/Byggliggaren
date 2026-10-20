@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { createStripeClient, type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
+import { restaurantReceiptState } from "@/lib/restaurant-payment-rules";
 
 let _supabase: ReturnType<typeof createClient> | null = null;
 function getSupabase() {
@@ -496,6 +497,15 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
       return;
     }
     console.log("checkout.session.completed ignored zero-amount session", session.id);
+    return;
+  }
+
+  // Samma fakturahantering oavsett vilken Stripe-händelse som kommer först.
+  // Restaurangboken får aldrig Byggliggarens mall eller sessionsbaserade dubblett.
+  if (project?.site_brand === "personalloggen") {
+    if (restaurantReceiptState(hydratedInvoice) === "paid") {
+      await handleInvoicePaid(hydratedInvoice, env);
+    }
     return;
   }
 
