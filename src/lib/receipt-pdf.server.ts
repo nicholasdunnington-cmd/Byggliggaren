@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import restaurantWordmark from "@/assets/restaurangboken-wordmark.jpg.asset.json";
 
 const VAT_RATE = 0.25; // 25% moms
 const COMPANY_NAME = "Valverick AB";
@@ -77,18 +78,15 @@ export async function buildReceiptPdf(
   const contact = isLoggen ? "info@restaurangboken.se" : isPizza ? "info@pizzaregistret.se" : COMPANY_CONTACT;
   const web = isLoggen ? "restaurangboken.se" : isPizza ? "pizzaregistret.se" : COMPANY_WEB;
   // Logo
-  if (origin && isLoggen) {
-    try {
-      const logoRes = await fetch(`${origin}/personalloggen-icon-192.png`);
-      if (logoRes.ok) {
-        const img = await pdf.embedPng(new Uint8Array(await logoRes.arrayBuffer()));
-        page.drawImage(img, { x: margin, y: y - 48, width: 48, height: 48 });
-      }
-    } catch (e) {
-      console.error("Logo embed failed", e);
-    }
-    page.drawText("restaurangboken.se", { x: margin + 58, y: y - 22, size: 16, font: fontBold, color: rgb(0.2, 0.24, 0.19) });
-    page.drawText("Schema, tid och personalliggare", { x: margin + 58, y: y - 38, size: 9, font, color: muted });
+  if (isLoggen) {
+    const assetOrigin = "https://restaurangboken.se";
+    const wordmarkRes = await fetch(new URL(restaurantWordmark.url, assetOrigin));
+    if (!wordmarkRes.ok) throw new Error("Restaurangbokens fakturalogga kunde inte hämtas");
+    const wordmark = await pdf.embedJpg(new Uint8Array(await wordmarkRes.arrayBuffer()));
+    page.drawRectangle({ x: margin, y: y - 52, width: 260, height: 52, color: rgb(0, 0, 0) });
+    const wordmarkWidth = 248;
+    const wordmarkHeight = wordmarkWidth * wordmark.height / wordmark.width;
+    page.drawImage(wordmark, { x: margin + 6, y: y - 26 - wordmarkHeight / 2, width: wordmarkWidth, height: wordmarkHeight });
   } else if (origin && isPizza) {
     try {
       const logoRes = await fetch(`${origin}/pizza-icon-192.png`);
