@@ -1,8 +1,8 @@
 # Roadmap
 
 ## Restaurangbokens namn och länkförhandsvisning
-- [ ] Kontrollera offentliga namn och sökmetadata utan att ändra intern varumärkesidentifierare
-- [ ] Ersätt gammal delningsbild med uppladdad Restaurangboken-logga och kontrollera delning
+- [x] Kontrollerat offentliga namn, sitemap och robots utan att ändra intern varumärkesidentifierare
+- [x] Ny delningsbild med uppladdad Restaurangboken-logga; rätt namn och en bild verifierade i webbläsare och sökmotorernas sidinnehåll på startsida, Funktion, Pris, login och blogg
 - [ ] Publicera ändringarna (väntar på publiceringsbesked)
 
 ## Aktiverings- och betalningsnotiser till Nicholas
