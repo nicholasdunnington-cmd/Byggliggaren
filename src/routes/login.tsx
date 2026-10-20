@@ -61,7 +61,19 @@ function loggenDict(t: LoginDict, lang: Lang): LoginDict {
       scanHint: "För anställda: skanna QR-koden på incheckningsskylten",
     };
   }
-  return { ...t, counterLabel: t.counterLabel.replace(/\s*(på|on|auf|sur|en|no|su|w|в|на|على)?\s*Byggliggaren('da|-en|is)?/i, "") };
+  // Övriga språk: aldrig byggtexter (ID06, 299 kr, projekt) på Restaurangboken.
+  return {
+    ...t,
+    subtitle: "No account? Use the same buttons below – you are registered automatically. First month free, then 849 SEK/month per business (excl. VAT).",
+    bullets: ["Schedule, time and staff register in one service", "Unlimited employees", "First month free – then 849 SEK/month (excl. VAT)", "No lock-in period"],
+    perProjectMonth: "/month per business",
+    loginSectionTitle: "Register & manage your business",
+    loginSectionSubtitle: "For managers – register & sign in to manage your café or restaurant.",
+    checkinSectionTitle: "Check in / out at work",
+    checkinSectionSubtitle: "For staff – scan the QR code on the check-in sign to check in and out.",
+    scanHint: "For staff: scan the QR code on the check-in sign",
+    counterLabel: "cafés and restaurants use Restaurangboken",
+  };
 }
 
 export const Route = createFileRoute("/login")({
