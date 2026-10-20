@@ -189,3 +189,98 @@ export function PizzaPris() {
     </div>
   );
 }
+
+export const pizzaOmOssHead = (() => {
+  const h = makeHead(
+    "/om-oss",
+    "Om Pizzaregistret – personalliggare för pizzerior",
+    "Pizzaregistret är en svensk personalliggare byggd för pizzerior. Första månaden gratis, därefter 299 kr/mån exkl. moms, webb och app ingår.",
+  );
+  return {
+    ...h,
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Valverick AB",
+          alternateName: "Pizzaregistret",
+          url: "https://pizzaregistret.se",
+          email: "info@pizzaregistret.se",
+          description: "Svensk molnbaserad personalliggare för pizzerior.",
+        }),
+      },
+    ],
+  };
+})();
+
+export function PizzaOmOss() {
+  return (
+    <div className="theme-pizza min-h-screen bg-background text-foreground pb-10">
+      <PizzaHeader />
+      <main className="mx-auto max-w-4xl px-4 space-y-10">
+        <section className="pt-4">
+          <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.1]">
+            Personalliggaren som är byggd för pizzerior
+          </h1>
+          <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-2xl leading-relaxed">
+            Pizzaregistret är en svensk personalliggare för pizzerior. Vi bygger tjänsten för dem som faktiskt står
+            i restaurangen – inte för konsulter eller stora kedjor med egna IT-avdelningar. Alla som arbetar ska
+            registreras när passet börjar och slutar, och med Pizzaregistret sker det automatiskt när personalen
+            checkar in med QR-kod.
+          </p>
+          <div className="mt-6"><Cta>Starta din verksamhet</Cta></div>
+        </section>
+
+        <section>
+          <h2 className="text-xl md:text-2xl font-semibold">Så tänker vi</h2>
+          <ul className="mt-4 space-y-3">
+            <Check><strong>Fem sekunder vid disken</strong> – personalen skannar QR-koden i mobilen eller stämplar in på en iPad i lokalen, klart.</Check>
+            <Check><strong>Uppsatt på några minuter</strong> – skapa verksamheten, skriv ut QR-skylten, kör.</Check>
+            <Check><strong>Kontroll utan inloggning</strong> – kommer Skatteverket på besök visar du liggaren direkt på plats.</Check>
+            <Check><strong>Ett pris, inga överraskningar</strong> – första månaden gratis, därefter 299 kr/mån exkl. moms per pizzeria, med obegränsat antal anställda.</Check>
+          </ul>
+        </section>
+
+        <section className="grid md:grid-cols-2 gap-8">
+          <div>
+            <h2 className="text-xl md:text-2xl font-semibold">Varför vi byggde Pizzaregistret</h2>
+            <p className="mt-3 text-muted-foreground leading-relaxed">
+              Många pizzerior behöver en personalliggare för att följa lagen, men inte ett stort verksamhetssystem
+              med långa avtal och dyr hårdvara. Vi såg ett behov av ett enklare alternativ: en tjänst som går att
+              starta direkt, som fungerar på de mobiler och surfplattor som redan finns i lokalen, och som alltid
+              håller pizzerian redo för oanmäld kontroll.
+            </p>
+          </div>
+          <div>
+            <h2 className="text-xl md:text-2xl font-semibold">Enkelhet med tydliga krav</h2>
+            <p className="mt-3 text-muted-foreground leading-relaxed">
+              Enkelhet betyder inte att viktig information tas bort. Personal ska registreras korrekt med namn och
+              personnummer, ägaren ska se aktuell närvaro och historiken ska kunna lämnas till Skatteverket.
+              Incheckningen finns på 22 språk så att alla i köket och vid disken kan använda den.
+            </p>
+          </div>
+        </section>
+
+        <section className="rounded-xl border border-border bg-card p-6 md:p-8">
+          <h2 className="text-xl md:text-2xl font-semibold">Vilka vi är</h2>
+          <p className="mt-3 text-muted-foreground leading-relaxed">
+            Pizzaregistret drivs av Valverick AB i Sverige. Vi är ett litet team som bygger, svarar i supporten och
+            pratar direkt med kunderna – hör av dig, du får svar av någon som kan produkten.
+          </p>
+          <div className="mt-6 space-y-1.5 text-muted-foreground">
+            <p className="font-medium text-foreground">Valverick AB</p>
+            <p>Org.nr 559573-1869</p>
+            <a href="mailto:info@pizzaregistret.se" className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors">
+              <Mail className="h-4 w-4" />
+              info@pizzaregistret.se
+            </a>
+          </div>
+          <div className="mt-6"><Cta>Kom igång nu</Cta></div>
+        </section>
+      </main>
+      <PizzaFooter />
+    </div>
+  );
+}
