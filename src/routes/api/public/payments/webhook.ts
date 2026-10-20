@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { createStripeClient, type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
 import { restaurantReceiptState } from "@/lib/restaurant-payment-rules";
+import { shouldNotifyFirstPayment, paidActivationKey } from "@/lib/admin-notification-rules";
 
 let _supabase: ReturnType<typeof createClient> | null = null;
 function getSupabase() {
@@ -218,6 +219,12 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
     referenceTs: invoiceCreated,
   });
   const isInitialSubscriptionInvoice = hydratedInvoice.billing_reason === "subscription_create";
+  const { count: previousPaidCount, error: previousPaidError } = await sb.from("receipts")
+    .select("id", { count: "exact", head: true })
+    .eq("project_id", project.id)
+    .gt("amount", 0)
+    .neq("stripe_invoice_id", hydratedInvoice.id);
+  if (previousPaidError) throw previousPaidError;
   const { data: receiptRow } = await (sb.from("receipts") as any).upsert(
     {
       user_id: project.owner_id,
@@ -237,6 +244,22 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
     },
     { onConflict: "stripe_invoice_id" }
   ).select("*").maybeSingle();
+
+  if (shouldNotifyFirstPayment(paidAmount, previousPaidCount ?? 0)) {
+    const { data: profile } = await sb.from("profiles").select("email, full_name").eq("id", project.owner_id).maybeSingle();
+    const { sendAdminNotification } = await import("@/lib/admin-notify.server");
+    await sendAdminNotification({
+      event: "project_activated",
+      siteBrand: project.site_brand ?? "byggliggaren",
+      projectName: project.name,
+      projectAddress: project.address,
+      projectCity: project.city,
+      userEmail: profile?.email ?? hydratedInvoice.customer_email,
+      userName: profile?.full_name,
+      amountLabel: new Intl.NumberFormat("sv-SE", { style: "currency", currency: hydratedInvoice.currency ?? "sek" }).format(paidAmount / 100) + " inkl. moms",
+      idempotencyKey: paidActivationKey(env, subId),
+    });
+  }
 
   // Betalningen gick igenom – nollställ eventuell varning om nekat kort.
   await (sb.from("projects") as any)
@@ -431,7 +454,8 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
         const freeUntil = new Date(periodEnd * 1000).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
         const { sendAdminNotification } = await import("@/lib/admin-notify.server");
         await sendAdminNotification({
-          event: "project_activated",
+          event: "project_free_started",
+          siteBrand: "personalloggen",
           userEmail: email,
           userName: profile?.full_name ?? null,
           projectName: project?.name ? `${project.name} (restaurangboken.se)` : "restaurangboken.se",
@@ -469,7 +493,8 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
         const freeUntil = new Date(periodEnd * 1000).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
         const { sendAdminNotification } = await import("@/lib/admin-notify.server");
         await sendAdminNotification({
-          event: "project_activated",
+          event: "project_free_started",
+          siteBrand: "pizza",
           userEmail: email,
           userName: profile?.full_name ?? null,
           projectName: project?.name ? `${project.name} (Pizzaregistret)` : "Pizzaregistret",
@@ -548,13 +573,14 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
     const { sendAdminNotification } = await import("@/lib/admin-notify.server");
     await sendAdminNotification({
       event: "project_activated",
+      siteBrand: project?.site_brand ?? "byggliggaren",
       userEmail: customerEmail,
       userName: profile?.full_name ?? null,
       projectName: project?.name ?? null,
       projectAddress: project?.address ?? null,
       projectCity: project?.city ?? null,
       amountLabel: `${fmt(gross)} inkl. moms`,
-      idempotencyKey: `admin-activated-${session.id}`,
+      idempotencyKey: paidActivationKey(env, typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? session.id),
     });
 
     if (customerEmail) {
