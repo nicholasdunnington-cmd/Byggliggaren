@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
 import { formatDate, type BlogPost } from "@/lib/blog-posts";
+import { restaurantShareMeta, RESTAURANT_SHARE_IMAGE } from "@/lib/restaurant-share";
 
 export type BrandSite = "pizza" | "personalloggen";
 type ListItem = { slug: string; title: string; date: string; excerpt: string };
@@ -52,7 +53,8 @@ export function brandBlogListHead(site: BrandSite, posts: ListItem[]) {
       { property: "og:url", content: url },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: c.name },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: site === "personalloggen" ? "summary_large_image" : "summary" },
+      ...(site === "personalloggen" ? restaurantShareMeta : []),
     ],
     links: [{ rel: "canonical", href: url }],
     scripts: [
@@ -83,7 +85,8 @@ export function brandBlogPostHead(site: BrandSite, post: BlogPost) {
       { property: "og:type", content: "article" },
       { property: "og:url", content: url },
       { property: "og:site_name", content: c.name },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: site === "personalloggen" ? "summary_large_image" : "summary" },
+      ...(site === "personalloggen" ? restaurantShareMeta : []),
       { name: "twitter:title", content: post.title },
       { name: "twitter:description", content: post.excerpt },
       { property: "article:published_time", content: post.date },
@@ -101,6 +104,7 @@ export function brandBlogPostHead(site: BrandSite, post: BlogPost) {
           dateModified: post.date,
           author: { "@type": "Organization", name: c.name },
           publisher: { "@type": "Organization", name: c.name, url: c.origin },
+          ...(site === "personalloggen" ? { image: RESTAURANT_SHARE_IMAGE } : {}),
           mainEntityOfPage: url,
         }),
       },

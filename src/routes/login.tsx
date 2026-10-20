@@ -24,6 +24,7 @@ import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
 import type { LoginDict } from "@/lib/login-i18n";
 import { emailLoginRedirect, restaurantLinkError } from "@/lib/login-callback";
+import { restaurantShareMeta } from "@/lib/restaurant-share";
 
 // Pizzaregistret: samma inloggning, egna ord. Påverkar inte Byggliggaren.
 function pizzaDict(t: LoginDict, lang: Lang): LoginDict {
@@ -76,7 +77,9 @@ export const Route = createFileRoute("/login")({
             { property: "og:title", content: "Logga in – restaurangboken.se" },
             { property: "og:description", content: "Logga in eller skapa konto för schema, tid och personalliggare." },
             { property: "og:type", content: "website" },
-            { name: "twitter:card", content: "summary" },
+            { property: "og:url", content: "https://restaurangboken.se/login" },
+            { name: "twitter:card", content: "summary_large_image" },
+            ...restaurantShareMeta,
             { name: "robots", content: "noindex" },
           ]
         : loaderData?.brand === "pizza"

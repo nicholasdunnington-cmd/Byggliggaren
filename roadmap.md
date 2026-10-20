@@ -1,5 +1,10 @@
 # Roadmap
 
+## Restaurangbokens namn och länkförhandsvisning
+- [x] Kontrollerat offentliga namn, sitemap och robots utan att ändra intern varumärkesidentifierare
+- [x] Ny delningsbild med uppladdad Restaurangboken-logga; rätt namn och en bild verifierade i webbläsare och sökmotorernas sidinnehåll på startsida, Funktion, Pris, login och blogg
+- [ ] Publicera ändringarna (väntar på publiceringsbesked)
+
 ## Aktiverings- och betalningsnotiser till Nicholas
 - [x] Första positiva betalningen ger brandmärkt notis till Nicholas på alla tre vertikaler; gratisstart märks separat
 - [x] 21 regeltester passerar och alla tre mejl förhandsrenderade; mottagaren är inte spärrad och mejlhanteringen är aktiv
