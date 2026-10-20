@@ -7,9 +7,13 @@ import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import omOssHero from "@/assets/personalliggare-utan-krangel-hero.webp";
 import omOssHeroAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
+import { getSiteBrand } from "@/lib/site-brand";
+import { PizzaOmOss, pizzaOmOssHead } from "@/components/pizza/PizzaPages";
+import { LoggenOmOss, loggenOmOssHead } from "@/components/personalloggen/LoggenPages";
 
 export const Route = createFileRoute("/om-oss")({
-  head: () => ({
+  loader: () => ({ brand: getSiteBrand() }),
+  head: ({ loaderData }) => loaderData?.brand === "personalloggen" ? loggenOmOssHead : loaderData?.brand === "pizza" ? pizzaOmOssHead : ({
     meta: [
       { title: "Om Byggliggaren – personalliggare för byggarbetsplatser" },
       { name: "description", content: "Byggliggaren är en svensk personalliggare byggd för små och medelstora byggprojekt. Igång på fem minuter, 299 kr/mån per projekt exkl. moms, webb och app ingår." },
@@ -42,6 +46,9 @@ export const Route = createFileRoute("/om-oss")({
 });
 
 function OmOssPage() {
+  const { brand } = Route.useLoaderData();
+  if (brand === "personalloggen") return <LoggenOmOss />;
+  if (brand === "pizza") return <PizzaOmOss />;
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <MarketingHeader maxWidth="max-w-4xl" />

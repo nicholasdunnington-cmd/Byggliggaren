@@ -270,6 +270,11 @@ export function LoggenFooter() {
         <a href="https://pizzaregistret.se" className="underline text-foreground">Pizzaregistret</a> för pizzerior.
       </p>
       <p>Valverick AB · 559573-1869 · Stockholm, Sverige</p>
+      <p className="flex flex-wrap gap-x-4 gap-y-1">
+        <Link to="/om-oss" className="underline text-foreground">Om oss</Link>
+        <Link to="/gdpr" className="underline text-foreground">GDPR</Link>
+        <Link to="/terms" className="underline text-foreground">Användarvillkor</Link>
+      </p>
     </footer>
   );
 }
