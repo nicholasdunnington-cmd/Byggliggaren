@@ -5,13 +5,15 @@ import { BLOG_POSTS, formatDate } from "@/lib/blog-posts";
 import { listAutoPosts } from "@/lib/auto-blog.functions";
 import { getSiteBrand } from "@/lib/site-brand";
 import { BrandBlogList, brandBlogListHead } from "@/components/brand-blog/BrandBlog";
+import { RESTAURANT_GUIDES } from "@/lib/restaurant-guides";
 
 export const Route = createFileRoute("/blogg")({
   loader: async () => {
     const brand = getSiteBrand();
     if (brand !== "byggliggaren") {
       const auto = await listAutoPosts({ data: { site: brand } });
-      const posts = auto
+      const guides = brand === "personalloggen" ? RESTAURANT_GUIDES : [];
+      const posts = [...guides, ...auto.filter((post) => !guides.some((guide) => guide.slug === post.slug))]
         .map((p) => ({ slug: p.slug, title: p.title, date: p.date, excerpt: p.excerpt }))
         .sort((a, b) => b.date.localeCompare(a.date));
       return { posts, brand };

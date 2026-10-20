@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { BLOG_POSTS } from "@/lib/blog-posts";
+import { RESTAURANT_GUIDES } from "@/lib/restaurant-guides";
 
 const BASE_URL = "https://byggliggaren.com";
 
@@ -15,7 +16,8 @@ async function brandPostUrls(site: "pizza" | "personalloggen", origin: string): 
   try {
     const { listAutoPosts } = await import("@/lib/auto-blog.functions");
     const posts = await listAutoPosts({ data: { site } });
-    return posts.map((p) => `  <url><loc>${origin}/blogg/${p.slug}</loc><lastmod>${p.date}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>\n`).join("");
+    const guides = site === "personalloggen" ? RESTAURANT_GUIDES : [];
+    return [...guides, ...posts.filter((post) => !guides.some((guide) => guide.slug === post.slug))].map((p) => `  <url><loc>${origin}/blogg/${p.slug}</loc><lastmod>${p.date}</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>\n`).join("");
   } catch {
     return "";
   }
@@ -33,6 +35,10 @@ export const Route = createFileRoute("/sitemap.xml")({
   <url><loc>https://restaurangboken.se/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://restaurangboken.se/funktion</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/pris</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://restaurangboken.se/personalliggare-restaurang</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://restaurangboken.se/stampelklocka-cafe</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://restaurangboken.se/schemalaggning-restaurang</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://restaurangboken.se/kontakt</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://restaurangboken.se/blogg</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/om-oss</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://restaurangboken.se/gdpr</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
