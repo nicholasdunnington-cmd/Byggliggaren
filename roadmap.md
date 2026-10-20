@@ -1,5 +1,9 @@
 # Roadmap
 
+## Aktiverings- och betalningsnotiser till Nicholas
+- [ ] Säkerställ första betalda aktivering på alla tre vertikaler och vertikal i ämnesraden
+- [ ] Testa notisregler och kontrollera mejlflödet utan fiktiva kundbetalningar
+
 ## Restaurangbokens livebetalning och fakturor
 - [x] Kontrollera liveanslutning och öppna verklig Stripe live-ruta: gratisperiod följd av 1 061,25 kr/mån inklusive moms
 - [x] Kontrollera gemensam A-nummerserie i databasen och uppladdad Restaurangboken-logga i genererad PDF
