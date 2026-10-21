@@ -202,7 +202,7 @@ export function PizzaPris() {
               <p className="text-muted-foreground">{f.a}</p>
             </div>
           ))}
-          <p className="text-sm"><Link to="/guider/kontrollavgift-personalliggare" className="text-primary underline">Läs om kontrollavgift för personalliggare</Link></p>
+          <p className="text-sm"><Link to="/guider/$slug" params={{ slug: "kontrollavgift-personalliggare" }} className="text-primary underline">Läs om kontrollavgift för personalliggare</Link></p>
         </section>
       </main>
       <PizzaFooter />
