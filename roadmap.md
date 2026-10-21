@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Identifierade besökare
+- [x] Jerkers registrering kl. 12.25 visas utan kopplad besökshistorik under Alla sajter; sju regeltester och inloggad kontroll godkända, build OK (live kräver publicering)
 - [x] Koppling uppdateras efter inloggning med verifierad kontoidentitet; registrerade utan projekt behålls och alla besök visas som standard
 - [x] Åtta tester godkända; inloggad statistik visar identifierade besökare med e-post och öppningsbar besökshistorik; build OK
 - [ ] Publicera och verifiera nästa verkliga registrering/inloggning på sajterna (väntar på publicering)

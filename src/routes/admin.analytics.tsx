@@ -206,6 +206,7 @@ function AdminAnalytics() {
   const { data, isLoading } = useQuery({
     queryKey: ["admin", "analytics", days],
     queryFn: () => fn({ data: { days } }),
+    refetchInterval: 60_000,
   });
   const { data: gsc } = useQuery({
     queryKey: ["admin", "gsc", days],
@@ -240,7 +241,7 @@ function AdminAnalytics() {
       const site = (v as { site?: string }).site;
       const k = site === "pizza" ? "Pizzaregistret" : site === "personalloggen" ? "Restaurangboken" : "Byggliggaren";
       if (!m.has(v.visitor_id)) m.set(v.visitor_id, new Set());
-      m.get(v.visitor_id)!.add(k);
+      m.get(v.visitor_id)?.add(k);
     }
     return m;
   }, [allViews]);
@@ -678,6 +679,33 @@ function AdminAnalytics() {
         <p className="text-sm text-muted-foreground">Laddar…</p>
       ) : (
         <>
+
+          {site === "all" && (data?.unlinkedRegistrations.length ?? 0) > 0 && (
+            <Section title="Registrerade utan kopplad besökshistorik" subtitle="Kontot är registrerat. Inloggning och tidigare besök är ännu inte kopplade till kontot.">
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="text-xs text-muted-foreground">
+                    <tr className="border-b border-border">
+                      <th className="text-left px-4 py-2 font-medium">Besökare</th>
+                      <th className="text-left px-4 py-2 font-medium">Registrerad</th>
+                      <th className="text-left px-4 py-2 font-medium">Vertikal</th>
+                      <th className="text-left px-4 py-2 font-medium">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data?.unlinkedRegistrations.map((registration) => (
+                      <tr key={registration.id} className="border-b border-border/50">
+                        <td className="px-4 py-2">{registration.email || registration.full_name || "Registrerad"}</td>
+                        <td className="px-4 py-2 whitespace-nowrap">{new Date(registration.created_at).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
+                        <td className="px-4 py-2 text-muted-foreground">Okänd</td>
+                        <td className="px-4 py-2">Registrerad</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Section>
+          )}
 
           <Section
             title="Besökare"

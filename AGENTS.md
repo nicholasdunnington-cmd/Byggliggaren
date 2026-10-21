@@ -1,6 +1,6 @@
 # Project conventions
 
-- Visitor analytics refreshes on authenticated identity transitions, validates account IDs server-side, and resolves identities from all site-filtered activity rather than public-page-only rows so registered visitors without projects remain visible.
+- Visitor analytics refreshes on authenticated identity transitions, validates account IDs server-side, and resolves identities from all site-filtered activity; recent profiles without linked activity appear separately under all sites with unknown vertical, never as fabricated visits or confirmed logins.
 
 - Coupon popup campaigns persist site assignments in the existing coupon settings JSON and enforce domain-based selection server-side (preview override only on preview hosts); checkout redemption remains independent of popup visibility.
 

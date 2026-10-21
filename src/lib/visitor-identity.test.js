@@ -1,5 +1,18 @@
 import { expect, test } from "bun:test";
-import { latestVisitorUser, retainVisitorRow } from "./visitor-identity";
+import { latestVisitorUser, retainVisitorRow, registrationsWithoutActivity } from "./visitor-identity";
+
+test("registration by email link is visible before first login or tracked activity", () => {
+  const registration = { id: "jerker", email: "jerker@example.test", created_at: "2026-10-21T10:25:31Z" };
+  expect(registrationsWithoutActivity([registration], [{ user_id: null }], new Set())).toEqual([registration]);
+});
+
+test("identified registrations are not duplicated in the unlinked list", () => {
+  expect(registrationsWithoutActivity([{ id: "jerker", email: "jerker@example.test" }], [{ user_id: "jerker" }], new Set())).toEqual([]);
+});
+
+test("excluded admin remains excluded from registration fallback", () => {
+  expect(registrationsWithoutActivity([{ id: "admin", email: "ADMIN@example.test" }], [], new Set(["admin@example.test"]))).toEqual([]);
+});
 
 test("registered visitors without a project remain visible after check-in", () => {
   expect(retainVisitorRow({ user_id: "registered-user", visitor_id: "v", session_id: "s" }, new Set(["v"]), new Set(["s"]))).toBe(true);

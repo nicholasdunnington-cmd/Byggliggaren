@@ -1,5 +1,10 @@
 export type IdentityRow = { user_id?: string | null; ts: string };
 
+export function registrationsWithoutActivity<T extends { id: string; email: string | null }>(registrations: T[], activity: { user_id?: string | null }[], excludedEmails: Set<string>): T[] {
+  const identified = new Set(activity.map((row) => row.user_id).filter(Boolean));
+  return registrations.filter((row) => !identified.has(row.id) && !excludedEmails.has(row.email?.toLowerCase() ?? ""));
+}
+
 /** Identity comes from the latest authenticated activity, not a marketing-only subset. */
 export function latestVisitorUser(rows: IdentityRow[]): string | null {
   return [...rows]
