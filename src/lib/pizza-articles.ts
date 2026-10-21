@@ -128,6 +128,12 @@ const GUIDES: PizzaArticle[] = [
       { id: "ansvar", heading: "Vem har ansvaret?", paras: [
         "Ansvaret för personalliggaren ligger hos den som driver verksamheten. Ett digitalt verktyg gör det enklare att ha ordning, men det ersätter inte att någon faktiskt följer upp. Bestäm därför tydligt vem som har koll på varje pass och vad som ska göras om någon har glömt att checka in.",
       ] },
+      { id: "checklista", heading: "Snabb checklista", paras: [
+        "Alla som arbetar checkar in innan de börjar: ägare, anställda, extrapersonal och familjemedlemmar.",
+        "QR-skylten sitter där alla passerar, och datorn eller iPaden i restaurangen fungerar.",
+        "Den som öppnar och den som stänger kontrollerar att liggaren stämmer.",
+        "Fler än en person kan visa liggaren om Skatteverket kommer.",
+      ] },
     ],
     faq: [
       { q: "Hur mycket är kontrollavgiften?", a: "Saknas en korrekt personalliggare kan pizzerian få en kontrollavgift på 12 500 kr plus 2 500 kr per person som inte är registrerad." },
@@ -176,6 +182,9 @@ const GUIDES: PizzaArticle[] = [
       { id: "rutin", heading: "Gör det enkelt för alla att registrera sig", paras: [
         "Ju enklare rutinen är, desto större chans att den följs. Placera QR-skylten där alla passerar, ha en dator eller iPad tillgänglig för den som saknar mobil och visa nya personer hur det går till innan deras första pass. Med obegränsat antal personer i Pizzaregistret kostar det inget extra att lägga till fler.",
       ] },
+      { id: "sammanfattning", heading: "Sammanfattning", paras: [
+        "Kom ihåg grundregeln: alla som arbetar i verksamheten ska registreras när de börjar och slutar sitt arbetspass. Det gäller ägare, anställda, extrapersonal och familjemedlemmar. Typ av anställning eller om personen får lön avgör inte. Är du osäker i ett enskilt fall ger Skatteverket besked, och med en enkel rutin för incheckning blir det lätt för alla att göra rätt varje dag.",
+      ] },
     ],
     faq: [
       { q: "Måste ägaren registreras?", a: "Ja. Alla som arbetar i verksamheten – ägare, anställda, extrapersonal och familjemedlemmar – ska registreras när de börjar och slutar sitt arbetspass." },
@@ -221,6 +230,11 @@ const GUIDES: PizzaArticle[] = [
       { id: "utrustning", heading: "Vilken utrustning räcker?", paras: [
         "Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator. Har någon i personalen ingen smartphone kan den personen checka in på den gemensamma enheten i restaurangen. Se bara till att internetanslutningen fungerar där incheckningen sker.",
         "Eftersom allt sparas i molnet förloras inga registreringar om en surfplatta går sönder. Du kan logga in från en annan enhet och se samma liggare.",
+      ] },
+      { id: "vanliga-fragor-id06", heading: "Vanliga funderingar inför bytet", paras: [
+        "Många undrar om en QR-kod verkligen räcker. Det som spelar roll är att registreringen görs när passet börjar och slutar och att liggaren kan visas. Det gör den i Pizzaregistret, där du direkt ser vem som är incheckad och kan exportera liggaren.",
+        "Andra undrar om personalen klarar det. Incheckningen öppnas i webbläsaren, kräver ingen nedladdning och finns på 22 språk. De flesta har provat en gång och kan sedan rutinen.",
+        "En tredje fråga gäller kostnaden när personalgruppen växer. Priset är 299 kr/mån per verksamhet exkl. moms med obegränsat antal personer, så det blir inte dyrare när fler jobbar.",
       ] },
     ],
     faq: [
@@ -268,6 +282,12 @@ const GUIDES: PizzaArticle[] = [
         "Påminn personalen om att checka ut när passet slutar, inte när de kommer hem. Sätt gärna QR-skylten så att den syns även när man går. Den som stänger kan avsluta kvällen med att kontrollera att alla har checkat ut.",
         "Ju färre avvikelser, desto snabbare går lönegenomgången – och desto mer korrekt blir personalliggaren.",
       ] },
+      { id: "flera-stallen", heading: "Personal som jobbar på flera pizzerior", paras: [
+        "Har du flera pizzerior kan samma person jobba på olika ställen olika dagar. Då är det viktigt att personalen checkar in på rätt verksamhet, så att både liggaren och tidrapporten blir rätt per ställe. Använd rätt QR-skylt i varje lokal.",
+        "Alla verksamheter hanteras från samma inloggning, och varje verksamhet kostar 299 kr/mån exkl. moms. När du exporterar tidrapporterna ser du timmarna per ställe, vilket gör det enklare att fördela lönekostnaden rätt.",
+        "Gå igenom rutinen med de som rör sig mellan pizzeriorna, så att de vet vilken kod som gäller var.",
+        "Ett tydligt underlag per verksamhet gör det också enklare för den som sköter lönen att förstå var timmarna har arbetats.",
+      ] },
     ],
     faq: [
       { q: "Kan jag använda personalliggaren som underlag för lön?", a: "Ja. In- och utcheckningarna ger en tidrapport per anställd som du kan exportera och använda som underlag för lönen." },
@@ -314,6 +334,11 @@ const GUIDES: PizzaArticle[] = [
         "Alla som kan vara ensamma ansvariga under ett pass bör veta tre saker: hur man checkar in och ut, hur man visar vem som är incheckad och vem man ringer om något är oklart. Gå igenom detta med nya medarbetare innan första passet.",
         "Gör gärna en övning där någon låtsas vara kontrollant. Det tar bara några minuter och gör att personalen känner sig trygg om ett riktigt besök kommer.",
         "Incheckningen finns på 22 språk, vilket gör det lättare att förklara rutinen för alla i personalgruppen.",
+      ] },
+      { id: "dagliga-vanor", heading: "Dagliga vanor som gör skillnad", paras: [
+        "Det viktigaste för en lyckad kontroll är vad som händer varje dag, inte den dag Skatteverket kommer. Gör incheckningen till första steget i varje pass och utcheckningen till det sista. Låt den som öppnar och den som stänger ha ansvar för att kontrollera liggaren.",
+        "Se över rutinen när ni anställer någon ny eller när bemanningen förändras inför en högsäsong. Kontrollera att nya personer finns upplagda innan första passet, och påminn familjemedlemmar som hjälper till ibland om att även de ska checka in.",
+        "Med en elektronisk liggare finns historiken kvar, och du kan exportera den om den behövs.",
       ] },
     ],
     faq: [
@@ -382,6 +407,16 @@ const COMPARISONS: PizzaArticle[] = [
       { id: "kostnad", heading: "Kostnad", paras: [
         "Pizzaregistret kostar 299 kr/mån per verksamhet exkl. moms, med obegränsat antal personer och ingen bindningstid. Första månaden är gratis. Det finns inga kort eller terminaler att köpa eller ersätta.",
       ] },
+      { id: "nar-id06", heading: "När är ID06 relevant?", paras: [
+        "ID06 är vanligt i byggbranschen, där personer rör sig mellan olika arbetsplatser och arbetar för olika företag. Där fyller korten en funktion. En pizzeria har en fast lokal och en personalgrupp som arbetar på samma ställe, och då behövs inte samma typ av identifiering för att föra personalliggare.",
+        "Det som avgör om liggaren fungerar är att alla som arbetar registreras när de börjar och slutar sitt pass, och att liggaren kan visas vid en kontroll. Skatteverket kan komma utan förvarning och jämföra personalliggaren med vilka som faktiskt är på plats.",
+      ] },
+      { id: "kom-igang", heading: "Kom igång utan hårdvara", paras: [
+        "Skapa verksamheten, skriv ut QR-skylten och sätt den vid personalingången eller disken. Personalen kan börja checka in samma dag. Första månaden är gratis, så du kan prova rutinen innan månadspriset debiteras.",
+      ] },
+      { id: "sammanfattning", heading: "Sammanfattning", paras: [
+        "För en pizzeria är QR-incheckning ett enklare alternativ än ID06. Du slipper kort och terminaler, nya medarbetare kan registreras direkt och kostnaden är fast per verksamhet. Läs mer i guiden om personalliggare utan ID06.",
+      ] },
     ],
     table: {
       caption: "ID06 jämfört med QR-incheckning i Pizzaregistret",
@@ -391,14 +426,7 @@ const COMPARISONS: PizzaArticle[] = [
         ["Kräver läsare/terminal", "Ofta", "Nej – mobil, iPad eller dator räcker"],
         ["Ny medarbetare", "Måste först få ett kort", "Kan checka in från första passet"],
         ["Byggt för", "Byggarbetsplatser", "Pizzerior"],
-        { id: "nar-id06", heading: "När är ID06 relevant?", paras: [
-        "ID06 är vanligt i byggbranschen, där personer rör sig mellan olika arbetsplatser och arbetar för olika företag. Där fyller korten en funktion. En pizzeria har en fast lokal och en personalgrupp som arbetar på samma ställe, och då behövs inte samma typ av identifiering för att föra personalliggare.",
-        "Det som avgör om liggaren fungerar är att alla som arbetar registreras när de börjar och slutar sitt pass, och att liggaren kan visas vid en kontroll. Skatteverket kan komma utan förvarning och jämföra personalliggaren med vilka som faktiskt är på plats.",
-      ] },
-      { id: "kom-igang", heading: "Kom igång utan hårdvara", paras: [
-        "Skapa verksamheten, skriv ut QR-skylten och sätt den vid personalingången eller disken. Personalen kan börja checka in samma dag. Första månaden är gratis, så du kan prova rutinen innan månadspriset debiteras.",
-      ] },
-    ],
+      ],
     },
     faq: [
       { q: "Behöver pizzerian ID06?", a: "Nej. Med Pizzaregistret behövs inga ID06-brickor eller speciella terminaler." },
