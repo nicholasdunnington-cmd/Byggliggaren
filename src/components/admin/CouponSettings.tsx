@@ -4,15 +4,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { adminListCoupons, adminSaveCoupons, adminCouponStats } from "@/lib/coupons.functions";
 import { toast } from "sonner";
 import { Loader2, Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CAMPAIGN_SITES, campaignSites, type CouponCampaign } from "@/lib/coupon-campaign";
 
-type Row = {
-  code: string;
-  percent: number;
-  enabled: boolean;
-  trialDays?: number;
-  maxRedemptions?: number;
-  redeemed?: number;
-};
+type Row = CouponCampaign;
 
 export function CouponSettings() {
   const list = useServerFn(adminListCoupons);
@@ -110,15 +105,36 @@ export function CouponSettings() {
                     />
                     Aktiv
                   </label>
-                  <button
+                   <Button
                     type="button"
+                     variant="ghost"
+                     size="icon"
                     onClick={() => setRows((r) => r.filter((_, idx) => idx !== i))}
                     className="text-muted-foreground hover:text-destructive"
                     aria-label="Ta bort kupong"
                   >
                     <Trash2 className="h-4 w-4" />
-                  </button>
+                   </Button>
                 </div>
+                 <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                   <legend className="mb-1 text-xs font-medium text-muted-foreground">Visas på</legend>
+                   {CAMPAIGN_SITES.map((site) => {
+                     const selected = campaignSites(row);
+                     const restricted = row.code.trim().toUpperCase() === "SPARA20" && site.value !== "byggliggaren";
+                     return (
+                       <label key={site.value} className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                         <input
+                           type="checkbox"
+                           checked={selected.includes(site.value)}
+                           disabled={restricted}
+                           onChange={(e) => update(i, { sites: e.target.checked ? [...selected, site.value] : selected.filter((s) => s !== site.value) })}
+                         />
+                         {site.label}
+                       </label>
+                     );
+                   })}
+                 </fieldset>
+                 {row.code.trim().toUpperCase() === "SPARA20" && <p className="text-xs text-muted-foreground">SPARA20 är reserverad för Byggliggaren.</p>}
                 <p className="text-xs text-muted-foreground">
                   Inlösta: {row.redeemed ?? 0}
                   {row.maxRedemptions ? ` av ${row.maxRedemptions}` : ""}
@@ -129,21 +145,22 @@ export function CouponSettings() {
           })}
 
           <div className="flex flex-wrap gap-2 pt-1">
-            <button
+             <Button
               type="button"
-              onClick={() => setRows((r) => [...r, { code: "", percent: 20, enabled: true }])}
+               variant="outline"
+               onClick={() => setRows((r) => [...r, { code: "", percent: 20, enabled: true, sites: ["byggliggaren"] }])}
               className="inline-flex items-center gap-1.5 h-9 px-3 rounded-sm border border-border text-sm"
             >
               <Plus className="h-3.5 w-3.5" /> Ny kupong
-            </button>
-            <button
+             </Button>
+             <Button
               type="button"
               onClick={onSave}
               disabled={saving}
               className="inline-flex items-center gap-1.5 h-9 px-3 rounded-sm bg-primary text-primary-foreground text-sm font-medium disabled:opacity-60"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />} Spara
-            </button>
+             </Button>
           </div>
         </div>
       )}

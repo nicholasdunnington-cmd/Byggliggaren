@@ -1,4 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { campaignSites } from "./coupon-campaign";
+import type { SiteBrand } from "./site-brand";
 
 export type CouponDef = {
   code: string;
@@ -10,6 +12,8 @@ export type CouponDef = {
   maxRedemptions?: number;
   /** Antal hittills inlösta (räknas upp vid checkout). */
   redeemed?: number;
+  /** Sajter där kampanjens besökarerbjudande visas. */
+  sites?: SiteBrand[];
 };
 
 export const DEFAULT_COUPONS: CouponDef[] = [
@@ -28,6 +32,7 @@ function cleanCoupon(c: CouponDef): CouponDef {
     code: normalizeCode(c.code),
     percent: Math.max(0, Math.min(100, Math.round(Number(c.percent) || 0))),
     enabled: c.enabled !== false,
+    sites: campaignSites(c),
     ...(c.trialDays ? { trialDays: Math.max(1, Math.round(Number(c.trialDays))) } : {}),
     ...(c.maxRedemptions ? { maxRedemptions: Math.max(1, Math.round(Number(c.maxRedemptions))) } : {}),
     redeemed: Math.max(0, Math.round(Number(c.redeemed) || 0)),
@@ -41,7 +46,7 @@ export async function listCoupons(): Promise<CouponDef[]> {
     .eq("key", SETTINGS_KEY)
     .maybeSingle();
   const list = (data?.value as { list?: CouponDef[] } | null)?.list;
-  if (!Array.isArray(list) || list.length === 0) return DEFAULT_COUPONS;
+  if (!Array.isArray(list)) return DEFAULT_COUPONS.map(cleanCoupon);
   return list.filter((c) => c && typeof c.code === "string").map(cleanCoupon);
 }
 
