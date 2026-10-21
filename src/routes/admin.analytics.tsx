@@ -713,12 +713,20 @@ function AdminAnalytics() {
           >
             <div className="px-4 pb-2 flex items-center gap-3 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
-                <span className="w-3.5 h-3.5 rounded-sm bg-brand-accent/20 border border-border" />
-                Är/har varit inloggad (befintlig)
+                <span className="w-3.5 h-3.5 rounded-full bg-blue-600" />
+                Superadmin
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-3.5 h-3.5 rounded-full bg-green-600" />
+                Aktivt projekt
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-3.5 h-3.5 rounded-full bg-red-600" />
+                Registrerad utan aktivt projekt
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-3.5 h-3.5 rounded-sm bg-card border border-border" />
-                Möjlig ny kund
+                Anonym
               </span>
             </div>
             <div className="overflow-x-auto">
