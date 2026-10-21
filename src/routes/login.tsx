@@ -42,7 +42,19 @@ function pizzaDict(t: LoginDict, lang: Lang): LoginDict {
       scanHint: "För anställda: skanna QR-koden på incheckningsskylten",
     };
   }
-  return { ...t, counterLabel: t.counterLabel.replace(/\s*(på|on|auf|sur|en|no|su|w|в|на|على)?\s*Byggliggaren('da|-en|is)?/i, "") };
+  // Övriga språk: aldrig byggtexter (ID06, projekt, byggherre) på Pizzaregistret.
+  return {
+    ...t,
+    subtitle: "No account? Use the same buttons below – you are registered automatically. First month free, then 299 SEK/month per business (excl. VAT).",
+    bullets: ["Meets the Swedish Tax Agency's requirements", "Unlimited employees", "First month free – then 299 SEK/month per business (excl. VAT)", "Cancel anytime"],
+    perProjectMonth: "/month per business",
+    loginSectionTitle: "Register & manage your business",
+    loginSectionSubtitle: "For managers – register & sign in to manage your pizzeria.",
+    checkinSectionTitle: "Check in / out at work",
+    checkinSectionSubtitle: "For staff – scan the QR code on the check-in sign to check in and out.",
+    scanHint: "For staff: scan the QR code on the check-in sign",
+    counterLabel: "pizzerias meet the Swedish Tax Agency's requirements with us",
+  };
 }
 
 // restaurangboken.se: samma inloggning, egna ord. Påverkar inte Byggliggaren eller Pizzaregistret.
