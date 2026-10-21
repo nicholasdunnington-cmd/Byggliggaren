@@ -1,5 +1,7 @@
 # Project conventions
 
+- Visitor analytics refreshes on authenticated identity transitions, validates account IDs server-side, and resolves identities from all site-filtered activity rather than public-page-only rows so registered visitors without projects remain visible.
+
 - Coupon popup campaigns persist site assignments in the existing coupon settings JSON and enforce domain-based selection server-side (preview override only on preview hosts); checkout redemption remains independent of popup visibility.
 
 - Restaurant public branding and share assets use Restaurangboken; retain the internal `personalloggen` site key for existing data isolation, and declare share images on leaf routes only.
@@ -26,6 +28,7 @@
 - Load Google tag (gtag) only via loadGoogleTag in src/lib/gtag.ts, gated by src/lib/consent.ts (regional cookie consent) — keeps ad/analytics measurement compliant.
 - Registration-intent deduplication is recorded only after an eligible conversion signal, with a pending-send guard; blocked attempts are never replayed because consent cannot authorize past events.
 - Client crashes that mean the running page holds two module graphs (missing hashed chunk, or React's `resolveDispatcher` nulling out) are healed by the one-shot reload in src/lib/error-reporter.ts — add new signatures to that pattern list rather than handling them per component.
+- Install the client error reporter before root rendering, not in an idle effect, so module-graph crashes during initial rendering can recover.
 - Auto-blog posts and keywords are scoped by a `site` column (byggliggaren | pizza | personalloggen); every read/write filters by site and the daily hook runs each site independently so one brand never leaks into or blocks another.
 - Restaurant editorial guides are static brand-scoped content merged into the existing blog and sitemap; dedicated restaurant topic routes reject other production brands to preserve vertical isolation.
 - Pizzaregistret SEO guides/comparisons are static content in `src/lib/pizza-articles.ts`, gated to pizza hosts by `requirePizzaPage`, and feed the pizza sitemap automatically, so Byggliggaren never serves them.

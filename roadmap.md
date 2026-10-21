@@ -1,5 +1,10 @@
 # Roadmap
 
+## Identifierade besökare
+- [x] Koppling uppdateras efter inloggning med verifierad kontoidentitet; registrerade utan projekt behålls och alla besök visas som standard
+- [x] Åtta tester godkända; inloggad statistik visar identifierade besökare med e-post och öppningsbar besökshistorik; build OK
+- [ ] Publicera och verifiera nästa verkliga registrering/inloggning på sajterna (väntar på publicering)
+
 ## Kupongkampanjer per sajt
 - [x] Begränsa SPARA20 till Byggliggaren och lägg till sajtval per kupong i superadmin
 - [x] Nio regeltester godkända; sparat sajtval verifierat i admin och databasen, SPARA20 visas endast på Byggliggaren i förhandsvisningen

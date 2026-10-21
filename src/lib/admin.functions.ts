@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, type StripeEnv } from "@/lib/stripe.server";
+import { retainVisitorRow } from "@/lib/visitor-identity";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase
@@ -632,10 +633,7 @@ export const adminAnalytics = createServerFn({ method: "GET" })
 
       const keep = (r: any) => {
         if (r.user_id && projectUserIds.has(r.user_id)) return true;
-        return !(
-          (r.visitor_id && excludedVisitors.has(r.visitor_id)) ||
-          (r.session_id && excludedSessions.has(r.session_id))
-        );
+        return retainVisitorRow(r, excludedVisitors, excludedSessions);
       };
       views = views.filter(keep);
       events = events.filter(keep);

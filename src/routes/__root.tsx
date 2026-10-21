@@ -27,6 +27,9 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { getSiteBrand } from "@/lib/site-brand";
 import appCss from "../styles.css?url";
 
+// Install before React renders: a split module graph can crash before effects run.
+initErrorReporter();
+
 function PizzaNotFoundLinks() {
   const [show, setShow] = useState(false);
   useEffect(() => { setShow(getSiteBrand() === "pizza"); }, []);
@@ -302,6 +305,7 @@ function RootComponent() {
       if (data.session) {
         trackSignupConversion(data.session.user);
         trackLoginConversion(data.session.user.id);
+        void trackPageView(window.location.pathname, true);
       }
     });
 
@@ -312,6 +316,8 @@ function RootComponent() {
           // Huvudkonvertering: nyregistrerad användare.
           trackSignupConversion(session.user);
           trackLoginConversion(session.user.id);
+          // Defer until the auth callback has released its session lock.
+          window.setTimeout(() => void trackPageView(window.location.pathname, true), 0);
         }
       }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
@@ -348,7 +354,6 @@ function RootComponent() {
   useEffect(() => {
     const start = () => {
       initClickTracking();
-      initErrorReporter();
       registerServiceWorker();
       void trackPageView(window.location.pathname);
     };

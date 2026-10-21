@@ -109,20 +109,7 @@ function shouldSkip(path: string): boolean {
     } catch {
       // ignorera
     }
-    // Exkludera referrer från Stripe eller Google-inloggning
-    // OBS: lovable.dev/lovable.app behålls så att besök från Lovable Directory
-    // räknas och kan flaggas som egen källa i statistiken.
-    try {
-      if (document.referrer) {
-        const refHost = new URL(document.referrer).hostname;
-        if (
-          refHost.includes("stripe.com") ||
-          refHost.includes("accounts.google")
-        ) return true;
-      }
-    } catch {
-      // ignorera
-    }
+    // Returning from Google or Stripe is still a real site visit.
   }
   return false;
 }
@@ -193,16 +180,16 @@ async function trackLanding(path: string) {
   } as any);
 }
 
-export async function trackPageView(path: string) {
+export async function trackPageView(path: string, identityChanged = false) {
   if (typeof window === "undefined") return;
   if (shouldSkip(path)) return;
-  if (path === lastTrackedPath) return;
+  if (path === lastTrackedPath && !identityChanged) return;
   lastTrackedPath = path;
 
   void trackLanding(path);
 
   const user_id = await getUserId();
-  void trackPageViewServer({
+  await trackPageViewServer({
     data: {
       path,
       session_id: getSessionId(),
