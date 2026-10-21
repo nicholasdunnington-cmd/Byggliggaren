@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 import { RESTAURANT_GUIDES } from "@/lib/restaurant-guides";
+import { PIZZA_ARTICLES } from "@/lib/pizza-articles";
 
 const BASE_URL = "https://byggliggaren.com";
 
@@ -59,7 +60,7 @@ ${await brandPostUrls("personalloggen", "https://restaurangboken.se")}</urlset>`
   <url><loc>https://pizzaregistret.se/om-oss</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://pizzaregistret.se/gdpr</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://pizzaregistret.se/terms</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
-${await brandPostUrls("pizza", "https://pizzaregistret.se")}</urlset>`;
+${PIZZA_ARTICLES.map((a) => `  <url><loc>https://pizzaregistret.se${a.path}</loc><changefreq>monthly</changefreq><priority>${a.kind === "topic" ? "0.9" : "0.8"}</priority></url>\n`).join("")}${await brandPostUrls("pizza", "https://pizzaregistret.se")}</urlset>`;
           return new Response(pizzaXml, {
             headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600", Vary: "Host" },
           });

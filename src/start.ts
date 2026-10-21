@@ -17,6 +17,12 @@ const canonicalHostMiddleware = createMiddleware().server(async ({ next, request
     if (url.pathname.startsWith("/lovable/") || url.pathname.startsWith("/email/unsubscribe")) {
       return next();
     }
+    if (url.hostname.toLowerCase() === "www.pizzaregistret.se") {
+      return new Response(null, {
+        status: 301,
+        headers: { location: `https://pizzaregistret.se${url.pathname}${url.search}`, "cache-control": "public, max-age=3600" },
+      });
+    }
     if (REDIRECT_HOSTS.has(url.hostname.toLowerCase())) {
       return new Response(null, {
         status: 301,
