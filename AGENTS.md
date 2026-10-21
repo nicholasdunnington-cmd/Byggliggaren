@@ -1,5 +1,7 @@
 # Project conventions
 
+- Coupon popup campaigns persist site assignments in the existing coupon settings JSON and enforce domain-based selection server-side (preview override only on preview hosts); checkout redemption remains independent of popup visibility.
+
 - Restaurant public branding and share assets use Restaurangboken; retain the internal `personalloggen` site key for existing data isolation, and declare share images on leaf routes only.
 
 - Payment activation notifications use a shared brand-aware admin template and subscription/environment idempotency key; first positive paid invoices cover all verticals after trials, while zero-cost starts are labeled separately to avoid reporting them as payments.

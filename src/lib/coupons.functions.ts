@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { couponCampaignSite, selectCouponCampaign, type CouponCampaign } from "./coupon-campaign";
+import type { SiteBrand } from "./site-brand";
 
 export const checkCouponCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -17,10 +19,16 @@ export const checkCouponCode = createServerFn({ method: "POST" })
   });
 
 /** Öppen (utan inloggning): aktuellt kampanjerbjudande för besökar-popupen. */
-export const getPublicCouponOffer = createServerFn({ method: "GET" }).handler(async () => {
+export const getPublicCouponOffer = createServerFn({ method: "GET" })
+  .inputValidator((d: { site?: SiteBrand }) => ({
+    site: d?.site === "pizza" || d?.site === "personalloggen" ? d.site : "byggliggaren" as const,
+  }))
+  .handler(async ({ data }) => {
+  const { getRequestHeader } = await import("@tanstack/react-start/server");
+  const site = couponCampaignSite(getRequestHeader("x-forwarded-host") || getRequestHeader("host") || "", data.site);
   const { listCoupons } = await import("@/lib/coupons.server");
   const list = await listCoupons();
-  const offer = list.find((c) => c.enabled && (c.trialDays || c.percent > 0));
+  const offer = selectCouponCampaign(list, site);
   if (!offer) return null;
   const remaining = offer.maxRedemptions
     ? Math.max(0, offer.maxRedemptions - (offer.redeemed ?? 0))
@@ -68,7 +76,7 @@ export const adminCouponStats = createServerFn({ method: "GET" })
 
 export const adminSaveCoupons = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { list: { code: string; percent: number; enabled: boolean; trialDays?: number; maxRedemptions?: number; redeemed?: number }[] }) => ({
+  .inputValidator((d: { list: CouponCampaign[] }) => ({
     list: Array.isArray(d?.list) ? d.list.slice(0, 50) : [],
   }))
   .handler(async ({ data, context }) => {

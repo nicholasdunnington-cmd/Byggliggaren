@@ -11,6 +11,15 @@ import { toast } from "sonner";
 import { CouponSettings } from "@/components/admin/CouponSettings";
 
 export const Route = createFileRoute("/admin/betalningar")({
+  head: () => ({ meta: [
+    { title: "Betalningar och kuponger – Byggliggaren Admin" },
+    { name: "description", content: "Administrera betalningar och välj vilka sajter som visar kupongkampanjer." },
+    { property: "og:title", content: "Betalningar och kuponger – Byggliggaren Admin" },
+    { property: "og:description", content: "Administrera betalningar och kupongkampanjer per sajt." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: AdminPayments,
 });
 
