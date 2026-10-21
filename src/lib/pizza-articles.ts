@@ -77,6 +77,11 @@ const GUIDES: PizzaArticle[] = [
         "Bestäm också vem som har ansvar för att följa upp. En bra vana är att den som öppnar kontrollerar att alla som är på plats är incheckade, och att den som stänger ser till att alla har checkat ut. Incheckningen finns på 22 språk, vilket gör det enklare för personal som inte har svenska som förstaspråk.",
         "Pizzaregistret kostar 299 kr/mån per verksamhet exkl. moms, med obegränsat antal personer och ingen bindningstid. Första månaden är gratis – månadspriset debiteras först efter 30 dagar.",
       ] },
+      { id: "vanliga-misstag", heading: "Vanliga misstag att undvika", paras: [
+        "Det vanligaste misstaget är att registreringen skjuts upp. Någon kommer in under rusningen, börjar direkt vid ugnen och tänker checka in senare. När kvällen är slut är det glömt. Gör därför incheckningen till det första som händer när någon kommer in, före förklädet och före första degen.",
+        "Ett annat misstag är att bara tänka på de fast anställda. Ägaren, familjemedlemmen som tar telefonen och kompisen som hjälper till en fredag arbetar också i verksamheten. Om de inte finns med i liggaren stämmer den inte med verkligheten.",
+        "Ett tredje misstag är att bara en person vet hur liggaren fungerar. Om den personen är ledig när kontrollen kommer blir det onödigt stressigt. Se till att alla som öppnar och stänger kan visa vem som är incheckad.",
+      ] },
     ],
     faq: [
       { q: "Gäller kravet även för pizza take away?", a: "Ja. Kravet gäller pizzerior och restaurangverksamhet, även om gästerna hämtar maten och inte äter på plats." },
@@ -114,6 +119,14 @@ const GUIDES: PizzaArticle[] = [
       { id: "efter-kontrollen", heading: "Efter kontrollen", paras: [
         "Har kontrollen visat brister är det ett tydligt tecken på att rutinen behöver ses över. Gå igenom vad som gick fel: var det en ny person som inte visste hur man checkar in, eller en familjemedlem som inte registrerades? Justera rutinen och följ upp de närmaste veckorna.",
         "Har du frågor om ett beslut eller hur reglerna ska tolkas i just ditt fall är det Skatteverket som kan ge besked. Läs också vår guide om hur du förbereder dig för ett oanmält besök.",
+      ] },
+      { id: "raknexempel", heading: "Ett räkneexempel", paras: [
+        "Tänk dig en fredagskväll med fem personer i tjänst: ägaren, två anställda, en extraanställd och en familjemedlem som hjälper till med telefonbeställningar. Ägaren och de två anställda har checkat in, men den extraanställda och familjemedlemmen saknas i liggaren.",
+        "Om Skatteverket kommer just då och liggaren inte är korrekt kan pizzerian få en kontrollavgift på 12 500 kr plus 2 500 kr per person som inte är registrerad. I exemplet saknas två personer. Det visar hur snabbt beloppet växer när fler personer saknas, och varför det lönar sig att alla checkar in direkt.",
+        "Exemplet visar också var bristerna brukar uppstå: hos dem som inte jobbar varje dag. Lägg därför extra fokus på extrapersonal och familj i rutinen.",
+      ] },
+      { id: "ansvar", heading: "Vem har ansvaret?", paras: [
+        "Ansvaret för personalliggaren ligger hos den som driver verksamheten. Ett digitalt verktyg gör det enklare att ha ordning, men det ersätter inte att någon faktiskt följer upp. Bestäm därför tydligt vem som har koll på varje pass och vad som ska göras om någon har glömt att checka in.",
       ] },
     ],
     faq: [
@@ -155,6 +168,14 @@ const GUIDES: PizzaArticle[] = [
         "Det finns situationer som kan vara svåra att bedöma, till exempel personer som bara besöker lokalen i ett annat ärende. Utgå från frågan: arbetar personen i verksamheten just nu? Om svaret är ja bör personen registreras.",
         "Är du fortfarande osäker är det Skatteverket som ger besked om hur reglerna gäller i ditt fall. Pizzaregistret hjälper dig med själva registreringen, men ansvaret för att uppgifterna är kompletta ligger hos den som driver verksamheten.",
       ] },
+      { id: "exempel", heading: "Exempel från vardagen i en pizzeria", paras: [
+        "En lördag öppnar ägaren klockan elva och checkar in. Vid tolv kommer en anställd för lunchpasset. Vid sex hoppar en extraanställd in för kvällen, och en kusin hjälper till att vika kartonger i en timme. Alla fyra arbetar i verksamheten och ska därför registreras när de börjar och slutar.",
+        "Samma dag kommer en leverantör med mjöl och en tekniker som lagar diskmaskinen. De är på plats en stund men arbetar inte i pizzerians verksamhet på samma sätt. Det är just sådana gränsfall du kan behöva bedöma – och vid osäkerhet ger Skatteverket besked.",
+        "Poängen med exemplet är att liggaren ska spegla vilka som jobbar i pizzerian, inte bara vilka som står på lönelistan.",
+      ] },
+      { id: "rutin", heading: "Gör det enkelt för alla att registrera sig", paras: [
+        "Ju enklare rutinen är, desto större chans att den följs. Placera QR-skylten där alla passerar, ha en dator eller iPad tillgänglig för den som saknar mobil och visa nya personer hur det går till innan deras första pass. Med obegränsat antal personer i Pizzaregistret kostar det inget extra att lägga till fler.",
+      ] },
     ],
     faq: [
       { q: "Måste ägaren registreras?", a: "Ja. Alla som arbetar i verksamheten – ägare, anställda, extrapersonal och familjemedlemmar – ska registreras när de börjar och slutar sitt arbetspass." },
@@ -191,6 +212,15 @@ const GUIDES: PizzaArticle[] = [
       { id: "kontroll", heading: "Fungerar det vid en kontroll?", paras: [
         "Skatteverket kan komma utan förvarning och jämföra personalliggaren med vilka som faktiskt är på plats. Det som spelar roll är att registreringarna är gjorda och att liggaren kan visas – inte vilken typ av kort personalen bär. I Pizzaregistret visar du direkt vem som är incheckad och kan exportera liggaren.",
         "Läs mer om hur du förbereder dig i guiden om oanmäld kontroll, eller se jämförelsen mellan ID06 och QR-incheckning.",
+      ] },
+      { id: "byte", heading: "Så byter du till QR-incheckning", paras: [
+        "Om pizzerian i dag använder papper eller ett annat system är bytet enkelt. Skapa verksamheten med pizzerians namn, adress och organisationsnummer, skriv ut QR-skylten och sätt upp den. Lägg till personalen och låt alla prova att checka in och ut vid ett lugnt tillfälle.",
+        "Bestäm ett startdatum och informera alla om att den nya rutinen gäller från och med då. De första dagarna är det bra att den som öppnar och stänger dubbelkollar att alla har kommit ihåg. Efter någon vecka brukar rutinen sitta.",
+        "Första månaden är gratis, så du kan prova i lugn och ro. Månadspriset debiteras först efter 30 dagar och det finns ingen bindningstid.",
+      ] },
+      { id: "utrustning", heading: "Vilken utrustning räcker?", paras: [
+        "Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator. Har någon i personalen ingen smartphone kan den personen checka in på den gemensamma enheten i restaurangen. Se bara till att internetanslutningen fungerar där incheckningen sker.",
+        "Eftersom allt sparas i molnet förloras inga registreringar om en surfplatta går sönder. Du kan logga in från en annan enhet och se samma liggare.",
       ] },
     ],
     faq: [
@@ -229,6 +259,15 @@ const GUIDES: PizzaArticle[] = [
         "Den största vinsten är att du bara behöver göra en sak – se till att personalen checkar in och ut – för att få både en korrekt personalliggare och ett underlag för lönen. Mindre dubbelarbete betyder också färre fel.",
         "Pizzaregistret kostar 299 kr/mån per verksamhet exkl. moms med obegränsat antal personer och ingen bindningstid. Första månaden är gratis – månadspriset debiteras först efter 30 dagar.",
       ] },
+      { id: "exempel", heading: "Ett exempel på en månad", paras: [
+        "En pizzeria har tre fast anställda och två extraanställda som jobbar helger. Under månaden checkar alla in och ut via QR-koden eller iPaden. När månaden är slut exporterar ägaren tidrapporten och ser antalet timmar per person.",
+        "Vid genomgången upptäcks att en av de extraanställda glömde att checka ut en söndag. Ägaren stämmer av med personen när passet faktiskt slutade och hanterar avvikelsen. Därefter skickas underlaget vidare till redovisningsbyrån.",
+        "Tidigare tog samma arbete flera timmar med lappar och meddelanden. Nu handlar det om att granska och stämma av.",
+      ] },
+      { id: "tips", heading: "Tips för färre avvikelser", paras: [
+        "Påminn personalen om att checka ut när passet slutar, inte när de kommer hem. Sätt gärna QR-skylten så att den syns även när man går. Den som stänger kan avsluta kvällen med att kontrollera att alla har checkat ut.",
+        "Ju färre avvikelser, desto snabbare går lönegenomgången – och desto mer korrekt blir personalliggaren.",
+      ] },
     ],
     faq: [
       { q: "Kan jag använda personalliggaren som underlag för lön?", a: "Ja. In- och utcheckningarna ger en tidrapport per anställd som du kan exportera och använda som underlag för lönen." },
@@ -265,6 +304,16 @@ const GUIDES: PizzaArticle[] = [
       { id: "efter-besoket", heading: "Efter besöket", paras: [
         "Gå igenom hur det gick tillsammans med personalen. Fungerade rutinen? Visste den som var ansvarig vad som skulle göras? Om något var oklart, justera rutinen direkt.",
         "Har du frågor om utfallet eller hur reglerna gäller just din pizzeria är det Skatteverket som ger besked. Läs gärna också vår guide om kontrollavgift för personalliggare.",
+      ] },
+      { id: "scenario", heading: "Ett tänkt besök en fredagskväll", paras: [
+        "Klockan är sju en fredag och pizzerian är full. Två personer från Skatteverket kommer in och vill se personalliggaren. Ägaren är inte på plats, men den anställda i kassan vet var liggaren finns och öppnar den på iPaden.",
+        "Kontrollanterna jämför vilka som är incheckade med vilka som arbetar. Alla som står vid ugnen, i kassan och vid disken finns med. Besöket tar en kort stund och verksamheten kan fortsätta som vanligt.",
+        "Det som gjorde besöket enkelt var inte vad som hände den kvällen, utan rutinen som funnits på plats varje dag innan.",
+      ] },
+      { id: "utbilda", heading: "Utbilda personalen", paras: [
+        "Alla som kan vara ensamma ansvariga under ett pass bör veta tre saker: hur man checkar in och ut, hur man visar vem som är incheckad och vem man ringer om något är oklart. Gå igenom detta med nya medarbetare innan första passet.",
+        "Gör gärna en övning där någon låtsas vara kontrollant. Det tar bara några minuter och gör att personalen känner sig trygg om ett riktigt besök kommer.",
+        "Incheckningen finns på 22 språk, vilket gör det lättare att förklara rutinen för alla i personalgruppen.",
       ] },
     ],
     faq: [
@@ -342,7 +391,14 @@ const COMPARISONS: PizzaArticle[] = [
         ["Kräver läsare/terminal", "Ofta", "Nej – mobil, iPad eller dator räcker"],
         ["Ny medarbetare", "Måste först få ett kort", "Kan checka in från första passet"],
         ["Byggt för", "Byggarbetsplatser", "Pizzerior"],
-      ],
+        { id: "nar-id06", heading: "När är ID06 relevant?", paras: [
+        "ID06 är vanligt i byggbranschen, där personer rör sig mellan olika arbetsplatser och arbetar för olika företag. Där fyller korten en funktion. En pizzeria har en fast lokal och en personalgrupp som arbetar på samma ställe, och då behövs inte samma typ av identifiering för att föra personalliggare.",
+        "Det som avgör om liggaren fungerar är att alla som arbetar registreras när de börjar och slutar sitt pass, och att liggaren kan visas vid en kontroll. Skatteverket kan komma utan förvarning och jämföra personalliggaren med vilka som faktiskt är på plats.",
+      ] },
+      { id: "kom-igang", heading: "Kom igång utan hårdvara", paras: [
+        "Skapa verksamheten, skriv ut QR-skylten och sätt den vid personalingången eller disken. Personalen kan börja checka in samma dag. Första månaden är gratis, så du kan prova rutinen innan månadspriset debiteras.",
+      ] },
+    ],
     },
     faq: [
       { q: "Behöver pizzerian ID06?", a: "Nej. Med Pizzaregistret behövs inga ID06-brickor eller speciella terminaler." },
