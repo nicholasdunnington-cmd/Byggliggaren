@@ -39,6 +39,7 @@ import { Route as PersonalliggareElektrikerRouteImport } from './routes/personal
 import { Route as PersonalliggareMalareRouteImport } from './routes/personalliggare-malare'
 import { Route as PersonalliggareMarkAnlaggningRouteImport } from './routes/personalliggare-mark-anlaggning'
 import { Route as PersonalliggareMarkarbetenRouteImport } from './routes/personalliggare-markarbeten'
+import { Route as PersonalliggarePizzeriaRouteImport } from './routes/personalliggare-pizzeria'
 import { Route as PersonalliggarePlattsattareRouteImport } from './routes/personalliggare-plattsattare'
 import { Route as PersonalliggareRestaurangRouteImport } from './routes/personalliggare-restaurang'
 import { Route as PersonalliggareRivningRouteImport } from './routes/personalliggare-rivning'
@@ -73,6 +74,8 @@ import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as DokumentTokenRouteImport } from './routes/dokument.$token'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as GuiderSlugRouteImport } from './routes/guider.$slug'
+import { Route as JamforelseSlugRouteImport } from './routes/jamforelse.$slug'
 import { Route as KontrollTokenRouteImport } from './routes/kontroll.$token'
 import { Route as PersonalliggareForIndexRouteImport } from './routes/personalliggare-for.index'
 import { Route as PersonalliggareForFrisorRouteImport } from './routes/personalliggare-for.frisor'
@@ -287,6 +290,11 @@ const PersonalliggareMarkarbetenRoute =
     path: '/personalliggare-markarbeten',
     getParentRoute: () => rootRouteImport,
   } as any)
+const PersonalliggarePizzeriaRoute = PersonalliggarePizzeriaRouteImport.update({
+  id: '/personalliggare-pizzeria',
+  path: '/personalliggare-pizzeria',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PersonalliggarePlattsattareRoute =
   PersonalliggarePlattsattareRouteImport.update({
     id: '/personalliggare-plattsattare',
@@ -459,6 +467,16 @@ const DokumentTokenRoute = DokumentTokenRouteImport.update({
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   id: '/email/unsubscribe',
   path: '/email/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuiderSlugRoute = GuiderSlugRouteImport.update({
+  id: '/guider/$slug',
+  path: '/guider/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JamforelseSlugRoute = JamforelseSlugRouteImport.update({
+  id: '/jamforelse/$slug',
+  path: '/jamforelse/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KontrollTokenRoute = KontrollTokenRouteImport.update({
@@ -792,6 +810,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-malare': typeof PersonalliggareMalareRoute
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-markarbeten': typeof PersonalliggareMarkarbetenRoute
+  '/personalliggare-pizzeria': typeof PersonalliggarePizzeriaRoute
   '/personalliggare-plattsattare': typeof PersonalliggarePlattsattareRoute
   '/personalliggare-restaurang': typeof PersonalliggareRestaurangRoute
   '/personalliggare-rivning': typeof PersonalliggareRivningRoute
@@ -825,6 +844,8 @@ export interface FileRoutesByFullPath {
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/guider/$slug': typeof GuiderSlugRoute
+  '/jamforelse/$slug': typeof JamforelseSlugRoute
   '/kontroll/$token': typeof KontrollTokenRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
@@ -912,6 +933,7 @@ export interface FileRoutesByTo {
   '/personalliggare-malare': typeof PersonalliggareMalareRoute
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-markarbeten': typeof PersonalliggareMarkarbetenRoute
+  '/personalliggare-pizzeria': typeof PersonalliggarePizzeriaRoute
   '/personalliggare-plattsattare': typeof PersonalliggarePlattsattareRoute
   '/personalliggare-restaurang': typeof PersonalliggareRestaurangRoute
   '/personalliggare-rivning': typeof PersonalliggareRivningRoute
@@ -945,6 +967,8 @@ export interface FileRoutesByTo {
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/guider/$slug': typeof GuiderSlugRoute
+  '/jamforelse/$slug': typeof JamforelseSlugRoute
   '/kontroll/$token': typeof KontrollTokenRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
@@ -1033,6 +1057,7 @@ export interface FileRoutesById {
   '/personalliggare-malare': typeof PersonalliggareMalareRoute
   '/personalliggare-mark-anlaggning': typeof PersonalliggareMarkAnlaggningRoute
   '/personalliggare-markarbeten': typeof PersonalliggareMarkarbetenRoute
+  '/personalliggare-pizzeria': typeof PersonalliggarePizzeriaRoute
   '/personalliggare-plattsattare': typeof PersonalliggarePlattsattareRoute
   '/personalliggare-restaurang': typeof PersonalliggareRestaurangRoute
   '/personalliggare-rivning': typeof PersonalliggareRivningRoute
@@ -1066,6 +1091,8 @@ export interface FileRoutesById {
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/guider/$slug': typeof GuiderSlugRoute
+  '/jamforelse/$slug': typeof JamforelseSlugRoute
   '/kontroll/$token': typeof KontrollTokenRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
@@ -1156,6 +1183,7 @@ export interface FileRouteTypes {
     | '/personalliggare-malare'
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-markarbeten'
+    | '/personalliggare-pizzeria'
     | '/personalliggare-plattsattare'
     | '/personalliggare-restaurang'
     | '/personalliggare-rivning'
@@ -1189,6 +1217,8 @@ export interface FileRouteTypes {
     | '/checkin/$token'
     | '/dokument/$token'
     | '/email/unsubscribe'
+    | '/guider/$slug'
+    | '/jamforelse/$slug'
     | '/kontroll/$token'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
@@ -1276,6 +1306,7 @@ export interface FileRouteTypes {
     | '/personalliggare-malare'
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-markarbeten'
+    | '/personalliggare-pizzeria'
     | '/personalliggare-plattsattare'
     | '/personalliggare-restaurang'
     | '/personalliggare-rivning'
@@ -1309,6 +1340,8 @@ export interface FileRouteTypes {
     | '/checkin/$token'
     | '/dokument/$token'
     | '/email/unsubscribe'
+    | '/guider/$slug'
+    | '/jamforelse/$slug'
     | '/kontroll/$token'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
@@ -1396,6 +1429,7 @@ export interface FileRouteTypes {
     | '/personalliggare-malare'
     | '/personalliggare-mark-anlaggning'
     | '/personalliggare-markarbeten'
+    | '/personalliggare-pizzeria'
     | '/personalliggare-plattsattare'
     | '/personalliggare-restaurang'
     | '/personalliggare-rivning'
@@ -1429,6 +1463,8 @@ export interface FileRouteTypes {
     | '/checkin/$token'
     | '/dokument/$token'
     | '/email/unsubscribe'
+    | '/guider/$slug'
+    | '/jamforelse/$slug'
     | '/kontroll/$token'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
@@ -1518,6 +1554,7 @@ export interface RootRouteChildren {
   PersonalliggareMalareRoute: typeof PersonalliggareMalareRoute
   PersonalliggareMarkAnlaggningRoute: typeof PersonalliggareMarkAnlaggningRoute
   PersonalliggareMarkarbetenRoute: typeof PersonalliggareMarkarbetenRoute
+  PersonalliggarePizzeriaRoute: typeof PersonalliggarePizzeriaRoute
   PersonalliggarePlattsattareRoute: typeof PersonalliggarePlattsattareRoute
   PersonalliggareRestaurangRoute: typeof PersonalliggareRestaurangRoute
   PersonalliggareRivningRoute: typeof PersonalliggareRivningRoute
@@ -1540,6 +1577,8 @@ export interface RootRouteChildren {
   CheckinTokenRoute: typeof CheckinTokenRoute
   DokumentTokenRoute: typeof DokumentTokenRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
+  GuiderSlugRoute: typeof GuiderSlugRoute
+  JamforelseSlugRoute: typeof JamforelseSlugRoute
   KontrollTokenRoute: typeof KontrollTokenRoute
   PersonalliggareForFrisorRoute: typeof PersonalliggareForFrisorRoute
   PersonalliggareForLivsmedelsgrossistRoute: typeof PersonalliggareForLivsmedelsgrossistRoute
@@ -1793,6 +1832,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonalliggareMarkarbetenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/personalliggare-pizzeria': {
+      id: '/personalliggare-pizzeria'
+      path: '/personalliggare-pizzeria'
+      fullPath: '/personalliggare-pizzeria'
+      preLoaderRoute: typeof PersonalliggarePizzeriaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/personalliggare-plattsattare': {
       id: '/personalliggare-plattsattare'
       path: '/personalliggare-plattsattare'
@@ -2029,6 +2075,20 @@ declare module '@tanstack/react-router' {
       path: '/email/unsubscribe'
       fullPath: '/email/unsubscribe'
       preLoaderRoute: typeof EmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guider/$slug': {
+      id: '/guider/$slug'
+      path: '/guider/$slug'
+      fullPath: '/guider/$slug'
+      preLoaderRoute: typeof GuiderSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jamforelse/$slug': {
+      id: '/jamforelse/$slug'
+      path: '/jamforelse/$slug'
+      fullPath: '/jamforelse/$slug'
+      preLoaderRoute: typeof JamforelseSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kontroll/$token': {
@@ -2525,6 +2585,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalliggareMalareRoute: PersonalliggareMalareRoute,
   PersonalliggareMarkAnlaggningRoute: PersonalliggareMarkAnlaggningRoute,
   PersonalliggareMarkarbetenRoute: PersonalliggareMarkarbetenRoute,
+  PersonalliggarePizzeriaRoute: PersonalliggarePizzeriaRoute,
   PersonalliggarePlattsattareRoute: PersonalliggarePlattsattareRoute,
   PersonalliggareRestaurangRoute: PersonalliggareRestaurangRoute,
   PersonalliggareRivningRoute: PersonalliggareRivningRoute,
@@ -2547,6 +2608,8 @@ const rootRouteChildren: RootRouteChildren = {
   CheckinTokenRoute: CheckinTokenRoute,
   DokumentTokenRoute: DokumentTokenRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
+  GuiderSlugRoute: GuiderSlugRoute,
+  JamforelseSlugRoute: JamforelseSlugRoute,
   KontrollTokenRoute: KontrollTokenRoute,
   PersonalliggareForFrisorRoute: PersonalliggareForFrisorRoute,
   PersonalliggareForLivsmedelsgrossistRoute:
