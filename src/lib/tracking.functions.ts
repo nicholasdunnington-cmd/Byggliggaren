@@ -109,6 +109,13 @@ export const trackPageViewServer = createServerFn({ method: "POST" })
       ]);
 
       const request = getRequest();
+      // Never accept a claimed account ID without validating the bearer session.
+      const bearer = request.headers.get("authorization")?.match(/^Bearer (.+)$/)?.[1];
+      let verifiedUserId: string | null = null;
+      if (bearer && data.user_id) {
+        const { data: auth, error: authError } = await supabaseAdmin.auth.getUser(bearer);
+        if (!authError && auth.user?.id === data.user_id) verifiedUserId = auth.user.id;
+      }
       const cf = (request as any)?.cf as any;
       const country = (cf?.country as string | undefined) ?? null;
       const city = (cf?.city as string | undefined) ?? null;
@@ -125,7 +132,9 @@ export const trackPageViewServer = createServerFn({ method: "POST" })
         .from("page_views")
         .select("id")
         .eq("visitor_id", data.visitor_id)
+        .eq("session_id", data.session_id)
         .eq("path", data.path)
+        .filter("user_id", verifiedUserId ? "eq" : "is", verifiedUserId ?? "null")
         .gte("ts", since)
         .limit(1);
       if (dup && dup.length > 0) return { ok: true, deduped: true };
@@ -137,7 +146,7 @@ export const trackPageViewServer = createServerFn({ method: "POST" })
         referrer: data.referrer ?? null,
         user_agent: data.user_agent ?? null,
         platform: data.platform ?? null,
-        user_id: data.user_id ?? null,
+        user_id: verifiedUserId,
         country,
         city,
         region: region as any,

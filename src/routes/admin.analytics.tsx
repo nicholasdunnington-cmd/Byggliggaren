@@ -7,8 +7,17 @@ import { adminAnalytics } from "@/lib/admin.functions";
 import { getSearchConsoleInsights } from "@/lib/gsc.functions";
 import { SignupSources } from "@/components/admin/SignupSources";
 import { industryFromPath, industryLabel, industryShort } from "@/lib/industry";
+import { latestVisitorUser } from "@/lib/visitor-identity";
 
 export const Route = createFileRoute("/admin/analytics")({
+  head: () => ({ meta: [
+    { title: "Besöksstatistik | Byggliggaren Admin" },
+    { name: "description", content: "Besöksstatistik och identifierade användare för Byggliggaren, Pizzaregistret och Restaurangboken." },
+    { property: "og:title", content: "Besöksstatistik | Byggliggaren Admin" },
+    { property: "og:description", content: "Besöksstatistik för de tre sajterna." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminAnalytics,
 });
 
@@ -186,7 +195,7 @@ function initialsFrom(name: string | null | undefined, email: string | null | un
 
 function AdminAnalytics() {
   const [days, setDays] = useState(7);
-  const [marketingOnly, setMarketingOnly] = useState(true);
+  const [marketingOnly, setMarketingOnly] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [gscQuerySort, setGscQuerySort] = useState<"clicks" | "impressions">("clicks");
   const [gscPageSort, setGscPageSort] = useState<"clicks" | "impressions">("clicks");
@@ -323,22 +332,10 @@ function AdminAnalytics() {
 
 
       // latest known user_id for this visitor (login can happen mid-session)
-      let user_id: string | null = null;
-      for (let i = ordered.length - 1; i >= 0; i--) {
-        if (ordered[i].user_id) {
-          user_id = ordered[i].user_id ?? null;
-          break;
-        }
-      }
-      if (!user_id) {
-        const evs = eventsByVisitor.get(visitor_id) ?? [];
-        for (let i = evs.length - 1; i >= 0; i--) {
-          if (evs[i].user_id) {
-            user_id = evs[i].user_id ?? null;
-            break;
-          }
-        }
-      }
+      const user_id = latestVisitorUser([
+        ...allViews.filter((row) => row.visitor_id === visitor_id),
+        ...allEvents.filter((row) => row.visitor_id === visitor_id),
+      ]);
       const profile = user_id ? profiles[user_id] ?? null : null;
       const displayName = profile?.full_name?.trim() || profile?.email || null;
       const initials = initialsFrom(profile?.full_name, profile?.email);
@@ -611,7 +608,7 @@ function AdminAnalytics() {
       clicks,
     };
 
-  }, [views, events, profiles]);
+  }, [views, events, profiles, allViews, allEvents]);
 
   const selectedVisitor = useMemo(
     () => analysis.visitors.find((v) => v.visitor_id === selected) ?? null,
@@ -706,6 +703,7 @@ function AdminAnalytics() {
                 <thead className="text-xs text-muted-foreground">
                   <tr className="border-b border-border">
                     <th className="text-left px-4 py-2 font-medium">#</th>
+                    <th className="text-left px-2 py-2 font-medium">Besökare</th>
                     <th className="text-left px-2 py-2 font-medium">Vertikal</th>
                     <th className="text-left px-2 py-2 font-medium">Senast</th>
                     <th className="text-left px-2 py-2 font-medium">Föregående</th>
@@ -724,7 +722,7 @@ function AdminAnalytics() {
                   </tr>
                 </thead>
                 <tbody>
-                  {analysis.visitors.slice(0, 100).map((v) => (
+                  {analysis.visitors.map((v) => (
                     <tr
                       key={v.visitor_id}
                       onClick={() => setSelected(v.visitor_id)}

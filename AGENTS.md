@@ -1,5 +1,7 @@
 # Project conventions
 
+- Visitor analytics refreshes on authenticated identity transitions, validates account IDs server-side, and resolves identities from all site-filtered activity rather than public-page-only rows so registered visitors without projects remain visible.
+
 - Coupon popup campaigns persist site assignments in the existing coupon settings JSON and enforce domain-based selection server-side (preview override only on preview hosts); checkout redemption remains independent of popup visibility.
 
 - Restaurant public branding and share assets use Restaurangboken; retain the internal `personalloggen` site key for existing data isolation, and declare share images on leaf routes only.
