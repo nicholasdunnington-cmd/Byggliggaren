@@ -28,3 +28,4 @@
 - Client crashes that mean the running page holds two module graphs (missing hashed chunk, or React's `resolveDispatcher` nulling out) are healed by the one-shot reload in src/lib/error-reporter.ts — add new signatures to that pattern list rather than handling them per component.
 - Auto-blog posts and keywords are scoped by a `site` column (byggliggaren | pizza | personalloggen); every read/write filters by site and the daily hook runs each site independently so one brand never leaks into or blocks another.
 - Restaurant editorial guides are static brand-scoped content merged into the existing blog and sitemap; dedicated restaurant topic routes reject other production brands to preserve vertical isolation.
+- Pizzaregistret SEO guides/comparisons are static content in `src/lib/pizza-articles.ts`, gated to pizza hosts by `requirePizzaPage`, and feed the pizza sitemap automatically, so Byggliggaren never serves them.

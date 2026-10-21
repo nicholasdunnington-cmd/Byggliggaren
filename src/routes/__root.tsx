@@ -1,4 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { PIZZA_GUIDES } from "@/lib/pizza-articles";
 import { TriangleAlert, RefreshCw, Home } from "lucide-react";
 import logo from "@/assets/logo.webp";
 import pizzaLogo from "@/assets/pizza-logo.webp";
@@ -26,6 +27,18 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { getSiteBrand } from "@/lib/site-brand";
 import appCss from "../styles.css?url";
 
+function PizzaNotFoundLinks() {
+  const [show, setShow] = useState(false);
+  useEffect(() => { setShow(getSiteBrand() === "pizza"); }, []);
+  if (!show) return null;
+  return (
+    <nav aria-label="Guider" className="mt-6 text-sm space-y-1">
+      <p className="font-semibold text-foreground">Guider om personalliggare för pizzeria</p>
+      {PIZZA_GUIDES.map((g) => <Link key={g.path} to={g.path} className="block text-primary underline">{g.h1}</Link>)}
+    </nav>
+  );
+}
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -49,6 +62,7 @@ function NotFoundComponent() {
             Så fungerar det
           </Link>
         </div>
+        <PizzaNotFoundLinks />
       </div>
     </div>
   );

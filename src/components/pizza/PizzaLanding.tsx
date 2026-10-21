@@ -9,6 +9,7 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { PizzaReadMore } from "@/components/pizza/PizzaArticlePage";
 
 const BENEFITS = [
   ["Enkel och smidig", "sköt personalliggaren i webbläsaren eller appen."],
@@ -154,6 +155,7 @@ export function PizzaLanding() {
             </details>
           ))}
         </section>
+        <PizzaReadMore />
       </main>
 
       <PizzaFooter />

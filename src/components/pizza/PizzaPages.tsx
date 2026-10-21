@@ -16,7 +16,9 @@ function makeHead(path: string, title: string, desc: string) {
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE}${path}` },
       { property: "og:site_name", content: "Pizzaregistret" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: `${SITE}/pizza-og.jpg` },
+      { name: "twitter:image", content: `${SITE}/pizza-og.jpg` },
     ],
     links: [{ rel: "canonical", href: `${SITE}${path}` }],
   };
@@ -28,11 +30,23 @@ export const pizzaFunktionHead = makeHead(
   "Så fungerar Pizzaregistret: skapa verksamhet, sätt upp QR-koden, personalen checkar in på datorn eller mobilen. Redo för Skatteverkets kontroll.",
 );
 
-export const pizzaPrisHead = makeHead(
-  "/pris",
-  "Pris personalliggare pizzeria – 299 kr/mån | Pizzaregistret",
-  "Pizzaregistret kostar 299 kr/mån per verksamhet exkl. moms. Obegränsat antal anställda, app och webb, 22 språk och ingen bindningstid.",
-);
+const PRIS_FAQ = [
+  { q: "Har ni bindningstid?", a: "Nej. Du kan avsluta verksamheten när du vill." },
+  { q: "Har jag flera pizzerior?", a: "Varje verksamhet kostar 299 kr/mån. Allt hanteras från samma inloggning." },
+  { q: "Behöver jag köpa utrustning?", a: "Nej. Det räcker med en dator, iPad eller personalens egna mobiler." },
+];
+
+export const pizzaPrisHead = {
+  ...makeHead(
+    "/pris",
+    "Pris personalliggare pizzeria – 299 kr/mån | Pizzaregistret",
+    "Pizzaregistret kostar 299 kr/mån per verksamhet exkl. moms. Första månaden gratis, obegränsat antal anställda, 22 språk och ingen bindningstid.",
+  ),
+  scripts: [{ type: "application/ld+json", children: JSON.stringify({
+    "@context": "https://schema.org", "@type": "FAQPage",
+    mainEntity: PRIS_FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  }) }],
+};
 
 function Cta({ children = "Kom igång" }: { children?: React.ReactNode }) {
   return (
@@ -169,20 +183,26 @@ export function PizzaPris() {
           </ul>
         </section>
 
+        <section className="overflow-x-auto">
+          <h2 className="text-xl md:text-2xl font-semibold">Pris och vad som ingår</h2>
+          <table className="mt-3 w-full max-w-xl text-sm border border-border">
+            <tbody>
+              <tr><th scope="row" className="p-2 text-left border-b border-border">Pris</th><td className="p-2 border-b border-border">299 kr/mån per verksamhet exkl. moms</td></tr>
+              <tr><th scope="row" className="p-2 text-left border-b border-border">Första månaden</th><td className="p-2 border-b border-border">Gratis</td></tr>
+              {INCLUDED.map(({ text }) => <tr key={text}><th scope="row" className="p-2 text-left border-b border-border">Ingår</th><td className="p-2 border-b border-border">{text}</td></tr>)}
+            </tbody>
+          </table>
+        </section>
+
         <section className="space-y-4">
           <h2 className="text-xl md:text-2xl font-semibold">Vanliga frågor om priset</h2>
-          <div>
-            <h3 className="font-semibold">Har ni bindningstid?</h3>
-            <p className="text-muted-foreground">Nej. Du kan avsluta verksamheten när du vill.</p>
-          </div>
-          <div>
-            <h3 className="font-semibold">Har jag flera pizzerior?</h3>
-            <p className="text-muted-foreground">Varje verksamhet kostar 299 kr/mån. Allt hanteras från samma inloggning.</p>
-          </div>
-          <div>
-            <h3 className="font-semibold">Behöver jag köpa utrustning?</h3>
-            <p className="text-muted-foreground">Nej. Det räcker med en dator, iPad eller personalens egna mobiler.</p>
-          </div>
+          {PRIS_FAQ.map((f) => (
+            <div key={f.q}>
+              <h3 className="font-semibold">{f.q}</h3>
+              <p className="text-muted-foreground">{f.a}</p>
+            </div>
+          ))}
+          <p className="text-sm"><Link to="/guider/$slug" params={{ slug: "kontrollavgift-personalliggare" }} className="text-primary underline">Läs om kontrollavgift för personalliggare</Link></p>
         </section>
       </main>
       <PizzaFooter />
