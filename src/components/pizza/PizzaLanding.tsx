@@ -51,7 +51,7 @@ const PIZZA_FAQ: PizzaFaq[] = [
       </>
     ),
   },
-  { q: "Behöver jag köpa någon hårdvara?", a: "Nej. Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator. Inga ID06-brickor eller speciella terminaler behövs." },
+  { q: "Behöver jag köpa någon hårdvara?", a: "Nej. Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator. Ingen annan utrustning behövs." },
 ];
 
 export function PizzaLanding() {
@@ -131,7 +131,7 @@ export function PizzaLanding() {
           <h2 className="text-xl md:text-2xl font-semibold pt-2">Pizza personalliggare – redo för oanmäld kontroll</h2>
           <p>
             Skatteverket kan komma på oanmält kontrollbesök. Då visar du direkt vem som är på plats och exporterar
-            personalliggaren. Allt sparas säkert i molnet, inga papperslistor, inga ID06-brickor och ingen extra hårdvara.
+            personalliggaren. Allt sparas säkert i molnet, inga papperslistor och ingen extra hårdvara.
           </p>
           <h2 className="text-xl md:text-2xl font-semibold pt-2">Personalliggare för pizzerior med flera enheter</h2>
           <p>

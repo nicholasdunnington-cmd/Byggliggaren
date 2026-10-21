@@ -128,8 +128,8 @@ export function PizzaArticlePage({ path }: { path: string }) {
 
 export function PizzaReadMore() {
   const groups = [
-    { label: "Guider", items: ["/personalliggare-pizzeria", "/guider/personalliggare-pizzeria", "/guider/kontrollavgift-personalliggare", "/guider/vem-ska-registreras", "/guider/personalliggare-utan-id06", "/guider/personalliggare-och-lon", "/guider/oanmald-kontroll"] },
-    { label: "Jämförelser", items: ["/jamforelse/personalliggare-pizzeria", "/jamforelse/alternativ-till-id06"] },
+    { label: "Guider", items: ["/personalliggare-pizzeria", "/guider/personalliggare-pizzeria", "/guider/kontrollavgift-personalliggare", "/guider/vem-ska-registreras", "/guider/personalliggare-och-lon", "/guider/oanmald-kontroll"] },
+    { label: "Jämförelser", items: ["/jamforelse/personalliggare-pizzeria"] },
   ];
   return (
     <section aria-labelledby="las-mer" className="space-y-3">
