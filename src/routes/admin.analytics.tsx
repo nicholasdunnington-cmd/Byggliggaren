@@ -768,6 +768,13 @@ function AdminAnalytics() {
                         </span>
                       </td>
                       <td className="px-2 py-2 whitespace-nowrap text-xs">
+                        {v.user_id ? (
+                          <span className="text-foreground" title={v.displayName ?? undefined}>
+                            {profiles[v.user_id]?.email || v.displayName || "Inloggad"}
+                          </span>
+                        ) : <span className="text-muted-foreground">Anonym</span>}
+                      </td>
+                      <td className="px-2 py-2 whitespace-nowrap text-xs">
                         {[...(visitorSites.get(v.visitor_id) ?? new Set(["Byggliggaren"]))].map((n) => (
                           <span key={n} className={`mr-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ${n === "Byggliggaren" ? "bg-primary/10 text-primary" : n === "Restaurangboken" ? "bg-foreground text-background" : "bg-success/15 text-success"}`}>{n}</span>
                         ))}
@@ -889,7 +896,7 @@ function AdminAnalytics() {
                   ))}
                   {analysis.visitors.length === 0 && (
                     <tr>
-                        <td className="px-4 py-3 text-muted-foreground" colSpan={15}>
+                        <td className="px-4 py-3 text-muted-foreground" colSpan={16}>
                           Inga besökare i perioden
                       </td>
                     </tr>
