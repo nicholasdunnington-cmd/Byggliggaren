@@ -1,5 +1,9 @@
 # Roadmap
 
+## Kupongkampanjer per sajt
+- [ ] Begränsa SPARA20 till Byggliggaren och lägg till sajtval per kupong i superadmin
+- [ ] Testa regler och verifiera sparat sajtval samt kampanjvisning på alla tre sajter
+
 ## Restaurangbokens innehållsgranskning
 - [x] Sökordsnära startsida, mindre upprepning och tydliga Skatteverket-källor utan påhittade omdömen
 - [x] Tre ämnessidor och kontakt, interna länkar samt restaurangens sitemap
