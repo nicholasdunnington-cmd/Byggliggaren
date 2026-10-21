@@ -32,7 +32,7 @@ const TOPIC: PizzaArticle = {
     ] },
     { id: "sa-fungerar-det", heading: "Så fungerar Pizzaregistret i pizzerian", paras: [
       "Du skapar verksamheten med pizzerians namn, adress och organisationsnummer. Sedan skriver du ut QR-skylten och sätter den vid personalingången eller disken. Personalen checkar in på datorn eller iPaden i restaurangen, eller skannar koden med sin egen mobil. Ingen app krävs och incheckningen finns på 22 språk, vilket underlättar när personalgruppen talar olika språk.",
-      "In- och utcheckningarna ger en tidrapport per anställd som du kan exportera och använda som underlag för lönen. Allt sparas i molnet, så du slipper papperslistor, ID06-brickor och extra hårdvara.",
+      "In- och utcheckningarna ger en tidrapport per anställd som du kan exportera och använda som underlag för lönen. Allt sparas i molnet, så du slipper papperslistor och extra hårdvara.",
     ] },
     { id: "pris", heading: "Ett fast pris per pizzeria", paras: [
       "Pizzaregistret kostar 299 kr/mån per verksamhet exkl. moms, med obegränsat antal personer, app och webb, 22 språk och ingen bindningstid. Första månaden är gratis – månadspriset debiteras först efter 30 dagar. Har du flera pizzerior hanterar du alla från samma inloggning.",
@@ -40,7 +40,7 @@ const TOPIC: PizzaArticle = {
   ],
   faq: [
     { q: "Måste en pizzeria ha personalliggare?", a: "Ja. Restauranger och pizzerior omfattas av kravet på personalliggare enligt skatteförfarandelagen. Alla som arbetar i verksamheten – ägare, anställda, extrapersonal och familjemedlemmar – ska registreras när de börjar och slutar sitt arbetspass." },
-    { q: "Behöver jag köpa någon hårdvara?", a: "Nej. Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator. Inga ID06-brickor eller speciella terminaler behövs." },
+    { q: "Behöver jag köpa någon hårdvara?", a: "Nej. Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator. Ingen annan utrustning behövs." },
   ],
   related: ["/guider/personalliggare-pizzeria", "/guider/kontrollavgift-personalliggare", "/guider/vem-ska-registreras", "/guider/oanmald-kontroll"],
 };
@@ -194,57 +194,6 @@ const GUIDES: PizzaArticle[] = [
     related: ["/guider/personalliggare-pizzeria", "/guider/kontrollavgift-personalliggare", "/guider/personalliggare-och-lon"],
   },
   {
-    path: "/guider/personalliggare-utan-id06",
-    kind: "guide",
-    title: "Personalliggare utan ID06 för pizzeria",
-    description: "Vad är ID06-brickor och varför behövs de inte med Pizzaregistret? Så checkar pizzeriapersonalen in med QR-kod, iPad eller mobil – utan extra hårdvara.",
-    h1: "Personalliggare utan ID06: därför behöver pizzerian inga brickor",
-    intro: "Den som letar efter en personalliggare stöter snabbt på begreppet ID06. Det kan få det att låta som att du behöver köpa brickor, läsare och terminaler. För en pizzeria är det inte så. Här förklarar vi vad ID06 är och hur Pizzaregistret fungerar i stället.",
-    sections: [
-      { id: "vad-ar-id06", heading: "Vad är ID06?", paras: [
-        "ID06 är ett system med personliga ID-kort som är vanligt i byggbranschen. Korten används för att identifiera personer på byggarbetsplatser och läses ofta in med särskilda läsare eller appar. Det är därför ID06 dyker upp så ofta när man söker på personalliggare – många lösningar är byggda för bygg.",
-        "En pizzeria är inte en byggarbetsplats. Personalen arbetar i samma lokal varje dag, och det som behövs är en enkel och pålitlig rutin för att registrera när passen börjar och slutar.",
-      ] },
-      { id: "qr-i-stallet", heading: "QR-incheckning i stället för brickor", paras: [
-        "Med Pizzaregistret skriver du ut en QR-skylt och sätter den vid personalingången eller disken. Personalen checkar in med egen mobil genom att skanna koden, eller på datorn eller iPaden i restaurangen. Ingen app krävs – incheckningen öppnas i webbläsaren.",
-        "Det betyder att inga ID06-brickor eller speciella terminaler behövs. Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator. Du slipper beställa kort till nyanställda, ersätta kort som tappats bort och hålla ordning på vem som har vilket kort.",
-      ] },
-      { id: "fordelar", heading: "Fördelar för en pizzeria", paras: [
-        "Bemanningen i en pizzeria skiftar ofta. Extrapersonal hoppar in, familjen hjälper till och nyanställda börjar med kort varsel. Med brickor måste varje ny person först få ett kort. Med QR-incheckning kan personen checka in från första passet.",
-        "Incheckningen finns på 22 språk, vilket gör det enklare när personalen talar olika språk. Allt sparas i molnet, så det finns inga lokala filer eller pärmar att hålla reda på.",
-        "Kostnaden blir också enklare att överblicka. Pizzaregistret kostar 299 kr/mån per verksamhet exkl. moms med obegränsat antal personer. Första månaden är gratis och det finns ingen bindningstid. Ingen hårdvara behöver köpas.",
-      ] },
-      { id: "rutinen", heading: "Så ser rutinen ut i praktiken", paras: [
-        "När passet börjar skannar den anställde QR-koden eller trycker på sitt namn på iPaden och checkar in. När passet slutar checkar personen ut på samma sätt. Ansvarig ser direkt vem som är på plats och kan exportera personalliggaren när Skatteverket kommer.",
-        "Placera QR-koden där alla passerar innan de börjar arbeta och se till att internetanslutningen fungerar där. Gå igenom rutinen med personalen en gång, så att alla har provat innan det blir skarpt läge.",
-      ] },
-      { id: "kontroll", heading: "Fungerar det vid en kontroll?", paras: [
-        "Skatteverket kan komma utan förvarning och jämföra personalliggaren med vilka som faktiskt är på plats. Det som spelar roll är att registreringarna är gjorda och att liggaren kan visas – inte vilken typ av kort personalen bär. I Pizzaregistret visar du direkt vem som är incheckad och kan exportera liggaren.",
-        "Läs mer om hur du förbereder dig i guiden om oanmäld kontroll, eller se jämförelsen mellan ID06 och QR-incheckning.",
-      ] },
-      { id: "byte", heading: "Så byter du till QR-incheckning", paras: [
-        "Om pizzerian i dag använder papper eller ett annat system är bytet enkelt. Skapa verksamheten med pizzerians namn, adress och organisationsnummer, skriv ut QR-skylten och sätt upp den. Lägg till personalen och låt alla prova att checka in och ut vid ett lugnt tillfälle.",
-        "Bestäm ett startdatum och informera alla om att den nya rutinen gäller från och med då. De första dagarna är det bra att den som öppnar och stänger dubbelkollar att alla har kommit ihåg. Efter någon vecka brukar rutinen sitta.",
-        "Första månaden är gratis, så du kan prova i lugn och ro. Månadspriset debiteras först efter 30 dagar och det finns ingen bindningstid.",
-      ] },
-      { id: "utrustning", heading: "Vilken utrustning räcker?", paras: [
-        "Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator. Har någon i personalen ingen smartphone kan den personen checka in på den gemensamma enheten i restaurangen. Se bara till att internetanslutningen fungerar där incheckningen sker.",
-        "Eftersom allt sparas i molnet förloras inga registreringar om en surfplatta går sönder. Du kan logga in från en annan enhet och se samma liggare.",
-      ] },
-      { id: "vanliga-fragor-id06", heading: "Vanliga funderingar inför bytet", paras: [
-        "Många undrar om en QR-kod verkligen räcker. Det som spelar roll är att registreringen görs när passet börjar och slutar och att liggaren kan visas. Det gör den i Pizzaregistret, där du direkt ser vem som är incheckad och kan exportera liggaren.",
-        "Andra undrar om personalen klarar det. Incheckningen öppnas i webbläsaren, kräver ingen nedladdning och finns på 22 språk. De flesta har provat en gång och kan sedan rutinen.",
-        "En tredje fråga gäller kostnaden när personalgruppen växer. Priset är 299 kr/mån per verksamhet exkl. moms med obegränsat antal personer, så det blir inte dyrare när fler jobbar.",
-      ] },
-    ],
-    faq: [
-      { q: "Behöver pizzerian ID06-brickor?", a: "Nej. Med Pizzaregistret behövs inga ID06-brickor eller speciella terminaler. Det räcker med mobiler, en iPad, surfplatta eller dator." },
-      { q: "Måste personalen ladda ner en app?", a: "Nej. QR-incheckningen öppnas direkt i mobilens webbläsare." },
-      { q: "Vad kostar det?", a: "299 kr/mån per verksamhet exkl. moms, med obegränsat antal personer. Första månaden är gratis." },
-    ],
-    related: ["/jamforelse/alternativ-till-id06", "/guider/personalliggare-pizzeria", "/guider/oanmald-kontroll"],
-  },
-  {
     path: "/guider/personalliggare-och-lon",
     kind: "guide",
     title: "Personalliggare och lön – tidrapport för pizzeria",
@@ -346,7 +295,7 @@ const GUIDES: PizzaArticle[] = [
       { q: "Vad måste jag kunna visa?", a: "Vilka som är registrerade i personalliggaren just nu. I Pizzaregistret visar du direkt vem som är incheckad och kan exportera liggaren." },
       { q: "Vad händer om någon saknas i liggaren?", a: "Saknas en korrekt personalliggare kan pizzerian få en kontrollavgift på 12 500 kr plus 2 500 kr per person som inte är registrerad." },
     ],
-    related: ["/guider/kontrollavgift-personalliggare", "/guider/vem-ska-registreras", "/guider/personalliggare-utan-id06"],
+    related: ["/guider/kontrollavgift-personalliggare", "/guider/vem-ska-registreras", "/guider/personalliggare-och-lon"],
   },
 ];
 
@@ -388,51 +337,6 @@ const COMPARISONS: PizzaArticle[] = [
       { q: "Behövs ny hårdvara för en elektronisk liggare?", a: "Nej. Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator." },
     ],
     related: ["/guider/personalliggare-pizzeria", "/guider/kontrollavgift-personalliggare", "/guider/personalliggare-och-lon"],
-  },
-  {
-    path: "/jamforelse/alternativ-till-id06",
-    kind: "jamforelse",
-    title: "Alternativ till ID06 – QR-incheckning för pizzeria",
-    description: "ID06 eller QR-incheckning för pizzerians personalliggare? Jämförelse av hårdvara, kostnad och rutin. Med Pizzaregistret krävs ingen hårdvara.",
-    h1: "Alternativ till ID06: QR-incheckning för pizzerior",
-    intro: "ID06 är ett ID-kortsystem som är vanligt i byggbranschen. För en pizzeria är det oftast onödigt krångligt. Här jämför vi ID06-baserad registrering med QR-incheckning i Pizzaregistret.",
-    sections: [
-      { id: "hardvara", heading: "Hårdvara", paras: [
-        "Med ID06 behöver varje person ett kort, och korten läses ofta in med särskilda läsare eller appar. Nya medarbetare måste få ett kort innan de kan registreras.",
-        "Med Pizzaregistret behövs ingen hårdvara. Du skriver ut en QR-skylt, och personalen checkar in med egen mobil eller på datorn eller iPaden i restaurangen. Inga ID06-brickor eller speciella terminaler behövs.",
-      ] },
-      { id: "rutin", heading: "Rutin i vardagen", paras: [
-        "I en pizzeria skiftar bemanningen ofta. Extrapersonal hoppar in och familjen hjälper till. Med QR-incheckning kan en ny person checka in från första passet utan att vänta på ett kort. Ingen app krävs och incheckningen finns på 22 språk.",
-      ] },
-      { id: "kostnad", heading: "Kostnad", paras: [
-        "Pizzaregistret kostar 299 kr/mån per verksamhet exkl. moms, med obegränsat antal personer och ingen bindningstid. Första månaden är gratis. Det finns inga kort eller terminaler att köpa eller ersätta.",
-      ] },
-      { id: "nar-id06", heading: "När är ID06 relevant?", paras: [
-        "ID06 är vanligt i byggbranschen, där personer rör sig mellan olika arbetsplatser och arbetar för olika företag. Där fyller korten en funktion. En pizzeria har en fast lokal och en personalgrupp som arbetar på samma ställe, och då behövs inte samma typ av identifiering för att föra personalliggare.",
-        "Det som avgör om liggaren fungerar är att alla som arbetar registreras när de börjar och slutar sitt pass, och att liggaren kan visas vid en kontroll. Skatteverket kan komma utan förvarning och jämföra personalliggaren med vilka som faktiskt är på plats.",
-      ] },
-      { id: "kom-igang", heading: "Kom igång utan hårdvara", paras: [
-        "Skapa verksamheten, skriv ut QR-skylten och sätt den vid personalingången eller disken. Personalen kan börja checka in samma dag. Första månaden är gratis, så du kan prova rutinen innan månadspriset debiteras.",
-      ] },
-      { id: "sammanfattning", heading: "Sammanfattning", paras: [
-        "För en pizzeria är QR-incheckning ett enklare alternativ än ID06. Du slipper kort och terminaler, nya medarbetare kan registreras direkt och kostnaden är fast per verksamhet. Läs mer i guiden om personalliggare utan ID06.",
-      ] },
-    ],
-    table: {
-      caption: "ID06 jämfört med QR-incheckning i Pizzaregistret",
-      head: ["", "ID06-baserad registrering", "QR-incheckning (Pizzaregistret)"],
-      rows: [
-        ["Kräver kort", "Ja, ett per person", "Nej"],
-        ["Kräver läsare/terminal", "Ofta", "Nej – mobil, iPad eller dator räcker"],
-        ["Ny medarbetare", "Måste först få ett kort", "Kan checka in från första passet"],
-        ["Byggt för", "Byggarbetsplatser", "Pizzerior"],
-      ],
-    },
-    faq: [
-      { q: "Behöver pizzerian ID06?", a: "Nej. Med Pizzaregistret behövs inga ID06-brickor eller speciella terminaler." },
-      { q: "Hur checkar personalen in utan kort?", a: "De skannar QR-koden med egen mobil eller checkar in på datorn eller iPaden i restaurangen. Ingen app krävs." },
-    ],
-    related: ["/guider/personalliggare-utan-id06", "/guider/personalliggare-pizzeria", "/guider/oanmald-kontroll"],
   },
 ];
 
