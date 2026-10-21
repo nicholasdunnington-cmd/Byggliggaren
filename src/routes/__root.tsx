@@ -27,6 +27,9 @@ import { CookieConsent } from "@/components/CookieConsent";
 import { getSiteBrand } from "@/lib/site-brand";
 import appCss from "../styles.css?url";
 
+// Install before React renders: a split module graph can crash before effects run.
+initErrorReporter();
+
 function PizzaNotFoundLinks() {
   const [show, setShow] = useState(false);
   useEffect(() => { setShow(getSiteBrand() === "pizza"); }, []);
@@ -351,7 +354,6 @@ function RootComponent() {
   useEffect(() => {
     const start = () => {
       initClickTracking();
-      initErrorReporter();
       registerServiceWorker();
       void trackPageView(window.location.pathname);
     };
