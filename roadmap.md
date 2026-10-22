@@ -2,7 +2,7 @@
 
 ## Byggliggarens Google-mätning
 - [x] Reproducera utebliven Google-trafik på publicerad inloggningssida efter cookie-godkännande; arrayformatet ignoreras, Arguments-formatet startar utgående trafik
-- [ ] Rätta kommandokön och verifiera registreringssignal samt fortsatt samtyckesblockering i förhandsvisningen
+- [x] Rätta kommandokön; fem tester passerar och Google-knappen skickar registreringssignalen med godkända cookies, inga Google-anrop med nekade cookies; Google svarar 204 och build OK (testsignaler, inte kundregistreringar)
 - [ ] Publicera och verifiera mottagning i Google Analytics/Ads (kräver publiceringsbesked och mottagningskontroll; budget och kampanjer lämnas oförändrade)
 
 ## Identifierade besökare
