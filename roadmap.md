@@ -89,3 +89,6 @@
 ## Restaurangbokens schema
 - [x] Avdelningar, utkast/publicera, kopiera förra veckan, passbyten, godkänn timmar, Mina pass för personal
 - [x] Valbar notis per publicerat personalpass; mottagare och behörighet kontrolleras på servern
+
+## Byggutskick till gamla kunder
+- [ ] Skicka byggmejlet till ca 1000 adresser från info@byggliggaren.com (väntar på Gmail-koppling och listan)
