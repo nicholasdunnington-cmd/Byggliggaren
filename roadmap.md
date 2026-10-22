@@ -1,5 +1,10 @@
 # Roadmap
 
+## Byggliggarens Google-mätning
+- [x] Reproducera utebliven Google-trafik på publicerad inloggningssida efter cookie-godkännande; arrayformatet ignoreras, Arguments-formatet startar utgående trafik
+- [ ] Rätta kommandokön och verifiera registreringssignal samt fortsatt samtyckesblockering i förhandsvisningen
+- [ ] Publicera och verifiera mottagning i Google Analytics/Ads (kräver publiceringsbesked och mottagningskontroll; budget och kampanjer lämnas oförändrade)
+
 ## Identifierade besökare
 - [x] Jerkers registrering kl. 12.25 visas utan kopplad besökshistorik under Alla sajter; sju regeltester och inloggad kontroll godkända, build OK (live kräver publicering)
 - [x] Koppling uppdateras efter inloggning med verifierad kontoidentitet; registrerade utan projekt behålls och alla besök visas som standard

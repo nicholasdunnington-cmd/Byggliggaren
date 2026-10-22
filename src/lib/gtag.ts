@@ -31,8 +31,10 @@ export function loadGoogleTag(): Promise<boolean> {
     window.dataLayer = window.dataLayer || [];
     window.gtag =
       window.gtag ??
-      function gtag(...args: unknown[]) {
-        window.dataLayer?.push(args);
+      function gtag(..._args: unknown[]) {
+        // gtag.js reads command entries as Arguments, not ordinary arrays.
+        // eslint-disable-next-line prefer-rest-params -- Google's command queue requires Arguments
+        window.dataLayer?.push(arguments);
       };
     window.gtag("consent", "default", {
       ad_storage: "granted",
