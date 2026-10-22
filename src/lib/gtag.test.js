@@ -5,7 +5,7 @@ mock.module("@/lib/consent", () => ({
   canTrack: async () => allowed,
   CONSENT_CHANGED_EVENT: "bl:consent-changed",
 }));
-const { trackRegistrationIntent } = await import("./gtag");
+const { trackRegistrationIntent, gtagEvent } = await import("./gtag");
 const storage = new Map();
 let events = [];
 
@@ -29,6 +29,18 @@ beforeEach(() => {
 });
 
 const conversionEvents = () => events.filter(e => e[0] === "event" && e[1] === "ads_conversion_Registrering_1");
+
+test("Google-taggen köar kommandon som Arguments så Google kan läsa registreringssignalen", async () => {
+  window.gtag = undefined;
+  window.dataLayer = [];
+  const sent = await gtagEvent("ads_conversion_Registrering_1", { method: "google" });
+  expect(sent).toBe(true);
+  const event = window.dataLayer.find(entry => entry[0] === "event");
+  expect(Object.prototype.toString.call(event)).toBe("[object Arguments]");
+  expect(Array.isArray(event)).toBe(false);
+  expect(event?.[1]).toBe("ads_conversion_Registrering_1");
+  expect(event?.[2].send_to).toBe("G-4C0CYCLHKS");
+});
 
 test("ett nekat registreringsförsök skickas inte och återspelas inte efter samtycke", async () => {
   allowed = false;
