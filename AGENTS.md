@@ -1,6 +1,7 @@
 # Project conventions
 
 - Visitor analytics refreshes on authenticated identity transitions, validates account IDs server-side, and resolves identities from all site-filtered activity; recent profiles without linked activity appear separately under all sites with unknown vertical, never as fabricated visits or confirmed logins.
+- Visitor analytics uses a fixed-layout summary table with expandable per-visitor details so the overview stays narrow without discarding collected information; visit timestamps use Europe/Stockholm.
 
 - Coupon popup campaigns persist site assignments in the existing coupon settings JSON and enforce domain-based selection server-side (preview override only on preview hosts); checkout redemption remains independent of popup visibility.
 

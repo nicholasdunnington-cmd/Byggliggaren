@@ -1,8 +1,8 @@
 # Roadmap
 
 ## Besöksstatistikens överblick
-- [ ] Kompakt besökslista utan dubbla anonymnamn, med detaljer öppningsbara per besökare
-- [ ] Kontrollera inloggad lista på stor och liten skärm
+- [x] Kompakt besökslista utan dubbla anonymnamn, med detaljer öppningsbara per besökare
+- [x] Inloggad lista med 383 besökare kontrollerad på stor och liten skärm; detaljer öppnas och stängs, ingen mobil sidledsrullning
 
 ## Byggliggarens Google-mätning
 - [x] Reproducera utebliven Google-trafik på publicerad inloggningssida efter cookie-godkännande; arrayformatet ignoreras, Arguments-formatet startar utgående trafik
