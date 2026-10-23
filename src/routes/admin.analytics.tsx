@@ -8,6 +8,8 @@ import { getSearchConsoleInsights } from "@/lib/gsc.functions";
 import { SignupSources } from "@/components/admin/SignupSources";
 import { industryFromPath, industryLabel, industryShort } from "@/lib/industry";
 import { latestVisitorUser } from "@/lib/visitor-identity";
+import { Button } from "@/components/ui/button";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 export const Route = createFileRoute("/admin/analytics")({
   head: () => ({ meta: [
@@ -711,7 +713,7 @@ function AdminAnalytics() {
             title="Besökare"
             subtitle={`${analysis.visitors.length} unika personer · klicka för att se hela resan`}
           >
-            <div className="px-4 pb-2 flex items-center gap-3 text-[11px] text-muted-foreground">
+            <div className="px-4 pb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-3.5 h-3.5 rounded-full bg-blue-600" />
                 Superadmin
@@ -729,208 +731,76 @@ function AdminAnalytics() {
                 Anonym
               </span>
             </div>
-            <div className="overflow-x-auto">
-
-              <table className="w-full text-sm">
+            <div>
+              <table className="w-full table-fixed text-sm" aria-label="Besökslista">
                 <thead className="text-xs text-muted-foreground">
                   <tr className="border-b border-border">
-                    <th className="text-left px-4 py-2 font-medium">#</th>
-                    <th className="text-left px-2 py-2 font-medium">Besökare</th>
-                    <th className="text-left px-2 py-2 font-medium">Vertikal</th>
-                    <th className="text-left px-2 py-2 font-medium">Senast</th>
-                    <th className="text-left px-2 py-2 font-medium">Föregående</th>
-                    <th className="text-left px-2 py-2 font-medium">Källa</th>
-                    <th className="text-left px-2 py-2 font-medium">Plats</th>
-                    <th className="text-left px-2 py-2 font-medium">Företag</th>
-                    <th className="text-left px-2 py-2 font-medium">Bransch</th>
-                    <th className="text-left px-2 py-2 font-medium">Plattform</th>
-                    <th className="text-left px-2 py-2 font-medium">Enhet</th>
-                    <th className="text-left px-2 py-2 font-medium">Mest sedda sida</th>
-                    <th className="text-right px-2 py-2 font-medium">Sidor</th>
-                    <th className="text-right px-2 py-2 font-medium">Sess.</th>
-                    <th className="text-right px-2 py-2 font-medium">Klick</th>
-                    <th className="text-right px-4 py-2 font-medium">Tid</th>
-
+                    <th className="w-[42%] px-3 py-2 text-left font-medium sm:w-[34%]">Besökare</th>
+                    <th className="w-[28%] px-2 py-2 text-left font-medium sm:w-[20%]">Sajt</th>
+                    <th className="px-2 py-2 text-left font-medium sm:w-[18%]">Senast</th>
+                    <th className="hidden px-2 py-2 text-left font-medium lg:table-cell lg:w-[14%]">Källa</th>
+                    <th className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:w-[14%]">Aktivitet</th>
                   </tr>
                 </thead>
                 <tbody>
                   {analysis.visitors.map((v) => (
-                    <tr
-                      key={v.visitor_id}
-                      onClick={() => setSelected(v.visitor_id)}
-                      className={`border-b border-border/50 cursor-pointer ${
-                        selected === v.visitor_id ? "bg-surface" : "hover:bg-surface"
-                      }`}
-                    >
-                      <td className="px-4 py-2 tabular-nums text-xs text-muted-foreground">
-                        <span className="inline-flex items-center gap-2">
-                          <span>#{v.seq}</span>
-                          {v.initials ? (
-                            <>
-                              <span
-                                title={`${v.displayName ?? ""}${
-                                  v.userKind === "admin"
-                                    ? " · superadmin"
-                                    : v.userKind === "active"
-                                      ? " · aktivt projekt"
-                                      : " · registrerad utan aktivt projekt"
-                                }${v.hasProject ? " · har registrerat projekt" : ""}`}
-                                className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[10px] font-semibold text-white ${
-                                  v.userKind === "admin"
-                                    ? "bg-blue-600"
-                                    : v.userKind === "active"
-                                      ? "bg-green-600"
-                                      : "bg-red-600"
-                                }`}
-                              >
-                                {v.initials}
-                              </span>
-
-                              {v.displayName && (
-                                <span className="text-foreground text-xs truncate max-w-[180px]" title={v.displayName}>
-                                  {v.displayName}
-                                </span>
-                              )}
-                            </>
-                          ) : (
-                            <span className="text-muted-foreground/60 text-[10px] italic">anonym</span>
-                          )}
-                        </span>
-                      </td>
-                      <td className="px-2 py-2 whitespace-nowrap text-xs">
-                        {v.user_id ? (
-                          <span className="text-foreground" title={v.displayName ?? undefined}>
-                            {profiles[v.user_id]?.email || v.displayName || "Inloggad"}
-                          </span>
-                        ) : <span className="text-muted-foreground">Anonym</span>}
-                      </td>
-                      <td className="px-2 py-2 whitespace-nowrap text-xs">
-                        {[...(visitorSites.get(v.visitor_id) ?? new Set(["Byggliggaren"]))].map((n) => (
-                          <span key={n} className={`mr-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold ${n === "Byggliggaren" ? "bg-primary/10 text-primary" : n === "Restaurangboken" ? "bg-foreground text-background" : "bg-success/15 text-success"}`}>{n}</span>
-                        ))}
-                      </td>
-
-                      <td className="px-4 py-2 whitespace-nowrap text-muted-foreground text-xs">
-                        <span className="tabular-nums">
-                          {new Date(v.lastSeen).toLocaleString("sv-SE", {
-                            day: "2-digit",
-                            month: "2-digit",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                        </span>
-                        <span className="text-muted-foreground/60 ml-1">({fmtRelative(v.lastSeen)})</span>
-                        {v.couponShown && (
-                          <span
-                            className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 text-[10px] font-medium"
-                            title="Fick upp kupongnotisen (TESTA20)"
-                          >
-                            kupong
-                          </span>
-                        )}
-                        {v.couponClicked && (
-                          <span
-                            className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-green-600/15 text-green-700 text-[10px] font-medium"
-                            title="Klickade på kupongnotisens CTA"
-                          >
-                            kupong-CTA
-                          </span>
-                        )}
-                        {v.isReturning && (
-                          <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium">
-                            återk.
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-2 py-2 whitespace-nowrap text-muted-foreground text-xs">
-                        {v.prevSeen ? (
-                          <span className="tabular-nums">
-                            {new Date(v.prevSeen).toLocaleString("sv-SE", {
-                              day: "2-digit",
-                              month: "2-digit",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </span>
+                    <tr key={v.visitor_id} className={`border-b border-border/50 align-top ${selected === v.visitor_id ? "bg-surface" : "hover:bg-surface"}`}>
+                      <td colSpan={selected === v.visitor_id ? 5 : undefined} className="p-0">
+                        {selected === v.visitor_id ? (
+                          <>
+                            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border/50 px-3 py-2">
+                              <div className="min-w-0">
+                                <div className="break-all text-xs font-medium">{v.user_id ? profiles[v.user_id]?.email || v.displayName || "Inloggad" : `Anonym #${v.seq}`}</div>
+                                <div className="text-[10px] text-muted-foreground">Besökare #{v.seq}</div>
+                              </div>
+                              <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setSelected(null)} aria-label={`Stäng besökare #${v.seq}`}><ChevronUp /></Button>
+                            </div>
+                            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-3 py-3 text-xs sm:grid-cols-3 lg:grid-cols-4">
+                              {[
+                                ["Sajt", [...(visitorSites.get(v.visitor_id) ?? new Set(["Byggliggaren"]))].join(", ")],
+                                ["Senaste besök", new Date(v.lastSeen).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" })],
+                                ["Föregående besök", v.prevSeen ? new Date(v.prevSeen).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" }) : "–"],
+                                ["Källa", v.source],
+                                ["Plats", [v.city, v.region].filter(Boolean).join(", ") || "–"],
+                                ["Bransch", v.industry ? industryLabel(v.industry) + (v.industryAssumed ? " (antagen)" : "") : "–"],
+                                ["Plattform", v.platform],
+                                ["Enhet", `${v.device} · ${v.os} · ${v.browser}`],
+                                ["Mest sedda sida", v.topPage],
+                                ["Sidvisningar", String(v.views)],
+                                ["Sessioner", String(v.sessions)],
+                                ["Klick", String(v.clicks)],
+                                ["Tid", fmtDuration(v.totalSeconds)],
+                                ["Återkommande", v.isReturning ? "Ja" : "Nej"],
+                                ["Kupong", v.couponClicked ? "Klickat" : v.couponShown ? "Visad" : "–"],
+                              ].map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-muted-foreground">{label}</dt><dd className="mt-0.5 break-words">{value}</dd></div>)}
+                              <div className="min-w-0"><dt className="text-muted-foreground">Företag</dt><dd className="mt-0.5 break-words">{v.company ? <a className="text-primary hover:underline" href={`https://www.google.com/search?q=${encodeURIComponent(`${v.company} kontakt e-post`)}`} target="_blank" rel="noreferrer">{v.company}</a> : "–"}</dd></div>
+                            </dl>
+                          </>
                         ) : (
-                          <span className="text-muted-foreground/40 italic">–</span>
+                          <Button variant="ghost" className="h-auto w-full justify-start gap-2 rounded-none px-3 py-2.5 text-left" onClick={() => setSelected(v.visitor_id)} aria-label={`Visa besökare #${v.seq}`}>
+                            {v.initials && <span title={v.userKind === "admin" ? "Superadmin" : v.userKind === "active" ? "Aktivt projekt" : "Registrerad utan aktivt projekt"} className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-primary-foreground ${v.userKind === "admin" ? "bg-blue-600" : v.userKind === "active" ? "bg-green-600" : "bg-red-600"}`}>{v.initials}</span>}
+                            <span className="min-w-0 flex-1">
+                              <span className="block truncate text-xs font-medium" title={v.user_id ? profiles[v.user_id]?.email || v.displayName || undefined : undefined}>{v.user_id ? profiles[v.user_id]?.email || v.displayName || "Inloggad" : `Anonym #${v.seq}`}</span>
+                              {v.user_id && <span className="block text-[10px] text-muted-foreground">#{v.seq}{v.displayName && profiles[v.user_id]?.email && v.displayName !== profiles[v.user_id]?.email ? ` · ${v.displayName}` : ""}</span>}
+                            </span>
+                            <ChevronDown className="shrink-0 text-muted-foreground" />
+                          </Button>
                         )}
                       </td>
-                      <td className="px-2 py-2">{v.source}</td>
-                      <td className="px-2 py-2 text-xs">
-                        {v.city || v.region ? (
-                          <span>
-                            {v.city && <span className="font-medium">{v.city}</span>}
-                            {v.city && v.region && <span className="text-muted-foreground/60">, </span>}
-                            {v.region && (
-                              <span className={v.city ? "text-muted-foreground" : "font-medium"}>{v.region}</span>
-                            )}
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground/40 italic">–</span>
-                        )}
-                      </td>
-
-                      <td className="px-2 py-2 text-xs">
-                        {v.company ? (
-                          <a
-                            href={`https://www.google.com/search?q=${encodeURIComponent(`${v.company} kontakt e-post`)}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="font-medium text-primary hover:underline"
-                            onClick={(event) => event.stopPropagation()}
-                            title="Sök efter företagets kontaktuppgifter"
-                          >
-                            {v.company}
-                          </a>
-                        ) : (
-                          <span className="text-muted-foreground/40 italic">–</span>
-                        )}
-                      </td>
-
-                      <td className="px-2 py-2 whitespace-nowrap">
-                        {v.industry ? (
-                          <span
-                            className="inline-block px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-medium"
-                            title={industryLabel(v.industry) + (v.industryAssumed ? " · antagen" : " · från registrerat projekt")}
-                          >
-                            {industryShort(v.industry)}
-                            {v.industryAssumed && "*"}
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground/40 text-[10px] italic">–</span>
-                        )}
-                      </td>
-                      <td className="px-2 py-2">
-                        <span
-                          className={`inline-block px-1.5 py-0.5 rounded text-[10px] font-medium ${
-                            v.platform === "App"
-                              ? "bg-primary/10 text-primary"
-                              : "bg-muted text-muted-foreground"
-                          }`}
-                        >
-                          {v.platform}
-                        </span>
-                      </td>
-                      <td className="px-2 py-2 text-xs text-muted-foreground">
-                        {v.device} · {v.browser}
-                      </td>
-                      <td className="px-2 py-2 font-mono text-xs truncate max-w-[14rem]">{v.topPage}</td>
-                      <td className="px-2 py-2 text-right tabular-nums">{v.views}</td>
-                      <td className="px-2 py-2 text-right tabular-nums">{v.sessions}</td>
-                      <td className="px-2 py-2 text-right tabular-nums">{v.clicks}</td>
-                      <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
-                        {fmtDuration(v.totalSeconds)}
-                      </td>
+                      {selected !== v.visitor_id && <>
+                        <td className="px-2 py-2.5 text-xs">
+                          {[...(visitorSites.get(v.visitor_id) ?? new Set(["Byggliggaren"]))].map((n) => <span key={n} className={`mb-1 block w-fit max-w-full break-words rounded px-1.5 py-0.5 text-[10px] font-semibold ${n === "Byggliggaren" ? "bg-primary/10 text-primary" : n === "Restaurangboken" ? "bg-foreground text-background" : "bg-success/15 text-success"}`}>{n}</span>)}
+                        </td>
+                        <td className="px-2 py-2.5 text-xs text-muted-foreground" title={new Date(v.lastSeen).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" })}>
+                          <span className="block tabular-nums">{new Date(v.lastSeen).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm", day: "2-digit", month: "2-digit" })}</span>
+                          <span className="block tabular-nums">{new Date(v.lastSeen).toLocaleTimeString("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" })}</span>
+                        </td>
+                        <td className="hidden break-words px-2 py-2.5 text-xs lg:table-cell">{v.source}</td>
+                        <td className="hidden px-3 py-2.5 text-right text-xs sm:table-cell"><span className="block tabular-nums">{v.views} sidor</span><span className="block text-muted-foreground">{fmtDuration(v.totalSeconds)}</span></td>
+                      </>}
                     </tr>
                   ))}
-                  {analysis.visitors.length === 0 && (
-                    <tr>
-                        <td className="px-4 py-3 text-muted-foreground" colSpan={16}>
-                          Inga besökare i perioden
-                      </td>
-                    </tr>
-                  )}
+                  {analysis.visitors.length === 0 && <tr><td colSpan={5} className="px-3 py-3 text-muted-foreground">Inga besökare i perioden</td></tr>}
                 </tbody>
               </table>
             </div>
