@@ -758,8 +758,8 @@ function AdminAnalytics() {
                             <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-3 py-3 text-xs sm:grid-cols-3 lg:grid-cols-4">
                               {[
                                 ["Sajt", [...(visitorSites.get(v.visitor_id) ?? new Set(["Byggliggaren"]))].join(", ")],
-                                ["Senaste besök", new Date(v.lastSeen).toLocaleString("sv-SE")],
-                                ["Föregående besök", v.prevSeen ? new Date(v.prevSeen).toLocaleString("sv-SE") : "–"],
+                                ["Senaste besök", new Date(v.lastSeen).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" })],
+                                ["Föregående besök", v.prevSeen ? new Date(v.prevSeen).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" }) : "–"],
                                 ["Källa", v.source],
                                 ["Plats", [v.city, v.region].filter(Boolean).join(", ") || "–"],
                                 ["Bransch", v.industry ? industryLabel(v.industry) + (v.industryAssumed ? " (antagen)" : "") : "–"],
@@ -791,9 +791,9 @@ function AdminAnalytics() {
                         <td className="px-2 py-2.5 text-xs">
                           {[...(visitorSites.get(v.visitor_id) ?? new Set(["Byggliggaren"]))].map((n) => <span key={n} className={`mb-1 block w-fit max-w-full break-words rounded px-1.5 py-0.5 text-[10px] font-semibold ${n === "Byggliggaren" ? "bg-primary/10 text-primary" : n === "Restaurangboken" ? "bg-foreground text-background" : "bg-success/15 text-success"}`}>{n}</span>)}
                         </td>
-                        <td className="px-2 py-2.5 text-xs text-muted-foreground" title={new Date(v.lastSeen).toLocaleString("sv-SE")}>
-                          <span className="block tabular-nums">{new Date(v.lastSeen).toLocaleDateString("sv-SE", { day: "2-digit", month: "2-digit" })}</span>
-                          <span className="block tabular-nums">{new Date(v.lastSeen).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}</span>
+                        <td className="px-2 py-2.5 text-xs text-muted-foreground" title={new Date(v.lastSeen).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" })}>
+                          <span className="block tabular-nums">{new Date(v.lastSeen).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm", day: "2-digit", month: "2-digit" })}</span>
+                          <span className="block tabular-nums">{new Date(v.lastSeen).toLocaleTimeString("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" })}</span>
                         </td>
                         <td className="hidden break-words px-2 py-2.5 text-xs lg:table-cell">{v.source}</td>
                         <td className="hidden px-3 py-2.5 text-right text-xs sm:table-cell"><span className="block tabular-nums">{v.views} sidor</span><span className="block text-muted-foreground">{fmtDuration(v.totalSeconds)}</span></td>
