@@ -796,7 +796,10 @@ function AdminAnalytics() {
                           <span className="block tabular-nums">{new Date(v.lastSeen).toLocaleTimeString("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" })}</span>
                         </td>
                         <td className="hidden break-words px-2 py-2.5 text-xs lg:table-cell">{v.source}</td>
-                        <td className="hidden px-3 py-2.5 text-right text-xs sm:table-cell"><span className="block tabular-nums">{v.views} sidor</span><span className="block text-muted-foreground">{fmtDuration(v.totalSeconds)}</span></td>
+                        <td className="hidden px-3 py-2.5 text-right text-xs sm:table-cell">
+                          <span className="block tabular-nums">{v.views} sidor · {v.clicks} klick</span>
+                          <span className="block text-muted-foreground">{fmtDuration(v.totalSeconds)}{v.isReturning ? " · Återkommande" : ""}</span>
+                        </td>
                       </>}
                     </tr>
                   ))}
