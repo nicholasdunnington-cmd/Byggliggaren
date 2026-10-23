@@ -1,5 +1,9 @@
 # Roadmap
 
+## Besöksstatistikens överblick
+- [ ] Kompakt besökslista utan dubbla anonymnamn, med detaljer öppningsbara per besökare
+- [ ] Kontrollera inloggad lista på stor och liten skärm
+
 ## Byggliggarens Google-mätning
 - [x] Reproducera utebliven Google-trafik på publicerad inloggningssida efter cookie-godkännande; arrayformatet ignoreras, Arguments-formatet startar utgående trafik
 - [x] Rätta kommandokön; fem tester passerar och Google-knappen skickar registreringssignalen med godkända cookies, inga Google-anrop med nekade cookies; Google svarar 204 och build OK (testsignaler, inte kundregistreringar)
