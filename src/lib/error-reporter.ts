@@ -1,5 +1,6 @@
 import { logClientError } from "@/lib/error-logs.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { isHarmlessError } from "@/lib/error-log-policy";
 
 let installed = false;
 const recent = new Map<string, number>();
@@ -135,7 +136,7 @@ export async function reportError(input: {
 }) {
   try {
     const message = (input.message || "").trim();
-    if (!message) return;
+    if (!message || isHarmlessError({ ...input, message })) return;
     if (isStaleChunkMessage(message)) {
       // Either an old client referencing a hashed chunk that no longer exists
       // after a redeploy, or a page whose module graph split across two React

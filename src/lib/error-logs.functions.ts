@@ -3,6 +3,7 @@ import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { isHarmlessError } from "@/lib/error-log-policy";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase
@@ -29,7 +30,7 @@ export const logClientError = createServerFn({ method: "POST" })
     reason: data.reason ? String(data.reason).slice(0, 1000) : null,
   }))
   .handler(async ({ data }) => {
-    if (!data.message) return { ok: true };
+    if (!data.message || isHarmlessError(data)) return { ok: true };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     let user_id: string | null = null;
@@ -79,7 +80,7 @@ export const adminListErrorLogs = createServerFn({ method: "GET" })
       .order("ts", { ascending: false })
       .limit(500);
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return (data ?? []).filter((row) => !isHarmlessError(row));
   });
 
 export const adminClearErrorLogs = createServerFn({ method: "POST" })
