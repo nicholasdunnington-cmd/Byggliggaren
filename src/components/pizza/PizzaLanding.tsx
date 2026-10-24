@@ -71,10 +71,10 @@ export function PizzaLanding() {
             className="w-full aspect-[16/9] object-cover rounded-xl border border-border"
           />
           <div className="relative -mt-8 mx-3 md:mx-5 rounded-xl border border-border bg-card px-4 py-3 shadow-lg">
-            <p className="flex flex-wrap items-center gap-x-1.5 text-sm md:text-base font-medium">
+            <div className="flex flex-wrap items-center gap-x-1.5 text-sm md:text-base font-medium">
               <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
               Just nu hjälper vi <ProjectCounter label="verksamheter" /> att möta Skatteverkets krav
-            </p>
+            </div>
             <div className="mt-1 text-sm"><SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /></div>
           </div>
           </div>
