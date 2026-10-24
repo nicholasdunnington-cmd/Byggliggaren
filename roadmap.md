@@ -1,9 +1,12 @@
 # Roadmap
 
 ## Felloggens granskning
-- [ ] Granska verkliga fel och skilja dem från nekad kamerabehörighet och webbläsartillägg
-- [ ] Filtrera bekräftat harmlösa fel både vid rapportering och visning utan att dölja verkliga krascher
-- [ ] Testa filtrering och kontrollera inloggningssidor samt inloggad fellogg
+- [x] Granskat felloggen: verkliga React-, routing- och serialiseringsfel behålls; nekad kamerabehörighet och bekräftat injicerade verktygsfel filtreras
+- [x] Gemensamt filter vid klientrapportering, servermottagning och adminvisning; historiken raderas inte
+- [x] Rättat ogiltigt nästlat stycke på Pizzaregistrets startsida som reproducerade React #418 live; startsidan laddar nu utan fel med pizzadomän i lokal kontroll
+- [x] Nio tester godkända, inloggad fellogg visar routingfel men inte kameranekanden/verktygsfel; offentlig och inloggad inloggningssida utan krasch; build OK
+- [ ] Verifiera rättning och filtrering live efter publicering (väntar på publiceringsbesked)
+- [ ] Äldre routeId-, Invariant- och Seroval-fel: inte reproducerbara i kontrollerna, behålls öppna tills nytt fullständigt felunderlag eller reproduktion finns; historiska kodpaket är inte längre tillgängliga
 
 ## Besöksstatistikens överblick
 - [x] Kompakt besökslista utan dubbla anonymnamn, med detaljer öppningsbara per besökare
