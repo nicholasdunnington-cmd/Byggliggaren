@@ -1,5 +1,10 @@
 # Roadmap
 
+## Felloggens granskning
+- [ ] Granska verkliga fel och skilja dem från nekad kamerabehörighet och webbläsartillägg
+- [ ] Filtrera bekräftat harmlösa fel både vid rapportering och visning utan att dölja verkliga krascher
+- [ ] Testa filtrering och kontrollera inloggningssidor samt inloggad fellogg
+
 ## Besöksstatistikens överblick
 - [x] Kompakt besökslista utan dubbla anonymnamn, med detaljer öppningsbara per besökare
 - [x] Inloggad lista med 383 besökare kontrollerad på stor och liten skärm; detaljer öppnas och stängs, ingen mobil sidledsrullning
