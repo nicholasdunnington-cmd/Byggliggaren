@@ -1,5 +1,7 @@
 # Project conventions
 
+- Error-log noise classification is shared by client reporting, server ingestion and admin reads; suppress only confirmed harmless cases with contextual evidence, retaining hydration, routing and payment failures for investigation.
+
 - Visitor analytics refreshes on authenticated identity transitions, validates account IDs server-side, and resolves identities from all site-filtered activity; recent profiles without linked activity appear separately under all sites with unknown vertical, never as fabricated visits or confirmed logins.
 - Visitor analytics uses a fixed-layout summary table with expandable per-visitor details so the overview stays narrow without discarding collected information; visit timestamps use Europe/Stockholm.
 
