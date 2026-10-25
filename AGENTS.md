@@ -36,3 +36,6 @@
 - Auto-blog posts and keywords are scoped by a `site` column (byggliggaren | pizza | personalloggen); every read/write filters by site and the daily hook runs each site independently so one brand never leaks into or blocks another.
 - Restaurant editorial guides are static brand-scoped content merged into the existing blog and sitemap; dedicated restaurant topic routes reject other production brands to preserve vertical isolation.
 - Pizzaregistret SEO guides/comparisons are static content in `src/lib/pizza-articles.ts`, gated to pizza hosts by `requirePizzaPage`, and feed the pizza sitemap automatically, so Byggliggaren never serves them.
+
+- Landing metadata, FAQ data and shared brand headers/footers stay independent of landing UI modules; preload only the hostname-selected landing component in the route loader so SSR preserves full content without loading other brands.
+- Pizza 404 guide links load only on the not-found view, keeping full editorial article data out of the shared startup graph.

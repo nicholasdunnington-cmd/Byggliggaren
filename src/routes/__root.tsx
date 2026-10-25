@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { PIZZA_GUIDES } from "@/lib/pizza-articles";
+import { Suspense, useEffect } from "react";
 import { TriangleAlert, RefreshCw, Home } from "lucide-react";
 import logo from "@/assets/logo.webp";
 import pizzaLogo from "@/assets/pizza-logo.webp";
@@ -7,6 +6,7 @@ import loggenIcon from "@/assets/personalloggen-icon.png.asset.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
+  lazyRouteComponent,
   Link,
   createRootRouteWithContext,
   useRouter,
@@ -30,17 +30,7 @@ import appCss from "../styles.css?url";
 // Install before React renders: a split module graph can crash before effects run.
 initErrorReporter();
 
-function PizzaNotFoundLinks() {
-  const [show, setShow] = useState(false);
-  useEffect(() => { setShow(getSiteBrand() === "pizza"); }, []);
-  if (!show) return null;
-  return (
-    <nav aria-label="Guider" className="mt-6 text-sm space-y-1">
-      <p className="font-semibold text-foreground">Guider om personalliggare för pizzeria</p>
-      {PIZZA_GUIDES.map((g) => <Link key={g.path} to={g.path} className="block text-primary underline">{g.h1}</Link>)}
-    </nav>
-  );
-}
+const PizzaNotFoundLinks = lazyRouteComponent(() => import("@/components/pizza/PizzaNotFoundLinks"), "PizzaNotFoundLinks");
 
 function NotFoundComponent() {
   return (
@@ -65,7 +55,7 @@ function NotFoundComponent() {
             Så fungerar det
           </Link>
         </div>
-        <PizzaNotFoundLinks />
+        <Suspense fallback={null}><PizzaNotFoundLinks /></Suspense>
       </div>
     </div>
   );
@@ -180,8 +170,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: PIZZA_ROOT_DESC },
       { property: "og:description", content: PIZZA_ROOT_DESC },
       { name: "twitter:description", content: PIZZA_ROOT_DESC },
-      { property: "og:image", content: "https://pizzaregistret.se/pizza-og.jpg" },
-      { name: "twitter:image", content: "https://pizzaregistret.se/pizza-og.jpg" },
       ] : [
       { title: "Elektronisk personalliggare för bygg | Byggliggaren" },
       { property: "og:title", content: "Elektronisk personalliggare för bygg | Byggliggaren" },
@@ -189,8 +177,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Elektronisk personalliggare med QR-incheckning i mobilen. App och webb ingår, 22 språk. Möter Skatteverkets krav. 299 kr/mån per projekt (exkl. moms)." },
       { property: "og:description", content: "Elektronisk personalliggare med QR-incheckning i mobilen. App och webb ingår, 22 språk. Möter Skatteverkets krav. 299 kr/mån per projekt (exkl. moms)." },
       { name: "twitter:description", content: "Elektronisk personalliggare med QR-incheckning i mobilen. App och webb ingår, 22 språk. Möter Skatteverkets krav. 299 kr/mån per projekt (exkl. moms)." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/kGFEuS2X4GRbYwHUA8JU5MmWhKA2/social-images/social-1779300096319-IMG_6493.webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/kGFEuS2X4GRbYwHUA8JU5MmWhKA2/social-images/social-1779300096319-IMG_6493.webp" },
       ]),
 
     ],

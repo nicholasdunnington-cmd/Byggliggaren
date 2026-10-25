@@ -1,55 +1,12 @@
+export { pizzaArticleHead } from "@/lib/pizza-article-head";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
+import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLayout";
 import { PIZZA_SITE, pizzaArticle, type PizzaArticle } from "@/lib/pizza-articles";
 
-const OG = `${PIZZA_SITE}/pizza-og.jpg`;
-
-function crumbs(a: PizzaArticle) {
-  const list = [{ name: "Pizzaregistret", item: `${PIZZA_SITE}/` }];
-  if (a.kind === "guide") list.push({ name: "Guider", item: `${PIZZA_SITE}/personalliggare-pizzeria` });
-  if (a.kind === "jamforelse") list.push({ name: "Jämförelser", item: `${PIZZA_SITE}/personalliggare-pizzeria` });
-  list.push({ name: a.h1, item: `${PIZZA_SITE}${a.path}` });
-  return list;
-}
-
-export function pizzaArticleHead(path: string) {
-  const a = pizzaArticle(path);
-  if (!a) return { meta: [{ title: "Sidan hittades inte | Pizzaregistret" }, { name: "robots", content: "noindex" }] };
-  const url = `${PIZZA_SITE}${a.path}`;
-  return {
-    meta: [
-      { title: a.title },
-      { name: "description", content: a.description },
-      { property: "og:title", content: a.title },
-      { property: "og:description", content: a.description },
-      { property: "og:type", content: a.kind === "topic" ? "website" : "article" },
-      { property: "og:url", content: url },
-      { property: "og:site_name", content: "Pizzaregistret" },
-      { property: "og:image", content: OG },
-      { property: "og:image:width", content: "1200" },
-      { property: "og:image:height", content: "630" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: a.title },
-      { name: "twitter:description", content: a.description },
-      { name: "twitter:image", content: OG },
-    ],
-    links: [{ rel: "canonical", href: url }],
-    scripts: [
-      { type: "application/ld+json", children: JSON.stringify({
-        "@context": "https://schema.org", "@type": "BreadcrumbList",
-        itemListElement: crumbs(a).map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: c.item })),
-      }) },
-      { type: "application/ld+json", children: JSON.stringify({
-        "@context": "https://schema.org", "@type": "FAQPage",
-        mainEntity: a.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-      }) },
-    ],
-  };
-}
-
 export function PizzaArticlePage({ path }: { path: string }) {
-  const a = pizzaArticle(path)!;
+  const a = pizzaArticle(path);
+  if (!a) return null;
   const related = a.related.map((p) => pizzaArticle(p)).filter(Boolean) as PizzaArticle[];
   return (
     <div className="theme-pizza min-h-screen bg-background text-foreground pb-10">
@@ -126,24 +83,3 @@ export function PizzaArticlePage({ path }: { path: string }) {
   );
 }
 
-export function PizzaReadMore() {
-  const groups = [
-    { label: "Guider", items: ["/personalliggare-pizzeria", "/guider/personalliggare-pizzeria", "/guider/kontrollavgift-personalliggare", "/guider/vem-ska-registreras", "/guider/personalliggare-och-lon", "/guider/oanmald-kontroll"] },
-    { label: "Jämförelser", items: ["/jamforelse/personalliggare-pizzeria"] },
-  ];
-  return (
-    <section aria-labelledby="las-mer" className="space-y-3">
-      <h2 id="las-mer" className="text-xl md:text-2xl font-semibold">Läs mer</h2>
-      <div className="grid sm:grid-cols-2 gap-4">
-        {groups.map((g) => (
-          <div key={g.label}>
-            <h3 className="font-semibold">{g.label}</h3>
-            <ul className="mt-2 space-y-1.5">
-              {g.items.map((p) => { const a = pizzaArticle(p)!; return <li key={p}><Link to={p} className="text-primary underline">{a.h1}</Link></li>; })}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}

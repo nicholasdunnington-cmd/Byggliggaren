@@ -1,5 +1,11 @@
 # Roadmap
 
+## Snabbare startsidor utan ändrad upplevelse
+- [x] Separerat startsidornas innehåll, sökuppgifter och gemensamma menyer; vald startsida förladdas för oförändrat serverrenderat innehåll
+- [x] Pizzans 404-länkar laddas separat; guide- och sidhuvuden importerar inte längre hela startsidor
+- [x] Oförändrat sidinnehåll (förutom roterande ort), serverrendering och meny → pris → startsida → login kontrollerade för alla tre sajter; inga sidfel, 13 tester passerar, build OK; faktisk publicerad hastighetsvinst ännu inte mätt
+- [ ] Mät publicerad laddning efter publicering (väntar på publiceringsbesked)
+
 ## Felloggens granskning
 - [x] Granskat felloggen: verkliga React-, routing- och serialiseringsfel behålls; nekad kamerabehörighet och bekräftat injicerade verktygsfel filtreras
 - [x] Gemensamt filter vid klientrapportering, servermottagning och adminvisning; historiken raderas inte

@@ -9,8 +9,10 @@ import omOssHero from "@/assets/personalliggare-utan-krangel-hero.webp";
 import omOssHeroAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
 import { useEffect, useState } from "react";
 import { getSiteBrand, readPreviewSite } from "@/lib/site-brand";
-import { PizzaOmOss, pizzaOmOssHead } from "@/components/pizza/PizzaPages";
-import { LoggenOmOss, loggenOmOssHead } from "@/components/personalloggen/LoggenPages";
+import { PizzaOmOss } from "@/components/pizza/PizzaPages";
+import { pizzaOmOssHead } from "@/lib/pizza-pages-head";
+import { LoggenOmOss } from "@/components/personalloggen/LoggenPages";
+import { loggenOmOssHead } from "@/lib/personalloggen-pages-head";
 
 export const Route = createFileRoute("/om-oss")({
   loader: () => ({ brand: getSiteBrand() }),
