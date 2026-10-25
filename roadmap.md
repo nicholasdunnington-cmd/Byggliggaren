@@ -1,9 +1,9 @@
 # Roadmap
 
 ## Snabbare startsidor utan ändrad upplevelse
-- [ ] Separera startsidornas innehåll från sökuppgifter och ladda endast vald sajts startsida
-- [ ] Flytta pizzaguider ur den gemensamma startladdningen
-- [ ] Jämför sidinnehåll, menyer, inloggningslänkar och laddade filer på alla tre sajter
+- [x] Separerat startsidornas innehåll, sökuppgifter och gemensamma menyer; vald startsida förladdas för oförändrat serverrenderat innehåll
+- [x] Pizzans 404-länkar laddas separat; guide- och sidhuvuden importerar inte längre hela startsidor
+- [x] Oförändrat sidinnehåll (förutom roterande ort), serverrendering och meny → pris → startsida → login kontrollerade för alla tre sajter; inga sidfel, 13 tester passerar, build OK; faktisk publicerad hastighetsvinst ännu inte mätt
 - [ ] Mät publicerad laddning efter publicering (väntar på publiceringsbesked)
 
 ## Felloggens granskning
