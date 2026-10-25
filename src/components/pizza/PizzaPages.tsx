@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Store, QrCode, Smartphone, ShieldCheck, Languages, FileDown, Users, Clock } from "lucide-react";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { Mail } from "lucide-react";
-import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
+import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLayout";
 
 const SITE = "https://pizzaregistret.se";
 

@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Store, QrCode, Smartphone, ShieldCheck, Languages, FileDown, Users, Clock, CalendarDays } from "lucide-react";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { Mail } from "lucide-react";
-import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
+import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLayout";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
 
