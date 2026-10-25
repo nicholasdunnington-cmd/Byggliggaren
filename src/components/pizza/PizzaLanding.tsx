@@ -1,4 +1,4 @@
-import type * as React from "react";
+import { PIZZA_FAQ } from "@/data/pizza-landing-faq";
 import { NavMenu } from "@/components/NavMenu";
 import { Link } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
@@ -26,32 +26,6 @@ const INCLUDED = [
   { icon: Languages, text: "22 språk" },
   { icon: ShieldCheck, text: "Redo för oanmäld kontroll" },
   { icon: Star, text: "Export vid kontroll" },
-];
-
-type PizzaFaq = { q: string; a: string; node?: React.ReactNode };
-
-const PIZZA_FAQ: PizzaFaq[] = [
-  { q: "Måste en pizzeria ha personalliggare?", a: "Ja. Restauranger och pizzerior omfattas av kravet på personalliggare enligt skatteförfarandelagen. Alla som arbetar i verksamheten – ägare, anställda, extrapersonal och familjemedlemmar – ska registreras när de börjar och slutar sitt arbetspass." },
-  { q: "Vad ska stå i personalliggaren på en pizzeria?", a: "Verksamhetens organisationsnummer, namn och personnummer för alla som arbetar samt tidpunkt när varje arbetspass börjar och slutar. Med Pizzaregistret registreras detta automatiskt när personalen checkar in och ut." },
-  { q: "Vad händer om Skatteverket gör ett oanmält kontrollbesök?", a: "Skatteverket kan komma utan förvarning och jämföra personalliggaren med vilka som faktiskt är på plats. Saknas en korrekt personalliggare kan pizzerian få en kontrollavgift på 12 500 kr plus 2 500 kr per person som inte är registrerad. I Pizzaregistret visar du direkt vem som är incheckad och kan exportera liggaren." },
-  { q: "Kan personalen checka in med egen mobil?", a: "Ja. Personalen skannar pizzerians QR-kod med mobilen och checkar in på några sekunder, utan att ladda ner någon app. Ni kan också ha en iPad eller dator vid disken där alla checkar in." },
-  { q: "Fungerar personalliggaren för personal som inte pratar svenska?", a: "Ja. Incheckningen finns på 22 språk, så alla i köket och vid disken kan använda den utan problem." },
-  { q: "Kan jag använda personalliggaren som underlag för lön?", a: "Ja. In- och utcheckningarna ger en tidrapport per anställd som du kan exportera och använda som underlag för lönen." },
-  { q: "Hur mycket kostar elektronisk personalliggare för pizzeria?", a: "Första månaden är gratis. Därefter kostar det 299 kr/mån exkl. moms per pizzeria, med obegränsat antal anställda, app och webb ingår och ingen bindningstid." },
-  { q: "Jag har flera pizzerior – hur fungerar det?", a: "Varje pizzeria läggs upp som en egen verksamhet med egen QR-kod. Du ser alla pizzerior i samma inloggning och kan visa varje enhet separat vid kontroll." },
-  {
-    q: "Vilket beställningssystem passar en pizzeria?",
-    a: "Personalliggaren håller koll på vem som jobbar, men för att ta emot onlinebeställningar behöver pizzerian ett separat beställningssystem. Ett exempel är Saporio, som är byggt för pizzerior och låter gästerna beställa direkt från pizzerians egen webbplats utan provision till mellanhänder.",
-    node: (
-      <>
-        Personalliggaren håller koll på vem som jobbar, men för att ta emot onlinebeställningar behöver pizzerian ett
-        separat beställningssystem. Ett exempel är <a href="https://saporio.se/bestallningssystem-pizzeria/" className="underline text-primary">Saporio</a>,
-        som är byggt för pizzerior och låter gästerna beställa direkt från pizzerians egen webbplats utan provision till
-        mellanhänder.
-      </>
-    ),
-  },
-  { q: "Behöver jag köpa någon hårdvara?", a: "Nej. Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator. Ingen annan utrustning behövs." },
 ];
 
 export function PizzaLanding() {
@@ -176,65 +150,6 @@ export function PizzaLanding() {
     </div>
   );
 }
-
-const PIZZA_URL = "https://pizzaregistret.se/";
-const PIZZA_TITLE = "Personalliggare pizzeria & pizzerior | Pizzaregistret";
-const PIZZA_DESC =
-  "Personalliggare för pizzeria, pizzerior och pizza – första månaden gratis, sedan 299 kr/mån. App eller iPad, obegränsat antal anställda, 22 språk.";
-
-/** Head för pizzadomänerna – används bara när brand === "pizza". */
-export const pizzaHead = {
-  meta: [
-    { title: PIZZA_TITLE },
-    { name: "description", content: PIZZA_DESC },
-    { property: "og:title", content: PIZZA_TITLE },
-    { property: "og:description", content: PIZZA_DESC },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: PIZZA_URL },
-    { property: "og:site_name", content: "Pizzaregistret" },
-    { name: "twitter:card", content: "summary_large_image" },
-    { property: "og:image", content: "https://pizzaregistret.se/pizza-og.jpg" },
-    { property: "og:image:width", content: "1200" },
-    { property: "og:image:height", content: "630" },
-    { property: "og:image:alt", content: "Pizzaregistret – Personalliggaren för Pizzerior" },
-    { name: "twitter:image", content: "https://pizzaregistret.se/pizza-og.jpg" },
-  ],
-  links: [{ rel: "canonical", href: PIZZA_URL }],
-  scripts: [
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "SoftwareApplication",
-        name: "Pizzaregistret",
-        url: PIZZA_URL,
-        applicationCategory: "BusinessApplication",
-        operatingSystem: "Web, iOS, Android",
-        description: PIZZA_DESC,
-        keywords: "personalliggare pizzeria, pizzeria personalliggare, personalliggare pizzerior, personalliggare för pizzerior, pizza personalliggare, personalliggare pizza, elektronisk personalliggare pizzeria, elektronisk personalliggare pizzerior",
-        offers: { "@type": "Offer", price: "299", priceCurrency: "SEK" },
-        publisher: {
-          "@type": "Organization",
-          name: "Valverick AB",
-          email: "info@pizzaregistret.se",
-          address: { "@type": "PostalAddress", addressLocality: "Stockholm", addressCountry: "SE" },
-        },
-      }),
-    },
-    {
-      type: "application/ld+json",
-      children: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: PIZZA_FAQ.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: { "@type": "Answer", text: f.a },
-        })),
-      }),
-    },
-  ],
-};
 
 export function PizzaHeader() {
   return (

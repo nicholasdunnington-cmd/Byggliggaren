@@ -1,5 +1,11 @@
 # Roadmap
 
+## Snabbare startsidor utan ändrad upplevelse
+- [ ] Separera startsidornas innehåll från sökuppgifter och ladda endast vald sajts startsida
+- [ ] Flytta pizzaguider ur den gemensamma startladdningen
+- [ ] Jämför sidinnehåll, menyer, inloggningslänkar och laddade filer på alla tre sajter
+- [ ] Mät publicerad laddning efter publicering (väntar på publiceringsbesked)
+
 ## Felloggens granskning
 - [x] Granskat felloggen: verkliga React-, routing- och serialiseringsfel behålls; nekad kamerabehörighet och bekräftat injicerade verktygsfel filtreras
 - [x] Gemensamt filter vid klientrapportering, servermottagning och adminvisning; historiken raderas inte

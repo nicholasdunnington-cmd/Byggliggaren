@@ -1,0 +1,58 @@
+import { LOGGEN_FAQ } from "@/data/personalloggen-landing-faq";
+import { restaurantShareMeta } from "@/lib/restaurant-share";
+
+const LOGGEN_URL = "https://restaurangboken.se/";
+const LOGGEN_TITLE = "Restaurangboken | Stämpelklocka, schema & personalliggare";
+const LOGGEN_DESC =
+  "Digital stämpelklocka, schemaläggning och personalliggare för café och restaurang. Första månaden gratis, sedan 849 kr/mån. Möter Skatteverkets krav.";
+
+/** Head för restaurangboken.se – används bara när brand === "personalloggen". */
+export const loggenHead = {
+  meta: [
+    { title: LOGGEN_TITLE },
+    { name: "description", content: LOGGEN_DESC },
+    { property: "og:title", content: LOGGEN_TITLE },
+    { property: "og:description", content: LOGGEN_DESC },
+    { property: "og:type", content: "website" },
+    { property: "og:url", content: LOGGEN_URL },
+    { property: "og:site_name", content: "restaurangboken.se" },
+    { name: "twitter:card", content: "summary_large_image" },
+    ...restaurantShareMeta,
+  ],
+  links: [{ rel: "canonical", href: LOGGEN_URL }],
+  scripts: [
+    {
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: "restaurangboken.se",
+        url: LOGGEN_URL,
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web, iOS, Android",
+        description: LOGGEN_DESC,
+        keywords: "stämpelklocka, digital stämpelklocka, stämpelklocka restaurang, stämpelklocka café, stämpelklocka app, schemaläggning, schemaläggning café, schemaläggning restaurang, tiduppföljning restaurang, personalliggare café, personalliggare restaurang, elektronisk personalliggare",
+        offers: { "@type": "Offer", price: "849", priceCurrency: "SEK", url: "https://restaurangboken.se/pris", description: "Per månad och verksamhet, exklusive moms. Första månaden gratis." },
+        publisher: {
+          "@type": "Organization",
+          name: "Valverick AB",
+          email: "info@restaurangboken.se",
+          address: { "@type": "PostalAddress", addressLocality: "Stockholm", addressCountry: "SE" },
+        },
+      }),
+    },
+    {
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: LOGGEN_FAQ.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      }),
+    },
+  ],
+};
+
