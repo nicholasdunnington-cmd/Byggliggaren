@@ -1,7 +1,9 @@
 import { useEffect as usePizzaEffect, useState as usePizzaState } from "react";
 import { getSiteBrand, readPreviewSite } from "@/lib/site-brand";
-import { PizzaFunktion, pizzaFunktionHead } from "@/components/pizza/PizzaPages";
-import { LoggenFunktion, loggenFunktionHead } from "@/components/personalloggen/LoggenPages";
+import { PizzaFunktion } from "@/components/pizza/PizzaPages";
+import { pizzaFunktionHead } from "@/lib/pizza-pages-head";
+import { LoggenFunktion } from "@/components/personalloggen/LoggenPages";
+import { loggenFunktionHead } from "@/lib/personalloggen-pages-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";

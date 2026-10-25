@@ -1,7 +1,9 @@
 import { useEffect as usePizzaEffect, useState as usePizzaState } from "react";
 import { getSiteBrand, readPreviewSite } from "@/lib/site-brand";
-import { PizzaPris, pizzaPrisHead } from "@/components/pizza/PizzaPages";
-import { LoggenPris, loggenPrisHead } from "@/components/personalloggen/LoggenPages";
+import { PizzaPris } from "@/components/pizza/PizzaPages";
+import { pizzaPrisHead } from "@/lib/pizza-pages-head";
+import { LoggenPris } from "@/components/personalloggen/LoggenPages";
+import { loggenPrisHead } from "@/lib/personalloggen-pages-head";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { X, ArrowRight } from "lucide-react";
 import { LANGUAGES } from "@/lib/checkin-i18n";
