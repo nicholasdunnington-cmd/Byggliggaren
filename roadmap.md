@@ -15,6 +15,7 @@
 - [ ] Äldre routeId-, Invariant- och Seroval-fel: inte reproducerbara i kontrollerna, behålls öppna tills nytt fullständigt felunderlag eller reproduktion finns; historiska kodpaket är inte längre tillgängliga
 
 ## Besöksstatistikens överblick
+- [ ] Visa klick och tid direkt i mobilöversikten, bokstavskvadrater i befintliga sajtfärger och högst senaste 100 rader; kontrollera inloggat på mobil och dator
 - [x] Kompakt besökslista utan dubbla anonymnamn, med detaljer öppningsbara per besökare
 - [x] Inloggad lista med 383 besökare kontrollerad på stor och liten skärm; detaljer öppnas och stängs, ingen mobil sidledsrullning
 
