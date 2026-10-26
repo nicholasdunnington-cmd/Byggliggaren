@@ -1,5 +1,10 @@
 # Roadmap
 
+## Besöksstatistikens klick och tid
+- [ ] Hämta hela periodens besök och händelser utan 1000-radersavklippning
+- [ ] Mät synlig besökstid även på sista sidan; skilj äldre uppskattningar från uppmätt tid
+- [ ] Testa klick, tid och verklig inloggad översikt utan att ändra dess kompakta utseende
+
 ## Snabbare startsidor utan ändrad upplevelse
 - [x] Separerat startsidornas innehåll, sökuppgifter och gemensamma menyer; vald startsida förladdas för oförändrat serverrenderat innehåll
 - [x] Pizzans 404-länkar laddas separat; guide- och sidhuvuden importerar inte längre hela startsidor
