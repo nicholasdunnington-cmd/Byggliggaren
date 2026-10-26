@@ -1,5 +1,11 @@
 # Roadmap
 
+## Besöksstatistikens klick och tid
+- [x] Hela periodens besök, händelser och registreringar hämtas sidvis med stabil ordning; tidigare 34 klick visas som de 83 som finns registrerade
+- [x] Synlig besökstid mäts även på sista sidan med checkpoints som inte dubbelräknas; äldre uppskattningar markeras ≈ och långa glapp exkluderas; klick skickas med keepalive vid navigering
+- [x] 14 regeltester passerar och build OK; inloggad översikt med 100 rader, 83 klick och nya verkligt insamlade testsidbyten /pris → /login visar 1 klick och uppmätt tid i detaljer; mobil utan sidledsrullning
+- [ ] Publicera för att nya besökares synliga tid ska mätas på de publika sajterna (väntar på publiceringsbesked); äldre faktisk lästid kan inte återskapas
+
 ## Snabbare startsidor utan ändrad upplevelse
 - [x] Separerat startsidornas innehåll, sökuppgifter och gemensamma menyer; vald startsida förladdas för oförändrat serverrenderat innehåll
 - [x] Pizzans 404-länkar laddas separat; guide- och sidhuvuden importerar inte längre hela startsidor

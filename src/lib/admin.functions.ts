@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, type StripeEnv } from "@/lib/stripe.server";
 import { retainVisitorRow, registrationsWithoutActivity } from "@/lib/visitor-identity";
+import { fetchAnalyticsRows } from "@/lib/analytics-pagination";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase
@@ -511,28 +512,28 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     const since = new Date(Date.now() - data.days * 24 * 60 * 60 * 1000).toISOString();
 
     const [viewsRes, eventsRes, registrationsRes] = await Promise.all([
-      (supabaseAdmin as any)
+      fetchAnalyticsRows<any>((from, to) => (supabaseAdmin as any)
         .from("page_views")
         .select("path,session_id,visitor_id,referrer,user_agent,ts,user_id,platform,country,city,region,as_org,site")
         .gte("ts", since)
         .order("ts", { ascending: false })
-        .limit(10000),
+        .order("id", { ascending: false })
+        .range(from, to)),
 
-      (supabaseAdmin as any)
+      fetchAnalyticsRows<any>((from, to) => (supabaseAdmin as any)
         .from("page_events")
         .select("path,event_name,target,session_id,visitor_id,ts,meta,user_id,platform,site")
         .gte("ts", since)
         .order("ts", { ascending: false })
-        .limit(10000),
-      supabaseAdmin.from("profiles")
+        .order("id", { ascending: false })
+        .range(from, to)),
+      fetchAnalyticsRows((from, to) => supabaseAdmin.from("profiles")
         .select("id,email,full_name,created_at")
         .gte("created_at", since)
-        .order("created_at", { ascending: false }),
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(from, to)),
     ]);
-
-    if (viewsRes.error) throw new Error(viewsRes.error.message);
-    if (eventsRes.error) throw new Error(eventsRes.error.message);
-    if (registrationsRes.error) throw new Error(registrationsRes.error.message);
 
     const userIds = new Set<string>();
     for (const v of viewsRes.data ?? []) if ((v as any).user_id) userIds.add((v as any).user_id);

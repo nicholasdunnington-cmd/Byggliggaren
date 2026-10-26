@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { trackPageViewServer } from "@/lib/tracking.functions";
 import { notifyRevisitWithoutProject } from "@/lib/revisit-reminder.functions";
+import { createVisibleClock } from "@/lib/visitor-time";
 
 const REVISIT_KEY = "bl_revisit_nudge";
 
@@ -129,6 +130,63 @@ function getPlatform(): "app" | "web" {
 
 let lastTrackedPath = "";
 
+type TimedPage = {
+  path: string; pageId: string; sessionId: string; visitorId: string;
+  clock: ReturnType<typeof createVisibleClock>; sentMs: number;
+  userId: string | null; token: string | null;
+};
+let timedPage: TimedPage | null = null;
+let timeTrackingInitialized = false;
+
+function flushPageTime(visible = document.visibilityState === "visible") {
+  const page = timedPage;
+  if (!page) return;
+  const activeMs = Math.round(page.clock.sample(performance.now(), visible));
+  if (activeMs === page.sentMs) return;
+  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const url = import.meta.env.VITE_SUPABASE_URL;
+  if (!key || !url) return;
+  page.sentMs = activeMs;
+  // Keep the final checkpoint alive during external navigation or closing the tab.
+  void fetch(`${url}/rest/v1/page_events`, {
+    method: "POST", keepalive: true,
+    headers: { apikey: key, Authorization: `Bearer ${page.token ?? key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({
+      path: page.path, event_name: "page_time", target: null,
+      meta: { page_id: page.pageId, active_ms: activeMs },
+      session_id: page.sessionId, visitor_id: page.visitorId,
+      platform: getPlatform(), user_id: page.userId,
+      site: /restaurangboken\.se/i.test(window.location.hostname) ? "personalloggen" : /pizz(a|eria)registret\.se/i.test(window.location.hostname) ? "pizza" : "byggliggaren",
+    }),
+  }).then(response => { if (!response.ok && timedPage === page) page.sentMs = -1; })
+    .catch(() => { if (timedPage === page) page.sentMs = -1; });
+}
+
+function startPageTime(path: string, identityChanged: boolean) {
+  if (!timeTrackingInitialized) {
+    timeTrackingInitialized = true;
+    document.addEventListener("visibilitychange", () => flushPageTime());
+    window.addEventListener("pagehide", () => flushPageTime(false));
+    window.addEventListener("pageshow", () => flushPageTime());
+    window.setInterval(() => flushPageTime(), 10_000);
+  }
+  if (!identityChanged || timedPage?.path !== path) {
+    flushPageTime(false);
+    timedPage = {
+      path, pageId: uuid(), sessionId: getSessionId(), visitorId: getVisitorId(),
+      clock: createVisibleClock(performance.now(), document.visibilityState === "visible"),
+      sentMs: -1, userId: null, token: null,
+    };
+  }
+  const page = timedPage;
+  void supabase.auth.getSession().then(({ data }) => {
+    if (!page || timedPage !== page) return;
+    page.userId = data.session?.user.id ?? null;
+    page.token = data.session?.access_token ?? null;
+    flushPageTime();
+  });
+}
+
 const LANDING_KEY = "bl_landing_logged";
 
 /** Loggar kampanj-/sökordsdata (UTM, gclid, referrer) en gång per session. */
@@ -182,9 +240,15 @@ async function trackLanding(path: string) {
 
 export async function trackPageView(path: string, identityChanged = false) {
   if (typeof window === "undefined") return;
-  if (shouldSkip(path)) return;
+  if (shouldSkip(path)) {
+    flushPageTime(false);
+    timedPage = null;
+    lastTrackedPath = "";
+    return;
+  }
   if (path === lastTrackedPath && !identityChanged) return;
   lastTrackedPath = path;
+  startPageTime(path, identityChanged);
 
   void trackLanding(path);
 
@@ -210,18 +274,28 @@ export async function trackEvent(eventName: string, target?: string, meta?: Reco
   if (typeof window === "undefined") return;
   const path = window.location.pathname;
   if (shouldSkip(path)) return;
-  const user_id = await getUserId();
-  await supabase.from("page_events").insert({
+  // Capture attribution before async auth: navigation can change the session/path.
+  const session_id = getSessionId();
+  const visitor_id = getVisitorId();
+  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const url = import.meta.env.VITE_SUPABASE_URL;
+  if (!key || !url) return;
+  const page = timedPage;
+  await fetch(`${url}/rest/v1/page_events`, {
+    method: "POST", keepalive: true,
+    headers: { apikey: key, Authorization: `Bearer ${page?.token ?? key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({
     path,
     event_name: eventName,
     target: target ?? null,
     meta: (meta ?? null) as any,
-    session_id: getSessionId(),
-    visitor_id: getVisitorId(),
+    session_id,
+    visitor_id,
     platform: getPlatform(),
     site: /restaurangboken\.se/i.test(window.location.hostname) ? "personalloggen" : /pizz(a|eria)registret\.se/i.test(window.location.hostname) ? "pizza" : "byggliggaren",
-    user_id,
-  } as any);
+    user_id: page?.userId ?? null,
+    }),
+  }).catch(() => undefined);
 }
 
 
