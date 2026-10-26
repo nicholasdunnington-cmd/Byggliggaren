@@ -8,6 +8,7 @@ import { getSearchConsoleInsights } from "@/lib/gsc.functions";
 import { SignupSources } from "@/components/admin/SignupSources";
 import { industryFromPath, industryLabel, industryShort } from "@/lib/industry";
 import { latestVisitorUser } from "@/lib/visitor-identity";
+import { latestOverviewVisitors } from "@/lib/visitor-overview";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
@@ -613,6 +614,8 @@ function AdminAnalytics() {
 
   }, [views, events, profiles, allViews, allEvents]);
 
+  const overviewVisitors = useMemo(() => latestOverviewVisitors(analysis.visitors), [analysis.visitors]);
+
   const selectedVisitor = useMemo(
     () => analysis.visitors.find((v) => v.visitor_id === selected) ?? null,
     [analysis.visitors, selected],
@@ -711,7 +714,7 @@ function AdminAnalytics() {
 
           <Section
             title="Besökare"
-            subtitle={`${analysis.visitors.length} unika personer · klicka för att se hela resan`}
+            subtitle={`${analysis.visitors.length} unika personer${analysis.visitors.length > 100 ? " · senaste 100 visas" : ""}`}
           >
             <div className="px-4 pb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
@@ -735,15 +738,15 @@ function AdminAnalytics() {
               <table className="w-full table-fixed text-sm" aria-label="Besökslista">
                 <thead className="text-xs text-muted-foreground">
                   <tr className="border-b border-border">
-                    <th className="w-[42%] px-3 py-2 text-left font-medium sm:w-[34%]">Besökare</th>
-                    <th className="w-[28%] px-2 py-2 text-left font-medium sm:w-[20%]">Sajt</th>
+                    <th className="w-[58%] px-3 py-2 text-left font-medium sm:w-[34%]">Besökare</th>
+                    <th className="w-[14%] px-2 py-2 text-left font-medium sm:w-[20%]">Sajt</th>
                     <th className="px-2 py-2 text-left font-medium sm:w-[18%]">Senast</th>
                     <th className="hidden px-2 py-2 text-left font-medium lg:table-cell lg:w-[14%]">Källa</th>
                     <th className="hidden px-3 py-2 text-right font-medium sm:table-cell sm:w-[14%]">Aktivitet</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {analysis.visitors.map((v) => (
+                  {overviewVisitors.map((v) => (
                     <tr key={v.visitor_id} className={`border-b border-border/50 align-top ${selected === v.visitor_id ? "bg-surface" : "hover:bg-surface"}`}>
                       <td colSpan={selected === v.visitor_id ? 5 : undefined} className="p-0">
                         {selected === v.visitor_id ? (
@@ -782,6 +785,8 @@ function AdminAnalytics() {
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-xs font-medium" title={v.user_id ? profiles[v.user_id]?.email || v.displayName || undefined : undefined}>{v.user_id ? profiles[v.user_id]?.email || v.displayName || "Inloggad" : `Anonym #${v.seq}`}</span>
                               {v.user_id && <span className="block text-[10px] text-muted-foreground">#{v.seq}{v.displayName && profiles[v.user_id]?.email && v.displayName !== profiles[v.user_id]?.email ? ` · ${v.displayName}` : ""}</span>}
+                              <span className="mt-0.5 block text-[10px] font-normal tabular-nums text-muted-foreground sm:hidden">{v.clicks} klick · Tid {fmtDuration(v.totalSeconds)}</span>
+                              {v.isReturning && <span className="block text-[10px] font-normal text-muted-foreground sm:hidden">Återkommande</span>}
                             </span>
                             <ChevronDown className="shrink-0 text-muted-foreground" />
                           </Button>
@@ -789,7 +794,7 @@ function AdminAnalytics() {
                       </td>
                       {selected !== v.visitor_id && <>
                         <td className="px-2 py-2.5 text-xs">
-                          {[...(visitorSites.get(v.visitor_id) ?? new Set(["Byggliggaren"]))].map((n) => <span key={n} className={`mb-1 block w-fit max-w-full break-words rounded px-1.5 py-0.5 text-[10px] font-semibold ${n === "Byggliggaren" ? "bg-primary/10 text-primary" : n === "Restaurangboken" ? "bg-foreground text-background" : "bg-success/15 text-success"}`}>{n}</span>)}
+                          {[...(visitorSites.get(v.visitor_id) ?? new Set(["Byggliggaren"]))].map((n) => <span key={n} title={n} aria-label={n} className={`mb-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-xs font-semibold ${n === "Byggliggaren" ? "bg-primary/10 text-primary" : n === "Restaurangboken" ? "bg-foreground text-background" : "bg-success/15 text-success"}`}>{n.charAt(0)}</span>)}
                         </td>
                         <td className="px-2 py-2.5 text-xs text-muted-foreground" title={new Date(v.lastSeen).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" })}>
                           <span className="block tabular-nums">{new Date(v.lastSeen).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm", day: "2-digit", month: "2-digit" })}</span>
