@@ -535,10 +535,6 @@ export const adminAnalytics = createServerFn({ method: "GET" })
         .range(from, to)),
     ]);
 
-    if (viewsRes.error) throw new Error(viewsRes.error.message);
-    if (eventsRes.error) throw new Error(eventsRes.error.message);
-    if (registrationsRes.error) throw new Error(registrationsRes.error.message);
-
     const userIds = new Set<string>();
     for (const v of viewsRes.data ?? []) if ((v as any).user_id) userIds.add((v as any).user_id);
     for (const e of eventsRes.data ?? []) if ((e as any).user_id) userIds.add((e as any).user_id);

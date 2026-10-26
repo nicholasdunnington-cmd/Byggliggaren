@@ -277,8 +277,14 @@ export async function trackEvent(eventName: string, target?: string, meta?: Reco
   // Capture attribution before async auth: navigation can change the session/path.
   const session_id = getSessionId();
   const visitor_id = getVisitorId();
-  const user_id = await getUserId();
-  await supabase.from("page_events").insert({
+  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const url = import.meta.env.VITE_SUPABASE_URL;
+  if (!key || !url) return;
+  const page = timedPage;
+  await fetch(`${url}/rest/v1/page_events`, {
+    method: "POST", keepalive: true,
+    headers: { apikey: key, Authorization: `Bearer ${page?.token ?? key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({
     path,
     event_name: eventName,
     target: target ?? null,
@@ -287,8 +293,9 @@ export async function trackEvent(eventName: string, target?: string, meta?: Reco
     visitor_id,
     platform: getPlatform(),
     site: /restaurangboken\.se/i.test(window.location.hostname) ? "personalloggen" : /pizz(a|eria)registret\.se/i.test(window.location.hostname) ? "pizza" : "byggliggaren",
-    user_id,
-  } as any);
+    user_id: page?.userId ?? null,
+    }),
+  }).catch(() => undefined);
 }
 
 
