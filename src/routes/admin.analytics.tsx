@@ -9,6 +9,7 @@ import { SignupSources } from "@/components/admin/SignupSources";
 import { industryFromPath, industryLabel, industryShort } from "@/lib/industry";
 import { latestVisitorUser } from "@/lib/visitor-identity";
 import { latestOverviewVisitors } from "@/lib/visitor-overview";
+import { visitorTime } from "@/lib/visitor-time";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
@@ -136,6 +137,7 @@ type VisitorRow = {
   source: string;
   topPage: string;
   totalSeconds: number;
+  estimatedTime: boolean;
   pages: string[];
   isReturning: boolean;
   engaged: boolean;
@@ -206,7 +208,7 @@ function AdminAnalytics() {
 
   const fn = useServerFn(adminAnalytics);
   const gscFn = useServerFn(getSearchConsoleInsights);
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error: analyticsError } = useQuery({
     queryKey: ["admin", "analytics", days],
     queryFn: () => fn({ data: { days } }),
     refetchInterval: 60_000,
@@ -280,7 +282,8 @@ function AdminAnalytics() {
     byVisitor.forEach((arr, visitor_id) => {
       const ordered = [...arr].sort((a, b) => a.ts.localeCompare(b.ts));
       const firstSeen = ordered[0].ts;
-      const lastSeen = ordered[ordered.length - 1].ts;
+      const activity = eventsByVisitor.get(visitor_id) ?? [];
+      const lastSeen = [...ordered, ...activity].reduce((latest, row) => row.ts > latest ? row.ts : latest, ordered[ordered.length - 1].ts);
       // previous visit = timestamp of the session before the latest one
       let prevSeen: string | null = null;
       {
@@ -292,23 +295,8 @@ function AdminAnalytics() {
         if (sessionTs.length >= 2) prevSeen = sessionTs[sessionTs.length - 2].ts;
       }
       const sessions = new Set(ordered.map((v) => v.session_id));
-      // total time = sum per session (last - first); single-view sessions get 0
-      let totalSeconds = 0;
-      const bySess = new Map<string, View[]>();
-      ordered.forEach((v) => {
-        const a = bySess.get(v.session_id) ?? [];
-        a.push(v);
-        bySess.set(v.session_id, a);
-      });
-      bySess.forEach((s) => {
-        if (s.length < 2) return;
-        const sorted = [...s].sort((a, b) => a.ts.localeCompare(b.ts));
-        const dur =
-          (new Date(sorted[sorted.length - 1].ts).getTime() -
-            new Date(sorted[0].ts).getTime()) /
-          1000;
-        totalSeconds += dur;
-      });
+      const time = visitorTime(ordered, activity);
+      const totalSeconds = time.totalSeconds;
 
       // top page
       const pageCount = new Map<string, number>();
@@ -390,6 +378,7 @@ function AdminAnalytics() {
         source: ordered[0].path === "/testa" || ordered[0].path.startsWith("/testa/") ? "Flygblad" : refSource(ref),
         topPage,
         totalSeconds,
+        estimatedTime: time.estimatedSeconds > 0 || !time.hasMeasured,
         pages: [...new Set(ordered.map((v) => v.path))],
         isReturning: sessions.size > 1,
         engaged,
@@ -449,6 +438,15 @@ function AdminAnalytics() {
         }
       }
     });
+    // Replace navigation estimates wherever visible-time checkpoints exist.
+    for (const [path, stats] of pageStats) {
+      const pageEvents = events.filter(e => e.path === path && e.event_name === "page_time");
+      if (pageEvents.length === 0) continue;
+      const measured = visitorTime([], pageEvents);
+      const pageIds = new Set(pageEvents.map(e => e.meta?.page_id).filter(Boolean));
+      stats.totalDwell = measured.totalSeconds;
+      stats.dwellSamples = pageIds.size;
+    }
     const topPages = [...pageStats.entries()]
       .map(([path, s]) => ({
         path,
@@ -680,7 +678,9 @@ function AdminAnalytics() {
       </div>
 
 
-      {isLoading ? (
+      {analyticsError ? (
+        <p role="alert" className="text-sm text-destructive">Besöksstatistiken kunde inte hämtas fullständigt. Försök igen.</p>
+      ) : isLoading ? (
         <p className="text-sm text-muted-foreground">Laddar…</p>
       ) : (
         <>
@@ -772,7 +772,7 @@ function AdminAnalytics() {
                                 ["Sidvisningar", String(v.views)],
                                 ["Sessioner", String(v.sessions)],
                                 ["Klick", String(v.clicks)],
-                                ["Tid", fmtDuration(v.totalSeconds)],
+                                [v.estimatedTime ? "Tid (äldre data uppskattad)" : "Tid (synlig sida)", `${v.estimatedTime ? "≈ " : ""}${fmtDuration(v.totalSeconds)}`],
                                 ["Återkommande", v.isReturning ? "Ja" : "Nej"],
                                 ["Kupong", v.couponClicked ? "Klickat" : v.couponShown ? "Visad" : "–"],
                               ].map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-muted-foreground">{label}</dt><dd className="mt-0.5 break-words">{value}</dd></div>)}
@@ -796,7 +796,7 @@ function AdminAnalytics() {
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-xs font-medium" title={v.user_id ? profiles[v.user_id]?.email || v.displayName || undefined : undefined}>{v.user_id ? profiles[v.user_id]?.email || v.displayName || "Inloggad" : `Anonym #${v.seq}`}</span>
                               {v.user_id && <span className="block text-[10px] text-muted-foreground">#{v.seq}{v.displayName && profiles[v.user_id]?.email && v.displayName !== profiles[v.user_id]?.email ? ` · ${v.displayName}` : ""}</span>}
-                              <span className="mt-0.5 block text-[10px] font-normal tabular-nums text-muted-foreground sm:hidden">{v.clicks} klick · Tid {fmtDuration(v.totalSeconds)}</span>
+                              <span className="mt-0.5 block text-[10px] font-normal tabular-nums text-muted-foreground sm:hidden">{v.clicks} klick · Tid {v.estimatedTime ? "≈ " : ""}{fmtDuration(v.totalSeconds)}</span>
                               {v.isReturning && <span className="block text-[10px] font-normal text-muted-foreground sm:hidden">Återkommande</span>}
                             </span>
                             <ChevronDown className="shrink-0 text-muted-foreground" />
@@ -814,7 +814,7 @@ function AdminAnalytics() {
                         <td className="hidden break-words px-2 py-2.5 text-xs lg:table-cell">{v.source}</td>
                         <td className="hidden px-3 py-2.5 text-right text-xs sm:table-cell">
                           <span className="block tabular-nums">{v.views} sidor · {v.clicks} klick</span>
-                          <span className="block text-muted-foreground">{fmtDuration(v.totalSeconds)}{v.isReturning ? " · Återkommande" : ""}</span>
+                          <span className="block text-muted-foreground" title={v.estimatedTime ? "Äldre besökstid är uppskattad; ny tid mäts när sidan är synlig." : "Uppmätt tid när sidan är synlig"}>{v.estimatedTime ? "≈ " : ""}{fmtDuration(v.totalSeconds)}{v.isReturning ? " · Återkommande" : ""}</span>
                         </td>
                       </>}
                     </tr>
