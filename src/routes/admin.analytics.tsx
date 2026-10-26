@@ -390,7 +390,7 @@ function AdminAnalytics() {
         source: ordered[0].path === "/testa" || ordered[0].path.startsWith("/testa/") ? "Flygblad" : refSource(ref),
         topPage,
         totalSeconds,
-        pages: [...pageCount.keys()],
+        pages: [...new Set(ordered.map((v) => v.path))],
         isReturning: sessions.size > 1,
         engaged,
         user_id,
