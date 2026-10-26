@@ -778,6 +778,17 @@ function AdminAnalytics() {
                               ].map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-muted-foreground">{label}</dt><dd className="mt-0.5 break-words">{value}</dd></div>)}
                               <div className="min-w-0"><dt className="text-muted-foreground">Företag</dt><dd className="mt-0.5 break-words">{v.company ? <a className="text-primary hover:underline" href={`https://www.google.com/search?q=${encodeURIComponent(`${v.company} kontakt e-post`)}`} target="_blank" rel="noreferrer">{v.company}</a> : "–"}</dd></div>
                             </dl>
+                            <div className="border-t border-border/50 px-3 py-3">
+                              <p className="text-xs text-muted-foreground">Besökta sidor i ordning</p>
+                              <ol className="mt-1.5 space-y-0.5 text-xs">
+                                {v.pages.map((p, i) => (
+                                  <li key={p} className="flex items-baseline gap-2 break-all">
+                                    <span className="w-4 shrink-0 text-right tabular-nums text-muted-foreground">{i + 1}.</span>
+                                    <span>{p}</span>
+                                  </li>
+                                ))}
+                              </ol>
+                            </div>
                           </>
                         ) : (
                           <Button variant="ghost" className="h-auto w-full justify-start gap-2 rounded-none px-3 py-2.5 text-left" onClick={() => setSelected(v.visitor_id)} aria-label={`Visa besökare #${v.seq}`}>
