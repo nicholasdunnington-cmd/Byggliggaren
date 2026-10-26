@@ -5,6 +5,7 @@
 - Visitor analytics refreshes on authenticated identity transitions, validates account IDs server-side, and resolves identities from all site-filtered activity; recent profiles without linked activity appear separately under all sites with unknown vertical, never as fabricated visits or confirmed logins.
 - Visitor analytics uses a fixed-layout summary table with expandable per-visitor details so the overview stays narrow without discarding collected information; visit timestamps use Europe/Stockholm.
 - Visitor overview selection is a browser-safe helper applied only to displayed rows, so display limits never truncate aggregate analytics or collected history.
+- Analytics history is paginated with stable timestamp/ID ordering; visible page time uses cumulative per-page checkpoints (maximum per page), including the last page, while historical navigation estimates remain explicitly marked.
 
 - Coupon popup campaigns persist site assignments in the existing coupon settings JSON and enforce domain-based selection server-side (preview override only on preview hosts); checkout redemption remains independent of popup visibility.
 
