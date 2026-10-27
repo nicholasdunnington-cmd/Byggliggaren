@@ -1,5 +1,12 @@
 # Roadmap
 
+## Oskars incheckningsproblem
+- [x] Timberäkningen behåller första incheckningen – en dubbel "In" är verkningslös (Oskars 5 okt och ca 30 andra personer rättas automatiskt i rapporten, ingen sparad data rörs)
+- [x] Dubbeltryck ger textmeddelande "Du är redan incheckad/utcheckad" i stället för en ny stämpling (alla 22 språk, sv/en översatta, övriga engelsk reservtext)
+- [x] Grön bock visas först när servern bekräftat sparningen – aldrig i förväg
+- [x] Fyra nya timtester passerar, build OK
+- [ ] Publicera rättningen (väntar på publiceringsbesked)
+
 ## Uppladdade fel 27 oktober
 - [x] Filtrera bekräftat injicerad ethereum-tilldelning med inline-stack; behåll sajtens React- och routingfel
 - [x] Ersatt manuell lazyRouteComponent med React.lazy och delad förladdning: bibliotekets villkorliga React.use gav startsidans återkommande varning; utseende och innehåll behålls
