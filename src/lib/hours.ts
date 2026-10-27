@@ -45,6 +45,10 @@ export function round2(n: number) {
 /**
  * Pairs each "in" with the next "out" for the same employee.
  * Unclosed sessions are ignored (they are still ongoing / missing a checkout).
+ * A repeated "in" while already checked in is effectless: the first
+ * check-in of the session is kept, so an accidental second tap never
+ * shortens or zeroes the day. A repeated "out" with no open session
+ * is likewise ignored.
  */
 export function computeHours(events: CheckInEvent[], employees: EmployeeInfo[]): EmployeeHours[] {
   const byEmployee = new Map<string, CheckInEvent[]>();
@@ -61,6 +65,8 @@ export function computeHours(events: CheckInEvent[], employees: EmployeeInfo[]):
     let openIn: string | null = null;
     for (const ev of list) {
       if (ev.type === "in") {
+        // Already checked in: the extra "in" is effectless, keep the first.
+        if (openIn) continue;
         openIn = ev.ts;
       } else if (openIn) {
         const hours = (new Date(ev.ts).getTime() - new Date(openIn).getTime()) / 3_600_000;
