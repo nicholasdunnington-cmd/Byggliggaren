@@ -3,6 +3,8 @@ import { localDate, MAX_SHIFT_HOURS } from "./hours";
 export type AttendanceEvent = { id: string; employee_id: string; ts: string; type: string };
 export type AttendanceIssue = { key: string; employee_id: string; date: string; kind: "duplicate_in" | "duplicate_out" | "missing_in" | "missing_out" | "long_shift"; events: AttendanceEvent[]; blocking: boolean; reviewed: boolean };
 export const REVIEW_SHIFT_HOURS = MAX_SHIFT_HOURS;
+/** A new "in" after an open session older than the review limit starts a new shift. */
+const isStale = (start: AttendanceEvent, next: AttendanceEvent) => (Date.parse(next.ts) - Date.parse(start.ts)) / 3600000 > REVIEW_SHIFT_HOURS;
 export function attendanceKey(kind: string, events: AttendanceEvent[]) {
   return JSON.stringify([kind, ...events.map(e => [e.id, e.employee_id, e.type, e.ts])]);
 }
@@ -18,7 +20,8 @@ export function analyzeAttendance(events: AttendanceEvent[], reviews: Set<string
   for (const e of [...events].sort((a,b) => a.ts.localeCompare(b.ts) || a.id.localeCompare(b.id))) {
     const start = open.get(e.employee_id);
     if (e.type === "in") {
-      if (start) { add("duplicate_in", [start, e], false); context.set(e.employee_id,[...(context.get(e.employee_id) ?? [start]),e]); }
+      if (start && isStale(start, e)) { add("missing_out", [start], true); open.set(e.employee_id, e); context.set(e.employee_id,[e]); }
+      else if (start) { add("duplicate_in", [start, e], false); context.set(e.employee_id,[...(context.get(e.employee_id) ?? [start]),e]); }
       else { open.set(e.employee_id, e); context.set(e.employee_id,[e]); }
     } else if (start) {
       if ((Date.parse(e.ts) - Date.parse(start.ts)) / 3600000 > REVIEW_SHIFT_HOURS) add("long_shift", [...(context.get(e.employee_id) ?? [start]), e], true);
@@ -41,7 +44,7 @@ export function validatedAttendancePairs<T extends AttendanceEvent>(events: T[],
   const pairs: T[] = [];
   const open = new Map<string,T>();
   for (const e of [...events].sort((a,b) => a.ts.localeCompare(b.ts) || a.id.localeCompare(b.id))) {
-    if (e.type === "in") { if (!open.has(e.employee_id)) open.set(e.employee_id,e); }
+    if (e.type === "in") { const s = open.get(e.employee_id); if (!s || isStale(s, e)) open.set(e.employee_id,e); }
     else {
       const start = open.get(e.employee_id);
       if (start && !unresolvedStarts.has(start.id)) pairs.push(start,e);

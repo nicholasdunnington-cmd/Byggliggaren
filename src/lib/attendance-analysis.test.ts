@@ -29,10 +29,10 @@ describe("attendance review rules", () => {
   it("never re-pairs events after excluding an unresolved shift", () => {
     const events = [e("1","in","2026-10-23T06:00:00Z"),e("2","in","2026-10-26T06:00:00Z"),e("3","out","2026-10-26T16:00:00Z"),e("4","out","2026-10-26T17:00:00Z"),e("5","in","2026-10-27T06:00:00Z"),e("6","out","2026-10-27T14:00:00Z")];
     const issues = analyzeAttendance(events);
-    assert.deepEqual(validatedAttendancePairs(events,issues).map(e => e.id),["5","6"]);
-    const key = issues.find(i => i.kind === "long_shift")?.key;
-    assert.ok(key);
-    assert.equal(analyzeAttendance(events.filter(e => e.id !== "2"),new Set([key])).find(i => i.kind === "long_shift")?.reviewed,false);
+    assert.deepEqual(issues.map(i => i.kind),["missing_out","duplicate_out"]);
+    assert.deepEqual(validatedAttendancePairs(events,issues).map(e => e.id),["2","3","5","6"]);
+    const long = [e("1","in","2026-10-26T06:00:00Z"),e("2","out","2026-10-27T06:00:00Z")];
+    assert.deepEqual(validatedAttendancePairs(long,analyzeAttendance(long)),[]);
   });
   it("converts Swedish winter/summer time without device timezone", () => {
     assert.equal(stockholmIso("2026-10-26T07:00"),"2026-10-26T06:00:00.000Z");
@@ -40,5 +40,12 @@ describe("attendance review rules", () => {
     assert.throws(() => stockholmIso("2026-10-25T02:30"));
     assert.equal(stockholmIso("2026-10-25T02:30","winter"),"2026-10-25T01:30:00.000Z");
     assert.throws(() => stockholmIso("2026-03-29T02:30"));
+  });
+
+  it("forgotten checkout is flagged and next day's shift stays separate", () => {
+    const events = [e("1","in","2026-10-26T06:00:00Z"),e("2","in","2026-10-27T06:00:00Z"),e("3","out","2026-10-27T15:00:00Z")];
+    const issues = analyzeAttendance(events);
+    assert.deepEqual(issues.map(i => [i.kind,i.events[0].id,i.blocking]),[["missing_out","1",true]]);
+    assert.deepEqual(validatedAttendancePairs(events,issues).map(x => x.id),["2","3"]);
   });
 });

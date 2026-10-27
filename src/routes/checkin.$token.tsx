@@ -260,7 +260,9 @@ function Checkin() {
 
     // Dubbeltryck: meddela att personen redan är in-/utcheckad i stället
     // för att registrera en verkningslös stämpling.
-    if (myStatus?.type === type) {
+    // En incheckning äldre än 16 h (glömd hemgång) spärrar inte ett nytt pass.
+    const staleIn = type === "in" && myStatus?.ts && Date.now() - Date.parse(myStatus.ts) > 16 * 3_600_000;
+    if (myStatus?.type === type && !staleIn) {
       alert(type === "in" ? t.alreadyIn : t.alreadyOut);
       return;
     }
