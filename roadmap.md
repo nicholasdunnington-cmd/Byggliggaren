@@ -1,5 +1,10 @@
 # Roadmap
 
+## Avvikande pass per projekt
+- [ ] Projektrapport för avvikande pass med spårbara manuella rättelser och bevarade original
+- [ ] Kontrollera Skatteverkets krav, projektbehörighet, kontrollvy och konsekvens i tidsrapporter/export
+- [ ] Testa rättelse och återläsning inklusive historik och otillåten åtkomst
+
 ## Oskars incheckningsproblem
 - [x] Timberäkningen behåller första incheckningen – en dubbel "In" är verkningslös (Oskars 5 okt och ca 30 andra personer rättas automatiskt i rapporten, ingen sparad data rörs)
 - [x] Dubbeltryck ger textmeddelande "Du är redan incheckad/utcheckad" i stället för en ny stämpling (alla 22 språk, sv/en översatta, övriga engelsk reservtext)
