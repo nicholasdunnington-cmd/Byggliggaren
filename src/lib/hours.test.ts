@@ -97,4 +97,13 @@ describe("computeHours", () => {
     assert.equal(rows[0].days[0].date, "2026-10-26");
     assert.equal(rows[0].total, 8);
   });
+
+  it("glömd utcheckning: nästa dags incheckning startar ett nytt pass", () => {
+    // Mån in 07:00 utan ut, tis in 07:00 ut 16:00 → tisdag 9 h, måndag 0 (granskas)
+    const rows = computeHours(
+      [ev("in", "2026-10-26T06:00:00Z"), ev("in", "2026-10-27T06:00:00Z"), ev("out", "2026-10-27T15:00:00Z")],
+      [emp],
+    );
+    assert.deepEqual(rows[0].days, [{ date: "2026-10-27", hours: 9 }]);
+  });
 });

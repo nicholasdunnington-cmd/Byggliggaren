@@ -41,4 +41,11 @@ describe("attendance review rules", () => {
     assert.equal(stockholmIso("2026-10-25T02:30","winter"),"2026-10-25T01:30:00.000Z");
     assert.throws(() => stockholmIso("2026-03-29T02:30"));
   });
+
+  it("forgotten checkout is flagged and next day's shift stays separate", () => {
+    const events = [e("1","in","2026-10-26T06:00:00Z"),e("2","in","2026-10-27T06:00:00Z"),e("3","out","2026-10-27T15:00:00Z")];
+    const issues = analyzeAttendance(events);
+    assert.deepEqual(issues.map(i => [i.kind,i.events[0].id,i.blocking]),[["missing_out","1",true]]);
+    assert.deepEqual(validatedAttendancePairs(events,issues).map(x => x.id),["2","3"]);
+  });
 });
