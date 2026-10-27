@@ -53,7 +53,7 @@ export const createSkvShare = createServerFn({ method: "POST" })
     if (projErr || !project) throw new Error("Project not found");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { data: rows, error: rowsErr } = await fetchAnalyticsRows<any>((from,to) => supabaseAdmin
+    const { data: rows } = await fetchAnalyticsRows<any>((from,to) => supabaseAdmin
       .from("check_ins")
       .select(
         "id, ts, type, employee_id, employees(name, personal_number, companies(name, org_nr))",
@@ -61,15 +61,13 @@ export const createSkvShare = createServerFn({ method: "POST" })
       .eq("project_id", data.projectId)
       .order("ts", { ascending: false }).order("id")
       .range(from,to));
-    if (rowsErr) throw new Error(rowsErr.message);
 
-    const { data: auditRows, error: auditErr } = await fetchAnalyticsRows<any>((from,to) => supabaseAdmin
+    const { data: auditRows } = await fetchAnalyticsRows<any>((from,to) => supabaseAdmin
       .from("check_in_audits" as any)
       .select("*")
       .eq("project_id", data.projectId)
       .order("created_at", { ascending: true }).order("id")
       .range(from,to));
-    if (auditErr) throw new Error(auditErr.message);
 
     const editors = [...new Set((auditRows ?? []).map((r: any) => r.edited_by).filter(Boolean))];
     let names = new Map<string, { full_name: string | null; email: string | null }>();

@@ -16,8 +16,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { locationStatus } from "@/lib/location.types";
 import type { CheckInWithLocation, ProjectWithLocation } from "@/lib/location.types";
+import { useServerFn } from "@tanstack/react-start";
+import { getAttendanceReport } from "@/lib/attendance.functions";
+import { stockholmInput, stockholmIso } from "@/lib/attendance-time";
+import { getSiteBrand } from "@/lib/site-brand";
 
 export const Route = createFileRoute("/projects/$id/history")({
+  head: () => {
+    const brand = getSiteBrand() === "personalloggen" ? "Restaurangboken" : getSiteBrand() === "pizza" ? "Pizzaregistret" : "Byggliggaren";
+    const title = `Stämplingshistorik – ${brand}`; const description = "Projektets stämplingar och spårbara rättelser med revisionshistorik.";
+    return { meta: [{title},{name:"description",content:description},{property:"og:title",content:title},{property:"og:description",content:description},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary"},{name:"robots",content:"noindex"}] };
+  },
   component: History,
 });
 
@@ -38,9 +47,7 @@ type Audit = {
 };
 
 function toLocalInput(iso: string) {
-  const d = new Date(iso);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return stockholmInput(iso);
 }
 
 function LocationCell({ row, project }: { row: Row; project: ProjectWithLocation | undefined }) {
@@ -66,6 +73,8 @@ function LocationCell({ row, project }: { row: Row; project: ProjectWithLocation
 function History() {
   const { id } = useParams({ from: "/projects/$id/history" });
   const qc = useQueryClient();
+  const getReport = useServerFn(getAttendanceReport);
+  const { data: report } = useQuery({queryKey:["attendance-report",id],queryFn:() => getReport({data:{projectId:id}})});
   const { data: rawData } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id) });
   const { data: rawProject } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   const project = rawProject as unknown as ProjectWithLocation | undefined;
@@ -85,7 +94,7 @@ function History() {
         <h2 className="text-lg font-semibold">Historik</h2>
         <div className="flex items-center gap-2 flex-wrap">
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-auto" />
-          <Button variant="outline" size="sm" onClick={() => setAdding(true)}><Plus className="h-4 w-4 mr-1.5" />Lägg till</Button>
+          {report?.canEdit && <Button variant="outline" size="sm" onClick={() => setAdding(true)}><Plus className="h-4 w-4 mr-1.5" />Lägg till</Button>}
           <Button variant="outline" size="sm" onClick={() => exportCsv(rows)}><Download className="h-4 w-4 mr-1.5" />CSV</Button>
           <Button variant="outline" size="sm" onClick={() => exportPdf(rows)}><Download className="h-4 w-4 mr-1.5" />PDF</Button>
         </div>
@@ -123,14 +132,14 @@ function History() {
                     <LocationCell row={r} project={project} />
                   </td>
                   <td className="px-4 py-2.5">
-                    <button
+                    {report?.canEdit && <Button variant="ghost" size="icon"
                       onClick={() => setEditing(r)}
                       className="text-muted-foreground hover:text-foreground inline-flex items-center"
                       aria-label="Justera"
                       title="Justera"
                     >
                       <Pencil className="h-4 w-4" />
-                    </button>
+                    </Button>}
                   </td>
                 </tr>
               ))}
@@ -145,6 +154,7 @@ function History() {
           onClose={() => setEditing(null)}
           onSaved={() => {
             qc.invalidateQueries({ queryKey: ["checkins", id] });
+            qc.invalidateQueries({ queryKey: ["attendance-report", id] });
             setEditing(null);
           }}
         />
@@ -156,6 +166,7 @@ function History() {
           onClose={() => setAdding(false)}
           onSaved={() => {
             qc.invalidateQueries({ queryKey: ["checkins", id] });
+            qc.invalidateQueries({ queryKey: ["attendance-report", id] });
             setAdding(false);
           }}
         />
@@ -177,7 +188,7 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
         .from("check_in_audits" as any)
         .select("*")
         .eq("check_in_id", row.id)
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false }).order("id", { ascending: false });
       if (error) throw error;
       return (data ?? []) as unknown as Audit[];
     },
@@ -189,9 +200,13 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
       return;
     }
     setSaving(true);
-    const newIso = new Date(ts).toISOString();
-    const { error } = await supabase.rpc("edit_check_in" as any, {
+    let newIso: string;
+    try { newIso = stockholmIso(ts); } catch(e) { setSaving(false);toast.error(e instanceof Error ? e.message : "Ogiltig tid."); return; }
+    const { error } = await supabase.rpc("edit_check_in_checked" as any, {
       _check_in_id: row.id,
+      _expected_ts: row.ts,
+      _expected_type: row.type,
+      _expected_audit_id: audits?.[0]?.id ?? null,
       _new_ts: newIso,
       _new_type: type,
       _reason: reason.trim(),
@@ -296,7 +311,8 @@ function AddDialog({ projectId, onClose, onSaved }: { projectId: string; onClose
       return;
     }
     setSaving(true);
-    const iso = new Date(ts).toISOString();
+    let iso: string;
+    try { iso = stockholmIso(ts); } catch(e) {setSaving(false);toast.error(e instanceof Error ? e.message : "Ogiltig tid.");return;}
     const { error } = await supabase.rpc("add_check_in" as any, {
       _project_id: projectId,
       _employee_id: employeeId,

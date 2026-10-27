@@ -12,6 +12,14 @@ export async function loadAttendance(db: Db, projectId: string) {
     fetchAnalyticsRows<AttendanceReview>((from,to) => db.from("attendance_reviews").select("*").eq("project_id", projectId).order("created_at").order("id").range(from,to)),
   ]);
   const keys = new Set(reviews.data.map(r => r.fingerprint));
+  const editorIds = [...new Set(audits.data.map(a => a.edited_by))];
+  const editors = new Map<string,string>();
+  for (let i = 0; i < editorIds.length; i += 100) {
+    const { data, error } = await db.from("profiles").select("id,full_name,email").in("id",editorIds.slice(i,i+100));
+    if (error) throw new Error(error.message);
+    for (const p of data ?? []) editors.set(p.id,p.full_name || p.email || p.id);
+  }
+  const namedAudits = audits.data.map(a => ({ ...a, editor_name: editors.get(a.edited_by) ?? a.edited_by }));
   const issues = analyzeAttendance(events.data, keys);
   const unresolved = issues.filter(i => i.blocking && !i.reviewed);
   const safeEvents = events.data.filter(e => !unresolved.some(i => {
@@ -20,5 +28,5 @@ export async function loadAttendance(db: Db, projectId: string) {
     const end = i.events[i.events.length - 1].ts;
     return i.kind === "missing_out" ? e.ts >= start : e.ts >= start && e.ts <= end;
   }));
-  return { rows: events.data, audits: audits.data, reviews: reviews.data, issues, safeEvents };
+  return { rows: events.data, audits: namedAudits, reviews: reviews.data, issues, safeEvents };
 }
