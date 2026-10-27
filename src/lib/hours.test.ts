@@ -64,4 +64,37 @@ describe("computeHours", () => {
     );
     assert.equal(rows[0].total, 9);
   });
+
+  it("kapar glömd utcheckning vid midnatt (morgon-utcheckning nästa dag)", () => {
+    // In 07:00 måndag, Ut 06:30 tisdag (Stockholm, UTC+1) → 17 h på måndagen
+    const rows = computeHours(
+      [ev("in", "2026-10-26T06:00:00Z"), ev("out", "2026-10-27T05:30:00Z")],
+      [emp],
+    );
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].days.length, 1);
+    assert.equal(rows[0].days[0].date, "2026-10-26");
+    assert.equal(rows[0].total, 17);
+  });
+
+  it("kapar pass över 24 h vid midnatt i stället för att nollställa", () => {
+    // In måndag 07:00, Ut onsdag 08:00 → 17 h på måndagen (inte 0)
+    const rows = computeHours(
+      [ev("in", "2026-10-26T06:00:00Z"), ev("out", "2026-10-28T07:00:00Z")],
+      [emp],
+    );
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].total, 17);
+  });
+
+  it("behåller rimliga nattpass under 16 h över midnatt", () => {
+    // In 22:00, Ut 06:00 nästa dag = 8 h, bokförs på incheckningsdagen
+    const rows = computeHours(
+      [ev("in", "2026-10-26T21:00:00Z"), ev("out", "2026-10-27T05:00:00Z")],
+      [emp],
+    );
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].days[0].date, "2026-10-26");
+    assert.equal(rows[0].total, 8);
+  });
 });

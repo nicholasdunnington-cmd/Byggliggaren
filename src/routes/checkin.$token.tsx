@@ -261,7 +261,7 @@ function Checkin() {
     // Dubbeltryck: meddela att personen redan är in-/utcheckad i stället
     // för att registrera en verkningslös stämpling.
     if (myStatus?.type === type) {
-      alert(type === "in" ? (t.alreadyIn ?? "Du är redan incheckad.") : (t.alreadyOut ?? "Du är redan utcheckad."));
+      alert(type === "in" ? t.alreadyIn : t.alreadyOut);
       return;
     }
 
