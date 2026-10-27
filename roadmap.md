@@ -1,5 +1,13 @@
 # Roadmap
 
+## Uppladdade fel 27 oktober
+- [x] Filtrera bekräftat injicerad ethereum-tilldelning med inline-stack; behåll sajtens React- och routingfel
+- [x] Ersatt manuell lazyRouteComponent med React.lazy och delad förladdning: bibliotekets villkorliga React.use gav startsidans återkommande varning; utseende och innehåll behålls
+- [x] Åtta tester godkända; alla tre startsidor, login och språkval fungerar; inloggad fellogg visar inte ethereum-felet men behåller React/routeId-fel; build OK
+- [x] Kontrollerat berörda Byggliggaren-sidor lokalt och publicerat utan reproducerbara sidkrascher; framtida console.error behåller även felstack när första argumentet är text
+- [ ] React #418/#422/#520 och routeId/Seroval: inga säkert reproducerbara orsaker i kontrollerna; behåll tills ny fullständig stack eller reproduktion finns
+- [ ] Publicera och verifiera rättning/filtrering på publika sajter (väntar på publiceringsbesked)
+
 ## Besöksstatistikens klick och tid
 - [x] Hela periodens besök, händelser och registreringar hämtas sidvis med stabil ordning; tidigare 34 klick visas som de 83 som finns registrerade
 - [x] Synlig besökstid mäts även på sista sidan med checkpoints som inte dubbelräknas; äldre uppskattningar markeras ≈ och långa glapp exkluderas; klick skickas med keepalive vid navigering

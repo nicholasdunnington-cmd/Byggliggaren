@@ -26,3 +26,16 @@ test("actual logged application crashes remain visible", () => {
     expect(isHarmlessError({ message })).toBe(false);
   }
 });
+
+test("wallet injection from the uploaded inline document frame is ignored, not app errors", () => {
+  const row = {
+    message: "undefined is not an object (evaluating 'window.ethereum.selectedAddress = undefined')",
+    source: "window.error",
+    reason: "https://byggliggaren.com/checkin/f07a51dcfdd6ff38a81e1620:1:16",
+    stack: "global code@https://byggliggaren.com/checkin/f07a51dcfdd6ff38a81e1620:1:16",
+  };
+  expect(isHarmlessError(row)).toBe(true);
+  expect(isHarmlessError({ ...row, stack: null })).toBe(false);
+  expect(isHarmlessError({ ...row, stack: "at init (https://byggliggaren.com/assets/app.js:1:16)" })).toBe(false);
+  expect(isHarmlessError({ ...row, source: "payments" })).toBe(false);
+});

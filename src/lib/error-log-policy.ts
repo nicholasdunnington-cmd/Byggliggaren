@@ -17,6 +17,14 @@ export function isHarmlessError(input: ErrorLogInput): boolean {
     return true;
   }
   // Confirmed injected browser tooling, not an application property assignment.
+  // Wallet extensions inject this assignment into the document; this app never
+  // accesses ethereum. Require an inline document frame, not an app bundle.
+  if (message === "undefined is not an object (evaluating 'window.ethereum.selectedAddress = undefined')" &&
+      input.source === "window.error" &&
+      /^https?:\/\/[^\s]+:1:\d+$/.test(input.reason ?? "") &&
+      /^global code@https?:\/\/[^\s]+:1:\d+\s*$/.test(input.stack ?? "")) {
+    return true;
+  }
   return /^Cannot redefine property: browserAction$/.test(message) &&
     /UtilityScript\.(evaluate|<anonymous>)/.test(input.stack ?? "");
 }

@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { TriangleAlert, RefreshCw, Home } from "lucide-react";
 import logo from "@/assets/logo.webp";
 import pizzaLogo from "@/assets/pizza-logo.webp";
@@ -6,7 +6,6 @@ import loggenIcon from "@/assets/personalloggen-icon.png.asset.json";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
-  lazyRouteComponent,
   Link,
   createRootRouteWithContext,
   useRouter,
@@ -30,7 +29,7 @@ import appCss from "../styles.css?url";
 // Install before React renders: a split module graph can crash before effects run.
 initErrorReporter();
 
-const PizzaNotFoundLinks = lazyRouteComponent(() => import("@/components/pizza/PizzaNotFoundLinks"), "PizzaNotFoundLinks");
+const PizzaNotFoundLinks = lazy(() => import("@/components/pizza/PizzaNotFoundLinks").then((m) => ({ default: m.PizzaNotFoundLinks })));
 
 function NotFoundComponent() {
   return (
