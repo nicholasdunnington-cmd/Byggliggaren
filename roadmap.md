@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Avvikande pass per projekt
+- [ ] Begränsa justeringar, kompletteringar och granskningar till projektägaren och accepterade projektadministratörer; ingen separat superadmin-genväg
 - [ ] Projektrapport för avvikande pass med spårbara manuella rättelser och bevarade original
 - [ ] Kontrollera Skatteverkets krav, projektbehörighet, kontrollvy och konsekvens i tidsrapporter/export
 - [ ] Testa rättelse och återläsning inklusive historik och otillåten åtkomst
