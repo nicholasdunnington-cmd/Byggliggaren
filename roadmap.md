@@ -1,5 +1,10 @@
 # Roadmap
 
+## Uppladdade fel 27 oktober
+- [x] Filtrera bekräftat injicerad ethereum-tilldelning med inline-stack; behåll sajtens React- och routingfel
+- [ ] Undersök och rätta reproducerbara laddnings-/hydratiseringsfel på startsida, login och artiklar
+- [ ] Testa filtrering och sidflöden; publicerade kontroller kräver publiceringsbesked
+
 ## Besöksstatistikens klick och tid
 - [x] Hela periodens besök, händelser och registreringar hämtas sidvis med stabil ordning; tidigare 34 klick visas som de 83 som finns registrerade
 - [x] Synlig besökstid mäts även på sista sidan med checkpoints som inte dubbelräknas; äldre uppskattningar markeras ≈ och långa glapp exkluderas; klick skickas med keepalive vid navigering
