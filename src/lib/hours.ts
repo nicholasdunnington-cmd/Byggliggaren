@@ -68,8 +68,10 @@ export function computeHours(events: CheckInEvent[], employees: EmployeeInfo[]):
     let openIn: string | null = null;
     for (const ev of list) {
       if (ev.type === "in") {
-        // Already checked in: the extra "in" is effectless, keep the first.
-        if (openIn) continue;
+        // Already checked in within the same shift: the extra "in" is effectless.
+        // An open session older than MAX_SHIFT_HOURS is a forgotten checkout:
+        // it stays unpaired (for review) and this "in" starts a new shift.
+        if (openIn && (Date.parse(ev.ts) - Date.parse(openIn)) / 3_600_000 <= MAX_SHIFT_HOURS) continue;
         openIn = ev.ts;
       } else if (openIn) {
         const start = new Date(openIn).getTime();
