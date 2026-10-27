@@ -186,13 +186,15 @@ function buildActivities(checkIns: SkvCheckIn[], audits: SkvAudit[]): Activity[]
 
     // Ursprunglig aktivitet: värdena innan första rättelsen (om någon finns).
     const firstAudit = chain[0];
+    const creationAudit = audits.find(a => a.check_in_id === r.id && a.action === "create");
     const originalTs = firstAudit?.old_ts ?? r.ts;
     const originalType = firstAudit?.old_type ?? r.type;
 
     let currentId = r.id;
     activities.push({
       activityId: currentId,
-      loggedAt: skvTime(originalTs),
+      loggedAt: skvTime(creationAudit?.created_at ?? originalTs),
+      ...(creationAudit ? { comment: `Efterhandsregistrering: ${creationAudit.reason ?? ""} · ${creationAudit.editor_name ?? ""} · ${creationAudit.editor_identity ?? ""}` } : {}),
       company,
       person,
       ...(originalType === "in"
@@ -236,8 +238,8 @@ function filterCheckIns(checkIns: SkvCheckIn[], opts: SkvExportOptions): SkvChec
     const from = opts.from ? new Date(opts.from).getTime() : -Infinity;
     const to = opts.to ? new Date(opts.to).getTime() : Infinity;
     return sorted.filter((r) => {
-      const t = new Date(r.ts).getTime();
-      return t >= from && t <= to;
+      const times = [r.ts, ...(opts.audits ?? []).filter(a => a.check_in_id === r.id).flatMap(a => [a.old_ts,a.new_ts,a.created_at]).filter((t): t is string => !!t)];
+      return times.some(t => Date.parse(t) >= from && Date.parse(t) <= to);
     });
   }
   if (opts.mode === "snapshot") {

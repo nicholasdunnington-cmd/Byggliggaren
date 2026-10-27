@@ -90,7 +90,8 @@ function CorrectionDialog({ projectId, correction, onClose, onSaved }: { project
     setSaving(true);
     try {
       const iso = stockholmIso(value,offset);
-      const result = correction.adding ? await supabase.rpc("add_check_in",{ _project_id: projectId,_employee_id: correction.row.employee_id,_ts: iso,_type: type,_reason: reason.trim() }) : await supabase.rpc("edit_check_in_checked",{ _check_in_id: correction.row.id,_expected_ts: correction.row.ts,_expected_type: correction.row.type,_expected_audit_id: correction.expectedAuditId,_new_ts: iso,_new_type: type,_reason: reason.trim() });
+      // SQL accepts NULL for the first revision; generated RPC types mark all UUID args required.
+      const result = correction.adding ? await supabase.rpc("add_check_in",{ _project_id: projectId,_employee_id: correction.row.employee_id,_ts: iso,_type: type,_reason: reason.trim() }) : await supabase.rpc("edit_check_in_checked",{ _check_in_id: correction.row.id,_expected_ts: correction.row.ts,_expected_type: correction.row.type,_expected_audit_id: correction.expectedAuditId,_new_ts: iso,_new_type: type,_reason: reason.trim() } as any);
       if (result.error) throw result.error;
       await onSaved(); toast.success("Rättelsen är sparad med logg.");
     } catch(e) { toast.error(e && typeof e === "object" && "message" in e ? String(e.message) : "Kunde inte spara rättelsen."); }
