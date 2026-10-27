@@ -57,7 +57,7 @@ export async function buildAggregatePdf(data: AggregatePdfData, mode: "day" | "h
   write(`Samlad rapport per ${mode === "day" ? "dag" : "timme"}`, 18, true);
   write(data.projectName, 12, true);
   write(`Period: ${data.from} – ${data.to}. Tider i Europe/Stockholm.`, 9);
-  write("Utan namn eller personnummer. Endast avslutade, granskade pass ingår.", 9);
+  write("Utan namn eller personnummer. Endast avslutade pass utan olösta avvikelser ingår.", 9);
   if (data.blocked) write("PRELIMINÄR: Olösta avvikande pass är inte medräknade. Rapporten är ofullständig.", 10, true);
   y -= 12;
   const fmt = (n: number) => n.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

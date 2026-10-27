@@ -2,7 +2,7 @@
 
 ## Samlad rapport som PDF
 - [x] PDF per dag och per timme med projekt, period, företag och varning för olösta pass utan personuppgifter
-- [ ] Verifiera nedladdning i inloggat projekt och granska PDF-sidor
+- [x] Båda PDF-knapparna nedladdade i inloggat Test1; giltiga A4-filer, sidornas innehåll visuellt granskat utan överlapp eller klippning; två beräkningstester passerar
 
 ## Avvikande pass per projekt
 - [x] Begränsa justeringar, kompletteringar och granskningar till projektägaren och accepterade projektadministratörer; ingen separat superadmin-genväg
