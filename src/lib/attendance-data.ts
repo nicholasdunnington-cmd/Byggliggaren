@@ -13,6 +13,12 @@ export async function loadAttendance(db: Db, projectId: string) {
   ]);
   const keys = new Set(reviews.data.map(r => r.fingerprint));
   const issues = analyzeAttendance(events.data, keys);
-  const unresolvedIds = new Set(issues.filter(i => i.blocking && !i.reviewed).flatMap(i => i.events.map(e => e.id)));
-  return { rows: events.data, audits: audits.data, reviews: reviews.data, issues, safeEvents: events.data.filter(e => !unresolvedIds.has(e.id)) };
+  const unresolved = issues.filter(i => i.blocking && !i.reviewed);
+  const safeEvents = events.data.filter(e => !unresolved.some(i => {
+    if (i.employee_id !== e.employee_id) return false;
+    const start = i.events[0].ts;
+    const end = i.events[i.events.length - 1].ts;
+    return i.kind === "missing_out" ? e.ts >= start : e.ts >= start && e.ts <= end;
+  }));
+  return { rows: events.data, audits: audits.data, reviews: reviews.data, issues, safeEvents };
 }
