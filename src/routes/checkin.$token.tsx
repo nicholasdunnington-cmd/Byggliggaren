@@ -294,11 +294,10 @@ function Checkin() {
       }
     }
 
-    // Optimistic UI: confirm instantly, save in the background.
+    // Bekräftelsen (grön bock) tänds först när sparningen är bekräftad
+    // av servern – aldrig i förväg.
     const ts = new Date().toISOString();
     setBusy(true);
-    setDone(type);
-    setTimeout(() => { setDone(null); }, 2500);
     try {
       window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
     } catch { /* ignore */ }
@@ -329,9 +328,12 @@ function Checkin() {
             ? `Du är offline. ${type === "in" ? "Incheckning" : "Utcheckning"} sparad och skickas när nätet är tillbaka (${pending} i kö).`
             : `You are offline. ${type === "in" ? "Check-in" : "Check-out"} saved and will sync when you're back online (${pending} pending).`,
         );
+      } else {
+        // Servern har bekräftat sparningen – först nu visar vi bocken.
+        setDone(type);
+        setTimeout(() => { setDone(null); }, 2500);
       }
     } catch (e: any) {
-      setDone(null);
       alert(e?.message ?? "Fel");
     } finally {
       setBusy(false);
