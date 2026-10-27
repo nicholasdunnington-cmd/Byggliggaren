@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { aggregateByDay, aggregateByHour, toShifts } from "@/lib/aggregate-attendance";
@@ -60,7 +60,7 @@ export function AggregateAttendanceReport({ events, from, to, blocked }: { event
               <th className="py-2 font-semibold text-right">Timmar</th>
             </tr></thead>
             <tbody className="divide-y divide-border">
-              {days.map(d => (<>
+              {days.map(d => (<Fragment key={d.date}>
                 <tr key={d.date} className="cursor-pointer" onClick={() => setOpenDay(openDay === d.date ? null : d.date)}>
                   <td className="py-2 pr-3 font-medium">{d.date}</td>
                   <td className="py-2 pr-3 text-right tabular-nums">{d.persons}</td>
@@ -71,7 +71,7 @@ export function AggregateAttendanceReport({ events, from, to, blocked }: { event
                   <div className="mb-1">{Object.entries(d.byCompany).map(([c, n]) => `${c}: ${n}`).join(" · ")}</div>
                   <div className="flex flex-wrap gap-1">{aggregateByHour(shifts, d.date).map(h => <span key={h.hour} className="rounded bg-muted px-1.5 py-0.5 tabular-nums">{String(h.hour).padStart(2, "0")}: {h.present}</span>)}</div>
                 </td></tr>}
-              </>))}
+              </Fragment>))}
             </tbody>
           </table>
         </div>
