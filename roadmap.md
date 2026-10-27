@@ -1,10 +1,11 @@
 # Roadmap
 
 ## Avvikande pass per projekt
-- [ ] Begränsa justeringar, kompletteringar och granskningar till projektägaren och accepterade projektadministratörer; ingen separat superadmin-genväg
-- [ ] Projektrapport för avvikande pass med spårbara manuella rättelser och bevarade original
-- [ ] Kontrollera Skatteverkets krav, projektbehörighet, kontrollvy och konsekvens i tidsrapporter/export
-- [ ] Testa rättelse och återläsning inklusive historik och otillåten åtkomst
+- [x] Begränsa justeringar, kompletteringar och granskningar till projektägaren och accepterade projektadministratörer; ingen separat superadmin-genväg
+- [x] Projektrapport för avvikande pass med spårbara manuella rättelser och bevarade original
+- [x] Kontrollera Skatteverkets krav, projektbehörighet, kontrollvy och konsekvens i tidsrapporter/export; ingen automatisk midnattskapning, gemensam passanalys och fullständiga paginerade kontrolluttag
+- [x] Testa rättelse och återläsning inklusive historik och otillåten åtkomst; 16 regel/exporttester och ett integrerat behörighetstest passerar; separat TEST-person rättad till 8 h, logg och kontrollvy återlästa, granskning sparad, mobil/dator utan sidfel
+- [ ] Publicera och verifiera på riktiga sajter (väntar på publiceringsbesked); faktisk kontroll hos Skatteverket är inte genomförd och ingen juridisk garanti lämnas
 
 ## Oskars incheckningsproblem
 - [x] Timberäkningen behåller första incheckningen – en dubbel "In" är verkningslös (Oskars 5 okt och ca 30 andra personer rättas automatiskt i rapporten, ingen sparad data rörs)
