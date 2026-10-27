@@ -15,6 +15,7 @@ export const getAttendanceReport = createServerFn({ method: "POST" })
       context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
       loadAttendance(context.supabase, data.projectId),
     ]);
+    if (member.error || admin.error) throw new Error("Kunde inte verifiera projektbehörigheten.");
     return { ...report, projectName: project.name, canEdit: member.data === true || admin.data === true };
   });
 
@@ -22,6 +23,11 @@ export const confirmAttendanceIssue = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(projectInput.extend({ fingerprint: z.string().min(1).max(4000), reason: z.string().trim().min(1).max(2000) }))
   .handler(async ({ data, context }) => {
+    const [member,admin] = await Promise.all([
+      context.supabase.rpc("is_project_member",{_user:context.userId,_project:data.projectId}),
+      context.supabase.rpc("has_role",{_user_id:context.userId,_role:"admin"}),
+    ]);
+    if (member.error || admin.error || (member.data !== true && admin.data !== true)) throw new Error("Du saknar behörighet att granska projektets pass.");
     const report = await loadAttendance(context.supabase, data.projectId);
     const issue = report.issues.find(i => i.key === data.fingerprint);
     if (!issue || issue.reviewed) throw new Error("Avvikelsen har ändrats eller redan granskats. Ladda om.");

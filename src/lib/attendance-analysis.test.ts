@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { analyzeAttendance, type AttendanceEvent } from "./attendance-analysis";
+import { analyzeAttendance, validatedAttendancePairs, type AttendanceEvent } from "./attendance-analysis";
 import { stockholmIso } from "./attendance-time";
 const e = (id: string, type: string, ts: string): AttendanceEvent => ({ id, employee_id: "e1", type, ts });
 describe("attendance review rules", () => {
@@ -25,6 +25,14 @@ describe("attendance review rules", () => {
     const key = analyzeAttendance(events)[0].key;
     assert.equal(analyzeAttendance(events,new Set([key]))[0].reviewed,true);
     assert.equal(analyzeAttendance([events[0],{...events[1],ts:"2026-10-27T07:00:00Z"}],new Set([key]))[0].reviewed,false);
+  });
+  it("never re-pairs events after excluding an unresolved shift", () => {
+    const events = [e("1","in","2026-10-23T06:00:00Z"),e("2","in","2026-10-26T06:00:00Z"),e("3","out","2026-10-26T16:00:00Z"),e("4","out","2026-10-26T17:00:00Z"),e("5","in","2026-10-27T06:00:00Z"),e("6","out","2026-10-27T14:00:00Z")];
+    const issues = analyzeAttendance(events);
+    assert.deepEqual(validatedAttendancePairs(events,issues).map(e => e.id),["5","6"]);
+    const key = issues.find(i => i.kind === "long_shift")?.key;
+    assert.ok(key);
+    assert.equal(analyzeAttendance(events.filter(e => e.id !== "2"),new Set([key])).find(i => i.kind === "long_shift")?.reviewed,false);
   });
   it("converts Swedish winter/summer time without device timezone", () => {
     assert.equal(stockholmIso("2026-10-26T07:00"),"2026-10-26T06:00:00.000Z");
