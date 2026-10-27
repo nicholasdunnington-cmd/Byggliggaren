@@ -258,6 +258,13 @@ function Checkin() {
   async function act(type: "in" | "out") {
     if (!employeeId || !project) return;
 
+    // Dubbeltryck: meddela att personen redan är in-/utcheckad i stället
+    // för att registrera en verkningslös stämpling.
+    if (myStatus?.type === type) {
+      alert(type === "in" ? (t.alreadyIn ?? "Du är redan incheckad.") : (t.alreadyOut ?? "Du är redan utcheckad."));
+      return;
+    }
+
     // Platsbegränsning: kontrollera avståndet innan något registreras.
     let enforced: Pos | null = null;
     if ((project as any).enforce_location) {
