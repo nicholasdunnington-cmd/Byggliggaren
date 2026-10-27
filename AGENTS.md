@@ -40,4 +40,5 @@
 - Pizzaregistret SEO guides/comparisons are static content in `src/lib/pizza-articles.ts`, gated to pizza hosts by `requirePizzaPage`, and feed the pizza sitemap automatically, so Byggliggaren never serves them.
 
 - Landing metadata, FAQ data and shared brand headers/footers stay independent of landing UI modules; preload only the hostname-selected landing component in the route loader so SSR preserves full content without loading other brands.
+- Manually lazy-loaded UI uses React.lazy with a shared preload import, not lazyRouteComponent; the latter conditionally calls React.use and produces suspension warnings when its import resolves.
 - Pizza 404 guide links load only on the not-found view, keeping full editorial article data out of the shared startup graph.

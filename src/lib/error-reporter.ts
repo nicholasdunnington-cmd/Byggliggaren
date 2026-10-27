@@ -226,7 +226,9 @@ export function initErrorReporter() {
       if (message && !message.includes("[reporter]")) {
         void reportError({
           message: String(message).slice(0, 1000),
-          stack: first instanceof Error ? first.stack ?? null : null,
+          // React/router often pass a format string first and the real Error
+          // later. Preserve that error, or the callsite for string-only errors.
+          stack: args.find((arg): arg is Error => arg instanceof Error)?.stack ?? new Error(String(message)).stack ?? null,
           source: "console.error",
         });
       }
