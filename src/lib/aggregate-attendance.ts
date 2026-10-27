@@ -46,16 +46,16 @@ export function aggregateByDay(shifts: AggregateShift[], from: string, to: strin
 
 /** Number of distinct persons present at any time during each clock hour of a day. */
 export function aggregateByHour(shifts: AggregateShift[], date: string): HourAggregate[] {
-  const result: HourAggregate[] = [];
-  for (let h = 0; h < 24; h++) {
-    const ids = new Set<string>();
-    for (const s of shifts) {
-      for (let t = s.start; t < s.end; t = Math.min(s.end, t + 15 * 60000)) {
-        if (localDate(new Date(t).toISOString()) === date && hourOf(t) === h) { ids.add(s.employee_id); break; }
-        if (t + 15 * 60000 >= s.end) break;
-      }
+  const ids = new Map<number, Set<string>>();
+  for (const s of shifts) {
+    // Stockholm offsets are whole hours, so UTC hour boundaries equal local ones.
+    for (let t = s.start - (s.start % 3600000); t < s.end; t += 3600000) {
+      if (localDate(new Date(t).toISOString()) !== date) continue;
+      const h = hourOf(t);
+      const set = ids.get(h) ?? new Set<string>();
+      set.add(s.employee_id);
+      ids.set(h, set);
     }
-    if (ids.size) result.push({ date, hour: h, present: ids.size });
   }
-  return result;
+  return [...ids.entries()].sort(([a], [b]) => a - b).map(([hour, set]) => ({ date, hour, present: set.size }));
 }
