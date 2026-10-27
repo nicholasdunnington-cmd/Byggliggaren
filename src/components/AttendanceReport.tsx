@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Check, Pencil, Plus, Download, ChevronDown } from "lucide-react";
 import { toast } from "sonner";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 
 const labels: Record<AttendanceIssue["kind"],string> = { missing_in: "Saknad incheckning", missing_out: "Saknad utcheckning", duplicate_in: "Upprepad incheckning", duplicate_out: "Upprepad utcheckning", long_shift: "Pass över 16 timmar" };
 type Correction = { row: AttendanceRow; adding: boolean; type: "in" | "out"; expectedAuditId: string | null };
@@ -49,7 +50,7 @@ export function AttendanceReport({ projectId, from, to }: { projectId: string; f
   }
   function exportIssues() {
     if (!data) return;
-    const esc = (v: string) => `"${v.replace(/"/g,'""')}"`;
+    const esc = (v: string) => `"${(/^[=+@\-\t\r]/.test(v) ? "'" + v : v).replace(/"/g,'""')}"`;
     const lines = issues.map(i => [data.projectName,data.rows.find(r => r.employee_id === i.employee_id)?.employees?.name ?? i.employee_id,i.date,labels[i.kind],i.events.map(e => `${e.type}: ${formatDateTime(e.ts)}`).join(" / "),i.reviewed ? "Granskad" : "Ej granskad",data.reviews.filter(r => r.fingerprint === i.key).map(r => `${r.created_at} · ${r.reviewed_by} · ${r.reason}`).join(" / ")].map(esc).join(";"));
     const url = URL.createObjectURL(new Blob(["\uFEFFProjekt;Person;Datum;Avvikelse;Stämplingar;Status;Granskningslogg\n"+lines.join("\n")],{type:"text/csv;charset=utf-8"}));
     const a = document.createElement("a"); a.href=url; a.download=`avvikelser_${from}_${to}.csv`; a.click(); URL.revokeObjectURL(url);

@@ -1,8 +1,8 @@
-import { localDate } from "./hours";
+import { localDate, MAX_SHIFT_HOURS } from "./hours";
 
 export type AttendanceEvent = { id: string; employee_id: string; ts: string; type: string };
 export type AttendanceIssue = { key: string; employee_id: string; date: string; kind: "duplicate_in" | "duplicate_out" | "missing_in" | "missing_out" | "long_shift"; events: AttendanceEvent[]; blocking: boolean; reviewed: boolean };
-export const REVIEW_SHIFT_HOURS = 16;
+export const REVIEW_SHIFT_HOURS = MAX_SHIFT_HOURS;
 export function attendanceKey(kind: string, events: AttendanceEvent[]) {
   return JSON.stringify([kind, ...events.map(e => [e.id, e.employee_id, e.type, e.ts])]);
 }
