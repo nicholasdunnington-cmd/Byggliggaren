@@ -35,6 +35,41 @@ export type Database = {
         }
         Relationships: []
       }
+      attendance_reviews: {
+        Row: {
+          created_at: string
+          fingerprint: string
+          id: string
+          project_id: string
+          reason: string
+          reviewed_by: string
+        }
+        Insert: {
+          created_at?: string
+          fingerprint: string
+          id?: string
+          project_id: string
+          reason: string
+          reviewed_by: string
+        }
+        Update: {
+          created_at?: string
+          fingerprint?: string
+          id?: string
+          project_id?: string
+          reason?: string
+          reviewed_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_reviews_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       auto_blog_keywords: {
         Row: {
           created_at: string
@@ -2033,6 +2068,15 @@ export type Database = {
       }
       cancel_shift_swap: { Args: { _swap_id: string }; Returns: undefined }
       claim_project_invites: { Args: never; Returns: number }
+      confirm_attendance_review: {
+        Args: {
+          _expected_events: Json
+          _fingerprint: string
+          _project_id: string
+          _reason: string
+        }
+        Returns: undefined
+      }
       decide_shift_swap: {
         Args: { _approve: boolean; _swap_id: string }
         Returns: undefined
@@ -2044,6 +2088,33 @@ export type Database = {
       edit_check_in: {
         Args: {
           _check_in_id: string
+          _new_ts: string
+          _new_type: string
+          _reason: string
+        }
+        Returns: {
+          employee_id: string
+          id: string
+          lat: number | null
+          lng: number | null
+          location_accuracy: number | null
+          project_id: string
+          ts: string
+          type: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "check_ins"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      edit_check_in_checked: {
+        Args: {
+          _check_in_id: string
+          _expected_audit_id: string
+          _expected_ts: string
+          _expected_type: string
           _new_ts: string
           _new_type: string
           _reason: string
@@ -2114,6 +2185,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_project_attendance_admin: {
+        Args: { _project: string; _user: string }
         Returns: boolean
       }
       is_project_member: {

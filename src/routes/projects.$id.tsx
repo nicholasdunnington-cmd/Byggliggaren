@@ -29,6 +29,8 @@ import { logProjectVisit } from "@/lib/project-logins.functions";
 type Search = { checkout?: string; activate?: string };
 
 export const Route = createFileRoute("/projects/$id")({
+  // Existing project session guard uses browser storage; never run it during SSR.
+  ssr: false,
   validateSearch: (s: Record<string, unknown>): Search => ({
     checkout: typeof s.checkout === "string" ? s.checkout : undefined,
     activate: typeof s.activate === "string" ? s.activate : undefined,

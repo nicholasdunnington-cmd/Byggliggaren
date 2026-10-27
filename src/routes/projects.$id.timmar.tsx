@@ -8,9 +8,18 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { computeHours, groupByCompany, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
+import { useServerFn } from "@tanstack/react-start";
+import { getAttendanceReport } from "@/lib/attendance.functions";
+import { AttendanceReport } from "@/components/AttendanceReport";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/projects/$id/timmar")({
-  head: () => ({ meta: [{ title: getSiteBrand() === "personalloggen" ? "Arbetade timmar – restaurangboken.se" : getSiteBrand() === "pizza" ? "Arbetade timmar – Pizzaregistret" : "Arbetade timmar – Byggliggaren" }, { name: "robots", content: "noindex" }] }),
+  head: () => {
+    const brand = getSiteBrand() === "personalloggen" ? "Restaurangboken" : getSiteBrand() === "pizza" ? "Pizzaregistret" : "Byggliggaren";
+    const title = `Arbetade timmar och avvikelser – ${brand}`;
+    const description = "Projektets arbetade timmar, avvikande pass och spårbara rättelser.";
+    return { meta: [{ title }, { name: "description", content: description }, { property: "og:title", content: title }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] };
+  },
   component: HoursPage,
 });
 
@@ -45,16 +54,20 @@ function HoursPage() {
   const first = new Date(today.getFullYear(), today.getMonth(), 1);
   const [from, setFrom] = useState(ymd(first));
   const [to, setTo] = useState(ymd(today));
+  const getReport = useServerFn(getAttendanceReport);
 
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["hours", id, from, to],
-    queryFn: () => fetchPeriod(id, from, to),
+  const { data: report, isLoading, error } = useQuery({
+    queryKey: ["attendance-report", id],
+    queryFn: () => getReport({ data: { projectId: id } }),
     enabled: !!from && !!to && from <= to,
+    refetchInterval: 60000,
   });
+  const data = report?.safeEvents;
+  const blocked = (report?.issues ?? []).some(i => i.blocking && !i.reviewed && i.date >= from && i.date <= to);
 
   const groups = useMemo(() => {
     const rows = data ?? [];
-    const events: CheckInEvent[] = rows.map((r) => ({ employee_id: r.employee_id, type: r.type, ts: r.ts }));
+    const events: CheckInEvent[] = rows.map((r) => ({ employee_id: r.employee_id, type: r.type as "in" | "out", ts: r.ts }));
     const emps = new Map<string, EmployeeInfo>();
     for (const r of rows) {
       if (!r.employees || emps.has(r.employee_id)) continue;
@@ -79,6 +92,7 @@ function HoursPage() {
   const fmt = (n: number) => n.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   function onExport() {
+    if (blocked || !report || error) return;
     const rows = groups.flatMap((g) =>
       g.employees.map((e) => ({
         Företag: g.company_name,
@@ -115,12 +129,14 @@ function HoursPage() {
           <Label htmlFor="to">Till</Label>
           <Input id="to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
-        <Button variant="outline" onClick={onExport} disabled={groups.length === 0}>
+        <Button variant="outline" onClick={onExport} disabled={groups.length === 0 || blocked || !!error || isLoading}>
           <Download className="h-4 w-4 mr-1.5" /> Exportera CSV
         </Button>
       </div>
 
       {from > to && <p className="text-sm text-destructive">Från-datum måste vara före till-datum.</p>}
+      {blocked && <p role="alert" className="text-sm text-destructive">Olösta avvikande pass finns. Summeringen är preliminär och CSV för löneunderlag är spärrad.</p>}
+      <Tabs defaultValue="hours"><TabsList><TabsTrigger value="hours">Arbetade timmar</TabsTrigger><TabsTrigger value="issues">Avvikande pass</TabsTrigger></TabsList><TabsContent value="issues"><AttendanceReport projectId={id} from={from} to={to}/></TabsContent><TabsContent value="hours">
       {error && <p className="text-sm text-destructive">Kunde inte hämta stämplingar.</p>}
       {isLoading && <p className="text-sm text-muted-foreground">Laddar…</p>}
       {!isLoading && groups.length === 0 && from <= to && (
@@ -165,6 +181,7 @@ function HoursPage() {
           </div>
         </div>
       ))}
+      </TabsContent></Tabs>
     </div>
   );
 }

@@ -25,14 +25,20 @@ import { toast } from "sonner";
 import skatteverketLogo from "@/assets/skatteverket-logo.jpg.asset.json";
 
 export const Route = createFileRoute("/projects/$id/inspection")({
+  head: () => {
+    const brand = getSiteBrand() === "personalloggen" ? "Restaurangboken" : getSiteBrand() === "pizza" ? "Pizzaregistret" : "Byggliggaren";
+    const title = `Personalliggare vid kontroll – ${brand}`; const description = "Projektets personalliggare med historik, tillägg och spårbara rättelser för kontroll.";
+    return {meta:[{title},{name:"description",content:description},{property:"og:title",content:title},{property:"og:description",content:description},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary"},{name:"robots",content:"noindex"}]};
+  },
   component: Inspection,
 });
 
 function Inspection() {
   const { id } = useParams({ from: "/projects/$id/inspection" });
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
-  const { data: checkIns } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id) });
-  const { data: audits } = useQuery({ queryKey: ["checkin-audits-project", id], queryFn: () => fetchCheckInAudits(id) });
+  const { data: checkIns, isPending: entriesPending, error: entriesError } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id) });
+  const { data: audits, isPending: auditsPending, error: auditsError } = useQuery({ queryKey: ["checkin-audits-project", id], queryFn: () => fetchCheckInAudits(id) });
+  const incomplete = entriesPending || auditsPending || !!entriesError || !!auditsError;
   const createShare = useServerFn(createSkvShare);
 
   const [shareOpen, setShareOpen] = useState(false);
@@ -60,7 +66,7 @@ function Inspection() {
   }
 
   function onExportXml() {
-    if (!project) return;
+    if (!project || incomplete) return;
     if (mode === "period" && (!from || !to)) {
       toast.error("Ange både från- och till-datum.");
       return;
@@ -154,7 +160,7 @@ function Inspection() {
           skyddas av ett kort lösenord du ger muntligen.
         </p>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => setExportOpen(true)} variant="outline">
+          <Button disabled={incomplete} onClick={() => setExportOpen(true)} variant="outline">
             <FileCode2 className="h-4 w-4 mr-1.5" />
             Exportera XML (SKV)
           </Button>
@@ -172,6 +178,8 @@ function Inspection() {
           <span className="font-mono">{project ? skvFilename(project as any) : "..."}</span>
         </p>
       </section>
+      {incomplete && <p role="status" className="text-sm text-muted-foreground">{entriesError || auditsError ? "Kunde inte hämta komplett historik. Export är spärrad." : "Hämtar komplett stämplings- och rättelsehistorik…"}</p>}
+      <details className="border-t border-border pt-3"><summary className="cursor-pointer text-sm font-medium">Rättelser och tillägg ({audits?.length ?? 0})</summary><div className="space-y-3 mt-3">{(audits ?? []).map(a => <div key={a.id} className="text-xs border-l-2 border-border pl-3"><p>{formatDateTime(a.created_at)} · {a.editor_name ?? a.edited_by}</p><p>{a.old_ts ? `${formatDateTime(a.old_ts)} (${a.old_type}) → ` : "Efterhandsregistrering: "}{formatDateTime(a.new_ts)} ({a.new_type})</p><p>{a.reason}</p></div>)}</div></details>
 
       <Dialog open={exportOpen} onOpenChange={setExportOpen}>
         <DialogContent className="max-w-md">

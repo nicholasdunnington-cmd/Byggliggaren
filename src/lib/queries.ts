@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { getSiteBrand } from "@/lib/site-brand";
+import { fetchAnalyticsRows } from "./analytics-pagination";
 
 /** Varje sajt visar bara sina egna projekt (Byggliggaren, Pizzaregistret, restaurangboken.se). */
 const currentBrand = () => getSiteBrand();
@@ -67,24 +68,24 @@ export async function fetchEmployees(projectId: string) {
 }
 
 export async function fetchCheckIns(projectId: string) {
-  const { data, error } = await supabase
+  const { data, error } = await fetchAnalyticsRows<any>((from, to) => supabase
     .from("check_ins")
     .select("*, employees(name, role, phone, personal_number, companies(name, org_nr))")
     .eq("project_id", projectId)
-    .order("ts", { ascending: false })
-    .limit(1000);
+    .order("ts", { ascending: false }).order("id")
+    .range(from, to));
   if (error) throw error;
   return data;
 }
 
 /** Revisionslogg för projektets stämplingar – används som rättelser i SKV-XML. */
 export async function fetchCheckInAudits(projectId: string) {
-  const { data, error } = await supabase
+  const { data, error } = await fetchAnalyticsRows<any>((from, to) => supabase
     .from("check_in_audits" as any)
     .select("*")
     .eq("project_id", projectId)
-    .order("created_at", { ascending: true })
-    .limit(2000);
+    .order("created_at", { ascending: true }).order("id")
+    .range(from, to));
   if (error) throw error;
   const rows = (data ?? []) as any[];
   const editorIds = [...new Set(rows.map((r) => r.edited_by).filter(Boolean))];

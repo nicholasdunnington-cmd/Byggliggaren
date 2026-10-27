@@ -15,6 +15,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ChevronLeft, ChevronRight, Plus, Trash2, Copy, Send } from "lucide-react";
 import { toast } from "sonner";
 import { computeHours, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
+import { getAttendanceReport } from "@/lib/attendance.functions";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/projects/$id/schema")({
   head: () => restaurantPageHead("Schema och tidrapportering", "Planera arbetspass, publicera schema och godkänn personalens arbetade timmar."),
@@ -107,6 +109,7 @@ function SchedulePage() {
   const isLoggen = getSiteBrand() === "personalloggen";
   const qc = useQueryClient();
   const publishShift = useServerFn(publishRestaurantShift);
+  const getReport = useServerFn(getAttendanceReport);
   const [emailOnPublish, setEmailOnPublish] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
@@ -128,7 +131,10 @@ function SchedulePage() {
 
   const { data: employees } = useQuery({ queryKey: ["schema-employees", id], queryFn: () => fetchEmployees(id) });
   const { data: shifts, isLoading } = useQuery({ queryKey: ["shifts", id, from, to], queryFn: () => fetchShifts(id, from, to) });
-  const { data: workedRows } = useQuery({ queryKey: ["schema-worked", id, from, to], queryFn: () => fetchWorked(id, from, to) });
+  const { data: attendance, error: attendanceError, isPending: attendancePending } = useQuery({ queryKey: ["attendance-report", id], queryFn: () => getReport({ data: { projectId: id } }), refetchInterval: 60000 });
+  const workedRows = attendance?.safeEvents;
+  const unresolved = (attendance?.issues ?? []).filter(i => i.blocking && !i.reviewed && i.date >= from && i.date <= to);
+  const approvalBlocked = !!attendanceError || attendancePending || unresolved.length > 0;
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ["shifts", id] });
@@ -209,6 +215,7 @@ function SchedulePage() {
   }
 
   async function approveHours(rows: { employee_id: string; scheduled: number; worked: number; approved: number }[]) {
+    if (approvalBlocked) { toast.error("Granska avvikande pass innan timmarna godkänns."); return; }
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase.from("timesheet_approvals").upsert(rows.map((r) => ({
       project_id: id, employee_id: r.employee_id, week_start: from,
@@ -238,7 +245,7 @@ function SchedulePage() {
   }, [employees, shifts]);
 
   const summary = useMemo(() => {
-    const events: CheckInEvent[] = (workedRows ?? []).map((r) => ({ employee_id: r.employee_id, type: r.type, ts: r.ts }));
+    const events: CheckInEvent[] = (workedRows ?? []).map((r) => ({ employee_id: r.employee_id, type: r.type as "in" | "out", ts: r.ts }));
     const infos: EmployeeInfo[] = [];
     const seen = new Set<string>();
     for (const r of workedRows ?? []) {
@@ -412,6 +419,7 @@ function SchedulePage() {
       {emps.length > 0 && (
         <div className="overflow-x-auto border-t border-border py-4">
           <h3 className="text-sm font-semibold">{scheduling ? "Schemalagt vs arbetat den här veckan" : "Arbetade timmar den här veckan"}</h3>
+          {approvalBlocked && <p className="text-sm text-destructive">Timmarna kan inte godkännas innan avvikande pass har granskats. <Link to="/projects/$id/timmar" params={{ id }} className="underline">Visa avvikande pass</Link></p>}
           <table className="mt-2 w-full min-w-[480px] text-sm max-w-xl">
             <thead className="text-left text-xs uppercase text-muted-foreground">
               <tr>
@@ -437,8 +445,8 @@ function SchedulePage() {
                         <td className="py-1.5 text-right">
                           {ap ? <span className="tabular-nums text-primary">{fmtH(Number(ap.approved_hours))} h ✓</span> : (
                             <span className="inline-flex gap-1">
-                              <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => approveHours([{ employee_id: e.id, scheduled: sch, worked: wk, approved: wk }])}>Arbetat</Button>
-                              {scheduling && dev && <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => approveHours([{ employee_id: e.id, scheduled: sch, worked: wk, approved: sch }])}>Schema</Button>}
+                              <Button disabled={approvalBlocked} size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => approveHours([{ employee_id: e.id, scheduled: sch, worked: wk, approved: wk }])}>Arbetat</Button>
+                              {scheduling && dev && <Button disabled={approvalBlocked} size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => approveHours([{ employee_id: e.id, scheduled: sch, worked: wk, approved: sch }])}>Schema</Button>}
                             </span>
                           )}
                         </td>
@@ -449,7 +457,7 @@ function SchedulePage() {
               ))}
             </tbody>
           </table>
-          <Button size="sm" className="mt-3" onClick={() => approveHours(emps.filter((e) => ((summary.scheduled.get(e.id) ?? 0) > 0 || (summary.worked.get(e.id) ?? 0) > 0) && !(approvals ?? []).some((a: any) => a.employee_id === e.id)).map((e) => ({ employee_id: e.id, scheduled: summary.scheduled.get(e.id) ?? 0, worked: summary.worked.get(e.id) ?? 0, approved: summary.worked.get(e.id) ?? 0 })))}>Godkänn veckans timmar</Button>
+          <Button disabled={approvalBlocked} size="sm" className="mt-3" onClick={() => approveHours(emps.filter((e) => ((summary.scheduled.get(e.id) ?? 0) > 0 || (summary.worked.get(e.id) ?? 0) > 0) && !(approvals ?? []).some((a: any) => a.employee_id === e.id)).map((e) => ({ employee_id: e.id, scheduled: summary.scheduled.get(e.id) ?? 0, worked: summary.worked.get(e.id) ?? 0, approved: summary.worked.get(e.id) ?? 0 })))}>Godkänn veckans timmar</Button>
           <p className="mt-2 text-xs text-muted-foreground">Gul siffra = avvikelse mot schemat. ”Arbetat” godkänner stämplad tid, ”Schema” godkänner schemalagd tid. Arbetad tid räknas från in- och utcheckningar; pass utan utcheckning räknas inte.</p>
         </div>
       )}

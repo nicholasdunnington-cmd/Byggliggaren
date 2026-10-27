@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { fetchAnalyticsRows } from "@/lib/analytics-pagination";
 import { createHash, randomBytes, timingSafeEqual } from "crypto";
 import {
   buildSkvXml,
@@ -51,24 +51,23 @@ export const createSkvShare = createServerFn({ method: "POST" })
       .eq("id", data.projectId)
       .maybeSingle();
     if (projErr || !project) throw new Error("Project not found");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const { data: rows, error: rowsErr } = await supabaseAdmin
+    const { data: rows } = await fetchAnalyticsRows<any>((from,to) => supabaseAdmin
       .from("check_ins")
       .select(
         "id, ts, type, employee_id, employees(name, personal_number, companies(name, org_nr))",
       )
       .eq("project_id", data.projectId)
-      .order("ts", { ascending: false })
-      .limit(1000);
-    if (rowsErr) throw new Error(rowsErr.message);
+      .order("ts", { ascending: false }).order("id")
+      .range(from,to));
 
-    const { data: auditRows, error: auditErr } = await supabaseAdmin
+    const { data: auditRows } = await fetchAnalyticsRows<any>((from,to) => supabaseAdmin
       .from("check_in_audits" as any)
       .select("*")
       .eq("project_id", data.projectId)
-      .order("created_at", { ascending: true })
-      .limit(2000);
-    if (auditErr) throw new Error(auditErr.message);
+      .order("created_at", { ascending: true }).order("id")
+      .range(from,to));
 
     const editors = [...new Set((auditRows ?? []).map((r: any) => r.edited_by).filter(Boolean))];
     let names = new Map<string, { full_name: string | null; email: string | null }>();
@@ -133,6 +132,7 @@ export const downloadSkvShare = createServerFn({ method: "POST" })
     return data;
   })
   .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: share, error } = await supabaseAdmin
       .from("skv_shares")
       .select("id, password_hash, file_path, expires_at")

@@ -42,29 +42,8 @@ export function round2(n: number) {
   return Math.round(n * 100) / 100;
 }
 
-/** Längsta rimliga arbetspass i timmar – längre pass tolkas som glömd utcheckning. */
+/** Granskningsgräns – aldrig en automatisk sluttid eller ett lagkrav. */
 export const MAX_SHIFT_HOURS = 16;
-
-/** Stockholm-offset (ms) vid en given UTC-tidpunkt. */
-function stockholmOffsetMs(at: number): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: STOCKHOLM,
-    year: "numeric", month: "2-digit", day: "2-digit",
-    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false,
-  }).formatToParts(new Date(at));
-  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? 0);
-  const asUtc = Date.UTC(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"), get("second"));
-  return asUtc - at;
-}
-
-/** UTC-tidpunkt (ms) för midnatt efter ett svenskt datum yyyy-mm-dd. */
-function stockholmMidnightAfter(dateStr: string): number {
-  const [y, m, d] = dateStr.split("-").map(Number);
-  const target = Date.UTC(y, m - 1, d + 1);
-  // Förfinad två gånger för att klara DST-övergångar.
-  const g1 = target - stockholmOffsetMs(target);
-  return target - stockholmOffsetMs(g1);
-}
 
 /**
  * Pairs each "in" with the next "out" for the same employee.
@@ -94,15 +73,8 @@ export function computeHours(events: CheckInEvent[], employees: EmployeeInfo[]):
         openIn = ev.ts;
       } else if (openIn) {
         const start = new Date(openIn).getTime();
-        let end = new Date(ev.ts).getTime();
-        let hours = (end - start) / 3_600_000;
-        // Glömd utcheckning: passet pågick orimligt länge (t.ex. utcheckning
-        // nästa morgon). Avsluta vid midnatt på incheckningsdagen i stället
-        // för att räkna hela natten – eller slänga hela passet.
-        if (hours > MAX_SHIFT_HOURS) {
-          end = stockholmMidnightAfter(localDate(openIn));
-          hours = (end - start) / 3_600_000;
-        }
+        const end = new Date(ev.ts).getTime();
+        const hours = (end - start) / 3_600_000;
         if (hours > 0) {
           const key = localDate(openIn);
           dayMap.set(key, (dayMap.get(key) ?? 0) + hours);
