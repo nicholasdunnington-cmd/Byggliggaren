@@ -1,5 +1,7 @@
 # Project conventions
 
+- Aggregate attendance PDFs are generated client-side from anonymized aggregates, prepared before download clicks for iOS, and retain unresolved-shift warnings and the selected project/period.
+
 - Attendance anomalies share one analysis across reports, schedule approvals and payroll exports; unresolved shifts never receive invented end times. Corrections/reviews are append-only audited actions restricted to owners and accepted project admins, never a global-admin bypass. Project session guards run client-side to support authenticated deep links.
 
 - Error-log noise classification is shared by client reporting, server ingestion and admin reads; suppress only confirmed harmless cases with contextual evidence, retaining hydration, routing and payment failures for investigation.

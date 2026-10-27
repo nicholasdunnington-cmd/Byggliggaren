@@ -1,5 +1,9 @@
 # Roadmap
 
+## Samlad rapport som PDF
+- [x] PDF per dag och per timme med projekt, period, företag och varning för olösta pass utan personuppgifter
+- [ ] Verifiera nedladdning i inloggat projekt och granska PDF-sidor
+
 ## Avvikande pass per projekt
 - [x] Begränsa justeringar, kompletteringar och granskningar till projektägaren och accepterade projektadministratörer; ingen separat superadmin-genväg
 - [x] Projektrapport för avvikande pass med spårbara manuella rättelser och bevarade original

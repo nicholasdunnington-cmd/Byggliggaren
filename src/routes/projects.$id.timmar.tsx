@@ -137,7 +137,7 @@ function HoursPage() {
 
       {from > to && <p className="text-sm text-destructive">Från-datum måste vara före till-datum.</p>}
       {blocked && <p role="alert" className="text-sm text-destructive">Olösta avvikande pass finns. Summeringen är preliminär och CSV för löneunderlag är spärrad.</p>}
-      <Tabs defaultValue="hours"><TabsList className="flex-wrap h-auto"><TabsTrigger value="hours">Arbetade timmar</TabsTrigger><TabsTrigger value="issues">Avvikande pass</TabsTrigger><TabsTrigger value="aggregate">Samlad rapport</TabsTrigger></TabsList><TabsContent value="issues"><AttendanceReport projectId={id} from={from} to={to}/></TabsContent><TabsContent value="aggregate"><AggregateAttendanceReport events={(data ?? []) as any} from={from} to={to} blocked={blocked}/></TabsContent><TabsContent value="hours">
+      <Tabs defaultValue="hours"><TabsList className="flex-wrap h-auto"><TabsTrigger value="hours">Arbetade timmar</TabsTrigger><TabsTrigger value="issues">Avvikande pass</TabsTrigger><TabsTrigger value="aggregate">Samlad rapport</TabsTrigger></TabsList><TabsContent value="issues"><AttendanceReport projectId={id} from={from} to={to}/></TabsContent><TabsContent value="aggregate"><AggregateAttendanceReport events={(data ?? []) as any} from={from} to={to} blocked={blocked} projectName={report?.projectName ?? ""}/></TabsContent><TabsContent value="hours">
       {error && <p className="text-sm text-destructive">Kunde inte hämta stämplingar.</p>}
       {isLoading && <p className="text-sm text-muted-foreground">Laddar…</p>}
       {!isLoading && groups.length === 0 && from <= to && (
