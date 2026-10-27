@@ -29,6 +29,13 @@
       "when": 1792426464850,
       "tag": "0003_auto_blog_per_site",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793089046429,
+      "tag": "0004_attendance_reviews_and_safe_corrections",
+      "breakpoints": true
     }
   ]
 }
