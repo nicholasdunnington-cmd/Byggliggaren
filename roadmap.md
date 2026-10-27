@@ -1,5 +1,9 @@
 # Roadmap
 
+## Samlad rapport som PDF
+- [x] PDF per dag och per timme med projekt, period, företag och varning för olösta pass utan personuppgifter
+- [x] Båda PDF-knapparna nedladdade i inloggat Test1; giltiga A4-filer, sidornas innehåll visuellt granskat utan överlapp eller klippning; två beräkningstester passerar
+
 ## Avvikande pass per projekt
 - [x] Begränsa justeringar, kompletteringar och granskningar till projektägaren och accepterade projektadministratörer; ingen separat superadmin-genväg
 - [x] Projektrapport för avvikande pass med spårbara manuella rättelser och bevarade original
