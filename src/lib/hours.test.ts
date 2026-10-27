@@ -1,4 +1,5 @@
-import { describe, expect, it } from "bun:test";
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
 import { computeHours, type CheckInEvent, type EmployeeInfo } from "./hours";
 
 const emp: EmployeeInfo = {
@@ -19,8 +20,8 @@ describe("computeHours", () => {
       [ev("in", "2026-10-26T07:00:00Z"), ev("out", "2026-10-26T16:00:00Z")],
       [emp],
     );
-    expect(rows).toHaveLength(1);
-    expect(rows[0].total).toBe(9);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].total, 9);
   });
 
   it("ignorerar en dubbel incheckning – första starttiden behålls (Oskar 5 okt)", () => {
@@ -33,9 +34,9 @@ describe("computeHours", () => {
       ],
       [emp],
     );
-    expect(rows).toHaveLength(1);
+    assert.equal(rows.length, 1);
     // 04:29→14:39 UTC = 10,17 h – inte 0,25 h från den andra incheckningen
-    expect(rows[0].total).toBeCloseTo(10.17, 2);
+    assert.ok(Math.abs(rows[0].total - 10.17) < 0.01, `förväntade ~10,17 h, fick ${rows[0].total}`);
   });
 
   it("ignorerar en dubbel utcheckning utan öppen session", () => {
@@ -47,8 +48,8 @@ describe("computeHours", () => {
       ],
       [emp],
     );
-    expect(rows).toHaveLength(1);
-    expect(rows[0].total).toBe(9);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].total, 9);
   });
 
   it("stödjer flera pass samma dag (in→ut→in→ut)", () => {
@@ -61,6 +62,6 @@ describe("computeHours", () => {
       ],
       [emp],
     );
-    expect(rows[0].total).toBe(9);
+    assert.equal(rows[0].total, 9);
   });
 });
