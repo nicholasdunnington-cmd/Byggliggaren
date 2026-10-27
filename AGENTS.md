@@ -1,5 +1,7 @@
 # Project conventions
 
+- Attendance anomalies share one analysis across project reports, schedule approvals and payroll exports; unresolved missing/long shifts never receive invented end times, and corrections/reviews are append-only audited actions with project permissions.
+
 - Error-log noise classification is shared by client reporting, server ingestion and admin reads; suppress only confirmed harmless cases with contextual evidence, retaining hydration, routing and payment failures for investigation.
 
 - Visitor analytics refreshes on authenticated identity transitions, validates account IDs server-side, and resolves identities from all site-filtered activity; recent profiles without linked activity appear separately under all sites with unknown vertical, never as fabricated visits or confirmed logins.
