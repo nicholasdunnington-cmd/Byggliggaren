@@ -2068,6 +2068,15 @@ export type Database = {
       }
       cancel_shift_swap: { Args: { _swap_id: string }; Returns: undefined }
       claim_project_invites: { Args: never; Returns: number }
+      confirm_attendance_review: {
+        Args: {
+          _expected_events: Json
+          _fingerprint: string
+          _project_id: string
+          _reason: string
+        }
+        Returns: undefined
+      }
       decide_shift_swap: {
         Args: { _approve: boolean; _swap_id: string }
         Returns: undefined
@@ -2176,6 +2185,10 @@ export type Database = {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
+        Returns: boolean
+      }
+      is_project_attendance_admin: {
+        Args: { _project: string; _user: string }
         Returns: boolean
       }
       is_project_member: {

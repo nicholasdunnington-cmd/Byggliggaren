@@ -36,6 +36,13 @@
       "when": 1793089046429,
       "tag": "0004_attendance_reviews_and_safe_corrections",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1793089431441,
+      "tag": "0005_project_admin_attendance_permissions",
+      "breakpoints": true
     }
   ]
 }
