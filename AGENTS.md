@@ -1,5 +1,7 @@
 # Project conventions
 
+- Check-in visual styling stays scoped to checkin-controls and checkin-action with semantic global tokens; preserve shared button components and attendance behavior so presentation changes do not affect other pages.
+
 - Aggregate attendance PDFs are generated client-side from anonymized aggregates, prepared before download clicks for iOS, and retain unresolved-shift warnings and the selected project/period.
 
 - Attendance anomalies share one analysis across reports, schedule approvals and payroll exports; unresolved shifts never receive invented end times. Corrections/reviews are append-only audited actions restricted to owners and accepted project admins, never a global-admin bypass. Project session guards run client-side to support authenticated deep links.
