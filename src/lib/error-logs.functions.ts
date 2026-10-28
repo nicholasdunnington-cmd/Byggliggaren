@@ -30,7 +30,8 @@ export const logClientError = createServerFn({ method: "POST" })
     reason: data.reason ? String(data.reason).slice(0, 1000) : null,
   }))
   .handler(async ({ data }) => {
-    if (!data.message || isHarmlessError(data)) return { ok: true };
+    const user_agent = getRequestHeader("user-agent") ?? null;
+    if (!data.message || isHarmlessError({ ...data, user_agent })) return { ok: true };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     let user_id: string | null = null;
@@ -53,8 +54,6 @@ export const logClientError = createServerFn({ method: "POST" })
     } catch {
       /* unauthenticated visitor – fine */
     }
-
-    const user_agent = getRequestHeader("user-agent") ?? null;
 
     await supabaseAdmin.from("error_logs").insert({
       user_id,

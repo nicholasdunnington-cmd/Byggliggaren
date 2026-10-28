@@ -39,3 +39,15 @@ test("wallet injection from the uploaded inline document frame is ignored, not a
   expect(isHarmlessError({ ...row, stack: "at init (https://byggliggaren.com/assets/app.js:1:16)" })).toBe(false);
   expect(isHarmlessError({ ...row, source: "payments" })).toBe(false);
 });
+test("Firefox iOS reader injection is ignored only from the inline document", () => {
+  const row = { message: "Can't find variable: __firefox__", source: "window.error", reason: "https://byggliggaren.com/checkin/f07a51dcfdd6ff38a81e1620:1:12" };
+  expect(isHarmlessError(row)).toBe(true);
+  expect(isHarmlessError({ ...row, message: "undefined is not an object (evaluating 'window.__firefox__.reader')" })).toBe(true);
+  expect(isHarmlessError({ ...row, reason: "https://byggliggaren.com/assets/index-abc.js:10:5" })).toBe(false);
+});
+
+test("router invariant is ignored only for search crawlers", () => {
+  const ua = "Mozilla/5.0 (Macintosh) Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)";
+  expect(isHarmlessError({ message: "Invariant failed", user_agent: ua })).toBe(true);
+  expect(isHarmlessError({ message: "Invariant failed", user_agent: "Mozilla/5.0 (iPhone) Safari/604.1" })).toBe(false);
+});
