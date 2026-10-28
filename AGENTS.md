@@ -1,5 +1,7 @@
 # Project conventions
 
+- Inspection CSV and printable PDF share a browser-safe record builder including project and registered employer/person identities, second-precision timestamps, original values and linked append-only audits; empty customer fields stay empty and aggregate reports stay anonymous.
+
 - Check-in visual styling stays scoped to checkin-controls and checkin-action with semantic global tokens; preserve shared button components and attendance behavior so presentation changes do not affect other pages.
 
 - Aggregate attendance PDFs are generated client-side from anonymized aggregates, prepared before download clicks for iOS, and retain unresolved-shift warnings and the selected project/period.
