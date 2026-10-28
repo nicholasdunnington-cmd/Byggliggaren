@@ -18,7 +18,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Download, Eye, FileCode2, Share2, Copy, Loader2 } from "lucide-react";
-import { exportCsv, exportPdf } from "@/lib/export";
+import { exportCsv, exportPdf, type InspectionRow } from "@/lib/export";
 import { buildSkvXml, downloadXml, skvFilename, type SkvExportMode } from "@/lib/skv-xml";
 import { createSkvShare } from "@/utils/skv.functions";
 import { toast } from "sonner";
@@ -50,7 +50,14 @@ function Inspection() {
   const [to, setTo] = useState("");
 
   const onSite = computeLivePresence(checkIns ?? []);
-  const recent = (checkIns ?? []).slice(0, 50);
+  const [historyPage, setHistoryPage] = useState(0);
+  const allRows: InspectionRow[] = checkIns ?? [];
+  const pageCount = Math.max(1, Math.ceil(allRows.length / 50));
+  const currentPage = Math.min(historyPage, pageCount - 1);
+  const recent = allRows.slice(currentPage * 50, (currentPage + 1) * 50);
+  const rowById = new Map(allRows.map(row => [row.id, row]));
+  const identities = new Map(allRows.map(row => [row.employee_id, row.employees]));
+  const exportContext = { project, audits: audits ?? [] };
 
   function buildXml() {
     return buildSkvXml(project as any, (checkIns ?? []) as any, {
@@ -179,7 +186,7 @@ function Inspection() {
         </p>
       </section>
       {incomplete && <p role="status" className="text-sm text-muted-foreground">{entriesError || auditsError ? "Kunde inte hämta komplett historik. Export är spärrad." : "Hämtar komplett stämplings- och rättelsehistorik…"}</p>}
-      <details className="border-t border-border pt-3"><summary className="cursor-pointer text-sm font-medium">Rättelser och tillägg ({audits?.length ?? 0})</summary><div className="space-y-3 mt-3">{(audits ?? []).map(a => <div key={a.id} className="text-xs border-l-2 border-border pl-3"><p>{formatDateTime(a.created_at)} · {a.editor_name ?? a.edited_by}</p><p>{a.old_ts ? `${formatDateTime(a.old_ts)} (${a.old_type}) → ` : "Efterhandsregistrering: "}{formatDateTime(a.new_ts)} ({a.new_type})</p><p>{a.reason}</p></div>)}</div></details>
+      <details className="border-t border-border pt-3"><summary className="cursor-pointer text-sm font-medium">Rättelser och tillägg ({audits?.length ?? 0})</summary><div className="space-y-3 mt-3">{(audits ?? []).map(a => { const person = rowById.get(a.check_in_id)?.employees; return <div key={a.id} className="text-xs border-l-2 border-border pl-3"><p className="font-medium">{person?.name} · {person?.personal_number} · {person?.companies?.name} · {person?.companies?.org_nr}</p><p>{skvTime(a.created_at).replace("T", " ")} · {a.editor_name ?? a.edited_by} · {a.editor_identity}</p><p>{a.old_ts ? `${skvTime(a.old_ts).replace("T", " ")} (${a.old_type}) → ` : "Efterhandsregistrering: "}{skvTime(a.new_ts).replace("T", " ")} ({a.new_type})</p><p>{a.reason}</p><p className="text-muted-foreground break-all">Stämplings-ID: {a.check_in_id} · Rättelse-ID: {a.id}</p></div>; })}</div></details>
 
       <Dialog open={exportOpen} onOpenChange={setExportOpen}>
         <DialogContent className="max-w-md">
@@ -249,7 +256,7 @@ function Inspection() {
           <ul className="border border-border rounded-md bg-card divide-y divide-border">
             {onSite.map((p) => (
               <li key={p.id} className="px-4 py-2.5 flex items-center justify-between text-sm">
-                <span><span className="font-medium">{p.name}</span> <span className="text-muted-foreground">· {p.company}</span></span>
+                <span className="min-w-0"><span className="font-medium">{p.name}</span><span className="block text-xs text-muted-foreground break-words">{identities.get(p.id)?.personal_number}</span><span className="block text-xs text-muted-foreground break-words">{p.company} · {identities.get(p.id)?.companies?.org_nr}</span></span>
                 <span className="font-mono text-xs">IN {formatTime(p.inTime)}</span>
               </li>
             ))}
@@ -258,27 +265,27 @@ function Inspection() {
       </section>
 
       <section>
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Senaste händelser <span className="normal-case font-normal">(svensk tid)</span></h3>
+        <div className="flex flex-wrap gap-3 items-center justify-between mb-3">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Stämplingshistorik ({allRows.length}) <span className="normal-case font-normal">(svensk tid)</span></h3>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => exportCsv(checkIns ?? [])}><Download className="h-4 w-4 mr-1.5" />CSV</Button>
-            <Button variant="outline" size="sm" onClick={() => exportPdf(checkIns ?? [])}><Download className="h-4 w-4 mr-1.5" />PDF</Button>
+            <Button disabled={incomplete || !project} variant="outline" size="sm" onClick={() => exportCsv(allRows, exportContext)}><Download className="h-4 w-4 mr-1.5" />CSV</Button>
+            <Button disabled={incomplete || !project} variant="outline" size="sm" onClick={() => exportPdf(allRows, exportContext)}><Download className="h-4 w-4 mr-1.5" />PDF</Button>
           </div>
         </div>
         {recent.length === 0 ? (
           <p className="text-sm text-muted-foreground">Inga händelser.</p>
         ) : (
-          <div className="border border-border rounded-md bg-card overflow-hidden">
-            <table className="w-full text-sm">
+          <div className="border border-border rounded-md bg-card overflow-x-auto">
+            <table className="w-full min-w-[620px] text-sm">
               <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
-                <tr><th className="px-4 py-2.5">Tid (svensk tid)</th><th className="px-4 py-2.5">Namn</th><th className="px-4 py-2.5">Företag</th><th className="px-4 py-2.5">Typ</th></tr>
+                <tr><th className="px-4 py-2.5">Tid (svensk tid)</th><th className="px-4 py-2.5">Namn / personidentifiering</th><th className="px-4 py-2.5">Företag / organisationsnummer</th><th className="px-4 py-2.5">Typ</th></tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {recent.map((r: any) => (
                   <tr key={r.id}>
-                    <td className="px-4 py-2 font-mono text-xs">{formatDateTime(r.ts)}</td>
-                    <td className="px-4 py-2">{r.employees?.name}</td>
-                    <td className="px-4 py-2 text-muted-foreground">{r.employees?.companies?.name}</td>
+                    <td className="px-4 py-2 font-mono text-xs">{skvTime(r.ts).replace("T", " ")}</td>
+                    <td className="px-4 py-2">{r.employees?.name}<span className="block text-xs text-muted-foreground">{r.employees?.personal_number}</span></td>
+                    <td className="px-4 py-2 text-muted-foreground">{r.employees?.companies?.name}<span className="block text-xs">{r.employees?.companies?.org_nr}</span></td>
                     <td className="px-4 py-2">{r.type === "in" ? "IN" : "UT"}</td>
                   </tr>
                 ))}
@@ -286,6 +293,7 @@ function Inspection() {
             </table>
           </div>
         )}
+        {pageCount > 1 && <div className="mt-3 flex items-center justify-between gap-2"><Button variant="outline" size="sm" disabled={currentPage === 0} onClick={() => setHistoryPage(currentPage - 1)}>Föregående</Button><span className="text-xs text-muted-foreground">Sida {currentPage + 1} av {pageCount}</span><Button variant="outline" size="sm" disabled={currentPage === pageCount - 1} onClick={() => setHistoryPage(currentPage + 1)}>Nästa</Button></div>}
       </section>
 
       <Dialog open={shareOpen} onOpenChange={setShareOpen}>
