@@ -1,5 +1,9 @@
 # Roadmap
 
+## Kompletta kontrollrapporter
+- [ ] Företag, organisationsnummer, personidentifiering, projektuppgifter, komplett stämplingshistorik och rättelselogg i kontrollvy och CSV/PDF; inga nya påminnelser om tomma fält
+- [ ] Testa rapportinnehåll och inloggad nedladdning/utskrift; samlad avidentifierad rapport oförändrad
+
 ## Incheckningssidans utformning
 - [x] Kompakt överdel, mindre projektrubrik och liten språkväljare; enhetliga hörn utan att ändra In/Ut-logiken, färgerna eller tryckkänslan
 - [x] Testprojekt fordonsservice kontrollerat på mobil och dator: språkval, namnval och appdialog fungerar, ingen sidledsrullning eller sidfel; båda knapparna 80 px höga med oförändrade färger/skuggor, 16 regeltester passerar och build OK
