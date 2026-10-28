@@ -4,7 +4,10 @@ export type ErrorLogInput = {
   source?: string | null;
   reason?: string | null;
   stack?: string | null;
+  user_agent?: string | null;
 };
+
+const CRAWLER_UA = /\b(Applebot|Googlebot|bingbot|YandexBot|DuckDuckBot|Baiduspider|AhrefsBot|SemrushBot|facebookexternalhit)\b/i;
 
 export function isHarmlessError(input: ErrorLogInput): boolean {
   const message = input.message.trim();
@@ -23,6 +26,16 @@ export function isHarmlessError(input: ErrorLogInput): boolean {
       input.source === "window.error" &&
       /^https?:\/\/[^\s]+:1:\d+$/.test(input.reason ?? "") &&
       /^global code@https?:\/\/[^\s]+:1:\d+\s*$/.test(input.stack ?? "")) {
+    return true;
+  }
+  // Firefox for iOS injects reader-mode scripts into the inline document; the app never uses __firefox__.
+  if (/^(Can't find variable: __firefox__|undefined is not an object \(evaluating 'window\.__firefox__\.[\w.]+'\))$/.test(message) &&
+      input.source === "window.error" &&
+      /^https?:\/\/[^\s]+:1:\d+$/.test(input.reason ?? "")) {
+    return true;
+  }
+  // Search crawlers abort partial renders with router invariants; real visitors keep reporting them.
+  if (message === "Invariant failed" && CRAWLER_UA.test(input.user_agent ?? "")) {
     return true;
   }
   return /^Cannot redefine property: browserAction$/.test(message) &&
