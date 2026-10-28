@@ -24,3 +24,7 @@ it("includes all events beyond fifty and only audits belonging to the exported r
   assert.equal(result.events.length,101); assert.equal(result.changes.length,0);
   assert.equal(buildInspectionCsv(many,{project}).split("\r\n").length,102);
 });
+it("keeps every correction and late addition in their registered order",()=>{
+  const result=inspectionRecords(rows,{project,audits:[{...audits[0],id:"b",created_at:"2026-10-28T08:31:00Z",reason:"Andra rättelsen"}, {...audits[0],id:"create",created_at:"2026-10-28T06:00:00Z",action:"create",old_ts:null,old_type:null,reason:"Komplettering"},audits[0]]});
+  assert.deepEqual(result.changes.map(r=>[r[14],r[19],r[25]]),[["Tillägg","create","Komplettering"],["Rättelse","a","Fel stämpling"],["Rättelse","b","Andra rättelsen"]]);
+});

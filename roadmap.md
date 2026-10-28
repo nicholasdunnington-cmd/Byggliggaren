@@ -1,8 +1,8 @@
 # Roadmap
 
 ## Kompletta kontrollrapporter
-- [ ] Företag, organisationsnummer, personidentifiering, projektuppgifter, komplett stämplingshistorik och rättelselogg i kontrollvy och CSV/PDF; inga nya påminnelser om tomma fält
-- [ ] Testa rapportinnehåll och inloggad nedladdning/utskrift; samlad avidentifierad rapport oförändrad
+- [x] Företag, organisationsnummer, personidentifiering, projektuppgifter, komplett bläddringsbar stämplingshistorik och rättelselogg i kontrollvy och CSV/PDF; inga nya påminnelser om tomma fält, även historikexporter använder samma kompletta underlag
+- [x] Inloggad Test1-kontroll: CSV hämtad och PDF-utskrift genererad med projekt, originalvärden och åtta rättelser/tillägg; mobil utan sidledsrullning och inga sidfel; samlad avidentifierad rapport och SKV-XML oförändrade
 
 ## Incheckningssidans utformning
 - [x] Kompakt överdel, mindre projektrubrik och liten språkväljare; enhetliga hörn utan att ändra In/Ut-logiken, färgerna eller tryckkänslan
