@@ -44,6 +44,14 @@
 
 :root {
   --radius: 0.375rem;
+  --checkin-radius: 0.5rem;
+  --checkin-in: #108542;
+  --checkin-out: #c52b30;
+  --checkin-action-foreground: #ffffff;
+  --checkin-in-shadow: 0 8px 0 0 #0c6b35;
+  --checkin-in-pressed-shadow: 0 4px 0 0 #0c6b35;
+  --checkin-out-shadow: 0 8px 0 0 #9b2226;
+  --checkin-out-pressed-shadow: 0 4px 0 0 #9b2226;
   --nav-menu-shadow: 0 16px 48px oklch(0.18 0.01 250 / 0.16);
   /* Industrial / utility tool palette: white, neutral grays, single deep-blue accent */
   --background: oklch(0.99 0 0);
@@ -150,6 +158,28 @@
 
 .activate-pulse-self {
   animation: activate-pulse 2.5s ease-in-out infinite;
+}
+
+.checkin-controls { --radius: var(--checkin-radius); }
+.checkin-action {
+  color: var(--checkin-action-foreground);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+.checkin-action-in, .checkin-action-in:hover {
+  background: var(--checkin-in);
+  color: var(--checkin-action-foreground);
+  box-shadow: var(--checkin-in-shadow);
+}
+.checkin-action-out, .checkin-action-out:hover {
+  background: var(--checkin-out);
+  color: var(--checkin-action-foreground);
+  box-shadow: var(--checkin-out-shadow);
+}
+.checkin-action:active:not(:disabled) { transform: translateY(4px); }
+.checkin-action-in:active:not(:disabled) { box-shadow: var(--checkin-in-pressed-shadow); }
+.checkin-action-out:active:not(:disabled) { box-shadow: var(--checkin-out-pressed-shadow); }
+@media (prefers-reduced-motion: reduce) {
+  .checkin-action { transition: none; }
 }
 
 @media print {

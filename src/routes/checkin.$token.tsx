@@ -38,6 +38,8 @@ export const Route = createFileRoute("/checkin/$token")({
       { name: "google", content: "notranslate" },
       { property: "og:title", content: getSiteBrand() === "personalloggen" ? "Incheckning | restaurangboken.se" : getSiteBrand() === "pizza" ? "Incheckning | Pizzaregistret" : "Incheckning | Byggliggaren" },
       { property: "og:description", content: "Checka in och ut på byggarbetsplatsen med QR-kod." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Checkin,
@@ -344,11 +346,11 @@ function Checkin() {
 
   const LangPicker = (
     <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
-      <SelectTrigger className="h-9 w-auto gap-1.5 border-0 bg-transparent text-sm focus:ring-0">
-        <Languages className="h-4 w-4" />
-        <SelectValue />
+      <SelectTrigger aria-label="Språk / Language" title={LANGUAGES.find((l) => l.code === lang)?.label} className="h-11 w-[76px] shrink-0 gap-1 rounded-md border-0 bg-transparent px-2 text-xs shadow-none">
+        <Languages className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span className="font-medium uppercase">{lang}</span>
       </SelectTrigger>
-      <SelectContent align="end">
+      <SelectContent align="end" className="checkin-controls rounded-md">
         {LANGUAGES.map((l) => (
           <SelectItem key={l.code} value={l.code}>
             <span className="mr-2">{l.flag}</span>{l.label}
@@ -407,25 +409,26 @@ function Checkin() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
-      <header className="border-b border-border px-4 pt-2 pb-3">
-        <div className="flex items-center justify-between">
+    <div className="checkin-controls min-h-screen flex flex-col bg-background">
+      <header className="border-b border-border px-4 py-2">
+        <div className="mx-auto w-full max-w-md">
+        <div className="flex min-h-11 items-center justify-between gap-2">
           {isLoggen ? (
             <span className="flex items-center gap-2">
-              <img src={loggenIcon.url} alt="restaurangboken.se" className="h-9 w-9 rounded-lg" />
+              <img src={loggenIcon.url} alt="restaurangboken.se" className="h-7 w-7 rounded-md" />
               <span className="text-xs font-semibold leading-tight text-[#788873]">restaurangboken.se</span>
             </span>
           ) : isPizza ? (
             <span className="flex items-center gap-2">
-              <img src={pizzaLogo} alt="Pizzaregistret" className="h-9 w-9 rounded-full" />
+              <img src={pizzaLogo} alt="Pizzaregistret" className="h-7 w-7 rounded-md" />
               <span className="text-xs font-semibold leading-tight text-[#1f4a36]">Personalliggaren för Pizzerior</span>
             </span>
           ) : (
-            <img src={logo} alt="Byggliggaren" className="h-8 w-auto rounded" />
+            <img src={logo} alt="Byggliggaren" className="h-7 w-auto max-w-[45%] object-contain rounded-md" />
           )}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1">
             {now && (
-              <div className="flex items-center gap-1.5 rounded-full bg-muted/60 px-2.5 py-1 text-sm font-semibold tabular-nums text-foreground">
+              <div className="flex items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-xs font-semibold tabular-nums text-foreground">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
@@ -436,12 +439,13 @@ function Checkin() {
             {LangPicker}
           </div>
         </div>
-        <div className="text-center mt-1">
-          <div className="flex items-center justify-center gap-2 text-muted-foreground text-xs uppercase tracking-widest">
+        <div className="text-center pb-1">
+          <div className="text-muted-foreground text-xs">
             {t.staffLog}
           </div>
-          <h1 className="text-xl font-semibold mt-1">{project.name}</h1>
-          {project.address && <p className="text-sm text-muted-foreground">{project.address}</p>}
+          <h1 className="text-base font-semibold leading-snug tracking-normal mt-1 break-words">{project.name}</h1>
+          {project.address && <p className="mt-0.5 text-xs leading-normal text-muted-foreground break-words">{project.address}</p>}
+        </div>
         </div>
       </header>
 
@@ -450,7 +454,7 @@ function Checkin() {
           <label className="block text-sm font-medium mb-2">{t.selectName}</label>
           <Select value={employeeId} onValueChange={setEmployeeId}>
             <SelectTrigger className="h-12 text-base"><SelectValue placeholder={t.selectPlaceholder} /></SelectTrigger>
-            <SelectContent>
+            <SelectContent className="checkin-controls rounded-md">
               {employees?.length ? employees.map((e: any) => (
                 <SelectItem key={e.id} value={e.id} className="text-base py-3">
                   {e.name} {e.role ? <span className="text-muted-foreground">· {e.role}</span> : null}
@@ -458,13 +462,13 @@ function Checkin() {
               )) : <div className="px-3 py-2 text-sm text-muted-foreground">{t.noEmployees}</div>}
             </SelectContent>
           </Select>
-          <button
+          <Button variant="link"
             type="button"
             onClick={() => setRegOpen(true)}
-            className="mt-3 inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+            className="mt-3 h-auto justify-start gap-1.5 whitespace-normal p-0 text-left text-sm"
           >
             <UserPlus className="h-4 w-4" /> {t.notInList}
-          </button>
+          </Button>
           {employeeId && (
             <div className="mt-3">
               {myStatus?.type === "in" ? (
@@ -491,7 +495,7 @@ function Checkin() {
         </div>
 
         <Dialog open={regOpen} onOpenChange={(o) => { setRegOpen(o); if (!o) resetReg(); }}>
-          <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+          <DialogContent className="checkin-controls rounded-md max-w-md max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{t.register}</DialogTitle>
             </DialogHeader>
@@ -500,7 +504,7 @@ function Checkin() {
                 <label className="block text-sm font-medium mb-1">{t.company}</label>
                 <Select value={regCompanyId} onValueChange={setRegCompanyId}>
                   <SelectTrigger><SelectValue placeholder={t.selectCompany} /></SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="checkin-controls rounded-md">
                     {companies?.map((c: any) => (
                       <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
                     ))}
@@ -567,27 +571,27 @@ function Checkin() {
         )}
 
         <div className="grid grid-cols-1 gap-4 pt-2">
-          <button
+          <Button variant="ghost"
             type="button"
             disabled={!employeeId || busy}
             onClick={() => act("in")}
-            className="flex h-20 w-full items-center justify-center gap-3 rounded-2xl bg-[#108542] text-xl font-black tracking-tight text-white shadow-[0_8px_0_0_#0c6b35] transition-all active:translate-y-[4px] active:shadow-[0_4px_0_0_#0c6b35] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 disabled:active:shadow-[0_8px_0_0_#0c6b35]"
+            className="checkin-action checkin-action-in h-20 w-full gap-3 rounded-md text-xl font-black tracking-normal [&_svg]:size-7 disabled:pointer-events-auto"
           >
             <LogIn className="h-7 w-7" strokeWidth={3} />
             {t.checkIn}
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             type="button"
             disabled={!employeeId || busy}
             onClick={() => act("out")}
-            className="flex h-20 w-full items-center justify-center gap-3 rounded-2xl bg-[#c52b30] text-xl font-black tracking-tight text-white shadow-[0_8px_0_0_#9b2226] transition-all active:translate-y-[4px] active:shadow-[0_4px_0_0_#9b2226] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:translate-y-0 disabled:active:shadow-[0_8px_0_0_#9b2226]"
+            className="checkin-action checkin-action-out h-20 w-full gap-3 rounded-md text-xl font-black tracking-normal [&_svg]:size-7 disabled:pointer-events-auto"
           >
             <LogOut className="h-7 w-7" strokeWidth={3} />
             {t.checkOut}
-          </button>
+          </Button>
         </div>
 
-        <section className="mt-8 rounded-lg border border-border bg-muted/40 p-4">
+        <section className="mt-8 rounded-md border border-border bg-muted/40 p-4">
           <h2 className="text-sm font-semibold mb-2">{t.whyTitle}</h2>
           <ul className="text-sm text-muted-foreground space-y-1.5 list-disc pl-5">
             <li>{t.whyPoints[0]}</li>
@@ -597,7 +601,7 @@ function Checkin() {
         </section>
 
         <div className="mt-6 flex flex-col items-center gap-2">
-          <InstallAppButton variant="ghost" label="Använd app" className="w-full max-w-[260px] justify-center" />
+          <InstallAppButton variant="ghost" label="Använd app" className="w-full max-w-[260px] justify-center rounded-md!" />
           {(project as any).phonebook_enabled && (
             <Button
               variant="ghost"
@@ -617,7 +621,7 @@ function Checkin() {
             </Button>
           )}
 
-          {!isPizza && !isLoggen && <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px]" />}
+          {!isPizza && !isLoggen && <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px] rounded-md!" />}
         </div>
 
 

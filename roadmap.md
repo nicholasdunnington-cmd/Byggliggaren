@@ -1,5 +1,9 @@
 # Roadmap
 
+## Incheckningssidans utformning
+- [ ] Kompakt överdel, mindre projektrubrik och liten språkväljare; enhetliga hörn utan att ändra In/Ut-logiken, färgerna eller tryckkänslan
+- [ ] Kontrollera språkval, namnval och utformning på mobil och dator
+
 ## Samlad rapport som PDF
 - [x] PDF per dag och per timme med projekt, period, företag och varning för olösta pass utan personuppgifter
 - [x] Båda PDF-knapparna nedladdade i inloggat Test1; giltiga A4-filer, sidornas innehåll visuellt granskat utan överlapp eller klippning; två beräkningstester passerar
