@@ -1,8 +1,8 @@
 # Roadmap
 
 ## Incheckningssidans utformning
-- [ ] Kompakt överdel, mindre projektrubrik och liten språkväljare; enhetliga hörn utan att ändra In/Ut-logiken, färgerna eller tryckkänslan
-- [ ] Kontrollera språkval, namnval och utformning på mobil och dator
+- [x] Kompakt överdel, mindre projektrubrik och liten språkväljare; enhetliga hörn utan att ändra In/Ut-logiken, färgerna eller tryckkänslan
+- [x] Testprojekt fordonsservice kontrollerat på mobil och dator: språkval, namnval och appdialog fungerar, ingen sidledsrullning eller sidfel; båda knapparna 80 px höga med oförändrade färger/skuggor, 16 regeltester passerar och build OK
 
 ## Samlad rapport som PDF
 - [x] PDF per dag och per timme med projekt, period, företag och varning för olösta pass utan personuppgifter
