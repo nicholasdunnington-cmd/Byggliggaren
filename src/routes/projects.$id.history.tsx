@@ -1,7 +1,7 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { fetchCheckIns, fetchEmployees, fetchProject } from "@/lib/queries";
+import { fetchCheckIns, fetchEmployees, fetchProject, fetchCheckInAudits } from "@/lib/queries";
 import { formatDateTime } from "@/lib/presence";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/projects/$id/history")({
 });
 
 type Row = CheckInWithLocation & {
-  employees?: { name: string; role: string | null; companies?: { name: string } | null } | null;
+  employees?: { name: string; personal_number?: string | null; role: string | null; companies?: { name: string; org_nr?: string | null } | null } | null;
 };
 
 type Audit = {
@@ -77,6 +77,7 @@ function History() {
   const { data: report } = useQuery({queryKey:["attendance-report",id],queryFn:() => getReport({data:{projectId:id}})});
   const { data: rawData } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id) });
   const { data: rawProject } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
+  const { data: exportAudits, isPending: auditsPending, error: auditsError } = useQuery({ queryKey: ["checkin-audits-project", id], queryFn: () => fetchCheckInAudits(id) });
   const project = rawProject as unknown as ProjectWithLocation | undefined;
   const [date, setDate] = useState("");
   const [editing, setEditing] = useState<Row | null>(null);
@@ -95,8 +96,8 @@ function History() {
         <div className="flex items-center gap-2 flex-wrap">
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-auto" />
           {report?.canEdit && <Button variant="outline" size="sm" onClick={() => setAdding(true)}><Plus className="h-4 w-4 mr-1.5" />Lägg till</Button>}
-          <Button variant="outline" size="sm" onClick={() => exportCsv(rows)}><Download className="h-4 w-4 mr-1.5" />CSV</Button>
-          <Button variant="outline" size="sm" onClick={() => exportPdf(rows)}><Download className="h-4 w-4 mr-1.5" />PDF</Button>
+          <Button disabled={!rawProject || !rawData || auditsPending || !!auditsError} variant="outline" size="sm" onClick={() => exportCsv(rows, {project:rawProject, audits:exportAudits, period:date || "Hela historiken"})}><Download className="h-4 w-4 mr-1.5" />CSV</Button>
+          <Button disabled={!rawProject || !rawData || auditsPending || !!auditsError} variant="outline" size="sm" onClick={() => exportPdf(rows, {project:rawProject, audits:exportAudits, period:date || "Hela historiken"})}><Download className="h-4 w-4 mr-1.5" />PDF</Button>
         </div>
       </div>
 

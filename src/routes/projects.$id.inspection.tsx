@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/dialog";
 import { Download, Eye, FileCode2, Share2, Copy, Loader2 } from "lucide-react";
 import { exportCsv, exportPdf, type InspectionRow } from "@/lib/export";
-import { buildSkvXml, downloadXml, skvFilename, type SkvExportMode } from "@/lib/skv-xml";
+import { buildSkvXml, downloadXml, skvFilename, skvTime, type SkvExportMode } from "@/lib/skv-xml";
 import { createSkvShare } from "@/utils/skv.functions";
 import { toast } from "sonner";
 import skatteverketLogo from "@/assets/skatteverket-logo.jpg.asset.json";
