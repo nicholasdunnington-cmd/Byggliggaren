@@ -3,6 +3,7 @@ import { Menu, X, ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { getSiteBrand } from "@/lib/site-brand";
+import { InstallAppButton } from "@/components/InstallAppButton";
 import {
   DropdownMenu,
   DropdownMenuContent,
