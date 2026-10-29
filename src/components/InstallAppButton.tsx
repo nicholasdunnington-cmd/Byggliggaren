@@ -272,12 +272,18 @@ export function InstallAppButton({
       <button
         type="button"
         onClick={onClick}
-        className={`${base} ${block ? "w-full justify-start" : ""} ${variants[variant]} ${className}`}
+        className={unstyled ? className : `${base} ${block ? "w-full justify-start" : ""} ${variants[variant]} ${className}`}
       >
-        <span className={`inline-flex shrink-0 items-center justify-center rounded-full ${circleCls} ${s.circle}`}>
-          <Smartphone className={s.icon} />
-        </span>
-        {block ? <span className="min-w-0 flex-1 text-left">{label}</span> : label}
+        {unstyled ? (
+          label
+        ) : (
+          <>
+            <span className={`inline-flex shrink-0 items-center justify-center rounded-full ${circleCls} ${s.circle}`}>
+              <Smartphone className={s.icon} />
+            </span>
+            {block ? <span className="min-w-0 flex-1 text-left">{label}</span> : label}
+          </>
+        )}
       </button>
 
       {open &&
