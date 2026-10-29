@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { Mail } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -9,6 +10,7 @@ import { emailLoginRedirect } from "@/lib/login-callback";
 
 // Byggliggarens kompakta kom-igång: e-postlänk eller Google direkt på startsidan.
 export function QuickStartSignup({ compact = false }: { compact?: boolean }) {
+  const emailId = useId();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -53,9 +55,9 @@ export function QuickStartSignup({ compact = false }: { compact?: boolean }) {
         <div className="min-w-0 text-sm">
           <p className="font-semibold text-foreground">Kolla inkorgen</p>
           <p className="text-muted-foreground break-words">Vi skickade en inloggningslänk till {email.trim()}.</p>
-          <button type="button" onClick={() => setSent(false)} className="mt-1 text-xs font-medium text-primary hover:underline">
+          <Button variant="link" type="button" onClick={() => setSent(false)} className="mt-1 h-auto p-0 text-xs font-medium text-primary hover:underline">
             Använd en annan e-post
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -64,9 +66,9 @@ export function QuickStartSignup({ compact = false }: { compact?: boolean }) {
   return (
     <div className={compact ? "space-y-2" : "mt-3 space-y-2.5"}>
       <form onSubmit={onEmail} className={compact ? "flex gap-2" : "flex flex-col gap-2 sm:flex-row"}>
-        <label htmlFor="quickstart-email" className="sr-only">E-postadress</label>
+        <label htmlFor={emailId} className="sr-only">E-postadress</label>
         <Input
-          id="quickstart-email"
+          id={emailId}
           type="email"
           inputMode="email"
           autoComplete="email"
@@ -76,7 +78,7 @@ export function QuickStartSignup({ compact = false }: { compact?: boolean }) {
           placeholder="Din e-postadress"
           className={`${compact ? "h-10" : "h-11"} min-w-0 flex-1 rounded-lg bg-background text-base`}
         />
-        <button
+        <Button
           type="submit"
           disabled={loading}
           className={`${compact ? "h-10 pl-1.5 pr-4" : "h-11 pl-2 pr-5"} activate-pulse-self inline-flex shrink-0 items-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60`}
@@ -85,14 +87,15 @@ export function QuickStartSignup({ compact = false }: { compact?: boolean }) {
             <Mail className="h-3.5 w-3.5" aria-hidden />
           </span>
           {loading ? "Skickar…" : "Skapa projekt"}
-        </button>
+        </Button>
       </form>
       {!compact && (
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           <span className="h-px flex-1 bg-border" />eller<span className="h-px flex-1 bg-border" />
         </div>
       )}
-      <button
+      <Button
+        variant="outline"
         type="button"
         onClick={onGoogle}
         disabled={loading}
@@ -105,7 +108,7 @@ export function QuickStartSignup({ compact = false }: { compact?: boolean }) {
           <path fill="#EA4335" d="M12 5.38c1.62 0 3.07.56 4.21 1.65l3.15-3.15C17.46 2.13 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.04l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/>
         </svg>
         {compact ? "Eller skapa projekt med Google" : "Skapa projekt med Google"}
-      </button>
+      </Button>
     </div>
   );
 }

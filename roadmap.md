@@ -1,5 +1,11 @@
 # Roadmap
 
+## Byggliggarens väg till projektstart
+- [x] Förenkla inloggningssidan med tydlig registrering och diskret, tillgänglig QR-skanning
+- [x] Direkt Google-/e-poststart på kravsidan och positiva testresultat; övriga varumärken oförändrade
+- [x] Mobil/dator, QR-val, positiva testresultat/återställning och systersajters login kontrollerade utan sidfel; nio tester passerar, build OK; faktisk testinloggning visar aktivt Test Projekt
+- [ ] Publicera på uttryckligt besked; ny Google-inloggning och leverans av mejllänk från direktstart ej genomförda (inga mejl skickade)
+
 ## Kompletta kontrollrapporter
 - [x] Företag, organisationsnummer, personidentifiering, projektuppgifter, komplett bläddringsbar stämplingshistorik och rättelselogg i kontrollvy och CSV/PDF; inga nya påminnelser om tomma fält, även historikexporter använder samma kompletta underlag
 - [x] Inloggad Test1-kontroll: CSV hämtad och PDF-utskrift genererad med projekt, originalvärden och åtta rättelser/tillägg; mobil utan sidledsrullning och inga sidfel; samlad avidentifierad rapport och SKV-XML oförändrade

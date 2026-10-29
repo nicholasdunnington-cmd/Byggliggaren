@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Mail, Languages, QrCode, LogIn } from "lucide-react";
@@ -170,6 +171,8 @@ function LoginPage() {
   const effectiveBrand = previewSite ?? brand;
   const isPizza = effectiveBrand === "pizza";
   const isLoggen = effectiveBrand === "personalloggen";
+  const isConstruction = !isPizza && !isLoggen;
+  const constructionSignup = isConstruction && !isStandalone;
   const t = isLoggen ? loggenDict(LOGIN_DICTS[lang], lang) : isPizza ? pizzaDict(LOGIN_DICTS[lang], lang) : LOGIN_DICTS[lang];
 
   useEffect(() => {
@@ -340,23 +343,27 @@ function LoginPage() {
           <div className="max-w-md mx-auto text-center">
             <h1 className="text-[1.35rem] md:text-3xl font-bold tracking-tight leading-[1.15]">
               <span className="inline-block">
-                {t.loginSectionTitle}
+                {constructionSignup ? (lang === "sv" ? "Kom igång med Byggliggaren" : lang === "en" ? "Get started with Byggliggaren" : t.loginSectionTitle) : t.loginSectionTitle}
               </span>
             </h1>
 
-            <ul className="mt-4 space-y-2.5 text-left text-sm md:text-base text-muted-foreground leading-snug">
+            {constructionSignup ? (
+              <p className="mt-3 text-sm text-muted-foreground">
+                {lang === "sv" ? "299 kr/mån per projekt · exkl. moms · ingen bindningstid" : lang === "en" ? "299 SEK/month per project · excl. VAT · no lock-in period" : t.bullets[2]}
+              </p>
+            ) : <ul className="mt-4 space-y-2.5 text-left text-sm md:text-base text-muted-foreground leading-snug">
               {t.bullets.slice(0, 3).map((b, i) => (
                 <li key={i} className="flex items-start gap-3">
                   <MarketingCheck size="md" className={isPizza || isLoggen ? "bg-primary text-primary-foreground" : undefined} />
                   <span>{b}</span>
                 </li>
               ))}
-            </ul>
+            </ul>}
 
-            <div className="mt-4 flex flex-col items-center gap-1">
+            {!constructionSignup && <div className="mt-4 flex flex-col items-center gap-1">
               <ProjectCounter label={t.counterLabel} />
               {isPizza ? <SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /> : isLoggen ? <SwedishCityTicker prefix="Vi är aktiva på caféer och restauranger i" /> : <SwedishCityTicker />}
-            </div>
+            </div>}
           </div>
         )}
 
@@ -379,7 +386,31 @@ function LoginPage() {
               </div>
             </div>
           ) : (
-            <div className="space-y-5">
+            constructionSignup ? (
+              <div>
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <p className="text-sm text-muted-foreground">
+                    {lang === "sv" ? "Nytt eller befintligt konto – samma inloggning." : lang === "en" ? "New or existing account – sign in below." : t.loginSectionSubtitle}
+                  </p>
+                  <LanguageSelect lang={lang} setLang={setLang} />
+                </div>
+                <LoginControls loading={loading} onGoogle={onGoogle} onMagicLink={onMagicLink} email={email} setEmail={setEmail} t={t} primaryGoogle />
+                <div className="mt-5 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                  <MarketingCheck />
+                  <span>{t.bullets[0]}</span>
+                </div>
+                <details className="mt-7 border-t border-border pt-4">
+                  <summary className="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground">
+                    {lang === "sv" ? "Ska du checka in eller ut på jobbet?" : t.checkinSectionTitle}
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <p className="text-xs text-muted-foreground">{t.checkinSectionSubtitle}</p>
+                    <QrScanButton label={t.scanButton} dialogTitle={t.scanDialogTitle} aimHint={t.scanAimHint} cameraError={t.scanCameraError} noDetectorError={t.scanNoDetector} cameraInfo={t.scanCameraInfo} lang={lang} />
+                  </div>
+                </details>
+                <div className="mt-7 text-center"><ProjectCounter label={t.counterLabel} /></div>
+              </div>
+            ) : <div className="space-y-5">
               <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <div className="flex min-w-0 items-center gap-2">
@@ -458,6 +489,7 @@ function LoginControls({
   setEmail,
   t,
   hideGoogle = false,
+  primaryGoogle = false,
 }: {
   loading: boolean;
   onGoogle: () => void;
@@ -466,20 +498,22 @@ function LoginControls({
   setEmail: (v: string) => void;
   t: import("@/lib/login-i18n").LoginDict;
   hideGoogle?: boolean;
+  primaryGoogle?: boolean;
 }) {
   return (
     <div className="space-y-4">
       {!hideGoogle && (
         <>
-          <button
+          <Button
+            variant={primaryGoogle ? "default" : "outline"}
             type="button"
             onClick={onGoogle}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-semibold text-sm hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
+            className={primaryGoogle ? "w-full h-12 gap-3 rounded-lg font-semibold active:scale-[0.98] transition-all" : "w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-semibold text-sm hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"}
           >
             <GoogleIcon />
-            {t.google}
-          </button>
+            {primaryGoogle ? documentLabel(t.google) : t.google}
+          </Button>
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
@@ -502,16 +536,25 @@ function LoginControls({
           placeholder={t.emailPlaceholder}
           className="h-11 bg-background"
         />
-        <button
+        <Button
+          variant="outline"
           type="submit"
           disabled={loading}
           className="w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-semibold text-sm hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"
         >
-          {loading ? t.sending : t.sendLink}
-        </button>
+          {loading ? t.sending : primaryGoogle ? documentLabel(t.sendLink) : t.sendLink}
+        </Button>
       </form>
     </div>
   );
+}
+
+function documentLabel(label: string) {
+  if (label === "Registrera / Logga in med Google") return "Fortsätt med Google";
+  if (label === "Registrera / Skicka inloggningslänk") return "Skicka inloggningslänk";
+  if (label === "Register / Sign-in with Google") return "Continue with Google";
+  if (label === "Register / Send sign-in link") return "Send sign-in link";
+  return label;
 }
 
 function GoogleIcon() {
