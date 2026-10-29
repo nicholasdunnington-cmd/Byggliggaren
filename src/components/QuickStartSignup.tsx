@@ -79,8 +79,11 @@ export function QuickStartSignup({ compact = false }: { compact?: boolean }) {
         <button
           type="submit"
           disabled={loading}
-          className={`${compact ? "h-10 px-4" : "h-11 px-5"} quickstart-cta shrink-0 rounded-lg text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60`}
+          className={`${compact ? "h-10 pl-1.5 pr-4" : "h-11 pl-2 pr-5"} activate-pulse-self inline-flex shrink-0 items-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60`}
         >
+          <span className={`inline-flex ${compact ? "h-7 w-7" : "h-8 w-8"} shrink-0 items-center justify-center rounded-full bg-primary-foreground/15`}>
+            <Mail className="h-3.5 w-3.5" aria-hidden />
+          </span>
           {loading ? "Skickar…" : "Skapa projekt"}
         </button>
       </form>
