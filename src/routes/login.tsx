@@ -350,6 +350,7 @@ function LoginPage() {
             {constructionSignup ? (
               <p className="mt-3 text-sm text-muted-foreground">
                 {lang === "sv" ? "299 kr/mån per projekt · exkl. moms · ingen bindningstid" : lang === "en" ? "299 SEK/month per project · excl. VAT · no lock-in period" : t.bullets[2]}
+                {lang === "sv" && <span className="mt-1 block text-xs">Inga kortuppgifter krävs för att komma igång · Klar på under 1 minut</span>}
               </p>
             ) : <ul className="mt-4 space-y-2.5 text-left text-sm md:text-base text-muted-foreground leading-snug">
               {t.bullets.slice(0, 3).map((b, i) => (

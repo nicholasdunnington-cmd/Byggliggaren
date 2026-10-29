@@ -109,6 +109,11 @@ export function QuickStartSignup({ compact = false }: { compact?: boolean }) {
         </svg>
         {compact ? "Eller skapa projekt med Google" : "Skapa projekt med Google"}
       </Button>
+      {!compact && (
+        <p className="text-center text-xs text-muted-foreground">
+          Inga kortuppgifter krävs för att komma igång · Klar på under 1 minut
+        </p>
+      )}
     </div>
   );
 }
