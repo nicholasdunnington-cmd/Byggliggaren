@@ -121,6 +121,7 @@ export function InstallAppButton({
   label = "Installera appen",
   className = "",
   block = false,
+  unstyled = false,
 }: {
   variant?: Variant;
   size?: Size;
@@ -128,6 +129,8 @@ export function InstallAppButton({
   className?: string;
   /** Sträck knappen till hela bredden och vänsterjustera texten. */
   block?: boolean;
+  /** Hoppa över all inbyggd knappstyling – används t.ex. i dropdown-menyer. */
+  unstyled?: boolean;
 }) {
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [installed, setInstalled] = useState(false);
@@ -269,12 +272,18 @@ export function InstallAppButton({
       <button
         type="button"
         onClick={onClick}
-        className={`${base} ${block ? "w-full justify-start" : ""} ${variants[variant]} ${className}`}
+        className={unstyled ? className : `${base} ${block ? "w-full justify-start" : ""} ${variants[variant]} ${className}`}
       >
-        <span className={`inline-flex shrink-0 items-center justify-center rounded-full ${circleCls} ${s.circle}`}>
-          <Smartphone className={s.icon} />
-        </span>
-        {block ? <span className="min-w-0 flex-1 text-left">{label}</span> : label}
+        {unstyled ? (
+          label
+        ) : (
+          <>
+            <span className={`inline-flex shrink-0 items-center justify-center rounded-full ${circleCls} ${s.circle}`}>
+              <Smartphone className={s.icon} />
+            </span>
+            {block ? <span className="min-w-0 flex-1 text-left">{label}</span> : label}
+          </>
+        )}
       </button>
 
       {open &&

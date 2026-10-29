@@ -38,7 +38,7 @@ export function MarketingHeader({
                 ? [
                     { to: "/pris", label: "Pris" } as NavItem,
                     { to: "/jamfor", label: "Jämför" } as NavItem,
-                    { to: "/personalliggare-app", label: "Installera appen" } as NavItem,
+                    { label: "Installera appen", install: true } as NavItem,
                     { to: "/behover-jag-personalliggare", label: "Behöver jag personalliggare?" } as NavItem,
                     ...(!hideBlog ? [{ to: "/blogg", label: "Blogg" } as NavItem] : []),
                   ]
