@@ -14,6 +14,7 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { AppLoadingMark } from "@/components/AppLoadingMark";
+import { QuickStartSignup } from "@/components/QuickStartSignup";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 import heroQrCheckin720 from "@/assets/hero-qr-checkin-720.webp";
 
@@ -197,6 +198,7 @@ export function ConstructionLanding() {
                 </div>
               </div>
 
+              <QuickStartSignup />
             </div>
 
             {/* Höger: vad som ingår + varför viktigt */}
