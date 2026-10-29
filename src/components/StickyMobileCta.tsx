@@ -27,7 +27,7 @@ export function StickyMobileCta() {
     <div className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-background px-4 pt-2.5 pb-3 shadow-[0_-6px_20px_-6px_rgba(0,0,0,0.18)]">
       <div className="mb-2 flex items-center justify-between gap-3 text-xs">
         <span className="min-w-0 truncate text-muted-foreground">
-          <span className="font-semibold text-foreground">299 kr/mån</span> per projekt · exkl. moms · ingen bindningstid
+          <span className="font-semibold text-foreground">299 kr/mån</span> · exkl. moms · ingen bindningstid
         </span>
         <a href="/anvandarmanual.pdf" target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary hover:underline">
           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
