@@ -6,6 +6,8 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { BlogPriceCompare, BlogTrustRow, BlogShowcase } from "@/components/blog/BlogConversion";
+import { QuickStartSignup } from "@/components/QuickStartSignup";
+import { getSiteBrand } from "@/lib/site-brand";
 
 export const Route = createFileRoute("/krav")({
   head: () => ({
@@ -124,6 +126,12 @@ function KravPage() {
             Liggaren ska finnas tillgänglig på arbetsplatsen vid kontroll och sparas i två år efter projektets slut.
           </Card>
         </section>
+
+        {getSiteBrand() === "byggliggaren" && <section className="mt-8 border-y border-border py-6" aria-labelledby="krav-start-title">
+          <h2 id="krav-start-title" className="text-xl font-semibold">Kom igång med din personalliggare</h2>
+          <p className="mt-2 text-sm text-muted-foreground">299 kr/mån per projekt · exkl. moms · ingen bindningstid</p>
+          <div className="max-w-md"><QuickStartSignup /></div>
+        </section>}
 
         <section className="mt-10 space-y-6">
           <div>

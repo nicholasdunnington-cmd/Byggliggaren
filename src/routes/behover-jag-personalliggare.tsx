@@ -8,6 +8,8 @@ import { CtaPill } from "@/components/CtaPill";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { Button } from "@/components/ui/button";
 import { MarketingCheck } from "@/components/MarketingCheck";
+import { QuickStartSignup } from "@/components/QuickStartSignup";
+import { getSiteBrand } from "@/lib/site-brand";
 
 export const Route = createFileRoute("/behover-jag-personalliggare")({
   head: () => ({
@@ -285,8 +287,14 @@ function BehoverJagPersonalliggarePage() {
 
 
 
+            {verdict === "kravs" && getSiteBrand() === "byggliggaren" && (
+              <div className="mt-6 max-w-md">
+                <h3 className="text-lg font-semibold">Kom igång med Byggliggaren</h3>
+                <QuickStartSignup />
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <CtaPill to="/login" className="activate-pulse">{verdict === "kravs" ? "Kom igång med Byggliggaren" : "Starta ett projekt — 299 kr/mån"}</CtaPill>
+              {(verdict !== "kravs" || getSiteBrand() !== "byggliggaren") && <CtaPill to="/login" className="activate-pulse">{verdict === "kravs" ? "Kom igång med Byggliggaren" : "Starta ett projekt — 299 kr/mån"}</CtaPill>}
               <Button variant="ghost" size="sm" onClick={reset} className="gap-1.5">
                 <RotateCcw className="h-4 w-4" /> Gör om testet
               </Button>
