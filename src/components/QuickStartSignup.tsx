@@ -79,7 +79,7 @@ export function QuickStartSignup({ compact = false }: { compact?: boolean }) {
         <button
           type="submit"
           disabled={loading}
-          className={`${compact ? "h-10 px-4" : "h-11 px-5"} shrink-0 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60`}
+          className={`${compact ? "h-10 px-4" : "h-11 px-5"} quickstart-cta shrink-0 rounded-lg text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60`}
         >
           {loading ? "Skickar…" : "Skapa projekt"}
         </button>
