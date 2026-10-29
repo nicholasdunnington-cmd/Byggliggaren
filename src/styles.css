@@ -257,3 +257,16 @@
   --brand-accent: oklch(0.62 0.2 32);
   --brand-accent-foreground: oklch(0.98 0 0);
 }
+
+/* Byggliggarens snabbstart – behaglig färgväxling mellan blått och grått */
+@keyframes quickstart-cta-shift {
+  from { background-color: var(--primary); }
+  to { background-color: color-mix(in oklab, var(--primary) 32%, var(--muted-foreground)); }
+}
+.quickstart-cta {
+  animation: quickstart-cta-shift 6s ease-in-out infinite alternate;
+  box-shadow: 0 2px 10px -2px color-mix(in oklab, var(--primary) 50%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .quickstart-cta { animation: none; }
+}
