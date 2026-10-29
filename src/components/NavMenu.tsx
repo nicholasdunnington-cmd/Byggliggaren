@@ -10,7 +10,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export type NavItem = { to: "/funktion" | "/pris" | "/jamfor" | "/blogg"; label: string };
+export type NavItem = {
+  to: "/funktion" | "/pris" | "/jamfor" | "/blogg" | "/personalliggare-app" | "/behover-jag-personalliggare";
+  label: string;
+};
 
 /** Tre streck-meny som samlar sidlänkar (Funktion, Pris, Blogg …). */
 export function NavMenu({ items, polished = false }: { items: NavItem[]; polished?: boolean }) {
