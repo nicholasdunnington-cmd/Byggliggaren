@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Mail } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -64,7 +65,7 @@ export function QuickStartSignup() {
     <div className="mt-3 space-y-2.5">
       <form onSubmit={onEmail} className="flex flex-col gap-2 sm:flex-row">
         <label htmlFor="quickstart-email" className="sr-only">E-postadress</label>
-        <input
+        <Input
           id="quickstart-email"
           type="email"
           inputMode="email"
@@ -73,7 +74,7 @@ export function QuickStartSignup() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Din e-postadress"
-          className="h-11 min-w-0 flex-1 rounded-lg border border-border bg-background px-3 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          className="h-11 min-w-0 flex-1 rounded-lg bg-background text-base"
         />
         <button
           type="submit"
