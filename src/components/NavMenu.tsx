@@ -11,8 +11,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export type NavItem = {
-  to: "/funktion" | "/pris" | "/jamfor" | "/blogg" | "/personalliggare-app" | "/behover-jag-personalliggare";
+  to?: "/funktion" | "/pris" | "/jamfor" | "/blogg" | "/personalliggare-app" | "/behover-jag-personalliggare";
   label: string;
+  /** Öppnar installationsinstruktionerna direkt i stället för att länka. */
+  install?: boolean;
 };
 
 /** Tre streck-meny som samlar sidlänkar (Funktion, Pris, Blogg …). */

@@ -121,6 +121,7 @@ export function InstallAppButton({
   label = "Installera appen",
   className = "",
   block = false,
+  unstyled = false,
 }: {
   variant?: Variant;
   size?: Size;
@@ -128,6 +129,8 @@ export function InstallAppButton({
   className?: string;
   /** Sträck knappen till hela bredden och vänsterjustera texten. */
   block?: boolean;
+  /** Hoppa över all inbyggd knappstyling – används t.ex. i dropdown-menyer. */
+  unstyled?: boolean;
 }) {
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [installed, setInstalled] = useState(false);
