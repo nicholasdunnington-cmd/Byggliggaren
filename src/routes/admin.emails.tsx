@@ -543,6 +543,19 @@ function OutreachSender() {
   const activeTemplate =
     OUTREACH_TEMPLATES.find((t) => t.name === templateName) ?? OUTREACH_TEMPLATES[0];
 
+  async function handleCopy() {
+    const manual = MANUAL_TEMPLATES[templateName];
+    if (!manual) return;
+    const result = await copyFormattedEmail(manual.body, renderManualEmailHtml(manual.body));
+    if (result === "html") {
+      toast.success("Mejlet kopierat – klistra in i din e-postapp för den formaterade versionen");
+    } else if (result === "text") {
+      toast.success("Mejlet kopierat som ren text");
+    } else {
+      toast.error("Kunde inte kopiera mejlet");
+    }
+  }
+
   async function handleSend() {
     if (!valid || sending) return;
     const manual = MANUAL_TEMPLATES[templateName];
