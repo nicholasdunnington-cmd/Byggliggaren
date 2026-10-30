@@ -278,7 +278,7 @@ Flera allmännyttiga bostadsbolag använder redan Byggliggaren för detta. Det s
 Priset är 299 kr/mån per projekt exkl. moms, utan bindningstid. Det tar ungefär en minut att komma igång:
 https://byggliggaren.com/?utm_source=email&utm_medium=outreach&utm_campaign=allmannyttan
 
-Jag visar gärna hur det fungerar på 15 minuter via Teams om det passar. Svara bara på det här mejlet.
+Jag berättar gärna mer under ett kort telefonsamtal på 15 minuter om det passar. Svara bara på det här mejlet med ett nummer och en tid som passar er.
 
 Vänliga hälsningar
 Nicholas Dunnington – Byggliggaren
