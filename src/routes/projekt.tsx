@@ -298,7 +298,7 @@ function ProjectsList() {
               </div>
               {startInFuture && (
                 <p className="rounded-md bg-success/10 px-3 py-2 text-xs leading-snug text-foreground">
-                  Tips: aktivera direkt efter att du sparat för att skriva ut QR-skylten och göra inställningar. Den betalda perioden börjar räknas först {formatSvDate(startInFuture)}.
+                  Tips: aktivera direkt efter att du sparat för att skriva ut QR-skylten och göra inställningar. Månadsperioden börjar räknas först {formatSvDate(startInFuture)}.
                 </p>
               )}
               <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
@@ -404,7 +404,7 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
                 </div>
               )}
               {status === "pending" && futureStartDate(p.start_date) && (
-                <div className="text-xs text-muted-foreground mt-1">Skriv ut QR-kod och gör klart inställningarna. Den betalda tiden börjar räknas först vid start.</div>
+                <div className="text-xs text-muted-foreground mt-1">Skriv ut QR-kod och gör klart inställningarna. Månadsperioden börjar räknas först vid start.</div>
               )}
             </div>
             {status === "active" && <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />}

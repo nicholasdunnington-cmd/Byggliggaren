@@ -338,7 +338,7 @@ function Dashboard() {
             return (
               <p className="mt-3 w-full rounded-md bg-primary/10 px-3 py-2 text-xs text-foreground">
                 {start
-                  ? `Vill du ha skylten klar till starten? Aktivera nu och skriv ut direkt – den betalda perioden börjar först ${formatSvDate(start)}.`
+                  ? `Vill du ha skylten klar till starten? Aktivera nu och skriv ut direkt – månadsperioden börjar först ${formatSvDate(start)}.`
                   : "QR-koden fungerar för incheckning först när projektet är aktiverat."}
               </p>
             );
