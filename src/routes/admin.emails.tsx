@@ -263,7 +263,41 @@ byggliggaren.com
 
 Detta mejl skickas till er i marknadsföringssyfte. Vill du inte ha fler mejl, svara med "Avregistrera".`;
 
+const ALLMANNYTTA_SUBJECT = "Personalliggare för era bygg- och underhållsprojekt";
+const ALLMANNYTTA_BODY = `Hej,
+
+Som byggherre ansvarar ni för att det finns en elektronisk personalliggare på era byggarbetsplatser – både vid nyproduktion, ROT och större underhållsprojekt.
+
+Flera allmännyttiga bostadsbolag använder redan Byggliggaren för detta. Det som brukar uppskattas:
+
+- Personalen checkar in och ut med mobilen via en QR-kod på plats – ingen extra utrustning behövs
+- Liggaren möter Skatteverkets krav och kan visas direkt vid en oanmäld kontroll
+- Avidentifierad sammanställning (antal personer per dag/timme) som PDF, till exempel inför Byggnads
+- Projekt kan läggas upp och aktiveras i förväg, så QR-skylten är klar till byggstart – ni betalar bara för den tid projektet är aktivt
+
+Priset är 299 kr/mån per projekt exkl. moms, utan bindningstid. Det tar ungefär en minut att komma igång:
+https://byggliggaren.com/?utm_source=email&utm_medium=outreach&utm_campaign=allmannyttan
+
+Jag visar gärna hur det fungerar på 15 minuter via Teams om det passar. Svara bara på det här mejlet.
+
+Vänliga hälsningar
+Nicholas Dunnington – Byggliggaren
+byggliggaren.com
+
+Vill du inte få fler mejl från oss, svara med "Avregistrera".`;
+
+const MANUAL_TEMPLATES: Record<string, { subject: string; body: string }> = {
+  "pizzeria-manual": { subject: PIZZERIA_SUBJECT, body: PIZZERIA_BODY },
+  "allmannyttan-manual": { subject: ALLMANNYTTA_SUBJECT, body: ALLMANNYTTA_BODY },
+};
+
 const OUTREACH_TEMPLATES = [
+  {
+    name: "allmannyttan-manual",
+    label: "Allmännyttiga bostadsbolag",
+    description:
+      "Öppnas i din e-postapp med mottagare, ämne och text ifyllda. Du skickar själv därifrån. En mottagare i taget.",
+  },
   {
     name: "pizzeria-manual",
     label: "Pizzerior – personalliggare",
@@ -422,7 +456,7 @@ function OutreachSender() {
   const preview = useQuery({
     queryKey: ["admin", "email-template-preview", templateName],
     queryFn: () => adminRenderEmailTemplate({ data: { name: templateName } }),
-    enabled: showPreview && templateName !== "pizzeria-manual",
+    enabled: showPreview && !MANUAL_TEMPLATES[templateName],
   });
 
   const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
@@ -431,9 +465,11 @@ function OutreachSender() {
 
   async function handleSend() {
     if (!valid || sending) return;
-    if (templateName === "pizzeria-manual") {
+    const manual = MANUAL_TEMPLATES[templateName];
+    if (manual) {
       const recipient = email.trim().toLowerCase();
-      window.location.href = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(PIZZERIA_SUBJECT)}&body=${encodeURIComponent(PIZZERIA_BODY)}`;
+      window.location.href = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(manual.subject)}&body=${encodeURIComponent(manual.body)}`;
+      setEmail("");
       return;
     }
     setSending(true);
@@ -488,7 +524,7 @@ function OutreachSender() {
               }}
             />
             <Button onClick={handleSend} disabled={!valid || sending} className="shrink-0">
-              {sending ? "Skickar…" : templateName === "pizzeria-manual" ? "Öppna i e-postapp" : "Skicka mail"}
+              {sending ? "Skickar…" : MANUAL_TEMPLATES[templateName] ? "Öppna i e-postapp" : "Skicka mail"}
             </Button>
           </div>
           <div>
@@ -503,10 +539,10 @@ function OutreachSender() {
           </div>
           {showPreview && (
             <div className="rounded-md border border-border overflow-hidden">
-              {templateName === "pizzeria-manual" ? (
+              {MANUAL_TEMPLATES[templateName] ? (
                 <div className="max-h-[520px] overflow-auto bg-card p-4 text-sm text-foreground">
-                  <p className="mb-4">Ämne: {PIZZERIA_SUBJECT}</p>
-                  <p className="whitespace-pre-wrap break-words">{PIZZERIA_BODY}</p>
+                  <p className="mb-4">Ämne: {MANUAL_TEMPLATES[templateName].subject}</p>
+                  <p className="whitespace-pre-wrap break-words">{MANUAL_TEMPLATES[templateName].body}</p>
                 </div>
               ) : preview.isPending ? (
                 <div className="p-4 text-sm text-muted-foreground">Laddar förhandsgranskning…</div>
