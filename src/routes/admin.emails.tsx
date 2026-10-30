@@ -376,13 +376,13 @@ const OUTREACH_TEMPLATES = [
     name: "allmannyttan-manual",
     label: "Allmännyttiga bostadsbolag",
     description:
-      "Öppnas i din e-postapp med mottagare, ämne och text ifyllda. Du skickar själv därifrån. En mottagare i taget.",
+      "Kopiera mejlet med ”Kopiera mejlet” och klistra in i din e-postapp så behålls formateringen, eller öppna som ren text. En mottagare i taget.",
   },
   {
     name: "pizzeria-manual",
     label: "Pizzerior – personalliggare",
     description:
-      "Öppnas i din e-postapp med mottagare, ämne och text ifyllda. Du skickar själv därifrån. En mottagare i taget.",
+      "Kopiera mejlet med ”Kopiera mejlet” och klistra in i din e-postapp så behålls formateringen, eller öppna som ren text. En mottagare i taget.",
   },
   {
     name: "outreach-satisfaction",
