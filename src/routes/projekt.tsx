@@ -388,6 +388,10 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success">
                     <CheckCircle2 className="h-3 w-3" /> Aktiv
                   </span>
+                ) : status === "pending" && futureStartDate(p.start_date) ? (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                    Startar {formatSvDate(futureStartDate(p.start_date)!)} · Förbered inför start
+                  </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
                     <AlertCircle className="h-3 w-3" /> {status === "pending" ? "Ej aktiverat" : "Avslutat"}
@@ -398,6 +402,9 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
                 <div className="text-sm text-muted-foreground flex items-center gap-1 mt-0.5">
                   <MapPin className="h-3.5 w-3.5" />{p.address}
                 </div>
+              )}
+              {status === "pending" && futureStartDate(p.start_date) && (
+                <div className="text-xs text-muted-foreground mt-1">Skriv ut QR-kod och gör klart inställningarna. Den betalda tiden börjar räknas först vid start.</div>
               )}
             </div>
             {status === "active" && <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />}
@@ -412,7 +419,7 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
                 className={status === "pending" ? "activate-pulse" : undefined}
                 leftIcon={<Zap className="h-3.5 w-3.5" />}
               >
-                {status === "pending" ? "Aktivera" : "Aktivera igen"}
+                {status === "pending" ? (futureStartDate(p.start_date) ? "Aktivera & förbered" : "Aktivera") : "Aktivera igen"}
               </CtaPill>
             </div>
           )}
