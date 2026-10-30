@@ -263,46 +263,126 @@ byggliggaren.com
 
 Detta mejl skickas till er i marknadsföringssyfte. Vill du inte ha fler mejl, svara med "Avregistrera".`;
 
-const ALLMANNYTTA_SUBJECT = "Personalliggare för era bygg- och underhållsprojekt";
-const ALLMANNYTTA_BODY = `Hej,
+const ALLMANNYTTA_SUBJECT =
+  "Elektronisk personalliggare för era byggprojekt, igång på en minut";
+const ALLMANNYTTA_BODY = `Hej [förnamn],
 
-Som byggherre ansvarar ni för att det finns en elektronisk personalliggare på era byggarbetsplatser – både vid nyproduktion, ROT och större underhållsprojekt.
+Som byggherre ansvarar ni för att det finns en elektronisk personalliggare på era byggarbetsplatser, oavsett om det gäller nyproduktion eller större underhållsprojekt.
 
-Flera allmännyttiga bostadsbolag använder redan Byggliggaren för detta. Det som brukar uppskattas:
+Flera allmännyttiga bostadsbolag använder redan Byggliggaren för att slippa krångel med detta. Det som uppskattas mest:
 
-- Personalen checkar in och ut med mobilen via en QR-kod på plats – ingen extra utrustning behövs
-- Liggaren möter Skatteverkets krav och kan visas direkt vid en oanmäld kontroll
-- Avidentifierad sammanställning (antal personer per dag/timme) som PDF, till exempel inför Byggnads
-- Projekt kan läggas upp och aktiveras i förväg, så QR-skylten är klar till byggstart – ni betalar bara för den tid projektet är aktivt
+- Personalen checkar in och ut med mobilen via en QR-kod på plats. Ingen extra utrustning behövs.
+- Liggaren uppfyller Skatteverkets krav och kan visas direkt vid en oanmäld kontroll.
+- Du får en avidentifierad sammanställning (antal personer per dag och timme) som PDF, till exempel inför dialog med Byggnads.
+- Projekt kan läggas upp i förväg och aktiveras när det är dags. Ni betalar bara för den tid projektet är aktivt.
 
-Priset är 299 kr/mån per projekt exkl. moms, utan bindningstid. Det tar ungefär en minut att komma igång:
-https://byggliggaren.com/?utm_source=email&utm_medium=outreach&utm_campaign=allmannyttan
+Priset är 299 kr per månad och projekt exkl. moms, utan bindningstid. Det tar ungefär en minut att komma igång: https://byggliggaren.com/?utm_source=email&utm_medium=outreach&utm_campaign=allmannyttan
 
-Jag berättar gärna mer under ett kort telefonsamtal på 15 minuter om det passar. Svara bara på det här mejlet med ett nummer och en tid som passar er.
+Vill ni veta mer? Svara gärna på det här mejlet med en tid som passar för ett kort samtal på 15 minuter, så ringer jag upp.
 
 Vänliga hälsningar
-Nicholas Dunnington – Byggliggaren
-byggliggaren.com
+Nicholas
+Byggliggaren – byggliggaren.com
 
-Vill du inte få fler mejl från oss, svara med "Avregistrera".`;
+Vill du inte få fler mejl från oss? Svara med "Avregistrera".`;
 
 const MANUAL_TEMPLATES: Record<string, { subject: string; body: string }> = {
   "pizzeria-manual": { subject: PIZZERIA_SUBJECT, body: PIZZERIA_BODY },
   "allmannyttan-manual": { subject: ALLMANNYTTA_SUBJECT, body: ALLMANNYTTA_BODY },
 };
 
+const MANUAL_EMAIL_STYLE =
+  "margin:0;padding:32px 16px;background-color:#f4f5f7;font-family:Arial,Helvetica,sans-serif;" +
+  "color:#222222;font-size:15px;line-height:1.55;font-weight:normal;";
+const MANUAL_EMAIL_INNER_STYLE =
+  "max-width:600px;margin:0 auto;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:8px;padding:28px 32px;";
+
+/** Converts a plain-text outreach body into a tidy HTML email (Arial, no bold). */
+function renderManualEmailHtml(body: string): string {
+  const linkUrl = "https://byggliggaren.com/?utm_source=email&utm_medium=outreach&utm_campaign=allmannyttan";
+  const paragraphs: string[] = [];
+  const listItems: string[] = [];
+  let inList = false;
+
+  const flushList = () => {
+    if (!inList) return;
+    paragraphs.push(
+      `<ul style="margin:0 0 16px;padding-left:20px;">` +
+        listItems
+          .map((item) => `<li style="margin-bottom:6px;">${escapeHtml(item)}</li>`)
+          .join("") +
+        `</ul>`,
+    );
+    listItems.length = 0;
+    inList = false;
+  };
+
+  for (const rawLine of body.split("\n")) {
+    const line = rawLine.trim();
+    if (line.startsWith("- ")) {
+      inList = true;
+      listItems.push(line.slice(2));
+      continue;
+    }
+    flushList();
+    if (line === "") continue;
+    let text = escapeHtml(line);
+    text = text.replace(
+      /https:\/\/byggliggaren\.com\/\?[^ \t]+/g,
+      `<a href="${linkUrl}" style="color:#1d4ed8;text-decoration:underline;">byggliggaren.com</a>`,
+    );
+    paragraphs.push(
+      `<p style="margin:0 0 16px;">${text}</p>`,
+    );
+  }
+  flushList();
+
+  return `<!DOCTYPE html><html><body style="${MANUAL_EMAIL_STYLE}"><div style="${MANUAL_EMAIL_INNER_STYLE}">${paragraphs.join("")}</div></body></html>`;
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** Copies an HTML-formatted email to the clipboard (falls back to plain text). */
+async function copyFormattedEmail(text: string, html: string): Promise<"html" | "text" | null> {
+  try {
+    if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([text], { type: "text/plain" }),
+        }),
+      ]);
+      return "html";
+    }
+  } catch {
+    // Fall through to plain-text copy.
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    return "text";
+  } catch {
+    return null;
+  }
+}
+
 const OUTREACH_TEMPLATES = [
   {
     name: "allmannyttan-manual",
     label: "Allmännyttiga bostadsbolag",
     description:
-      "Öppnas i din e-postapp med mottagare, ämne och text ifyllda. Du skickar själv därifrån. En mottagare i taget.",
+      "Kopiera mejlet och klistra in i din e-postapp så behålls formateringen; ”Öppna i e-postapp” fyller i ren text i stället. En mottagare i taget.",
   },
   {
     name: "pizzeria-manual",
     label: "Pizzerior – personalliggare",
     description:
-      "Öppnas i din e-postapp med mottagare, ämne och text ifyllda. Du skickar själv därifrån. En mottagare i taget.",
+      "Kopiera mejlet och klistra in i din e-postapp så behålls formateringen; ”Öppna i e-postapp” fyller i ren text i stället. En mottagare i taget.",
   },
   {
     name: "outreach-satisfaction",
@@ -463,6 +543,19 @@ function OutreachSender() {
   const activeTemplate =
     OUTREACH_TEMPLATES.find((t) => t.name === templateName) ?? OUTREACH_TEMPLATES[0];
 
+  async function handleCopy() {
+    const manual = MANUAL_TEMPLATES[templateName];
+    if (!manual) return;
+    const result = await copyFormattedEmail(manual.body, renderManualEmailHtml(manual.body));
+    if (result === "html") {
+      toast.success("Mejlet kopierat – klistra in i din e-postapp för den formaterade versionen");
+    } else if (result === "text") {
+      toast.success("Mejlet kopierat som ren text");
+    } else {
+      toast.error("Kunde inte kopiera mejlet");
+    }
+  }
+
   async function handleSend() {
     if (!valid || sending) return;
     const manual = MANUAL_TEMPLATES[templateName];
@@ -526,6 +619,16 @@ function OutreachSender() {
             <Button onClick={handleSend} disabled={!valid || sending} className="shrink-0">
               {sending ? "Skickar…" : MANUAL_TEMPLATES[templateName] ? "Öppna i e-postapp" : "Skicka mail"}
             </Button>
+            {MANUAL_TEMPLATES[templateName] && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCopy}
+                className="shrink-0"
+              >
+                Kopiera mejlet
+              </Button>
+            )}
           </div>
           <div>
             <Button
@@ -540,9 +643,15 @@ function OutreachSender() {
           {showPreview && (
             <div className="rounded-md border border-border overflow-hidden">
               {MANUAL_TEMPLATES[templateName] ? (
-                <div className="max-h-[520px] overflow-auto bg-card p-4 text-sm text-foreground">
-                  <p className="mb-4">Ämne: {MANUAL_TEMPLATES[templateName].subject}</p>
-                  <p className="whitespace-pre-wrap break-words">{MANUAL_TEMPLATES[templateName].body}</p>
+                <div className="max-h-[520px] overflow-auto bg-white">
+                  <p className="border-b border-border px-4 py-2 text-sm text-muted-foreground">
+                    Ämne: {MANUAL_TEMPLATES[templateName].subject}
+                  </p>
+                  <div
+                    dangerouslySetInnerHTML={{
+                      __html: renderManualEmailHtml(MANUAL_TEMPLATES[templateName].body),
+                    }}
+                  />
                 </div>
               ) : preview.isPending ? (
                 <div className="p-4 text-sm text-muted-foreground">Laddar förhandsgranskning…</div>
