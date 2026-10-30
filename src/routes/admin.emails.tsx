@@ -263,28 +263,28 @@ byggliggaren.com
 
 Detta mejl skickas till er i marknadsföringssyfte. Vill du inte ha fler mejl, svara med "Avregistrera".`;
 
-const ALLMANNYTTA_SUBJECT = "Personalliggare för era bygg- och underhållsprojekt";
-const ALLMANNYTTA_BODY = `Hej,
+const ALLMANNYTTA_SUBJECT =
+  "Elektronisk personalliggare för era byggprojekt, igång på en minut";
+const ALLMANNYTTA_BODY = `Hej [förnamn],
 
-Som byggherre ansvarar ni för att det finns en elektronisk personalliggare på era byggarbetsplatser – både vid nyproduktion, ROT och större underhållsprojekt.
+Som byggherre ansvarar ni för att det finns en elektronisk personalliggare på era byggarbetsplatser, oavsett om det gäller nyproduktion eller större underhållsprojekt.
 
-Flera allmännyttiga bostadsbolag använder redan Byggliggaren för detta. Det som brukar uppskattas:
+Flera allmännyttiga bostadsbolag använder redan Byggliggaren för att slippa krångel med detta. Det som uppskattas mest:
 
-- Personalen checkar in och ut med mobilen via en QR-kod på plats – ingen extra utrustning behövs
-- Liggaren möter Skatteverkets krav och kan visas direkt vid en oanmäld kontroll
-- Avidentifierad sammanställning (antal personer per dag/timme) som PDF, till exempel inför Byggnads
-- Projekt kan läggas upp och aktiveras i förväg, så QR-skylten är klar till byggstart – ni betalar bara för den tid projektet är aktivt
+- Personalen checkar in och ut med mobilen via en QR-kod på plats. Ingen extra utrustning behövs.
+- Liggaren uppfyller Skatteverkets krav och kan visas direkt vid en oanmäld kontroll.
+- Du får en avidentifierad sammanställning (antal personer per dag och timme) som PDF, till exempel inför dialog med Byggnads.
+- Projekt kan läggas upp i förväg och aktiveras när det är dags. Ni betalar bara för den tid projektet är aktivt.
 
-Priset är 299 kr/mån per projekt exkl. moms, utan bindningstid. Det tar ungefär en minut att komma igång:
-https://byggliggaren.com/?utm_source=email&utm_medium=outreach&utm_campaign=allmannyttan
+Priset är 299 kr per månad och projekt exkl. moms, utan bindningstid. Det tar ungefär en minut att komma igång: https://byggliggaren.com/?utm_source=email&utm_medium=outreach&utm_campaign=allmannyttan
 
-Jag berättar gärna mer under ett kort telefonsamtal på 15 minuter om det passar. Svara bara på det här mejlet med ett nummer och en tid som passar er.
+Vill ni veta mer? Svara gärna på det här mejlet med en tid som passar för ett kort samtal på 15 minuter, så ringer jag upp.
 
 Vänliga hälsningar
-Nicholas Dunnington – Byggliggaren
-byggliggaren.com
+Nicholas
+Byggliggaren – byggliggaren.com
 
-Vill du inte få fler mejl från oss, svara med "Avregistrera".`;
+Vill du inte få fler mejl från oss? Svara med "Avregistrera".`;
 
 const MANUAL_TEMPLATES: Record<string, { subject: string; body: string }> = {
   "pizzeria-manual": { subject: PIZZERIA_SUBJECT, body: PIZZERIA_BODY },
