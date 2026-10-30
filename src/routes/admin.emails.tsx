@@ -624,7 +624,6 @@ function OutreachSender() {
                 type="button"
                 variant="outline"
                 onClick={handleCopy}
-                disabled={!valid}
                 className="shrink-0"
               >
                 Kopiera mejlet
