@@ -178,7 +178,7 @@ function ProjectsList() {
             <DialogHeader className="shrink-0 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">
               <DialogTitle className="text-base">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</DialogTitle>
             </DialogHeader>
-            <form onSubmit={onCreate} onChange={(e) => { const t = e.target as HTMLInputElement; if (t.name === "start_date") setStartInput(t.value); }} className={isLoggen ? "flex min-h-0 flex-1 flex-col" : "space-y-2.5 px-4 pb-4 pt-3 overflow-y-auto flex-1"}>
+            <form onSubmit={onCreate} onChange={(e) => { const t = e.target as unknown as HTMLInputElement; if (t.name === "start_date") setStartInput(t.value); }} className={isLoggen ? "flex min-h-0 flex-1 flex-col" : "space-y-2.5 px-4 pb-4 pt-3 overflow-y-auto flex-1"}>
               <div className={isLoggen ? "min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 [&_input]:text-base" : "contents"}>
               {isPizza || isLoggen ? (
                 <input type="hidden" name="industry" value="restaurang" />
