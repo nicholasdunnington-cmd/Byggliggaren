@@ -643,9 +643,15 @@ function OutreachSender() {
           {showPreview && (
             <div className="rounded-md border border-border overflow-hidden">
               {MANUAL_TEMPLATES[templateName] ? (
-                <div className="max-h-[520px] overflow-auto bg-card p-4 text-sm text-foreground">
-                  <p className="mb-4">Ämne: {MANUAL_TEMPLATES[templateName].subject}</p>
-                  <p className="whitespace-pre-wrap break-words">{MANUAL_TEMPLATES[templateName].body}</p>
+                <div className="max-h-[520px] overflow-auto bg-white">
+                  <p className="border-b border-border px-4 py-2 text-sm text-muted-foreground">
+                    Ämne: {MANUAL_TEMPLATES[templateName].subject}
+                  </p>
+                  <div
+                    dangerouslySetInnerHTML={{
+                      __html: renderManualEmailHtml(MANUAL_TEMPLATES[templateName].body),
+                    }}
+                  />
                 </div>
               ) : preview.isPending ? (
                 <div className="p-4 text-sm text-muted-foreground">Laddar förhandsgranskning…</div>
