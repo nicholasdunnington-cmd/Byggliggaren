@@ -619,6 +619,17 @@ function OutreachSender() {
             <Button onClick={handleSend} disabled={!valid || sending} className="shrink-0">
               {sending ? "Skickar…" : MANUAL_TEMPLATES[templateName] ? "Öppna i e-postapp" : "Skicka mail"}
             </Button>
+            {MANUAL_TEMPLATES[templateName] && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleCopy}
+                disabled={!valid}
+                className="shrink-0"
+              >
+                Kopiera mejlet
+              </Button>
+            )}
           </div>
           <div>
             <Button
