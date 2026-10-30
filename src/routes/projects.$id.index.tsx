@@ -19,6 +19,7 @@ import type { ProjectWithLocation } from "@/lib/location.types";
 import { Switch } from "@/components/ui/switch";
 import { PresenceBoard } from "@/components/PresenceBoard";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
+import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
 
 export const Route = createFileRoute("/projects/$id/")({
   head: () => restaurantPageHead("Verksamhetsöversikt", "Verksamhetsinformation, QR-kod, närvaro och inställningar för schemaläggning."),
@@ -332,6 +333,16 @@ function Dashboard() {
           <Link to="/projects/$id/print" params={{ id }} className="mt-4 w-full">
             <Button variant="outline" className="w-full"><Printer className="h-4 w-4 mr-2" />Skriv ut QR-skylt</Button>
           </Link>
+          {!project.active && (() => {
+            const start = futureStartDate(project.start_date);
+            return (
+              <p className="mt-3 w-full rounded-md bg-primary/10 px-3 py-2 text-xs text-foreground">
+                {start
+                  ? `Vill du ha skylten klar till starten? Aktivera nu och skriv ut direkt – månadsperioden börjar först ${formatSvDate(start)}.`
+                  : "QR-koden fungerar för incheckning först när projektet är aktiverat."}
+              </p>
+            );
+          })()}
         </div>
       </div>
 

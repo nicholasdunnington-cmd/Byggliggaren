@@ -345,6 +345,36 @@ function ProjectLayout() {
           toast.success("Startdatum uppdaterat");
           qc.invalidateQueries({ queryKey: ["project", id] });
         };
+        const isBygg = getSiteBrand() === "byggliggaren";
+        const startDateObj = deferredStart ? new Date(startMs) : null;
+        const prettyStart = startDateObj ? startDateObj.toLocaleDateString("sv-SE", { day: "numeric", month: "long" }) : "";
+        const prettyRenewal = startDateObj ? new Date(startMs + 30 * 86_400_000).toLocaleDateString("sv-SE", { day: "numeric", month: "long" }) : "";
+        if (deferredStart) return (
+        <div className="mb-6 border border-primary/30 bg-primary/5 rounded-md p-4 flex flex-col gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+            <div>
+              <div className="font-semibold">Förbered {isBygg ? "projektet inför byggstart" : "verksamheten inför start"} den {prettyStart}</div>
+              <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground list-disc pl-5">
+                <li><span className="text-foreground font-medium">Gör klart allt redan nu:</span> aktivera för att skriva ut QR-skylten, lägga till {isBygg ? "företag och personer" : "personal"} och göra inställningar.</li>
+                <li><span className="text-foreground font-medium">Du betalar bara för aktiv tid:</span> {isBygg ? "den betalda månaden" : "gratismånaden"} börjar räknas först på startdatumet {prettyStart}. Tiden fram till dess kostar inget extra.</li>
+                <li><span className="text-foreground font-medium">Klart från dag 1:</span> allt är redo när första personen checkar in.</li>
+              </ul>
+            </div>
+            <div className="flex flex-col items-end gap-1 shrink-0">
+              <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="activate-pulse">Aktivera &amp; förbered</CtaPill>
+              <p className="text-xs text-muted-foreground text-right max-w-[17rem]">
+                {isBygg
+                  ? `373,75 kr inkl. moms dras idag. Nästa dragning sker först ${prettyRenewal}.`
+                  : `0 kr idag. Första dragningen sker först ${prettyRenewal}.`} Inloggning krävs. Avsluta när du vill.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-border/60">
+            <label htmlFor="inline-start-date" className="text-xs text-muted-foreground whitespace-nowrap">Justera startdatum:</label>
+            <input id="inline-start-date" type="date" defaultValue={project.start_date ?? ""} onChange={onStartDateChange} className="h-8 px-2 text-sm border border-border rounded-sm bg-background" />
+          </div>
+        </div>
+        );
         return (
         <div className="mb-6 border border-border bg-surface rounded-md p-4 flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
