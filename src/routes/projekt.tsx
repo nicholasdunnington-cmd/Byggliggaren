@@ -20,6 +20,7 @@ import { TERMS_VERSION } from "@/lib/terms";
 import { getSiteBrand } from "@/lib/site-brand";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { useFormViewport } from "@/hooks/use-form-viewport";
+import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
 
 export const Route = createFileRoute("/projekt")({
   head: () => getSiteBrand() === "personalloggen" ? restaurantPageHead("Verksamheter", "Skapa och hantera dina restauranger och caféer i Restaurangboken.") : ({
@@ -63,6 +64,8 @@ function ProjectsList() {
   const [industry, setIndustry] = useState<string>(() => (brand !== "byggliggaren" ? "restaurang" : "bygg"));
   const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
   const [ongoing, setOngoing] = useState(false);
+  const [startInput, setStartInput] = useState("");
+  const startInFuture = futureStartDate(startInput);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [creating, setCreating] = useState(false);
 
@@ -175,7 +178,7 @@ function ProjectsList() {
             <DialogHeader className="shrink-0 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">
               <DialogTitle className="text-base">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</DialogTitle>
             </DialogHeader>
-            <form onSubmit={onCreate} className={isLoggen ? "flex min-h-0 flex-1 flex-col" : "space-y-2.5 px-4 pb-4 pt-3 overflow-y-auto flex-1"}>
+            <form onSubmit={onCreate} onChange={(e) => { const t = e.target as HTMLInputElement; if (t.name === "start_date") setStartInput(t.value); }} className={isLoggen ? "flex min-h-0 flex-1 flex-col" : "space-y-2.5 px-4 pb-4 pt-3 overflow-y-auto flex-1"}>
               <div className={isLoggen ? "min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 [&_input]:text-base" : "contents"}>
               {isPizza || isLoggen ? (
                 <input type="hidden" name="industry" value="restaurang" />
@@ -293,6 +296,11 @@ function ProjectsList() {
                   <Field name="end_date" label={isBygg ? "Slutdatum" : "Slutdatum (valfritt)"} type="date" />
                 )}
               </div>
+              {startInFuture && (
+                <p className="rounded-md bg-success/10 px-3 py-2 text-xs leading-snug text-foreground">
+                  Tips: aktivera direkt efter att du sparat för att skriva ut QR-skylten och göra inställningar. Den betalda perioden börjar räknas först {formatSvDate(startInFuture)}.
+                </p>
+              )}
               <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
                 <Checkbox checked={ongoing} onCheckedChange={(v) => setOngoing(v === true)} />
                 Tillsvidare (inget slutdatum)
