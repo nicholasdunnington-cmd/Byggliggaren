@@ -1,5 +1,7 @@
 # Project conventions
 
+- Project-start reminders dispatch one project event through the existing email send route with scheduler-only authorization; eligibility and deduplication are rechecked atomically before enqueue so activation races cannot create reminders.
+
 - Inspection CSV and printable PDF share a browser-safe record builder including project and registered employer/person identities, second-precision timestamps, original values and linked append-only audits; empty customer fields stay empty and aggregate reports stay anonymous.
 
 - Check-in visual styling stays scoped to checkin-controls and checkin-action with semantic global tokens; preserve shared button components and attendance behavior so presentation changes do not affect other pages.
