@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AllmannyttanRouteImport } from './routes/allmannyttan'
 import { Route as BehoverJagPersonalliggareRouteImport } from './routes/behover-jag-personalliggare'
 import { Route as BloggRouteImport } from './routes/blogg'
 import { Route as ByggliggarenVsEliggarenRouteImport } from './routes/byggliggaren-vs-eliggaren'
@@ -140,6 +141,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AllmannyttanRoute = AllmannyttanRouteImport.update({
+  id: '/allmannyttan',
+  path: '/allmannyttan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BehoverJagPersonalliggareRoute =
@@ -782,6 +788,7 @@ const ApiPublicEmailOpenMessageIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/allmannyttan': typeof AllmannyttanRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
   '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
@@ -905,6 +912,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/allmannyttan': typeof AllmannyttanRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
   '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
@@ -1029,6 +1037,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/allmannyttan': typeof AllmannyttanRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
   '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
@@ -1155,6 +1164,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/allmannyttan'
     | '/behover-jag-personalliggare'
     | '/blogg'
     | '/byggliggaren-vs-eliggaren'
@@ -1278,6 +1288,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/allmannyttan'
     | '/behover-jag-personalliggare'
     | '/blogg'
     | '/byggliggaren-vs-eliggaren'
@@ -1401,6 +1412,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/allmannyttan'
     | '/behover-jag-personalliggare'
     | '/blogg'
     | '/byggliggaren-vs-eliggaren'
@@ -1526,6 +1538,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  AllmannyttanRoute: typeof AllmannyttanRoute
   BehoverJagPersonalliggareRoute: typeof BehoverJagPersonalliggareRoute
   BloggRoute: typeof BloggRoute
   ByggliggarenVsEliggarenRoute: typeof ByggliggarenVsEliggarenRoute
@@ -1634,6 +1647,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/allmannyttan': {
+      id: '/allmannyttan'
+      path: '/allmannyttan'
+      fullPath: '/allmannyttan'
+      preLoaderRoute: typeof AllmannyttanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/behover-jag-personalliggare': {
@@ -2556,6 +2576,7 @@ const ProjectsIdRouteWithChildren = ProjectsIdRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  AllmannyttanRoute: AllmannyttanRoute,
   BehoverJagPersonalliggareRoute: BehoverJagPersonalliggareRoute,
   BloggRoute: BloggRoute,
   ByggliggarenVsEliggarenRoute: ByggliggarenVsEliggarenRoute,
