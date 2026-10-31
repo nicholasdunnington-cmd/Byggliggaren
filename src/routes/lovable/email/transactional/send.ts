@@ -132,7 +132,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
           delaySeconds = 0
           templateData = { firstName: profile.full_name?.split(' ')[0], projectName: project.name,
             startDate: new Date(`${project.start_date}T12:00:00Z`).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Stockholm' }),
-            ctaUrl: `https://byggliggaren.com/login?redirect=${encodeURIComponent(`/projects/${project.id}`)}` }
+            ctaUrl: `https://byggliggaren.com/projects/${project.id}` }
         }
 
         // A schedule notification is an expected event for one employee, not a

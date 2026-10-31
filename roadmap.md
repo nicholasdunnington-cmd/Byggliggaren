@@ -1,8 +1,8 @@
 # Roadmap
 
 ## Automatisk projektstartpåminnelse
-- [ ] Påminn projektägaren kl. 14 svensk tid dagen före start endast om byggprojektet är oaktiverat; inga dubbla mejl
-- [ ] Verifiera datum, aktiveringskontroll, säker schemaläggning och mejlmall
+- [x] Påminn projektägaren kl. 14 svensk tid dagen före start endast om byggprojektet är oaktiverat; projektbundna engångsbiljetter och atomisk aktiveringskontroll motverkar dubbla mejl
+- [x] Tio datum-/regeltester passerar; obehöriga försök ger 401, mejlet renderat, schemaläggning och Gits oaktiverade start 2 november återlästa; inga kundmejl skickade
 - [ ] Publicera före skarpa utskick (väntar på publiceringsbesked)
 
 ## Byggliggarens väg till projektstart
