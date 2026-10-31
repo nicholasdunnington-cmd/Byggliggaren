@@ -1,5 +1,10 @@
 # Roadmap
 
+## Automatisk projektstartpåminnelse
+- [ ] Påminn projektägaren kl. 14 svensk tid dagen före start endast om byggprojektet är oaktiverat; inga dubbla mejl
+- [ ] Verifiera datum, aktiveringskontroll, säker schemaläggning och mejlmall
+- [ ] Publicera före skarpa utskick (väntar på publiceringsbesked)
+
 ## Byggliggarens väg till projektstart
 - [x] Förenkla inloggningssidan med tydlig registrering och diskret, tillgänglig QR-skanning
 - [x] Direkt Google-/e-poststart på kravsidan och positiva testresultat; övriga varumärken oförändrade
