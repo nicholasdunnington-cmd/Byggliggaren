@@ -276,7 +276,7 @@ Flera allmännyttiga bostadsbolag använder redan Byggliggaren för att slippa k
 - Du får en avidentifierad sammanställning (antal personer per dag och timme) som PDF, till exempel inför dialog med Byggnads.
 - Projekt kan läggas upp i förväg och aktiveras när det är dags. Ni betalar bara för den tid projektet är aktivt.
 
-Priset är 299 kr per månad och projekt exkl. moms, utan bindningstid. Det tar ungefär en minut att komma igång: https://byggliggaren.com/?utm_source=email&utm_medium=outreach&utm_campaign=allmannyttan
+Priset är 299 kr per månad och projekt exkl. moms, utan bindningstid. Det tar ungefär en minut att komma igång: https://byggliggaren.com/allmannyttan?utm_source=email&utm_medium=outreach&utm_campaign=allmannyttan
 
 Vill ni veta mer? Svara gärna på det här mejlet med en tid som passar för ett kort samtal på 15 minuter, så ringer jag upp.
 
@@ -299,7 +299,7 @@ const MANUAL_EMAIL_INNER_STYLE =
 
 /** Converts a plain-text outreach body into a tidy HTML email (Arial, no bold). */
 function renderManualEmailHtml(body: string): string {
-  const linkUrl = "https://byggliggaren.com/?utm_source=email&utm_medium=outreach&utm_campaign=allmannyttan";
+  const linkUrl = "https://byggliggaren.com/allmannyttan?utm_source=email&utm_medium=outreach&utm_campaign=allmannyttan";
   const paragraphs: string[] = [];
   const listItems: string[] = [];
   let inList = false;
