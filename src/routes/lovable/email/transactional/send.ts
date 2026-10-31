@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
 import { TEMPLATES } from '@/lib/email-templates/registry'
 import { canNotifyRestaurantShift } from '@/lib/restaurant-settings'
+import { canSendStartReminder, startReminderKey } from '@/lib/project-start-reminder'
 
 // Configuration baked in at scaffold time
 const SITE_NAME = "Byggliggaren"
@@ -54,9 +55,12 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
 
         const token = authHeader.slice('Bearer '.length).trim()
         const supabase = createClient(supabaseUrl, supabaseServiceKey)
-        const { data: { user }, error: authError } = await supabase.auth.getUser(token)
-
-        if (authError || !user) {
+        const isTicket = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(token)
+        const ticket = isTicket ? await supabase.rpc('project_start_reminder_ticket', { p_ticket: token }) : null
+        const projectId = ticket?.data
+        const auth = projectId ? null : await supabase.auth.getUser(token)
+        const user = auth?.data.user
+        if (!projectId && (auth?.error || !user)) {
           return Response.json({ error: 'Unauthorized' }, { status: 401 })
         }
 
@@ -112,11 +116,29 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
         // the caller-provided recipientEmail. This allows notification templates
         // to always send to a fixed address (e.g., site owner from env var).
         let effectiveRecipient = template.to || recipientEmail
-        if (templateName === 'project-start-reminder') return Response.json({ error: 'Forbidden' }, { status: 403 })
+        if (projectId && templateName !== 'project-start-reminder') return Response.json({ error: 'Forbidden' }, { status: 403 })
+        if (templateName === 'project-start-reminder') {
+          if (!projectId) return Response.json({ error: 'Forbidden' }, { status: 403 })
+          const { data: project, error } = await supabase.from('projects')
+            .select('id, name, owner_id, start_date, active, site_brand, stripe_subscription_id').eq('id', projectId).maybeSingle()
+          if (error) return Response.json({ error: 'Project lookup failed' }, { status: 500 })
+          if (!project || !project.start_date || !canSendStartReminder(project, new Date())) return Response.json({ success: false, reason: 'not_due_or_active' })
+          const { data: profile, error: profileError } = await supabase.from('profiles').select('email, full_name').eq('id', project.owner_id).maybeSingle()
+          if (profileError) return Response.json({ error: 'Owner lookup failed' }, { status: 500 })
+          if (!profile?.email) return Response.json({ success: false, reason: 'missing_owner_email' })
+          effectiveRecipient = profile.email.trim().toLowerCase()
+          idempotencyKey = startReminderKey(project.id, project.start_date)
+          messageId = idempotencyKey
+          delaySeconds = 0
+          templateData = { firstName: profile.full_name?.split(' ')[0], projectName: project.name,
+            startDate: new Date(`${project.start_date}T12:00:00Z`).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Stockholm' }),
+            ctaUrl: `https://byggliggaren.com/login?redirect=${encodeURIComponent(`/projects/${project.id}`)}` }
+        }
 
         // A schedule notification is an expected event for one employee, not a
         // caller-chosen address. Resolve its recipient and content on the server.
         if (templateName === 'restaurant-shift-published') {
+          if (!user) return Response.json({ error: 'Forbidden' }, { status: 403 })
           const shiftId = templateData.shiftId
           if (typeof shiftId !== 'string') return Response.json({ error: 'shiftId required' }, { status: 400 })
           const { data: shift } = await supabase.from('shifts').select('*, employees(name, email, companies(project_id)), projects(name, site_brand, scheduling_enabled)').eq('id', shiftId).single()
@@ -311,7 +333,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
         // The dispatcher (process-email-queue) handles sending, retries, and rate-limit backoff.
 
         // Log pending BEFORE enqueue so we have a record even if enqueue crashes
-        await supabase.from('email_send_log').insert({
+        if (templateName !== 'project-start-reminder') await supabase.from('email_send_log').insert({
           message_id: messageId,
           template_name: templateName,
           recipient_email: effectiveRecipient,
@@ -332,11 +354,15 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
             unsubscribe_token: unsubscribeToken,
             queued_at: new Date(Date.now() + delaySeconds * 1000).toISOString(),
         }
-        const { error: enqueueError } = await supabase.rpc('enqueue_email', {
+        const enqueueResult = templateName === 'project-start-reminder'
+          ? await supabase.rpc('enqueue_project_start_reminder', { p_ticket: token, p_payload: payload })
+          : await supabase.rpc('enqueue_email', {
           queue_name: 'transactional_emails',
           delay_seconds: delaySeconds,
           payload,
         })
+        const { error: enqueueError } = enqueueResult
+        if (!enqueueError && templateName === 'project-start-reminder' && enqueueResult.data === false) return Response.json({ success: false, reason: 'already_queued_or_active' })
 
         if (enqueueError) {
           console.error('Failed to enqueue email', {
