@@ -1328,6 +1328,38 @@ export type Database = {
           },
         ]
       }
+      project_start_reminder_events: {
+        Row: {
+          expires_at: string
+          project_id: string
+          queued_at: string | null
+          start_date: string
+          ticket: string
+        }
+        Insert: {
+          expires_at?: string
+          project_id: string
+          queued_at?: string | null
+          start_date: string
+          ticket?: string
+        }
+        Update: {
+          expires_at?: string
+          project_id?: string
+          queued_at?: string | null
+          start_date?: string
+          ticket?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_start_reminder_events_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           active: boolean
@@ -2085,6 +2117,7 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
+      dispatch_project_start_reminders: { Args: never; Returns: undefined }
       edit_check_in: {
         Args: {
           _check_in_id: string
@@ -2140,6 +2173,10 @@ export type Database = {
       enqueue_email: {
         Args: { delay_seconds?: number; payload: Json; queue_name: string }
         Returns: number
+      }
+      enqueue_project_start_reminder: {
+        Args: { p_payload: Json; p_ticket: string }
+        Returns: boolean
       }
       get_my_colleagues: {
         Args: never
@@ -2215,6 +2252,10 @@ export type Database = {
       my_employee_ids: { Args: never; Returns: string[] }
       offer_shift_swap: {
         Args: { _note: string; _shift_id: string; _target: string }
+        Returns: string
+      }
+      project_start_reminder_ticket: {
+        Args: { p_ticket: string }
         Returns: string
       }
       read_email_batch: {

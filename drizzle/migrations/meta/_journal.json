@@ -43,6 +43,13 @@
       "when": 1793089431441,
       "tag": "0005_project_admin_attendance_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793432566053,
+      "tag": "0006_project_start_reminder_events",
+      "breakpoints": true
     }
   ]
 }
