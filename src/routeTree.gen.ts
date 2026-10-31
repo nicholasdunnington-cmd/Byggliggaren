@@ -118,6 +118,7 @@ import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/p
 import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
 import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './routes/api/public/hooks/send-activation-reminders'
 import { Route as ApiPublicHooksSendProjectActivationRemindersRouteImport } from './routes/api/public/hooks/send-project-activation-reminders'
+import { Route as ApiPublicHooksSendProjectStartRemindersRouteImport } from './routes/api/public/hooks/send-project-start-reminders'
 import { Route as ApiPublicHooksSendRenewalRemindersRouteImport } from './routes/api/public/hooks/send-renewal-reminders'
 import { Route as ApiPublicHooksSendRevisitReminderRouteImport } from './routes/api/public/hooks/send-revisit-reminder'
 import { Route as ApiPublicHooksSpeedCheckRouteImport } from './routes/api/public/hooks/speed-check'
@@ -704,6 +705,12 @@ const ApiPublicHooksSendProjectActivationRemindersRoute =
     path: '/api/public/hooks/send-project-activation-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksSendProjectStartRemindersRoute =
+  ApiPublicHooksSendProjectStartRemindersRouteImport.update({
+    id: '/api/public/hooks/send-project-start-reminders',
+    path: '/api/public/hooks/send-project-start-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksSendRenewalRemindersRoute =
   ApiPublicHooksSendRenewalRemindersRouteImport.update({
     id: '/api/public/hooks/send-renewal-reminders',
@@ -889,6 +896,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
+  '/api/public/hooks/send-project-start-reminders': typeof ApiPublicHooksSendProjectStartRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/hooks/send-revisit-reminder': typeof ApiPublicHooksSendRevisitReminderRoute
   '/api/public/hooks/speed-check': typeof ApiPublicHooksSpeedCheckRoute
@@ -1011,6 +1019,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
+  '/api/public/hooks/send-project-start-reminders': typeof ApiPublicHooksSendProjectStartRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/hooks/send-revisit-reminder': typeof ApiPublicHooksSendRevisitReminderRoute
   '/api/public/hooks/speed-check': typeof ApiPublicHooksSpeedCheckRoute
@@ -1136,6 +1145,7 @@ export interface FileRoutesById {
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
+  '/api/public/hooks/send-project-start-reminders': typeof ApiPublicHooksSendProjectStartRemindersRoute
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/hooks/send-revisit-reminder': typeof ApiPublicHooksSendRevisitReminderRoute
   '/api/public/hooks/speed-check': typeof ApiPublicHooksSpeedCheckRoute
@@ -1262,6 +1272,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
+    | '/api/public/hooks/send-project-start-reminders'
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/hooks/send-revisit-reminder'
     | '/api/public/hooks/speed-check'
@@ -1384,6 +1395,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
+    | '/api/public/hooks/send-project-start-reminders'
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/hooks/send-revisit-reminder'
     | '/api/public/hooks/speed-check'
@@ -1508,6 +1520,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
+    | '/api/public/hooks/send-project-start-reminders'
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/hooks/send-revisit-reminder'
     | '/api/public/hooks/speed-check'
@@ -1605,6 +1618,7 @@ export interface RootRouteChildren {
   ApiPublicHooksIndexnowRoute: typeof ApiPublicHooksIndexnowRoute
   ApiPublicHooksSendActivationRemindersRoute: typeof ApiPublicHooksSendActivationRemindersRoute
   ApiPublicHooksSendProjectActivationRemindersRoute: typeof ApiPublicHooksSendProjectActivationRemindersRoute
+  ApiPublicHooksSendProjectStartRemindersRoute: typeof ApiPublicHooksSendProjectStartRemindersRoute
   ApiPublicHooksSendRenewalRemindersRoute: typeof ApiPublicHooksSendRenewalRemindersRoute
   ApiPublicHooksSendRevisitReminderRoute: typeof ApiPublicHooksSendRevisitReminderRoute
   ApiPublicHooksSpeedCheckRoute: typeof ApiPublicHooksSpeedCheckRoute
@@ -2385,6 +2399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSendProjectActivationRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/send-project-start-reminders': {
+      id: '/api/public/hooks/send-project-start-reminders'
+      path: '/api/public/hooks/send-project-start-reminders'
+      fullPath: '/api/public/hooks/send-project-start-reminders'
+      preLoaderRoute: typeof ApiPublicHooksSendProjectStartRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/send-renewal-reminders': {
       id: '/api/public/hooks/send-renewal-reminders'
       path: '/api/public/hooks/send-renewal-reminders'
@@ -2645,6 +2666,8 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksSendActivationRemindersRoute,
   ApiPublicHooksSendProjectActivationRemindersRoute:
     ApiPublicHooksSendProjectActivationRemindersRoute,
+  ApiPublicHooksSendProjectStartRemindersRoute:
+    ApiPublicHooksSendProjectStartRemindersRoute,
   ApiPublicHooksSendRenewalRemindersRoute:
     ApiPublicHooksSendRenewalRemindersRoute,
   ApiPublicHooksSendRevisitReminderRoute:
