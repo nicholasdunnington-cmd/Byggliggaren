@@ -14,6 +14,12 @@ const benefits = [
   { title: "Underlag för er uppföljning", text: "Se vilka som är incheckade i respektive projekt och följ närvaron över tid. Hämta en avidentifierad PDF med antal personer per dag och timme, exempelvis inför dialog med Byggnads. Den samlade rapporten visar inte enskilda personers namn eller personnummer." },
   { title: "Redo vid en kontroll", text: "Den elektroniska personalliggaren möter Skatteverkets krav och kan visas direkt på arbetsplatsen vid en oanmäld kontroll. Kontrollunderlaget är separat från den avidentifierade sammanställningen och innehåller de person- och företagsuppgifter som har registrerats i projektet." },
 ];
+const security = [
+  { title: "Dataskydd enligt GDPR", text: "Uppgifterna lagras inom EU och krypteras både under överföring och i vila. De säljs aldrig vidare och är endast åtkomliga för behöriga i respektive projekt." },
+  { title: "Certifierad datacenterdrift", text: "Tjänsten driftas i europeiska datacenter hos leverantörer certifierade enligt ISO 27001 och SOC 2." },
+  { title: "Skalar med er verksamhet", text: "Kapaciteten växer med antalet projekt och arbetsplatser, så tjänsten fungerar lika bra för ett projekt som för hela fastighetsbeståndet." },
+  { title: "Säkra betalningar", text: "Betalningar hanteras av Stripe, certifierad enligt PCI DSS Level 1. Byggliggaren lagrar aldrig kortuppgifter." },
+];
 
 export const Route = createFileRoute("/fastighetsbolag")({
   loader: () => {
@@ -93,6 +99,21 @@ function PropertyCompaniesPage() {
           <h2 className="text-xl font-semibold tracking-normal">Stöd för ert byggherreansvar</h2>
           <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">När reglerna om personalliggare gäller ansvarar byggherren för att anmäla byggarbetsplatsen till Skatteverket och tillhandahålla utrustning för en elektronisk personalliggare. Varje entreprenör ansvarar för att registrera sin personal. Byggliggaren ger er ett praktiskt verktyg för hanteringen och underlag för uppföljning. Vilka skyldigheter som gäller för just ert arbete och eventuella undantag framgår av Skatteverkets regler.</p>
           <SkatteverketSource topic="developer" />
+        </section>
+
+        <section className="border-t border-border bg-surface" aria-labelledby="security-title">
+          <div className="mx-auto max-w-6xl px-5 py-9 sm:py-12">
+            <h2 id="security-title" className="text-xl font-semibold tracking-normal">Säkerhet, dataskydd och stabil drift</h2>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">Tjänsten är byggd för att hantera många projekt och arbetsplatser samtidigt, med samma skydd för uppgifterna oavsett omfattning.</p>
+            <ul className="mt-6 grid gap-5 sm:grid-cols-2">
+              {security.map(({ title, text }) => (
+                <li key={title} className="flex items-start gap-3">
+                  <MarketingCheck />
+                  <div><h3 className="text-sm font-semibold tracking-normal">{title}</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p></div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <section className="hidden border-t border-border bg-surface md:block">

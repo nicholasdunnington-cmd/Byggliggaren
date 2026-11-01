@@ -229,6 +229,23 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
     ],
   },
+  {
+    title: "Säkerhet, GDPR och drift",
+    items: [
+      {
+        q: "Hur hanteras personuppgifter och GDPR i Byggliggaren?",
+        a: "Personuppgifter behandlas enligt GDPR och används endast för att föra personalliggaren och de funktioner ni använder i tjänsten. Uppgifterna säljs aldrig vidare. Åtkomst begränsas till behöriga i respektive projekt, och samlade närvarorapporter kan tas ut avidentifierade utan namn eller personnummer.",
+      },
+      {
+        q: "Var lagras data och hur säker är driften?",
+        a: "Uppgifterna lagras inom EU och krypteras både under överföring och i vila. Tjänsten driftas i europeiska datacenter hos leverantörer som är certifierade enligt ISO 27001 och SOC 2. Driften skalar med antalet projekt och besökare, så tjänsten fungerar lika bra för ett enstaka projekt som för många samtidiga byggarbetsplatser.",
+      },
+      {
+        q: "Hur hanteras betalningar och kortuppgifter?",
+        a: "Betalningar och abonnemang hanteras av Stripe, som är certifierad enligt PCI DSS Level 1 – den högsta nivån för kortbetalningar. Byggliggaren lagrar aldrig dina kortuppgifter.",
+      },
+    ],
+  },
 ];
 
 export const FAQ_ITEMS: FaqItem[] = FAQ_GROUPS.flatMap((g) => g.items);
