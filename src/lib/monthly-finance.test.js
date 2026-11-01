@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { monthlyFinance, type FinanceLine } from "./monthly-finance";
+import { monthlyFinance } from "./monthly-finance";
 
-const line = (account_number: string, account_type: string, debit: number, credit: number, voucher_date = "2026-01-15"): FinanceLine => ({ account_number, account_type, debit, credit, voucher_date });
+const line = (account_number, account_type, debit, credit, voucher_date = "2026-01-15") => ({ account_number, account_type, debit, credit, voucher_date });
 describe("bokförd månadsekonomi", () => {
   it("räknar bokförda intäkter minus bokförda kostnader per månad", () => {
     const rows = monthlyFinance(2026, [line("3010", "revenue", 0, 1000), line("6540", "expense", 300, 0), line("3010", "revenue", 0, 200, "2026-02-01")]);
