@@ -14,7 +14,7 @@ async function resolveCheckedInWorker(token: string, employeeId: string) {
   const sb = await sbAdmin();
   const { data: project } = await sb
     .from("projects")
-    .select("id, name, documents_addon_active")
+    .select("id, name, active, documents_addon_active")
     .eq("qr_token", token)
     .maybeSingle();
   if (!project) throw new Error("Projektet hittades inte");
@@ -28,16 +28,8 @@ async function resolveCheckedInWorker(token: string, employeeId: string) {
     throw new Error("Du tillhör inte detta projekt");
   }
 
-  const { data: last } = await sb
-    .from("check_ins")
-    .select("type")
-    .eq("employee_id", employeeId)
-    .eq("project_id", project.id)
-    .order("ts", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  return { project, checkedIn: last?.type === "in" };
+  const { checkedInWorker } = await import("@/lib/worker-access.server");
+  return { project, checkedIn: project.active === true && await checkedInWorker(project.id, employeeId) };
 }
 
 async function visibleRows(projectId: string) {

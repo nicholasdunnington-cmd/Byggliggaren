@@ -21,6 +21,8 @@ export const Route = createFileRoute("/dokument/$token")({
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Obligatoriska dokument | Byggliggaren" },
       { property: "og:description", content: "Dokument för byggprojektet, delade med personal på plats." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: WorkerDocuments,
@@ -34,13 +36,19 @@ function WorkerDocuments() {
 
   const { data, isLoading } = useQuery({
     queryKey: ["worker-documents", token, employeeId],
-    queryFn: () => load({ data: { token, employeeId: employeeId! } }),
+    queryFn: () => {
+      if (!employeeId) throw new Error("Checka in först");
+      return load({ data: { token, employeeId } });
+    },
     enabled: Boolean(employeeId),
+    refetchInterval: 30000,
+    staleTime: 0,
   });
 
   async function open(documentId: string) {
+    if (!employeeId) return;
     try {
-      const { url } = await getUrl({ data: { token, employeeId: employeeId!, documentId } });
+      const { url } = await getUrl({ data: { token, employeeId, documentId } });
       window.location.assign(url);
     } catch (err: any) {
       toast.error(err?.message ?? "Kunde inte öppna dokumentet");
