@@ -2,11 +2,11 @@
 
 - Project-start reminders use short-lived, one-project scheduler tickets through the existing email send route; eligibility and deduplication are rechecked atomically before enqueue to prevent activation races and arbitrary recipients.
 
-- Inspection CSV and printable PDF share a browser-safe record builder including project and registered employer/person identities, second-precision timestamps, original values and linked append-only audits; empty customer fields stay empty and aggregate reports stay anonymous.
+- Inspection CSV/PDF share a browser-safe builder: registered identities, second-precision timestamps, originals and append-only audits; empty fields stay empty and aggregates anonymous.
 
-- Check-in visual styling stays scoped to checkin-controls and checkin-action with semantic global tokens; preserve shared button components and attendance behavior so presentation changes do not affect other pages.
+- Check-in styling uses scoped classes and semantic tokens; preserve shared buttons and attendance behavior.
 
-- Aggregate attendance PDFs are generated client-side from anonymized aggregates, prepared before download clicks for iOS, and retain unresolved-shift warnings and the selected project/period.
+- Aggregate PDFs are client-side, anonymous and prepared before iOS downloads; retain unresolved warnings and project/period.
 
 - Attendance anomalies share one analysis across reports, schedule approvals and payroll exports; unresolved shifts never receive invented end times. Corrections/reviews are append-only audited actions restricted to owners and accepted project admins, never a global-admin bypass. Project session guards run client-side to support authenticated deep links.
 
@@ -50,7 +50,10 @@
 - Pizzaregistret SEO guides/comparisons are static content in `src/lib/pizza-articles.ts`, gated to pizza hosts by `requirePizzaPage`, and feed the pizza sitemap automatically, so Byggliggaren never serves them.
 
 - Landing metadata, FAQ data and shared brand headers/footers stay independent of landing UI modules; preload only the hostname-selected landing component in the route loader so SSR preserves full content without loading other brands.
-- Manually lazy-loaded UI uses React.lazy with a shared preload import, not lazyRouteComponent; the latter conditionally calls React.use and produces suspension warnings when its import resolves.
+- Lazy UI uses React.lazy with shared preloading, not lazyRouteComponent which conditionally calls React.use.
 - Pizza 404 guide links load only on the not-found view, keeping full editorial article data out of the shared startup graph.
 - Construction acquisition pages reuse QuickStartSignup for direct Google/email entry; construction login presentation is brand-gated and preserves existing authentication handlers so other brands and returning-user flows remain unchanged.
 - The property-company acquisition page is construction-only; its legacy URL redirects permanently while preserving outreach query parameters, and the shared mobile footer supplies its sole mobile signup so campaigns and registration behavior remain consistent.
+
+- Scheduled hooks require consumed, path-bound database tickets, not public keys; retain cron times.
+- Worker phonebook/documents require an encrypted device session matching the latest saved In ID; recheck each read/download to prevent ID impersonation.
