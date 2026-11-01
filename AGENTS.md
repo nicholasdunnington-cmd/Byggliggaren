@@ -53,3 +53,4 @@
 - Manually lazy-loaded UI uses React.lazy with a shared preload import, not lazyRouteComponent; the latter conditionally calls React.use and produces suspension warnings when its import resolves.
 - Pizza 404 guide links load only on the not-found view, keeping full editorial article data out of the shared startup graph.
 - Construction acquisition pages reuse QuickStartSignup for direct Google/email entry; construction login presentation is brand-gated and preserves existing authentication handlers so other brands and returning-user flows remain unchanged.
+- The property-company acquisition page is construction-only; its legacy URL redirects permanently while preserving outreach query parameters, and the shared mobile footer supplies its sole mobile signup so campaigns and registration behavior remain consistent.
