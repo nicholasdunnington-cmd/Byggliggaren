@@ -1,5 +1,9 @@
 # Roadmap
 
+## Månadsekonomi i superadmin
+- [ ] Visa intäkter, kostnader och rörelseresultat per månad som staplar i Analytics; fastställ vilka kostnader som ingår
+- [ ] Verifiera beräkningar, behörighet och inloggad vy
+
 ## Säkerhetsåtgärder 1 november
 - [x] Testinloggningsgenväg borttagen och exponerat testlösenord bytt; schemalagda jobb använder projektspecifika engångsbiljetter med oförändrade tider
 - [x] Telefonbok och arbetardokument kräver aktiv incheckning på aktuell enhet; projektets vanliga QR-incheckning behålls
