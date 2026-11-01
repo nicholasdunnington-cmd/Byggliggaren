@@ -1706,6 +1706,27 @@ export type Database = {
           },
         ]
       }
+      scheduled_hook_tickets: {
+        Row: {
+          consumed_at: string | null
+          expires_at: string
+          path: string
+          ticket: string
+        }
+        Insert: {
+          consumed_at?: string | null
+          expires_at?: string
+          path: string
+          ticket?: string
+        }
+        Update: {
+          consumed_at?: string | null
+          expires_at?: string
+          path?: string
+          ticket?: string
+        }
+        Relationships: []
+      }
       shift_swaps: {
         Row: {
           created_at: string
@@ -2109,6 +2130,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      consume_scheduled_hook_ticket: {
+        Args: { _path: string; _ticket: string }
+        Returns: boolean
+      }
       decide_shift_swap: {
         Args: { _approve: boolean; _swap_id: string }
         Returns: undefined
@@ -2118,6 +2143,7 @@ export type Database = {
         Returns: boolean
       }
       dispatch_project_start_reminders: { Args: never; Returns: undefined }
+      dispatch_scheduled_hook: { Args: { _path: string }; Returns: number }
       edit_check_in: {
         Args: {
           _check_in_id: string

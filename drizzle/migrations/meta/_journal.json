@@ -50,6 +50,13 @@
       "when": 1793432566053,
       "tag": "0006_project_start_reminder_events",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793510132849,
+      "tag": "0007_secure_scheduler_and_function_grants",
+      "breakpoints": true
     }
   ]
 }

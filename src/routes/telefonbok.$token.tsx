@@ -14,6 +14,8 @@ export const Route = createFileRoute("/telefonbok/$token")({
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Telefonbok för projektet | Byggliggaren" },
       { property: "og:description", content: "Telefonnummer till övriga på samma byggprojekt." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Phonebook,
@@ -25,6 +27,8 @@ function Phonebook() {
   const { data, isLoading } = useQuery({
     queryKey: ["phonebook", token],
     queryFn: () => load({ data: { token } }),
+    refetchInterval: 30000,
+    staleTime: 0,
   });
 
   return (
@@ -40,7 +44,9 @@ function Phonebook() {
 
         {!isLoading && data && !data.enabled && (
           <p className="mt-6 rounded-md border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-            Telefonboken är inte aktiverad för det här projektet. Kontakta projektets administratör.
+            {data.reason === "not_checked_in"
+              ? "Telefonboken visas när du har checkat in på projektet på den här enheten. Checka in och försök igen."
+              : "Telefonboken är inte aktiverad för det här projektet. Kontakta projektets administratör."}
           </p>
         )}
 

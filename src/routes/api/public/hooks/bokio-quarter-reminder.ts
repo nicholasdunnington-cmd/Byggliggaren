@@ -1,3 +1,4 @@
+import { authorizeScheduledHook } from "@/lib/scheduled-hook.server";
 import { createFileRoute } from "@tanstack/react-router";
 
 const ADMIN_EMAIL = "nicholas.dunnington@gmail.com";
@@ -11,6 +12,8 @@ export const Route = createFileRoute("/api/public/hooks/bokio-quarter-reminder")
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const denied = await authorizeScheduledHook(request, "bokio-quarter-reminder");
+        if (denied) return denied;
         const now = new Date();
         const url = new URL(request.url);
         const force = url.searchParams.get("force") === "1";

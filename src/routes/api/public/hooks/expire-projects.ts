@@ -1,3 +1,4 @@
+import { authorizeScheduledHook } from "@/lib/scheduled-hook.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { createStripeClient, type StripeEnv } from "@/lib/stripe.server";
@@ -31,7 +32,9 @@ async function scheduleCancel(subId: string): Promise<{ env: StripeEnv } | null>
 export const Route = createFileRoute("/api/public/hooks/expire-projects")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const denied = await authorizeScheduledHook(request, "expire-projects");
+        if (denied) return denied;
         const nowIso = new Date().toISOString();
         const today = nowIso.slice(0, 10);
 

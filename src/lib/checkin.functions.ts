@@ -91,7 +91,11 @@ export const getProjectPhonebook = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const project = await resolveActiveProject(data.token);
     if ((project as any).phonebook_enabled !== true || !project.active) {
-      return { enabled: false as const, projectName: project.name, entries: [] };
+      return { enabled: false as const, reason: "disabled" as const, projectName: project.name, entries: [] };
+    }
+    const { checkedInWorker } = await import("@/lib/worker-access.server");
+    if (!await checkedInWorker(project.id)) {
+      return { enabled: false as const, reason: "not_checked_in" as const, projectName: project.name, entries: [] };
     }
     const supabase = await getAdmin();
     const { data: rows, error } = await supabase
@@ -102,6 +106,7 @@ export const getProjectPhonebook = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return {
       enabled: true as const,
+      reason: null,
       projectName: project.name,
       entries: (rows ?? []).map((r: any) => ({
         id: r.id,
@@ -225,8 +230,11 @@ export const recordCheckIn = createServerFn({ method: "POST" })
     if (data.lat !== undefined) row.lat = data.lat;
     if (data.lng !== undefined) row.lng = data.lng;
     if (data.accuracy !== undefined) row.location_accuracy = data.accuracy;
-    const { error } = await supabase.from("check_ins").insert(row as any);
+    const { data: saved, error } = await supabase.from("check_ins").insert(row as any).select("id").single();
     if (error) throw new Error(error.message);
+    if (!saved) throw new Error("Stämplingen kunde inte bekräftas");
+    const { setCheckedInSession } = await import("@/lib/worker-access.server");
+    await setCheckedInSession(project.id, data.employeeId, saved.id, data.type);
     return { ok: true };
   });
 
@@ -245,7 +253,7 @@ export const selfRegisterEmployee = createServerFn({ method: "POST" })
     const name = (data.name ?? "").trim();
     if (!name || name.length > 200) throw new Error("Ange namn");
     const usingNew = !data.companyId;
-    if (!usingNew && !UUID_RE.test(data.companyId!)) throw new Error("Ogiltigt företag");
+    if (!usingNew && (!data.companyId || !UUID_RE.test(data.companyId))) throw new Error("Ogiltigt företag");
     if (usingNew && !(data.newCompanyName ?? "").trim()) throw new Error("Ange företag");
     const check = (s?: string, max = 100) => (s ?? "").trim().slice(0, max);
     return {

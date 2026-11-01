@@ -1,3 +1,4 @@
+import { authorizeScheduledHook } from "@/lib/scheduled-hook.server";
 import * as React from "react";
 import { render } from "@react-email/components";
 import { createFileRoute } from "@tanstack/react-router";
@@ -67,7 +68,9 @@ async function ensureUnsubscribeToken(email: string): Promise<string | null> {
 export const Route = createFileRoute("/api/public/hooks/send-renewal-reminders")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const denied = await authorizeScheduledHook(request, "send-renewal-reminders");
+        if (denied) return denied;
         const now = new Date();
         const dayKey = (d: Date) => d.toISOString().slice(0, 10);
         // Remind 3 days before end_date, and again on the day it expires.

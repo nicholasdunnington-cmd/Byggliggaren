@@ -1,3 +1,4 @@
+import { authorizeScheduledHook } from "@/lib/scheduled-hook.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 
@@ -83,7 +84,9 @@ export const Route = createFileRoute("/api/public/hooks/indexnow")({
           headers: { "Content-Type": "application/json" },
         });
       },
-      POST: async () => {
+      POST: async ({ request }) => {
+        const denied = await authorizeScheduledHook(request, "indexnow");
+        if (denied) return denied;
         const urls = [
           ...CORE_PATHS.map((p) => `${BASE_URL}${p}`),
           ...recentBlogUrls(new Date()),

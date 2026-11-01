@@ -1,3 +1,4 @@
+import { authorizeScheduledHook } from "@/lib/scheduled-hook.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 
@@ -40,7 +41,9 @@ function localToUtc(dateStr: string, timeStr: string): Date {
 export const Route = createFileRoute("/api/public/hooks/auto-checkout")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const denied = await authorizeScheduledHook(request, "auto-checkout");
+        if (denied) return denied;
         const now = new Date();
         const p = localParts(now);
         const dateStr = `${p.year}-${p.month}-${p.day}`;

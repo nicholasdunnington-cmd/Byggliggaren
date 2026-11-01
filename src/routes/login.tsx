@@ -263,20 +263,6 @@ function LoginPage() {
     setLoading(true);
     setLinkError(null);
 
-    // Testkonto: skriv "testbyggliggaren" för att logga in direkt utan mejl.
-    if (email.trim().toLowerCase() === "testbyggliggaren") {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: "testbyggliggaren@byggliggaren.test",
-        password: "Testbygg2026!",
-      });
-      if (error) {
-        setLoading(false);
-        return toast.error("Kunde inte logga in på testkontot.");
-      }
-      await syncSessionAndOpenProjects();
-      return;
-    }
-
     const wantsFortnox = readPostLoginIntent() === "fortnox";
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),

@@ -602,7 +602,7 @@ function Checkin() {
 
         <div className="mt-6 flex flex-col items-center gap-2">
           <InstallAppButton variant="ghost" label="Använd app" className="w-full max-w-[260px] justify-center rounded-md!" />
-          {(project as any).phonebook_enabled && (
+          {(project as any).phonebook_enabled && myStatus?.type === "in" && (
             <Button
               variant="ghost"
               className="w-full max-w-[260px] justify-center gap-2 border border-border"

@@ -1,3 +1,4 @@
+import { authorizeScheduledHook } from "@/lib/scheduled-hook.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { sendRevisitReminder } from "@/lib/revisit-reminder.server";
@@ -11,6 +12,8 @@ export const Route = createFileRoute("/api/public/hooks/send-revisit-reminder")(
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const denied = await authorizeScheduledHook(request, "send-revisit-reminder");
+        if (denied) return denied;
         let body: unknown;
         try {
           body = await request.json();

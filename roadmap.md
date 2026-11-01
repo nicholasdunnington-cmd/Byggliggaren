@@ -1,5 +1,12 @@
 # Roadmap
 
+## Säkerhetsåtgärder 1 november
+- [x] Testinloggningsgenväg borttagen och exponerat testlösenord bytt; schemalagda jobb använder projektspecifika engångsbiljetter med oförändrade tider
+- [x] Telefonbok och arbetardokument kräver aktiv incheckning på aktuell enhet; projektets vanliga QR-incheckning behålls
+- [x] Interna trigger-/mejlfunktioner och schemaläggare spärrade för anon/vanliga konton; avsedda användar-RPC behåller autentiserad åtkomst
+- [x] 27 tester passerar; tio jobb nekar obehöriga anrop, giltig/felväg/utgången/återspelad biljett kontrollerad; verklig Test Projekt In→telefonbok/dokument→Ut verifierad inklusive nekad annan enhet; inloggad admin fungerar via vanlig navigering; build OK, basic scan utan fynd
+- [ ] Publicera säkerhetsändringarna och verifiera nästa skarpa schemalagda körning; livejobb utfärdar redan biljetter, men publicerad kod återstår
+
 ## Fastighetsbolagens landningssida
 - [x] Egen renoveringsbild, neutral /fastighetsbolag-länk och permanent hänvisning med bevarad mejlspårning från gammal länk, luftigare innehåll och orange bockar
 - [x] En enda synlig projektstart på mobil respektive dator; bild laddar, ingen sidledsrullning eller sidfel och gammal mejllänk går rätt; inga kundmejl eller registreringar skickade
