@@ -1,8 +1,8 @@
 # Roadmap
 
 ## Månadsekonomi i superadmin
-- [ ] Visa intäkter, kostnader och rörelseresultat per månad som staplar i Analytics; fastställ vilka kostnader som ingår
-- [ ] Verifiera beräkningar, behörighet och inloggad vy
+- [x] Månadsstaplar och årsval i Analytics från gemensam bokföring; BAS 3–7 exklusive moms och finansiella poster, ej bokförda betalningar blandas inte in
+- [x] Fyra beräkningstester passerar; autentiserad adminroll och RLS krävs, riktiga bokförda belopp och årsbyte kontrollerade inloggad, dator/mobil utan sidfel eller sidledsrullning; build OK
 
 ## Säkerhetsåtgärder 1 november
 - [x] Testinloggningsgenväg borttagen och exponerat testlösenord bytt; schemalagda jobb använder projektspecifika engångsbiljetter med oförändrade tider
