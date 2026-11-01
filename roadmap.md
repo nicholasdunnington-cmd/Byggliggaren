@@ -1,5 +1,9 @@
 # Roadmap
 
+## Fastighetsbolagens landningssida
+- [x] Egen renoveringsbild, neutral /fastighetsbolag-länk och permanent hänvisning med bevarad mejlspårning från gammal länk, luftigare innehåll och orange bockar
+- [x] En enda synlig projektstart på mobil respektive dator; bild laddar, ingen sidledsrullning eller sidfel och gammal mejllänk går rätt; inga kundmejl eller registreringar skickade
+
 ## Automatisk projektstartpåminnelse
 - [x] Påminn projektägaren kl. 14 svensk tid dagen före start endast om byggprojektet är oaktiverat; projektbundna engångsbiljetter och atomisk aktiveringskontroll motverkar dubbla mejl
 - [x] Tio datum-/regeltester passerar; obehöriga försök ger 401, mejlet renderat, schemaläggning och Gits oaktiverade start 2 november återlästa; inga kundmejl skickade

@@ -39,6 +39,8 @@
   --color-brand-accent-foreground: var(--brand-accent-foreground);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
+  --color-property-hero-backdrop: var(--property-hero-backdrop);
+  --color-property-hero-foreground: var(--property-hero-foreground);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
 }
 
@@ -82,6 +84,8 @@
   --brand-accent-foreground: oklch(0.99 0 0);
   --highlight: oklch(0.94 0.03 260);
   --highlight-foreground: oklch(0.24 0.08 260);
+  --property-hero-backdrop: oklch(0.18 0.01 250 / 0.88);
+  --property-hero-foreground: oklch(0.99 0 0);
 }
 
 .dark {
@@ -161,6 +165,7 @@
 }
 
 .checkin-controls { --radius: var(--checkin-radius); }
+.property-company-page h1, .property-company-page h2, .property-company-page h3 { letter-spacing: 0; }
 .checkin-action {
   color: var(--checkin-action-foreground);
   transition: transform 150ms ease, box-shadow 150ms ease;

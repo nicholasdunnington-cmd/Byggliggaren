@@ -217,6 +217,9 @@ export function initErrorReporter() {
   console.error = (...args: unknown[]) => {
     try {
       const first = args[0];
+      // Router/React can catch the crash and log a format string before the
+      // Error. Include the actual message so recovery also works on that path.
+      const loggedError = args.find((arg): arg is Error => arg instanceof Error);
       const message =
         first instanceof Error
           ? first.message
@@ -225,10 +228,12 @@ export function initErrorReporter() {
           : args.map((a) => (typeof a === "string" ? a : JSON.stringify(a))).join(" ");
       if (message && !message.includes("[reporter]")) {
         void reportError({
-          message: String(message).slice(0, 1000),
+          message: (loggedError && !String(message).includes(loggedError.message)
+            ? `${loggedError.message} — ${String(message)}`
+            : String(message)).slice(0, 1000),
           // React/router often pass a format string first and the real Error
           // later. Preserve that error, or the callsite for string-only errors.
-          stack: args.find((arg): arg is Error => arg instanceof Error)?.stack ?? new Error(String(message)).stack ?? null,
+          stack: loggedError?.stack ?? new Error(String(message)).stack ?? null,
           source: "console.error",
         });
       }
