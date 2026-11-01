@@ -40,7 +40,7 @@ function PropertyCompaniesPage() {
     <div className="property-company-page min-h-screen bg-background">
       <MarketingHeader />
       <main>
-        <section className="relative h-[360px] sm:h-[440px] overflow-hidden" aria-labelledby="property-title">
+        <section className="relative h-[280px] sm:h-[440px] overflow-hidden" aria-labelledby="property-title">
           <img src={renovationImage} width={1536} height={1024} fetchPriority="high" alt="Renovering av ett flerbostadshus med byggställningar och personal på arbetsplatsen" className="absolute inset-0 h-full w-full object-cover object-[40%_40%] sm:object-center" />
           <div className="absolute inset-x-0 bottom-0 bg-property-hero-backdrop text-property-hero-foreground">
             <div className="mx-auto max-w-6xl px-5 py-5 sm:py-7">
