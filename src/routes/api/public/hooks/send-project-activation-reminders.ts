@@ -1,3 +1,4 @@
+import { authorizeScheduledHook } from "@/lib/scheduled-hook.server";
 import * as React from "react";
 import { render } from "@react-email/components";
 import { createFileRoute } from "@tanstack/react-router";
@@ -53,7 +54,9 @@ async function ensureUnsubscribeToken(email: string): Promise<string | null> {
 export const Route = createFileRoute("/api/public/hooks/send-project-activation-reminders")({
   server: {
     handlers: {
-      POST: async () => {
+      POST: async ({ request }) => {
+        const denied = await authorizeScheduledHook(request, "send-project-activation-reminders");
+        if (denied) return denied;
         const now = new Date();
         const target = new Date(now.getTime() - REMIND_HOURS * 60 * 60 * 1000);
         const windowStart = new Date(target.getTime() - WINDOW_HALF_HOURS * 60 * 60 * 1000);
