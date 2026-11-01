@@ -1,5 +1,7 @@
 # Project conventions
 
+- Admin monthly finance uses paginated admin-RLS voucher lines, voucher dates and BAS 3–7 only.
+
 - Project-start reminders use short-lived, one-project scheduler tickets through the existing email send route; eligibility and deduplication are rechecked atomically before enqueue to prevent activation races and arbitrary recipients.
 
 - Inspection CSV/PDF share a browser-safe builder: registered identities, second-precision timestamps, originals and append-only audits; empty fields stay empty and aggregates anonymous.
