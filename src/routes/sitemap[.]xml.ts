@@ -79,7 +79,7 @@ ${PIZZA_ARTICLES.map((a) => `  <url><loc>https://pizzaregistret.se${a.path}</loc
           { path: "/fortnox", changefreq: "monthly", priority: "0.8" },
           { path: "/funktion", changefreq: "monthly", priority: "0.8" },
           { path: "/krav", changefreq: "monthly", priority: "0.8" },
-          { path: "/allmannyttan", changefreq: "monthly", priority: "0.8" },
+          { path: "/fastighetsbolag", changefreq: "monthly", priority: "0.8" },
           { path: "/personalliggare", changefreq: "monthly", priority: "0.8" },
           { path: "/personalliggare-bygg", changefreq: "monthly", priority: "0.8" },
           { path: "/personalliggare-app", changefreq: "monthly", priority: "0.9" },
