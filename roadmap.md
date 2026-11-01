@@ -1,5 +1,11 @@
 # Roadmap
 
+## Säkerhetsåtgärder 1 november
+- [ ] Ta bort testinloggningsgenvägen och säkra bakgrundsjobb samt schemalagda anrop
+- [ ] Kräv aktiv incheckning för telefonbok och arbetardokument med kontroll på servern
+- [ ] Begränsa interna databasfunktioners körbehörigheter utan att störa kundflöden
+- [ ] Testa tillåten/nekad åtkomst, schemaläggning och aktuella fel
+
 ## Fastighetsbolagens landningssida
 - [x] Egen renoveringsbild, neutral /fastighetsbolag-länk och permanent hänvisning med bevarad mejlspårning från gammal länk, luftigare innehåll och orange bockar
 - [x] En enda synlig projektstart på mobil respektive dator; bild laddar, ingen sidledsrullning eller sidfel och gammal mejllänk går rätt; inga kundmejl eller registreringar skickade
