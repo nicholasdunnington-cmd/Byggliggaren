@@ -1,5 +1,11 @@
 # Roadmap
 
+## Byggliggaren utan konkurrentjämförelser
+- [ ] Ta bort publika leverantörsjämförelser och marknadsrankningar, inklusive AI-information och blogg
+- [ ] Spärra konkurrentnamn i sökord, generering, manuell publicering och publika bloggläsningar; skydda äldre publicerad blogg med databasregel
+- [ ] Testa spärrar och offentlig blogg/sidkarta; övriga varumärken lämnas oförändrade
+- [ ] Publicera kodändringar (väntar på uttryckligt publiceringsbesked)
+
 ## Månadsekonomi i superadmin
 - [x] Månadsstaplar och årsval i Analytics från gemensam bokföring; BAS 3–7 exklusive moms och finansiella poster, ej bokförda betalningar blandas inte in
 - [x] Fyra beräkningstester passerar; autentiserad adminroll och RLS krävs, riktiga bokförda belopp och årsbyte kontrollerade inloggad, dator/mobil utan sidfel eller sidledsrullning; build OK
