@@ -50,17 +50,9 @@ function PropertyCompaniesPage() {
           <img src={renovationImage} width={1536} height={1024} fetchPriority="high" alt="Renovering av ett flerbostadshus med byggställningar och personal på arbetsplatsen" className="absolute inset-0 h-full w-full object-cover object-[40%_40%] sm:object-center" />
           <div className="absolute inset-x-0 bottom-0 bg-property-hero-backdrop text-property-hero-foreground">
             <div className="mx-auto max-w-6xl px-5 py-5 sm:py-7">
-              <p className="mb-2 text-sm">Byggliggaren</p>
               <h1 id="property-title" className="max-w-3xl text-[28px] font-semibold leading-tight tracking-normal sm:text-4xl">Personalliggare för fastighetsbolag</h1>
               <p className="mt-2 max-w-2xl text-sm sm:text-base">Överblick över närvaron vid renovering, stambyten och nyproduktion.</p>
             </div>
-          </div>
-        </section>
-
-        <section className="border-b border-border bg-surface">
-          <div className="mx-auto flex max-w-6xl items-start gap-3 px-5 py-5 sm:items-center">
-            <MarketingCheck size="md" />
-            <p className="text-sm sm:text-base">Flera allmännyttiga bostads- och fastighetsbolag använder redan Byggliggaren.</p>
           </div>
         </section>
 
