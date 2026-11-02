@@ -8,45 +8,17 @@ import type { BlogCtaConfig } from "@/lib/blog-cta";
 import qrSkylt from "@/assets/hero-qr-checkin.webp";
 import narvaroVy from "@/assets/hero-app-webblasare.webp";
 
-/** Prisjämförelse ID06-upplägg mot Byggliggaren – siffror i tabell läses, stycken hoppas över. */
+/** Factual product pricing, without comparisons with other suppliers. */
 export function BlogPriceCompare() {
-  const rows: Array<[string, string, string]> = [
-    ["Kort och brickor", "ca 400–600 kr per person", "Behövs inte"],
-    ["Kortläsare / terminal", "ca 5 000–15 000 kr per plats", "Behövs inte"],
-    ["Systemavgift", "Löpande per projekt och person", "299 kr/mån per projekt"],
-    ["Kom igång", "Beställning, leverans, utbildning", "10 minuter, QR-kod i mobilen"],
-    ["Bindningstid", "Ofta 12 månader", "Ingen"],
-  ];
-
   return (
-    <aside className="not-prose rounded-2xl border border-border bg-card p-4 sm:p-5">
-      <h2 className="text-base font-semibold tracking-tight text-foreground [text-wrap:pretty]">
-        Vad kostar det jämfört med ID06-upplägg?
-      </h2>
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
-          <thead>
-            <tr className="border-b border-border">
-              <th className="py-2 pr-3 font-semibold text-muted-foreground">Kostnad</th>
-              <th className="py-2 pr-3 font-semibold text-muted-foreground">Kort och läsare</th>
-              <th className="py-2 font-semibold text-primary">Byggliggaren</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(([label, a, b]) => (
-              <tr key={label} className="border-b border-border/60 last:border-0 align-top">
-                <td className="py-2 pr-3 font-medium text-foreground">{label}</td>
-                <td className="py-2 pr-3 text-muted-foreground">{a}</td>
-                <td className="py-2 font-medium text-foreground">{b}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="mt-3 text-xs text-muted-foreground [text-wrap:pretty]">
-        Priser för kort och läsare är marknadsnivåer och varierar mellan leverantörer. Byggliggaren kostar
-        299 kr/mån per projekt exkl. moms – oavsett antal personer.
-      </p>
+    <aside className="not-prose rounded-lg border border-border bg-card p-4 sm:p-5">
+      <h2 className="text-base font-semibold text-foreground">Vad ingår hos Byggliggaren?</h2>
+      <p className="mt-2 text-sm text-muted-foreground">299 kr/mån per aktivt projekt exkl. moms. Ingen bindningstid eller uppstartsavgift.</p>
+      <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+        {["QR-incheckning i mobilen", "Webb och installerbar app", "Obegränsat antal personer och företag", "Historik och rapporter"].map((text) => (
+          <li key={text} className="flex items-start gap-2"><MarketingCheck /><span>{text}</span></li>
+        ))}
+      </ul>
     </aside>
   );
 }
