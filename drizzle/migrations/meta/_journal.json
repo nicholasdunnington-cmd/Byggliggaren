@@ -64,6 +64,13 @@
       "when": 1793643373205,
       "tag": "0008_construction_editorial_guard",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793643481939,
+      "tag": "0009_editorial_keyword_guard_compatibility",
+      "breakpoints": true
     }
   ]
 }
