@@ -116,10 +116,6 @@ function VsEliggarenPage() {
 
           <p className="mt-8 text-base text-muted-foreground">
             Se även:{" "}
-            <Link to="/byggliggaren-vs-infobric" className="text-primary hover:underline">
-              Byggliggaren vs Infobric
-            </Link>
-            {" · "}
             <Link to="/byggliggaren-vs-smartdok" className="text-primary hover:underline">
               Byggliggaren vs SmartDok
             </Link>
