@@ -1,9 +1,9 @@
 # Roadmap
 
 ## Byggliggaren utan konkurrentjämförelser
-- [ ] Ta bort publika leverantörsjämförelser och marknadsrankningar, inklusive AI-information och blogg
-- [ ] Spärra konkurrentnamn i sökord, generering, manuell publicering och publika bloggläsningar; skydda äldre publicerad blogg med databasregel
-- [ ] Testa spärrar och offentlig blogg/sidkarta; övriga varumärken lämnas oförändrade
+- [x] Ta bort publika leverantörsjämförelser och marknadsrankningar, inklusive AI-information och blogg; gamla jämförelsesidor hänvisar till funktioner
+- [x] Spärra konkurrentnamn i sökord, generering, manuell publicering och publika bloggläsningar; databasregel skyddar äldre publicering och 15 automatiska bygginlägg är dolda
+- [x] Sex regeltester, verklig AI-granskning (egna fakta tillåtna, okänt konkurrentnamn nekat), databasens publicerings-/sökordsspärr och offentlig blogg/sidkarta kontrollerade; 144 sidor granskade och sista appsidesjämförelsen borttagen; build OK, inga sidfel; övriga varumärken oförändrade
 - [ ] Publicera kodändringar (väntar på uttryckligt publiceringsbesked)
 
 ## Månadsekonomi i superadmin
