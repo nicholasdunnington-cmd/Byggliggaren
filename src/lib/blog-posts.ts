@@ -649,7 +649,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Byggliggaren – gjort för små byggfirmor" },
       { type: "p", text: "Byggliggaren är byggd med den lilla byggfirman i åtanke. [299 kr per projekt och månad](/pris), ingen bindningstid, ingen uppstartsavgift. Du skapar projektet på 10 minuter, skriver ut QR-koden och är igång. Inget ID06 krävs, och stöd finns för 25+ språk vilket är guld för underentreprenörer." },
       { type: "h2", text: "Alternativ på marknaden" },
-      { type: "p", text: "Lösningar med kortläsare och grindsystem passar större arbetsplatser. e-liggare är billigt men appen är enklare. Chronox riktar sig till bolag som vill kombinera med lönesystem. Se hela [jämförelsen](/jamfor)." },
+      { type: "p", text: "Det finns flera typer av lösningar: kortbaserade system med kortläsare, moduler i lönesystem och mobilbaserade tjänster. Jämför alltid pris och villkor direkt hos leverantörerna. Se hela [jämförelsen](/jamfor)." },
       { type: "h2", text: "Vår rekommendation" },
       { type: "p", text: "För snickare, elektriker, VVS-installatörer, målare och andra små byggfirmor är Byggliggaren det tydliga förstahandsvalet 2026. Se även [så fungerar Byggliggaren steg för steg](/funktion)." },
     ],
@@ -777,16 +777,14 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: "basta-personalliggare-bygg-2026-jamforelse",
-    title: "Bästa personalliggare för bygg 2026 – jämförelse av Byggliggaren, e-liggare och Chronox",
+    title: "Så väljer du personalliggare för bygg 2026 – guide",
     date: "2026-07-16",
     updatedAt: "2026-07-16",
     excerpt:
-      "Vilken personalliggare är bäst för bygg 2026? Vi jämför Byggliggaren, e-liggare och Chronox på pris, användarvänlighet, ID06-krav, app, språkstöd och Skatteverkets krav. Byggliggaren står ut som det smidigaste och mest prisvärda valet – utan bindningstid och utan ID06.",
+      "Hur väljer du personalliggare för bygg 2026? Vi går igenom vad du bör jämföra – pris, ID06, app, språkstöd och Skatteverkets krav – och vad Byggliggaren erbjuder.",
     keywords: [
       "bästa personalliggare bygg 2026",
       "jämförelse personalliggare",
-      "Byggliggaren vs e-liggare",
-      "Byggliggaren vs Chronox",
       "personalliggare app bygg",
       "elektronisk personalliggare pris",
       "personalliggare utan ID06",
@@ -796,59 +794,45 @@ export const BLOG_POSTS: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "Att välja rätt personalliggare kan spara både tid och tusenlappar under ett byggprojekt. I den här jämförelsen tittar vi på några lösningar på den svenska marknaden 2026 – Byggliggaren, e-liggare och Chronox – och går igenom pris, användarvänlighet, ID06-krav, appstöd, språkstöd och hur väl de matchar Skatteverkets krav. Vill du gå direkt till en snabböverblick? Se vår [jämförelsesida](/jamfor).",
+        text: "Att välja rätt personalliggare kan spara både tid och pengar under ett byggprojekt. I den här guiden går vi igenom vad du bör jämföra när du väljer elektronisk personalliggare 2026 – pris, användarvänlighet, ID06, app, språkstöd och Skatteverkets krav – och vad som ingår hos Byggliggaren. Vill du se en snabböverblick? Se vår [guide för att välja personalliggare](/jamfor).",
       },
-      { type: "h2", text: "Kort sammanfattning: vilken är bäst?" },
+      { type: "h2", text: "Byggliggaren – enkel och byggd för Skatteverkets krav" },
       {
         type: "p",
-        text: "Byggliggaren är för de flesta små och medelstora byggprojekt det snabbaste, billigaste och mest flexibla valet. Du betalar 299 kr/månad per projekt, får både webb och app kostnadsfritt, och du binder dig inte. Personalen checkar in via QR-kod på under fem sekunder utan ID06-bricka och på 25+ språk. e-liggare fyller lagens minimikrav till lågt pris men saknar smidig app, och Chronox riktar sig mot företag som vill kombinera personalliggare med tidrapportering och lön. Vill du testa själv? [Starta ett projekt gratis](/skapa-projekt).",
+        text: "Byggliggaren är utvecklad för att möta Skatteverkets krav på ett så friktionsfritt sätt som möjligt. Du skapar projekt på några minuter, skriver ut en QR-kod och sätter upp den på arbetsplatsen. Hantverkare skannar med mobilen och väljer språk – ingen ID06-bricka behövs. Uppgifterna sparas strukturerat, är exportklara vid kontroll och arkiveras i två år. Priset är 299 kr/månad per projekt, med obegränsat antal personer och företag, utan bindningstid och uppstartsavgift. Läs mer om [funktionerna](/funktion) eller se [prissidan](/pris).",
       },
-      { type: "h2", text: "Byggliggaren – enkel, prisvärd och byggd för Skatteverket" },
+      { type: "h2", text: "Olika typer av lösningar" },
       {
         type: "p",
-        text: "Byggliggaren är utvecklad specifikt för att uppfylla Skatteverkets krav på ett så friktionsfritt sätt som möjligt. Du skapar projekt på några minuter, skriver ut en QR-kod och sätter upp på arbetsplatsen. Hantverkare skannar med mobilen och väljer språk – inloggning eller ID06-bricka behövs inte. All data sparas strukturerat och exportklart precis som Skatteverket vill ha det, och arkiveras automatiskt i två år. Priset ligger på 299 kr/månad per projekt, med obegränsat antal personer och företag. Ingen bindningstid, inga uppstartsavgifter. Läs mer om [funktionerna](/funktion) eller kolla in vår [prissida](/pris).",
+        text: "På marknaden finns i huvudsak tre typer: mobil- och QR-baserade tjänster, kortbaserade lösningar med kortläsare vid entrén, och personalliggare som modul i större tid-, lön- eller projektsystem. Vilken som passar beror på projektets storlek, om byggherren kräver passerkontroll och om du redan använder ett affärssystem.",
       },
-      { type: "h2", text: "e-liggare – budgetalternativet" },
+      { type: "h2", text: "Frågor att ställa till varje leverantör" },
       {
         type: "p",
-        text: "e-liggare är prisvärt och täcker lagens absoluta minimikrav. Men användarupplevelsen är enklare: mobilappen är mindre polerad, språkstödet är begränsat och det finns färre stödfunktioner för byggherrar som vill följa upp närvaro i realtid. För enstaka småprojekt kan det räcka, men saknar du en modern app och QR-flöde blir det snabbt en flaskhals när flera underentreprenörer rör sig på arbetsplatsen.",
-      },
-      { type: "h2", text: "Chronox – tidrapportering med personalliggare på köpet" },
-      {
-        type: "p",
-        text: "Chronox är i första hand ett tidrapporterings- och lönesystem, där personalliggaren är en delfunktion. Det passar bolag som redan vill investera i ett större system för lön, tid och projekt. Om du bara behöver en personalliggare för ett eller några projekt blir Chronox både dyrare och mer komplicerat än nödvändigt. Uppstart tar också längre tid eftersom systemet ska konfigureras för anställda, avtal och löneperioder.",
-      },
-      { type: "h2", text: "Jämförelse: pris, app och krav" },
-      {
-        type: "p",
-        text: "På pris ligger Byggliggaren tydligt lägst för små och medelstora projekt: 299 kr/månad per projekt, utan bindningstid. Kontrollera alltid aktuella priser hos respektive leverantör. e-liggare är prisvärt men saknar samma användarupplevelse. App ingår kostnadsfritt hos Byggliggaren – både för byggherren som administrerar och för hantverkarna som checkar in via QR. ID06 krävs inte hos Byggliggaren. Alla jämförda lösningar uppfyller Skatteverkets grundkrav – men bara Byggliggaren gör det på under fem minuter från registrering till första incheckning. Se hela tabellen på [jämförelsesidan](/jamfor).",
+        text: "Betalar du per projekt, per person eller per kort? Finns uppstartsavgift, hårdvarukostnad eller bindningstid? Kan arbetare checka in utan att installera något? Finns stöd för flera språk? Går det att visa liggaren och exportera den direkt vid ett kontrollbesök? Be om svaren skriftligt och jämför totalkostnaden för just ditt projekt.",
       },
       { type: "h2", text: "Vilken bör du välja?" },
       {
         type: "p",
-        text: "Om du är byggherre, snickare, elektriker, VVS-installatör eller mindre entreprenör som vill uppfylla Skatteverkets krav utan krångel – välj Byggliggaren. Om du bara vill ha lagens minimum och accepterar en enklare app – e-liggare fungerar. Om du behöver kombinera personalliggare med lön och tidrapportering – titta på Chronox. För majoriteten av svenska byggprojekt 2026 är Byggliggaren dock det tydliga förstavalet.",
+        text: "Är du byggherre, snickare, elektriker, VVS-installatör eller mindre entreprenör som vill möta Skatteverkets krav utan krångel passar en mobilbaserad lösning som Byggliggaren bra. Kräver byggherren kortläsare eller passerkontroll kan en kortbaserad lösning vara aktuell, och vill du samla lön och tid i ett system kan en modul i ett större system passa.",
       },
       {
         type: "p",
-        text: "Vill du komma igång direkt? [Skapa ditt projekt här](/skapa-projekt) – du är redo att ta emot första incheckningen inom 10 minuter. Läs också vår guide om [elektronisk personalliggare efter semestern](/blogg/elektronisk-personalliggare-efter-semestern-2026) eller om [Skatteverkets krav](/krav).",
+        text: "Vill du komma igång direkt? [Skapa ditt projekt här](/skapa-projekt). Läs också vår guide om [elektronisk personalliggare efter semestern](/blogg/elektronisk-personalliggare-efter-semestern-2026) eller om [Skatteverkets krav](/krav).",
       },
     ],
     faq: [
       {
-        q: "Vilken är den bästa personalliggaren för bygg 2026?",
-        a: "För de flesta små och medelstora byggprojekt är Byggliggaren det bästa valet. Den är billigast (299 kr/månad per projekt), enklast att komma igång med, kräver ingen ID06-bricka och innehåller både webb och app utan extra kostnad.",
+        q: "Hur väljer jag personalliggare för bygg 2026?",
+        a: "Jämför prismodell, eventuella avgifter och bindningstid, om ID06-kort eller kortläsare krävs, hur incheckningen fungerar och hur liggaren exporteras vid kontroll. Byggliggaren kostar 299 kr/månad per projekt och fungerar med QR-kod i mobilen.",
       },
       {
-        q: "Krävs ID06 för att uppfylla Skatteverkets krav?",
-        a: "Nej. Skatteverket kräver inte ID06. Det räcker att personerna kan identifieras med namn, personnummer och arbetsgivare. Byggliggaren löser det via QR-kod och mobil, helt utan ID06-bricka.",
+        q: "Krävs ID06 för att möta Skatteverkets krav?",
+        a: "Nej. Skatteverket kräver inte ID06. Personerna ska kunna identifieras med namn, personnummer och arbetsgivare. Byggliggaren fungerar utan ID06-kort.",
       },
       {
-        q: "Vad kostar en personalliggare 2026?",
-        a: "Priset varierar kraftigt. Byggliggaren kostar 299 kr/månad per projekt utan bindningstid. Kontrollera alltid aktuella priser hos respektive leverantör. e-liggare är prisvärt men har enklare app och mindre språkstöd.",
-      },
-      {
-        q: "Kan jag byta personalliggare mitt i ett projekt?",
-        a: "Ja. Så länge du sparar tidigare data i minst två år (Skatteverkets arkivkrav) kan du byta system. Byggliggaren exporterar alla närvaroposter i strukturerat format så att övergången blir smidig.",
+        q: "Vad kostar Byggliggaren?",
+        a: "299 kr per månad och aktivt projekt exklusive moms, utan bindningstid och uppstartsavgift. Webb och app ingår.",
       },
     ],
   },
@@ -1243,7 +1227,7 @@ export const BLOG_POSTS: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "Byggliggaren är just nu den snabbast växande tjänsten för elektronisk personalliggare i Sverige. Under första halvåret 2026 har vi sett en kraftig ökning av byggföretag som byter från äldre, dyrare och mer komplicerade system. Den här artikeln går igenom de konkreta skälen – inte marknadsföringssnack, utan vad verkliga byggare uppger som anledning när de väljer vår [digitala personalliggare för byggarbetsplatser](/personalliggare-bygg).",
+        text: "Under första halvåret 2026 har allt fler byggföretag valt Byggliggaren som elektronisk personalliggare. Den här artikeln går igenom de konkreta skälen – inte marknadsföringssnack, utan vad verkliga byggare uppger som anledning när de väljer vår [digitala personalliggare för byggarbetsplatser](/personalliggare-bygg).",
       },
       { type: "h2", text: "1. Priset – 299 kr per projekt och månad" },
       {
