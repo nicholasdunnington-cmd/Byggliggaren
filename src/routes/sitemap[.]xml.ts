@@ -109,8 +109,6 @@ ${PIZZA_ARTICLES.map((a) => `  <url><loc>https://pizzaregistret.se${a.path}</loc
 
 
           { path: "/jamfor", changefreq: "monthly", priority: "0.9" },
-          { path: "/byggliggaren-vs-eliggaren", changefreq: "monthly", priority: "0.8" },
-          { path: "/byggliggaren-vs-smartdok", changefreq: "monthly", priority: "0.8" },
           { path: "/personalliggare-tjanster", changefreq: "monthly", priority: "0.8" },
           { path: "/pris", changefreq: "monthly", priority: "0.9" },
           { path: "/om-oss", changefreq: "monthly", priority: "0.6" },

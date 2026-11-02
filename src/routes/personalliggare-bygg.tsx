@@ -168,7 +168,7 @@ function PersonalliggareByggPage() {
             <span className="font-semibold text-foreground">299 kr per månad och aktivt projekt.</span> Inga
             startavgifter, ingen bindningstid och inget årsabonnemang. Obegränsat antal personer och företag
             per projekt. Letar du efter en gratis personalliggare-app eller en personalliggare utan
-            abonnemang och kort som ID06? Byggliggaren är det billigaste sättet att komma igång med en
+            abonnemang och kort som ID06? Byggliggaren är ett enkelt sätt att komma igång med en
             <Link to="/elektronisk-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">elektronisk personalliggare</Link> snabbt — du
             betalar bara för byggprojekt som faktiskt pågår.
           </p>

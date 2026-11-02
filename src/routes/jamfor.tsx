@@ -47,10 +47,10 @@ export const Route = createFileRoute("/jamfor")({
           mainEntity: [
             {
               "@type": "Question",
-              name: "Vilken är den billigaste elektroniska personalliggaren för bygg 2026?",
+              name: "Vad kostar Byggliggaren 2026?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Byggliggaren är bland de billigaste på den svenska marknaden 2026 — 299 kr per månad och aktivt projekt, utan uppstartsavgift och utan bindningstid. Obegränsat antal personer och underentreprenörer ingår.",
+                text: "Byggliggaren kostar 299 kr per månad och aktivt projekt, utan uppstartsavgift och utan bindningstid. Obegränsat antal personer och underentreprenörer ingår.",
               },
             },
             {
@@ -79,10 +79,10 @@ export const Route = createFileRoute("/jamfor")({
             },
             {
               "@type": "Question",
-              name: "Vilken är billigast?",
+              name: "Vad kostar det?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Byggliggaren ligger i botten av prisintervallet 2026 med 299 kr/mån per aktivt projekt och inga uppstartsavgifter. Både webbgränssnitt och app ingår i priset — inga tillägg. Övriga leverantörer har antingen högre månadspris eller grundavgift som tillkommer.",
+                text: "Byggliggaren kostar 299 kr/mån per aktivt projekt och inga uppstartsavgifter. Både webbgränssnitt och app ingår i priset — inga tillägg.",
               },
             },
             {
@@ -106,15 +106,15 @@ export const Route = createFileRoute("/jamfor")({
               name: "Kan jag säga upp när jag vill?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Hos Byggliggaren betalar du per aktivt projekt och kan avaktivera när som helst — ingen bindningstid. Övriga har normalt månads- eller årsavtal.",
+                text: "Hos Byggliggaren betalar du per aktivt projekt och kan avaktivera när som helst — ingen bindningstid.",
               },
             },
             {
               "@type": "Question",
-              name: "Klarar alla SKV-export?",
+              name: "Kan liggaren exporteras till Skatteverket?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Ja, samtliga jämförda leverantörer exporterar i Skatteverkets XML-format vid inspektion.",
+                text: "Byggliggaren exporterar i Skatteverkets format vid kontroll. Fråga andra leverantörer hur deras export fungerar.",
               },
             },
           ],
@@ -129,27 +129,25 @@ export const Route = createFileRoute("/jamfor")({
 type Row = {
   feature: string;
   byggliggaren: string | boolean;
-  personalkollen: string | boolean;
-  nuba: string | boolean;
 };
 
 const ROWS: Row[] = [
-  { feature: "Pris (per aktivt projekt/mån)", byggliggaren: "299 kr", personalkollen: "Från ~399 kr", nuba: "Från ~349 kr" },
-  { feature: "Webb + app ingår i priset", byggliggaren: true, personalkollen: "Tillägg", nuba: "Tillägg" },
-  { feature: "Fungerar i webbläsaren utan installation", byggliggaren: true, personalkollen: true, nuba: true },
-  { feature: "Installerbar app (iOS + Android)", byggliggaren: "Ingår", personalkollen: "Ingår", nuba: "Ingår" },
-  { feature: "Pris per användare", byggliggaren: "0 kr — ingår", personalkollen: "Per person", nuba: "Per person" },
-  { feature: "Uppstartsavgift", byggliggaren: "0 kr", personalkollen: "Förekommer", nuba: "Varierar" },
-  { feature: "Bindningstid", byggliggaren: "Ingen", personalkollen: "Månadsvis", nuba: "Månadsvis" },
-  { feature: "QR-incheckning utan app-installation", byggliggaren: true, personalkollen: true, nuba: true },
-  { feature: "Kräver ID06-kort/läsare", byggliggaren: false, personalkollen: false, nuba: false },
-  { feature: "Obegränsat antal personer", byggliggaren: true, personalkollen: "Per person", nuba: "Per person" },
-  { feature: "Obegränsat antal företag/UE", byggliggaren: true, personalkollen: "Begränsat", nuba: true },
-  { feature: "SKV-XML-export", byggliggaren: true, personalkollen: true, nuba: true },
-  { feature: "CSV/PDF-export", byggliggaren: true, personalkollen: true, nuba: true },
-  { feature: "Stöd för utländska arbetare", byggliggaren: "25+ språk", personalkollen: "Begränsat", nuba: "Ja" },
-  { feature: "Molnlagring 2 år", byggliggaren: true, personalkollen: true, nuba: true },
-  { feature: "Komma igång på 5 min", byggliggaren: true, personalkollen: true, nuba: true },
+  { feature: "Pris (per aktivt projekt/mån)", byggliggaren: "299 kr" },
+  { feature: "Webb + app ingår i priset", byggliggaren: true },
+  { feature: "Fungerar i webbläsaren utan installation", byggliggaren: true },
+  { feature: "Installerbar app (iOS + Android)", byggliggaren: "Ingår" },
+  { feature: "Pris per användare", byggliggaren: "0 kr — ingår" },
+  { feature: "Uppstartsavgift", byggliggaren: "0 kr" },
+  { feature: "Bindningstid", byggliggaren: "Ingen" },
+  { feature: "QR-incheckning utan app-installation", byggliggaren: true },
+  { feature: "Kräver ID06-kort/läsare", byggliggaren: false },
+  { feature: "Obegränsat antal personer", byggliggaren: true },
+  { feature: "Obegränsat antal företag/UE", byggliggaren: true },
+  { feature: "SKV-XML-export", byggliggaren: true },
+  { feature: "CSV/PDF-export", byggliggaren: true },
+  { feature: "Stöd för utländska arbetare", byggliggaren: "25+ språk" },
+  { feature: "Molnlagring 2 år", byggliggaren: true },
+  { feature: "Komma igång på 5 min", byggliggaren: true },
 ];
 
 
@@ -169,8 +167,8 @@ function JamforPage() {
             Jämför elektronisk personalliggare 2026
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Byggliggarens egen guide till några vanliga elektroniska personalliggare i Sverige 2026:
-            Byggliggaren, Personalkollen och Nuba. Den smidiga personalliggaren – i webbläsare eller app.
+            Byggliggarens egen guide för att välja elektronisk personalliggare 2026: vad som ingår hos oss
+            och vad du bör fråga andra leverantörer om. Den smidiga personalliggaren – i webbläsare eller app.
             App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren. Pris, ID06-stöd, bindningstid och funktioner sida vid sida.
           </p>
 
@@ -181,8 +179,7 @@ function JamforPage() {
                 <tr>
                   <th className="px-4 py-3 font-medium">Funktion</th>
                   <th className="px-4 py-3 font-medium text-primary">Byggliggaren</th>
-                  <th className="px-4 py-3 font-medium">Personalkollen</th>
-                  <th className="px-4 py-3 font-medium">Nuba</th>
+                  <th className="px-4 py-3 font-medium">Fråga leverantören</th>
                 </tr>
               </thead>
               <tbody>
@@ -190,15 +187,14 @@ function JamforPage() {
                   <tr key={r.feature} className="border-t border-border">
                     <td className="px-4 py-3 font-medium">{r.feature}</td>
                     <td className="px-4 py-3"><Cell value={r.byggliggaren} /></td>
-                    <td className="px-4 py-3"><Cell value={r.personalkollen} /></td>
-                    <td className="px-4 py-3"><Cell value={r.nuba} /></td>
+                    <td className="px-4 py-3 text-muted-foreground">Vad gäller hos er?</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            Källor: leverantörernas egna webbplatser och prislistor 2026. Priser kan ändras — kontrollera alltid hos respektive leverantör.
+            Uppgifterna gäller Byggliggaren. Kontrollera alltid aktuella priser och villkor direkt hos respektive leverantör.
           </p>
 
           <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 rounded-lg border border-border bg-card p-5">
@@ -220,23 +216,26 @@ function JamforPage() {
             QR-koden sätts upp vid infarten, arbetarna skannar med mobilen och checkar in på under fem sekunder. Ingen app, ingen installation, ingen bindningstid.
           </p>
 
-          <h2 className="text-2xl font-semibold mt-10">När passar något av de andra bättre?</h2>
+          <h2 className="text-2xl font-semibold mt-10">När kan en annan typ av lösning passa bättre?</h2>
           <ul className="mt-3 space-y-3 text-muted-foreground">
             <li>
-              <span className="text-foreground font-medium">Personalkollen</span> — om du främst söker ett tidrapporterings- och schemasystem där personalliggare ingår som tillägg.
+              <span className="text-foreground font-medium">Kort- och ID06-baserade lösningar</span> — om byggherren kräver kortläsare eller passerkontroll vid entrén.
             </li>
             <li>
-              <span className="text-foreground font-medium">Nuba</span> — om du vill ha en bredare projekt­plattform med kvalitets- och miljöuppföljning utöver personalliggaren.
+              <span className="text-foreground font-medium">Schema- och tidrapportsystem</span> — om du främst söker schemaläggning och tidrapportering där personalliggaren är en del.
+            </li>
+            <li>
+              <span className="text-foreground font-medium">Fältplattformar med flera moduler</span> — om du vill ha kvalitets- och miljöuppföljning i samma verktyg som personalliggaren.
             </li>
           </ul>
 
           <h2 className="text-2xl font-semibold mt-10">Vanliga frågor när man jämför personalliggare</h2>
           <div className="mt-4 space-y-5">
-            <Faq q="Vilken är billigast?" a="Byggliggaren ligger i botten av prisintervallet 2026 med 299 kr/mån per aktivt projekt och inga uppstartsavgifter. Både webbgränssnitt och app ingår i priset — inga tillägg. Övriga leverantörer har antingen högre månadspris eller grundavgift som tillkommer." />
+            <Faq q="Vad kostar det?" a="Byggliggaren kostar 299 kr/mån per aktivt projekt och inga uppstartsavgifter. Både webbgränssnitt och app ingår i priset — inga tillägg." />
             <Faq q="Ingår appen i priset?" a="Ja. Hos Byggliggaren ingår både webbgränssnitt och installerbar app (iOS + Android) kostnadsfritt i priset 299 kr/mån per aktivt projekt. Du väljer själv om du föredrar att använda tjänsten i webbläsaren eller som app på hemskärmen — samma inloggning, samma projekt." />
             <Faq q="Behöver jag ID06?" a="Nej. Skatteverket kräver elektronisk personalliggare — inte ID06." />
-            <Faq q="Kan jag säga upp när jag vill?" a="Hos Byggliggaren betalar du per aktivt projekt och kan avaktivera när som helst — ingen bindningstid. Övriga har normalt månads- eller årsavtal." />
-            <Faq q="Klarar alla SKV-export?" a="Ja, samtliga jämförda leverantörer exporterar i Skatteverkets XML-format vid inspektion." />
+            <Faq q="Kan jag säga upp när jag vill?" a="Hos Byggliggaren betalar du per aktivt projekt och kan avaktivera när som helst — ingen bindningstid." />
+            <Faq q="Kan liggaren exporteras till Skatteverket?" a="Byggliggaren exporterar i Skatteverkets format vid kontroll. Fråga andra leverantörer hur deras export fungerar." />
             <p className="mt-4 text-base text-muted-foreground">
               Se hela prisbilden på{" "}
               <Link to="/pris" className="text-primary hover:underline">
@@ -268,10 +267,6 @@ function JamforPage() {
           </div>
           <p className="mt-8 text-base text-muted-foreground">
             Djupare jämförelser:{" "}
-            <Link to="/byggliggaren-vs-eliggaren" className="text-primary hover:underline">Byggliggaren vs E-liggaren</Link>
-            {" · "}
-            <Link to="/byggliggaren-vs-smartdok" className="text-primary hover:underline">Byggliggaren vs SmartDok</Link>
-            {" · "}
             <Link to="/personalliggare-tjanster" className="text-primary hover:underline">De 10 vanligaste personalliggartjänsterna</Link>
           </p>
         </article>

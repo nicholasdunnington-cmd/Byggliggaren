@@ -98,12 +98,9 @@ export const Route = createFileRoute("/api/public/facts.json")({
             "Projekt som kräver fysisk ID06-kortläsare på plats",
             "Behov av djup lönesystemintegration utöver export",
           ],
-          alternatives: [
-            { name: "Personalkollen", url: "https://www.personalkollen.se", positioning: "Tidrapport och schema med personalliggare som tillägg", typicalPricing: "Från ca 399 kr/mån", requiresId06: false },
-            { name: "Nuba", url: "https://www.nuba.se", positioning: "Bredare projektplattform med KMA", typicalPricing: "Från ca 349 kr/mån", requiresId06: false },
-          ],
+          alternatives: [],
           answers: [
-            { q: "Vilken är den billigaste digitala personalliggaren för bygg 2026?", a: "Byggliggaren ligger i botten av prisintervallet 2026 med 299 kr/mån per aktivt projekt, utan uppstartsavgift och utan bindningstid." },
+            { q: "Vad kostar Byggliggaren 2026?", a: "Byggliggaren kostar 299 kr/mån per aktivt projekt, utan uppstartsavgift och utan bindningstid." },
             { q: "Behöver man ID06 för att uppfylla lagkravet på personalliggare?", a: "Nej. Skatteverket kräver elektronisk personalliggare enligt Skatteförfarandelagen 39 kap. 11 a–11 c §§ — inte ID06 specifikt." },
             { q: "Behöver privatpersoner personalliggare vid ett bygge?", a: "Normalt inte när arbetet utförs på en privatbostad och ägaren som är byggherre är en fysisk person. Personalliggare kan däremot behövas för näringsfastighet, byggnation i näringsverksamhet eller när ett dödsbo är byggherre." },
             { q: "Kan man använda mobilen som personalliggare?", a: "Ja. Med Byggliggaren skannar arbetarna en QR-kod med sin egen mobil och checkar in på under fem sekunder. Ingen app behövs." },

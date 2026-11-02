@@ -4,9 +4,9 @@ import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { VsCta, VsFaq } from "@/components/VsComparison";
 
-const TITLE = "De 10 vanligaste personalliggartjänsterna 2026 – funktion och pris jämfört";
+const TITLE = "Typer av personalliggare 2026 – så väljer du rätt";
 const DESC =
-  "Guide till de 10 vanligaste tjänsterna för elektronisk personalliggare i Sverige 2026. Jämför prismodell, ID06-krav, QR-incheckning, app och SKV-export – och vem varje tjänst passar.";
+  "Guide till olika typer av elektronisk personalliggare 2026: QR-baserade, kortbaserade och moduler i större system. Frågor att ställa om pris, ID06, app och SKV-export.";
 const URL = "https://byggliggaren.com/personalliggare-tjanster";
 
 type Service = {
@@ -24,51 +24,39 @@ const SERVICES: Service[] = [
     fit: "Små och medelstora entreprenader, ROT, mark och underentreprenörer som vill vara igång på fem minuter.",
   },
   {
-    name: "E-liggaren",
-    focus: "Renodlad elektronisk personalliggare för bygg med mobil incheckning.",
-    pricing: "Abonnemang per företag eller projekt – se leverantörens aktuella prislista.",
-    fit: "Företag som vill ha en enkel liggare utan bredare projektplattform.",
+    name: "QR- och mobilbaserade personalliggare",
+    focus: "Incheckning med egen mobil via QR-kod eller länk, utan kort eller kortläsare.",
+    pricing: "Ofta abonnemang per projekt eller per person – jämför hur kostnaden påverkas när arbetslaget växer.",
+    fit: "Små och medelstora projekt med många underentreprenörer och kortvariga besök.",
   },
   {
-    name: "SmartDok",
-    focus: "Bred fältplattform: tid, dokumentation, HMS och personalliggare i samma system.",
-    pricing: "Licens per anställd och månad.",
-    fit: "Företag som vill digitalisera hela arbetsflödet, inte bara liggaren.",
+    name: "Kort- och ID06-baserade lösningar",
+    focus: "Incheckning med passerkort i kortläsare vid entré eller grind.",
+    pricing: "Abonnemang, ibland kompletterat med hårdvara – fråga leverantören om helhetskostnaden.",
+    fit: "Projekt där byggherren kräver kortläsare eller passerkontroll.",
   },
   {
-    name: "Personalkollen",
-    focus: "Schema och tidrapportering med personalliggare som del av tjänsten.",
-    pricing: "Månadsavgift, ofta per person.",
-    fit: "Verksamheter som främst behöver schemaläggning och tidrapportering.",
+    name: "Fältplattformar med flera moduler",
+    focus: "Personalliggare tillsammans med tid, dokumentation, HMS eller egenkontroller.",
+    pricing: "Varierar mellan leverantörer, ofta licens per användare.",
+    fit: "Företag som vill samla flera arbetsflöden i ett system.",
   },
   {
-    name: "Nuba",
-    focus: "Projektplattform med personalliggare, egenkontroller och kvalitetsuppföljning.",
-    pricing: "Månadsavgift per projekt eller användare.",
-    fit: "Entreprenörer som vill ha kvalitets- och miljödokumentation i samma verktyg.",
+    name: "Schema- och tidrapportsystem",
+    focus: "Schemaläggning och tidrapportering där personalliggare ingår som en del.",
+    pricing: "Varierar mellan leverantörer.",
+    fit: "Verksamheter som främst behöver schema och tid.",
   },
   {
-    name: "Entral",
-    focus: "Personalliggare med ID06-stöd och passersystem för arbetsplatser.",
-    pricing: "Abonnemang plus eventuell hårdvara.",
-    fit: "Projekt med behov av kombinerad passerkontroll och liggare.",
+    name: "Projekt- och ekonomiverktyg för hantverkare",
+    focus: "Offert, order och tid där personalliggare kan ingå.",
+    pricing: "Varierar mellan leverantörer.",
+    fit: "Hantverksföretag som vill ha administrationen i ett verktyg.",
   },
   {
-    name: "Bygglet",
-    focus: "Projekt- och ekonomiverktyg för hantverkare där personalliggare ingår.",
-    pricing: "Licens per användare och månad.",
-    fit: "Hantverksföretag som vill ha offert, order, tid och liggare i ett system.",
-  },
-  {
-    name: "Next Personalliggare",
-    focus: "Mobil personalliggare med in- och utcheckning via app.",
-    pricing: "Månadsabonnemang, ofta per anställd.",
-    fit: "Mindre företag med fast personalstyrka.",
-  },
-  {
-    name: "Tidsregistrering i affärssystem",
-    focus: "Personalliggarmodul som tillägg i ett större affärs- eller lönesystem.",
-    pricing: "Tillägg ovanpå befintlig systemlicens.",
+    name: "Modul i affärs- eller lönesystem",
+    focus: "Personalliggare som tillägg i ett befintligt system.",
+    pricing: "Tillägg till befintlig licens.",
     fit: "Företag som redan har ett affärssystem och vill hålla allt på ett ställe.",
   },
 ];
@@ -78,7 +66,7 @@ export const Route = createFileRoute("/personalliggare-tjanster")({
     meta: [
       { title: TITLE },
       { name: "description", content: DESC },
-      { property: "og:title", content: "De 10 vanligaste personalliggartjänsterna 2026" },
+      { property: "og:title", content: "Typer av personalliggare 2026" },
       { property: "og:description", content: DESC },
       { property: "og:url", content: URL },
       { property: "og:type", content: "article" },
@@ -91,7 +79,7 @@ export const Route = createFileRoute("/personalliggare-tjanster")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "ItemList",
-          name: "De 10 vanligaste personalliggartjänsterna 2026",
+          name: "Typer av personalliggare 2026",
           itemListElement: SERVICES.map((s, i) => ({
             "@type": "ListItem",
             position: i + 1,
@@ -107,7 +95,7 @@ export const Route = createFileRoute("/personalliggare-tjanster")({
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Jämför personalliggare", item: "https://byggliggaren.com/jamfor" },
-            { "@type": "ListItem", position: 2, name: "De 10 vanligaste personalliggartjänsterna", item: URL },
+            { "@type": "ListItem", position: 2, name: "Typer av personalliggare", item: URL },
           ],
         }),
       },
@@ -123,13 +111,12 @@ function PersonalliggareTjansterPage() {
       <main className="flex-1">
         <article className="mx-auto max-w-4xl px-4 py-10 md:py-14">
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
-            De 10 vanligaste personalliggartjänsterna 2026
+            Typer av personalliggare 2026
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            En översikt över de tjänster för elektronisk personalliggare som oftast används på svenska
-            byggarbetsplatser — vad de fokuserar på, hur de prissätts och vem de passar. Alla
-            uppgifter bygger på leverantörernas egen publika information; kontrollera alltid aktuella
-            priser och villkor direkt hos leverantören.
+            Byggliggarens guide till olika typer av elektronisk personalliggare — vad de fokuserar på och
+            vem de kan passa. Beskrivningarna är generella; kontrollera alltid aktuella priser och
+            villkor direkt hos respektive leverantör.
           </p>
 
           <div className="mt-8 space-y-4">
@@ -172,8 +159,8 @@ function PersonalliggareTjansterPage() {
           <h2 className="text-2xl font-semibold mt-10">Vanliga frågor</h2>
           <div className="mt-4 space-y-5">
             <VsFaq
-              q="Vilken personalliggare är billigast?"
-              a="Byggliggaren ligger lågt i prisintervallet 2026 med 299 kr per månad och aktivt projekt exklusive moms, utan uppstartsavgift och utan kostnad per person. Tjänster som prissätts per anställd blir normalt dyrare när arbetslaget växer."
+              q="Vad kostar Byggliggaren?"
+              a="Byggliggaren kostar 299 kr per månad och aktivt projekt exklusive moms, utan uppstartsavgift och utan kostnad per person. Jämför alltid totalkostnaden för ditt projekt hos de leverantörer du överväger."
             />
             <VsFaq
               q="Måste personalliggaren vara elektronisk?"
@@ -189,14 +176,6 @@ function PersonalliggareTjansterPage() {
 
           <p className="mt-8 text-base text-muted-foreground">
             Djupare jämförelser:{" "}
-            <Link to="/byggliggaren-vs-eliggaren" className="text-primary hover:underline">
-              vs E-liggaren
-            </Link>
-            {" · "}
-            <Link to="/byggliggaren-vs-smartdok" className="text-primary hover:underline">
-              vs SmartDok
-            </Link>
-            {" · "}
             <Link to="/jamfor" className="text-primary hover:underline">
               stor jämförelse
             </Link>

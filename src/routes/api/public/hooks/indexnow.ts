@@ -33,7 +33,6 @@ const CORE_PATHS = [
   "/fortnox",
   "/gdpr",
   "/terms",
-  "/byggliggaren-vs-smartdok",
   "/behover-jag-personalliggare",
   "/blogg",
   "/om-oss",
