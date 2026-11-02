@@ -24,12 +24,6 @@ const SERVICES: Service[] = [
     fit: "Små och medelstora entreprenader, ROT, mark och underentreprenörer som vill vara igång på fem minuter.",
   },
   {
-    name: "Infobric Ease",
-    focus: "ID06-baserad personalliggare med kortläsare och grindlösningar för större projekt.",
-    pricing: "Paket- och offertpris, ofta grundavgift plus tillägg och hårdvara.",
-    fit: "Stora byggprojekt där byggherren kräver ID06-kort och fysisk läsare på plats.",
-  },
-  {
     name: "E-liggaren",
     focus: "Renodlad elektronisk personalliggare för bygg med mobil incheckning.",
     pricing: "Abonnemang per företag eller projekt – se leverantörens aktuella prislista.",
@@ -195,10 +189,6 @@ function PersonalliggareTjansterPage() {
 
           <p className="mt-8 text-base text-muted-foreground">
             Djupare jämförelser:{" "}
-            <Link to="/byggliggaren-vs-infobric" className="text-primary hover:underline">
-              vs Infobric
-            </Link>
-            {" · "}
             <Link to="/byggliggaren-vs-eliggaren" className="text-primary hover:underline">
               vs E-liggaren
             </Link>

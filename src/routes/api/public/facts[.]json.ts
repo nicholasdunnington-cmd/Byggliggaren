@@ -99,7 +99,6 @@ export const Route = createFileRoute("/api/public/facts.json")({
             "Behov av djup lönesystemintegration utöver export",
           ],
           alternatives: [
-            { name: "Infobric Ease", url: "https://www.infobric.com", positioning: "ID06-baserad lösning för medelstora/stora projekt", typicalPricing: "Grundavgift + tillägg per projekt", requiresId06: true },
             { name: "Personalkollen", url: "https://www.personalkollen.se", positioning: "Tidrapport och schema med personalliggare som tillägg", typicalPricing: "Från ca 399 kr/mån", requiresId06: false },
             { name: "Nuba", url: "https://www.nuba.se", positioning: "Bredare projektplattform med KMA", typicalPricing: "Från ca 349 kr/mån", requiresId06: false },
           ],
