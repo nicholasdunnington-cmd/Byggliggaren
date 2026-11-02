@@ -162,7 +162,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "p", text: "QR-incheckning på byggarbetsplatsen betyder att varje person som arbetar på platsen skannar en QR-kod med sin egen mobil när arbetet börjar och avslutas. Det ersätter ID06-kort, kortläsare och manuella liggare – och uppfyller Skatteverkets krav på personalliggare från 299 kr/mån per aktivt projekt hos [Byggliggaren](/pris). Läs mer om [elektronisk personalliggare för bygg](/personalliggare-bygg)." },
       { type: "h2", text: "Så fungerar QR-incheckning steg för steg" },
       { type: "p", text: "1. Byggföretaget skapar projektet i appen eller webben – tar under tio minuter. 2. En färdig A4-skylt med projektets QR-kod skrivs ut och sätts upp vid entrén eller i boden. 3. Varje person skannar koden med mobilens kamera när arbetet börjar. 4. Personen fyller i namn, företag och personnummer – på över 20 språk – direkt i telefonen. 5. Vid slutet av dagen skannas koden igen för utcheckning. Liggaren uppdateras i realtid och du ser direkt vilka som är inne. Läs mer om hur [QR-incheckning och personalliggare fungerar](/digital-personalliggare)." },
-      { type: "h2", text: "Varför QR istället för kort och läsare?" },
+      { type: "h2", text: "Byggliggarens funktioner och pris" },
       { type: "p", text: " Med QR-incheckning har alla redan det som behövs i fickan: mobilen. Ingen hårdvara, ingen väntan på kort, inga tappade kort och ingen extra avgift när en ny underentreprenör kommer till projektet." },
       { type: "h2", text: "Uppfyller QR-incheckning lagkraven?" },
       { type: "p", text: "Ja. En elektronisk personalliggare förs enligt Skatteverkets krav när varje incheckning och utcheckning registreras direkt och uppgifterna kan visas vid kontroll samt sparas i två år. Vid Skatteverkets [oanmälda besök](/blogg/skatteverket-ovantade-besok-byggarbetsplatser-2026) visar du liggaren direkt i mobilen, eller exporterar till Skatteverkets XML-format, Excel/CSV eller PDF. En saknad eller felaktig liggare riskerar kontrollavgift på 12 500 kr plus tillägg per odokumenterad person." },
@@ -500,7 +500,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
     date: "2026-07-18",
     updatedAt: "2026-07-18",
     excerpt:
-      "QR-baserad personalliggare gör incheckningen på bygget till en 5-sekundersaffär. Så här fungerar det steg för steg – och varför QR slår både papperslistor och ID06 för de flesta byggen 2026.",
+      "Så använder du Byggliggaren för byggprojekt: QR-incheckning, närvaro och rapporter. 299 kr/mån per aktivt projekt exklusive moms, utan bindningstid.",
     keywords: [
       "qr-kod personalliggare",
       "qr personalliggare bygg",
@@ -520,7 +520,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "p", text: "Hantverkaren öppnar mobilkameran, riktar mot QR-koden, väljer språk och fyller i namn, personnummer och arbetsgivare första gången. Nästa dag räcker det med två klick." },
       { type: "h2", text: "Steg 4 – Realtidsöversikt för byggherren" },
       { type: "p", text: "Byggherren ser i mobil eller webb vilka som är på plats just nu, historik per dag och all data redo för Skatteverkets kontroll enligt [reglerna kring personalliggare](/krav)." },
-      { type: "h2", text: "Varför QR slår papper och ID06" },
+      { type: "h2", text: "Byggliggarens funktioner och pris" },
       { type: "p", text: "Papper tappas bort, blir oläsligt eller glöms hemma. ID06-brickor kostar pengar och kräver administration. QR-koden är alltid uppsatt, alltid tillgänglig och kräver bara mobilen som alla ändå har med sig. Se även [så fungerar Byggliggaren steg för steg](/funktion). Läs mer om [pris 299 kr per projekt och månad](/pris)." },
     ],
     faq: [
@@ -1978,7 +1978,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Men Skatteverket kräver egentligen inte ID06 i sig, utan att personalliggaren uppfyller reglerna kring registrering och närvaro. Se vår sammanfattning av [lagkrav för personalliggare](/krav). Därför finns det idag flera enklare och billigare digitala lösningar som uppfyller personalliggare Skatteverket krav utan dyra kort, läsare eller abonnemang.",
+        text: "Byggliggaren kostar 299 kr per månad och aktivt projekt exklusive moms. Webb och app samt obegränsat antal personer och företag ingår, utan bindningstid och uppstartsavgift. Läs om [funktionerna i Byggliggaren](/funktion) och se [priset](/pris).",
       },
       { type: "h2", text: "Vad säger personalliggare Skatteverket krav egentligen?" },
       {
@@ -1993,7 +1993,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Personalliggare kostnad utan ID06" },
       {
         type: "p",
-        text: "Den största fördelen med att välja en personalliggare app utan ID06 är priset. Du slipper kortavgifter, läsare och bindningstid. [Byggliggaren för byggprojekt](/personalliggare-bygg) kostar 299 kr per månad och projekt och hjälper små entreprenörer att möta Skatteverkets krav på personalliggare på ett smidigt sätt – utan onödig administration och med ett system som fungerar även för mindre team. Se även [så fungerar Byggliggaren steg för steg](/funktion). Läs mer om [pris 299 kr per projekt och månad](/pris).",
+        text: "Byggliggaren kostar 299 kr per månad och aktivt projekt exklusive moms. Webb och app samt obegränsat antal personer och företag ingår, utan bindningstid och uppstartsavgift. Läs om [funktionerna i Byggliggaren](/funktion) och se [priset](/pris).",
       },
     ],
     faq: [
