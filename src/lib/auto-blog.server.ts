@@ -1,4 +1,5 @@
 import { BLOG_POSTS, type BlogPost } from "@/lib/blog-posts";
+import { assertConstructionEditorialAllowed, isConstructionEditorialAllowed } from "@/lib/construction-editorial-policy";
 
 export type BlogSite = "byggliggaren" | "pizza" | "personalloggen";
 export const BLOG_SITES: BlogSite[] = ["byggliggaren", "pizza", "personalloggen"];
@@ -100,7 +101,7 @@ async function gscCandidates(site: BlogSite): Promise<string[]> {
 async function existingTitles(db: any, site: BlogSite): Promise<{ titles: string[]; keywords: Set<string> }> {
   const { data } = await db.from("auto_blog_posts").select("title, keyword").eq("site", site);
   const statics = site === "byggliggaren" ? BLOG_POSTS : [];
-  const titles = [...statics.map((p) => p.title), ...((data ?? []) as any[]).map((r) => r.title)];
+  const titles = [...statics.map((p) => p.title), ...((data ?? []) as any[]).filter((r) => isConstructionEditorialAllowed(site, r)).map((r) => r.title)];
   const keywords = new Set<string>([
     ...statics.flatMap((p) => (p.keywords ?? []).map((k) => k.toLowerCase())),
     ...((data ?? []) as any[]).map((r) => String(r.keyword).toLowerCase()),
@@ -118,16 +119,17 @@ async function pickKeyword(db: any, site: BlogSite): Promise<{ keyword: string; 
     .is("used_at", null)
     .order("source", { ascending: true }) // "manual" < "seed"
     .order("created_at", { ascending: true });
-  const manual = ((list ?? []) as any[]).filter((r) => r.source === "manual");
+  const eligible = ((list ?? []) as any[]).filter((r) => isConstructionEditorialAllowed(site, r.keyword));
+  const manual = eligible.filter((r) => r.source === "manual");
   if (manual[0]) return { keyword: manual[0].keyword, industry: manual[0].industry ?? guessIndustry(manual[0].keyword), id: manual[0].id };
   // 2. Search Console: sökord där vi syns men inte ligger högt
   for (const k of await gscCandidates(site)) {
-    if (!keywords.has(k.toLowerCase())) return { keyword: k, industry: guessIndustry(k) };
+    if (isConstructionEditorialAllowed(site, k) && !keywords.has(k.toLowerCase())) return { keyword: k, industry: guessIndustry(k) };
   }
   // 3. Startlista – rotera bransch efter senaste inlägget
   const { data: last } = await db.from("auto_blog_posts").select("industry").eq("site", site).order("created_at", { ascending: false }).limit(1);
   const lastIndustry = last?.[0]?.industry;
-  const seeds = ((list ?? []) as any[]).filter((r) => !keywords.has(String(r.keyword).toLowerCase()));
+  const seeds = eligible.filter((r) => !keywords.has(String(r.keyword).toLowerCase()));
   const pick = seeds.find((r) => r.industry !== lastIndustry) ?? seeds[0];
   if (pick) return { keyword: pick.keyword, industry: pick.industry ?? guessIndustry(pick.keyword), id: pick.id };
   throw new Error("Inga oanvända sökord kvar – lägg till fler i listan.");
@@ -198,6 +200,7 @@ const BRAND_PROMPTS: Record<Exclude<BlogSite, "byggliggaren">, string[]> = {
 };
 
 async function writePost(keyword: string, industry: string, titles: string[], site: BlogSite) {
+  assertConstructionEditorialAllowed(site, keyword);
   const key = process.env.LOVABLE_API_KEY;
   if (!key) throw new Error("AI-nyckel saknas");
   const industryPage = INDUSTRY_PAGES[industry] ?? "/personalliggare";
@@ -213,6 +216,7 @@ async function writePost(keyword: string, industry: string, titles: string[], si
     "FAKTA du får använda: 299 kr/mån per aktivt projekt, ingen bindningstid, inga kort eller kortläsare, incheckning via QR-kod i egen mobil eller på gemensam dator/surfplatta, över 20 språk, export till Skatteverket vid kontroll, Fortnox- och Bokio-koppling, igång på några minuter, rabattkod TESTA20 ger 20 % första månaden.",
     "Skatteverkets kontrollavgift: 12 500 kr per tillfälle plus 2 500 kr per person som inte är registrerad (bygg: 12 500 kr + 2 500 kr per person). Hitta inte på andra belopp, lagparagrafer eller statistik.",
     "VIKTIGT: Skriv att Byggliggaren hjälper kunder att uppfylla/möta Skatteverkets krav. Skriv ALDRIG att Byggliggaren är godkänd, certifierad, rekommenderad eller samarbetar med Skatteverket.",
+    "ABSOLUT PUBLICERINGSREGEL: Nämn aldrig någon konkurrent, konkurrerande produkt eller deras domäner, inte heller i rubrik, sökord, FAQ eller länkar. Skriv inga leverantörsjämförelser, marknadsrankningar, billigast/bäst-påståenden eller uppgifter om andra systems priser, villkor eller brister. Beskriv endast Byggliggarens egna funktioner och arbetsrutiner. ID06 får förklaras sakligt som identifieringssystem. Fortnox, Bokio, Stripe, Google och Skatteverket får nämnas i relevant roll, aldrig som konkurrenter.",
     "Branscher med personalliggarkrav som vi täcker: bygg, restaurang/café/pizzeria, frisör/skönhet, fordonsservice (bilverkstad, däck, biltvätt), tvätteri, livsmedels- och tobaksgrossist.",
     `Länka inline med markdown [text](sökväg) till minst tre av: ${industryPage}, /pris, /krav, /funktion, /behover-jag-personalliggare, /digital-personalliggare. Använd bara dessa sökvägar.`,
     "Struktur: inledande stycke som direkt svarar på sökordet, sedan 5–7 h2-sektioner med 1–2 stycken var. Totalt minst 800 ord. 4–5 FAQ-frågor med konkreta svar.",
@@ -241,6 +245,11 @@ async function writePost(keyword: string, industry: string, titles: string[], si
   const bad = /godkänd av skatteverket|certifierad av skatteverket|skatteverket (har )?godkänt|rekommenderas av skatteverket/i;
   const all = [post.title, post.excerpt, ...post.content.map((c) => c.text), ...post.faq.map((f) => f.q + f.a)].join(" ");
   if (bad.test(all)) throw new Error("Texten påstod godkännande från Skatteverket – kasserad.");
+  assertConstructionEditorialAllowed(site, post);
+  if (site === "byggliggaren") {
+    const { reviewConstructionEditorial } = await import("@/lib/construction-editorial-review.server");
+    await reviewConstructionEditorial({ keyword, post });
+  }
   if (post.title.length > 60) post.title = post.title.slice(0, 60).replace(/\s+\S*$/, "");
   if (post.excerpt.length > 160) post.excerpt = post.excerpt.slice(0, 157).replace(/\s+\S*$/, "") + "…";
   return post;

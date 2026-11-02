@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { BlogPost } from "@/lib/blog-posts";
+import { assertConstructionEditorialAllowed, isConstructionEditorialAllowed } from "@/lib/construction-editorial-policy";
 
 function toBlogPost(r: any): BlogPost {
   return {
@@ -29,7 +30,7 @@ export const getAutoPost = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const sb = await publicClient();
     const { data: row } = await sb.from("auto_blog_posts" as any).select("*").eq("slug", data.slug).eq("site", data.site).eq("status", "published").maybeSingle();
-    return row ? toBlogPost(row) : null;
+    return row && isConstructionEditorialAllowed(data.site, row) ? toBlogPost(row) : null;
   });
 
 export const listAutoPosts = createServerFn({ method: "GET" })
@@ -38,7 +39,7 @@ export const listAutoPosts = createServerFn({ method: "GET" })
   try {
     const sb = await publicClient();
     const { data } = await sb.from("auto_blog_posts" as any).select("*").eq("site", input.site).eq("status", "published").order("published_at", { ascending: false });
-    return ((data ?? []) as any[]).map(toBlogPost);
+    return ((data ?? []) as any[]).filter((row) => isConstructionEditorialAllowed(input.site, row)).map(toBlogPost);
   } catch {
     return [] as BlogPost[];
   }
@@ -100,6 +101,11 @@ export const adminAutoBlogKeyword = createServerFn({ method: "POST" })
     const db = supabaseAdmin as any;
     if (data.action === "delete" && data.id) await db.from("auto_blog_keywords").delete().eq("id", data.id);
     else if (data.keyword) {
+      assertConstructionEditorialAllowed(data.site, data.keyword);
+      if (data.site === "byggliggaren") {
+        const { reviewConstructionEditorial } = await import("@/lib/construction-editorial-review.server");
+        await reviewConstructionEditorial(data.keyword);
+      }
       const { error } = await db.from("auto_blog_keywords").upsert({ site: data.site, keyword: data.keyword, source: "manual", used_at: null }, { onConflict: "site,keyword" });
       if (error) throw new Error(error.message);
     }
@@ -109,12 +115,24 @@ export const adminAutoBlogKeyword = createServerFn({ method: "POST" })
 export const adminAutoBlogStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { slug: string; status: "published" | "hidden"; site?: Site }) => ({
+    site: site(d?.site),
     slug: String(d?.slug ?? ""),
     status: d?.status === "hidden" ? ("hidden" as const) : ("published" as const),
   }))
   .handler(async ({ data, context }) => {
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await (supabaseAdmin as any).from("auto_blog_posts").update({ status: data.status }).eq("slug", data.slug);
+    const db = supabaseAdmin as any;
+    const { data: post, error: readError } = await db.from("auto_blog_posts").select("*").eq("slug", data.slug).eq("site", data.site).maybeSingle();
+    if (readError || !post) throw new Error("Inlägget kunde inte hittas på vald sajt.");
+    if (data.status === "published") {
+      assertConstructionEditorialAllowed(data.site, post);
+      if (data.site === "byggliggaren") {
+        const { reviewConstructionEditorial } = await import("@/lib/construction-editorial-review.server");
+        await reviewConstructionEditorial(post);
+      }
+    }
+    const { error } = await db.from("auto_blog_posts").update({ status: data.status }).eq("slug", data.slug).eq("site", data.site);
+    if (error) throw new Error(error.message);
     return { ok: true };
   });
