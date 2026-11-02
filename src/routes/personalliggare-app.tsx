@@ -124,8 +124,7 @@ function PersonalliggareAppPage() {
 
           <h2 className="text-2xl font-semibold mt-12">Personalliggare app eller webblösning – varför inte båda?</h2>
           <p className="mt-3 text-muted-foreground">
-            De flesta konkurrenter tvingar dig välja: antingen tung app med installationer och
-            ID06-kort, eller enkel webbversion utan mobilstöd. Byggliggaren är byggd som en
+            Byggliggaren kan användas som en
             modern personalliggare-app <em>och</em> som en online-tjänst i samma lösning. Du
             väljer själv — arbetslaget använder oftast QR-koden direkt i mobilen, medan
             platschefen administrerar projektet i webbläsaren.
