@@ -102,6 +102,10 @@ export const adminAutoBlogKeyword = createServerFn({ method: "POST" })
     if (data.action === "delete" && data.id) await db.from("auto_blog_keywords").delete().eq("id", data.id);
     else if (data.keyword) {
       assertConstructionEditorialAllowed(data.site, data.keyword);
+      if (data.site === "byggliggaren") {
+        const { reviewConstructionEditorial } = await import("@/lib/construction-editorial-review.server");
+        await reviewConstructionEditorial(data.keyword);
+      }
       const { error } = await db.from("auto_blog_keywords").upsert({ site: data.site, keyword: data.keyword, source: "manual", used_at: null }, { onConflict: "site,keyword" });
       if (error) throw new Error(error.message);
     }
@@ -121,7 +125,13 @@ export const adminAutoBlogStatus = createServerFn({ method: "POST" })
     const db = supabaseAdmin as any;
     const { data: post, error: readError } = await db.from("auto_blog_posts").select("*").eq("slug", data.slug).eq("site", data.site).maybeSingle();
     if (readError || !post) throw new Error("Inlägget kunde inte hittas på vald sajt.");
-    if (data.status === "published") assertConstructionEditorialAllowed(data.site, post);
+    if (data.status === "published") {
+      assertConstructionEditorialAllowed(data.site, post);
+      if (data.site === "byggliggaren") {
+        const { reviewConstructionEditorial } = await import("@/lib/construction-editorial-review.server");
+        await reviewConstructionEditorial(post);
+      }
+    }
     const { error } = await db.from("auto_blog_posts").update({ status: data.status }).eq("slug", data.slug).eq("site", data.site);
     if (error) throw new Error(error.message);
     return { ok: true };
