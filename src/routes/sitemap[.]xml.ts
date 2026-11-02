@@ -108,8 +108,6 @@ ${PIZZA_ARTICLES.map((a) => `  <url><loc>https://pizzaregistret.se${a.path}</loc
           { path: "/personalliggare-for/tvatteri", changefreq: "monthly", priority: "0.8" },
 
 
-          { path: "/jamfor", changefreq: "monthly", priority: "0.9" },
-          { path: "/personalliggare-tjanster", changefreq: "monthly", priority: "0.8" },
           { path: "/pris", changefreq: "monthly", priority: "0.9" },
           { path: "/om-oss", changefreq: "monthly", priority: "0.6" },
           { path: "/gdpr", changefreq: "monthly", priority: "0.5" },
