@@ -1208,13 +1208,12 @@ export const BLOG_POSTS: BlogPost[] = [
 
   {
     slug: "darfor-vaxer-byggliggaren-snabbast-personalliggare-2026",
-    title: "Därför är Byggliggaren den snabbast växande personalliggaren 2026",
+    title: "Därför väljer allt fler byggföretag Byggliggaren 2026",
     date: "2026-06-22",
     excerpt:
       "Allt fler byggföretag byter till Byggliggaren. Här är de konkreta skälen till varför vår digitala personalliggare växer snabbast på marknaden – pris, enkelhet, mobil incheckning utan ID06 och full koll på Skatteverkets krav.",
     keywords: [
       "byggliggaren",
-      "snabbast växande personalliggare",
       "bästa personalliggare 2026",
       "digital personalliggare bygg",
       "personalliggare utan id06",
@@ -1277,7 +1276,7 @@ export const BLOG_POSTS: BlogPost[] = [
       { type: "h2", text: "Slutsats: varför Byggliggaren är förstavalet 2026" },
       {
         type: "p",
-        text: "Lågt pris, ingen ID06 krävs, enkel uppstart, full Skatteverk-efterlevnad och svensk support – det är skälen till att vi är den snabbast växande personalliggaren just nu. Vill du jämföra med andra system? Se vår öppna [jämförelse av personalliggarsystem](/jamfor). Vill du veta om just ditt projekt behöver en personalliggare? Testa via [behöver jag personalliggare?](/behover-jag-personalliggare). Se även [så fungerar Byggliggaren steg för steg](/funktion). Läs mer om [pris 299 kr per projekt och månad](/pris).",
+        text: "Lågt pris, ingen ID06 krävs, enkel uppstart, full Skatteverk-efterlevnad och svensk support – det är skälen till att allt fler byggföretag väljer Byggliggaren. Vill du jämföra med andra system? Se vår öppna [jämförelse av personalliggarsystem](/jamfor). Vill du veta om just ditt projekt behöver en personalliggare? Testa via [behöver jag personalliggare?](/behover-jag-personalliggare). Se även [så fungerar Byggliggaren steg för steg](/funktion). Läs mer om [pris 299 kr per projekt och månad](/pris).",
       },
     ],
     faq: [

@@ -21,7 +21,7 @@ const FAQ = [
   },
   {
     q: "Finns det en billig personalliggare app som ändå uppfyller kraven?",
-    a: "Ja. Byggliggaren är en av de billigaste personalliggare-apparna på marknaden och uppfyller Skatteverkets krav: in- och utcheckning med tidpunkt, personnummer, arkivering i två år och export i Skatteverkets XML-format.",
+    a: "Ja. Byggliggaren kostar 299 kr/mån per projekt och möter Skatteverkets krav: in- och utcheckning med tidpunkt, personnummer, arkivering i två år och export i Skatteverkets XML-format.",
   },
   {
     q: "Behöver jag installera ett system eller köpa hårdvara?",
