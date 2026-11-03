@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { createStripeClient, type StripeEnv } from "@/lib/stripe.server";
 import { retainVisitorRow, registrationsWithoutActivity } from "@/lib/visitor-identity";
 import { fetchAnalyticsRows } from "@/lib/analytics-pagination";
+import { weekActivationUpdate } from "@/lib/admin-activation";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase
@@ -135,8 +136,11 @@ export const adminListAllProjects = createServerFn({ method: "GET" })
 
 export const adminSetProjectActive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { projectId: string; active: boolean; freeMonth?: boolean; freeMonths?: number }) => {
+  .inputValidator((data: { projectId: string; active: boolean; freeMonth?: boolean; freeMonths?: number; freeWeek?: boolean }) => {
     if (!data.projectId) throw new Error("Missing projectId");
+    if (data.freeWeek && (!data.active || data.freeMonth || data.freeMonths !== undefined)) {
+      throw new Error("Välj en aktiveringsperiod åt gången.");
+    }
     return data;
   })
   .handler(async ({ data, context }) => {
@@ -145,7 +149,12 @@ export const adminSetProjectActive = createServerFn({ method: "POST" })
 
     const update: { active: boolean; current_period_end?: string | null; cancel_at_period_end?: boolean } = { active: data.active };
     const months = data.freeMonths ?? (data.freeMonth ? 1 : 0);
-    if (data.active && months > 0) {
+    if (data.freeWeek) {
+      const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
+      const { data: project, error } = await admin.from("projects").select("site_brand").eq("id", data.projectId).single();
+      if (error || !project) throw new Error("Projektet kunde inte hittas.");
+      Object.assign(update, weekActivationUpdate(project.site_brand));
+    } else if (data.active && months > 0) {
       const end = new Date();
       end.setMonth(end.getMonth() + months);
       update.current_period_end = end.toISOString();

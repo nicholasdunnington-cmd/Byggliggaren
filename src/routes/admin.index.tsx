@@ -17,6 +17,14 @@ import { adminRenderEmailTemplate } from "@/lib/email-templates.functions";
 import { useMemo, useState } from "react";
 
 export const Route = createFileRoute("/admin/")({
+  head: () => ({ meta: [
+    { title: "Superadmin – projektöversikt | Byggliggaren" },
+    { name: "description", content: "Hantera projekt, aktivering och användare i Byggliggarens superadmin." },
+    { property: "og:title", content: "Superadmin – projektöversikt | Byggliggaren" },
+    { property: "og:description", content: "Hantera projekt, aktivering och användare i Byggliggarens superadmin." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: AdminProjects,
 });
 
@@ -169,11 +177,12 @@ function AdminProjects() {
   );
 
   const mutation = useMutation({
-    mutationFn: (vars: { projectId: string; active: boolean; freeMonth?: boolean }) =>
+    mutationFn: (vars: { projectId: string; active: boolean; freeMonth?: boolean; freeWeek?: boolean }) =>
       setActiveFn({ data: vars }),
     onSuccess: (_d, vars) => {
       toast.success(vars.active ? "Projekt aktiverat" : "Projekt inaktiverat");
       qc.invalidateQueries({ queryKey: ["admin", "projects"] });
+      qc.invalidateQueries({ queryKey: ["admin", "all-projects"] });
       qc.invalidateQueries({ queryKey: ["admin", "overview-stats"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -289,7 +298,7 @@ function AllProjectsSection() {
   );
 
   const mutation = useMutation({
-    mutationFn: (vars: { projectId: string; active: boolean; freeMonths?: number }) => setActiveFn({ data: vars }),
+    mutationFn: (vars: { projectId: string; active: boolean; freeMonths?: number; freeWeek?: boolean }) => setActiveFn({ data: vars }),
     onSuccess: (_d, vars) => {
       toast.success(vars.active ? "Projekt aktiverat utan betalning" : "Projekt inaktiverat");
       qc.invalidateQueries({ queryKey: ["admin", "all-projects"] });
@@ -448,6 +457,15 @@ function AllProjectsSection() {
                             <Button size="sm" disabled={busy} onClick={() => activate(p, 1)}>
                               Aktivera 1 mån
                             </Button>
+                            {(p as { site_brand?: string }).site_brand === "byggliggaren" && (
+                              <Button size="sm" variant="outline" disabled={busy} onClick={() => {
+                                if (confirm(`Aktivera ${p.name} kostnadsfritt i 7 dagar från nu?`)) {
+                                  mutation.mutate({ projectId: p.id, active: true, freeWeek: true });
+                                }
+                              }}>
+                                Aktivera 1 vecka
+                              </Button>
+                            )}
                             <Button size="sm" variant="outline" disabled={busy} onClick={() => activate(p, 3)}>
                               3 mån
                             </Button>
@@ -1077,7 +1095,7 @@ function UserGroup({
                     <td className="px-3 py-2 text-muted-foreground text-xs whitespace-nowrap">{fmtRelative(p.login_last_ts)}</td>
                     <td className="px-4 py-2 text-muted-foreground">{fmtDate(p.created_at)}</td>
                     <td className="px-4 py-2">
-                      <div className="flex justify-end gap-2">
+                      <div className="flex flex-wrap justify-end gap-2">
                         {p.active ? (
                           <Button
                             size="sm"
@@ -1091,6 +1109,14 @@ function UserGroup({
                             Inaktivera
                           </Button>
                         ) : (
+                          <>
+                          {(p as { site_brand?: string }).site_brand === "byggliggaren" && (
+                            <Button size="sm" variant="outline" disabled={busy} onClick={() => {
+                              if (confirm(`Aktivera ${p.name} kostnadsfritt i 7 dagar från nu?`)) {
+                                mutation.mutate({ projectId: p.id, active: true, freeWeek: true });
+                              }
+                            }}>Aktivera 1 vecka</Button>
+                          )}
                           <Button
                             size="sm"
                             disabled={busy}
@@ -1101,6 +1127,7 @@ function UserGroup({
                           >
                             Aktivera 1 mån gratis
                           </Button>
+                          </>
                         )}
                       </div>
                     </td>

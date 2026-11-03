@@ -1,6 +1,7 @@
 # Project conventions
 
-- Admin monthly finance uses paginated admin-RLS voucher lines, voucher dates and BAS 3–7 only.
+- Admin finance uses paginated admin-RLS voucher lines, voucher dates and BAS 3–7.
+- Admin weekly activation reuses period-end expiry and checks construction brand server-side; monthly activation is unchanged.
 
 - Project-start reminders use short-lived, one-project scheduler tickets through the existing email send route; eligibility and deduplication are rechecked atomically before enqueue to prevent activation races and arbitrary recipients.
 
@@ -55,7 +56,7 @@
 - Lazy UI uses React.lazy with shared preloading, not lazyRouteComponent which conditionally calls React.use.
 - Pizza 404 guide links load only on the not-found view, keeping full editorial article data out of the shared startup graph.
 - Acquisition pages reuse brand-aware QuickStartSignup and StickyMobileCta; browser login shares a compact layout with scoped themes and existing callbacks, preserving brand isolation and installed-app flows.
-- The property-company acquisition page is construction-only; its legacy URL redirects permanently while preserving outreach query parameters, and the shared mobile footer supplies its sole mobile signup so campaigns and registration behavior remain consistent.
+- The construction-only property page preserves outreach parameters on its permanent legacy redirect and uses only the shared mobile signup footer.
 
 - Scheduled hooks require consumed, path-bound database tickets, not public keys; retain cron times.
 - Worker phonebook/documents require an encrypted device session matching the latest saved In ID; recheck each read/download to prevent ID impersonation.
