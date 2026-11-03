@@ -172,7 +172,8 @@ function LoginPage() {
   const isPizza = effectiveBrand === "pizza";
   const isLoggen = effectiveBrand === "personalloggen";
   const isConstruction = !isPizza && !isLoggen;
-  const constructionSignup = isConstruction && !isStandalone;
+  const constructionSignup = !isStandalone;
+  const brandName = isLoggen ? "Restaurangboken" : isPizza ? "Pizzaregistret" : "Byggliggaren";
   const t = isLoggen ? loggenDict(LOGIN_DICTS[lang], lang) : isPizza ? pizzaDict(LOGIN_DICTS[lang], lang) : LOGIN_DICTS[lang];
 
   useEffect(() => {
@@ -329,13 +330,18 @@ function LoginPage() {
           <div className="max-w-md mx-auto text-center">
             <h1 className="text-[1.35rem] md:text-3xl font-bold tracking-tight leading-[1.15]">
               <span className="inline-block">
-                {constructionSignup ? (lang === "sv" ? "Kom igång med Byggliggaren" : lang === "en" ? "Get started with Byggliggaren" : t.loginSectionTitle) : t.loginSectionTitle}
+                {constructionSignup ? (lang === "sv" ? `Kom igång med ${brandName}` : lang === "en" ? `Get started with ${brandName}` : t.loginSectionTitle) : t.loginSectionTitle}
               </span>
             </h1>
 
             {constructionSignup ? (
               <p className="mt-3 text-sm text-muted-foreground">
-                {lang === "sv" ? "299 kr/mån per projekt · exkl. moms · ingen bindningstid" : lang === "en" ? "299 SEK/month per project · excl. VAT · no lock-in period" : t.bullets[2]}
+                {isConstruction ? (lang === "sv" ? "299 kr/mån per projekt · exkl. moms · ingen bindningstid" : lang === "en" ? "299 SEK/month per project · excl. VAT · no lock-in period" : t.bullets[2]) : (
+                  <>
+                    <span className="block font-semibold text-primary">{lang === "sv" ? "Första månaden gratis" : "First month free"}</span>
+                    {lang === "sv" ? `Sedan ${isLoggen ? "849" : "299"} kr/mån per verksamhet · exkl. moms · ingen bindningstid` : `Then ${isLoggen ? "849" : "299"} SEK/month per business · excl. VAT · no lock-in period`}
+                  </>
+                )}
                 {lang === "sv" && <span className="mt-1 block text-xs">Inga kortuppgifter krävs för att komma igång · Klar på under 1 minut</span>}
               </p>
             ) : <ul className="mt-4 space-y-2.5 text-left text-sm md:text-base text-muted-foreground leading-snug">
@@ -383,7 +389,7 @@ function LoginPage() {
                 </div>
                 <LoginControls loading={loading} onGoogle={onGoogle} onMagicLink={onMagicLink} email={email} setEmail={setEmail} t={t} primaryGoogle />
                 <div className="mt-5 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-                  <MarketingCheck />
+                  <MarketingCheck className={isConstruction ? undefined : "bg-primary text-primary-foreground"} />
                   <span>{t.bullets[0]}</span>
                 </div>
                 <details className="mt-7 border-t border-border pt-4">

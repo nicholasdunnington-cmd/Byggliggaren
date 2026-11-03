@@ -1,5 +1,9 @@
 # Roadmap
 
+## Gemensam start för Pizzaregistret och Restaurangboken
+- [ ] Samma e-post-/Google-upplägg i mobilens bottenlist och förenklad inloggningssida, med egna färger, verksamhetstexter och gratis första månad
+- [ ] Kontrollera mobil/dator, QR-val och befintliga inloggningslänkar; Byggliggaren ska vara oförändrad
+
 ## Byggliggaren utan konkurrentjämförelser
 - [x] Ta bort publika leverantörsjämförelser och marknadsrankningar, inklusive AI-information och blogg; gamla jämförelsesidor hänvisar till funktioner
 - [x] Spärra konkurrentnamn i sökord, generering, manuell publicering och publika bloggläsningar; databasregel skyddar äldre publicering och 15 automatiska bygginlägg är dolda

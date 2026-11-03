@@ -54,7 +54,7 @@
 - Landing metadata, FAQ data and shared brand headers/footers stay independent of landing UI modules; preload only the hostname-selected landing component in the route loader so SSR preserves full content without loading other brands.
 - Lazy UI uses React.lazy with shared preloading, not lazyRouteComponent which conditionally calls React.use.
 - Pizza 404 guide links load only on the not-found view, keeping full editorial article data out of the shared startup graph.
-- Construction acquisition pages reuse QuickStartSignup for direct Google/email entry; construction login presentation is brand-gated and preserves existing authentication handlers so other brands and returning-user flows remain unchanged.
+- Acquisition pages reuse brand-aware QuickStartSignup and StickyMobileCta; browser login shares a compact layout with scoped themes and existing callbacks, preserving brand isolation and installed-app flows.
 - The property-company acquisition page is construction-only; its legacy URL redirects permanently while preserving outreach query parameters, and the shared mobile footer supplies its sole mobile signup so campaigns and registration behavior remain consistent.
 
 - Scheduled hooks require consumed, path-bound database tickets, not public keys; retain cron times.
