@@ -8,6 +8,7 @@ import { ProjectCounter } from "@/components/ProjectCounter";
 import { BlogPriceCompare, BlogTrustRow, BlogShowcase } from "@/components/blog/BlogConversion";
 import { QuickStartSignup } from "@/components/QuickStartSignup";
 import { getSiteBrand } from "@/lib/site-brand";
+import { FineCalculator, QuickRequirementCheck } from "@/components/KravInteractive";
 
 export const Route = createFileRoute("/krav")({
   head: () => ({
@@ -107,6 +108,8 @@ function KravPage() {
             </p>
           </div>
         </div>
+
+        {getSiteBrand() === "byggliggaren" && <><QuickRequirementCheck /><FineCalculator /></>}
 
         <div className="mt-8">
           <BlogPriceCompare />
