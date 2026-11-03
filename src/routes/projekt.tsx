@@ -21,6 +21,7 @@ import { getSiteBrand } from "@/lib/site-brand";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { useFormViewport } from "@/hooks/use-form-viewport";
 import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
+import { WelcomeInfoDialog } from "@/components/WelcomeInfoDialog";
 
 export const Route = createFileRoute("/projekt")({
   head: () => getSiteBrand() === "personalloggen" ? restaurantPageHead("Verksamheter", "Skapa och hantera dina restauranger och caféer i Restaurangboken.") : ({
@@ -168,6 +169,9 @@ function ProjectsList() {
 
   return (
     <AppShell>
+      {brand === "byggliggaren" && (
+        <WelcomeInfoDialog ready={!isLoading && !!projects} isNewCustomer={(projects?.length ?? 0) === 0} />
+      )}
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-semibold">{isPizza || isLoggen ? "Verksamheter" : "Projekt"}</h1>
         <Dialog open={open} onOpenChange={setOpen}>

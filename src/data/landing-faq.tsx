@@ -10,6 +10,10 @@ export const FAQ_GROUPS: FaqGroup[] = [
     title: "Grundläggande",
     items: [
       {
+        q: "Hur snabbt kommer man igång med Byggliggaren?",
+        a: "Du skapar ett projekt på någon minut med e-post eller Google, utan kortuppgifter. Skriv ut QR-koden och sätt upp den på arbetsplatsen. Nya personer kan använda ID-skanning: mobilkameran läser namn och personnummer från ID-kort, körkort eller pass, och personen kontrollerar uppgifterna innan incheckning.",
+      },
+      {
         q: "Vad är en personalliggare?",
         a: "En personalliggare är en närvarolista över alla som är verksamma på en arbetsplats. Där framgår vilka personer och företag som är på plats samt när de har checkat in och ut. Syftet är att Skatteverket vid ett oannonserat kontrollbesök ska kunna se vilka som arbetar där just då.",
       },

@@ -211,6 +211,9 @@ export function ConstructionLanding() {
                     <strong className="font-semibold text-foreground">App eller webb</strong> – använd den kostnadsfria appen (iOS/Android) eller tjänsten direkt i webbläsaren, båda ingår i priset.
                   </Bullet>
                   <Bullet>
+                    <strong className="font-semibold text-foreground">Snabb start med ID-skanning</strong> – skapa projektet på någon minut; nya personer fyller i namn och personnummer genom att hålla ID-kort eller pass framför mobilkameran.
+                  </Bullet>
+                  <Bullet>
                     <strong className="font-semibold text-foreground">Obegränsat antal</strong> personer och företag – ett fast pris per projekt.
                   </Bullet>
                   <Bullet>
