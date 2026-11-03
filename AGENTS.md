@@ -46,7 +46,7 @@
 - The Google tag command stub must enqueue the function's Arguments object, never a rest-parameter array, because gtag.js ignores array-shaped commands.
 - Registration-intent deduplication is recorded only after an eligible conversion signal, with a pending-send guard; blocked attempts are never replayed because consent cannot authorize past events.
 - Client crashes that mean the running page holds two module graphs (missing hashed chunk, or React's `resolveDispatcher` nulling out) are healed by the one-shot reload in src/lib/error-reporter.ts — add new signatures to that pattern list rather than handling them per component.
-- Install the client error reporter before root rendering, not in an idle effect, so module-graph crashes during initial rendering can recover.
+- Install error reporting before root rendering and in router defaultOnCatch; recovery must not depend on an error screen's hooks.
 - Auto-blog reads/writes and hooks stay site-scoped. Construction editorial policy gates keywords, generation, manual publishing and public reads; a database guard protects old deployments and AI review detects unlisted competitors.
 - Restaurant editorial guides are static brand-scoped content merged into the existing blog and sitemap; dedicated restaurant topic routes reject other production brands to preserve vertical isolation.
 - Pizzaregistret SEO guides/comparisons are static content in `src/lib/pizza-articles.ts`, gated to pizza hosts by `requirePizzaPage`, and feed the pizza sitemap automatically, so Byggliggaren never serves them.

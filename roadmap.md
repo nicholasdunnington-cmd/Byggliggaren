@@ -3,6 +3,7 @@
 ## Gemensam start för Pizzaregistret och Restaurangboken
 - [x] Samma e-post-/Google-upplägg i mobilens bottenlist och förenklad inloggningssida, med egna färger, verksamhetstexter och gratis första månad
 - [x] Mobil/dator, QR-val och e-postbekräftelse/återställning kontrollerade för alla tre sajter utan sidfel/horisontell rullning; 8 tester passerar och build OK. Mejlanrop fångat för callbackkontroll, inget mejl skickat och ny Google-inloggning ej genomförd
+- [x] Rapporterad dispatcher-krasch kunde inte återskapas med aktuell sida; routerfångade fel går direkt till befintlig engångsåterhämtning innan felvyn behöver köra hooks. 10 feltester och nya mobil-/datorkontroller passerar, build OK
 - [ ] Publicera på uttryckligt besked; verklig mejlleverans och ny Google-inloggning kvar att verifiera
 
 ## Byggliggaren utan konkurrentjämförelser
