@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "bun:test";
 import { parseIdText, parsePersonalNumber } from "./id-scan-parse";
 
 describe("ID-skanning", () => {
