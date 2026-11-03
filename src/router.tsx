@@ -14,8 +14,8 @@ export const getRouter = () => {
     // Recover caught render failures before an error screen has to run hooks.
     defaultOnCatch: (error, info) => {
       void reportError({
-        message: error.message,
-        stack: error.stack ?? info.componentStack,
+        message: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack ?? info.componentStack : info.componentStack,
         source: "router.onCatch",
       });
     },
