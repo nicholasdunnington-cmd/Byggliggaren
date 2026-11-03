@@ -7,9 +7,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { trackRegistrationIntent } from "@/lib/gtag";
 import { emailLoginRedirect } from "@/lib/login-callback";
+import type { SiteBrand } from "@/lib/site-brand";
 
-// Byggliggarens kompakta kom-igång: e-postlänk eller Google direkt på startsidan.
-export function QuickStartSignup({ compact = false }: { compact?: boolean }) {
+// Shared direct entry; the caller supplies the brand and its scoped theme.
+export function QuickStartSignup({ compact = false, brand = "byggliggaren" }: { compact?: boolean; brand?: SiteBrand }) {
+  const isConstruction = brand === "byggliggaren";
+  const startLabel = isConstruction ? "Skapa projekt" : "Kom igång";
   const emailId = useId();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -22,7 +25,7 @@ export function QuickStartSignup({ compact = false }: { compact?: boolean }) {
     setLoading(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: value,
-      options: { emailRedirectTo: emailLoginRedirect(window.location.origin, "byggliggaren", false) },
+      options: { emailRedirectTo: emailLoginRedirect(window.location.origin, brand, false) },
     });
     setLoading(false);
     if (error) return toast.error(error.message);
@@ -81,12 +84,12 @@ export function QuickStartSignup({ compact = false }: { compact?: boolean }) {
         <Button
           type="submit"
           disabled={loading}
-          className={`${compact ? "h-10 pl-1.5 pr-4" : "h-11 pl-2 pr-5"} activate-pulse-self inline-flex shrink-0 items-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60`}
+          className={`${compact ? "h-10 pl-1.5 pr-4" : "h-11 pl-2 pr-5"} ${isConstruction ? "activate-pulse-self" : ""} inline-flex shrink-0 items-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-sm transition-transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-60`}
         >
           <span className={`inline-flex ${compact ? "h-7 w-7" : "h-8 w-8"} shrink-0 items-center justify-center rounded-full bg-primary-foreground/15`}>
             <Mail className="h-3.5 w-3.5" aria-hidden />
           </span>
-          {loading ? "Skickar…" : "Skapa projekt"}
+          {loading ? "Skickar…" : startLabel}
         </Button>
       </form>
       {!compact && (
@@ -107,7 +110,7 @@ export function QuickStartSignup({ compact = false }: { compact?: boolean }) {
           <path fill="#FBBC05" d="M5.84 14.12A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.44.34-2.12V7.04H2.18A11 11 0 0 0 1 12c0 1.78.43 3.46 1.18 4.96l3.66-2.84z"/>
           <path fill="#EA4335" d="M12 5.38c1.62 0 3.07.56 4.21 1.65l3.15-3.15C17.46 2.13 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.04l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/>
         </svg>
-        {compact ? "Eller skapa projekt med Google" : "Skapa projekt med Google"}
+        {isConstruction ? (compact ? "Eller skapa projekt med Google" : "Skapa projekt med Google") : "Fortsätt med Google"}
       </Button>
       {!compact && (
         <p className="text-center text-xs text-muted-foreground">

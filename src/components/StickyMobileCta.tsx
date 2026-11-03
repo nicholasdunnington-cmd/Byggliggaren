@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { BookOpen } from "lucide-react";
 import { QuickStartSignup } from "@/components/QuickStartSignup";
+import type { SiteBrand } from "@/lib/site-brand";
 
 function isStandalone() {
   if (typeof window === "undefined") return false;
@@ -11,7 +12,7 @@ function isStandalone() {
   );
 }
 
-export function StickyMobileCta() {
+export function StickyMobileCta({ brand = "byggliggaren" }: { brand?: SiteBrand }) {
   const [standalone, setStandalone] = useState(false);
   const location = useLocation();
 
@@ -21,6 +22,18 @@ export function StickyMobileCta() {
 
   const pathname = location.pathname;
   if (standalone || pathname === "/login") return null;
+
+  if (brand !== "byggliggaren") {
+    return (
+      <div className="brand-signup-bar md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-surface px-4 pt-2.5">
+        <div className="mb-2 text-xs leading-relaxed">
+          <p className="font-semibold text-primary">Första månaden gratis</p>
+          <p className="text-muted-foreground">Sedan {brand === "personalloggen" ? "849" : "299"} kr/mån · exkl. moms · ingen bindningstid</p>
+        </div>
+        <QuickStartSignup compact brand={brand} />
+      </div>
+    );
+  }
 
 
   return (

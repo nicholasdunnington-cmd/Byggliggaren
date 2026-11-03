@@ -2,8 +2,8 @@ import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLa
 export { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLayout";
 import { LOGGEN_FAQ } from "@/data/personalloggen-landing-faq";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, LogIn, Store, Smartphone, QrCode, Languages, ShieldCheck, Star, CalendarDays, Clock } from "lucide-react";
-import iconAsset from "@/assets/personalloggen-icon.png.asset.json";
+import { ArrowRight, Store, Smartphone, QrCode, Languages, ShieldCheck, Star, CalendarDays, Clock } from "lucide-react";
+import { StickyMobileCta } from "@/components/StickyMobileCta";
 import heroAsset from "@/assets/personalloggen-hero.jpg.asset.json";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { InstallAppButton } from "@/components/InstallAppButton";
@@ -31,7 +31,7 @@ const INCLUDED = [
 
 export function LoggenLanding() {
   return (
-    <div className="theme-loggen min-h-screen bg-background text-foreground pb-28 md:pb-10">
+    <div className="theme-loggen min-h-screen bg-background text-foreground pb-48 md:pb-10">
       <LoggenHeader />
 
       <main className="mx-auto max-w-5xl px-4 space-y-8">
@@ -153,19 +153,7 @@ export function LoggenLanding() {
 
       <LoggenFooter />
 
-      <Link
-        to="/login"
-        className="md:hidden fixed inset-x-3 bottom-3 z-40 flex items-center gap-4 rounded-2xl bg-primary text-primary-foreground px-4 py-3 shadow-lg"
-      >
-        <span className="h-11 w-11 rounded-xl border-2 border-primary-foreground/60 flex items-center justify-center bg-card">
-          <img src={iconAsset.url} alt="" width={40} height={40} className="h-10 w-10 rounded-lg" />
-        </span>
-        <span className="flex-1 leading-tight">
-          <span className="block text-lg font-semibold">Kom igång</span>
-          <span className="block text-sm opacity-90">Prova första månaden gratis</span>
-        </span>
-        <ArrowRight className="h-6 w-6" />
-      </Link>
+      <StickyMobileCta brand="personalloggen" />
     </div>
   );
 }

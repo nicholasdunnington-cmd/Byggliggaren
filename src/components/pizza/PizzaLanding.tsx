@@ -2,8 +2,8 @@ import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLayout";
 export { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLayout";
 import { PIZZA_FAQ } from "@/data/pizza-landing-faq";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, BookOpen, LogIn, Store, Smartphone, QrCode, Languages, ShieldCheck, Star } from "lucide-react";
-import logo from "@/assets/pizza-logo.webp";
+import { Store, Smartphone, QrCode, Languages, ShieldCheck, Star } from "lucide-react";
+import { StickyMobileCta } from "@/components/StickyMobileCta";
 import hero from "@/assets/pizza-hero.webp";
 import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
@@ -30,7 +30,7 @@ const INCLUDED = [
 
 export function PizzaLanding() {
   return (
-    <div className="theme-pizza min-h-screen bg-background text-foreground pb-28 md:pb-10">
+    <div className="theme-pizza min-h-screen bg-background text-foreground pb-48 md:pb-10">
       <PizzaHeader />
 
       <main className="mx-auto max-w-5xl px-4 space-y-8">
@@ -134,19 +134,7 @@ export function PizzaLanding() {
 
       <PizzaFooter />
 
-      <Link
-        to="/login"
-        className="md:hidden fixed inset-x-3 bottom-3 z-40 flex items-center gap-4 rounded-2xl bg-primary text-primary-foreground px-4 py-3 shadow-lg"
-      >
-        <span className="h-11 w-11 rounded-full border-2 border-primary-foreground/80 flex items-center justify-center bg-card">
-          <img src={logo} alt="" width={40} height={40} className="h-10 w-10 rounded-full" />
-        </span>
-        <span className="flex-1 leading-tight">
-          <span className="block text-lg font-semibold">Kom igång</span>
-          <span className="block text-sm opacity-90">Första månaden gratis · sedan 299 skr/verksamhet</span>
-        </span>
-        <ArrowRight className="h-6 w-6" />
-      </Link>
+      <StickyMobileCta brand="pizza" />
     </div>
   );
 }

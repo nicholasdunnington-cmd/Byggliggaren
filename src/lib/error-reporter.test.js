@@ -41,3 +41,21 @@ test("caught router dispatcher crash recovers when a format string precedes the 
     console.error = original;
   }
 });
+
+test("router boundary recovery does not depend on rendering its hook-based error screen", async () => {
+  const storage = new Map();
+  let reloads = 0;
+  globalThis.sessionStorage = {
+    getItem: (key) => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value),
+  };
+  globalThis.window = { location: { reload: () => { reloads += 1; } } };
+  mock.module("@tanstack/react-router", () => ({ createRouter: (options) => options }));
+  mock.module("../routeTree.gen", () => ({ routeTree: {} }));
+  const { getRouter } = await import("../router");
+  const router = getRouter();
+  const error = new TypeError("null is not an object (evaluating 'resolveDispatcher().use')");
+  router.defaultOnCatch(error, { componentStack: "AwaitInner" });
+  router.defaultOnCatch(error, { componentStack: "AwaitInner" });
+  expect(reloads).toBe(1);
+});
