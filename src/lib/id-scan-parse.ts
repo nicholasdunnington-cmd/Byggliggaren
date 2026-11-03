@@ -37,8 +37,22 @@ export function parsePersonalNumber(text: string): string {
   return fallback;
 }
 
+// Machine-readable zone (back of ID cards / passports): "SVENSSON<<ANNA<MARIA<<<".
+export function parseMrzName(text: string): string {
+  for (const raw of text.split(/\r?\n/)) {
+    const l = raw.replace(/\s+/g, "").replace(/[«‹]/g, "<").toUpperCase();
+    const m = l.match(/^([A-ZÅÄÖ]{2,}(?:<[A-ZÅÄÖ]+)*)<<([A-ZÅÄÖ]{2,}(?:<[A-ZÅÄÖ]+)*)<*$/);
+    if (m && !/\d/.test(m[1] + m[2])) {
+      const last = m[1].replace(/^(?:I|ID|P)[A-Z<]?SWE/, "").replace(/</g, " ");
+      if (last.length < 2) continue;
+      return titleCase(`${m[2].replace(/</g, " ")} ${last}`);
+    }
+  }
+  return "";
+}
+
 export function parseName(text: string): string {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = text.split(/\r?\n/).map((l) => l.trim().replace(/[|_]+/g, " ").trim()).filter(Boolean);
   // Labelled fields first: "Efternamn" / "Förnamn" followed by value on same or next line.
   const pick = (label: RegExp) => {
     for (let i = 0; i < lines.length; i++) {
@@ -51,11 +65,26 @@ export function parseName(text: string): string {
     }
     return "";
   };
-  const last = pick(/^(efternamn|surname)\b/i);
-  const first = pick(/^(förnamn|given names?)\b/i);
+  const last = pick(/^(?:1\s*[.,]?\s*)?(efternamn|surname)\b(?:\s*\/\s*(?:surname|efternamn))?/i);
+  const first = pick(/^(?:2\s*[.,]?\s*)?(förnamn|fornamn|given names?)\b(?:\s*\/\s*(?:given names?|förnamn))?/i);
   if (first || last) return titleCase([first, last].filter(Boolean).join(" "));
 
-  const candidates = lines.filter((l) => /^[\p{L}][\p{L}\s'-]{1,39}$/u.test(l) && !STOP.test(l) && /\p{L}{2,}/u.test(l));
+  // Driving licences number the fields: "1. SVENSSON" / "2. ANNA MARIA".
+  const numbered = (n: string) => {
+    for (const l of lines) {
+      const m = l.match(new RegExp(`^${n}\\s*[.,]\\s*([\\p{L}][\\p{L}\\s'-]{1,39})$`, "u"));
+      if (m && !STOP.test(m[1])) return m[1].trim();
+    }
+    return "";
+  };
+  const nLast = numbered("1");
+  const nFirst = numbered("2");
+  if (nLast && nFirst) return titleCase(`${nFirst} ${nLast}`);
+
+  const mrz = parseMrzName(text);
+  if (mrz) return mrz;
+
+  const candidates = lines.filter((l) => /^[\p{L}][\p{L}\s'-]{1,39}$/u.test(l) && l === l.toUpperCase() && !STOP.test(l) && /\p{L}{2,}/u.test(l));
   return titleCase(candidates.slice(0, 2).join(" "));
 }
 
@@ -65,6 +94,10 @@ function titleCase(s: string): string {
     .replace(/\s+/g, " ")
     .trim()
     .replace(/(^|[\s-])(\p{L})/gu, (_m, p, c) => p + c.toUpperCase());
+}
+
+export function mergeResults(a: IdScanResult, b: IdScanResult): IdScanResult {
+  return { name: a.name || b.name, personalNumber: a.personalNumber || b.personalNumber };
 }
 
 export function parseIdText(text: string): IdScanResult {

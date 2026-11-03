@@ -3,7 +3,46 @@ import { Camera, Loader2, ScanLine } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { parseIdText, type IdScanResult } from "@/lib/id-scan-parse";
+import { mergeResults, parseIdText, type IdScanResult } from "@/lib/id-scan-parse";
+
+type Variant = "contrast" | "threshold" | "rot90" | "rot270";
+
+// Resize to OCR-friendly size, grayscale and stretch contrast; optionally binarize or rotate.
+async function prepareImage(file: File, variant: Variant): Promise<HTMLCanvasElement> {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" } as ImageBitmapOptions);
+  const rotate = variant === "rot90" || variant === "rot270";
+  const scale = Math.min(3, 2000 / Math.max(bmp.width, bmp.height));
+  const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
+  const c = document.createElement("canvas");
+  c.width = rotate ? h : w; c.height = rotate ? w : h;
+  const ctx = c.getContext("2d", { willReadFrequently: true })!;
+  ctx.imageSmoothingQuality = "high";
+  if (rotate) { ctx.translate(c.width / 2, c.height / 2); ctx.rotate(variant === "rot90" ? Math.PI / 2 : -Math.PI / 2); ctx.drawImage(bmp, -w / 2, -h / 2, w, h); }
+  else ctx.drawImage(bmp, 0, 0, w, h);
+  bmp.close?.();
+  const img = ctx.getImageData(0, 0, c.width, c.height);
+  const d = img.data;
+  const hist = new Uint32Array(256);
+  for (let i = 0; i < d.length; i += 4) { const g = ((d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000) | 0; d[i] = g; hist[g]++; }
+  const total = d.length / 4;
+  let lo = 0, hi = 255, acc = 0;
+  while (lo < 255 && (acc += hist[lo]) < total * 0.02) lo++;
+  acc = 0; while (hi > 0 && (acc += hist[hi]) < total * 0.02) hi--;
+  const range = Math.max(1, hi - lo);
+  let thr = 128;
+  if (variant === "threshold") {
+    let sum = 0; for (let i = 0; i < 256; i++) sum += i * hist[i];
+    let sumB = 0, wB = 0, best = 0;
+    for (let t = 0; t < 256; t++) { wB += hist[t]; if (!wB) continue; const wF = total - wB; if (!wF) break; sumB += t * hist[t]; const mB = sumB / wB, mF = (sum - sumB) / wF; const v = wB * wF * (mB - mF) ** 2; if (v > best) { best = v; thr = t; } }
+  }
+  for (let i = 0; i < d.length; i += 4) {
+    let g = d[i];
+    g = variant === "threshold" ? (g > thr ? 255 : 0) : Math.max(0, Math.min(255, ((g - lo) * 255) / range));
+    d[i] = d[i + 1] = d[i + 2] = g;
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
 
 type Props = {
   open: boolean;
@@ -28,11 +67,23 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
     setPreview(URL.createObjectURL(file));
     setBusy(true);
     try {
-      const { recognize } = await import("tesseract.js");
-      const { data } = await recognize(file, "swe+eng");
-      const parsed = parseIdText(data.text ?? "");
+      const { createWorker, PSM } = await import("tesseract.js");
+      const worker = await createWorker("swe+eng");
+      let parsed: IdScanResult = { name: "", personalNumber: "" };
+      try {
+        await worker.setParameters({ tessedit_pageseg_mode: PSM.AUTO, preserve_interword_spaces: "1" });
+        // Try enhanced image first, then threshold and rotated variants until both fields are found.
+        for (const variant of ["contrast", "threshold", "rot90", "rot270"] as const) {
+          const img = await prepareImage(file, variant);
+          const { data } = await worker.recognize(img);
+          parsed = mergeResults(parsed, parseIdText(data.text ?? ""));
+          if (parsed.name && parsed.personalNumber) break;
+        }
+      } finally {
+        await worker.terminate();
+      }
       setResult(parsed);
-      if (!parsed.name && !parsed.personalNumber) setError("Kunde inte läsa uppgifterna. Försök igen med bättre ljus, eller fyll i manuellt.");
+      if (!parsed.name && !parsed.personalNumber) setError("Kunde inte läsa uppgifterna. Håll kortet plant, fyll bilden med kortet och undvik reflexer – eller fyll i manuellt.");
     } catch {
       setError("Skanningen misslyckades. Försök igen eller fyll i manuellt.");
       setResult({ name: "", personalNumber: "" });
@@ -46,7 +97,7 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
       <DialogContent className={`max-w-md max-h-[90vh] overflow-y-auto rounded-md ${className ?? ""}`}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2"><ScanLine className="h-5 w-5" /> ID-skanning</DialogTitle>
-          <DialogDescription>Fotografera ID-kort eller legitimation. Bilden tolkas i telefonen och sparas inte.</DialogDescription>
+          <DialogDescription>Fotografera kortet rakt ovanifrån så att det fyller bilden, i bra ljus utan reflexer. Bilden tolkas i telefonen och sparas inte.</DialogDescription>
         </DialogHeader>
 
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden"
