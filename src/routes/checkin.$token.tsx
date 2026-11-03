@@ -27,6 +27,9 @@ import logo from "@/assets/logo.webp";
 import pizzaLogo from "@/assets/pizza-logo.webp";
 import loggenIcon from "@/assets/personalloggen-icon.png.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
+import { IdScanDialog } from "@/components/IdScanDialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MoreVertical, ScanLine } from "lucide-react";
 import { haversineMeters } from "@/lib/location.types";
 
 export const Route = createFileRoute("/checkin/$token")({
@@ -191,6 +194,7 @@ function Checkin() {
 
   // Self-registration state
   const [regOpen, setRegOpen] = useState(false);
+  const [idScanOpen, setIdScanOpen] = useState(false);
   const [regName, setRegName] = useState("");
   const [regPnr, setRegPnr] = useState("");
   const [regPhone, setRegPhone] = useState("");
@@ -437,6 +441,14 @@ function Checkin() {
               </div>
             )}
             {LangPicker}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Fler val"><MoreVertical className="h-4 w-4" /></Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="checkin-controls rounded-md">
+                <DropdownMenuItem onSelect={() => setIdScanOpen(true)}><ScanLine className="h-4 w-4 mr-2" />ID-skanning</DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
         <div className="text-center pb-1">
@@ -494,12 +506,17 @@ function Checkin() {
           )}
         </div>
 
+        <IdScanDialog open={idScanOpen} onOpenChange={setIdScanOpen} className="checkin-controls"
+          onResult={(r) => { if (r.name) setRegName(r.name); if (r.personalNumber) setRegPnr(r.personalNumber); setRegOpen(true); }} />
         <Dialog open={regOpen} onOpenChange={(o) => { setRegOpen(o); if (!o) resetReg(); }}>
           <DialogContent className="checkin-controls rounded-md max-w-md max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{t.register}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
+              <Button type="button" variant="outline" className="w-full gap-2" onClick={() => setIdScanOpen(true)}>
+                <ScanLine className="h-4 w-4" /> ID-skanning
+              </Button>
               <div>
                 <label className="block text-sm font-medium mb-1">{t.company}</label>
                 <Select value={regCompanyId} onValueChange={setRegCompanyId}>

@@ -15,6 +15,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Plus, Trash2, Building2, User, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { ImportTeamDialog } from "@/components/ImportTeamDialog";
+import { IdScanDialog } from "@/components/IdScanDialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { MoreVertical, ScanLine } from "lucide-react";
 
 
 export const Route = createFileRoute("/projects/$id/team")({
@@ -45,6 +48,8 @@ function Team() {
 
   const [companyOpen, setCompanyOpen] = useState(false);
   const [personOpen, setPersonOpen] = useState(false);
+  const [idScanOpen, setIdScanOpen] = useState(false);
+  const [prefill, setPrefill] = useState({ name: "", personalNumber: "", key: 0 });
   const [companyId, setCompanyId] = useState<string>("");
   const [editCompany, setEditCompany] = useState<CompanyRow | null>(null);
   const [editPerson, setEditPerson] = useState<EmployeeRow | null>(null);
@@ -227,7 +232,18 @@ function Team() {
             <span className="truncate">{isLoggen ? "Personal" : "Personer"}</span>
           </h2>
 
-          <Dialog open={personOpen} onOpenChange={setPersonOpen}>
+          <div className="flex items-center gap-1">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Fler val"><MoreVertical className="h-4 w-4" /></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem disabled={isLoggen ? loadingCompanies || !project : !companies?.length} onSelect={() => setIdScanOpen(true)}><ScanLine className="h-4 w-4 mr-2" />ID-skanning</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <IdScanDialog open={idScanOpen} onOpenChange={setIdScanOpen}
+            onResult={(r) => { setPrefill((p) => ({ name: r.name, personalNumber: r.personalNumber, key: p.key + 1 })); setPersonOpen(true); }} />
+          <Dialog open={personOpen} onOpenChange={(o) => { setPersonOpen(o); if (!o) setPrefill((p) => ({ name: "", personalNumber: "", key: p.key + 1 })); }}>
             <DialogTrigger asChild>
               <CtaPill size="sm" disabled={isLoggen ? loadingCompanies || !project : !companies?.length} leftIcon={<Plus className="h-3.5 w-3.5" />}>{isLoggen ? "Lägg till personal" : "Lägg till person"}</CtaPill>
             </DialogTrigger>
@@ -244,8 +260,8 @@ function Team() {
                     </SelectContent>
                   </Select>
                 </div>}
-                <div className="space-y-1.5"><Label>Namn *</Label><Input name="name" required /></div>
-                <div className="space-y-1.5"><Label>Personnummer</Label><Input name="personal_number" /></div>
+                <div className="space-y-1.5"><Label>Namn *</Label><Input key={`n${prefill.key}`} name="name" required defaultValue={prefill.name} /></div>
+                <div className="space-y-1.5"><Label>Personnummer</Label><Input key={`p${prefill.key}`} name="personal_number" defaultValue={prefill.personalNumber} /></div>
                 <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" type="tel" /></div>
                 <div className="space-y-1.5"><Label>E-post</Label><Input name="email" type="email" /></div>
                 <div className="space-y-1.5"><Label>Roll</Label><Input name="role" placeholder={isLoggen ? "t.ex. Kock eller servitör" : "t.ex. Snickare"} /></div>
@@ -257,6 +273,7 @@ function Team() {
               </form>
             </DialogContent>
           </Dialog>
+          </div>
         </div>
 
         {!isLoggen && !companies?.length ? (
