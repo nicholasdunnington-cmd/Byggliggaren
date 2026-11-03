@@ -248,7 +248,19 @@ function Team() {
               <CtaPill size="sm" disabled={isLoggen ? loadingCompanies || !project : !companies?.length} leftIcon={<Plus className="h-3.5 w-3.5" />}>{isLoggen ? "Lägg till personal" : "Lägg till person"}</CtaPill>
             </DialogTrigger>
             <DialogContent style={formViewport} className={isLoggen ? "flex h-[min(88dvh,38rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0" : undefined}>
-              <DialogHeader className={isLoggen ? "shrink-0 border-b border-border px-4 py-4 text-left" : undefined}><DialogTitle>{isLoggen ? "Lägg till personal" : "Ny person"}</DialogTitle></DialogHeader>
+              <DialogHeader className={isLoggen ? "shrink-0 border-b border-border px-4 py-4 pr-12 text-left" : "pr-8"}>
+                <div className="flex items-center justify-between gap-2">
+                  <DialogTitle>{isLoggen ? "Lägg till personal" : "Ny person"}</DialogTitle>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button type="button" variant="ghost" size="icon" className="h-8 w-8" aria-label="Fler val i formuläret"><MoreVertical className="h-4 w-4" /></Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => setIdScanOpen(true)}><ScanLine className="h-4 w-4 mr-2" />ID-skanning</DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </DialogHeader>
               <form onSubmit={addPerson} className={isLoggen ? "flex min-h-0 flex-1 flex-col" : "space-y-3"}>
                 <div className={isLoggen ? "min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 [&_input]:text-base" : "contents"}>
                 {!isLoggen && <div className="space-y-1.5">
