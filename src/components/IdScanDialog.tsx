@@ -28,11 +28,23 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
     setPreview(URL.createObjectURL(file));
     setBusy(true);
     try {
-      const { recognize } = await import("tesseract.js");
-      const { data } = await recognize(file, "swe+eng");
-      const parsed = parseIdText(data.text ?? "");
+      const { createWorker, PSM } = await import("tesseract.js");
+      const worker = await createWorker("swe+eng");
+      let parsed: IdScanResult = { name: "", personalNumber: "" };
+      try {
+        await worker.setParameters({ tessedit_pageseg_mode: PSM.AUTO, preserve_interword_spaces: "1" });
+        // Try enhanced image first, then threshold and rotated variants until both fields are found.
+        for (const variant of ["contrast", "threshold", "rot90", "rot270"] as const) {
+          const img = await prepareImage(file, variant);
+          const { data } = await worker.recognize(img);
+          parsed = mergeResults(parsed, parseIdText(data.text ?? ""));
+          if (parsed.name && parsed.personalNumber) break;
+        }
+      } finally {
+        await worker.terminate();
+      }
       setResult(parsed);
-      if (!parsed.name && !parsed.personalNumber) setError("Kunde inte läsa uppgifterna. Försök igen med bättre ljus, eller fyll i manuellt.");
+      if (!parsed.name && !parsed.personalNumber) setError("Kunde inte läsa uppgifterna. Håll kortet plant, fyll bilden med kortet och undvik reflexer – eller fyll i manuellt.");
     } catch {
       setError("Skanningen misslyckades. Försök igen eller fyll i manuellt.");
       setResult({ name: "", personalNumber: "" });
