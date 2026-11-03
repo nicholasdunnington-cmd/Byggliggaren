@@ -89,6 +89,7 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
   const [result, setResult] = useState<IdScanResult | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
+  const [partial, setPartial] = useState<IdScanResult | null>(null);
 
   const reset = () => { setBusy(false); setPreview(""); setResult(null); setError(""); setStatus(""); setMode("live"); };
 
@@ -133,6 +134,7 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
               setResult(acc); setMode("done"); setStatus("");
               break;
             }
+            setPartial(acc);
             setStatus(acc.personalNumber || acc.name ? "Hittade en del – håll stilla…" : "Håll kortet inom ramen");
             if (i >= 24) { // ~ half a minute without full match: let user confirm what we have
               setResult(acc); setMode("done"); setStatus("");
@@ -238,6 +240,9 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
 
         <DialogFooter className="gap-2">
           {mode === "live" && <Button variant="outline" onClick={() => setMode("photo")}>Ta foto i stället</Button>}
+          {mode === "live" && partial?.name && (
+            <Button variant="outline" onClick={() => { setResult(partial); setMode("done"); setStatus(""); }}>Fortsätt utan personnummer</Button>
+          )}
           {mode !== "live" && !busy && <Button variant="outline" onClick={retryLive}>Skanna igen</Button>}
           {mode === "photo" && preview && !busy && <Button variant="outline" onClick={() => fileRef.current?.click()}>Ta ny bild</Button>}
           <Button disabled={!result || busy || mode === "live"} onClick={() => { if (result) { onResult(result); onOpenChange(false); reset(); } }}>Använd uppgifter</Button>
