@@ -91,7 +91,7 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
   const [attempt, setAttempt] = useState(0);
   const [partial, setPartial] = useState<IdScanResult | null>(null);
 
-  const reset = () => { setBusy(false); setPreview(""); setResult(null); setError(""); setStatus(""); setMode("live"); };
+  const reset = () => { setBusy(false); setPreview(""); setResult(null); setError(""); setStatus(""); setMode("live"); setPartial(null); };
 
   // Live scanning: stream camera, OCR the guide area repeatedly until name + personnummer are found.
   useEffect(() => {
@@ -184,7 +184,7 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
     }
   }
 
-  const retryLive = () => { setResult(null); setError(""); setPreview(""); setMode("live"); setAttempt((a) => a + 1); };
+  const retryLive = () => { setPartial(null); setResult(null); setError(""); setPreview(""); setMode("live"); setAttempt((a) => a + 1); };
 
   return (
     <Dialog open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) reset(); }}>
