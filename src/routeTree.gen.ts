@@ -15,7 +15,6 @@ import { Route as AllmannyttanRouteImport } from './routes/allmannyttan'
 import { Route as BehoverJagPersonalliggareRouteImport } from './routes/behover-jag-personalliggare'
 import { Route as BloggRouteImport } from './routes/blogg'
 import { Route as ByggliggarenVsEliggarenRouteImport } from './routes/byggliggaren-vs-eliggaren'
-import { Route as ByggliggarenVsInfobricRouteImport } from './routes/byggliggaren-vs-infobric'
 import { Route as ByggliggarenVsSmartdokRouteImport } from './routes/byggliggaren-vs-smartdok'
 import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
 import { Route as ElektroniskPersonalliggareRouteImport } from './routes/elektronisk-personalliggare'
@@ -163,11 +162,6 @@ const BloggRoute = BloggRouteImport.update({
 const ByggliggarenVsEliggarenRoute = ByggliggarenVsEliggarenRouteImport.update({
   id: '/byggliggaren-vs-eliggaren',
   path: '/byggliggaren-vs-eliggaren',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ByggliggarenVsInfobricRoute = ByggliggarenVsInfobricRouteImport.update({
-  id: '/byggliggaren-vs-infobric',
-  path: '/byggliggaren-vs-infobric',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ByggliggarenVsSmartdokRoute = ByggliggarenVsSmartdokRouteImport.update({
@@ -798,7 +792,6 @@ export interface FileRoutesByFullPath {
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
   '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
-  '/byggliggaren-vs-infobric': typeof ByggliggarenVsInfobricRoute
   '/byggliggaren-vs-smartdok': typeof ByggliggarenVsSmartdokRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
@@ -923,7 +916,6 @@ export interface FileRoutesByTo {
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
   '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
-  '/byggliggaren-vs-infobric': typeof ByggliggarenVsInfobricRoute
   '/byggliggaren-vs-smartdok': typeof ByggliggarenVsSmartdokRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
@@ -1049,7 +1041,6 @@ export interface FileRoutesById {
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
   '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
-  '/byggliggaren-vs-infobric': typeof ByggliggarenVsInfobricRoute
   '/byggliggaren-vs-smartdok': typeof ByggliggarenVsSmartdokRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
@@ -1177,7 +1168,6 @@ export interface FileRouteTypes {
     | '/behover-jag-personalliggare'
     | '/blogg'
     | '/byggliggaren-vs-eliggaren'
-    | '/byggliggaren-vs-infobric'
     | '/byggliggaren-vs-smartdok'
     | '/digital-personalliggare'
     | '/elektronisk-personalliggare'
@@ -1302,7 +1292,6 @@ export interface FileRouteTypes {
     | '/behover-jag-personalliggare'
     | '/blogg'
     | '/byggliggaren-vs-eliggaren'
-    | '/byggliggaren-vs-infobric'
     | '/byggliggaren-vs-smartdok'
     | '/digital-personalliggare'
     | '/elektronisk-personalliggare'
@@ -1427,7 +1416,6 @@ export interface FileRouteTypes {
     | '/behover-jag-personalliggare'
     | '/blogg'
     | '/byggliggaren-vs-eliggaren'
-    | '/byggliggaren-vs-infobric'
     | '/byggliggaren-vs-smartdok'
     | '/digital-personalliggare'
     | '/elektronisk-personalliggare'
@@ -1554,7 +1542,6 @@ export interface RootRouteChildren {
   BehoverJagPersonalliggareRoute: typeof BehoverJagPersonalliggareRoute
   BloggRoute: typeof BloggRoute
   ByggliggarenVsEliggarenRoute: typeof ByggliggarenVsEliggarenRoute
-  ByggliggarenVsInfobricRoute: typeof ByggliggarenVsInfobricRoute
   ByggliggarenVsSmartdokRoute: typeof ByggliggarenVsSmartdokRoute
   DigitalPersonalliggareRoute: typeof DigitalPersonalliggareRoute
   ElektroniskPersonalliggareRoute: typeof ElektroniskPersonalliggareRoute
@@ -1688,13 +1675,6 @@ declare module '@tanstack/react-router' {
       path: '/byggliggaren-vs-eliggaren'
       fullPath: '/byggliggaren-vs-eliggaren'
       preLoaderRoute: typeof ByggliggarenVsEliggarenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/byggliggaren-vs-infobric': {
-      id: '/byggliggaren-vs-infobric'
-      path: '/byggliggaren-vs-infobric'
-      fullPath: '/byggliggaren-vs-infobric'
-      preLoaderRoute: typeof ByggliggarenVsInfobricRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/byggliggaren-vs-smartdok': {
@@ -2600,7 +2580,6 @@ const rootRouteChildren: RootRouteChildren = {
   BehoverJagPersonalliggareRoute: BehoverJagPersonalliggareRoute,
   BloggRoute: BloggRoute,
   ByggliggarenVsEliggarenRoute: ByggliggarenVsEliggarenRoute,
-  ByggliggarenVsInfobricRoute: ByggliggarenVsInfobricRoute,
   ByggliggarenVsSmartdokRoute: ByggliggarenVsSmartdokRoute,
   DigitalPersonalliggareRoute: DigitalPersonalliggareRoute,
   ElektroniskPersonalliggareRoute: ElektroniskPersonalliggareRoute,
