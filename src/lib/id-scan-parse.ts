@@ -41,7 +41,7 @@ export function parsePersonalNumber(text: string): string {
 export function parseMrzName(text: string): string {
   for (const raw of text.split(/\r?\n/)) {
     const l = raw.replace(/\s+/g, "").replace(/[«‹]/g, "<").toUpperCase();
-    const m = l.match(/^(?:[A-Z0-9<]{5})?([A-ZÅÄÖ]{2,}(?:<[A-ZÅÄÖ]+)*)<<([A-ZÅÄÖ]{2,}(?:<[A-ZÅÄÖ]+)*)<*$/);
+    const m = l.match(/^([A-ZÅÄÖ]{2,}(?:<[A-ZÅÄÖ]+)*)<<([A-ZÅÄÖ]{2,}(?:<[A-ZÅÄÖ]+)*)<*$/);
     if (m && !/\d/.test(m[1] + m[2])) {
       const last = m[1].replace(/^(?:I|ID|P)[A-Z<]?SWE/, "").replace(/</g, " ");
       if (last.length < 2) continue;
