@@ -2,7 +2,8 @@
 
 ## Veckoaktivering i Byggliggarens superadmin
 - [x] Lägg till kostnadsfri sjudagarsaktivering i båda projektlistorna med befintlig adminbehörighet och spärr för andra varumärken
-- [ ] Verifiera regeltester och inloggad aktivering med återläst slutdatum
+- [x] Fem regeltester passerar; inloggad sjudagarsaktivering återläst med korrekt slutdatum, testprojektets tidigare fria åtkomst återställd; build OK
+- [ ] Publicera veckaktivering (väntar på uttryckligt publiceringsbesked)
 
 ## Gemensam start för Pizzaregistret och Restaurangboken
 - [x] Samma e-post-/Google-upplägg i mobilens bottenlist och förenklad inloggningssida, med egna färger, verksamhetstexter och gratis första månad
