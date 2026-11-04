@@ -28,6 +28,15 @@ describe("Byggliggarens redaktionella spärr", () => {
   it("behåller egna funktioner, integrerade tjänster och faktisk timjämförelse", () => {
     assert.equal(isConstructionEditorialAllowed("byggliggaren", "Byggliggaren: QR-kod, 299 kr/mån. Fortnox, Bokio, Stripe, ID06. Jämför schemalagd tid med arbetad tid. Elektronisk personalliggare, e-liggare, verkstad."), true);
   });
+  it("spärrar ID06 som säljargument i nytt innehåll", () => {
+    for (const value of ["Personalliggare utan ID06", "Slipp ID06-kort", "ID06-tvång på bygget", "Ett alternativ till ID06", "ID06 är onödigt dyrt"]) {
+      assert.throws(() => assertConstructionEditorialAllowed("byggliggaren", { title: value }));
+    }
+  });
+  it("tillåter sakliga ID06-förklaringar och andra sajter", () => {
+    assert.doesNotThrow(() => assertConstructionEditorialAllowed("byggliggaren", "ID06 är ett identifieringssystem i byggbranschen. Personalliggare utan kortläsare."));
+    assert.doesNotThrow(() => assertConstructionEditorialAllowed("personalloggen", "utan ID06"));
+  });
   it("ändrar aldrig Pizzaregistret eller Restaurangboken", () => {
     for (const site of ["pizza", "personalloggen"]) assert.equal(isConstructionEditorialAllowed(site, "Infobric, Nuba. Jämför personalliggare. Billigast."), true);
   });
