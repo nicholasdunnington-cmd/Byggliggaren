@@ -22,8 +22,24 @@ export function isConstructionEditorialAllowed(site: string, value: unknown): bo
   return !COMPETITORS.test(text) && !COMPARISONS.test(text);
 }
 
+/** Third-party ID card system name used as a selling point (not neutral facts). Applies to new content only. */
+const ID_SYSTEM = String.raw`id[\s-]?0?6`;
+const ID_SYSTEM_MARKETING = new RegExp(
+  String.raw`(?:utan|slipp(?:er|a)?|ersätt(?:er|a)?|istället för|alternativ(?:et)? till|billigare än|byt(?:a)? (?:ut|från)|krångliga|dyra|onödiga?)[^.!?\n]{0,25}\b${ID_SYSTEM}|\b${ID_SYSTEM}[\s-]*(?:tvång|krångel|fritt|fri)\b|\b${ID_SYSTEM}\b[^.!?\n]{0,40}(?:onödig|dyrt|krångligt|behövs inte|slipper)`,
+  "i",
+);
+
+export function isNewConstructionContentAllowed(site: string, value: unknown): boolean {
+  if (!isConstructionEditorialAllowed(site, value)) return false;
+  if (site !== "byggliggaren") return true;
+  return !ID_SYSTEM_MARKETING.test(normalizedText(value));
+}
+
 export function assertConstructionEditorialAllowed(site: string, value: unknown): void {
   if (!isConstructionEditorialAllowed(site, value)) {
     throw new Error("Byggliggaren publicerar inte konkurrentnamn, leverantörsjämförelser eller marknadsrankningar. Ändra innehållet innan publicering.");
+  }
+  if (!isNewConstructionContentAllowed(site, value)) {
+    throw new Error("Byggliggaren använder inte ID06 som säljargument (t.ex. \"utan ID06\", \"slipp ID06\"). Förklara ID06 sakligt eller skriv \"utan kortläsare\".");
   }
 }
