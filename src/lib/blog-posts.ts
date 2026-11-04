@@ -479,7 +479,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "p", text: "Stora byggbolag och offentliga beställare skriver ofta in ID06-krav i sina avtal. Är du underentreprenör på ett sådant projekt behöver du sannolikt ID06-kort, men det är alltså ett avtalskrav – inte ett lagkrav." },
       { type: "h2", text: "När räcker personalliggare utan ID06?" },
       { type: "p", text: "På de flesta små och medelstora byggen – villor, tillbyggnader, renoveringar, mindre kommersiella projekt – räcker det utmärkt med en digital personalliggare utan ID06. Byggliggaren identifierar personalen via namn och personnummer, precis så som Skatteverket vill ha det." },
-      { type: "h2", text: "Fördelar med att slippa ID06" },
+      { type: "h2", text: "Fördelar med QR-incheckning i mobilen" },
       { type: "p", text: "Ingen kortkostnad, ingen administration av utgångsdatum, inga glömda brickor hemma. Underentreprenörer kan börja jobba samma dag utan att först beställa och vänta på ett fysiskt kort. Spontana besök av inhyrd personal blir smidiga. Se även [så fungerar Byggliggaren steg för steg](/funktion). Läs mer om [pris 299 kr per projekt och månad](/pris)." },
     ],
     faq: [
@@ -548,7 +548,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Steg 4 – Realtidsöversikt för byggherren" },
       { type: "p", text: "Byggherren ser i mobil eller webb vilka som är på plats just nu, historik per dag och all data redo för Skatteverkets kontroll enligt [reglerna kring personalliggare](/krav)." },
       { type: "h2", text: "Byggliggarens funktioner och pris" },
-      { type: "p", text: "Papper tappas bort, blir oläsligt eller glöms hemma. ID06-brickor kostar pengar och kräver administration. QR-koden är alltid uppsatt, alltid tillgänglig och kräver bara mobilen som alla ändå har med sig. Se även [så fungerar Byggliggaren steg för steg](/funktion). Läs mer om [pris 299 kr per projekt och månad](/pris)." },
+      { type: "p", text: "Papper tappas bort, blir oläsligt eller glöms hemma. Kort och kortläsare kostar pengar och kräver administration. QR-koden är alltid uppsatt, alltid tillgänglig och kräver bara mobilen som alla ändå har med sig. Se även [så fungerar Byggliggaren steg för steg](/funktion). Läs mer om [pris 299 kr per projekt och månad](/pris)." },
     ],
     faq: [
       { q: "Uppfyller en QR-baserad personalliggare Skatteverkets krav?", a: "Ja. Skatteverket godkänner inte enskilda leverantörer eller tekniker, men ställer krav på vad en personalliggare ska innehålla. En QR-baserad liggare uppfyller kraven när namn, personnummer, arbetsgivare och tider registreras och kan visas upp vid kontroll." },
@@ -747,7 +747,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Varför en smidig app sparar mer än du tror" },
       {
         type: "p",
-        text: "Tiden är den dyraste resursen på ett bygge. Varje minut som personalen står och väntar vid en grind, letar efter ett ID06-kort eller fyller i ett papper är en minut som inte skapar värde. En modern app för personalliggare tar bort friktionen. Med Byggliggaren checkar hantverkare in på under fem sekunder med mobilens kamera och en QR-kod. Ingen app-installation krävs, men den som vill kan självklart lägga till Byggliggaren på hemskärmen och använda den som en PWA-app. Oavsett väg är upplevelsen densamma: snabb, tydlig och på över 25 språk.",
+        text: "Tiden är den dyraste resursen på ett bygge. Varje minut som personalen står och väntar vid en grind, letar efter ett passerkort eller fyller i ett papper är en minut som inte skapar värde. En modern app för personalliggare tar bort friktionen. Med Byggliggaren checkar hantverkare in på under fem sekunder med mobilens kamera och en QR-kod. Ingen app-installation krävs, men den som vill kan självklart lägga till Byggliggaren på hemskärmen och använda den som en PWA-app. Oavsett väg är upplevelsen densamma: snabb, tydlig och på över 25 språk.",
       },
       { type: "h2", text: "Från pappersblock till QR-kod på under fem sekunder" },
       {
