@@ -160,7 +160,7 @@ function ElektroniskPersonalliggarePage() {
             <li><span className="text-foreground font-medium">Kontroll när som helst</span> — se vilka som är inne live och exportera XML, Excel eller PDF.</li>
           </ol>
 
-          <h2 className="text-2xl font-semibold mt-10">Elektronisk personalliggare utan ID06</h2>
+          <h2 className="text-2xl font-semibold mt-10">Elektronisk personalliggare utan kortläsare</h2>
           <p className="mt-3 text-muted-foreground">
             ID06 är en branschstandard för identifiering, inte ett lagkrav för personalliggaren.
             Byggliggaren fungerar därför helt utan brickor och kortläsare, vilket gör den enkel att

@@ -6,7 +6,7 @@ const D: TradePageData = {
   crumb: "Plattsättare",
   badge: "För plattsättare och våtrumsfirmor",
   h1: "Personalliggare för plattsättare",
-  title: "Personalliggare plattsättare – utan ID06 | Byggliggaren",
+  title: "Personalliggare plattsättare – utan kortläsare | Byggliggaren",
   description:
     "Elektronisk personalliggare för plattsättare och våtrumsföretag. QR-incheckning i mobilen, inget ID06-kort. 299 kr/mån per projekt exkl. moms.",
   ogTitle: "Personalliggare för plattsättare och våtrumsfirmor",

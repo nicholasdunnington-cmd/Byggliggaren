@@ -188,7 +188,7 @@ function PersonalliggarePage() {
             att deras egna anställda checkar in och ut korrekt.
           </p>
 
-          <h2 className="text-2xl font-semibold mt-10">Personalliggare utan ID06 – vad är skillnaden?</h2>
+          <h2 className="text-2xl font-semibold mt-10">Personalliggare och ID06 – vad är skillnaden?</h2>
           <p className="mt-3 text-muted-foreground">
             Många tror att ID06 är ett krav för en personalliggare som uppfyller Skatteverkets regler, men Skatteverket kräver inte ID06 i
             sig — bara att personalliggaren uppfyller reglerna kring registrering och närvaro. Skillnaden mellan

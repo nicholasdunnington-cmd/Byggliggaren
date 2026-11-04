@@ -23,27 +23,27 @@ export type BlogCtaConfig = {
  */
 const CTA_OVERRIDES: Record<string, Omit<BlogCtaConfig, "intent">> = {
   "behover-man-id06-for-personalliggare-2026": {
-    heading: "Personalliggare utan ID06 – kom igång idag",
+    heading: "Personalliggare utan kortläsare – kom igång idag",
     body:
-      "ID06 är ingen lag. Med Byggliggaren checkar personalen in med QR-kod i mobilen – inga kort, inga kortläsare, ingen utbildning. Klarar Skatteverkets kontroll direkt.",
-    primary: { to: "/login", label: "Skapa projekt utan ID06" },
-    secondary: { to: "/personalliggare-rot-id06", label: "Så fungerar det vid ROT och ID06" },
+      "Skatteverket kräver namn, personnummer, arbetsgivare och tider. Med Byggliggaren checkar personalen in med QR-kod i mobilen – ingen extra hårdvara och ingen utbildning.",
+    primary: { to: "/login", label: "Skapa projekt direkt" },
+    secondary: { to: "/krav", label: "Läs om Skatteverkets krav" },
     offer: "Från 239 kr första månaden med koden TESTA20",
   },
   "personalliggare-app-bygg-utan-id06-2026": {
-    heading: "Appen som ersätter ID06-brickan",
+    heading: "Incheckning med mobilen på bygget",
     body:
-      "Ladda ner appen, skanna QR-koden och checka in på två sekunder. Inga brickor, inga läsare – och liggaren kan visas direkt för Skatteverket.",
-    primary: { to: "/login", label: "Skapa projekt utan ID06" },
+      "Skanna QR-koden och checka in på några sekunder. Ingen kortläsare behövs – och liggaren kan visas direkt vid Skatteverkets kontroll.",
+    primary: { to: "/login", label: "Skapa projekt direkt" },
     secondary: { to: "/personalliggare-app", label: "Läs om appen" },
     offer: "Från 239 kr första månaden med koden TESTA20",
   },
   "id06-inget-krav-for-personalliggare": {
-    heading: "Klara kravet utan ID06",
+    heading: "Möt kraven med QR-incheckning",
     body:
       "Namn, personnummer, arbetsgivare och tider räcker. Byggliggaren samlar allt via QR-incheckning och arkiverar automatiskt i två år.",
-    primary: { to: "/login", label: "Skapa projekt utan ID06" },
-    secondary: { to: "/personalliggare-rot-id06", label: "Så fungerar det vid ROT och ID06" },
+    primary: { to: "/login", label: "Skapa projekt direkt" },
+    secondary: { to: "/krav", label: "Läs om Skatteverkets krav" },
     offer: "Från 239 kr första månaden med koden TESTA20",
   },
   "anmala-byggarbetsplats-skatteverket-steg-for-steg-2026": {
