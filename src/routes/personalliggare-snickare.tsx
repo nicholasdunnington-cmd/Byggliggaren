@@ -6,7 +6,7 @@ const D: TradePageData = {
   crumb: "Snickare",
   badge: "För snickerier och byggfirmor",
   h1: "Personalliggare för snickare",
-  title: "Personalliggare snickare – utan ID06 | Byggliggaren",
+  title: "Personalliggare snickare – utan kortläsare | Byggliggaren",
   description:
     "Elektronisk personalliggare för snickare och snickerifirmor. Checka in med QR-kod i mobilen, inget ID06-kort. 299 kr/mån per projekt exkl. moms.",
   ogTitle: "Personalliggare för snickare – incheckning med QR-kod",

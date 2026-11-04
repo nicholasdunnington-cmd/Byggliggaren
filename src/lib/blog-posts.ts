@@ -1732,7 +1732,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
   },
   {
     slug: "personalliggare-app-bygg-utan-id06-2026",
-    title: "Personalliggare-app bygg utan ID06 (2026)",
+    title: "Personalliggare-app för bygg – utan kortläsare (2026)",
     date: "2026-06-03",
     updatedAt: "2026-09-26",
     excerpt:
@@ -1982,7 +1982,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
   },
   {
     slug: "id06-inget-krav-for-personalliggare",
-    title: "ID06 är inget krav – så uppfyller du Skatteverkets krav på personalliggare",
+    title: "Kortläsare är inget krav – så uppfyller du Skatteverkets krav på personalliggare",
     date: "2026-05-24",
     excerpt:
       "ID06 är inget lagkrav för personalliggare bygg. Vi reder ut personalliggare Skatteverket krav, kontrollavgift personalliggare och hur du håller låg personalliggare kostnad på byggarbetsplatsen.",

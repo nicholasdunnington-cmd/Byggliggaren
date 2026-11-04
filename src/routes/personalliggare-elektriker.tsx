@@ -33,7 +33,7 @@ const FAQ = [
 export const Route = createFileRoute("/personalliggare-elektriker")({
   head: () => ({
     meta: [
-      { title: "Personalliggare elektriker – utan ID06 | Byggliggaren" },
+      { title: "Personalliggare elektriker – utan kortläsare | Byggliggaren" },
       {
         name: "description",
         content:
