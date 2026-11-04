@@ -74,10 +74,10 @@ function PersonalliggareRotId06Page() {
         <article className="mx-auto max-w-3xl px-4 py-10 md:py-14">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-4">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Skatteverket-kompatibel utan ID06-tvång
+            Möter Skatteverkets krav med QR-incheckning
           </div>
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
-            Personalliggare vid ROT-arbete och för underentreprenörer utan ID06
+            Personalliggare vid ROT-arbete och för underentreprenörer
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
             Byggliggaren är en digital och elektronisk personalliggare byggd för entreprenörer,
@@ -125,7 +125,7 @@ function PersonalliggareRotId06Page() {
           <ul className="mt-3 space-y-2">
             <Row text="Digital personalliggare = Skatteverkets lagkrav (obligatoriskt)" />
             <Row text="ID06 = branschstandard (frivilligt, men ofta krav från byggherren)" />
-            <Row text="Byggliggaren = uppfyller Skatteverkets krav utan ID06-abonnemang" />
+            <Row text="Byggliggaren = möter Skatteverkets krav utan extra kortabonnemang" />
           </ul>
 
           <h2 className="text-2xl font-semibold mt-10">Personalliggare för underentreprenörer</h2>

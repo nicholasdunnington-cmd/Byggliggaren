@@ -39,7 +39,7 @@ export const Route = createFileRoute("/personalliggare-elektriker")({
         content:
           "Personalliggare för elektriker och elfirmor. QR-incheckning i mobilen, inget ID06-krav och flera projekt samtidigt. 299 kr/mån per projekt exkl. moms.",
       },
-      { property: "og:title", content: "Personalliggare för elektriker – QR-incheckning utan ID06" },
+      { property: "og:title", content: "Personalliggare för elektriker – QR-incheckning i mobilen" },
       {
         property: "og:description",
         content:
@@ -151,7 +151,7 @@ function ElektrikerPage() {
             och kan checka ut alla automatiskt vid en bestämd tid på dygnet.
           </p>
 
-          <h2 className="text-2xl font-semibold mt-10">Snabb incheckning utan ID06-kort</h2>
+          <h2 className="text-2xl font-semibold mt-10">Snabb incheckning med mobilen</h2>
           <p className="mt-3 text-muted-foreground">
             Kortbaserade system förutsätter att varje person har ett giltigt kort och att det finns en läsare
             i boden. För en elektriker som är inne två dagar blir det administration utan nytta. Byggliggaren
