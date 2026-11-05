@@ -309,7 +309,7 @@ function AllProjectsSection() {
   });
 
   const docsMutation = useMutation({
-    mutationFn: (vars: { projectId: string; active: boolean }) => setDocsFn({ data: vars }),
+    mutationFn: (vars: { projectId: string; active: boolean; oneMonth?: boolean }) => setDocsFn({ data: vars }),
     onSuccess: (_d, vars) => {
       toast.success(vars.active ? "Dokumenttillägg aktiverat" : "Dokumenttillägg avaktiverat");
       qc.invalidateQueries({ queryKey: ["admin", "all-projects"] });
