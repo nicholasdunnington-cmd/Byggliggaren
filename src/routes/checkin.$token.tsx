@@ -31,6 +31,8 @@ import { IdScanDialog } from "@/components/IdScanDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreVertical, ScanLine } from "lucide-react";
 import { haversineMeters } from "@/lib/location.types";
+import { prepareSafetyPlan } from "@/lib/safety-plan.functions";
+import { SafetyPlanGate } from "@/components/SafetyPlanGate";
 
 export const Route = createFileRoute("/checkin/$token")({
   head: () => ({
@@ -135,6 +137,8 @@ function Checkin() {
   const callStatus = useServerFn(getMyCheckinStatus);
   const callRecord = useServerFn(recordCheckIn);
   const callRegister = useServerFn(selfRegisterEmployee);
+  const callPlan = useServerFn(prepareSafetyPlan);
+  const [pendingPlan, setPendingPlan] = useState<{ employeeId: string; filename: string; version: string } | null>(null);
 
   const { data: directory, isLoading, isError } = useQuery({
     queryKey: ["checkin-directory", token],
@@ -263,6 +267,19 @@ function Checkin() {
 
   async function act(type: "in" | "out") {
     if (!employeeId || !project) return;
+    if (type === "in" && project.safety_plan_required) {
+      setBusy(true);
+      try {
+        const plan = await callPlan({ data: { token, employeeId } });
+        if (plan.required && !plan.accepted) {
+          setPendingPlan({ employeeId, filename: plan.filename, version: plan.version });
+          return;
+        }
+      } catch (err) {
+        alert(err instanceof Error ? err.message : "Kunde inte kontrollera arbetsmiljöplanen. Anslut till internet och försök igen.");
+        return;
+      } finally { setBusy(false); }
+    }
 
     // Dubbeltryck: meddela att personen redan är in-/utcheckad i stället
     // för att registrera en verkningslös stämpling.
@@ -316,7 +333,13 @@ function Checkin() {
         location = await readLocation();
         setLocationNote(location ? "" : t.locationDenied);
       }
-      const result = await sendOrQueueCheckin(
+      const payload = {
+        token, employeeId, type, ts,
+        lat: location?.lat, lng: location?.lng, accuracy: location?.accuracy,
+      };
+      const result = type === "in" && project.safety_plan_required
+        ? await callRecord({ data: payload }).then(() => "sent" as const)
+        : await sendOrQueueCheckin(
         (payload) => callRecord({ data: payload }),
         {
           token,
@@ -508,6 +531,10 @@ function Checkin() {
 
         <IdScanDialog open={idScanOpen} onOpenChange={setIdScanOpen} className="checkin-controls"
           onResult={(r) => { if (r.name) setRegName(r.name); if (r.personalNumber) setRegPnr(r.personalNumber); setRegOpen(true); }} />
+        {pendingPlan && <SafetyPlanGate key={`${pendingPlan.employeeId}:${pendingPlan.version}`} token={token}
+          employeeId={pendingPlan.employeeId} employeeName={employees.find((e) => e.id === pendingPlan.employeeId)?.name || ""}
+          version={pendingPlan.version} filename={pendingPlan.filename} onClose={() => setPendingPlan(null)}
+          onAccepted={() => { setPendingPlan(null); void act("in"); }} />}
         <Dialog open={regOpen} onOpenChange={(o) => { setRegOpen(o); if (!o) resetReg(); }}>
           <DialogContent className="checkin-controls rounded-md max-w-md max-h-[90vh] overflow-y-auto">
             <DialogHeader>

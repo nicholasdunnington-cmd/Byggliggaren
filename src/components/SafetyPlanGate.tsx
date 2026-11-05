@@ -13,6 +13,7 @@ export function SafetyPlanGate({ token, employeeId, employeeName, version, filen
   const accept = useServerFn(acceptSafetyPlan);
   const [url, setUrl] = useState("");
   const [checked, setChecked] = useState(false);
+  const [opened, setOpened] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function readPlan() {
@@ -25,7 +26,7 @@ export function SafetyPlanGate({ token, employeeId, employeeName, version, filen
     finally { setBusy(false); }
   }
   async function confirm() {
-    if (!checked || !url || busy) return;
+    if (!checked || !opened || !url || busy) return;
     setBusy(true); setError("");
     try { await accept({ data: { token, employeeId, version, accepted: true } }); onAccepted(); }
     catch (err) { setError(err instanceof Error ? err.message : "Kunde inte spara godkännandet"); }
@@ -35,10 +36,10 @@ export function SafetyPlanGate({ token, employeeId, employeeName, version, filen
     <DialogContent className="checkin-controls max-w-md max-h-[90dvh] overflow-y-auto rounded-md">
       <DialogHeader><DialogTitle>Godkänn arbetsmiljöplanen</DialogTitle><DialogDescription>{employeeName}</DialogDescription></DialogHeader>
       <p className="break-words text-sm">{filename}</p>
-      {!url ? <Button variant="outline" onClick={readPlan} disabled={busy}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ExternalLink className="mr-2 h-4 w-4" />} Hämta arbetsmiljöplanen</Button> : <Button asChild variant="outline"><a href={url} target="_blank" rel="noopener noreferrer"><ExternalLink className="mr-2 h-4 w-4" /> Läs arbetsmiljöplanen</a></Button>}
-      <label className="flex items-start gap-3 text-sm"><Checkbox checked={checked} disabled={!url || busy} onCheckedChange={(v) => setChecked(v === true)} /><span>Jag har läst och tagit del av arbetsmiljöplanen.</span></label>
+      {!url ? <Button variant="outline" onClick={readPlan} disabled={busy}>{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ExternalLink className="mr-2 h-4 w-4" />} Hämta arbetsmiljöplanen</Button> : <Button asChild variant="outline"><a href={url} target="_blank" rel="noopener noreferrer" onClick={() => setOpened(true)}><ExternalLink className="mr-2 h-4 w-4" /> Läs arbetsmiljöplanen</a></Button>}
+      <label className="flex items-start gap-3 text-sm"><Checkbox checked={checked} disabled={!opened || busy} onCheckedChange={(v) => setChecked(v === true)} /><span>Jag har läst och tagit del av arbetsmiljöplanen.</span></label>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <Button disabled={!checked || !url || busy} onClick={confirm}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Godkänn och fortsätt</Button>
+      <Button disabled={!checked || !opened || !url || busy} onClick={confirm}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Godkänn och fortsätt</Button>
     </DialogContent>
   </Dialog>;
 }
