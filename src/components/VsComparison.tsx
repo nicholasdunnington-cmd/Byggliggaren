@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
 import { MarketingCheck } from "@/components/MarketingCheck";
-import { ProjectCounter } from "@/components/ProjectCounter";
 
 export type VsRow = {
   feature: string;
@@ -69,7 +68,6 @@ export function VsCta() {
         </Link>
       </div>
       <div className="mt-3">
-        <ProjectCounter />
       </div>
     </div>
   );

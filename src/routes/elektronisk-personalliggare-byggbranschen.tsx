@@ -5,7 +5,6 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 
 const URL = "https://byggliggaren.com/elektronisk-personalliggare-byggbranschen";
 const TITLE = "Elektronisk personalliggare för byggbranschen | Byggliggaren";
@@ -90,7 +89,6 @@ function ElektroniskPersonalliggareByggbranschenPage() {
             </Link>
           </div>
           <div className="mt-4">
-            <ProjectCounter />
           </div>
 
           <section className="mt-10 grid sm:grid-cols-3 gap-4">

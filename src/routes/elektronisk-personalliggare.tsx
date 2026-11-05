@@ -5,7 +5,6 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { GoogleReviewCard } from "@/components/GoogleReviewCard";
 import { aggregateRatingJsonLd, reviewsJsonLd } from "@/data/google-reviews";
 
@@ -109,7 +108,6 @@ function ElektroniskPersonalliggarePage() {
             </Link>
           </div>
           <div className="mt-4">
-            <ProjectCounter />
           </div>
 
           <section className="mt-10 grid sm:grid-cols-3 gap-4">

@@ -5,7 +5,6 @@ import { Link } from "@tanstack/react-router";
 import { Store, Smartphone, QrCode, Languages, ShieldCheck, Star } from "lucide-react";
 import { StickyMobileCta } from "@/components/StickyMobileCta";
 import hero from "@/assets/pizza-hero.webp";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { InstallAppButton } from "@/components/InstallAppButton";
@@ -47,7 +46,7 @@ export function PizzaLanding() {
           <div className="relative -mt-8 mx-3 md:mx-5 rounded-xl border border-border bg-card px-4 py-3 shadow-lg">
             <div className="flex flex-wrap items-center gap-x-1.5 text-sm md:text-base font-medium">
               <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
-              Just nu hjälper vi <ProjectCounter label="verksamheter" /> att möta Skatteverkets krav
+              Vi hjälper pizzerior att möta Skatteverkets krav
             </div>
             <div className="mt-1 text-sm"><SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /></div>
           </div>

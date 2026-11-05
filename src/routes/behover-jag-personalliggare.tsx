@@ -5,7 +5,6 @@ import { ArrowLeft, CheckCircle2, AlertCircle, ShieldCheck, RotateCcw, Tag } fro
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { Button } from "@/components/ui/button";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { QuickStartSignup } from "@/components/QuickStartSignup";
@@ -300,7 +299,6 @@ function BehoverJagPersonalliggarePage() {
               </Button>
             </div>
             <div className="mt-3">
-              <ProjectCounter />
             </div>
 
             <p className="mt-6 text-xs text-muted-foreground border-t border-border pt-4">

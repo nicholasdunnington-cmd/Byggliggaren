@@ -5,7 +5,6 @@ import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { SkatteverketLink } from "@/components/SkatteverketSource";
 import { industrySkatteverketTopic } from "@/lib/skatteverket-links";
 
@@ -86,7 +85,6 @@ export function IndustryPage(props: IndustryPageProps) {
               className="w-full rounded-lg border border-border object-cover"
             />
             <div className="absolute bottom-2 right-2 max-w-[calc(100%-1rem)] rounded-md bg-background/90 backdrop-blur px-2.5 py-1.5 border border-border shadow-sm">
-              <ProjectCounter />
             </div>
           </div>
 

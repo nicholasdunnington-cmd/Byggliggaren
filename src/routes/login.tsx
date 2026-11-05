@@ -8,7 +8,6 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Mail, Languages, QrCode, LogIn } from "lucide-react";
 
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
@@ -37,7 +36,6 @@ function pizzaDict(t: LoginDict, lang: Lang): LoginDict {
       perProjectMonth: "/mån per verksamhet",
       loginSectionTitle: "Registrera & administrera verksamhet",
       checkinSectionTitle: "Checka in / ut på jobbet",
-      counterLabel: "verksamheter möter Skatteverkets krav med oss",
       loginSectionSubtitle: "För verksamhetsansvarig – registrera dig & logga in för att hantera verksamheten.",
       checkinSectionSubtitle: "För anställda – skanna QR-koden på incheckningsskylten för in- och utcheckning.",
       scanHint: "För anställda: skanna QR-koden på incheckningsskylten",
@@ -54,7 +52,6 @@ function pizzaDict(t: LoginDict, lang: Lang): LoginDict {
     checkinSectionTitle: "Check in / out at work",
     checkinSectionSubtitle: "For staff – scan the QR code on the check-in sign to check in and out.",
     scanHint: "For staff: scan the QR code on the check-in sign",
-    counterLabel: "pizzerias meet the Swedish Tax Agency's requirements with us",
   };
 }
 
@@ -68,7 +65,6 @@ function loggenDict(t: LoginDict, lang: Lang): LoginDict {
       perProjectMonth: "/mån per verksamhet",
       loginSectionTitle: "Registrera & administrera verksamhet",
       checkinSectionTitle: "Checka in / ut på jobbet",
-      counterLabel: "verksamheter möter Skatteverkets krav med oss",
       loginSectionSubtitle: "För verksamhetsansvarig – registrera dig & logga in för att hantera verksamheten.",
       checkinSectionSubtitle: "För anställda – skanna QR-koden på incheckningsskylten för in- och utcheckning.",
       scanHint: "För anställda: skanna QR-koden på incheckningsskylten",
@@ -85,7 +81,6 @@ function loggenDict(t: LoginDict, lang: Lang): LoginDict {
     checkinSectionTitle: "Check in / out at work",
     checkinSectionSubtitle: "For staff – scan the QR code on the check-in sign to check in and out.",
     scanHint: "For staff: scan the QR code on the check-in sign",
-    counterLabel: "cafés and restaurants use Restaurangboken",
   };
 }
 
@@ -354,7 +349,6 @@ function LoginPage() {
             </ul>}
 
             {!constructionSignup && <div className="mt-4 flex flex-col items-center gap-1">
-              <ProjectCounter label={t.counterLabel} />
               {isPizza ? <SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /> : isLoggen ? <SwedishCityTicker prefix="Vi är aktiva på caféer och restauranger i" /> : <SwedishCityTicker />}
             </div>}
           </div>
@@ -401,7 +395,6 @@ function LoginPage() {
                     <QrScanButton label={t.scanButton} dialogTitle={t.scanDialogTitle} aimHint={t.scanAimHint} cameraError={t.scanCameraError} noDetectorError={t.scanNoDetector} cameraInfo={t.scanCameraInfo} lang={lang} />
                   </div>
                 </details>
-                <div className="mt-7 text-center"><ProjectCounter label={t.counterLabel} /></div>
               </div>
             ) : <div className="space-y-5">
               <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">

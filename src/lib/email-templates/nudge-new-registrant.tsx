@@ -19,7 +19,7 @@ const NudgeNewRegistrant = ({ ctaUrl = TRACKED_URL }: NudgeNewRegistrantProps) =
       Ni registrerade er nyligen hos Byggliggaren – kul att ni hittade hit!
     </Text>
     <Text style={styles.text}>
-      Idag har vi nästan 250 pågående projekt i tjänsten och mycket hög kundnöjdhet. Vårt fokus är
+      Vårt fokus är
       enkelt: att göra personalliggaren så smidig som möjligt för både företag och personal – i
       webbläsaren eller i appen.
     </Text>

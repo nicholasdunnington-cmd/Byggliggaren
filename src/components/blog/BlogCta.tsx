@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { BadgePercent } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
 import { MarketingCheck } from "@/components/MarketingCheck";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { trackEvent } from "@/lib/tracker";
 import type { BlogCtaConfig } from "@/lib/blog-cta";
 
@@ -53,7 +52,6 @@ export function BlogCtaTop({ slug, cta }: { slug: string; cta: BlogCtaConfig }) 
         </div>
       ) : null}
       <div className="mt-3">
-        <ProjectCounter />
       </div>
     </aside>
   );

@@ -5,7 +5,6 @@ import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { SkatteverketLink } from "@/components/SkatteverketSource";
 
 export type TradeFaq = { q: string; a: string };
@@ -109,7 +108,6 @@ export function TradePage({ d }: { d: TradePageData }) {
             </Link>
           </div>
           <div className="mt-4">
-            <ProjectCounter />
           </div>
 
           {d.sections.map((s) => (

@@ -5,7 +5,6 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 
 export const Route = createFileRoute("/personalliggare-rot-id06")({
   head: () => ({
@@ -91,7 +90,6 @@ function PersonalliggareRotId06Page() {
               Se Skatteverkets krav →
             </Link>
           </div>
-          <div className="mt-4"><ProjectCounter /></div>
 
           <section className="mt-10 grid sm:grid-cols-3 gap-4">
             <Card icon={<Users className="h-5 w-5" />} title="För ROT-företag">

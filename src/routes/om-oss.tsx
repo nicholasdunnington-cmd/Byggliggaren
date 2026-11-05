@@ -4,7 +4,6 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import omOssHero from "@/assets/personalliggare-utan-krangel-hero.webp";
 import omOssHeroAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
 import { useEffect, useState } from "react";
@@ -84,7 +83,6 @@ function OmOssPage() {
               </Link>
             </div>
             <div className="mt-4">
-              <ProjectCounter />
             </div>
           </div>
 

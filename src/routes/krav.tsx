@@ -4,7 +4,6 @@ import { SkatteverketSource, SkatteverketLink } from "@/components/SkatteverketS
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { BlogPriceCompare, BlogTrustRow, BlogShowcase } from "@/components/blog/BlogConversion";
 import { QuickStartSignup } from "@/components/QuickStartSignup";
 import { getSiteBrand } from "@/lib/site-brand";
@@ -251,7 +250,6 @@ function KravPage() {
           Från 239 kr första månaden med koden TESTA20
         </p>
         <div className="mt-3">
-          <ProjectCounter />
         </div>
       </main>
       <MarketingFooter />
