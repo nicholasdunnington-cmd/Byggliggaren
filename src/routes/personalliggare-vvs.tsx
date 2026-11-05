@@ -194,7 +194,7 @@ function VvsPage() {
             Andra branscher:{" "}
             <Link to="/personalliggare-elektriker" className="text-primary hover:underline">Elektriker</Link>{" · "}
             <Link to="/personalliggare-anlaggning" className="text-primary hover:underline">Anläggning</Link>{" · "}
-            <Link to="/personalliggare-rot-id06" className="text-primary hover:underline">ROT och underentreprenörer</Link>
+            <Link to="/personalliggare-rot" className="text-primary hover:underline">ROT och underentreprenörer</Link>
           </div>
         </article>
       </main>

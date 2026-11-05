@@ -201,7 +201,7 @@ function ElektroniskPersonalliggareByggPage() {
             vilken teknik som används för att samla in dem. Många beställare kräver ID06 i sina
             avtal, och då gäller det parallellt med liggaren. Byggliggaren fungerar utan brickor och
             kortläsare, vilket förenklar när underentreprenörer kommer och går. Läs mer om{" "}
-            <Link to="/personalliggare-rot-id06" className="text-primary hover:underline">
+            <Link to="/personalliggare-rot" className="text-primary hover:underline">
               ROT, ID06 och underentreprenörer
             </Link>
             .
