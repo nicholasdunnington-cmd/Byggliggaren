@@ -15,17 +15,17 @@ export function WorkerCompletionDialog({ token, employeeId, info, lang, onClose 
   const [scan, setScan] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState<false | 'applied' | 'review'>(false);
   const submit = useServerFn(submitWorkerCompletion);
   return <>
     <Dialog open={!scan} onOpenChange={open => { if (!open) onClose(); }}>
       <DialogContent className="checkin-controls max-w-md max-h-[90dvh] overflow-y-auto">
-        <DialogHeader><DialogTitle>{saved ? (sv ? 'Komplettering skickad' : 'Details submitted') : (sv ? 'Komplettera dina uppgifter' : 'Complete your details')}</DialogTitle>
-          <DialogDescription>{saved ? (sv ? 'Projektadmin granskar dina uppgifter innan de ändras.' : 'The project administrator will review your details before updating them.') : (sv ? 'Du är incheckad. Kontrollera ditt fullständiga namn och lägg till saknad identitetsuppgift. Befintliga personnummer visas inte.' : 'You are checked in. Check your full name and add any missing identity information. Stored identity numbers are never displayed.')}</DialogDescription>
+        <DialogHeader><DialogTitle>{saved === 'applied' ? (sv ? 'Uppgifterna är sparade' : 'Details saved') : saved ? (sv ? 'Komplettering skickad' : 'Details submitted') : (sv ? 'Komplettera dina uppgifter' : 'Complete your details')}</DialogTitle>
+          <DialogDescription>{saved === 'applied' ? (sv ? 'Tack! Dina uppgifter är uppdaterade, även i projektets tidigare tidslogg.' : 'Thanks! Your details are updated, including the project\'s earlier time log.') : saved ? (sv ? 'Du ändrade eller tog bort befintliga uppgifter, så projektadmin granskar dina uppgifter innan de ändras.' : 'The project administrator will review your details before updating them.') : (sv ? 'Du är incheckad. Kontrollera ditt fullständiga namn och lägg till saknad identitetsuppgift. Befintliga personnummer visas inte.' : 'You are checked in. Check your full name and add any missing identity information. Stored identity numbers are never displayed.')}</DialogDescription>
         </DialogHeader>
         {saved ? <Button onClick={onClose}>{sv ? 'Stäng' : 'Close'}</Button> : <form className="space-y-4" onSubmit={async e => {
           e.preventDefault(); setBusy(true); setError('');
-          try { await submit({ data: { token, employeeId, name, identity: info.identityMissing ? identity : '' } }); setIdentity(''); setSaved(true); }
+          try { const r = await submit({ data: { token, employeeId, name, identity: info.identityMissing ? identity : '' } }); setIdentity(''); setSaved(r.applied ? 'applied' : 'review'); }
           catch (e) { setError(sv && e instanceof Error ? e.message : 'Could not save. Please try again.'); }
           finally { setBusy(false); }
         }}>
@@ -33,7 +33,7 @@ export function WorkerCompletionDialog({ token, employeeId, info, lang, onClose 
           <div className="space-y-1.5"><Label htmlFor="completion-name">{sv ? 'Fullständigt namn' : 'Full name'}</Label><Input id="completion-name" autoComplete="name" value={name} onChange={e => setName(e.target.value)} maxLength={200} required /></div>
           {info.identityMissing && <div className="space-y-1.5"><Label htmlFor="completion-identity">{sv ? 'Personnummer / annan identitetsuppgift' : 'Personal number / other identity information'}</Label><Input id="completion-identity" value={identity} onChange={e => setIdentity(e.target.value)} autoComplete="off" maxLength={50} /><p className="text-xs text-muted-foreground">{sv ? 'Saknar du svenskt personnummer? Ange annan identitetsuppgift, exempelvis födelsedatum.' : 'No Swedish personal number? Enter other identity information, such as date of birth.'}</p></div>}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <DialogFooter className="gap-2"><Button type="button" variant="outline" disabled={busy} onClick={onClose}>{sv ? 'Senare' : 'Later'}</Button><Button type="submit" disabled={busy}>{busy ? (sv ? 'Sparar…' : 'Saving…') : (sv ? 'Skicka till projektadmin' : 'Submit for review')}</Button></DialogFooter>
+          <DialogFooter className="gap-2"><Button type="button" variant="outline" disabled={busy} onClick={onClose}>{sv ? 'Senare' : 'Later'}</Button><Button type="submit" disabled={busy}>{busy ? (sv ? 'Sparar…' : 'Saving…') : (sv ? 'Spara' : 'Save')}</Button></DialogFooter>
         </form>}
       </DialogContent>
     </Dialog>

@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { z } from 'zod';
-import { personMissing, companyMissing, projectMissing, workerCompletionView } from './data-quality';
+import { personMissing, companyMissing, projectMissing, workerCompletionView, completionDecision } from './data-quality';
 import { fetchAnalyticsRows } from './analytics-pagination';
 
 const workerInput = z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{8,128}$/), employeeId: z.string().uuid() });
@@ -24,9 +24,17 @@ export const getWorkerCompletion = createServerFn({ method: 'POST' }).inputValid
 export const submitWorkerCompletion = createServerFn({ method: 'POST' }).inputValidator(workerInput.extend({ name: z.string().trim().min(1).max(200), identity: z.string().trim().max(50) })).handler(async ({ data }) => {
   const { sb, project, person } = await resolveWorker(data.token, data.employeeId);
   if (!personMissing(person).length) throw new Error('Uppgifterna är redan kompletterade');
+  const decision = completionDecision(person, data);
+  if (decision.direct) {
+    // Employees are referenced by id from every check-in, so the completed details also appear throughout the project's historical time log.
+    const { error: updateError } = await sb.from('employees').update(decision.update).eq('id', person.id);
+    if (updateError) throw new Error('Kunde inte spara kompletteringen');
+    await sb.from('worker_completion_requests').insert({ project_id: project.id, employee_id: person.id, proposed_name: data.name, proposed_identity: data.identity, status: 'approved', reviewed_at: new Date().toISOString() });
+    return { ok: true, applied: true };
+  }
   const { error } = await sb.from('worker_completion_requests').insert({ project_id: project.id, employee_id: person.id, proposed_name: data.name, proposed_identity: data.identity });
   if (error) throw new Error(error.code === '23505' ? 'Ett förslag väntar redan på granskning' : 'Kunde inte spara kompletteringen');
-  return { ok: true };
+  return { ok: true, applied: false };
 });
 export const getProjectQuality = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ projectId: z.string().uuid() })).handler(async ({ data, context }) => {
   const sb = context.supabase;
