@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { BlogCtaTop, BlogCtaMid, BlogCtaBottom } from "@/components/blog/BlogCta";
@@ -51,7 +51,8 @@ export const Route = createFileRoute("/blogg_/$slug")({
       return { post, brand };
     }
     const post = getPost(params.slug) ?? (await getAutoPost({ data: { slug: params.slug, site: "byggliggaren" } }));
-    if (!post) throw notFound();
+    // Missing or removed Byggliggaren posts send visitors straight to the landing page.
+    if (!post) throw redirect({ to: "/", statusCode: 301 });
     // Auto-ping IndexNow for newly published posts (server-side only,
     // fire-and-forget, deduped per server instance).
     if (typeof window === "undefined") {
