@@ -60,3 +60,4 @@
 
 - Scheduled hooks require consumed, path-bound database tickets, not public keys; retain cron times.
 - Worker phonebook/documents require an encrypted device session matching the latest saved In ID; recheck each read/download to prevent ID impersonation.
+- Safety-plan consent is version-bound and append-only.
