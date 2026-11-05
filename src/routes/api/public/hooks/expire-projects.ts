@@ -170,6 +170,14 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
           }
         }
 
+        // 3b) Tidsbegränsat dokumenttillägg aktiverat i superadmin (1 mån).
+        const { error: addonErr } = await (sb().from("projects") as any)
+          .update({ documents_addon_active: false, documents_addon_status: "admin_inactive", documents_addon_cancel_at_period_end: false })
+          .eq("documents_addon_status", "admin_month")
+          .eq("documents_addon_active", true)
+          .lt("documents_addon_period_end", nowIso);
+        if (addonErr) console.error("expire-projects addon expiry error", addonErr);
+
         // 4) Obligatoriska dokument: starta 30 dagars retention när projektet
         // avslutas, och radera filerna permanent när perioden löpt ut.
         const retentionUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();

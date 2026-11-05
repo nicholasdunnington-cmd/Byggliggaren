@@ -177,20 +177,23 @@ export const adminSetProjectActive = createServerFn({ method: "POST" })
 /** Slå på/av dokumenttillägget ("Obligatoriska dokument") manuellt utan Stripe. */
 export const adminSetDocumentsAddon = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { projectId: string; active: boolean }) => {
+  .inputValidator((data: { projectId: string; active: boolean; oneMonth?: boolean }) => {
     if (!data.projectId) throw new Error("Missing projectId");
+    if (data.oneMonth && !data.active) throw new Error("Ogiltig aktivering");
     return data;
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
 
+    const monthEnd = new Date();
+    monthEnd.setMonth(monthEnd.getMonth() + 1);
     const update = data.active
       ? {
           documents_addon_active: true,
-          documents_addon_status: "admin_active",
-          documents_addon_cancel_at_period_end: false,
-          documents_addon_period_end: null,
+          documents_addon_status: data.oneMonth ? "admin_month" : "admin_active",
+          documents_addon_cancel_at_period_end: data.oneMonth === true,
+          documents_addon_period_end: data.oneMonth ? monthEnd.toISOString() : null,
           documents_retention_until: null,
         }
       : {
