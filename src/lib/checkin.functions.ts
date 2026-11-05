@@ -74,6 +74,7 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
         address_lat: project.address_lat,
         address_lng: project.address_lng,
         phonebook_enabled: (project as any).phonebook_enabled === true,
+        safety_plan_required: (project as any).site_brand === "byggliggaren" && (project as any).documents_addon_active === true && (project as any).safety_plan_required === true,
       },
       projectId: project.id,
       active: project.active,
@@ -212,6 +213,15 @@ export const recordCheckIn = createServerFn({ method: "POST" })
     const empProjectId = (emp?.companies as any)?.project_id;
     if (!emp || empProjectId !== project.id) {
       throw new Error("Anställd tillhör inte detta projekt");
+    }
+    if (data.type === "in") {
+      const { resolvePlan } = await import("@/lib/safety-plan.server");
+      const { plan } = await resolvePlan(data.token, data.employeeId);
+      if (plan) {
+        const { data: accepted, error: acceptanceError } = await supabase.from("safety_plan_acceptances").select("id")
+          .eq("project_id", project.id).eq("employee_id", data.employeeId).eq("document_version", plan.storage_path).maybeSingle();
+        if (acceptanceError || !accepted) throw new Error("Du måste läsa och godkänna arbetsmiljöplanen före incheckning");
+      }
     }
     const row: {
       project_id: string;

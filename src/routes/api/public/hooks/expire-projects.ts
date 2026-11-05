@@ -200,9 +200,14 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
           const { data: docs } = await (sb().from("project_documents") as any)
             .select("id, storage_path")
             .eq("project_id", p.id);
-          const paths = ((docs as Array<{ storage_path: string | null }>) ?? [])
+          const { data: acceptedPlans, error: acceptedPlansError } = await sb().from("safety_plan_acceptances")
+            .select("document_version").eq("project_id", p.id);
+          if (acceptedPlansError) throw new Error("Kunde inte kontrollera arbetsmiljöplanernas gallring");
+          const currentPaths = ((docs as Array<{ storage_path: string | null }>) ?? [])
             .map((d) => d.storage_path)
             .filter((v): v is string => Boolean(v));
+          const versionPaths = ((acceptedPlans as Array<{ document_version: string }> | null) ?? []).map((r) => r.document_version);
+          const paths = Array.from(new Set([...currentPaths, ...versionPaths]));
           if (paths.length) {
             await sb().storage.from("project-documents").remove(paths);
           }

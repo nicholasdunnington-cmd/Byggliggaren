@@ -2,6 +2,7 @@ import { createFileRoute, useParams, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
+import { SafetyPlanSettings } from "@/components/SafetyPlanSettings";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import {
@@ -66,6 +67,8 @@ export const Route = createFileRoute("/projects/$id/dokument")({
           "Samla arbetsmiljöplan, riskbedömning, F-skattebevis och bygglov för byggprojektet och visa dem vid kontroll.",
       },
       { name: "robots", content: "noindex" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { property: "og:title", content: "Obligatoriska dokument – Byggliggaren" },
       {
         property: "og:description",
@@ -176,6 +179,7 @@ function DocumentsAdmin() {
       toast.success("Dokumentet är uppladdat");
       await qc.invalidateQueries({ queryKey: ["project-documents", id] });
       await qc.invalidateQueries({ queryKey: ["documents-badge", id] });
+      await qc.invalidateQueries({ queryKey: ["safety-plan", id] });
       setDetail(null);
     } catch (err: any) {
       toast.error(err?.message ?? "Uppladdningen misslyckades");
@@ -459,6 +463,8 @@ function DocumentsAdmin() {
           </ul>
         </section>
       ))}
+
+      <SafetyPlanSettings projectId={id} />
 
       {/* Delning */}
       <section className="mt-8">

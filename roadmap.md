@@ -1,5 +1,11 @@
 # Roadmap
 
+## Godkännande av arbetsmiljöplan
+- [x] Lägg till valbar spärr i projektadmin för Byggliggarens dokumenttillägg (korrigerat önskemål)
+- [x] Visa planlänk och kräv sparat godkännande före incheckning, med fortsatt skydd för övriga dokument
+- [x] Visa arbetare och godkännandetid i projektadmin; 31 tester passerar, planbyte kräver nytt godkännande, nästa besök utan planbyte går direkt. Inloggad projektadmin och arbetare genom hela flödet, historik på mobil/dator utan överflöde; build OK. Testprojekt återställt inaktivt utan tillägg/spärr; tydligt märkt testhistorik bevarad.
+- [ ] Publicera kodändringar (väntar på uttryckligt publiceringsbesked)
+
 ## Veckoaktivering i Byggliggarens superadmin
 - [x] Lägg till kostnadsfri sjudagarsaktivering i båda projektlistorna med befintlig adminbehörighet och spärr för andra varumärken
 - [x] Fem regeltester passerar; inloggad sjudagarsaktivering återläst med korrekt slutdatum, testprojektets tidigare fria åtkomst återställd; build OK
