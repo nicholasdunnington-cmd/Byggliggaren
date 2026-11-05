@@ -42,6 +42,7 @@ import { Route as PersonalliggarePizzeriaRouteImport } from './routes/personalli
 import { Route as PersonalliggarePlattsattareRouteImport } from './routes/personalliggare-plattsattare'
 import { Route as PersonalliggareRestaurangRouteImport } from './routes/personalliggare-restaurang'
 import { Route as PersonalliggareRivningRouteImport } from './routes/personalliggare-rivning'
+import { Route as PersonalliggareRotRouteImport } from './routes/personalliggare-rot'
 import { Route as PersonalliggareRotId06RouteImport } from './routes/personalliggare-rot-id06'
 import { Route as PersonalliggareSnickareRouteImport } from './routes/personalliggare-snickare'
 import { Route as PersonalliggareSystemRouteImport } from './routes/personalliggare-system'
@@ -304,6 +305,11 @@ const PersonalliggareRestaurangRoute =
 const PersonalliggareRivningRoute = PersonalliggareRivningRouteImport.update({
   id: '/personalliggare-rivning',
   path: '/personalliggare-rivning',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareRotRoute = PersonalliggareRotRouteImport.update({
+  id: '/personalliggare-rot',
+  path: '/personalliggare-rot',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PersonalliggareRotId06Route = PersonalliggareRotId06RouteImport.update({
@@ -807,6 +813,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-plattsattare': typeof PersonalliggarePlattsattareRoute
   '/personalliggare-restaurang': typeof PersonalliggareRestaurangRoute
   '/personalliggare-rivning': typeof PersonalliggareRivningRoute
+  '/personalliggare-rot': typeof PersonalliggareRotRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-snickare': typeof PersonalliggareSnickareRoute
   '/personalliggare-system': typeof PersonalliggareSystemRoute
@@ -929,6 +936,7 @@ export interface FileRoutesByTo {
   '/personalliggare-plattsattare': typeof PersonalliggarePlattsattareRoute
   '/personalliggare-restaurang': typeof PersonalliggareRestaurangRoute
   '/personalliggare-rivning': typeof PersonalliggareRivningRoute
+  '/personalliggare-rot': typeof PersonalliggareRotRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-snickare': typeof PersonalliggareSnickareRoute
   '/personalliggare-system': typeof PersonalliggareSystemRoute
@@ -1052,6 +1060,7 @@ export interface FileRoutesById {
   '/personalliggare-plattsattare': typeof PersonalliggarePlattsattareRoute
   '/personalliggare-restaurang': typeof PersonalliggareRestaurangRoute
   '/personalliggare-rivning': typeof PersonalliggareRivningRoute
+  '/personalliggare-rot': typeof PersonalliggareRotRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-snickare': typeof PersonalliggareSnickareRoute
   '/personalliggare-system': typeof PersonalliggareSystemRoute
@@ -1177,6 +1186,7 @@ export interface FileRouteTypes {
     | '/personalliggare-plattsattare'
     | '/personalliggare-restaurang'
     | '/personalliggare-rivning'
+    | '/personalliggare-rot'
     | '/personalliggare-rot-id06'
     | '/personalliggare-snickare'
     | '/personalliggare-system'
@@ -1299,6 +1309,7 @@ export interface FileRouteTypes {
     | '/personalliggare-plattsattare'
     | '/personalliggare-restaurang'
     | '/personalliggare-rivning'
+    | '/personalliggare-rot'
     | '/personalliggare-rot-id06'
     | '/personalliggare-snickare'
     | '/personalliggare-system'
@@ -1421,6 +1432,7 @@ export interface FileRouteTypes {
     | '/personalliggare-plattsattare'
     | '/personalliggare-restaurang'
     | '/personalliggare-rivning'
+    | '/personalliggare-rot'
     | '/personalliggare-rot-id06'
     | '/personalliggare-snickare'
     | '/personalliggare-system'
@@ -1545,6 +1557,7 @@ export interface RootRouteChildren {
   PersonalliggarePlattsattareRoute: typeof PersonalliggarePlattsattareRoute
   PersonalliggareRestaurangRoute: typeof PersonalliggareRestaurangRoute
   PersonalliggareRivningRoute: typeof PersonalliggareRivningRoute
+  PersonalliggareRotRoute: typeof PersonalliggareRotRoute
   PersonalliggareRotId06Route: typeof PersonalliggareRotId06Route
   PersonalliggareSnickareRoute: typeof PersonalliggareSnickareRoute
   PersonalliggareSystemRoute: typeof PersonalliggareSystemRoute
@@ -1838,6 +1851,13 @@ declare module '@tanstack/react-router' {
       path: '/personalliggare-rivning'
       fullPath: '/personalliggare-rivning'
       preLoaderRoute: typeof PersonalliggareRivningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-rot': {
+      id: '/personalliggare-rot'
+      path: '/personalliggare-rot'
+      fullPath: '/personalliggare-rot'
+      preLoaderRoute: typeof PersonalliggareRotRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/personalliggare-rot-id06': {
@@ -2568,6 +2588,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalliggarePlattsattareRoute: PersonalliggarePlattsattareRoute,
   PersonalliggareRestaurangRoute: PersonalliggareRestaurangRoute,
   PersonalliggareRivningRoute: PersonalliggareRivningRoute,
+  PersonalliggareRotRoute: PersonalliggareRotRoute,
   PersonalliggareRotId06Route: PersonalliggareRotId06Route,
   PersonalliggareSnickareRoute: PersonalliggareSnickareRoute,
   PersonalliggareSystemRoute: PersonalliggareSystemRoute,

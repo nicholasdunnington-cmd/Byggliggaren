@@ -50,7 +50,7 @@ export function industryFromPath(path: string | null | undefined): string | null
     p.includes("personalliggare-markarbeten") ||
     p.includes("personalliggare-anlaggning") ||
     p.includes("personalliggare-mark-anlaggning") ||
-    p.includes("personalliggare-rot-id06")
+    p.includes("personalliggare-rot")
   )
     return "bygg";
   return null;
