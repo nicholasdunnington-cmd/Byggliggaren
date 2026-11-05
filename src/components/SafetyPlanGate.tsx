@@ -28,7 +28,12 @@ export function SafetyPlanGate({ token, employeeId, employeeName, version, filen
   async function confirm() {
     if (!checked || busy) return;
     setBusy(true); setError("");
-    try { await accept({ data: { token, employeeId, version, accepted: true } }); onAccepted(); }
+    try {
+      if (!url) {
+        const result = await open({ data: { token, employeeId } });
+        if (result.version !== version) throw new Error("Planen har ändrats. Stäng rutan och försök igen.");
+      }
+      await accept({ data: { token, employeeId, version, accepted: true } }); onAccepted(); }
     catch (err) { setError(err instanceof Error ? err.message : "Kunde inte spara godkännandet"); }
     finally { setBusy(false); }
   }
