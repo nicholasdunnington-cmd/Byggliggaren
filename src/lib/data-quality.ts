@@ -25,7 +25,7 @@ export function completionDecision(current: { name: string; personal_number?: st
   const direct = newWords.length > 0 && keepsAllWords && !identityChanges;
   return {
     direct,
-    update: { name: newWords.join(' '), personal_number: storedIdentity || identity || null },
+    update: { name: newWords.join(' '), personal_number: storedIdentity || identity },
   };
 }
 // No stored identity value may cross the worker-facing RPC boundary.
