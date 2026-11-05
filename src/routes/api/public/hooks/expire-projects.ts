@@ -206,7 +206,8 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
           const currentPaths = ((docs as Array<{ storage_path: string | null }>) ?? [])
             .map((d) => d.storage_path)
             .filter((v): v is string => Boolean(v));
-          const paths = Array.from(new Set([...currentPaths, ...(acceptedPlans ?? []).map((r) => r.document_version)]));
+          const versionPaths = ((acceptedPlans as Array<{ document_version: string }> | null) ?? []).map((r) => r.document_version);
+          const paths = Array.from(new Set([...currentPaths, ...versionPaths]));
           if (paths.length) {
             await sb().storage.from("project-documents").remove(paths);
           }
