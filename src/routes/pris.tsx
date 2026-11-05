@@ -11,7 +11,6 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 import { GoogleReviewCard } from "@/components/GoogleReviewCard";
@@ -228,7 +227,6 @@ function PrisPage() {
                   className="w-full rounded-2xl border border-border object-cover"
                 />
                 <div className="absolute bottom-2 right-2 flex flex-col items-end gap-1 bg-background/90 backdrop-blur-sm border border-border rounded-lg px-3 py-2 shadow-lg z-10">
-                  <ProjectCounter label="pågående projekt" />
                   <SwedishCityTicker />
                 </div>
                 <figcaption className="sr-only">

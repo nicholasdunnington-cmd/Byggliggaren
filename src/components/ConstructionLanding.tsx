@@ -10,7 +10,6 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { AppLoadingMark } from "@/components/AppLoadingMark";
@@ -119,7 +118,6 @@ export function ConstructionLanding() {
               <div className="relative mb-2 w-full aspect-[16/9] rounded-lg border border-border overflow-hidden bg-muted">
                 <HeroRotator />
                 <div className="absolute bottom-2 right-2 flex flex-col items-end gap-1 bg-background/90 backdrop-blur-sm border border-border rounded-lg px-3 py-2 shadow-lg z-10">
-                  <ProjectCounter label="pågående projekt" />
                   <SwedishCityTicker />
                 </div>
               </div>

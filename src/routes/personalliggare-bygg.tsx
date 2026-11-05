@@ -4,7 +4,6 @@ import { SkatteverketSource, SkatteverketLink } from "@/components/SkatteverketS
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 
@@ -113,7 +112,6 @@ function PersonalliggareByggPage() {
             </Link>
           </div>
           <div className="mt-4">
-            <ProjectCounter />
           </div>
 
           <h2 className="text-2xl font-semibold mt-12">Krav på personalliggare i byggbranschen</h2>

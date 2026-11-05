@@ -5,7 +5,6 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import heroImage from "@/assets/personalliggare-utan-krangel.png.asset.json";
 import heroImageOptimized from "@/assets/personalliggare-utan-krangel.webp";
 
@@ -147,7 +146,6 @@ function PersonalliggarePage() {
             </Link>
           </div>
           <div className="mt-4">
-            <ProjectCounter />
           </div>
 
           <h2 className="text-2xl font-semibold mt-12">Vad är en personalliggare?</h2>

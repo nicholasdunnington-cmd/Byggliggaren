@@ -1,7 +1,6 @@
 import { BadgeCheck, ShieldCheck } from "lucide-react";
 import { CtaPill } from "@/components/CtaPill";
 import { MarketingCheck } from "@/components/MarketingCheck";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { GoogleReviewCard } from "@/components/GoogleReviewCard";
 import { trackBlogCta } from "@/components/blog/BlogCta";
 import type { BlogCtaConfig } from "@/lib/blog-cta";
@@ -36,7 +35,6 @@ export function BlogTrustRow() {
           <BadgeCheck className="h-4 w-4 shrink-0 text-primary" />
           Arkivering i två år
         </span>
-        <ProjectCounter />
       </div>
       <GoogleReviewCard />
     </aside>

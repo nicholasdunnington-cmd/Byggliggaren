@@ -5,7 +5,6 @@ import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 
 const FAQ = [
   {
@@ -115,7 +114,6 @@ function ElektrikerPage() {
             </Link>
           </div>
           <div className="mt-4">
-            <ProjectCounter />
           </div>
 
           <h2 className="text-2xl font-semibold mt-12">När krävs personalliggare på ett elinstallationsjobb?</h2>

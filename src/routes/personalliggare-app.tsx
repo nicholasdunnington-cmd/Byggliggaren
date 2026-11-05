@@ -5,7 +5,6 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { BlogPriceCompare, BlogShowcase, BlogTrustRow } from "@/components/blog/BlogConversion";
 
 export const Route = createFileRoute("/personalliggare-app")({
@@ -104,7 +103,6 @@ function PersonalliggareAppPage() {
               Jämför med andra appar →
             </Link>
           </div>
-          <div className="mt-4"><ProjectCounter /></div>
 
           <section className="mt-10 grid sm:grid-cols-3 gap-4">
             <Card icon={<QrCode className="h-5 w-5" />} title="QR-incheckning i mobilen">

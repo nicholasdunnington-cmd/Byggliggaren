@@ -3,7 +3,6 @@ import { Link2, ArrowRight } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { Button } from "@/components/ui/button";
 import fortnoxLogo from "@/assets/fortnox-logo.jpg.asset.json";
 import byggliggarenLogo from "@/assets/logo.webp";
@@ -144,7 +143,6 @@ function FortnoxLandingPage() {
               </div>
 
               <div className="mt-4">
-                <ProjectCounter />
               </div>
         </div>
 

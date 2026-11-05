@@ -9,7 +9,6 @@ import { fetchProject, fetchProjects } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
-import { ProjectCounter } from "@/components/ProjectCounter";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { CouponBox } from "@/components/CouponBox";
@@ -421,7 +420,6 @@ function ProjectLayout() {
             />
           </div>
           <div className="pt-2 border-t border-border/60">
-            <ProjectCounter />
           </div>
         </div>
         );
