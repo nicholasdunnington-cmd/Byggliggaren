@@ -1397,6 +1397,7 @@ export type Database = {
           payment_grace_until: string | null
           phonebook_enabled: boolean
           qr_token: string
+          safety_plan_required: boolean
           scheduling_enabled: boolean
           site_brand: string
           skv_id: string
@@ -1442,6 +1443,7 @@ export type Database = {
           payment_grace_until?: string | null
           phonebook_enabled?: boolean
           qr_token?: string
+          safety_plan_required?: boolean
           scheduling_enabled?: boolean
           site_brand?: string
           skv_id?: string
@@ -1487,6 +1489,7 @@ export type Database = {
           payment_grace_until?: string | null
           phonebook_enabled?: boolean
           qr_token?: string
+          safety_plan_required?: boolean
           scheduling_enabled?: boolean
           site_brand?: string
           skv_id?: string
@@ -1702,6 +1705,50 @@ export type Database = {
             columns: ["voucher_id"]
             isOneToOne: false
             referencedRelation: "bookkeeping_vouchers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      safety_plan_acceptances: {
+        Row: {
+          accepted_at: string
+          company_name: string
+          document_filename: string
+          document_id: string
+          document_version: string
+          employee_id: string
+          employee_name: string
+          id: string
+          project_id: string
+        }
+        Insert: {
+          accepted_at?: string
+          company_name: string
+          document_filename: string
+          document_id: string
+          document_version: string
+          employee_id: string
+          employee_name: string
+          id?: string
+          project_id: string
+        }
+        Update: {
+          accepted_at?: string
+          company_name?: string
+          document_filename?: string
+          document_id?: string
+          document_version?: string
+          employee_id?: string
+          employee_name?: string
+          id?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "safety_plan_acceptances_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
             referencedColumns: ["id"]
           },
         ]
