@@ -258,7 +258,9 @@ export const uploadProjectDocument = createServerFn({ method: "POST" })
           .select("id")
           .eq("storage_path", current.storage_path)
           .limit(1);
-        if (!referenced?.length) {
+        const { data: accepted, error: acceptanceError } = await sb.from("safety_plan_acceptances").select("id")
+          .eq("project_id", data.projectId).eq("document_version", current.storage_path).limit(1);
+        if (!referenced?.length && !accepted?.length && !acceptanceError) {
           await sb.storage.from(BUCKET).remove([current.storage_path]);
         }
       }

@@ -34,13 +34,13 @@ export const acceptSafetyPlan = createServerFn({ method: "POST" }).inputValidato
   return { ok: true };
 });
 
-async function assertAdmin(sb: any, userId: string) {
-  const { data, error } = await sb.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
-  if (error || !data) throw new Error("Saknar behörighet");
+async function assertProjectAdmin(sb: any, userId: string, projectId: string) {
+  const { data, error } = await sb.rpc("is_project_attendance_admin", { _user: userId, _project: projectId });
+  if (error || data !== true) throw new Error("Endast projektadministratörer har behörighet");
 }
 
-export const adminSafetyPlanOverview = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ projectId: z.string().uuid(), page: z.number().int().min(0).default(0) })).handler(async ({ data, context }) => {
-  await assertAdmin(context.supabase, context.userId);
+export const projectSafetyPlanOverview = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ projectId: z.string().uuid(), page: z.number().int().min(0).default(0) })).handler(async ({ data, context }) => {
+  await assertProjectAdmin(context.supabase, context.userId, data.projectId);
   const { admin } = await import("./documents.server");
   const sb = await admin();
   const { data: project, error } = await sb.from("projects").select("safety_plan_required,documents_addon_active,site_brand").eq("id", data.projectId).single();
@@ -53,10 +53,9 @@ export const adminSafetyPlanOverview = createServerFn({ method: "POST" }).middle
   return { required: project.safety_plan_required as boolean, addonActive: project.documents_addon_active as boolean, filename: (plan?.original_filename || "") as string, version: (plan?.storage_path || "") as string, rows: rows ?? [], count: count ?? 0 };
 });
 
-export const adminSetSafetyPlanRequired = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ projectId: z.string().uuid(), required: z.boolean() })).handler(async ({ data, context }) => {
-  await assertAdmin(context.supabase, context.userId);
-  const { admin } = await import("./documents.server");
-  const sb = await admin();
+export const projectSetSafetyPlanRequired = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ projectId: z.string().uuid(), required: z.boolean() })).handler(async ({ data, context }) => {
+  await assertProjectAdmin(context.supabase, context.userId, data.projectId);
+  const sb = context.supabase;
   const { data: project } = await sb.from("projects").select("site_brand,documents_addon_active").eq("id", data.projectId).single();
   if (project?.site_brand !== "byggliggaren" || (data.required && !project.documents_addon_active)) throw new Error("Aktivera dokumenttillägget på byggprojektet först");
   const { error } = await sb.from("projects").update({ safety_plan_required: data.required }).eq("id", data.projectId);
