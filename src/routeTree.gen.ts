@@ -14,8 +14,6 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AllmannyttanRouteImport } from './routes/allmannyttan'
 import { Route as BehoverJagPersonalliggareRouteImport } from './routes/behover-jag-personalliggare'
 import { Route as BloggRouteImport } from './routes/blogg'
-import { Route as ByggliggarenVsEliggarenRouteImport } from './routes/byggliggaren-vs-eliggaren'
-import { Route as ByggliggarenVsSmartdokRouteImport } from './routes/byggliggaren-vs-smartdok'
 import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
 import { Route as ElektroniskPersonalliggareRouteImport } from './routes/elektronisk-personalliggare'
 import { Route as ElektroniskPersonalliggareByggRouteImport } from './routes/elektronisk-personalliggare-bygg'
@@ -44,6 +42,7 @@ import { Route as PersonalliggarePizzeriaRouteImport } from './routes/personalli
 import { Route as PersonalliggarePlattsattareRouteImport } from './routes/personalliggare-plattsattare'
 import { Route as PersonalliggareRestaurangRouteImport } from './routes/personalliggare-restaurang'
 import { Route as PersonalliggareRivningRouteImport } from './routes/personalliggare-rivning'
+import { Route as PersonalliggareRotRouteImport } from './routes/personalliggare-rot'
 import { Route as PersonalliggareRotId06RouteImport } from './routes/personalliggare-rot-id06'
 import { Route as PersonalliggareSnickareRouteImport } from './routes/personalliggare-snickare'
 import { Route as PersonalliggareSystemRouteImport } from './routes/personalliggare-system'
@@ -157,16 +156,6 @@ const BehoverJagPersonalliggareRoute =
 const BloggRoute = BloggRouteImport.update({
   id: '/blogg',
   path: '/blogg',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ByggliggarenVsEliggarenRoute = ByggliggarenVsEliggarenRouteImport.update({
-  id: '/byggliggaren-vs-eliggaren',
-  path: '/byggliggaren-vs-eliggaren',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ByggliggarenVsSmartdokRoute = ByggliggarenVsSmartdokRouteImport.update({
-  id: '/byggliggaren-vs-smartdok',
-  path: '/byggliggaren-vs-smartdok',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DigitalPersonalliggareRoute = DigitalPersonalliggareRouteImport.update({
@@ -316,6 +305,11 @@ const PersonalliggareRestaurangRoute =
 const PersonalliggareRivningRoute = PersonalliggareRivningRouteImport.update({
   id: '/personalliggare-rivning',
   path: '/personalliggare-rivning',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonalliggareRotRoute = PersonalliggareRotRouteImport.update({
+  id: '/personalliggare-rot',
+  path: '/personalliggare-rot',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PersonalliggareRotId06Route = PersonalliggareRotId06RouteImport.update({
@@ -791,8 +785,6 @@ export interface FileRoutesByFullPath {
   '/allmannyttan': typeof AllmannyttanRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
-  '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
-  '/byggliggaren-vs-smartdok': typeof ByggliggarenVsSmartdokRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
@@ -821,6 +813,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-plattsattare': typeof PersonalliggarePlattsattareRoute
   '/personalliggare-restaurang': typeof PersonalliggareRestaurangRoute
   '/personalliggare-rivning': typeof PersonalliggareRivningRoute
+  '/personalliggare-rot': typeof PersonalliggareRotRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-snickare': typeof PersonalliggareSnickareRoute
   '/personalliggare-system': typeof PersonalliggareSystemRoute
@@ -915,8 +908,6 @@ export interface FileRoutesByTo {
   '/allmannyttan': typeof AllmannyttanRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
-  '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
-  '/byggliggaren-vs-smartdok': typeof ByggliggarenVsSmartdokRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
@@ -945,6 +936,7 @@ export interface FileRoutesByTo {
   '/personalliggare-plattsattare': typeof PersonalliggarePlattsattareRoute
   '/personalliggare-restaurang': typeof PersonalliggareRestaurangRoute
   '/personalliggare-rivning': typeof PersonalliggareRivningRoute
+  '/personalliggare-rot': typeof PersonalliggareRotRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-snickare': typeof PersonalliggareSnickareRoute
   '/personalliggare-system': typeof PersonalliggareSystemRoute
@@ -1040,8 +1032,6 @@ export interface FileRoutesById {
   '/allmannyttan': typeof AllmannyttanRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
-  '/byggliggaren-vs-eliggaren': typeof ByggliggarenVsEliggarenRoute
-  '/byggliggaren-vs-smartdok': typeof ByggliggarenVsSmartdokRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
@@ -1070,6 +1060,7 @@ export interface FileRoutesById {
   '/personalliggare-plattsattare': typeof PersonalliggarePlattsattareRoute
   '/personalliggare-restaurang': typeof PersonalliggareRestaurangRoute
   '/personalliggare-rivning': typeof PersonalliggareRivningRoute
+  '/personalliggare-rot': typeof PersonalliggareRotRoute
   '/personalliggare-rot-id06': typeof PersonalliggareRotId06Route
   '/personalliggare-snickare': typeof PersonalliggareSnickareRoute
   '/personalliggare-system': typeof PersonalliggareSystemRoute
@@ -1167,8 +1158,6 @@ export interface FileRouteTypes {
     | '/allmannyttan'
     | '/behover-jag-personalliggare'
     | '/blogg'
-    | '/byggliggaren-vs-eliggaren'
-    | '/byggliggaren-vs-smartdok'
     | '/digital-personalliggare'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
@@ -1197,6 +1186,7 @@ export interface FileRouteTypes {
     | '/personalliggare-plattsattare'
     | '/personalliggare-restaurang'
     | '/personalliggare-rivning'
+    | '/personalliggare-rot'
     | '/personalliggare-rot-id06'
     | '/personalliggare-snickare'
     | '/personalliggare-system'
@@ -1291,8 +1281,6 @@ export interface FileRouteTypes {
     | '/allmannyttan'
     | '/behover-jag-personalliggare'
     | '/blogg'
-    | '/byggliggaren-vs-eliggaren'
-    | '/byggliggaren-vs-smartdok'
     | '/digital-personalliggare'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
@@ -1321,6 +1309,7 @@ export interface FileRouteTypes {
     | '/personalliggare-plattsattare'
     | '/personalliggare-restaurang'
     | '/personalliggare-rivning'
+    | '/personalliggare-rot'
     | '/personalliggare-rot-id06'
     | '/personalliggare-snickare'
     | '/personalliggare-system'
@@ -1415,8 +1404,6 @@ export interface FileRouteTypes {
     | '/allmannyttan'
     | '/behover-jag-personalliggare'
     | '/blogg'
-    | '/byggliggaren-vs-eliggaren'
-    | '/byggliggaren-vs-smartdok'
     | '/digital-personalliggare'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
@@ -1445,6 +1432,7 @@ export interface FileRouteTypes {
     | '/personalliggare-plattsattare'
     | '/personalliggare-restaurang'
     | '/personalliggare-rivning'
+    | '/personalliggare-rot'
     | '/personalliggare-rot-id06'
     | '/personalliggare-snickare'
     | '/personalliggare-system'
@@ -1541,8 +1529,6 @@ export interface RootRouteChildren {
   AllmannyttanRoute: typeof AllmannyttanRoute
   BehoverJagPersonalliggareRoute: typeof BehoverJagPersonalliggareRoute
   BloggRoute: typeof BloggRoute
-  ByggliggarenVsEliggarenRoute: typeof ByggliggarenVsEliggarenRoute
-  ByggliggarenVsSmartdokRoute: typeof ByggliggarenVsSmartdokRoute
   DigitalPersonalliggareRoute: typeof DigitalPersonalliggareRoute
   ElektroniskPersonalliggareRoute: typeof ElektroniskPersonalliggareRoute
   ElektroniskPersonalliggareByggRoute: typeof ElektroniskPersonalliggareByggRoute
@@ -1571,6 +1557,7 @@ export interface RootRouteChildren {
   PersonalliggarePlattsattareRoute: typeof PersonalliggarePlattsattareRoute
   PersonalliggareRestaurangRoute: typeof PersonalliggareRestaurangRoute
   PersonalliggareRivningRoute: typeof PersonalliggareRivningRoute
+  PersonalliggareRotRoute: typeof PersonalliggareRotRoute
   PersonalliggareRotId06Route: typeof PersonalliggareRotId06Route
   PersonalliggareSnickareRoute: typeof PersonalliggareSnickareRoute
   PersonalliggareSystemRoute: typeof PersonalliggareSystemRoute
@@ -1668,20 +1655,6 @@ declare module '@tanstack/react-router' {
       path: '/blogg'
       fullPath: '/blogg'
       preLoaderRoute: typeof BloggRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/byggliggaren-vs-eliggaren': {
-      id: '/byggliggaren-vs-eliggaren'
-      path: '/byggliggaren-vs-eliggaren'
-      fullPath: '/byggliggaren-vs-eliggaren'
-      preLoaderRoute: typeof ByggliggarenVsEliggarenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/byggliggaren-vs-smartdok': {
-      id: '/byggliggaren-vs-smartdok'
-      path: '/byggliggaren-vs-smartdok'
-      fullPath: '/byggliggaren-vs-smartdok'
-      preLoaderRoute: typeof ByggliggarenVsSmartdokRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/digital-personalliggare': {
@@ -1878,6 +1851,13 @@ declare module '@tanstack/react-router' {
       path: '/personalliggare-rivning'
       fullPath: '/personalliggare-rivning'
       preLoaderRoute: typeof PersonalliggareRivningRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personalliggare-rot': {
+      id: '/personalliggare-rot'
+      path: '/personalliggare-rot'
+      fullPath: '/personalliggare-rot'
+      preLoaderRoute: typeof PersonalliggareRotRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/personalliggare-rot-id06': {
@@ -2579,8 +2559,6 @@ const rootRouteChildren: RootRouteChildren = {
   AllmannyttanRoute: AllmannyttanRoute,
   BehoverJagPersonalliggareRoute: BehoverJagPersonalliggareRoute,
   BloggRoute: BloggRoute,
-  ByggliggarenVsEliggarenRoute: ByggliggarenVsEliggarenRoute,
-  ByggliggarenVsSmartdokRoute: ByggliggarenVsSmartdokRoute,
   DigitalPersonalliggareRoute: DigitalPersonalliggareRoute,
   ElektroniskPersonalliggareRoute: ElektroniskPersonalliggareRoute,
   ElektroniskPersonalliggareByggRoute: ElektroniskPersonalliggareByggRoute,
@@ -2610,6 +2588,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalliggarePlattsattareRoute: PersonalliggarePlattsattareRoute,
   PersonalliggareRestaurangRoute: PersonalliggareRestaurangRoute,
   PersonalliggareRivningRoute: PersonalliggareRivningRoute,
+  PersonalliggareRotRoute: PersonalliggareRotRoute,
   PersonalliggareRotId06Route: PersonalliggareRotId06Route,
   PersonalliggareSnickareRoute: PersonalliggareSnickareRoute,
   PersonalliggareSystemRoute: PersonalliggareSystemRoute,

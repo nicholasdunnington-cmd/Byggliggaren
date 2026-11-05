@@ -163,7 +163,7 @@ function ElektroniskPersonalliggarePage() {
             ID06 är en branschstandard för identifiering, inte ett lagkrav för personalliggaren.
             Byggliggaren fungerar därför helt utan brickor och kortläsare, vilket gör den enkel att
             använda på mindre projekt och när underentreprenörer kommer och går. Läs mer om{" "}
-            <Link to="/personalliggare-rot-id06" className="text-primary hover:underline">
+            <Link to="/personalliggare-rot" className="text-primary hover:underline">
               ROT, ID06 och underentreprenörer
             </Link>
             .
