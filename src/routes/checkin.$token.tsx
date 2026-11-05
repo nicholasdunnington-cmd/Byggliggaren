@@ -33,6 +33,8 @@ import { MoreVertical, ScanLine } from "lucide-react";
 import { haversineMeters } from "@/lib/location.types";
 import { prepareSafetyPlan } from "@/lib/safety-plan.functions";
 import { SafetyPlanGate } from "@/components/SafetyPlanGate";
+import { getWorkerCompletion } from "@/lib/data-quality.functions";
+import { WorkerCompletionDialog } from "@/components/WorkerCompletionDialog";
 
 export const Route = createFileRoute("/checkin/$token")({
   head: () => ({
@@ -138,6 +140,8 @@ function Checkin() {
   const callRecord = useServerFn(recordCheckIn);
   const callRegister = useServerFn(selfRegisterEmployee);
   const callPlan = useServerFn(prepareSafetyPlan);
+  const callCompletion = useServerFn(getWorkerCompletion);
+  const [completion, setCompletion] = useState<{ employeeId: string; name: string; identityMissing: boolean; missing: string[] } | null>(null);
   const [pendingPlan, setPendingPlan] = useState<{ employeeId: string; filename: string; version: string } | null>(null);
 
   const { data: directory, isLoading, isError } = useQuery({
@@ -363,6 +367,12 @@ function Checkin() {
         // Servern har bekräftat sparningen – först nu visar vi bocken.
         setDone(type);
         setTimeout(() => { setDone(null); }, 2500);
+        if (type === "in" && !isPizza && !isLoggen) {
+          try {
+            const info = await callCompletion({ data: { token, employeeId } });
+            if (info.missing.length && !info.pending) setCompletion({ ...info, employeeId });
+          } catch { /* Completion is optional; never undo a saved attendance event. */ }
+        }
       }
     } catch (e: any) {
       alert(e?.message ?? "Fel");
@@ -470,6 +480,14 @@ function Checkin() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="checkin-controls rounded-md">
                 <DropdownMenuItem onSelect={() => setIdScanOpen(true)}><ScanLine className="h-4 w-4 mr-2" />ID-skanning</DropdownMenuItem>
+                {!isPizza && !isLoggen && employeeId && <DropdownMenuItem onSelect={async () => {
+                  try {
+                    const info = await callCompletion({ data: { token, employeeId } });
+                    if (info.pending) return alert(lang === "sv" ? "Din komplettering väntar på projektadmins granskning." : "Your details are awaiting administrator review.");
+                    if (!info.missing.length) return alert(lang === "sv" ? "Dina uppgifter är redan kompletterade." : "Your details are already complete.");
+                    setCompletion({ ...info, employeeId });
+                  } catch { alert(lang === "sv" ? "Checka in på denna enhet först." : "Check in on this device first."); }
+                }}>{lang === "sv" ? "Komplettera mina uppgifter" : "Complete my details"}</DropdownMenuItem>}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -531,6 +549,7 @@ function Checkin() {
 
         <IdScanDialog open={idScanOpen} onOpenChange={setIdScanOpen} className="checkin-controls"
           onResult={(r) => { if (r.name) setRegName(r.name); if (r.personalNumber) setRegPnr(r.personalNumber); setRegOpen(true); }} />
+        {completion && <WorkerCompletionDialog key={completion.employeeId} token={token} employeeId={completion.employeeId} info={completion} lang={lang} onClose={() => setCompletion(null)} />}
         {pendingPlan && <SafetyPlanGate key={`${pendingPlan.employeeId}:${pendingPlan.version}`} token={token}
           employeeId={pendingPlan.employeeId} employeeName={employees.find((e) => e.id === pendingPlan.employeeId)?.name || ""}
           version={pendingPlan.version} filename={pendingPlan.filename} onClose={() => setPendingPlan(null)}

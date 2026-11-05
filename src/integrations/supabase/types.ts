@@ -2135,6 +2135,57 @@ export type Database = {
         }
         Relationships: []
       }
+      worker_completion_requests: {
+        Row: {
+          created_at: string
+          employee_id: string
+          id: string
+          project_id: string
+          proposed_identity: string
+          proposed_name: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          employee_id: string
+          id?: string
+          project_id: string
+          proposed_identity?: string
+          proposed_name: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          employee_id?: string
+          id?: string
+          project_id?: string
+          proposed_identity?: string
+          proposed_name?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_completion_requests_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "worker_completion_requests_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -2338,6 +2389,10 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      review_worker_completion: {
+        Args: { _approve: boolean; _request: string }
+        Returns: undefined
       }
       scheduled_email_queue_counts: {
         Args: never

@@ -20,9 +20,10 @@ import { Switch } from "@/components/ui/switch";
 import { PresenceBoard } from "@/components/PresenceBoard";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
+import { ProjectQualityCheck } from "@/components/ProjectQualityCheck";
 
 export const Route = createFileRoute("/projects/$id/")({
-  head: () => restaurantPageHead("Verksamhetsöversikt", "Verksamhetsinformation, QR-kod, närvaro och inställningar för schemaläggning."),
+  head: () => getSiteBrand() === "byggliggaren" ? { meta: [{ title: "Projektöversikt – Byggliggaren" }, { name: "description", content: "Projektinformation, kvalitetskontroll och närvaro på arbetsplatsen." }, { property: "og:title", content: "Projektöversikt – Byggliggaren" }, { property: "og:description", content: "Projektinformation, kvalitetskontroll och närvaro på arbetsplatsen." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] } : restaurantPageHead("Verksamhetsöversikt", "Verksamhetsinformation, QR-kod, närvaro och inställningar för schemaläggning."),
   component: Dashboard,
 });
 
@@ -142,6 +143,7 @@ function Dashboard() {
 
   return (
     <div className="space-y-6">
+      {!isPizza && !isLoggen && <ProjectQualityCheck projectId={id} />}
       {isLoggen && <section className="border-b border-border pb-5">
         <div className="flex items-center justify-between gap-4">
           <Label htmlFor="restaurant-scheduling" className="text-base">Schemaläggning</Label>

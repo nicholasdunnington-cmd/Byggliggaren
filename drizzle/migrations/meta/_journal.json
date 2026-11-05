@@ -92,6 +92,20 @@
       "when": 1793860712488,
       "tag": "0012_safety_plan_current_version_validation",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1793903400728,
+      "tag": "0013_worker_completion_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1793903943508,
+      "tag": "0014_completion_request_narrow_grants",
+      "breakpoints": true
     }
   ]
 }

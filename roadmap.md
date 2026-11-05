@@ -1,5 +1,11 @@
 # Roadmap
 
+## Komplettering och kvalitetskontroll
+- [x] Visa säker kompletteringsruta efter incheckning utan att läsa ut personnummer; projektadmin godkänner föreslagna ändringar
+- [x] Kvalitetskontroll över personer, företag och projekt i projektadmin, endast Byggliggaren
+- [x] 13 tester passerar inklusive verkliga åtkomsträttigheter; incheckning → komplettering → projektägarens godkännande → sparad identitet återläst i personformulär. Dator/mobil kontrollerade utan sidfel eller sidledsrullning. Tillfälliga testpersoner borttagna.
+- [ ] Publicera komplettering och kvalitetskontroll (väntar på uttryckligt publiceringsbesked)
+
 ## Godkännande av arbetsmiljöplan
 - [x] Lägg till valbar spärr i projektadmin för Byggliggarens dokumenttillägg (korrigerat önskemål)
 - [x] Visa planlänk och kräv sparat godkännande före incheckning, med fortsatt skydd för övriga dokument
