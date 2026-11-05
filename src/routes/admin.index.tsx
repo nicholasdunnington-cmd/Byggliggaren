@@ -485,8 +485,22 @@ function AllProjectsSection() {
                             }
                           }}
                         >
-                          {p.documents_addon_active ? "Tillägg aktivt" : "Aktivera tillägg"}
+                          {p.documents_addon_active ? (p.documents_addon_status === "admin_month" ? "Tillägg aktivt (1 mån)" : "Tillägg aktivt") : "Aktivera tillägg"}
                         </Button>
+                        {!p.documents_addon_active && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={docsMutation.isPending && docsMutation.variables?.projectId === p.id}
+                            onClick={() => {
+                              if (confirm(`Aktivera dokumenttillägget för ${p.name} kostnadsfritt i 1 månad?`)) {
+                                docsMutation.mutate({ projectId: p.id, active: true, oneMonth: true });
+                              }
+                            }}
+                          >
+                            Tillägg 1 mån
+                          </Button>
+                        )}
                       </div>
                     </td>
                   </tr>
