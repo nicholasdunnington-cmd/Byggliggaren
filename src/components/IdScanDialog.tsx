@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import type { Lang } from "@/lib/checkin-i18n";
+import { idScanDict } from "@/lib/id-scan-i18n";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Loader2, ScanLine } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -77,9 +79,11 @@ type Props = {
   onOpenChange: (o: boolean) => void;
   onResult: (r: IdScanResult) => void;
   className?: string;
+  lang?: Lang;
 };
 
-export function IdScanDialog({ open, onOpenChange, onResult, className }: Props) {
+export function IdScanDialog({ open, onOpenChange, onResult, className, lang = "sv" }: Props) {
+  const t = useMemo(() => idScanDict(lang), [lang]);
   const fileRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [mode, setMode] = useState<"live" | "photo" | "done">("live");
@@ -102,7 +106,7 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
     (async () => {
       if (!navigator.mediaDevices?.getUserMedia) { setMode("photo"); return; }
       try {
-        setStatus("Startar kameran…");
+        setStatus(t.starting);
         stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
           video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
@@ -115,10 +119,10 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
         // Try continuous autofocus where supported.
         const track = stream.getVideoTracks()[0];
         try { await track.applyConstraints({ advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] }); } catch { /* unsupported */ }
-        setStatus("Laddar textläsaren…");
+        setStatus(t.loadingReader);
         worker = await makeWorker();
         if (cancelled) return;
-        setStatus("Håll kortet inom ramen");
+        setStatus(t.holdCard);
         let acc: IdScanResult = { name: "", personalNumber: "" };
         let i = 0;
         while (!cancelled) {
@@ -135,17 +139,17 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
               break;
             }
             setPartial(acc);
-            setStatus(acc.personalNumber || acc.name ? "Hittade en del – håll stilla…" : "Håll kortet inom ramen");
+            setStatus(acc.personalNumber || acc.name ? t.foundPartial : t.holdCard);
             if (i >= 24) { // ~ half a minute without full match: let user confirm what we have
               setResult(acc); setMode("done"); setStatus("");
-              setError("Kunde inte läsa allt. Komplettera uppgifterna nedan eller försök igen.");
+              setError(t.partialRead);
               break;
             }
           }
           await new Promise((r) => setTimeout(r, 250));
         }
       } catch {
-        if (!cancelled) { setStatus(""); setError("Kameran kunde inte startas. Tillåt kameran eller ta ett foto i stället."); setMode("photo"); }
+        if (!cancelled) { setStatus(""); setError(t.cameraFailed); setMode("photo"); }
       }
     })();
     return () => {
@@ -153,7 +157,7 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
       stream?.getTracks().forEach((t) => t.stop());
       void worker?.terminate();
     };
-  }, [open, mode, attempt]);
+  }, [open, mode, attempt, t]);
 
   async function handleFile(file: File | undefined) {
     if (!file) return;
@@ -175,9 +179,9 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
         bmp.close?.();
       }
       setResult(parsed); setMode("done");
-      if (!parsed.name && !parsed.personalNumber) setError("Kunde inte läsa uppgifterna. Håll kortet plant, fyll bilden med kortet och undvik reflexer – eller fyll i manuellt.");
+      if (!parsed.name && !parsed.personalNumber) setError(t.readFailed);
     } catch {
-      setError("Skanningen misslyckades. Försök igen eller fyll i manuellt.");
+      setError(t.scanFailed);
       setResult({ name: "", personalNumber: "" }); setMode("done");
     } finally {
       setBusy(false);
@@ -190,8 +194,8 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
     <Dialog open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) reset(); }}>
       <DialogContent className={`max-w-md max-h-[90vh] overflow-y-auto rounded-md ${className ?? ""}`}>
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><ScanLine className="h-5 w-5" /> ID-skanning</DialogTitle>
-          <DialogDescription>Håll kortet plant inom ramen i bra ljus utan reflexer – uppgifterna läses av automatiskt. Bilden tolkas i telefonen och sparas inte.</DialogDescription>
+          <DialogTitle className="flex items-center gap-2"><ScanLine className="h-5 w-5" /> {t.title}</DialogTitle>
+          <DialogDescription>{t.desc}</DialogDescription>
         </DialogHeader>
 
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden"
@@ -216,36 +220,36 @@ export function IdScanDialog({ open, onOpenChange, onResult, className }: Props)
           <button type="button" onClick={() => fileRef.current?.click()}
             className="flex aspect-[1.6] w-full flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-border bg-muted/40 text-sm text-muted-foreground">
             <Camera className="h-8 w-8" />
-            Placera ID-kortet i bild och tryck här
+            {t.tapToPhoto}
           </button>
         )}
-        {preview && mode !== "live" && <img src={preview} alt="Fotograferat ID-kort" className="w-full rounded-md border border-border object-contain max-h-48" />}
+        {preview && mode !== "live" && <img src={preview} alt={t.photoAlt} className="w-full rounded-md border border-border object-contain max-h-48" />}
 
-        {busy && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Läser kortet…</p>}
+        {busy && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> {t.reading}</p>}
         {error && <p className="text-sm text-destructive">{error}</p>}
 
         {result && !busy && mode === "done" && (
           <div className="space-y-3">
-            <p className="text-xs text-muted-foreground">Kontrollera att uppgifterna stämmer innan du fortsätter.</p>
+            <p className="text-xs text-muted-foreground">{t.verify}</p>
             <div>
-              <label className="block text-sm font-medium mb-1">Namn</label>
+              <label className="block text-sm font-medium mb-1">{t.name}</label>
               <Input value={result.name} onChange={(e) => setResult({ ...result, name: e.target.value })} />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Personnummer</label>
+              <label className="block text-sm font-medium mb-1">{t.pnr}</label>
               <Input value={result.personalNumber} inputMode="numeric" onChange={(e) => setResult({ ...result, personalNumber: e.target.value })} />
             </div>
           </div>
         )}
 
         <DialogFooter className="gap-2">
-          {mode === "live" && <Button variant="outline" onClick={() => setMode("photo")}>Ta foto i stället</Button>}
+          {mode === "live" && <Button variant="outline" onClick={() => setMode("photo")}>{t.takePhoto}</Button>}
           {mode === "live" && partial?.name && (
-            <Button variant="outline" onClick={() => { setResult(partial); setMode("done"); setStatus(""); }}>Fortsätt utan personnummer</Button>
+            <Button variant="outline" onClick={() => { setResult(partial); setMode("done"); setStatus(""); }}>{t.continueNoPnr}</Button>
           )}
-          {mode !== "live" && !busy && <Button variant="outline" onClick={retryLive}>Skanna igen</Button>}
-          {mode === "photo" && preview && !busy && <Button variant="outline" onClick={() => fileRef.current?.click()}>Ta ny bild</Button>}
-          <Button disabled={!result || busy || mode === "live"} onClick={() => { if (result) { onResult(result); onOpenChange(false); reset(); } }}>Använd uppgifter</Button>
+          {mode !== "live" && !busy && <Button variant="outline" onClick={retryLive}>{t.scanAgain}</Button>}
+          {mode === "photo" && preview && !busy && <Button variant="outline" onClick={() => fileRef.current?.click()}>{t.newPhoto}</Button>}
+          <Button disabled={!result || busy || mode === "live"} onClick={() => { if (result) { onResult(result); onOpenChange(false); reset(); } }}>{t.use}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

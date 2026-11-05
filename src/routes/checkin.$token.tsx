@@ -547,7 +547,7 @@ function Checkin() {
           )}
         </div>
 
-        <IdScanDialog open={idScanOpen} onOpenChange={setIdScanOpen} className="checkin-controls"
+        <IdScanDialog open={idScanOpen} onOpenChange={setIdScanOpen} className="checkin-controls" lang={lang}
           onResult={(r) => { if (r.name) setRegName(r.name); if (r.personalNumber) setRegPnr(r.personalNumber); setRegOpen(true); }} />
         {completion && <WorkerCompletionDialog key={completion.employeeId} token={token} employeeId={completion.employeeId} info={completion} lang={lang} onClose={() => setCompletion(null)} />}
         {pendingPlan && <SafetyPlanGate key={`${pendingPlan.employeeId}:${pendingPlan.version}`} token={token}

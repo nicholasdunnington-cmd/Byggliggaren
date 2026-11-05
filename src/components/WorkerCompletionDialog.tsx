@@ -37,6 +37,6 @@ export function WorkerCompletionDialog({ token, employeeId, info, lang, onClose 
         </form>}
       </DialogContent>
     </Dialog>
-    <IdScanDialog open={scan} onOpenChange={setScan} className="checkin-controls" onResult={r => { if (r.name) setName(r.name); if (info.identityMissing && r.personalNumber) setIdentity(r.personalNumber); setScan(false); }} />
+    <IdScanDialog open={scan} onOpenChange={setScan} className="checkin-controls" lang={lang as never} onResult={r => { if (r.name) setName(r.name); if (info.identityMissing && r.personalNumber) setIdentity(r.personalNumber); setScan(false); }} />
   </>;
 }
