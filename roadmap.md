@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Godkännande av arbetsmiljöplan
-- [ ] Lägg till valbar spärr i superadmin för Byggliggarens dokumenttillägg
+- [ ] Lägg till valbar spärr i projektadmin för Byggliggarens dokumenttillägg (korrigerat önskemål); behåll historik även i superadmin
 - [ ] Visa planlänk och kräv sparat godkännande före incheckning, med fortsatt skydd för övriga dokument
 - [ ] Visa arbetare och godkännandetid i superadmin; testa behörigheter och hela flödet
 
