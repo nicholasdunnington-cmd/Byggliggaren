@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
-import { submitWorkerCompletion } from '@/lib/data-quality.functions';
+import { recordWorkerCompletionReminder, submitWorkerCompletion } from '@/lib/data-quality.functions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,6 +17,14 @@ export function WorkerCompletionDialog({ token, employeeId, info, lang, onClose 
   const [error, setError] = useState('');
   const [saved, setSaved] = useState<false | 'applied' | 'review'>(false);
   const submit = useServerFn(submitWorkerCompletion);
+  const recordReminder = useServerFn(recordWorkerCompletionReminder);
+  const reminderRecorded = useRef(false);
+  useEffect(() => {
+    if (reminderRecorded.current) return;
+    reminderRecorded.current = true;
+    // This dialog mounts only after check-in. Tracking never delays check-in or dismissal.
+    void recordReminder({ data: { token, employeeId } }).catch(() => { reminderRecorded.current = false; });
+  }, [recordReminder, token, employeeId]);
   return <>
     <Dialog open={!scan} onOpenChange={open => { if (!open) onClose(); }}>
       <DialogContent className="checkin-controls max-w-md max-h-[90dvh] overflow-y-auto">

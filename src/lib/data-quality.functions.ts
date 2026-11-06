@@ -21,6 +21,13 @@ export const getWorkerCompletion = createServerFn({ method: 'POST' }).inputValid
   if (error) throw new Error('Kunde inte kontrollera uppgifterna');
   return workerCompletionView(person, Boolean(pending));
 });
+export const recordWorkerCompletionReminder = createServerFn({ method: 'POST' }).inputValidator(workerInput).handler(async ({ data }) => {
+  const { sb, project, person } = await resolveWorker(data.token, data.employeeId);
+  if (!personMissing(person).length) return { recorded: false };
+  const { error } = await sb.from('worker_completion_reminders').upsert({ project_id: project.id, employee_id: person.id, last_reminded_at: new Date().toISOString() }, { onConflict: 'project_id,employee_id' });
+  if (error) throw new Error('Kunde inte registrera påminnelsen');
+  return { recorded: true };
+});
 export const submitWorkerCompletion = createServerFn({ method: 'POST' }).inputValidator(workerInput.extend({ name: z.string().trim().min(1).max(200), identity: z.string().trim().max(50) })).handler(async ({ data }) => {
   const { sb, project, person } = await resolveWorker(data.token, data.employeeId);
   if (!personMissing(person).length) throw new Error('Uppgifterna är redan kompletterade');
@@ -42,12 +49,14 @@ export const getProjectQuality = createServerFn({ method: 'POST' }).middleware([
   if (permissionError || allowed !== true) throw new Error('Endast projektadministratörer har behörighet');
   const { data: project, error } = await sb.from('projects').select('name,address,city,byggherre,huvudentreprenor,org_nr,skv_id,site_brand').eq('id', data.projectId).single();
   if (error || project.site_brand !== 'byggliggaren') throw new Error('Projektet är inte tillgängligt');
-  const [people, companies, requests] = await Promise.all([
+  const [people, companies, requests, reminders] = await Promise.all([
     fetchAnalyticsRows<any>((from, to) => sb.from('employees').select('id,name,personal_number,companies!inner(name,project_id)').eq('companies.project_id', data.projectId).order('id').range(from,to)),
     fetchAnalyticsRows<any>((from, to) => sb.from('companies').select('id,name,org_nr').eq('project_id', data.projectId).order('id').range(from,to)),
     fetchAnalyticsRows<any>((from, to) => sb.from('worker_completion_requests').select('id,employee_id,proposed_name,proposed_identity,created_at').eq('project_id', data.projectId).eq('status','pending').order('id').range(from,to)),
+    fetchAnalyticsRows<{ employee_id: string; last_reminded_at: string }>((from, to) => sb.from('worker_completion_reminders').select('employee_id,last_reminded_at').eq('project_id', data.projectId).order('employee_id').range(from,to)),
   ]);
-  return { projectMissing: projectMissing(project), people: people.data.map(p => ({ id: p.id as string, name: p.name as string, company: p.companies.name as string, missing: personMissing(p) })).filter(p => p.missing.length), companies: companies.data.map(c => ({ id: c.id as string, name: c.name as string, missing: companyMissing(c) })).filter(c => c.missing.length), requests: requests.data as { id: string; employee_id: string; proposed_name: string; proposed_identity: string; created_at: string }[] };
+  const reminderByEmployee = new Map(reminders.data.map(r => [r.employee_id, r.last_reminded_at]));
+  return { projectMissing: projectMissing(project), people: people.data.map(p => ({ id: p.id as string, name: p.name as string, company: p.companies.name as string, missing: personMissing(p), lastRemindedAt: reminderByEmployee.get(p.id) ?? null })).filter(p => p.missing.length), companies: companies.data.map(c => ({ id: c.id as string, name: c.name as string, missing: companyMissing(c) })).filter(c => c.missing.length), requests: requests.data as { id: string; employee_id: string; proposed_name: string; proposed_identity: string; created_at: string }[] };
 });
 export const reviewWorkerCompletion = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ requestId: z.string().uuid(), approve: z.boolean() })).handler(async ({ data, context }) => {
   const { error } = await context.supabase.rpc('review_worker_completion', { _request: data.requestId, _approve: data.approve });

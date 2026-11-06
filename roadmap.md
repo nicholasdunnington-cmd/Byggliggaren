@@ -1,5 +1,10 @@
 # Roadmap
 
+## Senaste kompletteringspåminnelse
+- [x] Spara senaste faktiskt visade påminnelse säkert och visa kursiv notis med svenskt datum under personen i projektadmin; tidigare datum gissas inte
+- [x] Verifierat verklig incheckning → visad påminnelse → Senare → utcheckning → projektägarens kursiva datumrad på mobil/dator; 18 tester passerar och build OK
+- [ ] Publicera nya påminnelsenotiser (väntar på uttryckligt publiceringsbesked)
+
 ## Komplettering och kvalitetskontroll
 - [x] Visa säker kompletteringsruta efter incheckning utan att läsa ut personnummer; projektadmin godkänner föreslagna ändringar
 - [x] Kvalitetskontroll över personer, företag och projekt i projektadmin, endast Byggliggaren

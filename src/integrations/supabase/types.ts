@@ -2135,6 +2135,39 @@ export type Database = {
         }
         Relationships: []
       }
+      worker_completion_reminders: {
+        Row: {
+          employee_id: string
+          last_reminded_at: string
+          project_id: string
+        }
+        Insert: {
+          employee_id: string
+          last_reminded_at?: string
+          project_id: string
+        }
+        Update: {
+          employee_id?: string
+          last_reminded_at?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "worker_completion_reminders_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "worker_completion_reminders_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       worker_completion_requests: {
         Row: {
           created_at: string
