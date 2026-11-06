@@ -32,6 +32,7 @@ export function ProjectQualityCheck({ projectId }: { projectId: string }) {
     <div className="flex items-start justify-between gap-3">
       <div><h2 className="flex items-center gap-2 font-semibold"><ClipboardCheck className="h-5 w-5 text-primary" />Kvalitetskontroll</h2>
         <p className="mt-1 text-sm text-muted-foreground">{isPending ? 'Kontrollerar uppgifter…' : isError ? 'Kunde inte hämta kontrollen. Projektadminbehörighet krävs.' : `${count} poster behöver kompletteras eller kontrolleras · ${data?.requests.length ?? 0} kompletteringar väntar på granskning`}</p>
+        <p className="mt-1 text-xs italic text-muted-foreground">Tips: Skatteverket kräver fullständigt namn och personnummer (eller födelsedatum/annan identitetsuppgift) för alla som är verksamma på byggarbetsplatsen. Som projektägare ansvarar du för att uppgifterna är korrekta.</p>
       </div>
       <Button variant="ghost" size="icon" aria-label="Uppdatera kvalitetskontroll" onClick={() => void refetch()}><RefreshCw className="h-4 w-4" /></Button>
     </div>
