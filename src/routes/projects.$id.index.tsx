@@ -2,7 +2,7 @@ import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckinQr, projectHasLogoQr } from "@/components/CheckinQr";
 import { fetchProject, fetchCheckIns } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
@@ -43,7 +43,16 @@ function Dashboard() {
     queryFn: () => fetchCheckIns(id),
     enabled: isConstruction,
   });
-  const showQuickStart = isConstruction && checkIns?.length === 0;
+  const quickStartKey = `byggliggaren:quickstart-dismissed:${id}`;
+  const [quickStartDismissed, setQuickStartDismissed] = useState(true);
+  useEffect(() => {
+    try { setQuickStartDismissed(window.localStorage.getItem(quickStartKey) === "1"); } catch { setQuickStartDismissed(false); }
+  }, [quickStartKey]);
+  const dismissQuickStart = () => {
+    setQuickStartDismissed(true);
+    try { window.localStorage.setItem(quickStartKey, "1"); } catch { /* ignore */ }
+  };
+  const showQuickStart = isConstruction && checkIns?.length === 0 && !quickStartDismissed;
   const [open, setOpen] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -151,7 +160,7 @@ function Dashboard() {
 
   return (
     <div className={showQuickStart ? "flex flex-col gap-6" : "space-y-6"}>
-      {showQuickStart && <ProjectQuickStart projectId={id} onEdit={() => setOpen(true)} />}
+      {showQuickStart && <ProjectQuickStart projectId={id} onEdit={() => setOpen(true)} onDismiss={dismissQuickStart} />}
       {isLoggen && <section className="border-b border-border pb-5">
         <div className="flex items-center justify-between gap-4">
           <Label htmlFor="restaurant-scheduling" className="text-base">Schemaläggning</Label>

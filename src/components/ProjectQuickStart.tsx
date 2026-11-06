@@ -1,11 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { Pencil, Printer, Users } from "lucide-react";
+import { Pencil, Printer, Users, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export function ProjectQuickStart({ projectId, onEdit }: { projectId: string; onEdit: () => void }) {
+export function ProjectQuickStart({ projectId, onEdit, onDismiss }: { projectId: string; onEdit: () => void; onDismiss: () => void }) {
   return (
     <section aria-labelledby="project-quick-start" className="border-b border-border pb-6">
-      <h2 id="project-quick-start" className="text-lg font-semibold">Kom igång med projektet</h2>
+      <div className="flex items-start justify-between gap-3">
+        <h2 id="project-quick-start" className="text-lg font-semibold">Kom igång med projektet</h2>
+        <Button variant="ghost" size="sm" onClick={onDismiss} aria-label="Dölj kom igång-guiden"><X className="h-4 w-4" />Dölj</Button>
+      </div>
       <ol className="mt-4 grid gap-5 md:grid-cols-3">
         <li className="flex gap-3">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary" aria-hidden="true">1</span>
