@@ -51,6 +51,7 @@ function Dashboard() {
   const dismissQuickStart = () => {
     setQuickStartDismissed(true);
     try { window.localStorage.setItem(quickStartKey, "1"); } catch { /* ignore */ }
+    window.dispatchEvent(new Event("byggliggaren:quickstart-dismissed"));
   };
   const showQuickStart = isConstruction && checkIns?.length === 0 && !quickStartDismissed;
   const [open, setOpen] = useState(false);
@@ -160,7 +161,7 @@ function Dashboard() {
 
   return (
     <div className={showQuickStart ? "flex flex-col gap-6" : "space-y-6"}>
-      {showQuickStart && <ProjectQuickStart projectId={id} onEdit={() => setOpen(true)} onDismiss={dismissQuickStart} />}
+      {showQuickStart && <ProjectQuickStart projectId={id} active={!!project?.active} startDate={project?.start_date ?? null} onEdit={() => setOpen(true)} onDismiss={dismissQuickStart} onStartDateChanged={() => qc.invalidateQueries({ queryKey: ["project", id] })} />}
       {isLoggen && <section className="border-b border-border pb-5">
         <div className="flex items-center justify-between gap-4">
           <Label htmlFor="restaurant-scheduling" className="text-base">Schemaläggning</Label>

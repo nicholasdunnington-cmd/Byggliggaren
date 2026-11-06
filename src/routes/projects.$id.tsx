@@ -1,11 +1,11 @@
-import { createFileRoute, Outlet, useParams, redirect, useSearch, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useParams, redirect, useSearch, useNavigate, useRouterState } from "@tanstack/react-router";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ProjectTabs } from "@/components/ProjectTabs";
-import { fetchProject, fetchProjects } from "@/lib/queries";
+import { fetchProject, fetchProjects, fetchCheckIns } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
@@ -70,6 +70,20 @@ function ProjectLayout() {
   }, [id, recordVisit]);
 
   const { data: projects } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
+  // På översikten ligger aktiveringen som steg 2 i "Kom igång"-guiden, så den stora rutan döljs där.
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const onOverview = pathname.replace(/\/$/, "") === `/projects/${id}`;
+  const guideBrand = getSiteBrand() === "byggliggaren" && (project as { site_brand?: string } | undefined)?.site_brand !== "pizza" && (project as { site_brand?: string } | undefined)?.site_brand !== "personalloggen";
+  const { data: guideCheckIns } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id), enabled: guideBrand && onOverview });
+  const [guideDismissed, setGuideDismissed] = useState(true);
+  useEffect(() => {
+    const key = `byggliggaren:quickstart-dismissed:${id}`;
+    const read = () => { try { setGuideDismissed(window.localStorage.getItem(key) === "1"); } catch { setGuideDismissed(false); } };
+    read();
+    window.addEventListener("byggliggaren:quickstart-dismissed", read);
+    return () => window.removeEventListener("byggliggaren:quickstart-dismissed", read);
+  }, [id]);
+  const activationInGuide = guideBrand && onOverview && guideCheckIns?.length === 0 && !guideDismissed;
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [coupon, setCoupon] = useState<{ code: string; percent: number } | null>(null);
   const [waitingForActivation, setWaitingForActivation] = useState(false);
@@ -331,7 +345,7 @@ function ProjectLayout() {
         </div>
       )}
 
-      {project && !project.active && !waitingForActivation && (() => {
+      {project && !project.active && !waitingForActivation && !activationInGuide && (() => {
         const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;
         const deferredStart = Number.isFinite(startMs) && startMs > Date.now();
         const startLabel = deferredStart
