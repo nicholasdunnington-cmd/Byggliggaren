@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { CheckinQr, projectHasLogoQr } from "@/components/CheckinQr";
-import { fetchProject } from "@/lib/queries";
+import { fetchProject, fetchCheckIns } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
@@ -21,6 +21,7 @@ import { PresenceBoard } from "@/components/PresenceBoard";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
 import { ProjectQualityCheck } from "@/components/ProjectQualityCheck";
+import { ProjectQuickStart } from "@/components/ProjectQuickStart";
 
 export const Route = createFileRoute("/projects/$id/")({
   head: () => getSiteBrand() === "byggliggaren" ? { meta: [{ title: "Projektöversikt – Byggliggaren" }, { name: "description", content: "Projektinformation, kvalitetskontroll och närvaro på arbetsplatsen." }, { property: "og:title", content: "Projektöversikt – Byggliggaren" }, { property: "og:description", content: "Projektinformation, kvalitetskontroll och närvaro på arbetsplatsen." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] } : restaurantPageHead("Verksamhetsöversikt", "Verksamhetsinformation, QR-kod, närvaro och inställningar för schemaläggning."),
@@ -36,6 +37,13 @@ function Dashboard() {
   const storedBrand = (rawProject as { site_brand?: string } | undefined)?.site_brand;
   const isPizza = hostBrand === "pizza" || storedBrand === "pizza";
   const isLoggen = hostBrand === "personalloggen" || storedBrand === "personalloggen";
+  const isConstruction = !isPizza && !isLoggen;
+  const { data: checkIns } = useQuery({
+    queryKey: ["checkins", id],
+    queryFn: () => fetchCheckIns(id),
+    enabled: isConstruction,
+  });
+  const showQuickStart = isConstruction && checkIns?.length === 0;
   const [open, setOpen] = useState(false);
   const [portalLoading, setPortalLoading] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -142,8 +150,8 @@ function Dashboard() {
         : (activeUntilDate ?? "—");
 
   return (
-    <div className="space-y-6">
-      {!isPizza && !isLoggen && <ProjectQualityCheck projectId={id} />}
+    <div className={showQuickStart ? "flex flex-col gap-6" : "space-y-6"}>
+      {showQuickStart && <ProjectQuickStart projectId={id} onEdit={() => setOpen(true)} />}
       {isLoggen && <section className="border-b border-border pb-5">
         <div className="flex items-center justify-between gap-4">
           <Label htmlFor="restaurant-scheduling" className="text-base">Schemaläggning</Label>
@@ -156,7 +164,7 @@ function Dashboard() {
         </div>
         <p className="mt-2 text-sm text-muted-foreground">{rawProject?.scheduling_enabled !== false ? "Schema, stämpelklocka och tidrapportering" : "Enbart stämpelklocka och tidrapportering"}</p>
       </section>}
-      <div className="border border-border rounded-md bg-card p-4 sm:p-6">
+      <div className={isConstruction ? `border-b border-border pb-6 ${showQuickStart ? "order-2" : ""}` : "border border-border rounded-md bg-card p-4 sm:p-6"}>
         <div className="flex items-center justify-between gap-3 mb-4">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{isPizza ? "Status i verksamheten" : "Status på arbetsplatsen"}</h2>
           <span className="text-xs text-muted-foreground">svensk tid</span>
@@ -164,8 +172,8 @@ function Dashboard() {
         <PresenceBoard projectId={id} />
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
-        <div className="border border-border rounded-md bg-card p-6">
+      <div className={`grid md:grid-cols-2 gap-6 ${showQuickStart ? "order-1" : ""}`}>
+        <div className={isConstruction ? "min-w-0 order-2" : "border border-border rounded-md bg-card p-6"}>
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">{isPizza ? "Verksamhetsinformation" : "Projektinformation"}</h2>
           <Row label={isPizza ? "Pizzerians namn" : "Projektnamn"} value={project.name} />
           <Row label="Adress" value={project.address} />
@@ -326,14 +334,14 @@ function Dashboard() {
           </Dialog>
         </div>
 
-        <div className="border border-border rounded-md bg-card p-6 flex flex-col items-center">
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4 self-start">QR-kod</h2>
+        <div className={isConstruction ? "min-w-0 flex flex-col items-center bg-surface p-4 sm:p-6 order-1" : "border border-border rounded-md bg-card p-6 flex flex-col items-center"}>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4 self-start">{isConstruction ? "Incheckning på bygget" : "QR-kod"}</h2>
           <div className="bg-white p-4 border border-border rounded-sm">
             <CheckinQr value={checkinUrl} size={220} withLogo={isPizza || projectHasLogoQr(project.created_at)} brand={isLoggen ? "personalloggen" : isPizza ? "pizza" : "byggliggaren"} />
           </div>
           <a href={checkinUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline mt-3 break-all text-center">{checkinUrl}</a>
           <Link to="/projects/$id/print" params={{ id }} className="mt-4 w-full">
-            <Button variant="outline" className="w-full"><Printer className="h-4 w-4 mr-2" />Skriv ut QR-skylt</Button>
+            <Button variant={isConstruction ? "default" : "outline"} className="w-full"><Printer className="h-4 w-4 mr-2" />Skriv ut QR-skylt</Button>
           </Link>
           {!project.active && (() => {
             const start = futureStartDate(project.start_date);
@@ -347,7 +355,7 @@ function Dashboard() {
           })()}
         </div>
       </div>
-
+      {isConstruction && <div className={showQuickStart ? "order-3" : ""}><ProjectQualityCheck projectId={id} /></div>}
     </div>
   );
 }

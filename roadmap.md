@@ -1,5 +1,10 @@
 # Roadmap
 
+## Tydligare projektstart
+- [x] Flytta kvalitetskontrollen sist i Byggliggarens projektöversikt och lyft QR-skylten
+- [x] Trestegsstart före första stämplingen; inloggad dator-/mobilkontroll, projektformulär, personalvy och QR-utskrift kontrollerade; sex kvalitetsregeltester passerar
+- [ ] Publicera (väntar på uttryckligt publiceringsbesked)
+
 ## Senaste kompletteringspåminnelse
 - [x] Spara senaste faktiskt visade påminnelse säkert och visa kursiv notis med svenskt datum under personen i projektadmin; tidigare datum gissas inte
 - [x] Verifierat verklig incheckning → visad påminnelse → Senare → utcheckning → projektägarens kursiva datumrad på mobil/dator; 18 tester passerar och build OK
