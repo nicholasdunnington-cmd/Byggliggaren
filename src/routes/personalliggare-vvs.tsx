@@ -161,8 +161,8 @@ function VvsPage() {
               priset
             </Link>{" "}
             eller{" "}
-            <Link to="/jamfor" className="text-primary underline underline-offset-2 hover:opacity-80">
-              jämför med andra system
+            <Link to="/funktion" className="text-primary underline underline-offset-2 hover:opacity-80">
+              läs om funktionerna
             </Link>.
           </p>
 

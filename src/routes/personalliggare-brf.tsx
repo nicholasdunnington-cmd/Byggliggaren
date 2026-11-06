@@ -189,9 +189,9 @@ function BrfPage() {
             liggaren utan att kunna ändra något.
           </p>
           <p className="mt-3 text-muted-foreground">
-            Jämför alternativen på{" "}
-            <Link to="/jamfor" className="text-primary underline underline-offset-2 hover:opacity-80">
-              jämförelsesidan
+            Läs om{" "}
+            <Link to="/funktion" className="text-primary underline underline-offset-2 hover:opacity-80">
+              funktionerna
             </Link>{" "}
             eller se hela prisbilden på{" "}
             <Link to="/pris" className="text-primary underline underline-offset-2 hover:opacity-80">

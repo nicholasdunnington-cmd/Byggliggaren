@@ -160,8 +160,8 @@ function AnlaggningPage() {
               priset
             </Link>{" "}
             eller{" "}
-            <Link to="/jamfor" className="text-primary underline underline-offset-2 hover:opacity-80">
-              jämför med andra system
+            <Link to="/funktion" className="text-primary underline underline-offset-2 hover:opacity-80">
+              läs om funktionerna
             </Link>. Arbetar du med mark, rivning eller snickeri specifikt? Se{" "}
             <Link to="/personalliggare-mark-anlaggning" className="text-primary underline underline-offset-2 hover:opacity-80">
               personalliggare för mark, anläggning och rivning

@@ -182,9 +182,9 @@ function ElektroniskPersonalliggarePage() {
             <Link to="/pris" className="text-primary hover:underline">
               prissidan
             </Link>{" "}
-            eller jämför med andra leverantörer i vår{" "}
-            <Link to="/jamfor" className="text-primary hover:underline">
-              jämförelse av personalliggare
+            eller läs om{" "}
+            <Link to="/funktion" className="text-primary hover:underline">
+              funktionerna
             </Link>
             .
           </p>

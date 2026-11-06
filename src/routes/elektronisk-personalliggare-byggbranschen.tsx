@@ -177,9 +177,9 @@ function ElektroniskPersonalliggareByggbranschenPage() {
             <Link to="/digital-personalliggare" className="text-primary hover:underline">
               digital personalliggare
             </Link>{" "}
-            och vill jämföra alternativ finns vår{" "}
-            <Link to="/jamfor" className="text-primary hover:underline">
-              jämförelse av leverantörer
+            och vill veta mer kan du läsa om{" "}
+            <Link to="/funktion" className="text-primary hover:underline">
+              funktionerna
             </Link>
             , och en genomgång av regler specifikt för bygg under{" "}
             <Link to="/personalliggare-bygg" className="text-primary hover:underline">

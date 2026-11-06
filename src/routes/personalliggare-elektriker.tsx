@@ -158,9 +158,9 @@ function ElektrikerPage() {
             hjälper när du har inhyrd personal på plats.
           </p>
           <p className="mt-3 text-muted-foreground">
-            Jämför alternativen på{" "}
-            <Link to="/jamfor" className="text-primary underline underline-offset-2 hover:opacity-80">
-              jämförelsesidan
+            Läs om{" "}
+            <Link to="/funktion" className="text-primary underline underline-offset-2 hover:opacity-80">
+              funktionerna
             </Link>{" "}
             eller se vad det kostar på{" "}
             <Link to="/pris" className="text-primary underline underline-offset-2 hover:opacity-80">

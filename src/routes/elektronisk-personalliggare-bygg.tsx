@@ -220,11 +220,11 @@ function ElektroniskPersonalliggareByggPage() {
             <Link to="/pris" className="text-primary hover:underline">
               prissidan
             </Link>
-            , och i vår{" "}
-            <Link to="/jamfor" className="text-primary hover:underline">
-              jämförelse av personalliggare
+            , och läs om{" "}
+            <Link to="/funktion" className="text-primary hover:underline">
+              funktionerna
             </Link>{" "}
-            ser du hur kostnaden står sig mot andra leverantörer.
+            i Byggliggaren.
           </p>
 
           <h2 className="text-2xl font-semibold mt-10">Elektronisk personalliggare jämfört med traditionell lösning</h2>

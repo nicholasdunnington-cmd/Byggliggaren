@@ -295,8 +295,8 @@ function PersonalliggareByggPage() {
             <Link to="/krav" className="text-primary underline underline-offset-2 hover:opacity-80">Skatteverkets krav</Link>. Är du
             osäker på om just ditt projekt omfattas, gör{" "}
             <Link to="/behover-jag-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">testet: behöver jag personalliggare?</Link>{" "}
-            Vill du jämföra system, se{" "}
-            <Link to="/jamfor" className="text-primary underline underline-offset-2 hover:opacity-80">jämförelsen</Link> och{" "}
+            Läs om{" "}
+            <Link to="/funktion" className="text-primary underline underline-offset-2 hover:opacity-80">funktionerna</Link> och{" "}
             <Link to="/pris" className="text-primary underline underline-offset-2 hover:opacity-80">priset</Link>.
           </p>
 

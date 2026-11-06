@@ -349,9 +349,9 @@ function PrisPage() {
               </div>
               <p className="mt-3 text-xs text-muted-foreground">
                 Jämförelsen beskriver vanliga upplägg i branschen. Kontrollera alltid aktuella villkor
-                hos respektive leverantör. Se även vår{" "}
-                <Link to="/jamfor" className="text-primary hover:underline">
-                  detaljerade jämförelse
+                hos respektive leverantör. Läs även om{" "}
+                <Link to="/funktion" className="text-primary hover:underline">
+                  funktionerna
                 </Link>
                 .
               </p>

@@ -26,7 +26,6 @@ const CORE_PATHS = [
   "/personalliggare-rivning",
   "/personalliggare-markarbeten",
   "/digital-personalliggare",
-  "/jamfor",
   "/funktion",
   "/krav",
   "/pris",

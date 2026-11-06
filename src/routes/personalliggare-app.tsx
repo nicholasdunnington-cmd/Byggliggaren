@@ -99,8 +99,8 @@ function PersonalliggareAppPage() {
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <CtaPill to="/login" className="activate-pulse">Starta ett projekt</CtaPill>
-            <Link to="/jamfor" className="text-sm font-medium text-primary hover:underline">
-              Jämför med andra appar →
+            <Link to="/funktion" className="text-sm font-medium text-primary hover:underline">
+              Läs om funktionerna →
             </Link>
           </div>
 

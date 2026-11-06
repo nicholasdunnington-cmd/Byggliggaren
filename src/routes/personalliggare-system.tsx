@@ -158,7 +158,7 @@ function Page() {
             per projekt oavsett hur många som checkar in. För ett mindre byggföretag, en pizzeria
             eller en frisörsalong blir det ofta en bråkdel av kostnaden för traditionella lösningar.
             Läs mer om <Link to="/personalliggare-app" className="text-primary underline underline-offset-2">personalliggare-appen</Link>{" "}
-            eller <Link to="/jamfor" className="text-primary underline underline-offset-2">jämför med andra system</Link>.
+            eller <Link to="/funktion" className="text-primary underline underline-offset-2">läs om funktionerna</Link>.
           </p>
 
           <h2 className="text-2xl font-semibold mt-10">Vanliga frågor</h2>
