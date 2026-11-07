@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchProject } from "@/lib/queries";
+import { PhonebookToggle } from "@/components/PhonebookToggle";
 import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
@@ -99,8 +100,13 @@ function Access() {
     refetch();
   }
 
+  const brandNow = getSiteBrand();
+  const storedBrand = (project as { site_brand?: string } | undefined)?.site_brand;
+  const isConstruction = brandNow !== "pizza" && brandNow !== "personalloggen" && storedBrand !== "pizza" && storedBrand !== "personalloggen";
+
   return (
     <div className="space-y-8 max-w-3xl">
+      {isConstruction && project && <PhonebookToggle projectId={id} enabled={(project as any).phonebook_enabled === true} />}
       <section>
         <h2 className="text-base font-semibold flex items-center gap-2 mb-1">
           <ShieldCheck className="h-4 w-4 text-muted-foreground" />

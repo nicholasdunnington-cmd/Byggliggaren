@@ -19,7 +19,6 @@ import { IdScanDialog } from "@/components/IdScanDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreVertical, ScanLine } from "lucide-react";
 import { ProjectQualityCheck } from "@/components/ProjectQualityCheck";
-import { PhonebookToggle } from "@/components/PhonebookToggle";
 
 
 export const Route = createFileRoute("/projects/$id/team")({
@@ -156,7 +155,6 @@ function Team() {
   return (
     <div className="space-y-8">
       {isConstruction && project && <ProjectQualityCheck projectId={id} />}
-      {isConstruction && project && <PhonebookToggle projectId={id} enabled={(project as any).phonebook_enabled === true} />}
       {/* Companies */}
       {!isLoggen && <section>
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
