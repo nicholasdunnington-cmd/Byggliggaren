@@ -8,12 +8,16 @@ const tabs = [
   { to: "/projects/$id/history", label: "Historik", exact: false },
   { to: "/projects/$id/timmar", label: "Arbetade timmar", exact: false },
   { to: "/projects/$id/inspection", label: "Inspektion", exact: false },
-  { to: "/projects/$id/autologout", label: "Inställningar stämpelklocka", exact: false },
-  { to: "/projects/$id/dokument", label: "Obligatoriska dokument", exact: false },
+] as const;
 
-  { to: "/projects/$id/integrationer", label: "Integrationspartners", exact: false },
+// Sällan använda inställningar samlas under en flik; alla adresser finns kvar.
+const settingsTabs = [
+  { to: "/projects/$id/autologout", label: "Stämpelklocka", exact: false },
+  { to: "/projects/$id/dokument", label: "Obligatoriska dokument", exact: false },
+  { to: "/projects/$id/integrationer", label: "Integrationer", exact: false },
   { to: "/projects/$id/access", label: "Behörigheter", exact: false },
 ] as const;
+const settingsPaths = ["/autologout", "/dokument", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris"];
 
 const activeClass = "border-primary text-foreground";
 const inactiveClass = "border-transparent text-muted-foreground hover:text-foreground";
@@ -25,22 +29,24 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
   const brand = getSiteBrand();
   const isPizza = brand === "pizza";
   const isLoggen = brand === "personalloggen";
+  const inSettings = settingsPaths.some((p) => pathname.endsWith(p) || pathname.includes(p + "/"));
+  const visibleSettings = settingsTabs.filter((t) => {
+    if (t.to === "/projects/$id/dokument") return (industry ?? "bygg") === "bygg" && !isPizza && !isLoggen;
+    if (t.to === "/projects/$id/integrationer") return !isPizza && !isLoggen;
+    return true;
+  });
   const visibleTabs = [
     // Schemaläggning finns bara i restaurangboken.se.
     ...(isLoggen ? [{ to: "/projects/$id/schema", label: scheduling ? "Schema" : "Tidrapportering", exact: false } as const] : []),
     ...tabs,
-  ].filter((t) => {
-    if (t.to === "/projects/$id/dokument") return (industry ?? "bygg") === "bygg" && !isPizza && !isLoggen;
-    // Pizzaregistret och restaurangboken.se har inga integrationer.
-    if (t.to === "/projects/$id/integrationer") return !isPizza && !isLoggen;
-    return true;
-  });
+  ];
 
   return (
+    <>
     <nav className="border-b border-border no-print -mx-4 px-4 mb-6 overflow-x-auto">
       <div className="flex gap-1 min-w-max">
         {visibleTabs.map((t) => {
-          const forceActive = t.to === "/projects/$id/integrationer" && partnerActive;
+          const forceActive = false;
           return (
             <Link
               key={t.to}
@@ -55,7 +61,36 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
             </Link>
           );
         })}
+        <Link
+          to="/projects/$id/autologout"
+          params={{ id }}
+          className={`px-3 py-2.5 text-sm font-medium border-b-2 transition-colors ${inSettings ? activeClass : inactiveClass}`}
+        >
+          Inställningar
+        </Link>
       </div>
     </nav>
+    {inSettings && (
+      <nav aria-label="Inställningar" className="no-print -mt-3 mb-6 overflow-x-auto">
+        <div className="flex gap-2 min-w-max">
+          {visibleSettings.map((t) => {
+            const forceActive = t.to === "/projects/$id/integrationer" && partnerActive;
+            return (
+              <Link
+                key={t.to}
+                to={t.to}
+                params={{ id }}
+                activeProps={{ className: "bg-primary text-primary-foreground border-primary" }}
+                inactiveProps={{ className: forceActive ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:text-foreground" }}
+                className="rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+              >
+                {t.label}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    )}
+    </>
   );
 }

@@ -345,7 +345,21 @@ function ProjectLayout() {
         </div>
       )}
 
-      {project && !project.active && !waitingForActivation && !activationInGuide && (() => {
+      {project && !project.active && !waitingForActivation && !activationInGuide && !onOverview && (() => {
+        const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;
+        const deferred = Number.isFinite(startMs) && startMs > Date.now();
+        const label = deferred ? new Date(startMs).toLocaleDateString("sv-SE", { day: "numeric", month: "long" }) : null;
+        return (
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2">
+            <p className="text-sm text-muted-foreground line-clamp-2">
+              <span className="font-medium text-foreground">Projektet är inte aktiverat.</span>{" "}
+              {label ? `Aktivera nu – incheckning och betald period börjar ${label}.` : "Incheckning öppnar när projektet är aktiverat."}
+            </p>
+            <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="shrink-0">Aktivera</CtaPill>
+          </div>
+        );
+      })()}
+      {project && !project.active && !waitingForActivation && !activationInGuide && onOverview && (() => {
         const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;
         const deferredStart = Number.isFinite(startMs) && startMs > Date.now();
         const startLabel = deferredStart

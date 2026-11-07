@@ -1,9 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Check, Pencil, Printer, Users, X } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
-import { supabase } from "@/integrations/supabase/client";
 import type { ReactNode } from "react";
 
 function Step({ n, done, title, children }: { n: number; done?: boolean; title: string; children: ReactNode }) {
@@ -26,12 +24,6 @@ export function ProjectQuickStart({ projectId, active, startDate, onEdit, onDism
   const startMs = startDate ? new Date(`${startDate}T00:00:00Z`).getTime() : NaN;
   const deferred = Number.isFinite(startMs) && startMs > Date.now();
   const prettyStart = deferred ? new Date(startMs).toLocaleDateString("sv-SE", { day: "numeric", month: "long" }) : "";
-  const onDate = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { error } = await supabase.from("projects").update({ start_date: e.target.value || null }).eq("id", projectId);
-    if (error) return toast.error(error.message);
-    toast.success("Startdatum uppdaterat");
-    onStartDateChanged();
-  };
   return (
     <section aria-labelledby="project-quick-start" className="border-b border-border pb-6">
       <div className="flex items-start justify-between gap-3">
@@ -57,12 +49,6 @@ export function ProjectQuickStart({ projectId, active, startDate, onEdit, onDism
               <p className="mt-1 text-sm text-muted-foreground">Aktivera projektet för att öppna in- och utcheckning via QR. 299 kr/mån exkl. moms (373,75 kr inkl. moms). Avsluta när du vill.</p>
               <CtaPill to="/projects/$id" params={{ id: projectId }} search={{ activate: "1" }} size="sm" className="mt-3 activate-pulse">Aktivera projekt</CtaPill>
             </>
-          )}
-          {!active && (
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <label htmlFor="quickstart-start-date" className="text-xs text-muted-foreground">Startdatum:</label>
-              <input id="quickstart-start-date" type="date" defaultValue={startDate ?? ""} onChange={onDate} className="h-8 rounded-sm border border-border bg-background px-2 text-sm" />
-            </div>
           )}
         </Step>
         <Step n={3} title="Sätt upp QR-skylten på bygget">
