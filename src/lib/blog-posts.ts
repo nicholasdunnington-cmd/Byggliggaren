@@ -886,7 +886,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "Som byggherre är du inte bara den som beställer och betalar bygget – du är också den som bär huvudansvaret för att Skatteverkets krav på personalliggare följs. När ett projekt passerar fyra prisbasbelopp (240 400 kr år 2026, exklusive moms) måste det finnas en personalliggare på byggarbetsplatsen från första arbetsdagen. I den här guiden går vi igenom vad lagen säger, när ansvaret aktiveras, hur du kan delegera det och vilka fallgropar du bör undvika. Vill du ha en praktisk checklista? Läs vårt inlägg [Starta byggprojekt 2026 – checklistan för byggherren](/blogg/starta-byggprojekt-checklista-byggherre-personalliggare-2026).",
+        text: "Som byggherre är du inte bara den som beställer och betalar bygget – du är också den som bär huvudansvaret för att Skatteverkets krav på personalliggare följs. När ett projekt passerar fyra prisbasbelopp (236 800 kr år 2026, exklusive moms) måste det finnas en personalliggare på byggarbetsplatsen från första arbetsdagen. I den här guiden går vi igenom vad lagen säger, när ansvaret aktiveras, hur du kan delegera det och vilka fallgropar du bör undvika. Vill du ha en praktisk checklista? Läs vårt inlägg [Starta byggprojekt 2026 – checklistan för byggherren](/blogg/starta-byggprojekt-checklista-byggherre-personalliggare-2026).",
       },
       { type: "h2", text: "Vad säger lagen om byggherrens ansvar?" },
       {
@@ -930,7 +930,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       },
       {
         q: "När måste personalliggaren finnas på projektet?",
-        a: "När projektets totala kostnad överstiger fyra prisbasbelopp (240 400 kr år 2026) exklusive moms. Personalliggaren ska vara igång från första arbetsdagen på byggarbetsplatsen.",
+        a: "När projektets totala kostnad överstiger fyra prisbasbelopp (236 800 kr år 2026) exklusive moms. Personalliggaren ska vara igång från första arbetsdagen på byggarbetsplatsen.",
       },
       {
         q: "Måste byggherren ha ID06 för att personalliggaren ska gälla?",
@@ -969,7 +969,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "Att starta ett byggprojekt handlar om mycket mer än ritningar och offerter. Som byggherre bär du det juridiska huvudansvaret – och när projektet passerar fyra prisbasbelopp (240 400 kr år 2026, exkl. moms) tillkommer krav från Skatteverket. Missar du dem kan det kosta 25 000 kr i sanktionsavgift plus 2 500 kr per oregistrerad person. Här är checklistan som tar dig från idé till första arbetsdag utan fallgropar. För en fördjupning kan du också läsa vår guide om [Skatteverkets krav på personalliggare](/krav).",
+        text: "Att starta ett byggprojekt handlar om mycket mer än ritningar och offerter. Som byggherre bär du det juridiska huvudansvaret – och när projektet passerar fyra prisbasbelopp (236 800 kr år 2026, exkl. moms) tillkommer krav från Skatteverket. Missar du dem kan det kosta 25 000 kr i sanktionsavgift plus 2 500 kr per oregistrerad person. Här är checklistan som tar dig från idé till första arbetsdag utan fallgropar. För en fördjupning kan du också läsa vår guide om [Skatteverkets krav på personalliggare](/krav).",
       },
       { type: "h2", text: "1. Definiera projektets omfattning och budget" },
       {
@@ -1025,7 +1025,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
     faq: [
       {
         q: "Vad är byggherrens ansvar för personalliggare?",
-        a: "Byggherren är huvudansvarig för att en personalliggare finns och hålls tillgänglig på byggarbetsplatsen när projektets totalkostnad överstiger fyra prisbasbelopp (240 400 kr år 2026, exkl. moms). Ansvaret kan skriftligt överlåtas till en entreprenör, men själva anmälan till Skatteverket görs alltid av byggherren.",
+        a: "Byggherren är huvudansvarig för att en personalliggare finns och hålls tillgänglig på byggarbetsplatsen när projektets totalkostnad överstiger fyra prisbasbelopp (236 800 kr år 2026, exkl. moms). Ansvaret kan skriftligt överlåtas till en entreprenör, men själva anmälan till Skatteverket görs alltid av byggherren.",
       },
       {
         q: "När behöver ett byggprojekt en personalliggare?",
@@ -1052,11 +1052,11 @@ const EDITORIAL_POSTS: BlogPost[] = [
 
   {
     slug: "anmala-byggarbetsplats-skatteverket-steg-for-steg-2026",
-    title: "Så anmäler du byggarbetsplatsen till Skatteverket – steg för steg",
+    title: "Anmäla byggarbetsplats till Skatteverket – steg för steg 2026",
     date: "2026-07-01",
-    updatedAt: "2026-07-01",
+    updatedAt: "2026-11-07",
     excerpt:
-      "Komplett guide 2026: när du måste anmäla byggarbetsplatsen till Skatteverket, vilka uppgifter som krävs, hur du gör anmälan via e-tjänsten – och hur du kopplar den till din digitala personalliggare.",
+      "Så anmäler du byggarbetsplats till Skatteverket 2026: när du måste anmäla byggarbetsplatsen till Skatteverket, vilka uppgifter som krävs, hur du gör anmälan via e-tjänsten – och hur du kopplar den till din digitala personalliggare.",
     keywords: [
       "anmäla byggarbetsplats skatteverket",
       "anmälan byggarbetsplats",
@@ -1066,14 +1066,17 @@ const EDITORIAL_POSTS: BlogPost[] = [
       "personalliggare bygg",
       "digital personalliggare",
       "skatteverket e-tjänst bygg",
-      "id06 anmälan",
+      "skatteverket anmäla byggarbetsplats",
+      "arbetsplatsanmälan skatteverket",
       "krav personalliggare 2026",
     ],
     content: [
       {
         type: "p",
-        text: "Innan första spadtaget tas ska byggherren anmäla byggarbetsplatsen till Skatteverket. Det är ett lagkrav som gäller alla byggprojekt där den sammanlagda kostnaden överstiger fyra prisbasbelopp (240 400 kr år 2026) exklusive moms. Här får du en steg-för-steg-guide som fungerar oavsett om du är byggherre, entreprenör eller hantverkare – och hur du direkt kopplar anmälan till en [digital personalliggare för byggarbetsplatser](/personalliggare-bygg).",
+        text: "Innan första spadtaget tas ska byggherren anmäla byggarbetsplatsen till Skatteverket. Det är ett lagkrav som gäller alla byggprojekt där den sammanlagda kostnaden överstiger fyra prisbasbelopp (236 800 kr år 2026) exklusive moms. Här får du en steg-för-steg-guide som fungerar oavsett om du är byggherre, entreprenör eller hantverkare – och hur du direkt kopplar anmälan till en [digital personalliggare för byggarbetsplatser](/personalliggare-bygg).",
       },
+      { type: "h2", text: "Anmäla byggarbetsplats i korthet" },
+      { type: "p", text: "Vem anmäler: byggherren. När: innan byggandet påbörjas. Gräns: byggkostnad över fyra prisbasbelopp (236 800 kr år 2026, exkl. moms). Hur: via Skatteverkets e-tjänst med BankID. Avgift vid utebliven anmälan: 25 000 kr. Efter anmälan får byggarbetsplatsen ett ID som ska finnas med i personalliggaren." },
       { type: "h2", text: "Steg 1: Kontrollera om projektet omfattas" },
       {
         type: "p",
@@ -1084,7 +1087,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
         type: "p",
         text: "Innan du loggar in i e-tjänsten behöver du: byggherrens namn och organisationsnummer, projektets adress och fastighetsbeteckning, beräknat start- och slutdatum, samt uppgifter om vem som ansvarar för personalliggaren om det inte är byggherren själv. Ha också en uppskattning av totalkostnaden till hands.",
       },
-      { type: "h2", text: "Steg 3: Logga in på Skatteverkets e-tjänst" },
+      { type: "h2", text: "Steg 3: Anmäl byggarbetsplatsen i Skatteverkets e-tjänst" },
       {
         type: "p",
         text: "Gå till skatteverket.se och sök efter \"Anmäl byggarbetsplats\". Logga in med BankID. Tjänsten är öppen dygnet runt och du kan spara utkast om du behöver återkomma. Företrädare för byggherren (VD, firmatecknare eller ombud med fullmakt) kan göra anmälan.",
@@ -1102,12 +1105,12 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Steg 6: Skicka in – och spara kvittensen" },
       {
         type: "p",
-        text: "Efter granskning skickar du in anmälan och får en digital kvittens. Spara den – Skatteverket kan begära den vid kontroll. Uppdatera anmälan om projektet förlängs, byter ansvarig eller avslutas i förtid.",
+        text: "Efter granskning skickar du in anmälan och får en digital kvittens. Spara den – Skatteverket kan begära den vid kontroll. Anmälan ger byggarbetsplatsen ett ID; ange det i projektuppgifterna i Byggliggaren så att liggaren kopplas till rätt arbetsplats. Uppdatera anmälan om projektet förlängs, byter ansvarig eller avslutas i förtid.",
       },
       { type: "h2", text: "Steg 7: Starta personalliggaren samma dag som arbetet börjar" },
       {
         type: "p",
-        text: "Personalliggaren ska vara igång från första arbetsdagen – inte när första kontrollen dyker upp. Med Byggliggaren skapar du projektet på minuter, skriver ut QR-koden och låter personalen checka in med mobilen. Ingen ID06-bricka krävs. Läs mer om [lagkrav för personalliggare](/krav) och hur du kommer igång på [funktionssidan](/funktion).",
+        text: "Personalliggaren ska vara igång från första arbetsdagen – inte när första kontrollen dyker upp. Med Byggliggaren skapar du projektet på minuter, skriver ut QR-koden och låter personalen checka in med mobilen. Läs mer om [lagkrav för personalliggare](/krav) och hur du kommer igång på [funktionssidan](/funktion).",
       },
       { type: "h2", text: "Vanliga misstag att undvika" },
       {
@@ -1118,7 +1121,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
     faq: [
       {
         q: "När måste jag anmäla byggarbetsplatsen till Skatteverket?",
-        a: "När den sammanlagda byggkostnaden överstiger fyra prisbasbelopp (240 400 kr år 2026) exklusive moms. Anmälan ska göras innan arbetet påbörjas.",
+        a: "När den sammanlagda byggkostnaden överstiger fyra prisbasbelopp (236 800 kr år 2026) exklusive moms. Anmälan ska göras innan arbetet påbörjas.",
       },
       {
         q: "Vem ansvarar för anmälan?",

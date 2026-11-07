@@ -12,13 +12,13 @@ import { FineCalculator, QuickRequirementCheck } from "@/components/KravInteract
 export const Route = createFileRoute("/krav")({
   head: () => ({
     meta: [
-      { title: "Personalliggare – Skatteverkets krav och regler 2026" },
+      { title: "Krav på personalliggare 2026 – regler och kontrollavgift" },
       {
         name: "description",
         content:
-          "Läs om Skatteverkets krav på elektronisk personalliggare i bygg, ansvar, beloppsgräns och kontrollavgifter. Uppdaterad guide för 2026.",
+          "Krav på personalliggare 2026: när regler gäller, beloppsgräns 236 800 kr, vem som ansvarar och kontrollavgift 12 500 kr. Skatteverkets regler i korthet.",
       },
-      { property: "og:title", content: "Personalliggare Skatteverket – komplett guide till lagkraven" },
+      { property: "og:title", content: "Krav på personalliggare 2026 – Skatteverkets regler i korthet" },
       { property: "og:description", content: "Skatteverkets krav på elektronisk personalliggare i byggbranschen – vad gäller, kontrollavgift och vem som ansvarar. Enkel lösning i webb eller app." },
       { property: "og:url", content: "https://byggliggaren.com/krav" },
       { property: "og:type", content: "article" },
@@ -46,7 +46,7 @@ export const Route = createFileRoute("/krav")({
           mainEntity: [
             {
               "@type": "Question",
-              name: "När krävs elektronisk personalliggare?",
+              name: "När är det krav på personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
                 text: "När reglerna är tillämpliga och den totala byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026). Privatbostad med en fysisk person som byggherre är normalt undantagen.",
@@ -54,7 +54,7 @@ export const Route = createFileRoute("/krav")({
             },
             {
               "@type": "Question",
-              name: "Vad kostar det om personalliggaren saknas?",
+              name: "Vilka avgifter gäller om personalliggare saknas?",
               acceptedAnswer: {
                 "@type": "Answer",
                 text: "Skatteverket tar ut 12 500 kr per kontroll om liggare saknas, plus 2 500 kr per oregistrerad person på plats.",
@@ -86,7 +86,7 @@ function KravPage() {
           <ArrowLeft className="h-4 w-4" /> Tillbaka
         </Link>
 
-        <h1 className="text-3xl font-semibold tracking-tight">Skatteverkets krav på personalliggare 2026 – regler och kontrollavgift</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Krav på personalliggare 2026 – Skatteverkets regler och kontrollavgift</h1>
         <p className="mt-2 text-muted-foreground">
           Skatteverket kräver elektronisk personalliggare på alla byggarbetsplatser över fyra
           prisbasbelopp. Gör de oannonserade kontrollbesök och saknas en korrekt förd liggare
@@ -96,6 +96,17 @@ function KravPage() {
           Faktagranskad 14 juni 2026. Källa: {" "}
           <SkatteverketLink />.
         </p>
+
+        <section aria-labelledby="krav-snabbfakta" className="mt-6 rounded-lg border border-border bg-card p-5">
+          <h2 id="krav-snabbfakta" className="text-lg font-semibold">Krav på personalliggare i korthet</h2>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
+            <li><strong className="text-foreground">Lagkrav sedan 2016</strong> på byggarbetsplatser enligt skatteförfarandelagen.</li>
+            <li><strong className="text-foreground">Beloppsgräns:</strong> gäller när byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026, exkl. moms).</li>
+            <li><strong className="text-foreground">Registrering:</strong> varje person ska registreras elektroniskt när arbetspasset börjar och slutar.</li>
+            <li><strong className="text-foreground">Ansvar:</strong> byggherren anmäler byggarbetsplatsen och ser till att liggare finns; varje entreprenör registrerar sin personal.</li>
+            <li><strong className="text-foreground">Kontrollavgift:</strong> 12 500 kr om liggare saknas, plus 2 500 kr per person som inte är registrerad.</li>
+          </ul>
+        </section>
 
 
         <div className="mt-6 rounded-lg border border-destructive/30 bg-destructive/5 p-4 flex gap-3">

@@ -10,7 +10,7 @@ import { BlogPriceCompare, BlogShowcase, BlogTrustRow } from "@/components/blog/
 export const Route = createFileRoute("/personalliggare-app")({
   head: () => ({
     meta: [
-      { title: "Personalliggare app & e-liggare app | Byggliggaren" },
+      { title: "Personalliggare app – elektronisk personalliggare i mobilen" },
       {
         name: "description",
         content:
@@ -91,10 +91,11 @@ function PersonalliggareAppPage() {
             Personalliggare app & online – digital personalliggare i mobilen
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Byggliggaren är en digital och elektronisk personalliggare som fungerar både som app
-            och direkt online i webbläsaren. Arbetarna checkar in via QR-kod i mobilen — utan att
-            ladda ner något. Perfekt för byggföretag, hantverkare och entreprenörer som vill ha
-            en personalliggare app som bara funkar.
+            En personalliggare app ska vara snabb för personalen och enkel för arbetsledaren.
+            Med Byggliggaren skannar arbetarna QR-koden med mobilkameran och checkar in direkt i
+            webbläsaren — utan nedladdning eller lösenord. Arbetsledaren kan spara Byggliggaren
+            som en appikon på hemskärmen och följa vilka som är på plats i realtid. Så fungerar
+            en elektronisk personalliggare app för byggföretag, hantverkare och entreprenörer.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-4">

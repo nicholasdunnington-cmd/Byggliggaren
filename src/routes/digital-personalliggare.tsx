@@ -13,13 +13,13 @@ const SITE_ORIGIN = "https://byggliggaren.com";
 export const Route = createFileRoute("/digital-personalliggare")({
   head: () => ({
     meta: [
-      { title: "Digital personalliggare för bygg – 299 kr/mån | Byggliggaren" },
+      { title: "Digital personalliggare – vad är det och hur fungerar det?" },
       {
         name: "description",
         content:
-          "Digital personalliggare för bygg med QR-incheckning via mobilen. 299 kr/mån per aktivt projekt, utan bindningstid.",
+          "Vad är en digital personalliggare, vad kräver Skatteverket och hur fungerar QR-incheckning i mobilen? Guide för byggföretag – 299 kr/mån, utan bindningstid.",
       },
-      { property: "og:title", content: "Digital personalliggare för bygg – 299 kr/mån per projekt" },
+      { property: "og:title", content: "Digital personalliggare – vad är det och hur fungerar det?" },
       {
         property: "og:description",
         content:
@@ -128,12 +128,14 @@ function DigitalPersonalliggarePage() {
             Uppfyller Skatteverkets krav på elektronisk personalliggare
           </div>
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
-            Digital personalliggare – app, QR-incheckning och funktioner
+            Digital personalliggare – vad är det, hur fungerar det och vad kräver Skatteverket?
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Byggliggaren är en digital personalliggare som uppfyller Skatteverkets krav på
-            elektronisk personalliggare. Arbetarna checkar in via QR-kod i mobilen — ingen app,
-            ingen installation. Igång på fem minuter, 299 kr per månad och aktivt projekt.
+            En digital personalliggare är en elektronisk närvarolista där alla som arbetar på en
+            byggarbetsplats registrerar när de börjar och slutar sitt pass. Istället för en fast
+            terminal vid grinden checkar personalen in med en QR-kod i sin egen mobil, och
+            liggaren kan visas direkt vid Skatteverkets kontroll. Byggliggaren möter Skatteverkets
+            krav och kostar 299 kr per månad och aktivt projekt.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
