@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { CheckinQr, projectHasLogoQr } from "@/components/CheckinQr";
 import { fetchProject, fetchCheckIns } from "@/lib/queries";
@@ -10,21 +9,20 @@ import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
-import { Pencil, Printer, CalendarDays, Loader2, PowerOff } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { Pencil, Printer } from "lucide-react";
 import { toast } from "sonner";
-import { createBillingPortalSession, cancelProjectSubscription } from "@/utils/payments.functions";
-import { getStripeEnvironment } from "@/lib/stripe";
 import type { ProjectWithLocation } from "@/lib/location.types";
 import { Switch } from "@/components/ui/switch";
-import { PresenceBoard } from "@/components/PresenceBoard";
+import { PresenceBoard, PresenceSummary } from "@/components/PresenceBoard";
+import { PhonebookToggle } from "@/components/PhonebookToggle";
+import { ProjectSubscriptionPanel } from "@/components/ProjectSubscriptionPanel";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
-import { ProjectQualityCheck } from "@/components/ProjectQualityCheck";
 import { ProjectQuickStart } from "@/components/ProjectQuickStart";
 
 export const Route = createFileRoute("/projects/$id/")({
-  head: () => getSiteBrand() === "byggliggaren" ? { meta: [{ title: "Projektöversikt – Byggliggaren" }, { name: "description", content: "Projektinformation, kvalitetskontroll och närvaro på arbetsplatsen." }, { property: "og:title", content: "Projektöversikt – Byggliggaren" }, { property: "og:description", content: "Projektinformation, kvalitetskontroll och närvaro på arbetsplatsen." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] } : restaurantPageHead("Verksamhetsöversikt", "Verksamhetsinformation, QR-kod, närvaro och inställningar för schemaläggning."),
+  head: () => getSiteBrand() === "byggliggaren" ? { meta: [{ title: "Projektöversikt – Byggliggaren" }, { name: "description", content: "Projektinformation, QR-kod och närvarostatus på arbetsplatsen." }, { property: "og:title", content: "Projektöversikt – Byggliggaren" }, { property: "og:description", content: "Projektinformation, QR-kod och närvarostatus på arbetsplatsen." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] } : restaurantPageHead("Verksamhetsöversikt", "Verksamhetsinformation, QR-kod, närvaro och inställningar för schemaläggning."),
   component: Dashboard,
 });
 
@@ -55,31 +53,6 @@ function Dashboard() {
   };
   const showQuickStart = isConstruction && checkIns?.length === 0 && !quickStartDismissed;
   const [open, setOpen] = useState(false);
-  const [portalLoading, setPortalLoading] = useState(false);
-  const [cancelOpen, setCancelOpen] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
-  const cancelSub = useServerFn(cancelProjectSubscription);
-  const openPortal = useServerFn(createBillingPortalSession);
-
-  async function handleCancel() {
-    if (cancelling) return;
-    setCancelling(true);
-    try {
-      const res = await cancelSub({ data: { projectId: id, environment: getStripeEnvironment() } });
-      const date = res?.cancelAt ? new Date(res.cancelAt).toLocaleDateString("sv-SE") : null;
-      toast.success(
-        date
-          ? `Projektet avslutas ${date}. Ingen ytterligare debitering görs.`
-          : "Projektet avslutas vid periodens slut.",
-      );
-      setCancelOpen(false);
-      await qc.invalidateQueries({ queryKey: ["project", id] });
-    } catch (e: any) {
-      toast.error(e?.message ?? "Kunde inte avaktivera projektet");
-    } finally {
-      setCancelling(false);
-    }
-  }
   const { data: latestReceiptOren } = useQuery({
     queryKey: ["project-latest-receipt", id],
     queryFn: async () => {
@@ -94,26 +67,6 @@ function Dashboard() {
       return data?.amount ?? null;
     },
   });
-
-  async function handleExtend() {
-    if (portalLoading) return;
-    setPortalLoading(true);
-    try {
-      const url = await openPortal({
-        data: {
-          projectId: id,
-          returnUrl: typeof window !== "undefined" ? window.location.href : "",
-          environment: getStripeEnvironment(),
-        },
-      });
-      window.open(url, "_blank", "noopener,noreferrer");
-    } catch (e: any) {
-      toast.error(e?.message ?? "Kunde inte öppna prenumerationsportalen");
-    } finally {
-      setPortalLoading(false);
-    }
-  }
-
 
   if (isLoading || !project) return <p className="text-sm text-muted-foreground">Laddar…</p>;
 
@@ -179,7 +132,7 @@ function Dashboard() {
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{isPizza ? "Status i verksamheten" : "Status på arbetsplatsen"}</h2>
           <span className="text-xs text-muted-foreground">svensk tid</span>
         </div>
-        <PresenceBoard projectId={id} />
+        {isConstruction ? <PresenceSummary projectId={id} /> : <PresenceBoard projectId={id} />}
       </div>
 
       <div className={`grid md:grid-cols-2 gap-6 ${showQuickStart ? "order-1" : ""}`}>
@@ -198,115 +151,10 @@ function Dashboard() {
           <Row label="Månadskostnad" value={project.active ? monthlyLabel : `${monthlyLabel} vid aktivering`} />
           <Row label="Nästa betalning" value={nextPaymentLabel} />
 
-          {!isPizza && (
-          <div className="mt-3 rounded-md border border-border bg-muted/30 p-3">
-            <label className="flex items-start gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                className="mt-0.5 h-4 w-4 accent-primary"
-                checked={(project as any).phonebook_enabled === true}
-                onChange={async (e) => {
-                  const enabled = e.target.checked;
-                  const { error } = await supabase
-                    .from("projects")
-                    .update({ phonebook_enabled: enabled } as any)
-                    .eq("id", id);
-                  if (error) return toast.error(error.message);
-                  toast.success(enabled ? "Telefonbok aktiverad" : "Telefonbok avaktiverad");
-                  qc.invalidateQueries({ queryKey: ["project", id] });
-                }}
-              />
-              <span>
-                <span className="block text-sm font-medium">Telefonbok för projektet</span>
-                <span className="block text-xs text-muted-foreground">
-                  Alla på projektet kan se namn, uppgift och mobilnummer till övriga på samma projekt.
-                  Personer godkänner delningen när de registrerar sig.
-                </span>
-              </span>
-            </label>
-          </div>
-          )}
-
-
-          {project.active && !project.cancel_at_period_end && (
-            <div className="mt-1 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setCancelOpen(true)}
-                className="text-xs text-muted-foreground underline underline-offset-2 hover:text-destructive transition-colors"
-              >
-                {isPizza ? "Avaktivera verksamhet" : "Avaktivera projekt"}
-              </button>
-            </div>
-          )}
-
-          <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
-            <DialogContent className="max-w-md">
-              <DialogHeader>
-                <DialogTitle>{isPizza ? "Avaktivera verksamhet?" : "Avaktivera projekt?"}</DialogTitle>
-                <DialogDescription className="pt-2 space-y-2">
-                  <span className="block">
-                    Projektet är aktivt fram till slutet av innevarande betalperiod
-                    {activeUntilDate ? <> (<span className="font-medium text-foreground">{activeUntilDate}</span>)</> : null}.
-                  </span>
-                  <span className="block">
-                    <span className="font-medium text-foreground">Ingen ytterligare debitering</span> görs. All data och
-                    historik finns kvar och du kan återaktivera projektet när som helst.
-                  </span>
-                </DialogDescription>
-              </DialogHeader>
-              <DialogFooter className="gap-2 sm:gap-2">
-                <Button variant="outline" onClick={() => setCancelOpen(false)} disabled={cancelling}>
-                  Avbryt
-                </Button>
-                <Button variant="destructive" onClick={handleCancel} disabled={cancelling}>
-                  {cancelling ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <PowerOff className="h-4 w-4 mr-1.5" />}
-                  Avaktivera
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-
-
-
-
-          {project.active && (
-            <>
-              {project.stripe_customer_id ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="mt-4 w-full justify-center"
-                  onClick={handleExtend}
-                  disabled={portalLoading}
-                >
-                  {portalLoading ? (
-                    <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
-                  ) : (
-                    <CalendarDays className="h-4 w-4 mr-1.5" />
-                  )}
-                  Hantera prenumeration
-                </Button>
-              ) : (
-                <p className="mt-4 rounded-md border border-border bg-muted/40 p-3 text-xs text-muted-foreground text-center">
-                  Projektet är aktiverat utan löpande prenumeration – ingen betalning dras automatiskt.
-                  Du kan aktivera på nytt när perioden löper ut.
-                </p>
-              )}
-              {activeUntilDate && (
-                <p className="text-xs text-muted-foreground text-center mt-2">
-                  Aktiv till och med {activeUntilDate}
-                  {project.stripe_customer_id
-                    ? project.cancel_at_period_end
-                      ? " – förnyas inte, prenumerationen avslutas då."
-                      : " – förnyas därefter automatiskt med 299 kr/mån exkl. moms (373,75 kr inkl. moms)."
-                    : ""}
-                </p>
-              )}
-
-            </>
-          )}
-
+          {isLoggen && <div className="mt-3"><PhonebookToggle projectId={id} enabled={(project as any).phonebook_enabled === true} /></div>}
+          {isConstruction ? (
+            <Link to="/projects/$id/abonnemang" params={{ id }} className="mt-3 inline-block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">Abonnemang och avaktivering finns under Inställningar → Abonnemang</Link>
+          ) : <ProjectSubscriptionPanel projectId={id} project={project} isPizza={isPizza} />}
 
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
@@ -365,7 +213,6 @@ function Dashboard() {
           })()}
         </div>
       </div>
-      {isConstruction && <div className={showQuickStart ? "order-3" : ""}><ProjectQualityCheck projectId={id} /></div>}
     </div>
   );
 }

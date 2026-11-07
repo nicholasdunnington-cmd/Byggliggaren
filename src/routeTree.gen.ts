@@ -94,6 +94,7 @@ import { Route as PersonalliggareForFordonsserviceDackverkstadRouteImport } from
 import { Route as PersonalliggareForFordonsserviceFordonsverkstadRouteImport } from './routes/personalliggare-for.fordonsservice.fordonsverkstad'
 import { Route as PersonalliggareForFordonsservicePlatOchLackverkstadRouteImport } from './routes/personalliggare-for.fordonsservice.plat-och-lackverkstad'
 import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index'
+import { Route as ProjectsIdAbonnemangRouteImport } from './routes/projects.$id.abonnemang'
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
 import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
 import { Route as ProjectsIdBokioRouteImport } from './routes/projects.$id.bokio'
@@ -578,6 +579,11 @@ const ProjectsIdIndexRoute = ProjectsIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdAbonnemangRoute = ProjectsIdAbonnemangRouteImport.update({
+  id: '/abonnemang',
+  path: '/abonnemang',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdAccessRoute = ProjectsIdAccessRouteImport.update({
   id: '/access',
   path: '/access',
@@ -863,6 +869,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
   '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
   '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
+  '/projects/$id/abonnemang': typeof ProjectsIdAbonnemangRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
@@ -985,6 +992,7 @@ export interface FileRoutesByTo {
   '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
   '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
   '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
+  '/projects/$id/abonnemang': typeof ProjectsIdAbonnemangRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
@@ -1110,6 +1118,7 @@ export interface FileRoutesById {
   '/personalliggare-for/fordonsservice/dackverkstad': typeof PersonalliggareForFordonsserviceDackverkstadRoute
   '/personalliggare-for/fordonsservice/fordonsverkstad': typeof PersonalliggareForFordonsserviceFordonsverkstadRoute
   '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
+  '/projects/$id/abonnemang': typeof ProjectsIdAbonnemangRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
@@ -1236,6 +1245,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/fordonsservice/dackverkstad'
     | '/personalliggare-for/fordonsservice/fordonsverkstad'
     | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
+    | '/projects/$id/abonnemang'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
@@ -1358,6 +1368,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/fordonsservice/dackverkstad'
     | '/personalliggare-for/fordonsservice/fordonsverkstad'
     | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
+    | '/projects/$id/abonnemang'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
@@ -1482,6 +1493,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/fordonsservice/dackverkstad'
     | '/personalliggare-for/fordonsservice/fordonsverkstad'
     | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
+    | '/projects/$id/abonnemang'
     | '/projects/$id/access'
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
@@ -2217,6 +2229,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdIndexRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/abonnemang': {
+      id: '/projects/$id/abonnemang'
+      path: '/abonnemang'
+      fullPath: '/projects/$id/abonnemang'
+      preLoaderRoute: typeof ProjectsIdAbonnemangRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/access': {
       id: '/projects/$id/access'
       path: '/access'
@@ -2512,6 +2531,7 @@ const AdminRouteChildren: AdminRouteChildren = {
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface ProjectsIdRouteChildren {
+  ProjectsIdAbonnemangRoute: typeof ProjectsIdAbonnemangRoute
   ProjectsIdAccessRoute: typeof ProjectsIdAccessRoute
   ProjectsIdAutologoutRoute: typeof ProjectsIdAutologoutRoute
   ProjectsIdBokioRoute: typeof ProjectsIdBokioRoute
@@ -2531,6 +2551,7 @@ interface ProjectsIdRouteChildren {
 }
 
 const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
+  ProjectsIdAbonnemangRoute: ProjectsIdAbonnemangRoute,
   ProjectsIdAccessRoute: ProjectsIdAccessRoute,
   ProjectsIdAutologoutRoute: ProjectsIdAutologoutRoute,
   ProjectsIdBokioRoute: ProjectsIdBokioRoute,

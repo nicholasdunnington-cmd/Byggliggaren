@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchCheckIns } from "@/lib/queries";
@@ -174,5 +175,18 @@ function Section({
         </div>
       )}
     </div>
+  );
+}
+
+/** Kompakt statusrad för översikten; hela listan finns under fliken På plats. */
+export function PresenceSummary({ projectId }: { projectId: string }) {
+  const { data } = useQuery({ queryKey: ["checkins", projectId], queryFn: () => fetchCheckIns(projectId) });
+  const g = group((data ?? []) as Row[]);
+  const inside = g.arrivedToday.length + g.stillIn.length;
+  return (
+    <Link to="/projects/$id/live" params={{ id: projectId }} className="flex items-center justify-between gap-3 rounded-md border border-border bg-card px-4 py-3 text-sm hover:bg-muted/40 transition-colors">
+      <span><span className="font-semibold">{inside}</span> på plats just nu · {g.leftToday.length} har lämnat idag</span>
+      <span className="text-primary text-xs font-medium">Visa →</span>
+    </Link>
   );
 }

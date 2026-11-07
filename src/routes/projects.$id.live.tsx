@@ -1,3 +1,5 @@
+import { PresenceBoard } from "@/components/PresenceBoard";
+import { getSiteBrand } from "@/lib/site-brand";
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
@@ -185,7 +187,15 @@ function Live() {
     </div>
   );
 
+  const brand = getSiteBrand();
   return (
+    <div className="space-y-6">
+    {brand !== "pizza" && brand !== "personalloggen" && (
+      <div className="border-b border-border pb-6">
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">Status på arbetsplatsen <span className="normal-case font-normal">(svensk tid)</span></h2>
+        <PresenceBoard projectId={id} />
+      </div>
+    )}
     <div className="grid lg:grid-cols-2 gap-6">
       {/* På plats */}
       <div>
@@ -276,6 +286,7 @@ function Live() {
           )}
         </div>
       </div>
+    </div>
     </div>
   );
 }

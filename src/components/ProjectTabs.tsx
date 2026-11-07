@@ -16,8 +16,9 @@ const settingsTabs = [
   { to: "/projects/$id/dokument", label: "Obligatoriska dokument", exact: false },
   { to: "/projects/$id/integrationer", label: "Integrationer", exact: false },
   { to: "/projects/$id/access", label: "Behörigheter", exact: false },
+  { to: "/projects/$id/abonnemang", label: "Abonnemang", exact: false },
 ] as const;
-const settingsPaths = ["/autologout", "/dokument", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris"];
+const settingsPaths = ["/autologout", "/dokument", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris", "/abonnemang"];
 
 const activeClass = "border-primary text-foreground";
 const inactiveClass = "border-transparent text-muted-foreground hover:text-foreground";
@@ -33,6 +34,7 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
   const visibleSettings = settingsTabs.filter((t) => {
     if (t.to === "/projects/$id/dokument") return (industry ?? "bygg") === "bygg" && !isPizza && !isLoggen;
     if (t.to === "/projects/$id/integrationer") return !isPizza && !isLoggen;
+    if (t.to === "/projects/$id/abonnemang") return !isPizza && !isLoggen;
     return true;
   });
   const visibleTabs = [
