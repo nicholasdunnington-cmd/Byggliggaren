@@ -330,7 +330,7 @@ function PersonalliggareByggPage() {
               />
               <ArticleCard
                 href="/blogg/personalliggare-app-bygg-utan-id06-2026"
-                title="Personalliggare utan ID06"
+                title="Behöver man ID06 för personalliggare?"
                 excerpt="Så väljer du rätt digitalt system för små byggföretag – från 299 kr/mån."
               />
               <ArticleCard

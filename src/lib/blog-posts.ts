@@ -186,7 +186,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       "elektronisk personalliggare QR",
     ],
     content: [
-      { type: "p", text: "QR-incheckning på byggarbetsplatsen betyder att varje person som arbetar på platsen skannar en QR-kod med sin egen mobil när arbetet börjar och avslutas. Det ersätter ID06-kort, kortläsare och manuella liggare – och uppfyller Skatteverkets krav på personalliggare från 299 kr/mån per aktivt projekt hos [Byggliggaren](/pris). Läs mer om [elektronisk personalliggare för bygg](/personalliggare-bygg)." },
+      { type: "p", text: "QR-incheckning på byggarbetsplatsen betyder att varje person som arbetar på platsen skannar en QR-kod med sin egen mobil när arbetet börjar och avslutas. Det ersätter manuella papperslistor och fasta stämpelstationer för personalliggaren – och uppfyller Skatteverkets krav på personalliggare från 299 kr/mån per aktivt projekt hos [Byggliggaren](/pris). Läs mer om [elektronisk personalliggare för bygg](/personalliggare-bygg)." },
       { type: "h2", text: "Så fungerar QR-incheckning steg för steg" },
       { type: "p", text: "1. Byggföretaget skapar projektet i appen eller webben – tar under tio minuter. 2. En färdig A4-skylt med projektets QR-kod skrivs ut och sätts upp vid entrén eller i boden. 3. Varje person skannar koden med mobilens kamera när arbetet börjar. 4. Personen fyller i namn, företag och personnummer – på över 20 språk – direkt i telefonen. 5. Vid slutet av dagen skannas koden igen för utcheckning. Liggaren uppdateras i realtid och du ser direkt vilka som är inne. Läs mer om hur [QR-incheckning och personalliggare fungerar](/digital-personalliggare)." },
       { type: "h2", text: "Byggliggarens funktioner och pris" },
@@ -474,7 +474,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
     content: [
       { type: "p", text: "En av de vanligaste frågorna vi får är: måste vi ha ID06 för att uppfylla kraven på personalliggare? Det korta svaret är nej. Här går vi igenom varför – och när ID06 ändå kan vara motiverat. Vill du bara ha en enkel [digital personalliggare för byggarbetsplatser](/personalliggare-bygg)? Byggliggaren fungerar helt utan ID06." },
       { type: "h2", text: "ID06 är inte ett lagkrav" },
-      { type: "p", text: "ID06 är en branschstandard som drivs av Byggföretagen, inte ett krav från staten. [Skatteverkets krav på personalliggare](/krav) säger enbart att namn, personnummer, arbetsgivare och tider ska registreras – hur det görs är upp till dig." },
+      { type: "p", text: "ID06 är ett separat legitimations- och behörighetssystem som administreras av ID06 AB och är inte ett krav i Skatteverkets regler om personalliggare. [Skatteverkets krav på personalliggare](/krav) säger enbart att namn, personnummer, arbetsgivare och tider ska registreras – hur det görs är upp till dig." },
       { type: "h2", text: "När kräver beställaren ändå ID06?" },
       { type: "p", text: "Stora byggbolag och offentliga beställare skriver ofta in ID06-krav i sina avtal. Är du underentreprenör på ett sådant projekt behöver du sannolikt ID06-kort, men det är alltså ett avtalskrav – inte ett lagkrav." },
       { type: "h2", text: "När räcker personalliggare utan ID06?" },
@@ -1693,10 +1693,10 @@ const EDITORIAL_POSTS: BlogPost[] = [
         type: "p",
         text: "Processen är enkel: projektansvariga skapar en unik QR-kod i systemet, skriver ut den och sätter upp den vid infarten eller porten. När en arbetare kommer till platsen öppnar de kameran på mobilen, skannar koden och fyller i sina uppgifter – namn, personnummer och företag. Incheckningen är klar på under tio sekunder. Vid utcheckning skannar de samma kod igen eller checkar ut via en länk.",
       },
-      { type: "h2", text: "Varför QR-kod slår ID06-kort och läsare" },
+      { type: "h2", text: "Fördelar med mobil QR-kod jämfört med fasta kortläsare" },
       {
         type: "p",
-        text: "ID06-system kräver att varje arbetare har ett fysiskt kort, att byggarbetsplatsen har en läsare och att någon ansvarar för att korten fungerar. Kort glöms hemma, läsare krånglar och nya underentreprenörer måste vänta på att få sina kort utskrivna. Med QR-kod personalliggare bygg slipper du allt det. Underentreprenörer kan checka in direkt vid ankomst, även om de aldrig varit på platsen förut. Det sparar tid, administration och irritation för både dig och personalen.",
+        text: "Med mobil QR-incheckning behövs ingen fast monterad stämpelstation för själva närvaroregistreringen. Underentreprenörer kan checka in direkt vid ankomst, även om de aldrig varit på platsen förut. Det sparar tid, administration och irritation för både dig och personalen.",
       },
       { type: "h2", text: "Så här ser en dag ut med digital incheckning på byggarbetsplatsen" },
       {

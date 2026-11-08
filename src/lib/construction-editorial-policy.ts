@@ -29,10 +29,17 @@ const ID_SYSTEM_MARKETING = new RegExp(
   "i",
 );
 
+/** Incorrect or disparaging statements about the ID card system (false facts, disparagement, implied affiliation). */
+export const ID_SYSTEM_FALSE_CLAIM = new RegExp(
+  String.raw`(?:slår|bättre än|ersätter|ersätta|ersättning för|ersättare till)(?!\\s+(?:inte|ej|aldrig)\\b)[^.!?\n]{0,25}\b${ID_SYSTEM}|\b${ID_SYSTEM}\b[^.!?\n]{0,40}(?:krånglar|fungerar dåligt|är dyrt|är föråldrat|glöms hemma|drivs av byggföretagen|är (?:ett )?(?:lag)?krav (?:enligt|i) lag(?:en)?|krävs enligt lag)|(?:godkänd|certifierad|rekommenderad) (?:av|hos) ${ID_SYSTEM}\b|\b${ID_SYSTEM}[\s-]*(?:partner|kompatibel|certifierad|godkänd|ansluten)`,
+  "i",
+);
+
 export function isNewConstructionContentAllowed(site: string, value: unknown): boolean {
   if (!isConstructionEditorialAllowed(site, value)) return false;
   if (site !== "byggliggaren") return true;
-  return !ID_SYSTEM_MARKETING.test(normalizedText(value));
+  const text = normalizedText(value);
+  return !ID_SYSTEM_MARKETING.test(text) && !ID_SYSTEM_FALSE_CLAIM.test(text);
 }
 
 export function assertConstructionEditorialAllowed(site: string, value: unknown): void {
@@ -40,6 +47,6 @@ export function assertConstructionEditorialAllowed(site: string, value: unknown)
     throw new Error("Byggliggaren publicerar inte konkurrentnamn, leverantörsjämförelser eller marknadsrankningar. Ändra innehållet innan publicering.");
   }
   if (!isNewConstructionContentAllowed(site, value)) {
-    throw new Error("Byggliggaren använder inte ID06 som säljargument (t.ex. \"utan ID06\", \"slipp ID06\"). Förklara ID06 sakligt eller skriv \"utan kortläsare\".");
+    throw new Error("Byggliggaren använder inte ID06 som säljargument (t.ex. \"utan ID06\", \"slipp ID06\"). Förklara ID06 sakligt eller skriv \"utan kortläsare\". Felaktiga eller nedsättande påståenden om ID06 (t.ex. att Byggliggaren ersätter ID06 eller antyder samarbete) är inte tillåtna.");
   }
 }

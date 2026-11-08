@@ -38,7 +38,7 @@ export const Route = createFileRoute("/personalliggare-rot")({
               name: "Behöver man ID06 för personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Nej. Skatteverket kräver en elektronisk personalliggare — inte ID06-kort. ID06 är en branschstandard som vissa byggherrar kräver, men det är inget krav enligt lag. Med Byggliggaren fyller du Skatteverkets krav utan ID06-abonnemang.",
+                text: "Nej. Skatteverket kräver en elektronisk personalliggare — inte ID06-kort. ID06 är ett separat legitimations- och behörighetssystem som administreras av ID06 AB och som vissa byggherrar kan kräva i avtal, men det är inget krav i lagen om personalliggare.",
               },
             },
             {
@@ -122,7 +122,7 @@ function PersonalliggareRotPage() {
           </p>
           <ul className="mt-3 space-y-2">
             <Row text="Digital personalliggare = Skatteverkets lagkrav (obligatoriskt)" />
-            <Row text="ID06 = branschstandard (frivilligt, men ofta krav från byggherren)" />
+            <Row text="ID06 = separat legitimations- och behörighetssystem (kan krävas i avtal)" />
             <Row text="Byggliggaren = möter Skatteverkets krav utan extra kortabonnemang" />
           </ul>
 

@@ -85,7 +85,7 @@ export const Route = createFileRoute("/digital-personalliggare")({
               name: "Vilken elektronisk personalliggare är bäst för småföretag?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "För småföretag, enmansföretag och underentreprenörer är Byggliggaren ofta det mest prisvärda valet — full Skatteverket-kompatibilitet, QR-incheckning utan app och pris per aktivt projekt i stället för fast årsabonnemang.",
+                text: "För småföretag, enmansföretag och underentreprenörer är Byggliggaren ofta det mest prisvärda valet — en personalliggare som möter Skatteverkets krav, QR-incheckning utan app och pris per aktivt projekt i stället för fast årsabonnemang.",
               },
             },
           ],
@@ -211,9 +211,9 @@ function DigitalPersonalliggarePage() {
           <h2 className="text-2xl font-semibold mt-10">Bästa digitala personalliggaren för småföretag</h2>
           <p className="mt-3 text-muted-foreground">
             För enmansföretag, underentreprenörer och mindre byggfirmor är Byggliggaren ofta det
-            mest prisvärda valet. Du slipper investera i kortläsare, ID06-prenumeration eller
+            mest prisvärda valet. Du slipper investera i kortläsare, extra hårdvara eller
             månadsavgifter för funktioner du inte använder. Du betalar per aktivt byggprojekt
-            och får full Skatteverket-kompatibilitet — inget mer.
+            och får en personalliggare som möter Skatteverkets krav — inget mer.
           </p>
 
           <GoogleReviewCard className="mt-12" />

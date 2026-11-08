@@ -41,3 +41,17 @@ describe("Byggliggarens redaktionella spärr", () => {
     for (const site of ["pizza", "personalloggen"]) assert.equal(isConstructionEditorialAllowed(site, "Infobric, Nuba. Jämför personalliggare. Billigast."), true);
   });
 });
+import { test } from "node:test";
+import { isNewConstructionContentAllowed as allowNew } from "./construction-editorial-policy";
+test("blocks incorrect ID06 claims", () => {
+  assert.equal(allowNew("byggliggaren", "Byggliggaren ersätter ID06-kort."), false);
+  assert.equal(allowNew("byggliggaren", "Varför QR-kod slår ID06"), false);
+  assert.equal(allowNew("byggliggaren", "Vi är ID06-partner."), false);
+  assert.equal(allowNew("byggliggaren", "ID06 krånglar ofta."), false);
+});
+test("allows factual ID06 statements", () => {
+  assert.equal(allowNew("byggliggaren", "ID06 är ett separat legitimations- och behörighetssystem som administreras av ID06 AB."), true);
+});
+test("allows saying Byggliggaren does not replace ID06", () => {
+  assert.equal(allowNew("byggliggaren", "Byggliggaren ersätter inte ID06."), true);
+});

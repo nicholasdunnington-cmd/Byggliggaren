@@ -1,3 +1,4 @@
+import { ID_SYSTEM_FALSE_CLAIM } from "./construction-editorial-policy";
 /**
  * Brand/claim risk scanner for live public pages. Brand names here are internal
  * matching data only and are never rendered as public copy.
@@ -201,6 +202,7 @@ export function scanText(site: RiskSite, text: string, privacy?: PrivacyIndex): 
     const sentence = text.slice(Math.max(0, text.lastIndexOf(".", i) + 1), (text.indexOf(".", i) + 1 || text.length));
     const base = { category: "id06" as const, match: phraseAt(text, i, m[0].length) };
     if (site !== "byggliggaren") return add({ ...base, severity: "red", rule: "id06-wrong-site", label: "ID06 nämns på fel sajt", advice: "ID06 hör enbart till bygg. Ta bort texten från den här sajten." }, i, m[0].length);
+    if (ID_SYSTEM_FALSE_CLAIM.test(sentence)) return add({ ...base, severity: "red", rule: "id06-false-claim", label: "Felaktigt eller nedsättande om ID06", advice: "Ta bort påståendet. Säg aldrig att Byggliggaren ersätter eller slår ID06, att ID06 krånglar, eller antyd samarbete. Förklara sakligt att ID06 är ett separat legitimations- och behörighetssystem." }, i, m[0].length);
     if (ID_MARKETING.test(before) || ID_MARKETING_AFTER.test(after)) return add({ ...base, severity: "red", rule: "id06-marketing", label: "ID06 som säljargument", advice: "Använd inte ID06 som säljargument. Skriv t.ex. \"utan kortläsare\" eller förklara ID06 sakligt." }, i, m[0].length);
     if (ID_AFFILIATION_AFTER.test(after) || ID_AFFILIATION_BEFORE.test(before)) return add({ ...base, severity: "red", rule: "id06-affiliation", label: "Antydd koppling till ID06", advice: "Antyd inte samarbete, godkännande eller kompatibilitet med ID06 utan avtal." }, i, m[0].length);
     if (ID_LEGAL.test(sentence)) return add({ ...base, severity: "yellow", rule: "id06-legal", label: "ID06 och kravformulering", advice: "Kontrollera att uppgiften om krav/lag stämmer och är saklig." }, i, m[0].length);
