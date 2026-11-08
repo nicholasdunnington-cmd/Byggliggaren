@@ -1054,7 +1054,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
     slug: "anmala-byggarbetsplats-skatteverket-steg-for-steg-2026",
     title: "Anmäla byggarbetsplats till Skatteverket – steg för steg 2026",
     date: "2026-07-01",
-    updatedAt: "2026-11-07",
+    updatedAt: "2026-11-08",
     excerpt:
       "Så anmäler du byggarbetsplats till Skatteverket 2026: när du måste anmäla byggarbetsplatsen till Skatteverket, vilka uppgifter som krävs, hur du gör anmälan via e-tjänsten – och hur du kopplar den till din digitala personalliggare.",
     keywords: [
@@ -1107,6 +1107,16 @@ const EDITORIAL_POSTS: BlogPost[] = [
         type: "p",
         text: "Efter granskning skickar du in anmälan och får en digital kvittens. Spara den – Skatteverket kan begära den vid kontroll. Anmälan ger byggarbetsplatsen ett ID; ange det i projektuppgifterna i Byggliggaren så att liggaren kopplas till rätt arbetsplats. Uppdatera anmälan om projektet förlängs, byter ansvarig eller avslutas i förtid.",
       },
+      { type: "h2", text: "Fel organisationsnummer i anmälan – så rättar du" },
+      {
+        type: "p",
+        text: "Har du angett fel organisationsnummer avanmäler du byggarbetsplatsen och anmäler den sedan igen med rätt nummer. Ligger startdatumet i den felaktiga anmälan framåt i tiden måste du först ändra startdatumet till dagens datum och spara ändringen. Därefter kan du avanmäla byggarbetsplatsen och göra en ny anmälan. Har ditt företag övertagit byggherrens skyldigheter anger du ert eget namn och organisationsnummer i anmälan.",
+      },
+      { type: "h2", text: "Om projektet passerar beloppsgränsen under arbetets gång" },
+      {
+        type: "p",
+        text: "Startade projektet under fyra prisbasbelopp men växer över gränsen, till exempel genom tilläggsarbeten, ska byggarbetsplatsen anmälas och personalliggaren föras från den dagen. Uppgifter från tiden före anmälan ska inte registreras i efterhand.",
+      },
       { type: "h2", text: "Steg 7: Starta personalliggaren samma dag som arbetet börjar" },
       {
         type: "p",
@@ -1138,6 +1148,10 @@ const EDITORIAL_POSTS: BlogPost[] = [
       {
         q: "Kan jag ändra uppgifterna efter anmälan?",
         a: "Ja. Logga in i Skatteverkets e-tjänst igen och uppdatera anmälan om projektet förlängs, avslutas i förtid eller om ansvarig entreprenör ändras.",
+      },
+      {
+        q: "Hur rättar jag fel organisationsnummer i anmälan?",
+        a: "Avanmäl byggarbetsplatsen och anmäl den igen med rätt organisationsnummer. Ligger startdatumet framåt i tiden ändrar du det först till dagens datum och sparar, därefter kan du avanmäla och anmäla på nytt.",
       },
     ],
   },

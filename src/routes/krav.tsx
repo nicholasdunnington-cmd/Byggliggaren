@@ -68,6 +68,22 @@ export const Route = createFileRoute("/krav")({
                 text: "Byggherren ansvarar för att liggaren finns på arbetsplatsen. Varje entreprenör ansvarar för att registrera sina egna anställda.",
               },
             },
+            {
+              "@type": "Question",
+              name: "Ska arkitekter, konsulter och besiktningsmän registreras i personalliggaren?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Normalt inte. Enligt Skatteverket räknas arkitektverksamhet och teknisk konsultverksamhet, till exempel besiktning och oberoende kontrollbesiktning, inte som byggverksamhet. Den som bara utför sådana uppgifter på byggarbetsplatsen ska därför inte föras in i någon personalliggare. Det avgörande är vilka arbetsuppgifter personen faktiskt utför.",
+              },
+            },
+            {
+              "@type": "Question",
+              name: "Vilka andra ska eller ska inte registreras?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Arbetsledare ska registreras även vid korta besök. Bemanningspersonal registreras hos den entreprenör de arbetar för. Gymnasiepraktikanter registreras hos företaget där de gör sin praktik, medan praoelever från grundskolan och deltagare i studiebesök inte ska registreras.",
+              },
+            },
           ],
         }),
       },
@@ -186,6 +202,23 @@ function KravPage() {
               avslutad byggverksamhet. Byggliggaren lagrar din personalliggare säkert i molnet i flera år
               utan extra kostnad — så att du alltid kan visa upp historiken vid en kontroll.
             </p>
+          </div>
+
+          <div>
+            <h2 className="text-xl font-semibold">Vem ska registreras – och vem ska inte?</h2>
+            <p className="mt-2 text-base text-muted-foreground">
+              Alla som är verksamma i byggverksamheten på arbetsplatsen ska registreras, även
+              arbetsledare som bara är på plats en kort stund. Bemanningspersonal registreras hos den
+              entreprenör de arbetar för, och gymnasiepraktikanter hos företaget där de gör sin praktik.
+            </p>
+            <p className="mt-3 text-base text-muted-foreground">
+              <strong className="text-foreground">Arkitekter, konsulter och besiktningsmän</strong> ska
+              normalt inte registreras. Enligt Skatteverket räknas arkitektverksamhet och teknisk
+              konsultverksamhet – till exempel besiktning och oberoende kontrollbesiktning – inte som
+              byggverksamhet. Det avgörande är vilka arbetsuppgifter personen faktiskt utför på plats.
+              Praoelever från grundskolan och deltagare i studiebesök ska inte heller registreras.
+            </p>
+            <SkatteverketSource topic="developer" />
           </div>
 
           <div>

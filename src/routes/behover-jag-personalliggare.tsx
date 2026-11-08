@@ -63,6 +63,14 @@ export const Route = createFileRoute("/behover-jag-personalliggare")({
                 text: "När reglerna är tillämpliga och byggkostnaden överstiger fyra prisbasbelopp (236 800 kr 2026). Privatbostad med en fysisk person som byggherre är normalt undantagen.",
               },
             },
+            {
+              "@type": "Question",
+              name: "Måste arkitekter, konsulter och besiktningsmän checka in?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Normalt inte. Enligt Skatteverket räknas arkitektverksamhet och teknisk konsultverksamhet, till exempel besiktning, inte som byggverksamhet. Den som bara utför sådana uppgifter ska inte föras in i personalliggaren. Arbetsledare ska däremot registreras, även vid korta besök.",
+              },
+            },
           ],
         }),
       },
@@ -313,12 +321,18 @@ function BehoverJagPersonalliggarePage() {
           <h2 className="text-lg font-semibold">Kort om reglerna</h2>
           <p className="mt-2 text-base text-muted-foreground">
             Elektronisk personalliggare krävs på byggarbetsplatser där den totala byggkostnaden
-            överstiger fyra prisbasbelopp. Alla som arbetar på platsen ska checka in och ut, och
-            uppgifterna ska sparas i två år. Saknas liggaren vid kontroll tas en kontrollavgift på
+            överstiger fyra prisbasbelopp. Alla som är verksamma i byggarbetet på platsen ska checka in
+            och ut, och uppgifterna ska sparas i två år. Saknas liggaren vid kontroll tas en kontrollavgift på
             12 500 kr ut — direkt på plats.{" "}
             <Link to="/krav" className="text-primary hover:underline">
               Läs mer om kraven
             </Link>.
+          </p>
+          <h3 className="mt-6 text-base font-semibold">Måste arkitekter, konsulter och besiktningsmän checka in?</h3>
+          <p className="mt-2 text-base text-muted-foreground">
+            Normalt inte. Enligt Skatteverket räknas arkitektverksamhet och teknisk konsultverksamhet,
+            till exempel besiktning, inte som byggverksamhet. Den som bara utför sådana uppgifter ska
+            inte föras in i personalliggaren. Arbetsledare ska däremot registreras, även vid korta besök.
           </p>
         </section>
       </main>

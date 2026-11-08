@@ -46,7 +46,7 @@ export const Route = createFileRoute("/personalliggare-rot")({
               name: "Måste ROT-företag föra personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Ja, om byggkostnaden på arbetsplatsen förväntas överstiga fyra prisbasbelopp (ca 232 000 kr 2026). Enskilda ROT-jobb under den nivån är undantagna, men byggherren kan ändå kräva registrering.",
+                text: "Ja, om byggkostnaden på arbetsplatsen förväntas överstiga fyra prisbasbelopp (236 800 kr år 2026). Enskilda ROT-jobb under den nivån är undantagna, men byggherren kan ändå kräva registrering.",
               },
             },
             {
@@ -106,7 +106,7 @@ function PersonalliggareRotPage() {
           <h2 className="text-2xl font-semibold mt-12">Personalliggare för ROT-arbeten</h2>
           <p className="mt-3 text-muted-foreground">
             Skatteverket kräver personalliggare på byggarbetsplatser där den totala byggkostnaden
-            beräknas överstiga fyra prisbasbelopp (ca 232 000 kr 2026). Många ROT-jobb ligger just
+            beräknas överstiga fyra prisbasbelopp (236 800 kr år 2026). Många ROT-jobb ligger just
             över den gränsen — badrumsrenoveringar, tillbyggnader, större köksrenoveringar. Då
             behöver ROT-företaget en digital personalliggare från dag ett.
           </p>
