@@ -216,3 +216,8 @@
 
 ## Byggutskick till gamla kunder
 - [ ] Skicka byggmejlet till ca 1000 adresser från info@byggliggaren.com (väntar på Gmail-koppling och listan)
+
+## Varumärkes- och integritetsrisk i superadmin
+- [ ] Överblick över andra varumärken, riskfyllda ID06-uttryck och felaktiga påståenden om tjänsten, med grön/gul/röd markering, sidlänk och åtgärd i Lovable
+- [ ] Sök även efter exponerade personuppgifter (personnummer, mejladresser, telefonnummer) på sajten och i användarhandboken
+- [ ] Publicera (väntar på uttryckligt publiceringsbesked)

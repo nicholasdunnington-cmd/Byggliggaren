@@ -70,6 +70,7 @@ import { Route as AdminKonverteringRouteImport } from './routes/admin.konverteri
 import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknadsforing'
 import { Route as AdminNotiserRouteImport } from './routes/admin.notiser'
 import { Route as AdminSeoRouteImport } from './routes/admin.seo'
+import { Route as AdminVarumarkenRouteImport } from './routes/admin.varumarken'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as DokumentTokenRouteImport } from './routes/dokument.$token'
@@ -448,6 +449,11 @@ const AdminNotiserRoute = AdminNotiserRouteImport.update({
 const AdminSeoRoute = AdminSeoRouteImport.update({
   id: '/seo',
   path: '/seo',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminVarumarkenRoute = AdminVarumarkenRouteImport.update({
+  id: '/varumarken',
+  path: '/varumarken',
   getParentRoute: () => AdminRoute,
 } as any)
 const BloggSlugRoute = BloggSlugRouteImport.update({
@@ -846,6 +852,7 @@ export interface FileRoutesByFullPath {
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/admin/notiser': typeof AdminNotiserRoute
   '/admin/seo': typeof AdminSeoRoute
+  '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
@@ -970,6 +977,7 @@ export interface FileRoutesByTo {
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/admin/notiser': typeof AdminNotiserRoute
   '/admin/seo': typeof AdminSeoRoute
+  '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
@@ -1095,6 +1103,7 @@ export interface FileRoutesById {
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/admin/notiser': typeof AdminNotiserRoute
   '/admin/seo': typeof AdminSeoRoute
+  '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
@@ -1222,6 +1231,7 @@ export interface FileRouteTypes {
     | '/admin/marknadsforing'
     | '/admin/notiser'
     | '/admin/seo'
+    | '/admin/varumarken'
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/dokument/$token'
@@ -1346,6 +1356,7 @@ export interface FileRouteTypes {
     | '/admin/marknadsforing'
     | '/admin/notiser'
     | '/admin/seo'
+    | '/admin/varumarken'
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/dokument/$token'
@@ -1470,6 +1481,7 @@ export interface FileRouteTypes {
     | '/admin/marknadsforing'
     | '/admin/notiser'
     | '/admin/seo'
+    | '/admin/varumarken'
     | '/blogg_/$slug'
     | '/checkin/$token'
     | '/dokument/$token'
@@ -2061,6 +2073,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSeoRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/varumarken': {
+      id: '/admin/varumarken'
+      path: '/varumarken'
+      fullPath: '/admin/varumarken'
+      preLoaderRoute: typeof AdminVarumarkenRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/blogg_/$slug': {
       id: '/blogg_/$slug'
       path: '/blogg/$slug'
@@ -2510,6 +2529,7 @@ interface AdminRouteChildren {
   AdminMarknadsforingRoute: typeof AdminMarknadsforingRoute
   AdminNotiserRoute: typeof AdminNotiserRoute
   AdminSeoRoute: typeof AdminSeoRoute
+  AdminVarumarkenRoute: typeof AdminVarumarkenRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
 
@@ -2525,6 +2545,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminMarknadsforingRoute: AdminMarknadsforingRoute,
   AdminNotiserRoute: AdminNotiserRoute,
   AdminSeoRoute: AdminSeoRoute,
+  AdminVarumarkenRoute: AdminVarumarkenRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
 
