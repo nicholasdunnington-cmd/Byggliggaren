@@ -124,6 +124,11 @@ function Print() {
               {project.address}
             </p>
           )}
+          {!isPizza && !isLoggen && project.skv_id?.trim() && (
+            <p style={{ fontSize: "5mm" }} className="mt-[1mm] font-semibold break-words w-full">
+              Byggarbetsplats-ID (Skatteverket): {project.skv_id.trim()}
+            </p>
+          )}
         </div>
 
         <div className="flex flex-col items-center w-full">
@@ -162,11 +167,6 @@ function Print() {
         </div>
 
         <div className="w-full mt-auto">
-          {!isPizza && !isLoggen && project.skv_id && (
-            <p style={{ fontSize: "4mm" }} className="mb-[2mm]">
-              Skatteverket ID: {project.skv_id}
-            </p>
-          )}
           <div style={{ fontSize: "3.2mm" }} className="border-t border-black pt-[2mm]">
             {isLoggen ? "restaurangboken.se · Personalliggaren ska finnas tillgänglig i verksamheten" : isPizza ? "pizzaregistret.se · Personalliggaren ska finnas tillgänglig i verksamheten" : "byggliggaren.com · Personalliggaren ska finnas tillgänglig på arbetsplatsen"}
           </div>
