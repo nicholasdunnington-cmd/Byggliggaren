@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import { template as projectStartReminder } from './project-start-reminder'
+import { template as projectStartDayReminder } from './project-start-day-reminder'
 import { template as restaurantShiftPublished } from './restaurant-shift-published'
 import { template as renewalReminderTemplate } from './renewal-reminder'
 import { template as activationReminderTemplate } from './activation-reminder'
@@ -41,6 +42,7 @@ export interface TemplateEntry {
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'project-start-reminder': projectStartReminder,
+  'project-start-day-reminder': projectStartDayReminder,
   'restaurant-shift-published': restaurantShiftPublished,
   'renewal-reminder': renewalReminderTemplate,
   'activation-reminder': activationReminderTemplate,

@@ -1083,3 +1083,28 @@ export function detectLang(): Lang {
   if (nav in DICTS) return nav;
   return "sv";
 }
+/** Visas på den pausade incheckningssidan när projektägaren själv öppnar QR-länken. */
+export const OWNER_ACTIVATE: Record<Lang, { body: string; button: string }> = {
+  sv: { body: "Du är projektägare. Aktivera projektet så att personalen kan checka in.", button: "Aktivera projektet" },
+  no: { body: "Du er prosjekteier. Aktiver prosjektet slik at personalet kan sjekke inn.", button: "Aktiver prosjektet" },
+  da: { body: "Du er projektejer. Aktivér projektet, så personalet kan tjekke ind.", button: "Aktivér projektet" },
+  en: { body: "You own this project. Activate it so the staff can check in.", button: "Activate project" },
+  de: { body: "Sie sind Projektinhaber. Aktivieren Sie das Projekt, damit sich das Personal einchecken kann.", button: "Projekt aktivieren" },
+  fr: { body: "Vous êtes le propriétaire du projet. Activez-le pour que le personnel puisse s'enregistrer.", button: "Activer le projet" },
+  es: { body: "Eres el propietario del proyecto. Actívalo para que el personal pueda registrar su entrada.", button: "Activar proyecto" },
+  pt: { body: "Você é o proprietário do projeto. Ative-o para que a equipe possa fazer check-in.", button: "Ativar projeto" },
+  ru: { body: "Вы владелец проекта. Активируйте его, чтобы персонал мог отмечаться.", button: "Активировать проект" },
+  pl: { body: "Jesteś właścicielem projektu. Aktywuj go, aby personel mógł się zameldować.", button: "Aktywuj projekt" },
+  hu: { body: "Ön a projekt tulajdonosa. Aktiválja a projektet, hogy a személyzet be tudjon jelentkezni.", button: "Projekt aktiválása" },
+  it: { body: "Sei il proprietario del progetto. Attivalo affinché il personale possa registrare l'ingresso.", button: "Attiva progetto" },
+  et: { body: "Oled projekti omanik. Aktiveeri projekt, et töötajad saaksid end registreerida.", button: "Aktiveeri projekt" },
+  lv: { body: "Jūs esat projekta īpašnieks. Aktivizējiet projektu, lai darbinieki varētu reģistrēties.", button: "Aktivizēt projektu" },
+  lt: { body: "Jūs esate projekto savininkas. Aktyvinkite projektą, kad darbuotojai galėtų registruotis.", button: "Aktyvinti projektą" },
+  hr: { body: "Vi ste vlasnik projekta. Aktivirajte projekt kako bi se osoblje moglo prijaviti.", button: "Aktiviraj projekt" },
+  bs: { body: "Vi ste vlasnik projekta. Aktivirajte projekat kako bi se osoblje moglo prijaviti.", button: "Aktiviraj projekat" },
+  ar: { body: "أنت مالك المشروع. فعّل المشروع حتى يتمكن العاملون من تسجيل الحضور.", button: "تفعيل المشروع" },
+  tr: { body: "Projenin sahibisiniz. Personelin giriş yapabilmesi için projeyi etkinleştirin.", button: "Projeyi etkinleştir" },
+  uk: { body: "Ви власник проєкту. Активуйте його, щоб персонал міг відмічатися.", button: "Активувати проєкт" },
+  el: { body: "Είστε ο ιδιοκτήτης του έργου. Ενεργοποιήστε το ώστε το προσωπικό να μπορεί να κάνει check-in.", button: "Ενεργοποίηση έργου" },
+  be: { body: "Вы ўладальнік праекта. Актывуйце яго, каб персанал мог адзначацца.", button: "Актываваць праект" },
+};

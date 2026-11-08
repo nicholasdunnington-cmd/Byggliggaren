@@ -221,3 +221,9 @@
 - [x] Överblick över andra varumärken, riskfyllda ID06-uttryck och felaktiga påståenden om tjänsten, med grön/gul/röd markering, sidlänk och åtgärd i Lovable; inloggad genomsökning av 147 sidor verifierad, 24 tester passerar
 - [x] Sök även efter exponerade personuppgifter (personnummer, mejladresser, telefonnummer, registrerade namn/kunder) på sajten och i användarhandboken
 - [ ] Publicera (väntar på uttryckligt publiceringsbesked)
+
+## Aktivering efter QR-skylten
+- [x] QR-skyltens sida: tillbaka-knapp, tydlig aktiveringsruta, sidhuvudet följer inte med på utskriften
+- [x] Påminnelse kl. 06:45 på startdagen för oaktiverade byggprojekt
+- [x] Projektägare som öppnar pausad QR-länk får knappen "Aktivera projektet"
+- [ ] Publicera (morgonpåminnelsen och ändringarna fungerar först på riktiga sajten efter publicering)

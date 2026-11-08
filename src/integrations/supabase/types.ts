@@ -1331,6 +1331,7 @@ export type Database = {
       project_start_reminder_events: {
         Row: {
           expires_at: string
+          kind: string
           project_id: string
           queued_at: string | null
           start_date: string
@@ -1338,6 +1339,7 @@ export type Database = {
         }
         Insert: {
           expires_at?: string
+          kind?: string
           project_id: string
           queued_at?: string | null
           start_date: string
@@ -1345,6 +1347,7 @@ export type Database = {
         }
         Update: {
           expires_at?: string
+          kind?: string
           project_id?: string
           queued_at?: string | null
           start_date?: string
@@ -2273,6 +2276,7 @@ export type Database = {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
       }
+      dispatch_project_start_day_reminders: { Args: never; Returns: undefined }
       dispatch_project_start_reminders: { Args: never; Returns: undefined }
       dispatch_scheduled_hook: { Args: { _path: string }; Returns: number }
       edit_check_in: {
@@ -2412,6 +2416,10 @@ export type Database = {
         Returns: string
       }
       project_start_reminder_ticket: {
+        Args: { p_ticket: string }
+        Returns: string
+      }
+      project_start_reminder_ticket_kind: {
         Args: { p_ticket: string }
         Returns: string
       }

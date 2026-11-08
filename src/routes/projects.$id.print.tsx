@@ -1,4 +1,4 @@
-import { createFileRoute, useParams } from "@tanstack/react-router";
+import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CheckinQr, projectHasLogoQr } from "@/components/CheckinQr";
 import { fetchProject } from "@/lib/queries";
@@ -8,6 +8,9 @@ import logo from "@/assets/logo.jpeg";
 import pizzaLogo from "@/assets/pizza-logo.webp";
 import loggenIcon from "@/assets/personalloggen-icon.png.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
+import { CtaPill } from "@/components/CtaPill";
+import { ArrowLeft, Printer } from "lucide-react";
+import { stockholmToday } from "@/lib/print-activation";
 
 export const Route = createFileRoute("/projects/$id/print")({
   component: Print,
@@ -65,20 +68,51 @@ function Print() {
   const isLoggen = getSiteBrand() === "personalloggen" || storedBrand === "personalloggen";
   const url = `${window.location.origin}/checkin/${project.qr_token}`;
 
+  const isBygg = !isPizza && !isLoggen;
+  const needsActivation = isBygg && project.active === false;
+  const today = stockholmToday(new Date());
+  const startDate = (project as { start_date?: string | null }).start_date ?? null;
+  const deferred = !!startDate && startDate > today;
+  const tomorrow = (() => { const d = new Date(`${today}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); })();
+  const startLabel = !startDate ? null : startDate === tomorrow ? "i morgon" : new Date(`${startDate}T12:00:00Z`).toLocaleDateString("sv-SE", { day: "numeric", month: "long" });
+  const doPrint = () => window.print();
+
   return (
-    <div className="print-wrap min-h-screen w-full bg-white text-black flex items-start justify-center p-4">
-      <div className="no-print fixed top-4 right-4 z-50">
-        <Button
-          variant="outline"
-          className="shadow-md bg-white"
-          onClick={() => window.print()}
-          onTouchEnd={(e) => {
-            e.preventDefault();
-            window.print();
-          }}
-        >
-          Skriv ut
-        </Button>
+    <div className="print-wrap min-h-screen w-full bg-white text-black flex flex-col items-center justify-start p-4">
+      <div className="no-print w-full max-w-[186mm] mb-4 flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <Button asChild variant="ghost" size="sm" className="-ml-2">
+            <Link to="/projects/$id" params={{ id }}>
+              <ArrowLeft className="h-4 w-4" />
+              Tillbaka till projektet
+            </Link>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={doPrint}
+            onTouchEnd={(e) => {
+              e.preventDefault();
+              doPrint();
+            }}
+          >
+            <Printer className="h-4 w-4" />
+            Skriv ut
+          </Button>
+        </div>
+        {needsActivation && (
+          <div className="rounded-md border border-primary/30 bg-primary/5 p-4 text-foreground">
+            <p className="font-semibold">Skylten är klar – aktivera projektet så att QR-koden fungerar</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {deferred
+                ? `Aktivera nu, så är incheckningen öppen när personalen kommer ${startLabel === "i morgon" ? "i morgon" : `den ${startLabel}`}. Den betalda perioden börjar först på startdatumet.`
+                : "Personalen kan inte checka in förrän projektet är aktiverat. Det tar under en minut."}
+            </p>
+            <CtaPill to="/projects/$id" params={{ id }} search={{ activate: "1" }} size="sm" className="mt-3">
+              Aktivera projektet
+            </CtaPill>
+          </div>
+        )}
       </div>
       <div className="print-sheet bg-white text-black border-2 border-black flex flex-col items-center text-center gap-[4mm]">
         <div className="flex flex-col items-center w-full">

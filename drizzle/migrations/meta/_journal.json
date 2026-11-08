@@ -120,6 +120,13 @@
       "when": 1794134883027,
       "tag": "0016_allow_history_cleanup_on_project_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794165999093,
+      "tag": "0017_project_start_day_reminder",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { createFileRoute, useParams } from "@tanstack/react-router";
+import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin, BookUser, FileText } from "lucide-react";
-import { DICTS, LANGUAGES, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
+import { DICTS, LANGUAGES, OWNER_ACTIVATE, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
+import { supabase } from "@/integrations/supabase/client";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { RecommendButton } from "@/components/RecommendButton";
 import { ReviewPrompt } from "@/components/ReviewPrompt";
@@ -152,6 +153,21 @@ function Checkin() {
   const project = directory?.project;
   const employees = directory?.employees ?? [];
   const companies = directory?.companies ?? [];
+
+  // Projektägaren som själv öppnar en pausad QR-länk får en direktväg till aktiveringen (endast Byggliggaren).
+  const [viewerIsOwner, setViewerIsOwner] = useState(false);
+  const pausedProjectId = project && !project.active && !isPizza && !isLoggen ? project.id : null;
+  useEffect(() => {
+    if (!pausedProjectId) return;
+    let cancelled = false;
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) return;
+      const { data } = await supabase.from("projects").select("owner_id").eq("id", pausedProjectId).maybeSingle();
+      if (!cancelled && data?.owner_id === session.user.id) setViewerIsOwner(true);
+    })().catch(() => {});
+    return () => { cancelled = true; };
+  }, [pausedProjectId]);
 
   const [locationNote, setLocationNote] = useState<string>("");
 
@@ -412,6 +428,7 @@ function Checkin() {
   }
   if (!project.active) {
     const ownerContact = (project as any).ownerContact as string | null | undefined;
+    const ownerCta = OWNER_ACTIVATE[lang];
     return (
       <div className="min-h-screen flex flex-col bg-white text-neutral-900">
         <div className="flex justify-end p-2">{LangPicker}</div>
@@ -426,6 +443,14 @@ function Checkin() {
             <p className="mt-2 text-sm text-neutral-600">{t.notActiveBody(project.name)}</p>
             {ownerContact && (
               <p className="mt-3 text-sm font-medium">{t.notActiveContact(ownerContact)}</p>
+            )}
+            {viewerIsOwner && (
+              <div className="mt-5 rounded-md border border-primary/30 bg-primary/5 p-4">
+                <p className="text-sm">{ownerCta.body}</p>
+                <Button asChild className="mt-3 w-full">
+                  <Link to="/projects/$id" params={{ id: project.id }} search={{ activate: "1" }}>{ownerCta.button}</Link>
+                </Button>
+              </div>
             )}
           </div>
         </div>

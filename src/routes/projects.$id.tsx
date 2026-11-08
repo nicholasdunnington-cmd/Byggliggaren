@@ -73,6 +73,8 @@ function ProjectLayout() {
   // På översikten ligger aktiveringen som steg 2 i "Kom igång"-guiden, så den stora rutan döljs där.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const onOverview = pathname.replace(/\/$/, "") === `/projects/${id}`;
+  // QR-skylten har en egen aktiveringsruta, och sidhuvudet ska aldrig följa med på utskriften.
+  const onPrint = pathname.replace(/\/$/, "") === `/projects/${id}/print`;
   const guideBrand = getSiteBrand() === "byggliggaren" && (project as { site_brand?: string } | undefined)?.site_brand !== "pizza" && (project as { site_brand?: string } | undefined)?.site_brand !== "personalloggen";
   const { data: guideCheckIns } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id), enabled: guideBrand && onOverview });
   const [guideDismissed, setGuideDismissed] = useState(true);
@@ -238,6 +240,7 @@ function ProjectLayout() {
 
   return (
     <AppShell>
+      <div className={onPrint ? "no-print" : "contents"}>
       <PaymentTestModeBanner />
 
       {projects && projects.length > 1 && (
@@ -345,7 +348,7 @@ function ProjectLayout() {
         </div>
       )}
 
-      {project && !project.active && !waitingForActivation && !activationInGuide && !onOverview && (() => {
+      {project && !project.active && !waitingForActivation && !activationInGuide && !onOverview && !(onPrint && guideBrand) && (() => {
         const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;
         const deferred = Number.isFinite(startMs) && startMs > Date.now();
         const label = deferred ? new Date(startMs).toLocaleDateString("sv-SE", { day: "numeric", month: "long" }) : null;
@@ -584,6 +587,7 @@ function ProjectLayout() {
 
 
 
+      </div>
       <ProjectTabs id={id} industry={project?.industry} scheduling={project?.scheduling_enabled !== false} />
       <Outlet />
     </AppShell>
