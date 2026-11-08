@@ -31,7 +31,7 @@ const ID_SYSTEM_MARKETING = new RegExp(
 
 /** Incorrect or disparaging statements about the ID card system (false facts, disparagement, implied affiliation). */
 export const ID_SYSTEM_FALSE_CLAIM = new RegExp(
-  String.raw`(?:slår|bättre än|ersätter|ersätta|ersättning för|ersättare till)(?!\\s+(?:inte|ej|aldrig)\\b)[^.!?\n]{0,25}\b${ID_SYSTEM}|\b${ID_SYSTEM}\b[^.!?\n]{0,40}(?:krånglar|fungerar dåligt|är dyrt|är föråldrat|glöms hemma|drivs av byggföretagen|är (?:ett )?(?:lag)?krav (?:enligt|i) lag(?:en)?|krävs enligt lag)|(?:godkänd|certifierad|rekommenderad) (?:av|hos) ${ID_SYSTEM}\b|\b${ID_SYSTEM}[\s-]*(?:partner|kompatibel|certifierad|godkänd|ansluten)`,
+  String.raw`(?:slår|bättre än|ersätter|ersätta|ersättning för|ersättare till)(?!\s+(?:inte|ej|aldrig)\b)[^.!?\n]{0,25}\b${ID_SYSTEM}|\b${ID_SYSTEM}\b[^.!?\n]{0,40}(?:krånglar|fungerar dåligt|är dyrt|är föråldrat|glöms hemma|drivs av byggföretagen|är (?:ett )?(?:lag)?krav (?:enligt|i) lag(?:en)?|krävs enligt lag)|(?:godkänd|certifierad|rekommenderad) (?:av|hos) ${ID_SYSTEM}\b|\b${ID_SYSTEM}[\s-]*(?:partner|kompatibel|certifierad|godkänd|ansluten)`,
   "i",
 );
 
