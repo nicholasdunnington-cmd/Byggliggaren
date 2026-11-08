@@ -25,7 +25,7 @@ export function isConstructionEditorialAllowed(site: string, value: unknown): bo
 /** Third-party ID card system name used as a selling point (not neutral facts). Applies to new content only. */
 const ID_SYSTEM = String.raw`id[\s-]?0?6`;
 const ID_SYSTEM_MARKETING = new RegExp(
-  String.raw`(?:utan|slipp(?:er|a)?|ersätt(?:er|a)?|istället för|alternativ(?:et)? till|billigare än|byt(?:a)? (?:ut|från)|krångliga|dyra|onödiga?)[^.!?\n]{0,25}\b${ID_SYSTEM}|\b${ID_SYSTEM}[\s-]*(?:tvång|krångel|fritt|fri)\b|\b${ID_SYSTEM}\b[^.!?\n]{0,40}(?:onödig|dyrt|krångligt|behövs inte|slipper)`,
+  String.raw`(?:utan|slipp(?:er|a)?|ersätt(?:er|a)?|istället för|alternativ(?:et)? till|billigare än|byt(?:a)? (?:ut|från)|krångliga|dyra|onödiga?)(?!\s+(?:inte|ej|aldrig)\b)[^.!?\n]{0,25}\b${ID_SYSTEM}|\b${ID_SYSTEM}[\s-]*(?:tvång|krångel|fritt|fri)\b|\b${ID_SYSTEM}\b[^.!?\n]{0,40}(?:onödig|dyrt|krångligt|behövs inte|slipper)`,
   "i",
 );
 
