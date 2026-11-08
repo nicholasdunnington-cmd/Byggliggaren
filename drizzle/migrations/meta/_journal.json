@@ -113,6 +113,13 @@
       "when": 1793945439594,
       "tag": "0015_worker_completion_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1794134883027,
+      "tag": "0016_allow_history_cleanup_on_project_delete",
+      "breakpoints": true
     }
   ]
 }
