@@ -61,3 +61,4 @@
 - Scheduled hooks require consumed, path-bound database tickets, not public keys; retain cron times.
 - Worker phonebook/documents require an encrypted device session matching the latest saved In ID; recheck each read/download to prevent ID impersonation.
 - Safety-plan consent is version-bound and append-only.
+- Superadmin brand/privacy risk scanning fetches the published sites server-side in small browser-driven batches and keeps matching rules (including competitor names) in `brand-risk.server.ts`, so names never ship in client bundles; the user manual is scanned via `manual-text.server.ts`, regenerated with `scripts/build_manual_text.py` whenever the PDF changes.

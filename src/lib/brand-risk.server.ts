@@ -135,6 +135,14 @@ export function extractText(html: string): string {
   return decodeEntities(`${title}. ${desc}. ${body}`).replace(/[\u200b-\u200d\ufeff]/g, "").normalize("NFKC").replace(/\s+/g, " ").trim();
 }
 
+function phraseAt(text: string, index: number, length: number): string {
+  let start = Math.max(0, index - 32);
+  let end = Math.min(text.length, index + length + 22);
+  if (start > 0) { const sp = text.indexOf(" ", start); if (sp >= 0 && sp < index) start = sp + 1; }
+  if (end < text.length) { const sp = text.lastIndexOf(" ", end); if (sp > index + length) end = sp; }
+  return text.slice(start, end).replace(/^[\s.,;:–-]+|[\s.,;:–-]+$/g, "");
+}
+
 function snippetAt(text: string, index: number, length: number): string {
   const start = Math.max(0, index - 90);
   const end = Math.min(text.length, index + length + 90);
@@ -191,12 +199,12 @@ export function scanText(site: RiskSite, text: string, privacy?: PrivacyIndex): 
     const before = text.slice(Math.max(0, i - 60), i);
     const after = text.slice(i + m[0].length, i + m[0].length + 60);
     const sentence = text.slice(Math.max(0, text.lastIndexOf(".", i) + 1), (text.indexOf(".", i) + 1 || text.length));
-    const base = { category: "id06" as const, match: m[0] };
+    const base = { category: "id06" as const, match: phraseAt(text, i, m[0].length) };
     if (site !== "byggliggaren") return add({ ...base, severity: "red", rule: "id06-wrong-site", label: "ID06 nämns på fel sajt", advice: "ID06 hör enbart till bygg. Ta bort texten från den här sajten." }, i, m[0].length);
     if (ID_MARKETING.test(before) || ID_MARKETING_AFTER.test(after)) return add({ ...base, severity: "red", rule: "id06-marketing", label: "ID06 som säljargument", advice: "Använd inte ID06 som säljargument. Skriv t.ex. \"utan kortläsare\" eller förklara ID06 sakligt." }, i, m[0].length);
     if (ID_AFFILIATION_AFTER.test(after) || ID_AFFILIATION_BEFORE.test(before)) return add({ ...base, severity: "red", rule: "id06-affiliation", label: "Antydd koppling till ID06", advice: "Antyd inte samarbete, godkännande eller kompatibilitet med ID06 utan avtal." }, i, m[0].length);
     if (ID_LEGAL.test(sentence)) return add({ ...base, severity: "yellow", rule: "id06-legal", label: "ID06 och kravformulering", advice: "Kontrollera att uppgiften om krav/lag stämmer och är saklig." }, i, m[0].length);
-    add({ ...base, severity: "green", rule: "id06-neutral", label: "Sakligt omnämnande av ID06", advice: "Neutralt omnämnande – låg risk." }, i, m[0].length);
+    add({ ...base, match: m[0], severity: "green", rule: "id06-neutral", label: "Sakligt omnämnande av ID06", advice: "Neutralt omnämnande – låg risk." }, i, m[0].length);
   });
 
   for (const r of CLAIMS) {
