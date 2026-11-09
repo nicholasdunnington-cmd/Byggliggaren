@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import type { Database } from "@/integrations/supabase/types";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
@@ -22,6 +22,9 @@ import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { useFormViewport } from "@/hooks/use-form-viewport";
 import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
 import { WelcomeInfoDialog } from "@/components/WelcomeInfoDialog";
+import { CopyFromProjectPanel } from "@/components/CopyFromProjectPanel";
+import { copyIntoNewProject, fetchCopyPreview, fetchCopySources } from "@/lib/project-copy";
+import { defaultCopyOptions, type CopyOptions } from "@/lib/project-copy-plan";
 
 export const Route = createFileRoute("/projekt")({
   head: () => getSiteBrand() === "personalloggen" ? restaurantPageHead("Verksamheter", "Skapa och hantera dina restauranger och caféer i Restaurangboken.") : ({
@@ -69,6 +72,31 @@ function ProjectsList() {
   const startInFuture = futureStartDate(startInput);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [creating, setCreating] = useState(false);
+  const canCopy = brand === "byggliggaren";
+  const [copySourceId, setCopySourceId] = useState("");
+  const [copyOptions, setCopyOptions] = useState<CopyOptions | null>(null);
+  const [ownerEmail, setOwnerEmail] = useState<string | null>(null);
+  const { data: copySources } = useQuery({
+    queryKey: ["copy_sources"],
+    queryFn: fetchCopySources,
+    enabled: canCopy && open,
+  });
+  const { data: copyPreview, isLoading: copyPreviewLoading } = useQuery({
+    queryKey: ["copy_preview", copySourceId],
+    queryFn: () => fetchCopyPreview(copySourceId),
+    enabled: canCopy && !!copySourceId,
+  });
+  const copySource = copySources?.find((s) => s.id === copySourceId);
+  useEffect(() => {
+    setCopyOptions(copyPreview ? defaultCopyOptions(copyPreview.companies, copyPreview.settings, copyPreview.members) : null);
+  }, [copyPreview]);
+  useEffect(() => {
+    if (!canCopy || !open) return;
+    void supabase.auth.getSession().then(({ data }) => setOwnerEmail(data.session?.user.email ?? null));
+  }, [canCopy, open]);
+  useEffect(() => {
+    if (!open) setCopySourceId("");
+  }, [open]);
 
 
   const isBygg = industry === "bygg";
@@ -122,8 +150,25 @@ function ProjectsList() {
     }
     setCreating(true);
     const { data, error } = await supabase.from("projects").insert(payload).select().single();
+    if (error) {
+      setCreating(false);
+      return toast.error(error.message);
+    }
+    if (canCopy && isBygg && copySourceId && copyPreview && copyOptions) {
+      try {
+        const r = await copyIntoNewProject(copyPreview, data.id, copyOptions, { id: user.id, email: user.email });
+        const parts = [
+          r.companies ? `${r.companies} företag` : "",
+          r.people ? `${r.people} personer` : "",
+          r.settings ? "inställningarna" : "",
+          r.invites ? `${r.invites} inbjudningar` : "",
+        ].filter(Boolean);
+        if (parts.length) toast.success(`Projektet skapat – ${parts.join(", ").replace(/, ([^,]*)$/, " och $1")} fördes över.`);
+      } catch (err) {
+        toast.error(`Projektet skapades, men allt kunde inte föras över: ${err instanceof Error ? err.message : "okänt fel"}. Du kan hämta resten under Personer & företag.`);
+      }
+    }
     setCreating(false);
-    if (error) return toast.error(error.message);
     if (extras.length) {
       const { error: extraError } = await supabase.from("projects").insert(
         extras.map((s) => ({
@@ -202,6 +247,18 @@ function ProjectsList() {
                 </select>
               </div>
               )}
+              {canCopy && isBygg && copySources && copySources.length > 0 && (
+                <CopyFromProjectPanel
+                  sources={copySources}
+                  sourceId={copySourceId}
+                  onSourceChange={setCopySourceId}
+                  preview={copyPreview}
+                  loading={copyPreviewLoading}
+                  options={copyOptions}
+                  onOptionsChange={setCopyOptions}
+                  ownerEmail={ownerEmail}
+                />
+              )}
               <Field name="name" label={isBygg ? "Projektnamn" : isPizza ? "Pizzerians namn" : isLoggen ? "Verksamhetens namn" : "Namn på arbetsställe"} required />
               <div className="grid grid-cols-2 gap-2.5">
                 <Field name="address" label="Adress" />
@@ -266,13 +323,13 @@ function ProjectsList() {
               {isBygg ? (
                 <>
                   <Field name="byggherre" label="Byggherre" />
-                  <Field name="huvudentreprenor" label="Huvudentreprenör" />
+                  <Field key={`hu-${copySourceId}`} name="huvudentreprenor" label="Huvudentreprenör" defaultValue={copySource?.huvudentreprenor} />
                 </>
               ) : (
                 <Field name="huvudentreprenor" label={isPizza ? "Företagsnamn (som driver pizzerian)" : isLoggen ? "Företagsnamn (som driver verksamheten)" : "Verksamhetsansvarig (företag)"} />
               )}
               <div className="grid grid-cols-2 gap-2.5">
-                <Field name="org_nr" label="Org.nummer" />
+                <Field key={`org-${copySourceId}`} name="org_nr" label="Org.nummer" defaultValue={isBygg ? copySource?.org_nr : undefined} />
                 {isBygg && <Field name="skv_id" label="SKV ID" />}
               </div>
               {isBygg ? (
@@ -343,6 +400,11 @@ function ProjectsList() {
           </DialogContent>
         </Dialog>
       </div>
+      {canCopy && (projects?.some((p) => p.site_brand === "byggliggaren") ?? false) && (
+        <p className="-mt-4 mb-5 text-xs leading-snug text-muted-foreground sm:text-right">
+          Nytt projekt? Utgå från ett tidigare – företag, personal och inställningar följer med, så är det klart på någon minut.
+        </p>
+      )}
 
       {isLoading ? (
         <p className="text-muted-foreground text-sm">Laddar…</p>
@@ -433,7 +495,7 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
   );
 }
 
-function Field({ name, label, type = "text", required, disabled, placeholder }: { name: string; label: string; type?: string; required?: boolean; disabled?: boolean; placeholder?: string }) {
+function Field({ name, label, type = "text", required, disabled, placeholder, defaultValue }: { name: string; label: string; type?: string; required?: boolean; disabled?: boolean; placeholder?: string; defaultValue?: string }) {
   return (
     <div className="min-w-0 space-y-1">
       <Label htmlFor={name} className="text-xs text-muted-foreground">{label}{required && " *"}</Label>
@@ -444,6 +506,7 @@ function Field({ name, label, type = "text", required, disabled, placeholder }: 
         required={required}
         disabled={disabled}
         placeholder={placeholder}
+        defaultValue={defaultValue}
         className="h-9 w-full min-w-0 max-w-full appearance-none text-sm"
       />
     </div>

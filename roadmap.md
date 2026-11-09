@@ -227,3 +227,8 @@
 - [x] Påminnelse kl. 06:45 på startdagen för oaktiverade byggprojekt
 - [x] Projektägare som öppnar pausad QR-länk får knappen "Aktivera projektet"
 - [ ] Publicera (morgonpåminnelsen och ändringarna fungerar först på riktiga sajten efter publicering)
+
+## Andra projektet utan omtag
+- [x] "Utgå från ett tidigare projekt" i Nytt projekt: kunden väljer företag/personal, inställningar och admins; huvudentreprenör och org.nr förifylls (endast Byggliggaren)
+- [x] Text vid Nytt projekt-knappen som förklarar att det går snabbt andra gången
+- [ ] Publicera
