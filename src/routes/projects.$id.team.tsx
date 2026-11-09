@@ -19,6 +19,8 @@ import { IdScanDialog } from "@/components/IdScanDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreVertical, ScanLine } from "lucide-react";
 import { ProjectQualityCheck } from "@/components/ProjectQualityCheck";
+import { AdminPhonebookDialog } from "@/components/AdminPhonebookDialog";
+import { cleanCardNumber, showsCardNumberField } from "@/lib/id-card-number";
 
 
 export const Route = createFileRoute("/projects/$id/team")({
@@ -27,7 +29,7 @@ export const Route = createFileRoute("/projects/$id/team")({
 });
 
 type CompanyRow = { id: string; name: string; org_nr: string; contact_person: string; phone: string };
-type EmployeeRow = { id: string; name: string; role: string; personal_number: string; phone: string; email: string; company_id: string; companies?: { name: string } };
+type EmployeeRow = { id: string; name: string; role: string; personal_number: string; phone: string; email: string; company_id: string; id_card_number?: string; companies?: { name: string } };
 
 function Team() {
   const { id } = useParams({ from: "/projects/$id/team" });
@@ -45,6 +47,11 @@ function Team() {
   const isBygg = (project as { industry?: string } | undefined)?.industry !== undefined
     ? (project as { industry?: string }).industry === "bygg"
     : true;
+  const showCard = !isLoggen && showsCardNumberField(
+    getSiteBrand() === "pizza" || (project as { site_brand?: string } | undefined)?.site_brand === "pizza" ? "pizza"
+      : getSiteBrand() === "personalloggen" || (project as { site_brand?: string } | undefined)?.site_brand === "personalloggen" ? "personalloggen" : "byggliggaren",
+    (project as { industry?: string } | undefined)?.industry,
+  );
 
 
   const [companyOpen, setCompanyOpen] = useState(false);
@@ -104,6 +111,7 @@ function Team() {
       phone: String(f.get("phone") || "").trim(),
       email: String(f.get("email") || "").trim(),
       role: String(f.get("role") || "").trim(),
+      ...(showCard ? { id_card_number: cleanCardNumber(f.get("id_card_number")) } : {}),
     };
     if (!payload.name) return toast.error("Namn krävs");
     setSavingPerson(true);
@@ -126,6 +134,7 @@ function Team() {
       email: String(f.get("email") || "").trim(),
       role: String(f.get("role") || "").trim(),
       company_id: String(f.get("company_id") || editPerson.company_id),
+      ...(showCard ? { id_card_number: cleanCardNumber(f.get("id_card_number")) } : {}),
     };
     if (!payload.name) return toast.error("Namn krävs");
     const { error } = await supabase.from("employees").update(payload).eq("id", editPerson.id);
@@ -238,6 +247,7 @@ function Team() {
           </h2>
 
           <div className="flex items-center gap-1">
+          {isConstruction && project && <AdminPhonebookDialog employees={(employees ?? []) as EmployeeRow[]} phonebookEnabled={(project as { phonebook_enabled?: boolean }).phonebook_enabled === true} />}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Fler val"><MoreVertical className="h-4 w-4" /></Button>
@@ -282,6 +292,7 @@ function Team() {
                 <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" type="tel" /></div>
                 <div className="space-y-1.5"><Label>E-post</Label><Input name="email" type="email" /></div>
                 <div className="space-y-1.5"><Label>Roll</Label><Input name="role" placeholder={isLoggen ? "t.ex. Kock eller servitör" : "t.ex. Snickare"} /></div>
+                {showCard && <CardNumberField />}
                 {isBygg && (
                   <a href="https://ccv.id06.se/card" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>
                 )}
@@ -315,7 +326,10 @@ function Team() {
               <tbody className="divide-y divide-border">
                 {employees.map((e: any) => (
                   <tr key={e.id}>
-                    <td className="px-4 py-3 font-medium">{e.name}</td>
+                    <td className="px-4 py-3 font-medium">
+                      {e.name}
+                      {showCard && e.id_card_number && <span className="block text-xs font-normal text-muted-foreground">Kortnr (ID06): {e.id_card_number}</span>}
+                    </td>
                     <td className="px-4 py-3 text-muted-foreground">{e.role || "—"}</td>
                     {!isLoggen && <td className="px-4 py-3 text-muted-foreground">{e.companies?.name}</td>}
                     <td className="px-4 py-3 text-right">
@@ -354,6 +368,7 @@ function Team() {
             <EditPersonForm
               key={editPerson.id}
               isLoggen={isLoggen}
+              showCard={showCard}
               employee={editPerson}
               companies={companies ?? []}
               onSubmit={saveEditPerson}
@@ -365,13 +380,25 @@ function Team() {
   );
 }
 
+function CardNumberField({ defaultValue = "" }: { defaultValue?: string }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor="id_card_number">Kortnummer (ID06)</Label>
+      <Input id="id_card_number" name="id_card_number" maxLength={40} inputMode="text" autoComplete="off" placeholder="T.ex. 123456789" defaultValue={defaultValue} />
+      <p className="text-xs text-muted-foreground">Frivillig uppgift för er interna uppföljning av behörighetskort. Ingår inte i personalliggaren.</p>
+    </div>
+  );
+}
+
 function EditPersonForm({
   isLoggen,
+  showCard,
   employee,
   companies,
   onSubmit,
 }: {
   isLoggen: boolean;
+  showCard: boolean;
   employee: EmployeeRow;
   companies: { id: string; name: string }[];
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
@@ -395,6 +422,7 @@ function EditPersonForm({
       <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" defaultValue={employee.phone ?? ""} /></div>
       <div className="space-y-1.5"><Label>E-post</Label><Input name="email" type="email" defaultValue={employee.email ?? ""} /></div>
       <div className="space-y-1.5"><Label>Roll</Label><Input name="role" defaultValue={employee.role ?? ""} /></div>
+      {showCard && <CardNumberField defaultValue={employee.id_card_number ?? ""} />}
       </div>
       <DialogFooter className={isLoggen ? "shrink-0 border-t border-border px-4 py-3" : undefined}><CtaPill type="submit" size="sm" className={isLoggen ? "w-full justify-center" : undefined}>Spara</CtaPill></DialogFooter>
     </form>

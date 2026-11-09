@@ -11,3 +11,7 @@
 # Copying from an earlier project
 
 - New construction projects copy chosen companies, people, settings and invites from the owner's own earlier Byggliggaren project as new project-scoped rows under owner RLS; location checks are re-geocoded for the new address, and byggherre is never prefilled because it usually differs.
+
+# Optional person card number
+
+- The person card number is a construction-only, optional internal field kept out of Skatteverket exports and the worker register; it copies with people between projects and is never readable by anonymous visitors.

@@ -8,6 +8,7 @@ export type CopyEmployee = {
   personal_number: string | null;
   phone: string | null;
   email: string | null;
+  id_card_number?: string | null;
 };
 
 export type CopyCompany = {

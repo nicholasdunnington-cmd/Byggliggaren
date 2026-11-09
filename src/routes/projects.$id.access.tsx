@@ -106,7 +106,7 @@ function Access() {
 
   return (
     <div className="space-y-8 max-w-3xl">
-      {isConstruction && project && <PhonebookToggle projectId={id} enabled={(project as any).phonebook_enabled === true} />}
+      {isConstruction && project && <PhonebookToggle projectId={id} enabled={(project as any).phonebook_enabled === true} adminHint="När telefonboken är på ser incheckad personal listan i mobilen. Du som administratör når den alltid under Personer & företag → Telefonbok." />}
       <section>
         <h2 className="text-base font-semibold flex items-center gap-2 mb-1">
           <ShieldCheck className="h-4 w-4 text-muted-foreground" />

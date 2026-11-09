@@ -25,7 +25,7 @@ export async function fetchCopyPreview(sourceId: string): Promise<CopyPreview> {
   const [companiesRes, projectRes, autoRes, membersRes] = await Promise.all([
     supabase
       .from("companies")
-      .select("id, name, org_nr, contact_person, phone, type, employees(name, role, personal_number, phone, email)")
+      .select("id, name, org_nr, contact_person, phone, type, employees(name, role, personal_number, phone, email, id_card_number)")
       .eq("project_id", sourceId)
       .order("name"),
     supabase
@@ -88,6 +88,7 @@ export async function copyIntoNewProject(
           phone: e.phone ?? "",
           email: e.email ?? "",
           role: e.role ?? "",
+          id_card_number: e.id_card_number ?? "",
         })),
       );
       if (empErr) throw empErr;

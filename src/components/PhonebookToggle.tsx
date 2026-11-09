@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
-export function PhonebookToggle({ projectId, enabled }: { projectId: string; enabled: boolean }) {
+export function PhonebookToggle({ projectId, enabled, adminHint }: { projectId: string; enabled: boolean; adminHint?: string }) {
   const qc = useQueryClient();
   return (
     <div className="rounded-md border border-border bg-muted/30 p-3">
@@ -25,6 +25,7 @@ export function PhonebookToggle({ projectId, enabled }: { projectId: string; ena
             Alla på projektet kan se namn, uppgift och mobilnummer till övriga på samma projekt.
             Personer godkänner delningen när de registrerar sig.
           </span>
+          {adminHint && <span className="mt-1 block text-xs text-muted-foreground">{adminHint}</span>}
         </span>
       </label>
     </div>

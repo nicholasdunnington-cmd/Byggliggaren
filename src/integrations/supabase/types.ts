@@ -791,6 +791,7 @@ export type Database = {
           created_at: string
           email: string
           id: string
+          id_card_number: string
           name: string
           personal_number: string
           phone: string
@@ -801,6 +802,7 @@ export type Database = {
           created_at?: string
           email?: string
           id?: string
+          id_card_number?: string
           name: string
           personal_number?: string
           phone?: string
@@ -811,6 +813,7 @@ export type Database = {
           created_at?: string
           email?: string
           id?: string
+          id_card_number?: string
           name?: string
           personal_number?: string
           phone?: string

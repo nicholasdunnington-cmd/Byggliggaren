@@ -232,3 +232,9 @@
 - [x] "Utgå från ett tidigare projekt" i Nytt projekt: kunden väljer företag/personal, inställningar och admins; huvudentreprenör och org.nr förifylls (endast Byggliggaren)
 - [x] Text vid Nytt projekt-knappen som förklarar att det går snabbt andra gången
 - [ ] Publicera
+
+## Kortnummer och telefonbok för admin (Git)
+- [x] Frivilligt fält "Kortnummer (ID06)" på personer, enbart Byggliggarens byggprojekt; visas i personlistan och följer med vid "Utgå från tidigare projekt"
+- [x] Knapp "Telefonbok" under Personer & företag för admin, och förklarande text under Inställningar → Behörigheter
+- [x] Fyra regeltester; i mobilvy provat lägg till → visa → ändra → telefonbok → ta bort testperson; build OK
+- [ ] Publicera (väntar på uttryckligt publiceringsbesked)
