@@ -238,3 +238,12 @@
 - [x] Knapp "Telefonbok" under Personer & företag för admin, och förklarande text under Inställningar → Behörigheter
 - [x] Fyra regeltester; i mobilvy provat lägg till → visa → ändra → telefonbok → ta bort testperson; build OK
 - [ ] Publicera (väntar på uttryckligt publiceringsbesked)
+
+## AI-synlighet och enhetligt pris (10 nov)
+- [x] Släpp in Claude-User i robots.txt (endast Byggliggaren)
+- [x] Koppla Byggliggaren till Valverick AB (org.nr) i strukturerad data, llms.txt och facts.json
+- [x] AI-frågebank med 20 frågor och Ja/Nej-uppföljning under Admin → SEO och AI-sök
+- [x] Tre nya guider: badrumsrenovering, enmansföretag, rätta personalliggaren i efterhand
+- [x] Pris: bara 299 kr på Byggliggaren – ta bort 239 kr/"från 500 kr"/"1 000 kr"-uppgifter, rätta räkneexempel och kontrollavgifter (12 500 + 2 500 kr)
+- [ ] Publicera (väntar på uttryckligt publiceringsbesked)
+- [ ] Beslut: ska rabattkoden TESTA20 (20 % första månaden) fortsatt nämnas på sajten? (väntar på Nicholas)

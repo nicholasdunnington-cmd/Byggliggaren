@@ -10,6 +10,9 @@ export const Route = createFileRoute("/api/public/facts.json")({
       GET: async () => {
         const facts = {
           name: "Byggliggaren",
+          legalName: "Valverick AB",
+          organizationNumber: "559573-1869",
+          headquarters: "Stockholm, Sverige",
           alternateNames: ["Personalliggare.io"],
           url: "https://byggliggaren.com",
           alternateUrls: ["https://personalliggare.io"],

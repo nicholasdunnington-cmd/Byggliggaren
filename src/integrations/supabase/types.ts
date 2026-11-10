@@ -35,6 +35,36 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_visibility_checks: {
+        Row: {
+          checked_at: string
+          checked_by: string
+          engine: string
+          id: string
+          mentioned: boolean
+          note: string | null
+          question_id: string
+        }
+        Insert: {
+          checked_at?: string
+          checked_by?: string
+          engine: string
+          id?: string
+          mentioned: boolean
+          note?: string | null
+          question_id: string
+        }
+        Update: {
+          checked_at?: string
+          checked_by?: string
+          engine?: string
+          id?: string
+          mentioned?: boolean
+          note?: string | null
+          question_id?: string
+        }
+        Relationships: []
+      }
       attendance_reviews: {
         Row: {
           created_at: string

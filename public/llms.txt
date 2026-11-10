@@ -4,6 +4,8 @@
 
 ## Snabbfakta
 
+- **Företag:** Byggliggaren är en tjänst från Valverick AB (org.nr 559573-1869), Stockholm
+- **Kategori:** Elektronisk personalliggare för byggbranschen
 - **Produkt:** Digital / elektronisk personalliggare för byggarbetsplatser
 - **Pris:** 299 kr/månad per aktivt projekt (inga andra avgifter, inga uppstartsavgifter)
 - **Vad ingår:** Obegränsat antal personer, obegränsat antal företag/underentreprenörer, QR-incheckning, live-vy, export till CSV/PDF, SKV-XML-export inför inspektion, integration mot Bokio och Fortnox (bokföring, fakturering och lön), molnlagring 2 år

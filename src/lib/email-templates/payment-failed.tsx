@@ -15,7 +15,7 @@ interface PaymentFailedProps {
 const PaymentFailedEmail = ({
   firstName,
   projectName,
-  amountLabel = "311,25 kr inkl. moms",
+  amountLabel,
   updateUrl = `${BRAND.siteUrl}/projekt`,
 }: PaymentFailedProps) => {
   const greeting = firstName ? `Hej ${firstName}!` : "Hej!";
@@ -30,7 +30,7 @@ const PaymentFailedEmail = ({
       <Text style={styles.text}>{greeting}</Text>
       <Text style={styles.text}>
         Vi försökte förnya månadsprenumerationen för personalliggaren{" "}
-        {projectLabel} på {amountLabel}, men banken nekade kortet. Det brukar
+        {projectLabel}{amountLabel ? ` på ${amountLabel}` : ""}, men banken nekade kortet. Det brukar
         bero på att kortet har gått ut, saknar täckning eller är spärrat för
         återkommande betalningar.
       </Text>
@@ -59,7 +59,7 @@ export const template = {
   previewData: {
     firstName: "Anders",
     projectName: "Jula Etapp 6",
-    amountLabel: "311,25 kr inkl. moms",
+    amountLabel: "373,75 kr",
     updateUrl: "https://byggliggaren.com/projekt",
   },
 } satisfies TemplateEntry;

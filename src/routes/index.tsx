@@ -97,8 +97,12 @@ export const Route = createFileRoute("/")({
           "@type": "Organization",
           "@id": "https://byggliggaren.com/#organization",
           name: "Byggliggaren",
+          legalName: "Valverick AB",
           alternateName: "Personalliggare.io",
           url: "https://byggliggaren.com",
+          email: "info@byggliggaren.com",
+          identifier: { "@type": "PropertyValue", propertyID: "Organisationsnummer", value: "559573-1869" },
+          address: { "@type": "PostalAddress", addressLocality: "Stockholm", addressCountry: "SE" },
           logo: "https://byggliggaren.com/logo.jpeg",
           description:
             "Svenskt företag som erbjuder en enkel elektronisk personalliggare för byggbranschen och andra branscher med lagkrav på personalliggare. Tjänsten hjälper kunder att möta Skatteverkets krav.",

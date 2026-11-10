@@ -15,7 +15,7 @@ interface PaymentFailedFinalProps {
 const PaymentFailedFinalEmail = ({
   firstName,
   projectName,
-  amountLabel = "311,25 kr inkl. moms",
+  amountLabel,
   updateUrl = `${BRAND.siteUrl}/projekt`,
 }: PaymentFailedFinalProps) => {
   const greeting = firstName ? `Hej ${firstName}!` : "Hej!";
@@ -29,7 +29,7 @@ const PaymentFailedFinalEmail = ({
       </Heading>
       <Text style={styles.text}>{greeting}</Text>
       <Text style={styles.text}>
-        Betalningen för personalliggaren {projectLabel} på {amountLabel} har
+        Betalningen för personalliggaren {projectLabel}{amountLabel ? ` på ${amountLabel}` : ""} har
         fortfarande inte kunnat dras. För att projektet ska hållas aktivt behöver
         betalningen genomföras nu.
       </Text>
@@ -60,7 +60,7 @@ export const template = {
   previewData: {
     firstName: "Anders",
     projectName: "Jula Etapp 6",
-    amountLabel: "311,25 kr inkl. moms",
+    amountLabel: "373,75 kr",
     updateUrl: "https://byggliggaren.com/projekt",
   },
 } satisfies TemplateEntry;

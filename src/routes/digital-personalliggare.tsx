@@ -181,9 +181,8 @@ function DigitalPersonalliggarePage() {
 
           <h2 className="text-2xl font-semibold mt-10">Pris – vad kostar en digital personalliggare?</h2>
           <p className="mt-3 text-muted-foreground">
-            Marknaden för digital personalliggare har historiskt varit dyr — fastprisabonnemang
-            från 500 kr/mån och uppåt, ofta med bindningstid på 12 månader oavsett om byggprojektet
-            är aktivt eller inte. Byggliggaren bryter den modellen:
+            Byggliggaren har en enkel prismodell: du betalar 299 kr per månad för varje aktivt
+            projekt, exklusive moms, och bara för de månader då bygget pågår.
           </p>
           <ul className="mt-3 space-y-2">
             <Row text="299 kr per månad och aktivt projekt — du betalar bara för månader då projektet pågår" />

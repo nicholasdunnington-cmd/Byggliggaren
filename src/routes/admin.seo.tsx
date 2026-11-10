@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Wrench } from "lucide-react";
 import { AutoBlogPanel } from "@/components/admin/AutoBlogPanel";
 import { BingStatsPanel } from "@/components/admin/BingStatsPanel";
+import { AiQuestionBankPanel } from "@/components/admin/AiQuestionBankPanel";
 
 const SITE = "https://byggliggaren.com";
 
@@ -128,6 +129,8 @@ function SeoPage() {
       <AutoBlogPanel />
 
       <BingStatsPanel />
+
+      <AiQuestionBankPanel />
 
       {error && <p className="text-sm text-destructive">{error}</p>}
       {!data && !loading && (

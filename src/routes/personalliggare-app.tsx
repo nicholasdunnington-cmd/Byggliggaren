@@ -220,7 +220,7 @@ function PersonalliggareAppPage() {
             </div>
             <p className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary">
               <BadgePercent className="h-4 w-4" />
-              Från 239 kr första månaden med koden TESTA20
+              299 kr/mån · 20 % rabatt första månaden med koden TESTA20
             </p>
           </div>
         </article>

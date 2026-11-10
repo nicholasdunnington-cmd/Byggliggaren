@@ -247,9 +247,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         } : {
           "@context": "https://schema.org",
           "@type": "Organization",
+          "@id": "https://byggliggaren.com/#organization",
           name: "Byggliggaren",
+          legalName: "Valverick AB",
           alternateName: ["Personalliggare.io", "Personalliggare"],
           url: "https://byggliggaren.com",
+          email: "info@byggliggaren.com",
+          identifier: { "@type": "PropertyValue", propertyID: "Organisationsnummer", value: "559573-1869" },
           sameAs: ["https://personalliggare.io", "https://www.personalliggare.io"],
           description:
             "Elektronisk personalliggare för byggbranschen. QR-incheckning i mobilen, app och webb ingår, 22 språk. Möter Skatteverkets krav. 299 kr/mån per projekt (exkl. moms).",

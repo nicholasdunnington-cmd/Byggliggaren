@@ -171,65 +171,55 @@ function PersonalliggareByggPage() {
             betalar bara för byggprojekt som faktiskt pågår.
           </p>
 
-          <h2 className="text-2xl font-semibold mt-10">Personalliggare bygg – jämförelse mellan alternativ</h2>
+          <h2 className="text-2xl font-semibold mt-10">Personalliggare bygg – vad ingår i Byggliggaren?</h2>
           <p className="mt-3 text-muted-foreground">
-            Marknaden för personalliggare i byggbranschen domineras av några stora aktörer med
-            kortabaserade lösningar och fastpris­abonnemang. Här är en översikt av vad som
-            typiskt skiljer dem åt:
+            Här är en översikt av vad som ingår när du använder Byggliggaren som personalliggare
+            på byggarbetsplatsen. Priset är detsamma oavsett hur många som checkar in.
           </p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-sm border border-border rounded-lg">
               <thead className="bg-surface">
                 <tr className="text-left">
-                  <th className="p-3 font-semibold">Funktion</th>
+                  <th className="p-3 font-semibold">Område</th>
                   <th className="p-3 font-semibold">Byggliggaren</th>
-                  <th className="p-3 font-semibold">Typisk kortlösning</th>
                 </tr>
               </thead>
               <tbody className="text-muted-foreground">
                 <tr className="border-t border-border">
                   <td className="p-3 text-foreground">Pris</td>
-                  <td className="p-3">299 kr/mån per aktivt projekt</td>
-                  <td className="p-3">Från ~500 kr/mån + kortavgifter</td>
+                  <td className="p-3">299 kr/mån per aktivt projekt (exkl. moms)</td>
                 </tr>
                 <tr className="border-t border-border">
                   <td className="p-3 text-foreground">Bindningstid</td>
                   <td className="p-3">Ingen — säg upp när du vill</td>
-                  <td className="p-3">Oftast 12 månader</td>
                 </tr>
                 <tr className="border-t border-border">
                   <td className="p-3 text-foreground">Hårdvara</td>
-                  <td className="p-3">Ingen — QR-kod räcker</td>
-                  <td className="p-3">Kortläsare + kort per person</td>
+                  <td className="p-3">Ingen — en utskriven QR-kod räcker</td>
                 </tr>
                 <tr className="border-t border-border">
-                  <td className="p-3 text-foreground">App-installation</td>
-                  <td className="p-3">Nej — webbläsare</td>
-                  <td className="p-3">Ofta krävs app</td>
+                  <td className="p-3 text-foreground">Installation</td>
+                  <td className="p-3">Ingen — fungerar i mobilens webbläsare</td>
                 </tr>
                 <tr className="border-t border-border">
-                  <td className="p-3 text-foreground">Underentreprenörer</td>
-                  <td className="p-3">Obegränsat ingår</td>
-                  <td className="p-3">Pris per användare/kort</td>
+                  <td className="p-3 text-foreground">Personer och företag</td>
+                  <td className="p-3">Obegränsat antal ingår</td>
                 </tr>
                 <tr className="border-t border-border">
-                  <td className="p-3 text-foreground">Skatteverket XML-export</td>
-                  <td className="p-3">Ja, inbyggd</td>
-                  <td className="p-3">Ja</td>
+                  <td className="p-3 text-foreground">Export till Skatteverket</td>
+                  <td className="p-3">XML, CSV och PDF ingår</td>
                 </tr>
                 <tr className="border-t border-border">
-                  <td className="p-3 text-foreground">Setup-tid</td>
-                  <td className="p-3">5 minuter</td>
-                  <td className="p-3">Dagar–veckor (leverans av kort)</td>
+                  <td className="p-3 text-foreground">Kom igång</td>
+                  <td className="p-3">Några minuter</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p className="mt-3 text-base text-muted-foreground">
-            För stora byggprojekt med behörighetskrav är ID06-baserade system fortfarande
-            naturliga. För småföretag, enmansföretag, underentreprenörer och privatpersoner
-            som behöver uppfylla lagkravet utan onödig komplexitet är Byggliggaren en
-            klart billigare väg.
+            Byggliggaren passar småföretag, enmansföretag, underentreprenörer och byggherrar som
+            vill möta Skatteverkets krav med mobil och QR-kod, utan kortläsare eller installation.
+            Har ditt projekt särskilda krav på passerkontroll eller behörigheter hanteras de separat.
           </p>
 
           <h2 className="text-2xl font-semibold mt-10">Personalliggare bygg för privatpersoner</h2>

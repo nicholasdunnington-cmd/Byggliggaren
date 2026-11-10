@@ -28,7 +28,7 @@ const CTA_OVERRIDES: Record<string, Omit<BlogCtaConfig, "intent">> = {
       "Skatteverket kräver namn, personnummer, arbetsgivare och tider. Med Byggliggaren checkar personalen in med QR-kod i mobilen – ingen extra hårdvara och ingen utbildning.",
     primary: { to: "/login", label: "Skapa projekt direkt" },
     secondary: { to: "/krav", label: "Läs om Skatteverkets krav" },
-    offer: "Från 239 kr första månaden med koden TESTA20",
+    offer: "299 kr/mån · 20 % rabatt första månaden med koden TESTA20",
   },
   "personalliggare-app-bygg-utan-id06-2026": {
     heading: "Incheckning med mobilen på bygget",
@@ -36,7 +36,7 @@ const CTA_OVERRIDES: Record<string, Omit<BlogCtaConfig, "intent">> = {
       "Skanna QR-koden och checka in på några sekunder. Ingen kortläsare behövs – och liggaren kan visas direkt vid Skatteverkets kontroll.",
     primary: { to: "/login", label: "Skapa projekt direkt" },
     secondary: { to: "/personalliggare-app", label: "Läs om appen" },
-    offer: "Från 239 kr första månaden med koden TESTA20",
+    offer: "299 kr/mån · 20 % rabatt första månaden med koden TESTA20",
   },
   "id06-inget-krav-for-personalliggare": {
     heading: "Möt kraven med QR-incheckning",
@@ -44,7 +44,7 @@ const CTA_OVERRIDES: Record<string, Omit<BlogCtaConfig, "intent">> = {
       "Namn, personnummer, arbetsgivare och tider räcker. Byggliggaren samlar allt via QR-incheckning och arkiverar automatiskt i två år.",
     primary: { to: "/login", label: "Skapa projekt direkt" },
     secondary: { to: "/krav", label: "Läs om Skatteverkets krav" },
-    offer: "Från 239 kr första månaden med koden TESTA20",
+    offer: "299 kr/mån · 20 % rabatt första månaden med koden TESTA20",
   },
   "anmala-byggarbetsplats-skatteverket-steg-for-steg-2026": {
     heading: "Anmäld arbetsplats? Då återstår liggaren",
@@ -52,7 +52,7 @@ const CTA_OVERRIDES: Record<string, Omit<BlogCtaConfig, "intent">> = {
       "När arbetsplatsen är anmäld hos Skatteverket måste den elektroniska personalliggaren finnas på plats från dag ett. Skapa projektet i Byggliggaren på tio minuter och skriv ut QR-skylten direkt.",
     primary: { to: "/login", label: "Skapa projekt – klart idag" },
     secondary: { to: "/krav", label: "Läs Skatteverkets krav" },
-    offer: "Från 239 kr första månaden med koden TESTA20",
+    offer: "299 kr/mån · 20 % rabatt första månaden med koden TESTA20",
   },
 };
 
