@@ -9,6 +9,7 @@ import { getStripeEnvironment } from "@/lib/stripe";
 import { getReceiptPdf } from "@/utils/receipt-pdf.functions";
 import { toast } from "sonner";
 import { CouponSettings } from "@/components/admin/CouponSettings";
+import { filterReceiptsByCustomer, listReceiptCustomers, receiptCustomerKey, sumReceipts } from "@/lib/receipt-customer-filter";
 
 export const Route = createFileRoute("/admin/betalningar")({
   head: () => ({ meta: [
@@ -204,6 +205,14 @@ function AdminPayments() {
     () => rawReceipts?.filter((r) => matchesSite(site, (r as { site_brand?: string }).site_brand)),
     [rawReceipts, site],
   );
+  const [customerKey, setCustomerKey] = useState<string | null>(null);
+  const customers = useMemo(() => listReceiptCustomers(receipts ?? []), [receipts]);
+  const activeCustomer = customers.find((c) => c.key === customerKey) ?? null;
+  const shownReceipts = useMemo(
+    () => filterReceiptsByCustomer(receipts ?? [], activeCustomer ? activeCustomer.key : null),
+    [receipts, activeCustomer],
+  );
+  const shownTotals = useMemo(() => sumReceipts(shownReceipts), [shownReceipts]);
 
   async function downloadAppPdf(receiptId: string) {
     setDownloading(receiptId);
@@ -349,6 +358,41 @@ function AdminPayments() {
         ) : !receipts || receipts.length === 0 ? (
           <p className="p-6 text-sm text-muted-foreground">Inga fakturor sparade ännu.</p>
         ) : (
+          <>
+          <div className="p-4 border-b border-border space-y-2">
+            <label htmlFor="receipt-customer" className="block text-sm font-medium">Visa betalningar från kund</label>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                id="receipt-customer"
+                value={activeCustomer?.key ?? ""}
+                onChange={(e) => setCustomerKey(e.target.value || null)}
+                className="w-full sm:w-auto sm:min-w-[22rem] max-w-full h-10 rounded-md border border-input bg-background px-3 text-sm"
+              >
+                <option value="">Alla kunder ({receipts.length} betalningar)</option>
+                {customers.map((c) => (
+                  <option key={c.key} value={c.key}>{c.label} ({c.count})</option>
+                ))}
+              </select>
+              {activeCustomer && (
+                <button
+                  type="button"
+                  onClick={() => setCustomerKey(null)}
+                  className="h-10 px-3 rounded-md border border-border text-sm text-muted-foreground hover:text-foreground"
+                >
+                  Visa alla
+                </button>
+              )}
+            </div>
+            {activeCustomer && (
+              <p className="text-sm text-muted-foreground">
+                {shownReceipts.length} {shownReceipts.length === 1 ? "betalning" : "betalningar"} · Summa betalt:{" "}
+                <span className="font-medium text-foreground">
+                  {Object.entries(shownTotals).map(([cur, amt]) => fmtMoney(amt, cur)).join(" + ") || "–"}
+                </span>
+              </p>
+            )}
+            <p className="text-xs text-muted-foreground">Tips: tryck på kundens e-post i listan för att filtrera.</p>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="bg-surface text-xs uppercase tracking-wide text-muted-foreground">
@@ -365,7 +409,7 @@ function AdminPayments() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
-                {receipts.map((receipt) => {
+                {shownReceipts.map((receipt) => {
                   return (
                     <tr key={receipt.id}>
                       <td className="px-4 py-2.5 font-mono text-xs">{(receipt as any).receipt_number || "–"}</td>
@@ -373,7 +417,18 @@ function AdminPayments() {
                       <td className="px-4 py-2.5 font-medium"><span className="inline-flex items-center gap-2">{receipt.project_name || "–"}<SiteBadge value={(receipt as { site_brand?: string }).site_brand} /></span></td>
                       <td className="px-4 py-2.5 text-muted-foreground">{receipt.byggherre || "–"}</td>
                       <td className="px-4 py-2.5 text-muted-foreground">{receipt.huvudentreprenor || "–"}</td>
-                      <td className="px-4 py-2.5 text-muted-foreground">{receipt.owner_email || "–"}</td>
+                      <td className="px-4 py-2.5 text-muted-foreground">
+                        {receipt.owner_email ? (
+                          <button
+                            type="button"
+                            onClick={() => setCustomerKey(receiptCustomerKey(receipt))}
+                            className="text-left text-primary hover:underline"
+                            title="Visa bara denna kunds betalningar"
+                          >
+                            {receipt.owner_email}
+                          </button>
+                        ) : "–"}
+                      </td>
                       <td className="px-4 py-2.5">{fmtMoney(receipt.amount, receipt.currency)}</td>
                       <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{receipt.stripe_invoice_id || "–"}</td>
                       <td className="px-4 py-2.5">
@@ -398,6 +453,7 @@ function AdminPayments() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
     </div>

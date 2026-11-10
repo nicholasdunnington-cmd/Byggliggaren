@@ -15,3 +15,7 @@
 # Optional person card number
 
 - The person card number is a construction-only, optional internal field kept out of Skatteverket exports and the worker register; it copies with people between projects and is never readable by anonymous visitors.
+
+# Admin receipt filtering
+
+- Admin receipts filter by paying owner account (browser-safe helper over the already-loaded list), so one customer's projects group together even when company names differ.
