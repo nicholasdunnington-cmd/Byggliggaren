@@ -84,6 +84,20 @@ function TermsPage() {
           Vi förbehåller oss rätten att ändra priser. Prisändringar meddelas i förväg.
         </p>
 
+        <h2 className="mt-8 text-xl font-semibold">Vårt ansvar</h2>
+        <p className="mt-2 text-muted-foreground">Valverick AB ansvarar för att:</p>
+        <ul className="mt-2 list-disc pl-6 text-muted-foreground space-y-1">
+          <li>tjänstens funktioner för in- och utcheckning är utformade för att möta Skatteverkets krav på elektronisk personalliggare,</li>
+          <li>registrerade uppgifter lagras säkert, med tidsstämpel och utan att ursprungliga registreringar skrivs över; rättelser sparas spårbart,</li>
+          <li>uppgifterna kan visas och exporteras vid Skatteverkets kontrollbesök och sparas under den tid som lagen kräver,</li>
+          <li>vidta rimliga tekniska och organisatoriska åtgärder för att skydda uppgifterna mot obehörig åtkomst och förlust, inklusive regelbunden säkerhetskopiering,</li>
+          <li>åtgärda fel i tjänsten skyndsamt när de upptäcks eller rapporteras till oss,</li>
+          <li>i rimlig tid informera kunden om större förändringar eller störningar som påverkar tjänsten.</li>
+        </ul>
+        <p className="mt-2 text-muted-foreground">
+          Om ett fel i tjänsten beror på oss åtgärdar vi det utan kostnad. Kunden ansvarar för att arbetet på arbetsplatsen sköts enligt lag, till exempel att alla som arbetar faktiskt checkar in.
+        </p>
+
         <h2 className="mt-8 text-xl font-semibold">Ansvarsbegränsning</h2>
         <p className="mt-2 text-muted-foreground">
           Kunden ansvarar fullt ut för att personalliggaren används korrekt och att arbetsplatsen uppfyller krav från myndigheter, inklusive regler från Skatteverket.
