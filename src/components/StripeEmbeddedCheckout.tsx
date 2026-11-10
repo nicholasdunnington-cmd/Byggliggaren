@@ -8,7 +8,7 @@ interface Props {
   projectId: string;
   returnUrl?: string;
   couponCode?: string;
-  /** Checkout för tillägget Obligatoriska dokument (99 kr/mån) i stället för projektpriset. */
+  /** Checkout för tillägget Obligatoriska dokument (149 kr/mån) i stället för projektpriset. */
   documentsAddon?: boolean;
 }
 

@@ -268,7 +268,7 @@ function FunktionPage() {
                   Obligatoriska dokument
                 </div>
                 <div className="text-xs text-muted-foreground mt-0.5">
-                  Arbetsmiljöplan, riskbedömning & F-skattebevis redo vid inspektion. 99 kr/mån per
+                  Arbetsmiljöplan, riskbedömning & F-skattebevis redo vid inspektion. 149 kr/mån per
                   projekt (exkl. moms).
                 </div>
               </div>

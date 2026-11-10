@@ -77,7 +77,7 @@ const SISTER: Record<RiskSite, { name: string; re: string }[]> = {
 };
 
 const ALLOWED_PRICES: Record<RiskSite, string[]> = {
-  byggliggaren: ["299", "373,75", "99", "123,75"],
+  byggliggaren: ["299", "373,75", "149", "186,25"],
   pizzaregistret: ["299", "373,75"],
   restaurangboken: ["849", "1061,25"],
 };

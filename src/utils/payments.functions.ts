@@ -509,11 +509,11 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
     return { synced: true, source: "subscription" as const };
   });
 
-/* ---------------- Tillägget "Obligatoriska dokument" (99 kr/mån exkl. moms = 123,75 kr inkl. moms) ---------------- */
+/* ---------------- Tillägget "Obligatoriska dokument" (149 kr/mån exkl. moms = 186,25 kr inkl. moms) ---------------- */
 
-// Priset debiteras inkl. moms, precis som projektpriset: 99 kr exkl. moms + 25 % = 123,75 kr.
+// Priset debiteras inkl. moms, precis som projektpriset: 149 kr exkl. moms + 25 % = 186,25 kr.
 const DOCUMENTS_ADDON_LOOKUP_KEY = "byggliggaren_documents_addon_monthly_vat";
-const DOCUMENTS_ADDON_GROSS_ORE = 12375;
+const DOCUMENTS_ADDON_GROSS_ORE = 18625;
 
 async function ensureDocumentsAddonPrice(stripe: ReturnType<typeof createStripeClient>) {
   const existing = await stripe.prices.list({ lookup_keys: [DOCUMENTS_ADDON_LOOKUP_KEY], active: true, limit: 1 });
@@ -528,7 +528,7 @@ async function ensureDocumentsAddonPrice(stripe: ReturnType<typeof createStripeC
       await stripe.products.create({
         name: "Byggliggaren – Obligatoriska dokument",
         description:
-          "Tillägg per projekt: arbetsmiljöplan, riskbedömningar, F-skattebevis och bygglov samlat. 99 kr/mån exkl. moms (123,75 kr inkl. moms).",
+          "Tillägg per projekt: arbetsmiljöplan, riskbedömningar, F-skattebevis och bygglov samlat. 149 kr/mån exkl. moms (186,25 kr inkl. moms).",
       })
     ).id;
 

@@ -38,7 +38,7 @@ export function authorityLabel(value: string): string {
 
 export const ADDON_PRICE_NET = 99;
 export const ADDON_PRICE_GROSS = 123.75;
-export const ADDON_PRICE_LABEL = "99 kr/mån exkl. moms (123,75 kr inkl. moms)";
+export const ADDON_PRICE_LABEL = "149 kr/mån exkl. moms (186,25 kr inkl. moms)";
 export const ADDON_PRICE_LOOKUP_KEY = "byggliggaren_documents_addon_monthly_vat";
 
 export const MAX_FILE_BYTES = 10 * 1024 * 1024;

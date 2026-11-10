@@ -303,7 +303,7 @@ function DocumentsAdmin() {
           </ul>
           <p className="mt-4 text-lg font-semibold">{ADDON_PRICE_LABEL} per projekt</p>
           <Button className="mt-4 h-11 w-full sm:w-auto" onClick={() => setCheckoutOpen(true)}>
-            Aktivera för 123,75 kr/mån inkl. moms
+            Aktivera för 186,25 kr/mån inkl. moms
           </Button>
           <Button asChild variant="outline" className="mt-2 h-11 w-full gap-1.5 sm:w-auto">
             <Link to="/projects/$id/kontroll" params={{ id }}>

@@ -202,7 +202,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Kan jag samla obligatoriska dokument för byggprojektet i Byggliggaren?",
-        a: "Ja. Med tillägget Obligatoriska dokument (99 kr/mån per projekt, exkl. moms) samlar du arbetsmiljöplan, riskbedömning, F-skattebevis för underentreprenörer och andra viktiga dokument på en plats. Vid en oanmäld kontroll visar du dokumenten direkt i mobilen eller delar en tidsbegränsad läslänk via QR-kod eller e-post till kontrollanten.",
+        a: "Ja. Med tillägget Obligatoriska dokument (149 kr/mån per projekt, exkl. moms) samlar du arbetsmiljöplan, riskbedömning, F-skattebevis för underentreprenörer och andra viktiga dokument på en plats. Vid en oanmäld kontroll visar du dokumenten direkt i mobilen eller delar en tidsbegränsad läslänk via QR-kod eller e-post till kontrollanten.",
       },
       {
         q: "Behöver jag installera en app eller köpa hårdvara?",
