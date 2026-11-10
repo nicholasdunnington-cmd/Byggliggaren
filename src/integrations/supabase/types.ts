@@ -1394,6 +1394,7 @@ export type Database = {
           id: string
           industry: string
           location_radius_meters: number
+          monthly_receipt_email: boolean
           name: string
           org_nr: string
           owner_id: string | null
@@ -1440,6 +1441,7 @@ export type Database = {
           id?: string
           industry?: string
           location_radius_meters?: number
+          monthly_receipt_email?: boolean
           name: string
           org_nr?: string
           owner_id?: string | null
@@ -1486,6 +1488,7 @@ export type Database = {
           id?: string
           industry?: string
           location_radius_meters?: number
+          monthly_receipt_email?: boolean
           name?: string
           org_nr?: string
           owner_id?: string | null

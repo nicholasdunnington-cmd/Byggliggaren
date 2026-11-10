@@ -10,6 +10,7 @@ import { template as outreachSatisfactionTemplate } from './outreach-satisfactio
 import { template as recommendationTemplate } from './recommendation'
 import { template as nudgeNewRegistrantTemplate } from './nudge-new-registrant'
 import { template as projectReceiptTemplate } from './project-receipt'
+import { template as monthlyReceiptTemplate } from './monthly-receipt'
 import { template as paymentFailedTemplate } from './payment-failed'
 import { template as paymentFailedFinalTemplate } from './payment-failed-final'
 import { template as documentShareTemplate } from './document-share'
@@ -52,6 +53,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'recommendation': recommendationTemplate,
   'nudge-new-registrant': nudgeNewRegistrantTemplate,
   'project-receipt': projectReceiptTemplate,
+  'monthly-receipt': monthlyReceiptTemplate,
   'payment-failed': paymentFailedTemplate,
   'payment-failed-final': paymentFailedFinalTemplate,
   'fordonsservice-outreach': fordonsserviceOutreachTemplate,

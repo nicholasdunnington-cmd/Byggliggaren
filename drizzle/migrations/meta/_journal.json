@@ -134,6 +134,13 @@
       "when": 1794234620966,
       "tag": "0018_employees_id_card_number",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794291906036,
+      "tag": "0019_migration",
+      "breakpoints": true
     }
   ]
 }

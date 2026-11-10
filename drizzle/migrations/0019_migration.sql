@@ -1,0 +1,1 @@
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS monthly_receipt_email boolean NOT NULL DEFAULT true;

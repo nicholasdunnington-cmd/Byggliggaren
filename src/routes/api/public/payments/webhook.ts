@@ -183,7 +183,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
   }
 
   let { data: project } = await (sb.from("projects") as any)
-    .select("id, owner_id, name, start_date, site_brand, address, city, byggherre, huvudentreprenor, org_nr")
+    .select("id, owner_id, name, start_date, site_brand, address, city, byggherre, huvudentreprenor, org_nr, monthly_receipt_email")
     .eq("stripe_subscription_id", subId)
     .maybeSingle();
 
@@ -196,7 +196,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
       const projectId = subscription.metadata?.projectId;
       if (projectId) {
         const { data: projectByMetadata } = await (sb.from("projects") as any)
-          .select("id, owner_id, name, start_date, site_brand, address, city, byggherre, huvudentreprenor, org_nr")
+          .select("id, owner_id, name, start_date, site_brand, address, city, byggherre, huvudentreprenor, org_nr, monthly_receipt_email")
           .eq("id", projectId)
           .maybeSingle();
         project = projectByMetadata;
@@ -311,6 +311,54 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
       }
     } catch (e) {
       console.error("Loggen receipt email failed", e);
+    }
+  }
+
+  // Byggliggaren: "Månadens kvitto" vid varje förnyelse (inte första betalningen,
+  // som redan får aktiveringsmejlet). Kunden kan stänga av under Abonnemang.
+  const isConstruction = !project.site_brand || project.site_brand === "byggliggaren";
+  if (
+    isConstruction &&
+    receiptRow?.id &&
+    hydratedInvoice.billing_reason === "subscription_cycle" &&
+    project.monthly_receipt_email !== false
+  ) {
+    try {
+      const { data: profile } = await (sb.from("profiles") as any)
+        .select("email").eq("id", project.owner_id).maybeSingle();
+      const email: string | null = profile?.email ?? hydratedInvoice.customer_email ?? null;
+      if (email) {
+        let receiptUrl = "https://byggliggaren.com/kvitton";
+        try {
+          const { buildReceiptPdf } = await import("@/lib/receipt-pdf.server");
+          const { bytes, filename } = await buildReceiptPdf(receiptRow as any, project as any, "https://byggliggaren.com", "byggliggaren");
+          const path = `${project.owner_id}/${receiptRow.id}/${filename}`;
+          await sb.storage.from("receipts").upload(path, bytes, { contentType: "application/pdf", upsert: true });
+          const { data: signed } = await sb.storage.from("receipts")
+            .createSignedUrl(path, 60 * 60 * 24 * 365, { download: filename });
+          if (signed?.signedUrl) receiptUrl = signed.signedUrl;
+        } catch (e) {
+          console.error("Monthly receipt PDF failed", e);
+        }
+        const currency = String(hydratedInvoice.currency ?? "sek").toUpperCase();
+        const gross = paidAmount / 100;
+        const d = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" }) : "");
+        const { queueTemplateEmail } = await import("@/lib/queue-email.server");
+        await queueTemplateEmail({
+          templateName: "monthly-receipt",
+          to: email,
+          idempotencyKey: `monthly-receipt-${hydratedInvoice.id}`,
+          templateData: {
+            projectName: project.name ?? null,
+            receiptNumber: receiptRow.receipt_number ?? null,
+            amountLabel: `${gross.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`,
+            periodLabel: receiptRow.period_start ? `${d(receiptRow.period_start)} – ${d(receiptRow.period_end)}` : null,
+            receiptUrl,
+          },
+        });
+      }
+    } catch (e) {
+      console.error("Monthly receipt email failed", e);
     }
   }
 

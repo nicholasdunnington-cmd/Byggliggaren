@@ -148,10 +148,6 @@ export async function buildReceiptPdf(
     drawLabelValue("Entreprenör", String(project.huvudentreprenor), y);
     y -= 14;
   }
-  if (receipt.stripe_invoice_id) {
-    drawLabelValue("Faktura-ID", String(receipt.stripe_invoice_id), y);
-    y -= 14;
-  }
   drawLabelValue("Betalmetod", "Kort (Stripe)", y);
   y -= 28;
 
