@@ -20,6 +20,80 @@ export type BlogPost = {
 
 const EDITORIAL_POSTS: BlogPost[] = [
   {
+    slug: "personalliggare-och-arbetsmiljoplan-i-samma-qr-kod",
+    title: "Personalliggare och arbetsmiljöplan i samma QR-kod",
+    date: "2026-11-10",
+    updatedAt: "2026-11-10",
+    excerpt: "Så löser du två krav på bygget i ett flöde: personalen godkänner arbetsmiljöplanen i mobilen och checkar in i personalliggaren med samma QR-kod.",
+    keywords: ["arbetsmiljöplan digitalt", "personalliggare arbetsmiljöplan", "godkänna arbetsmiljöplan", "digital arbetsmiljöplan bygg", "arbetsmiljöplan qr-kod"],
+    content: [
+      {"type": "p", "text": "På de flesta byggen hanteras två saker var för sig: personalliggaren som Skatteverket kontrollerar och arbetsmiljöplanen som byggherren ansvarar för enligt arbetsmiljöreglerna. Det ena sker ofta digitalt, det andra i en pärm i byggboden med en underskriftslista längst bak. Resultatet blir dubbelarbete för platschefen och luckor som upptäcks först när någon frågar efter underlaget. I Byggliggaren kan båda kraven hanteras i samma flöde, med samma QR-kod som personalen redan skannar varje morgon."},
+      {"type": "h2", "text": "Varför pärmen i boden inte räcker"},
+      {"type": "p", "text": "En arbetsmiljöplan ska finnas för byggarbetsplatsen och vara tillgänglig för dem som arbetar där. Problemet är sällan själva planen utan att visa att alla har tagit del av den. Underentreprenörer kommer och går på olika tider, ofta när platschefen inte är på plats. Underskriftslistan blir ofullständig, svårläst eller försvinner. När planen uppdateras under projektets gång finns det sällan något sätt att se vem som har läst den nya versionen. Den som ansvarar för samordningen får lägga tid på att jaga underskrifter i stället för att leda arbetet."},
+      {"type": "h2", "text": "Så fungerar det i Byggliggaren"},
+      {"type": "p", "text": "Du laddar upp projektets arbetsmiljöplan som PDF och slår på kravet på godkännande. När en person checkar in första gången öppnas planen direkt i mobilens webbläsare. Personen kryssar i att den har läst och tagit del av planen och godkänner. Därefter checkar personen in i personalliggaren som vanligt. Godkännandet görs en gång per person och planversion, så det blir inget extra moment vid varje incheckning. Byter du ut planen behöver alla godkänna den nya versionen vid nästa incheckning."},
+      {"type": "p", "text": "Varje godkännande sparas med namn, företag, tidpunkt och vilken planversion som godkändes. I projektöversikten ser du om kravet är aktivt och hur många som har godkänt planen. Listan med alla godkännanden finns under projektets dokument och kan visas direkt om någon frågar efter underlaget på plats."},
+      {"type": "h2", "text": "Två problem, ett flöde"},
+      {"type": "p", "text": "Fördelen med att samla båda kraven är att personalen inte behöver lära sig något nytt. Det finns ingen app att ladda ner och inget konto att skapa. Incheckningen fungerar på över 20 språk, vilket gör det lättare för utländska underentreprenörer att förstå vad de godkänner. För platschefen betyder det en plats att titta på i stället för en pärm och ett digitalt system. Personalliggaren uppfyller Skatteverkets krav och kan visas i inspektionsläge vid en oanmäld kontroll, medan godkännandena av arbetsmiljöplanen finns samlade i samma projekt.", "sourceTopic": "construction"},
+      {"type": "h2", "text": "Vad kostar det?"},
+      {"type": "p", "text": "Personalliggaren kostar 299 kr per månad och aktivt projekt exklusive moms, utan bindningstid eller startavgift. Arbetsmiljöplanen och godkännandet ingår i tillägget Obligatoriska dokument, som även samlar riskbedömningar och F-skattebevis för projektet. Du kan förbereda projektet i förväg och slå på kravet innan byggstart, så att alla godkänner planen redan från första dagen."}
+    ],
+    faq: [
+      {"q": "Måste alla godkänna planen vid varje incheckning?", "a": "Nej. Godkännandet görs en gång per person och planversion. Byts planen ut godkänner man den nya versionen vid nästa incheckning."},
+      {"q": "Behöver personalen en app?", "a": "Nej. Planen öppnas i mobilens webbläsare när QR-koden skannas, på samma sätt som incheckningen."}
+    ],
+  },
+  {
+    slug: "arbetsmiljoplan-underentreprenorer-bevisa-genomgang",
+    title: "Arbetsmiljöplan: visa att alla UE tagit del",
+    date: "2026-11-10",
+    updatedAt: "2026-11-10",
+    excerpt: "Hur visar du att varje underentreprenör har tagit del av arbetsmiljöplanen? Så ersätter du underskriftslistan med ett spårbart godkännande i mobilen.",
+    keywords: ["arbetsmiljöplan underentreprenör", "underskrift arbetsmiljöplan", "arbetsmiljöplan bevis", "bas-u arbetsmiljöplan", "arbetsmiljöplan byggarbetsplats"],
+    content: [
+      {"type": "p", "text": "Den som samordnar arbetsmiljön på ett bygge vet att det svåraste sällan är att skriva arbetsmiljöplanen. Det svåra är att se till att alla som arbetar på platsen faktiskt har tagit del av den, även de som kommer en eftermiddag för att dra el eller lägga golv. På ett bygge med många underentreprenörer i flera led blir det snabbt oöverskådligt. Den här guiden visar hur du kan göra genomgången spårbar utan att lägga mer tid på administration."},
+      {"type": "h2", "text": "Vanliga sätt att hantera planen i dag"},
+      {"type": "p", "text": "Det vanligaste är en utskriven plan i en pärm i byggboden med en lista där alla skriver namn, företag och datum. Ett annat vanligt sätt är en muntlig genomgång när nya personer kommer till arbetsplatsen. Båda fungerar när det är få personer och en platschef som alltid är på plats. Men listor blir ofullständiga, muntliga genomgångar lämnar inget spår och det är svårt att veta vem som har läst en uppdaterad version. Den som inte talar svenska flytande kan dessutom ha svårt att förstå innehållet."},
+      {"type": "h2", "text": "Koppla godkännandet till incheckningen"},
+      {"type": "p", "text": "Alla som arbetar på en byggarbetsplats där personalliggare krävs ska ändå registrera sig när de börjar och slutar arbeta. Det är därför ett naturligt tillfälle att också säkerställa att personen har tagit del av arbetsmiljöplanen. I Byggliggaren kan du kräva att planen godkänns innan den första incheckningen. Personen skannar QR-koden, läser planen i mobilen, bekräftar och checkar sedan in. Ingen kan alltså stå registrerad i personalliggaren utan att ha godkänt gällande plan när kravet är påslaget.", "sourceTopic": "construction"},
+      {"type": "h2", "text": "Spårbart och lätt att visa upp"},
+      {"type": "p", "text": "Varje godkännande sparas med personens namn, företag, exakt tidpunkt och vilken version av planen som godkändes. Uppdaterar du planen, till exempel när ett nytt moment med lyft eller rivning tillkommer, behöver alla godkänna den nya versionen vid nästa incheckning. I projektadmin ser du direkt om kravet är aktivt och hur många som har godkänt. Listan finns samlad i projektet och kan visas på några sekunder om någon frågar efter underlaget."},
+      {"type": "h2", "text": "Underentreprenörernas uppgifter på samma ställe"},
+      {"type": "p", "text": "Samma flöde hjälper också med underentreprenörernas uppgifter. När nya personer registrerar sig fångas företag och organisationsnummer upp, och kvalitetskontrollen i projektadmin visar om något saknas, till exempel efternamn eller personnummer. Med dokumenttillägget kan du även samla F-skattebevis per företag. Du får alltså en samlad bild av vilka som är på plats, vilka företag de kommer från och om de har tagit del av arbetsmiljöplanen."},
+      {"type": "p", "text": "Personalliggaren kostar 299 kr per månad och aktivt projekt exklusive moms. Godkännande av arbetsmiljöplanen ingår i tillägget Obligatoriska dokument. Det finns ingen bindningstid, och personalen behöver ingen app eller något konto."}
+    ],
+    faq: [
+      {"q": "Kan en person checka in utan att godkänna planen?", "a": "Inte när kravet är påslaget. Då måste gällande plan godkännas före första incheckningen."},
+      {"q": "Sparas tidigare godkännanden när planen byts ut?", "a": "Ja. Tidigare godkännanden finns kvar och märks som tidigare plan, medan alla godkänner den nya versionen."}
+    ],
+  },
+  {
+    slug: "fastighetsbolag-overblick-personalliggare-arbetsmiljoplan",
+    title: "Fastighetsbolag: personalliggare och arbetsmiljöplan",
+    date: "2026-11-10",
+    updatedAt: "2026-11-10",
+    excerpt: "För fastighetsbolag med många projekt: så får fastighetschefen överblick över personalliggare och arbetsmiljöplan i hela projektportföljen.",
+    keywords: ["personalliggare fastighetsbolag", "byggherre personalliggare", "arbetsmiljöplan byggherre", "fastighetschef personalliggare", "allmännyttan personalliggare"],
+    content: [
+      {"type": "p", "text": "Ett allmännyttigt bostadsbolag eller en fastighetsägare har ofta många byggprojekt igång samtidigt: stambyten, fasadrenoveringar, underhåll och ibland nyproduktion. I många av dem är bolaget byggherre. Det innebär ansvar både för personalliggaren mot Skatteverket och för arbetsmiljöplanen enligt arbetsmiljöreglerna. Utmaningen för fastighetschefen är att få överblick över alla projekt utan att själv behöva vara på plats.", "sourceTopic": "developer"},
+      {"type": "h2", "text": "Två ansvar som ofta hanteras separat"},
+      {"type": "p", "text": "Som byggherre ska ni anmäla byggstart till Skatteverket och se till att det finns utrustning för en elektronisk personalliggare. Entreprenörerna registrerar sin personal. Samtidigt ska det finnas en arbetsmiljöplan för arbetsplatsen. I praktiken sköts personalliggaren ofta av entreprenören och arbetsmiljöplanen i en pärm, vilket gör det svårt för beställaren att se om allt fungerar i varje projekt. När frågor kommer från styrelse, revisorer eller fackliga organisationer kan underlaget vara utspritt.", "sourceTopic": "developer"},
+      {"type": "h2", "text": "Samma QR-kod för båda kraven"},
+      {"type": "p", "text": "Med Byggliggaren checkar personalen in och ut med sin egen mobil genom en QR-skylt på plats. Ni kan dessutom kräva att arbetsmiljöplanen godkänns innan första incheckningen. Varje godkännande sparas med namn, företag, tidpunkt och planversion. På så vis kopplas två krav till ett och samma moment, som personalen ändå måste göra varje dag."},
+      {"type": "h2", "text": "Överblick över hela projektportföljen"},
+      {"type": "p", "text": "Fastighetschefen ser bolagets projekt samlade på ett ställe. För varje projekt framgår om personalliggaren är aktiv, vilka som är incheckade och om arbetsmiljöplanen är uppladdad och godkänd. Ni kan bjuda in projektledare och entreprenörer med egna inloggningar, medan bolaget behåller insynen. Avidentifierade rapporter visar antal personer per dag och timme utan namn eller personnummer, vilket passar för uppföljning och dialog med till exempel Byggnads."},
+      {"type": "h2", "text": "Pris och upphandling"},
+      {"type": "p", "text": "Personalliggaren kostar 299 kr per månad och aktivt projekt exklusive moms, utan bindningstid eller startavgift. Godkännande av arbetsmiljöplan ingår i tillägget Obligatoriska dokument. Ska ni använda Byggliggaren i många projekt eller i en upphandling tar vi gärna fram en offert för hela projektportföljen. Mejla info@byggliggaren.com så återkommer vi."},
+      {"type": "h2", "text": "Så kommer ni igång"},
+      {"type": "p", "text": "Projektet läggs upp och aktiveras direkt i mobilen på några minuter. Ni fyller i adress, byggherre, huvudentreprenör och startdatum, laddar upp arbetsmiljöplanen och skriver ut QR-skylten. Har projektet ett senare startdatum kan allt förberedas i förväg, och den betalda perioden räknas först från startdatumet. Entreprenörerna behöver inte installera något, och deras personal registreras genom att skanna QR-koden och vid behov ID-kort eller pass. När projektet är klart avslutar ni abonnemanget, och liggaren finns kvar för den tid som reglerna kräver. På så vis blir rutinen densamma i varje projekt, oavsett vilken entreprenör som utför arbetet och hur stort det är."},
+      {"type": "p", "text": "Uppgifterna lagras inom EU, krypteras och är bara åtkomliga för behöriga i respektive projekt. Tjänsten fungerar lika bra för ett enstaka stambyte som för ett helt fastighetsbestånd."}
+    ],
+    faq: [
+      {"q": "Kan vi få offert för många projekt?", "a": "Ja. Mejla info@byggliggaren.com med ungefärligt antal projekt så tar vi fram en offert."},
+      {"q": "Ser fastighetschefen personuppgifter?", "a": "Behöriga i projektet ser registrerade uppgifter. De samlade rapporterna är avidentifierade."}
+    ],
+  },
+  {
     slug: "personalliggare-badrumsrenovering-2026",
     title: "Personalliggare vid badrumsrenovering – vad gäller 2026?",
     date: "2026-11-10",

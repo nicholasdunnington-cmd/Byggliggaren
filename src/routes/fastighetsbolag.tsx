@@ -8,11 +8,15 @@ import { getSiteBrand } from "@/lib/site-brand";
 import renovationImage from "@/assets/fastighetsbolag-renovering.jpg";
 
 const TITLE = "Personalliggare för fastighetsbolag | Byggliggaren";
-const DESCRIPTION = "För allmännyttiga bostads- och fastighetsbolag. Mobilaktivering, QR-incheckning och avidentifierade PDF-rapporter. 299 kr/mån per projekt exkl. moms.";
+const DESCRIPTION = "Personalliggare och arbetsmiljöplan i samma QR-kod, med överblick över hela projektportföljen. 299 kr/mån per projekt exkl. moms. Offert för upphandling.";
 const benefits = [
   { title: "Närvaro utan extra utrustning", text: "Personalen checkar in och ut med sin egen mobil via en QR-kod på plats. Ni slipper köpa in kortläsare eller annan särskild utrustning. En utskriven QR-skylt vid arbetsplatsens ingång gör registreringen tillgänglig för både egna medarbetare och entreprenörer." },
   { title: "Underlag för er uppföljning", text: "Se vilka som är incheckade i respektive projekt och följ närvaron över tid. Hämta en avidentifierad PDF med antal personer per dag och timme, exempelvis inför dialog med Byggnads. Den samlade rapporten visar inte enskilda personers namn eller personnummer." },
   { title: "Redo vid en kontroll", text: "Den elektroniska personalliggaren möter Skatteverkets krav och kan visas direkt på arbetsplatsen vid en oanmäld kontroll. Kontrollunderlaget är separat från den avidentifierade sammanställningen och innehåller de person- och företagsuppgifter som har registrerats i projektet." },
+];
+const portfolio = [
+  { title: "Överblick över hela projektportföljen", text: "Som fastighetschef ser du alla era projekt på ett ställe: vilka som har aktiv personalliggare, vem som är incheckad och om arbetsmiljöplanen är uppladdad och godkänd." },
+  { title: "Godkänd plan före incheckning", text: "Slå på kravet per projekt så kan ingen checka in innan planen är godkänd. Arbetsmiljöplanen hanteras i tillägget Obligatoriska dokument, 99 kr/mån per projekt exkl. moms." },
 ];
 const security = [
   { title: "Dataskydd enligt GDPR", text: "Uppgifterna lagras inom EU och krypteras både under överföring och i vila. De säljs aldrig vidare och är endast åtkomliga för behöriga i respektive projekt." },
@@ -69,6 +73,21 @@ function PropertyCompaniesPage() {
           </ul>
         </section>
 
+        <section className="border-t border-border" aria-labelledby="two-in-one-title">
+          <div className="mx-auto max-w-6xl px-5 py-9 sm:py-12">
+            <h2 id="two-in-one-title" className="text-xl font-semibold tracking-normal">Personalliggare och arbetsmiljöplan i samma QR-kod</h2>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">Ersätt pärmen i byggboden. När någon checkar in första gången öppnas projektets arbetsmiljöplan i mobilen och personen bekräftar att den har tagit del av planen. Godkännandet sparas med namn, företag, tidpunkt och planversion. Byts planen ut godkänner alla den nya versionen vid nästa incheckning.</p>
+            <ul className="mt-6 grid gap-5 sm:grid-cols-2">
+              {portfolio.map(({ title, text }) => (
+                <li key={title} className="flex items-start gap-3">
+                  <MarketingCheck />
+                  <div><h3 className="text-sm font-semibold tracking-normal">{title}</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{text}</p></div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         <section className="border-y border-border bg-surface">
           <div className="mx-auto grid max-w-6xl gap-8 px-5 py-9 sm:grid-cols-2 sm:gap-16 sm:py-12">
             <div>
@@ -105,6 +124,14 @@ function PropertyCompaniesPage() {
                 </li>
               ))}
             </ul>
+          </div>
+        </section>
+
+        <section className="border-t border-border" aria-labelledby="quote-title">
+          <div className="mx-auto max-w-6xl px-5 py-9 sm:py-12">
+            <h2 id="quote-title" className="text-xl font-semibold tracking-normal">Offert för större upphandling</h2>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">Ska ni använda Byggliggaren i många projekt eller i en upphandling? Mejla oss så tar vi fram en offert för er projektportfölj.</p>
+            <a href="mailto:info@byggliggaren.com?subject=Offert%20f%C3%B6r%20upphandling" className="mt-4 inline-block font-medium underline underline-offset-2">info@byggliggaren.com</a>
           </div>
         </section>
 

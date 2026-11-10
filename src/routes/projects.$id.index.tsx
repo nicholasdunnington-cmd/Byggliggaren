@@ -20,6 +20,7 @@ import { ProjectSubscriptionPanel } from "@/components/ProjectSubscriptionPanel"
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
 import { ProjectQuickStart } from "@/components/ProjectQuickStart";
+import { SafetyPlanStatusCard } from "@/components/SafetyPlanStatusCard";
 
 export const Route = createFileRoute("/projects/$id/")({
   head: () => getSiteBrand() === "byggliggaren" ? { meta: [{ title: "Projektöversikt – Byggliggaren" }, { name: "description", content: "Projektinformation, QR-kod och närvarostatus på arbetsplatsen." }, { property: "og:title", content: "Projektöversikt – Byggliggaren" }, { property: "og:description", content: "Projektinformation, QR-kod och närvarostatus på arbetsplatsen." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] } : restaurantPageHead("Verksamhetsöversikt", "Verksamhetsinformation, QR-kod, närvaro och inställningar för schemaläggning."),
@@ -134,6 +135,7 @@ function Dashboard() {
         </div>
         {isConstruction ? <PresenceSummary projectId={id} /> : <PresenceBoard projectId={id} />}
       </div>
+      {isConstruction && <div className={showQuickStart ? "order-2" : ""}><SafetyPlanStatusCard projectId={id} /></div>}
 
       <div className={`grid md:grid-cols-2 gap-6 ${showQuickStart ? "order-1" : ""}`}>
         <div className={isConstruction ? "min-w-0 order-2" : "border border-border rounded-md bg-card p-6"}>
