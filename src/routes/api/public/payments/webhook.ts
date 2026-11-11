@@ -683,6 +683,40 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
 }
 
 
+// Påminnelse ca 3 dagar innan den gratis provperioden för Arbetsmiljö & Dokument
+// övergår i betalning (Stripe skickar customer.subscription.trial_will_end).
+async function handleTrialWillEnd(subscription: any) {
+  if (!isDocumentsAddon(subscription.metadata)) return;
+  if (subscription.status !== "trialing" || subscription.cancel_at_period_end) return;
+  const projectId = subscription.metadata?.projectId;
+  if (!projectId || !subscription.trial_end) return;
+  const sb = getSupabase();
+  const { data: project } = await (sb.from("projects") as any)
+    .select("id, name, owner_id, site_brand")
+    .eq("id", projectId)
+    .maybeSingle();
+  if (!project?.owner_id) return;
+  if (project.site_brand && project.site_brand !== "byggliggaren") return;
+  const { data: profile } = await (sb.from("profiles") as any)
+    .select("email").eq("id", project.owner_id).maybeSingle();
+  const email: string | null = profile?.email ?? null;
+  if (!email) return;
+  const chargeDate = new Date(subscription.trial_end * 1000).toLocaleDateString("sv-SE", {
+    day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Stockholm",
+  });
+  const { queueTemplateEmail } = await import("@/lib/queue-email.server");
+  await queueTemplateEmail({
+    templateName: "addon-trial-ending",
+    to: email,
+    idempotencyKey: `addon-trial-ending-${subscription.id}-${subscription.trial_end}`,
+    templateData: {
+      projectName: project.name ?? null,
+      chargeDate,
+      manageUrl: `https://byggliggaren.com/projects/${project.id}/dokument`,
+    },
+  });
+}
+
 async function handleWebhook(req: Request, env: StripeEnv) {
   const event = await verifyWebhook(req, env);
   switch (event.type) {
@@ -692,6 +726,9 @@ async function handleWebhook(req: Request, env: StripeEnv) {
       break;
     case "customer.subscription.deleted":
       await handleSubscriptionDeleted(event.data.object);
+      break;
+    case "customer.subscription.trial_will_end":
+      await handleTrialWillEnd(event.data.object);
       break;
     case "checkout.session.completed":
       await handleCheckoutCompleted(event.data.object, env);

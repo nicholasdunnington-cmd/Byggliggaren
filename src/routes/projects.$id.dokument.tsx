@@ -56,6 +56,7 @@ import {
   formatDate,
   type DocumentRow,
 } from "@/lib/documents.shared";
+import { addonFirstChargeDate, addonStatusLabel, formatSwedishDate } from "@/lib/addon-trial";
 
 export const Route = createFileRoute("/projects/$id/dokument")({
   head: () => ({
@@ -264,7 +265,7 @@ function DocumentsAdmin() {
       const res = await cancelAddon({ data: { projectId: id, environment: getStripeEnvironment() } });
       toast.success(
         res.cancelAt
-          ? `Tillägget avslutas ${new Date(res.cancelAt).toLocaleDateString("sv-SE")}.`
+          ? `Tillägget avslutas ${new Date(res.cancelAt).toLocaleDateString("sv-SE")}.${data?.addon.status === "trialing" ? " Inget dras." : ""}`
           : "Tillägget avslutas vid periodens slut.",
       );
       await qc.invalidateQueries({ queryKey: ["project-documents", id] });
@@ -306,8 +307,10 @@ function DocumentsAdmin() {
             Testa gratis i 14 dagar
           </Button>
           <p className="mt-2 text-xs text-muted-foreground">
-            Gratis i 14 dagar första gången, sedan 186,25 kr/mån inkl. moms. Säg upp när som helst
-            under provperioden så debiteras inget.
+            Gratis i 14 dagar första gången. Första dragningen, 149 kr exkl. moms (186,25 kr inkl.
+            moms), sker tidigast {formatSwedishDate(addonFirstChargeDate())}. Säg upp innan dess så dras
+            inget, och du får ett påminnelsemejl några dagar innan. Tillägget är ett eget abonnemang och
+            påverkar inte personalliggaren.
           </p>
           <p className="mt-3 text-xs text-muted-foreground">
             Stöd för att dokumentera att arbetsmiljöplanen nått ut till alla på arbetsplatsen, i linje
@@ -530,16 +533,20 @@ function DocumentsAdmin() {
       <section className="mt-8 rounded-md border border-border bg-surface p-4">
         <h2 className="text-sm font-semibold">Dokumenttillägget</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Status: {data?.addon.cancelAtPeriodEnd ? "uppsagt" : data?.addon.status ?? "aktivt"} ·{" "}
+          Status: {addonStatusLabel(data?.addon.status, !!data?.addon.cancelAtPeriodEnd)} ·{" "}
           {ADDON_PRICE_LABEL} per projekt
-          {data?.addon.periodEnd ? ` · nästa fakturadatum ${formatDate(data.addon.periodEnd)}` : ""}
+          {data?.addon.periodEnd && !data?.addon.cancelAtPeriodEnd
+            ? data?.addon.status === "trialing"
+              ? ` · gratis till ${formatDate(data.addon.periodEnd)}, därefter första dragningen`
+              : ` · nästa fakturadatum ${formatDate(data.addon.periodEnd)}`
+            : ""}
         </p>
         <p className="mt-1 text-xs text-muted-foreground">
           Tillägget faktureras separat och påverkar inte prenumerationen för personalliggaren.
         </p>
         {!data?.addon.cancelAtPeriodEnd && data?.addon.hasSubscription && (
           <Button variant="outline" className="mt-3 h-11" onClick={onCancelAddon}>
-            Säg upp dokumenttillägget
+            {data?.addon.status === "trialing" ? "Säg upp under provperioden" : "Säg upp tillägget"}
           </Button>
         )}
       </section>

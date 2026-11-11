@@ -23,6 +23,7 @@ import {
 } from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { logProjectVisit } from "@/lib/project-logins.functions";
+import { ADDON_NET_PRICE_LABEL, addonFirstChargeDate, formatSwedishDate } from "@/lib/addon-trial";
 
 
 type Search = { checkout?: string; activate?: string };
@@ -492,7 +493,13 @@ function ProjectLayout() {
                 arbetsmiljöplanen i samma QR-kod innan de checkar in, och du samlar F-skattebevis och
                 riskbedömningar på ett ställe.
               </span>
-              <span className="block">Gratis i 14 dagar, sedan 149 kr/mån exkl. moms. Säg upp när du vill.</span>
+              <span className="block">
+                Gratis i 14 dagar. Första dragningen ({ADDON_NET_PRICE_LABEL}) sker tidigast{" "}
+                <span className="font-medium text-foreground">{formatSwedishDate(addonFirstChargeDate())}</span>.
+                Säg upp med ett klick under Arbetsmiljö &amp; Dokument innan dess så dras inget. Du får ett
+                påminnelsemejl några dagar innan provperioden tar slut.
+              </span>
+              <span className="block">Tillägget är ett eget abonnemang och påverkar inte personalliggaren du nyss aktiverade.</span>
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-2">

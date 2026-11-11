@@ -23,6 +23,7 @@ import { template as pizzaFreeStartTemplate } from './pizza-free-start'
 import { template as pizzaPaymentReceiptTemplate } from './pizza-payment-receipt'
 import { template as loggenFreeStartTemplate } from './loggen-free-start'
 import { template as loggenPaymentReceiptTemplate } from './loggen-payment-receipt'
+import { template as addonTrialEndingTemplate } from './addon-trial-ending'
 
 
 
@@ -54,6 +55,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'nudge-new-registrant': nudgeNewRegistrantTemplate,
   'project-receipt': projectReceiptTemplate,
   'monthly-receipt': monthlyReceiptTemplate,
+  'addon-trial-ending': addonTrialEndingTemplate,
   'payment-failed': paymentFailedTemplate,
   'payment-failed-final': paymentFailedFinalTemplate,
   'fordonsservice-outreach': fordonsserviceOutreachTemplate,
