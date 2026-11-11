@@ -50,7 +50,6 @@
 - Install error reporting before root rendering and in router defaultOnCatch; recovery must not depend on an error screen's hooks.
 - Auto-blog reads/writes and hooks stay site-scoped. Construction editorial policy gates keywords, generation, manual publishing and public reads; a database guard protects old deployments and AI review detects unlisted competitors.
 - Restaurant editorial guides are static brand-scoped content merged into the existing blog and sitemap; dedicated restaurant topic routes reject other production brands to preserve vertical isolation.
-- Pizzaregistret SEO guides/comparisons are static content in `src/lib/pizza-articles.ts`, gated to pizza hosts by `requirePizzaPage`, and feed the pizza sitemap automatically, so Byggliggaren never serves them.
 
 - Landing metadata, FAQ data and shared brand headers/footers stay independent of landing UI modules; preload only the hostname-selected landing component in the route loader so SSR preserves full content without loading other brands.
 - Lazy UI uses React.lazy with shared preloading, not lazyRouteComponent which conditionally calls React.use.
@@ -61,4 +60,4 @@
 - Scheduled hooks require consumed, path-bound database tickets, not public keys; retain cron times.
 - Worker phonebook/documents require an encrypted device session matching the latest saved In ID; recheck each read/download to prevent ID impersonation.
 - Safety-plan consent is version-bound and append-only.
-- Router/SSR runtime deps that Vite discovers late are listed in `optimizeDeps.include` in vite.config.ts, so the dev preview never re-optimises mid-session and splits React into two copies.
+- Late-discovered router deps stay in vite `optimizeDeps.include` to avoid split-React dev crashes.

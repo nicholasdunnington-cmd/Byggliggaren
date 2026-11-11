@@ -23,3 +23,7 @@
 # Documents add-on trial
 
 - The add-on is a separate trial subscription offered only after the main project payment, never bundled into the main checkout, keeping that checkout friction-free; trial dates/labels come from `addon-trial.ts`, with one `trial_will_end` reminder per subscription and trial end.
+
+# Pizza editorial content
+
+- Pizzaregistret SEO guides/comparisons are static content in `src/lib/pizza-articles.ts`, gated to pizza hosts by `requirePizzaPage`, and feed the pizza sitemap automatically, so Byggliggaren never serves them.
