@@ -245,6 +245,23 @@ function KravPage() {
 
         </section>
 
+        {getSiteBrand() === "byggliggaren" && <section className="mt-10 rounded-lg border border-border bg-card p-5" aria-labelledby="krav-amv-title">
+          <h2 id="krav-amv-title" className="text-xl font-semibold">Skatteverket och Arbetsmiljöverket – två olika kontroller på samma bygge</h2>
+          <p className="mt-2 text-base text-muted-foreground">
+            Skatteverket kontrollerar personalliggaren. Arbetsmiljöverket kan vid en inspektion fråga
+            efter arbetsmiljöplanen, som enligt AFS 2023:3 ska finnas för byggarbetsplatsen och vara
+            tillgänglig för dem som arbetar där. Med tillägget Arbetsmiljö & Dokument (149 kr/mån per
+            projekt exkl. moms) öppnas planen i mobilen vid första incheckningen, och varje
+            godkännande sparas med namn, företag, tidpunkt och planversion. Ni kan ladda ner en
+            godkännanderapport som underlag vid inspektionen.
+          </p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Byggliggaren hjälper er att dela planen och visa vem som har tagit del av den. Planens
+            innehåll och arbetsmiljön på plats ansvarar byggherren och BAS-P/BAS-U för.{" "}
+            <Link to="/blogg/$slug" params={{ slug: "personalliggare-och-arbetsmiljoplan-i-samma-qr-kod" }} className="font-medium text-primary hover:underline">Läs mer om arbetsmiljöplanen i samma QR-kod</Link>
+          </p>
+        </section>}
+
         <div className="mt-10">
           <BlogShowcase />
         </div>

@@ -37,6 +37,21 @@ describe("brand risk scanner", () => {
   it("downgrades a negated approval statement to yellow", () => {
     expect(sev("byggliggaren", "Systemet är inte godkänd av Skatteverket eftersom de inte godkänner system.", "skv-approved")).toBe("yellow");
   });
+  it("flags claimed Arbetsmiljöverket approval red", () => {
+    expect(sev("byggliggaren", "Tjänsten är godkänd av Arbetsmiljöverket.", "amv-approved")).toBe("red");
+  });
+  it("flags promises about inspection outcomes red", () => {
+    expect(sev("byggliggaren", "Ha ryggen fri vid inspektion från Arbetsmiljöverket.", "inspection-promise")).toBe("red");
+    expect(sev("byggliggaren", "Ni klarar inspektionen från Arbetsmiljöverket.", "inspection-promise")).toBe("red");
+  });
+  it("accepts factual wording about inspection evidence", () => {
+    expect(sev("byggliggaren", "Ha ett ordnat underlag att visa vid en inspektion från Arbetsmiljöverket.", "inspection-promise")).toBeUndefined();
+    expect(sev("byggliggaren", "Ha ett ordnat underlag att visa vid en inspektion från Arbetsmiljöverket.", "amv-approved")).toBeUndefined();
+  });
+  it("flags the repealed AFS 1999:3 red", () => {
+    expect(sev("byggliggaren", "Enligt AFS 1999:3 ska planen finnas.", "old-afs")).toBe("red");
+    expect(sev("byggliggaren", "Enligt AFS 2023:3 ska planen finnas.", "old-afs")).toBeUndefined();
+  });
   it("flags the outdated 240 400 kr threshold red", () => {
     expect(sev("byggliggaren", "Gränsen är 240 400 kr.", "old-amount")).toBe("red");
   });

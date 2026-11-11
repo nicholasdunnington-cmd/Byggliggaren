@@ -247,3 +247,8 @@
 - [x] Pris: bara 299 kr på Byggliggaren – ta bort 239 kr/"från 500 kr"/"1 000 kr"-uppgifter, rätta räkneexempel och kontrollavgifter (12 500 + 2 500 kr)
 - [ ] Publicera (väntar på uttryckligt publiceringsbesked)
 - [ ] Beslut: ska rabattkoden TESTA20 (20 % första månaden) fortsatt nämnas på sajten? (väntar på Nicholas)
+
+## Arbetsmiljöverket som förstärkande argument
+- [x] Saklig text om underlag vid Arbetsmiljöverkets inspektion på startsida, funktionssida, fastighetssida och kravsida; "ryggen fri" borttaget, tillägget märkt som valfritt
+- [x] Varumärkesrisk-kontrollen larmar om "godkänd av Arbetsmiljöverket", löften om inspektionsutfall och AFS 1999:3; 28 tester passerar, sidor kontrollerade på dator/mobil
+- [ ] Publicera (väntar på uttryckligt publiceringsbesked)

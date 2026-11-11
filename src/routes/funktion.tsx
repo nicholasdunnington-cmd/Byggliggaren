@@ -268,8 +268,8 @@ function FunktionPage() {
                   Arbetsmiljö & Dokument
                 </div>
                 <div className="text-xs text-muted-foreground mt-0.5">
-                  Arbetsmiljöplan, riskbedömning & F-skattebevis redo vid inspektion. 149 kr/mån per
-                  projekt (exkl. moms).
+                  Arbetsmiljöplan, riskbedömning & F-skattebevis samlade i projektet, med
+                  tidsstämplade godkännanden av planen. 149 kr/mån per projekt (exkl. moms).
                 </div>
               </div>
               <div className="flex items-center justify-center py-4">
@@ -307,6 +307,15 @@ function FunktionPage() {
               Projektet kan dessutom använda telefonbok och kopplingar till Fortnox eller Bokio.
               Tillägget Arbetsmiljö & Dokument samlar arbetsmiljöplan, riskbedömningar och
               underentreprenörernas F-skattebevis när projektet behöver det.
+            </p>
+            <p>
+              Med tillägget kan arbetsmiljöplanen öppnas i mobilen vid första incheckningen, och
+              personen bekräftar att den har tagit del av planen innan incheckningen fortsätter.
+              Varje godkännande sparas med namn, företag, tidpunkt och planversion. Gör
+              Arbetsmiljöverket en inspektion kan ni visa planen och ladda ner en
+              godkännanderapport som underlag. Det hjälper er att visa att planen är tillgänglig och
+              har nått ut till dem som arbetar på bygget. Innehållet i planen och arbetsmiljöarbetet
+              på plats ansvarar byggherren och BAS-P/BAS-U fortfarande för.
             </p>
             <p>
               När projektet avslutas finns tidigare registreringar kvar för uppföljning och export.

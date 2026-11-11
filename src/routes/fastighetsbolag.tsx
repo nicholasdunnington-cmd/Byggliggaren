@@ -15,8 +15,9 @@ const benefits = [
   { title: "Redo vid en kontroll", text: "Den elektroniska personalliggaren möter Skatteverkets krav och kan visas direkt på arbetsplatsen vid en oanmäld kontroll. Kontrollunderlaget är separat från den avidentifierade sammanställningen och innehåller de person- och företagsuppgifter som har registrerats i projektet." },
 ];
 const portfolio = [
-  { title: "Överblick över hela projektportföljen", text: "Som fastighetschef ser du alla era projekt på ett ställe: vilka som har aktiv personalliggare, vem som är incheckad och om arbetsmiljöplanen är uppladdad och godkänd." },
+  { title: "Överblick över hela projektportföljen", text: "Som fastighetschef ser du alla era projekt på ett ställe och vilka som har aktiv personalliggare. I varje projekt syns vem som är incheckad, om arbetsmiljöplanen är uppladdad och hur många som har godkänt den." },
   { title: "Godkänd plan före incheckning", text: "Slå på kravet per projekt så kan ingen checka in innan planen är godkänd. Arbetsmiljöplanen hanteras i tillägget Arbetsmiljö & Dokument, 149 kr/mån per projekt exkl. moms." },
+  { title: "Underlag vid Arbetsmiljöverkets inspektion", text: "Ladda ner en godkännanderapport med gällande plan och vilka personer och företag som har godkänt den, med exakt tidpunkt. Ansvaret för planens innehåll och arbetsmiljön på plats ligger kvar hos byggherren och BAS-P/BAS-U." },
 ];
 const security = [
   { title: "Dataskydd enligt GDPR", text: "Uppgifterna lagras inom EU och krypteras både under överföring och i vila. De säljs aldrig vidare och är endast åtkomliga för behöriga i respektive projekt." },

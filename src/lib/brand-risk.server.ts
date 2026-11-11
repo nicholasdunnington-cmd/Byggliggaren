@@ -100,6 +100,11 @@ const OWN_SUBJECT = /(?:vi|byggliggaren|pizzaregistret|restaurangboken|appen|ska
 const CLAIMS: ClaimRule[] = [
   { rule: "skv-approved", re: /godkän(?:d|t|da|ts)\s+(?:av|hos)\s+skatteverket|skatteverket[\s-]*godkän\w*|skatteverkets\s+godkännande|certifier\w*\s+(?:av|hos)\s+skatteverket|rekommender\w*\s+av\s+skatteverket|auktoriser\w*\s+av\s+skatteverket/giu,
     severity: "red", label: "Påstått godkännande från Skatteverket", advice: "Skatteverket godkänner inga system. Skriv \"möter Skatteverkets krav\".", negatable: true },
+  { rule: "amv-approved", re: /godkän(?:d|t|da|ts)\s+(?:av|hos)\s+arbetsmiljöverket|arbetsmiljöverket[\s-]*godkän\w*|certifier\w*\s+(?:av|hos)\s+arbetsmiljöverket/giu,
+    severity: "red", label: "Påstått godkännande från Arbetsmiljöverket", advice: "Arbetsmiljöverket godkänner inga verktyg. Skriv att tjänsten ger underlag som visar vem som tagit del av planen.", negatable: true },
+  { rule: "inspection-promise", re: /ryggen\s+fri|klara[rt]?\s+(?:en\s+|varje\s+)?(?:inspektion|kontroll)(?:en)?\s+(?:från|av|hos)\s+arbetsmiljöverket|inga\s+anmärkningar\s+(?:från|av)\s+arbetsmiljöverket|tar\s+(?:över\s+)?(?:hela\s+)?arbetsmiljöansvaret/giu,
+    severity: "red", label: "Löfte om arbetsmiljöutfall", advice: "Lova inget utfall vid inspektion. Beskriv underlaget: planen, godkännanden och rapporten. Ansvaret ligger hos byggherren och BAS-P/BAS-U." },
+  { rule: "old-afs", re: /AFS\s?1999:3/giu, severity: "red", label: "Upphävd föreskrift", advice: "AFS 1999:3 gäller inte längre. Hänvisa till AFS 2023:3." },
   { rule: "old-amount", re: /240[\s\u00a0]?400/gu, severity: "red", label: "Föråldrat belopp", advice: "Gränsen 2026 är 236 800 kr (4 prisbasbelopp)." },
   { rule: "id-verification", re: /(?:verifierar|kontrollerar|validerar|säkerställer|garanterar)[^.!?\n]{0,30}(?:identitet|legitimation|id-kort|äkthet|äkta)/giu,
     severity: "red", label: "Påstådd identitetskontroll", advice: "Skanningen är en inmatningshjälp och kontrollerar inte att legitimationen är äkta.", negatable: true, ownSubject: true },
