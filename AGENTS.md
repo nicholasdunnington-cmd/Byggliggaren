@@ -61,5 +61,3 @@
 - Scheduled hooks require consumed, path-bound database tickets, not public keys; retain cron times.
 - Worker phonebook/documents require an encrypted device session matching the latest saved In ID; recheck each read/download to prevent ID impersonation.
 - Safety-plan consent is version-bound and append-only.
-
-- The documents add-on is sold only as a separate trial subscription offered after the main project payment (never bundled into the main checkout), so the core checkout stays friction-free; trial dates/labels come from `src/lib/addon-trial.ts` and a `trial_will_end` webhook reminder is sent per subscription/trial end.

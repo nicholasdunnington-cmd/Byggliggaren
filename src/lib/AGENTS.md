@@ -19,3 +19,7 @@
 # Admin receipt filtering
 
 - Admin receipts filter by paying owner account (browser-safe helper over the already-loaded list), so one customer's projects group together even when company names differ.
+
+# Documents add-on trial
+
+- The add-on is a separate trial subscription offered only after the main project payment, never bundled into the main checkout, keeping that checkout friction-free; trial dates/labels come from `addon-trial.ts`, with one `trial_will_end` reminder per subscription and trial end.
