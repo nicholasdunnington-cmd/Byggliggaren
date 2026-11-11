@@ -165,7 +165,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
         {
           user_id: addonProject.owner_id,
           project_id: addonProject.id,
-          project_name: `${addonProject.name ?? ""} – Obligatoriska dokument`.trim(),
+          project_name: `${addonProject.name ?? ""} – Arbetsmiljö & Dokument`.trim(),
           amount: paidAmount,
           currency: (hydratedInvoice.currency ?? "sek").toLowerCase(),
           stripe_invoice_id: hydratedInvoice.id,

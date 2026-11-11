@@ -98,9 +98,20 @@ function TermsPage() {
           Om ett fel i tjänsten beror på oss åtgärdar vi det utan kostnad. Kunden ansvarar för att arbetet på arbetsplatsen sköts enligt lag, till exempel att alla som arbetar faktiskt checkar in.
         </p>
 
+        <h2 className="mt-8 text-xl font-semibold">Arbetsmiljö &amp; Dokument</h2>
+        <p className="mt-2 text-muted-foreground">
+          Tillägget är ett verktyg för att samla dokument och för att dela arbetsmiljöplanen med dem som arbetar på arbetsplatsen samt spara vem som godkänt vilken version och när. Mallar, checklistor och texter från Byggliggaren är vägledning och ingen juridisk eller arbetsmiljömässig rådgivning.
+        </p>
+        <p className="mt-2 text-muted-foreground">
+          Ansvaret för arbetsmiljön ligger alltid hos kunden och de roller som lagen anger, till exempel byggherre, BAS-P och BAS-U. Kunden ansvarar för att arbetsmiljöplanen finns, att innehållet är korrekt och anpassat till projektet, att den hålls uppdaterad, att riskerna åtgärdas och att alla får den information de behöver. Ett godkännande i Byggliggaren visar att personen har bekräftat planen, men ersätter inte genomgång, introduktion eller tillsyn på plats. Valverick AB ansvarar inte för olyckor, brister i arbetsmiljön eller beslut och sanktioner från Arbetsmiljöverket eller andra myndigheter.
+        </p>
+        <p className="mt-2 text-muted-foreground">
+          Första gången tillägget aktiveras i ett projekt ingår 14 dagars gratis provperiod. Säger kunden upp tillägget under provperioden debiteras inget.
+        </p>
+
         <h2 className="mt-8 text-xl font-semibold">Ansvarsbegränsning</h2>
         <p className="mt-2 text-muted-foreground">
-          Kunden ansvarar fullt ut för att personalliggaren används korrekt och att arbetsplatsen uppfyller krav från myndigheter, inklusive regler från Skatteverket.
+          Kunden ansvarar fullt ut för att personalliggaren används korrekt och att arbetsplatsen uppfyller krav från myndigheter, inklusive regler från Skatteverket och Arbetsmiljöverket.
         </p>
         <p className="mt-2 text-muted-foreground">Valverick AB ansvarar inte för:</p>
         <ul className="mt-2 list-disc pl-6 text-muted-foreground space-y-1">

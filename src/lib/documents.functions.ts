@@ -469,7 +469,7 @@ export const exportProjectDocumentsZip = createServerFn({ method: "POST" })
           : r.document_type === "bygglov"
             ? "Övrigt"
             : "Arbetsmiljö";
-      files[`Obligatoriska dokument/${folder}/${name}`] = buffer;
+      files[`Arbetsmiljö & Dokument/${folder}/${name}`] = buffer;
     }
 
     const { zipSync } = await import("fflate");

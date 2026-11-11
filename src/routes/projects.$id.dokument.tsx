@@ -60,7 +60,7 @@ import {
 export const Route = createFileRoute("/projects/$id/dokument")({
   head: () => ({
     meta: [
-      { title: "Obligatoriska dokument – Byggliggaren" },
+      { title: "Arbetsmiljö & Dokument – Byggliggaren" },
       {
         name: "description",
         content:
@@ -69,7 +69,7 @@ export const Route = createFileRoute("/projects/$id/dokument")({
       { name: "robots", content: "noindex" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { property: "og:title", content: "Obligatoriska dokument – Byggliggaren" },
+      { property: "og:title", content: "Arbetsmiljö & Dokument – Byggliggaren" },
       {
         property: "og:description",
         content: "Dokumenten som ska kunna visas upp vid en oanmäld kontroll på arbetsplatsen.",
@@ -132,7 +132,7 @@ function DocumentsAdmin() {
     return (
       <div className="border border-dashed border-border rounded-md p-10 text-center">
         <p className="text-muted-foreground">
-          Obligatoriska dokument är en funktion för bygg- och anläggningsprojekt.
+          Arbetsmiljö & Dokument är en funktion för bygg- och anläggningsprojekt.
         </p>
         <Button asChild variant="outline" size="sm" className="mt-4">
           <Link to="/projects/$id" params={{ id }}>Tillbaka till projektet</Link>
@@ -303,8 +303,24 @@ function DocumentsAdmin() {
           </ul>
           <p className="mt-4 text-lg font-semibold">{ADDON_PRICE_LABEL} per projekt</p>
           <Button className="mt-4 h-11 w-full sm:w-auto" onClick={() => setCheckoutOpen(true)}>
-            Aktivera för 186,25 kr/mån inkl. moms
+            Testa gratis i 14 dagar
           </Button>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Gratis i 14 dagar första gången, sedan 186,25 kr/mån inkl. moms. Säg upp när som helst
+            under provperioden så debiteras inget.
+          </p>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Stöd för att dokumentera att arbetsmiljöplanen nått ut till alla på arbetsplatsen, i linje
+            med Arbetsmiljöverkets föreskrifter (AFS 2023:3). Innehållet i planen ansvarar byggherre och
+            BAS-P/BAS-U för.
+          </p>
+          <a
+            href="/downloads/arbetsmiljoplan-mall.docx"
+            download="arbetsmiljoplan-mall.docx"
+            className="mt-3 inline-block text-sm font-medium underline underline-offset-4"
+          >
+            Ladda ner mall för arbetsmiljöplan (Word)
+          </a>
           <Button asChild variant="outline" className="mt-2 h-11 w-full gap-1.5 sm:w-auto">
             <Link to="/projects/$id/kontroll" params={{ id }}>
               <ShieldCheck className="h-4 w-4" /> Se hur kontrolläget ser ut
@@ -321,7 +337,7 @@ function DocumentsAdmin() {
         <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
           <DialogContent className="max-w-2xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
             <DialogHeader className="px-6 pt-6 shrink-0">
-              <DialogTitle>Obligatoriska dokument – {ADDON_PRICE_LABEL}</DialogTitle>
+              <DialogTitle>Arbetsmiljö & Dokument – {ADDON_PRICE_LABEL}</DialogTitle>
               <DialogDescription>Ditt abonnemang för personalliggaren fortsätter som vanligt. Det här är ett frivilligt tillägg för dokument och arbetsmiljöplan i samma projekt, med egen avgift som kan sägas upp när som helst.</DialogDescription>
             </DialogHeader>
             <div className="p-4 overflow-y-auto overscroll-contain flex-1">
@@ -363,7 +379,7 @@ function DocumentsAdmin() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Obligatoriska dokument</h1>
+          <h1 className="text-xl font-semibold">Arbetsmiljö & Dokument</h1>
           <p className="text-sm text-muted-foreground">
             {data?.missingCount
               ? `${data.missingCount} dokument saknas.`
@@ -465,6 +481,13 @@ function DocumentsAdmin() {
         </section>
       ))}
 
+      <a
+        href="/downloads/arbetsmiljoplan-mall.docx"
+        download="arbetsmiljoplan-mall.docx"
+        className="mb-3 inline-block text-sm font-medium underline underline-offset-4"
+      >
+        Saknar ni en arbetsmiljöplan? Ladda ner vår mall (Word)
+      </a>
       <SafetyPlanSettings projectId={id} />
 
       {/* Delning */}

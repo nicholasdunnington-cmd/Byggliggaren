@@ -79,7 +79,7 @@ function InspectionMode() {
 
         <section className="mt-6">
           <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
-            Obligatoriska dokument
+            Arbetsmiljö & Dokument
           </h2>
           <ul className="mt-2 divide-y divide-border rounded-md border border-border bg-card">
             {DOCUMENT_TYPES.map((t) => (

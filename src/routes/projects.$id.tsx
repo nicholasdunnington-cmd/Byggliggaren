@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, useParams, redirect, useSearch, useNavigate, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useParams, redirect, useSearch, useNavigate, useRouterState, Link } from "@tanstack/react-router";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -96,6 +96,7 @@ function ProjectLayout() {
   const [cancelReason, setCancelReason] = useState("");
   const [cancelReasonNote, setCancelReasonNote] = useState("");
 
+  const [addonOfferOpen, setAddonOfferOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -131,6 +132,7 @@ function ProjectLayout() {
         clearInterval(interval);
         setWaitingForActivation(false);
         toast.success("Projektet är aktiverat!");
+        if (getSiteBrand() === "byggliggaren") setAddonOfferOpen(true);
       } else if (attempts >= maxAttempts) {
         clearInterval(interval);
         setWaitingForActivation(false);
@@ -479,6 +481,28 @@ function ProjectLayout() {
 
 
 
+
+      <Dialog open={addonOfferOpen} onOpenChange={setAddonOfferOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Vill du även ha koll på arbetsmiljöplanen?</DialogTitle>
+            <DialogDescription className="pt-2 space-y-2">
+              <span className="block">
+                Personalliggaren är aktiverad. Med tillägget Arbetsmiljö &amp; Dokument godkänner alla
+                arbetsmiljöplanen i samma QR-kod innan de checkar in, och du samlar F-skattebevis och
+                riskbedömningar på ett ställe.
+              </span>
+              <span className="block">Gratis i 14 dagar, sedan 149 kr/mån exkl. moms. Säg upp när du vill.</span>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <Button variant="outline" onClick={() => setAddonOfferOpen(false)}>Inte nu</Button>
+            <Button asChild onClick={() => setAddonOfferOpen(false)}>
+              <Link to="/projects/$id/dokument" params={{ id }}>Testa gratis i 14 dagar</Link>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={cancelOpen} onOpenChange={setCancelOpen}>
         <DialogContent className="max-w-md">

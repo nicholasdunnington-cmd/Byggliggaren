@@ -265,7 +265,7 @@ function FunktionPage() {
             <div className="grid grid-cols-[1fr_88px_88px] sm:grid-cols-[1fr_120px_120px] border-t-2 border-brand-accent/40 bg-brand-accent/5">
               <div className="px-4 sm:px-5 py-4">
                 <div className="text-sm font-semibold text-card-foreground">
-                  Obligatoriska dokument
+                  Arbetsmiljö & Dokument
                 </div>
                 <div className="text-xs text-muted-foreground mt-0.5">
                   Arbetsmiljöplan, riskbedömning & F-skattebevis redo vid inspektion. 149 kr/mån per
@@ -305,7 +305,7 @@ function FunktionPage() {
               Incheckningen finns på fler än 20 språk, bland annat svenska, engelska, polska,
               ukrainska, tyska och litauiska. Det minskar missförstånd i arbetslag med flera språk.
               Projektet kan dessutom använda telefonbok och kopplingar till Fortnox eller Bokio.
-              Tillägget Obligatoriska dokument samlar arbetsmiljöplan, riskbedömningar och
+              Tillägget Arbetsmiljö & Dokument samlar arbetsmiljöplan, riskbedömningar och
               underentreprenörernas F-skattebevis när projektet behöver det.
             </p>
             <p>

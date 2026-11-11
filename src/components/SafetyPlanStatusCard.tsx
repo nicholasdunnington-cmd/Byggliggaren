@@ -10,7 +10,7 @@ export function SafetyPlanStatusCard({ projectId }: { projectId: string }) {
   if (!data) return null;
   const ready = data.required && !!data.version;
   const text = !data.addonActive
-    ? "Ingår i tillägget Obligatoriska dokument (149 kr/mån utöver projektets abonnemang). Personalen godkänner då planen i mobilen vid incheckning, i samma QR-kod."
+    ? "Ingår i tillägget Arbetsmiljö & Dokument (149 kr/mån utöver projektets abonnemang, gratis i 14 dagar första gången). Personalen godkänner då planen i mobilen vid incheckning, i samma QR-kod."
     : !data.version
       ? "Ladda upp arbetsmiljöplanen så kan du kräva att alla godkänner den före incheckning."
       : !data.required

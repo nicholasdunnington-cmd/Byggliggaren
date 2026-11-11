@@ -16,10 +16,10 @@ export const Route = createFileRoute("/dokument/$token")({
   }),
   head: () => ({
     meta: [
-      { title: "Obligatoriska dokument | Byggliggaren" },
+      { title: "Arbetsmiljö & Dokument | Byggliggaren" },
       { name: "description", content: "Dokument för byggprojektet, delade med personal på plats." },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "Obligatoriska dokument | Byggliggaren" },
+      { property: "og:title", content: "Arbetsmiljö & Dokument | Byggliggaren" },
       { property: "og:description", content: "Dokument för byggprojektet, delade med personal på plats." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -60,7 +60,7 @@ function WorkerDocuments() {
     <div className="min-h-screen bg-background flex flex-col">
       <main className="flex-1 mx-auto w-full max-w-md px-4 py-6">
         <img src={logo} alt="Byggliggaren" className="h-9 w-auto mb-5" />
-        <h1 className="text-2xl font-semibold tracking-tight">Obligatoriska dokument</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Arbetsmiljö & Dokument</h1>
         {data?.projectName && <p className="mt-1 text-sm text-muted-foreground">{data.projectName}</p>}
 
         {isLoading && <p className="mt-6 text-sm text-muted-foreground">Laddar…</p>}

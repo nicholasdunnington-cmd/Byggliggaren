@@ -1,4 +1,4 @@
-/** Fasta dokumenttyper för tillägget "Obligatoriska dokument" (version 1). */
+/** Fasta dokumenttyper för tillägget "Arbetsmiljö & Dokument" (version 1). */
 export type DocumentType = "arbetsmiljoplan" | "riskbedomning" | "f_skattebevis" | "bygglov";
 
 export const DOCUMENT_TYPES: DocumentType[] = [

@@ -511,7 +511,7 @@ function AllProjectsSection() {
         </div>
       )}
       <p className="px-4 py-2 border-t border-border text-[11px] text-muted-foreground">
-        Aktivering här sker utan betalning i Stripe. "Tillsvidare" ger fri åtkomst utan slutdatum. "Aktivera tillägg" slår på/av dokumenttillägget (Obligatoriska dokument) utan Stripe.
+        Aktivering här sker utan betalning i Stripe. "Tillsvidare" ger fri åtkomst utan slutdatum. "Aktivera tillägg" slår på/av dokumenttillägget (Arbetsmiljö & Dokument) utan Stripe.
       </p>
     </div>
   );

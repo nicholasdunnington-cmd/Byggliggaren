@@ -174,7 +174,7 @@ export const adminSetProjectActive = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Slå på/av dokumenttillägget ("Obligatoriska dokument") manuellt utan Stripe. */
+/** Slå på/av dokumenttillägget ("Arbetsmiljö & Dokument") manuellt utan Stripe. */
 export const adminSetDocumentsAddon = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; active: boolean; oneMonth?: boolean }) => {

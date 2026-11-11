@@ -509,11 +509,12 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
     return { synced: true, source: "subscription" as const };
   });
 
-/* ---------------- Tillägget "Obligatoriska dokument" (149 kr/mån exkl. moms = 186,25 kr inkl. moms) ---------------- */
+/* ---------------- Tillägget "Arbetsmiljö & Dokument" (149 kr/mån exkl. moms = 186,25 kr inkl. moms) ---------------- */
 
 // Priset debiteras inkl. moms, precis som projektpriset: 149 kr exkl. moms + 25 % = 186,25 kr.
 const DOCUMENTS_ADDON_LOOKUP_KEY = "byggliggaren_documents_addon_monthly_vat";
 const DOCUMENTS_ADDON_GROSS_ORE = 18625;
+const DOCUMENTS_ADDON_TRIAL_DAYS = 14;
 
 async function ensureDocumentsAddonPrice(stripe: ReturnType<typeof createStripeClient>) {
   const existing = await stripe.prices.list({ lookup_keys: [DOCUMENTS_ADDON_LOOKUP_KEY], active: true, limit: 1 });
@@ -526,7 +527,7 @@ async function ensureDocumentsAddonPrice(stripe: ReturnType<typeof createStripeC
     productId ??
     (
       await stripe.products.create({
-        name: "Byggliggaren – Obligatoriska dokument",
+        name: "Byggliggaren – Arbetsmiljö & Dokument",
         description:
           "Tillägg per projekt: arbetsmiljöplan, riskbedömningar, F-skattebevis och bygglov samlat. 149 kr/mån exkl. moms (186,25 kr inkl. moms).",
       })
@@ -574,6 +575,12 @@ export const createDocumentsAddonCheckout = createServerFn({ method: "POST" })
         (await resolveOrCreateCustomer(stripe, { email, userId }));
 
       const price = await ensureDocumentsAddonPrice(stripe);
+      // 14 dagars gratis provperiod – bara första gången tillägget köps för projektet.
+      const previous = await stripe.subscriptions.search({
+        query: `metadata['projectId']:'${data.projectId}' AND metadata['addon']:'documents'`,
+        limit: 1,
+      });
+      const trialEligible = previous.data.length === 0;
       const session = await stripe.checkout.sessions.create({
         line_items: [{ price: price.id, quantity: 1 }],
         mode: "subscription",
@@ -583,6 +590,7 @@ export const createDocumentsAddonCheckout = createServerFn({ method: "POST" })
         metadata: { projectId: data.projectId, userId, addon: "documents" },
         subscription_data: {
           metadata: { projectId: data.projectId, userId, addon: "documents" },
+          ...(trialEligible && { trial_period_days: DOCUMENTS_ADDON_TRIAL_DAYS }),
         },
       });
       return { clientSecret: session.client_secret ?? "" };

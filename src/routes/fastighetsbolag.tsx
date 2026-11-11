@@ -16,7 +16,7 @@ const benefits = [
 ];
 const portfolio = [
   { title: "Överblick över hela projektportföljen", text: "Som fastighetschef ser du alla era projekt på ett ställe: vilka som har aktiv personalliggare, vem som är incheckad och om arbetsmiljöplanen är uppladdad och godkänd." },
-  { title: "Godkänd plan före incheckning", text: "Slå på kravet per projekt så kan ingen checka in innan planen är godkänd. Arbetsmiljöplanen hanteras i tillägget Obligatoriska dokument, 149 kr/mån per projekt exkl. moms." },
+  { title: "Godkänd plan före incheckning", text: "Slå på kravet per projekt så kan ingen checka in innan planen är godkänd. Arbetsmiljöplanen hanteras i tillägget Arbetsmiljö & Dokument, 149 kr/mån per projekt exkl. moms." },
 ];
 const security = [
   { title: "Dataskydd enligt GDPR", text: "Uppgifterna lagras inom EU och krypteras både under överföring och i vila. De säljs aldrig vidare och är endast åtkomliga för behöriga i respektive projekt." },

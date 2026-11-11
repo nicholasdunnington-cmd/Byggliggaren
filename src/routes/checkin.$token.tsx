@@ -705,7 +705,7 @@ function Checkin() {
               className="w-full max-w-[260px] justify-center gap-2 border border-border"
               onClick={() => { window.location.href = `/dokument/${token}?e=${employeeId}`; }}
             >
-              <FileText className="h-4 w-4" /> {lang === "sv" ? "Obligatoriska dokument" : "Required documents"}
+              <FileText className="h-4 w-4" /> {lang === "sv" ? "Arbetsmiljö & Dokument" : "Work environment & documents"}
             </Button>
           )}
 

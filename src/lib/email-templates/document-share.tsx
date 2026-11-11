@@ -20,7 +20,7 @@ const DocumentShare = ({
   expiresLabel = "",
   documentCount = 0,
 }: DocumentShareProps) => (
-  <BrandLayout preview={`Obligatoriska dokument för ${projectName}`}>
+  <BrandLayout preview={`Arbetsmiljö & Dokument för ${projectName}`}>
     <Text style={styles.text}>Hej!</Text>
     <Text style={styles.text}>
       Du har fått läsbehörighet till de obligatoriska dokumenten för projektet{" "}
@@ -45,7 +45,7 @@ const DocumentShare = ({
 export const template = {
   component: DocumentShare,
   subject: (data: Record<string, any>) =>
-    `Obligatoriska dokument – ${data?.projectName || "byggprojekt"}`,
+    `Arbetsmiljö & Dokument – ${data?.projectName || "byggprojekt"}`,
   displayName: "Delning av obligatoriska dokument",
   previewData: {
     projectName: "Kvarteret Björken",
