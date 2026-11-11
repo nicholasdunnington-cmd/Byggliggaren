@@ -18,6 +18,7 @@ import {
   Info,
   FileText,
   Copy,
+  CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,6 +80,60 @@ export const Route = createFileRoute("/projects/$id/dokument")({
   }),
   component: DocumentsAdmin,
 });
+
+// Fördelarna med tillägget. Sakliga formuleringar: bevis på att planen nått ut,
+// aldrig löften om utfall vid inspektion (se mem: saklig arbetsmiljömarknadsföring).
+const ADDON_BENEFITS: Array<{ title: string; text: string }> = [
+  {
+    title: "Arbetsmiljöplanen når alla på bygget",
+    text: "Planen öppnas i mobilen vid incheckningen och måste godkännas innan personen kan checka in – på svenska eller engelska.",
+  },
+  {
+    title: "Tidsstämplat bevis per person",
+    text: "Varje godkännande sparas med namn, företag, klockslag och planversion. Laddar ni upp en ny version krävs nytt godkännande.",
+  },
+  {
+    title: "Underlag vid Arbetsmiljöverkets inspektion",
+    text: "Ladda ner en godkännanderapport (PDF) som visar vilka som tagit del av den gällande planen.",
+  },
+  {
+    title: "Alla dokument på ett ställe",
+    text: "Riskbedömning, F-skattebevis per underentreprenör och bygglov – dela med myndighet via QR-kod eller e-post.",
+  },
+  {
+    title: "Färdig mall att utgå från",
+    text: "Saknar ni en arbetsmiljöplan finns en Word-mall för mindre byggen. Slipp papperspärmen i boden.",
+  },
+];
+
+function AddonBenefits({ compact = false }: { compact?: boolean }) {
+  return (
+    <ul className={compact ? "mt-3 grid gap-2 sm:grid-cols-2" : "mt-4 space-y-3"}>
+      {ADDON_BENEFITS.map((b) => (
+        <li key={b.title} className="flex gap-2.5">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+          <div>
+            <p className="text-sm font-medium">{b.title}</p>
+            {!compact && <p className="text-sm text-muted-foreground">{b.text}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SeparateActivationNote() {
+  return (
+    <p className="flex gap-2 rounded-md border border-primary/20 bg-primary/5 p-3 text-sm">
+      <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+      <span>
+        <span className="font-medium">Kräver separat aktivering.</span> Arbetsmiljö & Dokument är ett
+        valfritt tillägg med eget abonnemang ({ADDON_PRICE_LABEL} per projekt). Ditt abonnemang för
+        personalliggaren påverkas inte.
+      </span>
+    </p>
+  );
+}
 
 function StatusPill({ row }: { row: DocumentRow }) {
   if (row.filename) {
@@ -284,12 +339,18 @@ function DocumentsAdmin() {
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
             <Lock className="h-3.5 w-3.5" /> Tillägg
           </span>
-          <h1 className="mt-3 text-xl font-semibold">Ha rätt dokument redo vid en oanmäld kontroll</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Samla arbetsmiljöplan, riskbedömningar och F-skattebevis på samma plats och visa dem
-            direkt på arbetsplatsen.
+          <h1 className="mt-3 text-xl font-semibold">Arbetsmiljöplan och dokument i samma QR-kod</h1>
+          <div className="mt-3">
+            <SeparateActivationNote />
+          </div>
+          <p className="mt-4 text-sm text-muted-foreground">
+            Samma QR-kod som personalliggaren – nu även för arbetsmiljöplanen. Så här hjälper tillägget er:
           </p>
-          <ul className="mt-4 divide-y divide-border rounded-md border border-border bg-card">
+          <AddonBenefits />
+          <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Dokument som saknas i projektet
+          </p>
+          <ul className="mt-2 divide-y divide-border rounded-md border border-border bg-card">
             {DOCUMENT_TYPES.map((t) => (
               <li
                 key={t}
@@ -309,8 +370,7 @@ function DocumentsAdmin() {
           <p className="mt-2 text-xs text-muted-foreground">
             Gratis i 14 dagar första gången. Första dragningen, 149 kr exkl. moms (186,25 kr inkl.
             moms), sker tidigast {formatSwedishDate(addonFirstChargeDate())}. Säg upp innan dess så dras
-            inget, och du får ett påminnelsemejl några dagar innan. Tillägget är ett eget abonnemang och
-            påverkar inte personalliggaren.
+            inget, och du får ett påminnelsemejl några dagar innan.
           </p>
           <p className="mt-3 text-xs text-muted-foreground">
             Stöd för att dokumentera att arbetsmiljöplanen nått ut till alla på arbetsplatsen, i linje
@@ -401,6 +461,38 @@ function DocumentsAdmin() {
           </Button>
         </div>
       </div>
+
+      {/* Tilläggets status – överst så att det framgår att tillägget aktiveras separat */}
+      <section className="mt-4 rounded-md border border-border bg-surface p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
+              Tillägg · aktiveras separat
+            </span>
+            <p className="mt-2 text-sm">
+              Status:{" "}
+              <span className="font-medium">
+                {addonStatusLabel(data?.addon.status, !!data?.addon.cancelAtPeriodEnd)}
+              </span>{" "}
+              · {ADDON_PRICE_LABEL} per projekt
+              {data?.addon.periodEnd && !data?.addon.cancelAtPeriodEnd
+                ? data?.addon.status === "trialing"
+                  ? ` · gratis till ${formatDate(data.addon.periodEnd)}, därefter första dragningen`
+                  : ` · nästa fakturadatum ${formatDate(data.addon.periodEnd)}`
+                : ""}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Eget abonnemang som faktureras separat och inte påverkar personalliggaren.
+            </p>
+          </div>
+          {!data?.addon.cancelAtPeriodEnd && data?.addon.hasSubscription && (
+            <Button variant="outline" className="h-11" onClick={onCancelAddon}>
+              {data?.addon.status === "trialing" ? "Säg upp under provperioden" : "Säg upp tillägget"}
+            </Button>
+          )}
+        </div>
+        <AddonBenefits compact />
+      </section>
 
       {readOnly && (
         <div className="mt-4 rounded-md border border-warning/30 bg-warning/10 p-4">
@@ -527,28 +619,6 @@ function DocumentsAdmin() {
             </li>
           ))}
         </ul>
-      </section>
-
-      {/* Betalstatus */}
-      <section className="mt-8 rounded-md border border-border bg-surface p-4">
-        <h2 className="text-sm font-semibold">Dokumenttillägget</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Status: {addonStatusLabel(data?.addon.status, !!data?.addon.cancelAtPeriodEnd)} ·{" "}
-          {ADDON_PRICE_LABEL} per projekt
-          {data?.addon.periodEnd && !data?.addon.cancelAtPeriodEnd
-            ? data?.addon.status === "trialing"
-              ? ` · gratis till ${formatDate(data.addon.periodEnd)}, därefter första dragningen`
-              : ` · nästa fakturadatum ${formatDate(data.addon.periodEnd)}`
-            : ""}
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Tillägget faktureras separat och påverkar inte prenumerationen för personalliggaren.
-        </p>
-        {!data?.addon.cancelAtPeriodEnd && data?.addon.hasSubscription && (
-          <Button variant="outline" className="mt-3 h-11" onClick={onCancelAddon}>
-            {data?.addon.status === "trialing" ? "Säg upp under provperioden" : "Säg upp tillägget"}
-          </Button>
-        )}
       </section>
 
       {/* Detaljvy */}

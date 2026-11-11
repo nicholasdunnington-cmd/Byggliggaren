@@ -8,17 +8,18 @@ const tabs = [
   { to: "/projects/$id/history", label: "Historik", exact: false },
   { to: "/projects/$id/timmar", label: "Arbetade timmar", exact: false },
   { to: "/projects/$id/inspection", label: "Inspektion", exact: false },
+  // Tillägget ligger direkt till vänster om Inställningar så att det syns i huvudmenyn.
+  { to: "/projects/$id/dokument", label: "Arbetsmiljö & Dokument", exact: false },
 ] as const;
 
 // Sällan använda inställningar samlas under en flik; alla adresser finns kvar.
 const settingsTabs = [
   { to: "/projects/$id/autologout", label: "Stämpelklocka", exact: false },
-  { to: "/projects/$id/dokument", label: "Arbetsmiljö & Dokument", exact: false },
   { to: "/projects/$id/integrationer", label: "Integrationer", exact: false },
   { to: "/projects/$id/access", label: "Behörigheter", exact: false },
   { to: "/projects/$id/abonnemang", label: "Abonnemang", exact: false },
 ] as const;
-const settingsPaths = ["/autologout", "/dokument", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris", "/abonnemang"];
+const settingsPaths = ["/autologout", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris", "/abonnemang"];
 
 const activeClass = "border-primary text-foreground";
 const inactiveClass = "border-transparent text-muted-foreground hover:text-foreground";
@@ -32,7 +33,6 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
   const isLoggen = brand === "personalloggen";
   const inSettings = settingsPaths.some((p) => pathname.endsWith(p) || pathname.includes(p + "/"));
   const visibleSettings = settingsTabs.filter((t) => {
-    if (t.to === "/projects/$id/dokument") return (industry ?? "bygg") === "bygg" && !isPizza && !isLoggen;
     if (t.to === "/projects/$id/integrationer") return !isPizza && !isLoggen;
     if (t.to === "/projects/$id/abonnemang") return !isPizza && !isLoggen;
     return true;
@@ -40,7 +40,7 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
   const visibleTabs = [
     // Schemaläggning finns bara i restaurangboken.se.
     ...(isLoggen ? [{ to: "/projects/$id/schema", label: scheduling ? "Schema" : "Tidrapportering", exact: false } as const] : []),
-    ...tabs,
+    ...tabs.filter((t) => t.to !== "/projects/$id/dokument" || ((industry ?? "bygg") === "bygg" && !isPizza && !isLoggen)),
   ];
 
   return (
