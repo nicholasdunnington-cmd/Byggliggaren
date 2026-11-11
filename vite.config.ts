@@ -21,6 +21,20 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
+    // Pre-bundle the router/SSR runtime that Vite otherwise discovers only after the
+    // first page load. A late discovery re-optimises deps mid-session, leaving the open
+    // tab with two React copies ("resolveDispatcher().use" crash in TanStack's Await).
+    optimizeDeps: {
+      include: [
+        "@tanstack/router-core",
+        "@tanstack/router-core/ssr/client",
+        "@tanstack/router-core/ssr/server",
+        "@tanstack/router-core/isServer",
+        "@tanstack/history",
+        "seroval",
+        "h3-v2",
+      ],
+    },
     resolve: {
       alias: {
         "entities/lib/decode.js": path.resolve(
