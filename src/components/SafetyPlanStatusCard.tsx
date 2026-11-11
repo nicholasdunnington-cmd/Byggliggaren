@@ -10,7 +10,7 @@ export function SafetyPlanStatusCard({ projectId }: { projectId: string }) {
   if (!data) return null;
   const ready = data.required && !!data.version;
   const text = !data.addonActive
-    ? "Låt personalen godkänna arbetsmiljöplanen i mobilen vid incheckning, i samma QR-kod som personalliggaren."
+    ? "Ingår i tillägget Obligatoriska dokument (149 kr/mån utöver projektets abonnemang). Personalen godkänner då planen i mobilen vid incheckning, i samma QR-kod."
     : !data.version
       ? "Ladda upp arbetsmiljöplanen så kan du kräva att alla godkänner den före incheckning."
       : !data.required
@@ -23,7 +23,7 @@ export function SafetyPlanStatusCard({ projectId }: { projectId: string }) {
       <div className="min-w-0 flex-1">
         <h2 className="text-sm font-semibold">Arbetsmiljöplan</h2>
         <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-        <Link to="/projects/$id/dokument" params={{ id: projectId }} className="mt-2 inline-block text-sm font-medium underline underline-offset-2">{ready ? "Se vilka som godkänt" : "Kom igång med arbetsmiljöplanen"}</Link>
+        <Link to="/projects/$id/dokument" params={{ id: projectId }} className="mt-2 inline-block text-sm font-medium underline underline-offset-2">{ready ? "Se vilka som godkänt" : !data.addonActive ? "Läs mer om tillägget" : "Kom igång med arbetsmiljöplanen"}</Link>
       </div>
     </section>
   );

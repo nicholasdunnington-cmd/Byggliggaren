@@ -36,8 +36,8 @@ export function authorityLabel(value: string): string {
   return AUTHORITIES.find((a) => a.value === value)?.label ?? value;
 }
 
-export const ADDON_PRICE_NET = 99;
-export const ADDON_PRICE_GROSS = 123.75;
+export const ADDON_PRICE_NET = 149;
+export const ADDON_PRICE_GROSS = 186.25;
 export const ADDON_PRICE_LABEL = "149 kr/mån exkl. moms (186,25 kr inkl. moms)";
 export const ADDON_PRICE_LOOKUP_KEY = "byggliggaren_documents_addon_monthly_vat";
 

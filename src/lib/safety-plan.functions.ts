@@ -62,3 +62,19 @@ export const projectSetSafetyPlanRequired = createServerFn({ method: "POST" }).m
   if (error) throw new Error(error.message);
   return { ok: true };
 });
+export const projectSafetyPlanReport = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator(z.object({ projectId: z.string().uuid() })).handler(async ({ data, context }) => {
+  await assertProjectAdmin(context.supabase, context.userId, data.projectId);
+  const { admin } = await import("./documents.server");
+  const sb = await admin();
+  const { data: project, error } = await sb.from("projects").select("name,address,city,safety_plan_required,site_brand").eq("id", data.projectId).single();
+  if (error || project.site_brand !== "byggliggaren") throw new Error("Endast Byggliggarens projekt");
+  const { data: plan } = await sb.from("project_documents").select("storage_path,original_filename").eq("project_id", data.projectId).eq("document_type", "arbetsmiljoplan").is("subcontractor_id", null).maybeSingle();
+  const rows: any[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data: batch, error: e } = await context.supabase.from("safety_plan_acceptances").select("employee_name,company_name,document_filename,document_version,accepted_at").eq("project_id", data.projectId).order("accepted_at", { ascending: true }).order("id", { ascending: true }).range(from, from + 999);
+    if (e) throw new Error("Kunde inte hämta godkännanden");
+    rows.push(...(batch ?? []));
+    if (!batch || batch.length < 1000) break;
+  }
+  return { projectName: project.name as string, address: [project.address, project.city].filter(Boolean).join(", "), filename: (plan?.original_filename || "") as string, version: (plan?.storage_path || "") as string, required: project.safety_plan_required as boolean, rows };
+});

@@ -1,17 +1,30 @@
 import { useState } from "react";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { projectSafetyPlanOverview, projectSetSafetyPlanRequired } from "@/lib/safety-plan.functions";
+import { projectSafetyPlanOverview, projectSetSafetyPlanRequired, projectSafetyPlanReport } from "@/lib/safety-plan.functions";
+import { buildSafetyPlanReportPdf } from "@/lib/safety-plan-report-pdf";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, ShieldCheck, FileDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 export function SafetyPlanSettings({ projectId }: { projectId: string }) {
   const [page, setPage] = useState(0);
   const load = useServerFn(projectSafetyPlanOverview);
   const save = useServerFn(projectSetSafetyPlanRequired);
+  const report = useServerFn(projectSafetyPlanReport);
+  const [pdf, setPdf] = useState<{ url: string; name: string } | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  async function prepare() {
+    setPreparing(true);
+    try {
+      const r = await report({ data: { projectId } });
+      const blob = await buildSafetyPlanReportPdf(r);
+      setPdf({ url: URL.createObjectURL(blob), name: `arbetsmiljoplan-godkannanden-${new Date().toISOString().slice(0, 10)}.pdf` });
+    } catch (err) { toast.error(err instanceof Error ? err.message : "Kunde inte skapa rapporten"); }
+    finally { setPreparing(false); }
+  }
   const qc = useQueryClient();
   const { data, isPending, error } = useQuery({ queryKey: ["safety-plan", projectId, page], queryFn: () => load({ data: { projectId, page } }), retry: false });
   const mutation = useMutation({ mutationFn: (required: boolean) => save({ data: { projectId, required } }), onSuccess: () => {
@@ -31,6 +44,12 @@ export function SafetyPlanSettings({ projectId }: { projectId: string }) {
     </div>
     {!data.version && <p className="mt-2 text-sm text-warning">Ladda upp arbetsmiljöplanen innan du slår på kravet.</p>}
     {data.filename && <p className="mt-2 break-words text-xs text-muted-foreground">Aktuell plan: {data.filename}</p>}
+    <div className="mt-6 rounded-md border border-border p-4">
+      <p className="text-sm font-medium">Rapport till Arbetsmiljöverket</p>
+      <p className="mt-1 text-sm text-muted-foreground">PDF med gällande plan och alla som godkänt den, med företag och klockslag. Visa eller mejla den vid en inspektion.</p>
+      {pdf ? <Button asChild className="mt-3"><a href={pdf.url} download={pdf.name}><FileDown className="mr-2 h-4 w-4" /> Ladda ner rapporten</a></Button>
+        : <Button variant="outline" className="mt-3" onClick={prepare} disabled={preparing}>{preparing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileDown className="mr-2 h-4 w-4" />} Skapa godkännanderapport</Button>}
+    </div>
     <h3 className="mt-6 text-sm font-semibold">Godkännanden ({data.count})</h3>
     {data.rows.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Ingen har godkänt planen ännu.</p> : <ul className="mt-2 divide-y divide-border">
       {data.rows.map((row) => <li key={row.id} className="flex flex-col gap-1 py-3 text-sm sm:flex-row sm:justify-between sm:gap-4">
