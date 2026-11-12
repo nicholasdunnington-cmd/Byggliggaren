@@ -37,6 +37,15 @@ import { SafetyPlanGate } from "@/components/SafetyPlanGate";
 import { getWorkerCompletion } from "@/lib/data-quality.functions";
 import { WorkerCompletionDialog } from "@/components/WorkerCompletionDialog";
 
+/** Egen mobil: pekskärm + smal skärm + mobil user-agent. Surfplattor/datorer i boden räknas inte. */
+function isPersonalPhone(): boolean {
+  if (typeof window === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  const phoneUa = /iPhone|iPod|Android.*Mobile|Mobile.*Android|Windows Phone/i.test(ua);
+  const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+  return phoneUa && coarse && Math.min(window.screen.width, window.screen.height) < 600;
+}
+
 export const Route = createFileRoute("/checkin/$token")({
   head: () => ({
     meta: [
@@ -173,6 +182,7 @@ function Checkin() {
 
   const [employeeId, setEmployeeId] = useState<string>("");
   const [done, setDone] = useState<null | "in" | "out">(null);
+  const [showTip, setShowTip] = useState(false);
   const [busy, setBusy] = useState(false);
 
   // Live clock shown in the header.
@@ -382,7 +392,10 @@ function Checkin() {
       } else {
         // Servern har bekräftat sparningen – först nu visar vi bocken.
         setDone(type);
-        setTimeout(() => { setDone(null); }, 2500);
+        // Diskret tips endast vid utcheckning i egen mobil på Byggliggaren – aldrig på gemensam dator.
+        const tip = type === "out" && !isPizza && !isLoggen && isPersonalPhone();
+        setShowTip(tip);
+        setTimeout(() => { setDone(null); setShowTip(false); }, tip ? 8000 : 2500);
         if (type === "in" && !isPizza && !isLoggen) {
           try {
             const info = await callCompletion({ data: { token, employeeId } });
@@ -465,6 +478,20 @@ function Checkin() {
           <CheckCircle2 className="h-20 w-20 text-success mx-auto mb-4" strokeWidth={2} />
           <h1 className="text-3xl font-semibold">{t.registered}</h1>
           <p className="text-muted-foreground mt-2">{done === "in" ? t.checkedIn : t.checkedOut}</p>
+          {showTip && (
+            <div className="mt-8 max-w-xs mx-auto rounded-md border border-border p-4 text-sm">
+              <p className="font-medium">{lang === "sv" ? "Tack för idag!" : "Thanks for today!"}</p>
+              <p className="text-muted-foreground mt-1">
+                {lang === "sv" ? "Kör du eller din firma egna byggen? Skapa en egen QR-kod för personalliggaren på byggliggaren.com." : "Do you or your company run your own sites? Create your own staff register QR code at byggliggaren.com."}
+              </p>
+              <Button asChild variant="outline" size="sm" className="mt-3 w-full">
+                <a href="/?utm_source=checkout&utm_medium=worker" target="_blank" rel="noopener">byggliggaren.com</a>
+              </Button>
+              <button type="button" className="mt-2 text-xs text-muted-foreground underline" onClick={() => { setDone(null); setShowTip(false); }}>
+                {lang === "sv" ? "Klar" : "Done"}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
