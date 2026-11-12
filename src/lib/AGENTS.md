@@ -27,3 +27,7 @@
 # Pizza editorial content
 
 - Pizzaregistret SEO guides/comparisons are static content in `src/lib/pizza-articles.ts`, gated to pizza hosts by `requirePizzaPage`, and feed the pizza sitemap automatically, so Byggliggaren never serves them.
+
+# Restaurant copy guard
+
+- Restaurangboken guides, topic pages, FAQ and Google Ads texts are tested against `brand-risk.server.ts` (competitor brands and disparaging comparisons are red on every site); ad texts/keywords live in `restaurant-ad-copy.server.ts` so competitor negatives never ship to clients.

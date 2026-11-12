@@ -93,6 +93,14 @@ const ID_AFFILIATION_AFTER = /^[\s-]*(?:godkänd|godkänt|certifierad|ansluten|k
 const ID_AFFILIATION_BEFORE = /(?:godkänd|certifierad|ansluten|partner|samarbete)\s+(?:av|hos|till|med)\s+$/iu;
 const ID_LEGAL = /(?:lagkrav|krav|måste|obligatorisk|behöver inte|frivillig)/iu;
 
+const NEG_ADJ = String.raw`(?:dyra|dyrare|krångliga|krångligare|sämre|dåliga|omoderna|föråldrade|oseriösa|värdelösa|bluff\w*)`;
+const OTHERS = String.raw`(?:andra|övriga|konkurrerande|konkurrenternas|många)\s+(?:system|leverantörer|aktörer|appar|tjänster|lösningar|personalliggare)`;
+/** Negative comparisons with other providers – never allowed on any of our sites or in ads. */
+export const DISPARAGE_RE = new RegExp(
+  String.raw`(?<![\p{L}])(?:${OTHERS}\s+(?:är|blir|kostar|känns)\s+(?:\p{L}+\s+){0,2}${NEG_ADJ}|(?:sämre|dyrare|krångligare|långsammare)\s+än\s+(?:andra|övriga|konkurrent\w*)|till\s+skillnad\s+från\s+(?:andra|övriga|konkurrent\w*)|konkurrent(?:en|er|erna|ernas)?|${NEG_ADJ}\s+${OTHERS})(?![\p{L}])`,
+  "giu",
+);
+
 type ClaimRule = { rule: string; re: RegExp; severity: RiskSeverity; label: string; advice: string; negatable?: boolean; sites?: RiskSite[]; ownSubject?: boolean };
 const NEGATION_INSIDE = /(?<![\p{L}])(?:inte|ej|inga|ingen|aldrig)(?![\p{L}])/iu;
 const NEGATION_AFTER = /^\s*(?:\p{L}+\s+){0,1}(?:inte|ej|inga|ingen|aldrig)(?![\p{L}])/iu;
@@ -104,6 +112,8 @@ const CLAIMS: ClaimRule[] = [
     severity: "red", label: "Påstått godkännande från Arbetsmiljöverket", advice: "Arbetsmiljöverket godkänner inga verktyg. Skriv att tjänsten ger underlag som visar vem som tagit del av planen.", negatable: true },
   { rule: "inspection-promise", re: /ryggen\s+fri|klara[rt]?\s+(?:en\s+|varje\s+)?(?:inspektion|kontroll)(?:en)?\s+(?:från|av|hos)\s+arbetsmiljöverket|inga\s+anmärkningar\s+(?:från|av)\s+arbetsmiljöverket|tar\s+(?:över\s+)?(?:hela\s+)?arbetsmiljöansvaret/giu,
     severity: "red", label: "Löfte om arbetsmiljöutfall", advice: "Lova inget utfall vid inspektion. Beskriv underlaget: planen, godkännanden och rapporten. Ansvaret ligger hos byggherren och BAS-P/BAS-U." },
+  { rule: "disparage", re: DISPARAGE_RE, severity: "red", label: "Negativt om andra aktörer",
+    advice: "Jämför aldrig ned andra leverantörer eller system. Beskriv bara vad vår tjänst gör." },
   { rule: "old-afs", re: /AFS\s?1999:3/giu, severity: "red", label: "Upphävd föreskrift", advice: "AFS 1999:3 gäller inte längre. Hänvisa till AFS 2023:3." },
   { rule: "old-amount", re: /240[\s\u00a0]?400/gu, severity: "red", label: "Föråldrat belopp", advice: "Gränsen 2026 är 236 800 kr (4 prisbasbelopp)." },
   { rule: "id-verification", re: /(?:verifierar|kontrollerar|validerar|säkerställer|garanterar)[^.!?\n]{0,30}(?:identitet|legitimation|id-kort|äkthet|äkta)/giu,
@@ -189,8 +199,8 @@ export function scanText(site: RiskSite, text: string, privacy?: PrivacyIndex): 
   const run = (re: RegExp, fn: (m: RegExpMatchArray) => void) => { for (const m of text.matchAll(re)) fn(m); };
 
   for (const c of COMPETITORS) run(new RegExp(word(c.re), "giu"), (m) => add({
-    category: "brands", severity: site === "byggliggaren" ? "red" : "yellow", rule: "competitor", label: `Konkurrent: ${c.name}`, match: m[0],
-    advice: site === "byggliggaren" ? "Byggliggaren nämner aldrig konkurrenter. Ta bort omnämnandet." : "Konkurrentnamn – kontrollera att omnämnandet är sakligt och nödvändigt, annars ta bort.",
+    category: "brands", severity: "red", rule: "competitor", label: `Konkurrent: ${c.name}`, match: m[0],
+    advice: "Andra aktörers varumärken används aldrig i våra texter eller annonser (risk för varumärkesintrång). Ta bort omnämnandet.",
   }, m.index ?? 0, m[0].length));
   for (const s of SISTER[site]) run(new RegExp(word(s.re), "giu"), (m) => add({
     category: "brands", severity: "green", rule: "sister", label: `Eget systervarumärke: ${s.name}`, match: m[0],

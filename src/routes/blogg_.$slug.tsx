@@ -48,6 +48,9 @@ export const Route = createFileRoute("/blogg_/$slug")({
       const guide = brand === "personalloggen" ? RESTAURANT_GUIDES.find((post) => post.slug === params.slug) : undefined;
       const post = guide ?? await getAutoPost({ data: { slug: params.slug, site: brand } });
       if (!post) throw notFound();
+      if (guide && typeof window === "undefined") {
+        import("@/lib/indexnow-auto.server").then((m) => m.maybePingFreshPosts("personalloggen")).catch(() => {});
+      }
       return { post, brand };
     }
     const post = getPost(params.slug) ?? (await getAutoPost({ data: { slug: params.slug, site: "byggliggaren" } }));

@@ -19,6 +19,17 @@ describe("brand risk scanner", () => {
   it("flags competitor names red on Byggliggaren", () => {
     expect(sev("byggliggaren", "Ett alternativ till Infobric för små bygg.", "competitor")).toBe("red");
   });
+  it("flags competitor names red on Restaurangboken and Pizzaregistret", () => {
+    expect(sev("restaurangboken", "Ett enklare alternativ till Caspeco.", "competitor")).toBe("red");
+    expect(sev("pizzaregistret", "Byt från Planday idag.", "competitor")).toBe("red");
+  });
+  it("flags disparaging language about other providers red", () => {
+    expect(sev("restaurangboken", "Andra system är dyra och krångliga.", "disparage")).toBe("red");
+    expect(sev("restaurangboken", "Till skillnad från andra leverantörer ingår allt.", "disparage")).toBe("red");
+    expect(sev("byggliggaren", "Billigare än konkurrenterna.", "disparage")).toBe("red");
+    expect(sev("restaurangboken", "Krångliga leverantörer hör till det förflutna.", "disparage")).toBeUndefined();
+    expect(sev("restaurangboken", "Personalen checkar in med QR-kod utan app.", "disparage")).toBeUndefined();
+  });
   it("lists integration partners as green", () => {
     expect(sev("byggliggaren", "Exportera timmar till Fortnox.", "partner")).toBe("green");
   });

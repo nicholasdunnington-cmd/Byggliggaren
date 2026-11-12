@@ -11,6 +11,9 @@ export const Route = createFileRoute("/blogg")({
   loader: async () => {
     const brand = getSiteBrand();
     if (brand !== "byggliggaren") {
+      if (brand === "personalloggen" && typeof window === "undefined") {
+        import("@/lib/indexnow-auto.server").then((m) => m.maybePingFreshPosts("personalloggen")).catch(() => {});
+      }
       const auto = await listAutoPosts({ data: { site: brand } });
       const guides = brand === "personalloggen" ? RESTAURANT_GUIDES : [];
       const posts = [...guides, ...auto.filter((post) => !guides.some((guide) => guide.slug === post.slug))]

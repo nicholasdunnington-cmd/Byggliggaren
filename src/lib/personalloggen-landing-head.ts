@@ -2,9 +2,9 @@ import { LOGGEN_FAQ } from "@/data/personalloggen-landing-faq";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
 
 const LOGGEN_URL = "https://restaurangboken.se/";
-const LOGGEN_TITLE = "Restaurangboken | Stämpelklocka, schema & personalliggare";
+const LOGGEN_TITLE = "Elektronisk personalliggare för restaurang | Restaurangboken";
 const LOGGEN_DESC =
-  "Digital stämpelklocka, schemaläggning och personalliggare för café och restaurang. Första månaden gratis, sedan 849 kr/mån. Möter Skatteverkets krav.";
+  "Personalliggare, stämpelklocka och schema för restaurang och café. QR-incheckning i mobilen, möter Skatteverkets krav. Första månaden gratis, sedan 849 kr/mån.";
 
 /** Head för restaurangboken.se – används bara när brand === "personalloggen". */
 export const loggenHead = {

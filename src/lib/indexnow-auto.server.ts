@@ -1,9 +1,14 @@
 import { BLOG_POSTS } from "@/lib/blog-posts";
+import { RESTAURANT_GUIDES } from "@/lib/restaurant-guides";
 
 const INDEXNOW_KEY = "60ad7c0dc6764558b86ef943f7879b12";
-const HOST = "byggliggaren.com";
-const BASE_URL = `https://${HOST}`;
 const FRESH_DAYS = 7;
+// Each brand pings only its own host and posts, so sites stay separate.
+const SITES = {
+  byggliggaren: { host: "byggliggaren.com", posts: BLOG_POSTS },
+  personalloggen: { host: "restaurangboken.se", posts: RESTAURANT_GUIDES },
+} as const;
+type PingSite = keyof typeof SITES;
 
 // Track URLs already pinged in this server instance to avoid duplicate
 // submissions on every request. Resets on cold start (which is fine — IndexNow
@@ -11,20 +16,22 @@ const FRESH_DAYS = 7;
 const pinged = new Set<string>();
 let inFlight: Promise<void> | null = null;
 
-function freshPostUrls(now: Date): string[] {
+function freshPostUrls(site: PingSite, now: Date): string[] {
+  const { host, posts } = SITES[site];
   const cutoff = new Date(now);
   cutoff.setDate(cutoff.getDate() - FRESH_DAYS);
-  return BLOG_POSTS.filter((p) => {
+  return posts.filter((p) => {
     const d = new Date(p.date);
     return !Number.isNaN(d.getTime()) && d >= cutoff && d <= now;
-  }).map((p) => `${BASE_URL}/blogg/${p.slug}`);
+  }).map((p) => `https://${host}/blogg/${p.slug}`);
 }
 
-async function submit(urlList: string[]) {
+async function submit(site: PingSite, urlList: string[]) {
+  const { host } = SITES[site];
   const payload = {
-    host: HOST,
+    host,
     key: INDEXNOW_KEY,
-    keyLocation: `${BASE_URL}/${INDEXNOW_KEY}.txt`,
+    keyLocation: `https://${host}/${INDEXNOW_KEY}.txt`,
     urlList,
   };
   try {
@@ -46,11 +53,11 @@ async function submit(urlList: string[]) {
  * FRESH_DAYS that we haven't pinged yet on this server instance. Designed to
  * be called from blog route loaders — never awaited, never throws.
  */
-export function maybePingFreshPosts(): void {
+export function maybePingFreshPosts(site: PingSite = "byggliggaren"): void {
   if (inFlight) return;
-  const urls = freshPostUrls(new Date()).filter((u) => !pinged.has(u));
+  const urls = freshPostUrls(site, new Date()).filter((u) => !pinged.has(u));
   if (urls.length === 0) return;
-  inFlight = submit(urls).finally(() => {
+  inFlight = submit(site, urls).finally(() => {
     inFlight = null;
   });
 }
