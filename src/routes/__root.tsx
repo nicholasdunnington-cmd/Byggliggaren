@@ -223,6 +223,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
           ]),
 
+      // AI-agenter hittar sajtens AI-beskrivning direkt från sidhuvudet (pizzadomäner saknar llms.txt).
+      ...(loaderData?.brand === "pizza" ? [] : [{ rel: "alternate", type: "text/markdown", href: "/llms.txt", title: "AI-sammanfattning" }]),
+
       { rel: "manifest", href: loaderData?.brand === "personalloggen" ? "/personalloggen.webmanifest" : loaderData?.brand === "pizza" ? "/pizza.webmanifest" : "/site.webmanifest" },
     ],
     scripts: [
@@ -272,7 +275,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="sv">
       <head>
         <HeadContent />
       </head>
