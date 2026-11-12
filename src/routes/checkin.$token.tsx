@@ -484,9 +484,15 @@ function Checkin() {
               <p className="text-muted-foreground mt-1">
                 {lang === "sv" ? "Kör du eller din firma egna byggen? Skapa en egen QR-kod för personalliggaren på byggliggaren.com." : "Do you or your company run your own sites? Create your own staff register QR code at byggliggaren.com."}
               </p>
-              <Button asChild variant="outline" size="sm" className="mt-3 w-full">
-                <a href="/?utm_source=checkout&utm_medium=worker" target="_blank" rel="noopener">byggliggaren.com</a>
-              </Button>
+              <a
+                href="/?utm_source=checkout&utm_medium=worker"
+                target="_blank"
+                rel="noopener"
+                className="mt-3 flex items-center justify-center gap-2 rounded-md border border-border bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/70"
+              >
+                <img src={logo} alt="" aria-hidden className="h-4 w-auto rounded-sm opacity-60 grayscale" />
+                <span>byggliggaren.com</span>
+              </a>
               <button type="button" className="mt-2 text-xs text-muted-foreground underline" onClick={() => { setDone(null); setShowTip(false); }}>
                 {lang === "sv" ? "Klar" : "Done"}
               </button>
