@@ -26,6 +26,7 @@ import { Route as JamforRouteImport } from './routes/jamfor'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as KravRouteImport } from './routes/krav'
 import { Route as KvittonRouteImport } from './routes/kvitton'
+import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MinaPassRouteImport } from './routes/mina-pass'
 import { Route as OmOssRouteImport } from './routes/om-oss'
@@ -221,6 +222,11 @@ const KravRoute = KravRouteImport.update({
 const KvittonRoute = KvittonRouteImport.update({
   id: '/kvitton',
   path: '/kvitton',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
+  id: '/llms.txt',
+  path: '/llms.txt',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -809,6 +815,7 @@ export interface FileRoutesByFullPath {
   '/kontakt': typeof KontaktRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
   '/mina-pass': typeof MinaPassRoute
   '/om-oss': typeof OmOssRoute
@@ -934,6 +941,7 @@ export interface FileRoutesByTo {
   '/kontakt': typeof KontaktRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
   '/mina-pass': typeof MinaPassRoute
   '/om-oss': typeof OmOssRoute
@@ -1060,6 +1068,7 @@ export interface FileRoutesById {
   '/kontakt': typeof KontaktRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
+  '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
   '/mina-pass': typeof MinaPassRoute
   '/om-oss': typeof OmOssRoute
@@ -1188,6 +1197,7 @@ export interface FileRouteTypes {
     | '/kontakt'
     | '/krav'
     | '/kvitton'
+    | '/llms.txt'
     | '/login'
     | '/mina-pass'
     | '/om-oss'
@@ -1313,6 +1323,7 @@ export interface FileRouteTypes {
     | '/kontakt'
     | '/krav'
     | '/kvitton'
+    | '/llms.txt'
     | '/login'
     | '/mina-pass'
     | '/om-oss'
@@ -1438,6 +1449,7 @@ export interface FileRouteTypes {
     | '/kontakt'
     | '/krav'
     | '/kvitton'
+    | '/llms.txt'
     | '/login'
     | '/mina-pass'
     | '/om-oss'
@@ -1565,6 +1577,7 @@ export interface RootRouteChildren {
   KontaktRoute: typeof KontaktRoute
   KravRoute: typeof KravRoute
   KvittonRoute: typeof KvittonRoute
+  LlmsDottxtRoute: typeof LlmsDottxtRoute
   LoginRoute: typeof LoginRoute
   MinaPassRoute: typeof MinaPassRoute
   OmOssRoute: typeof OmOssRoute
@@ -1763,6 +1776,13 @@ declare module '@tanstack/react-router' {
       path: '/kvitton'
       fullPath: '/kvitton'
       preLoaderRoute: typeof KvittonRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/llms.txt': {
+      id: '/llms.txt'
+      path: '/llms.txt'
+      fullPath: '/llms.txt'
+      preLoaderRoute: typeof LlmsDottxtRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -2614,6 +2634,7 @@ const rootRouteChildren: RootRouteChildren = {
   KontaktRoute: KontaktRoute,
   KravRoute: KravRoute,
   KvittonRoute: KvittonRoute,
+  LlmsDottxtRoute: LlmsDottxtRoute,
   LoginRoute: LoginRoute,
   MinaPassRoute: MinaPassRoute,
   OmOssRoute: OmOssRoute,

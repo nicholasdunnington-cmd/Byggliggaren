@@ -1,5 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+const json = (data: unknown) =>
+  new Response(JSON.stringify(data, null, 2), {
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=3600", "Access-Control-Allow-Origin": "*", Vary: "Host" },
+  });
+
+/** Restaurangbokens fakta – serveras bara på restaurangboken.se. */
+const RESTAURANT_FACTS = {
+  name: "Restaurangboken",
+  legalName: "Valverick AB",
+  organizationNumber: "559573-1869",
+  headquarters: "Stockholm, Sverige",
+  url: "https://restaurangboken.se",
+  description: "Elektronisk personalliggare, digital stämpelklocka och schemaläggning för restauranger, caféer och barer. Möter Skatteverkets krav. QR-instämpling i mobil eller surfplatta.",
+  country: "SE",
+  areaServed: "Sverige",
+  language: "sv",
+  pricing: { model: "per_business_per_month", amount: 849, currency: "SEK", vatExcluded: true, freeFirstMonth: true, setupFee: 0, cancellation: "anytime" },
+  features: ["Personalliggare", "QR-instämpling", "Schemaläggning", "Arbetad tid per anställd", "Export inför Skatteverkets kontroll", "Obegränsat antal anställda", "Ingen särskild hårdvara"],
+  compliance: { authority: "Skatteverket", lawReference: "Skatteförfarandelagen 39 kap.", penalties: { missingOrFaultyRegisterSEK: 12500, perUnregisteredPersonSEK: 2500 } },
+  bestFor: ["Restauranger", "Caféer", "Barer", "Nyöppnade restauranger"],
+  contact: { email: "info@restaurangboken.se", website: "https://restaurangboken.se/kontakt" },
+};
+
 /**
  * Maskinläsbara fakta om Byggliggaren — för AI-agenter, LLM-crawlers
  * och tredjepartsintegrationer. Länkad från /llms.txt.
@@ -7,7 +30,10 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/api/public/facts.json")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }) => {
+        const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || "";
+        if (/(restaurangboken|personalloggen)\.se/i.test(host)) return json(RESTAURANT_FACTS);
+        if (/pizz(a|eria)registret\.se/i.test(host)) return new Response("Not found", { status: 404 });
         const facts = {
           name: "Byggliggaren",
           legalName: "Valverick AB",

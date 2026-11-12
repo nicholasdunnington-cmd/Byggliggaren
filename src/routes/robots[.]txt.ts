@@ -18,7 +18,34 @@ Sitemap: https://pizzaregistret.se/sitemap.xml
 `;
 
 // restaurangboken.se: egen sitemap, påverkar inte Byggliggaren eller Pizzaregistret.
-const LOGGEN = `User-agent: *
+const LOGGEN = `User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: *
 Allow: /
 Disallow: /login
 Disallow: /projects/

@@ -61,3 +61,7 @@
 - Worker phonebook/documents require an encrypted device session matching the latest saved In ID; recheck each read/download to prevent ID impersonation.
 - Safety-plan consent is version-bound and append-only.
 - Late-discovered router deps stay in vite `optimizeDeps.include` to avoid split-React dev crashes.
+
+# AI info files per site
+
+- `/llms.txt` and `/api/public/facts.json` are host-aware server routes (content in `src/content/`), so each brand serves only its own facts; pizza hosts get 404.

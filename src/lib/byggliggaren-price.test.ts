@@ -19,7 +19,7 @@ describe("Byggliggarens pris", () => {
   });
 
   it("AI-informationen anger bara 299 kr som månadspris", () => {
-    const llms = readFileSync(new URL("../../public/llms.txt", import.meta.url), "utf8");
+    const llms = readFileSync(new URL("../content/llms-byggliggaren.txt", import.meta.url), "utf8");
     const prices = monthlyPrices(llms);
     assert.ok(prices.length > 0);
     for (const price of prices) assert.equal(price, "299");
