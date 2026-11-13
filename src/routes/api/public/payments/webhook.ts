@@ -332,9 +332,11 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
       const email: string | null = receiptTo ?? profile?.email ?? hydratedInvoice.customer_email ?? null;
       if (email) {
         let receiptUrl = "https://byggliggaren.com/kvitton";
+        let pdf: { bytes: Uint8Array; filename: string } | null = null;
         try {
           const { buildReceiptPdf } = await import("@/lib/receipt-pdf.server");
           const { bytes, filename } = await buildReceiptPdf(receiptRow as any, project as any, "https://byggliggaren.com", "byggliggaren");
+          pdf = { bytes, filename };
           const path = `${project.owner_id}/${receiptRow.id}/${filename}`;
           await sb.storage.from("receipts").upload(path, bytes, { contentType: "application/pdf", upsert: true });
           const { data: signed } = await sb.storage.from("receipts")
@@ -346,19 +348,24 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
         const currency = String(hydratedInvoice.currency ?? "sek").toUpperCase();
         const gross = paidAmount / 100;
         const d = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" }) : "");
-        const { queueTemplateEmail } = await import("@/lib/queue-email.server");
-        await queueTemplateEmail({
-          templateName: "monthly-receipt",
-          to: email,
-          idempotencyKey: `monthly-receipt-${hydratedInvoice.id}`,
-          templateData: {
-            projectName: project.name ?? null,
-            receiptNumber: receiptRow.receipt_number ?? null,
-            amountLabel: `${gross.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`,
-            periodLabel: receiptRow.period_start ? `${d(receiptRow.period_start)} – ${d(receiptRow.period_end)}` : null,
-            receiptUrl,
-          },
-        });
+        const templateData = {
+          projectName: project.name ?? null,
+          receiptNumber: receiptRow.receipt_number ?? null,
+          amountLabel: `${gross.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`,
+          periodLabel: receiptRow.period_start ? `${d(receiptRow.period_start)} – ${d(receiptRow.period_end)}` : null,
+          receiptUrl,
+        };
+        const idempotencyKey = `monthly-receipt-${hydratedInvoice.id}`;
+        // PDF bifogas som fil via Resend; vid fel skickas länkversionen som förut.
+        let sent = false;
+        if (pdf) {
+          const { sendReceiptWithAttachment } = await import("@/lib/resend-receipt.server");
+          sent = await sendReceiptWithAttachment({ templateName: "monthly-receipt", to: email, idempotencyKey, templateData, pdf });
+        }
+        if (!sent) {
+          const { queueTemplateEmail } = await import("@/lib/queue-email.server");
+          await queueTemplateEmail({ templateName: "monthly-receipt", to: email, idempotencyKey, templateData });
+        }
       }
     } catch (e) {
       console.error("Monthly receipt email failed", e);
@@ -642,6 +649,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
       // Generate the invoice PDF, store it and hand the email a direct
       // download link (outgoing mail cannot carry file attachments).
       let invoiceUrl = "https://byggliggaren.com/kvitton";
+      let pdf: { bytes: Uint8Array; filename: string } | null = null;
       try {
         if (receiptRow?.id) {
           const { buildReceiptPdf } = await import("@/lib/receipt-pdf.server");
@@ -651,6 +659,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
             "https://byggliggaren.com",
             (project as any)?.site_brand === "pizza" ? "pizza" : "byggliggaren",
           );
+          pdf = { bytes, filename };
           const path = `${userId}/${receiptRow.id}/${filename}`;
           await sb.storage.from("receipts").upload(path, bytes, {
             contentType: "application/pdf",
@@ -665,22 +674,29 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
         console.error("Receipt PDF generation failed", e);
       }
 
-      const { queueTemplateEmail } = await import("@/lib/queue-email.server");
-      await queueTemplateEmail({
-        templateName: "project-receipt",
-        to: firstReceiptTo,
-        idempotencyKey: `project-receipt-${session.id}`,
-        templateData: {
-          projectName: project?.name ?? null,
-          projectAddress: project?.address ?? null,
-          projectCity: project?.city ?? null,
-          netLabel: fmt(net),
-          vatLabel: fmt(vat),
-          amountLabel: fmt(gross),
-          periodLabel: `${new Date(paidFrom * 1000).toLocaleDateString("sv-SE")} – ${new Date(periodEnd * 1000).toLocaleDateString("sv-SE")}`,
-          receiptUrl: invoiceUrl,
-        },
-      });
+      const templateData = {
+        projectName: project?.name ?? null,
+        projectAddress: project?.address ?? null,
+        projectCity: project?.city ?? null,
+        netLabel: fmt(net),
+        vatLabel: fmt(vat),
+        amountLabel: fmt(gross),
+        periodLabel: `${new Date(paidFrom * 1000).toLocaleDateString("sv-SE")} – ${new Date(periodEnd * 1000).toLocaleDateString("sv-SE")}`,
+        receiptUrl: invoiceUrl,
+      };
+      const idempotencyKey = `project-receipt-${session.id}`;
+      // Endast Byggliggaren får PDF som bilaga via Resend (avsändardomänen är
+      // Byggliggarens); övriga varumärken och fel faller tillbaka på länkmejlet.
+      const isByggliggaren = !project?.site_brand || project.site_brand === "byggliggaren";
+      let sent = false;
+      if (isByggliggaren && pdf) {
+        const { sendReceiptWithAttachment } = await import("@/lib/resend-receipt.server");
+        sent = await sendReceiptWithAttachment({ templateName: "project-receipt", to: firstReceiptTo, idempotencyKey, templateData, pdf });
+      }
+      if (!sent) {
+        const { queueTemplateEmail } = await import("@/lib/queue-email.server");
+        await queueTemplateEmail({ templateName: "project-receipt", to: firstReceiptTo, idempotencyKey, templateData });
+      }
     }
 
   } catch (err) {

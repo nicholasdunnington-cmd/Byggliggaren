@@ -11,9 +11,10 @@ interface MonthlyReceiptProps {
   amountLabel?: string;
   periodLabel?: string;
   receiptUrl?: string;
+  attached?: boolean;
 }
 
-const MonthlyReceipt = ({ projectName, receiptNumber, amountLabel, periodLabel, receiptUrl }: MonthlyReceiptProps) => {
+const MonthlyReceipt = ({ projectName, receiptNumber, amountLabel, periodLabel, receiptUrl, attached }: MonthlyReceiptProps) => {
   const url = receiptUrl || `${BRAND.siteUrl}/kvitton`;
   return (
     <BrandLayout preview="Månadens kvitto från Byggliggaren">
@@ -24,6 +25,7 @@ const MonthlyReceipt = ({ projectName, receiptNumber, amountLabel, periodLabel, 
         {receiptNumber ? ` Kvittonummer ${receiptNumber}.` : ""}
         {amountLabel ? ` Belopp ${amountLabel} inkl. moms.` : ""}
         {periodLabel ? ` Period ${periodLabel}.` : ""}
+        {attached ? " Kvittot finns bifogat som PDF i det här mejlet." : ""}
       </Text>
       <Section style={{ margin: "0 0 20px" }}>
         <Button href={url} style={styles.button}>Ladda ner kvitto (PDF)</Button>

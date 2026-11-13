@@ -14,6 +14,7 @@ interface ProjectReceiptProps {
   netLabel?: string;
   periodLabel?: string;
   receiptUrl?: string;
+  attached?: boolean;
 }
 
 const row: React.CSSProperties = {
@@ -32,6 +33,7 @@ const ProjectReceipt = ({
   netLabel,
   periodLabel,
   receiptUrl,
+  attached,
 }: ProjectReceiptProps) => {
   const url = receiptUrl || `${BRAND.siteUrl}/kvitton`;
   return (
@@ -60,6 +62,7 @@ const ProjectReceipt = ({
       </Section>
 
       <Text style={styles.validity}>
+        {attached ? "Kvittot finns även bifogat som PDF i det här mejlet. " : ""}
         Knappen ovan laddar ner fakturan/kvittot som PDF direkt. Den finns också alltid sparad under
         Kvitton när du är inloggad. Prenumerationen förnyas automatiskt varje månad tills projektet
         avaktiveras.
