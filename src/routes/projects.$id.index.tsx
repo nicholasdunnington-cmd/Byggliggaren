@@ -102,8 +102,9 @@ function Dashboard() {
   const netMonthly =
     latestReceiptOren && latestReceiptOren > 0
       ? Math.round(latestReceiptOren / 1.25) / 100
-      : 299;
-  const monthlyLabel = `${netMonthly.toLocaleString("sv-SE")} kr/mån exkl. moms`;
+      : isLoggen ? 849 : 299;
+  const isExtraSite = !!project.parent_project_id;
+  const monthlyLabel = isExtraSite ? "Ingår i huvudverksamhetens abonnemang" : `${netMonthly.toLocaleString("sv-SE")} kr/mån exkl. moms`;
 
   const nextPaymentLabel = !project.active
     ? "—"
@@ -150,13 +151,13 @@ function Dashboard() {
           <Row label="Startdatum" value={project.start_date} />
           <Row label="Slutdatum" value={project.end_date} />
           <Row label="Status" value={project.active ? "Aktivt" : "Inaktivt"} />
-          <Row label="Månadskostnad" value={project.active ? monthlyLabel : `${monthlyLabel} vid aktivering`} />
-          <Row label="Nästa betalning" value={nextPaymentLabel} />
+          <Row label="Månadskostnad" value={project.active || isExtraSite ? monthlyLabel : `${monthlyLabel} vid aktivering`} />
+          {!isExtraSite && <Row label="Nästa betalning" value={nextPaymentLabel} />}
 
           {isLoggen && <div className="mt-3"><PhonebookToggle projectId={id} enabled={(project as any).phonebook_enabled === true} /></div>}
           {isConstruction ? (
             <Link to="/projects/$id/abonnemang" params={{ id }} className="mt-3 inline-block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">Abonnemang och avaktivering finns under Inställningar → Abonnemang</Link>
-          ) : <ProjectSubscriptionPanel projectId={id} project={project} isPizza={isPizza} />}
+          ) : isExtraSite ? null : <ProjectSubscriptionPanel projectId={id} project={project} isPizza={isPizza} />}
 
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>

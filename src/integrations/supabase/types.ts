@@ -1428,6 +1428,7 @@ export type Database = {
           name: string
           org_nr: string
           owner_id: string | null
+          parent_project_id: string | null
           payment_failed_at: string | null
           payment_failed_count: number
           payment_failed_invoice_url: string | null
@@ -1475,6 +1476,7 @@ export type Database = {
           name: string
           org_nr?: string
           owner_id?: string | null
+          parent_project_id?: string | null
           payment_failed_at?: string | null
           payment_failed_count?: number
           payment_failed_invoice_url?: string | null
@@ -1522,6 +1524,7 @@ export type Database = {
           name?: string
           org_nr?: string
           owner_id?: string | null
+          parent_project_id?: string | null
           payment_failed_at?: string | null
           payment_failed_count?: number
           payment_failed_invoice_url?: string | null
@@ -1538,7 +1541,15 @@ export type Database = {
           terms_accepted_at?: string | null
           terms_version?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "projects_parent_project_id_fkey"
+            columns: ["parent_project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       receipts: {
         Row: {

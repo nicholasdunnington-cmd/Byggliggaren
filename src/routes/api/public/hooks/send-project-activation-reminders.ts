@@ -65,6 +65,8 @@ export const Route = createFileRoute("/api/public/hooks/send-project-activation-
         const { data: projectRows, error: projErr } = await (sb().from("projects") as any)
           .select("id, name, owner_id, created_at, active")
           .eq("active", false)
+          // Extra verksamhetsställen aktiveras via huvudverksamheten.
+          .is("parent_project_id", null)
           .gte("created_at", windowStart.toISOString())
           .lte("created_at", windowEnd.toISOString());
 

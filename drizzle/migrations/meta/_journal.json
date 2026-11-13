@@ -155,6 +155,13 @@
       "when": 1794551347136,
       "tag": "0021_fix_restaurant_company_type",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794551849582,
+      "tag": "0022_restaurant_sites_share_subscription",
+      "breakpoints": true
     }
   ]
 }

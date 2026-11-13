@@ -87,7 +87,7 @@ export function LoggenFunktion() {
 
         <div className="rounded-xl border border-border bg-card p-6">
           <h2 className="text-xl font-semibold">Kom igång idag</h2>
-          <p className="mt-1 text-muted-foreground">849 kr/mån per verksamhet · första månaden gratis · ingen bindningstid</p>
+          <p className="mt-1 text-muted-foreground">849 kr/mån · upp till tre verksamhetsställen · första månaden gratis · ingen bindningstid</p>
           <div className="mt-4"><Cta /></div>
         </div>
       </main>
@@ -128,6 +128,7 @@ export function LoggenPris() {
             <span className="text-lg">/mån per verksamhet</span>
           </p>
           <p className="mt-1 text-sm text-muted-foreground">Exkl. moms (1 061,25 kr inkl. moms) · Ingen bindningstid</p>
+          <p className="mt-1 text-sm text-muted-foreground">Upp till tre verksamhetsställen ingår – varje ställe får egen personalliggare och QR-kod.</p>
           <p className="mt-1 text-sm font-semibold text-primary">Första månaden gratis – därefter debiteras månadspriset</p>
           <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
             {INCLUDED.map(({ icon: Icon, text }) => (
@@ -152,8 +153,8 @@ export function LoggenPris() {
 
         <section className="max-w-3xl space-y-4 leading-relaxed">
           <h2 className="text-xl md:text-2xl font-semibold">Vad betalar du för?</h2>
-          <p className="text-muted-foreground">Abonnemanget gäller en verksamhet och samlar tre delar: planering av personalens pass, registrering av faktisk närvaro och uppföljning av arbetade timmar. Du behöver inte köpa separata abonnemang för stämpelklocka och schema. Schemaläggning är på som standard, men kan stängas av om verksamheten enbart vill använda personalliggare och tidrapportering. Det ändrar inte månadspriset. Appen och webbläsaren använder samma verksamhet, så ansvarig kan planera vid datorn medan personalen checkar in på mobilen.</p>
-          <p className="text-muted-foreground">Första månaden är gratis utan startavgift. Den gratis perioden är 30 dagar; därefter debiteras abonnemangets månadspris. Beloppet ovan är exklusive moms och priset inklusive moms visas också, så att du kan jämföra kostnaden på samma grund som andra erbjudanden. Har du flera caféer eller restauranger läggs de upp som separata verksamheter, med eget schema och egen QR-kod. Ta därför med antalet verksamheter när du räknar på den sammanlagda kostnaden.</p>
+          <p className="text-muted-foreground">Abonnemanget gäller en verksamhet med upp till tre verksamhetsställen och samlar planering av personalens pass, registrering av faktisk närvaro och uppföljning av arbetade timmar. Du behöver inte köpa separata abonnemang för stämpelklocka och schema. Schemaläggning är på som standard, men kan stängas av om verksamheten enbart vill använda personalliggare och tidrapportering. Det ändrar inte månadspriset. Appen och webbläsaren använder samma verksamhet, så ansvarig kan planera vid datorn medan personalen checkar in på mobilen.</p>
+          <p className="text-muted-foreground">Första månaden är gratis utan startavgift. Den gratis perioden är 30 dagar; därefter debiteras abonnemangets månadspris. Beloppet ovan är exklusive moms och priset inklusive moms visas också, så att du kan jämföra kostnaden på samma grund som andra erbjudanden. Har du flera caféer eller restauranger ingår upp till tre verksamhetsställen i samma abonnemang, var och ett med egen personalliggare, eget schema och egen QR-kod. Först vid ett fjärde ställe behövs ett nytt abonnemang.</p>
           <h2 className="text-xl md:text-2xl font-semibold">Jämför hela lösningen, inte bara månadspriset</h2>
           <p className="text-muted-foreground">När du jämför en digital personalliggare med andra alternativ bör du kontrollera om priset räknas per anställd eller per verksamhet, om schema och tidrapportering ingår och om en särskild terminal måste köpas. Kontrollera också eventuell startavgift, bindningstid och kostnad för export. Vi anger inga konkurrentpriser här eftersom de kan ändras och olika paket kan ha olika innehåll. Jämför aktuella offerter med samma antal arbetsställen och samma funktioner.</p>
           <p className="text-muted-foreground">En pappersliggare och ett manuellt schema kan fungera i vissa verksamheter men kräver en annan daglig rutin. Restaurangbokens digitala upplägg är till för att samla närvaro och planering samt förenkla granskningen före löneunderlaget. Tidrapportering är inte samma sak som automatisk löneberäkning eller en juridisk garanti. Prova att lägga ett pass, registrera arbetad tid och granska uppgifterna innan du väljer hur ni ska arbeta.</p>
@@ -168,7 +169,7 @@ export function LoggenPris() {
           </div>
           <div>
             <h3 className="font-semibold">Har jag flera caféer eller restauranger?</h3>
-            <p className="text-muted-foreground">Varje verksamhet kostar 849 kr/mån. Allt hanteras från samma inloggning.</p>
+            <p className="text-muted-foreground">Upp till tre verksamhetsställen ingår i samma abonnemang för 849 kr/mån. Varje ställe får egen personalliggare och QR-kod, och allt hanteras från samma inloggning. Behöver du fler än tre startar du ett nytt abonnemang.</p>
           </div>
           <div>
             <h3 className="font-semibold">Behöver jag köpa utrustning?</h3>
@@ -205,7 +206,7 @@ export function LoggenOmOss() {
             <Check><strong>Fem sekunder vid disken</strong> – personalen stämplar in med QR-koden i mobilen eller på en iPad i lokalen.</Check>
             <Check><strong>Uppföljning utan räknande</strong> – jämför schemalagd tid med faktiskt arbetad tid per anställd.</Check>
             <Check><strong>Kontroll utan inloggning</strong> – kommer Skatteverket på besök visar du personalliggaren direkt på plats.</Check>
-            <Check><strong>Ett pris, inga överraskningar</strong> – första månaden gratis, därefter 849 kr/mån exkl. moms per verksamhet, med obegränsat antal anställda.</Check>
+            <Check><strong>Ett pris, inga överraskningar</strong> – första månaden gratis, därefter 849 kr/mån exkl. moms för upp till tre verksamhetsställen, med obegränsat antal anställda.</Check>
           </ul>
         </section>
 

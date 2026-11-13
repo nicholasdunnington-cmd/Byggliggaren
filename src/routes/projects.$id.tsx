@@ -71,6 +71,10 @@ function ProjectLayout() {
   }, [id, recordVisit]);
 
   const { data: projects } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects });
+  // Restaurangboken: extra verksamhetsställen följer huvudverksamhetens abonnemang.
+  const parentId = project?.parent_project_id ?? null;
+  const parentSite = parentId ? projects?.find((p) => p.id === parentId) ?? null : null;
+  const childSites = projects?.filter((p) => p.parent_project_id === id) ?? [];
   // På översikten ligger aktiveringen som steg 2 i "Kom igång"-guiden, så den stora rutan döljs där.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const onOverview = pathname.replace(/\/$/, "") === `/projects/${id}`;
@@ -146,6 +150,10 @@ function ProjectLayout() {
   // Auto-open checkout when navigated with ?activate=1
   useEffect(() => {
     if (search.activate === "1" && project && !project.active) {
+      if (project.parent_project_id) {
+        navigate({ to: "/projects/$id", params: { id: project.parent_project_id }, search: { activate: "1" }, replace: true });
+        return;
+      }
       setCheckoutOpen(true);
       navigate({ to: "/projects/$id", params: { id }, search: {}, replace: true });
     }
@@ -287,7 +295,7 @@ function ProjectLayout() {
           {project?.address && <p className="text-sm text-muted-foreground mt-0.5 truncate">{project.address}</p>}
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          {project?.active && !project.cancel_at_period_end && (
+          {project?.active && !project.cancel_at_period_end && !parentId && (
             <Button
               variant="ghost"
               size="icon"
@@ -298,7 +306,7 @@ function ProjectLayout() {
               <PowerOff className="h-4 w-4" />
             </Button>
           )}
-          {project?.active && (
+          {project?.active && !parentId && (
             <Button
               variant="ghost"
               size="icon"
@@ -336,7 +344,19 @@ function ProjectLayout() {
         </div>
       )}
 
-      {project && project.active && project.cancel_at_period_end && cancelDate && (
+      {parentId && project && (
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2">
+          <p className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">Ingår i abonnemanget för {parentSite?.name ?? "huvudverksamheten"}.</span>{" "}
+            {project.active ? "Stället är aktivt så länge abonnemanget är aktivt – ingen extra kostnad." : "Stället aktiveras automatiskt när huvudverksamheten aktiveras – ingen extra kostnad."}
+          </p>
+          <CtaPill to="/projects/$id" params={{ id: parentId }} search={project.active ? {} : { activate: "1" }} size="sm" className="shrink-0">
+            {project.active ? "Visa abonnemang" : "Aktivera"}
+          </CtaPill>
+        </div>
+      )}
+
+      {project && project.active && project.cancel_at_period_end && cancelDate && !parentId && (
         <div className="mb-6 border border-warning/30 bg-warning/10 rounded-md p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <div className="font-medium">Prenumerationen är uppsagd</div>
@@ -351,7 +371,7 @@ function ProjectLayout() {
         </div>
       )}
 
-      {project && !project.active && !waitingForActivation && !activationInGuide && !onOverview && !(onPrint && guideBrand) && (() => {
+      {project && !project.active && !parentId && !waitingForActivation && !activationInGuide && !onOverview && !(onPrint && guideBrand) && (() => {
         const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;
         const deferred = Number.isFinite(startMs) && startMs > Date.now();
         const label = deferred ? new Date(startMs).toLocaleDateString("sv-SE", { day: "numeric", month: "long" }) : null;
@@ -365,7 +385,7 @@ function ProjectLayout() {
           </div>
         );
       })()}
-      {project && !project.active && !waitingForActivation && !activationInGuide && onOverview && (() => {
+      {project && !project.active && !parentId && !waitingForActivation && !activationInGuide && onOverview && (() => {
         const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;
         const deferredStart = Number.isFinite(startMs) && startMs > Date.now();
         const startLabel = deferredStart
@@ -413,6 +433,13 @@ function ProjectLayout() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <div className="font-medium">{getSiteBrand() === "personalloggen" ? "Aktivera verksamheten – första månaden gratis, sedan 849 kr/mån exkl. moms" : getSiteBrand() === "pizza" ? "Aktivera verksamheten – första månaden gratis, sedan 299 kr/mån exkl. moms" : "Aktivera projektet – 299 kr/mån exkl. moms (373,75 kr inkl. moms)"}</div>
+              {getSiteBrand() === "personalloggen" && (
+                <p className="text-sm text-muted-foreground mt-0.5">
+                  {childSites.length > 0
+                    ? `Aktiveringen gäller även ${childSites.map((c) => c.name).join(" och ")} – upp till tre verksamhetsställen ingår i priset.`
+                    : "Upp till tre verksamhetsställen ingår i priset."}
+                </p>
+              )}
               <p className="text-sm text-muted-foreground mt-0.5">
                 {getSiteBrand() !== "byggliggaren" ? "Incheckning via QR är pausad tills verksamheten är aktiv. Första månaden är gratis – kortet sparas men inget dras förrän efter 30 dagar." : "Incheckning via QR är pausad tills projektet är aktivt."} Betalningen förnyas
                 automatiskt varje månad tills du avaktiverar projektet eller slutdatumet passeras.

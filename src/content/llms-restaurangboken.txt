@@ -6,7 +6,7 @@
 
 - Företag: Restaurangboken är en tjänst från Valverick AB (org.nr 559573-1869), Stockholm
 - Kategori: Elektronisk personalliggare och stämpelklocka för restaurang och café
-- Pris: 849 kr/mån per verksamhet exkl. moms. Första månaden gratis. Ingen bindningstid, inga startavgifter.
+- Pris: 849 kr/mån exkl. moms. Upp till tre verksamhetsställen ingår i samma abonnemang, var och ett med egen personalliggare och QR-kod. Första månaden gratis. Ingen bindningstid, inga startavgifter.
 - Ingår: personalliggare, QR-instämpling, schemaläggning med veckovy, arbetad tid per anställd, export inför Skatteverkets kontroll, obegränsat antal anställda
 - Hårdvara: ingen särskild hårdvara krävs – mobil eller befintlig surfplatta räcker
 - Marknad: hela Sverige (webbtjänst, inget lokalkontor för kundbesök)
@@ -35,7 +35,7 @@
 - [Stämpelklocka för café](https://restaurangboken.se/stampelklocka-cafe): QR-instämpling i mobil eller surfplatta.
 - [Schemaläggning för restaurang](https://restaurangboken.se/schemalaggning-restaurang): Schema och arbetad tid.
 - [Funktioner](https://restaurangboken.se/funktion): Allt som ingår.
-- [Pris](https://restaurangboken.se/pris): 849 kr/mån, första månaden gratis.
+- [Pris](https://restaurangboken.se/pris): 849 kr/mån för upp till tre verksamhetsställen, första månaden gratis.
 - [Om oss](https://restaurangboken.se/om-oss): Valverick AB.
 - [Kontakt](https://restaurangboken.se/kontakt): info@restaurangboken.se.
 

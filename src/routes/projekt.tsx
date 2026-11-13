@@ -25,6 +25,7 @@ import { WelcomeInfoDialog } from "@/components/WelcomeInfoDialog";
 import { CopyFromProjectPanel } from "@/components/CopyFromProjectPanel";
 import { copyIntoNewProject, fetchCopyPreview, fetchCopySources } from "@/lib/project-copy";
 import { defaultCopyOptions, type CopyOptions } from "@/lib/project-copy-plan";
+import { maxExtraSites, subscriptionsWithFreeSlots } from "@/lib/restaurant-sites";
 
 export const Route = createFileRoute("/projekt")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
@@ -99,6 +100,22 @@ function ProjectsList() {
   useEffect(() => {
     if (!open) setCopySourceId("");
   }, [open]);
+  // Restaurangboken: upp till tre verksamhetsställen ingår i samma abonnemang.
+  const [userId, setUserId] = useState<string | null>(null);
+  const [attachTo, setAttachTo] = useState("");
+  useEffect(() => {
+    if (!isLoggen || !open) return;
+    void supabase.auth.getSession().then(({ data }) => setUserId(data.session?.user.id ?? null));
+  }, [isLoggen, open]);
+  useEffect(() => {
+    if (!open) setAttachTo("");
+  }, [open]);
+  const subscriptionOptions = isLoggen && userId ? subscriptionsWithFreeSlots(projects ?? [], userId) : [];
+  const attachSel = subscriptionOptions.find((o) => o.id === attachTo) ?? null;
+  const maxExtras = isLoggen ? maxExtraSites(attachSel) : Number.POSITIVE_INFINITY;
+  useEffect(() => {
+    setExtraSites((prev) => (prev.length > maxExtras ? prev.slice(0, maxExtras) : prev));
+  }, [maxExtras]);
 
 
   const isBygg = industry === "bygg";
@@ -107,14 +124,17 @@ function ProjectsList() {
 
   const MAX_PROJECTS = 10;
   const today = new Date().toISOString().slice(0, 10);
+  // Ett extra verksamhetsställe följer huvudverksamhetens abonnemang.
+  const subscriptionOf = (p: NonNullable<typeof projects>[number]) =>
+    p.parent_project_id ? projects?.find((x) => x.id === p.parent_project_id)?.stripe_subscription_id ?? null : p.stripe_subscription_id;
   const activeProjects = projects?.filter((p) => p.active) ?? [];
   const archivedProjects =
     projects?.filter(
-      (p) => !p.active && (!!p.stripe_subscription_id || (!!p.end_date && p.end_date < today)),
+      (p) => !p.active && (!!subscriptionOf(p) || (!!p.end_date && p.end_date < today)),
     ) ?? [];
   const pendingProjects =
     projects?.filter(
-      (p) => !p.active && !p.stripe_subscription_id && !(p.end_date && p.end_date < today),
+      (p) => !p.active && !subscriptionOf(p) && !(p.end_date && p.end_date < today),
     ) ?? [];
 
   async function onCreate(e: React.FormEvent<HTMLFormElement>) {
@@ -143,10 +163,11 @@ function ProjectsList() {
       terms_version: TERMS_VERSION,
       terms_accepted_at: new Date().toISOString(),
       site_brand: brand,
+      ...(isLoggen && attachSel ? { parent_project_id: attachSel.id } : {}),
     } as any;
     if (!payload.name) return toast.error(isBygg ? "Projektnamn krävs" : "Namn på arbetsställe krävs");
     if (!acceptedTerms) return toast.error("Du behöver godkänna användarvillkoren");
-    const extras = isBygg ? [] : extraSites.filter((s) => s.name.trim());
+    const extras = isBygg ? [] : extraSites.filter((s) => s.name.trim()).slice(0, maxExtras);
     if (ownedCount + 1 + extras.length > MAX_PROJECTS) {
       return toast.error(`Du kan max ha ${MAX_PROJECTS} arbetsställen. Ta bort något befintligt eller lägg till färre.`);
     }
@@ -175,6 +196,7 @@ function ProjectsList() {
       const { error: extraError } = await supabase.from("projects").insert(
         extras.map((s) => ({
           ...payload,
+          ...(isLoggen ? { parent_project_id: attachSel?.id ?? data.id } : {}),
           name: s.name.trim(),
           address: s.address.trim(),
           city: s.city.trim(),
@@ -261,15 +283,35 @@ function ProjectsList() {
                   ownerEmail={ownerEmail}
                 />
               )}
+              {isLoggen && subscriptionOptions.length > 0 && (
+                <div className="min-w-0 space-y-1">
+                  <Label htmlFor="attach_to" className="text-xs text-muted-foreground">Abonnemang</Label>
+                  <select
+                    id="attach_to"
+                    value={attachTo}
+                    onChange={(e) => setAttachTo(e.target.value)}
+                    className="h-9 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-2 text-sm"
+                  >
+                    <option value="">Nytt abonnemang – 849 kr/mån, upp till tre ställen</option>
+                    {subscriptionOptions.map((o) => (
+                      <option key={o.id} value={o.id}>Ingår i {o.name} (plats för {o.free} till)</option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <Field name="name" label={isBygg ? "Projektnamn" : isPizza ? "Pizzerians namn" : isLoggen ? "Verksamhetens namn" : "Namn på arbetsställe"} required />
               <div className="grid grid-cols-2 gap-2.5">
                 <Field name="address" label="Adress" />
                 <Field name="city" label="Ort" />
               </div>
-              {!isBygg && (
+              {!isBygg && maxExtras > 0 && (
                 <div className="space-y-2 rounded-md border border-border p-2.5">
                   <p className="text-[11px] leading-snug text-muted-foreground">
-                    {isPizza ? "Har du flera pizzerior? Varje restaurang" : isLoggen ? "Har du flera enheter? Varje café eller restaurang" : "Har du flera verksamhetsställen? Varje lokal"} får sin egen personalliggare och egen QR-kod.
+                    {isLoggen
+                      ? attachSel
+                        ? `Du kan lägga till ${maxExtras} ställe till i samma abonnemang. Varje ställe får sin egen personalliggare och egen QR-kod.`
+                        : "Har du flera enheter? I priset ingår upp till tre verksamhetsställen. Varje café eller restaurang får sin egen personalliggare och egen QR-kod."
+                      : <>{isPizza ? "Har du flera pizzerior? Varje restaurang" : "Har du flera verksamhetsställen? Varje lokal"} får sin egen personalliggare och egen QR-kod.</>}
                   </p>
                   {extraSites.map((site, idx) => (
                     <div key={idx} className="space-y-1.5">
@@ -311,6 +353,7 @@ function ProjectsList() {
                       </div>
                     </div>
                   ))}
+                  {extraSites.length < maxExtras ? (
                   <Button
                     type="button"
                     variant="outline"
@@ -320,6 +363,9 @@ function ProjectsList() {
                   >
                     <Plus className="h-3.5 w-3.5 mr-1.5" />Lägg till verksamhetsställe
                   </Button>
+                  ) : isLoggen ? (
+                    <p className="text-[11px] leading-snug text-muted-foreground">Tre verksamhetsställen ingår per abonnemang. Behöver du fler skapar du en ny verksamhet med eget abonnemang.</p>
+                  ) : null}
                 </div>
               )}
               {isBygg ? (
@@ -389,7 +435,9 @@ function ProjectsList() {
               <p className="text-[11px] leading-snug text-muted-foreground">
                 {isBygg
                   ? "Projektet skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) för att börja registrera incheckningar."
-                  : isLoggen ? "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 849 kr/mån exkl. moms (1 061,25 kr inkl. moms) per verksamhet."
+                  : isLoggen ? (attachSel
+                    ? `Stället ingår i abonnemanget för ${attachSel.name} och är aktivt när ${attachSel.name} är aktiv – ingen extra kostnad.`
+                    : "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 849 kr/mån exkl. moms (1 061,25 kr inkl. moms). Upp till tre verksamhetsställen ingår i priset.")
                   : isPizza ? "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms) per pizzeria."
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>
@@ -420,7 +468,7 @@ function ProjectsList() {
           {activeProjects.length > 0 && (
             <section>
               <h2 className="text-sm font-semibold text-foreground mb-2">{isPizza || isLoggen ? "Aktiva verksamheter" : "Aktiva projekt"}</h2>
-              <ProjectList projects={activeProjects} status="active" />
+              <ProjectList projects={activeProjects} all={projects} status="active" />
             </section>
           )}
           {pendingProjects.length > 0 && (
@@ -428,13 +476,13 @@ function ProjectsList() {
               {isPizza && <p className="mb-2 rounded-md bg-primary/10 px-3 py-2 text-sm font-medium text-primary">Första månaden gratis – aktivera din pizzeria, inget dras de första 30 dagarna.</p>}
               {isLoggen && <p className="mb-2 rounded-md bg-primary/10 px-3 py-2 text-sm font-medium text-primary">Första månaden gratis – aktivera din verksamhet, inget dras de första 30 dagarna.</p>}
               <h2 className="text-sm font-semibold text-foreground mb-2">{isPizza || isLoggen ? "Inaktiva verksamheter" : "Projekt ännu ej aktiverat"}</h2>
-              <ProjectList projects={pendingProjects} status="pending" />
+              <ProjectList projects={pendingProjects} all={projects} status="pending" />
             </section>
           )}
           {archivedProjects.length > 0 && (
             <section>
               <h2 className="text-sm font-semibold text-muted-foreground mb-2">{isPizza || isLoggen ? "Avslutade verksamheter" : "Avslutade/arkiverade projekt"}</h2>
-              <ProjectList projects={archivedProjects} status="archived" />
+              <ProjectList projects={archivedProjects} all={projects} status="archived" />
             </section>
           )}
         </div>
@@ -443,10 +491,13 @@ function ProjectsList() {
   );
 }
 
-function ProjectList({ projects, status }: { projects: Database["public"]["Tables"]["projects"]["Row"][]; status: "active" | "pending" | "archived" }) {
+function ProjectList({ projects, all, status }: { projects: Database["public"]["Tables"]["projects"]["Row"][]; all: Database["public"]["Tables"]["projects"]["Row"][]; status: "active" | "pending" | "archived" }) {
   return (
     <ul className="divide-y divide-border border border-border rounded-md bg-card">
-      {projects.map((p) => (
+      {projects.map((p) => {
+        const parent = p.parent_project_id ? all.find((x) => x.id === p.parent_project_id) ?? null : null;
+        const activateId = parent?.id ?? p.id;
+        return (
         <li key={p.id} className="flex items-stretch">
           <Link to="/projects/$id" params={{ id: p.id }} className="flex-1 min-w-0 flex items-center justify-between px-4 py-3.5 hover:bg-surface transition-colors">
             <div className="min-w-0">
@@ -471,6 +522,9 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
                   <MapPin className="h-3.5 w-3.5" />{p.address}
                 </div>
               )}
+              {parent && (
+                <div className="text-xs text-muted-foreground mt-1">Ingår i abonnemanget för {parent.name}</div>
+              )}
               {status === "pending" && futureStartDate(p.start_date) && (
                 <div className="text-xs text-muted-foreground mt-1">Skriv ut QR-kod och gör klart inställningarna. Månadsperioden börjar räknas först vid start.</div>
               )}
@@ -481,7 +535,7 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
             <div className="flex items-center pr-3 pl-1 shrink-0">
               <CtaPill
                 to="/projects/$id"
-                params={{ id: p.id }}
+                params={{ id: activateId }}
                 search={{ activate: "1" }}
                 size="sm"
                 className={status === "pending" ? "activate-pulse" : undefined}
@@ -492,7 +546,8 @@ function ProjectList({ projects, status }: { projects: Database["public"]["Table
             </div>
           )}
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }

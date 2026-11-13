@@ -16,7 +16,7 @@ const RESTAURANT_FACTS = {
   country: "SE",
   areaServed: "Sverige",
   language: "sv",
-  pricing: { model: "per_business_per_month", amount: 849, currency: "SEK", vatExcluded: true, freeFirstMonth: true, setupFee: 0, cancellation: "anytime" },
+  pricing: { model: "per_subscription_per_month", includedLocations: 3, amount: 849, currency: "SEK", vatExcluded: true, freeFirstMonth: true, setupFee: 0, cancellation: "anytime" },
   features: ["Personalliggare", "QR-instämpling", "Schemaläggning", "Arbetad tid per anställd", "Export inför Skatteverkets kontroll", "Obegränsat antal anställda", "Ingen särskild hårdvara"],
   compliance: { authority: "Skatteverket", lawReference: "Skatteförfarandelagen 39 kap.", penalties: { missingOrFaultyRegisterSEK: 12500, perUnregisteredPersonSEK: 2500 } },
   bestFor: ["Restauranger", "Caféer", "Barer", "Nyöppnade restauranger"],

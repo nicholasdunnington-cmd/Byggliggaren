@@ -60,7 +60,7 @@ function loggenDict(t: LoginDict, lang: Lang): LoginDict {
   if (lang === "sv") {
     return {
       ...t,
-      subtitle: "Saknar du konto? Använd samma knappar nedan – du registreras automatiskt. Första månaden gratis, därefter 849 kr/månad per verksamhet (exkl. moms).",
+      subtitle: "Saknar du konto? Använd samma knappar nedan – du registreras automatiskt. Första månaden gratis, därefter 849 kr/månad (exkl. moms) för upp till tre verksamhetsställen.",
       bullets: ["Schema, tid och personalliggare i samma tjänst", "Obegränsat antal anställda", "Första månaden gratis – därefter 849 kr/mån (exkl. moms)", "Ingen bindningstid"],
       perProjectMonth: "/mån per verksamhet",
       loginSectionTitle: "Registrera & administrera verksamhet",
@@ -73,7 +73,7 @@ function loggenDict(t: LoginDict, lang: Lang): LoginDict {
   // Övriga språk: aldrig byggtexter (ID06, 299 kr, projekt) på Restaurangboken.
   return {
     ...t,
-    subtitle: "No account? Use the same buttons below – you are registered automatically. First month free, then 849 SEK/month per business (excl. VAT).",
+    subtitle: "No account? Use the same buttons below – you are registered automatically. First month free, then 849 SEK/month (excl. VAT) for up to three locations.",
     bullets: ["Schedule, time and staff register in one service", "Unlimited employees", "First month free – then 849 SEK/month (excl. VAT)", "No lock-in period"],
     perProjectMonth: "/month per business",
     loginSectionTitle: "Register & manage your business",
@@ -336,7 +336,7 @@ function LoginPage() {
                 {isConstruction ? (lang === "sv" ? "299 kr/mån per projekt · exkl. moms · ingen bindningstid" : lang === "en" ? "299 SEK/month per project · excl. VAT · no lock-in period" : t.bullets[2]) : (
                   <>
                     <span className="block font-semibold text-primary">{lang === "sv" ? "Första månaden gratis" : "First month free"}</span>
-                    {lang === "sv" ? `Sedan ${isLoggen ? "849" : "299"} kr/mån per verksamhet · exkl. moms · ingen bindningstid` : `Then ${isLoggen ? "849" : "299"} SEK/month per business · excl. VAT · no lock-in period`}
+                    {lang === "sv" ? (isLoggen ? "Sedan 849 kr/mån för upp till tre verksamhetsställen · exkl. moms · ingen bindningstid" : "Sedan 299 kr/mån per verksamhet · exkl. moms · ingen bindningstid") : (isLoggen ? "Then 849 SEK/month for up to three locations · excl. VAT · no lock-in period" : "Then 299 SEK/month per business · excl. VAT · no lock-in period")}
                   </>
                 )}
                 {lang === "sv" && <span className="mt-1 block text-xs">Inga kortuppgifter krävs för att komma igång · Klar på under 1 minut</span>}

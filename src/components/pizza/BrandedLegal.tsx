@@ -41,6 +41,7 @@ const LOGGEN_REPLACEMENTS: [RegExp, string][] = [
   [/projektet/g, "verksamheten"],
   [/Projekt/g, "Verksamhet"],
   [/\bprojekt\b/g, "verksamhet"],
+  [/299 kr per månad och aktivt (?:projekt|verksamhet), exklusive moms\./g, "849 kr per månad och abonnemang, exklusive moms. Upp till tre verksamhetsställen ingår i samma abonnemang."],
   [/299 kr/g, "849 kr"],
   [/373,75 kr/g, "1 061,25 kr"],
 ];

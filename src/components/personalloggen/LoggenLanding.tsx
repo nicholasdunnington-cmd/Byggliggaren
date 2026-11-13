@@ -13,7 +13,7 @@ const BENEFITS = [
   ["Schema och tid på ett ställe", "planera veckans pass och följ upp arbetstiden – i samma vy som personalliggaren."],
   ["Enkel och smidig", "sköt schemat och personalliggaren i webbläsaren eller appen."],
   ["App eller webb", "använd den kostnadsfria appen eller tjänsten direkt i webbläsaren på en iPad i lokalen, båda ingår i priset."],
-  ["Obegränsat antal personer", "ett fast pris per verksamhet."],
+  ["Obegränsat antal personer", "ett fast pris för upp till tre verksamhetsställen."],
   ["22 språk", "alla ska kunna använda tjänsten."],
   ["Underlag för lön", "schemat och in- och utcheckningarna ger en färdig tidrapport per anställd."],
 ];
@@ -88,6 +88,7 @@ export function LoggenLanding() {
           </p>
           <p className="mt-1 text-sm font-semibold text-primary">Första månaden gratis – därefter debiteras månadspriset</p>
           <p className="mt-1 text-sm text-muted-foreground">Exkl. moms · Ingen bindningstid · Webb + app ingår</p>
+          <p className="mt-1 text-sm text-muted-foreground">Upp till tre verksamhetsställen ingår – varje ställe får egen personalliggare och QR-kod.</p>
           <Link to="/pris" className="mt-3 inline-block text-primary underline">Se priset och allt som ingår</Link>
         </section>
 

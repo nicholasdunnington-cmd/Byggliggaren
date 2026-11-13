@@ -13,7 +13,7 @@ export const LOGGEN_FAQ: LoggenFaq[] = [
   { q: "Kan personalen checka in med egen mobil?", a: "Ja. Personalen skannar verksamhetens QR-kod med mobilen och checkar in på några sekunder, utan att ladda ner någon app. Ni kan också ha en iPad eller dator vid disken där alla checkar in." },
   { q: "Fungerar tjänsten för personal som inte pratar svenska?", a: "Ja. Incheckningen finns på 22 språk, så alla i köket och vid disken kan använda den utan problem." },
   { q: "Kan jag använda tiduppföljningen som underlag för lön?", a: "Ja. Schemat och in- och utcheckningarna ger en tidrapport per anställd som du kan exportera och använda som underlag för lönen." },
-  { q: "Jag har flera caféer eller restauranger – hur fungerar det?", a: "Varje enhet läggs upp som en egen verksamhet med eget schema och egen QR-kod. Du ser alla enheter i samma inloggning och kan visa varje enhet separat vid kontroll." },
+  { q: "Jag har flera caféer eller restauranger – hur fungerar det?", a: "I priset ingår upp till tre verksamhetsställen i samma abonnemang. Varje ställe får egen personalliggare, eget schema och egen QR-kod. Du ser alla i samma inloggning och kan visa varje ställe separat vid kontroll. Har du fler än tre startar du ett nytt abonnemang." },
   { q: "Behöver jag köpa någon hårdvara?", a: "Nej. Det räcker med personalens mobiler eller en befintlig iPad, surfplatta eller dator. Inga speciella terminaler behövs." },
 ];
 

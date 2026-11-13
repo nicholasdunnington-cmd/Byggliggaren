@@ -36,3 +36,7 @@
 
 - `toast.error` is wrapped once in `__root` so technical database/auth/network messages become plain Swedish via `user-error.ts`; app-written Swedish passes through and admin pages keep raw text for debugging.
 - Signed-in top-level pages (projekt, kvitton, mina-pass, admin) use `ssr: false` because the session lives only in the browser; a server-side guard always bounced users via the login page.
+
+# Restaurant sites per subscription
+
+- Extra restaurant locations link to a main project; database triggers cap them per subscription, block their own checkout state and mirror the main project's activation, so every payment, admin and expiry path stays in sync without per-path code.

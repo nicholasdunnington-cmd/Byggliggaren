@@ -55,10 +55,13 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       // Verify ownership via RLS
       const { data: project, error: projErr } = await supabase
         .from("projects")
-        .select("id, name, start_date, site_brand")
+        .select("id, name, start_date, site_brand, parent_project_id")
         .eq("id", data.projectId)
         .maybeSingle();
       if (projErr || !project) throw new Error("Project not found");
+      if (project.parent_project_id) {
+        throw new Error("Verksamhetsstället ingår i huvudverksamhetens abonnemang. Aktivera huvudverksamheten i stället.");
+      }
       if (project.site_brand === "personalloggen" && data.priceId !== RESTAURANT_PRICE_KEY) {
         throw new Error("Ogiltigt pris för Restaurangboken.");
       }
