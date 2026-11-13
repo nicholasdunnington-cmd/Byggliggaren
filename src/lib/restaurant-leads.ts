@@ -10,7 +10,12 @@ export const LEAD_STATUS_LABELS: Record<LeadStatus, string> = {
   avregistrerad: "Vill inte kontaktas",
 };
 
-export const LEAD_LIMITS = { maxTerms: 8, maxPerSearch: 150, maxReviews: 200 } as const;
+/** Högst 100 ställen per körning totalt och bara ställen med färre än 3 recensioner. */
+export const LEAD_LIMITS = { maxTerms: 8, maxPerSearch: 100, maxPerRun: 100, maxReviews: 2 } as const;
+
+export function leadRunMaxItems(input: Pick<LeadSearchInput, "searchTerms" | "maxPerSearch">): number {
+  return Math.min(LEAD_LIMITS.maxPerRun, input.searchTerms.length * input.maxPerSearch);
+}
 
 export type LeadSearchInput = {
   searchTerms: string[];
@@ -44,7 +49,7 @@ const USD_PER_CONTACT = 0.002;
 export const SEK_PER_USD = 11;
 
 export function estimateLeadSearchUsd(input: Pick<LeadSearchInput, "searchTerms" | "maxPerSearch" | "withEmail">): number {
-  const places = input.searchTerms.length * input.maxPerSearch;
+  const places = leadRunMaxItems(input);
   return places * (USD_PER_PLACE + (input.withEmail ? USD_PER_CONTACT : 0));
 }
 

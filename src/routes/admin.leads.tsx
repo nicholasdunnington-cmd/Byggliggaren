@@ -17,6 +17,7 @@ import {
 } from "@/lib/restaurant-leads.functions";
 import {
   estimateLeadSearchUsd,
+  leadRunMaxItems,
   LEAD_STATUSES,
   LEAD_STATUS_LABELS,
   leadMailtoHref,
@@ -45,8 +46,8 @@ function LeadsPage() {
   const [data, setData] = useState<Data | null>(null);
   const [terms, setTerms] = useState("restaurang, pizzeria, café");
   const [location, setLocation] = useState("Stockholm");
-  const [maxPerSearch, setMaxPerSearch] = useState(80);
-  const [maxReviews, setMaxReviews] = useState(15);
+  const [maxPerSearch, setMaxPerSearch] = useState(100);
+  const [maxReviews, setMaxReviews] = useState(2);
   const [withEmail, setWithEmail] = useState(true);
   const [starting, setStarting] = useState(false);
   const [filter, setFilter] = useState<LeadStatus | "alla">("ny");
@@ -152,11 +153,11 @@ function LeadsPage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="lead-max">Träffar per sökord</Label>
-              <Input id="lead-max" type="number" min={1} max={150} value={maxPerSearch} onChange={(e) => setMaxPerSearch(Number(e.target.value))} />
+              <Input id="lead-max" type="number" min={1} max={100} value={maxPerSearch} onChange={(e) => setMaxPerSearch(Number(e.target.value))} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="lead-reviews">Spara bara ställen med högst så här många recensioner</Label>
-              <Input id="lead-reviews" type="number" min={0} max={200} value={maxReviews} onChange={(e) => setMaxReviews(Number(e.target.value))} />
+              <Label htmlFor="lead-reviews">Högst antal recensioner (0–2, alltså färre än 3)</Label>
+              <Input id="lead-reviews" type="number" min={0} max={2} value={maxReviews} onChange={(e) => setMaxReviews(Number(e.target.value))} />
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -169,7 +170,7 @@ function LeadsPage() {
               Starta sökning
             </Button>
             <span className="text-sm text-muted-foreground">
-              Upp till {termList.length * (maxPerSearch || 0)} ställen, ca {estimateSek} kr hos Apify.
+              Upp till {leadRunMaxItems({ searchTerms: termList, maxPerSearch: maxPerSearch || 0 })} ställen (max 100 per körning), ca {estimateSek} kr hos Apify.
             </span>
           </div>
         </CardContent>

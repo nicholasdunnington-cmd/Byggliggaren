@@ -3,7 +3,9 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { getDatasetItems, getRun, startActorRun } from "@/lib/apify.server";
 import {
   buildApifyInput,
+  leadRunMaxItems,
   leadSearchChargeCapUsd,
+  LEAD_LIMITS,
   LEAD_STATUSES,
   normalizeLeadSearch,
   placeToLead,
@@ -51,7 +53,7 @@ export const startRestaurantLeadSearch = createServerFn({ method: "POST" })
     if (running?.length) throw new Error("En sökning pågår redan. Vänta tills den är klar.");
 
     const run = await startActorRun(buildApifyInput(data), {
-      maxItems: data.searchTerms.length * data.maxPerSearch,
+      maxItems: leadRunMaxItems(data),
       maxTotalChargeUsd: leadSearchChargeCapUsd(data),
     });
     const { data: row, error } = await supabase
@@ -115,7 +117,7 @@ export const refreshRestaurantLeadSearch = createServerFn({ method: "POST" })
       const items = await getDatasetItems<ApifyPlace>(run.defaultDatasetId || row.dataset_id || "");
       const byPlace = new Map<string, NonNullable<ReturnType<typeof placeToLead>>>();
       for (const item of items) {
-        const lead = placeToLead(item, row.max_reviews);
+        const lead = placeToLead(item, Math.min(row.max_reviews, LEAD_LIMITS.maxReviews));
         if (lead && !byPlace.has(lead.place_id)) byPlace.set(lead.place_id, lead);
       }
       const leads = [...byPlace.values()];
