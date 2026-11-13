@@ -44,3 +44,7 @@
 # Receipt attachments
 
 - Byggliggaren receipt emails (activation and monthly) go through the linked Resend connection from its verified receipt subdomain with the PDF attached, because accounting inboxes cannot follow links; other brands and any Resend failure fall back to the existing link-based queue so receipts are never lost or sent from another brand's domain.
+
+# Restaurant leads (Apify)
+
+- Admin starts Google Maps searches through the linked Apify connection as async runs with a server-side item and cost cap; the browser polls a refresh function that atomically claims a finished run before importing, so long scrapes never block a request and duplicate polls never double-import. Re-imports upsert by place ID without touching status, so outreach choices (including opt-outs) survive later searches; outreach drafts open the admin's own email app.
