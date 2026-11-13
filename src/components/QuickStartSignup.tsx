@@ -38,7 +38,7 @@ export function QuickStartSignup({ compact = false, brand = "byggliggaren" }: { 
     const release = window.setTimeout(() => setLoading(false), 20000);
     await trackRegistrationIntent("google");
     try {
-      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: brand === "personalloggen" ? `${window.location.origin}/login` : window.location.origin });
       if (result.error) {
         window.clearTimeout(release);
         setLoading(false);

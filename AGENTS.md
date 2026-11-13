@@ -36,7 +36,7 @@
 - Preview brand overrides apply only to localhost and ID preview hosts; production brands remain hostname-controlled to preserve vertical isolation.
 - Restaurant form dialogs follow the visual viewport when the software keyboard opens, keeping fixed submit footers reachable without changing other brands' dialogs.
 
-- Restaurant email login links return to the public login page on the requesting origin before navigating to protected content, so session hydration cannot race a protected-page redirect.
+- Restaurant email and Google logins return to the public login page on the requesting origin before navigating to protected content, so session hydration cannot race a protected-page redirect.
 
 - Pizzeria marketing drafts in the admin email selector use the user's email app, not the managed transactional sender, because promotional outreach is not transactional email.
 

@@ -10,6 +10,8 @@ import { toast } from "sonner";
 import { getSiteBrand } from "@/lib/site-brand";
 
 export const Route = createFileRoute("/kvitton")({
+  // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
+  ssr: false,
   head: () => ({ meta: [{ title: getSiteBrand() === "personalloggen" ? "Kvitton – restaurangboken.se" : getSiteBrand() === "pizza" ? "Kvitton – Pizzaregistret" : "Kvitton – Byggliggaren" }] }),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();

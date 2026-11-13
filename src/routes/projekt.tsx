@@ -27,6 +27,8 @@ import { copyIntoNewProject, fetchCopyPreview, fetchCopySources } from "@/lib/pr
 import { defaultCopyOptions, type CopyOptions } from "@/lib/project-copy-plan";
 
 export const Route = createFileRoute("/projekt")({
+  // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
+  ssr: false,
   head: () => getSiteBrand() === "personalloggen" ? restaurantPageHead("Verksamheter", "Skapa och hantera dina restauranger och caféer i Restaurangboken.") : ({
     meta: [
       { title: "Projekt – Personalliggare" },

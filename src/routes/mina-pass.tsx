@@ -12,6 +12,8 @@ import { getSiteBrand } from "@/lib/site-brand";
 import { ChevronLeft, ChevronRight, Repeat } from "lucide-react";
 
 export const Route = createFileRoute("/mina-pass")({
+  // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
+  ssr: false,
   head: () => ({ meta: [{ title: "Mina pass – restaurangboken.se" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();

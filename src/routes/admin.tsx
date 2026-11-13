@@ -8,6 +8,8 @@ import logo from "@/assets/logo.webp";
 import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator, Filter, Search, Bell, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
+  // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
+  ssr: false,
   head: () => ({ meta: [{ title: "Admin – Byggliggaren" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async () => {
     const { data: sessionData } = await supabase.auth.getSession();

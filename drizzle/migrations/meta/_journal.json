@@ -148,6 +148,13 @@
       "when": 1794316661530,
       "tag": "0020_ai_visibility_checks",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794551347136,
+      "tag": "0021_fix_restaurant_company_type",
+      "breakpoints": true
     }
   ]
 }

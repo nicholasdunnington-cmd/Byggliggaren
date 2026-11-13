@@ -17,6 +17,7 @@ import { CouponNotice } from "@/components/CouponNotice";
 import { supabase } from "@/integrations/supabase/client";
 import { trackPageView, initClickTracking } from "@/lib/tracker";
 import { initErrorReporter, reportError } from "@/lib/error-reporter";
+import { installFriendlyToastErrors } from "@/lib/friendly-toast";
 import { registerServiceWorker } from "@/lib/register-sw";
 import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 import { AppSplash } from "@/components/AppSplash";
@@ -28,6 +29,7 @@ import appCss from "../styles.css?url";
 
 // Install before React renders: a split module graph can crash before effects run.
 initErrorReporter();
+installFriendlyToastErrors();
 
 const PizzaNotFoundLinks = lazy(() => import("@/components/pizza/PizzaNotFoundLinks").then((m) => ({ default: m.PizzaNotFoundLinks })));
 

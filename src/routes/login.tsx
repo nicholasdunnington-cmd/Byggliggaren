@@ -284,7 +284,9 @@ function LoginPage() {
         redirect_uri:
           readPostLoginIntent() === "fortnox"
             ? `${window.location.origin}/login?next=fortnox`
-            : window.location.origin,
+            : isLoggen
+              ? `${window.location.origin}/login`
+              : window.location.origin,
         // I PWA vill vi tvinga kontoval eftersom iOS ofta cachar fel konto;
         // i webbläsaren är det bättre UX att låta Google välja senast använda.
         ...(isStandalone ? { extraParams: { prompt: "select_account" } } : {}),
