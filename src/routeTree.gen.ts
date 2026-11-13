@@ -68,6 +68,7 @@ import { Route as AdminEmailTemplatesRouteImport } from './routes/admin.email-te
 import { Route as AdminEmailsRouteImport } from './routes/admin.emails'
 import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
 import { Route as AdminKonverteringRouteImport } from './routes/admin.konvertering'
+import { Route as AdminLeadsRouteImport } from './routes/admin.leads'
 import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknadsforing'
 import { Route as AdminNotiserRouteImport } from './routes/admin.notiser'
 import { Route as AdminSeoRouteImport } from './routes/admin.seo'
@@ -440,6 +441,11 @@ const AdminErrorsRoute = AdminErrorsRouteImport.update({
 const AdminKonverteringRoute = AdminKonverteringRouteImport.update({
   id: '/konvertering',
   path: '/konvertering',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminLeadsRoute = AdminLeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminMarknadsforingRoute = AdminMarknadsforingRouteImport.update({
@@ -856,6 +862,7 @@ export interface FileRoutesByFullPath {
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/konvertering': typeof AdminKonverteringRoute
+  '/admin/leads': typeof AdminLeadsRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/admin/notiser': typeof AdminNotiserRoute
   '/admin/seo': typeof AdminSeoRoute
@@ -982,6 +989,7 @@ export interface FileRoutesByTo {
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/konvertering': typeof AdminKonverteringRoute
+  '/admin/leads': typeof AdminLeadsRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/admin/notiser': typeof AdminNotiserRoute
   '/admin/seo': typeof AdminSeoRoute
@@ -1109,6 +1117,7 @@ export interface FileRoutesById {
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/konvertering': typeof AdminKonverteringRoute
+  '/admin/leads': typeof AdminLeadsRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/admin/notiser': typeof AdminNotiserRoute
   '/admin/seo': typeof AdminSeoRoute
@@ -1238,6 +1247,7 @@ export interface FileRouteTypes {
     | '/admin/emails'
     | '/admin/errors'
     | '/admin/konvertering'
+    | '/admin/leads'
     | '/admin/marknadsforing'
     | '/admin/notiser'
     | '/admin/seo'
@@ -1364,6 +1374,7 @@ export interface FileRouteTypes {
     | '/admin/emails'
     | '/admin/errors'
     | '/admin/konvertering'
+    | '/admin/leads'
     | '/admin/marknadsforing'
     | '/admin/notiser'
     | '/admin/seo'
@@ -1490,6 +1501,7 @@ export interface FileRouteTypes {
     | '/admin/emails'
     | '/admin/errors'
     | '/admin/konvertering'
+    | '/admin/leads'
     | '/admin/marknadsforing'
     | '/admin/notiser'
     | '/admin/seo'
@@ -2072,6 +2084,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminKonverteringRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/leads': {
+      id: '/admin/leads'
+      path: '/leads'
+      fullPath: '/admin/leads'
+      preLoaderRoute: typeof AdminLeadsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/marknadsforing': {
       id: '/admin/marknadsforing'
       path: '/marknadsforing'
@@ -2546,6 +2565,7 @@ interface AdminRouteChildren {
   AdminEmailsRoute: typeof AdminEmailsRoute
   AdminErrorsRoute: typeof AdminErrorsRoute
   AdminKonverteringRoute: typeof AdminKonverteringRoute
+  AdminLeadsRoute: typeof AdminLeadsRoute
   AdminMarknadsforingRoute: typeof AdminMarknadsforingRoute
   AdminNotiserRoute: typeof AdminNotiserRoute
   AdminSeoRoute: typeof AdminSeoRoute
@@ -2562,6 +2582,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEmailsRoute: AdminEmailsRoute,
   AdminErrorsRoute: AdminErrorsRoute,
   AdminKonverteringRoute: AdminKonverteringRoute,
+  AdminLeadsRoute: AdminLeadsRoute,
   AdminMarknadsforingRoute: AdminMarknadsforingRoute,
   AdminNotiserRoute: AdminNotiserRoute,
   AdminSeoRoute: AdminSeoRoute,

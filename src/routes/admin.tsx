@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ReviewPrompt } from "@/components/ReviewPrompt";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
-import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator, Filter, Search, Bell, ShieldCheck } from "lucide-react";
+import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator, Filter, Search, Bell, ShieldCheck, Store } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
@@ -75,6 +75,7 @@ function AdminLayout() {
             <NavItem to="/admin/seo" icon={<Search className="h-4 w-4" />}>SEO &amp; AI-sök</NavItem>
             <NavItem to="/admin/varumarken" icon={<ShieldCheck className="h-4 w-4" />}>Varumärkesrisk</NavItem>
             <NavItem to="/admin/marknadsforing" icon={<Megaphone className="h-4 w-4" />}>Marknadsföring</NavItem>
+            <NavItem to="/admin/leads" icon={<Store className="h-4 w-4" />}>Restaurangleads</NavItem>
             <NavItem to="/admin/bokforing" icon={<Calculator className="h-4 w-4" />}>Bokföring</NavItem>
             <NavItem to="/admin/notiser" icon={<Bell className="h-4 w-4" />}>Notiser</NavItem>
             <NavItem to="/admin/errors" icon={<AlertTriangle className="h-4 w-4" />}>Felloggar</NavItem>

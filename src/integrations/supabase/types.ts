@@ -1007,6 +1007,66 @@ export type Database = {
           },
         ]
       }
+      lead_search_runs: {
+        Row: {
+          apify_run_id: string
+          cost_usd: number | null
+          dataset_id: string | null
+          error: string | null
+          finished_at: string | null
+          found_count: number | null
+          id: string
+          imported_count: number | null
+          location: string
+          max_per_search: number
+          max_reviews: number
+          new_count: number | null
+          search_terms: string[]
+          started_at: string
+          started_by: string
+          status: string
+          with_email: boolean
+        }
+        Insert: {
+          apify_run_id: string
+          cost_usd?: number | null
+          dataset_id?: string | null
+          error?: string | null
+          finished_at?: string | null
+          found_count?: number | null
+          id?: string
+          imported_count?: number | null
+          location: string
+          max_per_search: number
+          max_reviews: number
+          new_count?: number | null
+          search_terms?: string[]
+          started_at?: string
+          started_by: string
+          status?: string
+          with_email?: boolean
+        }
+        Update: {
+          apify_run_id?: string
+          cost_usd?: number | null
+          dataset_id?: string | null
+          error?: string | null
+          finished_at?: string | null
+          found_count?: number | null
+          id?: string
+          imported_count?: number | null
+          location?: string
+          max_per_search?: number
+          max_reviews?: number
+          new_count?: number | null
+          search_terms?: string[]
+          started_at?: string
+          started_by?: string
+          status?: string
+          with_email?: boolean
+        }
+        Relationships: []
+      }
       notice_events: {
         Row: {
           event: string
@@ -1640,6 +1700,80 @@ export type Database = {
           visit_count?: number
         }
         Relationships: []
+      }
+      restaurant_leads: {
+        Row: {
+          address: string | null
+          category: string | null
+          city: string | null
+          contacted_at: string | null
+          email: string | null
+          emails: string[]
+          first_seen_at: string
+          id: string
+          last_run_id: string | null
+          maps_url: string | null
+          name: string
+          phone: string | null
+          place_id: string
+          rating: number | null
+          reviews_count: number | null
+          search_term: string | null
+          status: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          category?: string | null
+          city?: string | null
+          contacted_at?: string | null
+          email?: string | null
+          emails?: string[]
+          first_seen_at?: string
+          id?: string
+          last_run_id?: string | null
+          maps_url?: string | null
+          name: string
+          phone?: string | null
+          place_id: string
+          rating?: number | null
+          reviews_count?: number | null
+          search_term?: string | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          category?: string | null
+          city?: string | null
+          contacted_at?: string | null
+          email?: string | null
+          emails?: string[]
+          first_seen_at?: string
+          id?: string
+          last_run_id?: string | null
+          maps_url?: string | null
+          name?: string
+          phone?: string | null
+          place_id?: string
+          rating?: number | null
+          reviews_count?: number | null
+          search_term?: string | null
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "restaurant_leads_last_run_id_fkey"
+            columns: ["last_run_id"]
+            isOneToOne: false
+            referencedRelation: "lead_search_runs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       revenue_journal_invoices: {
         Row: {
