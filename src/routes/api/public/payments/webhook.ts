@@ -183,7 +183,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
   }
 
   let { data: project } = await (sb.from("projects") as any)
-    .select("id, owner_id, name, start_date, site_brand, address, city, byggherre, huvudentreprenor, org_nr, monthly_receipt_email")
+    .select("id, owner_id, name, start_date, site_brand, address, city, byggherre, huvudentreprenor, org_nr, monthly_receipt_email, receipt_email")
     .eq("stripe_subscription_id", subId)
     .maybeSingle();
 
@@ -196,7 +196,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
       const projectId = subscription.metadata?.projectId;
       if (projectId) {
         const { data: projectByMetadata } = await (sb.from("projects") as any)
-          .select("id, owner_id, name, start_date, site_brand, address, city, byggherre, huvudentreprenor, org_nr, monthly_receipt_email")
+          .select("id, owner_id, name, start_date, site_brand, address, city, byggherre, huvudentreprenor, org_nr, monthly_receipt_email, receipt_email")
           .eq("id", projectId)
           .maybeSingle();
         project = projectByMetadata;
@@ -267,14 +267,17 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
     .update({ payment_failed_count: 0, payment_failed_at: null, payment_failed_invoice_url: null, payment_grace_until: null })
     .eq("id", project.id);
 
+  // Kunden väljer i Inställningar → Abonnemang om kvitton mejlas och till vilken adress.
+  const receiptsOn = (project as any).monthly_receipt_email !== false;
+  const receiptTo = ((project as any).receipt_email as string | null)?.trim() || null;
   // restaurangboken.se: kvittomejl med egen PDF vid varje betalning (även efter gratismånaden).
-  if (project.site_brand === "personalloggen" && receiptRow?.id) {
+  if (project.site_brand === "personalloggen" && receiptRow?.id && receiptsOn) {
     try {
       const { data: profile } = await (sb.from("profiles") as any)
         .select("email")
         .eq("id", project.owner_id)
         .maybeSingle();
-      const email: string | null = profile?.email ?? hydratedInvoice.customer_email ?? null;
+      const email: string | null = receiptTo ?? profile?.email ?? hydratedInvoice.customer_email ?? null;
       if (email) {
         let receiptUrl = "https://restaurangboken.se/kvitton";
         try {
@@ -326,7 +329,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
     try {
       const { data: profile } = await (sb.from("profiles") as any)
         .select("email").eq("id", project.owner_id).maybeSingle();
-      const email: string | null = profile?.email ?? hydratedInvoice.customer_email ?? null;
+      const email: string | null = receiptTo ?? profile?.email ?? hydratedInvoice.customer_email ?? null;
       if (email) {
         let receiptUrl = "https://byggliggaren.com/kvitton";
         try {
@@ -363,13 +366,13 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
   }
 
   // Pizzaregistret: kvittomejl med egen PDF vid varje betalning (även efter gratismånaden).
-  if (project.site_brand === "pizza" && receiptRow?.id) {
+  if (project.site_brand === "pizza" && receiptRow?.id && receiptsOn) {
     try {
       const { data: profile } = await (sb.from("profiles") as any)
         .select("email")
         .eq("id", project.owner_id)
         .maybeSingle();
-      const email: string | null = profile?.email ?? hydratedInvoice.customer_email ?? null;
+      const email: string | null = receiptTo ?? profile?.email ?? hydratedInvoice.customer_email ?? null;
       if (email) {
         let receiptUrl = "https://pizzaregistret.se/kvitton";
         try {
@@ -469,7 +472,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
   // Dokumenttillägget kvitteras via invoice.paid – ingen aktiveringsmail/kvitto här.
   if (isDocumentsAddon(session.metadata)) return;
   const { data: project } = await (sb.from("projects") as any)
-    .select("name, address, city, byggherre, huvudentreprenor, org_nr, start_date, site_brand")
+    .select("name, address, city, byggherre, huvudentreprenor, org_nr, start_date, site_brand, monthly_receipt_email, receipt_email")
     .eq("id", projectId)
     .maybeSingle();
 
@@ -632,7 +635,10 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
       idempotencyKey: paidActivationKey(env, typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? session.id),
     });
 
-    if (customerEmail) {
+    const firstReceiptTo = (project as any)?.monthly_receipt_email === false
+      ? null
+      : ((project as any)?.receipt_email as string | null)?.trim() || customerEmail;
+    if (firstReceiptTo) {
       // Generate the invoice PDF, store it and hand the email a direct
       // download link (outgoing mail cannot carry file attachments).
       let invoiceUrl = "https://byggliggaren.com/kvitton";
@@ -662,7 +668,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
       const { queueTemplateEmail } = await import("@/lib/queue-email.server");
       await queueTemplateEmail({
         templateName: "project-receipt",
-        to: customerEmail,
+        to: firstReceiptTo,
         idempotencyKey: `project-receipt-${session.id}`,
         templateData: {
           projectName: project?.name ?? null,

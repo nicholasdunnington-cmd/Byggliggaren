@@ -1,0 +1,2 @@
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS receipt_email text;
+ALTER TABLE public.projects ADD CONSTRAINT projects_receipt_email_format CHECK (receipt_email IS NULL OR (length(receipt_email) <= 254 AND receipt_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$')) NOT VALID;

@@ -34,7 +34,6 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
   const inSettings = settingsPaths.some((p) => pathname.endsWith(p) || pathname.includes(p + "/"));
   const visibleSettings = settingsTabs.filter((t) => {
     if (t.to === "/projects/$id/integrationer") return !isPizza && !isLoggen;
-    if (t.to === "/projects/$id/abonnemang") return !isPizza && !isLoggen;
     return true;
   });
   const visibleTabs = [

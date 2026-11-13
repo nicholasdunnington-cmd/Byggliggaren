@@ -4,6 +4,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Switch } from "@/components/ui/switch";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { useEffect } from "react";
 import { fetchProject } from "@/lib/queries";
 import { ProjectSubscriptionPanel } from "@/components/ProjectSubscriptionPanel";
 
@@ -29,28 +32,61 @@ function Subscription() {
       <p className="text-sm">Status: <span className="font-medium">{p.active ? "Aktivt" : "Inaktivt"}</span></p>
       {!p.active && <p className="text-sm text-muted-foreground">Projektet aktiveras från översikten.</p>}
       <ProjectSubscriptionPanel projectId={id} project={p} />
-      {(!p.site_brand || p.site_brand === "byggliggaren") && <ReceiptEmailToggle id={id} initial={p.monthly_receipt_email !== false} />}
+      <ReceiptEmailSettings id={id} initialOn={p.monthly_receipt_email !== false} initialEmail={p.receipt_email ?? ""} />
     </div>
   );
 }
 
-function ReceiptEmailToggle({ id, initial }: { id: string; initial: boolean }) {
-  const [on, setOn] = useState(initial);
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+function ReceiptEmailSettings({ id, initialOn, initialEmail }: { id: string; initialOn: boolean; initialEmail: string }) {
+  const [on, setOn] = useState(initialOn);
+  const [email, setEmail] = useState(initialEmail);
+  const [saving, setSaving] = useState(false);
+  const [loginEmail, setLoginEmail] = useState<string | null>(null);
   const qc = useQueryClient();
-  const change = async (v: boolean) => {
-    setOn(v);
-    const { error } = await (supabase.from("projects") as any).update({ monthly_receipt_email: v }).eq("id", id);
-    if (error) { setOn(!v); toast.error("Kunde inte spara inställningen"); return; }
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => setLoginEmail(data.session?.user.email ?? null));
+  }, []);
+  const save = async (patch: Record<string, unknown>) => {
+    const { error } = await (supabase.from("projects") as any).update(patch).eq("id", id);
+    if (error) { toast.error("Kunde inte spara inställningen"); return false; }
     qc.invalidateQueries({ queryKey: ["project", id] });
-    toast.success(v ? "Kvittomejl är på" : "Kvittomejl är avstängt");
+    return true;
+  };
+  const toggle = async (v: boolean) => {
+    setOn(v);
+    if (await save({ monthly_receipt_email: v })) toast.success(v ? "Kvitton skickas via e-post" : "Kvitton skickas inte längre via e-post");
+    else setOn(!v);
+  };
+  const saveEmail = async () => {
+    const value = email.trim();
+    if (value && (!EMAIL_RE.test(value) || value.length > 254)) { toast.error("Ange en giltig e-postadress"); return; }
+    setSaving(true);
+    if (await save({ receipt_email: value || null })) toast.success(value ? `Kvitton skickas till ${value}` : "Kvitton skickas till din inloggningsadress");
+    setSaving(false);
   };
   return (
-    <div className="mt-4 flex items-start justify-between gap-4 rounded-lg border border-border p-3">
-      <div>
-        <p className="text-sm font-medium">Kvitto via mejl varje månad</p>
-        <p className="text-xs text-muted-foreground">Skickas som PDF-länk när abonnemanget dras. Kvittona finns alltid under Kvitton.</p>
+    <div className="mt-4 space-y-3 rounded-lg border border-border p-3">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-sm font-medium">Kvitton och fakturor via e-post</p>
+          <p className="text-xs text-muted-foreground">Skickas som PDF-länk när abonnemanget dras. Kvittona finns alltid under Kvitton.</p>
+        </div>
+        <Switch checked={on} onCheckedChange={toggle} aria-label="Kvitton och fakturor via e-post" />
       </div>
-      <Switch checked={on} onCheckedChange={change} aria-label="Kvitto via mejl varje månad" />
+      {on && (
+        <div className="space-y-1.5">
+          <label htmlFor="receipt-email" className="text-xs font-medium">Skicka till</label>
+          <div className="flex gap-2">
+            <Input id="receipt-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={loginEmail ?? "ekonomi@foretaget.se"} className="h-9 min-w-0 text-sm" />
+            <Button size="sm" onClick={saveEmail} disabled={saving || email.trim() === initialEmail.trim()}>Spara</Button>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Lämnas fältet tomt skickas de till {loginEmail ? <span className="font-medium text-foreground">{loginEmail}</span> : "e-postadressen du registrerade dig med"}.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
