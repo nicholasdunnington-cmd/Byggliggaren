@@ -15,12 +15,15 @@ const BENEFITS = [
   ["App eller webb", "använd den kostnadsfria appen eller tjänsten direkt i webbläsaren på en iPad i lokalen, båda ingår i priset."],
   ["Obegränsat antal personer", "ett fast pris för upp till tre verksamhetsställen."],
   ["22 språk", "alla ska kunna använda tjänsten."],
-  ["Underlag för lön", "schemat och in- och utcheckningarna ger en färdig tidrapport per anställd."],
+  ["Automatisk OB-beräkning", "kvällar och helger delas upp i OB vardag och OB helg utifrån era egna OB-tider."],
+  ["Avvikelser mot schemat", "se direkt vem som stämplat tidigare, senare eller utan schema – innan timmarna godkänns."],
+  ["Löneunderlag till byrån", "exportera månadens ordinarie timmar, OB-timmar och personalmåltider per anställd."],
 ];
 
 const INCLUDED = [
   { icon: CalendarDays, text: "Schemaläggning med veckovy" },
   { icon: Clock, text: "Tiduppföljning per anställd" },
+  { icon: Clock, text: "OB-beräkning och löneunderlag" },
   { icon: QrCode, text: "QR-incheckning" },
   { icon: Store, text: "Obegränsat antal anställda" },
   { icon: Smartphone, text: "Webb + app" },

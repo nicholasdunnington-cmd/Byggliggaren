@@ -1486,6 +1486,7 @@ export type Database = {
           location_radius_meters: number
           monthly_receipt_email: boolean
           name: string
+          ob_settings: Json
           org_nr: string
           owner_id: string | null
           parent_project_id: string | null
@@ -1535,6 +1536,7 @@ export type Database = {
           location_radius_meters?: number
           monthly_receipt_email?: boolean
           name: string
+          ob_settings?: Json
           org_nr?: string
           owner_id?: string | null
           parent_project_id?: string | null
@@ -1584,6 +1586,7 @@ export type Database = {
           location_radius_meters?: number
           monthly_receipt_email?: boolean
           name?: string
+          ob_settings?: Json
           org_nr?: string
           owner_id?: string | null
           parent_project_id?: string | null

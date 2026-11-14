@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { computeHours, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
 import { getAttendanceReport } from "@/lib/attendance.functions";
 import { Link } from "@tanstack/react-router";
+import { RestaurantPayrollPanel } from "@/components/personalloggen/RestaurantPayrollPanel";
 
 export const Route = createFileRoute("/projects/$id/schema")({
   head: () => restaurantPageHead("Schema och tidrapportering", "Planera arbetspass, publicera schema och godkänn personalens arbetade timmar."),
@@ -461,6 +462,8 @@ function SchedulePage() {
           <p className="mt-2 text-xs text-muted-foreground">Gul siffra = avvikelse mot schemat. ”Arbetat” godkänner stämplad tid, ”Schema” godkänner schemalagd tid. Arbetad tid räknas från in- och utcheckningar; pass utan utcheckning räknas inte.</p>
         </div>
       )}
+
+      {isLoggen && <RestaurantPayrollPanel projectId={id} />}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="max-w-sm">

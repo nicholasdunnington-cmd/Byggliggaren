@@ -48,3 +48,7 @@
 # Restaurant leads (Apify)
 
 - Admin starts Google Maps searches through the linked Apify connection as async runs with a server-side item and cost cap; the browser polls a refresh function that atomically claims a finished run before importing, so long scrapes never block a request and duplicate polls never double-import. Re-imports upsert by place ID without touching status, so outreach choices (including opt-outs) survive later searches; outreach drafts open the admin's own email app.
+
+# Restaurant OB and payroll
+
+- OB split, schedule-vs-check-in deviations and payroll CSV live in the browser-safe `restaurant-ob.ts`, with per-project OB times in `projects.ob_settings`; output is hours only (no pay rates) and check-ins are never altered, so customers keep their own payroll and agreement rules.

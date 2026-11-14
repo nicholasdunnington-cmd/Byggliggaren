@@ -1,0 +1,1 @@
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS ob_settings jsonb NOT NULL DEFAULT '{"weekdayStart":"20:00","weekdayEnd":"06:00","weekendStart":"20:00","weekendEnd":"06:00"}'::jsonb;
