@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect } from "bun:test";
 import { DEFAULT_OB, splitInterval, findDeviations, buildPayroll, pairCheckIns } from "./restaurant-ob";
 const at = (s: string) => Date.parse(s);
 describe("OB", () => {
