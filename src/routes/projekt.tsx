@@ -26,6 +26,7 @@ import { CopyFromProjectPanel } from "@/components/CopyFromProjectPanel";
 import { copyIntoNewProject, fetchCopyPreview, fetchCopySources } from "@/lib/project-copy";
 import { defaultCopyOptions, type CopyOptions } from "@/lib/project-copy-plan";
 import { maxExtraSites, subscriptionsWithFreeSlots } from "@/lib/restaurant-sites";
+import { clearPrefill, readPrefill, type InvitePrefill } from "@/lib/scb-invite";
 
 export const Route = createFileRoute("/projekt")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
@@ -116,6 +117,20 @@ function ProjectsList() {
   useEffect(() => {
     setExtraSites((prev) => (prev.length > maxExtras ? prev.slice(0, maxExtras) : prev));
   }, [maxExtras]);
+  // Restaurangboken: personlig startlänk från SCB-listan öppnar "Ny verksamhet" med namn och adress ifyllda.
+  const [invite, setInvite] = useState<InvitePrefill | null>(null);
+  useEffect(() => {
+    if (!isLoggen || isLoading || !projects) return;
+    const p = readPrefill();
+    if (!p) return;
+    if (projects.some((x) => x.name.trim().toLowerCase() === p.name.toLowerCase())) { clearPrefill(); return; }
+    setInvite(p);
+    setOpen(true);
+  }, [isLoggen, isLoading, projects]);
+  function onDialogChange(next: boolean) {
+    setOpen(next);
+    if (!next && invite) { clearPrefill(); setInvite(null); }
+  }
 
 
   const isBygg = industry === "bygg";
@@ -192,6 +207,11 @@ function ProjectsList() {
       }
     }
     setCreating(false);
+    if (invite) {
+      void supabase.rpc("scb_invite_registered", { _token: invite.token });
+      clearPrefill();
+      setInvite(null);
+    }
     if (extras.length) {
       const { error: extraError } = await supabase.from("projects").insert(
         extras.map((s) => ({
@@ -243,7 +263,7 @@ function ProjectsList() {
       )}
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-semibold">{isPizza || isLoggen ? "Verksamheter" : "Projekt"}</h1>
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={open} onOpenChange={onDialogChange}>
           <DialogTrigger asChild>
             <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</CtaPill>
           </DialogTrigger>
@@ -299,10 +319,15 @@ function ProjectsList() {
                   </select>
                 </div>
               )}
-              <Field name="name" label={isBygg ? "Projektnamn" : isPizza ? "Pizzerians namn" : isLoggen ? "Verksamhetens namn" : "Namn på arbetsställe"} required />
+              {invite && (
+                <p className="rounded-md bg-primary/10 px-3 py-2 text-xs leading-snug text-foreground">
+                  Vi har fyllt i uppgifterna från företagsregistret. Kontrollera uppgifterna, godkänn villkoren och klicka på Skapa verksamhet.
+                </p>
+              )}
+              <Field name="name" label={isBygg ? "Projektnamn" : isPizza ? "Pizzerians namn" : isLoggen ? "Verksamhetens namn" : "Namn på arbetsställe"} required defaultValue={invite?.name} />
               <div className="grid grid-cols-2 gap-2.5">
-                <Field name="address" label="Adress" />
-                <Field name="city" label="Ort" />
+                <Field name="address" label="Adress" defaultValue={invite?.address} />
+                <Field name="city" label="Ort" defaultValue={invite?.city} />
               </div>
               {!isBygg && maxExtras > 0 && (
                 <div className="space-y-2 rounded-md border border-border p-2.5">
@@ -374,10 +399,10 @@ function ProjectsList() {
                   <Field key={`hu-${copySourceId}`} name="huvudentreprenor" label="Huvudentreprenör" defaultValue={copySource?.huvudentreprenor} />
                 </>
               ) : (
-                <Field name="huvudentreprenor" label={isPizza ? "Företagsnamn (som driver pizzerian)" : isLoggen ? "Företagsnamn (som driver verksamheten)" : "Verksamhetsansvarig (företag)"} />
+                <Field name="huvudentreprenor" label={isPizza ? "Företagsnamn (som driver pizzerian)" : isLoggen ? "Företagsnamn (som driver verksamheten)" : "Verksamhetsansvarig (företag)"} defaultValue={invite?.company} />
               )}
               <div className="grid grid-cols-2 gap-2.5">
-                <Field key={`org-${copySourceId}`} name="org_nr" label="Org.nummer" defaultValue={isBygg ? copySource?.org_nr : undefined} />
+                <Field key={`org-${copySourceId}`} name="org_nr" label="Org.nummer" defaultValue={isBygg ? copySource?.org_nr : invite?.orgNr} />
                 {isBygg && <Field name="skv_id" label="SKV ID" />}
               </div>
               {isBygg ? (

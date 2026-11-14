@@ -8,7 +8,7 @@ async function assertAdmin(supabase: any, userId: string) {
 }
 
 const FIELDS =
-  "cfar_nr,pe_org_nr,name,company_name,sni,street,post_nr,city,kommun,employees_class,ad_blocked,phone_blocked,email_blocked,phone,email,start_date,enriched_at,status,first_seen_at,email_source,website,google_checked_at,contacted_at,followup_sent_at";
+  "cfar_nr,pe_org_nr,name,company_name,sni,street,post_nr,city,kommun,employees_class,ad_blocked,phone_blocked,email_blocked,phone,email,start_date,enriched_at,status,first_seen_at,email_source,website,google_checked_at,contacted_at,followup_sent_at,invite_token,invite_opened_at,registered_at";
 
 export const listScbNew = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

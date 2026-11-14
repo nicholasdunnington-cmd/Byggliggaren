@@ -60,3 +60,7 @@
 # SCB outreach
 
 - After a weekly (non-baseline) SCB run, new rows are enriched from SCB and those still without email (and without SCB opt-outs) go to one capped Apify Google Maps run; the admin page imports finished runs via an atomic claim. Outreach mails open in the admin's own email app (promotional, not transactional), and follow-up is flagged after 7 days rather than auto-sent.
+
+# SCB personal start link
+
+- Each SCB row has an unguessable invite token; `/start?t=` (restaurant-only) reads it client-side via a security-definer RPC exposing only name/address/org.nr/unblocked email, so mail-scanner previews never count as opens. The prefill waits in localStorage (30 days) and opens the existing "Ny verksamhet" form, keeping terms acceptance and project creation on the normal path; creation marks the row registered.

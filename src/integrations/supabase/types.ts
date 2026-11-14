@@ -1959,6 +1959,8 @@ export type Database = {
           first_seen_at: string
           followup_sent_at: string | null
           google_checked_at: string | null
+          invite_opened_at: string | null
+          invite_token: string
           is_baseline: boolean
           kommun: string | null
           lan: string | null
@@ -1968,6 +1970,7 @@ export type Database = {
           phone: string | null
           phone_blocked: boolean
           post_nr: string | null
+          registered_at: string | null
           sni: string | null
           start_date: string | null
           status: string
@@ -1989,6 +1992,8 @@ export type Database = {
           first_seen_at?: string
           followup_sent_at?: string | null
           google_checked_at?: string | null
+          invite_opened_at?: string | null
+          invite_token?: string
           is_baseline?: boolean
           kommun?: string | null
           lan?: string | null
@@ -1998,6 +2003,7 @@ export type Database = {
           phone?: string | null
           phone_blocked?: boolean
           post_nr?: string | null
+          registered_at?: string | null
           sni?: string | null
           start_date?: string | null
           status?: string
@@ -2019,6 +2025,8 @@ export type Database = {
           first_seen_at?: string
           followup_sent_at?: string | null
           google_checked_at?: string | null
+          invite_opened_at?: string | null
+          invite_token?: string
           is_baseline?: boolean
           kommun?: string | null
           lan?: string | null
@@ -2028,6 +2036,7 @@ export type Database = {
           phone?: string | null
           phone_blocked?: boolean
           post_nr?: string | null
+          registered_at?: string | null
           sni?: string | null
           start_date?: string | null
           status?: string
@@ -2771,6 +2780,19 @@ export type Database = {
         Args: { _approve: boolean; _request: string }
         Returns: undefined
       }
+      scb_invite_open: {
+        Args: { _token: string }
+        Returns: {
+          city: string
+          company_name: string
+          email: string
+          name: string
+          pe_org_nr: string
+          post_nr: string
+          street: string
+        }[]
+      }
+      scb_invite_registered: { Args: { _token: string }; Returns: boolean }
       scheduled_email_queue_counts: {
         Args: never
         Returns: {

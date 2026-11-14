@@ -178,6 +178,8 @@ function ScbPage() {
                       Hittad {d.format(new Date(r.first_seen_at))}
                       {r.contacted_at && ` · Mejl 1 ${d.format(new Date(r.contacted_at))}`}
                       {r.followup_sent_at && ` · Uppföljning ${d.format(new Date(r.followup_sent_at))}`}
+                      {r.invite_opened_at && ` · Öppnade startlänken ${d.format(new Date(r.invite_opened_at))}`}
+                      {r.registered_at && ` · Registrerade sig ${d.format(new Date(r.registered_at))}`}
                       {isFollowupDue(r) && <Badge className="ml-2">Dags för uppföljning</Badge>}
                     </div>
                   </div>

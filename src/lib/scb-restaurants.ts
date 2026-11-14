@@ -70,8 +70,20 @@ export function formatOrgNr(peOrgNr: string | null) {
 export const SCB_SIGNUP_URL = "https://restaurangboken.se";
 export const FOLLOWUP_AFTER_DAYS = 7;
 
-type MailRow = { name: string | null; company_name: string | null; city: string | null; email?: string | null };
-const placeName = (r: MailRow) => r.name || r.company_name || "er restaurang";
+/** Personlig startlänk: förifyller verksamhetens namn och adress på restaurangboken.se/start. */
+export function scbStartUrl(token: string | null | undefined) {
+  return token && /^[0-9a-f]{32}$/.test(token) ? `${SCB_SIGNUP_URL}/start?t=${token}` : SCB_SIGNUP_URL;
+}
+
+type MailRow = { name: string | null; company_name: string | null; city: string | null; email?: string | null; invite_token?: string | null };
+/** SCB lagrar ofta namn i versaler; gör dem läsbara men lämna blandad stil orörd. */
+export function niceCase(v: string | null | undefined) {
+  const s = (v ?? "").trim();
+  if (!s || s !== s.toUpperCase()) return s;
+  return s.toLowerCase().replace(/(^|[\s\-/&(])(\p{L})/gu, (_m, p: string, l: string) => p + l.toUpperCase())
+    .replace(/\b(Ab|Hb|Kb)\b/g, (w) => w.toUpperCase());
+}
+const placeName = (r: MailRow) => niceCase(r.name || r.company_name) || "er restaurang";
 const cityName = (r: MailRow) => {
   const c = (r.city ?? "").trim();
   return c ? c.charAt(0).toUpperCase() + c.slice(1).toLowerCase() : "";
@@ -99,8 +111,8 @@ export function scbWelcomeEmail(r: MailRow) {
       "",
       "För att ge er en trygg start får ni prova Restaurangboken helt kostnadsfritt i 30 dagar. Ni binder inte upp er på någonting – passar det inte avslutar ni med ett enkelt klick.",
       "",
-      "Ni kan starta och prova direkt här:",
-      SCB_SIGNUP_URL,
+      "Vi har redan förberett er personalliggare med namn och adress – ni kan starta direkt här:",
+      scbStartUrl(r.invite_token),
       "",
       "Stort lycka till med öppningen!",
       "",
@@ -129,8 +141,8 @@ export function scbFollowupEmail(r: MailRow) {
       "• Varning för saknade uppgifter: Systemet larmar direkt om obligatoriska uppgifter (som personnummer) saknas, så ni inte riskerar anmärkningar vid kontroll.",
       "• Perfekt för inhoppare: Nya timanställda scannar bara QR-koden och checkar in direkt – inga appar att ladda ner.",
       "",
-      "Har ni hunnit testa? Ni har fortfarande 30 dagar helt gratis att prova i lugn och ro:",
-      SCB_SIGNUP_URL,
+      "Har ni hunnit testa? Ni har fortfarande 30 dagar helt gratis att prova i lugn och ro – er personalliggare är redan förberedd:",
+      scbStartUrl(r.invite_token),
       "",
       "Hör av er om ni vill ha hjälp att komma igång på två minuter.",
       "",

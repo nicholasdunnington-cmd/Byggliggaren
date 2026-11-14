@@ -10,11 +10,11 @@ import { emailLoginRedirect } from "@/lib/login-callback";
 import type { SiteBrand } from "@/lib/site-brand";
 
 // Shared direct entry; the caller supplies the brand and its scoped theme.
-export function QuickStartSignup({ compact = false, brand = "byggliggaren" }: { compact?: boolean; brand?: SiteBrand }) {
+export function QuickStartSignup({ compact = false, brand = "byggliggaren", defaultEmail = "" }: { compact?: boolean; brand?: SiteBrand; defaultEmail?: string }) {
   const isConstruction = brand === "byggliggaren";
   const startLabel = isConstruction ? "Skapa projekt" : "Kom igång";
   const emailId = useId();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(defaultEmail);
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
 

@@ -56,6 +56,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SchemalaggningRestaurangRouteImport } from './routes/schemalaggning-restaurang'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StampelklockaCafeRouteImport } from './routes/stampelklocka-cafe'
+import { Route as StartRouteImport } from './routes/start'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TestaRouteImport } from './routes/testa'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
@@ -383,6 +384,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const StampelklockaCafeRoute = StampelklockaCafeRouteImport.update({
   id: '/stampelklocka-cafe',
   path: '/stampelklocka-cafe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StartRoute = StartRouteImport.update({
+  id: '/start',
+  path: '/start',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -864,6 +870,7 @@ export interface FileRoutesByFullPath {
   '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stampelklocka-cafe': typeof StampelklockaCafeRoute
+  '/start': typeof StartRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -993,6 +1000,7 @@ export interface FileRoutesByTo {
   '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stampelklocka-cafe': typeof StampelklockaCafeRoute
+  '/start': typeof StartRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -1123,6 +1131,7 @@ export interface FileRoutesById {
   '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stampelklocka-cafe': typeof StampelklockaCafeRoute
+  '/start': typeof StartRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
@@ -1255,6 +1264,7 @@ export interface FileRouteTypes {
     | '/schemalaggning-restaurang'
     | '/sitemap.xml'
     | '/stampelklocka-cafe'
+    | '/start'
     | '/terms'
     | '/testa'
     | '/unsubscribe'
@@ -1384,6 +1394,7 @@ export interface FileRouteTypes {
     | '/schemalaggning-restaurang'
     | '/sitemap.xml'
     | '/stampelklocka-cafe'
+    | '/start'
     | '/terms'
     | '/testa'
     | '/unsubscribe'
@@ -1513,6 +1524,7 @@ export interface FileRouteTypes {
     | '/schemalaggning-restaurang'
     | '/sitemap.xml'
     | '/stampelklocka-cafe'
+    | '/start'
     | '/terms'
     | '/testa'
     | '/unsubscribe'
@@ -1644,6 +1656,7 @@ export interface RootRouteChildren {
   SchemalaggningRestaurangRoute: typeof SchemalaggningRestaurangRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StampelklockaCafeRoute: typeof StampelklockaCafeRoute
+  StartRoute: typeof StartRoute
   TermsRoute: typeof TermsRoute
   TestaRoute: typeof TestaRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
@@ -2024,6 +2037,13 @@ declare module '@tanstack/react-router' {
       path: '/stampelklocka-cafe'
       fullPath: '/stampelklocka-cafe'
       preLoaderRoute: typeof StampelklockaCafeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/start': {
+      id: '/start'
+      path: '/start'
+      fullPath: '/start'
+      preLoaderRoute: typeof StartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -2727,6 +2747,7 @@ const rootRouteChildren: RootRouteChildren = {
   SchemalaggningRestaurangRoute: SchemalaggningRestaurangRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StampelklockaCafeRoute: StampelklockaCafeRoute,
+  StartRoute: StartRoute,
   TermsRoute: TermsRoute,
   TestaRoute: TestaRoute,
   UnsubscribeRoute: UnsubscribeRoute,
