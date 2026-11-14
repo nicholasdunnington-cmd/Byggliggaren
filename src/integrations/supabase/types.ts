@@ -1943,6 +1943,128 @@ export type Database = {
           },
         ]
       }
+      scb_establishments: {
+        Row: {
+          ad_blocked: boolean
+          cfar_nr: number
+          city: string | null
+          company_name: string | null
+          email: string | null
+          email_blocked: boolean
+          employees_class: string | null
+          enriched_at: string | null
+          first_run_id: string | null
+          first_seen_at: string
+          is_baseline: boolean
+          kommun: string | null
+          lan: string | null
+          last_seen_at: string
+          name: string | null
+          pe_org_nr: string | null
+          phone: string | null
+          phone_blocked: boolean
+          post_nr: string | null
+          sni: string | null
+          start_date: string | null
+          status: string
+          street: string | null
+        }
+        Insert: {
+          ad_blocked?: boolean
+          cfar_nr: number
+          city?: string | null
+          company_name?: string | null
+          email?: string | null
+          email_blocked?: boolean
+          employees_class?: string | null
+          enriched_at?: string | null
+          first_run_id?: string | null
+          first_seen_at?: string
+          is_baseline?: boolean
+          kommun?: string | null
+          lan?: string | null
+          last_seen_at?: string
+          name?: string | null
+          pe_org_nr?: string | null
+          phone?: string | null
+          phone_blocked?: boolean
+          post_nr?: string | null
+          sni?: string | null
+          start_date?: string | null
+          status?: string
+          street?: string | null
+        }
+        Update: {
+          ad_blocked?: boolean
+          cfar_nr?: number
+          city?: string | null
+          company_name?: string | null
+          email?: string | null
+          email_blocked?: boolean
+          employees_class?: string | null
+          enriched_at?: string | null
+          first_run_id?: string | null
+          first_seen_at?: string
+          is_baseline?: boolean
+          kommun?: string | null
+          lan?: string | null
+          last_seen_at?: string
+          name?: string | null
+          pe_org_nr?: string | null
+          phone?: string | null
+          phone_blocked?: boolean
+          post_nr?: string | null
+          sni?: string | null
+          start_date?: string | null
+          status?: string
+          street?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "scb_establishments_first_run_id_fkey"
+            columns: ["first_run_id"]
+            isOneToOne: false
+            referencedRelation: "scb_sync_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scb_sync_runs: {
+        Row: {
+          baseline: boolean
+          error: string | null
+          finished_at: string | null
+          id: string
+          new_count: number | null
+          started_at: string
+          status: string
+          total_count: number | null
+          trigger: string
+        }
+        Insert: {
+          baseline?: boolean
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          new_count?: number | null
+          started_at?: string
+          status?: string
+          total_count?: number | null
+          trigger?: string
+        }
+        Update: {
+          baseline?: boolean
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          new_count?: number | null
+          started_at?: string
+          status?: string
+          total_count?: number | null
+          trigger?: string
+        }
+        Relationships: []
+      }
       scheduled_hook_tickets: {
         Row: {
           consumed_at: string | null
