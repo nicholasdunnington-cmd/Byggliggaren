@@ -56,3 +56,7 @@
 # SCB restaurant register
 
 - Weekly pg_cron hook fetches all active SCB AFR workplaces (SNI 56110/56120/56300) and inserts only unseen CFAR numbers; the first run is a baseline so only later additions show as new in superadmin. Contact details are fetched per row on demand to respect SCB's 5 calls/second limit.
+
+# SCB outreach
+
+- After a weekly (non-baseline) SCB run, new rows are enriched from SCB and those still without email (and without SCB opt-outs) go to one capped Apify Google Maps run; the admin page imports finished runs via an atomic claim. Outreach mails open in the admin's own email app (promotional, not transactional), and follow-up is flagged after 7 days rather than auto-sent.

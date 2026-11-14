@@ -1949,12 +1949,16 @@ export type Database = {
           cfar_nr: number
           city: string | null
           company_name: string | null
+          contacted_at: string | null
           email: string | null
           email_blocked: boolean
+          email_source: string | null
           employees_class: string | null
           enriched_at: string | null
           first_run_id: string | null
           first_seen_at: string
+          followup_sent_at: string | null
+          google_checked_at: string | null
           is_baseline: boolean
           kommun: string | null
           lan: string | null
@@ -1968,18 +1972,23 @@ export type Database = {
           start_date: string | null
           status: string
           street: string | null
+          website: string | null
         }
         Insert: {
           ad_blocked?: boolean
           cfar_nr: number
           city?: string | null
           company_name?: string | null
+          contacted_at?: string | null
           email?: string | null
           email_blocked?: boolean
+          email_source?: string | null
           employees_class?: string | null
           enriched_at?: string | null
           first_run_id?: string | null
           first_seen_at?: string
+          followup_sent_at?: string | null
+          google_checked_at?: string | null
           is_baseline?: boolean
           kommun?: string | null
           lan?: string | null
@@ -1993,18 +2002,23 @@ export type Database = {
           start_date?: string | null
           status?: string
           street?: string | null
+          website?: string | null
         }
         Update: {
           ad_blocked?: boolean
           cfar_nr?: number
           city?: string | null
           company_name?: string | null
+          contacted_at?: string | null
           email?: string | null
           email_blocked?: boolean
+          email_source?: string | null
           employees_class?: string | null
           enriched_at?: string | null
           first_run_id?: string | null
           first_seen_at?: string
+          followup_sent_at?: string | null
+          google_checked_at?: string | null
           is_baseline?: boolean
           kommun?: string | null
           lan?: string | null
@@ -2018,6 +2032,7 @@ export type Database = {
           start_date?: string | null
           status?: string
           street?: string | null
+          website?: string | null
         }
         Relationships: [
           {
@@ -2031,6 +2046,10 @@ export type Database = {
       }
       scb_sync_runs: {
         Row: {
+          apify_found: number | null
+          apify_run_id: string | null
+          apify_status: string | null
+          apify_terms: Json | null
           baseline: boolean
           error: string | null
           finished_at: string | null
@@ -2042,6 +2061,10 @@ export type Database = {
           trigger: string
         }
         Insert: {
+          apify_found?: number | null
+          apify_run_id?: string | null
+          apify_status?: string | null
+          apify_terms?: Json | null
           baseline?: boolean
           error?: string | null
           finished_at?: string | null
@@ -2053,6 +2076,10 @@ export type Database = {
           trigger?: string
         }
         Update: {
+          apify_found?: number | null
+          apify_run_id?: string | null
+          apify_status?: string | null
+          apify_terms?: Json | null
           baseline?: boolean
           error?: string | null
           finished_at?: string | null

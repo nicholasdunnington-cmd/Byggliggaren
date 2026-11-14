@@ -1,4 +1,4 @@
-import { aeToRow, SCB_SNI_CODES, type ScbAe } from "@/lib/scb-restaurants";
+import { aeToRow, needsGoogleLookup, pickEmail, scbSearchTerm, SCB_SNI_CODES, type ScbAe } from "@/lib/scb-restaurants";
 
 const BASE = "https://apiafr.scb.se/v1";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -66,7 +66,12 @@ export async function runScbRestaurantSync(trigger: "manual" | "weekly") {
     await db.from("scb_sync_runs").update({
       status: "done", total_count: rows.length, new_count: baseline ? 0 : newCount, finished_at: new Date().toISOString(),
     }).eq("id", run.id);
-    return { total: rows.length, newCount: baseline ? 0 : newCount, baseline };
+    let google = 0;
+    if (!baseline && newCount > 0) {
+      try { google = await startGoogleLookup(run.id); }
+      catch (e) { console.error("scb google lookup failed", e); await db.from("scb_sync_runs").update({ apify_status: "failed" }).eq("id", run.id); }
+    }
+    return { total: rows.length, newCount: baseline ? 0 : newCount, baseline, google };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     await db.from("scb_sync_runs").update({ status: "failed", error: msg, finished_at: new Date().toISOString() }).eq("id", run.id);
@@ -91,4 +96,74 @@ export async function fetchScbDetails(cfarNr: number, peOrgNr: string | null) {
     start_date: t(ae?.startDat)?.slice(0, 10) ?? null,
     company_name: companyName,
   };
+}
+
+const LOOKUP_MAX = 100;
+
+/** Hämtar SCB-kontaktuppgifter för körningens nya ställen och startar Google Maps-sökning för dem som saknar e-post. */
+export async function startGoogleLookup(runId: string): Promise<number> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const db = supabaseAdmin as any;
+  const { data: fresh, error } = await db.from("scb_establishments")
+    .select("cfar_nr,pe_org_nr,name,company_name,street,city,email,ad_blocked,email_blocked,enriched_at")
+    .eq("first_run_id", runId).eq("is_baseline", false).limit(LOOKUP_MAX);
+  if (error) throw new Error(error.message);
+  for (const r of fresh ?? []) {
+    if (r.enriched_at) continue;
+    try {
+      const d = await fetchScbDetails(r.cfar_nr, r.pe_org_nr);
+      const patch = { ...d, company_name: d.company_name ?? r.company_name, enriched_at: new Date().toISOString(), email_source: d.email ? "scb" : null };
+      await db.from("scb_establishments").update(patch).eq("cfar_nr", r.cfar_nr);
+      Object.assign(r, patch);
+    } catch (e) { console.error("scb enrich failed", r.cfar_nr, e); }
+  }
+  const terms: Record<string, number> = {};
+  for (const r of fresh ?? []) if (needsGoogleLookup(r)) terms[scbSearchTerm(r)] = r.cfar_nr;
+  const list = Object.keys(terms);
+  if (!list.length) { await db.from("scb_sync_runs").update({ apify_status: "none" }).eq("id", runId); return 0; }
+  const { startActorRun } = await import("@/lib/apify.server");
+  const apifyRun = await startActorRun({
+    searchStringsArray: list, locationQuery: "Sverige", maxCrawledPlacesPerSearch: 1,
+    language: "sv", countryCode: "se", scrapeContacts: true, website: "allPlaces", maxReviews: 0, maxImages: 0,
+  }, { maxItems: list.length, maxTotalChargeUsd: Math.min(2, Math.max(0.5, list.length * 0.01)) });
+  await db.from("scb_sync_runs").update({ apify_run_id: apifyRun.id, apify_status: "running", apify_terms: terms }).eq("id", runId);
+  return list.length;
+}
+
+/** Importerar avslutade Google-sökningar; varje körning hämtas atomiskt av en enda anropare. */
+export async function importFinishedGoogleLookups() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const db = supabaseAdmin as any;
+  const { getRun, getDatasetItems } = await import("@/lib/apify.server");
+  const { data: pending } = await db.from("scb_sync_runs").select("id,apify_run_id,apify_terms").eq("apify_status", "running").limit(5);
+  let found = 0;
+  for (const p of pending ?? []) {
+    const run = await getRun(p.apify_run_id);
+    if (["READY", "RUNNING"].includes(run.status)) continue;
+    const { data: claimed } = await db.from("scb_sync_runs").update({ apify_status: "importing" })
+      .eq("id", p.id).eq("apify_status", "running").select("id");
+    if (!claimed?.length) continue;
+    let n = 0;
+    try {
+      const items = run.status === "SUCCEEDED" || run.defaultDatasetId ? await getDatasetItems<any>(run.defaultDatasetId, 500) : [];
+      const terms = (p.apify_terms ?? {}) as Record<string, number>;
+      const now = new Date().toISOString();
+      for (const it of items) {
+        const cfar = terms[it.searchString ?? ""];
+        if (!cfar) continue;
+        const email = pickEmail(it.emails);
+        const patch: Record<string, unknown> = { google_checked_at: now };
+        if (it.website) patch.website = it.website;
+        if (it.phone) patch.phone = it.phone;
+        if (email) { patch.email = email; patch.email_source = "google"; n++; }
+        await db.from("scb_establishments").update(patch).eq("cfar_nr", cfar).is("email", null);
+      }
+      await db.from("scb_sync_runs").update({ apify_status: run.status === "SUCCEEDED" ? "done" : "failed", apify_found: n }).eq("id", p.id);
+    } catch (e) {
+      console.error("scb google import failed", e);
+      await db.from("scb_sync_runs").update({ apify_status: "failed" }).eq("id", p.id);
+    }
+    found += n;
+  }
+  return { found };
 }

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { SCB_STATUSES, type ScbStatus } from "@/lib/scb-restaurants";
+import { isValidEmail, SCB_STATUSES, type ScbStatus } from "@/lib/scb-restaurants";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -8,7 +8,7 @@ async function assertAdmin(supabase: any, userId: string) {
 }
 
 const FIELDS =
-  "cfar_nr,pe_org_nr,name,company_name,sni,street,post_nr,city,kommun,employees_class,ad_blocked,phone_blocked,email_blocked,phone,email,start_date,enriched_at,status,first_seen_at";
+  "cfar_nr,pe_org_nr,name,company_name,sni,street,post_nr,city,kommun,employees_class,ad_blocked,phone_blocked,email_blocked,phone,email,start_date,enriched_at,status,first_seen_at,email_source,website,google_checked_at,contacted_at,followup_sent_at";
 
 export const listScbNew = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -16,7 +16,7 @@ export const listScbNew = createServerFn({ method: "GET" })
     const { supabase, userId } = context as any;
     await assertAdmin(supabase, userId);
     const [runs, rows, total] = await Promise.all([
-      supabase.from("scb_sync_runs").select("id,status,trigger,total_count,new_count,baseline,error,started_at,finished_at").order("started_at", { ascending: false }).limit(10),
+      supabase.from("scb_sync_runs").select("id,status,trigger,total_count,new_count,baseline,error,started_at,finished_at,apify_status,apify_found").order("started_at", { ascending: false }).limit(10),
       supabase.from("scb_establishments").select(FIELDS).eq("is_baseline", false).order("first_seen_at", { ascending: false }).order("cfar_nr").limit(1000),
       supabase.from("scb_establishments").select("cfar_nr", { count: "exact", head: true }),
     ]);
@@ -44,7 +44,7 @@ export const enrichScbRow = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     const { fetchScbDetails } = await import("@/lib/scb.server");
     const d = await fetchScbDetails(row.cfar_nr, row.pe_org_nr);
-    const patch = { ...d, company_name: d.company_name ?? row.company_name, enriched_at: new Date().toISOString() };
+    const patch = { ...d, company_name: d.company_name ?? row.company_name, enriched_at: new Date().toISOString(), ...(d.email ? { email_source: "scb" } : {}) };
     const upd = await supabase.from("scb_establishments").update(patch).eq("cfar_nr", data.cfarNr);
     if (upd.error) throw new Error(upd.error.message);
     return patch;
@@ -62,4 +62,41 @@ export const setScbStatus = createServerFn({ method: "POST" })
     const { error } = await supabase.from("scb_establishments").update({ status: data.status }).eq("cfar_nr", data.cfarNr);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+export const refreshScbGoogle = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context as any;
+    await assertAdmin(supabase, userId);
+    const { importFinishedGoogleLookups } = await import("@/lib/scb.server");
+    return importFinishedGoogleLookups();
+  });
+
+export const saveScbEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { cfarNr: number; email: string }) => {
+    const email = String(d.email ?? "").trim().toLowerCase();
+    if (!isValidEmail(email)) throw new Error("Ogiltig e-postadress");
+    return { cfarNr: Number(d.cfarNr), email };
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context as any;
+    await assertAdmin(supabase, userId);
+    const { error } = await supabase.from("scb_establishments").update({ email: data.email, email_source: "manuell" }).eq("cfar_nr", data.cfarNr);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const markScbMailed = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { cfarNr: number; kind: "welcome" | "followup" }) => ({ cfarNr: Number(d.cfarNr), kind: d.kind === "followup" ? "followup" as const : "welcome" as const }))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context as any;
+    await assertAdmin(supabase, userId);
+    const now = new Date().toISOString();
+    const patch = data.kind === "followup" ? { followup_sent_at: now } : { contacted_at: now, status: "kontaktad" };
+    const { error } = await supabase.from("scb_establishments").update(patch).eq("cfar_nr", data.cfarNr);
+    if (error) throw new Error(error.message);
+    return patch;
   });

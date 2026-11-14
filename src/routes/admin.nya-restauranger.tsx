@@ -2,13 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Loader2, Mail, MapPin, Phone, RefreshCw, Search } from "lucide-react";
+import { Copy, Globe, Loader2, Mail, MapPin, Phone, RefreshCw, Search } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { enrichScbRow, listScbNew, runScbSyncNow, setScbStatus } from "@/lib/scb-restaurants.functions";
-import { formatOrgNr, SCB_SNI_CODES, SCB_STATUSES, SCB_STATUS_LABELS, type ScbSni, type ScbStatus } from "@/lib/scb-restaurants";
+import { enrichScbRow, listScbNew, markScbMailed, refreshScbGoogle, runScbSyncNow, saveScbEmail, setScbStatus } from "@/lib/scb-restaurants.functions";
+import { formatOrgNr, isFollowupDue, mailtoHref, scbFollowupEmail, scbSearchTerm, scbWelcomeEmail, SCB_SNI_CODES, SCB_STATUSES, SCB_STATUS_LABELS, type ScbSni, type ScbStatus } from "@/lib/scb-restaurants";
 
 export const Route = createFileRoute("/admin/nya-restauranger")({
   head: () => ({ meta: [{ title: "Nya restauranger (SCB) – Admin" }, { name: "robots", content: "noindex" }] }),
@@ -41,7 +41,32 @@ function ScbPage() {
   const reload = useCallback(async () => {
     try { setData(await load()); } catch (e: any) { toast.error(e?.message ?? "Kunde inte läsa listan"); }
   }, [load]);
-  useEffect(() => { reload(); }, [reload]);
+  const refreshGoogle = useServerFn(refreshScbGoogle);
+  const saveEmail = useServerFn(saveScbEmail);
+  const markMailed = useServerFn(markScbMailed);
+  const [emailDraft, setEmailDraft] = useState<Record<number, string>>({});
+  useEffect(() => {
+    reload();
+    refreshGoogle().then((r) => { if (r.found) { toast.success(`Google hittade ${r.found} nya e-postadresser`); reload(); } }).catch(() => {});
+  }, [reload, refreshGoogle]);
+
+  async function openMail(r: any, kind: "welcome" | "followup") {
+    const m = kind === "welcome" ? scbWelcomeEmail(r) : scbFollowupEmail(r);
+    window.location.href = mailtoHref(r.email, m);
+    try { await markMailed({ data: { cfarNr: r.cfar_nr, kind } }); await reload(); } catch { /* utkastet är redan öppnat */ }
+  }
+  async function copyMail(r: any, kind: "welcome" | "followup") {
+    const m = kind === "welcome" ? scbWelcomeEmail(r) : scbFollowupEmail(r);
+    try {
+      await navigator.clipboard.writeText(`Ämne: ${m.subject}\n\n${m.body}`);
+      toast.success("Mejlet är kopierat");
+      await markMailed({ data: { cfarNr: r.cfar_nr, kind } }); await reload();
+    } catch { toast.error("Kunde inte kopiera"); }
+  }
+  async function doSaveEmail(cfarNr: number) {
+    try { await saveEmail({ data: { cfarNr, email: emailDraft[cfarNr] ?? "" } }); setEmailDraft((p) => ({ ...p, [cfarNr]: "" })); await reload(); }
+    catch (e: any) { toast.error(e?.message ?? "Kunde inte spara"); }
+  }
 
   const rows = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -95,6 +120,8 @@ function ScbPage() {
             {last && ` Senast: ${dt.format(new Date(last.started_at))} – ${last.status === "done"
               ? last.baseline ? "startlista sparad" : `${last.new_count} nya`
               : last.status === "failed" ? `misslyckades (${last.error})` : "pågår"}.`}
+            {last?.apify_status === "running" && " Google söker e-post till nya ställen…"}
+            {last?.apify_status === "done" && ` Google hittade ${last.apify_found ?? 0} e-postadresser.`}
           </span>
         </CardContent>
       </Card>
@@ -135,10 +162,24 @@ function ScbPage() {
                     <div className="text-sm flex flex-wrap gap-3">
                       <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{[r.street, r.post_nr, r.city].filter(Boolean).join(", ")}</span>
                       {r.phone && !r.phone_blocked && <a className="inline-flex items-center gap-1 underline" href={`tel:${r.phone}`}><Phone className="h-3.5 w-3.5" />{r.phone}</a>}
-                      {r.email && !r.email_blocked && <a className="inline-flex items-center gap-1 underline" href={`mailto:${r.email}`}><Mail className="h-3.5 w-3.5" />{r.email}</a>}
-                      {r.enriched_at && !r.phone && !r.email && <span className="text-muted-foreground">Inga kontaktuppgifter hos SCB</span>}
+                      {r.email && !r.email_blocked && <span className="inline-flex items-center gap-1"><Mail className="h-3.5 w-3.5" />{r.email}{r.email_source && r.email_source !== "scb" && <span className="text-xs text-muted-foreground">({r.email_source === "google" ? "från Google" : "manuell"})</span>}</span>}
+                      {r.website && <a className="inline-flex items-center gap-1 underline" href={r.website} target="_blank" rel="noreferrer"><Globe className="h-3.5 w-3.5" />Webbplats</a>}
+                      <a className="inline-flex items-center gap-1 underline" target="_blank" rel="noreferrer" href={`https://www.google.com/search?q=${encodeURIComponent(scbSearchTerm(r))}`}><Search className="h-3.5 w-3.5" />Sök på Google</a>
+                      {r.google_checked_at && !r.email && <span className="text-muted-foreground">Ingen e-post hittad på Google</span>}
                     </div>
-                    <div className="text-xs text-muted-foreground">Hittad {d.format(new Date(r.first_seen_at))}</div>
+                    {!r.email && !r.ad_blocked && (
+                      <div className="flex gap-2 pt-1">
+                        <Input className="h-8 w-60" type="email" placeholder="Klistra in e-post" value={emailDraft[r.cfar_nr] ?? ""}
+                          onChange={(e) => setEmailDraft((p) => ({ ...p, [r.cfar_nr]: e.target.value }))} />
+                        <Button size="sm" variant="outline" disabled={!emailDraft[r.cfar_nr]} onClick={() => doSaveEmail(r.cfar_nr)}>Spara</Button>
+                      </div>
+                    )}
+                    <div className="text-xs text-muted-foreground">
+                      Hittad {d.format(new Date(r.first_seen_at))}
+                      {r.contacted_at && ` · Mejl 1 ${d.format(new Date(r.contacted_at))}`}
+                      {r.followup_sent_at && ` · Uppföljning ${d.format(new Date(r.followup_sent_at))}`}
+                      {isFollowupDue(r) && <Badge className="ml-2">Dags för uppföljning</Badge>}
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-start gap-2">
                     {!r.enriched_at && (
@@ -146,6 +187,20 @@ function ScbPage() {
                         {busy === r.cfar_nr ? <Loader2 className="h-4 w-4 animate-spin" /> : "Hämta kontaktuppgifter"}
                       </Button>
                     )}
+                    {!r.ad_blocked && (() => {
+                      const kind = r.contacted_at ? "followup" : "welcome";
+                      if (kind === "followup" && r.followup_sent_at) return null;
+                      return (
+                        <>
+                          <Button size="sm" disabled={!r.email} onClick={() => openMail(r, kind)}>
+                            <Mail className="mr-1 h-4 w-4" />{kind === "welcome" ? "Mejl 1" : "Uppföljning"}
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => copyMail(r, kind)} title="Kopiera mejlet">
+                            <Copy className="h-4 w-4" />
+                          </Button>
+                        </>
+                      );
+                    })()}
                     <select className="h-9 rounded-md border bg-background px-2 text-sm" value={r.status}
                       onChange={(e) => changeStatus(r.cfar_nr, e.target.value as ScbStatus)}>
                       {SCB_STATUSES.map((s) => <option key={s} value={s}>{SCB_STATUS_LABELS[s]}</option>)}

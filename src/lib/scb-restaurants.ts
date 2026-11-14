@@ -65,3 +65,112 @@ export function formatOrgNr(peOrgNr: string | null) {
   const d = peOrgNr.replace(/\D/g, "").slice(-10);
   return d.length === 10 ? `${d.slice(0, 6)}-${d.slice(6)}` : peOrgNr;
 }
+
+// ---- Uppsökande mejl och Google-sökning (webbläsarsäkert) ----
+export const SCB_SIGNUP_URL = "https://restaurangboken.se";
+export const FOLLOWUP_AFTER_DAYS = 7;
+
+type MailRow = { name: string | null; company_name: string | null; city: string | null; email?: string | null };
+const placeName = (r: MailRow) => r.name || r.company_name || "er restaurang";
+const cityName = (r: MailRow) => {
+  const c = (r.city ?? "").trim();
+  return c ? c.charAt(0).toUpperCase() + c.slice(1).toLowerCase() : "";
+};
+
+export function scbWelcomeEmail(r: MailRow) {
+  const n = placeName(r);
+  const city = cityName(r);
+  return {
+    subject: `Grattis till ${n} – och en sak som är skön att bocka av direkt`,
+    body: [
+      "Hej!",
+      "",
+      `Först och främst: stort grattis till starten av ${n}! Riktigt roligt med en ny satsning${city ? ` i ${city}` : ""}.`,
+      "",
+      "Under en uppstart är det tusen saker att hålla i huvudet – menyer, leveranser, tillstånd och bemanning. Ett vänligt tips från oss är att sätta rutinerna för personal och tider direkt från start.",
+      "",
+      "Skatteverket gör ofta oanmälda kontrollbesök hos nya restauranger för att kontrollera personalliggaren. Det onödigaste som finns under en nystart är en kontrollavgift på 12 500 kr (plus 2 500 kr per oregistrerad person) bara för att någon glömt signera en papperslista vid dörren.",
+      "",
+      "Restaurangboken.se är en svensk digital personalliggare som anpassar sig efter hur ni vill jobba:",
+      "",
+      "• Flexibel incheckning: Personalen scannar en QR-kod med mobilen, eller stämplar in på en gemensam iPad eller dator vid personalingången.",
+      "• Enkelt eller komplett: Använd den som en ren personalliggare, eller slå på schemaläggning och automatiskt OB- och löneunderlag om ni vill ha det samlat.",
+      "• Möter Skatteverkets krav: Alltid uppdaterad och redo att visas upp på skärmen direkt vid en kontroll.",
+      "",
+      "För att ge er en trygg start får ni prova Restaurangboken helt kostnadsfritt i 30 dagar. Ni binder inte upp er på någonting – passar det inte avslutar ni med ett enkelt klick.",
+      "",
+      "Ni kan starta och prova direkt här:",
+      SCB_SIGNUP_URL,
+      "",
+      "Stort lycka till med öppningen!",
+      "",
+      "Vänliga hälsningar,",
+      "Nicholas",
+      "Restaurangboken.se",
+      "info@restaurangboken.se",
+      "",
+      "Vill ni inte ha fler tips från oss? Svara bara \"nej tack\" så hör vi inte av oss igen.",
+    ].join("\n"),
+  };
+}
+
+export function scbFollowupEmail(r: MailRow) {
+  const n = placeName(r);
+  return {
+    subject: `Snabbkoll för ${n} – smarta funktioner vid nystart`,
+    body: [
+      "Hej!",
+      "",
+      `Hoppas uppstarten av ${n} rullar på bra!`,
+      "",
+      "Jag hör av mig kort för att tipsa om tre funktioner i Restaurangboken.se som sparar mycket tid i restaurangvardagen:",
+      "",
+      "• Skanna ID-kort: Lägg till ny personal på några sekunder genom att fota ID-kortet eller körkortet – uppgifterna läses in automatiskt.",
+      "• Varning för saknade uppgifter: Systemet larmar direkt om obligatoriska uppgifter (som personnummer) saknas, så ni inte riskerar anmärkningar vid kontroll.",
+      "• Perfekt för inhoppare: Nya timanställda scannar bara QR-koden och checkar in direkt – inga appar att ladda ner.",
+      "",
+      "Har ni hunnit testa? Ni har fortfarande 30 dagar helt gratis att prova i lugn och ro:",
+      SCB_SIGNUP_URL,
+      "",
+      "Hör av er om ni vill ha hjälp att komma igång på två minuter.",
+      "",
+      "Vänliga hälsningar,",
+      "Nicholas",
+      "Restaurangboken.se",
+      "info@restaurangboken.se",
+      "",
+      "Vill ni inte få fler tips från oss? Svara bara \"nej tack\".",
+    ].join("\n"),
+  };
+}
+
+export function mailtoHref(to: string | null | undefined, m: { subject: string; body: string }) {
+  return `mailto:${encodeURIComponent(to ?? "")}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
+}
+
+export function isFollowupDue(r: { contacted_at: string | null; followup_sent_at: string | null; status: string }, now = new Date()) {
+  if (!r.contacted_at || r.followup_sent_at || r.status !== "kontaktad") return false;
+  return now.getTime() - new Date(r.contacted_at).getTime() >= FOLLOWUP_AFTER_DAYS * 86400000;
+}
+
+/** Söksträng för Google/Google Maps: namn + gatuadress + ort. */
+export function scbSearchTerm(r: { name: string | null; company_name: string | null; street: string | null; city: string | null }) {
+  return [r.name || r.company_name, r.street, r.city].filter(Boolean).join(", ");
+}
+
+/** Vilka nya rader som ska sökas på Google: saknar e-post och har ingen reklam-/e-postspärr. */
+export function needsGoogleLookup(r: { email: string | null; ad_blocked: boolean; email_blocked: boolean; name: string | null; company_name: string | null }) {
+  return !r.email && !r.ad_blocked && !r.email_blocked && !!(r.name || r.company_name);
+}
+
+const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const EMAIL_SKIP = /(example\.|sentry|wixpress|noreply|no-reply|\.(png|jpe?g|gif|webp|svg)$)/i;
+export function pickEmail(v: unknown): string | null {
+  const list = Array.isArray(v) ? v : [];
+  for (const e of list) {
+    const s = typeof e === "string" ? e.trim().toLowerCase() : "";
+    if (EMAIL_OK.test(s) && !EMAIL_SKIP.test(s)) return s;
+  }
+  return null;
+}
+export const isValidEmail = (s: string) => EMAIL_OK.test(s.trim());

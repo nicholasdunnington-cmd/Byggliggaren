@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { aeToRow, formatOrgNr } from "./scb-restaurants";
+import { aeToRow, formatOrgNr, isFollowupDue, needsGoogleLookup, scbWelcomeEmail } from "./scb-restaurants";
 
 describe("SCB restaurant mapping", () => {
   it("skips workplaces that are no longer active", () => {
@@ -12,4 +12,22 @@ describe("SCB restaurant mapping", () => {
     assert.equal(r?.company_name, "Bella AB");
   });
   it("formats org.nr", () => assert.equal(formatOrgNr("165566778899"), "556677-8899"));
+});
+
+describe("utskick till nya restauranger", () => {
+  it("uppföljning blir aktuell först efter 7 dagar", () => {
+    const now = new Date("2026-11-20T12:00:00Z");
+    assert.equal(isFollowupDue({ contacted_at: "2026-11-14T12:00:00Z", followup_sent_at: null, status: "kontaktad" }, now), false);
+    assert.equal(isFollowupDue({ contacted_at: "2026-11-13T12:00:00Z", followup_sent_at: null, status: "kontaktad" }, now), true);
+    assert.equal(isFollowupDue({ contacted_at: "2026-11-01T12:00:00Z", followup_sent_at: "2026-11-08T12:00:00Z", status: "kontaktad" }, now), false);
+  });
+  it("Google söks bara för ställen utan e-post och utan spärr", () => {
+    const base = { email: null, ad_blocked: false, email_blocked: false, name: "Krogen", company_name: null };
+    assert.equal(needsGoogleLookup(base), true);
+    assert.equal(needsGoogleLookup({ ...base, email: "a@b.se" }), false);
+    assert.equal(needsGoogleLookup({ ...base, ad_blocked: true }), false);
+  });
+  it("mejl 1 erbjuder 30 dagar gratis", () => {
+    assert.ok(scbWelcomeEmail({ name: "Krogen", company_name: null, city: "VÄSTERÅS" }).body.includes("30 dagar"));
+  });
 });
