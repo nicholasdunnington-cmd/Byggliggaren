@@ -1,0 +1,162 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { Loader2, Mail, MapPin, Phone, RefreshCw, Search } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { enrichScbRow, listScbNew, runScbSyncNow, setScbStatus } from "@/lib/scb-restaurants.functions";
+import { formatOrgNr, SCB_SNI_CODES, SCB_STATUSES, SCB_STATUS_LABELS, type ScbSni, type ScbStatus } from "@/lib/scb-restaurants";
+
+export const Route = createFileRoute("/admin/nya-restauranger")({
+  head: () => ({ meta: [{ title: "Nya restauranger (SCB) – Admin" }, { name: "robots", content: "noindex" }] }),
+  component: ScbPage,
+});
+
+type Data = Awaited<ReturnType<typeof listScbNew>>;
+const dt = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", dateStyle: "short", timeStyle: "short" });
+const d = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", dateStyle: "short" });
+
+function isoWeek(date: Date) {
+  const t = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t.getTime() - y.getTime()) / 86400000 + 1) / 7);
+}
+
+function ScbPage() {
+  const load = useServerFn(listScbNew);
+  const run = useServerFn(runScbSyncNow);
+  const enrich = useServerFn(enrichScbRow);
+  const setStatus = useServerFn(setScbStatus);
+  const [data, setData] = useState<Data | null>(null);
+  const [running, setRunning] = useState(false);
+  const [busy, setBusy] = useState<number | null>(null);
+  const [filter, setFilter] = useState<ScbStatus | "alla">("ny");
+  const [q, setQ] = useState("");
+
+  const reload = useCallback(async () => {
+    try { setData(await load()); } catch (e: any) { toast.error(e?.message ?? "Kunde inte läsa listan"); }
+  }, [load]);
+  useEffect(() => { reload(); }, [reload]);
+
+  const rows = useMemo(() => {
+    const s = q.trim().toLowerCase();
+    return (data?.rows ?? []).filter((r: any) =>
+      (filter === "alla" || r.status === filter) &&
+      (!s || [r.name, r.company_name, r.city, r.street].some((v) => v?.toLowerCase().includes(s))));
+  }, [data, filter, q]);
+
+  async function syncNow() {
+    setRunning(true);
+    try {
+      const r = await run();
+      toast.success(r.baseline
+        ? `Startlista sparad: ${r.total} ställen. Nästa körning visar nytillkomna.`
+        : `Klart: ${r.newCount} nytillkomna av ${r.total} aktiva ställen.`);
+      await reload();
+    } catch (e: any) { toast.error(e?.message ?? "Hämtningen misslyckades"); }
+    finally { setRunning(false); }
+  }
+
+  async function doEnrich(cfarNr: number) {
+    setBusy(cfarNr);
+    try { await enrich({ data: { cfarNr } }); await reload(); }
+    catch (e: any) { toast.error(e?.message ?? "Kunde inte hämta uppgifter"); }
+    finally { setBusy(null); }
+  }
+
+  async function changeStatus(cfarNr: number, status: ScbStatus) {
+    try { await setStatus({ data: { cfarNr, status } }); await reload(); }
+    catch (e: any) { toast.error(e?.message ?? "Kunde inte spara"); }
+  }
+
+  const last = data?.runs[0];
+  return (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>Nya restauranger, caféer och barer (SCB)</CardTitle>
+          <CardDescription>
+            Hämtar alla aktiva ställen inom restaurang, mobil restaurang och bar från SCB:s företagsregister varje måndag morgon
+            och visar de som inte fanns vid förra hämtningen. Caféer ingår i SCB:s restaurangkod.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center gap-3 text-sm">
+          <Button onClick={syncNow} disabled={running}>
+            {running ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+            {running ? "Hämtar från SCB (ca 1 min)…" : "Hämta nu"}
+          </Button>
+          <span className="text-muted-foreground">
+            {data ? `${data.total.toLocaleString("sv-SE")} ställen sparade.` : "Laddar…"}
+            {last && ` Senast: ${dt.format(new Date(last.started_at))} – ${last.status === "done"
+              ? last.baseline ? "startlista sparad" : `${last.new_count} nya`
+              : last.status === "failed" ? `misslyckades (${last.error})` : "pågår"}.`}
+          </span>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="space-y-4 pt-6">
+          <div className="flex flex-wrap items-center gap-2">
+            {(["alla", ...SCB_STATUSES] as const).map((s) => (
+              <Button key={s} size="sm" variant={filter === s ? "default" : "outline"} onClick={() => setFilter(s)}>
+                {s === "alla" ? "Alla" : SCB_STATUS_LABELS[s]}
+              </Button>
+            ))}
+            <div className="relative ml-auto">
+              <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input className="pl-8 w-56" placeholder="Sök namn eller ort" value={q} onChange={(e) => setQ(e.target.value)} />
+            </div>
+          </div>
+          {rows.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              {data?.total ? "Inga nytillkomna ställen att visa ännu." : "Klicka på Hämta nu för att spara en första startlista."}
+            </p>
+          ) : (
+            <ul className="divide-y">
+              {rows.map((r: any) => (
+                <li key={r.cfar_nr} className="py-3 flex flex-wrap gap-3 justify-between">
+                  <div className="min-w-0 space-y-1">
+                    <div className="font-medium">
+                      {r.name || r.company_name || "Namn saknas"}
+                      <Badge variant="secondary" className="ml-2">{SCB_SNI_CODES[r.sni as ScbSni] ?? r.sni}</Badge>
+                      <Badge variant="outline" className="ml-1">v. {isoWeek(new Date(r.first_seen_at))}</Badge>
+                      {r.ad_blocked && <Badge variant="destructive" className="ml-1">Reklamspärr</Badge>}
+                    </div>
+                    <div className="text-sm text-muted-foreground">
+                      {r.name && r.company_name && r.company_name !== r.name ? `${r.company_name} · ` : ""}
+                      {formatOrgNr(r.pe_org_nr)}
+                      {r.start_date && ` · startade ${r.start_date}`}
+                    </div>
+                    <div className="text-sm flex flex-wrap gap-3">
+                      <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{[r.street, r.post_nr, r.city].filter(Boolean).join(", ")}</span>
+                      {r.phone && !r.phone_blocked && <a className="inline-flex items-center gap-1 underline" href={`tel:${r.phone}`}><Phone className="h-3.5 w-3.5" />{r.phone}</a>}
+                      {r.email && !r.email_blocked && <a className="inline-flex items-center gap-1 underline" href={`mailto:${r.email}`}><Mail className="h-3.5 w-3.5" />{r.email}</a>}
+                      {r.enriched_at && !r.phone && !r.email && <span className="text-muted-foreground">Inga kontaktuppgifter hos SCB</span>}
+                    </div>
+                    <div className="text-xs text-muted-foreground">Hittad {d.format(new Date(r.first_seen_at))}</div>
+                  </div>
+                  <div className="flex flex-wrap items-start gap-2">
+                    {!r.enriched_at && (
+                      <Button size="sm" variant="outline" disabled={busy === r.cfar_nr} onClick={() => doEnrich(r.cfar_nr)}>
+                        {busy === r.cfar_nr ? <Loader2 className="h-4 w-4 animate-spin" /> : "Hämta kontaktuppgifter"}
+                      </Button>
+                    )}
+                    <select className="h-9 rounded-md border bg-background px-2 text-sm" value={r.status}
+                      onChange={(e) => changeStatus(r.cfar_nr, e.target.value as ScbStatus)}>
+                      {SCB_STATUSES.map((s) => <option key={s} value={s}>{SCB_STATUS_LABELS[s]}</option>)}
+                    </select>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

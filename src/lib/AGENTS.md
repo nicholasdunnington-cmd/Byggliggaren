@@ -52,3 +52,7 @@
 # Restaurant OB and payroll
 
 - OB split, schedule-vs-check-in deviations and payroll CSV live in the browser-safe `restaurant-ob.ts`, with per-project OB times in `projects.ob_settings`; output is hours only (no pay rates) and check-ins are never altered, so customers keep their own payroll and agreement rules.
+
+# SCB restaurant register
+
+- Weekly pg_cron hook fetches all active SCB AFR workplaces (SNI 56110/56120/56300) and inserts only unseen CFAR numbers; the first run is a baseline so only later additions show as new in superadmin. Contact details are fetched per row on demand to respect SCB's 5 calls/second limit.
