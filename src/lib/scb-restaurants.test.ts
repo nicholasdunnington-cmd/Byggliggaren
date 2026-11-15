@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { aeToRow, formatOrgNr, isFollowupDue, needsGoogleLookup, scbWelcomeEmail } from "./scb-restaurants";
+import { aeToRow, formatOrgNr, isFollowupDue, mailtoHref, needsGoogleLookup, scbWelcomeEmail } from "./scb-restaurants";
 
 describe("SCB restaurant mapping", () => {
   it("skips workplaces that are no longer active", () => {
@@ -30,5 +30,12 @@ describe("utskick till nya restauranger", () => {
   });
   it("mejl 1 erbjuder 30 dagar gratis", () => {
     assert.ok(scbWelcomeEmail({ name: "Krogen", company_name: null, city: "VÄSTERÅS" }).body.includes("30 dagar"));
+  });
+});
+
+describe("förberett mejl", () => {
+  it("behåller styckena som CRLF-radbrytningar i mejllänken", () => {
+    const href = mailtoHref("a@b.se", { subject: "Hej", body: "Rad 1\n\nRad 2" });
+    assert.ok(href.endsWith("&body=Rad%201%0D%0A%0D%0ARad%202"));
   });
 });

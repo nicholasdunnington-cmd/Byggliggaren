@@ -76,14 +76,16 @@ function ScbPage() {
 
   async function openMail(r: any, kind: "welcome" | "followup") {
     const m = kind === "welcome" ? scbWelcomeEmail(r) : scbFollowupEmail(r);
+    // Gmail-appen i iPhone tar bort radbrytningar i förifyllda mejl; texten läggs därför även i urklipp.
+    try { await navigator.clipboard.writeText(m.body); toast.success("Texten är även kopierad – klistra in den om styckena slagits ihop"); } catch { /* urklipp ej tillgängligt */ }
     window.location.href = mailtoHref(r.email, m);
     try { await markMailed({ data: { cfarNr: r.cfar_nr, kind } }); await reload(); } catch { /* utkastet är redan öppnat */ }
   }
   async function copyMail(r: any, kind: "welcome" | "followup") {
     const m = kind === "welcome" ? scbWelcomeEmail(r) : scbFollowupEmail(r);
     try {
-      await navigator.clipboard.writeText(`Ämne: ${m.subject}\n\n${m.body}`);
-      toast.success("Mejlet är kopierat");
+      await navigator.clipboard.writeText(m.body);
+      toast.success("Mejltexten är kopierad");
       await markMailed({ data: { cfarNr: r.cfar_nr, kind } }); await reload();
     } catch { toast.error("Kunde inte kopiera"); }
   }

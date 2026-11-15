@@ -156,8 +156,10 @@ export function scbFollowupEmail(r: MailRow) {
   };
 }
 
+/** Radbrytningar som CRLF (%0D%0A) enligt mailto-standarden, annars slår vissa mejlappar ihop allt till ett stycke. */
 export function mailtoHref(to: string | null | undefined, m: { subject: string; body: string }) {
-  return `mailto:${encodeURIComponent(to ?? "")}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
+  const body = m.body.replace(/\r?\n/g, "\r\n");
+  return `mailto:${encodeURIComponent(to ?? "")}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(body)}`;
 }
 
 export function isFollowupDue(r: { contacted_at: string | null; followup_sent_at: string | null; status: string }, now = new Date()) {
