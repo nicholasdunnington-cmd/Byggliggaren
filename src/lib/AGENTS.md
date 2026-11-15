@@ -59,7 +59,7 @@
 
 # SCB outreach
 
-- After a weekly (non-baseline) SCB run, new rows are enriched from SCB and those still without email (and without SCB opt-outs) go to one capped Apify Google Maps run; the admin page imports finished runs via an atomic claim. Outreach mails open in the admin's own email app (promotional, not transactional), and follow-up is flagged after 7 days rather than auto-sent.
+- After a weekly (non-baseline) SCB run, or from the admin contact-search button (SCB enrichment in small batches), new rows still without email, opt-outs or an earlier Google check go to one capped Apify Google Maps run excluding rows already in a running search; import marks every searched row checked so misses are not re-searched weekly, and the admin page imports finished runs via an atomic claim. Outreach mails open in the admin's own email app (promotional, not transactional), and follow-up is flagged after 7 days rather than auto-sent.
 
 # SCB personal start link
 

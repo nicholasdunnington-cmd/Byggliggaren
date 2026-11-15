@@ -170,9 +170,9 @@ export function scbSearchTerm(r: { name: string | null; company_name: string | n
   return [r.name || r.company_name, r.street, r.city].filter(Boolean).join(", ");
 }
 
-/** Vilka nya rader som ska sökas på Google: saknar e-post och har ingen reklam-/e-postspärr. */
-export function needsGoogleLookup(r: { email: string | null; ad_blocked: boolean; email_blocked: boolean; name: string | null; company_name: string | null }) {
-  return !r.email && !r.ad_blocked && !r.email_blocked && !!(r.name || r.company_name);
+/** Vilka nya rader som ska sökas på Google: saknar e-post, har ingen reklam-/e-postspärr och har inte redan sökts. */
+export function needsGoogleLookup(r: { email: string | null; ad_blocked: boolean; email_blocked: boolean; name: string | null; company_name: string | null; google_checked_at?: string | null }) {
+  return !r.email && !r.ad_blocked && !r.email_blocked && !r.google_checked_at && !!(r.name || r.company_name);
 }
 
 const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;

@@ -99,16 +99,11 @@ export async function fetchScbDetails(cfarNr: number, peOrgNr: string | null) {
 }
 
 const LOOKUP_MAX = 100;
+const ENRICH_BATCH = 40;
+const ROW_FIELDS = "cfar_nr,pe_org_nr,name,company_name,street,city,email,ad_blocked,email_blocked,enriched_at,google_checked_at";
 
-/** Hämtar SCB-kontaktuppgifter för körningens nya ställen och startar Google Maps-sökning för dem som saknar e-post. */
-export async function startGoogleLookup(runId: string): Promise<number> {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const db = supabaseAdmin as any;
-  const { data: fresh, error } = await db.from("scb_establishments")
-    .select("cfar_nr,pe_org_nr,name,company_name,street,city,email,ad_blocked,email_blocked,enriched_at")
-    .eq("first_run_id", runId).eq("is_baseline", false).limit(LOOKUP_MAX);
-  if (error) throw new Error(error.message);
-  for (const r of fresh ?? []) {
+async function enrichRows(db: any, rows: any[]) {
+  for (const r of rows) {
     if (r.enriched_at) continue;
     try {
       const d = await fetchScbDetails(r.cfar_nr, r.pe_org_nr);
@@ -117,8 +112,46 @@ export async function startGoogleLookup(runId: string): Promise<number> {
       Object.assign(r, patch);
     } catch (e) { console.error("scb enrich failed", r.cfar_nr, e); }
   }
+}
+
+/** Hämtar SCB-kontaktuppgifter för nästa omgång nya ställen som saknar dem (i små omgångar för SCB:s anropsgräns). */
+export async function enrichPendingNew(): Promise<{ enriched: number; remaining: number }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const db = supabaseAdmin as any;
+  const { data, error } = await db.from("scb_establishments").select(ROW_FIELDS)
+    .eq("is_baseline", false).is("enriched_at", null).order("first_seen_at", { ascending: false }).limit(ENRICH_BATCH);
+  if (error) throw new Error(error.message);
+  await enrichRows(db, data ?? []);
+  const { count } = await db.from("scb_establishments").select("cfar_nr", { count: "exact", head: true })
+    .eq("is_baseline", false).is("enriched_at", null);
+  return { enriched: data?.length ?? 0, remaining: count ?? 0 };
+}
+
+/**
+ * Startar en Google Maps-sökning (Apify) för nya ställen som fortfarande saknar e-post och inte redan sökts.
+ * Körningens id bär Apify-status; ställen i en pågående sökning tas inte med igen.
+ */
+export async function startGoogleLookup(runId: string, opts: { enrichRun?: boolean } = { enrichRun: true }): Promise<number> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const db = supabaseAdmin as any;
+  if (opts.enrichRun) {
+    const { data: fresh, error } = await db.from("scb_establishments").select(ROW_FIELDS)
+      .eq("first_run_id", runId).eq("is_baseline", false).is("enriched_at", null).limit(LOOKUP_MAX);
+    if (error) throw new Error(error.message);
+    await enrichRows(db, fresh ?? []);
+  }
+  const { data: active } = await db.from("scb_sync_runs").select("apify_terms").in("apify_status", ["running", "importing"]);
+  const busy = new Set<number>();
+  for (const a of active ?? []) for (const v of Object.values(a.apify_terms ?? {})) busy.add(Number(v));
+  const { data: candidates, error: cErr } = await db.from("scb_establishments").select(ROW_FIELDS)
+    .eq("is_baseline", false).is("email", null).is("google_checked_at", null).not("enriched_at", "is", null)
+    .order("first_seen_at", { ascending: false }).limit(LOOKUP_MAX * 3);
+  if (cErr) throw new Error(cErr.message);
   const terms: Record<string, number> = {};
-  for (const r of fresh ?? []) if (needsGoogleLookup(r)) terms[scbSearchTerm(r)] = r.cfar_nr;
+  for (const r of candidates ?? []) {
+    if (Object.keys(terms).length >= LOOKUP_MAX) break;
+    if (!busy.has(r.cfar_nr) && needsGoogleLookup(r)) terms[scbSearchTerm(r)] = r.cfar_nr;
+  }
   const list = Object.keys(terms);
   if (!list.length) { await db.from("scb_sync_runs").update({ apify_status: "none" }).eq("id", runId); return 0; }
   const { startActorRun } = await import("@/lib/apify.server");
@@ -126,7 +159,7 @@ export async function startGoogleLookup(runId: string): Promise<number> {
     searchStringsArray: list, locationQuery: "Sverige", maxCrawledPlacesPerSearch: 1,
     language: "sv", countryCode: "se", scrapeContacts: true, website: "allPlaces", maxReviews: 0, maxImages: 0,
   }, { maxItems: list.length, maxTotalChargeUsd: Math.min(2, Math.max(0.5, list.length * 0.01)) });
-  await db.from("scb_sync_runs").update({ apify_run_id: apifyRun.id, apify_status: "running", apify_terms: terms }).eq("id", runId);
+  await db.from("scb_sync_runs").update({ apify_run_id: apifyRun.id, apify_status: "running", apify_terms: terms, apify_found: null }).eq("id", runId);
   return list.length;
 }
 
@@ -158,6 +191,9 @@ export async function importFinishedGoogleLookups() {
         if (email) { patch.email = email; patch.email_source = "google"; n++; }
         await db.from("scb_establishments").update(patch).eq("cfar_nr", cfar).is("email", null);
       }
+      // Sökta ställen utan träff markeras också, så de inte söks om varje vecka.
+      const searched = Object.values(terms).map(Number);
+      if (searched.length) await db.from("scb_establishments").update({ google_checked_at: now }).in("cfar_nr", searched).is("google_checked_at", null);
       await db.from("scb_sync_runs").update({ apify_status: run.status === "SUCCEEDED" ? "done" : "failed", apify_found: n }).eq("id", p.id);
     } catch (e) {
       console.error("scb google import failed", e);

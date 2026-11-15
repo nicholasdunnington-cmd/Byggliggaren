@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { enrichScbRow, listScbNew, markScbMailed, refreshScbGoogle, runScbSyncNow, saveScbEmail, setScbStatus } from "@/lib/scb-restaurants.functions";
+import { enrichScbRow, listScbNew, lookupScbContacts, markScbMailed, refreshScbGoogle, runScbSyncNow, saveScbEmail, setScbStatus } from "@/lib/scb-restaurants.functions";
 import { formatOrgNr, isFollowupDue, mailtoHref, scbFollowupEmail, scbSearchTerm, scbWelcomeEmail, SCB_SNI_CODES, SCB_STATUSES, SCB_STATUS_LABELS, type ScbSni, type ScbStatus } from "@/lib/scb-restaurants";
 
 export const Route = createFileRoute("/admin/nya-restauranger")({
@@ -45,10 +45,34 @@ function ScbPage() {
   const saveEmail = useServerFn(saveScbEmail);
   const markMailed = useServerFn(markScbMailed);
   const [emailDraft, setEmailDraft] = useState<Record<number, string>>({});
+  const lookup = useServerFn(lookupScbContacts);
+  const [lookupMsg, setLookupMsg] = useState<string | null>(null);
+  const checkGoogle = useCallback(() =>
+    refreshGoogle().then((r) => { if (r.found) toast.success(`Google hittade ${r.found} nya e-postadresser`); return reload(); }).catch(() => {}),
+  [refreshGoogle, reload]);
+  useEffect(() => { checkGoogle(); }, [checkGoogle]);
+  const googleRunning = ["running", "importing"].includes(data?.runs[0]?.apify_status ?? "");
   useEffect(() => {
-    reload();
-    refreshGoogle().then((r) => { if (r.found) { toast.success(`Google hittade ${r.found} nya e-postadresser`); reload(); } }).catch(() => {});
-  }, [reload, refreshGoogle]);
+    if (!googleRunning) return;
+    const t = setInterval(checkGoogle, 30000);
+    return () => clearInterval(t);
+  }, [googleRunning, checkGoogle]);
+
+  async function lookupAll() {
+    setLookupMsg("Hämtar kontaktuppgifter från SCB…");
+    try {
+      for (let i = 0; i < 50; i++) {
+        const r = await lookup();
+        if (r.remaining > 0) { setLookupMsg(`Hämtar kontaktuppgifter från SCB… ${r.remaining} kvar`); continue; }
+        if (r.alreadyRunning) toast.message("En Google-sökning pågår redan – resultatet läses in automatiskt.");
+        else if (r.google) toast.success(`Google söker e-post för ${r.google} ställen. Det tar några minuter.`);
+        else toast.success("Kontaktuppgifterna är hämtade. Inga ställen behöver sökas på Google.");
+        break;
+      }
+      await reload();
+    } catch (e: any) { toast.error(e?.message ?? "Sökningen misslyckades"); }
+    finally { setLookupMsg(null); }
+  }
 
   async function openMail(r: any, kind: "welcome" | "followup") {
     const m = kind === "welcome" ? scbWelcomeEmail(r) : scbFollowupEmail(r);
@@ -114,6 +138,10 @@ function ScbPage() {
           <Button onClick={syncNow} disabled={running}>
             {running ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
             {running ? "Hämtar från SCB (ca 1 min)…" : "Hämta nu"}
+          </Button>
+          <Button variant="outline" onClick={lookupAll} disabled={!!lookupMsg || googleRunning}>
+            {lookupMsg || googleRunning ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Search className="mr-2 h-4 w-4" />}
+            {lookupMsg ?? (googleRunning ? "Google söker…" : "Sök kontaktuppgifter")}
           </Button>
           <span className="text-muted-foreground">
             {data ? `${data.total.toLocaleString("sv-SE")} ställen sparade.` : "Laddar…"}

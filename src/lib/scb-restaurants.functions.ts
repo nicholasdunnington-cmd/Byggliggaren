@@ -100,3 +100,19 @@ export const markScbMailed = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return patch;
   });
+
+/** Admin: hämtar SCB-uppgifter i omgångar för alla nya ställen, startar sedan Google-sökning för dem utan e-post. */
+export const lookupScbContacts = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context as any;
+    await assertAdmin(supabase, userId);
+    const { enrichPendingNew, startGoogleLookup } = await import("@/lib/scb.server");
+    const e = await enrichPendingNew();
+    if (e.remaining > 0) return { ...e, google: null as number | null, alreadyRunning: false };
+    const { data: latest } = await supabase.from("scb_sync_runs").select("id,apify_status").order("started_at", { ascending: false }).limit(1).maybeSingle();
+    if (!latest) throw new Error("Ingen SCB-hämtning finns ännu");
+    if (["running", "importing"].includes(latest.apify_status)) return { ...e, google: null, alreadyRunning: true };
+    const google = await startGoogleLookup(latest.id, { enrichRun: false });
+    return { ...e, google, alreadyRunning: false };
+  });

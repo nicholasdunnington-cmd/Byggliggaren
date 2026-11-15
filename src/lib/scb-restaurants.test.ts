@@ -26,6 +26,7 @@ describe("utskick till nya restauranger", () => {
     assert.equal(needsGoogleLookup(base), true);
     assert.equal(needsGoogleLookup({ ...base, email: "a@b.se" }), false);
     assert.equal(needsGoogleLookup({ ...base, ad_blocked: true }), false);
+    assert.equal(needsGoogleLookup({ ...base, google_checked_at: "2026-11-15T10:00:00Z" }), false);
   });
   it("mejl 1 erbjuder 30 dagar gratis", () => {
     assert.ok(scbWelcomeEmail({ name: "Krogen", company_name: null, city: "VÄSTERÅS" }).body.includes("30 dagar"));
