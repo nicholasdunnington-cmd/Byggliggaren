@@ -39,3 +39,9 @@ describe("förberett mejl", () => {
     assert.ok(href.endsWith("&body=Rad%201%0D%0A%0D%0ARad%202"));
   });
 });
+
+test("välkomstmejlet saknar bötesbelopp som triggar spamfilter", async () => {
+  const { scbWelcomeEmail } = await import("./scb-restaurants");
+  const m = scbWelcomeEmail({ name: "Krog", company_name: null, city: "Borås", invite_token: null });
+  assert.ok(!/12 500|kostnadsfritt|•/.test(m.body));
+});

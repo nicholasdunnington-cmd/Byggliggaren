@@ -93,26 +93,22 @@ export function scbWelcomeEmail(r: MailRow) {
   const n = placeName(r);
   const city = cityName(r);
   return {
-    subject: `Grattis till ${n} – och en sak som är skön att bocka av direkt`,
+    subject: `Grattis till starten av ${n}!`,
     body: [
       "Hej!",
       "",
-      `Först och främst: stort grattis till starten av ${n}! Riktigt roligt med en ny satsning${city ? ` i ${city}` : ""}.`,
+      `Stort grattis till ${n}! Riktigt roligt med en ny satsning${city ? ` i ${city}` : ""}.`,
       "",
-      "Under en uppstart är det tusen saker att hålla i huvudet – menyer, leveranser, tillstånd och bemanning. Ett vänligt tips från oss är att sätta rutinerna för personal och tider direkt från start.",
+      "Under en öppning är det full fart med menyer, leveranser och bemanning. Ett kort tips från mig är att få rutinerna för personalens tider på plats direkt från start.",
       "",
-      "Skatteverket gör ofta oanmälda kontrollbesök hos nya restauranger för att kontrollera personalliggaren. Det onödigaste som finns under en nystart är en kontrollavgift på 12 500 kr (plus 2 500 kr per oregistrerad person) bara för att någon glömt signera en papperslista vid dörren.",
+      "Skatteverket gör ofta rutinkontroller hos nystartade krogar, och det onödigaste som finns är anmärkningar för att någon glömt signera en papperslista vid dörren.",
       "",
-      "Restaurangboken.se är en svensk digital personalliggare som anpassar sig efter hur ni vill jobba:",
+      "Vi driver Restaurangboken.se, en svensk digital personalliggare anpassad för restauranger. Personalen scannar bara en QR-kod med mobilen för att stämpla in, och allt finns redo direkt i mobilen eller på en iPad vid en kontroll.",
       "",
-      "• Flexibel incheckning: Personalen scannar en QR-kod med mobilen, eller stämplar in på en gemensam iPad eller dator vid personalingången.",
-      "• Enkelt eller komplett: Använd den som en ren personalliggare, eller slå på schemaläggning och automatiskt OB- och löneunderlag om ni vill ha det samlat.",
-      "• Möter Skatteverkets krav: Alltid uppdaterad och redo att visas upp på skärmen direkt vid en kontroll.",
-      "",
-      "För att ge er en trygg start får ni prova Restaurangboken helt kostnadsfritt i 30 dagar. Ni binder inte upp er på någonting – passar det inte avslutar ni med ett enkelt klick.",
-      "",
-      "Vi har redan förberett er personalliggare med namn och adress – ni kan starta direkt här:",
+      "Jag har förberett en sida för er med namn och adress så att ni kan kika:",
       scbStartUrl(r.invite_token),
+      "",
+      "Ni kan testa fritt i 30 dagar och se om det underlättar er vardag.",
       "",
       "Stort lycka till med öppningen!",
       "",
@@ -121,7 +117,7 @@ export function scbWelcomeEmail(r: MailRow) {
       "Restaurangboken.se",
       "info@restaurangboken.se",
       "",
-      "Vill ni inte ha fler tips från oss? Svara bara \"nej tack\" så hör vi inte av oss igen.",
+      "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\" så stryker jag er direkt.",
     ].join("\n"),
   };
 }
@@ -129,31 +125,40 @@ export function scbWelcomeEmail(r: MailRow) {
 export function scbFollowupEmail(r: MailRow) {
   const n = placeName(r);
   return {
-    subject: `Snabbkoll för ${n} – smarta funktioner vid nystart`,
+    subject: `Snabb fråga om personalliggaren för ${n}`,
     body: [
       "Hej!",
       "",
-      `Hoppas uppstarten av ${n} rullar på bra!`,
+      `Hoppas uppstarten rullar på bra för er på ${n}!`,
       "",
-      "Jag hör av mig kort för att tipsa om tre funktioner i Restaurangboken.se som sparar mycket tid i restaurangvardagen:",
+      "Jag hör av mig kort för att se om ni har hunnit få rutinerna för personalliggaren på plats inför öppningen.",
       "",
-      "• Skanna ID-kort: Lägg till ny personal på några sekunder genom att fota ID-kortet eller körkortet – uppgifterna läses in automatiskt.",
-      "• Varning för saknade uppgifter: Systemet larmar direkt om obligatoriska uppgifter (som personnummer) saknas, så ni inte riskerar anmärkningar vid kontroll.",
-      "• Perfekt för inhoppare: Nya timanställda scannar bara QR-koden och checkar in direkt – inga appar att ladda ner.",
+      "Två funktioner som brukar uppskattas mycket vid nystart:",
+      "– Ni kan scanna personalens körkort eller ID-kort direkt med mobilkameran för att lägga till dem.",
+      "– Nya timanställda och inhoppare checkar in på sekunder via QR-koden utan att behöva ladda ner någon app.",
       "",
-      "Har ni hunnit testa? Ni har fortfarande 30 dagar helt gratis att prova i lugn och ro – er personalliggare är redan förberedd:",
+      "Er sida finns kvar här om ni vill kika:",
       scbStartUrl(r.invite_token),
       "",
-      "Hör av er om ni vill ha hjälp att komma igång på två minuter.",
+      "Hör gärna av er om ni vill bolla något!",
       "",
       "Vänliga hälsningar,",
       "Nicholas",
       "Restaurangboken.se",
       "info@restaurangboken.se",
       "",
-      "Vill ni inte få fler tips från oss? Svara bara \"nej tack\".",
+      "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\".",
     ].join("\n"),
   };
+}
+
+const escHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/** HTML-version för urklipp: startlänken blir en kort klickbar rad i stället för en lång adress. */
+export function mailHtml(body: string) {
+  return body.split("\n").map((line) => {
+    if (/^https:\/\/\S+$/.test(line)) return `<div><a href="${escHtml(line)}">Öppna er förberedda personalliggare</a></div>`;
+    return line ? `<div>${escHtml(line)}</div>` : "<div><br></div>";
+  }).join("");
 }
 
 /** Radbrytningar som CRLF (%0D%0A) enligt mailto-standarden, annars slår vissa mejlappar ihop allt till ett stycke. */

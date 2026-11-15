@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { enrichScbRow, listScbNew, lookupScbContacts, markScbMailed, refreshScbGoogle, runScbSyncNow, saveScbEmail, setScbStatus } from "@/lib/scb-restaurants.functions";
-import { formatOrgNr, isFollowupDue, mailtoHref, scbFollowupEmail, scbSearchTerm, scbWelcomeEmail, SCB_SNI_CODES, SCB_STATUSES, SCB_STATUS_LABELS, type ScbSni, type ScbStatus } from "@/lib/scb-restaurants";
+import { formatOrgNr, isFollowupDue, mailtoHref, scbFollowupEmail, mailHtml, scbSearchTerm, scbWelcomeEmail, SCB_SNI_CODES, SCB_STATUSES, SCB_STATUS_LABELS, type ScbSni, type ScbStatus } from "@/lib/scb-restaurants";
 
 export const Route = createFileRoute("/admin/nya-restauranger")({
   head: () => ({ meta: [{ title: "Nya restauranger (SCB) – Admin" }, { name: "robots", content: "noindex" }] }),
@@ -84,8 +84,13 @@ function ScbPage() {
   async function copyMail(r: any, kind: "welcome" | "followup") {
     const m = kind === "welcome" ? scbWelcomeEmail(r) : scbFollowupEmail(r);
     try {
-      await navigator.clipboard.writeText(m.body);
-      toast.success("Mejltexten är kopierad");
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard.write) {
+        await navigator.clipboard.write([new ClipboardItem({
+          "text/plain": new Blob([m.body], { type: "text/plain" }),
+          "text/html": new Blob([mailHtml(m.body)], { type: "text/html" }),
+        })]);
+      } else await navigator.clipboard.writeText(m.body);
+      toast.success("Mejltexten är kopierad med klickbar länk");
       await markMailed({ data: { cfarNr: r.cfar_nr, kind } }); await reload();
     } catch { toast.error("Kunde inte kopiera"); }
   }
