@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { QuickStartSignup } from "@/components/QuickStartSignup";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
+import { StartBenefits } from "@/components/personalloggen/StartBenefits";
 import { requireRestaurantPage } from "@/lib/restaurant-page-access";
 import { INVITE_TOKEN_RE, invitePrefill, savePrefill, type ScbInviteRow } from "@/lib/scb-invite";
 
@@ -83,10 +84,11 @@ function StartPage() {
             </div>
             <Offer />
             {signedIn ? (
-              <Button asChild size="lg" className="mt-5 w-full"><Link to="/projekt">Skapa verksamheten <ArrowRight /></Link></Button>
+              <Button asChild size="lg" className="mt-5 w-full" id="kom-igang"><Link to="/projekt">Skapa verksamheten <ArrowRight /></Link></Button>
             ) : (
-              <div className="mt-4"><QuickStartSignup brand="personalloggen" defaultEmail={row?.email ?? ""} /></div>
+              <div id="kom-igang" className="mt-4 scroll-mt-24"><QuickStartSignup brand="personalloggen" defaultEmail={row?.email ?? ""} /></div>
             )}
+            <StartBenefits />
           </>
         ) : (
           <>
@@ -96,10 +98,11 @@ function StartPage() {
             </p>
             <Offer />
             {signedIn ? (
-              <Button asChild size="lg" className="mt-5 w-full"><Link to="/projekt">Till mina verksamheter <ArrowRight /></Link></Button>
+              <Button asChild size="lg" className="mt-5 w-full" id="kom-igang"><Link to="/projekt">Till mina verksamheter <ArrowRight /></Link></Button>
             ) : (
-              <div className="mt-4"><QuickStartSignup brand="personalloggen" /></div>
+              <div id="kom-igang" className="mt-4 scroll-mt-24"><QuickStartSignup brand="personalloggen" /></div>
             )}
+            <StartBenefits />
           </>
         )}
       </main>
