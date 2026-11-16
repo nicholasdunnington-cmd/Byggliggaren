@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin, BookUser, FileText } from "lucide-react";
+import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin, BookUser, FileText, Clock, DoorOpen, IdCard } from "lucide-react";
 import { DICTS, LANGUAGES, OWNER_ACTIVATE, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { InstallAppButton } from "@/components/InstallAppButton";
@@ -27,6 +27,7 @@ import { sendOrQueueCheckin, installOfflineFlusher, getQueueSize } from "@/lib/c
 import logo from "@/assets/logo.webp";
 import pizzaLogo from "@/assets/pizza-logo.webp";
 import loggenIcon from "@/assets/personalloggen-icon.png.asset.json";
+import restaurantWordmark from "@/assets/restaurangboken-wordmark.jpg.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
 import { IdScanDialog } from "@/components/IdScanDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -118,6 +119,26 @@ async function locationPermission(): Promise<PermissionState | null> {
   }
 }
 
+
+/** Restaurangbokens stöttande passråd; övriga språk använder de översatta standardtexterna. */
+const RESTAURANT_SHIFT_TIPS: Partial<Record<Lang, { title: string; points: [string, string, string] }>> = {
+  sv: {
+    title: "Bra att veta inför passet",
+    points: [
+      "Checka in direkt när passet börjar.",
+      "Checka ut när du går hem, så att du inte står kvar i personalliggaren efter passet.",
+      "Ha ID-handlingar tillgängliga. Skatteverket gör oanmälda kontrollbesök på restauranger.",
+    ],
+  },
+  en: {
+    title: "Good to know before your shift",
+    points: [
+      "Check in as soon as your shift starts.",
+      "Check out when you leave, so you are not still listed in the staff register after your shift.",
+      "Keep your ID available. The Swedish Tax Agency makes unannounced inspections at restaurants.",
+    ],
+  },
+};
 
 function Checkin() {
   const { token } = useParams({ from: "/checkin/$token" });
@@ -443,7 +464,7 @@ function Checkin() {
     const ownerContact = (project as any).ownerContact as string | null | undefined;
     const ownerCta = OWNER_ACTIVATE[lang];
     return (
-      <div className="min-h-screen flex flex-col bg-white text-neutral-900">
+      <div className={`min-h-screen flex flex-col ${isLoggen ? "theme-loggen restaurant-checkin bg-background text-foreground" : "bg-white text-neutral-900"}`}>
         <div className="flex justify-end p-2">{LangPicker}</div>
         <div className="flex-1 flex items-center justify-center p-6">
           <div className="text-center max-w-sm">
@@ -453,7 +474,7 @@ function Checkin() {
               className="h-16 w-auto mx-auto mb-4 object-contain"
             />
             <h1 className="text-xl font-semibold">{t.notActiveTitle}</h1>
-            <p className="mt-2 text-sm text-neutral-600">{t.notActiveBody(project.name)}</p>
+            <p className={`mt-2 text-sm ${isLoggen ? "text-muted-foreground" : "text-neutral-600"}`}>{t.notActiveBody(project.name)}</p>
             {ownerContact && (
               <p className="mt-3 text-sm font-medium">{t.notActiveContact(ownerContact)}</p>
             )}
@@ -473,7 +494,7 @@ function Checkin() {
 
   if (done) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6 bg-background">
+      <div className={`${isLoggen ? "theme-loggen restaurant-checkin " : ""}min-h-screen flex items-center justify-center p-6 bg-background text-foreground`}>
         <div className="text-center">
           <CheckCircle2 className="h-20 w-20 text-success mx-auto mb-4" strokeWidth={2} />
           <h1 className="text-3xl font-semibold">{t.registered}</h1>
@@ -504,15 +525,12 @@ function Checkin() {
   }
 
   return (
-    <div className="checkin-controls min-h-screen flex flex-col bg-background">
-      <header className="border-b border-border px-4 py-2">
+    <div className={`${isLoggen ? "theme-loggen restaurant-checkin " : ""}checkin-controls min-h-screen flex flex-col bg-background text-foreground`}>
+      <header className={isLoggen ? "restaurant-checkin-header px-4 py-2" : "border-b border-border px-4 py-2"}>
         <div className="mx-auto w-full max-w-md">
         <div className="flex min-h-11 items-center justify-between gap-2">
           {isLoggen ? (
-            <span className="flex items-center gap-2">
-              <img src={loggenIcon.url} alt="restaurangboken.se" className="h-7 w-7 rounded-md" />
-              <span className="text-xs font-semibold leading-tight text-[#788873]">restaurangboken.se</span>
-            </span>
+            <img src={restaurantWordmark.url} alt="Restaurangboken" width={1823} height={258} className="restaurant-checkin-wordmark" />
           ) : isPizza ? (
             <span className="flex items-center gap-2">
               <img src={pizzaLogo} alt="Pizzaregistret" className="h-7 w-7 rounded-md" />
@@ -523,7 +541,7 @@ function Checkin() {
           )}
           <div className="flex shrink-0 items-center gap-1">
             {now && (
-              <div className="flex items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-xs font-semibold tabular-nums text-foreground">
+              <div className={`flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold tabular-nums ${isLoggen ? "restaurant-checkin-chip" : "bg-muted/60 text-foreground"}`}>
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
@@ -550,21 +568,35 @@ function Checkin() {
             </DropdownMenu>
           </div>
         </div>
-        <div className="text-center pb-1">
-          <div className="text-muted-foreground text-xs">
-            {t.staffLog}
+        {!isLoggen && (
+          <div className="text-center pb-1">
+            <div className="text-muted-foreground text-xs">
+              {t.staffLog}
+            </div>
+            <h1 className="text-base font-semibold leading-snug tracking-normal mt-1 break-words">{project.name}</h1>
+            {project.address && <p className="mt-0.5 text-xs leading-normal text-muted-foreground break-words">{project.address}</p>}
           </div>
-          <h1 className="text-base font-semibold leading-snug tracking-normal mt-1 break-words">{project.name}</h1>
-          {project.address && <p className="mt-0.5 text-xs leading-normal text-muted-foreground break-words">{project.address}</p>}
-        </div>
+        )}
         </div>
       </header>
 
       <main className="flex-1 flex flex-col p-4 max-w-md mx-auto w-full">
+        {isLoggen && (
+          <section className="restaurant-checkin-venue mb-5 rounded-lg border border-border bg-card px-4 py-3 text-center">
+            <p className="restaurant-checkin-eyebrow">{t.staffLog}</p>
+            <h1 className="mt-1 text-lg font-bold leading-snug tracking-normal break-words">{project.name}</h1>
+            {project.address && (
+              <p className="mt-1 flex items-center justify-center gap-1 text-xs leading-normal text-muted-foreground break-words">
+                <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{project.address}</span>
+              </p>
+            )}
+          </section>
+        )}
         <div className="mb-4">
           <label className="block text-sm font-medium mb-2">{t.selectName}</label>
           <Select value={employeeId} onValueChange={setEmployeeId}>
-            <SelectTrigger className="h-12 text-base"><SelectValue placeholder={t.selectPlaceholder} /></SelectTrigger>
+            <SelectTrigger className={`h-12 text-base${isLoggen ? " bg-card" : ""}`}><SelectValue placeholder={t.selectPlaceholder} /></SelectTrigger>
             <SelectContent className="checkin-controls rounded-md">
               {employees?.length ? employees.map((e: any) => (
                 <SelectItem key={e.id} value={e.id} className="text-base py-3">
@@ -573,10 +605,12 @@ function Checkin() {
               )) : <div className="px-3 py-2 text-sm text-muted-foreground">{t.noEmployees}</div>}
             </SelectContent>
           </Select>
-          <Button variant="link"
+          <Button variant={isLoggen ? "outline" : "link"}
             type="button"
             onClick={() => setRegOpen(true)}
-            className="mt-3 h-auto justify-start gap-1.5 whitespace-normal p-0 text-left text-sm"
+            className={isLoggen
+              ? "restaurant-checkin-register mt-3 h-11 w-full justify-center gap-2 whitespace-normal bg-card text-sm font-medium"
+              : "mt-3 h-auto justify-start gap-1.5 whitespace-normal p-0 text-left text-sm"}
           >
             <UserPlus className="h-4 w-4" /> {t.notInList}
           </Button>
@@ -696,30 +730,54 @@ function Checkin() {
             type="button"
             disabled={!employeeId || busy}
             onClick={() => act("in")}
-            className="checkin-action checkin-action-in h-20 w-full gap-3 rounded-md text-xl font-black tracking-normal [&_svg]:size-7 disabled:pointer-events-auto"
+            className={`checkin-action checkin-action-in h-20 w-full gap-3 rounded-md text-xl ${isLoggen ? "font-bold" : "font-black"} tracking-normal [&_svg]:size-7 disabled:pointer-events-auto`}
           >
-            <LogIn className="h-7 w-7" strokeWidth={3} />
+            <LogIn className="h-7 w-7" strokeWidth={isLoggen ? 2.5 : 3} />
             {t.checkIn}
           </Button>
           <Button variant="ghost"
             type="button"
             disabled={!employeeId || busy}
             onClick={() => act("out")}
-            className="checkin-action checkin-action-out h-20 w-full gap-3 rounded-md text-xl font-black tracking-normal [&_svg]:size-7 disabled:pointer-events-auto"
+            className={`checkin-action checkin-action-out h-20 w-full gap-3 rounded-md text-xl ${isLoggen ? "font-bold" : "font-black"} tracking-normal [&_svg]:size-7 disabled:pointer-events-auto`}
           >
-            <LogOut className="h-7 w-7" strokeWidth={3} />
+            <LogOut className="h-7 w-7" strokeWidth={isLoggen ? 2.5 : 3} />
             {t.checkOut}
           </Button>
         </div>
 
-        <section className="mt-8 rounded-md border border-border bg-muted/40 p-4">
-          <h2 className="text-sm font-semibold mb-2">{t.whyTitle}</h2>
-          <ul className="text-sm text-muted-foreground space-y-1.5 list-disc pl-5">
-            <li>{t.whyPoints[0]}</li>
-            <li>{t.whyPoints[1]}</li>
-            <li>{t.idReminder}</li>
-          </ul>
-        </section>
+        {isLoggen ? (() => {
+          const tips = RESTAURANT_SHIFT_TIPS[lang];
+          const points = tips?.points ?? [t.whyPoints[0], t.whyPoints[1], t.idReminder];
+          const icons = [Clock, DoorOpen, IdCard];
+          return (
+            <section className="mt-8 rounded-lg border border-border bg-card p-4">
+              <h2 className="text-base font-semibold mb-3">{tips?.title ?? t.whyTitle}</h2>
+              <ul className="space-y-3">
+                {points.map((text, i) => {
+                  const Icon = icons[i];
+                  return (
+                    <li key={i} className="flex items-start gap-3 text-sm">
+                      <span className="restaurant-checkin-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-md" aria-hidden="true">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="pt-1.5 leading-snug text-muted-foreground">{text}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })() : (
+          <section className="mt-8 rounded-md border border-border bg-muted/40 p-4">
+            <h2 className="text-sm font-semibold mb-2">{t.whyTitle}</h2>
+            <ul className="text-sm text-muted-foreground space-y-1.5 list-disc pl-5">
+              <li>{t.whyPoints[0]}</li>
+              <li>{t.whyPoints[1]}</li>
+              <li>{t.idReminder}</li>
+            </ul>
+          </section>
+        )}
 
         <div className="mt-6 flex flex-col items-center gap-2">
           <InstallAppButton variant="ghost" label="Använd app" className="w-full max-w-[260px] justify-center rounded-md!" />

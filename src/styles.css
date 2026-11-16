@@ -187,6 +187,30 @@
   .checkin-action { transition: none; }
 }
 
+/* Restaurangbokens incheckning: varm bas, skogsgrön In, terrakotta Ut, samma tryckytor och 3D-känsla */
+.restaurant-checkin {
+  --checkin-radius: 0.625rem;
+  --checkin-in: #1B5E38;
+  --checkin-out: #A84A32;
+  --checkin-in-shadow: 0 8px 0 0 #113D24;
+  --checkin-in-pressed-shadow: 0 4px 0 0 #113D24;
+  --checkin-out-shadow: 0 8px 0 0 #7A3423;
+  --checkin-out-pressed-shadow: 0 4px 0 0 #7A3423;
+  --restaurant-sage-ink: #5E6B59;
+}
+.restaurant-checkin .checkin-action { font-family: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif; }
+.restaurant-checkin-header { background: var(--loggen-banner); color: var(--loggen-banner-foreground); }
+.restaurant-checkin-header button:hover, .restaurant-checkin-header button[data-state=open] {
+  background: color-mix(in oklab, var(--loggen-banner-foreground) 12%, transparent);
+  color: var(--loggen-banner-foreground);
+}
+.restaurant-checkin-wordmark { height: 1.25rem; width: auto; max-width: 48%; object-fit: contain; }
+.restaurant-checkin-chip { background: color-mix(in oklab, var(--loggen-banner-foreground) 12%, transparent); color: var(--loggen-banner-foreground); }
+.restaurant-checkin-venue { box-shadow: 0 6px 20px -12px color-mix(in oklab, var(--foreground) 35%, transparent); }
+.restaurant-checkin-eyebrow { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--restaurant-sage-ink); }
+.restaurant-checkin-icon { background: var(--secondary); color: var(--restaurant-sage-ink); }
+.restaurant-checkin-register { color: var(--restaurant-sage-ink); }
+
 @media print {
   @page { margin: 1.5cm; }
   body { background: white !important; color: black !important; }
