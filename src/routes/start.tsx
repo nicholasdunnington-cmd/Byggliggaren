@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { QuickStartSignup } from "@/components/QuickStartSignup";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
+import heroAsset from "@/assets/personalloggen-hero.jpg.asset.json";
 import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { StartBenefits } from "@/components/personalloggen/StartBenefits";
 import { requireRestaurantPage } from "@/lib/restaurant-page-access";
@@ -71,6 +72,7 @@ function StartPage() {
             <p className="mt-3 text-muted-foreground">
               Vi har förberett er personalliggare. Logga in med e-post eller Google, så är namn och adress redan ifyllda när ni skapar verksamheten.
             </p>
+            <HeroStrip />
             <div className="mt-5 rounded-xl border border-border bg-card p-4 text-sm space-y-2">
               <p className="flex items-start gap-2"><Building2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
                 <span><span className="font-semibold">{prefill.name}</span>
@@ -100,6 +102,7 @@ function StartPage() {
             <p className="mt-3 text-muted-foreground">
               {t ? "Vi hittade inte den förberedda verksamheten för länken. Ni kan ändå starta direkt – det tar under en minut att fylla i namn och adress." : "Starta er personalliggare direkt – det tar under en minut."}
             </p>
+            <HeroStrip />
             <div className="mt-4"><SwedishCityTicker prefix="Vi är aktiva på caféer och restauranger i" /></div>
             <Offer />
             {signedIn ? (
@@ -114,6 +117,19 @@ function StartPage() {
       </main>
       <LoggenFooter />
     </div>
+  );
+}
+
+function HeroStrip() {
+  return (
+    <img
+      src={heroAsset.url}
+      alt="Caféägare planerar veckans schema på en surfplatta vid disken"
+      width={1280}
+      height={720}
+      loading="lazy"
+      className="mt-5 w-full aspect-[21/9] object-cover rounded-xl border border-border"
+    />
   );
 }
 

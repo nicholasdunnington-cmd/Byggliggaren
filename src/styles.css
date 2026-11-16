@@ -249,7 +249,8 @@
 @utility bg-loggen-banner { background-color: var(--loggen-banner); }
 @utility text-loggen-banner-foreground { color: var(--loggen-banner-foreground); }
 
-.restaurant-wordmark { width: 290px; max-width: 100%; height: auto; }
+.restaurant-wordmark { width: 180px; max-width: 100%; height: auto; }
+@media (min-width: 768px) { .restaurant-wordmark { width: 220px; } }
 .restaurant-menu-trigger:hover, .restaurant-menu-trigger[data-state=open] { background: color-mix(in oklab, var(--loggen-banner-foreground) 12%, transparent); color: var(--loggen-banner-foreground); }
 .restaurant-nav-menu { box-shadow: var(--restaurant-menu-shadow, var(--nav-menu-shadow)); }
 .restaurant-nav-item + .restaurant-nav-item { border-top: 1px solid var(--border); }
