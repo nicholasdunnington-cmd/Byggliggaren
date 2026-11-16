@@ -258,3 +258,8 @@
 - [x] Superadmin: en rad per abonnemang med utfällbara verksamhetsställen; nyckeltal räknar inte extra ställen
 - [x] Kund: ett kort per abonnemang med ställechips; ställeväljare och "+ Nytt ställe" inne i verksamheten; 9 tester passerar
 - [ ] Publicera (väntar på uttryckligt publiceringsbesked)
+
+## Restaurangboken: kom igång-guide och funktionsval
+- [x] Guide på översikten tills första incheckningen (uppgifter, funktioner, aktivering, personal, QR-skylt, schema) med förlopp; kan döljas och visas igen
+- [x] Klickbara funktionskort (schema, OB/löneunderlag, telefonbok, platskontroll) i guiden och under Inställningar → Funktioner; 6 tester passerar, testat på dator och mobil
+- [ ] Publicera (väntar på uttryckligt publiceringsbesked)

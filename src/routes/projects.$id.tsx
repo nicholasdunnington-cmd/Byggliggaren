@@ -87,7 +87,9 @@ function ProjectLayout() {
   // QR-skylten har en egen aktiveringsruta, och sidhuvudet ska aldrig följa med på utskriften.
   const onPrint = pathname.replace(/\/$/, "") === `/projects/${id}/print`;
   const guideBrand = getSiteBrand() === "byggliggaren" && (project as { site_brand?: string } | undefined)?.site_brand !== "pizza" && (project as { site_brand?: string } | undefined)?.site_brand !== "personalloggen";
-  const { data: guideCheckIns } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id), enabled: guideBrand && onOverview });
+  // Restaurangbokens kom igång-guide har ett eget aktiveringssteg, så den stora rutan döljs medan guiden visas.
+  const restaurantGuide = isRestaurant && getSiteBrand() === "personalloggen";
+  const { data: guideCheckIns } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id), enabled: (guideBrand || restaurantGuide) && onOverview });
   const [guideDismissed, setGuideDismissed] = useState(true);
   useEffect(() => {
     const key = `byggliggaren:quickstart-dismissed:${id}`;
@@ -96,7 +98,7 @@ function ProjectLayout() {
     window.addEventListener("byggliggaren:quickstart-dismissed", read);
     return () => window.removeEventListener("byggliggaren:quickstart-dismissed", read);
   }, [id]);
-  const activationInGuide = guideBrand && onOverview && guideCheckIns?.length === 0 && !guideDismissed;
+  const activationInGuide = (guideBrand || restaurantGuide) && onOverview && guideCheckIns?.length === 0 && !guideDismissed;
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [coupon, setCoupon] = useState<{ code: string; percent: number } | null>(null);
   const [waitingForActivation, setWaitingForActivation] = useState(false);

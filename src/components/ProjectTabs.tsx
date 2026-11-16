@@ -14,12 +14,13 @@ const tabs = [
 
 // Sällan använda inställningar samlas under en flik; alla adresser finns kvar.
 const settingsTabs = [
+  { to: "/projects/$id/funktioner", label: "Funktioner", exact: false },
   { to: "/projects/$id/autologout", label: "Stämpelklocka", exact: false },
   { to: "/projects/$id/integrationer", label: "Integrationer", exact: false },
   { to: "/projects/$id/access", label: "Behörigheter", exact: false },
   { to: "/projects/$id/abonnemang", label: "Abonnemang", exact: false },
 ] as const;
-const settingsPaths = ["/autologout", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris", "/abonnemang"];
+const settingsPaths = ["/funktioner", "/autologout", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris", "/abonnemang"];
 
 const activeClass = "border-primary text-foreground";
 const inactiveClass = "border-transparent text-muted-foreground hover:text-foreground";
@@ -34,6 +35,8 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
   const inSettings = settingsPaths.some((p) => pathname.endsWith(p) || pathname.includes(p + "/"));
   const visibleSettings = settingsTabs.filter((t) => {
     if (t.to === "/projects/$id/integrationer") return !isPizza && !isLoggen;
+    // Funktionsvalet finns bara i restaurangboken.se.
+    if (t.to === "/projects/$id/funktioner") return isLoggen;
     return true;
   });
   const visibleTabs = [
@@ -63,7 +66,7 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
           );
         })}
         <Link
-          to="/projects/$id/autologout"
+          to={isLoggen ? "/projects/$id/funktioner" : "/projects/$id/autologout"}
           params={{ id }}
           className={`px-3 py-2.5 text-sm font-medium border-b-2 transition-colors ${inSettings ? activeClass : inactiveClass}`}
         >

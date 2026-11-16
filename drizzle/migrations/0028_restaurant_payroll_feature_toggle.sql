@@ -1,0 +1,2 @@
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS payroll_enabled boolean NOT NULL DEFAULT true;
+COMMENT ON COLUMN public.projects.payroll_enabled IS 'Restaurangboken: visar OB, avvikelser och löneunderlag. Kunden väljer själv.';

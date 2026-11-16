@@ -463,7 +463,7 @@ function SchedulePage() {
         </div>
       )}
 
-      {isLoggen && <RestaurantPayrollPanel projectId={id} />}
+      {isLoggen && project?.payroll_enabled !== false && <RestaurantPayrollPanel projectId={id} />}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <DialogContent className="max-w-sm">

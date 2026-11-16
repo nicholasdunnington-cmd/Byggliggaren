@@ -15,12 +15,13 @@ import { toast } from "sonner";
 import type { ProjectWithLocation } from "@/lib/location.types";
 import { Switch } from "@/components/ui/switch";
 import { PresenceBoard, PresenceSummary } from "@/components/PresenceBoard";
-import { PhonebookToggle } from "@/components/PhonebookToggle";
 import { ProjectSubscriptionPanel } from "@/components/ProjectSubscriptionPanel";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
 import { ProjectQuickStart } from "@/components/ProjectQuickStart";
 import { SafetyPlanStatusCard } from "@/components/SafetyPlanStatusCard";
+import { RestaurantQuickStart } from "@/components/personalloggen/RestaurantQuickStart";
+import { RESTAURANT_FEATURES, restaurantFeatureState } from "@/lib/restaurant-features";
 
 export const Route = createFileRoute("/projects/$id/")({
   head: () => getSiteBrand() === "byggliggaren" ? { meta: [{ title: "Projektöversikt – Byggliggaren" }, { name: "description", content: "Projektinformation, QR-kod och närvarostatus på arbetsplatsen." }, { property: "og:title", content: "Projektöversikt – Byggliggaren" }, { property: "og:description", content: "Projektinformation, QR-kod och närvarostatus på arbetsplatsen." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] } : restaurantPageHead("Verksamhetsöversikt", "Verksamhetsinformation, QR-kod, närvaro och inställningar för schemaläggning."),
@@ -40,7 +41,7 @@ function Dashboard() {
   const { data: checkIns } = useQuery({
     queryKey: ["checkins", id],
     queryFn: () => fetchCheckIns(id),
-    enabled: isConstruction,
+    enabled: isConstruction || isLoggen,
   });
   const quickStartKey = `byggliggaren:quickstart-dismissed:${id}`;
   const [quickStartDismissed, setQuickStartDismissed] = useState(true);
@@ -53,6 +54,10 @@ function Dashboard() {
     window.dispatchEvent(new Event("byggliggaren:quickstart-dismissed"));
   };
   const showQuickStart = isConstruction && checkIns?.length === 0 && !quickStartDismissed;
+  // Restaurangboken: samma princip – guiden visas tills första incheckningen eller tills den döljs.
+  const [guideReopened, setGuideReopened] = useState(false);
+  const showRestaurantGuide = isLoggen && (guideReopened || (checkIns?.length === 0 && !quickStartDismissed));
+  const reopenQuickStart = () => setGuideReopened(true);
   const [open, setOpen] = useState(false);
   const { data: latestReceiptOren } = useQuery({
     queryKey: ["project-latest-receipt", id],
@@ -117,18 +122,23 @@ function Dashboard() {
   return (
     <div className={showQuickStart ? "flex flex-col gap-6" : "space-y-6"}>
       {showQuickStart && <ProjectQuickStart projectId={id} active={!!project?.active} startDate={project?.start_date ?? null} onEdit={() => setOpen(true)} onDismiss={dismissQuickStart} onStartDateChanged={() => qc.invalidateQueries({ queryKey: ["project", id] })} />}
-      {isLoggen && <section className="border-b border-border pb-5">
-        <div className="flex items-center justify-between gap-4">
-          <Label htmlFor="restaurant-scheduling" className="text-base">Schemaläggning</Label>
-          <Switch id="restaurant-scheduling" checked={rawProject?.scheduling_enabled !== false} onCheckedChange={async (enabled) => {
-            const { error } = await supabase.from("projects").update({ scheduling_enabled: enabled }).eq("id", id);
-            if (error) return toast.error(error.message);
-            await qc.invalidateQueries({ queryKey: ["project", id] });
-            toast.success(enabled ? "Schemaläggning aktiverad" : "Enbart stämpelklocka och tidrapportering");
-          }} />
-        </div>
-        <p className="mt-2 text-sm text-muted-foreground">{rawProject?.scheduling_enabled !== false ? "Schema, stämpelklocka och tidrapportering" : "Enbart stämpelklocka och tidrapportering"}</p>
-      </section>}
+      {showRestaurantGuide && <RestaurantQuickStart projectId={id} project={rawProject as never} onEdit={() => setOpen(true)} onDismiss={() => { setGuideReopened(false); dismissQuickStart(); }} />}
+      {isLoggen && !showRestaurantGuide && (() => {
+        const state = restaurantFeatureState(rawProject as never);
+        const on = RESTAURANT_FEATURES.filter((f) => state[f.key]);
+        return (
+          <section className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
+            <div className="min-w-0">
+              <h2 className="text-base font-semibold">Funktioner</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{on.length > 0 ? on.map((f) => f.title).join(" · ") : "Enbart personalliggare och tidrapportering"}</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button asChild variant="outline" size="sm"><Link to="/projects/$id/funktioner" params={{ id }}>Välj funktioner</Link></Button>
+              <Button variant="ghost" size="sm" onClick={reopenQuickStart}>Visa kom igång-guiden</Button>
+            </div>
+          </section>
+        );
+      })()}
       <div className={isConstruction ? `border-b border-border pb-6 ${showQuickStart ? "order-2" : ""}` : "border border-border rounded-md bg-card p-4 sm:p-6"}>
         <div className="flex items-center justify-between gap-3 mb-4">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{isPizza ? "Status i verksamheten" : "Status på arbetsplatsen"}</h2>
@@ -154,7 +164,6 @@ function Dashboard() {
           <Row label="Månadskostnad" value={project.active || isExtraSite ? monthlyLabel : `${monthlyLabel} vid aktivering`} />
           {!isExtraSite && <Row label="Nästa betalning" value={nextPaymentLabel} />}
 
-          {isLoggen && <div className="mt-3"><PhonebookToggle projectId={id} enabled={(project as any).phonebook_enabled === true} /></div>}
           {isConstruction ? (
             <Link to="/projects/$id/abonnemang" params={{ id }} className="mt-3 inline-block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">Abonnemang och avaktivering finns under Inställningar → Abonnemang</Link>
           ) : isExtraSite ? null : <ProjectSubscriptionPanel projectId={id} project={project} isPizza={isPizza} />}

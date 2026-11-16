@@ -65,3 +65,7 @@
 # SCB personal start link
 
 - Each SCB row has an unguessable invite token; `/start?t=` (restaurant-only) reads it client-side via a security-definer RPC exposing only name/address/org.nr/unblocked email, so mail-scanner previews never count as opens. The prefill waits in localStorage (30 days) and opens the existing "Ny verksamhet" form, keeping terms acceptance and project creation on the normal path; creation marks the row registered.
+
+# Restaurant onboarding and feature choice
+
+- Restaurant feature definitions, defaults and guide steps live in browser-safe `restaurant-features.ts`; each toggle maps to an existing per-site project column (location goes through the owner-checked location server function), so the guide, overview and Inställningar → Funktioner share one source and turning a feature off only hides it, never deletes data.

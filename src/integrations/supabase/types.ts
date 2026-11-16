@@ -1494,6 +1494,7 @@ export type Database = {
           payment_failed_count: number
           payment_failed_invoice_url: string | null
           payment_grace_until: string | null
+          payroll_enabled: boolean
           phonebook_enabled: boolean
           qr_token: string
           receipt_email: string | null
@@ -1544,6 +1545,7 @@ export type Database = {
           payment_failed_count?: number
           payment_failed_invoice_url?: string | null
           payment_grace_until?: string | null
+          payroll_enabled?: boolean
           phonebook_enabled?: boolean
           qr_token?: string
           receipt_email?: string | null
@@ -1594,6 +1596,7 @@ export type Database = {
           payment_failed_count?: number
           payment_failed_invoice_url?: string | null
           payment_grace_until?: string | null
+          payroll_enabled?: boolean
           phonebook_enabled?: boolean
           qr_token?: string
           receipt_email?: string | null
