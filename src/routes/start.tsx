@@ -91,7 +91,7 @@ function StartPage() {
             {signedIn ? (
               <Button asChild size="lg" className="mt-5 w-full" id="kom-igang"><Link to="/projekt">Skapa verksamheten <ArrowRight /></Link></Button>
             ) : (
-              <div id="kom-igang" className="mt-4 scroll-mt-24"><QuickStartSignup brand="personalloggen" defaultEmail={row?.email ?? ""} /></div>
+              <div id="kom-igang" className="mt-4 scroll-mt-24"><QuickStartSignup brand="personalloggen" defaultEmail={row?.email ?? ""} onStart={() => void supabase.rpc("scb_invite_step", { _token: prefill.token, _step: "signup" })} /></div>
             )}
             <ManualLink />
             <StartBenefits />

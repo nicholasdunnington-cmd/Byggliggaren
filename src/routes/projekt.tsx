@@ -140,6 +140,7 @@ function ProjectsList() {
     if (!p) return;
     if (projects.some((x) => x.name.trim().toLowerCase() === p.name.toLowerCase())) { clearPrefill(); return; }
     setInvite(p);
+    void supabase.rpc("scb_invite_step", { _token: p.token, _step: "signed_in" });
     setOpen(true);
   }, [isLoggen, isLoading, projects]);
   function onDialogChange(next: boolean) {

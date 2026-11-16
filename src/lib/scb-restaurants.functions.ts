@@ -8,7 +8,7 @@ async function assertAdmin(supabase: any, userId: string) {
 }
 
 const FIELDS =
-  "cfar_nr,pe_org_nr,name,company_name,sni,street,post_nr,city,kommun,employees_class,ad_blocked,phone_blocked,email_blocked,phone,email,start_date,enriched_at,status,first_seen_at,email_source,website,google_checked_at,contacted_at,followup_sent_at,invite_token,invite_opened_at,registered_at";
+  "cfar_nr,pe_org_nr,name,company_name,sni,street,post_nr,city,kommun,employees_class,ad_blocked,phone_blocked,email_blocked,phone,email,start_date,enriched_at,status,first_seen_at,email_source,website,google_checked_at,contacted_at,followup_sent_at,invite_token,invite_opened_at,registered_at,signup_started_at,signed_in_at,help_sent_at";
 
 export const listScbNew = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -90,12 +90,12 @@ export const saveScbEmail = createServerFn({ method: "POST" })
 
 export const markScbMailed = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { cfarNr: number; kind: "welcome" | "followup" }) => ({ cfarNr: Number(d.cfarNr), kind: d.kind === "followup" ? "followup" as const : "welcome" as const }))
+  .inputValidator((d: { cfarNr: number; kind: "welcome" | "followup" | "help" }) => ({ cfarNr: Number(d.cfarNr), kind: d.kind === "followup" ? "followup" as const : d.kind === "help" ? "help" as const : "welcome" as const }))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context as any;
     await assertAdmin(supabase, userId);
     const now = new Date().toISOString();
-    const patch = data.kind === "followup" ? { followup_sent_at: now } : { contacted_at: now, status: "kontaktad" };
+    const patch = data.kind === "help" ? { help_sent_at: now } : data.kind === "followup" ? { followup_sent_at: now } : { contacted_at: now, status: "kontaktad" };
     const { error } = await supabase.from("scb_establishments").update(patch).eq("cfar_nr", data.cfarNr);
     if (error) throw new Error(error.message);
     return patch;

@@ -1962,6 +1962,7 @@ export type Database = {
           first_seen_at: string
           followup_sent_at: string | null
           google_checked_at: string | null
+          help_sent_at: string | null
           invite_opened_at: string | null
           invite_token: string
           is_baseline: boolean
@@ -1974,6 +1975,8 @@ export type Database = {
           phone_blocked: boolean
           post_nr: string | null
           registered_at: string | null
+          signed_in_at: string | null
+          signup_started_at: string | null
           sni: string | null
           start_date: string | null
           status: string
@@ -1995,6 +1998,7 @@ export type Database = {
           first_seen_at?: string
           followup_sent_at?: string | null
           google_checked_at?: string | null
+          help_sent_at?: string | null
           invite_opened_at?: string | null
           invite_token?: string
           is_baseline?: boolean
@@ -2007,6 +2011,8 @@ export type Database = {
           phone_blocked?: boolean
           post_nr?: string | null
           registered_at?: string | null
+          signed_in_at?: string | null
+          signup_started_at?: string | null
           sni?: string | null
           start_date?: string | null
           status?: string
@@ -2028,6 +2034,7 @@ export type Database = {
           first_seen_at?: string
           followup_sent_at?: string | null
           google_checked_at?: string | null
+          help_sent_at?: string | null
           invite_opened_at?: string | null
           invite_token?: string
           is_baseline?: boolean
@@ -2040,6 +2047,8 @@ export type Database = {
           phone_blocked?: boolean
           post_nr?: string | null
           registered_at?: string | null
+          signed_in_at?: string | null
+          signup_started_at?: string | null
           sni?: string | null
           start_date?: string | null
           status?: string
@@ -2796,6 +2805,10 @@ export type Database = {
         }[]
       }
       scb_invite_registered: { Args: { _token: string }; Returns: boolean }
+      scb_invite_step: {
+        Args: { _step: string; _token: string }
+        Returns: undefined
+      }
       scheduled_email_queue_counts: {
         Args: never
         Returns: {

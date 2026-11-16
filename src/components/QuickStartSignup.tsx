@@ -10,7 +10,7 @@ import { emailLoginRedirect } from "@/lib/login-callback";
 import type { SiteBrand } from "@/lib/site-brand";
 
 // Shared direct entry; the caller supplies the brand and its scoped theme.
-export function QuickStartSignup({ compact = false, brand = "byggliggaren", defaultEmail = "" }: { compact?: boolean; brand?: SiteBrand; defaultEmail?: string }) {
+export function QuickStartSignup({ compact = false, brand = "byggliggaren", defaultEmail = "", onStart }: { compact?: boolean; brand?: SiteBrand; defaultEmail?: string; onStart?: () => void }) {
   const isConstruction = brand === "byggliggaren";
   const startLabel = isConstruction ? "Skapa projekt" : "Kom igång";
   const emailId = useId();
@@ -19,6 +19,7 @@ export function QuickStartSignup({ compact = false, brand = "byggliggaren", defa
   const [sent, setSent] = useState(false);
 
   async function onEmail(e: React.FormEvent) {
+    onStart?.();
     e.preventDefault();
     const value = email.trim();
     if (!value) return;
@@ -34,6 +35,7 @@ export function QuickStartSignup({ compact = false, brand = "byggliggaren", defa
   }
 
   async function onGoogle() {
+    onStart?.();
     setLoading(true);
     const release = window.setTimeout(() => setLoading(false), 20000);
     await trackRegistrationIntent("google");

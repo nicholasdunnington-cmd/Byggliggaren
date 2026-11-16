@@ -167,6 +167,46 @@ export function mailtoHref(to: string | null | undefined, m: { subject: string; 
   return `mailto:${encodeURIComponent(to ?? "")}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(body)}`;
 }
 
+export const STUCK_AFTER_HOURS = 2;
+export type FunnelRow = { invite_opened_at?: string | null; signup_started_at?: string | null; signed_in_at?: string | null; registered_at?: string | null; help_sent_at?: string | null };
+export type StuckStage = "sidan" | "inloggning" | "sparande";
+export const STUCK_LABELS: Record<StuckStage, string> = {
+  sidan: "Fastnade på sidan",
+  inloggning: "Fastnade vid inloggning",
+  sparande: "Fastnade innan sparande",
+};
+/** Var besökaren stannade: senaste steget i tratten, äldre än STUCK_AFTER_HOURS och utan registrering. */
+export function stuckStage(r: FunnelRow, now = new Date()): StuckStage | null {
+  if (r.registered_at || !r.invite_opened_at) return null;
+  const [stage, at] = r.signed_in_at ? ["sparande", r.signed_in_at] as const
+    : r.signup_started_at ? ["inloggning", r.signup_started_at] as const
+    : ["sidan", r.invite_opened_at] as const;
+  return now.getTime() - new Date(at).getTime() >= STUCK_AFTER_HOURS * 3600000 ? stage : null;
+}
+
+export function scbHelpEmail(r: MailRow, stage: StuckStage) {
+  const n = placeName(r);
+  const q = stage === "sidan" ? "Var det något du undrade över"
+    : stage === "inloggning" ? "Strulade det något med inloggningen"
+    : "Fastnade du när verksamheten skulle sparas";
+  return {
+    subject: `Kan jag hjälpa till med ${n}?`,
+    body: [
+      "Hej!",
+      "",
+      `Jag såg att du kikade på Restaurangboken för ${n}. ${q}?`,
+      "",
+      "Säg till så lägger jag gärna upp personalliggaren åt er, det tar bara några minuter. Länken fungerar fortfarande:",
+      scbStartUrl(r.invite_token),
+      "",
+      "Vänliga hälsningar,",
+      "Nicholas",
+      "Restaurangboken.se",
+      "info@restaurangboken.se",
+    ].join("\n"),
+  };
+}
+
 export function isFollowupDue(r: { contacted_at: string | null; followup_sent_at: string | null; status: string }, now = new Date()) {
   if (!r.contacted_at || r.followup_sent_at || r.status !== "kontaktad") return false;
   return now.getTime() - new Date(r.contacted_at).getTime() >= FOLLOWUP_AFTER_DAYS * 86400000;

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { enrichScbRow, listScbNew, lookupScbContacts, markScbMailed, refreshScbGoogle, runScbSyncNow, saveScbEmail, setScbStatus } from "@/lib/scb-restaurants.functions";
-import { formatOrgNr, isFollowupDue, mailtoHref, scbFollowupEmail, mailHtml, scbSearchTerm, scbWelcomeEmail, SCB_SNI_CODES, SCB_STATUSES, SCB_STATUS_LABELS, type ScbSni, type ScbStatus } from "@/lib/scb-restaurants";
+import { formatOrgNr, isFollowupDue, mailtoHref, scbFollowupEmail, mailHtml, scbSearchTerm, scbWelcomeEmail, scbHelpEmail, stuckStage, STUCK_LABELS, SCB_SNI_CODES, SCB_STATUSES, SCB_STATUS_LABELS, type ScbSni, type ScbStatus } from "@/lib/scb-restaurants";
 
 export const Route = createFileRoute("/admin/nya-restauranger")({
   head: () => ({ meta: [{ title: "Nya restauranger (SCB) – Admin" }, { name: "robots", content: "noindex" }] }),
@@ -35,7 +35,7 @@ function ScbPage() {
   const [data, setData] = useState<Data | null>(null);
   const [running, setRunning] = useState(false);
   const [busy, setBusy] = useState<number | null>(null);
-  const [filter, setFilter] = useState<ScbStatus | "alla">("ny");
+  const [filter, setFilter] = useState<ScbStatus | "alla" | "fastnade">("ny");
   const [q, setQ] = useState("");
 
   const reload = useCallback(async () => {
@@ -74,15 +74,17 @@ function ScbPage() {
     finally { setLookupMsg(null); }
   }
 
-  async function openMail(r: any, kind: "welcome" | "followup") {
-    const m = kind === "welcome" ? scbWelcomeEmail(r) : scbFollowupEmail(r);
+  async function openMail(r: any, kind: "welcome" | "followup" | "help") {
+    const st = stuckStage(r);
+    const m = kind === "help" && st ? scbHelpEmail(r, st) : kind === "welcome" ? scbWelcomeEmail(r) : scbFollowupEmail(r);
     // Gmail-appen i iPhone tar bort radbrytningar i förifyllda mejl; texten läggs därför även i urklipp.
     try { await navigator.clipboard.writeText(m.body); toast.success("Texten är även kopierad – klistra in den om styckena slagits ihop"); } catch { /* urklipp ej tillgängligt */ }
     window.location.href = mailtoHref(r.email, m);
     try { await markMailed({ data: { cfarNr: r.cfar_nr, kind } }); await reload(); } catch { /* utkastet är redan öppnat */ }
   }
-  async function copyMail(r: any, kind: "welcome" | "followup") {
-    const m = kind === "welcome" ? scbWelcomeEmail(r) : scbFollowupEmail(r);
+  async function copyMail(r: any, kind: "welcome" | "followup" | "help") {
+    const st = stuckStage(r);
+    const m = kind === "help" && st ? scbHelpEmail(r, st) : kind === "welcome" ? scbWelcomeEmail(r) : scbFollowupEmail(r);
     try {
       if (typeof ClipboardItem !== "undefined" && navigator.clipboard.write) {
         await navigator.clipboard.write([new ClipboardItem({
@@ -102,7 +104,7 @@ function ScbPage() {
   const rows = useMemo(() => {
     const s = q.trim().toLowerCase();
     return (data?.rows ?? []).filter((r: any) =>
-      (filter === "alla" || r.status === filter) &&
+      (filter === "alla" || (filter === "fastnade" ? !!stuckStage(r) : r.status === filter)) &&
       (!s || [r.name, r.company_name, r.city, r.street].some((v) => v?.toLowerCase().includes(s))));
   }, [data, filter, q]);
 
@@ -131,6 +133,15 @@ function ScbPage() {
   }
 
   const last = data?.runs[0];
+  const all = data?.rows ?? [];
+  const funnel = {
+    mailed: all.filter((r: any) => r.contacted_at).length,
+    opened: all.filter((r: any) => r.invite_opened_at).length,
+    started: all.filter((r: any) => r.signup_started_at).length,
+    signedIn: all.filter((r: any) => r.signed_in_at).length,
+    registered: all.filter((r: any) => r.registered_at).length,
+    stuck: all.filter((r: any) => stuckStage(r)).length,
+  };
   return (
     <div className="space-y-6">
       <Card>
@@ -162,6 +173,21 @@ function ScbPage() {
       </Card>
 
       <Card>
+        <CardHeader>
+          <CardTitle>Var kunderna fastnar</CardTitle>
+          <CardDescription>Steg för steg från mejl till sparad verksamhet. Fastnade = inget nytt steg på minst två timmar.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-6">
+          {([["Mejlade", funnel.mailed], ["Öppnade länken", funnel.opened], ["Påbörjade registrering", funnel.started], ["Loggade in", funnel.signedIn], ["Sparade verksamhet", funnel.registered]] as const).map(([l, v]) => (
+            <div key={l} className="rounded-md border p-2"><div className="text-xl font-semibold">{v}</div><div className="text-muted-foreground">{l}</div></div>
+          ))}
+          <button type="button" onClick={() => setFilter("fastnade")} className="rounded-md border border-destructive p-2 text-left">
+            <div className="text-xl font-semibold text-destructive">{funnel.stuck}</div><div className="text-muted-foreground">Kräver åtgärd</div>
+          </button>
+        </CardContent>
+      </Card>
+
+      <Card>
         <CardContent className="space-y-4 pt-6">
           <div className="flex flex-wrap items-center gap-2">
             {(["alla", ...SCB_STATUSES] as const).map((s) => (
@@ -169,6 +195,7 @@ function ScbPage() {
                 {s === "alla" ? "Alla" : SCB_STATUS_LABELS[s]}
               </Button>
             ))}
+            <Button size="sm" variant={filter === "fastnade" ? "destructive" : "outline"} onClick={() => setFilter("fastnade")}>Kräver åtgärd ({funnel.stuck})</Button>
             <div className="relative ml-auto">
               <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input className="pl-8 w-56" placeholder="Sök namn eller ort" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -214,8 +241,12 @@ function ScbPage() {
                       {r.contacted_at && ` · Mejl 1 ${d.format(new Date(r.contacted_at))}`}
                       {r.followup_sent_at && ` · Uppföljning ${d.format(new Date(r.followup_sent_at))}`}
                       {r.invite_opened_at && ` · Öppnade startlänken ${d.format(new Date(r.invite_opened_at))}`}
+                      {r.signup_started_at && ` · Påbörjade registrering ${dt.format(new Date(r.signup_started_at))}`}
+                      {r.signed_in_at && ` · Loggade in ${dt.format(new Date(r.signed_in_at))}`}
+                      {r.help_sent_at && ` · Hjälpmejl ${d.format(new Date(r.help_sent_at))}`}
                       {r.registered_at && ` · Registrerade sig ${d.format(new Date(r.registered_at))}`}
                       {isFollowupDue(r) && <Badge className="ml-2">Dags för uppföljning</Badge>}
+                      {stuckStage(r) && <Badge variant="destructive" className="ml-2">{STUCK_LABELS[stuckStage(r)!]}</Badge>}
                     </div>
                   </div>
                   <div className="flex flex-wrap items-start gap-2">
@@ -223,6 +254,13 @@ function ScbPage() {
                       <Button size="sm" variant="outline" disabled={busy === r.cfar_nr} onClick={() => doEnrich(r.cfar_nr)}>
                         {busy === r.cfar_nr ? <Loader2 className="h-4 w-4 animate-spin" /> : "Hämta kontaktuppgifter"}
                       </Button>
+                    )}
+                    {stuckStage(r) && !r.ad_blocked && (
+                      <>
+                        {r.phone && !r.phone_blocked && <Button size="sm" variant="destructive" asChild><a href={`tel:${r.phone}`}><Phone className="mr-1 h-4 w-4" />Ring</a></Button>}
+                        <Button size="sm" variant="destructive" disabled={!r.email} onClick={() => openMail(r, "help")}><Mail className="mr-1 h-4 w-4" />Hjälpmejl</Button>
+                        <Button size="sm" variant="outline" onClick={() => copyMail(r, "help")} title="Kopiera hjälpmejlet"><Copy className="h-4 w-4" /></Button>
+                      </>
                     )}
                     {!r.ad_blocked && (() => {
                       const kind = r.contacted_at ? "followup" : "welcome";

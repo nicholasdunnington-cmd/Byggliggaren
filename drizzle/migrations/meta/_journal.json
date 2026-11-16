@@ -204,6 +204,13 @@
       "when": 1794806092119,
       "tag": "0028_restaurant_payroll_feature_toggle",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1794821270035,
+      "tag": "0029_scb_invite_funnel",
+      "breakpoints": true
     }
   ]
 }

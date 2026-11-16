@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { invitePrefill, parseStoredPrefill } from "./scb-invite";
-import { scbFollowupEmail, scbStartUrl, scbWelcomeEmail } from "./scb-restaurants";
+import { scbFollowupEmail, scbStartUrl, scbWelcomeEmail, stuckStage } from "./scb-restaurants";
 
 const TOKEN = "0123456789abcdef0123456789abcdef";
 
@@ -29,5 +29,18 @@ describe("personlig startlänk", () => {
     assert.equal(parseStoredPrefill(raw(29), now)?.name, "Krogen");
     assert.equal(parseStoredPrefill(raw(31), now), null);
     assert.equal(parseStoredPrefill('{"token":"x"}', now), null);
+  });
+});
+
+
+describe("stuckStage", () => {
+  const now = new Date("2026-11-16T12:00:00Z");
+  const h = (n: number) => new Date(now.getTime() - n * 3600000).toISOString();
+  it("flags stalled visitors after two hours by last step", () => {
+    assert.equal(stuckStage({ invite_opened_at: h(3) }, now), "sidan");
+    assert.equal(stuckStage({ invite_opened_at: h(1) }, now), null);
+    assert.equal(stuckStage({ invite_opened_at: h(5), signup_started_at: h(3) }, now), "inloggning");
+    assert.equal(stuckStage({ invite_opened_at: h(5), signup_started_at: h(4), signed_in_at: h(2) }, now), "sparande");
+    assert.equal(stuckStage({ invite_opened_at: h(5), registered_at: h(4) }, now), null);
   });
 });
