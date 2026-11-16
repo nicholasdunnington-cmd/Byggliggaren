@@ -252,3 +252,9 @@
 - [x] Saklig text om underlag vid Arbetsmiljöverkets inspektion på startsida, funktionssida, fastighetssida och kravsida; "ryggen fri" borttaget, tillägget märkt som valfritt
 - [x] Varumärkesrisk-kontrollen larmar om "godkänd av Arbetsmiljöverket", löften om inspektionsutfall och AFS 1999:3; 28 tester passerar, sidor kontrollerade på dator/mobil
 - [ ] Publicera (väntar på uttryckligt publiceringsbesked)
+
+## Restaurangboken: ett abonnemang = en rad
+- [x] Svart Restaurangboken-bricka i superadmin i stället för grön "Loggen"
+- [x] Superadmin: en rad per abonnemang med utfällbara verksamhetsställen; nyckeltal räknar inte extra ställen
+- [x] Kund: ett kort per abonnemang med ställechips; ställeväljare och "+ Nytt ställe" inne i verksamheten; 9 tester passerar
+- [ ] Publicera (väntar på uttryckligt publiceringsbesked)

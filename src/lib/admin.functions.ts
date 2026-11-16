@@ -26,7 +26,7 @@ export const adminListProjects = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,address,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,stripe_customer_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,terms_version,terms_accepted_at,site_brand")
+      .select("id,name,address,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,stripe_customer_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,terms_version,terms_accepted_at,site_brand,parent_project_id")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
@@ -102,7 +102,7 @@ export const adminListAllProjects = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,address,city,industry,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,documents_addon_active,documents_addon_status,site_brand")
+      .select("id,name,address,city,industry,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,documents_addon_active,documents_addon_status,site_brand,parent_project_id")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
@@ -676,7 +676,7 @@ export const adminOverviewStats = createServerFn({ method: "GET" })
 
     const [profilesRes, projectsRes] = await Promise.all([
       supabaseAdmin.from("profiles").select("id,email"),
-      supabaseAdmin.from("projects").select("owner_id,active"),
+      supabaseAdmin.from("projects").select("owner_id,active,parent_project_id"),
     ]);
 
     const excludedIds = new Set(
@@ -687,8 +687,9 @@ export const adminOverviewStats = createServerFn({ method: "GET" })
 
     const registeredUsers = (profilesRes.data ?? []).filter((p) => !excludedIds.has(p.id as string)).length;
 
+    // Extra verksamhetsställen ingår i huvudverksamhetens abonnemang och räknas inte som egna projekt.
     const projects = (projectsRes.data ?? []).filter(
-      (p) => p.owner_id && !excludedIds.has(p.owner_id as string),
+      (p) => p.owner_id && !excludedIds.has(p.owner_id as string) && !p.parent_project_id,
     );
     const activeProjects = projects.filter((p) => p.active).length;
     const usersWithActiveProjects = new Set(

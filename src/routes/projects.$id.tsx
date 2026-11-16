@@ -13,7 +13,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { CouponBox } from "@/components/CouponBox";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
-import { Settings, Loader2, RotateCcw, PowerOff, Trash2 } from "lucide-react";
+import { Settings, Loader2, RotateCcw, PowerOff, Trash2, MapPin, Plus } from "lucide-react";
+import { groupSites, RESTAURANT_SITES_PER_SUBSCRIPTION, siteGroupOf } from "@/lib/restaurant-sites";
 import { toast } from "sonner";
 import {
   createBillingPortalSession,
@@ -75,6 +76,11 @@ function ProjectLayout() {
   const parentId = project?.parent_project_id ?? null;
   const parentSite = parentId ? projects?.find((p) => p.id === parentId) ?? null : null;
   const childSites = projects?.filter((p) => p.parent_project_id === id) ?? [];
+  // Väljaren överst visar en knapp per abonnemang; ställena i abonnemanget visas i en egen rad.
+  const projectGroups = groupSites(projects ?? []);
+  const siteGroup = siteGroupOf(projects ?? [], id);
+  const isRestaurant = (project as { site_brand?: string } | undefined)?.site_brand === "personalloggen";
+  const showSitePicker = isRestaurant && siteGroup.length > 0;
   // På översikten ligger aktiveringen som steg 2 i "Kom igång"-guiden, så den stora rutan döljs där.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const onOverview = pathname.replace(/\/$/, "") === `/projects/${id}`;
@@ -254,16 +260,16 @@ function ProjectLayout() {
       <div className={onPrint ? "no-print" : "contents"}>
       <PaymentTestModeBanner />
 
-      {projects && projects.length > 1 && (
+      {projectGroups.length > 1 && (
         <div className="mb-3 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
           <div className="flex items-center gap-2 pb-1">
-            {projects.map((p) => {
-              const isCurrent = p.id === id;
+            {projectGroups.map((p) => {
+              const isCurrent = p.id === id || p.sites.some((s) => s.id === id);
               return (
                 <button
                   key={p.id}
                   type="button"
-                  onClick={() => !isCurrent && navigate({ to: "/projects/$id", params: { id: p.id } })}
+                  onClick={() => p.id !== id && navigate({ to: "/projects/$id", params: { id: p.id } })}
                   className={
                     "shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border transition-colors " +
                     (isCurrent
@@ -293,6 +299,37 @@ function ProjectLayout() {
         <div className="min-w-0">
           <h1 className="text-2xl font-semibold truncate">{project?.name ?? "…"}</h1>
           {project?.address && <p className="text-sm text-muted-foreground mt-0.5 truncate">{project.address}</p>}
+          {showSitePicker && (
+            <div className="mt-2 flex flex-wrap items-center gap-1.5" aria-label="Verksamhetsställen">
+              {siteGroup.map((s) => {
+                const current = s.id === id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => !current && navigate({ to: "/projects/$id", params: { id: s.id } })}
+                    aria-current={current ? "page" : undefined}
+                    className={
+                      "inline-flex max-w-full items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors " +
+                      (current ? "border-foreground bg-foreground text-background cursor-default" : "border-border bg-background text-foreground hover:bg-muted")
+                    }
+                  >
+                    <MapPin className="h-3 w-3 shrink-0" />
+                    <span className="truncate max-w-[160px]">{s.name}</span>
+                  </button>
+                );
+              })}
+              {siteGroup.length < RESTAURANT_SITES_PER_SUBSCRIPTION && (
+                <button
+                  type="button"
+                  onClick={() => navigate({ to: "/projekt", search: { stalle: siteGroup[0].id } })}
+                  className="inline-flex items-center gap-1 rounded-full border border-dashed border-border px-2.5 py-1 text-xs text-muted-foreground hover:bg-muted"
+                >
+                  <Plus className="h-3 w-3" /> Nytt ställe
+                </button>
+              )}
+            </div>
+          )}
         </div>
         <div className="flex items-center gap-1 shrink-0">
           {project?.active && !project.cancel_at_period_end && !parentId && (

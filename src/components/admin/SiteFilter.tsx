@@ -35,16 +35,16 @@ export function matchesSite(site: AdminSite, value: string | null | undefined) {
 
 export function SiteBadge({ value }: { value: string | null | undefined }) {
   const pizza = value === "pizza";
-  const loggen = value === "personalloggen";
+  const restaurant = value === "personalloggen";
+  // Restaurangboken: svart bricka som i varumärket; Pizza grön, Bygg blå.
+  const cls = restaurant
+    ? "bg-foreground text-background"
+    : pizza
+      ? "bg-success/15 text-success"
+      : "bg-primary/10 text-primary";
   return (
-    <span
-      className={
-        pizza || loggen
-          ? "inline-flex shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success"
-          : "inline-flex shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary"
-      }
-    >
-      {loggen ? "Loggen" : pizza ? "Pizza" : "Bygg"}
+    <span className={`inline-flex shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${cls}`}>
+      {restaurant ? "Restaurangboken" : pizza ? "Pizza" : "Bygg"}
     </span>
   );
 }

@@ -40,6 +40,7 @@
 # Restaurant sites per subscription
 
 - Extra restaurant locations link to a main project; database triggers cap them per subscription, block their own checkout state and mirror the main project's activation, so every payment, admin and expiry path stays in sync without per-path code.
+- Lists show one row/card per subscription via `groupSites` (extra sites fold out under the main project; orphans stay visible) and admin counts skip extra sites, so a three-site customer never looks like three projects.
 
 # Receipt attachments
 

@@ -5,7 +5,7 @@ import { SiteFilter, SiteBadge, useAdminSite, matchesSite } from "@/components/a
 import { adminListProjects, adminListAllProjects, adminSetProjectActive, adminSetDocumentsAddon, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats, adminListInactiveUsers, adminPurgeInactiveUsers } from "@/lib/admin.functions";
 import { TERMS_VERSION } from "@/lib/terms";
 import { Link } from "@tanstack/react-router";
-import { CheckCircle2, AlertCircle, ChevronRight, User, ArrowUpDown, ArrowUp, ArrowDown, Trash2, ShieldAlert, Mail, Loader2 } from "lucide-react";
+import { CheckCircle2, AlertCircle, ChevronRight, MapPin, User, ArrowUpDown, ArrowUp, ArrowDown, Trash2, ShieldAlert, Mail, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -14,7 +14,8 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { adminRenderEmailTemplate } from "@/lib/email-templates.functions";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
+import { groupSites, sitesLabel } from "@/lib/restaurant-sites";
 
 export const Route = createFileRoute("/admin/")({
   head: () => ({ meta: [
@@ -155,6 +156,9 @@ type Project = {
   login_avg_per_user: number;
   fortnox_connected?: boolean;
   bokio_connected?: boolean;
+  parent_project_id?: string | null;
+  /** Restaurangboken: extra verksamhetsställen i samma abonnemang. */
+  sites?: Project[];
 };
 
 type SortKey = "name" | "logins" | "users" | "avg" | "last";
@@ -188,7 +192,8 @@ function AdminProjects() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const grouped = (data ?? []).reduce<Record<string, Project[]>>((acc, p) => {
+  // Ett abonnemang = en rad; extra verksamhetsställen visas under huvudverksamheten.
+  const grouped = groupSites((data ?? []) as Project[]).reduce<Record<string, Project[]>>((acc, p) => {
     const key = p.owner_id ?? "__none__";
     if (!acc[key]) acc[key] = [];
     acc[key].push(p as Project);
@@ -280,7 +285,39 @@ type AllProject = {
   documents_addon_status?: string | null;
   fortnox_connected?: boolean;
   bokio_connected?: boolean;
+  parent_project_id?: string | null;
+  sites?: AllProject[];
 };
+
+/** Visar ett abonnemangs verksamhetsställen som en liten utfällbar etikett. */
+function SitesToggle({ count, open, onToggle }: { count: number; open: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      className="ml-1 inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-border px-2 py-0.5 text-[10px] font-medium text-muted-foreground hover:bg-surface"
+    >
+      <ChevronRight className={`h-3 w-3 transition-transform ${open ? "rotate-90" : ""}`} />
+      {sitesLabel(count)}
+    </button>
+  );
+}
+
+function SitesList({ sites }: { sites: { id: string; name: string; address: string | null; city?: string | null; active: boolean }[] }) {
+  return (
+    <ul className="space-y-1">
+      {sites.map((s) => (
+        <li key={s.id} className="flex flex-wrap items-center gap-x-2 text-xs">
+          <MapPin className="h-3 w-3 text-muted-foreground" />
+          <Link to="/projects/$id" params={{ id: s.id }} className="font-medium text-primary hover:underline">{s.name}</Link>
+          <span className="text-muted-foreground">{[s.address, s.city].filter(Boolean).join(", ") || "–"}</span>
+          <span className={s.active ? "text-success" : "text-muted-foreground"}>{s.active ? "Aktiv" : "Inaktiv"}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 function AllProjectsSection() {
   const listAllFn = useServerFn(adminListAllProjects);
@@ -317,20 +354,32 @@ function AllProjectsSection() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  // Ett abonnemang = en rad; sökningen träffar även namn och adress på extra verksamhetsställen.
+  const groups = useMemo(() => groupSites((data ?? []) as AllProject[]), [data]);
+  const [openSites, setOpenSites] = useState<Set<string>>(() => new Set());
+  const toggleSites = (id: string) =>
+    setOpenSites((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const rows = useMemo(() => {
     const q = filter.trim().toLowerCase();
-    return ((data ?? []) as AllProject[])
+    return groups
       .filter((p) => (onlyInactive ? !p.active : true))
       .filter((p) =>
         !q
           ? true
-          : [p.name, p.address, p.city, p.owner?.email, p.owner?.full_name]
-              .filter(Boolean)
-              .some((v) => String(v).toLowerCase().includes(q)),
+          : [p, ...p.sites].some((x) =>
+              [x.name, x.address, x.city, p.owner?.email, p.owner?.full_name]
+                .filter(Boolean)
+                .some((v) => String(v).toLowerCase().includes(q)),
+            ),
       );
-  }, [data, filter, onlyInactive]);
+  }, [groups, filter, onlyInactive]);
 
-  const activeCount = ((data ?? []) as AllProject[]).filter((p) => p.active).length;
+  const activeCount = groups.filter((p) => p.active).length;
 
   function activate(p: AllProject, months: number) {
     const label = months === 0 ? "tillsvidare (utan betalning)" : `${months} mån utan betalning`;
@@ -346,7 +395,7 @@ function AllProjectsSection() {
           <h2 className="text-lg font-semibold">
             Alla projekt{" "}
             <span className="text-sm font-normal text-muted-foreground">
-              ({data?.length ?? 0} st · {activeCount} aktiva)
+              ({groups.length} st · {activeCount} aktiva)
             </span>
           </h2>
           <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
@@ -386,13 +435,17 @@ function AllProjectsSection() {
             <tbody className="divide-y divide-border">
               {rows.map((p) => {
                 const busy = mutation.isPending && mutation.variables?.projectId === p.id;
+                const extra = p.sites;
+                const sitesOpen = openSites.has(p.id);
                 return (
-                  <tr key={p.id}>
+                  <Fragment key={p.id}>
+                  <tr>
                     <td className="px-4 py-2">
                       <Link to="/projects/$id" params={{ id: p.id }} className="font-medium text-primary hover:underline">
                         {p.name}
                       </Link>{" "}
                       <SiteBadge value={(p as { site_brand?: string }).site_brand} />
+                      {extra.length > 0 && <SitesToggle count={extra.length + 1} open={sitesOpen} onToggle={() => toggleSites(p.id)} />}
                       <div className="text-xs text-muted-foreground">
                         {[p.address, p.city].filter(Boolean).join(", ") || "–"}
                       </div>
@@ -504,6 +557,15 @@ function AllProjectsSection() {
                       </div>
                     </td>
                   </tr>
+                  {sitesOpen && extra.length > 0 && (
+                    <tr className="bg-surface/50">
+                      <td colSpan={10} className="px-4 py-2 pl-8">
+                        <p className="mb-1 text-[11px] text-muted-foreground">Samma abonnemang – följer huvudverksamhetens aktivering:</p>
+                        <SitesList sites={[p, ...extra]} />
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 );
               })}
             </tbody>
@@ -1052,6 +1114,11 @@ function UserGroup({
                     <td className="px-4 py-2">
                       <div className="font-medium flex items-center gap-2">{p.name}<SiteBadge value={(p as { site_brand?: string }).site_brand} /></div>
                       {p.address && <div className="text-xs text-muted-foreground">{p.address}</div>}
+                      {p.sites && p.sites.length > 0 && (
+                        <div className="mt-0.5 text-[11px] text-muted-foreground">
+                          {sitesLabel(p.sites.length + 1)}: {[p, ...p.sites].map((x) => x.name).join(" · ")}
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-2">
                       {p.active ? (

@@ -25,12 +25,16 @@ import { WelcomeInfoDialog } from "@/components/WelcomeInfoDialog";
 import { CopyFromProjectPanel } from "@/components/CopyFromProjectPanel";
 import { copyIntoNewProject, fetchCopyPreview, fetchCopySources } from "@/lib/project-copy";
 import { defaultCopyOptions, type CopyOptions } from "@/lib/project-copy-plan";
-import { maxExtraSites, subscriptionsWithFreeSlots } from "@/lib/restaurant-sites";
+import { groupSites, maxExtraSites, sitesLabel, subscriptionsWithFreeSlots } from "@/lib/restaurant-sites";
 import { clearPrefill, readPrefill, type InvitePrefill } from "@/lib/scb-invite";
 
 export const Route = createFileRoute("/projekt")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
   ssr: false,
+  // ?stalle=<huvudverksamhet> öppnar "Ny verksamhet" kopplad till det abonnemanget.
+  validateSearch: (s: Record<string, unknown>): { stalle?: string } => ({
+    stalle: typeof s.stalle === "string" ? s.stalle : undefined,
+  }),
   head: () => getSiteBrand() === "personalloggen" ? restaurantPageHead("Verksamheter", "Skapa och hantera dina restauranger och caféer i Restaurangboken.") : ({
     meta: [
       { title: "Projekt – Personalliggare" },
@@ -111,6 +115,17 @@ function ProjectsList() {
   useEffect(() => {
     if (!open) setAttachTo("");
   }, [open]);
+  // "+ Nytt ställe" inne i en verksamhet: öppna formuläret med rätt abonnemang valt.
+  const { stalle } = Route.useSearch();
+  const navigateTo = useNavigate();
+  useEffect(() => {
+    if (!isLoggen || !stalle || isLoading || !projects) return;
+    if (projects.some((p) => p.id === stalle && !p.parent_project_id)) {
+      setAttachTo(stalle);
+      setOpen(true);
+    }
+    navigateTo({ to: "/projekt", search: {}, replace: true });
+  }, [isLoggen, stalle, isLoading, projects, navigateTo]);
   const subscriptionOptions = isLoggen && userId ? subscriptionsWithFreeSlots(projects ?? [], userId) : [];
   const attachSel = subscriptionOptions.find((o) => o.id === attachTo) ?? null;
   const maxExtras = isLoggen ? maxExtraSites(attachSel) : Number.POSITIVE_INFINITY;
@@ -142,15 +157,15 @@ function ProjectsList() {
   // Ett extra verksamhetsställe följer huvudverksamhetens abonnemang.
   const subscriptionOf = (p: NonNullable<typeof projects>[number]) =>
     p.parent_project_id ? projects?.find((x) => x.id === p.parent_project_id)?.stripe_subscription_id ?? null : p.stripe_subscription_id;
-  const activeProjects = projects?.filter((p) => p.active) ?? [];
-  const archivedProjects =
-    projects?.filter(
-      (p) => !p.active && (!!subscriptionOf(p) || (!!p.end_date && p.end_date < today)),
-    ) ?? [];
-  const pendingProjects =
-    projects?.filter(
-      (p) => !p.active && !subscriptionOf(p) && !(p.end_date && p.end_date < today),
-    ) ?? [];
+  // Restaurangboken: ett abonnemang visas som ett kort, med sina verksamhetsställen inuti.
+  const topLevel = groupSites(projects ?? []);
+  const activeProjects = topLevel.filter((p) => p.active);
+  const archivedProjects = topLevel.filter(
+    (p) => !p.active && (!!subscriptionOf(p) || (!!p.end_date && p.end_date < today)),
+  );
+  const pendingProjects = topLevel.filter(
+    (p) => !p.active && !subscriptionOf(p) && !(p.end_date && p.end_date < today),
+  );
 
   async function onCreate(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -516,21 +531,25 @@ function ProjectsList() {
   );
 }
 
-function ProjectList({ projects, all, status }: { projects: Database["public"]["Tables"]["projects"]["Row"][]; all: Database["public"]["Tables"]["projects"]["Row"][]; status: "active" | "pending" | "archived" }) {
+type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
+
+function ProjectList({ projects, all, status }: { projects: (ProjectRow & { sites: ProjectRow[] })[]; all: ProjectRow[]; status: "active" | "pending" | "archived" }) {
   return (
     <ul className="divide-y divide-border border border-border rounded-md bg-card">
       {projects.map((p) => {
         const parent = p.parent_project_id ? all.find((x) => x.id === p.parent_project_id) ?? null : null;
         const activateId = parent?.id ?? p.id;
+        const group = p.sites.length > 0 ? [p, ...p.sites] : [];
         return (
-        <li key={p.id} className="flex items-stretch">
+        <li key={p.id}>
+        <div className="flex items-stretch">
           <Link to="/projects/$id" params={{ id: p.id }} className="flex-1 min-w-0 flex items-center justify-between px-4 py-3.5 hover:bg-surface transition-colors">
             <div className="min-w-0">
               <div className="font-medium flex items-center gap-2">
                 {p.name}
                 {status === "active" ? (
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-success">
-                    <CheckCircle2 className="h-3 w-3" /> Aktiv
+                    <CheckCircle2 className="h-3 w-3" /> Aktiv{group.length > 0 && ` · ${sitesLabel(group.length)}`}
                   </span>
                 ) : status === "pending" && futureStartDate(p.start_date) ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
@@ -538,7 +557,7 @@ function ProjectList({ projects, all, status }: { projects: Database["public"]["
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                    <AlertCircle className="h-3 w-3" /> {status === "pending" ? "Ej aktiverat" : "Avslutat"}
+                    <AlertCircle className="h-3 w-3" /> {status === "pending" ? "Ej aktiverat" : "Avslutat"}{group.length > 0 && ` · ${sitesLabel(group.length)}`}
                   </span>
                 )}
               </div>
@@ -570,6 +589,22 @@ function ProjectList({ projects, all, status }: { projects: Database["public"]["
               </CtaPill>
             </div>
           )}
+        </div>
+        {group.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 px-4 pb-3 -mt-1">
+            {group.map((s) => (
+              <Link
+                key={s.id}
+                to="/projects/$id"
+                params={{ id: s.id }}
+                className="inline-flex max-w-full items-center gap-1 rounded-full border border-border bg-background px-2.5 py-1 text-xs text-foreground hover:bg-surface"
+              >
+                <MapPin className="h-3 w-3 shrink-0 text-muted-foreground" />
+                <span className="truncate max-w-[180px]">{s.name}</span>
+              </Link>
+            ))}
+          </div>
+        )}
         </li>
         );
       })}
