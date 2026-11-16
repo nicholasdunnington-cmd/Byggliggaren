@@ -227,7 +227,23 @@ function normalizeRegion(raw?: string | null): string | null {
   return map[s] ?? null;
 }
 
-function buildOrder(region: string | null): string[] {
+function regionOfCity(city?: string | null): string | null {
+  const c = city?.trim().toLowerCase();
+  if (!c) return null;
+  for (const [r, list] of Object.entries(CITIES_BY_REGION)) {
+    if (list.some((x) => x.toLowerCase() === c)) return r;
+  }
+  return null;
+}
+
+function buildOrder(region: string | null, first?: string | null): string[] {
+  const base = buildOrderInner(region);
+  const f = first?.trim().toLowerCase();
+  const hit = f ? base.find((c) => c.toLowerCase() === f) : undefined;
+  return hit ? [hit, ...base.filter((c) => c !== hit)] : base;
+}
+
+function buildOrderInner(region: string | null): string[] {
   if (!region || !CITIES_BY_REGION[region]) return ALL_CITIES;
   const seen = new Set<string>();
   const priority: string[] = [];
@@ -246,11 +262,13 @@ function buildOrder(region: string | null): string[] {
   return [...priority, ...rest];
 }
 
-export function SwedishCityTicker({ prefix = "Aktiva projekt i" }: { prefix?: string } = {}) {
-  const [region, setRegion] = useState<string | null>(null);
+export function SwedishCityTicker({ prefix = "Aktiva projekt i", nearCity }: { prefix?: string; nearCity?: string | null } = {}) {
+  const cityRegion = regionOfCity(nearCity);
+  const [region, setRegion] = useState<string | null>(cityRegion);
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
+    if (cityRegion) { setRegion(cityRegion); return; }
     let cancelled = false;
     // Free, no-key IP geolocation. Fails silently -> fallback to default order.
     fetch("https://ipapi.co/json/")
@@ -264,9 +282,9 @@ export function SwedishCityTicker({ prefix = "Aktiva projekt i" }: { prefix?: st
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [cityRegion]);
 
-  const cities = useMemo(() => buildOrder(region), [region]);
+  const cities = useMemo(() => buildOrder(region, cityRegion ? nearCity : null), [region, cityRegion, nearCity]);
 
   useEffect(() => {
     setIndex(0);

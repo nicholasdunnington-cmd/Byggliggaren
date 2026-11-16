@@ -1,3 +1,4 @@
+import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLayout";
 export { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLayout";
 import { LOGGEN_FAQ } from "@/data/personalloggen-landing-faq";
@@ -53,6 +54,7 @@ export function LoggenLanding() {
                 <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
                 Schema, tid och personalliggare – samlat på ett ställe
               </p>
+              <div className="mt-1"><SwedishCityTicker prefix="Vi är aktiva på caféer och restauranger i" /></div>
             </div>
           </div>
           <div>

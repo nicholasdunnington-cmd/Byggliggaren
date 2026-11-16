@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { QuickStartSignup } from "@/components/QuickStartSignup";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
+import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import { StartBenefits } from "@/components/personalloggen/StartBenefits";
 import { requireRestaurantPage } from "@/lib/restaurant-page-access";
 import { INVITE_TOKEN_RE, invitePrefill, savePrefill, type ScbInviteRow } from "@/lib/scb-invite";
@@ -82,6 +83,7 @@ function StartPage() {
                 </p>
               )}
             </div>
+            <div className="mt-4"><SwedishCityTicker prefix="Vi är aktiva på caféer och restauranger i" nearCity={prefill.city} /></div>
             <Offer />
             {signedIn ? (
               <Button asChild size="lg" className="mt-5 w-full" id="kom-igang"><Link to="/projekt">Skapa verksamheten <ArrowRight /></Link></Button>
@@ -96,6 +98,7 @@ function StartPage() {
             <p className="mt-3 text-muted-foreground">
               {t ? "Vi hittade inte den förberedda verksamheten för länken. Ni kan ändå starta direkt – det tar under en minut att fylla i namn och adress." : "Starta er personalliggare direkt – det tar under en minut."}
             </p>
+            <div className="mt-4"><SwedishCityTicker prefix="Vi är aktiva på caféer och restauranger i" /></div>
             <Offer />
             {signedIn ? (
               <Button asChild size="lg" className="mt-5 w-full" id="kom-igang"><Link to="/projekt">Till mina verksamheter <ArrowRight /></Link></Button>
