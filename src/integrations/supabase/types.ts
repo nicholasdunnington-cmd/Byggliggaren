@@ -2113,6 +2113,84 @@ export type Database = {
         }
         Relationships: []
       }
+      scb_workshops: {
+        Row: {
+          ad_blocked: boolean
+          cfar_nr: number
+          city: string | null
+          company_name: string | null
+          contacted_at: string | null
+          email: string | null
+          email_blocked: boolean
+          employees_class: string | null
+          first_seen_at: string
+          invite_opened_at: string | null
+          invite_token: string
+          kommun: string | null
+          lan: string | null
+          name: string | null
+          pe_org_nr: string | null
+          phone: string | null
+          phone_blocked: boolean
+          post_nr: string | null
+          registered_at: string | null
+          sni: string | null
+          start_date: string | null
+          status: string
+          street: string | null
+        }
+        Insert: {
+          ad_blocked?: boolean
+          cfar_nr: number
+          city?: string | null
+          company_name?: string | null
+          contacted_at?: string | null
+          email?: string | null
+          email_blocked?: boolean
+          employees_class?: string | null
+          first_seen_at?: string
+          invite_opened_at?: string | null
+          invite_token?: string
+          kommun?: string | null
+          lan?: string | null
+          name?: string | null
+          pe_org_nr?: string | null
+          phone?: string | null
+          phone_blocked?: boolean
+          post_nr?: string | null
+          registered_at?: string | null
+          sni?: string | null
+          start_date?: string | null
+          status?: string
+          street?: string | null
+        }
+        Update: {
+          ad_blocked?: boolean
+          cfar_nr?: number
+          city?: string | null
+          company_name?: string | null
+          contacted_at?: string | null
+          email?: string | null
+          email_blocked?: boolean
+          employees_class?: string | null
+          first_seen_at?: string
+          invite_opened_at?: string | null
+          invite_token?: string
+          kommun?: string | null
+          lan?: string | null
+          name?: string | null
+          pe_org_nr?: string | null
+          phone?: string | null
+          phone_blocked?: boolean
+          post_nr?: string | null
+          registered_at?: string | null
+          sni?: string | null
+          start_date?: string | null
+          status?: string
+          street?: string | null
+        }
+        Relationships: []
+      }
       scheduled_hook_tickets: {
         Row: {
           consumed_at: string | null
@@ -2820,6 +2898,19 @@ export type Database = {
         Args: { _project: string; _user: string }
         Returns: boolean
       }
+      workshop_invite_open: {
+        Args: { _token: string }
+        Returns: {
+          city: string
+          company_name: string
+          email: string
+          name: string
+          pe_org_nr: string
+          post_nr: string
+          street: string
+        }[]
+      }
+      workshop_invite_registered: { Args: { _token: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "user"

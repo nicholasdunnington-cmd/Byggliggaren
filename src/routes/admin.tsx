@@ -77,6 +77,7 @@ function AdminLayout() {
             <NavItem to="/admin/marknadsforing" icon={<Megaphone className="h-4 w-4" />}>Marknadsföring</NavItem>
             <NavItem to="/admin/leads" icon={<Store className="h-4 w-4" />}>Restaurangleads</NavItem>
             <NavItem to="/admin/nya-restauranger" icon={<Store className="h-4 w-4" />}>Nya restauranger (SCB)</NavItem>
+            <NavItem to="/admin/nya-verkstader" icon={<Store className="h-4 w-4" />}>Nya verkstäder (SCB)</NavItem>
             <NavItem to="/admin/bokforing" icon={<Calculator className="h-4 w-4" />}>Bokföring</NavItem>
             <NavItem to="/admin/notiser" icon={<Bell className="h-4 w-4" />}>Notiser</NavItem>
             <NavItem to="/admin/errors" icon={<AlertTriangle className="h-4 w-4" />}>Felloggar</NavItem>

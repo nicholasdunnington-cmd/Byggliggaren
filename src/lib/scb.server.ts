@@ -3,7 +3,7 @@ import { aeToRow, needsGoogleLookup, pickEmail, scbSearchTerm, SCB_SNI_CODES, ty
 const BASE = "https://apiafr.scb.se/v1";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function scbGet(path: string): Promise<any> {
+export async function scbGet(path: string): Promise<any> {
   const key = process.env["SCB_AFR_API_KEY"];
   if (!key) throw new Error("SCB-nyckel saknas");
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -19,7 +19,7 @@ async function scbGet(path: string): Promise<any> {
   throw new Error("SCB begränsar anropen just nu, försök igen senare");
 }
 
-async function paginate(path: string, listKey: string): Promise<any[]> {
+export async function paginate(path: string, listKey: string): Promise<any[]> {
   const out: any[] = [];
   let cursor: number | null = null;
   for (let i = 0; i < 50; i++) {

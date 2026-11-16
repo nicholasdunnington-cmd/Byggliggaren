@@ -26,7 +26,7 @@ import { CopyFromProjectPanel } from "@/components/CopyFromProjectPanel";
 import { copyIntoNewProject, fetchCopyPreview, fetchCopySources } from "@/lib/project-copy";
 import { defaultCopyOptions, type CopyOptions } from "@/lib/project-copy-plan";
 import { groupSites, maxExtraSites, sitesLabel, subscriptionsWithFreeSlots } from "@/lib/restaurant-sites";
-import { clearPrefill, readPrefill, type InvitePrefill } from "@/lib/scb-invite";
+import { clearPrefill, INVITE_STORAGE_KEY, readPrefill, WORKSHOP_STORAGE_KEY, type InvitePrefill } from "@/lib/scb-invite";
 
 export const Route = createFileRoute("/projekt")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
@@ -133,19 +133,22 @@ function ProjectsList() {
     setExtraSites((prev) => (prev.length > maxExtras ? prev.slice(0, maxExtras) : prev));
   }, [maxExtras]);
   // Restaurangboken: personlig startlänk från SCB-listan öppnar "Ny verksamhet" med namn och adress ifyllda.
+  // Byggliggaren: samma flöde för nya verkstäder, med branschen förvald till fordonsservice.
+  const inviteKey = isLoggen ? INVITE_STORAGE_KEY : brand === "byggliggaren" ? WORKSHOP_STORAGE_KEY : null;
   const [invite, setInvite] = useState<InvitePrefill | null>(null);
   useEffect(() => {
-    if (!isLoggen || isLoading || !projects) return;
-    const p = readPrefill();
+    if (!inviteKey || isLoading || !projects) return;
+    const p = readPrefill(inviteKey);
     if (!p) return;
-    if (projects.some((x) => x.name.trim().toLowerCase() === p.name.toLowerCase())) { clearPrefill(); return; }
+    if (projects.some((x) => x.name.trim().toLowerCase() === p.name.toLowerCase())) { clearPrefill(inviteKey); return; }
     setInvite(p);
-    void supabase.rpc("scb_invite_step", { _token: p.token, _step: "signed_in" });
+    if (isLoggen) void supabase.rpc("scb_invite_step", { _token: p.token, _step: "signed_in" });
+    else setIndustry("fordonsservice");
     setOpen(true);
-  }, [isLoggen, isLoading, projects]);
+  }, [inviteKey, isLoggen, isLoading, projects]);
   function onDialogChange(next: boolean) {
     setOpen(next);
-    if (!next && invite) { clearPrefill(); setInvite(null); }
+    if (!next && invite && inviteKey) { clearPrefill(inviteKey); setInvite(null); }
   }
 
 
@@ -224,8 +227,8 @@ function ProjectsList() {
     }
     setCreating(false);
     if (invite) {
-      void supabase.rpc("scb_invite_registered", { _token: invite.token });
-      clearPrefill();
+      void supabase.rpc(isLoggen ? "scb_invite_registered" : "workshop_invite_registered", { _token: invite.token });
+      clearPrefill(inviteKey ?? undefined);
       setInvite(null);
     }
     if (extras.length) {

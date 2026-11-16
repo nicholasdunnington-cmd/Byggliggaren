@@ -211,6 +211,13 @@
       "when": 1794821270035,
       "tag": "0029_scb_invite_funnel",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1794857337685,
+      "tag": "0030_scb_workshops",
+      "breakpoints": true
     }
   ]
 }

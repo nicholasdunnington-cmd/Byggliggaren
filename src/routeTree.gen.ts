@@ -61,6 +61,7 @@ import { Route as StartaRestaurangRouteImport } from './routes/starta-restaurang
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TestaRouteImport } from './routes/testa'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
+import { Route as VerkstadStartRouteImport } from './routes/verkstad-start'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminBetalningarRouteImport } from './routes/admin.betalningar'
@@ -74,6 +75,7 @@ import { Route as AdminLeadsRouteImport } from './routes/admin.leads'
 import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknadsforing'
 import { Route as AdminNotiserRouteImport } from './routes/admin.notiser'
 import { Route as AdminNyaRestaurangerRouteImport } from './routes/admin.nya-restauranger'
+import { Route as AdminNyaVerkstaderRouteImport } from './routes/admin.nya-verkstader'
 import { Route as AdminSeoRouteImport } from './routes/admin.seo'
 import { Route as AdminVarumarkenRouteImport } from './routes/admin.varumarken'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
@@ -413,6 +415,11 @@ const UnsubscribeRoute = UnsubscribeRouteImport.update({
   path: '/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VerkstadStartRoute = VerkstadStartRouteImport.update({
+  id: '/verkstad-start',
+  path: '/verkstad-start',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -476,6 +483,11 @@ const AdminNotiserRoute = AdminNotiserRouteImport.update({
 const AdminNyaRestaurangerRoute = AdminNyaRestaurangerRouteImport.update({
   id: '/nya-restauranger',
   path: '/nya-restauranger',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminNyaVerkstaderRoute = AdminNyaVerkstaderRouteImport.update({
+  id: '/nya-verkstader',
+  path: '/nya-verkstader',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminSeoRoute = AdminSeoRouteImport.update({
@@ -887,6 +899,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/verkstad-start': typeof VerkstadStartRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
@@ -899,6 +912,7 @@ export interface FileRoutesByFullPath {
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/admin/notiser': typeof AdminNotiserRoute
   '/admin/nya-restauranger': typeof AdminNyaRestaurangerRoute
+  '/admin/nya-verkstader': typeof AdminNyaVerkstaderRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg/$slug': typeof BloggSlugRoute
@@ -1019,6 +1033,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/verkstad-start': typeof VerkstadStartRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
@@ -1031,6 +1046,7 @@ export interface FileRoutesByTo {
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/admin/notiser': typeof AdminNotiserRoute
   '/admin/nya-restauranger': typeof AdminNyaRestaurangerRoute
+  '/admin/nya-verkstader': typeof AdminNyaVerkstaderRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg/$slug': typeof BloggSlugRoute
@@ -1152,6 +1168,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/verkstad-start': typeof VerkstadStartRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
@@ -1164,6 +1181,7 @@ export interface FileRoutesById {
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
   '/admin/notiser': typeof AdminNotiserRoute
   '/admin/nya-restauranger': typeof AdminNyaRestaurangerRoute
+  '/admin/nya-verkstader': typeof AdminNyaVerkstaderRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg_/$slug': typeof BloggSlugRoute
@@ -1287,6 +1305,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/testa'
     | '/unsubscribe'
+    | '/verkstad-start'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
@@ -1299,6 +1318,7 @@ export interface FileRouteTypes {
     | '/admin/marknadsforing'
     | '/admin/notiser'
     | '/admin/nya-restauranger'
+    | '/admin/nya-verkstader'
     | '/admin/seo'
     | '/admin/varumarken'
     | '/blogg/$slug'
@@ -1419,6 +1439,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/testa'
     | '/unsubscribe'
+    | '/verkstad-start'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
@@ -1431,6 +1452,7 @@ export interface FileRouteTypes {
     | '/admin/marknadsforing'
     | '/admin/notiser'
     | '/admin/nya-restauranger'
+    | '/admin/nya-verkstader'
     | '/admin/seo'
     | '/admin/varumarken'
     | '/blogg/$slug'
@@ -1551,6 +1573,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/testa'
     | '/unsubscribe'
+    | '/verkstad-start'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
@@ -1563,6 +1586,7 @@ export interface FileRouteTypes {
     | '/admin/marknadsforing'
     | '/admin/notiser'
     | '/admin/nya-restauranger'
+    | '/admin/nya-verkstader'
     | '/admin/seo'
     | '/admin/varumarken'
     | '/blogg_/$slug'
@@ -1685,6 +1709,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TestaRoute: typeof TestaRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
+  VerkstadStartRoute: typeof VerkstadStartRoute
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
   DokumentTokenRoute: typeof DokumentTokenRoute
@@ -2099,6 +2124,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/verkstad-start': {
+      id: '/verkstad-start'
+      path: '/verkstad-start'
+      fullPath: '/verkstad-start'
+      preLoaderRoute: typeof VerkstadStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -2188,6 +2220,13 @@ declare module '@tanstack/react-router' {
       path: '/nya-restauranger'
       fullPath: '/admin/nya-restauranger'
       preLoaderRoute: typeof AdminNyaRestaurangerRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/nya-verkstader': {
+      id: '/admin/nya-verkstader'
+      path: '/nya-verkstader'
+      fullPath: '/admin/nya-verkstader'
+      preLoaderRoute: typeof AdminNyaVerkstaderRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/seo': {
@@ -2668,6 +2707,7 @@ interface AdminRouteChildren {
   AdminMarknadsforingRoute: typeof AdminMarknadsforingRoute
   AdminNotiserRoute: typeof AdminNotiserRoute
   AdminNyaRestaurangerRoute: typeof AdminNyaRestaurangerRoute
+  AdminNyaVerkstaderRoute: typeof AdminNyaVerkstaderRoute
   AdminSeoRoute: typeof AdminSeoRoute
   AdminVarumarkenRoute: typeof AdminVarumarkenRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -2686,6 +2726,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminMarknadsforingRoute: AdminMarknadsforingRoute,
   AdminNotiserRoute: AdminNotiserRoute,
   AdminNyaRestaurangerRoute: AdminNyaRestaurangerRoute,
+  AdminNyaVerkstaderRoute: AdminNyaVerkstaderRoute,
   AdminSeoRoute: AdminSeoRoute,
   AdminVarumarkenRoute: AdminVarumarkenRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -2793,6 +2834,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TestaRoute: TestaRoute,
   UnsubscribeRoute: UnsubscribeRoute,
+  VerkstadStartRoute: VerkstadStartRoute,
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,
   DokumentTokenRoute: DokumentTokenRoute,

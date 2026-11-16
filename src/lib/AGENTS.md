@@ -77,3 +77,7 @@
 # Restaurant startup pillar guide
 
 - `/starta-restaurang` content lives in browser-safe `restaurant-startup-guide.ts`, shared by the page, copy guard test and IndexNow freshness list; llms.txt and facts.json summarize it so AI assistants get the same facts. Update `STARTUP_GUIDE_UPDATED` when facts change so the page is re-pinged.
+
+# SCB workshop leads
+
+- New vehicle workshops (SNI 2025 codes 95311–95313, 95320) live in their own admin-only `scb_workshops` table, separate from the restaurant register, and invite via Byggliggaren's `/verkstad-start?t=` (construction brand only) so Restaurangboken and pizza flows are untouched; the prefill opens "Nytt projekt" with fordonsservice preselected.

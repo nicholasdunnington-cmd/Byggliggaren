@@ -4,6 +4,8 @@ import { formatOrgNr, niceCase } from "./scb-restaurants";
 export const INVITE_TOKEN_RE = /^[0-9a-f]{32}$/;
 export const INVITE_STORAGE_KEY = "rb-start-invite";
 export const INVITE_MAX_AGE_DAYS = 30;
+/** Byggliggaren: personlig startlänk för nya verkstäder (/verkstad-start?t=...). */
+export const WORKSHOP_STORAGE_KEY = "bl-verkstad-invite";
 
 export type ScbInviteRow = {
   name: string | null;
@@ -56,12 +58,12 @@ export function parseStoredPrefill(raw: string | null, now = Date.now()): Invite
   }
 }
 
-export function savePrefill(p: InvitePrefill) {
-  try { window.localStorage.setItem(INVITE_STORAGE_KEY, JSON.stringify(p)); } catch { /* ignore */ }
+export function savePrefill(p: InvitePrefill, key = INVITE_STORAGE_KEY) {
+  try { window.localStorage.setItem(key, JSON.stringify(p)); } catch { /* ignore */ }
 }
-export function readPrefill(): InvitePrefill | null {
-  try { return parseStoredPrefill(window.localStorage.getItem(INVITE_STORAGE_KEY)); } catch { return null; }
+export function readPrefill(key = INVITE_STORAGE_KEY): InvitePrefill | null {
+  try { return parseStoredPrefill(window.localStorage.getItem(key)); } catch { return null; }
 }
-export function clearPrefill() {
-  try { window.localStorage.removeItem(INVITE_STORAGE_KEY); } catch { /* ignore */ }
+export function clearPrefill(key = INVITE_STORAGE_KEY) {
+  try { window.localStorage.removeItem(key); } catch { /* ignore */ }
 }
