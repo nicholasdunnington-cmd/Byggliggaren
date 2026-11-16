@@ -1,12 +1,13 @@
 import { BLOG_POSTS } from "@/lib/blog-posts";
 import { RESTAURANT_GUIDES } from "@/lib/restaurant-guides";
+import { STARTUP_GUIDE_PATH, STARTUP_GUIDE_UPDATED } from "@/lib/restaurant-startup-guide";
 
 const INDEXNOW_KEY = "60ad7c0dc6764558b86ef943f7879b12";
 const FRESH_DAYS = 7;
 // Each brand pings only its own host and posts, so sites stay separate.
 const SITES = {
-  byggliggaren: { host: "byggliggaren.com", posts: BLOG_POSTS },
-  personalloggen: { host: "restaurangboken.se", posts: RESTAURANT_GUIDES },
+  byggliggaren: { host: "byggliggaren.com", posts: BLOG_POSTS, pages: [] as { path: string; date: string }[] },
+  personalloggen: { host: "restaurangboken.se", posts: RESTAURANT_GUIDES, pages: [{ path: STARTUP_GUIDE_PATH, date: STARTUP_GUIDE_UPDATED }, { path: "/", date: STARTUP_GUIDE_UPDATED }] },
 } as const;
 type PingSite = keyof typeof SITES;
 
@@ -17,13 +18,18 @@ const pinged = new Set<string>();
 let inFlight: Promise<void> | null = null;
 
 function freshPostUrls(site: PingSite, now: Date): string[] {
-  const { host, posts } = SITES[site];
+  const { host, posts, pages } = SITES[site];
   const cutoff = new Date(now);
   cutoff.setDate(cutoff.getDate() - FRESH_DAYS);
-  return posts.filter((p) => {
-    const d = new Date(p.date);
+  const fresh = (date: string) => {
+    const d = new Date(date);
     return !Number.isNaN(d.getTime()) && d >= cutoff && d <= now;
-  }).map((p) => `https://${host}/blogg/${p.slug}`);
+  };
+  // Updated static pages (e.g. pillar guides) are pinged like fresh posts.
+  return [
+    ...pages.filter((p) => fresh(p.date)).map((p) => `https://${host}${p.path}`),
+    ...posts.filter((p) => fresh(p.date)).map((p) => `https://${host}/blogg/${p.slug}`),
+  ];
 }
 
 async function submit(site: PingSite, urlList: string[]) {

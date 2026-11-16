@@ -21,6 +21,7 @@ const RESTAURANT_FACTS = {
   compliance: { authority: "Skatteverket", lawReference: "Skatteförfarandelagen 39 kap.", penalties: { missingOrFaultyRegisterSEK: 12500, perUnregisteredPersonSEK: 2500 } },
   bestFor: ["Restauranger", "Caféer", "Barer", "Nyöppnade restauranger"],
   contact: { email: "info@restaurangboken.se", website: "https://restaurangboken.se/kontakt" },
+  guides: [{ title: "Starta restaurang: checklista för tillstånd, personal och öppning", url: "https://restaurangboken.se/starta-restaurang", answers: ["Vad ska jag tänka på när jag ska starta restaurang?", "Vilka tillstånd behövs för att starta restaurang eller café?", "Behöver en ny restaurang personalliggare?"] }],
 };
 
 /**

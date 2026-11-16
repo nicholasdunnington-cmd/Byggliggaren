@@ -46,6 +46,7 @@ export function LoggenFooter() {
         <a href="/sitemap.xml" className="underline text-foreground">Sitemap</a>
       </p>
       <nav aria-label="Restaurangbokens ämnessidor" className="flex flex-wrap gap-x-4 gap-y-2 pt-2">
+        <Link to="/starta-restaurang" className="underline text-foreground">Starta restaurang – checklista</Link>
         <Link to="/personalliggare-restaurang" className="underline text-foreground">Personalliggare för restaurang</Link>
         <Link to="/stampelklocka-cafe" className="underline text-foreground">Stämpelklocka för café</Link>
         <Link to="/schemalaggning-restaurang" className="underline text-foreground">Schemaläggning</Link>

@@ -73,3 +73,7 @@
 # Restaurant user manual
 
 - Restaurangboken's manual is a static PDF built from `scripts/restaurant_manual/` (HTML printed by Chromium, screenshots captured with example names); links use `RESTAURANT_MANUAL_PATH` so landing, /start, footer and mobile bar stay in sync, and the Byggliggaren manual stays separate.
+
+# Restaurant startup pillar guide
+
+- `/starta-restaurang` content lives in browser-safe `restaurant-startup-guide.ts`, shared by the page, copy guard test and IndexNow freshness list; llms.txt and facts.json summarize it so AI assistants get the same facts. Update `STARTUP_GUIDE_UPDATED` when facts change so the page is re-pinged.

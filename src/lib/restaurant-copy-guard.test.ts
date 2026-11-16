@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { scanText } from "./brand-risk.server";
 import { RESTAURANT_GUIDES } from "./restaurant-guides";
 import { RESTAURANT_TOPICS } from "./restaurant-topics";
+import { STARTUP_GUIDE } from "./restaurant-startup-guide";
 import { LOGGEN_FAQ } from "../data/personalloggen-landing-faq";
 import { loggenHead } from "./personalloggen-landing-head";
 import { RESTAURANT_AD_BRAND_NEGATIVES, RESTAURANT_AD_DESCRIPTIONS, RESTAURANT_AD_HEADLINES, RESTAURANT_AD_KEYWORDS, RESTAURANT_AD_NEGATIVES } from "./restaurant-ad-copy.server";
@@ -16,6 +17,15 @@ describe("Restaurangboken copy guard", () => {
   it("topic pages and FAQ are clean", () => {
     for (const t of Object.values(RESTAURANT_TOPICS)) assert.deepEqual(red([t.title, t.description, t.intro, ...t.sections.map((s) => `${s.heading}. ${s.text}`)].join(". ")), []);
     assert.deepEqual(red(LOGGEN_FAQ.map((f) => `${f.q} ${f.a}`).join(". ")), []);
+  });
+  it("starta restaurang guide is clean, within meta limits and not thin", () => {
+    const g = STARTUP_GUIDE;
+    const all = [g.title, g.description, g.shortAnswer, g.intro, ...g.steps.map((s) => `${s.heading}. ${s.text}`), ...g.permits.map((p) => `${p.what} ${p.where} ${p.when}`), ...g.faq.map((f) => `${f.q} ${f.a}`)].join(". ");
+    assert.deepEqual(red(all), []);
+    assert.ok(g.title.length <= 60, g.title);
+    assert.ok(g.description.length <= 160, g.description);
+    assert.ok(all.split(/\s+/).length > 400);
+    assert.ok(!/godkän\w* av skatteverket/i.test(all));
   });
   it("landing title stays within 60 characters and description within 160", () => {
     const meta = loggenHead.meta as { title?: string; name?: string; content?: string }[];
