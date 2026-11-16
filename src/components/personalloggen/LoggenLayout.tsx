@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { Mail, LogIn } from "lucide-react";
+import { Mail, LogIn, BookOpen } from "lucide-react";
+import { RESTAURANT_MANUAL_PATH } from "@/lib/restaurant-manual";
 import { NavMenu } from "@/components/NavMenu";
 import { RestaurantBrand } from "@/components/personalloggen/RestaurantBrand";
 
@@ -39,6 +40,9 @@ export function LoggenFooter() {
         <Link to="/gdpr" className="underline text-foreground">GDPR</Link>
         <Link to="/terms" className="underline text-foreground">Användarvillkor</Link>
         <Link to="/kontakt" className="underline text-foreground">Kontakt</Link>
+        <a href={RESTAURANT_MANUAL_PATH} target="_blank" rel="noopener" className="inline-flex items-center gap-1 underline text-foreground">
+          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Användarhandbok (PDF)
+        </a>
         <a href="/sitemap.xml" className="underline text-foreground">Sitemap</a>
       </p>
       <nav aria-label="Restaurangbokens ämnessidor" className="flex flex-wrap gap-x-4 gap-y-2 pt-2">

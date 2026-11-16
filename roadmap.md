@@ -263,3 +263,7 @@
 - [x] Guide på översikten tills första incheckningen (uppgifter, funktioner, aktivering, personal, QR-skylt, schema) med förlopp; kan döljas och visas igen
 - [x] Klickbara funktionskort (schema, OB/löneunderlag, telefonbok, platskontroll) i guiden och under Inställningar → Funktioner; 6 tester passerar, testat på dator och mobil
 - [ ] Publicera (väntar på uttryckligt publiceringsbesked)
+
+## Restaurangbokens användarhandbok
+- [x] 10-sidig PDF i Restaurangbokens stil med skärmbilder (påhittade exempelnamn), länkad från startsidan, /start, sidfoten och mobilens bottenlist
+- [ ] Publicera (väntar på uttryckligt publiceringsbesked)

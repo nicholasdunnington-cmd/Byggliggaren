@@ -3,6 +3,7 @@ import { useLocation } from "@tanstack/react-router";
 import { BookOpen } from "lucide-react";
 import { QuickStartSignup } from "@/components/QuickStartSignup";
 import type { SiteBrand } from "@/lib/site-brand";
+import { RESTAURANT_MANUAL_PATH } from "@/lib/restaurant-manual";
 
 function isStandalone() {
   if (typeof window === "undefined") return false;
@@ -26,9 +27,17 @@ export function StickyMobileCta({ brand = "byggliggaren" }: { brand?: SiteBrand 
   if (brand !== "byggliggaren") {
     return (
       <div className="brand-signup-bar md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-surface px-4 pt-2.5">
-        <div className="mb-2 text-xs leading-relaxed">
-          <p className="font-semibold text-primary">Första månaden gratis</p>
-          <p className="text-muted-foreground">Sedan {brand === "personalloggen" ? "849" : "299"} kr/mån · exkl. moms · ingen bindningstid</p>
+        <div className="mb-2 flex items-start justify-between gap-3 text-xs leading-relaxed">
+          <div className="min-w-0">
+            <p className="font-semibold text-primary">Första månaden gratis</p>
+            <p className="text-muted-foreground">Sedan {brand === "personalloggen" ? "849" : "299"} kr/mån · exkl. moms · ingen bindningstid</p>
+          </div>
+          {brand === "personalloggen" && (
+            <a href={RESTAURANT_MANUAL_PATH} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary hover:underline">
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              Handbok
+            </a>
+          )}
         </div>
         <QuickStartSignup compact brand={brand} />
       </div>

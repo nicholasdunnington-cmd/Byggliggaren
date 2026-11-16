@@ -69,3 +69,7 @@
 # Restaurant onboarding and feature choice
 
 - Restaurant feature definitions, defaults and guide steps live in browser-safe `restaurant-features.ts`; each toggle maps to an existing per-site project column (location goes through the owner-checked location server function), so the guide, overview and Inställningar → Funktioner share one source and turning a feature off only hides it, never deletes data.
+
+# Restaurant user manual
+
+- Restaurangboken's manual is a static PDF built from `scripts/restaurant_manual/` (HTML printed by Chromium, screenshots captured with example names); links use `RESTAURANT_MANUAL_PATH` so landing, /start, footer and mobile bar stay in sync, and the Byggliggaren manual stays separate.

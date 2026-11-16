@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ArrowRight, MapPin, Building2 } from "lucide-react";
+import { ArrowRight, MapPin, Building2, BookOpen } from "lucide-react";
+import { RESTAURANT_MANUAL_PATH } from "@/lib/restaurant-manual";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { MarketingCheck } from "@/components/MarketingCheck";
@@ -90,6 +91,7 @@ function StartPage() {
             ) : (
               <div id="kom-igang" className="mt-4 scroll-mt-24"><QuickStartSignup brand="personalloggen" defaultEmail={row?.email ?? ""} /></div>
             )}
+            <ManualLink />
             <StartBenefits />
           </>
         ) : (
@@ -105,12 +107,33 @@ function StartPage() {
             ) : (
               <div id="kom-igang" className="mt-4 scroll-mt-24"><QuickStartSignup brand="personalloggen" /></div>
             )}
+            <ManualLink />
             <StartBenefits />
           </>
         )}
       </main>
       <LoggenFooter />
     </div>
+  );
+}
+
+function ManualLink() {
+  return (
+    <a
+      href={RESTAURANT_MANUAL_PATH}
+      target="_blank"
+      rel="noopener"
+      className="mt-5 flex items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-accent"
+    >
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
+        <BookOpen className="h-5 w-5" aria-hidden="true" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-semibold">Läs användarhandboken</span>
+        <span className="block text-xs text-muted-foreground">Så kommer ni igång, steg för steg (PDF, 10 sidor)</span>
+      </span>
+      <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+    </a>
   );
 }
 

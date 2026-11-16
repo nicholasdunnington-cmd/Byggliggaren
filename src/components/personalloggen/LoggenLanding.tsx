@@ -3,7 +3,8 @@ import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLa
 export { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLayout";
 import { LOGGEN_FAQ } from "@/data/personalloggen-landing-faq";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Store, Smartphone, QrCode, Languages, ShieldCheck, Star, CalendarDays, Clock } from "lucide-react";
+import { ArrowRight, Store, Smartphone, QrCode, Languages, ShieldCheck, Star, CalendarDays, Clock, BookOpen } from "lucide-react";
+import { RESTAURANT_MANUAL_PATH } from "@/lib/restaurant-manual";
 import { StickyMobileCta } from "@/components/StickyMobileCta";
 import heroAsset from "@/assets/personalloggen-hero.jpg.asset.json";
 import { MarketingCheck } from "@/components/MarketingCheck";
@@ -94,7 +95,13 @@ export function LoggenLanding() {
           <p className="mt-1 text-sm font-semibold text-primary">Första månaden gratis – därefter debiteras månadspriset</p>
           <p className="mt-1 text-sm text-muted-foreground">Exkl. moms · Ingen bindningstid · Webb + app ingår</p>
           <p className="mt-1 text-sm text-muted-foreground">Upp till tre verksamhetsställen ingår – varje ställe får egen personalliggare och QR-kod.</p>
-          <Link to="/pris" className="mt-3 inline-block text-primary underline">Se priset och allt som ingår</Link>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link to="/pris" className="inline-block text-primary underline">Se priset och allt som ingår</Link>
+            <a href={RESTAURANT_MANUAL_PATH} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+              <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Läs användarhandboken
+            </a>
+          </div>
         </section>
 
         <section id="ingar">

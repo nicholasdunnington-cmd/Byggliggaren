@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Restaurangboken – Användarhandbok</title>
+<meta name="author" content="Restaurangboken">
+<meta name="description" content="Användarhandbok för Restaurangboken: personalliggare, QR-incheckning, schema, OB och löneunderlag för café och restaurang.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --ink: #0C0D11; --text: #343D31; --muted: #6F756A; --bg: #F7F5EF; --card: #FFFFFF; --sand: #E9E3D7; --sand-2: #EFECE4;
+    --line: #DDDCD2; --sage: #788873; --sage-ink: #5E6B59; --forest: #1B5E38; --terra: #A84A32; --gold: #E6D99B; --gold-soft: #F4EFD6;
+  }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html, body { margin: 0; padding: 0; background: #d9d6ce; }
+  body { font-family: "Inter", system-ui, sans-serif; color: var(--text); font-size: 9.6pt; line-height: 1.5; }
+  h1, h2, h3, .display { font-family: "Manrope", "Inter", sans-serif; color: var(--ink); margin: 0; letter-spacing: -0.01em; }
+  p { margin: 0 0 2.4mm; }
+  .page { width: 210mm; height: 297mm; position: relative; overflow: hidden; background: var(--bg); padding: 26mm 17mm 20mm; page-break-after: always; break-after: page; margin: 0 auto; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+  .run { position: absolute; top: 0; left: 0; right: 0; height: 15mm; padding: 0 17mm; display: flex; align-items: center; justify-content: space-between; background: var(--ink); color: #fff; }
+  .run img { height: 4.6mm; display: block; }
+  .run span { font-size: 7.4pt; letter-spacing: .14em; text-transform: uppercase; color: #C9CCC3; }
+  .foot { position: absolute; left: 17mm; right: 17mm; bottom: 9mm; display: flex; justify-content: space-between; font-size: 7.4pt; color: var(--muted); border-top: 1px solid var(--line); padding-top: 2.6mm; }
+  .kicker { display: flex; align-items: baseline; gap: 3mm; margin-bottom: 2mm; }
+  .kicker .num { font-family: "Manrope"; font-weight: 800; font-size: 11pt; color: var(--sage); }
+  .kicker .lbl { font-size: 7.4pt; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--sage-ink); }
+  h1 { font-size: 22pt; font-weight: 700; line-height: 1.15; margin-bottom: 3mm; }
+  .lead { font-size: 10.6pt; color: var(--muted); max-width: 150mm; margin-bottom: 6mm; }
+  h2 { font-size: 12pt; font-weight: 700; margin: 5mm 0 2.6mm; }
+  h3 { font-size: 10pt; font-weight: 700; margin: 0 0 1mm; }
+  .muted { color: var(--muted); }
+  .small { font-size: 8.4pt; }
+  .grid { display: grid; gap: 6mm; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g-phone { grid-template-columns: 1fr 66mm; align-items: start; }
+  .g-phone-l { grid-template-columns: 66mm 1fr; align-items: start; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 4mm; padding: 5mm; box-shadow: 0 6px 18px -12px rgba(12,13,17,.35); }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .steps li { position: relative; padding-left: 10mm; margin-bottom: 3.6mm; counter-increment: s; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: .2mm; width: 6.4mm; height: 6.4mm; border-radius: 2mm; background: var(--forest); color: #fff; font-family: "Manrope"; font-weight: 700; font-size: 8.6pt; display: flex; align-items: center; justify-content: center; }
+  .steps li b { display: block; font-family: "Manrope"; color: var(--ink); font-size: 9.8pt; margin-bottom: .4mm; }
+  .steps li span { color: var(--muted); font-size: 8.9pt; }
+  .callout { background: var(--gold-soft); border-radius: 3mm; padding: 4mm 5mm 3mm; border-left: 1.2mm solid var(--gold); margin: 4mm 0; }
+  .callout.sage { background: #ECEFE8; border-left-color: var(--sage); }
+  .callout.terra { background: #F6E9E4; border-left-color: var(--terra); }
+  .callout h3 { margin-bottom: 1.2mm; }
+  .callout p { font-size: 8.9pt; margin-bottom: 1mm; }
+  .phone { background: var(--ink); border-radius: 9mm; padding: 2.4mm; box-shadow: 0 18px 40px -20px rgba(12,13,17,.6); }
+  .phone .screen { border-radius: 6.8mm; overflow: hidden; background: #fff; }
+  .phone img { display: block; width: 100%; }
+  .crop { overflow: hidden; position: relative; }
+  .crop::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14mm; background: linear-gradient(rgba(255,255,255,0), #fff); }
+  .cap { font-size: 7.6pt; color: var(--muted); text-align: center; margin-top: 2.4mm; }
+  .shot { border-radius: 3mm; overflow: hidden; border: 1px solid var(--line); background: #fff; box-shadow: 0 10px 28px -18px rgba(12,13,17,.5); }
+  .shot img { display: block; width: 100%; }
+  .chip { display: inline-block; padding: .6mm 2.2mm; border-radius: 1.4mm; font-size: 7.4pt; font-weight: 600; }
+  .chip.on { background: #E3EDE5; color: var(--forest); }
+  .chip.off { background: var(--sand); color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 8.7pt; }
+  th { text-align: left; font-size: 7.2pt; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; padding: 2mm 2.4mm; border-bottom: 1px solid var(--line); }
+  td { padding: 2.4mm; border-bottom: 1px solid var(--sand-2); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .num-r { text-align: right; font-variant-numeric: tabular-nums; }
+  .icon { width: 8mm; height: 8mm; border-radius: 2.2mm; background: var(--sand); color: var(--sage-ink); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .icon svg { width: 4.4mm; height: 4.4mm; }
+  .feature { display: flex; gap: 3.4mm; align-items: flex-start; }
+  .feature + .feature { margin-top: 3.6mm; }
+  .feature p { font-size: 8.7pt; color: var(--muted); margin: 0; }
+  .tick { color: var(--forest); font-weight: 700; margin-right: 1.6mm; }
+
+  /* Omslag */
+  .cover { padding: 0; background: var(--bg); }
+  .cover .top { background: var(--ink); color: #fff; height: 214mm; padding: 20mm 17mm 0; position: relative; }
+  .cover .top .wm { height: 9mm; display: block; }
+  .cover .badge { position: absolute; right: 17mm; top: 21mm; border: 1px solid rgba(255,255,255,.28); color: #E4E6DF; font-size: 7.2pt; letter-spacing: .18em; padding: 1.6mm 3mm; border-radius: 1.6mm; }
+  .cover h1 { color: #fff; font-size: 34pt; line-height: 1.08; margin: 40mm 0 6mm; max-width: 108mm; font-weight: 700; }
+  .cover h1 em { font-style: normal; color: var(--gold); }
+  .cover .sub { color: #C9CCC3; font-size: 11pt; max-width: 100mm; line-height: 1.55; }
+  .cover .phone { background: #2A2C33; border: 1px solid rgba(255,255,255,.16); box-shadow: 0 24px 60px -24px rgba(0,0,0,.9); }
+  .cover .phone { position: absolute; right: 19mm; top: 46mm; width: 74mm; }
+  .cover .bottom { padding: 20mm 17mm 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; }
+  .cover .bottom h3 { font-size: 10.4pt; }
+  .cover .bottom p { font-size: 8.6pt; color: var(--muted); }
+  .cover .ver { position: absolute; left: 17mm; right: 17mm; bottom: 12mm; display: flex; justify-content: space-between; font-size: 7.8pt; color: var(--muted); }
+  .cover .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2.4mm; background: linear-gradient(90deg, var(--forest) 0 33%, var(--sage) 33% 66%, var(--terra) 66%); }
+
+  .toc { list-style: none; padding: 0; margin: 0; }
+  .toc li { display: flex; align-items: baseline; gap: 3mm; padding: 2.2mm 0; border-bottom: 1px solid var(--sand-2); font-size: 9.6pt; }
+  .toc li .n { font-family: "Manrope"; font-weight: 800; color: var(--sage); width: 7mm; }
+  .toc li .t { flex: 1; color: var(--ink); }
+  .toc li .p { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  .price { display: flex; align-items: baseline; gap: 2mm; }
+  .price .big { font-family: "Manrope"; font-weight: 800; font-size: 28pt; color: var(--ink); }
+
+  /* Schemaillustration */
+  .sched { width: 100%; border-collapse: separate; border-spacing: 1.2mm; font-size: 7.6pt; }
+  .sched th { border: 0; padding: 0 0 1mm; text-align: center; }
+  .sched th:first-child { text-align: left; }
+  .sched td { border: 0; padding: 0; height: 10mm; }
+  .sched td.who { font-weight: 600; color: var(--ink); font-size: 8pt; padding-right: 2mm; white-space: nowrap; }
+  .sched td.who small { display: block; font-weight: 400; color: var(--muted); font-size: 6.8pt; }
+  .s { border-radius: 1.6mm; padding: 1.2mm 1.4mm; background: #E3EDE5; color: var(--forest); font-weight: 600; text-align: center; line-height: 1.25; height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  .s.eve { background: #F6E9E4; color: var(--terra); }
+  .s.draft { background: #fff; border: 1px dashed var(--sage); color: var(--sage-ink); }
+  .s.empty { background: var(--sand-2); }
+</style>
+</head>
+<body>
+
+<!-- 1 Omslag -->
+<section class="page cover">
+  <div class="top">
+    <img class="wm" src="assets/restaurangboken-wordmark.jpg" alt="Restaurangboken">
+    <div class="badge">ANVÄNDARHANDBOK</div>
+    <h1>Personalen på plats. <em>Tiderna i ordning.</em></h1>
+    <p class="sub">Så kommer ni igång med personalliggare, QR-incheckning, schema, OB och löneunderlag – för café, bar och restaurang.</p>
+    <div class="phone"><div class="screen"><img src="img/checkin.png" alt="Incheckningen i mobilen"></div></div>
+  </div>
+  <div class="bottom">
+    <div><h3>Klart på några minuter</h3><p>En kom igång-guide visar varje steg, från verksamhetens uppgifter till första schemat.</p></div>
+    <div><h3>Ni väljer funktionerna</h3><p>Ren personalliggare eller med schema, OB och löneunderlag – klicka i det ni behöver.</p></div>
+    <div><h3>Redo för kontrollbesök</h3><p>Inspektionsläget visar vilka som är på plats och exporterar liggaren enligt Skatteverkets format.</p></div>
+  </div>
+  <div class="ver"><span>Version 1.0 · November 2026</span><span>restaurangboken.se · info@restaurangboken.se</span></div>
+  <div class="bar"></div>
+</section>
+
+<!-- 2 Om handboken -->
+<section class="page">
+  <div class="run"><img src="assets/restaurangboken-wordmark.jpg" alt=""><span>Om handboken</span></div>
+  <div class="kicker"><span class="lbl">Innan ni börjar</span></div>
+  <h1>Välkommen till Restaurangboken</h1>
+  <p class="lead">Handboken går igenom allt från första inloggningen till Skatteverkets kontrollbesök. Restaurangboken fungerar i webbläsaren på dator, surfplatta och mobil. Ni kan också installera appen gratis – båda ingår i priset.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h2 style="margin-top:0">Snabbstart</h2>
+      <ol class="steps">
+        <li><b>Skapa kontot</b><span>Logga in på restaurangboken.se med e-post eller Google.</span></li>
+        <li><b>Lägg upp verksamheten</b><span>Namn, adress och organisationsnummer. Kom igång-guiden visar sedan nästa steg.</span></li>
+        <li><b>Välj funktioner och aktivera</b><span>Klicka i det ni vill använda. Första månaden är gratis.</span></li>
+        <li><b>Lägg till personalen och sätt upp QR-skylten</b><span>Vid personalingången eller i köket.</span></li>
+        <li><b>Checka in och planera</b><span>Personalen stämplar med mobilen. Ni lägger schemat och tar fram löneunderlaget.</span></li>
+      </ol>
+    </div>
+    <div>
+      <h2 style="margin-top:0">Innehåll</h2>
+      <ul class="toc">
+        <li><span class="n">1</span><span class="t">Konto och verksamhet</span><span class="p">3</span></li>
+        <li><span class="n">2</span><span class="t">Kom igång-guiden och funktionerna</span><span class="p">4</span></li>
+        <li><span class="n">3</span><span class="t">Aktivera, QR-skylt och flera ställen</span><span class="p">5</span></li>
+        <li><span class="n">4</span><span class="t">Personalen</span><span class="p">6</span></li>
+        <li><span class="n">5</span><span class="t">In- och utcheckning</span><span class="p">7</span></li>
+        <li><span class="n">6</span><span class="t">Schema och passbyten</span><span class="p">8</span></li>
+        <li><span class="n">7</span><span class="t">Arbetade timmar, OB och löneunderlag</span><span class="p">9</span></li>
+        <li><span class="n">8</span><span class="t">Skatteverkets kontrollbesök och support</span><span class="p">10</span></li>
+      </ul>
+      <div class="callout sage">
+        <h3>Vad Skatteverket kräver</h3>
+        <p>Restauranger, caféer och barer ska föra en personalliggare. Den ska visa alla som arbetar i verksamheten och när varje pass börjar och slutar. Den ska kunna visas direkt vid ett oanmält kontrollbesök och sparas i två år.</p>
+      </div>
+    </div>
+  </div>
+  <div class="callout">
+    <h3>Restaurangboken möter Skatteverkets krav</h3>
+    <p>Tjänsten är byggd för Skatteverkets krav på en elektronisk personalliggare. Verksamheten ansvarar för att uppgifterna förs korrekt: att alla checkar in och ut och att namn och personnummer stämmer.</p>
+  </div>
+  <div class="foot"><span>Restaurangboken · Användarhandbok</span><span>Sida 2 av 10</span></div>
+</section>
+
+<!-- 3 Konto och verksamhet -->
+<section class="page">
+  <div class="run"><img src="assets/restaurangboken-wordmark.jpg" alt=""><span>1 · Konto och verksamhet</span></div>
+  <div class="kicker"><span class="num">01</span><span class="lbl">Kom igång</span></div>
+  <h1>Konto och verksamhet</h1>
+  <p class="lead">Allt börjar på restaurangboken.se. Ni skapar kontot, lägger upp verksamheten och får direkt en översikt där personalliggaren, personalen och schemat samlas.</p>
+  <div class="grid g2">
+    <div>
+      <h2 style="margin-top:0">Skapa kontot</h2>
+      <ol class="steps">
+        <li><b>Gå till restaurangboken.se</b><span>Välj Kom igång och skriv er e-postadress, eller fortsätt med Google.</span></li>
+        <li><b>Öppna länken i mejlet</b><span>Klicka på inloggningslänken. Syns inget mejl? Titta i skräpposten.</span></li>
+      </ol>
+      <h2>Lägg upp verksamheten</h2>
+      <ol class="steps">
+        <li><b>Välj Ny verksamhet</b><span>Knappen finns överst under Verksamheter.</span></li>
+        <li><b>Fyll i uppgifterna</b><span>Verksamhetens namn och besöksadress, företagsnamn och organisationsnummer. Godkänn villkoren.</span></li>
+        <li><b>Klicka på Skapa verksamhet</b><span>Översikten öppnas med kom igång-guiden. Uppgifterna kan ändras senare under Verksamhetsuppgifter.</span></li>
+      </ol>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Uppgifter som syns vid ett kontrollbesök</h3>
+        <table style="margin-top:2mm">
+          <tr><td style="width:46%"><b>Verksamheten</b></td><td class="muted">Namn och adress där arbetet utförs</td></tr>
+          <tr><td><b>Företaget</b></td><td class="muted">Företagsnamn och organisationsnummer</td></tr>
+          <tr><td><b>Personalen</b></td><td class="muted">För- och efternamn samt personnummer</td></tr>
+          <tr><td><b>Passen</b></td><td class="muted">Tid när varje pass börjar och slutar</td></tr>
+        </table>
+      </div>
+      <div class="callout">
+        <h3>Kom ni via en personlig länk?</h3>
+        <p>Har ni fått ett mejl från oss med en personlig länk är namn, adress och organisationsnummer redan ifyllda. Kontrollera uppgifterna, godkänn villkoren och klicka på Skapa verksamhet.</p>
+      </div>
+      <div class="callout sage">
+        <h3>Flera i ledningen?</h3>
+        <p>Under Inställningar → Behörigheter kan ni bjuda in en kollega, till exempel en köksmästare eller skiftledare, som hjälper till med personal och schema.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Restaurangboken · Användarhandbok</span><span>Sida 3 av 10</span></div>
+</section>
+
+<!-- 4 Guide och funktioner -->
+<section class="page">
+  <div class="run"><img src="assets/restaurangboken-wordmark.jpg" alt=""><span>2 · Kom igång-guiden och funktionerna</span></div>
+  <div class="kicker"><span class="num">02</span><span class="lbl">Första inloggningen</span></div>
+  <h1>Kom igång-guiden och funktionerna</h1>
+  <div class="grid g-phone-l" style="margin-top:4mm">
+    <div>
+      <div class="shot crop" style="height:112mm"><img src="img/guide.png" alt="Kom igång-guiden"></div>
+      <p class="cap">Kom igång-guiden på verksamhetens översikt.</p>
+    </div>
+    <div>
+      <p class="lead" style="margin-bottom:4mm">De första gångerna ni loggar in visas en guide överst på översikten. Den visar hur långt ni har kommit och bockar av stegen allteftersom.</p>
+      <ol class="steps">
+        <li><b>Kontrollera uppgifterna</b><span>Namn, adress och organisationsnummer.</span></li>
+        <li><b>Välj funktioner</b><span>Klicka i det ni vill använda, se tabellen nedan.</span></li>
+        <li><b>Aktivera verksamheten</b><span>Första månaden är gratis.</span></li>
+        <li><b>Lägg till personalen</b><span>Själva, med ID-skanning eller via QR-koden.</span></li>
+        <li><b>Skriv ut QR-skylten</b><span>Sätt upp den där personalen passerar.</span></li>
+        <li><b>Lägg upp första schemat</b><span>Visas bara om schemat är påslaget.</span></li>
+      </ol>
+      <p class="small muted">Guiden finns kvar tills första incheckningen eller tills ni trycker Dölj. Den öppnas igen med Visa kom igång-guiden.</p>
+    </div>
+  </div>
+  <div class="card" style="margin-top:4mm">
+    <h3>Funktioner ni slår på och av – Inställningar → Funktioner</h3>
+    <table style="margin-top:1.6mm">
+      <tr><th>Funktion</th><th>Från start</th><th>Det här gör den</th></tr>
+      <tr><td><b>Schema och passbyten</b></td><td><span class="chip on">På</span></td><td class="muted">Planera pass, publicera schemat i mobilen och låt personalen byta pass. Av betyder enbart stämpelklocka och tidrapportering.</td></tr>
+      <tr><td><b>OB och löneunderlag</b></td><td><span class="chip on">På</span></td><td class="muted">Kvälls- och helgtimmar räknas ut, avvikelser mot schemat flaggas och underlaget exporteras till lön.</td></tr>
+      <tr><td><b>Telefonbok för personalen</b></td><td><span class="chip off">Av</span></td><td class="muted">Incheckad personal ser kollegornas namn och nummer. Var och en godkänner delningen.</td></tr>
+      <tr><td><b>Platskontroll vid incheckning</b></td><td><span class="chip off">Av</span></td><td class="muted">Mobilens position sparas när personalen checkar in och ut.</td></tr>
+    </table>
+    <p class="small muted" style="margin:2.4mm 0 0"><span class="tick">Ingår alltid:</span> personalliggare med QR-incheckning, arbetade timmar och inspektionsläge för Skatteverket. Att stänga av en funktion döljer den bara – ingen data försvinner.</p>
+  </div>
+  <div class="foot"><span>Restaurangboken · Användarhandbok</span><span>Sida 4 av 10</span></div>
+</section>
+
+<!-- 5 Aktivera, QR och flera ställen -->
+<section class="page">
+  <div class="run"><img src="assets/restaurangboken-wordmark.jpg" alt=""><span>3 · Aktivera, QR-skylt och flera ställen</span></div>
+  <div class="kicker"><span class="num">03</span><span class="lbl">Abonnemang och QR-kod</span></div>
+  <h1>Aktivera, QR-skylt och flera ställen</h1>
+  <div class="grid g2" style="margin-top:4mm">
+    <div class="card">
+      <div class="price"><span class="big">849 kr</span><span>/mån exkl. moms</span></div>
+      <p class="muted small" style="margin-top:1mm">1 061,25 kr inkl. moms · ingen bindningstid</p>
+      <p style="margin-top:3mm"><span class="tick">✓</span>Första månaden gratis</p>
+      <p><span class="tick">✓</span>Upp till tre verksamhetsställen per abonnemang</p>
+      <p><span class="tick">✓</span>Obegränsat antal anställda</p>
+      <p><span class="tick">✓</span>Webb och app ingår</p>
+    </div>
+    <div>
+      <h2 style="margin-top:0">Aktivera verksamheten</h2>
+      <ol class="steps">
+        <li><b>Välj Aktivera gratis</b><span>I kom igång-guiden eller på översikten. Betalningen hanteras säkert av Stripe.</span></li>
+        <li><b>Incheckningen öppnar</b><span>När verksamheten är aktiverad fungerar QR-koden direkt.</span></li>
+        <li><b>Kvitto varje månad</b><span>Abonnemang och kvitton finns under Inställningar → Abonnemang. Där avslutar ni också när ni vill – historiken finns kvar.</span></li>
+      </ol>
+    </div>
+  </div>
+  <div class="grid g-phone-l" style="margin-top:6mm">
+    <div>
+      <div class="shot"><img src="img/qr_sign.png" alt="QR-skylten"></div>
+      <p class="cap">QR-skylten (exempel). Koden i bilden leder till restaurangboken.se.</p>
+    </div>
+    <div>
+      <h2 style="margin-top:0">Skriv ut QR-skylten</h2>
+      <ol class="steps">
+        <li><b>Öppna Skriv ut QR-skylt</b><span>I guiden eller på översikten.</span></li>
+        <li><b>Skriv ut i A4</b><span>Skylten har verksamhetens namn, QR-koden och en kort instruktion.</span></li>
+        <li><b>Sätt upp den</b><span>Vid personalingången, i köket eller vid kassan. Skriv gärna ut flera.</span></li>
+      </ol>
+      <p class="small muted">QR-koden ändras inte. En utskriven skylt fungerar så länge abonnemanget är aktivt. Vill ni hellre ha en gemensam stämpelstation öppnar ni länken på en surfplatta eller dator i lokalen.</p>
+      <div class="callout sage">
+        <h3>Flera verksamhetsställen</h3>
+        <p>Varje adress ska ha sin egen personalliggare. Välj + Nytt ställe inne i verksamheten. Ställena visas som en rad överst, så att ni byter ställe med ett klick. Varje ställe får egen QR-kod, men allt ligger kvar under samma abonnemang.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Restaurangboken · Användarhandbok</span><span>Sida 5 av 10</span></div>
+</section>
+
+<!-- 6 Personalen -->
+<section class="page">
+  <div class="run"><img src="assets/restaurangboken-wordmark.jpg" alt=""><span>4 · Personalen</span></div>
+  <div class="kicker"><span class="num">04</span><span class="lbl">Personal</span></div>
+  <h1>Personalen</h1>
+  <p class="lead">Under fliken Personal finns alla som arbetar i verksamheten. Ni kan lägga in personalen i förväg, skanna ID-kort, eller låta var och en registrera sig själv första gången de skannar QR-koden.</p>
+  <div class="grid g-phone">
+    <div>
+      <h2 style="margin-top:0">Tre sätt att lägga till personal</h2>
+      <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg></div>
+        <div><h3>Lägg till personal</h3><p>Fyll i namn, personnummer, telefon, e-post och roll, till exempel kock eller servitör. E-postadressen behövs för att personen ska se sina pass.</p></div></div>
+      <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" x2="17" y1="12" y2="12"/></svg></div>
+        <div><h3>ID-skanning</h3><p>Håll ID-kortet, körkortet eller passet framför kameran, så fylls namn och personnummer i automatiskt. Uppgifterna bekräftas innan de sparas och bilden sparas inte.</p></div></div>
+      <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg></div>
+        <div><h3>Självregistrering via QR-koden</h3><p>Den som inte finns i listan trycker Jag finns inte i listan på incheckningssidan och fyller i sina uppgifter. Perfekt för inhoppare.</p></div></div>
+      <div class="callout" style="margin-top:6mm">
+        <h3>Personnummer är viktigt</h3>
+        <p>Skatteverket kontrollerar namn och personnummer vid ett besök. Saknas uppgifter visas det i kom igång-guiden och på översikten, så att ni kan komplettera i tid. Saknade uppgifter stoppar aldrig en incheckning.</p>
+      </div>
+      <div class="callout sage">
+        <h3>Ändra eller ta bort</h3>
+        <p>Pennan på raden ändrar uppgifterna och papperskorgen tar bort personen ur listan. Stämplingar som redan gjorts finns kvar i personalliggaren.</p>
+      </div>
+    </div>
+    <div>
+      <div class="phone"><div class="screen crop" style="height:118mm"><img src="img/personal.png" alt="Personal"></div></div>
+      <p class="cap">Fliken Personal med exempelpersonal.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Restaurangboken · Användarhandbok</span><span>Sida 6 av 10</span></div>
+</section>
+
+<!-- 7 Incheckning -->
+<section class="page">
+  <div class="run"><img src="assets/restaurangboken-wordmark.jpg" alt=""><span>5 · In- och utcheckning</span></div>
+  <div class="kicker"><span class="num">05</span><span class="lbl">För personalen</span></div>
+  <h1>In- och utcheckning</h1>
+  <p class="lead">Personalen checkar in med sin egen mobil – ingen app eller inloggning behövs. Sidan finns på 22 språk och kommer ihåg vem som använde mobilen senast.</p>
+  <div class="grid g-phone-l">
+    <div>
+      <div class="phone"><div class="screen"><img src="img/checkin.png" alt="Incheckning"></div></div>
+      <p class="cap">Incheckningssidan i mobilen.</p>
+    </div>
+    <div>
+      <ol class="steps">
+        <li><b>Skanna QR-koden</b><span>Med mobilens kamera. Sidan öppnas direkt i webbläsaren.</span></li>
+        <li><b>Välj ditt namn</b><span>Första gången väljer man sig själv i listan. Nästa gång är namnet redan valt.</span></li>
+        <li><b>Tryck Checka in</b><span>En grön bock visar att stämplingen är sparad.</span></li>
+        <li><b>Tryck Checka ut när passet är slut</b><span>Annars står personen kvar i personalliggaren.</span></li>
+      </ol>
+      <div class="card" style="margin-top:4mm">
+        <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="13" x="8.5" y="5.5" rx="1.5"/><path d="M12 15.5h.01"/></svg></div>
+          <div><h3>Gemensam stämpelstation</h3><p>Öppna QR-länken på en surfplatta eller dator i lokalen, så stämplar alla på samma skärm.</p></div></div>
+        <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="2" x2="22" y1="2" y2="22"/></svg></div>
+          <div><h3>Utan nät</h3><p>Är mobilen offline sparas stämplingen och skickas automatiskt när nätet är tillbaka.</p></div></div>
+        <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div><h3>Automatisk utcheckning</h3><p>Under Inställningar → Stämpelklocka väljer ni veckodagar och en tid då alla som glömt checka ut checkas ut automatiskt.</p></div></div>
+      </div>
+      <div class="callout terra">
+        <h3>Bra att veta inför passet</h3>
+        <p>Ha ID-handlingar tillgängliga. Skatteverket gör oanmälda kontrollbesök på restauranger.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Restaurangboken · Användarhandbok</span><span>Sida 7 av 10</span></div>
+</section>
+
+<!-- 8 Schema -->
+<section class="page">
+  <div class="run"><img src="assets/restaurangboken-wordmark.jpg" alt=""><span>6 · Schema och passbyten</span></div>
+  <div class="kicker"><span class="num">06</span><span class="lbl">Planering</span></div>
+  <h1>Schema och passbyten</h1>
+  <p class="lead">Under fliken Schema planerar ni veckans pass. När schemat är publicerat ser personalen sina pass i mobilen och kan själva föreslå passbyten.</p>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2mm"><h3>Vecka 47 · 17–23 november</h3><span class="small muted">Illustration</span></div>
+    <table class="sched">
+      <tr><th>Personal</th><th>Mån</th><th>Tis</th><th>Ons</th><th>Tors</th><th>Fre</th><th>Lör</th><th>Sön</th></tr>
+      <tr><td class="who">Sara Lind<small>Bar</small></td><td><div class="s">10–16</div></td><td><div class="s">10–16</div></td><td><div class="s empty"></div></td><td><div class="s eve">17–23</div></td><td><div class="s eve">17–01</div></td><td><div class="s eve">17–01</div></td><td><div class="s empty"></div></td></tr>
+      <tr><td class="who">Ali Hassan<small>Kök</small></td><td><div class="s">09–17</div></td><td><div class="s">09–17</div></td><td><div class="s">09–17</div></td><td><div class="s empty"></div></td><td><div class="s eve">15–23</div></td><td><div class="s eve">15–23</div></td><td><div class="s empty"></div></td></tr>
+      <tr><td class="who">Emma Berg<small>Servering</small></td><td><div class="s empty"></div></td><td><div class="s eve">16–22</div></td><td><div class="s eve">16–22</div></td><td><div class="s eve">16–22</div></td><td><div class="s empty"></div></td><td><div class="s draft">11–17<br><small>utkast</small></div></td><td><div class="s draft">11–17<br><small>utkast</small></div></td></tr>
+    </table>
+    <p class="small muted" style="margin:2mm 0 0">Grönt = dagpass, rött = pass med kvälls- eller helgtid, streckat = utkast som ännu inte är publicerat.</p>
+  </div>
+  <div class="grid g2" style="margin-top:5mm">
+    <div>
+      <h2 style="margin-top:0">Lägg schemat</h2>
+      <ol class="steps">
+        <li><b>Lägg till pass</b><span>Välj person, dag och tid. Tryck på plustecknet i rutan för att lägga ett pass direkt.</span></li>
+        <li><b>Kopiera förra veckan</b><span>Samma upplägg som förra veckan läggs in som utkast, klart att justera.</span></li>
+        <li><b>Publicera veckan</b><span>Utkasten blir synliga för personalen. Välj om de också ska få schemat via mejl.</span></li>
+      </ol>
+    </div>
+    <div>
+      <h2 style="margin-top:0">För personalen</h2>
+      <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></div>
+        <div><h3>Mina pass</h3><p>Personalen loggar in med samma e-postadress som ni har registrerat och ser sina publicerade pass två veckor framåt.</p></div></div>
+      <div class="feature"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></div>
+        <div><h3>Passbyten</h3><p>Den som vill byta erbjuder passet, en kollega tar det och ni godkänner bytet under Schema.</p></div></div>
+      <div class="callout sage" style="margin-top:4mm">
+        <h3>Inget schema?</h3>
+        <p>Stäng av Schema och passbyten under Funktioner. Fliken heter då Tidrapportering och visar enbart arbetade timmar.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Restaurangboken · Användarhandbok</span><span>Sida 8 av 10</span></div>
+</section>
+
+<!-- 9 Timmar, OB, lön -->
+<section class="page">
+  <div class="run"><img src="assets/restaurangboken-wordmark.jpg" alt=""><span>7 · Arbetade timmar, OB och löneunderlag</span></div>
+  <div class="kicker"><span class="num">07</span><span class="lbl">Uppföljning</span></div>
+  <h1>Arbetade timmar, OB och löneunderlag</h1>
+  <p class="lead">Stämplingarna blir arbetade timmar per person. Med OB och löneunderlag påslaget delas tiden upp i ordinarie tid, OB vardag och OB helg, och avvikelser mot schemat flaggas innan timmarna godkänns.</p>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Löneunderlag med OB · november</h3><span class="small muted">Illustration</span></div>
+    <table style="margin-top:2mm">
+      <tr><th>Personal</th><th class="num-r">Ordinarie</th><th class="num-r">OB vardag</th><th class="num-r">OB helg</th><th class="num-r">Totalt</th><th class="num-r">Personalmåltider</th></tr>
+      <tr><td><b>Sara Lind</b></td><td class="num-r">62,0 h</td><td class="num-r">14,5 h</td><td class="num-r">22,0 h</td><td class="num-r"><b>98,5 h</b></td><td class="num-r">16</td></tr>
+      <tr><td><b>Ali Hassan</b></td><td class="num-r">96,0 h</td><td class="num-r">6,0 h</td><td class="num-r">18,0 h</td><td class="num-r"><b>120,0 h</b></td><td class="num-r">15</td></tr>
+      <tr><td><b>Emma Berg</b></td><td class="num-r">38,0 h</td><td class="num-r">16,0 h</td><td class="num-r">6,0 h</td><td class="num-r"><b>60,0 h</b></td><td class="num-r">10</td></tr>
+    </table>
+  </div>
+  <div class="grid g2" style="margin-top:5mm">
+    <div>
+      <h2 style="margin-top:0">Godkänn och exportera</h2>
+      <ol class="steps">
+        <li><b>Se över veckan</b><span>Under Schema visas schemalagt mot arbetat. En gul siffra betyder avvikelse.</span></li>
+        <li><b>Godkänn veckans timmar</b><span>Välj Arbetat för stämplad tid eller Schema för schemalagd tid. Pass utan utcheckning räknas inte.</span></li>
+        <li><b>Exportera löneunderlaget</b><span>Välj månad och tryck Exportera. Filen öppnas i Excel och kan skickas till lönebyrån.</span></li>
+      </ol>
+      <p class="small muted">Arbetade timmar finns också under fliken Arbetade timmar, med export till CSV för valfri period.</p>
+    </div>
+    <div>
+      <div class="card">
+        <h3>OB-tider för verksamheten</h3>
+        <p class="small muted" style="margin-top:1mm">Från start räknas OB vardag kl. 20.00–06.00 måndag–torsdag och OB helg från fredag kl. 20.00 till måndag kl. 06.00. Ändra tiderna så att de stämmer med ert kollektivavtal.</p>
+      </div>
+      <div class="callout terra">
+        <h3>Avvikelser mot schemat</h3>
+        <p>Den som stämplar mer än 15 minuter före eller efter sitt pass, saknar stämpling eller arbetar utan schemalagt pass flaggas. Prata med personalen innan timmarna godkänns – stämplingarna ändras aldrig automatiskt.</p>
+      </div>
+      <p class="small muted">Ett pass på minst fyra timmar räknas som en personalmåltid i underlaget. Det är vägledning, inte en skatteberäkning – stäm av med er redovisningsbyrå.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Restaurangboken · Användarhandbok</span><span>Sida 9 av 10</span></div>
+</section>
+
+<!-- 10 Kontrollbesök och support -->
+<section class="page">
+  <div class="run"><img src="assets/restaurangboken-wordmark.jpg" alt=""><span>8 · Kontrollbesök och support</span></div>
+  <div class="kicker"><span class="num">08</span><span class="lbl">Skatteverket</span></div>
+  <h1>Skatteverkets kontrollbesök</h1>
+  <p class="lead">Skatteverket kommer oanmält. Med Restaurangboken visar ni personalliggaren direkt i mobilen eller på datorn – utan papper att leta fram.</p>
+  <div class="grid g-phone">
+    <div>
+      <ol class="steps">
+        <li><b>Öppna fliken Inspektion</b><span>Inspektionsläget är endast för visning och visar verksamhetens uppgifter, vilka som är på plats nu och all stämplingshistorik.</span></li>
+        <li><b>Visa vilka som är på plats</b><span>Listan På plats nu visar alla som är incheckade just nu.</span></li>
+        <li><b>Exportera eller dela</b><span>Exportera XML enligt Skatteverkets format, eller välj Dela med Skatteverket. Då skapas en tillfällig länk som skyddas av ett kort lösenord som ni ger muntligen.</span></li>
+      </ol>
+      <div class="callout sage">
+        <h3>Rättelser och tillägg</h3>
+        <p>Har någon glömt att stämpla kan ni lägga till eller rätta en tid under Historik. Originalet sparas alltid och varje ändring loggas med vem som gjorde den och när. Rättelserna syns i inspektionsläget.</p>
+      </div>
+      <h2>Hjälp och kontakt</h2>
+      <div class="card">
+        <p style="margin-bottom:1.4mm"><b>info@restaurangboken.se</b></p>
+        <p class="small muted" style="margin:0">Svara på mejlet eller skriv till oss, så hjälper vi er att komma igång, flytta över personal eller lägga upp schemat. Mer om personalliggare, stämpelklocka och schema finns på restaurangboken.se.</p>
+      </div>
+    </div>
+    <div>
+      <div class="phone"><div class="screen crop" style="height:128mm"><img src="img/inspection.png" alt="Inspektionsläget"></div></div>
+      <p class="cap">Inspektionsläget med exempeluppgifter.</p>
+    </div>
+  </div>
+  <h2>Vanliga frågor</h2>
+  <div class="grid g2" style="gap:4mm 6mm">
+    <div><h3>Behöver personalen en app?</h3><p class="small muted">Nej. QR-koden öppnar incheckningen direkt i mobilens webbläsare. Appen finns för den som vill.</p></div>
+    <div><h3>Vad händer om någon glömmer checka ut?</h3><p class="small muted">Personen står kvar som incheckad. Använd automatisk utcheckning eller rätta tiden under Historik.</p></div>
+    <div><h3>Kan vi bara ha personalliggaren?</h3><p class="small muted">Ja. Stäng av schema och OB under Funktioner så återstår stämpelklocka och personalliggare.</p></div>
+    <div><h3>Hur länge sparas uppgifterna?</h3><p class="small muted">Stämplingarna finns kvar i historiken, även efter att ett abonnemang har avslutats.</p></div>
+  </div>
+  <div class="foot"><span>Restaurangboken · Användarhandbok · Version 1.0</span><span>Sida 10 av 10</span></div>
+</section>
+
+</body>
+</html>
