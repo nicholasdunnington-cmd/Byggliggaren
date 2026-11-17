@@ -25,6 +25,13 @@ export const EMPLOYEE_CLASSES: Record<number, string> = {
   1: "0 anställda", 2: "1–4 anställda", 3: "5–9 anställda", 4: "10–19 anställda", 5: "20–49 anställda",
   6: "50–99 anställda", 7: "100–199 anställda", 8: "200–499 anställda", 9: "500+ anställda", 10: "500+ anställda", 11: "500+ anställda", 12: "500+ anställda",
 };
+/** Högsta tillåtna storleksklass för bolaget (6 = 50–99 anställda), dvs. max 100 anställda. */
+export const PM_MAX_COMPANY_CLASS = 6;
+/** Bolagets (juridiska enhetens) storleksklass måste vara känd och högst 50–99 anställda. */
+export function isPmCompanySizeAllowed(cls: number | string | null | undefined) {
+  const n = Number(cls);
+  return cls != null && Number.isFinite(n) && n >= 1 && n <= PM_MAX_COMPANY_CLASS;
+}
 export const PM_SIGNUP_URL = "https://byggliggaren.com/fastighetsbolag";
 
 type MailRow = { name: string; company_name?: string | null; role: string };
@@ -47,7 +54,7 @@ export function pmPartnerEmail(r: MailRow) {
       "Här finns en kort sammanfattning för byggherren:",
       PM_SIGNUP_URL,
       "",
-      "Första månaden är kostnadsfri, därefter 299 kr/mån exkl. moms per projekt utan bindningstid.",
+      "Priset är 299 kr/mån exkl. moms per projekt, utan bindningstid.",
       "",
       "Hör gärna av er om ni vill ha ett upplägg för flera projekt.",
       "",

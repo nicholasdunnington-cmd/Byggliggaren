@@ -1,23 +1,30 @@
 import { aeToRow, niceCase, type ScbAe } from "@/lib/scb-restaurants";
-import { PM_ENRICH_BATCH, PM_SCB_CODES, type PmScbCode } from "@/lib/pm-leads";
+import { isPmCompanySizeAllowed, PM_ENRICH_BATCH, type PmScbCode } from "@/lib/pm-leads";
 import { paginate, scbGet } from "@/lib/scb.server";
 
-/** Hämtar hela SCB-registret för valda branscher (utan reklamspärr) och lägger in ställen som inte redan finns. */
+/** Hämtar hela SCB-registret för valda branscher (utan reklamspärr, bolag med max 100 anställda) och lägger in ställen som inte redan finns. */
 export async function importAllPmFromScb(codes: PmScbCode[]) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const db = supabaseAdmin as any;
-  let total = 0, added = 0;
+  let total = 0, added = 0, removed = 0, tooLarge = 0;
   for (const code of codes) {
     const [aes, jes] = await Promise.all([
       paginate(`/arbetsstallen/naringsgren/${code}`, "arbetsstallen"),
       paginate(`/juridiskaenheter/naringsgren/${code}`, "jes"),
     ]);
     const names = new Map<string, string>();
-    for (const je of jes) if (je?.peOrgNr && je?.namn) names.set(je.peOrgNr, String(je.namn).trim());
+    const sizes = new Map<string, string>();
+    for (const je of jes) {
+      if (je?.peOrgNr && je?.namn) names.set(je.peOrgNr, String(je.namn).trim());
+      if (je?.peOrgNr && je?.anstKl != null) sizes.set(je.peOrgNr, String(je.anstKl));
+    }
     const rows: any[] = [];
+    const excluded: number[] = [];
     for (const ae of aes as ScbAe[]) {
       const r = aeToRow(ae, names);
       if (!r || r.ad_blocked) continue;
+      // Bolagets storlek (inte arbetsställets); okänd storlek kan inte verifieras och tas inte med.
+      if (!isPmCompanySizeAllowed(sizes.get(ae.peOrgNr ?? "") ?? null)) { excluded.push(Number(r.cfar_nr)); tooLarge++; continue; }
       const name = niceCase(r.name) || niceCase(r.company_name);
       if (!name) continue;
       rows.push({
@@ -33,8 +40,15 @@ export async function importAllPmFromScb(codes: PmScbCode[]) {
       if (error) throw new Error(error.message);
       added += data?.length ?? 0;
     }
+    // Rensa tidigare inlästa, orörda SCB-ställen som tillhör för stora bolag.
+    for (let i = 0; i < excluded.length; i += 500) {
+      const { data, error } = await db.from("pm_leads").delete()
+        .eq("source", "scb").eq("status", "ny").in("cfar_nr", excluded.slice(i, i + 500)).select("id");
+      if (error) throw new Error(error.message);
+      removed += data?.length ?? 0;
+    }
   }
-  return { total, added };
+  return { total, added, removed, tooLarge };
 }
 
 /** Hämtar e-post/telefon från SCB för nästa omgång (största bolagen först), inom SCB:s anropsgräns. */

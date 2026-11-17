@@ -91,7 +91,7 @@ function PmPage() {
     setImporting(true);
     try {
       const r = await importFn({ data: { codes } });
-      toast.success(`${r.total} aktiva ställen i SCB, ${r.added} nya tillagda.`);
+      toast.success(`${r.total} ställen hos bolag med max 100 anställda, ${r.added} nya tillagda${r.removed ? `, ${r.removed} för stora borttagna` : ""}.`);
       await Promise.all([load(0, f), loadStats()]);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Hämtningen misslyckades"); }
     finally { setImporting(false); }
@@ -138,7 +138,7 @@ function PmPage() {
         <CardHeader>
           <CardTitle>KA, byggledare & projektledare</CardTitle>
           <CardDescription>
-            Hela SCB:s register över byggkonsulter och förvaltare, plus egna kontakter från RISE, Kiwa, Boverket och SBR. Ställen med reklamspärr tas aldrig med.
+            SCB:s register över byggkonsulter och förvaltare med max 100 anställda, plus egna kontakter från RISE, Kiwa, Boverket och SBR. Ställen med reklamspärr tas aldrig med.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -161,7 +161,7 @@ function PmPage() {
             <Button onClick={runImport} disabled={importing || !codes.length}>
               {importing ? <Loader2 className="animate-spin" /> : <Database />} Hämta hela listan
             </Button>
-            <p className="text-xs text-muted-foreground">Namn, adress, län och storlek. Ställen som redan finns behåller sin status.</p>
+            <p className="text-xs text-muted-foreground">Endast bolag med max 100 anställda. Namn, adress, län och storlek. Ställen som redan finns behåller sin status.</p>
           </div>
 
           <div className="space-y-2 rounded-md border p-3">

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pmPartnerEmail } from "./pm-leads";
+import { isPmCompanySizeAllowed, pmPartnerEmail } from "./pm-leads";
 
 test("partner email states Byggliggaren price and never claims Skatteverket approval", () => {
   const m = pmPartnerEmail({ name: "Anna Berg", role: "ka" });
@@ -8,4 +8,19 @@ test("partner email states Byggliggaren price and never claims Skatteverket appr
   assert.doesNotMatch(m.body, /godkänd av Skatteverket/i);
   assert.doesNotMatch(m.body, /ID06/);
   assert.ok(m.body.startsWith("Hej Anna!"));
+});
+
+test("partner email never offers a free month to consultants", () => {
+  for (const role of ["ka", "konsultbolag", "byggledare"]) {
+    const m = pmPartnerEmail({ name: "Bygg AB", role });
+    assert.doesNotMatch(m.body, /kostnadsfri|gratis|första månaden|provperiod/i);
+  }
+});
+
+test("SCB import keeps only companies with at most 100 employees", () => {
+  assert.equal(isPmCompanySizeAllowed(1), true); // 0 anställda
+  assert.equal(isPmCompanySizeAllowed(6), true); // 50–99
+  assert.equal(isPmCompanySizeAllowed(7), false); // 100–199
+  assert.equal(isPmCompanySizeAllowed(9), false);
+  assert.equal(isPmCompanySizeAllowed(null), false); // storlek okänd kan inte verifieras
 });
