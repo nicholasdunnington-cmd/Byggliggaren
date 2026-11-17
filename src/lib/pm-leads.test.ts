@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { test } from "node:test";
+import assert from "node:assert/strict";
 import { pmPartnerEmail } from "./pm-leads";
-describe("pmPartnerEmail", () => {
-  it("states Byggliggaren price and never claims Skatteverket approval", () => {
-    const m = pmPartnerEmail({ name: "Anna Berg", role: "ka" });
-    expect(m.body).toContain("299 kr/mån exkl. moms");
-    expect(m.body).not.toMatch(/godkänd av Skatteverket/i);
-    expect(m.body).not.toMatch(/ID06/);
-    expect(m.body.startsWith("Hej Anna!")).toBe(true);
-  });
+
+test("partner email states Byggliggaren price and never claims Skatteverket approval", () => {
+  const m = pmPartnerEmail({ name: "Anna Berg", role: "ka" });
+  assert.ok(m.body.includes("299 kr/mån exkl. moms"));
+  assert.doesNotMatch(m.body, /godkänd av Skatteverket/i);
+  assert.doesNotMatch(m.body, /ID06/);
+  assert.ok(m.body.startsWith("Hej Anna!"));
 });
