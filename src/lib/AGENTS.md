@@ -84,4 +84,4 @@
 
 # KA and project-manager leads
 
-- KA/byggledare/projektledare leads live in admin-only `pm_leads` (manual entries from certification registers plus SCB SNI 71121 with email); the partner email links to `/fastighetsbolag` since these are multipliers, not single-site signups.
+- KA/byggledare/projektledare leads live in admin-only `pm_leads`: manual register entries plus the full SCB register for chosen consultant SNI codes (no ad-blocked rows); contact details are fetched in small browser-looped batches, largest firms first, to respect SCB's rate limit and worker time. The partner email links to `/fastighetsbolag` since these are multipliers, not single-site signups.

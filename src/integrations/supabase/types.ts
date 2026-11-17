@@ -1237,14 +1237,23 @@ export type Database = {
           contacted_at: string | null
           created_at: string
           email: string | null
+          email_blocked: boolean
+          employees_class: number | null
+          enriched_at: string | null
           id: string
+          kommun: string | null
+          lan: string | null
           name: string
           notes: string | null
           org_nr: string | null
           phone: string | null
+          phone_blocked: boolean
+          post_nr: string | null
           role: string
+          sni: string | null
           source: string
           status: string
+          street: string | null
         }
         Insert: {
           cfar_nr?: number | null
@@ -1253,14 +1262,23 @@ export type Database = {
           contacted_at?: string | null
           created_at?: string
           email?: string | null
+          email_blocked?: boolean
+          employees_class?: number | null
+          enriched_at?: string | null
           id?: string
+          kommun?: string | null
+          lan?: string | null
           name: string
           notes?: string | null
           org_nr?: string | null
           phone?: string | null
+          phone_blocked?: boolean
+          post_nr?: string | null
           role?: string
+          sni?: string | null
           source?: string
           status?: string
+          street?: string | null
         }
         Update: {
           cfar_nr?: number | null
@@ -1269,14 +1287,23 @@ export type Database = {
           contacted_at?: string | null
           created_at?: string
           email?: string | null
+          email_blocked?: boolean
+          employees_class?: number | null
+          enriched_at?: string | null
           id?: string
+          kommun?: string | null
+          lan?: string | null
           name?: string
           notes?: string | null
           org_nr?: string | null
           phone?: string | null
+          phone_blocked?: boolean
+          post_nr?: string | null
           role?: string
+          sni?: string | null
           source?: string
           status?: string
+          street?: string | null
         }
         Relationships: []
       }
