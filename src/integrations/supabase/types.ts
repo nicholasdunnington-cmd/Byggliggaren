@@ -1229,6 +1229,57 @@ export type Database = {
         }
         Relationships: []
       }
+      pm_leads: {
+        Row: {
+          cfar_nr: number | null
+          city: string | null
+          company_name: string | null
+          contacted_at: string | null
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          notes: string | null
+          org_nr: string | null
+          phone: string | null
+          role: string
+          source: string
+          status: string
+        }
+        Insert: {
+          cfar_nr?: number | null
+          city?: string | null
+          company_name?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          org_nr?: string | null
+          phone?: string | null
+          role?: string
+          source?: string
+          status?: string
+        }
+        Update: {
+          cfar_nr?: number | null
+          city?: string | null
+          company_name?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          org_nr?: string | null
+          phone?: string | null
+          role?: string
+          source?: string
+          status?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           created_at: string

@@ -81,3 +81,7 @@
 # SCB workshop leads
 
 - New vehicle workshops (SNI 2025 codes 95311–95313, 95320) live in their own admin-only `scb_workshops` table, separate from the restaurant register, and invite via Byggliggaren's `/verkstad-start?t=` (construction brand only) so Restaurangboken and pizza flows are untouched; the prefill opens "Nytt projekt" with fordonsservice preselected.
+
+# KA and project-manager leads
+
+- KA/byggledare/projektledare leads live in admin-only `pm_leads` (manual entries from certification registers plus SCB SNI 71121 with email); the partner email links to `/fastighetsbolag` since these are multipliers, not single-site signups.

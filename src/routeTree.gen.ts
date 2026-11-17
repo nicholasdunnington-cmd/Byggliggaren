@@ -76,6 +76,7 @@ import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknads
 import { Route as AdminNotiserRouteImport } from './routes/admin.notiser'
 import { Route as AdminNyaRestaurangerRouteImport } from './routes/admin.nya-restauranger'
 import { Route as AdminNyaVerkstaderRouteImport } from './routes/admin.nya-verkstader'
+import { Route as AdminProjektledareRouteImport } from './routes/admin.projektledare'
 import { Route as AdminSeoRouteImport } from './routes/admin.seo'
 import { Route as AdminVarumarkenRouteImport } from './routes/admin.varumarken'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
@@ -488,6 +489,11 @@ const AdminNyaRestaurangerRoute = AdminNyaRestaurangerRouteImport.update({
 const AdminNyaVerkstaderRoute = AdminNyaVerkstaderRouteImport.update({
   id: '/nya-verkstader',
   path: '/nya-verkstader',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminProjektledareRoute = AdminProjektledareRouteImport.update({
+  id: '/projektledare',
+  path: '/projektledare',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminSeoRoute = AdminSeoRouteImport.update({
@@ -913,6 +919,7 @@ export interface FileRoutesByFullPath {
   '/admin/notiser': typeof AdminNotiserRoute
   '/admin/nya-restauranger': typeof AdminNyaRestaurangerRoute
   '/admin/nya-verkstader': typeof AdminNyaVerkstaderRoute
+  '/admin/projektledare': typeof AdminProjektledareRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg/$slug': typeof BloggSlugRoute
@@ -1047,6 +1054,7 @@ export interface FileRoutesByTo {
   '/admin/notiser': typeof AdminNotiserRoute
   '/admin/nya-restauranger': typeof AdminNyaRestaurangerRoute
   '/admin/nya-verkstader': typeof AdminNyaVerkstaderRoute
+  '/admin/projektledare': typeof AdminProjektledareRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg/$slug': typeof BloggSlugRoute
@@ -1182,6 +1190,7 @@ export interface FileRoutesById {
   '/admin/notiser': typeof AdminNotiserRoute
   '/admin/nya-restauranger': typeof AdminNyaRestaurangerRoute
   '/admin/nya-verkstader': typeof AdminNyaVerkstaderRoute
+  '/admin/projektledare': typeof AdminProjektledareRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg_/$slug': typeof BloggSlugRoute
@@ -1319,6 +1328,7 @@ export interface FileRouteTypes {
     | '/admin/notiser'
     | '/admin/nya-restauranger'
     | '/admin/nya-verkstader'
+    | '/admin/projektledare'
     | '/admin/seo'
     | '/admin/varumarken'
     | '/blogg/$slug'
@@ -1453,6 +1463,7 @@ export interface FileRouteTypes {
     | '/admin/notiser'
     | '/admin/nya-restauranger'
     | '/admin/nya-verkstader'
+    | '/admin/projektledare'
     | '/admin/seo'
     | '/admin/varumarken'
     | '/blogg/$slug'
@@ -1587,6 +1598,7 @@ export interface FileRouteTypes {
     | '/admin/notiser'
     | '/admin/nya-restauranger'
     | '/admin/nya-verkstader'
+    | '/admin/projektledare'
     | '/admin/seo'
     | '/admin/varumarken'
     | '/blogg_/$slug'
@@ -2229,6 +2241,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminNyaVerkstaderRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/projektledare': {
+      id: '/admin/projektledare'
+      path: '/projektledare'
+      fullPath: '/admin/projektledare'
+      preLoaderRoute: typeof AdminProjektledareRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/seo': {
       id: '/admin/seo'
       path: '/seo'
@@ -2708,6 +2727,7 @@ interface AdminRouteChildren {
   AdminNotiserRoute: typeof AdminNotiserRoute
   AdminNyaRestaurangerRoute: typeof AdminNyaRestaurangerRoute
   AdminNyaVerkstaderRoute: typeof AdminNyaVerkstaderRoute
+  AdminProjektledareRoute: typeof AdminProjektledareRoute
   AdminSeoRoute: typeof AdminSeoRoute
   AdminVarumarkenRoute: typeof AdminVarumarkenRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -2727,6 +2747,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminNotiserRoute: AdminNotiserRoute,
   AdminNyaRestaurangerRoute: AdminNyaRestaurangerRoute,
   AdminNyaVerkstaderRoute: AdminNyaVerkstaderRoute,
+  AdminProjektledareRoute: AdminProjektledareRoute,
   AdminSeoRoute: AdminSeoRoute,
   AdminVarumarkenRoute: AdminVarumarkenRoute,
   AdminIndexRoute: AdminIndexRoute,
