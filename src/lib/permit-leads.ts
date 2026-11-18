@@ -3,7 +3,7 @@ import { niceCase } from "./scb-restaurants";
 
 export type PermitKommun = { code: string; name: string; slug: string; domain: string };
 
-/** Sveriges 80 största kommuner (SCB folkmängd). `slug` = bygglov.se, `domain` = kommunens webbplats. */
+/** Sveriges 130 största kommuner (SCB folkmängd 2024). `slug` = bygglov.se, `domain` = kommunens webbplats. */
 export const PERMIT_KOMMUNER: PermitKommun[] = [
   ["0180", "Stockholm", "stockholm"], ["1480", "Göteborg", "goteborg"], ["1280", "Malmö", "malmo"], ["0380", "Uppsala", "uppsala"],
   ["0580", "Linköping", "linkoping"], ["1880", "Örebro", "orebro"], ["1980", "Västerås", "vasteras"], ["1283", "Helsingborg", "helsingborg"],
@@ -27,6 +27,20 @@ export const PERMIT_KOMMUNER: PermitKommun[] = [
   ["2184", "Hudiksvall", "hudiksvall"], ["0883", "Västervik", "vastervik"], ["1285", "Eslöv", "eslov"], ["0115", "Vallentuna", "vallentuna"],
   ["0683", "Värnamo", "varnamo"], ["0483", "Katrineholm", "katrineholm"], ["1463", "Mark", "mark"], ["0162", "Danderyd", "danderyd"],
   ["1440", "Ale", "ale"], ["1261", "Kävlinge", "kavlinge"],
+  // Kommun 81–130 enligt SCB 2024 (plus Vänersborg, Upplands-Bro och Falköping som låg före Ale/Kävlinge/Danderyd)
+  ["1487", "Vänersborg", "vanersborg"], ["0139", "Upplands-Bro", "upplands-bro", "upplands-bro.se"], ["1499", "Falköping", "falkoping"], ["1286", "Ystad", "ystad"],
+  ["1082", "Karlshamn", "karlshamn"], ["0682", "Nässjö", "nassjo"], ["0192", "Nynäshamn", "nynashamn"], ["1883", "Karlskoga", "karlskoga"],
+  ["0662", "Gislaved", "gislaved"], ["0125", "Ekerö", "ekero"], ["1081", "Ronneby", "ronneby"], ["0586", "Mjölby", "mjolby"],
+  ["1284", "Höganäs", "hoganas"], ["0781", "Ljungby", "ljungby"], ["2582", "Boden", "boden"], ["1415", "Stenungsund", "stenungsund"],
+  ["0685", "Vetlanda", "vetlanda"], ["1230", "Staffanstorp", "staffanstorp"], ["0882", "Oskarshamn", "oskarshamn"], ["2085", "Ludvika", "ludvika"],
+  ["1381", "Laholm", "laholm"], ["2183", "Bollnäs", "bollnas"], ["1983", "Köping", "koping"], ["1784", "Arvika", "arvika"],
+  ["1491", "Ulricehamn", "ulricehamn"], ["1262", "Lomma", "lomma"], ["1493", "Mariestad", "mariestad"], ["2182", "Söderhamn", "soderhamn"],
+  ["2280", "Härnösand", "harnosand"], ["1781", "Kristinehamn", "kristinehamn"], ["1263", "Svedala", "svedala"], ["1885", "Lindesberg", "lindesberg"],
+  ["0305", "Håbo", "habo"], ["1981", "Sala", "sala"], ["1881", "Kumla", "kumla"], ["2584", "Kiruna", "kiruna"],
+  ["2084", "Avesta", "avesta"], ["0382", "Östhammar", "osthammar"], ["0562", "Finspång", "finspang"], ["0330", "Knivsta", "knivsta"],
+  ["0360", "Tierp", "tierp"], ["2062", "Mora", "mora"], ["1231", "Burlöv", "burlov"], ["0881", "Nybro", "nybro"],
+  ["0764", "Alvesta", "alvesta"], ["1265", "Sjöbo", "sjobo"], ["1291", "Simrishamn", "simrishamn"], ["1495", "Skara", "skara"],
+  ["0687", "Tranås", "tranas"], ["2161", "Ljusdal", "ljusdal"],
 ].map(([code, name, slug, domain]) => ({ code, name, slug, domain: domain ?? `${slug.replace(/-/g, "")}.se` }));
 
 export const LAN_NAMES: Record<string, string> = {

@@ -6,10 +6,11 @@ import {
 } from "./permit-leads";
 
 const T = "0123456789abcdef0123456789abcdef";
-test("80 kommuner ingår, utan dubbletter", () => {
-  assert.equal(PERMIT_KOMMUNER.length, 80);
-  assert.equal(new Set(PERMIT_KOMMUNER.map((k) => k.code)).size, 80);
+test("130 kommuner ingår, utan dubbletter", () => {
+  assert.equal(PERMIT_KOMMUNER.length, 130);
+  assert.equal(new Set(PERMIT_KOMMUNER.map((k) => k.code)).size, 130);
 });
+test("Upplands-Bro söks på kommunens riktiga webbplats", () => assert.equal(PERMIT_KOMMUNER.find((k) => k.code === "0139")?.domain, "upplands-bro.se"));
 test("Ängelholm söks på kommunens riktiga webbplats", () => assert.equal(PERMIT_KOMMUNER.find((k) => k.code === "1292")?.domain, "engelholm.se"));
 test("bara de sex projekttyperna räknas", () => {
   assert.equal(classifyPermit("Bygglov för nybyggnad av flerbostadshus och komplementbyggnad"), "flerbostadshus");
