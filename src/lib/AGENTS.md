@@ -32,11 +32,6 @@
 
 - Restaurangboken guides, topic pages, FAQ and Google Ads texts are tested against `brand-risk.server.ts` (competitor brands and disparaging comparisons are red on every site); ad texts/keywords live in `restaurant-ad-copy.server.ts` so competitor negatives never ship to clients.
 
-# User-facing errors and signed-in pages
-
-- `toast.error` is wrapped once in `__root` so technical database/auth/network messages become plain Swedish via `user-error.ts`; app-written Swedish passes through and admin pages keep raw text for debugging.
-- Signed-in top-level pages (projekt, kvitton, mina-pass, admin) use `ssr: false` because the session lives only in the browser; a server-side guard always bounced users via the login page.
-
 # Restaurant sites per subscription
 
 - Extra restaurant locations link to a main project; database triggers cap them per subscription, block their own checkout state and mirror the main project's activation, so every payment, admin and expiry path stays in sync without per-path code.
@@ -61,22 +56,6 @@
 # SCB outreach
 
 - After a weekly (non-baseline) SCB run, or from the admin contact-search button (SCB enrichment in small batches), new rows still without email, opt-outs or an earlier Google check go to one capped Apify Google Maps run excluding rows already in a running search; import marks every searched row checked so misses are not re-searched weekly, and the admin page imports finished runs via an atomic claim. Outreach mails open in the admin's own email app (promotional, not transactional), and follow-up is flagged after 7 days rather than auto-sent.
-
-# SCB personal start link
-
-- Each SCB row has an unguessable invite token; `/start?t=` (restaurant-only) reads it client-side via a security-definer RPC exposing only name/address/org.nr/unblocked email, so mail-scanner previews never count as opens. The prefill waits in localStorage (30 days) and opens the existing "Ny verksamhet" form, keeping terms acceptance and project creation on the normal path; creation marks the row registered.
-
-# Restaurant onboarding and feature choice
-
-- Restaurant feature definitions, defaults and guide steps live in browser-safe `restaurant-features.ts`; each toggle maps to an existing per-site project column (location goes through the owner-checked location server function), so the guide, overview and Inställningar → Funktioner share one source and turning a feature off only hides it, never deletes data.
-
-# Restaurant user manual
-
-- Restaurangboken's manual is a static PDF built from `scripts/restaurant_manual/` (HTML printed by Chromium, screenshots captured with example names); links use `RESTAURANT_MANUAL_PATH` so landing, /start, footer and mobile bar stay in sync, and the Byggliggaren manual stays separate.
-
-# Restaurant startup pillar guide
-
-- `/starta-restaurang` content lives in browser-safe `restaurant-startup-guide.ts`, shared by the page, copy guard test and IndexNow freshness list; llms.txt and facts.json summarize it so AI assistants get the same facts. Update `STARTUP_GUIDE_UPDATED` when facts change so the page is re-pinged.
 
 # SCB workshop leads
 
