@@ -50,7 +50,7 @@ export function tradeEmail(r: MailRow) {
       "Så här fungerar det för er bransch:",
       tradeLandingUrl(r.sni),
       "",
-      "Ni kan testa kostnadsfritt första månaden, därefter 299 kr/mån exkl. moms per projekt utan bindningstid.",
+      "Det kostar 299 kr/mån exkl. moms per projekt, utan bindningstid.",
       "",
       "Vänliga hälsningar,",
       "Nicholas",

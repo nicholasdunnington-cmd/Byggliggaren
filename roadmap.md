@@ -273,3 +273,8 @@
 - [x] Bygglovsleads utökade med ytterligare 50 kommuner enligt SCB 2024 (totalt 130 kommuner).
 - [x] Bygglovsleads utökade med resterande 160 kommuner (alla 290); Håbo läser nu rätt kommun i bygglovsregistret.
 - [x] Utöka bygglovsurvalet med kontor, handel, samhällsfastigheter, hotell, idrott och grupphusprojekt; 17 regeltester passerar och alla nya filter kontrollerade inloggad i superadmin utan sidfel. Ingen ny betald sökning körd; kodändringen behöver publiceras.
+
+## Gratismånad endast verkstäder och restauranger
+- [x] Ta bort gratismånad ur mejlet till tak-, fasad- och markföretag (tester passerar)
+- [x] Ta bort "Testa gratis i 14 dagar" på Byggliggarens sida om personalliggarsystem; kassan för byggprojekt tar redan betalt direkt
+- [ ] Verkstäder: ska kassan ge 30 dagar gratis som mejlet lovar? (väntar på svar)

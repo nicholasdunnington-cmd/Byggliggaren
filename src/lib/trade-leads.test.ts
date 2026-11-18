@@ -2,10 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isTradeCompanySizeAllowed, tradeEmail, tradeLandingUrl } from "./trade-leads";
 
-test("mejlet anger 299 kr exkl. moms och första månaden kostnadsfri", () => {
+test("mejlet anger 299 kr exkl. moms och erbjuder ingen gratis månad", () => {
   const m = tradeEmail({ name: "Takab AB", sni: "43412" });
   assert.match(m.body, /299 kr\/mån exkl\. moms/);
-  assert.match(m.body, /kostnadsfritt första månaden/);
+  for (const sni of ["43412", "43910", "43120", "43210", null]) {
+    assert.doesNotMatch(tradeEmail({ name: "Bygg AB", sni }).body, /kostnadsfri|gratis|första månaden|provperiod/i);
+  }
 });
 
 test("mejlet nämner aldrig ID06 eller Skatteverket-godkännande", () => {
