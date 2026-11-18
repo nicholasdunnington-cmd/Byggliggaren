@@ -239,6 +239,13 @@
       "when": 1794983576699,
       "tag": "0033_building_permit_leads",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1795025233044,
+      "tag": "0034_create_trade_leads",
+      "breakpoints": true
     }
   ]
 }

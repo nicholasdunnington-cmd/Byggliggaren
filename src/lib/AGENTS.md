@@ -89,3 +89,7 @@
 # Building-permit leads
 
 - Admin → Bygglov reads granted permits for the largest municipalities listed in `permit-leads.ts` from bygglov.se (free, one browser-looped call per municipality), falls back to capped Google searches of the municipality's own notice board only where that source is stale, then finds the developer via Google + AI and verifies org.nr, activity, size, ad opt-out and email in SCB; only verified company leads with email reach stage `klar`, everything else keeps a reject reason. Each run has a hard USD cap split across sequential Apify stages, advanced by browser polling with atomic status claims so duplicate polls never double-import. The personal `/bygglov-start?t=` link (construction brand only) prefills "Nytt projekt" with the property as project name and the developer as byggherre.
+
+# Trade contractor leads
+
+- Roofing/facade/ground/installation contractor leads live in admin-only `trade_leads`, separate from `pm_leads`, because they are direct customers (own landing page per trade, first-month offer) rather than multipliers; SCB import keeps only known legal-entity size classes 2–5 and contact details are fetched in browser-looped batches.

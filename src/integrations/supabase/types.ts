@@ -2806,6 +2806,78 @@ export type Database = {
           },
         ]
       }
+      trade_leads: {
+        Row: {
+          cfar_nr: number | null
+          city: string | null
+          company_name: string | null
+          contacted_at: string | null
+          created_at: string
+          email: string | null
+          email_blocked: boolean
+          employees_class: number | null
+          enriched_at: string | null
+          id: string
+          kommun: string | null
+          lan: string | null
+          name: string
+          notes: string | null
+          org_nr: string | null
+          phone: string | null
+          phone_blocked: boolean
+          post_nr: string | null
+          sni: string | null
+          status: string
+          street: string | null
+        }
+        Insert: {
+          cfar_nr?: number | null
+          city?: string | null
+          company_name?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          email?: string | null
+          email_blocked?: boolean
+          employees_class?: number | null
+          enriched_at?: string | null
+          id?: string
+          kommun?: string | null
+          lan?: string | null
+          name: string
+          notes?: string | null
+          org_nr?: string | null
+          phone?: string | null
+          phone_blocked?: boolean
+          post_nr?: string | null
+          sni?: string | null
+          status?: string
+          street?: string | null
+        }
+        Update: {
+          cfar_nr?: number | null
+          city?: string | null
+          company_name?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          email?: string | null
+          email_blocked?: boolean
+          employees_class?: number | null
+          enriched_at?: string | null
+          id?: string
+          kommun?: string | null
+          lan?: string | null
+          name?: string
+          notes?: string | null
+          org_nr?: string | null
+          phone?: string | null
+          phone_blocked?: boolean
+          post_nr?: string | null
+          sni?: string | null
+          status?: string
+          street?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

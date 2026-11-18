@@ -72,6 +72,7 @@ import { Route as AdminBusinessRouteImport } from './routes/admin.business'
 import { Route as AdminBygglovRouteImport } from './routes/admin.bygglov'
 import { Route as AdminEmailTemplatesRouteImport } from './routes/admin.email-templates'
 import { Route as AdminEmailsRouteImport } from './routes/admin.emails'
+import { Route as AdminEntreprenorerRouteImport } from './routes/admin.entreprenorer'
 import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
 import { Route as AdminKonverteringRouteImport } from './routes/admin.konvertering'
 import { Route as AdminLeadsRouteImport } from './routes/admin.leads'
@@ -472,6 +473,11 @@ const AdminEmailTemplatesRoute = AdminEmailTemplatesRouteImport.update({
 const AdminEmailsRoute = AdminEmailsRouteImport.update({
   id: '/emails',
   path: '/emails',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEntreprenorerRoute = AdminEntreprenorerRouteImport.update({
+  id: '/entreprenorer',
+  path: '/entreprenorer',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminErrorsRoute = AdminErrorsRouteImport.update({
@@ -933,6 +939,7 @@ export interface FileRoutesByFullPath {
   '/admin/bygglov': typeof AdminBygglovRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
+  '/admin/entreprenorer': typeof AdminEntreprenorerRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/konvertering': typeof AdminKonverteringRoute
   '/admin/leads': typeof AdminLeadsRoute
@@ -1071,6 +1078,7 @@ export interface FileRoutesByTo {
   '/admin/bygglov': typeof AdminBygglovRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
+  '/admin/entreprenorer': typeof AdminEntreprenorerRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/konvertering': typeof AdminKonverteringRoute
   '/admin/leads': typeof AdminLeadsRoute
@@ -1210,6 +1218,7 @@ export interface FileRoutesById {
   '/admin/bygglov': typeof AdminBygglovRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
+  '/admin/entreprenorer': typeof AdminEntreprenorerRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/konvertering': typeof AdminKonverteringRoute
   '/admin/leads': typeof AdminLeadsRoute
@@ -1351,6 +1360,7 @@ export interface FileRouteTypes {
     | '/admin/bygglov'
     | '/admin/email-templates'
     | '/admin/emails'
+    | '/admin/entreprenorer'
     | '/admin/errors'
     | '/admin/konvertering'
     | '/admin/leads'
@@ -1489,6 +1499,7 @@ export interface FileRouteTypes {
     | '/admin/bygglov'
     | '/admin/email-templates'
     | '/admin/emails'
+    | '/admin/entreprenorer'
     | '/admin/errors'
     | '/admin/konvertering'
     | '/admin/leads'
@@ -1627,6 +1638,7 @@ export interface FileRouteTypes {
     | '/admin/bygglov'
     | '/admin/email-templates'
     | '/admin/emails'
+    | '/admin/entreprenorer'
     | '/admin/errors'
     | '/admin/konvertering'
     | '/admin/leads'
@@ -2251,6 +2263,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEmailsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/entreprenorer': {
+      id: '/admin/entreprenorer'
+      path: '/entreprenorer'
+      fullPath: '/admin/entreprenorer'
+      preLoaderRoute: typeof AdminEntreprenorerRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/errors': {
       id: '/admin/errors'
       path: '/errors'
@@ -2780,6 +2799,7 @@ interface AdminRouteChildren {
   AdminBygglovRoute: typeof AdminBygglovRoute
   AdminEmailTemplatesRoute: typeof AdminEmailTemplatesRoute
   AdminEmailsRoute: typeof AdminEmailsRoute
+  AdminEntreprenorerRoute: typeof AdminEntreprenorerRoute
   AdminErrorsRoute: typeof AdminErrorsRoute
   AdminKonverteringRoute: typeof AdminKonverteringRoute
   AdminLeadsRoute: typeof AdminLeadsRoute
@@ -2801,6 +2821,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBygglovRoute: AdminBygglovRoute,
   AdminEmailTemplatesRoute: AdminEmailTemplatesRoute,
   AdminEmailsRoute: AdminEmailsRoute,
+  AdminEntreprenorerRoute: AdminEntreprenorerRoute,
   AdminErrorsRoute: AdminErrorsRoute,
   AdminKonverteringRoute: AdminKonverteringRoute,
   AdminLeadsRoute: AdminLeadsRoute,
