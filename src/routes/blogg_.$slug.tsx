@@ -238,6 +238,12 @@ function ByggBlogPost({ post }: { post: BlogPost }) {
         <div className="mt-12">
           <BlogTrustRow />
         </div>
+        <aside className="mt-12 rounded-lg border border-border bg-muted/40 p-5">
+          <h2 className="text-base font-semibold">Läs mer</h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Hela genomgången av <Link to="/personalliggare-bygg" className="text-primary underline">personalliggare bygg</Link>, och hur en <Link to="/digital-personalliggare" className="text-primary underline">digital personalliggare</Link> fungerar i vardagen.
+          </p>
+        </aside>
         <RelatedPosts posts={related} />
         <div className="mt-12">
           <BlogCtaBottom slug={post.slug} cta={cta} />

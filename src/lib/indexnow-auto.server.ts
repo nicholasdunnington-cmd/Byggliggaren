@@ -6,8 +6,8 @@ const INDEXNOW_KEY = "60ad7c0dc6764558b86ef943f7879b12";
 const FRESH_DAYS = 7;
 // Each brand pings only its own host and posts, so sites stay separate.
 const SITES = {
-  byggliggaren: { host: "byggliggaren.com", posts: BLOG_POSTS, pages: [] as { path: string; date: string }[] },
-  personalloggen: { host: "restaurangboken.se", posts: RESTAURANT_GUIDES, pages: [{ path: STARTUP_GUIDE_PATH, date: STARTUP_GUIDE_UPDATED }, { path: "/", date: STARTUP_GUIDE_UPDATED }] },
+  byggliggaren: { host: "byggliggaren.com", posts: BLOG_POSTS, pages: [{ path: "/personalliggare-bygg", date: "2026-11-18" }, { path: "/digital-personalliggare", date: "2026-11-18" }] as { path: string; date: string }[] },
+  personalloggen: { host: "restaurangboken.se", posts: RESTAURANT_GUIDES, pages: [{ path: STARTUP_GUIDE_PATH, date: STARTUP_GUIDE_UPDATED }, { path: "/", date: STARTUP_GUIDE_UPDATED }, { path: "/personalliggare-restaurang", date: "2026-11-18" }, { path: "/schemalaggning-restaurang", date: "2026-11-18" }] },
 } as const;
 type PingSite = keyof typeof SITES;
 

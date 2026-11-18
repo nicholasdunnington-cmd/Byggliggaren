@@ -37,9 +37,9 @@ export const Route = createFileRoute("/sitemap.xml")({
   <url><loc>https://restaurangboken.se/funktion</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/pris</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/starta-restaurang</loc><lastmod>2026-11-16</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://restaurangboken.se/personalliggare-restaurang</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://restaurangboken.se/personalliggare-restaurang</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/stampelklocka-cafe</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://restaurangboken.se/schemalaggning-restaurang</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://restaurangboken.se/schemalaggning-restaurang</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/kontakt</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://restaurangboken.se/blogg</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/om-oss</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -82,7 +82,7 @@ ${PIZZA_ARTICLES.map((a) => `  <url><loc>https://pizzaregistret.se${a.path}</loc
           { path: "/krav", changefreq: "monthly", priority: "0.8" },
           { path: "/fastighetsbolag", changefreq: "monthly", priority: "0.8" },
           { path: "/personalliggare", changefreq: "monthly", priority: "0.8" },
-          { path: "/personalliggare-bygg", changefreq: "monthly", priority: "0.8" },
+          { path: "/personalliggare-bygg", changefreq: "monthly", priority: "0.9", lastmod: "2026-11-18" },
           { path: "/personalliggare-app", changefreq: "monthly", priority: "0.9" },
           { path: "/personalliggare-system", changefreq: "monthly", priority: "0.9" },
           { path: "/personalliggare-rot", changefreq: "monthly", priority: "0.9" },
