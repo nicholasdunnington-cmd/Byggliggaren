@@ -6,11 +6,17 @@ import {
 } from "./permit-leads";
 
 const T = "0123456789abcdef0123456789abcdef";
-test("130 kommuner ingår, utan dubbletter", () => {
-  assert.equal(PERMIT_KOMMUNER.length, 130);
-  assert.equal(new Set(PERMIT_KOMMUNER.map((k) => k.code)).size, 130);
+test("alla 290 kommuner ingår, utan dubbletter", () => {
+  assert.equal(PERMIT_KOMMUNER.length, 290);
+  assert.equal(new Set(PERMIT_KOMMUNER.map((k) => k.code)).size, 290);
 });
 test("Upplands-Bro söks på kommunens riktiga webbplats", () => assert.equal(PERMIT_KOMMUNER.find((k) => k.code === "0139")?.domain, "upplands-bro.se"));
+test("Håbo och Habo läses från var sin sida i bygglovsregistret", () => {
+  assert.equal(PERMIT_KOMMUNER.find((k) => k.code === "0305")?.slug, "habo-1");
+  assert.equal(PERMIT_KOMMUNER.find((k) => k.code === "0643")?.slug, "habo");
+  assert.equal(new Set(PERMIT_KOMMUNER.map((k) => k.slug)).size, 290);
+});
+test("Habo söks på kommunens riktiga webbplats", () => assert.equal(PERMIT_KOMMUNER.find((k) => k.code === "0643")?.domain, "habokommun.se"));
 test("Ängelholm söks på kommunens riktiga webbplats", () => assert.equal(PERMIT_KOMMUNER.find((k) => k.code === "1292")?.domain, "engelholm.se"));
 test("ursprungliga projekttyper och spärrar behålls", () => {
   assert.equal(classifyPermit("Bygglov för nybyggnad av flerbostadshus och komplementbyggnad"), "flerbostadshus");

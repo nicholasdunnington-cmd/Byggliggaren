@@ -148,7 +148,7 @@ function PermitLeadsPage() {
         <CardHeader>
           <CardTitle>Bygglovsleads</CardTitle>
           <CardDescription>
-            Beviljade bygglov i Sveriges {PERMIT_KOMMUNER.length} största kommuner för lager/logistik, industri/produktion, verkstäder, nya flerbostadshus och lägenheter, kontor, handel, skola/vård/omsorg, hotell, idrott och radhus-/parhus-/grupphusprojekt.
+            Beviljade bygglov i alla Sveriges {PERMIT_KOMMUNER.length} kommuner för lager/logistik, industri/produktion, verkstäder, nya flerbostadshus och lägenheter, kontor, handel, skola/vård/omsorg, hotell, idrott och radhus-/parhus-/grupphusprojekt.
             Byggherren söks fram på Google och kontrolleras mot SCB. Bara bolag med e-post visas – privatpersoner, enskilda firmor, stora entreprenörer och bolag med reklamspärr sorteras bort.
           </CardDescription>
         </CardHeader>

@@ -3,7 +3,7 @@ import { niceCase } from "./scb-restaurants";
 
 export type PermitKommun = { code: string; name: string; slug: string; domain: string };
 
-/** Sveriges 130 största kommuner (SCB folkmängd 2024). `slug` = bygglov.se, `domain` = kommunens webbplats. */
+/** Alla Sveriges 290 kommuner; de 130 största först (SCB folkmängd 2024). `slug` = bygglov.se (Håbo heter habo-1 där, Habo heter habo), `domain` = kommunens webbplats. */
 export const PERMIT_KOMMUNER: PermitKommun[] = [
   ["0180", "Stockholm", "stockholm"], ["1480", "Göteborg", "goteborg"], ["1280", "Malmö", "malmo"], ["0380", "Uppsala", "uppsala"],
   ["0580", "Linköping", "linkoping"], ["1880", "Örebro", "orebro"], ["1980", "Västerås", "vasteras"], ["1283", "Helsingborg", "helsingborg"],
@@ -36,11 +36,52 @@ export const PERMIT_KOMMUNER: PermitKommun[] = [
   ["1381", "Laholm", "laholm"], ["2183", "Bollnäs", "bollnas"], ["1983", "Köping", "koping"], ["1784", "Arvika", "arvika"],
   ["1491", "Ulricehamn", "ulricehamn"], ["1262", "Lomma", "lomma"], ["1493", "Mariestad", "mariestad"], ["2182", "Söderhamn", "soderhamn"],
   ["2280", "Härnösand", "harnosand"], ["1781", "Kristinehamn", "kristinehamn"], ["1263", "Svedala", "svedala"], ["1885", "Lindesberg", "lindesberg"],
-  ["0305", "Håbo", "habo"], ["1981", "Sala", "sala"], ["1881", "Kumla", "kumla"], ["2584", "Kiruna", "kiruna"],
+  ["0305", "Håbo", "habo-1", "habo.se"], ["1981", "Sala", "sala"], ["1881", "Kumla", "kumla"], ["2584", "Kiruna", "kiruna"],
   ["2084", "Avesta", "avesta"], ["0382", "Östhammar", "osthammar"], ["0562", "Finspång", "finspang"], ["0330", "Knivsta", "knivsta"],
   ["0360", "Tierp", "tierp"], ["2062", "Mora", "mora"], ["1231", "Burlöv", "burlov"], ["0881", "Nybro", "nybro"],
   ["0764", "Alvesta", "alvesta"], ["1265", "Sjöbo", "sjobo"], ["1291", "Simrishamn", "simrishamn"], ["1495", "Skara", "skara"],
   ["0687", "Tranås", "tranas"], ["2161", "Ljusdal", "ljusdal"],
+  // Övriga 160 kommuner i kommunkodsordning – nu ingår alla Sveriges 290 kommuner
+  ["0128", "Salem", "salem"], ["0140", "Nykvarn", "nykvarn"], ["0187", "Vaxholm", "vaxholm"], ["0319", "Älvkarleby", "alvkarleby"],
+  ["0331", "Heby", "heby"], ["0428", "Vingåker", "vingaker"], ["0461", "Gnesta", "gnesta"], ["0481", "Oxelösund", "oxelosund"],
+  ["0482", "Flen", "flen"], ["0488", "Trosa", "trosa"], ["0509", "Ödeshög", "odeshog"], ["0512", "Ydre", "ydre"],
+  ["0513", "Kinda", "kinda"], ["0560", "Boxholm", "boxholm"], ["0561", "Åtvidaberg", "atvidaberg"], ["0563", "Valdemarsvik", "valdemarsvik"],
+  ["0582", "Söderköping", "soderkoping"], ["0584", "Vadstena", "vadstena"], ["0604", "Aneby", "aneby"], ["0617", "Gnosjö", "gnosjo"],
+  ["0642", "Mullsjö", "mullsjo"], ["0643", "Habo", "habo", "habokommun.se"], ["0665", "Vaggeryd", "vaggeryd"], ["0684", "Sävsjö", "savsjo"],
+  ["0686", "Eksjö", "eksjo"], ["0760", "Uppvidinge", "uppvidinge"], ["0761", "Lessebo", "lessebo"], ["0763", "Tingsryd", "tingsryd"],
+  ["0765", "Älmhult", "almhult"], ["0767", "Markaryd", "markaryd"], ["0821", "Högsby", "hogsby"], ["0834", "Torsås", "torsas"],
+  ["0840", "Mörbylånga", "morbylanga"], ["0860", "Hultsfred", "hultsfred"], ["0861", "Mönsterås", "monsteras"], ["0862", "Emmaboda", "emmaboda"],
+  ["0884", "Vimmerby", "vimmerby"], ["0885", "Borgholm", "borgholm"], ["1060", "Olofström", "olofstrom"], ["1083", "Sölvesborg", "solvesborg"],
+  ["1214", "Svalöv", "svalov"], ["1256", "Östra Göinge", "ostra-goinge"], ["1257", "Örkelljunga", "orkelljunga"], ["1260", "Bjuv", "bjuv"],
+  ["1264", "Skurup", "skurup"], ["1266", "Hörby", "horby"], ["1267", "Höör", "hoor"], ["1270", "Tomelilla", "tomelilla"],
+  ["1272", "Bromölla", "bromolla"], ["1273", "Osby", "osby"], ["1275", "Perstorp", "perstorp"], ["1276", "Klippan", "klippan"],
+  ["1277", "Åstorp", "astorp"], ["1278", "Båstad", "bastad"], ["1315", "Hylte", "hylte"], ["1407", "Öckerö", "ockero"],
+  ["1419", "Tjörn", "tjorn"], ["1421", "Orust", "orust"], ["1427", "Sotenäs", "sotenas"], ["1430", "Munkedal", "munkedal"],
+  ["1435", "Tanum", "tanum"], ["1438", "Dals-Ed", "dals-ed"], ["1439", "Färgelanda", "fargelanda"], ["1442", "Vårgårda", "vargarda"],
+  ["1443", "Bollebygd", "bollebygd"], ["1444", "Grästorp", "grastorp"], ["1445", "Essunga", "essunga"], ["1446", "Karlsborg", "karlsborg"],
+  ["1447", "Gullspång", "gullspang"], ["1452", "Tranemo", "tranemo"], ["1460", "Bengtsfors", "bengtsfors"], ["1461", "Mellerud", "mellerud"],
+  ["1462", "Lilla Edet", "lilla-edet"], ["1465", "Svenljunga", "svenljunga"], ["1466", "Herrljunga", "herrljunga"], ["1470", "Vara", "vara"],
+  ["1471", "Götene", "gotene"], ["1472", "Tibro", "tibro"], ["1473", "Töreboda", "toreboda"], ["1484", "Lysekil", "lysekil"],
+  ["1486", "Strömstad", "stromstad"], ["1492", "Åmål", "amal"], ["1497", "Hjo", "hjo"], ["1498", "Tidaholm", "tidaholm"],
+  ["1715", "Kil", "kil"], ["1730", "Eda", "eda"], ["1737", "Torsby", "torsby"], ["1760", "Storfors", "storfors"],
+  ["1761", "Hammarö", "hammaro"], ["1762", "Munkfors", "munkfors"], ["1763", "Forshaga", "forshaga"], ["1764", "Grums", "grums"],
+  ["1765", "Årjäng", "arjang"], ["1766", "Sunne", "sunne"], ["1782", "Filipstad", "filipstad"], ["1783", "Hagfors", "hagfors"],
+  ["1785", "Säffle", "saffle"], ["1814", "Lekeberg", "lekeberg"], ["1860", "Laxå", "laxa"], ["1861", "Hallsberg", "hallsberg"],
+  ["1862", "Degerfors", "degerfors"], ["1863", "Hällefors", "hallefors"], ["1864", "Ljusnarsberg", "ljusnarsberg"], ["1882", "Askersund", "askersund"],
+  ["1884", "Nora", "nora"], ["1904", "Skinnskatteberg", "skinnskatteberg"], ["1907", "Surahammar", "surahammar"], ["1960", "Kungsör", "kungsor"],
+  ["1961", "Hallstahammar", "hallstahammar"], ["1962", "Norberg", "norberg"], ["1982", "Fagersta", "fagersta"], ["1984", "Arboga", "arboga"],
+  ["2021", "Vansbro", "vansbro"], ["2023", "Malung-Sälen", "malung-salen", "malung-salen.se"], ["2026", "Gagnef", "gagnef"], ["2029", "Leksand", "leksand"],
+  ["2031", "Rättvik", "rattvik"], ["2034", "Orsa", "orsa"], ["2039", "Älvdalen", "alvdalen"], ["2061", "Smedjebacken", "smedjebacken"],
+  ["2082", "Säter", "sater"], ["2083", "Hedemora", "hedemora"], ["2101", "Ockelbo", "ockelbo"], ["2104", "Hofors", "hofors"],
+  ["2121", "Ovanåker", "ovanaker"], ["2132", "Nordanstig", "nordanstig"], ["2260", "Ånge", "ange"], ["2262", "Timrå", "timra"],
+  ["2282", "Kramfors", "kramfors"], ["2283", "Sollefteå", "solleftea"], ["2303", "Ragunda", "ragunda"], ["2305", "Bräcke", "bracke"],
+  ["2309", "Krokom", "krokom"], ["2313", "Strömsund", "stromsund"], ["2321", "Åre", "are"], ["2326", "Berg", "berg"],
+  ["2361", "Härjedalen", "harjedalen", "herjedalen.se"], ["2401", "Nordmaling", "nordmaling"], ["2403", "Bjurholm", "bjurholm"], ["2404", "Vindeln", "vindeln"],
+  ["2409", "Robertsfors", "robertsfors"], ["2417", "Norsjö", "norsjo"], ["2418", "Malå", "mala"], ["2421", "Storuman", "storuman"],
+  ["2422", "Sorsele", "sorsele"], ["2425", "Dorotea", "dorotea"], ["2460", "Vännäs", "vannas"], ["2462", "Vilhelmina", "vilhelmina"],
+  ["2463", "Åsele", "asele"], ["2481", "Lycksele", "lycksele"], ["2505", "Arvidsjaur", "arvidsjaur"], ["2506", "Arjeplog", "arjeplog"],
+  ["2510", "Jokkmokk", "jokkmokk"], ["2513", "Överkalix", "overkalix"], ["2514", "Kalix", "kalix"], ["2518", "Övertorneå", "overtornea"],
+  ["2521", "Pajala", "pajala"], ["2523", "Gällivare", "gallivare"], ["2560", "Älvsbyn", "alvsbyn"], ["2583", "Haparanda", "haparanda"],
 ].map(([code, name, slug, domain]) => ({ code, name, slug, domain: domain ?? `${slug.replace(/-/g, "")}.se` }));
 
 export const LAN_NAMES: Record<string, string> = {
