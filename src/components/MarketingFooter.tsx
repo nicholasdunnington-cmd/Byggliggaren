@@ -49,6 +49,7 @@ export function MarketingFooter() {
           <Link to="/personalliggare-malare" className={LINK}>Målare</Link>
           <Link to="/personalliggare-plattsattare" className={LINK}>Plattsättare</Link>
           <Link to="/personalliggare-taklaggare" className={LINK}>Takläggare</Link>
+          <Link to="/personalliggare-fasad" className={LINK}>Fasad</Link>
           <Link to="/personalliggare-rivning" className={LINK}>Rivning</Link>
           <Link to="/personalliggare-markarbeten" className={LINK}>Markarbeten</Link>
           <Link to="/personalliggare-anlaggning" className={LINK}>Anläggning</Link>

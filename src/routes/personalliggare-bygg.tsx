@@ -250,6 +250,7 @@ function PersonalliggareByggPage() {
             <Link to="/personalliggare-malare" className="text-primary underline underline-offset-2 hover:opacity-80">Målare</Link>{" · "}
             <Link to="/personalliggare-plattsattare" className="text-primary underline underline-offset-2 hover:opacity-80">Plattsättare</Link>{" · "}
             <Link to="/personalliggare-taklaggare" className="text-primary underline underline-offset-2 hover:opacity-80">Takläggare</Link>{" · "}
+            <Link to="/personalliggare-fasad" className="text-primary underline underline-offset-2 hover:opacity-80">Fasad</Link>{" · "}
             <Link to="/personalliggare-rivning" className="text-primary underline underline-offset-2 hover:opacity-80">Rivning</Link>{" · "}
             <Link to="/personalliggare-markarbeten" className="text-primary underline underline-offset-2 hover:opacity-80">Markarbeten</Link>{" · "}
             <Link to="/personalliggare-anlaggning" className="text-primary underline underline-offset-2 hover:opacity-80">Anläggning</Link>{" · "}
@@ -263,6 +264,7 @@ function PersonalliggareByggPage() {
             <PillarCard to="/personalliggare-malare" title="Målare" text="Fasad, trapphus och invändig målning på flera adresser." />
             <PillarCard to="/personalliggare-plattsattare" title="Plattsättare" text="Badrum efter badrum vid stambyten och nyproduktion." />
             <PillarCard to="/personalliggare-taklaggare" title="Takläggare" text="Takbyten utan bod – QR-koden sitter på ställningen." />
+            <PillarCard to="/personalliggare-fasad" title="Fasad och ställning" text="Flera UE på samma ställning – en QR-kod för alla." />
             <PillarCard to="/personalliggare-rivning" title="Rivning" text="Liggaren på plats från första rivningsdagen." />
             <PillarCard to="/personalliggare-markarbeten" title="Markarbeten" text="Schakt, grund och VA – fungerar även utan täckning." />
             <PillarCard to="/personalliggare-anlaggning" title="Anläggning" text="Väg, mark och ledningsarbete på utspridda arbetsplatser." />

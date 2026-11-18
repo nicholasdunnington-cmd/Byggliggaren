@@ -25,6 +25,7 @@ const CORE_PATHS = [
   "/personalliggare-taklaggare",
   "/personalliggare-rivning",
   "/personalliggare-markarbeten",
+  "/personalliggare-fasad",
   "/digital-personalliggare",
   "/funktion",
   "/krav",

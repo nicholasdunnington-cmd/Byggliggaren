@@ -93,6 +93,7 @@ ${PIZZA_ARTICLES.map((a) => `  <url><loc>https://pizzaregistret.se${a.path}</loc
           { path: "/personalliggare-malare", changefreq: "monthly", priority: "0.9" },
           { path: "/personalliggare-plattsattare", changefreq: "monthly", priority: "0.9" },
           { path: "/personalliggare-taklaggare", changefreq: "monthly", priority: "0.9" },
+          { path: "/personalliggare-fasad", changefreq: "monthly", priority: "0.9" },
           { path: "/personalliggare-rivning", changefreq: "monthly", priority: "0.9" },
           { path: "/personalliggare-markarbeten", changefreq: "monthly", priority: "0.9" },
           { path: "/personalliggare-anlaggning", changefreq: "monthly", priority: "0.9" },

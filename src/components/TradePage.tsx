@@ -32,6 +32,7 @@ export const TRADE_LINKS = [
   { to: "/personalliggare-malare", label: "Målare" },
   { to: "/personalliggare-plattsattare", label: "Plattsättare" },
   { to: "/personalliggare-taklaggare", label: "Takläggare" },
+  { to: "/personalliggare-fasad", label: "Fasad" },
   { to: "/personalliggare-rivning", label: "Rivning" },
   { to: "/personalliggare-markarbeten", label: "Markarbeten" },
   { to: "/personalliggare-elektriker", label: "Elektriker" },

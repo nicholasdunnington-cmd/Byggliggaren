@@ -113,6 +113,7 @@ Nej. Byggliggaren är en webbaserad tjänst. Både administratörer och hantverk
 - [Personalliggare plattsättare](https://byggliggaren.com/personalliggare-plattsattare): Personalliggare för plattsättare.
 - [Personalliggare takläggare](https://byggliggaren.com/personalliggare-taklaggare): Personalliggare för takläggare och takfirmor.
 - [Personalliggare rivning](https://byggliggaren.com/personalliggare-rivning): Personalliggare för rivnings- och saneringsarbeten.
+- [Personalliggare fasad](https://byggliggaren.com/personalliggare-fasad): Personalliggare för fasad-, puts- och ställningsföretag med flera underentreprenörer.
 - [Personalliggare markarbeten](https://byggliggaren.com/personalliggare-markarbeten): Personalliggare för markarbeten och grävarbeten.
 - [E-liggare – välj rätt elektronisk personalliggare 2026](https://byggliggaren.com/blogg/e-liggare-alternativ-2026): Guide om elektronisk personalliggare, QR-incheckning och vad som krävs.
 - [BRF ansvarig för personalliggaren vid stambyte](https://byggliggaren.com/blogg/brf-ansvarig-personalliggare-stambyte): Vem ansvarar för personalliggaren när en bostadsrättsförening renoverar.
