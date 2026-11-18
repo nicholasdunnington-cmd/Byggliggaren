@@ -93,3 +93,7 @@
 # Trade contractor leads
 
 - Roofing/facade/ground/installation contractor leads live in admin-only `trade_leads`, separate from `pm_leads`, because they are direct customers (own landing page per trade, first-month offer) rather than multipliers; SCB import keeps only known legal-entity size classes 2–5 and contact details are fetched in browser-looped batches.
+
+# Accounting-firm partner leads
+
+- Redovisningsbyråer (SCB 69201/69202, size cap in `accounting-leads.ts`) live in admin-only `accounting_leads`, cloned from the trade-leads flow; the partner email asks about need and never offers discounts, since firms are multipliers, not customers.

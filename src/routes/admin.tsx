@@ -80,6 +80,7 @@ function AdminLayout() {
             <NavItem to="/admin/nya-verkstader" icon={<Store className="h-4 w-4" />}>Nya verkstäder (SCB)</NavItem>
             <NavItem to="/admin/projektledare" icon={<Store className="h-4 w-4" />}>KA &amp; projektledare</NavItem>
             <NavItem to="/admin/entreprenorer" icon={<Store className="h-4 w-4" />}>Tak, fasad &amp; mark</NavItem>
+            <NavItem to="/admin/redovisningsbyraer" icon={<Store className="h-4 w-4" />}>Redovisningsbyråer</NavItem>
             <NavItem to="/admin/bygglov" icon={<Store className="h-4 w-4" />}>Bygglov</NavItem>
             <NavItem to="/admin/bokforing" icon={<Calculator className="h-4 w-4" />}>Bokföring</NavItem>
             <NavItem to="/admin/notiser" icon={<Bell className="h-4 w-4" />}>Notiser</NavItem>
