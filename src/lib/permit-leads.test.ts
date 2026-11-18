@@ -1,0 +1,51 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  classifyPermit, isJuridiskPerson, isLargeContractor, maxQueriesWithin, permitEmail, permitFollowUpEmail,
+  permitStartUrl, PERMIT_KOMMUNER, sameCompany, followUpDate,
+} from "./permit-leads";
+
+const T = "0123456789abcdef0123456789abcdef";
+test("50 kommuner ingår", () => assert.equal(PERMIT_KOMMUNER.length, 50));
+test("bara de sex projekttyperna räknas", () => {
+  assert.equal(classifyPermit("Bygglov för nybyggnad av flerbostadshus och komplementbyggnad"), "flerbostadshus");
+  assert.equal(classifyPermit("Nybyggnad av lagerbyggnad"), "lager");
+  assert.equal(classifyPermit("Tillbyggnad av industribyggnad"), "industri");
+  assert.equal(classifyPermit("Nybyggnad av verkstadsbyggnad"), "verkstad");
+  assert.equal(classifyPermit("Ändrad användning från kontor till 12 lägenheter"), "lagenheter");
+  assert.equal(classifyPermit("Bygglov för nybyggnad av enbostadshus"), null);
+  assert.equal(classifyPermit("Bygglov för nybyggnad av transformatorstation"), null);
+  assert.equal(classifyPermit("Tidsbegränsat bygglov för nybyggnad av lager"), null);
+  assert.equal(classifyPermit("Tillbyggnad av flerbostadshus"), null);
+});
+test("privatpersoner och enskilda firmor sorteras bort", () => {
+  assert.equal(isJuridiskPerson("556677-8899"), true);
+  assert.equal(isJuridiskPerson("198001011234"), false);
+  assert.equal(isJuridiskPerson("8001011234"), false);
+});
+test("stora entreprenörer sorteras bort", () => {
+  assert.equal(isLargeContractor("Peab Bostad AB"), true);
+  assert.equal(isLargeContractor("JM AB"), true);
+  assert.equal(isLargeContractor("Fastighets AB Kåbo", 3), false);
+  assert.equal(isLargeContractor("Okänt AB", 9), true);
+});
+test("org.nr godtas bara när bolagsnamnet stämmer", () => {
+  assert.equal(sameCompany("KÅBO FASTIGHETER AB", "Kåbo Fastigheter"), true);
+  assert.equal(sameCompany("Kåbo Fastigheter AB", "Hemsö AB"), false);
+});
+test("maxkostnaden begränsar antalet sökningar", () => {
+  assert.equal(maxQueriesWithin(0.4, 80), 0);
+  assert.equal(maxQueriesWithin(1, 80), 80);
+  assert.equal(maxQueriesWithin(0.5, 80), 80);
+  assert.equal(maxQueriesWithin(0.6, 200), 100);
+});
+test("uppföljning efter 60 dagar", () => assert.equal(followUpDate(new Date("2026-11-18T10:00:00Z")), "2027-01-17"));
+test("mejlet är en checklista utan erbjudande", () => {
+  const m = permitEmail({ fastighet: "KÅBO 95:1", kommun: "Uppsala", title: "Bygglov för nybyggnad av flerbostadshus", owner_name: "FASTIGHETS AB KÅBO", invite_token: T });
+  assert.match(m.subject, /Kåbo 95:1/);
+  assert.match(m.body, /299 kr\/mån exkl\. moms/);
+  assert.match(m.body, /förfrågningsunderlaget/);
+  assert.ok(m.body.includes(permitStartUrl(T)));
+  assert.doesNotMatch(m.body, /gratis|kostnadsfri|rabatt|godkänd av Skatteverket|ID06/i);
+  assert.doesNotMatch(permitFollowUpEmail({ fastighet: "KÅBO 95:1", kommun: "Uppsala", title: "", owner_name: null, invite_token: T }).body, /gratis|kostnadsfri/i);
+});

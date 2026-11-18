@@ -267,3 +267,5 @@
 ## Restaurangbokens användarhandbok
 - [x] 10-sidig PDF i Restaurangbokens stil med skärmbilder (påhittade exempelnamn), länkad från startsidan, /start, sidfoten och mobilens bottenlist
 - [ ] Publicera (väntar på uttryckligt publiceringsbesked)
+
+- [x] Bygglovsleads i superadmin (Admin → Bygglov): 50 största kommunerna, byggherre + SCB-kontroll, mejl med förifylld länk, uppföljning efter 60 dagar. Behöver publiceras innan länkarna i mejlen fungerar.

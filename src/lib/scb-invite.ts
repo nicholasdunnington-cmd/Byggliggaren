@@ -6,6 +6,8 @@ export const INVITE_STORAGE_KEY = "rb-start-invite";
 export const INVITE_MAX_AGE_DAYS = 30;
 /** Byggliggaren: personlig startlänk för nya verkstäder (/verkstad-start?t=...). */
 export const WORKSHOP_STORAGE_KEY = "bl-verkstad-invite";
+/** Byggliggaren: personlig startlänk för byggherrar med nytt bygglov (/bygglov-start?t=...). */
+export const PERMIT_STORAGE_KEY = "bl-bygglov-invite";
 
 export type ScbInviteRow = {
   name: string | null;
@@ -24,6 +26,8 @@ export type InvitePrefill = {
   city: string;
   company: string;
   orgNr: string;
+  /** Bara bygglovslänkar: byggherren fylls i på projektet. */
+  byggherre?: string;
   savedAt: number;
 };
 
@@ -66,4 +70,21 @@ export function readPrefill(key = INVITE_STORAGE_KEY): InvitePrefill | null {
 }
 export function clearPrefill(key = INVITE_STORAGE_KEY) {
   try { window.localStorage.removeItem(key); } catch { /* ignore */ }
+}
+
+export type PermitInviteRow = { fastighet: string; kommun: string; owner_name: string | null; org_nr: string | null; email: string | null };
+/** Bygglov → "Nytt projekt": fastighetsbeteckningen blir projektnamn, bolaget byggherre. */
+export function permitPrefill(token: string, r: PermitInviteRow, now = Date.now()): InvitePrefill {
+  const company = niceCase(r.owner_name);
+  const d = (r.org_nr ?? "").replace(/\D/g, "");
+  return {
+    token,
+    name: niceCase(r.fastighet),
+    address: "",
+    city: r.kommun,
+    company,
+    byggherre: company,
+    orgNr: d.length === 10 ? `${d.slice(0, 6)}-${d.slice(6)}` : "",
+    savedAt: now,
+  };
 }

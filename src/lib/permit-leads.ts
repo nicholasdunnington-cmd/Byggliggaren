@@ -1,0 +1,171 @@
+/** Browser-safe helpers for building-permit leads (Admin → Bygglov). */
+import { niceCase } from "./scb-restaurants";
+
+export type PermitKommun = { code: string; name: string; slug: string; domain: string };
+
+/** Sveriges 50 största kommuner (SCB folkmängd). `slug` = bygglov.se, `domain` = kommunens webbplats. */
+export const PERMIT_KOMMUNER: PermitKommun[] = [
+  ["0180", "Stockholm", "stockholm"], ["1480", "Göteborg", "goteborg"], ["1280", "Malmö", "malmo"], ["0380", "Uppsala", "uppsala"],
+  ["0580", "Linköping", "linkoping"], ["1880", "Örebro", "orebro"], ["1980", "Västerås", "vasteras"], ["1283", "Helsingborg", "helsingborg"],
+  ["0581", "Norrköping", "norrkoping"], ["0680", "Jönköping", "jonkoping"], ["2480", "Umeå", "umea"], ["1281", "Lund", "lund"],
+  ["0126", "Huddinge", "huddinge"], ["1490", "Borås", "boras"], ["0182", "Nacka", "nacka"], ["0484", "Eskilstuna", "eskilstuna"],
+  ["2180", "Gävle", "gavle"], ["1380", "Halmstad", "halmstad"], ["0181", "Södertälje", "sodertalje"], ["0127", "Botkyrka", "botkyrka"],
+  ["2281", "Sundsvall", "sundsvall"], ["0136", "Haninge", "haninge"], ["0780", "Växjö", "vaxjo"], ["1384", "Kungsbacka", "kungsbacka"],
+  ["1780", "Karlstad", "karlstad"], ["0184", "Solna", "solna"], ["0123", "Järfälla", "jarfalla"], ["0160", "Täby", "taby"],
+  ["0163", "Sollentuna", "sollentuna"], ["1290", "Kristianstad", "kristianstad"], ["2580", "Luleå", "lulea"], ["2482", "Skellefteå", "skelleftea"],
+  ["2380", "Östersund", "ostersund"], ["1481", "Mölndal", "molndal"], ["0188", "Norrtälje", "norrtalje"], ["1383", "Varberg", "varberg"],
+  ["1488", "Trollhättan", "trollhattan"], ["2081", "Borlänge", "borlange"], ["0880", "Kalmar", "kalmar"], ["1080", "Karlskrona", "karlskrona"],
+  ["0980", "Gotland", "gotland"], ["2080", "Falun", "falun"], ["0480", "Nyköping", "nykoping"], ["1496", "Skövde", "skovde"],
+  ["1485", "Uddevalla", "uddevalla"], ["2284", "Örnsköldsvik", "ornskoldsvik"], ["1293", "Hässleholm", "hassleholm"], ["0138", "Tyresö", "tyreso"],
+  ["0191", "Sigtuna", "sigtuna"], ["0114", "Upplands Väsby", "upplands-vasby"],
+].map(([code, name, slug]) => ({ code, name, slug, domain: `${slug.replace(/-/g, "")}.se` }));
+
+export const LAN_NAMES: Record<string, string> = {
+  "01": "Stockholms län", "03": "Uppsala län", "04": "Södermanlands län", "05": "Östergötlands län", "06": "Jönköpings län",
+  "07": "Kronobergs län", "08": "Kalmar län", "09": "Gotlands län", "10": "Blekinge län", "12": "Skåne län", "13": "Hallands län",
+  "14": "Västra Götalands län", "17": "Värmlands län", "18": "Örebro län", "19": "Västmanlands län", "20": "Dalarnas län",
+  "21": "Gävleborgs län", "22": "Västernorrlands län", "23": "Jämtlands län", "24": "Västerbottens län", "25": "Norrbottens län",
+};
+export const lanOf = (kommunCode: string) => kommunCode.slice(0, 2);
+/** Län som har minst en av de 50 kommunerna, i nummerordning. */
+export const PERMIT_LAN = [...new Set(PERMIT_KOMMUNER.map((k) => lanOf(k.code)))].sort();
+export const kommunerInLan = (lan: string | "alla") => (lan === "alla" ? PERMIT_KOMMUNER : PERMIT_KOMMUNER.filter((k) => lanOf(k.code) === lan));
+
+export const PERMIT_CATEGORIES = {
+  lager: "Lager & logistik",
+  industri: "Industri & produktion",
+  verkstad: "Verkstad",
+  flerbostadshus: "Flerbostadshus",
+  lagenheter: "Nya lägenheter",
+} as const;
+export type PermitCategory = keyof typeof PERMIT_CATEGORIES;
+
+const NEW_BUILD = /nybyggnad|uppförande|nyetablering/i;
+const EXTENSION = /tillbyggnad/i;
+const EXCLUDE = /tidsbegränsat|enbostadshus|villa|fritidshus|attefall|byggbod|bodetablering|skylt|solcell|eldstad|transformator|nätstation|rivning av|carport|förråd(?!s?byggnad)|plank|mur\b|parkeringsplats/i;
+
+/** Avgör om ett bygglov hör till de yrkesmässiga projekttyperna vi söker; annars null. */
+export function classifyPermit(text: string): PermitCategory | null {
+  const t = text.toLowerCase();
+  if (EXCLUDE.test(t)) return null;
+  const isNew = NEW_BUILD.test(t);
+  const commercialOk = isNew || EXTENSION.test(t);
+  if (/flerbostadshus|bostadshus med \d+ lägenheter/.test(t)) return isNew ? "flerbostadshus" : null;
+  if (/lägenhet/.test(t) && (isNew || /ändrad användning|inredning av/.test(t))) return "lagenheter";
+  if (!commercialOk) return null;
+  if (/lager|logistik|terminal/.test(t)) return "lager";
+  if (/industri|produktion|fabrik/.test(t)) return "industri";
+  if (/verkstad/.test(t)) return "verkstad";
+  return null;
+}
+
+const digits = (v: string | null | undefined) => (v ?? "").replace(/\D/g, "");
+/** 10 siffror, normaliserat (SCB:s 12-siffriga PeOrgNr kortas). */
+export function normalizeOrgNr(v: string | null | undefined): string | null {
+  const d = digits(v);
+  const ten = d.length === 12 ? d.slice(2) : d;
+  return ten.length === 10 ? ten : null;
+}
+/** Juridisk person: tredje siffran är minst 2 (personnummer har månad 01–12 där). Enskilda firmor räknas som privatpersoner. */
+export function isJuridiskPerson(orgNr: string | null | undefined) {
+  const d = normalizeOrgNr(orgNr);
+  return !!d && Number(d[2]) >= 2;
+}
+export const formatOrg10 = (d: string | null) => (d && d.length === 10 ? `${d.slice(0, 6)}-${d.slice(6)}` : d ?? "");
+
+const LARGE_CONTRACTORS = /\b(skanska|peab|ncc|jm|veidekke|serneke|svevia|bonava|wästbygg|zengun|implenia)\b/i;
+/** SCB storleksklass 9 = 500–999 anställda. */
+export const LARGE_SIZE_CLASS = 9;
+export function isLargeContractor(name: string | null | undefined, sizeClass?: number | null) {
+  return LARGE_CONTRACTORS.test(name ?? "") || (sizeClass ?? 0) >= LARGE_SIZE_CLASS;
+}
+
+const companyKey = (v: string) => v.toLowerCase()
+  .replace(/\b(aktiebolag|ab|publ|hb|kb|handelsbolag|kommanditbolag|ekonomisk förening|bostadsrättsförening|brf)\b/g, " ")
+  .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+/** Samma bolag? Skyddar mot att ett org.nr från sökresultaten hör till ett annat bolag. */
+export function sameCompany(a: string | null | undefined, b: string | null | undefined) {
+  const x = companyKey(a ?? ""), y = companyKey(b ?? "");
+  if (!x || !y) return false;
+  return x === y || (x.length >= 4 && y.includes(x)) || (y.length >= 4 && x.includes(y));
+}
+
+/** Tidigaste datum som räknas som "senaste N dagarna" (YYYY-MM-DD). */
+export function permitCutoff(days: number, now = new Date()) {
+  return new Date(now.getTime() - days * 86400000).toISOString().slice(0, 10);
+}
+
+export const PERMIT_BUDGETS_USD = [1, 2, 3, 5] as const;
+export const PERMIT_MAX_BUDGET_USD = 5;
+/** Apifys lägsta tillåtna kostnadstak per körning. */
+export const APIFY_MIN_RUN_USD = 0.5;
+/** Uppskattad kostnad per Google-sökning, används för att begränsa antalet sökningar inom taket. */
+export const COST_PER_QUERY_USD = 0.006;
+export function maxQueriesWithin(remainingUsd: number, cap: number) {
+  if (remainingUsd < APIFY_MIN_RUN_USD) return 0;
+  return Math.max(0, Math.min(cap, Math.floor(remainingUsd / COST_PER_QUERY_USD)));
+}
+
+export const PERMIT_FOLLOW_UP_DAYS = 60;
+export const PERMIT_SIGNUP_URL = "https://byggliggaren.com";
+export function permitStartUrl(token: string | null | undefined) {
+  return token && /^[0-9a-f]{32}$/.test(token) ? `${PERMIT_SIGNUP_URL}/bygglov-start?t=${token}` : PERMIT_SIGNUP_URL;
+}
+export function followUpDate(contactedAt: Date) {
+  return new Date(contactedAt.getTime() + PERMIT_FOLLOW_UP_DAYS * 86400000).toISOString().slice(0, 10);
+}
+
+export type PermitMailRow = { fastighet: string; kommun: string; title: string; owner_name: string | null; invite_token?: string | null };
+export const projectNameOf = (fastighet: string) => niceCase(fastighet);
+
+export function permitEmail(r: PermitMailRow) {
+  const f = projectNameOf(r.fastighet);
+  const company = niceCase(r.owner_name) || "er";
+  const what = r.title.replace(/^bygglov för\s+/i, "").replace(/\.$/, "").toLowerCase();
+  return {
+    subject: `Bygglovet för ${f} – inför upphandlingen`,
+    body: [
+      "Hej!",
+      "",
+      `Grattis till det beviljade bygglovet för ${f} i ${r.kommun} (${what}).`,
+      "",
+      "Inför upphandling och byggstart vill jag tipsa om en punkt som ofta hamnar sent på listan: när arbetet drar igång ska byggarbetsplatsen anmälas till Skatteverket, och som byggherre ansvarar ni för att det finns en elektronisk personalliggare från första dagen (gäller byggen över fyra prisbasbelopp).",
+      "",
+      "Ett enkelt sätt är att redan nu skriva in i förfrågningsunderlaget vilken personalliggare entreprenörerna ska checka in i. Då är kravet tydligt för alla från start.",
+      "",
+      "Byggliggaren är en svensk digital personalliggare som möter Skatteverkets krav. Hantverkarna checkar in med mobilen via en QR-kod på bygget och ni ser direkt vilka som är på plats.",
+      "",
+      `Jag har förberett projektet ${f} åt ${company}:`,
+      permitStartUrl(r.invite_token),
+      "",
+      "Det kostar 299 kr/mån exkl. moms per projekt, utan bindningstid. Ni kan lägga upp projektet redan nu – månadsavgiften räknas från byggstarten.",
+      "",
+      "Vänliga hälsningar,",
+      "Nicholas",
+      "Byggliggaren",
+      "info@byggliggaren.com",
+      "",
+      "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\".",
+    ].join("\n"),
+  };
+}
+
+export function permitFollowUpEmail(r: PermitMailRow) {
+  const f = projectNameOf(r.fastighet);
+  return {
+    subject: `Byggstart för ${f}?`,
+    body: [
+      "Hej igen!",
+      "",
+      `Jag hörde av mig när bygglovet för ${f} i ${r.kommun} beviljades. Närmar ni er byggstart?`,
+      "",
+      "Kom ihåg att anmäla byggarbetsplatsen till Skatteverket och ha personalliggaren på plats innan första arbetsdagen. Projektet ligger kvar förberett hos oss:",
+      permitStartUrl(r.invite_token),
+      "",
+      "Vänliga hälsningar,",
+      "Nicholas, Byggliggaren",
+      "",
+      "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\".",
+    ].join("\n"),
+  };
+}

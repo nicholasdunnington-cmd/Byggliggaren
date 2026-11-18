@@ -449,6 +449,182 @@ export type Database = {
         }
         Relationships: []
       }
+      building_permit_runs: {
+        Row: {
+          apify_run_id: string | null
+          apify_terms: Json | null
+          budget_usd: number
+          created_at: string
+          created_by: string | null
+          days: number
+          error: string | null
+          finished_at: string | null
+          found_count: number
+          id: string
+          kommuner: string[]
+          lan: string
+          note: string | null
+          qualified_count: number
+          spent_usd: number
+          status: string
+          uncovered: string[]
+          updated_at: string
+        }
+        Insert: {
+          apify_run_id?: string | null
+          apify_terms?: Json | null
+          budget_usd: number
+          created_at?: string
+          created_by?: string | null
+          days?: number
+          error?: string | null
+          finished_at?: string | null
+          found_count?: number
+          id?: string
+          kommuner: string[]
+          lan: string
+          note?: string | null
+          qualified_count?: number
+          spent_usd?: number
+          status?: string
+          uncovered?: string[]
+          updated_at?: string
+        }
+        Update: {
+          apify_run_id?: string | null
+          apify_terms?: Json | null
+          budget_usd?: number
+          created_at?: string
+          created_by?: string | null
+          days?: number
+          error?: string | null
+          finished_at?: string | null
+          found_count?: number
+          id?: string
+          kommuner?: string[]
+          lan?: string
+          note?: string | null
+          qualified_count?: number
+          spent_usd?: number
+          status?: string
+          uncovered?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      building_permits: {
+        Row: {
+          case_nr: string | null
+          category: string
+          contact_source: string | null
+          contacted_at: string | null
+          created_at: string
+          decision_date: string | null
+          email: string | null
+          employees_class: number | null
+          fastighet: string
+          follow_up_at: string | null
+          followed_up_at: string | null
+          id: string
+          invite_opened_at: string | null
+          invite_token: string
+          kommun: string
+          kommun_code: string
+          lan: string
+          org_nr: string | null
+          owner_evidence: string | null
+          owner_name: string | null
+          phone: string | null
+          published_date: string | null
+          registered_at: string | null
+          reject_reason: string | null
+          run_id: string | null
+          source: string
+          source_key: string
+          source_url: string | null
+          stage: string
+          status: string
+          title: string
+          website: string | null
+        }
+        Insert: {
+          case_nr?: string | null
+          category: string
+          contact_source?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          decision_date?: string | null
+          email?: string | null
+          employees_class?: number | null
+          fastighet: string
+          follow_up_at?: string | null
+          followed_up_at?: string | null
+          id?: string
+          invite_opened_at?: string | null
+          invite_token?: string
+          kommun: string
+          kommun_code: string
+          lan: string
+          org_nr?: string | null
+          owner_evidence?: string | null
+          owner_name?: string | null
+          phone?: string | null
+          published_date?: string | null
+          registered_at?: string | null
+          reject_reason?: string | null
+          run_id?: string | null
+          source: string
+          source_key: string
+          source_url?: string | null
+          stage?: string
+          status?: string
+          title: string
+          website?: string | null
+        }
+        Update: {
+          case_nr?: string | null
+          category?: string
+          contact_source?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          decision_date?: string | null
+          email?: string | null
+          employees_class?: number | null
+          fastighet?: string
+          follow_up_at?: string | null
+          followed_up_at?: string | null
+          id?: string
+          invite_opened_at?: string | null
+          invite_token?: string
+          kommun?: string
+          kommun_code?: string
+          lan?: string
+          org_nr?: string | null
+          owner_evidence?: string | null
+          owner_name?: string | null
+          phone?: string | null
+          published_date?: string | null
+          registered_at?: string | null
+          reject_reason?: string | null
+          run_id?: string | null
+          source?: string
+          source_key?: string
+          source_url?: string | null
+          stage?: string
+          status?: string
+          title?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "building_permits_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "building_permit_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       check_in_audits: {
         Row: {
           action: string
@@ -2928,6 +3104,17 @@ export type Database = {
         Args: { _note: string; _shift_id: string; _target: string }
         Returns: string
       }
+      permit_invite_open: {
+        Args: { _token: string }
+        Returns: {
+          email: string
+          fastighet: string
+          kommun: string
+          org_nr: string
+          owner_name: string
+        }[]
+      }
+      permit_invite_registered: { Args: { _token: string }; Returns: boolean }
       project_start_reminder_ticket: {
         Args: { p_ticket: string }
         Returns: string

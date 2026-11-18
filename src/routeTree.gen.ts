@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AllmannyttanRouteImport } from './routes/allmannyttan'
 import { Route as BehoverJagPersonalliggareRouteImport } from './routes/behover-jag-personalliggare'
 import { Route as BloggRouteImport } from './routes/blogg'
+import { Route as BygglovStartRouteImport } from './routes/bygglov-start'
 import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
 import { Route as ElektroniskPersonalliggareRouteImport } from './routes/elektronisk-personalliggare'
 import { Route as ElektroniskPersonalliggareByggRouteImport } from './routes/elektronisk-personalliggare-bygg'
@@ -67,6 +68,7 @@ import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminBetalningarRouteImport } from './routes/admin.betalningar'
 import { Route as AdminBokforingRouteImport } from './routes/admin.bokforing'
 import { Route as AdminBusinessRouteImport } from './routes/admin.business'
+import { Route as AdminBygglovRouteImport } from './routes/admin.bygglov'
 import { Route as AdminEmailTemplatesRouteImport } from './routes/admin.email-templates'
 import { Route as AdminEmailsRouteImport } from './routes/admin.emails'
 import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
@@ -168,6 +170,11 @@ const BehoverJagPersonalliggareRoute =
 const BloggRoute = BloggRouteImport.update({
   id: '/blogg',
   path: '/blogg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BygglovStartRoute = BygglovStartRouteImport.update({
+  id: '/bygglov-start',
+  path: '/bygglov-start',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DigitalPersonalliggareRoute = DigitalPersonalliggareRouteImport.update({
@@ -444,6 +451,11 @@ const AdminBokforingRoute = AdminBokforingRouteImport.update({
 const AdminBusinessRoute = AdminBusinessRouteImport.update({
   id: '/business',
   path: '/business',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminBygglovRoute = AdminBygglovRouteImport.update({
+  id: '/bygglov',
+  path: '/bygglov',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminEmailTemplatesRoute = AdminEmailTemplatesRouteImport.update({
@@ -858,6 +870,7 @@ export interface FileRoutesByFullPath {
   '/allmannyttan': typeof AllmannyttanRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/bygglov-start': typeof BygglovStartRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
@@ -910,6 +923,7 @@ export interface FileRoutesByFullPath {
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
   '/admin/business': typeof AdminBusinessRoute
+  '/admin/bygglov': typeof AdminBygglovRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
@@ -993,6 +1007,7 @@ export interface FileRoutesByTo {
   '/allmannyttan': typeof AllmannyttanRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/bygglov-start': typeof BygglovStartRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
@@ -1045,6 +1060,7 @@ export interface FileRoutesByTo {
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
   '/admin/business': typeof AdminBusinessRoute
+  '/admin/bygglov': typeof AdminBygglovRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
@@ -1129,6 +1145,7 @@ export interface FileRoutesById {
   '/allmannyttan': typeof AllmannyttanRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/bygglov-start': typeof BygglovStartRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
@@ -1181,6 +1198,7 @@ export interface FileRoutesById {
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
   '/admin/business': typeof AdminBusinessRoute
+  '/admin/bygglov': typeof AdminBygglovRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
   '/admin/errors': typeof AdminErrorsRoute
@@ -1267,6 +1285,7 @@ export interface FileRouteTypes {
     | '/allmannyttan'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/bygglov-start'
     | '/digital-personalliggare'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
@@ -1319,6 +1338,7 @@ export interface FileRouteTypes {
     | '/admin/betalningar'
     | '/admin/bokforing'
     | '/admin/business'
+    | '/admin/bygglov'
     | '/admin/email-templates'
     | '/admin/emails'
     | '/admin/errors'
@@ -1402,6 +1422,7 @@ export interface FileRouteTypes {
     | '/allmannyttan'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/bygglov-start'
     | '/digital-personalliggare'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
@@ -1454,6 +1475,7 @@ export interface FileRouteTypes {
     | '/admin/betalningar'
     | '/admin/bokforing'
     | '/admin/business'
+    | '/admin/bygglov'
     | '/admin/email-templates'
     | '/admin/emails'
     | '/admin/errors'
@@ -1537,6 +1559,7 @@ export interface FileRouteTypes {
     | '/allmannyttan'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/bygglov-start'
     | '/digital-personalliggare'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
@@ -1589,6 +1612,7 @@ export interface FileRouteTypes {
     | '/admin/betalningar'
     | '/admin/bokforing'
     | '/admin/business'
+    | '/admin/bygglov'
     | '/admin/email-templates'
     | '/admin/emails'
     | '/admin/errors'
@@ -1674,6 +1698,7 @@ export interface RootRouteChildren {
   AllmannyttanRoute: typeof AllmannyttanRoute
   BehoverJagPersonalliggareRoute: typeof BehoverJagPersonalliggareRoute
   BloggRoute: typeof BloggRoute
+  BygglovStartRoute: typeof BygglovStartRoute
   DigitalPersonalliggareRoute: typeof DigitalPersonalliggareRoute
   ElektroniskPersonalliggareRoute: typeof ElektroniskPersonalliggareRoute
   ElektroniskPersonalliggareByggRoute: typeof ElektroniskPersonalliggareByggRoute
@@ -1805,6 +1830,13 @@ declare module '@tanstack/react-router' {
       path: '/blogg'
       fullPath: '/blogg'
       preLoaderRoute: typeof BloggRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bygglov-start': {
+      id: '/bygglov-start'
+      path: '/bygglov-start'
+      fullPath: '/bygglov-start'
+      preLoaderRoute: typeof BygglovStartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/digital-personalliggare': {
@@ -2176,6 +2208,13 @@ declare module '@tanstack/react-router' {
       path: '/business'
       fullPath: '/admin/business'
       preLoaderRoute: typeof AdminBusinessRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/bygglov': {
+      id: '/admin/bygglov'
+      path: '/bygglov'
+      fullPath: '/admin/bygglov'
+      preLoaderRoute: typeof AdminBygglovRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/email-templates': {
@@ -2718,6 +2757,7 @@ interface AdminRouteChildren {
   AdminBetalningarRoute: typeof AdminBetalningarRoute
   AdminBokforingRoute: typeof AdminBokforingRoute
   AdminBusinessRoute: typeof AdminBusinessRoute
+  AdminBygglovRoute: typeof AdminBygglovRoute
   AdminEmailTemplatesRoute: typeof AdminEmailTemplatesRoute
   AdminEmailsRoute: typeof AdminEmailsRoute
   AdminErrorsRoute: typeof AdminErrorsRoute
@@ -2738,6 +2778,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBetalningarRoute: AdminBetalningarRoute,
   AdminBokforingRoute: AdminBokforingRoute,
   AdminBusinessRoute: AdminBusinessRoute,
+  AdminBygglovRoute: AdminBygglovRoute,
   AdminEmailTemplatesRoute: AdminEmailTemplatesRoute,
   AdminEmailsRoute: AdminEmailsRoute,
   AdminErrorsRoute: AdminErrorsRoute,
@@ -2807,6 +2848,7 @@ const rootRouteChildren: RootRouteChildren = {
   AllmannyttanRoute: AllmannyttanRoute,
   BehoverJagPersonalliggareRoute: BehoverJagPersonalliggareRoute,
   BloggRoute: BloggRoute,
+  BygglovStartRoute: BygglovStartRoute,
   DigitalPersonalliggareRoute: DigitalPersonalliggareRoute,
   ElektroniskPersonalliggareRoute: ElektroniskPersonalliggareRoute,
   ElektroniskPersonalliggareByggRoute: ElektroniskPersonalliggareByggRoute,

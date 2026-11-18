@@ -85,3 +85,7 @@
 # KA and project-manager leads
 
 - KA/byggledare/projektledare leads live in admin-only `pm_leads`: manual register entries plus the SCB register for chosen consultant SNI codes, limited to companies whose legal-entity size class is known and within the cap in `pm-leads.ts` (no ad-blocked rows; re-imports delete untouched rows of oversized firms); contact details are fetched in small browser-looped batches, largest firms first, to respect SCB's rate limit and worker time. The partner email links to `/fastighetsbolag` since these are multipliers, not single-site signups.
+
+# Building-permit leads
+
+- Admin → Bygglov reads granted permits for the 50 largest municipalities from bygglov.se (free, one browser-looped call per municipality), falls back to capped Google searches of the municipality's own notice board only where that source is stale, then finds the developer via Google + AI and verifies org.nr, activity, size, ad opt-out and email in SCB; only verified company leads with email reach stage `klar`, everything else keeps a reject reason. Each run has a hard USD cap split across sequential Apify stages, advanced by browser polling with atomic status claims so duplicate polls never double-import. The personal `/bygglov-start?t=` link (construction brand only) prefills "Nytt projekt" with the property as project name and the developer as byggherre.

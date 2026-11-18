@@ -37,3 +37,17 @@ export async function getDatasetItems<T>(datasetId: string, limit = 2000): Promi
   const fields = "placeId,title,categoryName,address,city,phone,website,emails,totalScore,reviewsCount,url,searchString,permanentlyClosed";
   return apify<T[]>(`/datasets/${encodeURIComponent(datasetId)}/items?clean=true&limit=${limit}&fields=${fields}`);
 }
+
+export const GOOGLE_SEARCH_ACTOR = "apify~google-search-scraper";
+
+/** Startar valfri actor med hårt kostnadstak (Apify kräver minst 0,50 USD). */
+export async function startActor(actor: string, input: unknown, opts: { maxTotalChargeUsd: number; maxItems?: number }) {
+  const q = new URLSearchParams({ maxTotalChargeUsd: String(Math.max(0.5, opts.maxTotalChargeUsd)) });
+  if (opts.maxItems) q.set("maxItems", String(opts.maxItems));
+  const res = await apify<{ data: ApifyRun }>(`/acts/${actor}/runs?${q}`, { method: "POST", body: JSON.stringify(input) });
+  return res.data;
+}
+
+export async function getDatasetItemsWithFields<T>(datasetId: string, fields: string, limit = 500): Promise<T[]> {
+  return apify<T[]>(`/datasets/${encodeURIComponent(datasetId)}/items?clean=true&limit=${limit}&fields=${encodeURIComponent(fields)}`);
+}
