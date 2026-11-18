@@ -12,7 +12,7 @@ test("130 kommuner ingår, utan dubbletter", () => {
 });
 test("Upplands-Bro söks på kommunens riktiga webbplats", () => assert.equal(PERMIT_KOMMUNER.find((k) => k.code === "0139")?.domain, "upplands-bro.se"));
 test("Ängelholm söks på kommunens riktiga webbplats", () => assert.equal(PERMIT_KOMMUNER.find((k) => k.code === "1292")?.domain, "engelholm.se"));
-test("bara de sex projekttyperna räknas", () => {
+test("ursprungliga projekttyper och spärrar behålls", () => {
   assert.equal(classifyPermit("Bygglov för nybyggnad av flerbostadshus och komplementbyggnad"), "flerbostadshus");
   assert.equal(classifyPermit("Nybyggnad av lagerbyggnad"), "lager");
   assert.equal(classifyPermit("Tillbyggnad av industribyggnad"), "industri");
@@ -22,6 +22,46 @@ test("bara de sex projekttyperna räknas", () => {
   assert.equal(classifyPermit("Bygglov för nybyggnad av transformatorstation"), null);
   assert.equal(classifyPermit("Tidsbegränsat bygglov för nybyggnad av lager"), null);
   assert.equal(classifyPermit("Tillbyggnad av flerbostadshus"), null);
+});
+test("kontor och företagshus räknas", () => {
+  for (const type of ["kontorshus", "kontorsfastighet", "företagshus", "företagscenter"]) {
+    assert.equal(classifyPermit(`Nybyggnad av ${type}`), "kontor");
+  }
+});
+test("handel och kommersiella lokaler räknas", () => {
+  for (const type of ["handelsbyggnad", "butik", "varuhus", "restaurangbyggnad", "snabbmatsrestaurang", "kommersiella lokaler"]) {
+    assert.equal(classifyPermit(`Tillbyggnad av ${type}`), "handel");
+  }
+});
+test("skola vård och omsorg räknas", () => {
+  for (const type of ["förskola", "skola", "äldreboende", "vård- och omsorgsboende", "LSS-boende", "vårdcentral"]) {
+    assert.equal(classifyPermit(`Nybyggnad av ${type}`), "samhall");
+  }
+});
+test("hotell och besöksnäring räknas", () => {
+  for (const type of ["hotellbyggnad", "konferensanläggning", "vandrarhem"]) {
+    assert.equal(classifyPermit(`Nybyggnad av ${type}`), "hotell");
+  }
+});
+test("idrott och träningsanläggningar räknas", () => {
+  for (const type of ["idrottshall", "träningscenter", "gym", "padelhall", "rackethall", "ridhus"]) {
+    assert.equal(classifyPermit(`Nybyggnad av ${type}`), "idrott");
+  }
+});
+test("radhus parhus och grupphus kräver projektform", () => {
+  for (const type of ["14 radhus", "2 parhus", "gruppbyggda småhus", "gruppbyggda enbostadshus", "radhusprojekt", "12 villor"]) {
+    assert.equal(classifyPermit(`Nybyggnad av ${type}`), "grupphus");
+  }
+  for (const type of ["radhus", "1 radhus", "ett parhus", "villa", "enbostadshus"]) {
+    assert.equal(classifyPermit(`Nybyggnad av ${type}`), null);
+  }
+  assert.equal(classifyPermit("Tillbyggnad av 14 radhus"), null);
+});
+test("nya kategorier släpper inte igenom smååtgärder eller tillfälliga lov", () => {
+  assert.equal(classifyPermit("Skylt på kontorshus"), null);
+  assert.equal(classifyPermit("Nybyggnad av skylt vid hotell"), null);
+  assert.equal(classifyPermit("Tidsbegränsat bygglov för nybyggnad av skola"), null);
+  assert.equal(classifyPermit("Fasadändring av butik"), null);
 });
 test("privatpersoner och enskilda firmor sorteras bort", () => {
   assert.equal(isJuridiskPerson("556677-8899"), true);

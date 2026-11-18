@@ -271,3 +271,4 @@
 - [x] Bygglovsleads i superadmin (Admin → Bygglov): 50 största kommunerna, byggherre + SCB-kontroll, mejl med förifylld länk, uppföljning efter 60 dagar. Behöver publiceras innan länkarna i mejlen fungerar.
 - [x] Bygglovsleads utökade med kommun 51–80 (totalt 80 kommuner).
 - [x] Bygglovsleads utökade med ytterligare 50 kommuner enligt SCB 2024 (totalt 130 kommuner).
+- [x] Utöka bygglovsurvalet med kontor, handel, samhällsfastigheter, hotell, idrott och grupphusprojekt; 17 regeltester passerar och alla nya filter kontrollerade inloggad i superadmin utan sidfel. Ingen ny betald sökning körd; kodändringen behöver publiceras.

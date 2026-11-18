@@ -15,7 +15,15 @@ import {
 } from "@/lib/permit-leads";
 
 export const Route = createFileRoute("/admin/bygglov")({
-  head: () => ({ meta: [{ title: "Bygglovsleads – Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [
+    { title: "Bygglovsleads – Byggliggaren Admin" },
+    { name: "description", content: "Hantera beviljade bygglov, byggherrar och kontaktuppgifter i Byggliggarens superadmin." },
+    { property: "og:title", content: "Bygglovsleads – Byggliggaren Admin" },
+    { property: "og:description", content: "Bygglov och kvalificerade byggherrekontakter för Byggliggaren." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: PermitLeadsPage,
 });
 
@@ -140,7 +148,7 @@ function PermitLeadsPage() {
         <CardHeader>
           <CardTitle>Bygglovsleads</CardTitle>
           <CardDescription>
-            Beviljade bygglov i Sveriges {PERMIT_KOMMUNER.length} största kommuner för lager/logistik, industri/produktion, verkstäder, nya flerbostadshus och nya lägenheter.
+            Beviljade bygglov i Sveriges {PERMIT_KOMMUNER.length} största kommuner för lager/logistik, industri/produktion, verkstäder, nya flerbostadshus och lägenheter, kontor, handel, skola/vård/omsorg, hotell, idrott och radhus-/parhus-/grupphusprojekt.
             Byggherren söks fram på Google och kontrolleras mot SCB. Bara bolag med e-post visas – privatpersoner, enskilda firmor, stora entreprenörer och bolag med reklamspärr sorteras bort.
           </CardDescription>
         </CardHeader>

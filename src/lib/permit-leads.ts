@@ -60,18 +60,35 @@ export const PERMIT_CATEGORIES = {
   verkstad: "Verkstad",
   flerbostadshus: "Flerbostadshus",
   lagenheter: "Nya lägenheter",
+  kontor: "Kontor & företagshus",
+  handel: "Handel & kommersiella lokaler",
+  samhall: "Skola, vård & omsorg",
+  hotell: "Hotell & besöksnäring",
+  idrott: "Idrott & träningsanläggningar",
+  grupphus: "Radhus, parhus & grupphusprojekt",
 } as const;
 export type PermitCategory = keyof typeof PERMIT_CATEGORIES;
 
 const NEW_BUILD = /nybyggnad|uppförande|nyetablering/i;
 const EXTENSION = /tillbyggnad/i;
-const EXCLUDE = /tidsbegränsat|enbostadshus|villa|fritidshus|attefall|byggbod|bodetablering|skylt|solcell|eldstad|transformator|nätstation|rivning av|carport|förråd(?!s?byggnad)|plank|mur\b|parkeringsplats/i;
+const EXCLUDE = /tidsbegränsat|fritidshus|attefall|byggbod|bodetablering|skylt|solcell|eldstad|transformator|nätstation|rivning av|carport|förråd(?!s?byggnad)|plank|mur\b|parkeringsplats/i;
+const PRIVATE_HOUSE = /enbostadshus|villa/i;
+
+/** Grupphus kräver uttrycklig projektform eller flera hus, aldrig ett enstaka privat hus. */
+function isGroupHousing(text: string) {
+  if (/gruppbyggda\s+(?:småhus|enbostadshus)|grupphus(?:projekt|område)?|radhus(?:projekt|område)|parhus(?:projekt|område)/.test(text)) return true;
+  return [...text.matchAll(/\b(\d+)\s+(?:st\.?\s+)?(?:radhus|parhus|småhus|enbostadshus|villor)\b/g)]
+    .some((match) => Number(match[1]) >= 2);
+}
 
 /** Avgör om ett bygglov hör till de yrkesmässiga projekttyperna vi söker; annars null. */
 export function classifyPermit(text: string): PermitCategory | null {
   const t = text.toLowerCase();
   if (EXCLUDE.test(t)) return null;
   const isNew = NEW_BUILD.test(t);
+  const groupHousing = isGroupHousing(t);
+  if (PRIVATE_HOUSE.test(t) && !groupHousing) return null;
+  if (groupHousing) return isNew ? "grupphus" : null;
   const commercialOk = isNew || EXTENSION.test(t);
   if (/flerbostadshus|bostadshus med \d+ lägenheter/.test(t)) return isNew ? "flerbostadshus" : null;
   if (/lägenhet/.test(t) && (isNew || /ändrad användning|inredning av/.test(t))) return "lagenheter";
@@ -79,6 +96,11 @@ export function classifyPermit(text: string): PermitCategory | null {
   if (/lager|logistik|terminal/.test(t)) return "lager";
   if (/industri|produktion|fabrik/.test(t)) return "industri";
   if (/verkstad/.test(t)) return "verkstad";
+  if (/kontor|företagshus|företagscenter/.test(t)) return "kontor";
+  if (/handel|butik|varuhus|kommersiell[a]? lokal|restaurang|snabbmat/.test(t)) return "handel";
+  if (/förskola|skola|äldreboende|vård|omsorg|lss[- ]?boende|sjukhus/.test(t)) return "samhall";
+  if (/hotell|konferens|vandrarhem/.test(t)) return "hotell";
+  if (/idrott|sporthall|träningscenter|träningsanläggning|gym\b|padel|rackethall|ridhus/.test(t)) return "idrott";
   return null;
 }
 

@@ -61,3 +61,4 @@
 - Worker phonebook/documents require an encrypted device session matching the latest saved In ID; recheck each read/download to prevent ID impersonation.
 - Safety-plan consent is version-bound and append-only.
 - Late-discovered router deps stay in vite `optimizeDeps.include` to avoid split-React dev crashes.
+- Building-permit categories and classification share the browser-safe permit helper across both collection sources and admin filters; group housing requires explicit project form or multiple houses so expanding categories never admits individual private homes.
