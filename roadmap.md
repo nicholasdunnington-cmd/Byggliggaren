@@ -277,4 +277,5 @@
 ## Gratismånad endast verkstäder och restauranger
 - [x] Ta bort gratismånad ur mejlet till tak-, fasad- och markföretag (tester passerar)
 - [x] Ta bort "Testa gratis i 14 dagar" på Byggliggarens sida om personalliggarsystem; kassan för byggprojekt tar redan betalt direkt
-- [ ] Verkstäder: ska kassan ge 30 dagar gratis som mejlet lovar? (väntar på svar)
+- [x] Verkstäder får 30 dagar gratis i Byggliggarens kassa; texter i projektvyn anpassade; verifierat inloggat att kassan visar gratisperiod
+- [ ] Publicera (väntar på publiceringsbesked)

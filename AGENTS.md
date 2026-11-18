@@ -62,3 +62,7 @@
 - Safety-plan consent is version-bound and append-only.
 - Late-discovered router deps stay in vite `optimizeDeps.include` to avoid split-React dev crashes.
 - Building-permit categories and classification share the browser-safe permit helper across both collection sources and admin filters; group housing requires explicit project form or multiple houses so expanding categories never admits individual private homes.
+
+# Free first month scope
+
+- Byggliggaren checkout grants a 30-day trial only to workshop projects via the browser-safe `workshop-free-month.ts` helper (shared by checkout, webhook and activation copy); all other construction projects are charged at activation, so outreach and site copy must not promise a free month to other segments.
