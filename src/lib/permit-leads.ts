@@ -3,7 +3,7 @@ import { niceCase } from "./scb-restaurants";
 
 export type PermitKommun = { code: string; name: string; slug: string; domain: string };
 
-/** Sveriges 50 största kommuner (SCB folkmängd). `slug` = bygglov.se, `domain` = kommunens webbplats. */
+/** Sveriges 80 största kommuner (SCB folkmängd). `slug` = bygglov.se, `domain` = kommunens webbplats. */
 export const PERMIT_KOMMUNER: PermitKommun[] = [
   ["0180", "Stockholm", "stockholm"], ["1480", "Göteborg", "goteborg"], ["1280", "Malmö", "malmo"], ["0380", "Uppsala", "uppsala"],
   ["0580", "Linköping", "linkoping"], ["1880", "Örebro", "orebro"], ["1980", "Västerås", "vasteras"], ["1283", "Helsingborg", "helsingborg"],
@@ -18,7 +18,16 @@ export const PERMIT_KOMMUNER: PermitKommun[] = [
   ["0980", "Gotland", "gotland"], ["2080", "Falun", "falun"], ["0480", "Nyköping", "nykoping"], ["1496", "Skövde", "skovde"],
   ["1485", "Uddevalla", "uddevalla"], ["2284", "Örnsköldsvik", "ornskoldsvik"], ["1293", "Hässleholm", "hassleholm"], ["0138", "Tyresö", "tyreso"],
   ["0191", "Sigtuna", "sigtuna"], ["0114", "Upplands Väsby", "upplands-vasby"],
-].map(([code, name, slug]) => ({ code, name, slug, domain: `${slug.replace(/-/g, "")}.se` }));
+  // Kommun 51–80
+  ["0183", "Sundbyberg", "sundbyberg"], ["0186", "Lidingö", "lidingo"], ["0117", "Österåker", "osteraker"], ["0120", "Värmdö", "varmdo"],
+  ["1482", "Kungälv", "kungalv"], ["1287", "Trelleborg", "trelleborg"], ["0381", "Enköping", "enkoping"], ["1382", "Falkenberg", "falkenberg"],
+  ["1282", "Landskrona", "landskrona"], ["0583", "Motala", "motala"], ["1292", "Ängelholm", "angelholm", "engelholm.se"], ["1441", "Lerum", "lerum"],
+  ["2581", "Piteå", "pitea"], ["1489", "Alingsås", "alingsas"], ["1494", "Lidköping", "lidkoping"], ["1402", "Partille", "partille"],
+  ["2181", "Sandviken", "sandviken"], ["1401", "Härryda", "harryda"], ["0486", "Strängnäs", "strangnas"], ["1233", "Vellinge", "vellinge"],
+  ["2184", "Hudiksvall", "hudiksvall"], ["0883", "Västervik", "vastervik"], ["1285", "Eslöv", "eslov"], ["0115", "Vallentuna", "vallentuna"],
+  ["0683", "Värnamo", "varnamo"], ["0483", "Katrineholm", "katrineholm"], ["1463", "Mark", "mark"], ["0162", "Danderyd", "danderyd"],
+  ["1440", "Ale", "ale"], ["1261", "Kävlinge", "kavlinge"],
+].map(([code, name, slug, domain]) => ({ code, name, slug, domain: domain ?? `${slug.replace(/-/g, "")}.se` }));
 
 export const LAN_NAMES: Record<string, string> = {
   "01": "Stockholms län", "03": "Uppsala län", "04": "Södermanlands län", "05": "Östergötlands län", "06": "Jönköpings län",
@@ -27,7 +36,7 @@ export const LAN_NAMES: Record<string, string> = {
   "21": "Gävleborgs län", "22": "Västernorrlands län", "23": "Jämtlands län", "24": "Västerbottens län", "25": "Norrbottens län",
 };
 export const lanOf = (kommunCode: string) => kommunCode.slice(0, 2);
-/** Län som har minst en av de 50 kommunerna, i nummerordning. */
+/** Län som har minst en av kommunerna, i nummerordning. */
 export const PERMIT_LAN = [...new Set(PERMIT_KOMMUNER.map((k) => lanOf(k.code)))].sort();
 export const kommunerInLan = (lan: string | "alla") => (lan === "alla" ? PERMIT_KOMMUNER : PERMIT_KOMMUNER.filter((k) => lanOf(k.code) === lan));
 

@@ -39,7 +39,7 @@ const STAGE_TEXT: Record<string, string> = {
   contact: "Söker kontaktuppgifter för bolag utan e-post i SCB…", finishing: "Hämtar de sista kontaktuppgifterna…",
 };
 const stageText = (s: string) => STAGE_TEXT[s] ?? (s.endsWith("_import") ? "Läser resultaten…" : "Arbetar…");
-const lanLabel = (l: string) => (l === "alla" ? "Alla 50 kommuner" : LAN_NAMES[l] ?? l);
+const lanLabel = (l: string) => (l === "alla" ? `Alla ${PERMIT_KOMMUNER.length} kommuner` : LAN_NAMES[l] ?? l);
 
 function PermitLeadsPage() {
   const start = useServerFn(startPermitRun);
@@ -140,7 +140,7 @@ function PermitLeadsPage() {
         <CardHeader>
           <CardTitle>Bygglovsleads</CardTitle>
           <CardDescription>
-            Beviljade bygglov i Sveriges 50 största kommuner för lager/logistik, industri/produktion, verkstäder, nya flerbostadshus och nya lägenheter.
+            Beviljade bygglov i Sveriges {PERMIT_KOMMUNER.length} största kommuner för lager/logistik, industri/produktion, verkstäder, nya flerbostadshus och nya lägenheter.
             Byggherren söks fram på Google och kontrolleras mot SCB. Bara bolag med e-post visas – privatpersoner, enskilda firmor, stora entreprenörer och bolag med reklamspärr sorteras bort.
           </CardDescription>
         </CardHeader>
@@ -148,7 +148,7 @@ function PermitLeadsPage() {
           <div className="flex flex-wrap items-end gap-2">
             <label className="text-xs text-muted-foreground space-y-1"><span className="block">Område</span>
               <select className={sel} value={lan} onChange={(e) => setLan(e.target.value)} disabled={busy}>
-                <option value="alla">Alla 50 kommuner</option>
+                <option value="alla">Alla {PERMIT_KOMMUNER.length} kommuner</option>
                 {PERMIT_LAN.map((l) => <option key={l} value={l}>{LAN_NAMES[l]} ({kommunerInLan(l).length})</option>)}
               </select>
             </label>
