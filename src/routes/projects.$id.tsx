@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useParams, redirect, useSearch, useNavigate, useRouterState, Link } from "@tanstack/react-router";
 import { getSiteBrand } from "@/lib/site-brand";
+import { hasWorkshopFreeMonth } from "@/lib/workshop-free-month";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -61,6 +62,7 @@ function ProjectLayout() {
   const syncReceiptAfterCheckout = useServerFn(syncProjectReceiptAfterCheckout);
   const recordVisit = useServerFn(logProjectVisit);
   const { data: project, isError: projectMissing } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id), retry: false });
+  const workshopFree = hasWorkshopFreeMonth({ site_brand: getSiteBrand(), industry: project?.industry ?? null });
   // Projekt från den andra sajten (eller borttagna) ska inte gå att öppna här.
   useEffect(() => {
     if (projectMissing) navigate({ to: "/projekt", replace: true });
@@ -448,14 +450,14 @@ function ProjectLayout() {
               <div className="font-semibold">Förbered {isBygg ? "projektet inför byggstart" : "verksamheten inför start"} den {prettyStart}</div>
               <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground list-disc pl-5">
                 <li><span className="text-foreground font-medium">Gör klart allt redan nu:</span> aktivera för att skriva ut QR-skylten, lägga till {isBygg ? "företag och personer" : "personal"} och göra inställningar.</li>
-                <li><span className="text-foreground font-medium">Du betalar bara för aktiv tid:</span> {isBygg ? "den betalda månaden" : "gratismånaden"} börjar räknas först på startdatumet {prettyStart}. Tiden fram till dess kostar inget extra.</li>
+                <li><span className="text-foreground font-medium">Du betalar bara för aktiv tid:</span> {isBygg && !workshopFree ? "den betalda månaden" : "gratismånaden"} börjar räknas först på startdatumet {prettyStart}. Tiden fram till dess kostar inget extra.</li>
                 <li><span className="text-foreground font-medium">Klart från dag 1:</span> allt är redo när första personen checkar in.</li>
               </ul>
             </div>
             <div className="flex flex-col items-end gap-1 shrink-0">
               <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="activate-pulse">Aktivera &amp; förbered</CtaPill>
               <p className="text-xs text-muted-foreground text-right max-w-[17rem]">
-                {isBygg
+                {isBygg && !workshopFree
                   ? `373,75 kr inkl. moms dras idag. Nästa dragning sker först ${prettyRenewal}.`
                   : `0 kr idag. Första dragningen sker först ${prettyRenewal}.`} Inloggning krävs. Avsluta när du vill.
               </p>
@@ -471,7 +473,7 @@ function ProjectLayout() {
         <div className="mb-6 border border-border bg-surface rounded-md p-4 flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <div className="font-medium">{getSiteBrand() === "personalloggen" ? "Aktivera verksamheten – första månaden gratis, sedan 849 kr/mån exkl. moms" : getSiteBrand() === "pizza" ? "Aktivera verksamheten – första månaden gratis, sedan 299 kr/mån exkl. moms" : "Aktivera projektet – 299 kr/mån exkl. moms (373,75 kr inkl. moms)"}</div>
+              <div className="font-medium">{getSiteBrand() === "personalloggen" ? "Aktivera verksamheten – första månaden gratis, sedan 849 kr/mån exkl. moms" : getSiteBrand() === "pizza" ? "Aktivera verksamheten – första månaden gratis, sedan 299 kr/mån exkl. moms" : workshopFree ? "Aktivera verkstaden – första månaden gratis, sedan 299 kr/mån exkl. moms" : "Aktivera projektet – 299 kr/mån exkl. moms (373,75 kr inkl. moms)"}</div>
               {getSiteBrand() === "personalloggen" && (
                 <p className="text-sm text-muted-foreground mt-0.5">
                   {childSites.length > 0
@@ -480,19 +482,19 @@ function ProjectLayout() {
                 </p>
               )}
               <p className="text-sm text-muted-foreground mt-0.5">
-                {getSiteBrand() !== "byggliggaren" ? "Incheckning via QR är pausad tills verksamheten är aktiv. Första månaden är gratis – kortet sparas men inget dras förrän efter 30 dagar." : "Incheckning via QR är pausad tills projektet är aktivt."} Betalningen förnyas
+                {getSiteBrand() !== "byggliggaren" || workshopFree ? "Incheckning via QR är pausad tills verksamheten är aktiv. Första månaden är gratis – kortet sparas men inget dras förrän efter 30 dagar." : "Incheckning via QR är pausad tills projektet är aktivt."} Betalningen förnyas
                 automatiskt varje månad tills du avaktiverar projektet eller slutdatumet passeras.
                 Nytt kvitto och faktura skapas automatiskt vid varje förnyelse.
               </p>
 
             </div>
             <div className="flex flex-col items-end gap-1">
-              <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="activate-pulse">{getSiteBrand() !== "byggliggaren" ? "Starta gratis månad" : "Aktivera projekt"}</CtaPill>
+              <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="activate-pulse">{getSiteBrand() !== "byggliggaren" || workshopFree ? "Starta gratis månad" : "Aktivera projekt"}</CtaPill>
               {getSiteBrand() === "personalloggen" ? (
                 <p className="text-xs text-muted-foreground text-right max-w-[17rem]">
                   0 kr idag. Första dragningen, 1 061,25 kr inkl. moms, sker 30 dagar efter {startLabel ? `startdatumet ${startLabel}` : "aktiveringen"}. Avsluta när du vill.
                 </p>
-              ) : getSiteBrand() === "pizza" ? (
+              ) : getSiteBrand() === "pizza" || workshopFree ? (
                 <p className="text-xs text-muted-foreground text-right max-w-[17rem]">
                   0 kr idag. Första dragningen, 373,75 kr inkl. moms, sker 30 dagar efter {startLabel ? `startdatumet ${startLabel}` : "aktiveringen"}. Avsluta när du vill.
                 </p>
@@ -528,7 +530,7 @@ function ProjectLayout() {
       <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
         <DialogContent className="max-w-2xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
           <DialogHeader className="px-6 pt-6 shrink-0">
-            <DialogTitle>{getSiteBrand() === "personalloggen" ? "Aktivera verksamhet – första månaden gratis, sedan 849 kr/mån exkl. moms (1 061,25 kr inkl. moms)" : getSiteBrand() === "pizza" ? "Aktivera verksamhet – första månaden gratis, sedan 299 kr/mån exkl. moms" : "Aktivera projekt – 299 kr/mån exkl. moms (373,75 kr inkl. moms)"}</DialogTitle>
+            <DialogTitle>{getSiteBrand() === "personalloggen" ? "Aktivera verksamhet – första månaden gratis, sedan 849 kr/mån exkl. moms (1 061,25 kr inkl. moms)" : getSiteBrand() === "pizza" ? "Aktivera verksamhet – första månaden gratis, sedan 299 kr/mån exkl. moms" : workshopFree ? "Aktivera verkstad – första månaden gratis, sedan 299 kr/mån exkl. moms (373,75 kr inkl. moms)" : "Aktivera projekt – 299 kr/mån exkl. moms (373,75 kr inkl. moms)"}</DialogTitle>
           </DialogHeader>
           <div className="p-4 overflow-y-auto overscroll-contain flex-1">
             {checkoutOpen && (

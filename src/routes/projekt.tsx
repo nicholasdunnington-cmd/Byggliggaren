@@ -1,3 +1,4 @@
+import { hasWorkshopFreeMonth } from "@/lib/workshop-free-month";
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import type { Database } from "@/integrations/supabase/types";
 import { useQuery } from "@tanstack/react-query";
@@ -489,6 +490,7 @@ function ProjectsList() {
                     ? `Stället ingår i abonnemanget för ${attachSel.name} och är aktivt när ${attachSel.name} är aktiv – ingen extra kostnad.`
                     : "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 849 kr/mån exkl. moms (1 061,25 kr inkl. moms). Upp till tre verksamhetsställen ingår i priset.")
                   : isPizza ? "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms) per pizzeria."
+                  : hasWorkshopFreeMonth({ site_brand: brand, industry }) ? "Första månaden är gratis! Verkstaden skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms)."
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>
               </div>

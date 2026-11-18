@@ -1,3 +1,4 @@
+import { hasWorkshopFreeMonth } from "@/lib/workshop-free-month";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { createStripeClient, type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
@@ -479,7 +480,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
   // Dokumenttillägget kvitteras via invoice.paid – ingen aktiveringsmail/kvitto här.
   if (isDocumentsAddon(session.metadata)) return;
   const { data: project } = await (sb.from("projects") as any)
-    .select("name, address, city, byggherre, huvudentreprenor, org_nr, start_date, site_brand, monthly_receipt_email, receipt_email")
+    .select("name, address, city, byggherre, huvudentreprenor, org_nr, start_date, site_brand, industry, monthly_receipt_email, receipt_email")
     .eq("id", projectId)
     .maybeSingle();
 
@@ -577,6 +578,31 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
         }
       } catch (e) {
         console.error("Pizza free-start notifications failed", e);
+      }
+      return;
+    }
+    // Byggliggaren: verkstäder får gratismånad – ingen faktura nu, men notis till admin.
+    if (hasWorkshopFreeMonth(project as any)) {
+      try {
+        const { data: profile } = await (sb.from("profiles") as any)
+          .select("email, full_name")
+          .eq("id", userId)
+          .maybeSingle();
+        const freeUntil = new Date(periodEnd * 1000).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
+        const { sendAdminNotification } = await import("@/lib/admin-notify.server");
+        await sendAdminNotification({
+          event: "project_free_started",
+          siteBrand: "byggliggaren",
+          userEmail: profile?.email ?? session.customer_details?.email ?? null,
+          userName: profile?.full_name ?? null,
+          projectName: project?.name ? `${project.name} (verkstad)` : "Verkstad",
+          projectAddress: project?.address ?? null,
+          projectCity: project?.city ?? null,
+          amountLabel: `0 kr – gratismånad till ${freeUntil}`,
+          idempotencyKey: `admin-activated-${session.id}`,
+        });
+      } catch (e) {
+        console.error("Workshop free-start notification failed", e);
       }
       return;
     }

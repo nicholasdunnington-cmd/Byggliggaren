@@ -18,8 +18,8 @@ function Step({ n, done, title, children }: { n: number; done?: boolean; title: 
   );
 }
 
-export function ProjectQuickStart({ projectId, active, startDate, onEdit, onDismiss, onStartDateChanged }: {
-  projectId: string; active: boolean; startDate: string | null; onEdit: () => void; onDismiss: () => void; onStartDateChanged: () => void;
+export function ProjectQuickStart({ projectId, active, startDate, freeMonth = false, onEdit, onDismiss, onStartDateChanged }: {
+  projectId: string; active: boolean; startDate: string | null; freeMonth?: boolean; onEdit: () => void; onDismiss: () => void; onStartDateChanged: () => void;
 }) {
   const startMs = startDate ? new Date(`${startDate}T00:00:00Z`).getTime() : NaN;
   const deferred = Number.isFinite(startMs) && startMs > Date.now();
@@ -37,16 +37,16 @@ export function ProjectQuickStart({ projectId, active, startDate, onEdit, onDism
         </Step>
         <Step n={2} done={active} title="Aktivera projektet">
           {active ? (
-            <p className="mt-1 text-sm text-muted-foreground">Projektet är aktiverat{deferred ? `. Incheckning öppnar och den betalda månaden börjar räknas ${prettyStart}.` : " och incheckning via QR är öppen."}</p>
+            <p className="mt-1 text-sm text-muted-foreground">Projektet är aktiverat{deferred ? `. Incheckning öppnar och ${freeMonth ? "gratismånaden" : "den betalda månaden"} börjar räknas ${prettyStart}.` : " och incheckning via QR är öppen."}</p>
           ) : deferred ? (
             <>
-              <p className="mt-1 text-sm text-muted-foreground">Du kan aktivera redan nu så att allt är förberett. Incheckningen öppnar och din betalda månad börjar räknas först på startdatumet {prettyStart} – tiden fram till dess kostar inget extra.</p>
-              <p className="mt-1 text-xs text-muted-foreground">299 kr/mån exkl. moms (373,75 kr inkl. moms) dras idag. Nästa dragning sker 30 dagar efter startdatumet. Avsluta när du vill.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Du kan aktivera redan nu så att allt är förberett. Incheckningen öppnar och {freeMonth ? "gratismånaden" : "din betalda månad"} börjar räknas först på startdatumet {prettyStart} – tiden fram till dess kostar inget extra.</p>
+              <p className="mt-1 text-xs text-muted-foreground">{freeMonth ? "Första månaden gratis – 0 kr idag. Därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms), första dragningen 30 dagar efter startdatumet." : "299 kr/mån exkl. moms (373,75 kr inkl. moms) dras idag. Nästa dragning sker 30 dagar efter startdatumet."} Avsluta när du vill.</p>
               <CtaPill to="/projects/$id" params={{ id: projectId }} search={{ activate: "1" }} size="sm" className="mt-3 activate-pulse">Aktivera &amp; förbered</CtaPill>
             </>
           ) : (
             <>
-              <p className="mt-1 text-sm text-muted-foreground">Aktivera projektet för att öppna in- och utcheckning via QR. 299 kr/mån exkl. moms (373,75 kr inkl. moms). Avsluta när du vill.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Aktivera projektet för att öppna in- och utcheckning via QR. {freeMonth ? "Första månaden gratis, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms)." : "299 kr/mån exkl. moms (373,75 kr inkl. moms)."} Avsluta när du vill.</p>
               <CtaPill to="/projects/$id" params={{ id: projectId }} search={{ activate: "1" }} size="sm" className="mt-3 activate-pulse">Aktivera projekt</CtaPill>
             </>
           )}

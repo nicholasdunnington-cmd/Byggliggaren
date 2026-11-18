@@ -1,3 +1,4 @@
+import { hasWorkshopFreeMonth } from "@/lib/workshop-free-month";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -121,7 +122,7 @@ function Dashboard() {
 
   return (
     <div className={showQuickStart ? "flex flex-col gap-6" : "space-y-6"}>
-      {showQuickStart && <ProjectQuickStart projectId={id} active={!!project?.active} startDate={project?.start_date ?? null} onEdit={() => setOpen(true)} onDismiss={dismissQuickStart} onStartDateChanged={() => qc.invalidateQueries({ queryKey: ["project", id] })} />}
+      {showQuickStart && <ProjectQuickStart projectId={id} active={!!project?.active} startDate={project?.start_date ?? null} freeMonth={hasWorkshopFreeMonth({ site_brand: getSiteBrand(), industry: project?.industry ?? null })} onEdit={() => setOpen(true)} onDismiss={dismissQuickStart} onStartDateChanged={() => qc.invalidateQueries({ queryKey: ["project", id] })} />}
       {showRestaurantGuide && <RestaurantQuickStart projectId={id} project={rawProject as never} onEdit={() => setOpen(true)} onDismiss={() => { setGuideReopened(false); dismissQuickStart(); }} />}
       {isLoggen && !showRestaurantGuide && (() => {
         const state = restaurantFeatureState(rawProject as never);

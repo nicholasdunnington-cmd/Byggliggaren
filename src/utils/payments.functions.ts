@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { logStripeProblem, resolveOrCreateCustomer } from "./payments.server";
+import { hasWorkshopFreeMonth, workshopTrialEnd } from "@/lib/workshop-free-month";
 import { assertRestaurantPrice, RESTAURANT_PRICE_KEY, RESTAURANT_MONTHLY_GROSS_ORE, restaurantTrialEnd, restaurantTrialIsActive } from "@/lib/restaurant-payment-rules";
 
 function assertSafeReturnUrl(raw: unknown): string {
@@ -55,7 +56,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       // Verify ownership via RLS
       const { data: project, error: projErr } = await supabase
         .from("projects")
-        .select("id, name, start_date, site_brand, parent_project_id")
+        .select("id, name, start_date, site_brand, parent_project_id, industry")
         .eq("id", data.projectId)
         .maybeSingle();
       if (projErr || !project) throw new Error("Project not found");
@@ -163,7 +164,13 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         } as (typeof lineItems)[number];
       }
 
-      if (isPizzaProject || isLoggenProject) {
+      const isWorkshopProject = hasWorkshopFreeMonth(project as { site_brand?: string | null; industry?: string | null });
+      if (isWorkshopProject) {
+        // Byggliggaren: endast verkstäder får första månaden gratis. Kortet sparas
+        // nu och 299 kr/mån debiteras först när perioden tar slut.
+        subscriptionData.trial_end = workshopTrialEnd(now, startTs);
+        subscriptionData.metadata.workshopFreeMonth = "1";
+      } else if (isPizzaProject || isLoggenProject) {
         // Pizzaregistret och restaurangboken.se: första månaden (30 dagar från start) är alltid gratis.
         // Kortet sparas nu och månadspriset debiteras först när perioden tar slut.
         subscriptionData.trial_end = isLoggenProject ? restaurantTrialEnd(now, startTs) : activationPaidUntil;
@@ -206,7 +213,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
           // debiteras först när perioden tar slut. Kunden kan avbryta innan dess
           // utan att något dras. Gäller bara projekt utan framtida startdatum
           // (de har redan en trial_end för aktiveringsperioden).
-          if (!hasFutureStart && !isPizzaProject && !isLoggenProject) {
+          if (!hasFutureStart && !isPizzaProject && !isLoggenProject && !isWorkshopProject) {
             subscriptionData.trial_end = now + coupon.trialDays * 24 * 60 * 60;
           }
         } else if (coupon.percent > 0) {
