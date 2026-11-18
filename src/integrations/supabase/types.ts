@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      accounting_google_runs: {
+        Row: {
+          apify_run_id: string
+          created_at: string
+          finished_at: string | null
+          found: number | null
+          id: string
+          searched: number
+          status: string
+          terms: Json
+        }
+        Insert: {
+          apify_run_id: string
+          created_at?: string
+          finished_at?: string | null
+          found?: number | null
+          id?: string
+          searched?: number
+          status?: string
+          terms?: Json
+        }
+        Update: {
+          apify_run_id?: string
+          created_at?: string
+          finished_at?: string | null
+          found?: number | null
+          id?: string
+          searched?: number
+          status?: string
+          terms?: Json
+        }
+        Relationships: []
+      }
       accounting_leads: {
         Row: {
           cfar_nr: number | null
@@ -23,8 +56,10 @@ export type Database = {
           created_at: string
           email: string | null
           email_blocked: boolean
+          email_source: string | null
           employees_class: number | null
           enriched_at: string | null
+          google_checked_at: string | null
           id: string
           kommun: string | null
           lan: string | null
@@ -37,6 +72,7 @@ export type Database = {
           sni: string | null
           status: string
           street: string | null
+          website: string | null
         }
         Insert: {
           cfar_nr?: number | null
@@ -46,8 +82,10 @@ export type Database = {
           created_at?: string
           email?: string | null
           email_blocked?: boolean
+          email_source?: string | null
           employees_class?: number | null
           enriched_at?: string | null
+          google_checked_at?: string | null
           id?: string
           kommun?: string | null
           lan?: string | null
@@ -60,6 +98,7 @@ export type Database = {
           sni?: string | null
           status?: string
           street?: string | null
+          website?: string | null
         }
         Update: {
           cfar_nr?: number | null
@@ -69,8 +108,10 @@ export type Database = {
           created_at?: string
           email?: string | null
           email_blocked?: boolean
+          email_source?: string | null
           employees_class?: number | null
           enriched_at?: string | null
+          google_checked_at?: string | null
           id?: string
           kommun?: string | null
           lan?: string | null
@@ -83,6 +124,7 @@ export type Database = {
           sni?: string | null
           status?: string
           street?: string | null
+          website?: string | null
         }
         Relationships: []
       }

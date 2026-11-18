@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Copy, Database, Loader2, Mail, MapPin, Phone, Search, Square } from "lucide-react";
+import { Copy, Database, Globe, Loader2, Mail, MapPin, Phone, Search, Square } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,8 +10,8 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { formatOrgNr, mailHtml, mailtoHref } from "@/lib/scb-restaurants";
 import { EMPLOYEE_CLASSES, LAN_NAMES } from "@/lib/pm-leads";
-import { ACCOUNTING_DEFAULT_CODES as TRADE_DEFAULT_CODES, ACCOUNTING_PAGE_SIZE as TRADE_PAGE_SIZE, ACCOUNTING_SCB_CODES as TRADE_SCB_CODES, accountingEmail as tradeEmail, type AccountingScbCode as TradeScbCode } from "@/lib/accounting-leads";
-import { enrichAccountingLeads as enrichTradeLeads, importAccountingRegister as importTradeRegister } from "@/lib/accounting-leads.functions";
+import { ACCOUNTING_DEFAULT_CODES as TRADE_DEFAULT_CODES, ACCOUNTING_PAGE_SIZE as TRADE_PAGE_SIZE, ACCOUNTING_GOOGLE_BATCH, ACCOUNTING_SCB_CODES as TRADE_SCB_CODES, accountingSearchTerm, accountingEmail as tradeEmail, type AccountingScbCode as TradeScbCode } from "@/lib/accounting-leads";
+import { checkAccountingGoogle, enrichAccountingLeads as enrichTradeLeads, importAccountingRegister as importTradeRegister, startAccountingGoogle } from "@/lib/accounting-leads.functions";
 
 export const Route = createFileRoute("/admin/redovisningsbyraer")({
   head: () => ({ meta: [{ title: "Redovisningsbyråer – Admin" }, { name: "robots", content: "noindex" }] }),
@@ -22,6 +22,7 @@ type Row = {
   id: string; name: string; company_name: string | null; org_nr: string | null; email: string | null; phone: string | null;
   city: string | null; street: string | null; lan: string | null; sni: string | null; employees_class: number | null;
   status: string; contacted_at: string | null; enriched_at: string | null; cfar_nr: number | null;
+  website: string | null; email_source: string | null; google_checked_at: string | null;
 };
 const STATUSES = { ny: "Ny", kontaktad: "Kontaktad", intresserad: "Intresserad", registrerad: "Registrerad", nej_tack: "Nej tack" } as const;
 const sel = "h-9 rounded-md border border-input bg-background px-2 text-sm";
@@ -31,10 +32,14 @@ const noFilters: Filters = { q: "", status: "alla", email: "alla", lan: "alla", 
 function TradePage() {
   const importFn = useServerFn(importTradeRegister);
   const enrichFn = useServerFn(enrichTradeLeads);
+  const googleStartFn = useServerFn(startAccountingGoogle);
+  const googleCheckFn = useServerFn(checkAccountingGoogle);
+  const [googleRun, setGoogleRun] = useState<{ status: string; searched: number; found: number | null; finished_at: string | null } | null>(null);
+  const [googleStarting, setGoogleStarting] = useState(false);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
-  const [stats, setStats] = useState({ all: 0, withEmail: 0, pending: 0 });
+  const [stats, setStats] = useState({ all: 0, withEmail: 0, pending: 0, googlePending: 0 });
   const [f, setF] = useState<Filters>(noFilters);
   const [codes, setCodes] = useState<TradeScbCode[]>(TRADE_DEFAULT_CODES);
   const [importing, setImporting] = useState(false);
@@ -44,12 +49,15 @@ function TradePage() {
   const loadStats = useCallback(async () => {
     const db = supabase as any;
     const c = (q: any) => q.then((r: any) => r.count ?? 0);
-    const [all, withEmail, pending] = await Promise.all([
+    const [all, withEmail, pending, googlePending, run] = await Promise.all([
       c(db.from("accounting_leads").select("id", { count: "exact", head: true })),
       c(db.from("accounting_leads").select("id", { count: "exact", head: true }).not("email", "is", null)),
       c(db.from("accounting_leads").select("id", { count: "exact", head: true }).is("enriched_at", null).not("cfar_nr", "is", null)),
+      c(db.from("accounting_leads").select("id", { count: "exact", head: true }).is("email", null).is("google_checked_at", null).eq("email_blocked", false)),
+      db.from("accounting_google_runs").select("status,searched,found,finished_at").order("created_at", { ascending: false }).limit(1).maybeSingle().then((r: any) => r.data ?? null),
     ]);
-    setStats({ all, withEmail, pending });
+    setStats({ all, withEmail, pending, googlePending });
+    setGoogleRun(run);
   }, []);
 
   const load = useCallback(async (p: number, filters: Filters) => {
@@ -70,6 +78,34 @@ function TradePage() {
   }, []);
 
   useEffect(() => { void loadStats(); }, [loadStats]);
+
+  const googleRunning = ["running", "importing"].includes(googleRun?.status ?? "");
+  const checkGoogle = useCallback(async () => {
+    try {
+      const r = await googleCheckFn();
+      if (!r.running) {
+        if (r.found) toast.success(`Google hittade e-post till ${r.found} byråer.`);
+        await Promise.all([loadStats(), load(page, f)]);
+      }
+    } catch (e) { console.error(e); }
+  }, [googleCheckFn, loadStats, load, page, f]);
+  useEffect(() => {
+    if (!googleRunning) return;
+    const t = setInterval(checkGoogle, 20000);
+    return () => clearInterval(t);
+  }, [googleRunning, checkGoogle]);
+
+  async function runGoogle() {
+    setGoogleStarting(true);
+    try {
+      const r = await googleStartFn({ data: { lan: f.lan !== "alla" ? f.lan : undefined, sni: f.sni !== "alla" ? f.sni : undefined } });
+      if (r.alreadyRunning) toast.info("En Google-sökning pågår redan.");
+      else if (!r.started) toast.info("Inga byråer kvar att söka med valda filter.");
+      else toast.success(`Google söker e-post för ${r.started} byråer. Det tar några minuter.`);
+      await loadStats();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Kunde inte starta Google-sökningen"); }
+    finally { setGoogleStarting(false); }
+  }
   useEffect(() => { const t = setTimeout(() => void load(0, f), 250); return () => clearTimeout(t); }, [f, load]);
 
   async function runImport() {
@@ -127,10 +163,11 @@ function TradePage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid grid-cols-3 gap-2 text-center">
+          <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
             <div className="rounded-md border p-2"><div className="text-xl font-semibold">{stats.all}</div><div className="text-xs text-muted-foreground">Totalt</div></div>
             <div className="rounded-md border p-2"><div className="text-xl font-semibold">{stats.withEmail}</div><div className="text-xs text-muted-foreground">Med e-post</div></div>
             <div className="rounded-md border p-2"><div className="text-xl font-semibold">{stats.pending}</div><div className="text-xs text-muted-foreground">Kontakt ej hämtad</div></div>
+            <div className="rounded-md border p-2"><div className="text-xl font-semibold">{stats.googlePending}</div><div className="text-xs text-muted-foreground">Ej sökt på Google</div></div>
           </div>
 
           <div className="space-y-2 rounded-md border p-3">
@@ -158,6 +195,22 @@ function TradePage() {
               <Button variant="outline" onClick={() => { stopRef.current = true; }}><Square /> Stoppa ({stats.pending} kvar)</Button>
             ) : (
               <Button variant="outline" onClick={runEnrich} disabled={!stats.pending}><Mail /> Hämta kontaktuppgifter</Button>
+            )}
+          </div>
+
+          <div className="space-y-2 rounded-md border p-3">
+            <div className="text-sm font-medium">3. Sök e-post på Google</div>
+            <p className="text-xs text-muted-foreground">
+              Söker upp byråer utan e-post på Google och hämtar kontaktmejl från deras webbplats. {ACCOUNTING_GOOGLE_BATCH} byråer per sökning, största först, högst 2 USD per sökning. Valt län och vald bransch i filtret nedan används. Byråer med e-postspärr söks aldrig, och en byrå söks bara en gång.
+            </p>
+            <Button variant="outline" onClick={runGoogle} disabled={googleStarting || googleRunning || !stats.googlePending}>
+              {googleStarting || googleRunning ? <Loader2 className="animate-spin" /> : <Globe />}
+              {googleRunning ? `Google söker ${googleRun?.searched ?? ""} byråer…` : `Sök e-post på Google (upp till ${ACCOUNTING_GOOGLE_BATCH})`}
+            </Button>
+            {googleRun && !googleRunning && googleRun.finished_at && (
+              <p className="text-xs text-muted-foreground">
+                {googleRun.status === "failed" ? "Senaste sökningen misslyckades." : `Senaste sökningen: ${googleRun.found ?? 0} av ${googleRun.searched} byråer fick e-post.`}
+              </p>
             )}
           </div>
 
@@ -210,7 +263,11 @@ function TradePage() {
                 {(r.company_name || r.org_nr) && <div>{[r.company_name, r.org_nr && formatOrgNr(r.org_nr)].filter(Boolean).join(" · ")}</div>}
                 {(r.street || r.city) && <div className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{[r.street, r.city, r.lan && LAN_NAMES[r.lan]].filter(Boolean).join(", ")}</div>}
                 {r.phone && <a className="flex items-center gap-1 underline" href={`tel:${r.phone}`}><Phone className="h-3.5 w-3.5" />{r.phone}</a>}
-                <div className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" />{r.email ?? (r.cfar_nr && !r.enriched_at ? "Kontaktuppgifter ej hämtade än" : "E-post saknas")}</div>
+                <div className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" />{r.email ?? (r.google_checked_at ? "Ingen e-post hittad på Google" : r.cfar_nr && !r.enriched_at ? "Kontaktuppgifter ej hämtade än" : "E-post saknas")}{r.email && r.email_source === "google" && <span className="text-xs">(från Google)</span>}</div>
+                <div className="flex flex-wrap items-center gap-3">
+                  {r.website && <a className="flex items-center gap-1 underline" target="_blank" rel="noreferrer" href={r.website}><Globe className="h-3.5 w-3.5" />Webbplats</a>}
+                  {!r.email && <a className="flex items-center gap-1 underline" target="_blank" rel="noreferrer" href={`https://www.google.com/search?q=${encodeURIComponent(accountingSearchTerm(r) + " e-post")}`}><Search className="h-3.5 w-3.5" />Sök själv på Google</a>}
+                </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <Button asChild size="sm" onClick={() => markMailed(r)}><a href={mailtoHref(r.email, m)}><Mail /> Öppna mejl</a></Button>

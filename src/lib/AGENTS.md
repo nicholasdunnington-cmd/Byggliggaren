@@ -97,3 +97,7 @@
 # Accounting-firm partner leads
 
 - Redovisningsbyråer (SCB 69201/69202, size cap in `accounting-leads.ts`) live in admin-only `accounting_leads`, cloned from the trade-leads flow; the partner email asks about need and never offers discounts, since firms are multipliers, not customers.
+
+# Accounting-firm Google email lookup
+
+- Admin → Redovisningsbyråer starts one capped Apify Google Maps contact run at a time (largest firms first, current län/bransch filter), tracked in admin-read-only `accounting_google_runs`; the page polls an import that atomically claims finished runs, prefers role addresses (info@, kontakt@) and marks every searched row checked so firms are never re-searched or charged twice; SCB enrichment never overwrites an email found on Google.

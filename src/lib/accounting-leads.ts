@@ -42,3 +42,30 @@ export function accountingEmail(r: { name: string; sni?: string | null }) {
     ].join("\n"),
   };
 }
+
+/** Google-sökning efter kontaktmejl: högst så här många byråer per körning, med hårt kostnadstak. */
+export const ACCOUNTING_GOOGLE_BATCH = 100;
+export const ACCOUNTING_GOOGLE_MAX_USD = 2;
+export function accountingGoogleCostCap(n: number) {
+  return Math.min(ACCOUNTING_GOOGLE_MAX_USD, Math.max(0.5, n * 0.012));
+}
+
+/** Byråer som ska sökas på Google: saknar e-post, har ingen e-postspärr och har inte redan sökts. */
+export function needsAccountingGoogleLookup(r: { name: string | null; email: string | null; email_blocked: boolean; google_checked_at?: string | null }) {
+  return !r.email && !r.email_blocked && !r.google_checked_at && !!r.name?.trim();
+}
+
+export function accountingSearchTerm(r: { name: string; street?: string | null; city?: string | null }) {
+  return [r.name.trim(), r.street, r.city].filter(Boolean).join(", ");
+}
+
+const ROLE_EMAIL = /^(info|kontakt|contact|hej|hello|office|kontor|post|mail|byra|byran|redovisning|ekonomi|reception)@/;
+const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const EMAIL_SKIP = /(example\.|sentry|wixpress|noreply|no-reply|\.(png|jpe?g|gif|webp|svg)$)/i;
+/** Väljer byråns allmänna kontaktadress (info@, kontakt@ …) före en anställds personliga adress. */
+export function pickAccountingEmail(v: unknown): string | null {
+  const list = (Array.isArray(v) ? v : [])
+    .map((e) => (typeof e === "string" ? e.trim().toLowerCase() : ""))
+    .filter((s) => EMAIL_OK.test(s) && !EMAIL_SKIP.test(s));
+  return list.find((s) => ROLE_EMAIL.test(s)) ?? list[0] ?? null;
+}

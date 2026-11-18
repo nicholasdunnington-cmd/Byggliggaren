@@ -27,3 +27,23 @@ export const enrichAccountingLeads = createServerFn({ method: "POST" })
     const { enrichAccountingBatch } = await import("@/lib/accounting-leads.server");
     return enrichAccountingBatch();
   });
+
+export const startAccountingGoogle = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { lan?: string; sni?: string }) => ({
+    lan: typeof input?.lan === "string" && /^\d{2}$/.test(input.lan) ? input.lan : undefined,
+    sni: typeof input?.sni === "string" && input.sni in TRADE_SCB_CODES ? input.sni : undefined,
+  }))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { startAccountingGoogleLookup } = await import("@/lib/accounting-leads.server");
+    return startAccountingGoogleLookup(data);
+  });
+
+export const checkAccountingGoogle = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const { importAccountingGoogleLookups } = await import("@/lib/accounting-leads.server");
+    return importAccountingGoogleLookups();
+  });
