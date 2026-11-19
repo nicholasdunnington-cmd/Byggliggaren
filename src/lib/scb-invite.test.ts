@@ -44,3 +44,23 @@ describe("stuckStage", () => {
     assert.equal(stuckStage({ invite_opened_at: h(5), registered_at: h(4) }, now), null);
   });
 });
+
+describe("personnummer visas aldrig i förifyllning", () => {
+  it("enskild firma (personnummer) ger tomt org.nr", () => {
+    const p = invitePrefill(TOKEN, { name: "Abdi, Kerevan", company_name: "Abdi, Kerevan", street: "Kåserigatan 3", post_nr: null, city: "HISINGS BACKA", pe_org_nr: "198507186750", email: null });
+    assert.equal(p.orgNr, "");
+  });
+  it("tiosiffrigt personnummer ger också tomt org.nr", () => {
+    const p = invitePrefill(TOKEN, { name: "X", company_name: null, street: null, post_nr: null, city: null, pe_org_nr: "850718-6750", email: null });
+    assert.equal(p.orgNr, "");
+  });
+  it("aktiebolagets org.nr fylls fortfarande i", () => {
+    const p = invitePrefill(TOKEN, { name: "X", company_name: null, street: null, post_nr: null, city: null, pe_org_nr: "165591234567", email: null });
+    assert.equal(p.orgNr, "559123-4567");
+  });
+  it("redan sparad länk med personnummer rensas när den läses", () => {
+    const now = Date.UTC(2026, 10, 19);
+    const raw = JSON.stringify({ token: TOKEN, name: "Abdi", address: "", city: "", company: "", orgNr: "850718-6750", savedAt: now });
+    assert.equal(parseStoredPrefill(raw, now)?.orgNr, "");
+  });
+});

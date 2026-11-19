@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { enrichScbRow, listScbNew, lookupScbContacts, markScbMailed, refreshScbGoogle, runScbSyncNow, saveScbEmail, setScbStatus } from "@/lib/scb-restaurants.functions";
-import { formatOrgNr, isFollowupDue, mailtoHref, scbFollowupEmail, mailHtml, scbSearchTerm, scbWelcomeEmail, scbHelpEmail, stuckStage, STUCK_LABELS, SCB_SNI_CODES, SCB_STATUSES, SCB_STATUS_LABELS, type ScbSni, type ScbStatus } from "@/lib/scb-restaurants";
+import { orgNrLabel, isFollowupDue, mailtoHref, scbFollowupEmail, mailHtml, scbSearchTerm, scbWelcomeEmail, scbHelpEmail, stuckStage, STUCK_LABELS, SCB_SNI_CODES, SCB_STATUSES, SCB_STATUS_LABELS, type ScbSni, type ScbStatus } from "@/lib/scb-restaurants";
 
 export const Route = createFileRoute("/admin/nya-restauranger")({
   head: () => ({ meta: [{ title: "Nya restauranger (SCB) – Admin" }, { name: "robots", content: "noindex" }] }),
@@ -218,7 +218,7 @@ function ScbPage() {
                     </div>
                     <div className="text-sm text-muted-foreground">
                       {r.name && r.company_name && r.company_name !== r.name ? `${r.company_name} · ` : ""}
-                      {formatOrgNr(r.pe_org_nr)}
+                      {orgNrLabel(r.pe_org_nr)}
                       {r.start_date && ` · startade ${r.start_date}`}
                     </div>
                     <div className="text-sm flex flex-wrap gap-3">

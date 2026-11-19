@@ -60,10 +60,25 @@ export function aeToRow(ae: ScbAe, companyNames: Map<string, string>) {
 }
 
 /** Swedish org.nr display: SCB peOrgNr has a 2-digit prefix (16 = company). */
+/** True when the number is a person's personnummer (enskild firma), never a legal-entity org.nr. */
+export function isPersonalIdNumber(nr: string | null | undefined) {
+  const all = (nr ?? "").replace(/\D/g, "");
+  if (!all) return false;
+  if (all.length === 12 && /^(19|20)/.test(all)) return true;
+  const d = all.slice(-10);
+  return d.length < 10 || d[2] === "0" || d[2] === "1";
+}
+
+/** Formats a legal-entity org.nr; personnummer (enskild firma) is never shown and returns "". */
 export function formatOrgNr(peOrgNr: string | null) {
-  if (!peOrgNr) return "";
+  if (!peOrgNr || isPersonalIdNumber(peOrgNr)) return "";
   const d = peOrgNr.replace(/\D/g, "").slice(-10);
-  return d.length === 10 ? `${d.slice(0, 6)}-${d.slice(6)}` : peOrgNr;
+  return `${d.slice(0, 6)}-${d.slice(6)}`;
+}
+
+/** Admin label: org.nr, or "Enskild firma" when the number is a personnummer. */
+export function orgNrLabel(peOrgNr: string | null) {
+  return peOrgNr && isPersonalIdNumber(peOrgNr) ? "Enskild firma" : formatOrgNr(peOrgNr);
 }
 
 // ---- Uppsökande mejl och Google-sökning (webbläsarsäkert) ----

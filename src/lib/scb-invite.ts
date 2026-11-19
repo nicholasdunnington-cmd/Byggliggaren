@@ -56,7 +56,8 @@ export function parseStoredPrefill(raw: string | null, now = Date.now()): Invite
     const p = JSON.parse(raw) as InvitePrefill;
     if (!p || !INVITE_TOKEN_RE.test(p.token) || typeof p.name !== "string" || typeof p.savedAt !== "number") return null;
     if (now - p.savedAt > INVITE_MAX_AGE_DAYS * 86400000) return null;
-    return p;
+    // Äldre sparade länkar kan innehålla personnummer (enskild firma) – visa aldrig det.
+    return { ...p, orgNr: formatOrgNr(typeof p.orgNr === "string" ? p.orgNr : "") };
   } catch {
     return null;
   }
@@ -76,7 +77,6 @@ export type PermitInviteRow = { fastighet: string; kommun: string; owner_name: s
 /** Bygglov → "Nytt projekt": fastighetsbeteckningen blir projektnamn, bolaget byggherre. */
 export function permitPrefill(token: string, r: PermitInviteRow, now = Date.now()): InvitePrefill {
   const company = niceCase(r.owner_name);
-  const d = (r.org_nr ?? "").replace(/\D/g, "");
   return {
     token,
     name: niceCase(r.fastighet),
@@ -84,7 +84,7 @@ export function permitPrefill(token: string, r: PermitInviteRow, now = Date.now(
     city: r.kommun,
     company,
     byggherre: company,
-    orgNr: d.length === 10 ? `${d.slice(0, 6)}-${d.slice(6)}` : "",
+    orgNr: formatOrgNr(r.org_nr),
     savedAt: now,
   };
 }

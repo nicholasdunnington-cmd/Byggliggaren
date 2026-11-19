@@ -6,6 +6,7 @@
 # SCB personal start link
 
 - Each SCB row has an unguessable invite token; `/start?t=` (restaurant-only) reads it client-side via a security-definer RPC exposing only name/address/org.nr/unblocked email, so mail-scanner previews never count as opens. The prefill waits in localStorage (30 days) and opens the existing "Ny verksamhet" form, keeping terms acceptance and project creation on the normal path; creation marks the row registered.
+- Personnummer (enskild firma) never leaves the invite RPCs (`public_org_nr`) and `formatOrgNr` blanks it in prefills, including older stored ones; admin lists show "Enskild firma" instead, so a link holder or screen never sees an owner's personal ID.
 
 # Restaurant onboarding and feature choice
 

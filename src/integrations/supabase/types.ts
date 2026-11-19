@@ -3309,6 +3309,7 @@ export type Database = {
         Args: { p_ticket: string }
         Returns: string
       }
+      public_org_nr: { Args: { _nr: string }; Returns: string }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {

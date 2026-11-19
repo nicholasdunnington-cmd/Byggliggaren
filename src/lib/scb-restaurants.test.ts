@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { aeToRow, formatOrgNr, isFollowupDue, mailtoHref, needsGoogleLookup, scbWelcomeEmail } from "./scb-restaurants";
+import { aeToRow, formatOrgNr, orgNrLabel, isFollowupDue, mailtoHref, needsGoogleLookup, scbWelcomeEmail } from "./scb-restaurants";
 
 describe("SCB restaurant mapping", () => {
   it("skips workplaces that are no longer active", () => {
@@ -44,4 +44,9 @@ it("välkomstmejlet saknar bötesbelopp som triggar spamfilter", async () => {
   const { scbWelcomeEmail } = await import("./scb-restaurants");
   const m = scbWelcomeEmail({ name: "Krog", company_name: null, city: "Borås", invite_token: null });
   assert.ok(!/12 500|kostnadsfritt|•/.test(m.body));
+});
+
+describe("org.nr i adminlistor", () => {
+  it("personnummer visas som Enskild firma", () => assert.equal(orgNrLabel("198507186750"), "Enskild firma"));
+  it("bolagets org.nr visas", () => assert.equal(orgNrLabel("165566778899"), "556677-8899"));
 });

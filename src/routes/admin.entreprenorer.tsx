@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { formatOrgNr, mailHtml, mailtoHref } from "@/lib/scb-restaurants";
+import { orgNrLabel, mailHtml, mailtoHref } from "@/lib/scb-restaurants";
 import { EMPLOYEE_CLASSES, LAN_NAMES } from "@/lib/pm-leads";
 import { TRADE_DEFAULT_CODES, TRADE_PAGE_SIZE, TRADE_SCB_CODES, tradeEmail, type TradeScbCode } from "@/lib/trade-leads";
 import { enrichTradeLeads, importTradeRegister } from "@/lib/trade-leads.functions";
@@ -207,7 +207,7 @@ function TradePage() {
                 {r.employees_class != null && EMPLOYEE_CLASSES[r.employees_class] && <Badge variant="outline">{EMPLOYEE_CLASSES[r.employees_class]}</Badge>}
               </div>
               <div className="text-sm text-muted-foreground space-y-0.5">
-                {(r.company_name || r.org_nr) && <div>{[r.company_name, r.org_nr && formatOrgNr(r.org_nr)].filter(Boolean).join(" · ")}</div>}
+                {(r.company_name || r.org_nr) && <div>{[r.company_name, r.org_nr && orgNrLabel(r.org_nr)].filter(Boolean).join(" · ")}</div>}
                 {(r.street || r.city) && <div className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{[r.street, r.city, r.lan && LAN_NAMES[r.lan]].filter(Boolean).join(", ")}</div>}
                 {r.phone && <a className="flex items-center gap-1 underline" href={`tel:${r.phone}`}><Phone className="h-3.5 w-3.5" />{r.phone}</a>}
                 <div className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" />{r.email ?? (r.cfar_nr && !r.enriched_at ? "Kontaktuppgifter ej hämtade än" : "E-post saknas")}</div>

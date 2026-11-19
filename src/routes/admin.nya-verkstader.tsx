@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { syncWorkshopsNow } from "@/lib/scb-workshops.functions";
-import { formatOrgNr, mailHtml, mailtoHref, niceCase, SCB_STATUSES, SCB_STATUS_LABELS, type ScbStatus } from "@/lib/scb-restaurants";
+import { orgNrLabel, mailHtml, mailtoHref, niceCase, SCB_STATUSES, SCB_STATUS_LABELS, type ScbStatus } from "@/lib/scb-restaurants";
 import { sortNewestWorkshops, WORKSHOP_NEWEST_LIMIT, WORKSHOP_SNI_CODES, workshopWelcomeEmail, type WorkshopSni } from "@/lib/scb-workshops";
 
 export const Route = createFileRoute("/admin/nya-verkstader")({
@@ -101,7 +101,7 @@ function WorkshopsPage() {
                     {r.registered_at && <Badge>Registrerad</Badge>}
                   </div>
                   <div className="text-sm text-muted-foreground space-y-0.5">
-                    {r.company_name && r.company_name !== r.name && <div>{niceCase(r.company_name)} · {formatOrgNr(r.pe_org_nr)}</div>}
+                    {r.company_name && r.company_name !== r.name && <div>{niceCase(r.company_name)} · {orgNrLabel(r.pe_org_nr)}</div>}
                     <div className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{[niceCase(r.street), niceCase(r.city)].filter(Boolean).join(", ") || "Adress saknas"}</div>
                     {r.phone && !r.phone_blocked && <a className="flex items-center gap-1 underline" href={`tel:${r.phone}`}><Phone className="h-3.5 w-3.5" />{r.phone}</a>}
                     <div className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" />{email ?? (r.email_blocked ? "E-postspärr" : "E-post saknas i SCB")}</div>
