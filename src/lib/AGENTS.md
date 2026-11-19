@@ -80,3 +80,7 @@
 # Accounting-firm Google email lookup
 
 - Admin → Redovisningsbyråer starts one capped Apify Google Maps contact run at a time (largest firms first, current län/bransch filter), tracked in admin-read-only `accounting_google_runs`; the page polls an import that atomically claims finished runs, prefers role addresses (info@, kontakt@) and marks every searched row checked so firms are never re-searched or charged twice; SCB enrichment never overwrites an email found on Google.
+
+# Visitor scroll depth
+
+- Scroll depth rides on the existing cumulative `page_time` checkpoints (`meta.scroll_pct`, deepest point seen per page view) and is aggregated by browser-safe `visitor-scroll.ts`; older checkpoints without it are excluded rather than counted as 0 %, and measurement waits briefly after navigation so the previous page's scroll position is never attributed to the new page.

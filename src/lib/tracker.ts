@@ -2,6 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { trackPageViewServer } from "@/lib/tracking.functions";
 import { notifyRevisitWithoutProject } from "@/lib/revisit-reminder.functions";
 import { createVisibleClock } from "@/lib/visitor-time";
+import { scrollPercent } from "@/lib/visitor-scroll";
 
 const REVISIT_KEY = "bl_revisit_nudge";
 
@@ -134,26 +135,44 @@ type TimedPage = {
   path: string; pageId: string; sessionId: string; visitorId: string;
   clock: ReturnType<typeof createVisibleClock>; sentMs: number;
   userId: string | null; token: string | null;
+  maxScroll: number; sentScroll: number; measureFrom: number;
 };
 let timedPage: TimedPage | null = null;
 let timeTrackingInitialized = false;
 
+/** Records the deepest point seen; skipped while the previous page's layout or scroll may linger after navigation. */
+function measureScroll() {
+  const page = timedPage;
+  if (!page || page.path !== window.location.pathname || performance.now() < page.measureFrom) return;
+  const doc = document.documentElement;
+  const pct = scrollPercent(window.scrollY, window.innerHeight, Math.max(doc.scrollHeight, document.body?.scrollHeight ?? 0));
+  if (pct > page.maxScroll) page.maxScroll = pct;
+}
+
+let scrollFrame = 0;
+function onScroll() {
+  if (scrollFrame) return;
+  scrollFrame = window.requestAnimationFrame(() => { scrollFrame = 0; measureScroll(); });
+}
+
 function flushPageTime(visible = document.visibilityState === "visible") {
   const page = timedPage;
   if (!page) return;
+  if (visible) measureScroll();
   const activeMs = Math.round(page.clock.sample(performance.now(), visible));
-  if (activeMs === page.sentMs) return;
+  if (activeMs === page.sentMs && page.maxScroll === page.sentScroll) return;
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
   const url = import.meta.env.VITE_SUPABASE_URL;
   if (!key || !url) return;
   page.sentMs = activeMs;
+  page.sentScroll = page.maxScroll;
   // Keep the final checkpoint alive during external navigation or closing the tab.
   void fetch(`${url}/rest/v1/page_events`, {
     method: "POST", keepalive: true,
     headers: { apikey: key, Authorization: `Bearer ${page.token ?? key}`, "Content-Type": "application/json", Prefer: "return=minimal" },
     body: JSON.stringify({
       path: page.path, event_name: "page_time", target: null,
-      meta: { page_id: page.pageId, active_ms: activeMs },
+      meta: { page_id: page.pageId, active_ms: activeMs, scroll_pct: page.maxScroll },
       session_id: page.sessionId, visitor_id: page.visitorId,
       platform: getPlatform(), user_id: page.userId,
       site: /restaurangboken\.se/i.test(window.location.hostname) ? "personalloggen" : /pizz(a|eria)registret\.se/i.test(window.location.hostname) ? "pizza" : "byggliggaren",
@@ -169,6 +188,7 @@ function startPageTime(path: string, identityChanged: boolean) {
     window.addEventListener("pagehide", () => flushPageTime(false));
     window.addEventListener("pageshow", () => flushPageTime());
     window.setInterval(() => flushPageTime(), 10_000);
+    window.addEventListener("scroll", onScroll, { passive: true });
   }
   if (!identityChanged || timedPage?.path !== path) {
     flushPageTime(false);
@@ -176,7 +196,10 @@ function startPageTime(path: string, identityChanged: boolean) {
       path, pageId: uuid(), sessionId: getSessionId(), visitorId: getVisitorId(),
       clock: createVisibleClock(performance.now(), document.visibilityState === "visible"),
       sentMs: -1, userId: null, token: null,
+      maxScroll: 0, sentScroll: 0, measureFrom: performance.now() + 800,
     };
+    // Capture what is visible without scrolling once the new page has rendered.
+    window.setTimeout(measureScroll, 1000);
   }
   const page = timedPage;
   void supabase.auth.getSession().then(({ data }) => {

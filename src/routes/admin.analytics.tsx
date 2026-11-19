@@ -11,6 +11,7 @@ import { industryFromPath, industryLabel, industryShort } from "@/lib/industry";
 import { latestVisitorUser } from "@/lib/visitor-identity";
 import { latestOverviewVisitors } from "@/lib/visitor-overview";
 import { visitorTime } from "@/lib/visitor-time";
+import { maxScrollByPath, scrollByPath, READ_TO_END_PCT } from "@/lib/visitor-scroll";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronUp } from "lucide-react";
 
@@ -140,6 +141,7 @@ type VisitorRow = {
   totalSeconds: number;
   estimatedTime: boolean;
   pages: string[];
+  pageScroll: Record<string, number>;
   isReturning: boolean;
   engaged: boolean;
   user_id: string | null;
@@ -381,6 +383,7 @@ function AdminAnalytics() {
         totalSeconds,
         estimatedTime: time.estimatedSeconds > 0 || !time.hasMeasured,
         pages: [...new Set(ordered.map((v) => v.path))],
+        pageScroll: Object.fromEntries(maxScrollByPath(activity)),
         isReturning: sessions.size > 1,
         engaged,
         user_id,
@@ -448,8 +451,10 @@ function AdminAnalytics() {
       stats.totalDwell = measured.totalSeconds;
       stats.dwellSamples = pageIds.size;
     }
+    const scrollStats = scrollByPath(events);
     const topPages = [...pageStats.entries()]
       .map(([path, s]) => ({
+        scroll: scrollStats.get(path) ?? null,
         path,
         views: s.views,
         uniques: s.uniques.size,
@@ -787,7 +792,8 @@ function AdminAnalytics() {
                                 {v.pages.map((p, i) => (
                                   <li key={p} className="flex items-baseline gap-2 break-all">
                                     <span className="w-4 shrink-0 text-right tabular-nums text-muted-foreground">{i + 1}.</span>
-                                    <span>{p}</span>
+                                    <span className="min-w-0 flex-1">{p}</span>
+                                    <span className="shrink-0 tabular-nums text-muted-foreground" title="Hur långt ner på sidan besökaren som mest scrollade">{v.pageScroll[p] !== undefined ? `Scroll ${v.pageScroll[p]} %` : "Scroll –"}</span>
                                   </li>
                                 ))}
                               </ol>
@@ -869,6 +875,7 @@ function AdminAnalytics() {
                     <th className="text-left px-4 py-2 font-medium">Sida</th>
                     <th className="text-right px-2 py-2 font-medium">Besökare</th>
                     <th className="text-right px-2 py-2 font-medium">Snitt-tid</th>
+                    <th className="text-right px-2 py-2 font-medium" title="Genomsnittligt hur långt ner besökarna scrollar">Scroll</th>
                     <th className="text-right px-4 py-2 font-medium">Lämnar</th>
                   </tr>
                 </thead>
@@ -884,6 +891,9 @@ function AdminAnalytics() {
                       <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
                         {fmtDuration(p.avgDwell)}
                       </td>
+                      <td className="px-2 py-2 text-right tabular-nums text-muted-foreground" title={p.scroll ? `${p.scroll.readToEnd} av ${p.scroll.samples} uppmätta sidvisningar nådde minst ${READ_TO_END_PCT} %` : "Ingen scrolldata än"}>
+                        {p.scroll ? `${p.scroll.avg} %` : "–"}
+                      </td>
                       <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
                         {Math.round(p.exitRate * 100)}%
                       </td>
@@ -891,7 +901,7 @@ function AdminAnalytics() {
                   ))}
                   {analysis.topPages.length === 0 && (
                     <tr>
-                      <td className="px-4 py-3 text-muted-foreground" colSpan={4}>
+                      <td className="px-4 py-3 text-muted-foreground" colSpan={5}>
                         Ingen data
                       </td>
                     </tr>
