@@ -90,7 +90,7 @@ test("maxkostnaden begränsar antalet sökningar", () => {
   assert.equal(maxQueriesWithin(0.5, 80), 80);
   assert.equal(maxQueriesWithin(0.6, 200), 100);
 });
-test("uppföljning efter 60 dagar", () => assert.equal(followUpDate(new Date("2026-11-18T10:00:00Z")), "2027-01-17"));
+test("uppföljning efter 7 dagar", () => assert.equal(followUpDate(new Date("2026-11-18T10:00:00Z")), "2026-11-25"));
 test("mejlet är en checklista utan erbjudande", () => {
   const m = permitEmail({ fastighet: "KÅBO 95:1", kommun: "Uppsala", title: "Bygglov för nybyggnad av flerbostadshus", owner_name: "FASTIGHETS AB KÅBO", invite_token: T });
   assert.match(m.subject, /Kåbo 95:1/);

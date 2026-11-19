@@ -35,6 +35,9 @@ export function tradeLandingUrl(sni: string | null | undefined) {
   return `https://byggliggaren.com${PAGE[sni ?? ""]?.path ?? "/personalliggare-bygg"}`;
 }
 
+/** Vilken sorts jobb branschen tar, för mejltexter ("takjobb", "fasadjobb" …). */
+export const tradeWork = (sni: string | null | undefined) => PAGE[sni ?? ""]?.work ?? "entreprenader";
+
 type MailRow = { name: string; sni?: string | null };
 export function tradeEmail(r: MailRow) {
   const work = PAGE[r.sni ?? ""]?.work ?? "entreprenader";

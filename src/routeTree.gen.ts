@@ -83,6 +83,7 @@ import { Route as AdminNyaVerkstaderRouteImport } from './routes/admin.nya-verks
 import { Route as AdminProjektledareRouteImport } from './routes/admin.projektledare'
 import { Route as AdminRedovisningsbyraerRouteImport } from './routes/admin.redovisningsbyraer'
 import { Route as AdminSeoRouteImport } from './routes/admin.seo'
+import { Route as AdminUppfoljningRouteImport } from './routes/admin.uppfoljning'
 import { Route as AdminVarumarkenRouteImport } from './routes/admin.varumarken'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
@@ -531,6 +532,11 @@ const AdminSeoRoute = AdminSeoRouteImport.update({
   path: '/seo',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminUppfoljningRoute = AdminUppfoljningRouteImport.update({
+  id: '/uppfoljning',
+  path: '/uppfoljning',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminVarumarkenRoute = AdminVarumarkenRouteImport.update({
   id: '/varumarken',
   path: '/varumarken',
@@ -956,6 +962,7 @@ export interface FileRoutesByFullPath {
   '/admin/projektledare': typeof AdminProjektledareRoute
   '/admin/redovisningsbyraer': typeof AdminRedovisningsbyraerRoute
   '/admin/seo': typeof AdminSeoRoute
+  '/admin/uppfoljning': typeof AdminUppfoljningRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -1096,6 +1103,7 @@ export interface FileRoutesByTo {
   '/admin/projektledare': typeof AdminProjektledareRoute
   '/admin/redovisningsbyraer': typeof AdminRedovisningsbyraerRoute
   '/admin/seo': typeof AdminSeoRoute
+  '/admin/uppfoljning': typeof AdminUppfoljningRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -1237,6 +1245,7 @@ export interface FileRoutesById {
   '/admin/projektledare': typeof AdminProjektledareRoute
   '/admin/redovisningsbyraer': typeof AdminRedovisningsbyraerRoute
   '/admin/seo': typeof AdminSeoRoute
+  '/admin/uppfoljning': typeof AdminUppfoljningRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -1380,6 +1389,7 @@ export interface FileRouteTypes {
     | '/admin/projektledare'
     | '/admin/redovisningsbyraer'
     | '/admin/seo'
+    | '/admin/uppfoljning'
     | '/admin/varumarken'
     | '/blogg/$slug'
     | '/checkin/$token'
@@ -1520,6 +1530,7 @@ export interface FileRouteTypes {
     | '/admin/projektledare'
     | '/admin/redovisningsbyraer'
     | '/admin/seo'
+    | '/admin/uppfoljning'
     | '/admin/varumarken'
     | '/blogg/$slug'
     | '/checkin/$token'
@@ -1660,6 +1671,7 @@ export interface FileRouteTypes {
     | '/admin/projektledare'
     | '/admin/redovisningsbyraer'
     | '/admin/seo'
+    | '/admin/uppfoljning'
     | '/admin/varumarken'
     | '/blogg_/$slug'
     | '/checkin/$token'
@@ -2352,6 +2364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSeoRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/uppfoljning': {
+      id: '/admin/uppfoljning'
+      path: '/uppfoljning'
+      fullPath: '/admin/uppfoljning'
+      preLoaderRoute: typeof AdminUppfoljningRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/varumarken': {
       id: '/admin/varumarken'
       path: '/varumarken'
@@ -2829,6 +2848,7 @@ interface AdminRouteChildren {
   AdminProjektledareRoute: typeof AdminProjektledareRoute
   AdminRedovisningsbyraerRoute: typeof AdminRedovisningsbyraerRoute
   AdminSeoRoute: typeof AdminSeoRoute
+  AdminUppfoljningRoute: typeof AdminUppfoljningRoute
   AdminVarumarkenRoute: typeof AdminVarumarkenRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -2852,6 +2872,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminProjektledareRoute: AdminProjektledareRoute,
   AdminRedovisningsbyraerRoute: AdminRedovisningsbyraerRoute,
   AdminSeoRoute: AdminSeoRoute,
+  AdminUppfoljningRoute: AdminUppfoljningRoute,
   AdminVarumarkenRoute: AdminVarumarkenRoute,
   AdminIndexRoute: AdminIndexRoute,
 }

@@ -84,3 +84,7 @@
 # Visitor scroll depth
 
 - Scroll depth rides on the existing cumulative `page_time` checkpoints (`meta.scroll_pct`, deepest point seen per page view) and is aggregated by browser-safe `visitor-scroll.ts`; older checkpoints without it are excluded rather than counted as 0 %, and measurement waits briefly after navigation so the previous page's scroll position is never attributed to the new page.
+
+# Shared lead search and follow-up
+
+- Admin → Leadsök & uppföljning reads every lead table through admin RLS using the source map in browser-safe `lead-followups.ts` (table, id, contacted/follow-up columns, opt-out flags), so adding a list means one entry there; the original email is regenerated from the same template and quoted under the follow-up, and sending only stamps that table's follow-up column (with undo), so per-list pages stay in sync.

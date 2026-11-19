@@ -279,3 +279,9 @@
 - [x] Ta bort "Testa gratis i 14 dagar" på Byggliggarens sida om personalliggarsystem; kassan för byggprojekt tar redan betalt direkt
 - [x] Verkstäder får 30 dagar gratis i Byggliggarens kassa; texter i projektvyn anpassade; verifierat inloggat att kassan visar gratisperiod
 - [ ] Publicera (väntar på publiceringsbesked)
+
+## Leadsök och gemensam uppföljning i superadmin
+- [x] Sök företag över alla leadslistor
+- [x] Gemensam uppföljningslista: dyker upp 7 dagar efter utskick (även bygglov), färdigt uppföljningsmejl med ursprungsmejlet längst ner
+- [x] 41 tester passerar; inloggad sökning och listfrågor mot riktiga listor kontrollerade, uppföljningskort på dator/mobil
+- [ ] Publicera (väntar på publiceringsbesked)

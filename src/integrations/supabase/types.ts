@@ -59,6 +59,7 @@ export type Database = {
           email_source: string | null
           employees_class: number | null
           enriched_at: string | null
+          followup_sent_at: string | null
           google_checked_at: string | null
           id: string
           kommun: string | null
@@ -85,6 +86,7 @@ export type Database = {
           email_source?: string | null
           employees_class?: number | null
           enriched_at?: string | null
+          followup_sent_at?: string | null
           google_checked_at?: string | null
           id?: string
           kommun?: string | null
@@ -111,6 +113,7 @@ export type Database = {
           email_source?: string | null
           employees_class?: number | null
           enriched_at?: string | null
+          followup_sent_at?: string | null
           google_checked_at?: string | null
           id?: string
           kommun?: string | null
@@ -1530,6 +1533,7 @@ export type Database = {
           email_blocked: boolean
           employees_class: number | null
           enriched_at: string | null
+          followup_sent_at: string | null
           id: string
           kommun: string | null
           lan: string | null
@@ -1555,6 +1559,7 @@ export type Database = {
           email_blocked?: boolean
           employees_class?: number | null
           enriched_at?: string | null
+          followup_sent_at?: string | null
           id?: string
           kommun?: string | null
           lan?: string | null
@@ -1580,6 +1585,7 @@ export type Database = {
           email_blocked?: boolean
           employees_class?: number | null
           enriched_at?: string | null
+          followup_sent_at?: string | null
           id?: string
           kommun?: string | null
           lan?: string | null
@@ -2084,6 +2090,7 @@ export type Database = {
           email: string | null
           emails: string[]
           first_seen_at: string
+          followup_sent_at: string | null
           id: string
           last_run_id: string | null
           maps_url: string | null
@@ -2105,6 +2112,7 @@ export type Database = {
           email?: string | null
           emails?: string[]
           first_seen_at?: string
+          followup_sent_at?: string | null
           id?: string
           last_run_id?: string | null
           maps_url?: string | null
@@ -2126,6 +2134,7 @@ export type Database = {
           email?: string | null
           emails?: string[]
           first_seen_at?: string
+          followup_sent_at?: string | null
           id?: string
           last_run_id?: string | null
           maps_url?: string | null
@@ -2492,6 +2501,7 @@ export type Database = {
           email_blocked: boolean
           employees_class: string | null
           first_seen_at: string
+          followup_sent_at: string | null
           invite_opened_at: string | null
           invite_token: string
           kommun: string | null
@@ -2517,6 +2527,7 @@ export type Database = {
           email_blocked?: boolean
           employees_class?: string | null
           first_seen_at?: string
+          followup_sent_at?: string | null
           invite_opened_at?: string | null
           invite_token?: string
           kommun?: string | null
@@ -2542,6 +2553,7 @@ export type Database = {
           email_blocked?: boolean
           employees_class?: string | null
           first_seen_at?: string
+          followup_sent_at?: string | null
           invite_opened_at?: string | null
           invite_token?: string
           kommun?: string | null
@@ -2931,6 +2943,7 @@ export type Database = {
           email_blocked: boolean
           employees_class: number | null
           enriched_at: string | null
+          followup_sent_at: string | null
           id: string
           kommun: string | null
           lan: string | null
@@ -2954,6 +2967,7 @@ export type Database = {
           email_blocked?: boolean
           employees_class?: number | null
           enriched_at?: string | null
+          followup_sent_at?: string | null
           id?: string
           kommun?: string | null
           lan?: string | null
@@ -2977,6 +2991,7 @@ export type Database = {
           email_blocked?: boolean
           employees_class?: number | null
           enriched_at?: string | null
+          followup_sent_at?: string | null
           id?: string
           kommun?: string | null
           lan?: string | null

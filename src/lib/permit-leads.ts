@@ -192,7 +192,8 @@ export function maxQueriesWithin(remainingUsd: number, cap: number) {
   return Math.max(0, Math.min(cap, Math.floor(remainingUsd / COST_PER_QUERY_USD)));
 }
 
-export const PERMIT_FOLLOW_UP_DAYS = 60;
+/** Samma som den gemensamma uppföljningslistan (LEAD_FOLLOWUP_DAYS). */
+export const PERMIT_FOLLOW_UP_DAYS = 7;
 export const PERMIT_SIGNUP_URL = "https://byggliggaren.com";
 export function permitStartUrl(token: string | null | undefined) {
   return token && /^[0-9a-f]{32}$/.test(token) ? `${PERMIT_SIGNUP_URL}/bygglov-start?t=${token}` : PERMIT_SIGNUP_URL;
