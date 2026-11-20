@@ -349,7 +349,7 @@ function Team() {
                 {showCard && <SafetyRoleChecks />}
                 {showCard && <CardNumberField />}
                 {isBygg && (
-                  <a href="https://ccv.id06.se/card" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>
+                  <a href="https://id06.se/vara-tjanster/kortkollen/" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>
                 )}
                 </div>
                 <DialogFooter className={isLoggen ? "shrink-0 border-t border-border px-4 py-3" : undefined}><CtaPill type="submit" size="sm" disabled={savingPerson} className={isLoggen ? "w-full justify-center" : undefined}>{savingPerson ? "Sparar…" : "Spara"}</CtaPill></DialogFooter>
@@ -383,7 +383,7 @@ function Team() {
                   <tr key={e.id}>
                     <td className="px-4 py-3 font-medium">
                       {e.name}
-                      {showCard && e.id_card_number && <span className="block text-xs font-normal text-muted-foreground">Kortnr (ID06): {e.id_card_number}</span>}
+                      {showCard && e.id_card_number && <span className="block text-xs font-normal text-muted-foreground">Kortnr (ID06): {e.id_card_number} · <a href="https://id06.se/vara-tjanster/kortkollen/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">Kortkollen ↗</a></span>}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground">{showCard ? <RoleCell role={e.role} /> : e.role || "—"}</td>
                     {!isLoggen && <td className="px-4 py-3 text-muted-foreground">{e.companies?.name}</td>}
@@ -507,6 +507,7 @@ function EditPersonForm({
       <div className="space-y-1.5"><Label>Roll</Label><Input name="role" defaultValue={showCard ? splitRole(employee.role).base : employee.role ?? ""} /></div>
       {showCard && <SafetyRoleChecks defaults={splitRole(employee.role).tags} />}
       {showCard && <CardNumberField defaultValue={employee.id_card_number ?? ""} />}
+      {showCard && <a href="https://id06.se/vara-tjanster/kortkollen/" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>}
       </div>
       <DialogFooter className={isLoggen ? "shrink-0 border-t border-border px-4 py-3" : undefined}><CtaPill type="submit" size="sm" className={isLoggen ? "w-full justify-center" : undefined}>Spara</CtaPill></DialogFooter>
     </form>
