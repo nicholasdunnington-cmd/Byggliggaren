@@ -7,8 +7,11 @@ import { CalendarDays, Loader2, PowerOff } from "lucide-react";
 import { toast } from "sonner";
 import { createBillingPortalSession, cancelProjectSubscription } from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
+import { getSiteBrand } from "@/lib/site-brand";
+import { needsSkvDeregistration } from "@/lib/skv-deregistration";
+import { SkvDeregisterNote } from "@/components/SkvDeregisterNote";
 
-type Project = { active?: boolean | null; stripe_customer_id?: string | null; cancel_at_period_end?: boolean | null; current_period_end?: string | null };
+type Project = { active?: boolean | null; stripe_customer_id?: string | null; cancel_at_period_end?: boolean | null; current_period_end?: string | null; industry?: string | null };
 
 /** Prenumerationshantering och avaktivering – samma logik oavsett var den visas. */
 export function ProjectSubscriptionPanel({ projectId, project, isPizza = false }: { projectId: string; project: Project; isPizza?: boolean }) {
@@ -71,6 +74,7 @@ export function ProjectSubscriptionPanel({ projectId, project, isPizza = false }
                 <span className="font-medium text-foreground">Ingen ytterligare debitering</span> görs. All data och
                 historik finns kvar och du kan återaktivera {isPizza ? "verksamheten" : "projektet"} när som helst.
               </span>
+              {!isPizza && needsSkvDeregistration({ site_brand: getSiteBrand(), industry: project.industry ?? null }) && <SkvDeregisterNote />}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-2">

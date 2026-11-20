@@ -21,6 +21,8 @@ import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
 import { ProjectQuickStart } from "@/components/ProjectQuickStart";
 import { SafetyPlanStatusCard } from "@/components/SafetyPlanStatusCard";
+import { showDeregistrationReminder } from "@/lib/skv-deregistration";
+import { SkvDeregisterNote } from "@/components/SkvDeregisterNote";
 import { RestaurantQuickStart } from "@/components/personalloggen/RestaurantQuickStart";
 import { RESTAURANT_FEATURES, restaurantFeatureState } from "@/lib/restaurant-features";
 
@@ -147,6 +149,7 @@ function Dashboard() {
         </div>
         {isConstruction ? <PresenceSummary projectId={id} /> : <PresenceBoard projectId={id} />}
       </div>
+      {project && showDeregistrationReminder({ site_brand: getSiteBrand(), industry: project.industry ?? null, end_date: project.end_date ?? null }, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" })) && <SkvDeregisterNote />}
       {isConstruction && <div className={showQuickStart ? "order-2" : ""}><SafetyPlanStatusCard projectId={id} /></div>}
 
       <div className={`grid md:grid-cols-2 gap-6 ${showQuickStart ? "order-1" : ""}`}>

@@ -10,6 +10,8 @@ import { fetchProject, fetchProjects, fetchCheckIns } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
+import { needsSkvDeregistration } from "@/lib/skv-deregistration";
+import { SkvDeregisterNote } from "@/components/SkvDeregisterNote";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { CouponBox } from "@/components/CouponBox";
@@ -592,6 +594,7 @@ function ProjectLayout() {
                 <span className="font-medium text-foreground">Ingen ytterligare debitering</span> görs för detta projekt.
                 All data och historik finns kvar och du kan när som helst återaktivera projektet.
               </span>
+              {needsSkvDeregistration({ site_brand: getSiteBrand(), industry: project?.industry ?? null }) && <SkvDeregisterNote />}
             </DialogDescription>
           </DialogHeader>
 

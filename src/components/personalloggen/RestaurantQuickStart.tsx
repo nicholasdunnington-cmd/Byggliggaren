@@ -98,6 +98,9 @@ export function RestaurantQuickStart({ projectId, project, onEdit, onDismiss }: 
       <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
         <div className="h-full rounded-full bg-success transition-all" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
       </div>
+      <p className="mt-3 rounded-md bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
+        <span className="font-medium text-foreground">Ingen anmälan till Skatteverket behövs.</span> Restauranger, caféer och pizzerior anmäler inte sin personalliggare – den ska bara föras varje dag från första arbetspasset och kunna visas i lokalen vid ett kontrollbesök. Inget behöver heller avanmälas när verksamheten upphör.
+      </p>
 
       <ol className="mt-5 space-y-5">
         <Step n={++n} done={done("details")} title="Kontrollera uppgifterna">
