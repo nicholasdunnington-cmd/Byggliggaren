@@ -43,6 +43,9 @@ export async function runScbRestaurantSync(trigger: "manual" | "weekly") {
   try {
     const rows: any[] = [];
     for (const code of Object.keys(SCB_SNI_CODES)) {
+      // En bransch som läggs till senare sparas först som egen startlista, så befintliga ställen inte visas som nya.
+      const { count: codeCount } = await db.from("scb_establishments").select("cfar_nr", { count: "exact", head: true }).eq("sni", code);
+      const codeBaseline = baseline || !codeCount;
       const [aes, jes] = await Promise.all([
         paginate(`/arbetsstallen/naringsgren/${code}`, "arbetsstallen"),
         paginate(`/juridiskaenheter/naringsgren/${code}`, "jes"),
@@ -51,7 +54,7 @@ export async function runScbRestaurantSync(trigger: "manual" | "weekly") {
       for (const je of jes) if (je?.peOrgNr && je?.namn) names.set(je.peOrgNr, String(je.namn).trim());
       for (const ae of aes as ScbAe[]) {
         const r = aeToRow(ae, names);
-        if (r) rows.push({ ...r, is_baseline: baseline, first_run_id: run.id });
+        if (r) rows.push({ ...r, is_baseline: codeBaseline, first_run_id: run.id });
       }
     }
     let newCount = 0;
@@ -59,9 +62,9 @@ export async function runScbRestaurantSync(trigger: "manual" | "weekly") {
       const { data, error } = await db
         .from("scb_establishments")
         .upsert(rows.slice(i, i + 1000), { onConflict: "cfar_nr", ignoreDuplicates: true })
-        .select("cfar_nr");
+        .select("cfar_nr,is_baseline");
       if (error) throw new Error(error.message);
-      newCount += data?.length ?? 0;
+      newCount += (data ?? []).filter((d: any) => !d.is_baseline).length;
     }
     await db.from("scb_sync_runs").update({
       status: "done", total_count: rows.length, new_count: baseline ? 0 : newCount, finished_at: new Date().toISOString(),

@@ -60,3 +60,10 @@ it("startdatum äldre än 90 dagar räknas som ej nystartat", () => {
   assert.equal(_isOldStart("2026-11-12", now), false);
   assert.equal(_isOldStart(null, now), false);
 });
+
+import { SCB_SNI_CODES as _codes } from "./scb-restaurants";
+describe("SCB branches watched", () => {
+  it("includes restaurants, mobile restaurants, bars, konditorier and bagerier", () => {
+    assert.deepEqual(Object.keys(_codes).sort(), ["10710", "47241", "56110", "56120", "56300"]);
+  });
+});

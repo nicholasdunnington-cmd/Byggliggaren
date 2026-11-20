@@ -3,6 +3,8 @@ export const SCB_SNI_CODES = {
   "56110": "Restaurang",
   "56120": "Mobil restaurang",
   "56300": "Bar",
+  "47241": "Konditori",
+  "10710": "Bageri",
 } as const;
 export type ScbSni = keyof typeof SCB_SNI_CODES;
 

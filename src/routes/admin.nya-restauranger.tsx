@@ -148,8 +148,8 @@ function ScbPage() {
         <CardHeader>
           <CardTitle>Nya restauranger, caféer och barer (SCB)</CardTitle>
           <CardDescription>
-            Hämtar alla aktiva ställen inom restaurang, mobil restaurang och bar från SCB:s företagsregister varje måndag morgon
-            och visar de som inte fanns vid förra hämtningen. Caféer ingår i SCB:s restaurangkod.
+            Hämtar alla aktiva ställen inom restaurang, mobil restaurang, bar, konditori och bageri från SCB:s företagsregister varje måndag morgon
+            och visar de som inte fanns vid förra hämtningen. Pizzerior och caféer ingår i SCB:s restaurangkod. Ställen som startade för mer än 90 dagar sedan blir Ej intressant.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center gap-3 text-sm">

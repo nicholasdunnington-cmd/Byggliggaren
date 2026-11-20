@@ -51,7 +51,7 @@
 
 # SCB restaurant register
 
-- Weekly pg_cron hook fetches all active SCB AFR workplaces (SNI 56110/56120/56300) and inserts only unseen CFAR numbers; the first run is a baseline so only later additions show as new in superadmin. Contact details are fetched per row on demand to respect SCB's 5 calls/second limit.
+- Weekly pg_cron hook fetches all active SCB AFR workplaces (SNI codes in `SCB_SNI_CODES`) and inserts only unseen CFAR numbers; the first run, and the first run after a code is added, is a baseline for that code so only later additions show as new in superadmin; rows whose SCB start date is older than the age limit become ej_intressant on enrichment, since they are re-registrations, not new venues. Contact details are fetched per row on demand to respect SCB's 5 calls/second limit.
 
 # SCB outreach
 
