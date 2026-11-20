@@ -9,6 +9,8 @@
 - **Produkt:** Digital / elektronisk personalliggare för byggarbetsplatser
 - **Pris:** 299 kr/månad per aktivt projekt (inga andra avgifter, inga uppstartsavgifter)
 - **Vad ingår:** Obegränsat antal personer, obegränsat antal företag/underentreprenörer, QR-incheckning, live-vy, export till CSV/PDF, SKV-XML-export inför inspektion, integration mot Bokio och Fortnox (bokföring, fakturering och lön), molnlagring 2 år
+- **Kontroll av underentreprenörer:** Företag med svenskt org.nummer kontrolleras automatiskt mot SCB:s företagsregister: F-skatt, konkurs, likvidation och avregistrering. Kontrollen görs om varje vecka och anmärkningar visas i projektadmin.
+- **Återsamlingslista:** Vid brandlarm eller utrymningsövning visas alla incheckade, som prickas av på återsamlingsplatsen i mobilen; BAS-U, BAS-P och skyddsombud kan märkas ut.
 - **Plattform:** Webbaserad — ingen app, ingen installation, fungerar i alla mobiler
 - **Språk vid incheckning:** 25+ språk för hantverkarna
 - **Land/marknad:** Sverige

@@ -139,6 +139,14 @@ function PersonalliggareByggPage() {
             kvar hos dig, så stäm även av F-skatten hos Skatteverket innan du betalar en faktura.
           </p>
 
+          <h2 className="text-2xl font-semibold mt-10">Återsamlingslista vid larm och övning</h2>
+          <p className="mt-3 text-muted-foreground">
+            Eftersom alla checkar in och ut vet Byggliggaren vilka som är på arbetsplatsen just nu. Vid brandlarm
+            eller utrymningsövning öppnar du återsamlingslistan i mobilen, prickar av personerna på
+            återsamlingsplatsen och ser direkt vilka som saknas och deras telefonnummer. BAS-U, BAS-P och
+            skyddsombud kan märkas ut i personallistan och visas först i telefonboken.
+          </p>
+
           <h2 className="text-2xl font-semibold mt-10">Personalliggare bygg-app eller webb?</h2>
           <p className="mt-3 text-muted-foreground">
             Byggliggaren är webbaserad — du slipper installera en app på varje mobil. Arbetarna skannar bara

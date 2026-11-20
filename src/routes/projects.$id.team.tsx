@@ -27,6 +27,7 @@ import { registrySummary } from "@/lib/company-registry";
 import { SKATTEVERKET_LINKS } from "@/lib/skatteverket-links";
 import { RefreshCw, ShieldAlert } from "lucide-react";
 import { OrgNrCompanyFields } from "@/components/OrgNrCompanyFields";
+import { SAFETY_ROLES, joinRole, splitRole } from "@/lib/safety-roles";
 
 
 export const Route = createFileRoute("/projects/$id/team")({
@@ -132,7 +133,7 @@ function Team() {
       personal_number: String(f.get("personal_number") || "").trim(),
       phone: String(f.get("phone") || "").trim(),
       email: String(f.get("email") || "").trim(),
-      role: String(f.get("role") || "").trim(),
+      role: showCard ? joinRole(String(f.get("role") || ""), f.getAll("safety_role").map(String)) : String(f.get("role") || "").trim(),
       ...(showCard ? { id_card_number: cleanCardNumber(f.get("id_card_number")) } : {}),
     };
     if (!payload.name) return toast.error("Namn krävs");
@@ -154,7 +155,7 @@ function Team() {
       personal_number: String(f.get("personal_number") || "").trim(),
       phone: String(f.get("phone") || "").trim(),
       email: String(f.get("email") || "").trim(),
-      role: String(f.get("role") || "").trim(),
+      role: showCard ? joinRole(String(f.get("role") || ""), f.getAll("safety_role").map(String)) : String(f.get("role") || "").trim(),
       company_id: String(f.get("company_id") || editPerson.company_id),
       ...(showCard ? { id_card_number: cleanCardNumber(f.get("id_card_number")) } : {}),
     };
@@ -345,6 +346,7 @@ function Team() {
                 <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" type="tel" /></div>
                 <div className="space-y-1.5"><Label>E-post</Label><Input name="email" type="email" /></div>
                 <div className="space-y-1.5"><Label>Roll</Label><Input name="role" placeholder={isLoggen ? "t.ex. Kock eller servitör" : "t.ex. Snickare"} /></div>
+                {showCard && <SafetyRoleChecks />}
                 {showCard && <CardNumberField />}
                 {isBygg && (
                   <a href="https://ccv.id06.se/card" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>
@@ -383,7 +385,7 @@ function Team() {
                       {e.name}
                       {showCard && e.id_card_number && <span className="block text-xs font-normal text-muted-foreground">Kortnr (ID06): {e.id_card_number}</span>}
                     </td>
-                    <td className="px-4 py-3 text-muted-foreground">{e.role || "—"}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{showCard ? <RoleCell role={e.role} /> : e.role || "—"}</td>
                     {!isLoggen && <td className="px-4 py-3 text-muted-foreground">{e.companies?.name}</td>}
                     <td className="px-4 py-3 text-right">
                       <Button variant="ghost" size="sm" onClick={() => setEditPerson(e as EmployeeRow)} aria-label="Redigera"><Pencil className="h-4 w-4" /></Button>
@@ -443,6 +445,34 @@ function CardNumberField({ defaultValue = "" }: { defaultValue?: string }) {
   );
 }
 
+function SafetyRoleChecks({ defaults = [] }: { defaults?: string[] }) {
+  return (
+    <fieldset className="space-y-1.5">
+      <legend className="text-sm font-medium">Ansvar på arbetsplatsen (valfritt)</legend>
+      <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+        {SAFETY_ROLES.map((r) => (
+          <label key={r} className="inline-flex items-center gap-2 text-sm">
+            <input type="checkbox" name="safety_role" value={r} defaultChecked={defaults.includes(r)} className="h-4 w-4 accent-primary" />
+            {r}
+          </label>
+        ))}
+      </div>
+      <p className="text-[11px] text-muted-foreground">Visas med märkning och överst i telefonboken för incheckade.</p>
+    </fieldset>
+  );
+}
+
+function RoleCell({ role }: { role: string | null }) {
+  const { base, tags } = splitRole(role);
+  if (!base && !tags.length) return <>—</>;
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1.5">
+      {tags.map((t) => <span key={t} className="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] font-semibold text-primary">{t}</span>)}
+      {base}
+    </span>
+  );
+}
+
 function EditPersonForm({
   isLoggen,
   showCard,
@@ -474,7 +504,8 @@ function EditPersonForm({
       <div className="space-y-1.5"><Label>Personnummer</Label><Input name="personal_number" defaultValue={employee.personal_number ?? ""} /></div>
       <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" defaultValue={employee.phone ?? ""} /></div>
       <div className="space-y-1.5"><Label>E-post</Label><Input name="email" type="email" defaultValue={employee.email ?? ""} /></div>
-      <div className="space-y-1.5"><Label>Roll</Label><Input name="role" defaultValue={employee.role ?? ""} /></div>
+      <div className="space-y-1.5"><Label>Roll</Label><Input name="role" defaultValue={showCard ? splitRole(employee.role).base : employee.role ?? ""} /></div>
+      {showCard && <SafetyRoleChecks defaults={splitRole(employee.role).tags} />}
       {showCard && <CardNumberField defaultValue={employee.id_card_number ?? ""} />}
       </div>
       <DialogFooter className={isLoggen ? "shrink-0 border-t border-border px-4 py-3" : undefined}><CtaPill type="submit" size="sm" className={isLoggen ? "w-full justify-center" : undefined}>Spara</CtaPill></DialogFooter>

@@ -1,3 +1,4 @@
+import { safetyRank } from "@/lib/safety-roles";
 import { createServerFn } from "@tanstack/react-start";
 import { haversineMeters, type ProjectWithLocation } from "@/lib/location.types";
 
@@ -115,7 +116,7 @@ export const getProjectPhonebook = createServerFn({ method: "POST" })
         role: (r.role as string) || "",
         phone: (r.phone as string) || "",
         company: (r.companies?.name as string) || "",
-      })),
+      })).sort((a, b) => safetyRank(a.role) - safetyRank(b.role)),
     };
   });
 

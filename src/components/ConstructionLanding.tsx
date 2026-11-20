@@ -218,6 +218,9 @@ export function ConstructionLanding() {
                     <strong className="font-semibold text-foreground">Koll på underentreprenörerna</strong> – vi kontrollerar automatiskt F-skatt, konkurs, likvidation och avregistrering för företagen på projektet mot SCB:s företagsregister och flaggar anmärkningar i projektadmin.
                   </Bullet>
                   <Bullet>
+                    <strong className="font-semibold text-foreground">Återsamlingslista vid larm</strong> – vid brand eller utrymningsövning ser du direkt vilka som är incheckade och prickar av dem på återsamlingsplatsen i mobilen. BAS-U, BAS-P och skyddsombud kan märkas ut i personallistan.
+                  </Bullet>
+                  <Bullet>
                     <strong className="font-semibold text-foreground">22 språk</strong> – bland annat polska, litauiska, tyska, engelska och ukrainska.
                   </Bullet>
                   <Bullet>

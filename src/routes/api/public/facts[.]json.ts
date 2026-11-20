@@ -62,6 +62,8 @@ export const Route = createFileRoute("/api/public/facts.json")({
               "Obegränsat antal företag och underentreprenörer",
               "QR-baserad incheckning",
               "Live-vy över närvaro",
+              "Automatisk kontroll av underentreprenörer mot SCB:s företagsregister (F-skatt, konkurs, likvidation, avregistrering)",
+              "Återsamlingslista för avprickning vid brandlarm och utrymningsövning",
               "Export till CSV, PDF och SKV-XML",
               "Molnlagring i 2 år",
             ],

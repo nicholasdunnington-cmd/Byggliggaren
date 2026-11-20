@@ -19,7 +19,7 @@ export const Route = createFileRoute("/funktion")({
       {
         name: "description",
         content:
-          "Så fungerar Byggliggaren: skapa projekt, skriv ut QR-kod, checka in med mobilen och följ närvaron. Elektronisk personalliggare på fem minuter.",
+          "Så fungerar Byggliggaren: QR-incheckning i mobilen, live-närvaro, automatisk F-skattekontroll av underentreprenörer och återsamlingslista vid larm.",
       },
       { property: "og:title", content: "Så fungerar Byggliggaren – 4 enkla steg" },
       {
@@ -305,6 +305,9 @@ function FunktionPage() {
               Incheckningen finns på fler än 20 språk, bland annat svenska, engelska, polska,
               ukrainska, tyska och litauiska. Det minskar missförstånd i arbetslag med flera språk.
               Projektet kan dessutom använda telefonbok och kopplingar till Fortnox eller Bokio.
+              Företagen på projektet kontrolleras automatiskt mot SCB:s företagsregister (F-skatt,
+              konkurs, likvidation och avregistrering), och vid larm eller utrymningsövning finns en
+              återsamlingslista där du prickar av alla incheckade.
               Tillägget Arbetsmiljö & Dokument samlar arbetsmiljöplan, riskbedömningar och
               underentreprenörernas F-skattebevis när projektet behöver det.
             </p>
