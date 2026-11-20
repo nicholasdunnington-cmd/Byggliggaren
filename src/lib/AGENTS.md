@@ -92,3 +92,7 @@
 # Client report and payroll file
 
 - The construction client report (PDF) is built in the browser from `client-report.ts` (company-level only, never personal identity numbers) with pdf-lib loaded on click; Restaurangboken's payroll import file is hours per person and wage type, no amounts, so customers keep their own pay rules.
+
+# Company registry check (UE)
+
+- Construction project companies are checked against SCB AFR (F-skatt, activity, Bolagsverket status) by a member-authorized server function that refreshes new, changed or week-old checks when the team page or overview opens, storing results in member-readable `company_registry_checks` written only by the service role; copy stays neutral (remarks, never approval) because the register updates weekly and responsibility stays with the customer.

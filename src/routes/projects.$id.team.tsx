@@ -21,6 +21,11 @@ import { MoreVertical, ScanLine } from "lucide-react";
 import { ProjectQualityCheck } from "@/components/ProjectQualityCheck";
 import { AdminPhonebookDialog } from "@/components/AdminPhonebookDialog";
 import { cleanCardNumber, showsCardNumberField } from "@/lib/id-card-number";
+import { useServerFn } from "@tanstack/react-start";
+import { checkProjectCompanies } from "@/lib/company-registry.functions";
+import { registrySummary } from "@/lib/company-registry";
+import { SKATTEVERKET_LINKS } from "@/lib/skatteverket-links";
+import { RefreshCw, ShieldAlert } from "lucide-react";
 
 
 export const Route = createFileRoute("/projects/$id/team")({
@@ -53,6 +58,22 @@ function Team() {
     (project as { industry?: string } | undefined)?.industry,
   );
 
+
+  const checkRegistry = useServerFn(checkProjectCompanies);
+  const registryEnabled = !isLoggen && getSiteBrand() !== "pizza" && (project as { site_brand?: string } | undefined)?.site_brand === "byggliggaren" && Boolean(companies?.length);
+  const registryKey = (companies ?? []).map((c) => `${c.id}:${c.org_nr ?? ""}`).join("|");
+  const { data: registry, refetch: refetchRegistry, isFetching: checkingRegistry } = useQuery({
+    queryKey: ["company-registry", id, registryKey],
+    queryFn: () => checkRegistry({ data: { projectId: id } }),
+    enabled: registryEnabled,
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  });
+  const registryById = new Map((registry?.checks ?? []).map((c) => [c.company_id, c]));
+  async function recheckCompany(companyId: string) {
+    try { await checkRegistry({ data: { projectId: id, recheckCompanyId: companyId } }); await refetchRegistry(); toast.success("Företaget har kontrollerats igen"); }
+    catch { toast.error("Kontrollen kunde inte genomföras just nu"); }
+  }
 
   const [companyOpen, setCompanyOpen] = useState(false);
   const [personOpen, setPersonOpen] = useState(false);
@@ -201,6 +222,13 @@ function Team() {
           </Dialog>
           </div>
         </div>
+        {isConstruction && (
+          <p className="mb-3 text-xs text-muted-foreground leading-relaxed">
+            Vi kontrollerar automatiskt F-skatt, konkurs, likvidation och avregistrering för företag med svenskt org.nr mot SCB:s företagsregister, när företaget läggs till och därefter minst en gång i veckan när projektet öppnas. Registret uppdateras veckovis med uppgifter från Skatteverket och Bolagsverket. Kontrollera även F-skatten i{" "}
+            <a href={SKATTEVERKET_LINKS.companyInfo.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">Skatteverkets tjänst Hämta företagsinformation</a>{" "}
+            innan du betalar en faktura.
+          </p>
+        )}
 
 
         {loadingCompanies ? (
@@ -215,18 +243,36 @@ function Team() {
               <thead className="bg-surface text-left text-xs uppercase text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2.5">Namn</th>
-                  <th className="px-4 py-2.5">Org.nr</th>
-                  <th className="px-4 py-2.5">Kontakt</th>
+                  <th className="px-4 py-2.5 hidden sm:table-cell">Org.nr</th>
+                  <th className="px-4 py-2.5 hidden sm:table-cell">Kontakt</th>
                   <th className="px-4 py-2.5 text-right">Åtgärd</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {companies.map((c) => (
                   <tr key={c.id}>
-                    <td className="px-4 py-3 font-medium">{c.name}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{c.org_nr || "—"}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{c.contact_person || "—"}</td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="px-4 py-3">
+                      <span className="font-medium break-words">{c.name}</span>
+                      <span className="block text-xs text-muted-foreground sm:hidden">{c.org_nr || "Org.nr saknas"}</span>
+                      {registryEnabled && (() => {
+                        const check = registryById.get(c.id);
+                        const sum = registrySummary(check ?? (checkingRegistry ? null : { status: "error", warnings: [] }));
+                        return (
+                          <span className={`mt-1 flex items-start gap-1 text-xs ${sum.tone === "warning" ? "text-destructive" : "text-muted-foreground"}`}>
+                            {sum.tone === "warning" && <ShieldAlert className="h-3.5 w-3.5 shrink-0 mt-px" aria-hidden />}
+                            <span className="break-words">
+                              {sum.text}
+                              {check && <span className="text-muted-foreground"> · kontrollerat {new Date(check.checked_at).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm", day: "numeric", month: "short" })}</span>}
+                              {check?.notes?.length ? <span className="block text-muted-foreground">{check.notes.join(" · ")}</span> : null}
+                            </span>
+                          </span>
+                        );
+                      })()}
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{c.org_nr || "—"}</td>
+                    <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{c.contact_person || "—"}</td>
+                    <td className="px-2 py-3 text-right whitespace-nowrap sm:px-4">
+                      {registryEnabled && c.org_nr && registryById.get(c.id)?.status !== "not_checkable" && <Button variant="ghost" size="sm" onClick={() => void recheckCompany(c.id)} aria-label="Kontrollera F-skatt och företagsstatus igen" title="Kontrollera igen"><RefreshCw className="h-4 w-4" /></Button>}
                       <Button variant="ghost" size="sm" onClick={() => setEditCompany(c as CompanyRow)} aria-label="Redigera"><Pencil className="h-4 w-4" /></Button>
                       <Button variant="ghost" size="sm" onClick={() => deleteCompany(c.id)} aria-label="Ta bort"><Trash2 className="h-4 w-4" /></Button>
                     </td>

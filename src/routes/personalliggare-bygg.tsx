@@ -130,6 +130,15 @@ function PersonalliggareByggPage() {
 
           <SkatteverketSource />
 
+          <h2 className="text-2xl font-semibold mt-10">Koll på underentreprenörerna</h2>
+          <p className="mt-3 text-muted-foreground">
+            När du lägger in ett företag med svenskt organisationsnummer kontrollerar Byggliggaren automatiskt
+            mot SCB:s företagsregister om underentreprenören är registrerad för F-skatt och om bolaget är försatt
+            i konkurs, likvidation eller avregistrerat. Kontrollen görs om minst en gång i veckan medan projektet
+            används och anmärkningar visas direkt i projektadmin. Ansvaret för vilka företag som anlitas ligger
+            kvar hos dig, så stäm även av F-skatten hos Skatteverket innan du betalar en faktura.
+          </p>
+
           <h2 className="text-2xl font-semibold mt-10">Personalliggare bygg-app eller webb?</h2>
           <p className="mt-3 text-muted-foreground">
             Byggliggaren är webbaserad — du slipper installera en app på varje mobil. Arbetarna skannar bara

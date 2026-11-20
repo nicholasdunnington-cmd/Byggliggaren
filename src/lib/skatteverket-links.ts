@@ -8,6 +8,7 @@ export const SKATTEVERKET_LINKS = {
   beauty: { href: `${BASE}/personalliggarekroppsochskonhetsvard.4.2cf1b5cd163796a5c8bb517.html`, label: "Skatteverkets regler för kropps- och skönhetsvård" },
   vehicle: { href: `${BASE}/personalliggarefordonservice.4.2cf1b5cd163796a5c8bb4de.html`, label: "Skatteverkets regler för personalliggare i fordonsservice" },
   laundry: { href: `${BASE}/personalliggaretvatteri.4.4c6191e3115d2ea500880001967.html`, label: "Skatteverkets regler för personalliggare i tvätteri" },
+  companyInfo: { href: "https://www.skatteverket.se/hamtaforetagsinformation", label: "Skatteverkets tjänst Hämta företagsinformation" },
   wholesale: { href: `${BASE}/personalliggarelivsmedelochtobaksgrossister.4.2cf1b5cd163796a5c8bb4f1.html`, label: "Skatteverkets regler för livsmedels- och tobaksgrossister" },
 } as const;
 

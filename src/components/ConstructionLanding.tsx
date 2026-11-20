@@ -215,6 +215,9 @@ export function ConstructionLanding() {
                     <strong className="font-semibold text-foreground">Obegränsat antal</strong> personer och företag – ett fast pris per projekt.
                   </Bullet>
                   <Bullet>
+                    <strong className="font-semibold text-foreground">Koll på underentreprenörerna</strong> – vi kontrollerar automatiskt F-skatt, konkurs, likvidation och avregistrering för företagen på projektet mot SCB:s företagsregister och flaggar anmärkningar i projektadmin.
+                  </Bullet>
+                  <Bullet>
                     <strong className="font-semibold text-foreground">22 språk</strong> – bland annat polska, litauiska, tyska, engelska och ukrainska.
                   </Bullet>
                   <Bullet>
@@ -252,7 +255,7 @@ export function ConstructionLanding() {
           <section className="rounded-xl border border-border bg-card p-4 md:p-6">
             <h2 className="text-base md:text-lg font-semibold tracking-tight">Tak, fasad, mark eller installation – med underentreprenörer?</h2>
             <p className="mt-2 text-base text-muted-foreground leading-relaxed">
-              När ni tar en entreprenad och har två till fem underentreprenörer på plats räcker en QR-kod på ställningen, vid infarten eller i boden. Alla checkar in med sin egen mobil – ingen kortläsare att hyra, ingen bod med el som krävs. Du ser direkt vilka som är på plats och för vilket företag.
+              När ni tar en entreprenad och har två till fem underentreprenörer på plats räcker en QR-kod på ställningen, vid infarten eller i boden. Alla checkar in med sin egen mobil – ingen kortläsare att hyra, ingen bod med el som krävs. Du ser direkt vilka som är på plats och för vilket företag – och vi hjälper dig att hålla koll på att underentreprenörerna är registrerade för F-skatt och inte är försatta i konkurs eller avregistrerade.
             </p>
             <div className="mt-4 flex flex-wrap gap-2 text-sm">
               <Link to="/personalliggare-taklaggare" className="rounded-full border border-border px-3 py-1.5 hover:bg-muted">Takläggare</Link>

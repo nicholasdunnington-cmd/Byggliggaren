@@ -51,6 +51,10 @@ export const FAQ_GROUPS: FaqGroup[] = [
     title: "Personal",
     items: [
       {
+        q: "Hjälper Byggliggaren till att kontrollera underentreprenörerna?",
+        a: "Ja. När du lägger in ett företag med svenskt organisationsnummer kontrollerar Byggliggaren automatiskt mot SCB:s företagsregister om företaget är registrerat för F-skatt och om det är försatt i konkurs, likvidation eller avregistrerat. Kontrollen görs om minst en gång i veckan medan projektet används, och anmärkningar visas direkt i projektadmin. Registret uppdateras veckovis med uppgifter från Skatteverket och Bolagsverket, så stäm även av F-skatten i Skatteverkets tjänst Hämta företagsinformation innan du betalar en faktura.",
+      },
+      {
         q: "Vilka ska skrivas in i personalliggaren?",
         a: "Alla som är verksamma i byggverksamheten på arbetsplatsen ska skrivas in med namn, personnummer eller samordningsnummer samt vilket företag de tillhör. Rena leveranser av material räknas normalt inte som byggverksamhet.",
       },

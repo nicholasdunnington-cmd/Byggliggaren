@@ -930,6 +930,69 @@ export type Database = {
         }
         Relationships: []
       }
+      company_registry_checks: {
+        Row: {
+          bolagsverket_status: string | null
+          checked_at: string
+          company_id: string
+          company_status: string | null
+          employer_status: string | null
+          f_skatt: string | null
+          notes: string[]
+          org_hash: string
+          project_id: string
+          registered_name: string | null
+          status: string
+          vat_status: string | null
+          warnings: string[]
+        }
+        Insert: {
+          bolagsverket_status?: string | null
+          checked_at?: string
+          company_id: string
+          company_status?: string | null
+          employer_status?: string | null
+          f_skatt?: string | null
+          notes?: string[]
+          org_hash: string
+          project_id: string
+          registered_name?: string | null
+          status: string
+          vat_status?: string | null
+          warnings?: string[]
+        }
+        Update: {
+          bolagsverket_status?: string | null
+          checked_at?: string
+          company_id?: string
+          company_status?: string | null
+          employer_status?: string | null
+          f_skatt?: string | null
+          notes?: string[]
+          org_hash?: string
+          project_id?: string
+          registered_name?: string | null
+          status?: string
+          vat_status?: string | null
+          warnings?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_registry_checks_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: true
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "company_registry_checks_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_share_items: {
         Row: {
           created_at: string

@@ -23,6 +23,7 @@ import { ProjectQuickStart } from "@/components/ProjectQuickStart";
 import { SafetyPlanStatusCard } from "@/components/SafetyPlanStatusCard";
 import { showDeregistrationReminder } from "@/lib/skv-deregistration";
 import { SkvDeregisterNote } from "@/components/SkvDeregisterNote";
+import { CompanyRegistryAlert } from "@/components/CompanyRegistryAlert";
 import { RestaurantQuickStart } from "@/components/personalloggen/RestaurantQuickStart";
 import { RESTAURANT_FEATURES, restaurantFeatureState } from "@/lib/restaurant-features";
 
@@ -150,6 +151,7 @@ function Dashboard() {
         {isConstruction ? <PresenceSummary projectId={id} /> : <PresenceBoard projectId={id} />}
       </div>
       {project && showDeregistrationReminder({ site_brand: getSiteBrand(), industry: project.industry ?? null, end_date: project.end_date ?? null }, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" })) && <SkvDeregisterNote />}
+      {isConstruction && storedBrand === "byggliggaren" && <div className={showQuickStart ? "order-2" : ""}><CompanyRegistryAlert projectId={id} /></div>}
       {isConstruction && <div className={showQuickStart ? "order-2" : ""}><SafetyPlanStatusCard projectId={id} /></div>}
 
       <div className={`grid md:grid-cols-2 gap-6 ${showQuickStart ? "order-1" : ""}`}>

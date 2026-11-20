@@ -49,14 +49,17 @@ export const getProjectQuality = createServerFn({ method: 'POST' }).middleware([
   if (permissionError || allowed !== true) throw new Error('Endast projektadministratörer har behörighet');
   const { data: project, error } = await sb.from('projects').select('name,address,city,byggherre,huvudentreprenor,org_nr,skv_id,site_brand').eq('id', data.projectId).single();
   if (error || project.site_brand !== 'byggliggaren') throw new Error('Projektet är inte tillgängligt');
-  const [people, companies, requests, reminders] = await Promise.all([
+  const [people, companies, requests, reminders, registry] = await Promise.all([
     fetchAnalyticsRows<any>((from, to) => sb.from('employees').select('id,name,personal_number,companies!inner(name,project_id)').eq('companies.project_id', data.projectId).order('id').range(from,to)),
     fetchAnalyticsRows<any>((from, to) => sb.from('companies').select('id,name,org_nr').eq('project_id', data.projectId).order('id').range(from,to)),
     fetchAnalyticsRows<any>((from, to) => sb.from('worker_completion_requests').select('id,employee_id,proposed_name,proposed_identity,created_at').eq('project_id', data.projectId).eq('status','pending').order('id').range(from,to)),
     fetchAnalyticsRows<{ employee_id: string; last_reminded_at: string }>((from, to) => sb.from('worker_completion_reminders').select('employee_id,last_reminded_at').eq('project_id', data.projectId).order('employee_id').range(from,to)),
+    fetchAnalyticsRows<{ company_id: string; status: string; warnings: string[] }>((from, to) => sb.from('company_registry_checks').select('company_id,status,warnings').eq('project_id', data.projectId).order('company_id').range(from,to)),
   ]);
+  const registryByCompany = new Map(registry.data.map(r => [r.company_id, r]));
+  const registryMissing = (id: string) => { const r = registryByCompany.get(id); return !r ? [] : r.status === 'warning' ? r.warnings.map(w => `Företagsregistret: ${w}`) : r.status === 'not_found' ? ['Företagsregistret: org.nr hittades inte'] : []; };
   const reminderByEmployee = new Map(reminders.data.map(r => [r.employee_id, r.last_reminded_at]));
-  return { projectMissing: projectMissing(project), people: people.data.map(p => ({ id: p.id as string, name: p.name as string, company: p.companies.name as string, missing: personMissing(p), lastRemindedAt: reminderByEmployee.get(p.id) ?? null })).filter(p => p.missing.length), companies: companies.data.map(c => ({ id: c.id as string, name: c.name as string, missing: companyMissing(c) })).filter(c => c.missing.length), requests: requests.data as { id: string; employee_id: string; proposed_name: string; proposed_identity: string; created_at: string }[] };
+  return { projectMissing: projectMissing(project), people: people.data.map(p => ({ id: p.id as string, name: p.name as string, company: p.companies.name as string, missing: personMissing(p), lastRemindedAt: reminderByEmployee.get(p.id) ?? null })).filter(p => p.missing.length), companies: companies.data.map(c => ({ id: c.id as string, name: c.name as string, missing: [...companyMissing(c), ...registryMissing(c.id as string)] })).filter(c => c.missing.length), requests: requests.data as { id: string; employee_id: string; proposed_name: string; proposed_identity: string; created_at: string }[] };
 });
 export const reviewWorkerCompletion = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ requestId: z.string().uuid(), approve: z.boolean() })).handler(async ({ data, context }) => {
   const { error } = await context.supabase.rpc('review_worker_completion', { _request: data.requestId, _approve: data.approve });

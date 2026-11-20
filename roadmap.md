@@ -285,3 +285,8 @@
 - [x] Gemensam uppföljningslista: dyker upp 7 dagar efter utskick (även bygglov), färdigt uppföljningsmejl med ursprungsmejlet längst ner
 - [x] 41 tester passerar; inloggad sökning och listfrågor mot riktiga listor kontrollerade, uppföljningskort på dator/mobil
 - [ ] Publicera (väntar på publiceringsbesked)
+
+## Registerkontroll av underentreprenörer
+- [x] Automatisk kontroll av F-skatt, konkurs, likvidation och avregistrering mot SCB för byggprojektens företag; anmärkningar i företagslistan, översikten och kvalitetskontrollen
+- [x] Synliggjort på startsidan, /personalliggare-bygg och i vanliga frågor; 8 regeltester och inloggad mobil-/datorkontroll med testbygge
+- [ ] Publicera (väntar på uttryckligt publiceringsbesked)
