@@ -241,7 +241,7 @@ function Row({ label, value }: { label: string; value: string | null | undefined
 
 function Field({ name, label, type = "text", required, defaultValue }: { name: string; label: string; type?: string; required?: boolean; defaultValue?: string }) {
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <Label htmlFor={name}>{label}{required && " *"}</Label>
       <Input id={name} name={name} type={type} required={required} defaultValue={defaultValue} />
     </div>

@@ -225,11 +225,11 @@ function Inspection() {
 
             {mode === "period" && (
               <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
+                <div className="min-w-0 space-y-1.5">
                   <Label htmlFor="skv-from">Från</Label>
                   <Input id="skv-from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
                 </div>
-                <div className="space-y-1.5">
+                <div className="min-w-0 space-y-1.5">
                   <Label htmlFor="skv-to">Till</Label>
                   <Input id="skv-to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
                 </div>
