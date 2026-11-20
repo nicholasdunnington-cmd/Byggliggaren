@@ -4,7 +4,8 @@ import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { Siren } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { fetchCheckIns } from "@/lib/queries";
+import { fetchCheckIns, fetchProject } from "@/lib/queries";
+import { showsCardNumberField } from "@/lib/id-card-number";
 import { computeLivePresence, formatTime } from "@/lib/presence";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -141,6 +142,7 @@ function computeMonthlyTotals(rows: Row[], from: number, to: number) {
 function Live() {
   const { id } = useParams({ from: "/projects/$id/live" });
   const { data, refetch } = useQuery({ queryKey: ["checkins", id], queryFn: () => fetchCheckIns(id) });
+  const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
 
   useEffect(() => {
     const ch = supabase
@@ -189,12 +191,14 @@ function Live() {
   );
 
   const brand = getSiteBrand();
+  // Roll call and BAS roles belong to construction sites only, never workshops or other brands.
+  const isConstructionSite = showsCardNumberField(brand, (project as { industry?: string | null } | undefined)?.industry);
   return (
     <div className="space-y-6">
     {brand !== "pizza" && brand !== "personalloggen" && (
       <div className="border-b border-border pb-6">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">{brand === "byggliggaren" ? "Status på arbetsplatsen" : "Status i verksamheten"} <span className="normal-case font-normal">(svensk tid)</span></h2>
-        {brand === "byggliggaren" && (
+        {isConstructionSite && (
           <Link to="/projects/$id/atersamling" params={{ id }} className="mb-4 flex items-center justify-between gap-3 rounded-md border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm font-medium hover:bg-destructive/10">
             <span className="inline-flex items-center gap-2"><Siren className="h-4 w-4 text-destructive" />Återsamlingslista vid larm eller övning</span>
             <span className="text-xs text-destructive">Öppna →</span>

@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { peopleOnSite } from "./muster";
 import { joinRole, splitRole, safetyRank } from "./safety-roles";
+import { showsCardNumberField } from "./id-card-number";
 
 const emp = (name: string) => ({ name, companies: { name: "Bygg AB" } });
 describe("återsamlingslista", () => {
@@ -22,4 +23,9 @@ describe("BAS-roller", () => {
   it("sparar BAS-U först i rollen och behåller yrket", () => assert.equal(joinRole("Snickare", ["BAS-U"]), "BAS-U · Snickare"));
   it("läser tillbaka yrke och BAS-roll", () => assert.deepEqual(splitRole("BAS-U · Snickare"), { base: "Snickare", tags: ["BAS-U"] }));
   it("BAS-U sorteras före vanliga arbetare", () => assert.ok(safetyRank("BAS-U · Snickare") < safetyRank("Snickare")));
+});
+describe("BAS-roller och återsamlingslista bara för bygg", () => {
+  it("visas för byggprojekt", () => assert.equal(showsCardNumberField("byggliggaren", "bygg"), true));
+  it("visas inte för verkstäder", () => assert.equal(showsCardNumberField("byggliggaren", "fordonsservice"), false));
+  it("visas inte på Restaurangboken", () => assert.equal(showsCardNumberField("personalloggen", "bygg"), false));
 });
