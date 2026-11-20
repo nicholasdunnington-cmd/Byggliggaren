@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { isValidEmail, SCB_STATUSES, type ScbStatus } from "@/lib/scb-restaurants";
+import { isOldStart, isValidEmail, SCB_STATUSES, type ScbStatus } from "@/lib/scb-restaurants";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -47,6 +47,7 @@ export const enrichScbRow = createServerFn({ method: "POST" })
     const patch = { ...d, company_name: d.company_name ?? row.company_name, enriched_at: new Date().toISOString(), ...(d.email ? { email_source: "scb" } : {}) };
     const upd = await supabase.from("scb_establishments").update(patch).eq("cfar_nr", data.cfarNr);
     if (upd.error) throw new Error(upd.error.message);
+    if (isOldStart(d.start_date)) await supabase.from("scb_establishments").update({ status: "ej_intressant" }).eq("cfar_nr", data.cfarNr).eq("status", "ny");
     return patch;
   });
 

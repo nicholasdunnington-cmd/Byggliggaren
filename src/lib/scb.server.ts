@@ -1,4 +1,4 @@
-import { aeToRow, needsGoogleLookup, pickEmail, scbSearchTerm, SCB_SNI_CODES, type ScbAe } from "@/lib/scb-restaurants";
+import { aeToRow, isOldStart, needsGoogleLookup, pickEmail, scbSearchTerm, SCB_SNI_CODES, type ScbAe } from "@/lib/scb-restaurants";
 
 const BASE = "https://apiafr.scb.se/v1";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -107,8 +107,12 @@ async function enrichRows(db: any, rows: any[]) {
     if (r.enriched_at) continue;
     try {
       const d = await fetchScbDetails(r.cfar_nr, r.pe_org_nr);
-      const patch = { ...d, company_name: d.company_name ?? r.company_name, enriched_at: new Date().toISOString(), email_source: d.email ? "scb" : null };
+      const patch: any = { ...d, company_name: d.company_name ?? r.company_name, enriched_at: new Date().toISOString(), email_source: d.email ? "scb" : null };
       await db.from("scb_establishments").update(patch).eq("cfar_nr", r.cfar_nr);
+      if (isOldStart(d.start_date)) {
+        await db.from("scb_establishments").update({ status: "ej_intressant" }).eq("cfar_nr", r.cfar_nr).eq("status", "ny");
+        patch.status = "ej_intressant";
+      }
       Object.assign(r, patch);
     } catch (e) { console.error("scb enrich failed", r.cfar_nr, e); }
   }

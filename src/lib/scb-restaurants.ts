@@ -81,6 +81,15 @@ export function orgNrLabel(peOrgNr: string | null) {
   return peOrgNr && isPersonalIdNumber(peOrgNr) ? "Enskild firma" : formatOrgNr(peOrgNr);
 }
 
+/** Ställen som startade för mer än så här många dagar sedan räknas som ombildningar, inte nystartade. */
+export const SCB_MAX_START_AGE_DAYS = 90;
+/** True när SCB:s startdatum är äldre än gränsen (saknat datum räknas inte som gammalt). */
+export function isOldStart(startDate: string | null | undefined, now = new Date()) {
+  if (!startDate) return false;
+  const t = Date.parse(startDate.slice(0, 10));
+  return Number.isFinite(t) && now.getTime() - t > SCB_MAX_START_AGE_DAYS * 86400000;
+}
+
 // ---- Uppsökande mejl och Google-sökning (webbläsarsäkert) ----
 export const SCB_SIGNUP_URL = "https://restaurangboken.se";
 export const FOLLOWUP_AFTER_DAYS = 7;

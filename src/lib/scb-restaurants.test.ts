@@ -50,3 +50,13 @@ describe("org.nr i adminlistor", () => {
   it("personnummer visas som Enskild firma", () => assert.equal(orgNrLabel("198507186750"), "Enskild firma"));
   it("bolagets org.nr visas", () => assert.equal(orgNrLabel("165566778899"), "556677-8899"));
 });
+
+import { isOldStart as _isOldStart } from "./scb-restaurants";
+it("startdatum äldre än 90 dagar räknas som ej nystartat", () => {
+  const now = new Date("2026-11-20T12:00:00Z");
+  assert.equal(_isOldStart("2023-10-20", now), true);
+  assert.equal(_isOldStart("2026-08-20", now), true);
+  assert.equal(_isOldStart("2026-08-25", now), false);
+  assert.equal(_isOldStart("2026-11-12", now), false);
+  assert.equal(_isOldStart(null, now), false);
+});
