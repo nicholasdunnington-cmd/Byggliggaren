@@ -19,3 +19,31 @@
 # Restaurant startup pillar guide
 
 - `/starta-restaurang` content lives in browser-safe `restaurant-startup-guide.ts`, shared by the page, copy guard test and IndexNow freshness list; llms.txt and facts.json summarize it so AI assistants get the same facts. Update `STARTUP_GUIDE_UPDATED` when facts change so the page is re-pinged.
+
+# Restaurant leads (Apify)
+
+- Admin starts Google Maps searches through the linked Apify connection as async runs with a server-side item and cost cap; the browser polls a refresh function that atomically claims a finished run before importing, so long scrapes never block a request and duplicate polls never double-import. Re-imports upsert by place ID without touching status, so outreach choices (including opt-outs) survive later searches; outreach drafts open the admin's own email app.
+
+# SCB outreach
+
+- After a weekly (non-baseline) SCB run, or from the admin contact-search button (SCB enrichment in small batches), new rows still without email, opt-outs or an earlier Google check go to one capped Apify Google Maps run excluding rows already in a running search; import marks every searched row checked so misses are not re-searched weekly, and the admin page imports finished runs via an atomic claim. Outreach mails open in the admin's own email app (promotional, not transactional), and follow-up is flagged after 7 days rather than auto-sent.
+
+# Building-permit leads
+
+- Admin → Bygglov reads granted permits for the largest municipalities listed in `permit-leads.ts` from bygglov.se (free, one browser-looped call per municipality), falls back to capped Google searches of the municipality's own notice board only where that source is stale, then finds the developer via Google + AI and verifies org.nr, activity, size, ad opt-out and email in SCB; only verified company leads with email reach stage `klar`, everything else keeps a reject reason. Each run has a hard USD cap split across sequential Apify stages, advanced by browser polling with atomic status claims so duplicate polls never double-import. The personal `/bygglov-start?t=` link (construction brand only) prefills "Nytt projekt" with the property as project name and the developer as byggherre.
+
+# Trade contractor leads
+
+- Roofing/facade/ground/installation contractor leads live in admin-only `trade_leads`, separate from `pm_leads`, because they are direct customers (own landing page per trade, first-month offer) rather than multipliers; SCB import keeps only known legal-entity size classes 2–5 and contact details are fetched in browser-looped batches.
+
+# Accounting-firm partner leads
+
+- Redovisningsbyråer (SCB 69201/69202, size cap in `accounting-leads.ts`) live in admin-only `accounting_leads`, cloned from the trade-leads flow; the partner email asks about need and never offers discounts, since firms are multipliers, not customers.
+
+# Accounting-firm Google email lookup
+
+- Admin → Redovisningsbyråer starts one capped Apify Google Maps contact run at a time (largest firms first, current län/bransch filter), tracked in admin-read-only `accounting_google_runs`; the page polls an import that atomically claims finished runs, prefers role addresses (info@, kontakt@) and marks every searched row checked so firms are never re-searched or charged twice; SCB enrichment never overwrites an email found on Google.
+
+# Shared lead search and follow-up
+
+- Admin → Leadsök & uppföljning reads every lead table through admin RLS using the source map in browser-safe `lead-followups.ts` (table, id, contacted/follow-up columns, opt-out flags), so adding a list means one entry there; the original email is regenerated from the same template and quoted under the follow-up, and sending only stamps that table's follow-up column (with undo), so per-list pages stay in sync.
