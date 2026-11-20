@@ -1,0 +1,110 @@
+import { useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { lookupCompanyByOrgNr } from "@/lib/company-registry.functions";
+import { toPeOrgNr } from "@/lib/company-registry";
+
+type Props = {
+  orgFieldName?: string;
+  nameFieldName?: string;
+  orgLabel?: string;
+  nameLabel: string;
+  nameRequired?: boolean;
+  defaultOrgNr?: string;
+  defaultName?: string;
+  labelClassName?: string;
+  inputClassName?: string;
+  wrapperClassName?: string;
+};
+
+/**
+ * Org.nr first, then the company name. A valid Swedish org.nr typed by the user fetches the registered name from
+ * SCB:s företagsregister as a suggestion; the name stays freely editable and prefilled values are never looked up.
+ */
+export function OrgNrCompanyFields({
+  orgFieldName = "org_nr", nameFieldName = "name", orgLabel = "Org.nummer", nameLabel, nameRequired,
+  defaultOrgNr = "", defaultName = "", labelClassName, inputClassName, wrapperClassName = "space-y-1.5",
+}: Props) {
+  const lookup = useServerFn(lookupCompanyByOrgNr);
+  const [orgNr, setOrgNr] = useState(defaultOrgNr);
+  const [name, setName] = useState(defaultName);
+  const [touched, setTouched] = useState(false);
+  const [state, setState] = useState<{ status: "idle" | "loading" | "found" | "not_found" | "error"; name?: string; warnings?: string[] }>({ status: "idle" });
+  const autoFilled = useRef<string | null>(null);
+  const seq = useRef(0);
+
+  useEffect(() => {
+    if (!touched) return;
+    const pe = toPeOrgNr(orgNr);
+    if (!pe) { setState({ status: "idle" }); return; }
+    const my = ++seq.current;
+    setState({ status: "loading" });
+    const t = setTimeout(async () => {
+      try {
+        const r = await lookup({ data: { orgNr } });
+        if (my !== seq.current) return;
+        if (r.status === "found" && r.name) {
+          setState({ status: "found", name: r.name, warnings: r.warnings });
+          setName((cur) => {
+            if (!cur.trim() || cur === autoFilled.current) { autoFilled.current = r.name; return r.name!; }
+            return cur;
+          });
+        } else setState({ status: r.status === "not_found" ? "not_found" : r.status === "error" ? "error" : "idle" });
+      } catch {
+        if (my === seq.current) setState({ status: "error" });
+      }
+    }, 450);
+    return () => clearTimeout(t);
+  }, [orgNr, touched, lookup]);
+
+  const suggestion = state.status === "found" ? state.name : undefined;
+  const orgId = `${orgFieldName}-orgnr`;
+  const nameId = `${nameFieldName}-company-name`;
+
+  return (
+    <>
+      <div className={wrapperClassName}>
+        <Label htmlFor={orgId} className={labelClassName}>{orgLabel}</Label>
+        <Input
+          id={orgId}
+          name={orgFieldName}
+          value={orgNr}
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="ÅÅMMDD-XXXX"
+          className={inputClassName}
+          onChange={(e) => { setOrgNr(e.target.value); setTouched(true); }}
+        />
+        {state.status === "loading" && <p className="text-[11px] text-muted-foreground">Hämtar företagsnamn…</p>}
+        {state.status === "not_found" && <p className="text-[11px] text-muted-foreground">Hittades inte i företagsregistret – skriv in namnet själv.</p>}
+        {state.status === "error" && <p className="text-[11px] text-muted-foreground">Kunde inte hämta namnet just nu – skriv in det själv.</p>}
+      </div>
+      <div className={wrapperClassName}>
+        <Label htmlFor={nameId} className={labelClassName}>{nameLabel}{nameRequired && " *"}</Label>
+        <Input
+          id={nameId}
+          name={nameFieldName}
+          value={name}
+          required={nameRequired}
+          className={inputClassName}
+          onChange={(e) => setName(e.target.value)}
+        />
+        {suggestion && name === suggestion && (
+          <p className="text-[11px] text-muted-foreground">Hämtat från SCB:s företagsregister – du kan ändra namnet.</p>
+        )}
+        {suggestion && name !== suggestion && (
+          <p className="text-[11px] text-muted-foreground">
+            Förslag: {suggestion}{" "}
+            <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => { autoFilled.current = suggestion; setName(suggestion); }}>
+              Använd
+            </button>
+          </p>
+        )}
+        {state.status === "found" && state.warnings && state.warnings.length > 0 && (
+          <p className="text-[11px] text-destructive">Obs! Enligt företagsregistret: {state.warnings.join(" · ")}</p>
+        )}
+      </div>
+    </>
+  );
+}

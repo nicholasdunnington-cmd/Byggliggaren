@@ -63,3 +63,17 @@ export async function refreshRegistryChecks(projectId: string, companies: Compan
     await db.from("company_registry_checks").upsert({ company_id: c.id, project_id: projectId, org_hash: hash, checked_at: new Date().toISOString(), ...row }, { onConflict: "company_id" });
   }
 }
+
+const nameCache = new Map<string, { at: number; value: { name: string | null; warnings: string[] } }>();
+
+/** Registered name and remarks for one org.nr, cached briefly so typing in a form never floods SCB. */
+export async function lookupRegisteredCompany(pe: string) {
+  const hit = nameCache.get(pe);
+  if (hit && Date.now() - hit.at < 60 * 60 * 1000) return hit.value;
+  const je = await lookup(pe);
+  const r = je ? interpretRegistry(je) : null;
+  const value = { name: r?.registered_name ?? null, warnings: r?.warnings ?? [] };
+  if (nameCache.size > 500) nameCache.clear();
+  nameCache.set(pe, { at: Date.now(), value });
+  return value;
+}

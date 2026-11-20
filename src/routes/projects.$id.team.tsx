@@ -26,6 +26,7 @@ import { checkProjectCompanies } from "@/lib/company-registry.functions";
 import { registrySummary } from "@/lib/company-registry";
 import { SKATTEVERKET_LINKS } from "@/lib/skatteverket-links";
 import { RefreshCw, ShieldAlert } from "lucide-react";
+import { OrgNrCompanyFields } from "@/components/OrgNrCompanyFields";
 
 
 export const Route = createFileRoute("/projects/$id/team")({
@@ -209,8 +210,14 @@ function Team() {
             <DialogContent>
               <DialogHeader><DialogTitle>Nytt företag</DialogTitle></DialogHeader>
               <form onSubmit={addCompany} className="space-y-3">
-                <div className="space-y-1.5"><Label>Företagsnamn *</Label><Input name="name" required /></div>
-                <div className="space-y-1.5"><Label>Org.nummer</Label><Input name="org_nr" /></div>
+                {isConstruction ? (
+                  <OrgNrCompanyFields nameLabel="Företagsnamn" nameRequired />
+                ) : (
+                  <>
+                    <div className="space-y-1.5"><Label>Företagsnamn *</Label><Input name="name" required /></div>
+                    <div className="space-y-1.5"><Label>Org.nummer</Label><Input name="org_nr" /></div>
+                  </>
+                )}
                 <div className="space-y-1.5"><Label>Kontaktperson</Label><Input name="contact_person" /></div>
                 <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" /></div>
                 {isBygg && (

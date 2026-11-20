@@ -26,3 +26,24 @@ export const checkProjectCompanies = createServerFn({ method: "POST" })
       checks: (checks ?? []).map(({ companies: co, ...c }: any) => ({ ...c, company_name: co?.name ?? null })) as RegistryCheck[],
     };
   });
+
+/**
+ * Suggests the registered company name for an org.nr typed into a "new company" form. Signed-in users only;
+ * the suggestion is never written anywhere by itself – the user decides what to save.
+ */
+export const lookupCompanyByOrgNr = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ orgNr: z.string().max(20) }))
+  .handler(async ({ data }) => {
+    const { toPeOrgNr } = await import("@/lib/company-registry");
+    const pe = toPeOrgNr(data.orgNr);
+    if (!pe) return { status: "invalid" as const, name: null, warnings: [] as string[] };
+    try {
+      const { lookupRegisteredCompany } = await import("@/lib/company-registry.server");
+      const r = await lookupRegisteredCompany(pe);
+      return r.name ? { status: "found" as const, name: r.name, warnings: r.warnings } : { status: "not_found" as const, name: null, warnings: [] as string[] };
+    } catch (e) {
+      console.error("org.nr lookup failed", e);
+      return { status: "error" as const, name: null, warnings: [] as string[] };
+    }
+  });

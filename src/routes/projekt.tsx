@@ -1,4 +1,5 @@
 import { hasWorkshopFreeMonth } from "@/lib/workshop-free-month";
+import { OrgNrCompanyFields } from "@/components/OrgNrCompanyFields";
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import type { Database } from "@/integrations/supabase/types";
 import { useQuery } from "@tanstack/react-query";
@@ -422,15 +423,28 @@ function ProjectsList() {
               {isBygg ? (
                 <>
                   <Field name="byggherre" label="Byggherre" defaultValue={invite?.byggherre} />
-                  <Field key={`hu-${copySourceId}`} name="huvudentreprenor" label="Huvudentreprenör" defaultValue={copySource?.huvudentreprenor} />
+                  <OrgNrCompanyFields
+                    key={`hu-${copySourceId}-${invite?.orgNr ?? ""}`}
+                    nameFieldName="huvudentreprenor"
+                    nameLabel="Huvudentreprenör"
+                    defaultOrgNr={(invite?.byggherre ? invite.orgNr : copySource?.org_nr) ?? ""}
+                    defaultName={copySource?.huvudentreprenor ?? ""}
+                    wrapperClassName="min-w-0 space-y-1"
+                    labelClassName="text-xs text-muted-foreground"
+                    inputClassName="h-9 w-full min-w-0 max-w-full appearance-none text-sm"
+                  />
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Field name="skv_id" label="SKV ID" />
+                  </div>
                 </>
               ) : (
-                <Field name="huvudentreprenor" label={isPizza ? "Företagsnamn (som driver pizzerian)" : isLoggen ? "Företagsnamn (som driver verksamheten)" : "Verksamhetsansvarig (företag)"} defaultValue={invite?.company} />
+                <>
+                  <Field name="huvudentreprenor" label={isPizza ? "Företagsnamn (som driver pizzerian)" : isLoggen ? "Företagsnamn (som driver verksamheten)" : "Verksamhetsansvarig (företag)"} defaultValue={invite?.company} />
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Field key={`org-${copySourceId}`} name="org_nr" label="Org.nummer" defaultValue={invite?.orgNr} />
+                  </div>
+                </>
               )}
-              <div className="grid grid-cols-2 gap-2.5">
-                <Field key={`org-${copySourceId}`} name="org_nr" label="Org.nummer" defaultValue={isBygg ? (invite?.byggherre ? invite.orgNr : copySource?.org_nr) : invite?.orgNr} />
-                {isBygg && <Field name="skv_id" label="SKV ID" />}
-              </div>
               {isBygg ? (
                 <p className="text-[11px] leading-snug text-muted-foreground -mt-0.5">
                   Saknar du SKV ID?{" "}
