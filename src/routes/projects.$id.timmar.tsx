@@ -143,13 +143,15 @@ function HoursPage() {
         </p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
-        <div className="space-y-1">
-          <Label htmlFor="from">Från</Label>
-          <Input id="from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
-        </div>
-        <div className="space-y-1">
-          <Label htmlFor="to">Till</Label>
-          <Input id="to" type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">
+          <div className="min-w-0 space-y-1">
+            <Label htmlFor="from">Från</Label>
+            <Input id="from" type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-full sm:w-44" />
+          </div>
+          <div className="min-w-0 space-y-1">
+            <Label htmlFor="to">Till</Label>
+            <Input id="to" type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-full sm:w-44" />
+          </div>
         </div>
         <Button variant="outline" onClick={onExport} disabled={groups.length === 0 || blocked || !!error || isLoading}>
           <Download className="h-4 w-4 mr-1.5" /> Exportera CSV
