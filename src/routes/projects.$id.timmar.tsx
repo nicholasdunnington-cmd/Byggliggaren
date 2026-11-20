@@ -6,7 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
+import { Download, FileText } from "lucide-react";
+import { summarizeForClient } from "@/lib/client-report";
+import { toast } from "sonner";
 import { computeHours, groupByCompany, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
 import { useServerFn } from "@tanstack/react-start";
 import { getAttendanceReport } from "@/lib/attendance.functions";
@@ -113,6 +115,25 @@ function HoursPage() {
     a.click();
   }
 
+  const isConstruction = !["personalloggen", "pizza"].includes(getSiteBrand());
+  const [pdfBusy, setPdfBusy] = useState(false);
+  async function onClientReport() {
+    if (!groups.length) return;
+    setPdfBusy(true);
+    try {
+      const { data: p } = await supabase.from("projects").select("name,address,city,byggherre,huvudentreprenor").eq("id", id).single();
+      const { buildClientReportPdf } = await import("@/lib/client-report-pdf");
+      const blob = await buildClientReportPdf(summarizeForClient(groups), {
+        projectName: p?.name ?? report?.projectName ?? "", address: [p?.address, p?.city].filter(Boolean).join(", "),
+        byggherre: p?.byggherre ?? "", huvudentreprenor: p?.huvudentreprenor ?? "", from, to, preliminary: blocked,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `narvarosammanstallning_${from}_${to}.pdf`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch { toast.error("Kunde inte skapa rapporten"); } finally { setPdfBusy(false); }
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -133,7 +154,13 @@ function HoursPage() {
         <Button variant="outline" onClick={onExport} disabled={groups.length === 0 || blocked || !!error || isLoading}>
           <Download className="h-4 w-4 mr-1.5" /> Exportera CSV
         </Button>
+        {isConstruction && (
+          <Button variant="outline" onClick={onClientReport} disabled={groups.length === 0 || !!error || isLoading || pdfBusy}>
+            <FileText className="h-4 w-4 mr-1.5" /> {pdfBusy ? "Skapar…" : "Rapport till beställare (PDF)"}
+          </Button>
+        )}
       </div>
+      {isConstruction && groups.length > 0 && <p className="text-xs text-muted-foreground -mt-3">Rapporten visar företag, antal personer, dagar och timmar för vald period – utan personnummer – och kan bifogas till beställaren.</p>}
 
       {from > to && <p className="text-sm text-destructive">Från-datum måste vara före till-datum.</p>}
       {blocked && <p role="alert" className="text-sm text-destructive">Olösta avvikande pass finns. Summeringen är preliminär och CSV för löneunderlag är spärrad.</p>}

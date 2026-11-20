@@ -105,3 +105,15 @@ export function payrollCsv(rows: PayrollRow[]): string {
   const esc = (x: string) => `"${x.replace(/"/g, '""')}"`;
   return ["Namn;Personnummer;Ordinarie timmar;OB vardag;OB helg;Totalt;Antal pass;Personalmåltider", ...rows.map((r) => [esc(r.name), esc(r.personal_number), n(r.ordinary), n(r.weekday), n(r.weekend), n(r.total), r.shifts, r.meals].join(";"))].join("\r\n");
 }
+
+/** Importvänlig lönefil: en rad per person och löneart (timmar), utan belopp. */
+export function payrollImportCsv(rows: PayrollRow[], period: string): string {
+  const n = (x: number) => x.toFixed(2).replace(".", ",");
+  const esc = (x: string) => `"${x.replace(/"/g, '""')}"`;
+  const out = ["Period;Personnummer;Namn;Löneart;Antal;Enhet"];
+  for (const r of rows) {
+    const items: [string, number, string][] = [["Ordinarie tid", r.ordinary, "tim"], ["OB vardag", r.weekday, "tim"], ["OB helg", r.weekend, "tim"], ["Personalmåltider", r.meals, "st"]];
+    for (const [art, v, unit] of items) if (v > 0) out.push([period, esc(r.personal_number), esc(r.name), art, unit === "st" ? String(v) : n(v), unit].join(";"));
+  }
+  return out.join("\r\n");
+}

@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Download, Moon, AlertTriangle } from "lucide-react";
-import { parseObSettings, pairCheckIns, buildPayroll, findDeviations, payrollCsv, type ObSettings } from "@/lib/restaurant-ob";
+import { parseObSettings, pairCheckIns, buildPayroll, findDeviations, payrollCsv, payrollImportCsv, type ObSettings } from "@/lib/restaurant-ob";
 
 const fmt = (n: number) => n.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
@@ -59,15 +59,14 @@ export function RestaurantPayrollPanel({ projectId }: { projectId: string }) {
     qc.invalidateQueries({ queryKey: ["restaurant-payroll", projectId] });
   }
 
-  function exportCsv() {
-    if (!result) return;
-    const blob = new Blob(["\uFEFF" + payrollCsv(result.rows)], { type: "text/csv;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `loneunderlag-${month}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
+  function download(csv: string, name: string) {
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a"); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
   }
+  function exportCsv() { if (result) download(payrollCsv(result.rows), `loneunderlag-${month}.csv`); }
+  function exportImport() { if (result) download(payrollImportCsv(result.rows, month), `lonefil-${month}.csv`); }
 
   const field = (key: keyof ObSettings, label: string) => (
     <div><Label className="text-xs">{label}</Label><Input type="time" value={ob?.[key] ?? ""} onChange={(e) => setOb((o) => (o ? { ...o, [key]: e.target.value } : o))} className="h-9" /></div>
@@ -79,10 +78,12 @@ export function RestaurantPayrollPanel({ projectId }: { projectId: string }) {
         <div>
           <h3 className="text-base font-semibold">Löneunderlag med OB</h3>
           <p className="text-sm text-muted-foreground">Stämplad tid delas upp i ordinarie tid, OB vardag och OB helg.</p>
+          <p className="text-xs text-muted-foreground">Översikt = en rad per person. Lönefil = en rad per person och löneart, för inläsning i lönesystem eller till er redovisningsbyrå.</p>
         </div>
         <div className="flex items-end gap-2">
           <div><Label className="text-xs">Månad</Label><Input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className="h-9" /></div>
-          <Button size="sm" onClick={exportCsv} disabled={!result?.rows.length}><Download className="h-4 w-4" /> Exportera</Button>
+          <Button size="sm" onClick={exportCsv} disabled={!result?.rows.length}><Download className="h-4 w-4" /> Översikt</Button>
+          <Button size="sm" variant="outline" onClick={exportImport} disabled={!result?.rows.length}><Download className="h-4 w-4" /> Lönefil</Button>
         </div>
       </div>
 

@@ -88,3 +88,7 @@
 # Shared lead search and follow-up
 
 - Admin → Leadsök & uppföljning reads every lead table through admin RLS using the source map in browser-safe `lead-followups.ts` (table, id, contacted/follow-up columns, opt-out flags), so adding a list means one entry there; the original email is regenerated from the same template and quoted under the follow-up, and sending only stamps that table's follow-up column (with undo), so per-list pages stay in sync.
+
+# Client report and payroll file
+
+- The construction client report (PDF) is built in the browser from `client-report.ts` (company-level only, never personal identity numbers) with pdf-lib loaded on click; Restaurangboken's payroll import file is hours per person and wage type, no amounts, so customers keep their own pay rules.
