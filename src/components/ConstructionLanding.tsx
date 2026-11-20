@@ -203,10 +203,7 @@ export function ConstructionLanding() {
                 <h2 className="text-base md:text-lg font-semibold tracking-tight">Det här ingår i priset</h2>
                 <ul className="mt-4 space-y-3 text-base md:text-lg text-muted-foreground leading-snug">
                   <Bullet>
-                    <strong className="font-semibold text-foreground">Enkel och smidig</strong> – sköt personalliggaren i webbläsaren eller appen.
-                  </Bullet>
-                  <Bullet>
-                    <strong className="font-semibold text-foreground">App eller webb</strong> – använd den kostnadsfria appen (iOS/Android) eller tjänsten direkt i webbläsaren, båda ingår i priset.
+                    <strong className="font-semibold text-foreground">App eller webb</strong> – sköt personalliggaren i den kostnadsfria appen (iOS/Android) eller direkt i webbläsaren, båda ingår i priset.
                   </Bullet>
                   <Bullet>
                     <strong className="font-semibold text-foreground">Snabb start med ID-skanning</strong> – skapa projektet på någon minut; nya personer fyller i namn och personnummer genom att hålla ID-kort eller pass framför mobilkameran.
