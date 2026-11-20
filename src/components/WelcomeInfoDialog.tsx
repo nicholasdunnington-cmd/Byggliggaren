@@ -3,6 +3,9 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { supabase } from "@/integrations/supabase/client";
+import { logNotice } from "@/lib/notice-log";
+import { claimNoticeSlot } from "@/lib/notice-slot";
+import { useNoticePlan } from "@/lib/use-notice-plan";
 
 const KEY = "byggliggaren-welcome-idscan-v1";
 
@@ -11,24 +14,33 @@ export function WelcomeInfoDialog({ isNewCustomer, ready }: { isNewCustomer: boo
   const [open, setOpen] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [mode, setMode] = useState<"new" | "existing">("existing");
+  const [authId, setAuthId] = useState<string | null>(null);
+  // Om rutan får visas (sajt, av/på) styrs i Admin → Notiser.
+  const { data: plan } = useNoticePlan(authId);
+  const allowed = !!plan?.notices.welcome?.show;
 
   useEffect(() => {
-    if (!ready) return;
-    let cancelled = false;
-    supabase.auth.getUser().then(({ data }) => {
-      const id = data.user?.id;
-      if (!id || cancelled) return;
-      try {
-        if (window.localStorage.getItem(`${KEY}:${id}`)) return;
-      } catch { return; }
-      setUserId(id);
+    supabase.auth.getUser().then(({ data }) => setAuthId(data.user?.id ?? null));
+  }, []);
+
+  useEffect(() => {
+    if (!ready || !authId || !allowed) return;
+    try {
+      if (window.localStorage.getItem(`${KEY}:${authId}`)) return;
+    } catch { return; }
+    // Befintliga kunder: ge en tidsbegränsad nyhet (t.ex. UE-kontrollen) försteg.
+    const t = setTimeout(() => {
+      if (!claimNoticeSlot("welcome")) return;
+      setUserId(authId);
       setMode(isNewCustomer ? "new" : "existing");
       setOpen(true);
-    });
-    return () => { cancelled = true; };
-  }, [ready, isNewCustomer]);
+      logNotice("welcome", "shown");
+    }, isNewCustomer ? 0 : 1000);
+    return () => clearTimeout(t);
+  }, [ready, isNewCustomer, authId, allowed]);
 
   function close() {
+    logNotice("welcome", "cta");
     if (userId) {
       try { window.localStorage.setItem(`${KEY}:${userId}`, "1"); } catch { /* ignore */ }
     }

@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Star, X } from "lucide-react";
 import { logNotice } from "@/lib/notice-log";
+import { claimNoticeSlot } from "@/lib/notice-slot";
 
 export const REVIEW_URL =
   "https://www.google.se/search?ibp=gwp;0,7&q=Byggliggaren.com&ludocid=8022238724288866023&lsig=AB86z5W-7vC8gdJryPEYSfPf13_i#lkt=LocalPoiReviews&lpg=cid:CgIgAQ%3D%3D";
 
 const SNOOZE_DAYS = 21;
+const DAY = 86_400_000;
 
 type Props = {
   /** Sant när användaren uppfyller kraven (15 tillfällen eller 25 dagar). */
@@ -18,6 +20,13 @@ type Props = {
   laterLabel?: string;
   /** Om satt loggas visning och respons (kräver inloggning). */
   noticeId?: string;
+  /** "Senare"/krysset: visas igen efter så många dagar (Admin → Notiser). */
+  laterDays?: number;
+  /** Visar "Ej intresserad": 0 = aldrig igen, annars igen efter så många dagar. */
+  optoutDays?: number;
+  optoutLabel?: string;
+  /** Sätts till false när servern redan tagit hänsyn till personens svar (inloggade). */
+  localGate?: boolean;
 };
 
 export function ReviewPrompt({
@@ -28,32 +37,47 @@ export function ReviewPrompt({
   ctaLabel = "Ge oss en recension",
   laterLabel = "Senare",
   noticeId,
+  laterDays = SNOOZE_DAYS,
+  optoutDays,
+  optoutLabel = "Ej intresserad",
+  localGate = true,
 }: Props) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     if (!eligible) return;
-    let stored: string | null = null;
-    try {
-      stored = window.localStorage.getItem(storageKey);
-    } catch {
-      return;
-    }
-    if (stored === "done") return;
-    if (stored && stored.startsWith("later:")) {
-      const until = Number(stored.slice(6));
-      if (Number.isFinite(until) && Date.now() < until) return;
+    if (localGate) {
+      let stored: string | null = null;
+      try {
+        stored = window.localStorage.getItem(storageKey);
+      } catch {
+        return;
+      }
+      if (stored === "done" || stored === "optout") return;
+      if (stored && (stored.startsWith("later:") || stored.startsWith("optout:"))) {
+        const until = Number(stored.slice(stored.indexOf(":") + 1));
+        if (Number.isFinite(until) && Date.now() < until) return;
+      }
     }
     // Diskret: visa först efter en liten stund så det inte känns påstridigt.
     const timer = setTimeout(() => {
+      if (noticeId && !claimNoticeSlot(noticeId)) return;
       setVisible(true);
       if (noticeId) logNotice(noticeId, "shown");
     }, 7000);
     return () => clearTimeout(timer);
-  }, [eligible, storageKey, noticeId]);
+  }, [eligible, storageKey, noticeId, localGate]);
+
+  function later() {
+    return `later:${Date.now() + laterDays * DAY}`;
+  }
+
+  function optout() {
+    return optoutDays ? `optout:${Date.now() + optoutDays * DAY}` : "optout";
+  }
 
   function remember(value: string) {
-    if (noticeId) logNotice(noticeId, value === "done" ? "cta" : "later");
+    if (noticeId) logNotice(noticeId, value === "done" ? "cta" : value.startsWith("optout") ? "optout" : "later");
     try {
       window.localStorage.setItem(storageKey, value);
     } catch {
@@ -72,7 +96,7 @@ export function ReviewPrompt({
     >
       <div className="relative rounded-xl border border-border bg-card shadow-lg p-4">
         <button
-          onClick={() => remember(`later:${Date.now() + SNOOZE_DAYS * 86_400_000}`)}
+          onClick={() => remember(later())}
           aria-label="Stäng"
           className="absolute right-2 top-2 p-1.5 text-muted-foreground hover:text-foreground"
         >
@@ -98,12 +122,20 @@ export function ReviewPrompt({
             {ctaLabel}
           </a>
           <button
-            onClick={() => remember(`later:${Date.now() + SNOOZE_DAYS * 86_400_000}`)}
+            onClick={() => remember(later())}
             className="rounded-md px-3 py-2 text-xs text-muted-foreground hover:text-foreground"
           >
             {laterLabel}
           </button>
         </div>
+        {optoutDays !== undefined && (
+          <button
+            onClick={() => remember(optout())}
+            className="mt-2 w-full text-left text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          >
+            {optoutLabel}
+          </button>
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
-import { normalizeNoticeSettings, type NoticeSettings } from "./notice-settings";
+import { getRequestHeader } from "@tanstack/react-start/server";
+import { normalizeNoticeSettings, type NoticeSettings, type NoticeSite } from "./notice-settings";
 
 export async function loadNoticeSettings(): Promise<NoticeSettings> {
   try {
@@ -12,4 +13,18 @@ export async function loadNoticeSettings(): Promise<NoticeSettings> {
   } catch {
     return normalizeNoticeSettings(null);
   }
+}
+
+/**
+ * Sajten anropet gäller. Produktionsdomänen bestämmer alltid; webbläsarens önskemål
+ * (förhandsvisning med ?site=) godtas bara på localhost och förhandsvisningsadresser.
+ */
+export function resolveNoticeSite(clientSite: string | null | undefined): NoticeSite {
+  const raw = getRequestHeader("x-forwarded-host") || getRequestHeader("host") || "";
+  const host = raw.split(",")[0]!.trim().split(":")[0]!.toLowerCase();
+  const isPreview = host === "localhost" || host === "127.0.0.1" || /^id-preview--.*\.lovable\.app$/.test(host);
+  if (isPreview && (clientSite === "personalloggen" || clientSite === "pizza" || clientSite === "byggliggaren")) return clientSite;
+  if (/(restaurangboken|personalloggen)\.se/.test(host)) return "personalloggen";
+  if (/pizza(ria)?registret\.se/.test(host)) return "pizza";
+  return "byggliggaren";
 }

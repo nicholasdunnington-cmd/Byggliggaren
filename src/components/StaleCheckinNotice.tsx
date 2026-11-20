@@ -5,7 +5,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { Clock, X } from "lucide-react";
 import { getStaleCheckinNotice } from "@/lib/open-checkins-notice.functions";
 import { logNotice } from "@/lib/notice-log";
-import { claimNoticeSlot, isOptedOut, setOptedOut } from "@/lib/notice-slot";
+import { claimNoticeSlot } from "@/lib/notice-slot";
+import { useNoticeAllowed } from "@/lib/use-notice-plan";
 
 const NOTICE_ID = "stale-checkin";
 
@@ -16,28 +17,16 @@ type Notice = {
   maxHours: number;
 };
 
-/** Visas max en gång per kalendermånad per administratör. */
-function monthKey(userId: string) {
-  const now = new Date();
-  return `stale-checkin-notice:${userId}:${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-}
-
 export function StaleCheckinNotice({ userId }: { userId: string | null }) {
   const [notices, setNotices] = useState<Notice[]>([]);
   const [thresholdHours, setThresholdHours] = useState(16);
   const [visible, setVisible] = useState(false);
   const check = useServerFn(getStaleCheckinNotice);
+  // Hur ofta den får visas styrs i Admin → Notiser ("Påminn mig senare"/"Ej intresserad").
+  const allowed = useNoticeAllowed(userId, "stale_checkin");
 
   useEffect(() => {
-    if (!userId) return;
-    if (isOptedOut(NOTICE_ID, userId)) return;
-    let key: string;
-    try {
-      key = monthKey(userId);
-      if (window.localStorage.getItem(key) === "shown") return;
-    } catch {
-      return;
-    }
+    if (!userId || !allowed) return;
     let cancelled = false;
     check({})
       .then((res) => {
@@ -47,11 +36,6 @@ export function StaleCheckinNotice({ userId }: { userId: string | null }) {
         logNotice("stale_checkin", "shown", (res.projects[0] as Notice).projectId);
         setThresholdHours(res.thresholdHours ?? 16);
         setVisible(true);
-        try {
-          window.localStorage.setItem(key, "shown");
-        } catch {
-          /* ignorera */
-        }
       })
       .catch(() => {
         /* tyst */
@@ -59,7 +43,7 @@ export function StaleCheckinNotice({ userId }: { userId: string | null }) {
     return () => {
       cancelled = true;
     };
-  }, [userId, check]);
+  }, [userId, check, allowed]);
 
   if (!visible || notices.length === 0) return null;
   const primary = notices[0]!;
@@ -130,7 +114,6 @@ export function StaleCheckinNotice({ userId }: { userId: string | null }) {
         </div>
         <button
           onClick={() => {
-            if (userId) setOptedOut(NOTICE_ID, userId);
             logNotice("stale_checkin", "optout", primary.projectId);
             setVisible(false);
           }}

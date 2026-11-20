@@ -5,7 +5,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { ShieldAlert, X } from "lucide-react";
 import { getComplianceNotice, type ComplianceGap } from "@/lib/compliance-notice.functions";
 import { logNotice } from "@/lib/notice-log";
-import { claimNoticeSlot, isOptedOut, setOptedOut } from "@/lib/notice-slot";
+import { claimNoticeSlot } from "@/lib/notice-slot";
+import { useNoticeAllowed } from "@/lib/use-notice-plan";
 
 const NOTICE_ID = "compliance";
 
@@ -18,10 +19,10 @@ export function ComplianceNotice({ userId }: { userId: string | null }) {
   const [gaps, setGaps] = useState<ComplianceGap[]>([]);
   const [visible, setVisible] = useState(false);
   const check = useServerFn(getComplianceNotice);
+  const allowed = useNoticeAllowed(userId, "compliance");
 
   useEffect(() => {
-    if (!userId) return;
-    if (isOptedOut(NOTICE_ID, userId)) return;
+    if (!userId || !allowed) return;
     let cancelled = false;
     check({})
       .then((res) => {
@@ -37,7 +38,7 @@ export function ComplianceNotice({ userId }: { userId: string | null }) {
     return () => {
       cancelled = true;
     };
-  }, [userId, check]);
+  }, [userId, check, allowed]);
 
   if (!visible || gaps.length === 0) return null;
   const primary = gaps[0]!;
@@ -106,7 +107,6 @@ export function ComplianceNotice({ userId }: { userId: string | null }) {
         </div>
         <button
           onClick={() => {
-            if (userId) setOptedOut(NOTICE_ID, userId);
             logNotice("compliance", "optout", primary.projectId);
             setVisible(false);
           }}

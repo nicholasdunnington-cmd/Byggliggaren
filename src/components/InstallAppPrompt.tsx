@@ -2,6 +2,7 @@ import { getSiteBrand } from "@/lib/site-brand";
 import { useEffect, useState } from "react";
 import { getStoredChoice, isConsentRequiredRegion, CONSENT_CHANGED_EVENT, OPEN_SETTINGS_EVENT } from "@/lib/consent";
 import { Download, ExternalLink, MoreVertical, Share, X } from "lucide-react";
+import { getPublicNoticeSettings } from "@/lib/notices.functions";
 
 type BIPEvent = Event & {
   prompt: () => Promise<void>;
@@ -9,7 +10,16 @@ type BIPEvent = Event & {
 };
 
 const DISMISS_KEY = "byggliggaren_install_dismissed_at_v2";
-const DISMISS_MS = 1000 * 60 * 60 * 24 * 14; // 14 days
+const DAY_MS = 1000 * 60 * 60 * 24;
+
+/** Av/på per sajt och "Inte nu"-tid styrs i Admin → Notiser. Hämtas först när rutan är på väg att visas. */
+let installRules: Promise<{ show: boolean; later_days: number }> | null = null;
+function loadInstallRules() {
+  installRules ??= getPublicNoticeSettings({ data: { site: getSiteBrand() } })
+    .then((r) => r.install_app)
+    .catch(() => ({ show: true, later_days: 14 }));
+  return installRules;
+}
 
 function isStandalone() {
   if (typeof window === "undefined") return false;
@@ -87,12 +97,20 @@ export function InstallAppPrompt() {
     setPreviewMode(inPreview);
     if (isStandalone()) return;
     const dismissed = Number(localStorage.getItem(DISMISS_KEY) || 0);
-    if (dismissed && Date.now() - dismissed < DISMISS_MS) return;
+    let active = true;
+    const showIfAllowed = (after?: () => void) => {
+      void loadInstallRules().then((r) => {
+        if (!active || !r.show) return;
+        if (dismissed && Date.now() - dismissed < r.later_days * DAY_MS) return;
+        setVisible(true);
+        after?.();
+      });
+    };
 
     const handler = (e: Event) => {
       e.preventDefault();
       setDeferred(e as BIPEvent);
-      setVisible(true);
+      showIfAllowed();
     };
     window.addEventListener("beforeinstallprompt", handler);
 
@@ -107,10 +125,10 @@ export function InstallAppPrompt() {
     // Show on mobile even when beforeinstallprompt never fires (iOS always, Android fallback)
     if (inPreview || isIOS() || isAndroid()) {
       const t = window.setTimeout(() => {
-        setVisible(true);
-        if (isIOS()) setShowTip("ios");
+        showIfAllowed(() => { if (isIOS()) setShowTip("ios"); });
       }, 1200);
       return () => {
+        active = false;
         window.removeEventListener("beforeinstallprompt", handler);
         window.removeEventListener("byggliggaren:install-modal-open", hideForModal);
         window.clearTimeout(t);
@@ -118,6 +136,7 @@ export function InstallAppPrompt() {
     }
 
     return () => {
+      active = false;
       window.removeEventListener("beforeinstallprompt", handler);
       window.removeEventListener("byggliggaren:install-modal-open", hideForModal);
     };

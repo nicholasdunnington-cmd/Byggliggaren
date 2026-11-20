@@ -96,3 +96,7 @@
 # Company registry check (UE)
 
 - Construction project companies are checked against SCB AFR (F-skatt, activity, Bolagsverket status) by a member-authorized server function that refreshes new, changed or week-old checks when the team page or overview opens, storing results in member-readable `company_registry_checks` written only by the service role; copy stays neutral (remarks, never approval) because the register updates weekly and responsibility stays with the customer.
+
+# Popup control
+
+- Signed-in popups share one browser-safe catalog/rules module (`notice-settings.ts`, `notice-rules.ts`): admin settings per popup (sites limited to the content's allowed brands, Stockholm-date period, snooze/opt-out days, max showings) are combined server-side with the user's own logged responses, and the site comes from the request host (preview hosts may override), so answers follow the account across devices and one brand's popups never leak to another. One popup per session; catalog order is the priority.

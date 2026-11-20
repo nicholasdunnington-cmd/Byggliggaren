@@ -232,7 +232,7 @@ function Checkin() {
 
   const { data: reviewCheck } = useQuery({
     queryKey: ["checkin-review-eligibility", employeeId],
-    queryFn: () => callReview({ data: { token, employeeId } }),
+    queryFn: () => callReview({ data: { token, employeeId, site: getSiteBrand() } }),
     enabled: !!employeeId && !!project,
 
     staleTime: 60 * 60 * 1000,
@@ -815,6 +815,9 @@ function Checkin() {
       <ReviewPrompt
         eligible={!!reviewCheck?.eligible}
         storageKey={`review-prompt:worker:${employeeId}`}
+        laterDays={reviewCheck?.laterDays}
+        optoutDays={reviewCheck?.optoutDays}
+        optoutLabel={lang === "sv" ? "Ej intresserad" : "Not interested"}
         title={isPizza ? (lang === "sv" ? "Nöjd med Pizzaregistret?" : "Happy with Pizzaregistret?") : lang === "sv" ? "Nöjd med Byggliggaren?" : "Happy with Byggliggaren?"}
         body={
           lang === "sv"

@@ -9,6 +9,8 @@ import { ReviewPrompt } from "@/components/ReviewPrompt";
 import { PriceHikeNotice } from "@/components/PriceHikeNotice";
 import { StaleCheckinNotice } from "@/components/StaleCheckinNotice";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
+import { UeCheckNotice } from "@/components/UeCheckNotice";
+import { useNoticeAllowed } from "@/lib/use-notice-plan";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
 import pizzaLogo from "@/assets/pizza-logo.webp";
@@ -38,6 +40,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [userId, setUserId] = useState<string | null>(null);
   const [reviewEligible, setReviewEligible] = useState(false);
   const checkReview = useServerFn(getOwnerReviewEligibility);
+  const reviewAllowed = useNoticeAllowed(userId, "review");
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {
@@ -148,8 +151,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <PaymentIssueBanner />
         {children}
       </main>
+      <UeCheckNotice userId={userId} />
       <ReviewPrompt
-        eligible={reviewEligible}
+        eligible={reviewEligible && reviewAllowed}
+        localGate={false}
+        optoutDays={0}
         noticeId="review"
         storageKey={`review-prompt:owner:${userId ?? "anon"}`}
         title={isLoggen ? "Nöjd med restaurangboken.se?" : isPizza ? "Nöjd med Pizzaregistret?" : "Nöjd med Byggliggaren?"}

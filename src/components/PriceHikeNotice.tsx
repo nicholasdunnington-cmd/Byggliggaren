@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { X, Info } from "lucide-react";
-import { getPublicNoticeSettings } from "@/lib/notices.functions";
 import { logNotice } from "@/lib/notice-log";
+import { claimNoticeSlot } from "@/lib/notice-slot";
+import { useNoticeAllowed } from "@/lib/use-notice-plan";
 
 const STORAGE_PREFIX = "price-hike-299:notice:";
 
@@ -12,9 +13,11 @@ const STORAGE_PREFIX = "price-hike-299:notice:";
  */
 export function PriceHikeNotice({ userId, show }: { userId: string | null; show: boolean }) {
   const [visible, setVisible] = useState(false);
+  // Sajt, period och om kunden redan läst styrs i Admin → Notiser.
+  const allowed = useNoticeAllowed(userId, "price_hike");
 
   useEffect(() => {
-    if (!userId || !show) return;
+    if (!userId || !show || !allowed) return;
     try {
       if (localStorage.getItem(STORAGE_PREFIX + userId)) return;
     } catch {
@@ -22,19 +25,15 @@ export function PriceHikeNotice({ userId, show }: { userId: string | null; show:
     }
     let cancelled = false;
     const t = setTimeout(() => {
-      getPublicNoticeSettings()
-        .then((cfg) => {
-          if (cancelled || !cfg.price_hike) return;
-          setVisible(true);
-          logNotice("price_hike", "shown");
-        })
-        .catch(() => {});
+      if (cancelled || !claimNoticeSlot("price_hike")) return;
+      setVisible(true);
+      logNotice("price_hike", "shown");
     }, 1200);
     return () => {
       cancelled = true;
       clearTimeout(t);
     };
-  }, [userId, show]);
+  }, [userId, show, allowed]);
 
   function dismiss() {
     logNotice("price_hike", "cta");
