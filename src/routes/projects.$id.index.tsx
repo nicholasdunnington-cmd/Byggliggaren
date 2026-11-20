@@ -93,7 +93,7 @@ function Dashboard() {
       start_date: (f.get("start_date") as string) || null,
       end_date: (f.get("end_date") as string) || null,
     };
-    if (!payload.name) return toast.error("Projektnamn krävs");
+    if (!payload.name) return toast.error(isConstruction ? "Projektnamn krävs" : "Verksamhetens namn krävs");
     const { error } = await supabase.from("projects").update(payload as any).eq("id", id);
     if (error) return toast.error(error.message);
     toast.success("Sparat");
@@ -142,7 +142,7 @@ function Dashboard() {
       })()}
       <div className={isConstruction ? `border-b border-border pb-6 ${showQuickStart ? "order-2" : ""}` : "border border-border rounded-md bg-card p-4 sm:p-6"}>
         <div className="flex items-center justify-between gap-3 mb-4">
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{isPizza ? "Status i verksamheten" : "Status på arbetsplatsen"}</h2>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{isPizza || isLoggen ? "Status i verksamheten" : "Status på arbetsplatsen"}</h2>
           <span className="text-xs text-muted-foreground">svensk tid</span>
         </div>
         {isConstruction ? <PresenceSummary projectId={id} /> : <PresenceBoard projectId={id} />}
@@ -151,8 +151,8 @@ function Dashboard() {
 
       <div className={`grid md:grid-cols-2 gap-6 ${showQuickStart ? "order-1" : ""}`}>
         <div className={isConstruction ? "min-w-0 order-2" : "border border-border rounded-md bg-card p-6"}>
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">{isPizza ? "Verksamhetsinformation" : "Projektinformation"}</h2>
-          <Row label={isPizza ? "Pizzerians namn" : "Projektnamn"} value={project.name} />
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">{isPizza || isLoggen ? "Verksamhetsinformation" : "Projektinformation"}</h2>
+          <Row label={isPizza ? "Pizzerians namn" : isLoggen ? "Verksamhetens namn" : "Projektnamn"} value={project.name} />
           <Row label="Adress" value={project.address} />
           <Row label="Ort" value={project.city} />
           {!isPizza && !isLoggen && <Row label="Byggherre" value={project.byggherre} />}
@@ -167,21 +167,21 @@ function Dashboard() {
 
           {isConstruction ? (
             <Link to="/projects/$id/abonnemang" params={{ id }} className="mt-3 inline-block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">Abonnemang och avaktivering finns under Inställningar → Abonnemang</Link>
-          ) : isExtraSite ? null : <ProjectSubscriptionPanel projectId={id} project={project} isPizza={isPizza} />}
+          ) : isExtraSite ? null : <ProjectSubscriptionPanel projectId={id} project={project} isPizza={isPizza || isLoggen} />}
 
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
               <button className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                <Pencil className="h-3 w-3" /> {isPizza ? "Redigera verksamhet" : "Redigera projekt"}
+                <Pencil className="h-3 w-3" /> {isPizza || isLoggen ? "Redigera verksamhet" : "Redigera projekt"}
               </button>
             </DialogTrigger>
             <DialogContent className="flex h-[min(88dvh,44rem)] max-h-[calc(100dvh-1rem)] max-w-lg flex-col gap-0 overflow-hidden p-0">
               <DialogHeader className="shrink-0 border-b border-border bg-background px-4 pb-3 pt-4 text-left sm:px-6 sm:pt-5">
-                <DialogTitle>{isPizza ? "Redigera verksamhet" : "Redigera projekt"}</DialogTitle>
+                <DialogTitle>{isPizza || isLoggen ? "Redigera verksamhet" : "Redigera projekt"}</DialogTitle>
               </DialogHeader>
               <form onSubmit={onSave} className="flex min-h-0 flex-1 flex-col">
                 <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
-                  <Field name="name" label={isPizza ? "Pizzerians namn" : "Projektnamn"} defaultValue={project.name} required />
+                  <Field name="name" label={isPizza ? "Pizzerians namn" : isLoggen ? "Verksamhetens namn" : "Projektnamn"} defaultValue={project.name} required />
                   <div className="grid grid-cols-2 gap-3">
                     <Field name="address" label="Adress" defaultValue={project.address ?? ""} />
                     <Field name="city" label="Ort" defaultValue={project.city ?? ""} />
@@ -220,7 +220,7 @@ function Dashboard() {
               <p className="mt-3 w-full rounded-md bg-primary/10 px-3 py-2 text-xs text-foreground">
                 {start
                   ? `Vill du ha skylten klar till starten? Aktivera nu och skriv ut direkt – månadsperioden börjar först ${formatSvDate(start)}.`
-                  : "QR-koden fungerar för incheckning först när projektet är aktiverat."}
+                  : isLoggen ? "QR-koden fungerar för incheckning först när verksamheten är aktiverad." : "QR-koden fungerar för incheckning först när projektet är aktiverat."}
               </p>
             );
           })()}

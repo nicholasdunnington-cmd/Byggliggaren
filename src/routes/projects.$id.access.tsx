@@ -113,7 +113,7 @@ function Access() {
           Co-administratörer
         </h2>
         <p className="text-sm text-muted-foreground mb-4">
-          Bjud in andra personer att administrera detta projekt. De får samma rättigheter som du att hantera företag, personer och in-/utcheckningar.
+          {getSiteBrand() === "byggliggaren" ? "Bjud in andra personer att administrera detta projekt. De får samma rättigheter som du att hantera företag, personer och in-/utcheckningar." : "Bjud in andra personer att administrera verksamheten, t.ex. en restaurangchef. De får samma rättigheter som du att hantera personal, schema och in-/utcheckningar."}
         </p>
 
         {isOwner ? (
@@ -135,7 +135,7 @@ function Access() {
           </form>
         ) : (
           <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-4 mb-6">
-            Endast projektets ägare kan bjuda in eller ta bort co-administratörer.
+            Endast {getSiteBrand() === "byggliggaren" ? "projektets" : "verksamhetens"} ägare kan bjuda in eller ta bort co-administratörer.
           </p>
         )}
 
@@ -161,7 +161,7 @@ function Access() {
           {getSiteBrand() === "byggliggaren" ? "Visningsbehörighet (byggherre m.fl.)" : "Visningsbehörighet (revisor m.fl.)"}
         </h2>
         <p className="text-sm text-muted-foreground mb-4">
-          Bjud in t.ex. {getSiteBrand() === "byggliggaren" ? "byggherre, beställare" : "redovisningskonsult, delägare"} eller revisor med enbart läsbehörighet. De kan se projektet, företag, personer och in-/utcheckningar – men kan inte ändra, lägga till eller ta bort något.
+          Bjud in t.ex. {getSiteBrand() === "byggliggaren" ? "byggherre, beställare" : "redovisningskonsult, delägare"} eller revisor med enbart läsbehörighet. De kan se {getSiteBrand() === "byggliggaren" ? "projektet, företag, personer" : "verksamheten, personalen"} och in-/utcheckningar – men kan inte ändra, lägga till eller ta bort något.
         </p>
 
         {isOwner ? (
@@ -171,7 +171,7 @@ function Access() {
               <Input
                 id="viewer-email"
                 type="email"
-                placeholder={getSiteBrand() === "pizza" ? "revisor@exempel.se" : "byggherre@exempel.se"}
+                placeholder={getSiteBrand() === "byggliggaren" ? "byggherre@exempel.se" : "revisor@exempel.se"}
                 value={viewerEmail}
                 onChange={(e) => setViewerEmail(e.target.value)}
                 required
@@ -183,7 +183,7 @@ function Access() {
           </form>
         ) : (
           <p className="text-sm text-muted-foreground border border-dashed border-border rounded-md p-4 mb-6">
-            Endast projektets ägare kan bjuda in eller ta bort visningsbehörigheter.
+            Endast {getSiteBrand() === "byggliggaren" ? "projektets" : "verksamhetens"} ägare kan bjuda in eller ta bort visningsbehörigheter.
           </p>
         )}
 

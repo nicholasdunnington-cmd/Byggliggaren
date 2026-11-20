@@ -136,7 +136,7 @@ function Inspection() {
 
       {project && (
         <section className="border border-border rounded-md bg-card p-5">
-          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-3">Projekt</h3>
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-3">{getSiteBrand() === "byggliggaren" ? "Projekt" : "Verksamhet"}</h3>
           <div className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
             <Info label={getSiteBrand() === "pizza" ? "Pizzerians namn" : getSiteBrand() === "personalloggen" ? "Verksamhetens namn" : "Projektnamn"} value={project.name} />
             <Info label="Adress" value={project.address} />

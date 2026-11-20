@@ -33,7 +33,7 @@ const PERIOD_LABELS: Record<PeriodKey, string> = {
   month: "Denna månad",
   prev_month: "Förra månaden",
   "30d": "Senaste 30 dagarna",
-  all: "Hela projektet",
+  all: getSiteBrand() === "byggliggaren" ? "Hela projektet" : "Hela perioden",
   custom: "Anpassad period",
 };
 
@@ -70,7 +70,7 @@ function rangeLabel(key: PeriodKey, from: number, to: number) {
   if (key === "month") return new Date().toLocaleDateString("sv-SE", { month: "long", year: "numeric" });
   if (key === "prev_month")
     return new Date(from).toLocaleDateString("sv-SE", { month: "long", year: "numeric" });
-  if (key === "all") return "Hela projektet";
+  if (key === "all") return getSiteBrand() === "byggliggaren" ? "Hela projektet" : "Hela perioden";
   if (key === "today") return new Date(from).toLocaleDateString("sv-SE");
   const fmt = (ms: number) => new Date(ms).toLocaleDateString("sv-SE");
   return `${fmt(from)} – ${fmt(Math.min(to, Date.now()) - 1)}`;
@@ -192,7 +192,7 @@ function Live() {
     <div className="space-y-6">
     {brand !== "pizza" && brand !== "personalloggen" && (
       <div className="border-b border-border pb-6">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">Status på arbetsplatsen <span className="normal-case font-normal">(svensk tid)</span></h2>
+        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">{brand === "byggliggaren" ? "Status på arbetsplatsen" : "Status i verksamheten"} <span className="normal-case font-normal">(svensk tid)</span></h2>
         <PresenceBoard projectId={id} />
       </div>
     )}

@@ -64,12 +64,12 @@ export function ProjectSubscriptionPanel({ projectId, project, isPizza = false }
             <DialogTitle>{isPizza ? "Avaktivera verksamhet?" : "Avaktivera projekt?"}</DialogTitle>
             <DialogDescription className="pt-2 space-y-2">
               <span className="block">
-                Projektet är aktivt fram till slutet av innevarande betalperiod
+                {isPizza ? "Verksamheten" : "Projektet"} är aktiv{isPizza ? "" : "t"} fram till slutet av innevarande betalperiod
                 {activeUntilDate ? <> (<span className="font-medium text-foreground">{activeUntilDate}</span>)</> : null}.
               </span>
               <span className="block">
                 <span className="font-medium text-foreground">Ingen ytterligare debitering</span> görs. All data och
-                historik finns kvar och du kan återaktivera projektet när som helst.
+                historik finns kvar och du kan återaktivera {isPizza ? "verksamheten" : "projektet"} när som helst.
               </span>
             </DialogDescription>
           </DialogHeader>

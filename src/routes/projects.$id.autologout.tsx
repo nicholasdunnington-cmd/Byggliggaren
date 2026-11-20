@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Clock, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { fetchProject } from "@/lib/queries";
+import { getSiteBrand } from "@/lib/site-brand";
 import { updateProjectLocationSettings } from "@/lib/project-location.functions";
 import type { ProjectWithLocation } from "@/lib/location.types";
 
@@ -173,7 +174,7 @@ function AutoLogout() {
           <Clock className="h-4 w-4" /> Automatisk utcheckning
         </h2>
         <p className="text-sm text-muted-foreground mb-4">
-          Funktionen är <strong>avstängd i grundutförandet</strong> och måste aktiveras av projektadministratören.
+          Funktionen är <strong>avstängd i grundutförandet</strong> och måste aktiveras av {getSiteBrand() === "byggliggaren" ? "projektadministratören" : "verksamhetens administratör"}.
           Slå på de veckodagar som ska ha automatisk utcheckning och välj tid – alla tider visas och registreras i svensk tid.
         </p>
 
@@ -254,7 +255,7 @@ function AutoLogout() {
           <MapPin className="h-4 w-4" /> Platskontroll vid incheckning
         </h2>
         <p className="text-sm text-muted-foreground mb-4">
-          När detta är aktiverat sparas arbetarens geografiska position vid varje incheckning.
+          När detta är aktiverat sparas {getSiteBrand() === "byggliggaren" ? "arbetarens" : "medarbetarens"} geografiska position vid varje incheckning.
           Positionen visas sedan i historiken utan att blockera incheckningen.
         </p>
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-4">
@@ -293,9 +294,9 @@ function AutoLogout() {
         {captureLocation && (
           <div className="text-xs text-muted-foreground">
             {project?.address_lat && project?.address_lng ? (
-              <span>Projektadressen är geokodad ({project.address_lat.toFixed(5)}, {project.address_lng.toFixed(5)}).</span>
+              <span>{getSiteBrand() === "byggliggaren" ? "Projektadressen" : "Verksamhetens adress"} är geokodad ({project.address_lat.toFixed(5)}, {project.address_lng.toFixed(5)}).</span>
             ) : (
-              <span>Projektadressen kunde inte geokodas automatiskt – avstånd visas inte förrän den finns.</span>
+              <span>{getSiteBrand() === "byggliggaren" ? "Projektadressen" : "Verksamhetens adress"} kunde inte geokodas automatiskt – avstånd visas inte förrän den finns.</span>
             )}
           </div>
         )}
@@ -306,8 +307,8 @@ function AutoLogout() {
           <MapPin className="h-4 w-4" /> Platsbegränsning incheckning
         </h2>
         <p className="text-sm text-muted-foreground mb-4">
-          Funktionen är <strong>avstängd i grundutförandet</strong>. När den är aktiverad måste arbetaren befinna sig
-          inom valt avstånd från arbetsplatsen för att kunna checka in eller ut. Den som är för långt bort får ett
+          Funktionen är <strong>avstängd i grundutförandet</strong>. När den är aktiverad måste {getSiteBrand() === "byggliggaren" ? "arbetaren" : "medarbetaren"} befinna sig
+          inom valt avstånd från {getSiteBrand() === "byggliggaren" ? "arbetsplatsen" : "verksamheten"} för att kunna checka in eller ut. Den som är för långt bort får ett
           informativt meddelande och registreringen stoppas.
         </p>
         <div className="flex flex-col sm:flex-row sm:items-center gap-4">
@@ -352,8 +353,8 @@ function AutoLogout() {
         {enforceLocation && (
           <p className="text-xs text-muted-foreground mt-4">
             {project?.address_lat && project?.address_lng
-              ? "Projektadressen är geokodad – avståndet räknas från den."
-              : "Projektadressen kunde inte geokodas automatiskt. Kontrollera adressen i projektinställningarna, annars kan avståndet inte kontrolleras."}
+              ? `${getSiteBrand() === "byggliggaren" ? "Projektadressen" : "Verksamhetens adress"} är geokodad – avståndet räknas från den.`
+              : `${getSiteBrand() === "byggliggaren" ? "Projektadressen kunde inte geokodas automatiskt. Kontrollera adressen i projektinställningarna" : "Verksamhetens adress kunde inte geokodas automatiskt. Kontrollera adressen i översikten"}, annars kan avståndet inte kontrolleras.`}
           </p>
         )}
       </div>

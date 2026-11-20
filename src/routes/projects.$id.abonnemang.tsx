@@ -8,10 +8,12 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 import { fetchProject } from "@/lib/queries";
+import { getSiteBrand } from "@/lib/site-brand";
+import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { ProjectSubscriptionPanel } from "@/components/ProjectSubscriptionPanel";
 
 export const Route = createFileRoute("/projects/$id/abonnemang")({
-  head: () => ({ meta: [
+  head: () => getSiteBrand() === "personalloggen" ? restaurantPageHead("Abonnemang", "Hantera abonnemang, kvitton och avaktivering för verksamheten.") : ({ meta: [
     { title: "Abonnemang – Byggliggaren" },
     { name: "description", content: "Hantera prenumeration, förnyelse och avaktivering för projektet." },
     { property: "og:title", content: "Abonnemang – Byggliggaren" },
@@ -30,8 +32,8 @@ function Subscription() {
     <div className="max-w-md space-y-2">
       <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Abonnemang</h2>
       <p className="text-sm">Status: <span className="font-medium">{p.active ? "Aktivt" : "Inaktivt"}</span></p>
-      {!p.active && <p className="text-sm text-muted-foreground">Projektet aktiveras från översikten.</p>}
-      <ProjectSubscriptionPanel projectId={id} project={p} />
+      {!p.active && <p className="text-sm text-muted-foreground">{getSiteBrand() === "byggliggaren" ? "Projektet" : "Verksamheten"} aktiveras från översikten.</p>}
+      <ProjectSubscriptionPanel projectId={id} project={p} isPizza={getSiteBrand() !== "byggliggaren"} />
       <ReceiptEmailSettings id={id} initialOn={p.monthly_receipt_email !== false} initialEmail={p.receipt_email ?? ""} />
     </div>
   );

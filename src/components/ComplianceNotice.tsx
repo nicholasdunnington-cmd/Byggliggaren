@@ -1,3 +1,4 @@
+import { getSiteBrand } from "@/lib/site-brand";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -45,8 +46,8 @@ export function ComplianceNotice({ userId }: { userId: string | null }) {
   if (primary.missingPersonalNumbers > 0) {
     missingParts.push(
       primary.missingPersonalNumbers === 1
-        ? "personnummer på 1 arbetare"
-        : `personnummer på ${primary.missingPersonalNumbers} arbetare`,
+        ? `personnummer på 1 ${(getSiteBrand() === "byggliggaren" ? "arbetare" : "medarbetare")}`
+        : `personnummer på ${primary.missingPersonalNumbers} ${(getSiteBrand() === "byggliggaren" ? "arbetare" : "medarbetare")}`,
     );
   }
 
@@ -75,9 +76,9 @@ export function ComplianceNotice({ userId }: { userId: string | null }) {
             <div className="text-sm font-semibold">Uppgifter saknas</div>
             <p className="mt-1 text-xs text-muted-foreground leading-snug">
               I <strong>{primary.projectName}</strong> saknas {joinSwedish(missingParts)}.
-              {gaps.length > 1 ? ` Uppgifter saknas även i ${gaps.length - 1} andra projekt.` : ""}{" "}
+              {gaps.length > 1 ? ` Uppgifter saknas även i ${gaps.length - 1} andra ${getSiteBrand() === "byggliggaren" ? "projekt" : "verksamheter"}.` : ""}{" "}
               Dessa uppgifter är viktiga vid en eventuell kontroll från Skatteverket – de ska kunna
-              visas direkt på arbetsplatsen.
+              visas direkt {getSiteBrand() === "byggliggaren" ? "på arbetsplatsen" : "i verksamheten"}.
             </p>
           </div>
         </div>

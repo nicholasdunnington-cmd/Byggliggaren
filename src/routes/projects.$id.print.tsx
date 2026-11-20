@@ -84,7 +84,7 @@ function Print() {
           <Button asChild variant="ghost" size="sm" className="-ml-2">
             <Link to="/projects/$id" params={{ id }}>
               <ArrowLeft className="h-4 w-4" />
-              Tillbaka till projektet
+              {isBygg ? "Tillbaka till projektet" : "Tillbaka till verksamheten"}
             </Link>
           </Button>
           <Button

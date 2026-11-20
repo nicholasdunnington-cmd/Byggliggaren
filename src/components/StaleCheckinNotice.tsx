@@ -1,3 +1,4 @@
+import { getSiteBrand } from "@/lib/site-brand";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -95,7 +96,7 @@ export function StaleCheckinNotice({ userId }: { userId: string | null }) {
                 </>
               ) : (
                 <>
-                  I {notices.length} projekt finns personer som varit incheckade i mer än{" "}
+                  I {notices.length} {getSiteBrand() === "byggliggaren" ? "projekt" : notices.length === 1 ? "verksamhet" : "verksamheter"} finns personer som varit incheckade i mer än{" "}
                   {thresholdHours} timmar utan att checka ut – längst i{" "}
                   <strong>{primary.projectName}</strong> ({primary.maxHours} timmar).
                 </>
