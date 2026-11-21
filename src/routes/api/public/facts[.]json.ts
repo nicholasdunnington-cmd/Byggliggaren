@@ -72,7 +72,7 @@ export const Route = createFileRoute("/api/public/facts.json")({
             qrCheckin: true,
             requiresApp: false,
             requiresInstallation: false,
-            languagesSupported: 25,
+            languagesSupported: 22,
             liveAttendance: true,
             csvExport: true,
             pdfExport: true,

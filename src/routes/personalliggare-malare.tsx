@@ -29,7 +29,7 @@ const D: TradePageData = {
     {
       heading: "Flera arbetsplatser – full koll",
       paragraphs: [
-        "En målerifirma kan ha lag på fem olika adresser samtidigt. I Byggliggaren får varje arbetsplats sin egen QR-kod och liggare. Du ser i realtid vilka målare som är på plats, kan exportera timmar per person och projekt och slippa samla in papperslistor i slutet av veckan. Incheckningen finns på över 25 språk, vilket underlättar när du har inhyrd personal.",
+        "En målerifirma kan ha lag på fem olika adresser samtidigt. I Byggliggaren får varje arbetsplats sin egen QR-kod och liggare. Du ser i realtid vilka målare som är på plats, kan exportera timmar per person och projekt och slippa samla in papperslistor i slutet av veckan. Incheckningen finns på 22 språk, vilket underlättar när du har inhyrd personal.",
         "Priset är 299 kr per månad och aktivt projekt exklusive moms, med obegränsat antal personer. Ingen bindningstid och ingen hårdvara – avsluta projektet när jobbet är klart så sparas historiken i två år.",
       ],
     },

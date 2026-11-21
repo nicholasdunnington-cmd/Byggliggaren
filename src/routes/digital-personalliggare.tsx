@@ -202,7 +202,7 @@ function DigitalPersonalliggarePage() {
 
           <h2 className="text-2xl font-semibold mt-10">Stöd för utländska arbetare</h2>
           <p className="mt-3 text-muted-foreground">
-            Incheckningsflödet finns på 25+ språk — inklusive polska, engelska, rumänska, arabiska,
+            Incheckningsflödet finns på 22 språk — inklusive polska, engelska, rumänska, arabiska,
             ukrainska och tyska. Hantverkaren väljer själv språk första gången, så att Skatteverkets
             krav på korrekt registrering uppfylls även när arbetslaget är internationellt.
           </p>

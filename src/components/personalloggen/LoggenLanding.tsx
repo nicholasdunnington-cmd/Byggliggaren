@@ -3,11 +3,12 @@ import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLa
 export { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLayout";
 import { LOGGEN_FAQ } from "@/data/personalloggen-landing-faq";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Store, Smartphone, QrCode, Languages, ShieldCheck, Star, CalendarDays, Clock, BookOpen } from "lucide-react";
+import { ArrowRight, ShieldCheck, BookOpen } from "lucide-react";
 import { RESTAURANT_MANUAL_PATH } from "@/lib/restaurant-manual";
 import { StickyMobileCta } from "@/components/StickyMobileCta";
 import heroAsset from "@/assets/personalloggen-hero.jpg.asset.json";
 import { MarketingCheck } from "@/components/MarketingCheck";
+import { LoggenBuyerGuide } from "@/components/personalloggen/LoggenBuyerGuide";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
 
@@ -22,17 +23,6 @@ const BENEFITS = [
   ["Löneunderlag till byrån", "exportera månadens ordinarie timmar, OB-timmar och personalmåltider per anställd."],
 ];
 
-const INCLUDED = [
-  { icon: CalendarDays, text: "Schemaläggning med veckovy" },
-  { icon: Clock, text: "Tiduppföljning per anställd" },
-  { icon: Clock, text: "OB-beräkning och löneunderlag" },
-  { icon: QrCode, text: "QR-incheckning" },
-  { icon: Store, text: "Obegränsat antal anställda" },
-  { icon: Smartphone, text: "Webb + app" },
-  { icon: Languages, text: "22 språk" },
-  { icon: ShieldCheck, text: "Redo för oanmäld kontroll" },
-  { icon: Star, text: "Export vid kontroll" },
-];
 
 export function LoggenLanding() {
   return (
@@ -104,16 +94,7 @@ export function LoggenLanding() {
           </div>
         </section>
 
-        <section id="ingar">
-          <h2 className="text-lg md:text-xl font-semibold text-primary">Det här ingår i priset</h2>
-          <ul className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4">
-            {INCLUDED.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-2.5 text-sm">
-                <Icon className="h-6 w-6 shrink-0 text-primary" /> {text}
-              </li>
-            ))}
-          </ul>
-        </section>
+        <LoggenBuyerGuide />
 
         <section className="space-y-3 text-base leading-relaxed">
           <h2 className="text-xl md:text-2xl font-semibold">Schemaläggning som håller i vardagen</h2>

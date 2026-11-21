@@ -29,7 +29,7 @@ const D: TradePageData = {
     {
       heading: "Byggt för tuffa arbetsplatser",
       paragraphs: [
-        "Rivningsplatser är dammiga, bullriga och ofta utan fungerande el. Därför bygger Byggliggaren på QR-kod och personalens egna mobiler – ingen kortläsare som ska skyddas eller laddas. Ett rivningslag med inhyrd personal kan checka in på över 25 språk, och varje person registreras med namn, personnummer och arbetsgivare.",
+        "Rivningsplatser är dammiga, bullriga och ofta utan fungerande el. Därför bygger Byggliggaren på QR-kod och personalens egna mobiler – ingen kortläsare som ska skyddas eller laddas. Ett rivningslag med inhyrd personal kan checka in på 22 språk, och varje person registreras med namn, personnummer och arbetsgivare.",
         "Du betalar 299 kr per månad och aktivt projekt exklusive moms, med obegränsat antal personer och företag. Ingen bindningstid, vilket passar korta rivningsuppdrag. När ert skede är klart avslutar du projektet och historiken sparas i två år.",
       ],
     },

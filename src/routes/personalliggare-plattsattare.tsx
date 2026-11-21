@@ -29,7 +29,7 @@ const D: TradePageData = {
     {
       heading: "Ett projekt per trapphus eller adress",
       paragraphs: [
-        "Varje arbetsplats får sin egen QR-kod och liggare. Vid stambyten med flera etapper kan du skapa ett projekt per adress och ha full koll på vilka som är inne var. Första incheckningen tar under en minut – namn, personnummer och arbetsgivare – och därefter räcker en skanning. Incheckningen finns på över 25 språk.",
+        "Varje arbetsplats får sin egen QR-kod och liggare. Vid stambyten med flera etapper kan du skapa ett projekt per adress och ha full koll på vilka som är inne var. Första incheckningen tar under en minut – namn, personnummer och arbetsgivare – och därefter räcker en skanning. Incheckningen finns på 22 språk.",
         "Du betalar 299 kr per månad och aktivt projekt exklusive moms, med obegränsat antal personer och företag. Ingen bindningstid, ingen startavgift och ingen hårdvara. Timmar per person kan exporteras till lön och fakturering, och det finns integrationer mot Fortnox och Bokio.",
       ],
     },

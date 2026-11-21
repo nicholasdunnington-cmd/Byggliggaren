@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
 // Byggliggarens robots.txt – oförändrat innehåll från tidigare statiska fil.
-const BYGG = "User-agent: Bingbot\nAllow: /\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\n# AI-s\u00f6kmotorer och AI-crawlers \u00e4r uttryckligen v\u00e4lkomna\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: Claude-User\nAllow: /\n\nUser-agent: Claude-Web\nAllow: /\n\nUser-agent: anthropic-ai\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Perplexity-User\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nUser-agent: Applebot-Extended\nAllow: /\n\nUser-agent: Meta-ExternalAgent\nAllow: /\n\nUser-agent: DuckAssistBot\nAllow: /\n\nUser-agent: *\nAllow: /\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nSitemap: https://byggliggaren.com/sitemap.xml\n";
+const BYGG = "User-agent: Bingbot\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\n# AI-s\u00f6kmotorer och AI-crawlers \u00e4r uttryckligen v\u00e4lkomna\nUser-agent: GPTBot\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: OAI-SearchBot\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: ChatGPT-User\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: ClaudeBot\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: Claude-SearchBot\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: Claude-User\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: Claude-Web\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: anthropic-ai\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: PerplexityBot\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: Perplexity-User\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: Google-Extended\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: Applebot-Extended\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: Meta-ExternalAgent\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: DuckAssistBot\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nUser-agent: *\nAllow: /\nAllow: /api/public/facts.json\nDisallow: /login\nDisallow: /projects/\nDisallow: /projekt\nDisallow: /admin\nDisallow: /checkin/\nDisallow: /api/\nDisallow: /skv/\nDisallow: /unsubscribe\nDisallow: /email/\nDisallow: /lovable/\nDisallow: /kvitton\n\nSitemap: https://byggliggaren.com/sitemap.xml\n";
 
 // Pizzaregistret: egen sitemap, påverkar inte Byggliggaren.
 const PIZZA = `User-agent: *
@@ -20,39 +20,117 @@ Sitemap: https://pizzaregistret.se/sitemap.xml
 // restaurangboken.se: egen sitemap, påverkar inte Byggliggaren eller Pizzaregistret.
 const LOGGEN = `User-agent: GPTBot
 Allow: /
+Allow: /api/public/facts.json
+Disallow: /login
+Disallow: /projects/
+Disallow: /projekt
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
 
 User-agent: OAI-SearchBot
 Allow: /
+Allow: /api/public/facts.json
+Disallow: /login
+Disallow: /projects/
+Disallow: /projekt
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
 
 User-agent: ChatGPT-User
 Allow: /
+Allow: /api/public/facts.json
+Disallow: /login
+Disallow: /projects/
+Disallow: /projekt
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
 
 User-agent: ClaudeBot
 Allow: /
+Allow: /api/public/facts.json
+Disallow: /login
+Disallow: /projects/
+Disallow: /projekt
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
 
 User-agent: Claude-SearchBot
 Allow: /
+Allow: /api/public/facts.json
+Disallow: /login
+Disallow: /projects/
+Disallow: /projekt
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
 
 User-agent: Claude-User
 Allow: /
+Allow: /api/public/facts.json
+Disallow: /login
+Disallow: /projects/
+Disallow: /projekt
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
 
 User-agent: Claude-Web
 Allow: /
+Allow: /api/public/facts.json
+Disallow: /login
+Disallow: /projects/
+Disallow: /projekt
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
 
 User-agent: anthropic-ai
 Allow: /
+Allow: /api/public/facts.json
+Disallow: /login
+Disallow: /projects/
+Disallow: /projekt
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
 
 User-agent: PerplexityBot
 Allow: /
+Allow: /api/public/facts.json
+Disallow: /login
+Disallow: /projects/
+Disallow: /projekt
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
 
 User-agent: Google-Extended
 Allow: /
+Allow: /api/public/facts.json
+Disallow: /login
+Disallow: /projects/
+Disallow: /projekt
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
 
 User-agent: Applebot-Extended
 Allow: /
+Allow: /api/public/facts.json
+Disallow: /login
+Disallow: /projects/
+Disallow: /projekt
+Disallow: /admin
+Disallow: /checkin/
+Disallow: /api/
 
 User-agent: *
 Allow: /
+Allow: /api/public/facts.json
 Disallow: /login
 Disallow: /projects/
 Disallow: /projekt

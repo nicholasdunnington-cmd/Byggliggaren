@@ -73,7 +73,7 @@ export const Route = createFileRoute("/funktion")({
               "@type": "HowToStep",
               position: 3,
               name: "Hantverkarna checkar in med mobilen",
-              text: "Arbetarna skannar QR-koden, väljer företag och checkar in på under fem sekunder. Stöd för 25+ språk.",
+              text: "Arbetarna skannar QR-koden, väljer företag och checkar in på under fem sekunder. Stöd för 22 språk.",
               url: "https://byggliggaren.com/funktion#incheckning",
             },
             {
@@ -207,7 +207,7 @@ function FunktionPage() {
                 </div>
               </div>
               <p className="mt-4 text-xs text-muted-foreground text-center">
-                Öppnas i mobilen direkt via QR-koden — hantverkare behöver ingen app och stöd finns på 25 olika språk
+                Öppnas i mobilen direkt via QR-koden — hantverkare behöver ingen app och stöd finns på 22 olika språk
               </p>
             </div>
           </div>

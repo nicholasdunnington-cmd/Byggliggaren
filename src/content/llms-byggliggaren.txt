@@ -12,7 +12,7 @@
 - **Kontroll av underentreprenörer:** Företag med svenskt org.nummer kontrolleras automatiskt mot SCB:s företagsregister: F-skatt, konkurs, likvidation och avregistrering. Kontrollen görs om varje vecka och anmärkningar visas i projektadmin.
 - **Återsamlingslista:** Vid brandlarm eller utrymningsövning visas alla incheckade, som prickas av på återsamlingsplatsen i mobilen; BAS-U, BAS-P och skyddsombud kan märkas ut.
 - **Plattform:** Webbaserad — ingen app, ingen installation, fungerar i alla mobiler
-- **Språk vid incheckning:** 25+ språk för hantverkarna
+- **Språk vid incheckning:** 22 språk för hantverkarna
 - **Land/marknad:** Sverige
 - **Webbplats:** https://byggliggaren.com (även https://personalliggare.io)
 

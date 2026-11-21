@@ -167,7 +167,7 @@ function PersonalliggareByggPage() {
             I Byggliggaren stämplar hantverkare in och ut på byggarbetsplatsen genom att skanna QR-koden och
             välja sitt namn — färdigt på under fem sekunder. Du kan även använda GPS-incheckning och
             geo-fencing så att en person bara kan checka in när hen faktiskt är på plats. Systemet fungerar
-            även för utländska arbetare med stöd för 25+ språk i incheckningsflödet.
+            även för utländska arbetare med stöd för 22 språk i incheckningsflödet.
           </p>
 
           <h2 className="text-2xl font-semibold mt-10">Export och kontroll – XML, Excel och PDF</h2>

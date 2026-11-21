@@ -133,7 +133,7 @@ function ElektrikerPage() {
             Kortbaserade system förutsätter att varje person har ett giltigt kort och att det finns en läsare
             i boden. För en elektriker som är inne två dagar blir det administration utan nytta. Byggliggaren
             löser lagkravet med QR-kod och mobil: namn, personnummer och arbetsgivare registreras vid första
-            incheckningen, sedan räcker det med en skanning. Incheckningsflödet finns på 25+ språk, vilket
+            incheckningen, sedan räcker det med en skanning. Incheckningsflödet finns på 22 språk, vilket
             hjälper när du har inhyrd personal på plats.
           </p>
           <p className="mt-3 text-muted-foreground">

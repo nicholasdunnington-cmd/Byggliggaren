@@ -207,7 +207,7 @@ function PersonalliggarePage() {
             <Row text="299 kr per månad och aktivt projekt — ingen bindningstid" />
             <Row text="Obegränsat antal personer och företag" />
             <Row text="QR-incheckning utan app — fungerar på alla mobiler" />
-            <Row text="Stöd för utländska arbetare på 25+ språk" />
+            <Row text="Stöd för utländska arbetare på 22 språk" />
             <Row text="Live-vy över vilka som är på plats just nu" />
             <Row text="Export till CSV, Excel, PDF och XML vid Skatteverkets inspektion" />
           </ul>

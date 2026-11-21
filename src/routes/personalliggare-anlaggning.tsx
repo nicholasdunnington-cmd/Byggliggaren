@@ -116,7 +116,7 @@ function AnlaggningPage() {
             Grävmaskinister, lastbilschaufförer och asfaltlag kommer och går över dagarna. Alla som är
             verksamma på byggarbetsplatsen ska stå i liggaren, även den som är där en enda dag. I Byggliggaren
             registrerar personen sig själv vid första incheckningen och behöver därefter bara skanna. Flödet
-            finns på 25+ språk, vilket underlättar med inhyrda lag.
+            finns på 22 språk, vilket underlättar med inhyrda lag.
           </p>
 
           <h2 className="text-2xl font-semibold mt-10">Flera underentreprenörer i samma liggare</h2>
