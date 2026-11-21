@@ -2955,11 +2955,14 @@ export type Database = {
           email_blocked: boolean
           followup_sent_at: string | null
           id: string
+          invite_opened_at: string | null
+          invite_token: string
           name: string
           notice_url: string | null
           org_nr: string | null
           publication_number: string
           published_on: string | null
+          registered_at: string | null
           status: string
           title: string
           value_sek: number | null
@@ -2974,11 +2977,14 @@ export type Database = {
           email_blocked?: boolean
           followup_sent_at?: string | null
           id?: string
+          invite_opened_at?: string | null
+          invite_token?: string
           name: string
           notice_url?: string | null
           org_nr?: string | null
           publication_number: string
           published_on?: string | null
+          registered_at?: string | null
           status?: string
           title: string
           value_sek?: number | null
@@ -2993,11 +2999,14 @@ export type Database = {
           email_blocked?: boolean
           followup_sent_at?: string | null
           id?: string
+          invite_opened_at?: string | null
+          invite_token?: string
           name?: string
           notice_url?: string | null
           org_nr?: string | null
           publication_number?: string
           published_on?: string | null
+          registered_at?: string | null
           status?: string
           title?: string
           value_sek?: number | null
@@ -3484,6 +3493,18 @@ export type Database = {
           send_day: string
         }[]
       }
+      tender_invite_open: {
+        Args: { _token: string }
+        Returns: {
+          buyer: string
+          city: string
+          email: string
+          name: string
+          org_nr: string
+          title: string
+        }[]
+      }
+      tender_invite_registered: { Args: { _token: string }; Returns: boolean }
       user_has_project_membership: {
         Args: { _project: string; _user: string }
         Returns: boolean

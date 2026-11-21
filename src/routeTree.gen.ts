@@ -63,6 +63,7 @@ import { Route as StartaRestaurangRouteImport } from './routes/starta-restaurang
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TestaRouteImport } from './routes/testa'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
+import { Route as UpphandlingStartRouteImport } from './routes/upphandling-start'
 import { Route as VerkstadStartRouteImport } from './routes/verkstad-start'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
@@ -433,6 +434,11 @@ const TestaRoute = TestaRouteImport.update({
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
   path: '/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UpphandlingStartRoute = UpphandlingStartRouteImport.update({
+  id: '/upphandling-start',
+  path: '/upphandling-start',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerkstadStartRoute = VerkstadStartRouteImport.update({
@@ -962,6 +968,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
@@ -1106,6 +1113,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
@@ -1251,6 +1259,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/unsubscribe': typeof UnsubscribeRoute
+  '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
@@ -1398,6 +1407,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/testa'
     | '/unsubscribe'
+    | '/upphandling-start'
     | '/verkstad-start'
     | '/admin/analytics'
     | '/admin/betalningar'
@@ -1542,6 +1552,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/testa'
     | '/unsubscribe'
+    | '/upphandling-start'
     | '/verkstad-start'
     | '/admin/analytics'
     | '/admin/betalningar'
@@ -1686,6 +1697,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/testa'
     | '/unsubscribe'
+    | '/upphandling-start'
     | '/verkstad-start'
     | '/admin/analytics'
     | '/admin/betalningar'
@@ -1832,6 +1844,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TestaRoute: typeof TestaRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
+  UpphandlingStartRoute: typeof UpphandlingStartRoute
   VerkstadStartRoute: typeof VerkstadStartRoute
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
@@ -2260,6 +2273,13 @@ declare module '@tanstack/react-router' {
       path: '/unsubscribe'
       fullPath: '/unsubscribe'
       preLoaderRoute: typeof UnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/upphandling-start': {
+      id: '/upphandling-start'
+      path: '/upphandling-start'
+      fullPath: '/upphandling-start'
+      preLoaderRoute: typeof UpphandlingStartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verkstad-start': {
@@ -3044,6 +3064,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TestaRoute: TestaRoute,
   UnsubscribeRoute: UnsubscribeRoute,
+  UpphandlingStartRoute: UpphandlingStartRoute,
   VerkstadStartRoute: VerkstadStartRoute,
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,

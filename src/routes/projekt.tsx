@@ -28,7 +28,7 @@ import { CopyFromProjectPanel } from "@/components/CopyFromProjectPanel";
 import { copyIntoNewProject, fetchCopyPreview, fetchCopySources } from "@/lib/project-copy";
 import { defaultCopyOptions, type CopyOptions } from "@/lib/project-copy-plan";
 import { groupSites, maxExtraSites, sitesLabel, subscriptionsWithFreeSlots } from "@/lib/restaurant-sites";
-import { clearPrefill, INVITE_STORAGE_KEY, PERMIT_STORAGE_KEY, readPrefill, WORKSHOP_STORAGE_KEY, type InvitePrefill } from "@/lib/scb-invite";
+import { clearPrefill, INVITE_STORAGE_KEY, PERMIT_STORAGE_KEY, readPrefill, TENDER_STORAGE_KEY, WORKSHOP_STORAGE_KEY, type InvitePrefill } from "@/lib/scb-invite";
 
 export const Route = createFileRoute("/projekt")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
@@ -137,7 +137,7 @@ function ProjectsList() {
   // Restaurangboken: personlig startlänk från SCB-listan öppnar "Ny verksamhet" med namn och adress ifyllda.
   // Byggliggaren: samma flöde för nya verkstäder, med branschen förvald till fordonsservice.
   // Byggliggaren: bygglovslänken (byggherre med nytt bygglov) har företräde och öppnar ett byggprojekt.
-  const inviteKeys = isLoggen ? INVITE_STORAGE_KEY : brand === "byggliggaren" ? `${PERMIT_STORAGE_KEY}|${WORKSHOP_STORAGE_KEY}` : "";
+  const inviteKeys = isLoggen ? INVITE_STORAGE_KEY : brand === "byggliggaren" ? `${TENDER_STORAGE_KEY}|${PERMIT_STORAGE_KEY}|${WORKSHOP_STORAGE_KEY}` : "";
   const [inviteKey, setInviteKey] = useState<string | null>(null);
   const [invite, setInvite] = useState<InvitePrefill | null>(null);
   useEffect(() => {
@@ -149,7 +149,7 @@ function ProjectsList() {
       setInvite(p);
       setInviteKey(key);
       if (isLoggen) void supabase.rpc("scb_invite_step", { _token: p.token, _step: "signed_in" });
-      else setIndustry(key === PERMIT_STORAGE_KEY ? "bygg" : "fordonsservice");
+      else setIndustry(key === WORKSHOP_STORAGE_KEY ? "fordonsservice" : "bygg");
       setOpen(true);
       return;
     }
@@ -235,7 +235,7 @@ function ProjectsList() {
     }
     setCreating(false);
     if (invite) {
-      void supabase.rpc(isLoggen ? "scb_invite_registered" : inviteKey === PERMIT_STORAGE_KEY ? "permit_invite_registered" : "workshop_invite_registered", { _token: invite.token });
+      void supabase.rpc(isLoggen ? "scb_invite_registered" : inviteKey === TENDER_STORAGE_KEY ? "tender_invite_registered" : inviteKey === PERMIT_STORAGE_KEY ? "permit_invite_registered" : "workshop_invite_registered", { _token: invite.token });
       clearPrefill(inviteKey ?? undefined);
       setInvite(null);
     }
@@ -348,7 +348,7 @@ function ProjectsList() {
               )}
               {invite && (
                 <p className="rounded-md bg-primary/10 px-3 py-2 text-xs leading-snug text-foreground">
-                  {inviteKey === PERMIT_STORAGE_KEY ? "Vi har fyllt i fastigheten och byggherren från bygglovet. Kontrollera uppgifterna, fyll i datum, godkänn villkoren och klicka på Skapa projekt." : `Vi har fyllt i uppgifterna från företagsregistret. Kontrollera uppgifterna, godkänn villkoren och klicka på ${isPizza || isLoggen ? "Skapa verksamhet" : "Skapa projekt"}.`}
+                  {inviteKey === TENDER_STORAGE_KEY ? "Vi har fyllt i projektet, beställaren och ert företag från upphandlingen. Kontrollera uppgifterna, fyll i datum, godkänn villkoren och klicka på Skapa projekt." : inviteKey === PERMIT_STORAGE_KEY ? "Vi har fyllt i fastigheten och byggherren från bygglovet. Kontrollera uppgifterna, fyll i datum, godkänn villkoren och klicka på Skapa projekt." : `Vi har fyllt i uppgifterna från företagsregistret. Kontrollera uppgifterna, godkänn villkoren och klicka på ${isPizza || isLoggen ? "Skapa verksamhet" : "Skapa projekt"}.`}
                 </p>
               )}
               <Field name="name" label={isBygg ? "Projektnamn" : isPizza ? "Pizzerians namn" : isLoggen ? "Verksamhetens namn" : "Namn på arbetsställe"} required defaultValue={invite?.name} />
@@ -427,8 +427,8 @@ function ProjectsList() {
                     key={`hu-${copySourceId}-${invite?.orgNr ?? ""}`}
                     nameFieldName="huvudentreprenor"
                     nameLabel="Huvudentreprenör"
-                    defaultOrgNr={(invite?.byggherre ? invite.orgNr : copySource?.org_nr) ?? ""}
-                    defaultName={copySource?.huvudentreprenor ?? ""}
+                    defaultOrgNr={(invite?.huvudentreprenor || invite?.byggherre ? invite.orgNr : copySource?.org_nr) ?? ""}
+                    defaultName={invite?.huvudentreprenor ?? copySource?.huvudentreprenor ?? ""}
                     wrapperClassName="min-w-0 space-y-1"
                     labelClassName="text-xs text-muted-foreground"
                     inputClassName="h-9 w-full min-w-0 max-w-full appearance-none text-sm"

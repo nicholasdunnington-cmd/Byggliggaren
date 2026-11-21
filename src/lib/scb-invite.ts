@@ -8,6 +8,8 @@ export const INVITE_MAX_AGE_DAYS = 30;
 export const WORKSHOP_STORAGE_KEY = "bl-verkstad-invite";
 /** Byggliggaren: personlig startlänk för byggherrar med nytt bygglov (/bygglov-start?t=...). */
 export const PERMIT_STORAGE_KEY = "bl-bygglov-invite";
+/** Byggliggaren: personlig startlänk för vinnare av offentliga byggupphandlingar (/upphandling-start?t=...). */
+export const TENDER_STORAGE_KEY = "bl-upphandling-invite";
 
 export type ScbInviteRow = {
   name: string | null;
@@ -26,8 +28,10 @@ export type InvitePrefill = {
   city: string;
   company: string;
   orgNr: string;
-  /** Bara bygglovslänkar: byggherren fylls i på projektet. */
+  /** Bara bygglovs- och upphandlingslänkar: byggherren fylls i på projektet. */
   byggherre?: string;
+  /** Bara upphandlingslänkar: vinnaren blir huvudentreprenör (med orgNr). */
+  huvudentreprenor?: string;
   savedAt: number;
 };
 
@@ -84,6 +88,23 @@ export function permitPrefill(token: string, r: PermitInviteRow, now = Date.now(
     city: r.kommun,
     company,
     byggherre: company,
+    orgNr: formatOrgNr(r.org_nr),
+    savedAt: now,
+  };
+}
+
+export type TenderInviteRow = { title: string; city: string | null; buyer: string | null; name: string; org_nr: string | null; email: string | null };
+/** Upphandling → "Nytt projekt": kontraktets titel blir projektnamn, vinnaren huvudentreprenör, beställaren byggherre. */
+export function tenderPrefill(token: string, r: TenderInviteRow, now = Date.now()): InvitePrefill {
+  const company = r.name.trim();
+  return {
+    token,
+    name: r.title.trim(),
+    address: "",
+    city: titleCity(r.city),
+    company,
+    huvudentreprenor: company,
+    byggherre: (r.buyer ?? "").trim(),
     orgNr: formatOrgNr(r.org_nr),
     savedAt: now,
   };

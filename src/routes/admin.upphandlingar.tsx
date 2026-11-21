@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { orgNrLabel, mailHtml, mailtoHref } from "@/lib/scb-restaurants";
-import { formatSek, TENDER_PAGE_SIZE, tenderEmail } from "@/lib/tender-awards";
+import { formatSek, TENDER_PAGE_SIZE, tenderEmail, tenderStartUrl } from "@/lib/tender-awards";
 import { runTenderSync } from "@/lib/tender-awards.functions";
 
 export const Route = createFileRoute("/admin/upphandlingar")({
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/admin/upphandlingar")({
 type Row = {
   id: string; title: string; buyer: string | null; city: string | null; value_sek: number | null; published_on: string | null;
   name: string; org_nr: string | null; email: string | null; status: string; contacted_at: string | null; notice_url: string | null;
+  invite_token: string | null; invite_opened_at: string | null;
 };
 const STATUSES = { ny: "Ny", kontaktad: "Kontaktad", intresserad: "Intresserad", registrerad: "Registrerad", nej_tack: "Nej tack" } as const;
 const sel = "h-9 rounded-md border border-input bg-background px-2 text-sm";
@@ -53,7 +54,7 @@ function TenderPage() {
     setSyncing(true);
     try {
       const r = await syncFn({ data: { days } });
-      toast.success(`${r.notices} tilldelningar lästa, ${r.skipped} bortsorterade (ID06 eller över 15 Mkr), ${r.added} nya vinnare.`);
+      toast.success(`${r.notices} tilldelningar lästa, ${r.skipped} bortsorterade (varav ${r.notBuild} konsultuppdrag eller inte bygg), ${r.added} nya vinnare${r.removed ? `, ${r.removed} tidigare rader borttagna` : ""}.`);
       await load(0);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Hämtningen misslyckades"); }
     finally { setSyncing(false); }
@@ -83,7 +84,7 @@ function TenderPage() {
         <CardHeader>
           <CardTitle>Tilldelade upphandlingar</CardTitle>
           <CardDescription>
-            Vinnande entreprenörer i offentliga byggupphandlingar (EU:s TED-databas). Hämtas automatiskt varje morgon. Kontrakt över 15 Mkr och upphandlingar som kräver ID06 sorteras bort.
+            Vinnande entreprenörer i offentliga byggupphandlingar (EU:s TED-databas). Hämtas automatiskt varje morgon. Bara byggentreprenader tas med: konsultuppdrag, varor och tjänster, kontrakt över 15 Mkr och upphandlingar som kräver ID06 sorteras bort. Varje mejl har en personlig startlänk där projektet är förberett.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center gap-2">
@@ -123,6 +124,7 @@ function TenderPage() {
                 <span className="font-semibold">{r.name}</span>
                 <Badge variant="secondary">{formatSek(r.value_sek)}</Badge>
                 {r.published_on && <Badge variant="outline">Tilldelad {r.published_on}</Badge>}
+                {r.invite_opened_at && <Badge>Startlänk öppnad</Badge>}
               </div>
               <div className="space-y-0.5 text-sm text-muted-foreground">
                 <div className="text-foreground">{r.title}</div>
@@ -133,6 +135,7 @@ function TenderPage() {
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <Button asChild size="sm" onClick={() => markMailed(r)}><a href={mailtoHref(r.email, m)}><Mail /> Öppna mejl</a></Button>
                 <Button size="sm" variant="outline" onClick={() => { void copyMail(r); markMailed(r); }}><Copy /> Kopiera mejl</Button>
+                <Button size="sm" variant="ghost" onClick={() => { void navigator.clipboard.writeText(tenderStartUrl(r.invite_token)); toast.success("Startlänken är kopierad"); }}><Copy /> Startlänk</Button>
                 {r.notice_url && <Button asChild size="sm" variant="ghost"><a href={r.notice_url} target="_blank" rel="noreferrer"><ExternalLink /> Annonsen</a></Button>}
                 <select className="h-8 rounded-md border border-input bg-background px-2 text-sm" value={r.status} onChange={(e) => void update(r, { status: e.target.value })} aria-label="Status">
                   {Object.entries(STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

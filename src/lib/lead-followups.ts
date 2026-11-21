@@ -54,7 +54,7 @@ export const LEAD_SOURCES = {
   upphandling: {
     label: "Tilldelade upphandlingar", brand: "Byggliggaren", table: "tender_awards", idCol: "id", path: "/admin/upphandlingar",
     contactedCol: "contacted_at", followupCol: "followup_sent_at", searchCols: ["name", "title", "buyer", "email", "city", "org_nr"], blockCols: ["email_blocked"],
-    select: "id,name,title,buyer,org_nr,email,city,status,contacted_at,followup_sent_at,email_blocked",
+    select: "id,name,title,buyer,org_nr,email,city,status,contacted_at,followup_sent_at,email_blocked,invite_token",
   },
   foretag: {
     label: "Företagssök (Mailaktivitet)", brand: "Byggliggaren", table: "company_leads", idCol: "id", path: "/admin/emails",
