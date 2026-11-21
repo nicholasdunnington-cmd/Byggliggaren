@@ -16,7 +16,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { CouponBox } from "@/components/CouponBox";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
-import { Settings, Loader2, PowerOff, Trash2, MapPin, Plus } from "lucide-react";
+import { Settings, Loader2, PowerOff, Trash2, MapPin, Plus, ArrowLeft, ChevronDown } from "lucide-react";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { groupSites, RESTAURANT_SITES_PER_SUBSCRIPTION, siteGroupOf } from "@/lib/restaurant-sites";
 import { toast } from "sonner";
 import {
@@ -266,44 +267,37 @@ function ProjectLayout() {
       <div className={onPrint ? "no-print" : "contents"}>
       <PaymentTestModeBanner />
 
-      {projectGroups.length > 1 && (
-        <div className="mb-3 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto">
-          <div className="flex items-center gap-2 pb-1">
-            {projectGroups.map((p) => {
-              const isCurrent = p.id === id || p.sites.some((s) => s.id === id);
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => p.id !== id && navigate({ to: "/projects/$id", params: { id: p.id } })}
-                  className={
-                    "shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm border transition-colors " +
-                    (isCurrent
-                      ? "bg-primary text-primary-foreground border-primary cursor-default"
-                      : "bg-background text-foreground border-border hover:bg-muted")
-                  }
-                  aria-current={isCurrent ? "page" : undefined}
-                >
-                  <span className={"h-1.5 w-1.5 rounded-full " + (p.active ? "bg-success" : "bg-muted-foreground/50")} />
-                  <span className="truncate max-w-[160px]">{p.name}</span>
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => navigate({ to: "/projekt" })}
-              className="shrink-0 inline-flex items-center px-3 py-1.5 rounded-full text-sm border border-dashed border-border text-muted-foreground hover:bg-muted"
-              aria-label="Nytt projekt"
-            >
-              +
-            </button>
-          </div>
-        </div>
-      )}
+      <Link to="/projekt" className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="h-3.5 w-3.5" /> Alla projekt
+      </Link>
 
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold truncate">{project?.name ?? "…"}</h1>
+          {projectGroups.length > 1 ? (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger className="flex max-w-full items-center gap-1.5 rounded-md text-left hover:opacity-80" aria-label="Byt projekt">
+                <h1 className="text-2xl font-semibold truncate">{project?.name ?? "…"}</h1>
+                <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-64 max-w-[calc(100vw-32px)]">
+                {projectGroups.map((p) => {
+                  const isCurrent = p.id === id || p.sites.some((s) => s.id === id);
+                  return (
+                    <DropdownMenuItem key={p.id} disabled={isCurrent} onSelect={() => navigate({ to: "/projects/$id", params: { id: p.id } })} className="gap-2">
+                      <span className={"h-1.5 w-1.5 shrink-0 rounded-full " + (p.active ? "bg-success" : "bg-muted-foreground/50")} />
+                      <span className={"truncate " + (isCurrent ? "font-medium" : "")}>{p.name}</span>
+                    </DropdownMenuItem>
+                  );
+                })}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => navigate({ to: "/projekt" })} className="gap-2">
+                  <Plus className="h-3.5 w-3.5" /> Nytt projekt
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <h1 className="text-2xl font-semibold truncate">{project?.name ?? "…"}</h1>
+          )}
           {project?.address && <p className="text-sm text-muted-foreground mt-0.5 truncate">{project.address}</p>}
           {showSitePicker && (
             <div className="mt-2 flex flex-wrap items-center gap-1.5" aria-label="Verksamhetsställen">
