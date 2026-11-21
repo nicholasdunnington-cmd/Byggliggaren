@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { CtaPill } from "@/components/CtaPill";
 import { Switch } from "@/components/ui/switch";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Clock, MapPin } from "lucide-react";
@@ -44,70 +43,7 @@ function AutoLogout() {
   const updateLocation = useServerFn(updateProjectLocationSettings);
   const { data: rawProject } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   const project = rawProject as unknown as ProjectWithLocation | undefined;
-  const [captureLocation, setCaptureLocation] = useState(false);
-  const [radiusMeters, setRadiusMeters] = useState(200);
   const [locationSaving, setLocationSaving] = useState(false);
-  const [enforceLocation, setEnforceLocation] = useState(false);
-  const [enforceRadius, setEnforceRadius] = useState(500);
-  const [enforceSaving, setEnforceSaving] = useState(false);
-
-  useEffect(() => {
-    if (!project) return;
-    setCaptureLocation(project.capture_location ?? false);
-    setRadiusMeters(project.location_radius_meters ?? 200);
-    setEnforceLocation(project.enforce_location === true);
-    if (project.enforce_location) {
-      const r = project.location_radius_meters ?? 500;
-      setEnforceRadius([500, 1000, 2000].includes(r) ? r : 500);
-    }
-  }, [project?.capture_location, project?.location_radius_meters, project?.enforce_location]);
-
-  async function saveEnforceSettings(nextEnforce: boolean, nextRadius: number) {
-    if (!project) return;
-    setEnforceSaving(true);
-    try {
-      const res = await updateLocation({
-        data: {
-          projectId: id,
-          captureLocation: nextEnforce ? true : captureLocation,
-          radiusMeters: nextEnforce ? nextRadius : radiusMeters,
-          enforceLocation: nextEnforce,
-        },
-      });
-      if (nextEnforce) {
-        setCaptureLocation(true);
-        setRadiusMeters(nextRadius);
-      }
-      toast.success(
-        nextEnforce
-          ? res.geocoded
-            ? "Platsbegränsning aktiverad och adressen geokodad"
-            : "Platsbegränsning aktiverad"
-          : "Platsbegränsning avstängd",
-      );
-      await qc.invalidateQueries({ queryKey: ["project", id] });
-    } catch (e: any) {
-      toast.error(e?.message ?? "Kunde inte spara platsbegränsningen");
-    } finally {
-      setEnforceSaving(false);
-    }
-  }
-
-  async function saveLocationSettings(nextCapture: boolean, nextRadius: number) {
-    if (!project) return;
-    setLocationSaving(true);
-    try {
-      const res = await updateLocation({
-        data: { projectId: id, captureLocation: nextCapture, radiusMeters: nextRadius },
-      });
-      toast.success(res.geocoded ? "Platskontroll aktiverad och adressen geokodad" : "Inställningar sparade");
-      await qc.invalidateQueries({ queryKey: ["project", id] });
-    } catch (e: any) {
-      toast.error(e?.message ?? "Kunde inte spara platsinställningar");
-    } finally {
-      setLocationSaving(false);
-    }
-  }
 
 
   const { data, isLoading } = useQuery({
@@ -250,114 +186,183 @@ function AutoLogout() {
         </p>
       </div>
 
-      <div className="border border-border rounded-md bg-card p-6">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-1 flex items-center gap-2">
-          <MapPin className="h-4 w-4" /> Platskontroll vid incheckning
-        </h2>
-        <p className="text-sm text-muted-foreground mb-4">
-          När detta är aktiverat sparas {getSiteBrand() === "byggliggaren" ? "arbetarens" : "medarbetarens"} geografiska position vid varje incheckning.
-          Positionen visas sedan i historiken utan att blockera incheckningen.
-        </p>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-4">
-          <div className="flex items-center gap-3">
-            <Switch
-              id="capture-location"
-              checked={captureLocation}
-              onCheckedChange={(checked) => {
-                setCaptureLocation(checked);
-                void saveLocationSettings(checked, radiusMeters);
-              }}
-              disabled={locationSaving || !project}
-            />
-            <Label htmlFor="capture-location" className="font-medium">
-              {captureLocation ? "Aktiverad" : "Inaktiverad"}
-            </Label>
-          </div>
-          {captureLocation && (
-            <div className="flex items-center gap-2">
-              <Label htmlFor="radius" className="text-sm whitespace-nowrap">Tillåten avvikelse:</Label>
-              <Input
-                id="radius"
-                type="number"
-                min={10}
-                max={10000}
-                value={radiusMeters}
-                onChange={(e) => setRadiusMeters(Number(e.target.value))}
-                onBlur={() => saveLocationSettings(captureLocation, radiusMeters)}
-                className="w-28"
-                disabled={locationSaving}
-              />
-              <span className="text-sm text-muted-foreground">meter</span>
-            </div>
-          )}
-        </div>
-        {captureLocation && (
-          <div className="text-xs text-muted-foreground">
-            {project?.address_lat && project?.address_lng ? (
-              <span>{getSiteBrand() === "byggliggaren" ? "Projektadressen" : "Verksamhetens adress"} är geokodad ({project.address_lat.toFixed(5)}, {project.address_lng.toFixed(5)}).</span>
-            ) : (
-              <span>{getSiteBrand() === "byggliggaren" ? "Projektadressen" : "Verksamhetens adress"} kunde inte geokodas automatiskt – avstånd visas inte förrän den finns.</span>
-            )}
-          </div>
-        )}
+      <LocationCheckCard
+        project={project}
+        saving={locationSaving}
+        onSave={async (mode, radius) => {
+          if (!project) return;
+          setLocationSaving(true);
+          try {
+            const res = await updateLocation({
+              data: {
+                projectId: id,
+                captureLocation: mode !== "off",
+                radiusMeters: radius,
+                enforceLocation: mode === "block",
+              },
+            });
+            toast.success(
+              mode === "off"
+                ? "Platskontroll avstängd"
+                : res.geocoded
+                  ? "Platskontroll sparad och adressen geokodad"
+                  : "Platskontroll sparad",
+            );
+            await qc.invalidateQueries({ queryKey: ["project", id] });
+          } catch (e: any) {
+            toast.error(e?.message ?? "Kunde inte spara platskontrollen");
+          } finally {
+            setLocationSaving(false);
+          }
+        }}
+      />
+    </div>
+  );
+}
+
+
+type LocationMode = "off" | "log" | "block";
+
+const LOG_RADII = [200, 500, 1000, 2000];
+const BLOCK_RADII = [500, 1000, 2000];
+
+function radiusLabel(m: number) {
+  return m >= 1000 && m % 1000 === 0 ? `${m / 1000} km` : `${m} m`;
+}
+
+function LocationCheckCard({
+  project,
+  saving,
+  onSave,
+}: {
+  project: ProjectWithLocation | undefined;
+  saving: boolean;
+  onSave: (mode: LocationMode, radius: number) => Promise<void>;
+}) {
+  const isBygg = getSiteBrand() === "byggliggaren";
+  const serverMode: LocationMode = project?.enforce_location
+    ? "block"
+    : project?.capture_location
+      ? "log"
+      : "off";
+  const serverRadius = project?.location_radius_meters ?? 500;
+  const [mode, setMode] = useState<LocationMode>(serverMode);
+  const [radius, setRadius] = useState<number>(serverRadius);
+
+  useEffect(() => {
+    setMode(serverMode);
+    setRadius(serverRadius);
+  }, [serverMode, serverRadius]);
+
+  const fitRadius = (m: LocationMode, r: number) =>
+    m === "block" && !BLOCK_RADII.includes(r) ? (r < 500 ? 500 : BLOCK_RADII.find((x) => x >= r) ?? 2000) : r;
+
+  function change(nextMode: LocationMode, nextRadius = radius) {
+    const r = fitRadius(nextMode, nextRadius);
+    setMode(nextMode);
+    setRadius(r);
+    void onSave(nextMode, r);
+  }
+
+  const radiusOptions = (mode === "block" ? BLOCK_RADII : LOG_RADII).slice();
+  if (!radiusOptions.includes(radius)) radiusOptions.push(radius);
+  radiusOptions.sort((a, b) => a - b);
+
+  const place = isBygg ? "arbetsplatsen" : "verksamheten";
+  const options: { value: Exclude<LocationMode, "off">; title: string; text: string }[] = [
+    {
+      value: "log",
+      title: "Bara spara position",
+      text: `Positionen sparas i historiken och visar om incheckningen skedde på plats. Ingen stoppas.`,
+    },
+    {
+      value: "block",
+      title: `Spärra utanför ${place}`,
+      text: `Den som är för långt bort får ett meddelande och kan inte checka in eller ut.`,
+    },
+  ];
+
+  return (
+    <div className="border border-border rounded-md bg-card p-6">
+      <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-1 flex items-center gap-2">
+        <MapPin className="h-4 w-4" /> Platskontroll vid incheckning
+      </h2>
+      <p className="text-sm text-muted-foreground mb-4">
+        Avstängd i grundutförandet. Slå på för att kontrollera var {isBygg ? "arbetaren" : "medarbetaren"} checkar in och ut.
+      </p>
+
+      <div className="flex items-center gap-3">
+        <Switch
+          id="location-check"
+          checked={mode !== "off"}
+          onCheckedChange={(checked) => change(checked ? "log" : "off")}
+          disabled={saving || !project}
+        />
+        <Label htmlFor="location-check" className="font-medium">
+          {mode === "off" ? "Av" : "På"}
+        </Label>
       </div>
 
-      <div className="border border-border rounded-md bg-card p-6">
-        <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-1 flex items-center gap-2">
-          <MapPin className="h-4 w-4" /> Platsbegränsning incheckning
-        </h2>
-        <p className="text-sm text-muted-foreground mb-4">
-          Funktionen är <strong>avstängd i grundutförandet</strong>. När den är aktiverad måste {getSiteBrand() === "byggliggaren" ? "arbetaren" : "medarbetaren"} befinna sig
-          inom valt avstånd från {getSiteBrand() === "byggliggaren" ? "arbetsplatsen" : "verksamheten"} för att kunna checka in eller ut. Den som är för långt bort får ett
-          informativt meddelande och registreringen stoppas.
-        </p>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="flex items-center gap-3">
-            <Switch
-              id="enforce-location"
-              checked={enforceLocation}
-              onCheckedChange={(checked) => {
-                setEnforceLocation(checked);
-                void saveEnforceSettings(checked, enforceRadius);
-              }}
-              disabled={enforceSaving || !project}
-            />
-            <Label htmlFor="enforce-location" className="font-medium">
-              {enforceLocation ? "Aktiverad" : "Inaktiverad"}
-            </Label>
+      {mode !== "off" && (
+        <div className="mt-5 space-y-4">
+          <div role="radiogroup" aria-label="Typ av platskontroll" className="grid gap-2">
+            {options.map((o) => {
+              const active = mode === o.value;
+              return (
+                <button
+                  key={o.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  disabled={saving}
+                  onClick={() => !active && change(o.value)}
+                  className={`flex items-start gap-3 rounded-md border px-3 py-2.5 text-left transition-colors ${
+                    active ? "border-primary bg-primary/5" : "border-border hover:bg-muted/50"
+                  }`}
+                >
+                  <span
+                    className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                      active ? "border-primary" : "border-muted-foreground/50"
+                    }`}
+                  >
+                    {active && <span className="h-2 w-2 rounded-full bg-primary" />}
+                  </span>
+                  <span>
+                    <span className="block text-sm font-medium text-foreground">{o.title}</span>
+                    <span className="block text-xs text-muted-foreground">{o.text}</span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          {enforceLocation && (
-            <div className="flex items-center gap-2">
-              <Label className="text-sm whitespace-nowrap">Tillåtet avstånd:</Label>
-              <Select
-                value={String(enforceRadius)}
-                onValueChange={(v) => {
-                  const r = Number(v);
-                  setEnforceRadius(r);
-                  void saveEnforceSettings(true, r);
-                }}
-                disabled={enforceSaving}
-              >
-                <SelectTrigger className="w-[130px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="500">500 m</SelectItem>
-                  <SelectItem value="1000">1 km</SelectItem>
-                  <SelectItem value="2000">2 km</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-        </div>
-        {enforceLocation && (
-          <p className="text-xs text-muted-foreground mt-4">
+
+          <div className="flex items-center gap-2">
+            <Label className="text-sm whitespace-nowrap">Tillåtet avstånd:</Label>
+            <Select
+              value={String(radius)}
+              onValueChange={(v) => change(mode, Number(v))}
+              disabled={saving}
+            >
+              <SelectTrigger className="w-[130px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {radiusOptions.map((r) => (
+                  <SelectItem key={r} value={String(r)}>
+                    {radiusLabel(r)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <p className="text-xs text-muted-foreground">
             {project?.address_lat && project?.address_lng
-              ? `${getSiteBrand() === "byggliggaren" ? "Projektadressen" : "Verksamhetens adress"} är geokodad – avståndet räknas från den.`
-              : `${getSiteBrand() === "byggliggaren" ? "Projektadressen kunde inte geokodas automatiskt. Kontrollera adressen i projektinställningarna" : "Verksamhetens adress kunde inte geokodas automatiskt. Kontrollera adressen i översikten"}, annars kan avståndet inte kontrolleras.`}
+              ? `${isBygg ? "Projektadressen" : "Verksamhetens adress"} är geokodad – avståndet räknas från den.`
+              : `${isBygg ? "Projektadressen kunde inte geokodas automatiskt. Kontrollera adressen i projektinställningarna" : "Verksamhetens adress kunde inte geokodas automatiskt. Kontrollera adressen i översikten"}, annars kan avståndet inte kontrolleras.`}
           </p>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
