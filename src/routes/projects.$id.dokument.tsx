@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
 import { SafetyPlanSettings } from "@/components/SafetyPlanSettings";
+import { DocumentShareDialog } from "@/components/DocumentShareDialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import {
@@ -41,7 +43,6 @@ import {
   uploadProjectDocument,
   setDocumentVisibility,
   getDocumentFileUrl,
-  createDocumentShare,
   exportProjectDocumentsZip,
 } from "@/lib/documents.functions";
 import {
@@ -157,7 +158,6 @@ function DocumentsAdmin() {
   const upload = useServerFn(uploadProjectDocument);
   const setVisibility = useServerFn(setDocumentVisibility);
   const fileUrl = useServerFn(getDocumentFileUrl);
-  const share = useServerFn(createDocumentShare);
   const exportZip = useServerFn(exportProjectDocumentsZip);
   const cancelAddon = useServerFn(cancelDocumentsAddon);
 
@@ -169,13 +169,6 @@ function DocumentsAdmin() {
   const [detail, setDetail] = useState<DocumentRow | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [shareOpen, setShareOpen] = useState(false);
-  const [authority, setAuthority] = useState<string>("skatteverket");
-  const [shareMethod, setShareMethod] = useState<"qr" | "email">("qr");
-  const [shareEmail, setShareEmail] = useState("");
-  const [shareDays, setShareDays] = useState(String(SHARE_DEFAULT_DAYS));
-  const [shareBusy, setShareBusy] = useState(false);
-  const [shareResult, setShareResult] = useState<{ url: string; expiresAt: string } | null>(null);
   const [exporting, setExporting] = useState(false);
   const fileInput = useRef<HTMLInputElement | null>(null);
   const pendingRow = useRef<DocumentRow | null>(null);
@@ -270,29 +263,6 @@ function DocumentsAdmin() {
       window.open(url, "_blank", "noopener,noreferrer");
     } catch (err: any) {
       toast.error(err?.message ?? "Kunde inte öppna dokumentet");
-    }
-  }
-
-  async function createShare() {
-    if (shareBusy) return;
-    setShareBusy(true);
-    try {
-      const res = await share({
-        data: {
-          projectId: id,
-          authority,
-          method: shareMethod,
-          email: shareEmail,
-          days: Number(shareDays) || SHARE_DEFAULT_DAYS,
-        },
-      });
-      setShareResult({ url: res.url, expiresAt: res.expiresAt });
-      toast.success(shareMethod === "email" ? "Länken har skickats" : "Delningslänk skapad");
-      await qc.invalidateQueries({ queryKey: ["project-documents", id] });
-    } catch (err: any) {
-      toast.error(err?.message ?? "Kunde inte skapa delning");
-    } finally {
-      setShareBusy(false);
     }
   }
 
@@ -440,59 +410,26 @@ function DocumentsAdmin() {
         onChange={onFileChosen}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold">Arbetsmiljö & Dokument</h1>
-          <p className="text-sm text-muted-foreground">
-            {data?.missingCount
-              ? `${data.missingCount} dokument saknas.`
-              : "Alla obligatoriska dokument finns uppladdade."}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+      <div>
+        <h1 className="text-xl font-semibold">Arbetsmiljö & Dokument</h1>
+        <p className={`mt-1 text-sm ${data?.missingCount ? "text-destructive" : "text-success"}`}>
+          {data?.missingCount
+            ? `${data.missingCount} dokument saknas`
+            : "Alla dokument finns uppladdade"}
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <DocumentShareDialog projectId={id} />
           <Button asChild variant="outline" className="h-11 gap-1.5">
             <Link to="/projects/$id/kontroll" params={{ id }}>
               <ShieldCheck className="h-4 w-4" /> Visa vid kontroll
             </Link>
           </Button>
-          <Button variant="outline" className="h-11 gap-1.5" onClick={downloadAll} disabled={exporting}>
+          <Button variant="ghost" className="h-11 gap-1.5" onClick={downloadAll} disabled={exporting}>
             {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-            Ladda ner alla dokument
+            Ladda ner alla
           </Button>
         </div>
       </div>
-
-      {/* Tilläggets status – överst så att det framgår att tillägget aktiveras separat */}
-      <section className="mt-4 rounded-md border border-border bg-surface p-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
-              Tillägg · aktiveras separat
-            </span>
-            <p className="mt-2 text-sm">
-              Status:{" "}
-              <span className="font-medium">
-                {addonStatusLabel(data?.addon.status, !!data?.addon.cancelAtPeriodEnd)}
-              </span>{" "}
-              · {ADDON_PRICE_LABEL} per projekt
-              {data?.addon.periodEnd && !data?.addon.cancelAtPeriodEnd
-                ? data?.addon.status === "trialing"
-                  ? ` · gratis till ${formatDate(data.addon.periodEnd)}, därefter första dragningen`
-                  : ` · nästa fakturadatum ${formatDate(data.addon.periodEnd)}`
-                : ""}
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Eget abonnemang som faktureras separat och inte påverkar personalliggaren.
-            </p>
-          </div>
-          {!data?.addon.cancelAtPeriodEnd && data?.addon.hasSubscription && (
-            <Button variant="outline" className="h-11" onClick={onCancelAddon}>
-              {data?.addon.status === "trialing" ? "Säg upp under provperioden" : "Säg upp tillägget"}
-            </Button>
-          )}
-        </div>
-        <AddonBenefits compact />
-      </section>
 
       {readOnly && (
         <div className="mt-4 rounded-md border border-warning/30 bg-warning/10 p-4">
@@ -508,8 +445,21 @@ function DocumentsAdmin() {
         </div>
       )}
 
+      <Tabs defaultValue="dokument" className="mt-6">
+        <TabsList className="w-full sm:w-auto">
+          <TabsTrigger value="dokument" className="flex-1 sm:flex-none">Dokument</TabsTrigger>
+          <TabsTrigger value="godkannande" className="flex-1 sm:flex-none">Godkännande av plan</TabsTrigger>
+        </TabsList>
+        <TabsContent value="dokument">
+          <a
+            href="/downloads/arbetsmiljoplan-mall.docx"
+            download="arbetsmiljoplan-mall.docx"
+            className="text-xs text-muted-foreground underline underline-offset-4"
+          >
+            Saknar ni arbetsmiljöplan? Ladda ner mall (Word)
+          </a>
       {sections.map((s) => (
-        <section key={s.title} className={s.muted ? "mt-8 opacity-90" : "mt-6"}>
+        <section key={s.title} className="mt-4">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{s.title}</h2>
           {s.subcontractors && s.rows.length > 0 && (
             <p className="mt-1 text-xs text-muted-foreground">
@@ -551,7 +501,7 @@ function DocumentsAdmin() {
                       disabled={busyKey === row.key}
                       onCheckedChange={(v) => toggleVisible(row, v === true)}
                     />
-                    Synlig för arbetare
+                    Visas för personal
                   </label>
                   {!readOnly && (
                     <Button
@@ -576,50 +526,48 @@ function DocumentsAdmin() {
         </section>
       ))}
 
-      <a
-        href="/downloads/arbetsmiljoplan-mall.docx"
-        download="arbetsmiljoplan-mall.docx"
-        className="mb-3 inline-block text-sm font-medium underline underline-offset-4"
-      >
-        Saknar ni en arbetsmiljöplan? Ladda ner vår mall (Word)
-      </a>
-      <SafetyPlanSettings projectId={id} />
+        </TabsContent>
+        <TabsContent value="godkannande">
+          <SafetyPlanSettings projectId={id} />
+        </TabsContent>
+      </Tabs>
 
-      {/* Delning */}
-      <section className="mt-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Delningar</h2>
-          <Button
-            className="h-11 gap-1.5"
-            onClick={() => {
-              setShareResult(null);
-              setShareOpen(true);
-            }}
-          >
-            <Share2 className="h-4 w-4" /> Dela med myndighet
-          </Button>
-        </div>
-        <ul className="mt-2 divide-y divide-border rounded-md border border-border bg-card">
-          {(data?.shares ?? []).length === 0 && (
-            <li className="p-4 text-sm text-muted-foreground">Inga delningar ännu.</li>
-          )}
-          {(data?.shares ?? []).map((s) => (
-            <li key={s.id} className="p-3 text-sm">
-              <p className="font-medium">
-                {s.authorityLabel} · {s.method === "email" ? "E-post" : "QR"}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {new Date(s.createdAt).toLocaleString("sv-SE")} · av {s.createdByName ?? "okänd"} · giltig till{" "}
-                {formatDate(s.expiresAt)}
-                {s.recipientEmail ? ` · ${s.recipientEmail}` : ""}
-              </p>
-              {s.documents.length > 0 && (
-                <p className="mt-1 text-xs text-muted-foreground">Ingick: {s.documents.join(", ")}</p>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+      {(data?.shares ?? []).length > 0 && (
+        <details className="mt-8 rounded-md border border-border bg-card">
+          <summary className="cursor-pointer p-3 text-sm font-medium">
+            Tidigare delningar ({data?.shares.length})
+          </summary>
+          <ul className="divide-y divide-border border-t border-border">
+            {(data?.shares ?? []).map((s) => (
+              <li key={s.id} className="p-3 text-sm">
+                <p className="font-medium">
+                  {s.authorityLabel} · {s.method === "email" ? "E-post" : "QR"}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {new Date(s.createdAt).toLocaleString("sv-SE")} · giltig till {formatDate(s.expiresAt)}
+                  {s.recipientEmail ? ` · ${s.recipientEmail}` : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+        <span>
+          Tillägg: {addonStatusLabel(data?.addon.status, !!data?.addon.cancelAtPeriodEnd)} · {ADDON_PRICE_LABEL}
+          {data?.addon.periodEnd && !data?.addon.cancelAtPeriodEnd
+            ? data?.addon.status === "trialing"
+              ? ` · gratis till ${formatDate(data.addon.periodEnd)}`
+              : ` · nästa faktura ${formatDate(data.addon.periodEnd)}`
+            : ""}
+        </span>
+        {!data?.addon.cancelAtPeriodEnd && data?.addon.hasSubscription && (
+          <button type="button" className="underline underline-offset-4" onClick={onCancelAddon}>
+            {data?.addon.status === "trialing" ? "Säg upp under provperioden" : "Säg upp tillägget"}
+          </button>
+        )}
+      </div>
 
       {/* Detaljvy */}
       <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
@@ -684,104 +632,6 @@ function DocumentsAdmin() {
         </DialogContent>
       </Dialog>
 
-      {/* Dela med myndighet */}
-      <Dialog open={shareOpen} onOpenChange={setShareOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Dela med myndighet</DialogTitle>
-            <DialogDescription>
-              Länken är läsbar, tidsbegränsad och visar dokumenten som de ser ut nu.
-            </DialogDescription>
-          </DialogHeader>
-
-          {shareResult ? (
-            <div className="space-y-3">
-              <div className="flex justify-center rounded-md border border-border bg-white p-4">
-                <QRCodeSVG value={shareResult.url} size={180} level="M" />
-              </div>
-              <p className="break-all text-xs text-muted-foreground">{shareResult.url}</p>
-              <p className="text-xs text-muted-foreground">
-                Giltig till och med {formatDate(shareResult.expiresAt)}.
-              </p>
-              <Button
-                variant="outline"
-                className="h-11 w-full gap-1.5"
-                onClick={() => {
-                  navigator.clipboard?.writeText(shareResult.url);
-                  toast.success("Länken är kopierad");
-                }}
-              >
-                <Copy className="h-4 w-4" /> Kopiera länk
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <Label>Myndighet</Label>
-                <Select value={authority} onValueChange={setAuthority}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {AUTHORITIES.map((a) => (
-                      <SelectItem key={a.value} value={a.value}>
-                        {a.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label>Delningssätt</Label>
-                <Select value={shareMethod} onValueChange={(v) => setShareMethod(v as "qr" | "email")}>
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="qr">QR-kod på plats</SelectItem>
-                    <SelectItem value="email">E-post till inspektören</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              {shareMethod === "email" && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="share-email">E-postadress</Label>
-                  <Input
-                    id="share-email"
-                    type="email"
-                    value={shareEmail}
-                    onChange={(e) => setShareEmail(e.target.value)}
-                    placeholder="inspektor@myndighet.se"
-                  />
-                </div>
-              )}
-              <div className="space-y-1.5">
-                <Label htmlFor="share-days">Giltighet (dagar)</Label>
-                <Input
-                  id="share-days"
-                  type="number"
-                  min={1}
-                  max={90}
-                  value={shareDays}
-                  onChange={(e) => setShareDays(e.target.value)}
-                />
-              </div>
-            </div>
-          )}
-
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setShareOpen(false)}>
-              Stäng
-            </Button>
-            {!shareResult && (
-              <Button onClick={createShare} disabled={shareBusy}>
-                {shareBusy ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Share2 className="h-4 w-4 mr-1.5" />}
-                Skapa delning
-              </Button>
-            )}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

@@ -56,6 +56,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'project-receipt': projectReceiptTemplate,
   'monthly-receipt': monthlyReceiptTemplate,
   'addon-trial-ending': addonTrialEndingTemplate,
+  'document-share': documentShareTemplate,
   'payment-failed': paymentFailedTemplate,
   'payment-failed-final': paymentFailedFinalTemplate,
   'fordonsservice-outreach': fordonsserviceOutreachTemplate,
