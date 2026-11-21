@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { CouponBox } from "@/components/CouponBox";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
-import { Settings, Loader2, RotateCcw, PowerOff, Trash2, MapPin, Plus } from "lucide-react";
+import { Settings, Loader2, PowerOff, Trash2, MapPin, Plus } from "lucide-react";
 import { groupSites, RESTAURANT_SITES_PER_SUBSCRIPTION, siteGroupOf } from "@/lib/restaurant-sites";
 import { toast } from "sonner";
 import {
@@ -400,15 +400,12 @@ function ProjectLayout() {
       )}
 
       {project && project.active && project.cancel_at_period_end && cancelDate && !parentId && (
-        <div className="mb-6 border border-warning/30 bg-warning/10 rounded-md p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <div className="font-medium">Prenumerationen är uppsagd</div>
-            <p className="text-sm text-muted-foreground mt-0.5">
-              Projektet är aktivt till och med <span className="font-medium text-foreground">{cancelDate}</span>. Därefter stängs incheckning av.
-            </p>
-          </div>
-          <Button variant="outline" onClick={onReactivate} disabled={reactivating}>
-            {reactivating ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <RotateCcw className="h-4 w-4 mr-1.5" />}
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-1.5">
+          <p className="text-sm text-muted-foreground truncate">
+            <span className="font-medium text-foreground">Uppsagt</span> · Aktivt t.o.m. {cancelDate}
+          </p>
+          <Button variant="outline" size="sm" className="h-7 shrink-0 px-2.5 text-xs" onClick={onReactivate} disabled={reactivating}>
+            {reactivating && <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />}
             Återaktivera
           </Button>
         </div>
