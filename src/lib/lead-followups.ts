@@ -6,6 +6,7 @@ import { PM_SIGNUP_URL, pmPartnerEmail } from "./pm-leads";
 import { accountingEmail } from "./accounting-leads";
 import { tradeEmail, tradeLandingUrl, tradeWork } from "./trade-leads";
 import { leadEmailDraft, SIGNUP_URL } from "./restaurant-leads";
+import { tenderEmail, tenderFollowupEmail } from "./tender-awards";
 
 /** Uppföljningen dyker upp så här många dagar efter första mejlet – samma för alla listor. */
 export const LEAD_FOLLOWUP_DAYS = 7;
@@ -49,6 +50,11 @@ export const LEAD_SOURCES = {
     label: "Tak, fasad & mark", brand: "Byggliggaren", table: "trade_leads", idCol: "id", path: "/admin/entreprenorer",
     contactedCol: "contacted_at", followupCol: "followup_sent_at", searchCols: ["name", "company_name", "email", "city", "org_nr"], blockCols: ["email_blocked"],
     select: "id,name,company_name,org_nr,email,phone,city,sni,status,contacted_at,followup_sent_at,email_blocked",
+  },
+  upphandling: {
+    label: "Tilldelade upphandlingar", brand: "Byggliggaren", table: "tender_awards", idCol: "id", path: "/admin/upphandlingar",
+    contactedCol: "contacted_at", followupCol: "followup_sent_at", searchCols: ["name", "title", "buyer", "email", "city", "org_nr"], blockCols: ["email_blocked"],
+    select: "id,name,title,buyer,org_nr,email,city,status,contacted_at,followup_sent_at,email_blocked",
   },
   foretag: {
     label: "Företagssök (Mailaktivitet)", brand: "Byggliggaren", table: "company_leads", idCol: "id", path: "/admin/emails",
@@ -118,6 +124,7 @@ export function originalEmail(item: LeadItem): Mail {
     case "konsult": return pmPartnerEmail(r as any);
     case "redovisning": return accountingEmail(r as any);
     case "entreprenor": return tradeEmail(r as any);
+    case "upphandling": return tenderEmail(r as any);
     default: return { subject: "", body: "" };
   }
 }
@@ -176,6 +183,10 @@ export function followupEmail(item: LeadItem): Mail {
         "Vill ni inte ha fler mejl från mig? Svara bara \"nej tack\" så stryker jag er direkt.",
       ].join("\n"),
     };
+    case "upphandling": {
+      const m = tenderFollowupEmail(r as any, sent);
+      return { subject: m.subject, body: [m.body, "", ...BYGG_SIGN].join("\n") };
+    }
     case "entreprenor": {
       const work = tradeWork(r.sni);
       return {

@@ -2944,6 +2944,66 @@ export type Database = {
         }
         Relationships: []
       }
+      tender_awards: {
+        Row: {
+          award_key: string
+          buyer: string | null
+          city: string | null
+          contacted_at: string | null
+          created_at: string
+          email: string | null
+          email_blocked: boolean
+          followup_sent_at: string | null
+          id: string
+          name: string
+          notice_url: string | null
+          org_nr: string | null
+          publication_number: string
+          published_on: string | null
+          status: string
+          title: string
+          value_sek: number | null
+        }
+        Insert: {
+          award_key: string
+          buyer?: string | null
+          city?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          email?: string | null
+          email_blocked?: boolean
+          followup_sent_at?: string | null
+          id?: string
+          name: string
+          notice_url?: string | null
+          org_nr?: string | null
+          publication_number: string
+          published_on?: string | null
+          status?: string
+          title: string
+          value_sek?: number | null
+        }
+        Update: {
+          award_key?: string
+          buyer?: string | null
+          city?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          email?: string | null
+          email_blocked?: boolean
+          followup_sent_at?: string | null
+          id?: string
+          name?: string
+          notice_url?: string | null
+          org_nr?: string | null
+          publication_number?: string
+          published_on?: string | null
+          status?: string
+          title?: string
+          value_sek?: number | null
+        }
+        Relationships: []
+      }
       timesheet_approvals: {
         Row: {
           approved_at: string

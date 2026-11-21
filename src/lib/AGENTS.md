@@ -77,3 +77,7 @@
 # Safety roles and roll call
 
 - BAS-U/BAS-P/Skyddsombud are tags in the existing employee role text (`safety-roles.ts`), so no schema change and older rows stay valid; the roll call (`muster.ts`, construction only) derives presence from check-ins and keeps tick-offs in the device's localStorage, never altering the ledger.
+
+# Tender-award leads
+
+- Admin → Tilldelade upphandlingar pulls Swedish construction (CPV 45) contract awards from TED's free search API daily via the ticketed scheduled hook, one row per winner keyed by notice + org.nr so re-runs never reset outreach status; value cap and ID06 exclusion live in browser-safe `tender-awards.ts` (tested), and the list joins the shared follow-up via `lead-followups.ts`.

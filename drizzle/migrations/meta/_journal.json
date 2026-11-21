@@ -288,6 +288,13 @@
       "when": 1795204230112,
       "tag": "0040_notice_events_read_own",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1795289072570,
+      "tag": "0041_tender_awards",
+      "breakpoints": true
     }
   ]
 }

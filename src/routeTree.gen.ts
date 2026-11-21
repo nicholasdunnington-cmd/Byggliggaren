@@ -84,6 +84,7 @@ import { Route as AdminProjektledareRouteImport } from './routes/admin.projektle
 import { Route as AdminRedovisningsbyraerRouteImport } from './routes/admin.redovisningsbyraer'
 import { Route as AdminSeoRouteImport } from './routes/admin.seo'
 import { Route as AdminUppfoljningRouteImport } from './routes/admin.uppfoljning'
+import { Route as AdminUpphandlingarRouteImport } from './routes/admin.upphandlingar'
 import { Route as AdminVarumarkenRouteImport } from './routes/admin.varumarken'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
@@ -140,6 +141,7 @@ import { Route as ApiPublicHooksSendProjectActivationRemindersRouteImport } from
 import { Route as ApiPublicHooksSendRenewalRemindersRouteImport } from './routes/api/public/hooks/send-renewal-reminders'
 import { Route as ApiPublicHooksSendRevisitReminderRouteImport } from './routes/api/public/hooks/send-revisit-reminder'
 import { Route as ApiPublicHooksSpeedCheckRouteImport } from './routes/api/public/hooks/speed-check'
+import { Route as ApiPublicHooksTenderAwardsRouteImport } from './routes/api/public/hooks/tender-awards'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicRTokenRouteImport } from './routes/api/public/r/$token'
 import { Route as ApiPublicSpirisCallbackRouteImport } from './routes/api/public/spiris/callback'
@@ -538,6 +540,11 @@ const AdminUppfoljningRoute = AdminUppfoljningRouteImport.update({
   path: '/uppfoljning',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminUpphandlingarRoute = AdminUpphandlingarRouteImport.update({
+  id: '/upphandlingar',
+  path: '/upphandlingar',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminVarumarkenRoute = AdminVarumarkenRouteImport.update({
   id: '/varumarken',
   path: '/varumarken',
@@ -837,6 +844,12 @@ const ApiPublicHooksSpeedCheckRoute =
     path: '/api/public/hooks/speed-check',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksTenderAwardsRoute =
+  ApiPublicHooksTenderAwardsRouteImport.update({
+    id: '/api/public/hooks/tender-awards',
+    path: '/api/public/hooks/tender-awards',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -969,6 +982,7 @@ export interface FileRoutesByFullPath {
   '/admin/redovisningsbyraer': typeof AdminRedovisningsbyraerRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/uppfoljning': typeof AdminUppfoljningRoute
+  '/admin/upphandlingar': typeof AdminUpphandlingarRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -1026,6 +1040,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/hooks/send-revisit-reminder': typeof ApiPublicHooksSendRevisitReminderRoute
   '/api/public/hooks/speed-check': typeof ApiPublicHooksSpeedCheckRoute
+  '/api/public/hooks/tender-awards': typeof ApiPublicHooksTenderAwardsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/r/$token': typeof ApiPublicRTokenRoute
   '/api/public/spiris/callback': typeof ApiPublicSpirisCallbackRoute
@@ -1111,6 +1126,7 @@ export interface FileRoutesByTo {
   '/admin/redovisningsbyraer': typeof AdminRedovisningsbyraerRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/uppfoljning': typeof AdminUppfoljningRoute
+  '/admin/upphandlingar': typeof AdminUpphandlingarRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -1167,6 +1183,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/hooks/send-revisit-reminder': typeof ApiPublicHooksSendRevisitReminderRoute
   '/api/public/hooks/speed-check': typeof ApiPublicHooksSpeedCheckRoute
+  '/api/public/hooks/tender-awards': typeof ApiPublicHooksTenderAwardsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/r/$token': typeof ApiPublicRTokenRoute
   '/api/public/spiris/callback': typeof ApiPublicSpirisCallbackRoute
@@ -1254,6 +1271,7 @@ export interface FileRoutesById {
   '/admin/redovisningsbyraer': typeof AdminRedovisningsbyraerRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/uppfoljning': typeof AdminUppfoljningRoute
+  '/admin/upphandlingar': typeof AdminUpphandlingarRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -1311,6 +1329,7 @@ export interface FileRoutesById {
   '/api/public/hooks/send-renewal-reminders': typeof ApiPublicHooksSendRenewalRemindersRoute
   '/api/public/hooks/send-revisit-reminder': typeof ApiPublicHooksSendRevisitReminderRoute
   '/api/public/hooks/speed-check': typeof ApiPublicHooksSpeedCheckRoute
+  '/api/public/hooks/tender-awards': typeof ApiPublicHooksTenderAwardsRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/r/$token': typeof ApiPublicRTokenRoute
   '/api/public/spiris/callback': typeof ApiPublicSpirisCallbackRoute
@@ -1399,6 +1418,7 @@ export interface FileRouteTypes {
     | '/admin/redovisningsbyraer'
     | '/admin/seo'
     | '/admin/uppfoljning'
+    | '/admin/upphandlingar'
     | '/admin/varumarken'
     | '/blogg/$slug'
     | '/checkin/$token'
@@ -1456,6 +1476,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/hooks/send-revisit-reminder'
     | '/api/public/hooks/speed-check'
+    | '/api/public/hooks/tender-awards'
     | '/api/public/payments/webhook'
     | '/api/public/r/$token'
     | '/api/public/spiris/callback'
@@ -1541,6 +1562,7 @@ export interface FileRouteTypes {
     | '/admin/redovisningsbyraer'
     | '/admin/seo'
     | '/admin/uppfoljning'
+    | '/admin/upphandlingar'
     | '/admin/varumarken'
     | '/blogg/$slug'
     | '/checkin/$token'
@@ -1597,6 +1619,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/hooks/send-revisit-reminder'
     | '/api/public/hooks/speed-check'
+    | '/api/public/hooks/tender-awards'
     | '/api/public/payments/webhook'
     | '/api/public/r/$token'
     | '/api/public/spiris/callback'
@@ -1683,6 +1706,7 @@ export interface FileRouteTypes {
     | '/admin/redovisningsbyraer'
     | '/admin/seo'
     | '/admin/uppfoljning'
+    | '/admin/upphandlingar'
     | '/admin/varumarken'
     | '/blogg_/$slug'
     | '/checkin/$token'
@@ -1740,6 +1764,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/send-renewal-reminders'
     | '/api/public/hooks/send-revisit-reminder'
     | '/api/public/hooks/speed-check'
+    | '/api/public/hooks/tender-awards'
     | '/api/public/payments/webhook'
     | '/api/public/r/$token'
     | '/api/public/spiris/callback'
@@ -1844,6 +1869,7 @@ export interface RootRouteChildren {
   ApiPublicHooksSendRenewalRemindersRoute: typeof ApiPublicHooksSendRenewalRemindersRoute
   ApiPublicHooksSendRevisitReminderRoute: typeof ApiPublicHooksSendRevisitReminderRoute
   ApiPublicHooksSpeedCheckRoute: typeof ApiPublicHooksSpeedCheckRoute
+  ApiPublicHooksTenderAwardsRoute: typeof ApiPublicHooksTenderAwardsRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicRTokenRoute: typeof ApiPublicRTokenRoute
   ApiPublicSpirisCallbackRoute: typeof ApiPublicSpirisCallbackRoute
@@ -2383,6 +2409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUppfoljningRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/upphandlingar': {
+      id: '/admin/upphandlingar'
+      path: '/upphandlingar'
+      fullPath: '/admin/upphandlingar'
+      preLoaderRoute: typeof AdminUpphandlingarRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/varumarken': {
       id: '/admin/varumarken'
       path: '/varumarken'
@@ -2775,6 +2808,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksSpeedCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/tender-awards': {
+      id: '/api/public/hooks/tender-awards'
+      path: '/api/public/hooks/tender-awards'
+      fullPath: '/api/public/hooks/tender-awards'
+      preLoaderRoute: typeof ApiPublicHooksTenderAwardsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -2868,6 +2908,7 @@ interface AdminRouteChildren {
   AdminRedovisningsbyraerRoute: typeof AdminRedovisningsbyraerRoute
   AdminSeoRoute: typeof AdminSeoRoute
   AdminUppfoljningRoute: typeof AdminUppfoljningRoute
+  AdminUpphandlingarRoute: typeof AdminUpphandlingarRoute
   AdminVarumarkenRoute: typeof AdminVarumarkenRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -2892,6 +2933,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminRedovisningsbyraerRoute: AdminRedovisningsbyraerRoute,
   AdminSeoRoute: AdminSeoRoute,
   AdminUppfoljningRoute: AdminUppfoljningRoute,
+  AdminUpphandlingarRoute: AdminUpphandlingarRoute,
   AdminVarumarkenRoute: AdminVarumarkenRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
@@ -3050,6 +3092,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksSendRevisitReminderRoute:
     ApiPublicHooksSendRevisitReminderRoute,
   ApiPublicHooksSpeedCheckRoute: ApiPublicHooksSpeedCheckRoute,
+  ApiPublicHooksTenderAwardsRoute: ApiPublicHooksTenderAwardsRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicRTokenRoute: ApiPublicRTokenRoute,
   ApiPublicSpirisCallbackRoute: ApiPublicSpirisCallbackRoute,
