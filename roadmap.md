@@ -1,5 +1,9 @@
 # Roadmap
 
+## Diskret projektmeny på alla tre sajter
+- [x] Tonad huvudflikrad som ligger kvar vid scroll; diskretare underflikar, oförändrade sajtval och funktioner
+- [x] Kontrollerat inloggat på alla tre sajter på mobil och dator: 44 px menyband, fast vid mobilscroll, fungerande sidbyte, ingen sidledsrullning eller sidfel; build OK
+
 ## Tydligare projektstart
 - [x] Flytta kvalitetskontrollen sist i Byggliggarens projektöversikt och lyft QR-skylten
 - [x] Trestegsstart före första stämplingen; inloggad dator-/mobilkontroll, projektformulär, personalvy och QR-utskrift kontrollerade; sex kvalitetsregeltester passerar

@@ -47,7 +47,7 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
 
   return (
     <>
-    <nav className="border-b border-border no-print -mx-4 px-4 mb-6 overflow-x-auto">
+    <nav aria-label="Projektmeny" className="sticky top-0 z-30 border-y border-border bg-muted no-print -mx-4 px-4 mb-6 overflow-x-auto">
       <div className="flex gap-1 min-w-max">
         {visibleTabs.map((t) => {
           const forceActive = false;
@@ -76,7 +76,7 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
     </nav>
     {inSettings && (
       <nav aria-label="Inställningar" className="no-print -mt-3 mb-6 overflow-x-auto">
-        <div className="flex gap-2 min-w-max">
+        <div className="flex gap-1 min-w-max border-b border-border/60">
           {visibleSettings.map((t) => {
             const forceActive = t.to === "/projects/$id/integrationer" && partnerActive;
             return (
@@ -84,9 +84,9 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
                 key={t.to}
                 to={t.to}
                 params={{ id }}
-                activeProps={{ className: "bg-primary text-primary-foreground border-primary" }}
-                inactiveProps={{ className: forceActive ? "bg-primary text-primary-foreground border-primary" : "bg-background text-muted-foreground border-border hover:text-foreground" }}
-                className="rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+                activeProps={{ className: activeClass }}
+                inactiveProps={{ className: forceActive ? activeClass : inactiveClass }}
+                className="border-b-2 px-3 py-2 text-xs font-medium transition-colors"
               >
                 {t.label}
               </Link>

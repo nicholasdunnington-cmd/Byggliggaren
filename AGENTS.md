@@ -1,5 +1,7 @@
 # Project conventions
 
+- All brands share the compact, sticky ProjectTabs navigation; only the primary band sticks, while project headers and secondary settings links scroll away to preserve mobile workspace.
+
 - Admin finance uses paginated admin-RLS voucher lines, voucher dates and BAS 3–7.
 - Admin weekly activation reuses period-end expiry and checks construction brand server-side; monthly activation is unchanged.
 
