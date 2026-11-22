@@ -10,6 +10,11 @@ import { MagicLinkEmail } from '@/lib/email-templates/magic-link'
 import { RecoveryEmail } from '@/lib/email-templates/recovery'
 import { EmailChangeEmail } from '@/lib/email-templates/email-change'
 import { ReauthenticationEmail } from '@/lib/email-templates/reauthentication'
+import {
+  RESTAURANT_AUTH_SUBJECTS,
+  RESTAURANT_AUTH_TEMPLATES,
+  isRestaurantAuthUrl,
+} from '@/lib/email-templates/restaurant-auth'
 
 const EMAIL_SUBJECTS: Record<string, string> = {
   signup: 'Confirm your email',
@@ -122,7 +127,9 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           run_id,
         })
 
-        const EmailTemplate = EMAIL_TEMPLATES[emailType]
+        // Inloggningar som startade på Restaurangboken får egna, sakliga mejl med rätt logga.
+        const isRestaurant = isRestaurantAuthUrl(payload.data.url) || isRestaurantAuthUrl(payload.data.redirect_to)
+        const EmailTemplate = (isRestaurant ? RESTAURANT_AUTH_TEMPLATES[emailType] : undefined) ?? EMAIL_TEMPLATES[emailType]
         if (!EmailTemplate) {
           console.error('Unknown email type', { emailType, run_id })
           return Response.json(
@@ -179,7 +186,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
             to: payload.data.email,
             from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
             sender_domain: SENDER_DOMAIN,
-            subject: EMAIL_SUBJECTS[emailType] || 'Notification',
+            subject: (isRestaurant ? RESTAURANT_AUTH_SUBJECTS[emailType] : undefined) || EMAIL_SUBJECTS[emailType] || 'Notification',
             html,
             text,
             purpose: 'transactional',

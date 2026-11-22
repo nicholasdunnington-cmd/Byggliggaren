@@ -8,7 +8,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * bevisligen är personalloggen-kund.
  */
 export const LOGGEN_REPLY_TO = "info@restaurangboken.se";
-const LOGGEN_LOGO = "https://restaurangboken.se/personalloggen-email-logo.png";
+import { RESTAURANT_WORDMARK_URL } from "@/lib/email/restaurant-email-logo";
+
+// Den uppladdade Restaurangboken-loggan (vit text på mörk platta), inte den gamla ikonen.
+const LOGGEN_LOGO = RESTAURANT_WORDMARK_URL;
 const SKIP_LABELS = new Set(["admin-notification"]);
 
 export async function isLoggenRecipient(
@@ -57,12 +60,13 @@ export function loggenBrandEmail<T extends { from?: string; subject?: string; ht
       .replace(/<span style="display:inline-block;width:40px;height:4px;background-color:#f59332[^"]*"><\/span>/g, "")
       .replace(/<span style="background-color:#788873;color:#ffffff;padding:2px 10px;border-radius:6px;display:inline-block">([^<]*)<\/span>/g, "$1")
       .replace(/<td style="vertical-align:middle"><span style="font-size:20px;font-weight:800;color:#788873[^"]*">restaurangboken\.se<\/span><\/td>/g, "")
-      .replace(/height:40px;width:auto/g, "height:72px;width:72px")
+      .replace(/height:40px;width:auto/g, "width:190px;height:auto;max-width:100%;background-color:#0C0D11;border-radius:6px;padding:14px 18px")
       .replace(/font-size:26px;font-weight:800;color:#0f172a;letter-spacing:-0.02em/g, "font-size:22px;font-weight:600;color:#343D31;letter-spacing:0")
       .replace(/font-weight:700;border-radius:999px;padding:14px 28px;letter-spacing:0.01em/g, "font-weight:600;border-radius:8px;padding:12px 24px;letter-spacing:0")
+      .replace(/background-color:#788873;color:#ffffff;font-size:16px;font-weight:600;border-radius:8px/g, "background-color:#343D31;color:#ffffff;font-size:15px;font-weight:600;border-radius:6px")
       .replace(/-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Inter, Helvetica, Arial, sans-serif/g, "Helvetica, Arial, sans-serif")
-      .replace(/Den smidiga personalliggaren – i webbläsare eller app\./g, "Schema, tid och personalliggare")
-      .replace(/App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren\./g, "Valverick AB · Stockholm");
+      .replace(/Den smidiga personalliggaren – i webbläsare eller app\./g, "Restaurangboken – schema, tidrapportering och personalliggare")
+      .replace(/App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren\./g, "Valverick AB · org.nr 559573-1869 · Stockholm");
   const fromAddr = p.from?.match(/<([^>]+)>/)?.[1] ?? p.from ?? "";
   return {
     ...p,

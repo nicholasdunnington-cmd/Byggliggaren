@@ -68,3 +68,5 @@
 # Free first month scope
 
 - Byggliggaren checkout grants a 30-day trial only to workshop projects via the browser-safe `workshop-free-month.ts` helper (shared by checkout, webhook and activation copy); all other construction projects are charged at activation, so outreach and site copy must not promise a free month to other segments.
+
+- Restaurant auth emails use dedicated templates in `restaurant-auth.tsx`, chosen in the auth webhook when the link returns to a restaurant domain; other restaurant emails get the uploaded wordmark via `loggenBrandEmail`, so Byggliggaren and pizza emails stay untouched.
