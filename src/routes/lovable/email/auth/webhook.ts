@@ -17,12 +17,12 @@ import {
 } from '@/lib/email-templates/restaurant-auth'
 
 const EMAIL_SUBJECTS: Record<string, string> = {
-  signup: 'Confirm your email',
-  invite: "You've been invited",
-  magiclink: 'Your login link',
-  recovery: 'Reset your password',
-  email_change: 'Confirm your new email',
-  reauthentication: 'Your verification code',
+  signup: 'Bekräfta din e-postadress',
+  invite: 'Du har blivit inbjuden till Byggliggaren',
+  magiclink: 'Din inloggningslänk till Byggliggaren',
+  recovery: 'Återställ ditt lösenord',
+  email_change: 'Bekräfta din nya e-postadress',
+  reauthentication: 'Din verifieringskod',
 }
 
 // Template mapping
@@ -186,7 +186,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
             to: payload.data.email,
             from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
             sender_domain: SENDER_DOMAIN,
-            subject: (isRestaurant ? RESTAURANT_AUTH_SUBJECTS[emailType] : undefined) || EMAIL_SUBJECTS[emailType] || 'Notification',
+            subject: (isRestaurant ? RESTAURANT_AUTH_SUBJECTS[emailType] : undefined) || EMAIL_SUBJECTS[emailType] || 'Meddelande',
             html,
             text,
             purpose: 'transactional',
