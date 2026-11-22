@@ -40,6 +40,7 @@ export const Route = createFileRoute("/sitemap.xml")({
   <url><loc>https://restaurangboken.se/personalliggare-restaurang</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/stampelklocka-cafe</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/schemalaggning-restaurang</loc><lastmod>2026-11-18</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://restaurangboken.se/personalliggare-app-restaurang</loc><lastmod>2026-11-22</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/kontakt</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://restaurangboken.se/blogg</loc><changefreq>daily</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/om-oss</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>

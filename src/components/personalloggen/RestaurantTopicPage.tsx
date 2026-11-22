@@ -5,6 +5,7 @@ import { LoggenHeader, LoggenFooter } from "./LoggenLanding";
 import { RESTAURANT_TOPICS, type RestaurantTopic } from "@/lib/restaurant-topics";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
+import { InstallAppButton } from "@/components/InstallAppButton";
 
 export function restaurantTopicHead(topic: RestaurantTopic) {
   const page = RESTAURANT_TOPICS[topic];
@@ -38,6 +39,7 @@ export function RestaurantTopicPage({ topic }: { topic: RestaurantTopic }) {
         <Button asChild size="lg"><Link to="/login">Kom igång <ArrowRight /></Link></Button>
         <Button asChild variant="outline" size="lg"><Link to="/pris">Se pris och vad som ingår</Link></Button>
       </div>
+      {topic === "app" ? <div className="mt-4"><InstallAppButton variant="outline" label="Installera appen – gratis" /></div> : null}
       <article className="mt-10 space-y-9">
         {page.sections.map((section) => <section key={section.heading}>
           <h2 className="text-xl font-semibold md:text-2xl">{section.heading}</h2>

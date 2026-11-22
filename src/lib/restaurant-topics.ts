@@ -47,5 +47,19 @@ export const RESTAURANT_TOPICS = {
       { heading: "Tips för ett restaurangschema som håller", text: "Planera utifrån när gästerna faktiskt kommer: förberedelser före öppning, toppar vid lunch och middag och tid för stängning och städning. Lägg passen i god tid så att personalen kan planera sitt liv, och håll ändringar nära inpå till ett minimum. Märk vem som är ansvarig under varje pass så att någon alltid kan hantera frågor och kontrollbesök. Jämför efter varje vecka hur schemat stämde med den faktiska tiden; det ger bättre underlag för nästa veckas bemanning och hjälper er att se var ni är över- eller underbemannade." },
     ],
   },
+  app: {
+    path: "/personalliggare-app-restaurang" as const,
+    title: "Personalliggare-app för restaurang | Restaurangboken",
+    description: "Restaurangboken som app i mobilen: personalen checkar in med QR-kod och ägaren sparar appen på hemskärmen. Appen ingår i priset, inget att ladda ner.",
+    heading: "Personalliggare-app för restaurang och café",
+    intro: "Restaurangboken fungerar både som app och direkt i mobilens webbläsare. Personalen skannar verksamhetens QR-kod och checkar in på några sekunder, utan att ladda ner något. Du som ägare eller chef sparar Restaurangboken på hemskärmen och öppnar schema, närvaro och personalliggare med ett tryck. Appen ingår i priset.",
+    sections: [
+      { heading: "Personalen behöver ingen app", text: "Den som ska checka in öppnar mobilkameran och skannar QR-koden vid personalingången eller disken. Incheckningen öppnas direkt i webbläsaren, så extrapersonal, provjobbare och personer som bara arbetar vissa dagar kommer igång utan konto i en appbutik och utan lösenord. Samma rutin används när passet slutar. Incheckningen finns på 22 språk, vilket gör den lätt att förstå för hela personalgruppen. Har ni en gemensam surfplatta eller dator i lokalen kan den också användas för in- och utcheckning." },
+      { heading: "Spara appen på hemskärmen", text: "Som ägare eller chef öppnar du restaurangboken.se i mobilen och sparar sidan på hemskärmen. På iPhone trycker du på dela-knappen i Safari och väljer Lägg till på hemskärmen. På Android väljer du Installera app eller Lägg till på startskärmen i webbläsarens meny. Restaurangbokens ikon hamnar då bland dina andra appar och öppnas i helskärm, direkt på inloggningen eller dina verksamheter. Det tar under en minut och kostar inget extra." },
+      { heading: "Allt för verksamheten i fickan", text: "I appen ser du vem som jobbar just nu, även när du inte är på plats. Du lägger veckans schema, publicerar passen, jämför schemalagd och arbetad tid och följer upp missade utcheckningar samma dag. Personal läggs till utan krångel och historiken sparas i molnet, så inget försvinner om mobilen byts ut. Har du flera verksamhetsställen växlar du mellan dem i samma app." },
+      { heading: "Redo när Skatteverket kommer", text: "Vid ett kontrollbesök behöver personalliggaren kunna visas där verksamheten bedrivs. Med appen på hemskärmen öppnar du snabbt dagens närvaro och kan exportera uppgifterna som PDF, Excel eller CSV direkt i mobilen. Se till att den som öppnar eller stänger också vet hur liggaren visas. Verksamhetsutövaren ansvarar fortfarande för att uppgifterna är fullständiga och korrekta, och appen ersätter inte en egen bedömning av vilka regler som gäller.", source: true },
+      { heading: "App eller webbläsare – samma tjänst", text: "Det finns ingen skillnad i innehåll mellan appen och webbversionen. Ändringar du gör i mobilen syns direkt på datorn och tvärtom, och nya funktioner kommer automatiskt utan att du behöver uppdatera något. Det enda som krävs är internetanslutning där personalen checkar in. Prova gärna in- och utcheckningen tillsammans med personalen innan ni börjar använda den skarpt." },
+    ],
+  },
 };
 export type RestaurantTopic = keyof typeof RESTAURANT_TOPICS;
