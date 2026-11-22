@@ -179,12 +179,15 @@ export function scbFollowupEmail(r: MailRow) {
 }
 
 const escHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-/** HTML-version för urklipp: startlänken blir en kort klickbar rad i stället för en lång adress. */
+/** Outlook visar HTML utan angivet typsnitt i Times New Roman, så varje rad får typsnittet inline (det följer med när texten klistras in). */
+const MAIL_FONT = "font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#222222";
+/** HTML-version för urklipp: en rad per div (samma form som Gmail själv skriver), startlänken blir en kort klickbar rad. */
 export function mailHtml(body: string) {
-  return body.split("\n").map((line) => {
-    if (/^https:\/\/\S+$/.test(line)) return `<div><a href="${escHtml(line)}">Öppna er förberedda personalliggare</a></div>`;
-    return line ? `<div>${escHtml(line)}</div>` : "<div><br></div>";
-  }).join("");
+  const lines = body.replace(/\r\n?/g, "\n").split("\n").map((line) => {
+    if (/^https:\/\/\S+$/.test(line)) return `<div style="${MAIL_FONT}"><a href="${escHtml(line)}" style="color:#1a5fb4">Öppna er förberedda personalliggare</a></div>`;
+    return `<div style="${MAIL_FONT}">${line ? escHtml(line) : "<br>"}</div>`;
+  });
+  return `<div style="${MAIL_FONT}">${lines.join("")}</div>`;
 }
 
 /** Radbrytningar som CRLF (%0D%0A) enligt mailto-standarden, annars slår vissa mejlappar ihop allt till ett stycke. */

@@ -67,3 +67,17 @@ describe("SCB branches watched", () => {
     assert.deepEqual(Object.keys(_codes).sort(), ["10710", "47241", "56110", "56120", "56300"]);
   });
 });
+
+import { mailHtml as _mailHtml } from "./scb-restaurants";
+import { leadMailtoHref as _leadMailtoHref } from "./restaurant-leads";
+describe("mejl som ska se rätt ut i Outlook", () => {
+  it("leads-mejlet har CRLF-radbrytningar", () => {
+    const href = _leadMailtoHref({ name: "Krogen", email: "a@b.se" });
+    assert.ok(href.includes("Hej!%0D%0A%0D%0A"));
+    assert.ok(!/[^D]%0A/.test(href.replace(/%0D%0A/g, "")));
+  });
+  it("kopierad HTML har typsnitt på varje rad", () => {
+    const html = _mailHtml("Hej!\n\nRad 2");
+    assert.equal((html.match(/<div style="font-family:Arial/g) ?? []).length, 4);
+  });
+});

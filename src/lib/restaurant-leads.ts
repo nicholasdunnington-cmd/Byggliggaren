@@ -1,3 +1,4 @@
+import { mailtoHref } from "./scb-restaurants";
 // Webbläsarsäkra hjälpare för restaurangleads från Google Maps (via Apify).
 
 export const LEAD_STATUSES = ["ny", "kontaktad", "registrerad", "ej_intressant", "avregistrerad"] as const;
@@ -170,8 +171,8 @@ export function leadEmailDraft(lead: { name: string }) {
 }
 
 export function leadMailtoHref(lead: { name: string; email: string | null }) {
-  const { subject, body } = leadEmailDraft(lead);
-  return `mailto:${encodeURIComponent(lead.email ?? "")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  // CRLF-radbrytningar via mailtoHref, annars slår Outlook ihop styckena.
+  return mailtoHref(lead.email, leadEmailDraft(lead));
 }
 
 export const RUN_ACTIVE_STATUSES = new Set(["READY", "RUNNING", "IMPORTING"]);
