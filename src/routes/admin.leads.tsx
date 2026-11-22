@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ExternalLink, Globe, Loader2, Mail, MapPin, Phone, Play, RefreshCw, Star } from "lucide-react";
+import { Copy, ExternalLink, Globe, Loader2, Mail, MapPin, Phone, Play, RefreshCw, Star } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -20,12 +20,15 @@ import {
   leadRunMaxItems,
   LEAD_STATUSES,
   LEAD_STATUS_LABELS,
+  leadEmailDraft,
   leadMailtoHref,
+  LEAD_LINK_TEXT,
   RUN_ACTIVE_STATUSES,
   RUN_STATUS_LABELS,
   SEK_PER_USD,
   type LeadStatus,
 } from "@/lib/restaurant-leads";
+import { mailHtml } from "@/lib/scb-restaurants";
 
 export const Route = createFileRoute("/admin/leads")({
   head: () => ({ meta: [{ title: "Restaurangleads – Admin" }, { name: "robots", content: "noindex" }] }),
@@ -288,16 +291,37 @@ function LeadCard({ lead, onStatus }: { lead: Lead; onStatus: (s: LeadStatus) =>
           )}
         </div>
         {lead.email && !blocked && (
-          <Button asChild size="sm" variant="outline">
-            <a
-              href={leadMailtoHref(lead)}
-              onClick={() => {
+          <div className="flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="outline">
+              <a
+                href={leadMailtoHref(lead)}
+                onClick={() => {
+                  // Gmail och Outlook i iPhone kan slå ihop styckena i förifyllda mejl; texten läggs även i urklipp.
+                  void navigator.clipboard?.writeText(leadEmailDraft(lead).body)
+                    .then(() => toast.success("Texten är även kopierad – klistra in den om styckena slagits ihop"))
+                    .catch(() => {});
+                  if (lead.status === "ny") onStatus("kontaktad");
+                }}
+              >
+                <Mail className="h-4 w-4" /> Skapa mejl
+              </a>
+            </Button>
+            <Button size="sm" variant="outline" title="Kopiera mejlet med stycken och klickbar länk" onClick={async () => {
+              const { body } = leadEmailDraft(lead);
+              try {
+                if (typeof ClipboardItem !== "undefined" && navigator.clipboard.write) {
+                  await navigator.clipboard.write([new ClipboardItem({
+                    "text/plain": new Blob([body], { type: "text/plain" }),
+                    "text/html": new Blob([mailHtml(body, LEAD_LINK_TEXT)], { type: "text/html" }),
+                  })]);
+                } else await navigator.clipboard.writeText(body);
+                toast.success("Mejltexten är kopierad med stycken och klickbar länk");
                 if (lead.status === "ny") onStatus("kontaktad");
-              }}
-            >
-              <Mail className="h-4 w-4" /> Skapa mejl
-            </a>
-          </Button>
+              } catch { toast.error("Kunde inte kopiera"); }
+            }}>
+              <Copy className="h-4 w-4" /> Kopiera
+            </Button>
+          </div>
         )}
       </CardContent>
     </Card>

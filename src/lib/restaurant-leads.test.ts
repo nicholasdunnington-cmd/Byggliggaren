@@ -46,6 +46,8 @@ test("mejlutkastet har rätt pris, avregistrering och inga riskformuleringar", (
   assert.match(body, /första månaden är gratis/);
   assert.match(body, /tre verksamhetsställen/);
   assert.match(body, /nej tack/);
+  assert.match(body, /schemat/);
+  assert.match(body, /byta pass/);
   assert.doesNotMatch(body, /godkänd av Skatteverket/i);
   assert.equal(scanText("restaurangboken" as any, body).filter((f: any) => f.severity === "red").length, 0);
 });

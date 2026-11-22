@@ -157,9 +157,14 @@ export function leadEmailDraft(lead: { name: string }) {
     "",
     `Jag hittade ${lead.name} på Google Maps och ville tipsa om Restaurangboken – en digital personalliggare för restauranger och kaféer.`,
     "",
-    "Personalen checkar in och ut med mobilen via en QR-kod, och liggaren möter Skatteverkets krav. Det kostar 849 kr/mån exkl. moms, första månaden är gratis och upp till tre verksamhetsställen ingår. Ingen bindningstid.",
+    "Personalen checkar in och ut med mobilen via en QR-kod, och liggaren möter Skatteverkets krav.",
     "",
-    `Kom igång på ett par minuter: ${SIGNUP_URL}`,
+    "I samma tjänst sköter ni schemat: planera passen, publicera schemat direkt i personalens mobil och låt dem byta pass med varandra. Kvälls- och helgtimmar räknas ut automatiskt och underlaget kan exporteras till lönen.",
+    "",
+    "Det kostar 849 kr/mån exkl. moms, första månaden är gratis och upp till tre verksamhetsställen ingår. Ingen bindningstid.",
+    "",
+    "Kom igång på ett par minuter:",
+    SIGNUP_URL,
     "",
     "Vill ni inte få fler mejl från oss räcker det att svara \"nej tack\".",
     "",
@@ -169,6 +174,9 @@ export function leadEmailDraft(lead: { name: string }) {
   ].join("\n");
   return { subject, body };
 }
+
+/** Länktext i den kopierade (HTML) versionen, i stället för den långa adressen. */
+export const LEAD_LINK_TEXT = "Kom igång på restaurangboken.se";
 
 export function leadMailtoHref(lead: { name: string; email: string | null }) {
   // CRLF-radbrytningar via mailtoHref, annars slår Outlook ihop styckena.

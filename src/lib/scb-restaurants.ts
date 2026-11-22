@@ -183,9 +183,9 @@ const escHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").re
 export const MAIL_FONT_BASE = "font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;font-weight:normal";
 export const MAIL_FONT = `${MAIL_FONT_BASE};color:#222222`;
 /** HTML-version för urklipp: en rad per div (samma form som Gmail själv skriver), startlänken blir en kort klickbar rad. */
-export function mailHtml(body: string) {
+export function mailHtml(body: string, linkText = "Öppna er förberedda personalliggare") {
   const lines = body.replace(/\r\n?/g, "\n").split("\n").map((line) => {
-    if (/^https:\/\/\S+$/.test(line)) return `<div style="${MAIL_FONT}"><a href="${escHtml(line)}" style="color:#1a5fb4">Öppna er förberedda personalliggare</a></div>`;
+    if (/^https:\/\/\S+$/.test(line)) return `<div style="${MAIL_FONT}"><a href="${escHtml(line)}" style="color:#1a5fb4">${escHtml(linkText)}</a></div>`;
     return `<div style="${MAIL_FONT}">${line ? escHtml(line) : "<br>"}</div>`;
   });
   return `<div style="${MAIL_FONT}">${lines.join("")}</div>`;
