@@ -40,6 +40,7 @@ export function RestaurantTopicPage({ topic }: { topic: RestaurantTopic }) {
         <Button asChild variant="outline" size="lg"><Link to="/pris">Se pris och vad som ingår</Link></Button>
       </div>
       {topic === "app" ? <div className="mt-4"><InstallAppButton variant="outline" label="Installera appen – gratis" /></div> : null}
+      {topic === "template" ? <div className="mt-4"><Button asChild size="lg" variant="secondary"><a href="/downloads/schemamall-restaurang.xlsx" download>Ladda ner schemamallen (Excel)</a></Button></div> : null}
       <article className="mt-10 space-y-9">
         {page.sections.map((section) => <section key={section.heading}>
           <h2 className="text-xl font-semibold md:text-2xl">{section.heading}</h2>

@@ -54,6 +54,7 @@ Restaurangboken hjälper med steg 8 och 9: personalliggare med QR-instämpling, 
 - [Personalliggare för restaurang](https://restaurangboken.se/personalliggare-restaurang): Krav och hur tjänsten fungerar.
 - [Stämpelklocka för café](https://restaurangboken.se/stampelklocka-cafe): QR-instämpling i mobil eller surfplatta.
 - [Schemaläggning för restaurang](https://restaurangboken.se/schemalaggning-restaurang): Schema och arbetad tid.
+- [Gratis schemamall för restaurang](https://restaurangboken.se/schemamall-restaurang): Excelmall som räknar timmar, kvälls- och helgtimmar.
 - [Personalliggare-app för restaurang](https://restaurangboken.se/personalliggare-app-restaurang): QR-incheckning utan nedladdning; ägaren sparar appen på hemskärmen. Appen ingår i priset.
 - [Funktioner](https://restaurangboken.se/funktion): Allt som ingår.
 - [Pris](https://restaurangboken.se/pris): 849 kr/mån för upp till tre verksamhetsställen, första månaden gratis.

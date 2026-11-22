@@ -61,5 +61,17 @@ export const RESTAURANT_TOPICS = {
       { heading: "App eller webbläsare – samma tjänst", text: "Det finns ingen skillnad i innehåll mellan appen och webbversionen. Ändringar du gör i mobilen syns direkt på datorn och tvärtom, och nya funktioner kommer automatiskt utan att du behöver uppdatera något. Det enda som krävs är internetanslutning där personalen checkar in. Prova gärna in- och utcheckningen tillsammans med personalen innan ni börjar använda den skarpt." },
     ],
   },
+  template: {
+    path: "/schemamall-restaurang" as const,
+    title: "Gratis schemamall för restaurang i Excel | Restaurangboken",
+    description: "Ladda ner en gratis schemamall i Excel för restaurang och café. Mallen räknar arbetade timmar, kvällstimmar och helgtimmar per pass och vecka.",
+    heading: "Gratis schemamall för restaurang och café (Excel)",
+    intro: "Ladda ner vår schemamall och planera veckans pass i Excel. Mallen räknar automatiskt arbetade timmar, kvällstimmar och helgtimmar, så att du snabbt ser hur veckan ser ut innan lönen. Den är gratis och kräver ingen registrering.",
+    sections: [
+      { heading: "Det här ingår i mallen", text: "Mallen har ett veckoschema med datum, namn, roll, start, slut och rast. Timmar räknas ut per pass, även när passet går över midnatt. Kvällstimmar räknas från den tid du själv anger i fliken Inställningar, och pass på lördagar och söndagar summeras som helgtimmar. Längst ner ser du veckans summor. Mallen räknar timmar, inte lön, så du behöver själv tillämpa de ersättningar som gäller enligt ert kollektivavtal eller anställningsavtal." },
+      { heading: "Så använder du schemamallen", text: "Fyll i de gula fälten för varje pass: datum, namn, roll, start- och sluttid samt rast i minuter. Ändra vid behov när kvällstiden börjar under Inställningar. Spara en kopia per vecka och skicka den till personalen. Kom ihåg att ett planerat schema inte ersätter personalliggaren, där varje pass ska registreras när det faktiskt börjar och slutar." },
+      { heading: "När Excel inte räcker längre", text: "Ett Excelschema fungerar bra i början, men blir snabbt tungt när passen ändras, personal vill byta pass med varandra och schemat ska stämmas av mot den tid som faktiskt arbetades. I Restaurangboken lägger du schemat i en veckovy, publicerar det direkt i personalens mobil och låter dem byta pass med varandra. Personalen checkar in med QR-kod, kvälls- och helgtimmar räknas ut automatiskt och personalliggaren förs samtidigt. Första månaden är gratis." },
+    ],
+  },
 };
 export type RestaurantTopic = keyof typeof RESTAURANT_TOPICS;

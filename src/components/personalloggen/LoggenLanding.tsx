@@ -50,9 +50,9 @@ export function LoggenLanding() {
           </div>
           <div>
             <h1 className="text-3xl md:text-4xl font-semibold leading-tight">
-              Digital personalliggare och stämpelklocka för café och restaurang
+              Schemaläggning för café och restaurang – med personalliggaren på köpet
             </h1>
-            <p className="mt-3 text-lg font-medium">Personalen på plats. Tiderna i ordning.</p>
+            <p className="mt-3 text-lg font-medium">Schemat i personalens mobil. Kvälls- och helgtimmar uträknade.</p>
             <p className="mt-3 text-base md:text-lg text-muted-foreground">
               Planera scheman, följ upp arbetstid och hantera personalliggaren på ett och samma ställe – för caféer och fristående restauranger.
             </p>
