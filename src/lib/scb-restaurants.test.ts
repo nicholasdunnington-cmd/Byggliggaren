@@ -81,3 +81,10 @@ describe("mejl som ska se rätt ut i Outlook", () => {
     assert.equal((html.match(/<div style="font-family:Arial/g) ?? []).length, 4);
   });
 });
+
+import { scbFollowupEmail as _scbFollowup } from "./scb-restaurants";
+it("mejl 1 och uppföljningen lyfter fram schemaläggning", () => {
+  const r = { name: "Krogen", company_name: null, city: "Borås", invite_token: null };
+  assert.match(scbWelcomeEmail(r).body, /schemat/);
+  assert.match(_scbFollowup(r).body, /byta pass/);
+});
