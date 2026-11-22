@@ -46,3 +46,10 @@ describe("gemensam uppföljning", () => {
     assert.equal(f.split(",").length, 4);
   });
 });
+
+import { followupHtml as _followupHtml } from "./lead-followups";
+it("kopierad uppföljning har typsnitt på varje rad så Outlook inte byter till Times", () => {
+  const html = _followupHtml(item("entreprenor"));
+  assert.ok(!html.includes("<div>"));
+  assert.ok(html.includes('<div style="font-family:Arial'));
+});

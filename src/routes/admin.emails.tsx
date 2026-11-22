@@ -12,6 +12,7 @@ import { sendTransactionalEmail } from "@/lib/email/send";
 import { adminListRecommendations } from "@/lib/recommendations.functions";
 import { adminRenderEmailTemplate } from "@/lib/email-templates.functions";
 import { LeadFinder } from "@/components/admin/LeadFinder";
+import { MAIL_FONT, mailtoHref } from "@/lib/scb-restaurants";
 import { BILVERKSTAD_RECIPIENTS } from "@/data/bilverkstad-recipients";
 
 export const Route = createFileRoute("/admin/emails")({
@@ -307,9 +308,9 @@ function renderManualEmailHtml(body: string): string {
   const flushList = () => {
     if (!inList) return;
     paragraphs.push(
-      `<ul style="margin:0 0 16px;padding-left:20px;">` +
+      `<ul style="${MAIL_FONT};margin:0 0 16px;padding-left:20px;">` +
         listItems
-          .map((item) => `<li style="margin-bottom:6px;">${escapeHtml(item)}</li>`)
+          .map((item) => `<li style="${MAIL_FONT};margin-bottom:6px;">${escapeHtml(item)}</li>`)
           .join("") +
         `</ul>`,
     );
@@ -332,12 +333,12 @@ function renderManualEmailHtml(body: string): string {
       `<a href="${linkUrl}" style="color:#1d4ed8;text-decoration:underline;">byggliggaren.com</a>`,
     );
     paragraphs.push(
-      `<p style="margin:0 0 16px;">${text}</p>`,
+      `<p style="${MAIL_FONT};margin:0 0 16px;">${text}</p>`,
     );
   }
   flushList();
 
-  return `<!DOCTYPE html><html><body style="${MANUAL_EMAIL_STYLE}"><div style="${MANUAL_EMAIL_INNER_STYLE}">${paragraphs.join("")}</div></body></html>`;
+  return `<!DOCTYPE html><html><body style="${MANUAL_EMAIL_STYLE}"><div style="${MANUAL_EMAIL_INNER_STYLE}${MAIL_FONT}">${paragraphs.join("")}</div></body></html>`;
 }
 
 function escapeHtml(text: string): string {
@@ -561,7 +562,8 @@ function OutreachSender() {
     const manual = MANUAL_TEMPLATES[templateName];
     if (manual) {
       const recipient = email.trim().toLowerCase();
-      window.location.href = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(manual.subject)}&body=${encodeURIComponent(manual.body)}`;
+      // CRLF-radbrytningar, annars slår Outlook ihop styckena.
+      window.location.href = mailtoHref(recipient, manual);
       setEmail("");
       return;
     }

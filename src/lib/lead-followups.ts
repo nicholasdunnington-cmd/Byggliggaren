@@ -1,5 +1,5 @@
 /** Browser-safe: gemensam leadsök och uppföljning över alla leadslistor i superadmin. */
-import { mailtoHref, niceCase, orgNrLabel, scbFollowupEmail, scbWelcomeEmail } from "./scb-restaurants";
+import { MAIL_FONT_BASE, mailtoHref, niceCase, orgNrLabel, scbFollowupEmail, scbWelcomeEmail } from "./scb-restaurants";
 import { workshopStartUrl, workshopWelcomeEmail } from "./scb-workshops";
 import { permitEmail, permitFollowUpEmail } from "./permit-leads";
 import { PM_SIGNUP_URL, pmPartnerEmail } from "./pm-leads";
@@ -217,16 +217,21 @@ export function followupWithOriginal(item: LeadItem): Mail & { followup: string;
 
 const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const linkText = (url: string) => (/[?&]t=/.test(url) ? "Öppna sidan jag förberett åt er" : url.replace(/^https?:\/\//, "").replace(/\?.*$/, ""));
-const htmlLines = (text: string) => text.split("\n").map((line) =>
-  /^https:\/\/\S+$/.test(line) ? `<div><a href="${esc(line)}">${esc(linkText(line))}</a></div>` : line ? `<div>${esc(line)}</div>` : "<div><br></div>").join("");
+/** Varje rad får typsnitt och färg inline – Outlook visar annars Times New Roman när texten klistrats in. */
+const htmlLines = (text: string, color = "#222222") => {
+  const st = `${MAIL_FONT_BASE};color:${color}`;
+  return text.split("\n").map((line) =>
+    /^https:\/\/\S+$/.test(line) ? `<div style="${st}"><a href="${esc(line)}" style="color:#1a5fb4">${esc(linkText(line))}</a></div>` : `<div style="${st}">${line ? esc(line) : "<br>"}</div>`).join("");
+};
 
 /** HTML för urklipp: klickbara korta länkar och ursprungsmejlet som citat. Arial utan fetstil. */
 export function followupHtml(item: LeadItem) {
   const m = followupWithOriginal(item);
   const head = [ORIGINAL_DIVIDER, item.contactedAt ? `Datum: ${swedishDate(item.contactedAt)}` : "", item.email ? `Till: ${item.email}` : "", `Ämne: ${m.original.subject}`].filter(Boolean).join("\n");
-  return `<div style="font-family:Arial,sans-serif;font-weight:normal">${htmlLines(m.followup)}<div><br></div><div><br></div>`
-    + `<div style="color:#555">${htmlLines(head)}</div><div><br></div>`
-    + `<blockquote style="margin:0 0 0 4px;padding-left:12px;border-left:2px solid #ccc;color:#555">${htmlLines(m.original.body)}</blockquote></div>`;
+  const br = `<div style="${MAIL_FONT_BASE}"><br></div>`;
+  return `<div style="${MAIL_FONT_BASE};color:#222222">${htmlLines(m.followup)}${br}${br}`
+    + `${htmlLines(head, "#555555")}${br}`
+    + `<blockquote style="margin:0 0 0 4px;padding-left:12px;border-left:2px solid #cccccc">${htmlLines(m.original.body, "#555555")}</blockquote></div>`;
 }
 
 export const followupMailto = (item: LeadItem) => mailtoHref(item.email, followupWithOriginal(item));

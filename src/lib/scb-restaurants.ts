@@ -180,7 +180,8 @@ export function scbFollowupEmail(r: MailRow) {
 
 const escHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /** Outlook visar HTML utan angivet typsnitt i Times New Roman, så varje rad får typsnittet inline (det följer med när texten klistras in). */
-const MAIL_FONT = "font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#222222";
+export const MAIL_FONT_BASE = "font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;font-weight:normal";
+export const MAIL_FONT = `${MAIL_FONT_BASE};color:#222222`;
 /** HTML-version för urklipp: en rad per div (samma form som Gmail själv skriver), startlänken blir en kort klickbar rad. */
 export function mailHtml(body: string) {
   const lines = body.replace(/\r\n?/g, "\n").split("\n").map((line) => {
