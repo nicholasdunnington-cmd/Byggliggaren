@@ -47,3 +47,7 @@
 # Shared lead search and follow-up
 
 - Admin → Leadsök & uppföljning reads every lead table through admin RLS using the source map in browser-safe `lead-followups.ts` (table, id, contacted/follow-up columns, opt-out flags), so adding a list means one entry there; the original email is regenerated from the same template and quoted under the follow-up, and sending only stamps that table's follow-up column (with undo), so per-list pages stay in sync.
+
+# Tender-award leads
+
+- Admin → Tilldelade upphandlingar pulls Swedish construction contract awards from TED's free search API daily via the ticketed scheduled hook, one row per winner keyed by notice + org.nr so re-runs never reset outreach status; value cap, ID06 exclusion and the works-only rule (contract nature, main CPV 45 except 455, consultancy title words) live in browser-safe `tender-awards.ts` (tested), and re-runs delete only untouched rows that the rules now exclude. Each row has an invite token; `/upphandling-start?t=` (construction brand only) reads it via a security-definer RPC and prefills "Nytt projekt" with the contract as project, buyer as byggherre and winner as huvudentreprenör. The list joins the shared follow-up via `lead-followups.ts`.

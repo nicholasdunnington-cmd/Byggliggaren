@@ -78,10 +78,6 @@
 
 - BAS-U/BAS-P/Skyddsombud are tags in the existing employee role text (`safety-roles.ts`), so no schema change and older rows stay valid; the roll call (`muster.ts`, construction only) derives presence from check-ins and keeps tick-offs in the device's localStorage, never altering the ledger.
 
-# Tender-award leads
-
-- Admin → Tilldelade upphandlingar pulls Swedish construction contract awards from TED's free search API daily via the ticketed scheduled hook, one row per winner keyed by notice + org.nr so re-runs never reset outreach status; value cap, ID06 exclusion and the works-only rule (contract nature, main CPV 45 except 455, consultancy title words) live in browser-safe `tender-awards.ts` (tested), and re-runs delete only untouched rows that the rules now exclude. Each row has an invite token; `/upphandling-start?t=` (construction brand only) reads it via a security-definer RPC and prefills "Nytt projekt" with the contract as project, buyer as byggherre and winner as huvudentreprenör. The list joins the shared follow-up via `lead-followups.ts`.
-
 # Server-side email enqueue
 
 - Server code queues app emails through `queueTemplateEmail` (`queue-email.server.ts`), which adds the unsubscribe token the sender requires; hand-built queue payloads without it are rejected and dead-lettered.
