@@ -70,3 +70,5 @@
 - Byggliggaren checkout grants a 30-day trial only to workshop projects via the browser-safe `workshop-free-month.ts` helper (shared by checkout, webhook and activation copy); all other construction projects are charged at activation, so outreach and site copy must not promise a free month to other segments.
 
 - Restaurant auth emails use dedicated templates in `restaurant-auth.tsx`, chosen in the auth webhook when the link returns to a restaurant domain; other restaurant emails get the uploaded wordmark via `loggenBrandEmail`, so Byggliggaren and pizza emails stay untouched.
+
+- Byggliggaren blog posts (static and auto) end with a topic-aware keyword-link paragraph from browser-safe `blog-keyword-links.ts`, and removed/blocked post URLs 301 to the same-topic hero page via `removedPostTarget`, so internal anchors and earned rankings consolidate on one page per keyword.

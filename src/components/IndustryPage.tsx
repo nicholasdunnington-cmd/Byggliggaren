@@ -126,6 +126,14 @@ export function IndustryPage(props: IndustryPageProps) {
             ))}
           </div>
 
+          <p className="mt-4 text-muted-foreground">
+            Läs mer om hur en{" "}
+            <Link to="/digital-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">digital personalliggare med QR-kod</Link>{" "}
+            fungerar, eller använd vår{" "}
+            <Link to="/personalliggare-app" className="text-primary underline underline-offset-2 hover:opacity-80">personalliggare som app</Link>{" "}
+            i mobilen.
+          </p>
+
           <h2 className="text-2xl font-semibold mt-10">{faqHeading}</h2>
           <div className="mt-4 space-y-4">
             {faq.map((f) => (

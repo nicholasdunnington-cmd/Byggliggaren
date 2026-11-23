@@ -105,7 +105,7 @@ export function TradePage({ d }: { d: TradePageData }) {
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <CtaPill to="/login">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
             <Link to="/personalliggare-bygg" className="text-sm font-medium text-primary hover:underline">
-              Läs hela guiden om personalliggare för bygg →
+              Allt om elektronisk personalliggare för bygg →
             </Link>
           </div>
           <div className="mt-4">
@@ -131,6 +131,10 @@ export function TradePage({ d }: { d: TradePageData }) {
           ))}
 
           <p className="mt-6 text-muted-foreground">
+            Byggliggaren är en{" "}
+            <Link to="/personalliggare-bygg" className="text-primary underline underline-offset-2 hover:opacity-80">personalliggare för byggarbetsplatser</Link>{" "}
+            där alla checkar in med en{" "}
+            <Link to="/digital-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">digital personalliggare med QR-kod</Link>.
             Osäker på om ditt jobb omfattas? Läs om{" "}
             <Link to="/krav" className="text-primary underline underline-offset-2 hover:opacity-80">Skatteverkets krav</Link>, gör{" "}
             <Link to="/behover-jag-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">testet på en minut</Link>{" "}

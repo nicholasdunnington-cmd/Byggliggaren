@@ -17,6 +17,7 @@ import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { getSiteBrand } from "@/lib/site-brand";
 import { BrandBlogPost, BrandBlogNotFound, brandBlogPostHead } from "@/components/brand-blog/BrandBlog";
 import { RESTAURANT_GUIDES } from "@/lib/restaurant-guides";
+import { blogKeywordParagraph, removedPostTarget } from "@/lib/blog-keyword-links";
 
 // Parse inline markdown-style links [label](href) inside paragraph text.
 function renderInlineLinks(text: string) {
@@ -54,8 +55,8 @@ export const Route = createFileRoute("/blogg_/$slug")({
       return { post, brand };
     }
     const post = getPost(params.slug) ?? (await getAutoPost({ data: { slug: params.slug, site: "byggliggaren" } }));
-    // Missing or removed Byggliggaren posts send visitors straight to the landing page.
-    if (!post) throw redirect({ to: "/", statusCode: 301 });
+    // Missing or removed Byggliggaren posts redirect to the page covering the same topic.
+    if (!post) throw redirect({ to: removedPostTarget(params.slug) as "/", statusCode: 301 });
     // Auto-ping IndexNow for newly published posts (server-side only,
     // fire-and-forget, deduped per server instance).
     if (typeof window === "undefined") {
@@ -219,6 +220,7 @@ function ByggBlogPost({ post }: { post: BlogPost }) {
                 {i === midIndex ? <BlogCtaMid slug={post.slug} cta={cta} /> : null}
               </div>
             ))}
+            <p>{renderInlineLinks(blogKeywordParagraph(post))}</p>
           </div>
         </article>
         {post.faq?.length ? (
@@ -238,12 +240,6 @@ function ByggBlogPost({ post }: { post: BlogPost }) {
         <div className="mt-12">
           <BlogTrustRow />
         </div>
-        <aside className="mt-12 rounded-lg border border-border bg-muted/40 p-5">
-          <h2 className="text-base font-semibold">Läs mer</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Hela genomgången av <Link to="/personalliggare-bygg" className="text-primary underline">personalliggare bygg</Link>, och hur en <Link to="/digital-personalliggare" className="text-primary underline">digital personalliggare</Link> fungerar i vardagen.
-          </p>
-        </aside>
         <RelatedPosts posts={related} />
         <div className="mt-12">
           <BlogCtaBottom slug={post.slug} cta={cta} />

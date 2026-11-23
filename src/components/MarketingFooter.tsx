@@ -32,6 +32,7 @@ export function MarketingFooter() {
         <a href="/anvandarmanual.pdf" target="_blank" rel="noopener" className={LINK}>Användarmanual (PDF)</a>
         <Link to="/elektronisk-personalliggare" className={LINK}>Elektronisk personalliggare</Link>
         <Link to="/digital-personalliggare" className={LINK}>Digital personalliggare</Link>
+        <Link to="/personalliggare-app" className={LINK}>Personalliggare som app</Link>
         <Link to="/pris" className={LINK}>Pris</Link>
         <Link to="/gdpr" className={LINK}>GDPR</Link>
         <Link to="/terms" className={LINK}>Användarvillkor</Link>

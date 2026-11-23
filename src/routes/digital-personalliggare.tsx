@@ -13,13 +13,13 @@ const SITE_ORIGIN = "https://byggliggaren.com";
 export const Route = createFileRoute("/digital-personalliggare")({
   head: () => ({
     meta: [
-      { title: "Digital personalliggare – vad är det och hur fungerar det?" },
+      { title: "Digital personalliggare med QR-kod – från 299 kr/mån" },
       {
         name: "description",
         content:
-          "Vad är en digital personalliggare, vad kräver Skatteverket och hur fungerar QR-incheckning i mobilen? Guide för byggföretag – 299 kr/mån, utan bindningstid.",
+          "Så fungerar en digital personalliggare: personalen checkar in med QR-kod i mobilen, du ser vem som är på plats och visar liggaren direkt vid kontroll.",
       },
-      { property: "og:title", content: "Digital personalliggare – vad är det och hur fungerar det?" },
+      { property: "og:title", content: "Digital personalliggare med QR-kod – från 299 kr/mån" },
       {
         property: "og:description",
         content:

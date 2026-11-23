@@ -20,18 +20,19 @@ const heroPersonalliggareUtanKrangel = heroPersonalliggareUtanKrangelAsset.url;
 export const Route = createFileRoute("/")({
   head: ({ loaderData }) => loaderData?.brand === "personalloggen" ? loggenHead : loaderData?.brand === "pizza" ? pizzaHead : ({
     meta: [
-      { title: "Elektronisk personalliggare för bygg | Byggliggaren" },
+      { title: "Personalliggare för bygg med QR-kod – 299 kr/mån | Byggliggaren" },
       {
         name: "description",
         content:
-          "Elektronisk personalliggare för bygg från 299 kr/mån. QR-incheckning med mobilen, ingen ID06-bricka och ingen bindningstid.",
+          "Personalliggare för bygget som möter Skatteverkets krav. Personalen checkar in med QR-kod i mobilen – igång på 5 minuter. 299 kr/mån, ingen bindningstid.",
       },
 
-      { property: "og:title", content: "Elektronisk personalliggare för bygg – 299 kr/mån | Byggliggaren" },
+      { property: "og:title", content: "Personalliggare för bygg med QR-kod – 299 kr/mån | Byggliggaren" },
+      { name: "twitter:title", content: "Personalliggare för bygg med QR-kod – 299 kr/mån | Byggliggaren" },
       {
         property: "og:description",
         content:
-          "Elektronisk personalliggare för bygg från 299 kr/mån. QR-incheckning med mobilen, ingen ID06-bricka och ingen bindningstid.",
+          "Personalliggare för bygget som möter Skatteverkets krav. Personalen checkar in med QR-kod i mobilen – igång på 5 minuter. 299 kr/mån, ingen bindningstid.",
       },
 
       { property: "og:type", content: "website" },

@@ -13,13 +13,13 @@ import { getSiteBrand } from "@/lib/site-brand";
 export const Route = createFileRoute("/behover-jag-personalliggare")({
   head: () => ({
     meta: [
-      { title: "Behöver jag e-liggare? Gör testet | Byggliggaren" },
+      { title: "Behöver jag personalliggare? Gör testet på 1 minut" },
       {
         name: "description",
         content:
-          "Testa om du behöver personalliggare (e-liggare) på din byggarbetsplats. Enkel elektronisk lösning i webb eller app om svaret blir ja – svar på under en minut.",
+          "Svara på några frågor och få besked direkt: krävs personalliggare (e-liggare) på ditt bygge enligt Skatteverkets regler? Gratis test, svar på under en minut.",
       },
-      { property: "og:title", content: "Behöver jag e-liggare? Gör testet" },
+      { property: "og:title", content: "Behöver jag personalliggare? Gör testet på 1 minut" },
       {
         property: "og:description",
         content:

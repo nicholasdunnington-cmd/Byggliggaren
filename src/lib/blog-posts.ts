@@ -35,7 +35,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Vad ska stå i liggaren?" },
       { type: "p", text: "För varje person som arbetar ska liggaren visa namn, personnummer och när arbetspasset börjar och slutar. Uppgifterna ska föras löpande, inte i efterhand, och finnas tillgängliga i verkstaden. Liggaren ska sparas i två år. Skatteverket kommer oanmält, och saknas liggaren eller stämmer den inte kan en kontrollavgift tas ut: 12 500 kr per kontroll och 2 500 kr för varje person som inte är registrerad.", sourceTopic: "vehicle" },
       { type: "h2", text: "Behöver du köpa en kortläsare?" },
-      { type: "p", text: "Nej. Lagen ställer krav på uppgifterna, inte på hårdvaran. En digital personalliggare där personalen checkar in med mobilen räcker, så länge uppgifterna registreras när passet börjar och slutar och kan visas direkt vid en kontroll. För en verkstad med några få mekaniker är det ofta det enklaste sättet." },
+      { type: "p", text: "Nej. Lagen ställer krav på uppgifterna, inte på hårdvaran. En [digital personalliggare med QR-kod](/digital-personalliggare) där personalen checkar in med mobilen räcker, så länge uppgifterna registreras när passet börjar och slutar och kan visas direkt vid en kontroll. För en verkstad med några få mekaniker är det ofta det enklaste sättet." },
       { type: "h2", text: "Så kommer du igång med QR-kod" },
       { type: "p", text: "I Byggliggaren lägger du upp verkstaden som arbetsställe och skriver ut QR-koden. Sätt upp den vid personalingången eller i fikarummet. Mekanikern skannar koden med mobilens kamera och checkar in i webbläsaren, utan app och utan konto. Du ser i realtid vem som är på plats och kan visa liggaren för Skatteverket direkt i mobilen. Har du en separat däckhall som räknas som eget arbetsställe lägger du upp den med en egen QR-kod. Fler detaljer finns för [däckverkstad](/personalliggare-for/fordonsservice/dackverkstad), [bilvård](/personalliggare-for/fordonsservice/bilvard) och [plåt- och lackverkstad](/personalliggare-for/fordonsservice/plat-och-lackverkstad)." },
       { type: "h2", text: "Vad kostar det?" },
@@ -1778,10 +1778,11 @@ const EDITORIAL_POSTS: BlogPost[] = [
   },
   {
     slug: "vad-ar-personalliggare-komplett-guide-2026",
-    title: "Vad är en personalliggare? Komplett guide 2026",
+    title: "Vad är personalliggare? Regler, krav och avgifter 2026",
     date: "2026-06-07",
+    updatedAt: "2026-11-23",
     excerpt:
-      "En personalliggare är en daglig närvarolista över alla som arbetar på en byggarbetsplats, restaurang eller frisörsalong. Här förklarar vi vad personalliggare är, vem som behöver en och hur den fungerar enligt Skatteverkets krav 2026.",
+      "Personalliggare är en daglig närvarolista som Skatteverket kräver. Här är vem som behöver en, vad den ska innehålla och avgiften om den saknas – 2026.",
     keywords: [
       "vad är personalliggare",
       "vad är en personalliggare",

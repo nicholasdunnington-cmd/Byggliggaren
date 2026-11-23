@@ -10,13 +10,13 @@ import { BlogPriceCompare, BlogShowcase, BlogTrustRow } from "@/components/blog/
 export const Route = createFileRoute("/personalliggare-app")({
   head: () => ({
     meta: [
-      { title: "Personalliggare app – elektronisk personalliggare i mobilen" },
+      { title: "Personalliggare app för bygg – checka in med QR på 1 min" },
       {
         name: "description",
         content:
-          "Elektronisk personalliggare i app och webbläsare. QR-incheckning direkt i mobilen utan nedladdning. 299 kr/mån per aktivt projekt.",
+          "Personalliggare som app för iPhone och Android – eller direkt i webbläsaren. Personalen checkar in med QR-kod och du har liggaren i fickan. Appen ingår i 299 kr/mån.",
       },
-      { property: "og:title", content: "Personalliggare app & online – elektronisk personalliggare i mobilen" },
+      { property: "og:title", content: "Personalliggare app för bygg – checka in med QR på 1 min" },
       {
         property: "og:description",
         content:

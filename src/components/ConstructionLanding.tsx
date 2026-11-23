@@ -203,7 +203,9 @@ export function ConstructionLanding() {
                 <h2 className="text-base md:text-lg font-semibold tracking-tight">Det här ingår i priset</h2>
                 <ul className="mt-4 space-y-3 text-base md:text-lg text-muted-foreground leading-snug">
                   <Bullet>
-                    <strong className="font-semibold text-foreground">App eller webb</strong> – sköt personalliggaren i den kostnadsfria appen (iOS/Android) eller direkt i webbläsaren, båda ingår i priset.
+                    <strong className="font-semibold text-foreground">App eller webb</strong> – sköt allt med vår{" "}
+                    <Link to="/personalliggare-app" className="text-primary underline underline-offset-2 hover:opacity-80">personalliggare som app</Link>{" "}
+                    (iOS/Android) eller direkt i webbläsaren, båda ingår i priset.
                   </Bullet>
                   <Bullet>
                     <strong className="font-semibold text-foreground">Snabb start med ID-skanning</strong> – skapa projektet på någon minut; nya personer fyller i namn och personnummer genom att hålla ID-kort eller pass framför mobilkameran.
@@ -255,8 +257,9 @@ export function ConstructionLanding() {
           <div className="rounded-xl border border-border bg-card p-4 md:p-5">
             <h2 id="faq" className="text-base md:text-lg font-semibold tracking-tight">FAQ – Vanliga frågor</h2>
             <p className="mt-1 text-base text-muted-foreground">
-              Svar på de vanligaste frågorna om personalliggare, elektronisk personalliggare och
-              Skatteverkets krav på byggarbetsplatser.
+              Svar på de vanligaste frågorna om personalliggare,{" "}
+              <Link to="/personalliggare-bygg" className="text-primary underline underline-offset-2 hover:opacity-80">elektronisk personalliggare för bygg</Link>{" "}
+              och Skatteverkets krav på byggarbetsplatser.
             </p>
             <Accordion type="single" collapsible className="mt-4">
               {FAQ_ITEMS.map((item) => (

@@ -10,13 +10,13 @@ import { Breadcrumbs } from "@/components/Breadcrumbs";
 export const Route = createFileRoute("/personalliggare-bygg")({
   head: () => ({
     meta: [
-      { title: "Personalliggare bygg – regler och pris 2026 | Byggliggaren" },
+      { title: "Personalliggare bygg – igång på 5 min med QR-kod (299 kr)" },
       {
         name: "description",
         content:
-          "Elektronisk personalliggare för bygg med QR-incheckning, app och webb. Uppfyll Skatteverkets krav från 299 kr/mån per aktivt projekt.",
+          "Beloppsgräns, ansvar och kontrollavgifter för personalliggare på bygget – och hur du kommer igång med QR-incheckning på 5 minuter. 299 kr/mån per projekt.",
       },
-      { property: "og:title", content: "Personalliggare bygg – elektronisk personalliggare från 299 kr/mån" },
+      { property: "og:title", content: "Personalliggare bygg – igång på 5 min med QR-kod (299 kr)" },
       {
         property: "og:description",
         content:
