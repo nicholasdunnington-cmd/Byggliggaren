@@ -2,9 +2,9 @@ import { LOGGEN_FAQ } from "@/data/personalloggen-landing-faq";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
 
 const LOGGEN_URL = "https://restaurangboken.se/";
-const LOGGEN_TITLE = "Elektronisk personalliggare för restaurang | Restaurangboken";
+const LOGGEN_TITLE = "Personalliggare & schemaläggning för restaurang och café";
 const LOGGEN_DESC =
-  "Personalliggare, stämpelklocka och schema för restaurang och café. QR-incheckning i mobilen, möter Skatteverkets krav. Första månaden gratis, sedan 849 kr/mån.";
+  "Personalliggare, schema och stämpelklocka för restaurang och café. QR-incheckning i mobilen, OB-timmar räknas automatiskt. Första månaden gratis, 849 kr/mån.";
 
 /** Head för restaurangboken.se – används bara när brand === "personalloggen". */
 export const loggenHead = {
@@ -31,7 +31,7 @@ export const loggenHead = {
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web, iOS, Android",
         description: LOGGEN_DESC,
-        keywords: "stämpelklocka, digital stämpelklocka, stämpelklocka restaurang, stämpelklocka café, stämpelklocka app, schemaläggning, schemaläggning café, schemaläggning restaurang, tiduppföljning restaurang, personalliggare café, personalliggare restaurang, elektronisk personalliggare",
+        keywords: "stämpelklocka, digital stämpelklocka, stämpelklocka restaurang, stämpelklocka café, stämpelklocka app, schemaläggning, schemaläggning café, schemaläggning restaurang, ob restaurang, tiduppföljning restaurang, personalliggare café, personalliggare restaurang, elektronisk personalliggare",
         areaServed: { "@type": "Country", name: "Sverige" },
         inLanguage: "sv-SE",
         offers: { "@type": "Offer", price: "849", priceCurrency: "SEK", url: "https://restaurangboken.se/pris", description: "Per månad, exklusive moms. Upp till tre verksamhetsställen ingår. Första månaden gratis." },

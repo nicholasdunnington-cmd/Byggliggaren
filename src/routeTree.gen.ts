@@ -30,6 +30,7 @@ import { Route as KvittonRouteImport } from './routes/kvitton'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MinaPassRouteImport } from './routes/mina-pass'
+import { Route as ObRestaurangRouteImport } from './routes/ob-restaurang'
 import { Route as OmOssRouteImport } from './routes/om-oss'
 import { Route as PersonalliggareRouteImport } from './routes/personalliggare'
 import { Route as PersonalliggareAnlaggningRouteImport } from './routes/personalliggare-anlaggning'
@@ -263,6 +264,11 @@ const LoginRoute = LoginRouteImport.update({
 const MinaPassRoute = MinaPassRouteImport.update({
   id: '/mina-pass',
   path: '/mina-pass',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ObRestaurangRoute = ObRestaurangRouteImport.update({
+  id: '/ob-restaurang',
+  path: '/ob-restaurang',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OmOssRoute = OmOssRouteImport.update({
@@ -948,6 +954,7 @@ export interface FileRoutesByFullPath {
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
   '/mina-pass': typeof MinaPassRoute
+  '/ob-restaurang': typeof ObRestaurangRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
   '/personalliggare-anlaggning': typeof PersonalliggareAnlaggningRoute
@@ -1095,6 +1102,7 @@ export interface FileRoutesByTo {
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
   '/mina-pass': typeof MinaPassRoute
+  '/ob-restaurang': typeof ObRestaurangRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
   '/personalliggare-anlaggning': typeof PersonalliggareAnlaggningRoute
@@ -1243,6 +1251,7 @@ export interface FileRoutesById {
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
   '/mina-pass': typeof MinaPassRoute
+  '/ob-restaurang': typeof ObRestaurangRoute
   '/om-oss': typeof OmOssRoute
   '/personalliggare': typeof PersonalliggareRoute
   '/personalliggare-anlaggning': typeof PersonalliggareAnlaggningRoute
@@ -1393,6 +1402,7 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/login'
     | '/mina-pass'
+    | '/ob-restaurang'
     | '/om-oss'
     | '/personalliggare'
     | '/personalliggare-anlaggning'
@@ -1540,6 +1550,7 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/login'
     | '/mina-pass'
+    | '/ob-restaurang'
     | '/om-oss'
     | '/personalliggare'
     | '/personalliggare-anlaggning'
@@ -1687,6 +1698,7 @@ export interface FileRouteTypes {
     | '/llms.txt'
     | '/login'
     | '/mina-pass'
+    | '/ob-restaurang'
     | '/om-oss'
     | '/personalliggare'
     | '/personalliggare-anlaggning'
@@ -1836,6 +1848,7 @@ export interface RootRouteChildren {
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   LoginRoute: typeof LoginRoute
   MinaPassRoute: typeof MinaPassRoute
+  ObRestaurangRoute: typeof ObRestaurangRoute
   OmOssRoute: typeof OmOssRoute
   PersonalliggareRoute: typeof PersonalliggareRoute
   PersonalliggareAnlaggningRoute: typeof PersonalliggareAnlaggningRoute
@@ -2069,6 +2082,13 @@ declare module '@tanstack/react-router' {
       path: '/mina-pass'
       fullPath: '/mina-pass'
       preLoaderRoute: typeof MinaPassRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ob-restaurang': {
+      id: '/ob-restaurang'
+      path: '/ob-restaurang'
+      fullPath: '/ob-restaurang'
+      preLoaderRoute: typeof ObRestaurangRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/om-oss': {
@@ -3072,6 +3092,7 @@ const rootRouteChildren: RootRouteChildren = {
   LlmsDottxtRoute: LlmsDottxtRoute,
   LoginRoute: LoginRoute,
   MinaPassRoute: MinaPassRoute,
+  ObRestaurangRoute: ObRestaurangRoute,
   OmOssRoute: OmOssRoute,
   PersonalliggareRoute: PersonalliggareRoute,
   PersonalliggareAnlaggningRoute: PersonalliggareAnlaggningRoute,

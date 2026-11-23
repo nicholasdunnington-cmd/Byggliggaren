@@ -124,6 +124,8 @@ export function LoggenLanding() {
           <p>
             In- och utcheckningarna ger en tidrapport per anställd som du kan exportera och använda som underlag för
             lönen. Jämför schemalagd tid med faktiskt arbetad tid utan papperslappar och manuella summeringar.
+            Kvälls- och helgtimmar delas upp automatiskt.
+            {" "}<Link to="/ob-restaurang" className="text-primary underline">Se när OB gäller i restaurang och vad tillägget är per timme.</Link>
           </p>
           <p><Link to="/starta-restaurang" className="text-primary underline">Ska du starta restaurang eller café? Se checklistan med alla tillstånd.</Link></p>
           <p><Link to="/blogg" className="text-primary underline">Läs våra guider om kontrollbesök, personalrutiner och tidrapportering.</Link></p>

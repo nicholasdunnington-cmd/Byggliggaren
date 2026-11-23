@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LoggenHeader, LoggenFooter } from "./LoggenLanding";
-import { RESTAURANT_TOPICS, type RestaurantTopic } from "@/lib/restaurant-topics";
+import { RESTAURANT_TOPICS, type RestaurantTopic, type RestaurantTopicSection } from "@/lib/restaurant-topics";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { InstallAppButton } from "@/components/InstallAppButton";
@@ -29,6 +29,7 @@ export function restaurantTopicHead(topic: RestaurantTopic) {
 
 export function RestaurantTopicPage({ topic }: { topic: RestaurantTopic }) {
   const page = RESTAURANT_TOPICS[topic];
+  const sections: RestaurantTopicSection[] = page.sections;
   return <div className="theme-loggen min-h-screen bg-background text-foreground pb-10">
     <LoggenHeader />
     <main className="mx-auto w-full max-w-3xl px-4 py-6">
@@ -42,10 +43,12 @@ export function RestaurantTopicPage({ topic }: { topic: RestaurantTopic }) {
       {topic === "app" ? <div className="mt-4"><InstallAppButton variant="outline" label="Installera appen – gratis" /></div> : null}
       {topic === "template" ? <div className="mt-4"><Button asChild size="lg" variant="secondary"><a href="/downloads/schemamall-restaurang.xlsx" download>Ladda ner schemamallen (Excel)</a></Button></div> : null}
       <article className="mt-10 space-y-9">
-        {page.sections.map((section) => <section key={section.heading}>
+        {sections.map((section) => <section key={section.heading}>
           <h2 className="text-xl font-semibold md:text-2xl">{section.heading}</h2>
           <p className="mt-3 leading-relaxed text-muted-foreground">{section.text}</p>
-          {"source" in section && section.source ? <SkatteverketSource topic="restaurant" /> : null}
+          {section.links?.length ? <p className="mt-2 leading-relaxed text-muted-foreground">Läs mer: {section.links.map((key, i) => <span key={key}>{i > 0 ? " · " : null}<Link to={RESTAURANT_TOPICS[key].path} className="text-primary underline underline-offset-2">{RESTAURANT_TOPICS[key].anchor}</Link></span>)}</p> : null}
+          {section.cite ? <p className="mt-2 text-sm text-muted-foreground">Källa: <a href={section.cite.href} target="_blank" rel="noopener" className="text-primary underline underline-offset-2">{section.cite.label}</a></p> : null}
+          {section.source ? <SkatteverketSource topic="restaurant" /> : null}
         </section>)}
       </article>
       <p className="mt-9 border-t border-border pt-5 text-sm text-muted-foreground">Avsändare: Restaurangboken, Valverick AB. <Link to="/om-oss" className="underline text-primary">Om oss</Link> · <Link to="/kontakt" className="underline text-primary">Kontakt</Link></p>

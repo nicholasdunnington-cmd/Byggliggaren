@@ -27,6 +27,17 @@ describe("Restaurangboken copy guard", () => {
     assert.ok(all.split(/\s+/).length > 400);
     assert.ok(!/godkän\w* av skatteverket/i.test(all));
   });
+  it("topic page titles stay within 60 characters and descriptions within 160", () => {
+    for (const t of Object.values(RESTAURANT_TOPICS)) {
+      assert.ok(t.title.length <= 60, t.title);
+      assert.ok(t.description.length <= 160, t.description);
+    }
+  });
+  it("the schedule page title names schemaläggning restaurang and the OB page names ob restaurang", () => {
+    assert.match(RESTAURANT_TOPICS.schedule.title.toLowerCase(), /schemaläggning restaurang/);
+    assert.match(RESTAURANT_TOPICS.ob.title.toLowerCase(), /^ob restaurang/);
+    assert.equal(RESTAURANT_TOPICS.ob.path, "/ob-restaurang");
+  });
   it("landing title stays within 60 characters and description within 160", () => {
     const meta = loggenHead.meta as { title?: string; name?: string; content?: string }[];
     assert.ok((meta.find((m) => m.title)?.title ?? "").length <= 60);

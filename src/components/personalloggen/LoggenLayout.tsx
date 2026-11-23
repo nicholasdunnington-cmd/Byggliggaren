@@ -78,7 +78,9 @@ export function LoggenFooter() {
         <Link to="/starta-restaurang" className="underline text-foreground">Starta restaurang – checklista</Link>
         <Link to="/personalliggare-restaurang" className="underline text-foreground">Personalliggare för restaurang</Link>
         <Link to="/stampelklocka-cafe" className="underline text-foreground">Stämpelklocka för café</Link>
-        <Link to="/schemalaggning-restaurang" className="underline text-foreground">Schemaläggning</Link>
+        <Link to="/schemalaggning-restaurang" className="underline text-foreground">Schemaläggning för restaurang</Link>
+        <Link to="/ob-restaurang" className="underline text-foreground">OB i restaurang</Link>
+        <Link to="/schemamall-restaurang" className="underline text-foreground">Schemamall (Excel)</Link>
         <Link to="/personalliggare-app-restaurang" className="underline text-foreground">Appen</Link>
       </nav>
     </footer>

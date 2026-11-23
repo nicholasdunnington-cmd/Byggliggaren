@@ -5,6 +5,7 @@ import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLa
 import { formatDate, type BlogPost } from "@/lib/blog-posts";
 import { restaurantShareMeta, RESTAURANT_SHARE_IMAGE } from "@/lib/restaurant-share";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
+import { restaurantGuideParagraph } from "@/lib/restaurant-keyword-links";
 
 export type BrandSite = "pizza" | "personalloggen";
 type ListItem = { slug: string; title: string; date: string; excerpt: string };
@@ -204,6 +205,7 @@ export function BrandBlogPost({ site, post }: { site: BrandSite; post: BlogPost 
               <div key={i}><p>{renderInline(b.text)}</p>{site === "personalloggen" && b.sourceTopic ? <SkatteverketSource topic={b.sourceTopic} /> : null}</div>
             ),
           )}
+          {site === "personalloggen" ? <p>{renderInline(restaurantGuideParagraph(post))}</p> : null}
         </div>
       </article>
       {site === "personalloggen" ? <p className="mt-8 border-t border-border pt-4 text-sm text-muted-foreground">Avsändare: Restaurangboken, Valverick AB. <Link to="/om-oss" className="text-primary underline">Om oss</Link> · <Link to="/kontakt" className="text-primary underline">Kontakt</Link>. Regeluppgifter är vägledning; kontrollera din verksamhets förutsättningar hos Skatteverket.</p> : null}
