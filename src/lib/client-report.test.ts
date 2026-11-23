@@ -22,7 +22,7 @@ it("rapporten innehåller aldrig personnummer", () => assert.ok(!JSON.stringify(
 
 import { payrollImportCsv } from "./restaurant-ob";
 it("lönefilen har en rad per löneart och hoppar över nollor", () => {
-  const csv = payrollImportCsv([{ name: "Ana", personal_number: "19900101-1111", ordinary: 10, weekday: 2.5, weekend: 0, total: 12.5, shifts: 2, meals: 2 }], "2026-11");
+  const csv = payrollImportCsv([{ name: "Ana", personal_number: "19900101-1111", ordinary: 10, weekday: 2.5, weekend: 0, night: 0, total: 12.5, shifts: 2, meals: 2 }], "2026-11");
   const lines = csv.split("\r\n");
   assert.equal(lines.length, 4);
   assert.ok(lines.includes('2026-11;"19900101-1111";"Ana";OB vardag;2,50;tim'));

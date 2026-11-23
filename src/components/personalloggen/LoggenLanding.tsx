@@ -18,7 +18,7 @@ const BENEFITS = [
   ["App eller webb", "använd den kostnadsfria appen eller tjänsten direkt i webbläsaren på en iPad i lokalen, båda ingår i priset."],
   ["Obegränsat antal personer", "ett fast pris för upp till tre verksamhetsställen."],
   ["22 språk", "alla ska kunna använda tjänsten."],
-  ["Automatisk OB-beräkning", "kvällar och helger delas upp i OB vardag och OB helg utifrån era egna OB-tider."],
+  ["Automatisk OB-beräkning", "kvällar, nätter och helger räknas enligt Gröna riksavtalet som standard – eller efter era egna OB-tider."],
   ["Avvikelser mot schemat", "se direkt vem som stämplat tidigare, senare eller utan schema – innan timmarna godkänns."],
   ["Löneunderlag till byrån", "exportera månadens ordinarie timmar, OB-timmar och personalmåltider per anställd."],
 ];

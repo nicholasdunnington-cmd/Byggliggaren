@@ -1,0 +1,5 @@
+ALTER TABLE public.projects ALTER COLUMN ob_settings SET DEFAULT '{"version": 2, "weekday": {"enabled": true, "start": "20:00", "end": "06:00"}, "saturday": {"enabled": true, "start": "16:00", "end": "06:00"}, "sunday": {"enabled": true, "start": "06:00", "end": "06:00"}, "night": {"enabled": true, "start": "01:00", "end": "06:00"}, "holidays": true, "roundHalfHour": true}'::jsonb;
+
+UPDATE public.projects
+SET ob_settings = '{"version": 2, "weekday": {"enabled": true, "start": "20:00", "end": "06:00"}, "saturday": {"enabled": true, "start": "16:00", "end": "06:00"}, "sunday": {"enabled": true, "start": "06:00", "end": "06:00"}, "night": {"enabled": true, "start": "01:00", "end": "06:00"}, "holidays": true, "roundHalfHour": true}'::jsonb
+WHERE ob_settings = '{"weekdayEnd": "06:00", "weekendEnd": "06:00", "weekdayStart": "20:00", "weekendStart": "20:00"}'::jsonb;

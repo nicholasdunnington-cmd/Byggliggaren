@@ -6,7 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Download, Moon, AlertTriangle } from "lucide-react";
-import { parseObSettings, pairCheckIns, buildPayroll, findDeviations, payrollCsv, payrollImportCsv, type ObSettings } from "@/lib/restaurant-ob";
+import { Switch } from "@/components/ui/switch";
+import { parseObSettings, pairCheckIns, buildPayroll, findDeviations, payrollCsv, payrollImportCsv, agreementDefaultOb, isAgreementDefault, describeObWindow, type ObSettings, type ObRuleKey, type ObWindow } from "@/lib/restaurant-ob";
 
 const fmt = (n: number) => n.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
@@ -55,7 +56,7 @@ export function RestaurantPayrollPanel({ projectId }: { projectId: string }) {
     const { error } = await supabase.from("projects").update({ ob_settings: ob }).eq("id", projectId);
     setSaving(false);
     if (error) return toast.error(error.message);
-    toast.success("OB-tiderna är sparade");
+    toast.success("OB-reglerna är sparade");
     qc.invalidateQueries({ queryKey: ["restaurant-payroll", projectId] });
   }
 
@@ -68,16 +69,20 @@ export function RestaurantPayrollPanel({ projectId }: { projectId: string }) {
   function exportCsv() { if (result) download(payrollCsv(result.rows), `loneunderlag-${month}.csv`); }
   function exportImport() { if (result) download(payrollImportCsv(result.rows, month), `lonefil-${month}.csv`); }
 
-  const field = (key: keyof ObSettings, label: string) => (
-    <div><Label className="text-xs">{label}</Label><Input type="time" value={ob?.[key] ?? ""} onChange={(e) => setOb((o) => (o ? { ...o, [key]: e.target.value } : o))} className="h-9" /></div>
-  );
+  const RULES: { key: ObRuleKey; label: string; hint: string }[] = [
+    { key: "weekday", label: "Vardag (mån–fre)", hint: "Kvällar och nätter" },
+    { key: "saturday", label: "Lördag", hint: "Även midsommar-, jul- och nyårsafton" },
+    { key: "sunday", label: "Söndag och helgdag", hint: "Samma tid i Från och Till betyder dygnet runt" },
+    { key: "night", label: "Nattillägg", hint: "Extra tillägg ovanpå OB, alla dagar" },
+  ];
+  const setRule = (key: ObRuleKey, patch: Partial<ObWindow>) => setOb((o) => (o ? { ...o, [key]: { ...o[key], ...patch } } : o));
 
   return (
     <section className="space-y-5 border-t border-border py-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold">Löneunderlag med OB</h3>
-          <p className="text-sm text-muted-foreground">Stämplad tid delas upp i ordinarie tid, OB vardag och OB helg.</p>
+          <p className="text-sm text-muted-foreground">Stämplad tid delas upp i ordinarie tid, OB vardag, OB helg och nattillägg.</p>
           <p className="text-xs text-muted-foreground">Översikt = en rad per person. Lönefil = en rad per person och löneart, för inläsning i lönesystem eller till er redovisningsbyrå.</p>
         </div>
         <div className="flex items-end gap-2">
@@ -88,26 +93,52 @@ export function RestaurantPayrollPanel({ projectId }: { projectId: string }) {
       </div>
 
       <details className="rounded-md border border-border p-3">
-        <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium"><Moon className="h-4 w-4" /> OB-tider för verksamheten</summary>
-        <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {field("weekdayStart", "Vardag OB från")}{field("weekdayEnd", "Vardag OB till")}
-          {field("weekendStart", "Helg-OB från fredag")}{field("weekendEnd", "Helg-OB till måndag")}
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">Anpassa tiderna efter ert avtal. Underlaget visar timmar; ersättningsnivåer hanteras i er lönerutin.</p>
-        <Button size="sm" className="mt-3" onClick={saveOb} disabled={saving}>Spara OB-tider</Button>
+        <summary className="flex cursor-pointer items-center gap-2 text-sm font-medium"><Moon className="h-4 w-4" /> OB-regler för verksamheten{ob ? <span className="font-normal text-muted-foreground">· {isAgreementDefault(ob) ? "Gröna riksavtalet" : "Egna tider"}</span> : null}</summary>
+        {ob ? (
+          <div className="mt-3 space-y-3">
+            <p className="text-xs text-muted-foreground">Standard är Gröna riksavtalet (Visita–HRF). Ändra tiderna om ni har ett annat avtal. Varje tid räknas från dagen den börjar; slutar den tidigare än den börjar gäller den till nästa dag.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {RULES.map(({ key, label, hint }) => {
+                const w = ob[key];
+                return (
+                  <div key={key} className="space-y-2 rounded-md border border-border p-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div><p className="text-sm font-medium">{label}</p><p className="text-xs text-muted-foreground">{hint}</p></div>
+                      <Switch checked={w.enabled} onCheckedChange={(v) => setRule(key, { enabled: v })} aria-label={`${label}: räkna OB`} />
+                    </div>
+                    {w.enabled ? (
+                      <div className="grid grid-cols-2 gap-2">
+                        <div><Label className="text-xs">Från</Label><Input type="time" value={w.start} onChange={(e) => e.target.value && setRule(key, { start: e.target.value })} className="h-9" /></div>
+                        <div><Label className="text-xs">Till</Label><Input type="time" value={w.end} onChange={(e) => e.target.value && setRule(key, { end: e.target.value })} className="h-9" /></div>
+                      </div>
+                    ) : null}
+                    <p className="text-xs text-muted-foreground">{describeObWindow(w)}</p>
+                  </div>
+                );
+              })}
+            </div>
+            <label className="flex items-center justify-between gap-3 text-sm"><span>Räkna svenska helgdagar som söndag och aftnar som lördag</span><Switch checked={ob.holidays} onCheckedChange={(v) => setOb({ ...ob, holidays: v })} aria-label="Räkna helgdagar och aftnar" /></label>
+            <label className="flex items-center justify-between gap-3 text-sm"><span>Påbörjad halvtimme OB räknas som hel halvtimme</span><Switch checked={ob.roundHalfHour} onCheckedChange={(v) => setOb({ ...ob, roundHalfHour: v })} aria-label="Avrunda OB till påbörjad halvtimme" /></label>
+            <p className="text-xs text-muted-foreground">Underlaget visar timmar, inte kronor. Storhelgsersättning när jul- eller nyårsafton infaller på en helg hanteras i er lönerutin.</p>
+            <div className="flex flex-wrap gap-2">
+              <Button size="sm" onClick={saveOb} disabled={saving}>Spara OB-regler</Button>
+              <Button size="sm" variant="outline" onClick={() => setOb(agreementDefaultOb())} disabled={isAgreementDefault(ob)}>Återställ till Gröna riksavtalet</Button>
+            </div>
+          </div>
+        ) : null}
       </details>
 
       {isLoading || !result ? <p className="text-sm text-muted-foreground">Laddar…</p> : result.rows.length === 0 ? <p className="text-sm text-muted-foreground">Inga avslutade pass den här månaden.</p> : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-sm">
+          <table className="w-full min-w-[620px] text-sm">
             <thead className="text-left text-xs uppercase text-muted-foreground"><tr>
-              <th className="py-1.5 pr-3">Person</th><th className="py-1.5 pr-3 text-right">Ordinarie</th><th className="py-1.5 pr-3 text-right">OB vardag</th><th className="py-1.5 pr-3 text-right">OB helg</th><th className="py-1.5 pr-3 text-right">Totalt</th><th className="py-1.5 text-right">Måltider</th>
+              <th className="py-1.5 pr-3">Person</th><th className="py-1.5 pr-3 text-right">Ordinarie</th><th className="py-1.5 pr-3 text-right">OB vardag</th><th className="py-1.5 pr-3 text-right">OB helg</th><th className="py-1.5 pr-3 text-right">Natt</th><th className="py-1.5 pr-3 text-right">Totalt</th><th className="py-1.5 text-right">Måltider</th>
             </tr></thead>
             <tbody className="divide-y divide-border">{result.rows.map((r) => (
-              <tr key={r.name + r.personal_number}><td className="py-1.5 pr-3">{r.name}</td><td className="py-1.5 pr-3 text-right tabular-nums">{fmt(r.ordinary)} h</td><td className="py-1.5 pr-3 text-right tabular-nums">{fmt(r.weekday)} h</td><td className="py-1.5 pr-3 text-right tabular-nums">{fmt(r.weekend)} h</td><td className="py-1.5 pr-3 text-right font-medium tabular-nums">{fmt(r.total)} h</td><td className="py-1.5 text-right tabular-nums">{r.meals}</td></tr>
+              <tr key={r.name + r.personal_number}><td className="py-1.5 pr-3">{r.name}</td><td className="py-1.5 pr-3 text-right tabular-nums">{fmt(r.ordinary)} h</td><td className="py-1.5 pr-3 text-right tabular-nums">{fmt(r.weekday)} h</td><td className="py-1.5 pr-3 text-right tabular-nums">{fmt(r.weekend)} h</td><td className="py-1.5 pr-3 text-right tabular-nums">{fmt(r.night)} h</td><td className="py-1.5 pr-3 text-right font-medium tabular-nums">{fmt(r.total)} h</td><td className="py-1.5 text-right tabular-nums">{r.meals}</td></tr>
             ))}</tbody>
           </table>
-          <p className="mt-2 text-xs text-muted-foreground">Personalmåltider räknas som ett pass på minst 4 timmar och är ett underlag för kostförmån.</p>
+          <p className="mt-2 text-xs text-muted-foreground">Natt är nattillägget mellan 01 och 06, som läggs ovanpå OB. Totalt är den stämplade tiden; OB-timmarna avrundas enligt reglerna ovan. Personalmåltider räknas som ett pass på minst 4 timmar och är ett underlag för kostförmån.</p>
         </div>
       )}
 

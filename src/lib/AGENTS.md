@@ -43,7 +43,7 @@
 
 # Restaurant OB and payroll
 
-- OB split, schedule-vs-check-in deviations and payroll CSV live in the browser-safe `restaurant-ob.ts`, with per-project OB times in `projects.ob_settings`; output is hours only (no pay rates) and check-ins are never altered, so customers keep their own payroll and agreement rules.
+- OB split, schedule-vs-check-in deviations and payroll CSV live in the browser-safe `restaurant-ob.ts`, with per-project rules in `projects.ob_settings` (version 2: day windows that may run past midnight, additive night window, Swedish holidays/eves, half-hour rounding; older shapes parse to the agreement default); output is hours only (no pay rates) and check-ins are never altered, so customers keep their own payroll and can override the default rules.
 
 # SCB restaurant register
 

@@ -53,7 +53,7 @@ Restaurangboken hjälper med steg 8 och 9: personalliggare med QR-instämpling, 
 - [Starta restaurang – checklista](https://restaurangboken.se/starta-restaurang): Tillstånd, livsmedelsregistrering, kassaregister, personalliggare och tidsplan.
 - [Personalliggare för restaurang](https://restaurangboken.se/personalliggare-restaurang): Krav och hur tjänsten fungerar.
 - [Stämpelklocka för café](https://restaurangboken.se/stampelklocka-cafe): QR-instämpling i mobil eller surfplatta.
-- [Schemaläggning för restaurang](https://restaurangboken.se/schemalaggning-restaurang): Veckoschema, passbyten, arbetad tid och OB-timmar som räknas automatiskt.
+- [Schemaläggning för restaurang](https://restaurangboken.se/schemalaggning-restaurang): Veckoschema, passbyten, arbetad tid och OB-timmar som räknas automatiskt enligt Gröna riksavtalet som standard (egna tider kan anges).
 - [OB i restaurang](https://restaurangboken.se/ob-restaurang): OB-tider och OB-tillägg per timme enligt Gröna riksavtalet 2025–2027, med räkneexempel.
 - [Gratis schemamall för restaurang](https://restaurangboken.se/schemamall-restaurang): Excelmall som räknar timmar, kvälls- och helgtimmar.
 - [Personalliggare-app för restaurang](https://restaurangboken.se/personalliggare-app-restaurang): QR-incheckning utan nedladdning; ägaren sparar appen på hemskärmen. Appen ingår i priset.

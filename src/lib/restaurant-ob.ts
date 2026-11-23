@@ -1,41 +1,144 @@
 /** OB, avvikelser och löneunderlag för Restaurangboken. Webbläsarsäkert. */
-export type ObSettings = { weekdayStart: string; weekdayEnd: string; weekendStart: string; weekendEnd: string };
-export const DEFAULT_OB: ObSettings = { weekdayStart: "20:00", weekdayEnd: "06:00", weekendStart: "20:00", weekendEnd: "06:00" };
+/**
+ * OB-regler per verksamhet. Standard följer Gröna riksavtalet (Visita–HRF 2025–2027):
+ * mån–fre 20–06, lördag och aftnar 16–06, söndag och helgdag 06–06, nattillägg 01–06 alla dagar,
+ * påbörjad halvtimme räknas som hel. Varje fönster börjar på sin dag och slutar samma dag om
+ * "till" är senare än "från", annars nästa dag (lika tider = dygnet runt).
+ */
+export type ObWindow = { enabled: boolean; start: string; end: string };
+export type ObRuleKey = "weekday" | "saturday" | "sunday" | "night";
+export type ObSettings = { version: 2; weekday: ObWindow; saturday: ObWindow; sunday: ObWindow; night: ObWindow; holidays: boolean; roundHalfHour: boolean };
 
+export const DEFAULT_OB: ObSettings = {
+  version: 2,
+  weekday: { enabled: true, start: "20:00", end: "06:00" },
+  saturday: { enabled: true, start: "16:00", end: "06:00" },
+  sunday: { enabled: true, start: "06:00", end: "06:00" },
+  night: { enabled: true, start: "01:00", end: "06:00" },
+  holidays: true,
+  roundHalfHour: true,
+};
+
+export const agreementDefaultOb = (): ObSettings => JSON.parse(JSON.stringify(DEFAULT_OB)) as ObSettings;
+
+const HM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const asObj = (v: unknown) => (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+
+/** Läser sparade inställningar. Äldre format (före avtalsstandarden) ger avtalets standard. */
 export function parseObSettings(v: unknown): ObSettings {
-  const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
-  const t = (x: unknown, d: string) => (typeof x === "string" && /^\d{2}:\d{2}$/.test(x) ? x : d);
-  return { weekdayStart: t(o.weekdayStart, DEFAULT_OB.weekdayStart), weekdayEnd: t(o.weekdayEnd, DEFAULT_OB.weekdayEnd), weekendStart: t(o.weekendStart, DEFAULT_OB.weekendStart), weekendEnd: t(o.weekendEnd, DEFAULT_OB.weekendEnd) };
+  const o = asObj(v);
+  if (o["version"] !== 2) return agreementDefaultOb();
+  const w = (x: unknown, d: ObWindow): ObWindow => {
+    const r = asObj(x);
+    const t = (y: unknown, fb: string) => (typeof y === "string" && HM_RE.test(y) ? y : fb);
+    return { enabled: typeof r["enabled"] === "boolean" ? r["enabled"] : d.enabled, start: t(r["start"], d.start), end: t(r["end"], d.end) };
+  };
+  return {
+    version: 2,
+    weekday: w(o["weekday"], DEFAULT_OB.weekday),
+    saturday: w(o["saturday"], DEFAULT_OB.saturday),
+    sunday: w(o["sunday"], DEFAULT_OB.sunday),
+    night: w(o["night"], DEFAULT_OB.night),
+    holidays: typeof o["holidays"] === "boolean" ? o["holidays"] : DEFAULT_OB.holidays,
+    roundHalfHour: typeof o["roundHalfHour"] === "boolean" ? o["roundHalfHour"] : DEFAULT_OB.roundHalfHour,
+  };
 }
 
-const mins = (hm: string) => { const [h, m] = hm.split(":").map(Number); return h * 60 + m; };
+export const isAgreementDefault = (s: ObSettings) => JSON.stringify(parseObSettings(s)) === JSON.stringify(DEFAULT_OB);
 
-/** Lokal (Europe/Stockholm) veckodag 0=mån..6=sön och minut på dygnet. */
+/** Kort beskrivning av ett fönster, t.ex. "20:00–06:00 nästa dag". */
+export function describeObWindow(w: ObWindow): string {
+  if (!w.enabled) return "Ingen OB";
+  if (w.start === w.end) return `Dygnet runt från ${w.start}`;
+  return mins(w.end) > mins(w.start) ? `${w.start}–${w.end}` : `${w.start}–${w.end} nästa dag`;
+}
+
+const mins = (hm: string) => { const [h = 0, m = 0] = hm.split(":").map(Number); return h * 60 + m; };
+
+/** Påskdagen (gregoriansk kalender) som "YYYY-MM-DD". */
+function easter(y: number): Date {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(Date.UTC(y, month - 1, day));
+}
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86400_000);
+/** Första datum från och med (månad, dag) som är given veckodag (0=sön..6=lör). */
+const firstWeekdayFrom = (y: number, month: number, day: number, wd: number) => { const d = new Date(Date.UTC(y, month - 1, day)); return addDays(d, (wd - d.getUTCDay() + 7) % 7); };
+
+const calendarCache = new Map<number, { holidays: Set<string>; eves: Set<string> }>();
+/** Svenska helgdagar (räknas som söndag) och midsommar-, jul- och nyårsafton (räknas som lördag). */
+export function swedishCalendar(y: number) {
+  const hit = calendarCache.get(y);
+  if (hit) return hit;
+  const e = easter(y);
+  const midsommardagen = firstWeekdayFrom(y, 6, 20, 6);
+  const holidays = new Set([
+    `${y}-01-01`, `${y}-01-06`, iso(addDays(e, -2)), iso(e), iso(addDays(e, 1)), `${y}-05-01`, iso(addDays(e, 39)), iso(addDays(e, 49)),
+    `${y}-06-06`, iso(midsommardagen), iso(firstWeekdayFrom(y, 10, 31, 6)), `${y}-12-25`, `${y}-12-26`,
+  ]);
+  const eves = new Set([iso(addDays(midsommardagen, -1)), `${y}-12-24`, `${y}-12-31`]);
+  const cal = { holidays, eves };
+  calendarCache.set(y, cal);
+  return cal;
+}
+
+/** Lokal (Europe/Stockholm) dag: datum, veckodag 0=mån..6=sön och minut på dygnet. */
 function local(ms: number) {
-  const parts = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms));
-  const wd = parts.find((p) => p.type === "weekday")!.value.toLowerCase();
-  const day = ["mån", "tis", "ons", "tors", "fre", "lör", "sön"].findIndex((d) => wd.startsWith(d.slice(0, 3)));
-  return { day, minute: Number(parts.find((p) => p.type === "hour")!.value) * 60 + Number(parts.find((p) => p.type === "minute")!.value) };
+  const parts = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(ms));
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "0";
+  const date = `${get("year")}-${get("month")}-${get("day")}`;
+  const day = (new Date(`${date}T12:00:00Z`).getUTCDay() + 6) % 7;
+  return { date, day, minute: Number(get("hour")) * 60 + Number(get("minute")) };
 }
 
-/** Klassar en minut: helg = fre från weekendStart till mån weekendEnd; vardag = kvällar/nätter mån–tors (+ fre morgon). */
-export function classifyMinute(day: number, minute: number, s: ObSettings): "ordinary" | "weekday" | "weekend" {
-  const ws = mins(s.weekendStart), we = mins(s.weekendEnd), vs = mins(s.weekdayStart), ve = mins(s.weekdayEnd);
-  if ((day === 4 && minute >= ws) || day === 5 || day === 6 || (day === 0 && minute < we)) return "weekend";
-  if (minute >= vs || minute < ve) return "weekday";
-  return "ordinary";
+type DayRule = "weekday" | "saturday" | "sunday";
+function dayRule(date: string, day: number, s: ObSettings): DayRule {
+  if (s.holidays) {
+    const cal = swedishCalendar(Number(date.slice(0, 4)));
+    if (cal.holidays.has(date)) return "sunday";
+    if (cal.eves.has(date)) return "saturday";
+  }
+  return day === 5 ? "saturday" : day === 6 ? "sunday" : "weekday";
+}
+/** Minuten ligger i fönstret som börjar samma dag. */
+function inToday(w: ObWindow, minute: number) {
+  if (!w.enabled) return false;
+  const st = mins(w.start), en = mins(w.end);
+  return en > st ? minute >= st && minute < en : minute >= st;
+}
+/** Minuten ligger i föregående dags fönster som fortsätter efter midnatt. */
+function inCarry(w: ObWindow, minute: number) {
+  if (!w.enabled) return false;
+  const st = mins(w.start), en = mins(w.end);
+  return en <= st && minute < en;
 }
 
-export type ObSplit = { ordinary: number; weekday: number; weekend: number; total: number };
+/** Klassar en lokal minut. `night` är ett tillägg ovanpå övrig OB. */
+export function classifyMinute(date: string, day: number, minute: number, s: ObSettings): { ob: "ordinary" | "weekday" | "weekend"; night: boolean } {
+  const prev = iso(addDays(new Date(`${date}T12:00:00Z`), -1));
+  const today = dayRule(date, day, s), before = dayRule(prev, (day + 6) % 7, s);
+  const hits: DayRule[] = [];
+  if (inToday(s[today], minute)) hits.push(today);
+  if (inCarry(s[before], minute)) hits.push(before);
+  const ob = hits.length === 0 ? "ordinary" : hits.some((r) => r !== "weekday") ? "weekend" : "weekday";
+  return { ob, night: inToday(s.night, minute) || inCarry(s.night, minute) };
+}
+
+export type ObSplit = { ordinary: number; weekday: number; weekend: number; night: number; total: number };
 
 export function splitInterval(startMs: number, endMs: number, s: ObSettings): ObSplit {
-  const r = { ordinary: 0, weekday: 0, weekend: 0, total: 0 };
+  const r = { ordinary: 0, weekday: 0, weekend: 0, night: 0 };
   for (let t = startMs; t < endMs; t += 60_000) {
-    const { day, minute } = local(t);
-    r[classifyMinute(day, minute, s)] += 1;
+    const { date, day, minute } = local(t);
+    const c = classifyMinute(date, day, minute, s);
+    r[c.ob] += 1;
+    if (c.night) r.night += 1;
   }
   const h = (n: number) => Math.round((n / 60) * 100) / 100;
-  return { ordinary: h(r.ordinary), weekday: h(r.weekday), weekend: h(r.weekend), total: h(r.ordinary + r.weekday + r.weekend) };
+  const ob = (n: number) => (s.roundHalfHour ? Math.ceil(n / 30) / 2 : h(n));
+  return { ordinary: h(r.ordinary), weekday: ob(r.weekday), weekend: ob(r.weekend), night: ob(r.night), total: h(r.ordinary + r.weekday + r.weekend) };
 }
 
 export type Interval = { employee_id: string; start: number; end: number };
@@ -90,20 +193,20 @@ export function buildPayroll(intervals: Interval[], people: Map<string, { name: 
   const rows = new Map<string, PayrollRow>();
   for (const i of intervals) {
     const p = people.get(i.employee_id) ?? { name: "Okänd", personal_number: "" };
-    const r = rows.get(i.employee_id) ?? { ...p, ordinary: 0, weekday: 0, weekend: 0, total: 0, shifts: 0, meals: 0 };
+    const r = rows.get(i.employee_id) ?? { ...p, ordinary: 0, weekday: 0, weekend: 0, night: 0, total: 0, shifts: 0, meals: 0 };
     const sp = splitInterval(i.start, i.end, s);
-    r.ordinary += sp.ordinary; r.weekday += sp.weekday; r.weekend += sp.weekend; r.total += sp.total; r.shifts += 1;
+    r.ordinary += sp.ordinary; r.weekday += sp.weekday; r.weekend += sp.weekend; r.night += sp.night; r.total += sp.total; r.shifts += 1;
     if (sp.total >= 4) r.meals += 1;
     rows.set(i.employee_id, r);
   }
   const f = (n: number) => Math.round(n * 100) / 100;
-  return [...rows.values()].map((r) => ({ ...r, ordinary: f(r.ordinary), weekday: f(r.weekday), weekend: f(r.weekend), total: f(r.total) })).sort((a, b) => a.name.localeCompare(b.name, "sv"));
+  return [...rows.values()].map((r) => ({ ...r, ordinary: f(r.ordinary), weekday: f(r.weekday), weekend: f(r.weekend), night: f(r.night), total: f(r.total) })).sort((a, b) => a.name.localeCompare(b.name, "sv"));
 }
 
 export function payrollCsv(rows: PayrollRow[]): string {
   const n = (x: number) => x.toFixed(2).replace(".", ",");
   const esc = (x: string) => `"${x.replace(/"/g, '""')}"`;
-  return ["Namn;Personnummer;Ordinarie timmar;OB vardag;OB helg;Totalt;Antal pass;Personalmåltider", ...rows.map((r) => [esc(r.name), esc(r.personal_number), n(r.ordinary), n(r.weekday), n(r.weekend), n(r.total), r.shifts, r.meals].join(";"))].join("\r\n");
+  return ["Namn;Personnummer;Ordinarie timmar;OB vardag;OB helg;Nattillägg 01–06;Totalt;Antal pass;Personalmåltider", ...rows.map((r) => [esc(r.name), esc(r.personal_number), n(r.ordinary), n(r.weekday), n(r.weekend), n(r.night), n(r.total), r.shifts, r.meals].join(";"))].join("\r\n");
 }
 
 /** Importvänlig lönefil: en rad per person och löneart (timmar), utan belopp. */
@@ -112,7 +215,7 @@ export function payrollImportCsv(rows: PayrollRow[], period: string): string {
   const esc = (x: string) => `"${x.replace(/"/g, '""')}"`;
   const out = ["Period;Personnummer;Namn;Löneart;Antal;Enhet"];
   for (const r of rows) {
-    const items: [string, number, string][] = [["Ordinarie tid", r.ordinary, "tim"], ["OB vardag", r.weekday, "tim"], ["OB helg", r.weekend, "tim"], ["Personalmåltider", r.meals, "st"]];
+    const items: [string, number, string][] = [["Ordinarie tid", r.ordinary, "tim"], ["OB vardag", r.weekday, "tim"], ["OB helg", r.weekend, "tim"], ["OB natt", r.night, "tim"], ["Personalmåltider", r.meals, "st"]];
     for (const [art, v, unit] of items) if (v > 0) out.push([period, esc(r.personal_number), esc(r.name), art, unit === "st" ? String(v) : n(v), unit].join(";"));
   }
   return out.join("\r\n");
