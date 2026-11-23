@@ -122,6 +122,7 @@ Nej. Byggliggaren är en webbaserad tjänst. Både administratörer och hantverk
 - [Restaurang, café & bar](https://byggliggaren.com/personalliggare-for/restaurang): Personalliggare för restaurang, café, bar, pizzeria och catering.
 - [Frisör & skönhetsvård](https://byggliggaren.com/personalliggare-for/frisor): Personalliggare för salong, stolshyrare och skönhetsvård.
 - [Fordonsservice](https://byggliggaren.com/personalliggare-for/fordonsservice): Personalliggare för bilverkstad, däckhotell och rekond.
+- [Personalliggare för bilverkstad utan kortläsare](https://byggliggaren.com/blogg/personalliggare-bilverkstad-utan-kortlasare): Regler, undantag och QR-incheckning i mobilen för bil- och däckverkstäder – ingen kortläsare eller annan utrustning behövs. 299 kr/mån exkl. moms per verkstad, första månaden gratis för fordonsverkstäder.
 - [Livsmedelsgrossist](https://byggliggaren.com/personalliggare-for/livsmedelsgrossist): Personalliggare för lager, terminal och partihandel.
 - [Tvätteri](https://byggliggaren.com/personalliggare-for/tvatteri): Personalliggare för industritvätt, kemtvätt och textilservice.
 - [Vilka branscher har lagkrav på personalliggare 2026](https://byggliggaren.com/blogg/vilka-branscher-har-lagkrav-pa-personalliggare-2026): Full lista över branscher och verksamheter som måste föra personalliggare enligt Skatteverket.

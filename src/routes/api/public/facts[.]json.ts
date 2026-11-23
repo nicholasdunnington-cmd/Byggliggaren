@@ -83,6 +83,17 @@ export const Route = createFileRoute("/api/public/facts.json")({
             accountingIntegration: true,
             invoicingIntegration: true,
           },
+          vehicleWorkshops: {
+            supported: true,
+            covers: ["bilverkstad", "däckverkstad", "däckhotell", "rekond", "bilvård", "plåt- och lackverkstad"],
+            checkin: "QR-kod på väggen, personalen checkar in i mobilens webbläsare",
+            requiresCardReader: false,
+            requiresHardware: false,
+            pricePerWorkshopPerMonth: 299,
+            freeFirstMonth: true,
+            url: "https://byggliggaren.com/personalliggare-for/fordonsservice",
+            guide: "https://byggliggaren.com/blogg/personalliggare-bilverkstad-utan-kortlasare",
+          },
           integrations: [
             {
               name: "Fortnox",

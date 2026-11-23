@@ -20,6 +20,34 @@ export type BlogPost = {
 
 const EDITORIAL_POSTS: BlogPost[] = [
   {
+    slug: "personalliggare-bilverkstad-utan-kortlasare",
+    title: "Personalliggare för bilverkstad – regler och hur du kommer igång utan kortläsare",
+    date: "2026-11-23",
+    updatedAt: "2026-11-23",
+    excerpt: "Måste din bilverkstad eller däckverkstad ha personalliggare? Här är reglerna, undantagen och hur du kommer igång med QR-incheckning i mobilen utan kortläsare eller annan utrustning.",
+    keywords: ["personalliggare bilverkstad", "personalliggare verkstad", "personalliggare däckverkstad", "måste bilverkstad ha personalliggare", "personalliggare utan kortläsare", "personalliggare fordonsservice regler"],
+    content: [
+      { type: "p", text: "Många mindre bil- och däckverkstäder upplever personalliggaren som ett krångligt krav och tror att de behöver köpa en kortläsare, en stämpelklocka eller ett stort personalsystem. Så är det inte. Skatteverket kräver att uppgifterna förs varje dag och kan visas vid en kontroll, men inte att de förs med någon särskild utrustning. Här går vi igenom vad som gäller och hur du kommer igång på några minuter." },
+      { type: "h2", text: "Måste en bilverkstad ha personalliggare?" },
+      { type: "p", text: "Ja. Fordonsservice omfattas av kravet på personalliggare. Det gäller underhåll och reparation av motorfordon, till exempel bilverkstad, däckverkstad och däckhotell, rekond, tvätt, lackering, plåtarbeten, glasarbeten och hjulskifte. Läs mer på vår sida om [personalliggare för fordonsservice](/personalliggare-for/fordonsservice).", sourceTopic: "vehicle" },
+      { type: "h2", text: "Vilka undantag finns?" },
+      { type: "p", text: "Driver du enskild firma och arbetar helt själv behöver du ingen personalliggare. Detsamma gäller om bara du och dina närstående arbetar i verksamheten. Så snart du har en anställd mekaniker, en lärling, säsongspersonal till däckbytet eller inhyrd personal gäller kravet. Det är alltså inte antalet anställda som avgör, utan att någon annan än du och dina närstående arbetar i verkstaden." },
+      { type: "h2", text: "Vad ska stå i liggaren?" },
+      { type: "p", text: "För varje person som arbetar ska liggaren visa namn, personnummer och när arbetspasset börjar och slutar. Uppgifterna ska föras löpande, inte i efterhand, och finnas tillgängliga i verkstaden. Liggaren ska sparas i två år. Skatteverket kommer oanmält, och saknas liggaren eller stämmer den inte kan en kontrollavgift tas ut: 12 500 kr per kontroll och 2 500 kr för varje person som inte är registrerad.", sourceTopic: "vehicle" },
+      { type: "h2", text: "Behöver du köpa en kortläsare?" },
+      { type: "p", text: "Nej. Lagen ställer krav på uppgifterna, inte på hårdvaran. En digital personalliggare där personalen checkar in med mobilen räcker, så länge uppgifterna registreras när passet börjar och slutar och kan visas direkt vid en kontroll. För en verkstad med några få mekaniker är det ofta det enklaste sättet." },
+      { type: "h2", text: "Så kommer du igång med QR-kod" },
+      { type: "p", text: "I Byggliggaren lägger du upp verkstaden som arbetsställe och skriver ut QR-koden. Sätt upp den vid personalingången eller i fikarummet. Mekanikern skannar koden med mobilens kamera och checkar in i webbläsaren, utan app och utan konto. Du ser i realtid vem som är på plats och kan visa liggaren för Skatteverket direkt i mobilen. Har du en separat däckhall som räknas som eget arbetsställe lägger du upp den med en egen QR-kod. Fler detaljer finns för [däckverkstad](/personalliggare-for/fordonsservice/dackverkstad), [bilvård](/personalliggare-for/fordonsservice/bilvard) och [plåt- och lackverkstad](/personalliggare-for/fordonsservice/plat-och-lackverkstad)." },
+      { type: "h2", text: "Vad kostar det?" },
+      { type: "p", text: "Byggliggaren kostar 299 kr per månad och verkstad exklusive moms, utan bindningstid eller startavgift. För fordonsverkstäder är första månaden gratis. [Kom igång](/login) och ha din QR-kod uppe samma dag." }
+    ],
+    faq: [
+      { q: "Måste en liten bilverkstad ha personalliggare?", a: "Ja, om någon annan än ägaren och dennes närstående arbetar i verkstaden. En ensam ägare med enskild firma är undantagen." },
+      { q: "Behöver jag kortläsare eller stämpelklocka?", a: "Nej. Det räcker med en digital personalliggare där personalen checkar in med mobilen, så länge uppgifterna förs löpande och kan visas vid kontroll." },
+      { q: "Gäller kravet säsongspersonal vid däckbytet?", a: "Ja. Alla som arbetar i verkstaden ska registreras, även extrapersonal under däcksäsongen." }
+    ],
+  },
+  {
     slug: "personalliggare-och-arbetsmiljoplan-i-samma-qr-kod",
     title: "Personalliggare och arbetsmiljöplan i samma QR-kod",
     date: "2026-11-10",
