@@ -218,44 +218,23 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
 
         // On signup, also notify the admin (Nicholas). Fire-and-forget; do not fail the auth flow.
         if (emailType === 'signup') {
+          // Shared enqueue helper adds the unsubscribe token the sender requires;
+          // without it every signup notice was rejected and dead-lettered.
           try {
-            const { template: adminTpl } = await import('@/lib/email-templates/admin-notification')
-            const adminData = {
-              event: 'signup' as const,
-              userEmail: payload.data.email,
-              createdAt: new Date().toISOString(),
-            }
-            const adminElement = React.createElement(adminTpl.component, adminData)
-            const adminHtml = await render(adminElement)
-            const adminText = await render(adminElement, { plainText: true })
-            const adminMessageId = crypto.randomUUID()
-            const adminSubject =
-              typeof adminTpl.subject === 'function' ? adminTpl.subject(adminData) : adminTpl.subject
-            await supabase.from('email_send_log').insert({
-              message_id: adminMessageId,
-              template_name: 'admin-notification',
-              recipient_email: adminTpl.to!,
-              status: 'pending',
-            })
-            const { error: adminEnqErr } = await supabase.rpc('enqueue_email', {
-              queue_name: 'transactional_emails',
-              payload: {
-                message_id: adminMessageId,
-                to: adminTpl.to,
-                from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-                sender_domain: SENDER_DOMAIN,
-                subject: adminSubject,
-                html: adminHtml,
-                text: adminText,
-                purpose: 'transactional',
-                label: 'admin-notification',
-                idempotency_key: `admin-signup-${payload.data.email}`,
-                queued_at: new Date().toISOString(),
+            const [{ queueTemplateEmail }, { ADMIN_NOTIFICATION_EMAIL }] = await Promise.all([
+              import('@/lib/queue-email.server'),
+              import('@/lib/admin-notification-rules'),
+            ])
+            await queueTemplateEmail({
+              templateName: 'admin-notification',
+              to: ADMIN_NOTIFICATION_EMAIL,
+              idempotencyKey: `admin-signup-v2-${payload.data.email}`,
+              templateData: {
+                event: 'signup',
+                userEmail: payload.data.email,
+                createdAt: new Date().toISOString(),
               },
             })
-            if (adminEnqErr) {
-              console.error('Failed to enqueue admin signup notification', { error: adminEnqErr })
-            }
           } catch (err) {
             console.error('Admin signup notification failed', { err })
           }
