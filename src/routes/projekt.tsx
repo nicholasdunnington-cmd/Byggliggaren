@@ -422,11 +422,15 @@ function ProjectsList() {
               )}
               {isBygg ? (
                 <>
-                  <Field name="byggherre" label="Byggherre" defaultValue={invite?.byggherre} />
+                  <Field name="byggherre" label="Byggherre (beställaren, den som äger bygget)" defaultValue={invite?.byggherre} />
+                  <div className="space-y-0.5 border-t border-border pt-2.5">
+                    <p className="text-xs font-medium">Huvudentreprenör – ert företag som driver bygget</p>
+                    <p className="text-[11px] leading-snug text-muted-foreground">Skriv org.nummer så hämtas företagsnamnet automatiskt från företagsregistret. Du kan ändra namnet direkt.</p>
+                  </div>
                   <OrgNrCompanyFields
                     key={`hu-${copySourceId}-${invite?.orgNr ?? ""}`}
                     nameFieldName="huvudentreprenor"
-                    nameLabel="Huvudentreprenör"
+                    nameLabel="Huvudentreprenörens företagsnamn"
                     defaultOrgNr={(invite?.huvudentreprenor || invite?.byggherre ? invite.orgNr : copySource?.org_nr) ?? ""}
                     defaultName={invite?.huvudentreprenor ?? copySource?.huvudentreprenor ?? ""}
                     wrapperClassName="min-w-0 space-y-1"

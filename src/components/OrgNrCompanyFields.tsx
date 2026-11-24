@@ -76,7 +76,7 @@ export function OrgNrCompanyFields({
           className={inputClassName}
           onChange={(e) => { setOrgNr(e.target.value); setTouched(true); }}
         />
-        {!state.status || state.status === "idle" ? <p className="text-[11px] text-muted-foreground">Org.nummer och företagsnamn krävs av Skatteverket i personalliggaren – kan kompletteras senare.</p> : null}
+        {!state.status || state.status === "idle" ? <p className="text-[11px] text-muted-foreground">Krävs av Skatteverket i personalliggaren – kan kompletteras senare.</p> : null}
         {state.status === "loading" && <p className="text-[11px] text-muted-foreground">Hämtar företagsnamn…</p>}
         {state.status === "not_found" && <p className="text-[11px] text-muted-foreground">Hittades inte i företagsregistret – skriv in namnet själv.</p>}
         {state.status === "error" && <p className="text-[11px] text-muted-foreground">Kunde inte hämta namnet just nu – skriv in det själv.</p>}
