@@ -47,7 +47,7 @@ export const getProjectQuality = createServerFn({ method: 'POST' }).middleware([
   const sb = context.supabase;
   const { data: allowed, error: permissionError } = await sb.rpc('is_project_attendance_admin', { _user: context.userId, _project: data.projectId });
   if (permissionError || allowed !== true) throw new Error('Endast projektadministratörer har behörighet');
-  const { data: project, error } = await sb.from('projects').select('name,address,city,byggherre,huvudentreprenor,org_nr,skv_id,site_brand').eq('id', data.projectId).single();
+  const { data: project, error } = await sb.from('projects').select('name,address,city,byggherre,byggherre_org_nr,huvudentreprenor,org_nr,skv_id,site_brand').eq('id', data.projectId).single();
   if (error || project.site_brand !== 'byggliggaren') throw new Error('Projektet är inte tillgängligt');
   const [people, companies, requests, reminders, registry] = await Promise.all([
     fetchAnalyticsRows<any>((from, to) => sb.from('employees').select('id,name,personal_number,companies!inner(name,project_id)').eq('companies.project_id', data.projectId).order('id').range(from,to)),

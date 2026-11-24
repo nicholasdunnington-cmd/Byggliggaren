@@ -20,3 +20,13 @@ it("records late additions with the actual logging date and actor", () => {
   assert.ok(xml.includes("2026-10-27"));
   assert.ok(xml.includes("2026-10-21"));
 });
+it("uses the developer number rather than the main contractor number", () => {
+  const xml = buildSkvXml({ ...project, byggherre_org_nr: '556000-0001', org_nr: '556000-0002' }, [], { mode: 'total' });
+  assert.ok(xml.includes('<Organisationsnummer>556000-0001</Organisationsnummer>'));
+  assert.ok(!xml.includes('556000-0002'));
+});
+it("never invents the missing developer number on older projects", () => {
+  const xml = buildSkvXml({ ...project, org_nr: '556000-0002' }, [], { mode: 'total' });
+  assert.ok(xml.includes('<Organisationsnummer></Organisationsnummer>'));
+  assert.ok(!xml.includes('556000-0002'));
+});

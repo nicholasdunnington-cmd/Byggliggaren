@@ -1,4 +1,5 @@
 import { hasWorkshopFreeMonth } from "@/lib/workshop-free-month";
+import { OrgNrCompanyFields } from "@/components/OrgNrCompanyFields";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -92,6 +93,7 @@ function Dashboard() {
       byggherre: isLoggen ? project?.byggherre ?? "" : String(f.get("byggherre") || "").trim(),
       huvudentreprenor: String(f.get("huvudentreprenor") || "").trim(),
       org_nr: String(f.get("org_nr") || "").trim(),
+      ...(isConstruction ? { byggherre_org_nr: String(f.get("byggherre_org_nr") || "").trim() } : {}),
       skv_id: String(f.get("skv_id") || "").trim(),
       start_date: (f.get("start_date") as string) || null,
       end_date: (f.get("end_date") as string) || null,
@@ -102,6 +104,7 @@ function Dashboard() {
     toast.success("Sparat");
     setOpen(false);
     qc.invalidateQueries({ queryKey: ["project", id] });
+    qc.invalidateQueries({ queryKey: ["project-quality", id] });
   }
 
   const activeUntilDate = project.current_period_end
@@ -161,8 +164,9 @@ function Dashboard() {
           <Row label="Adress" value={project.address} />
           <Row label="Ort" value={project.city} />
           {!isPizza && !isLoggen && <Row label="Byggherre" value={project.byggherre} />}
+          {isConstruction && <Row label="Byggherrens organisationsnummer" value={project.byggherre_org_nr} />}
           <Row label={isPizza || isLoggen ? "Företagsnamn" : "Huvudentreprenör"} value={project.huvudentreprenor} />
-          <Row label="Org.nummer" value={project.org_nr} />
+          <Row label={isConstruction ? "Huvudentreprenörens organisationsnummer" : "Org.nummer"} value={project.org_nr} />
           {!isPizza && !isLoggen && <Row label="SKV ID" value={project.skv_id} />}
           <Row label="Startdatum" value={project.start_date} />
           <Row label="Slutdatum" value={project.end_date} />
@@ -191,12 +195,16 @@ function Dashboard() {
                     <Field name="address" label="Adress" defaultValue={project.address ?? ""} />
                     <Field name="city" label="Ort" defaultValue={project.city ?? ""} />
                   </div>
-                  {!isPizza && !isLoggen && <Field name="byggherre" label="Byggherre" defaultValue={project.byggherre ?? ""} />}
-                  <Field name="huvudentreprenor" label={isPizza ? "Företagsnamn (som driver pizzerian)" : isLoggen ? "Företagsnamn" : "Huvudentreprenör"} defaultValue={project.huvudentreprenor ?? ""} />
-                  <div className="grid grid-cols-2 gap-3">
+                  {isConstruction ? <>
+                    <OrgNrCompanyFields orgFieldName="byggherre_org_nr" nameFieldName="byggherre" orgLabel="Byggherrens organisationsnummer" nameLabel="Byggherre (beställare)" defaultOrgNr={project.byggherre_org_nr} defaultName={project.byggherre ?? ""} orgHint="SCB hämtar företagsnamnet när du fyller i ett svenskt org.nr. Namnet kan ändras direkt." />
+                    <div className="border-t border-border pt-3" />
+                    <OrgNrCompanyFields nameFieldName="huvudentreprenor" orgLabel="Huvudentreprenörens organisationsnummer" nameLabel="Huvudentreprenörens företagsnamn" defaultOrgNr={project.org_nr ?? ""} defaultName={project.huvudentreprenor ?? ""} orgHint="SCB hämtar företagsnamnet när du fyller i ett svenskt org.nr. Namnet kan ändras direkt." />
+                    <Field name="skv_id" label="Byggarbetsplatsens ID hos Skatteverket (SKV ID)" defaultValue={project.skv_id ?? ""} />
+                  </> : <>
+                    <Field name="huvudentreprenor" label={isPizza ? "Företagsnamn (som driver pizzerian)" : "Företagsnamn"} defaultValue={project.huvudentreprenor ?? ""} />
                     <Field name="org_nr" label="Org.nummer" defaultValue={project.org_nr ?? ""} />
-                    {isPizza || isLoggen ? <input type="hidden" name="skv_id" value={project.skv_id ?? ""} /> : <Field name="skv_id" label="SKV ID" defaultValue={project.skv_id ?? ""} />}
-                  </div>
+                    <input type="hidden" name="skv_id" value={project.skv_id ?? ""} />
+                  </>}
                   <div className="grid grid-cols-2 gap-3">
                     <Field name="start_date" label="Startdatum" type="date" defaultValue={project.start_date ?? ""} />
                     <Field name="end_date" label="Slutdatum" type="date" defaultValue={project.end_date ?? ""} />

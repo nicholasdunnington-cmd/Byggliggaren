@@ -47,7 +47,7 @@ export const createSkvShare = createServerFn({ method: "POST" })
     // Bekräfta åtkomst via användarens egen session (RLS).
     const { data: project, error: projErr } = await supabase
       .from("projects")
-      .select("id, name, address, city, skv_id, org_nr, byggherre, huvudentreprenor")
+      .select("id, name, address, city, skv_id, org_nr, byggherre, byggherre_org_nr, huvudentreprenor")
       .eq("id", data.projectId)
       .maybeSingle();
     if (projErr || !project) throw new Error("Project not found");

@@ -29,6 +29,7 @@ export type SkvProject = {
   skv_id: string | null;
   org_nr: string | null;
   byggherre: string | null;
+  byggherre_org_nr?: string | null;
   huvudentreprenor?: string | null;
 };
 
@@ -286,10 +287,10 @@ export function buildSkvXml(
   }
 
   const byggherreXml =
-    project.byggherre || project.org_nr
+    project.byggherre || project.byggherre_org_nr
       ? `    <Byggherre>
       <Namn>${esc(project.byggherre)}</Namn>
-      <Organisationsnummer>${esc(project.org_nr)}</Organisationsnummer>
+      <Organisationsnummer>${esc(project.byggherre_org_nr)}</Organisationsnummer>
     </Byggherre>
 `
       : "";

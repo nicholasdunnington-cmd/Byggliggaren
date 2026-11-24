@@ -8,8 +8,8 @@ export function personMissing(person: Pick<QualityPerson, 'name' | 'personal_num
 export function companyMissing(company: { name?: string | null; org_nr?: string | null }) {
   return [!company.name?.trim() && 'Företagsnamn', !company.org_nr?.trim() && 'Organisationsnummer / utländskt registreringsnummer'].filter((v): v is string => Boolean(v));
 }
-export function projectMissing(project: { name?: string; address?: string; city?: string; byggherre?: string; huvudentreprenor?: string; org_nr?: string; skv_id?: string }) {
-  return (['name', 'address', 'city', 'byggherre', 'huvudentreprenor', 'org_nr', 'skv_id'] as const).filter(key => !project[key]?.trim()).map(key => ({ name: 'Projektnamn', address: 'Adress', city: 'Ort', byggherre: 'Byggherre', huvudentreprenor: 'Huvudentreprenör', org_nr: 'Organisationsnummer', skv_id: 'Byggarbetsplats-ID (kontrollera om tillämpligt)' })[key]);
+export function projectMissing(project: { name?: string; address?: string; city?: string; byggherre?: string; byggherre_org_nr?: string; huvudentreprenor?: string; org_nr?: string; skv_id?: string }) {
+  return (['name', 'address', 'city', 'byggherre', 'byggherre_org_nr', 'huvudentreprenor', 'org_nr', 'skv_id'] as const).filter(key => !project[key]?.trim()).map(key => ({ name: 'Projektnamn', address: 'Adress', city: 'Ort', byggherre: 'Byggherrens namn', byggherre_org_nr: 'Byggherrens organisationsnummer / identitetsnummer', huvudentreprenor: 'Huvudentreprenörens företagsnamn', org_nr: 'Huvudentreprenörens organisationsnummer / utländskt registreringsnummer', skv_id: 'Byggarbetsplats-ID (kontrollera om tillämpligt)' })[key]);
 }
 // Pure additions (missing identity filled, name extended keeping every existing word) apply directly;
 // any removal or replacement of stored data requires project-admin review.

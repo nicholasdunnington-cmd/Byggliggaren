@@ -1,5 +1,10 @@
 # Roadmap
 
+## Företagsuppgifter på äldre byggprojekt
+- [x] Separata namn och org.nr för byggherre och huvudentreprenör, även i äldre projekt; befintliga värden bevaras
+- [x] Kvalitetskontroll flaggar saknade uppgifter utan att blockera start eller stämpling; SCB-namn kan ändras
+- [x] Äldre testprojekt sparat med tomma fält; SCB-hämtning och egna namn sparade/återlästa; fyra flaggor försvann efter komplettering. Mobil/dator utan sidfel, testprojekt återställt; 22 kvalitets- och exporttester passerar
+
 ## Enkel projektstart utan kravförklaringar
 - [x] Ta bort SKV-kravförklaring och registreringsuppmaning ur byggformuläret; behåll frivilliga uppgifter och SCB-hämtning
 - [x] Inloggad mobilkontroll: formuläret godtar tomma företags-/projektuppgifter, SKV-kravtext borttagen; inga projekt skapade eller mejl skickade

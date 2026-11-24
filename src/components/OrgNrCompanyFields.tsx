@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import { lookupCompanyByOrgNr } from "@/lib/company-registry.functions";
 import { toPeOrgNr } from "@/lib/company-registry";
 
@@ -47,9 +48,10 @@ export function OrgNrCompanyFields({
         const r = await lookup({ data: { orgNr } });
         if (my !== seq.current) return;
         if (r.status === "found" && r.name) {
+          const registeredName = r.name;
           setState({ status: "found", name: r.name, warnings: r.warnings });
           setName((cur) => {
-            if (!cur.trim() || cur === autoFilled.current) { autoFilled.current = r.name; return r.name!; }
+            if (!cur.trim() || cur === autoFilled.current) { autoFilled.current = registeredName; return registeredName; }
             return cur;
           });
         } else setState({ status: r.status === "not_found" ? "not_found" : r.status === "error" ? "error" : "idle" });
@@ -98,9 +100,9 @@ export function OrgNrCompanyFields({
         {suggestion && name !== suggestion && (
           <p className="text-[11px] text-muted-foreground">
             Förslag: {suggestion}{" "}
-            <button type="button" className="underline underline-offset-2 hover:text-foreground" onClick={() => { autoFilled.current = suggestion; setName(suggestion); }}>
+            <Button type="button" variant="link" className="h-auto p-0 text-[11px]" onClick={() => { autoFilled.current = suggestion; setName(suggestion); }}>
               Använd
-            </button>
+            </Button>
           </p>
         )}
         {state.status === "found" && state.warnings && state.warnings.length > 0 && (

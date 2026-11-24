@@ -197,6 +197,7 @@ function ProjectsList() {
       address: String(f.get("address") || "").trim(),
       city: String(f.get("city") || "").trim(),
       byggherre: String(f.get("byggherre") || "").trim(),
+      ...(isBygg ? { byggherre_org_nr: String(f.get("byggherre_org_nr") || "").trim() } : {}),
       huvudentreprenor: String(f.get("huvudentreprenor") || "").trim(),
       org_nr: String(f.get("org_nr") || "").trim(),
       skv_id: String(f.get("skv_id") || "").trim(),
@@ -422,8 +423,7 @@ function ProjectsList() {
               )}
               {isBygg ? (
                 <>
-                  <Field name="byggherre" label="Byggherre (beställare)" defaultValue={invite?.byggherre} />
-                  <p className="text-[11px] leading-snug text-muted-foreground">Den som för egen räkning låter utföra bygget. Organisationsnumret nedan gäller huvudentreprenören, inte byggherren.</p>
+                  <OrgNrCompanyFields orgFieldName="byggherre_org_nr" nameFieldName="byggherre" orgLabel="Byggherrens organisationsnummer" nameLabel="Byggherre (beställare)" defaultName={invite?.byggherre ?? ""} orgHint="Valfritt nu – SCB hämtar företagsnamnet från ett svenskt org.nr. Namnet kan ändras direkt." wrapperClassName="min-w-0 space-y-1" labelClassName="text-xs text-muted-foreground" inputClassName="h-9 w-full min-w-0 max-w-full appearance-none text-sm" />
                   <div className="space-y-0.5 border-t border-border pt-2.5">
                     <p className="text-xs font-medium">Huvudentreprenör – företaget som ansvarar för entreprenaden</p>
                     <p className="text-[11px] leading-snug text-muted-foreground">Skriv huvudentreprenörens organisationsnummer så hämtas företagsnamnet från SCB:s företagsregister. Du kan ändra namnet direkt.</p>
@@ -434,7 +434,7 @@ function ProjectsList() {
                     orgHint="Valfritt nu – du kan komplettera företagsuppgifterna senare."
                     orgLabel="Huvudentreprenörens organisationsnummer"
                     nameLabel="Huvudentreprenörens företagsnamn"
-                    defaultOrgNr={(invite?.huvudentreprenor || invite?.byggherre ? invite.orgNr : copySource?.org_nr) ?? ""}
+                    defaultOrgNr={(invite?.huvudentreprenor ? invite.orgNr : copySource?.org_nr) ?? ""}
                     defaultName={invite?.huvudentreprenor ?? copySource?.huvudentreprenor ?? ""}
                     wrapperClassName="min-w-0 space-y-1"
                     labelClassName="text-xs text-muted-foreground"

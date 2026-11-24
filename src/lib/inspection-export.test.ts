@@ -11,7 +11,7 @@ it("retains project, employer and personal identifiers in control exports",()=>{
 it("retains original seconds, corrected values, actor, reason and linked audit",()=>{
   const result=inspectionRecords(rows,{project,audits});
   assert.deepEqual(result.events[0].slice(15,19),["2026-10-28 09:00:13","UT","2026-10-28 08:00:12","IN"]);
-  assert.deepEqual(result.changes[0].slice(19),["a","2026-10-28 09:30:15","Projektadmin","admin@example.test","2026-10-28 08:00:12 IN","2026-10-28 09:00:13 UT","Fel stämpling"]);
+  assert.deepEqual(result.changes[0].slice(19,26),["a","2026-10-28 09:30:15","Projektadmin","admin@example.test","2026-10-28 08:00:12 IN","2026-10-28 09:00:13 UT","Fel stämpling"]);
 });
 it("keeps unfilled customer identification empty and still exports",()=>{
   const result=inspectionRecords([{...rows[0],employees:{name:"Testperson",personal_number:"",companies:{name:"Företag",org_nr:""}}}],{project});
@@ -27,4 +27,10 @@ it("includes all events beyond fifty and only audits belonging to the exported r
 it("keeps every correction and late addition in their registered order",()=>{
   const result=inspectionRecords(rows,{project,audits:[{...audits[0],id:"b",created_at:"2026-10-28T08:31:00Z",reason:"Andra rättelsen"}, {...audits[0],id:"create",created_at:"2026-10-28T06:00:00Z",action:"create",old_ts:null,old_type:null,reason:"Komplettering"},audits[0]]});
   assert.deepEqual(result.changes.map(r=>[r[14],r[19],r[25]]),[["Tillägg","create","Komplettering"],["Rättelse","a","Fel stämpling"],["Rättelse","b","Andra rättelsen"]]);
+});
+it("keeps developer and contractor numbers separate in events and corrections", () => {
+  const result = inspectionRecords(rows, { project: { ...project, byggherre_org_nr: '556000-0099' }, audits });
+  assert.equal(result.events[0]?.[6], '556000-0001');
+  assert.equal(result.events[0]?.[26], '556000-0099');
+  assert.equal(result.changes[0]?.[26], '556000-0099');
 });
