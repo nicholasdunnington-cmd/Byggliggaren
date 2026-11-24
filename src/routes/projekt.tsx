@@ -4,7 +4,7 @@ import { OrgNrCompanyFields } from "@/components/OrgNrCompanyFields";
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import type { Database } from "@/integrations/supabase/types";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
@@ -440,10 +440,11 @@ function ProjectsList() {
                     labelClassName="text-xs text-muted-foreground"
                     inputClassName="h-9 w-full min-w-0 max-w-full appearance-none text-sm"
                   />
-                  <div className="space-y-1">
-                    <div className="flex justify-end"><a href={SKATTEVERKET_LINKS.construction.href} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline underline-offset-2">Skatteverket ↗</a></div>
-                    <Field name="skv_id" label="Byggarbetsplatsens ID hos Skatteverket (SKV ID)" />
-                  </div>
+                  <Field
+                    name="skv_id"
+                    label="Byggarbetsplatsens ID hos Skatteverket (SKV ID)"
+                    labelAction={<a href={SKATTEVERKET_LINKS.construction.href} target="_blank" rel="noopener noreferrer" className="shrink-0 text-xs text-primary underline underline-offset-2">Skatteverket ↗</a>}
+                  />
                 </>
               ) : (
                 <>
@@ -458,6 +459,7 @@ function ProjectsList() {
                   {isPizza || isLoggen ? "Restauranger och caféer behöver ingen anmälan av byggarbetsplats till Skatteverket – liggaren förs per restauranglokal." : "För den här branschen behövs ingen anmälan av byggarbetsplats till Skatteverket – liggaren förs per verksamhetslokal."}
                 </p>
               )}
+              <div className={isLoggen ? "min-w-0 space-y-3" : "min-w-0 space-y-2 pt-2.5"}>
               <div className="grid grid-cols-2 gap-2.5">
                 <Field name="start_date" label={isPizza || isLoggen ? "Startdatum för liggaren" : "Startdatum"} type="date" />
                 {ongoing ? (
@@ -503,6 +505,7 @@ function ProjectsList() {
                   : hasWorkshopFreeMonth({ site_brand: brand, industry }) ? "Första månaden är gratis! Verkstaden skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms)."
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>
+              </div>
               </div>
               <div className={isLoggen ? "shrink-0 px-4 py-3 bg-background border-t border-border" : "sticky bottom-0 -mx-4 px-4 py-3 bg-background/95 backdrop-blur border-t border-border mt-2"}>
                 <Button type="submit" className="w-full" disabled={creating}>{creating ? "Skapar…" : isPizza || isLoggen ? "Skapa verksamhet" : "Skapa projekt"}</Button>
@@ -634,10 +637,13 @@ function ProjectList({ projects, all, status }: { projects: (ProjectRow & { site
   );
 }
 
-function Field({ name, label, type = "text", required, disabled, placeholder, defaultValue }: { name: string; label: string; type?: string; required?: boolean; disabled?: boolean; placeholder?: string; defaultValue?: string }) {
+function Field({ name, label, type = "text", required, disabled, placeholder, defaultValue, labelAction }: { name: string; label: string; type?: string; required?: boolean; disabled?: boolean; placeholder?: string; defaultValue?: string; labelAction?: ReactNode }) {
   return (
     <div className="min-w-0 space-y-1">
-      <Label htmlFor={name} className="text-xs text-muted-foreground">{label}{required && " *"}</Label>
+      <div className="flex items-baseline justify-between gap-2">
+        <Label htmlFor={name} className="text-xs text-muted-foreground">{label}{required && " *"}</Label>
+        {labelAction}
+      </div>
       <Input
         id={name}
         name={name}

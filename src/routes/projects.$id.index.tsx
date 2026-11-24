@@ -4,7 +4,7 @@ import { OrgNrCompanyFields } from "@/components/OrgNrCompanyFields";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { CheckinQr, projectHasLogoQr } from "@/components/CheckinQr";
 import { fetchProject, fetchCheckIns } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
@@ -200,7 +200,7 @@ function Dashboard() {
                     <OrgNrCompanyFields orgFieldName="byggherre_org_nr" nameFieldName="byggherre" orgLabel="Byggherrens organisationsnummer" nameLabel="Byggherre (beställare)" defaultOrgNr={project.byggherre_org_nr} defaultName={project.byggherre ?? ""} hideHelp />
                     <div className="border-t border-border pt-3" />
                     <OrgNrCompanyFields nameFieldName="huvudentreprenor" orgLabel="Huvudentreprenörens organisationsnummer" nameLabel="Huvudentreprenörens företagsnamn" defaultOrgNr={project.org_nr ?? ""} defaultName={project.huvudentreprenor ?? ""} hideHelp />
-                    <div className="space-y-1"><div className="flex justify-end"><a href={SKATTEVERKET_LINKS.construction.href} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline underline-offset-2">Skatteverket ↗</a></div><Field name="skv_id" label="Byggarbetsplatsens ID hos Skatteverket (SKV ID)" defaultValue={project.skv_id ?? ""} /></div>
+                    <Field name="skv_id" label="Byggarbetsplatsens ID hos Skatteverket (SKV ID)" defaultValue={project.skv_id ?? ""} labelAction={<a href={SKATTEVERKET_LINKS.construction.href} target="_blank" rel="noopener noreferrer" className="shrink-0 text-xs text-primary underline underline-offset-2">Skatteverket ↗</a>} />
                   </> : <>
                     <Field name="huvudentreprenor" label={isPizza ? "Företagsnamn (som driver pizzerian)" : "Företagsnamn"} defaultValue={project.huvudentreprenor ?? ""} />
                     <Field name="org_nr" label="Org.nummer" defaultValue={project.org_nr ?? ""} />
@@ -253,10 +253,13 @@ function Row({ label, value }: { label: string; value: string | null | undefined
   );
 }
 
-function Field({ name, label, type = "text", required, defaultValue }: { name: string; label: string; type?: string; required?: boolean; defaultValue?: string }) {
+function Field({ name, label, type = "text", required, defaultValue, labelAction }: { name: string; label: string; type?: string; required?: boolean; defaultValue?: string; labelAction?: ReactNode }) {
   return (
     <div className="min-w-0 space-y-1.5">
-      <Label htmlFor={name}>{label}{required && " *"}</Label>
+      <div className="flex items-baseline justify-between gap-2">
+        <Label htmlFor={name}>{label}{required && " *"}</Label>
+        {labelAction}
+      </div>
       <Input id={name} name={name} type={type} required={required} defaultValue={defaultValue} />
     </div>
   );

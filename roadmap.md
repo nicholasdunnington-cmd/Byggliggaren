@@ -308,3 +308,7 @@
 - [x] Automatisk kontroll av F-skatt, konkurs, likvidation och avregistrering mot SCB för byggprojektens företag; anmärkningar i företagslistan, översikten och kvalitetskontrollen
 - [x] Synliggjort på startsidan, /personalliggare-bygg och i vanliga frågor; 8 regeltester och inloggad mobil-/datorkontroll med testbygge
 - [ ] Publicera (väntar på uttryckligt publiceringsbesked)
+
+## Skatteverket-länk och datumrad i projektformulär
+- [x] Flytta Skatteverket-länken till SKV ID-radens högra sida i både "Nytt projekt" och "Redigera projekt"; öppnas fortsatt i nytt fönster
+- [x] Ge datumraden tydligt avstånd till "Tillsvidare" och användarvillkoren; inloggad mobilkontroll mätte 8 px mot tidigare 0 px mellan rutorna, build OK
