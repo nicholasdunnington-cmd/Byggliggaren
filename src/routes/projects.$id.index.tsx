@@ -1,3 +1,4 @@
+import { SKATTEVERKET_LINKS } from "@/lib/skatteverket-links";
 import { hasWorkshopFreeMonth } from "@/lib/workshop-free-month";
 import { OrgNrCompanyFields } from "@/components/OrgNrCompanyFields";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
@@ -196,10 +197,10 @@ function Dashboard() {
                     <Field name="city" label="Ort" defaultValue={project.city ?? ""} />
                   </div>
                   {isConstruction ? <>
-                    <OrgNrCompanyFields orgFieldName="byggherre_org_nr" nameFieldName="byggherre" orgLabel="Byggherrens organisationsnummer" nameLabel="Byggherre (beställare)" defaultOrgNr={project.byggherre_org_nr} defaultName={project.byggherre ?? ""} orgHint="SCB hämtar företagsnamnet när du fyller i ett svenskt org.nr. Namnet kan ändras direkt." />
+                    <OrgNrCompanyFields orgFieldName="byggherre_org_nr" nameFieldName="byggherre" orgLabel="Byggherrens organisationsnummer" nameLabel="Byggherre (beställare)" defaultOrgNr={project.byggherre_org_nr} defaultName={project.byggherre ?? ""} hideHelp />
                     <div className="border-t border-border pt-3" />
-                    <OrgNrCompanyFields nameFieldName="huvudentreprenor" orgLabel="Huvudentreprenörens organisationsnummer" nameLabel="Huvudentreprenörens företagsnamn" defaultOrgNr={project.org_nr ?? ""} defaultName={project.huvudentreprenor ?? ""} orgHint="SCB hämtar företagsnamnet när du fyller i ett svenskt org.nr. Namnet kan ändras direkt." />
-                    <Field name="skv_id" label="Byggarbetsplatsens ID hos Skatteverket (SKV ID)" defaultValue={project.skv_id ?? ""} />
+                    <OrgNrCompanyFields nameFieldName="huvudentreprenor" orgLabel="Huvudentreprenörens organisationsnummer" nameLabel="Huvudentreprenörens företagsnamn" defaultOrgNr={project.org_nr ?? ""} defaultName={project.huvudentreprenor ?? ""} hideHelp />
+                    <div className="space-y-1"><div className="flex justify-end"><a href={SKATTEVERKET_LINKS.construction.href} target="_blank" rel="noopener noreferrer" className="text-xs text-primary underline underline-offset-2">Skatteverket ↗</a></div><Field name="skv_id" label="Byggarbetsplatsens ID hos Skatteverket (SKV ID)" defaultValue={project.skv_id ?? ""} /></div>
                   </> : <>
                     <Field name="huvudentreprenor" label={isPizza ? "Företagsnamn (som driver pizzerian)" : "Företagsnamn"} defaultValue={project.huvudentreprenor ?? ""} />
                     <Field name="org_nr" label="Org.nummer" defaultValue={project.org_nr ?? ""} />

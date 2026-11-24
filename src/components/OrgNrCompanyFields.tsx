@@ -18,6 +18,7 @@ type Props = {
   inputClassName?: string;
   wrapperClassName?: string;
   orgHint?: string;
+  hideHelp?: boolean;
 };
 
 /**
@@ -27,6 +28,7 @@ type Props = {
 export function OrgNrCompanyFields({
   orgFieldName = "org_nr", nameFieldName = "name", orgLabel = "Org.nummer", nameLabel, nameRequired,
   defaultOrgNr = "", defaultName = "", labelClassName, inputClassName, wrapperClassName = "space-y-1.5",
+  hideHelp = false,
   orgHint = "Org.nummer och företagsnamn krävs av Skatteverket i personalliggaren – kan kompletteras senare.",
 }: Props) {
   const lookup = useServerFn(lookupCompanyByOrgNr);
@@ -80,7 +82,7 @@ export function OrgNrCompanyFields({
           className={inputClassName}
           onChange={(e) => { setOrgNr(e.target.value); setTouched(true); }}
         />
-        {!state.status || state.status === "idle" ? <p className="text-[11px] text-muted-foreground">{orgHint}</p> : null}
+        {!hideHelp && state.status === "idle" ? <p className="text-[11px] text-muted-foreground">{orgHint}</p> : null}
         {state.status === "loading" && <p className="text-[11px] text-muted-foreground">Hämtar företagsnamn…</p>}
         {state.status === "not_found" && <p className="text-[11px] text-muted-foreground">Hittades inte i företagsregistret – skriv in namnet själv.</p>}
         {state.status === "error" && <p className="text-[11px] text-muted-foreground">Kunde inte hämta namnet just nu – skriv in det själv.</p>}
@@ -94,7 +96,7 @@ export function OrgNrCompanyFields({
           className={inputClassName}
           onChange={(e) => setName(e.target.value)}
         />
-        {suggestion && name === suggestion && (
+        {!hideHelp && suggestion && name === suggestion && (
           <p className="text-[11px] text-muted-foreground">Hämtat från SCB:s företagsregister – du kan ändra namnet.</p>
         )}
         {suggestion && name !== suggestion && (

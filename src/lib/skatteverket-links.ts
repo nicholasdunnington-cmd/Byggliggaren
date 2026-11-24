@@ -2,7 +2,7 @@ const BASE = "https://www.skatteverket.se/foretag/arbetsgivare/personalliggare";
 
 export const SKATTEVERKET_LINKS = {
   general: { href: BASE, label: "Skatteverkets regler för personalliggare" },
-  construction: { href: `${BASE}/personalliggarebyggbranschen`, label: "Skatteverkets regler för personalliggare i byggbranschen" },
+  construction: { href: `${BASE}/personalliggarebyggbranschen.4.7be5268414bea0646949797.html`, label: "Skatteverkets regler för personalliggare i byggbranschen" },
   developer: { href: `${BASE}/personalliggarebyggbranschen/byggherrensskyldigheter.4.5a85666214dbad743ff86a4.html`, label: "Skatteverket om byggherrens skyldigheter och undantag" },
   restaurant: { href: `${BASE}/personalliggarerestaurang.4.4c6191e3115d2ea500880001977.html`, label: "Skatteverkets regler för personalliggare i restaurang" },
   beauty: { href: `${BASE}/personalliggarekroppsochskonhetsvard.4.2cf1b5cd163796a5c8bb517.html`, label: "Skatteverkets regler för kropps- och skönhetsvård" },
