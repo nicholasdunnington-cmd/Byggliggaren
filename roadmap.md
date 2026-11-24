@@ -1,5 +1,10 @@
 # Roadmap
 
+## Tydliga företagsuppgifter i Nytt projekt
+- [x] Särskilj byggherre från huvudentreprenörens organisationsnummer och förklara SCB-hämtning med direkt redigerbart namn
+- [x] Förklara vad personalliggaren ska innehålla och att SKV ID hör till byggarbetsplatsen; befintliga obligatoriska fält och kopieringsregler oförändrade
+- [x] Inloggad mobil-/datorkontroll: SCB fyllde företagsnamnet, egen ändring låg kvar och inga sidfel; kopieringsregler oförändrade
+
 ## Diskret projektmeny på alla tre sajter
 - [x] Tonad huvudflikrad som ligger kvar vid scroll; diskretare underflikar, oförändrade sajtval och funktioner
 - [x] Kontrollerat inloggat på alla tre sajter på mobil och dator: 44 px menyband, fast vid mobilscroll, fungerande sidbyte, ingen sidledsrullning eller sidfel; build OK

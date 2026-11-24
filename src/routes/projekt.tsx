@@ -422,14 +422,16 @@ function ProjectsList() {
               )}
               {isBygg ? (
                 <>
-                  <Field name="byggherre" label="Byggherre (beställaren, den som äger bygget)" defaultValue={invite?.byggherre} />
+                  <Field name="byggherre" label="Byggherre (beställare)" defaultValue={invite?.byggherre} />
+                  <p className="text-[11px] leading-snug text-muted-foreground">Den som för egen räkning låter utföra bygget. Organisationsnumret nedan gäller huvudentreprenören, inte byggherren.</p>
                   <div className="space-y-0.5 border-t border-border pt-2.5">
-                    <p className="text-xs font-medium">Huvudentreprenör – ert företag som driver bygget</p>
-                    <p className="text-[11px] leading-snug text-muted-foreground">Skriv org.nummer så hämtas företagsnamnet automatiskt från företagsregistret. Du kan ändra namnet direkt.</p>
+                    <p className="text-xs font-medium">Huvudentreprenör – företaget som ansvarar för entreprenaden</p>
+                    <p className="text-[11px] leading-snug text-muted-foreground">Skriv huvudentreprenörens organisationsnummer så hämtas företagsnamnet från SCB:s företagsregister. Du kan ändra namnet direkt.</p>
                   </div>
                   <OrgNrCompanyFields
                     key={`hu-${copySourceId}-${invite?.orgNr ?? ""}`}
                     nameFieldName="huvudentreprenor"
+                    orgLabel="Huvudentreprenörens organisationsnummer"
                     nameLabel="Huvudentreprenörens företagsnamn"
                     defaultOrgNr={(invite?.huvudentreprenor || invite?.byggherre ? invite.orgNr : copySource?.org_nr) ?? ""}
                     defaultName={invite?.huvudentreprenor ?? copySource?.huvudentreprenor ?? ""}
@@ -438,8 +440,16 @@ function ProjectsList() {
                     inputClassName="h-9 w-full min-w-0 max-w-full appearance-none text-sm"
                   />
                   <div className="grid grid-cols-2 gap-2.5">
-                    <Field name="skv_id" label="SKV ID" />
+                    <Field name="skv_id" label="Byggarbetsplatsens ID hos Skatteverket (SKV ID)" />
                   </div>
+                  <details className="text-xs text-muted-foreground">
+                    <summary className="cursor-pointer font-medium text-foreground">Vad kräver Skatteverket?</summary>
+                    <div className="space-y-2 pt-2 leading-snug">
+                      <p>När kravet på personalliggare gäller ska byggarbetsplatsen anmälas till Skatteverket innan byggandet startar. Då får den sitt SKV ID.</p>
+                      <p>Personalliggaren ska innehålla byggarbetsplatsens ID, namn och organisationsnummer eller motsvarande för företagen som bedriver byggverksamhet samt varje verksam persons namn, personnummer eller motsvarande och tid för start och slut på varje arbetspass.</p>
+                      <p>Du kan spara projektet här först och komplettera uppgifterna innan personalliggaren börjar användas. Uppgifter för övriga företag och personer läggs till under Personer &amp; företag.</p>
+                    </div>
+                  </details>
                 </>
               ) : (
                 <>
