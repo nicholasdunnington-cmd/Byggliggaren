@@ -1,5 +1,9 @@
 # Roadmap
 
+## Enkel projektstart utan kravförklaringar
+- [x] Ta bort SKV-kravförklaring och registreringsuppmaning ur byggformuläret; behåll frivilliga uppgifter och SCB-hämtning
+- [x] Inloggad mobilkontroll: formuläret godtar tomma företags-/projektuppgifter, SKV-kravtext borttagen; inga projekt skapade eller mejl skickade
+
 ## Tydliga företagsuppgifter i Nytt projekt
 - [x] Särskilj byggherre från huvudentreprenörens organisationsnummer och förklara SCB-hämtning med direkt redigerbart namn
 - [x] Förklara vad personalliggaren ska innehålla och att SKV ID hör till byggarbetsplatsen; befintliga obligatoriska fält och kopieringsregler oförändrade

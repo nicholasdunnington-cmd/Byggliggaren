@@ -431,6 +431,7 @@ function ProjectsList() {
                   <OrgNrCompanyFields
                     key={`hu-${copySourceId}-${invite?.orgNr ?? ""}`}
                     nameFieldName="huvudentreprenor"
+                    orgHint="Valfritt nu – du kan komplettera företagsuppgifterna senare."
                     orgLabel="Huvudentreprenörens organisationsnummer"
                     nameLabel="Huvudentreprenörens företagsnamn"
                     defaultOrgNr={(invite?.huvudentreprenor || invite?.byggherre ? invite.orgNr : copySource?.org_nr) ?? ""}
@@ -442,14 +443,7 @@ function ProjectsList() {
                   <div className="grid grid-cols-2 gap-2.5">
                     <Field name="skv_id" label="Byggarbetsplatsens ID hos Skatteverket (SKV ID)" />
                   </div>
-                  <details className="text-xs text-muted-foreground">
-                    <summary className="cursor-pointer font-medium text-foreground">Vad kräver Skatteverket?</summary>
-                    <div className="space-y-2 pt-2 leading-snug">
-                      <p>När kravet på personalliggare gäller ska byggarbetsplatsen anmälas till Skatteverket innan byggandet startar. Då får den sitt SKV ID.</p>
-                      <p>Personalliggaren ska innehålla byggarbetsplatsens ID, namn och organisationsnummer eller motsvarande för företagen som bedriver byggverksamhet samt varje verksam persons namn, personnummer eller motsvarande och tid för start och slut på varje arbetspass.</p>
-                      <p>Du kan spara projektet här först och komplettera uppgifterna innan personalliggaren börjar användas. Uppgifter för övriga företag och personer läggs till under Personer &amp; företag.</p>
-                    </div>
-                  </details>
+                  <p className="text-[11px] leading-snug text-muted-foreground">Övriga projektuppgifter kan också kompletteras efter att du skapat projektet.</p>
                 </>
               ) : (
                 <>
@@ -459,19 +453,7 @@ function ProjectsList() {
                   </div>
                 </>
               )}
-              {isBygg ? (
-                <p className="text-[11px] leading-snug text-muted-foreground -mt-0.5">
-                  Saknar du SKV ID?{" "}
-                  <a
-                    href="https://auth.funktionstjanster.se/web/app/v2/68a6db1b897fa1039c3b3d40/67dace697e15efe89cf3d575/?lang=sv&fetchForCustomer=true&returnUrl=https://sso.skatteverket.se/ms/ms_web/login.do?id%3Dforetag.byggliggare&returnIdParam=providerid&refId=odxlg0osj#/ds/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-primary hover:underline"
-                  >
-                    Registrera projekt hos Skatteverket
-                  </a>
-                </p>
-              ) : (
+              {!isBygg && (
                 <p className="text-[11px] leading-snug text-muted-foreground -mt-0.5">
                   {isPizza || isLoggen ? "Restauranger och caféer behöver ingen anmälan av byggarbetsplats till Skatteverket – liggaren förs per restauranglokal." : "För den här branschen behövs ingen anmälan av byggarbetsplats till Skatteverket – liggaren förs per verksamhetslokal."}
                 </p>

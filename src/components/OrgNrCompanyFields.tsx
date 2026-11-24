@@ -16,6 +16,7 @@ type Props = {
   labelClassName?: string;
   inputClassName?: string;
   wrapperClassName?: string;
+  orgHint?: string;
 };
 
 /**
@@ -25,6 +26,7 @@ type Props = {
 export function OrgNrCompanyFields({
   orgFieldName = "org_nr", nameFieldName = "name", orgLabel = "Org.nummer", nameLabel, nameRequired,
   defaultOrgNr = "", defaultName = "", labelClassName, inputClassName, wrapperClassName = "space-y-1.5",
+  orgHint = "Org.nummer och företagsnamn krävs av Skatteverket i personalliggaren – kan kompletteras senare.",
 }: Props) {
   const lookup = useServerFn(lookupCompanyByOrgNr);
   const [orgNr, setOrgNr] = useState(defaultOrgNr);
@@ -76,7 +78,7 @@ export function OrgNrCompanyFields({
           className={inputClassName}
           onChange={(e) => { setOrgNr(e.target.value); setTouched(true); }}
         />
-        {!state.status || state.status === "idle" ? <p className="text-[11px] text-muted-foreground">Org.nummer och företagsnamn krävs av Skatteverket i personalliggaren – kan kompletteras senare.</p> : null}
+        {!state.status || state.status === "idle" ? <p className="text-[11px] text-muted-foreground">{orgHint}</p> : null}
         {state.status === "loading" && <p className="text-[11px] text-muted-foreground">Hämtar företagsnamn…</p>}
         {state.status === "not_found" && <p className="text-[11px] text-muted-foreground">Hittades inte i företagsregistret – skriv in namnet själv.</p>}
         {state.status === "error" && <p className="text-[11px] text-muted-foreground">Kunde inte hämta namnet just nu – skriv in det själv.</p>}
