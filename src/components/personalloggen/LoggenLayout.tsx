@@ -77,7 +77,9 @@ export function LoggenFooter() {
       <nav aria-label="Restaurangbokens ämnessidor" className="flex flex-wrap gap-x-4 gap-y-2 pt-2">
         <Link to="/starta-restaurang" className="underline text-foreground">Starta restaurang – checklista</Link>
         <Link to="/personalliggare-restaurang" className="underline text-foreground">Personalliggare för restaurang</Link>
-        <Link to="/stampelklocka-cafe" className="underline text-foreground">Stämpelklocka för café</Link>
+        <Link to="/stampelklocka-restaurang" className="underline text-foreground">Stämpelklocka för restaurang</Link>
+        <Link to="/tidrapportering-restaurang" className="underline text-foreground">Tidrapportering för restaurang</Link>
+        <Link to="/personalplanering-restaurang" className="underline text-foreground">Personalplanering för restaurang</Link>
         <Link to="/schemalaggning-restaurang" className="underline text-foreground">Schemaläggning för restaurang</Link>
         <Link to="/ob-restaurang" className="underline text-foreground">OB i restaurang</Link>
         <Link to="/schemamall-restaurang" className="underline text-foreground">Schemamall (Excel)</Link>

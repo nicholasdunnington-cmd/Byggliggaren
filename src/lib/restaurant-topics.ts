@@ -1,4 +1,4 @@
-export type RestaurantTopicKey = "ledger" | "clock" | "schedule" | "app" | "template" | "ob";
+export type RestaurantTopicKey = "ledger" | "clock" | "schedule" | "app" | "template" | "ob" | "timereport" | "planning";
 /** A topic section; `links` point to other topic pages with their keyword anchor, `cite` is an external source. */
 export type RestaurantTopicSection = { heading: string; text: string; source?: boolean; links?: RestaurantTopicKey[]; cite?: { href: string; label: string } };
 
@@ -23,17 +23,17 @@ export const RESTAURANT_TOPICS = {
     ]),
   },
   clock: {
-    path: "/stampelklocka-cafe" as const,
-    title: "Stämpelklocka app för restaurang & café – stämpla med QR",
-    anchor: "stämpelklocka för café och restaurang",
-    description: "Digital stämpelklocka i mobilen för café och restaurang. Personalen stämplar in med QR-kod, du följer arbetad tid och OB-timmar inför lönen.",
-    heading: "Digital stämpelklocka för café och restaurang",
+    path: "/stampelklocka-restaurang" as const,
+    title: "Stämpelklocka restaurang – digital stämpling med QR-kod",
+    anchor: "digital stämpelklocka för restaurang",
+    description: "Digital stämpelklocka för restaurang och café. Personalen stämplar in med QR-kod i mobilen – ingen extra hårdvara. Arbetad tid och OB-timmar inför lönen.",
+    heading: "Digital stämpelklocka för restaurang och café",
     intro: "Låt personalen registrera när arbetspasset börjar och slutar på mobilen eller den surfplatta ni redan har. Restaurangboken kopplar in- och utcheckningar till arbetad tid och personalliggaren, utan att ni behöver köpa en separat stämpelterminal.",
     sections: sections([
       { heading: "Från personalingång till registrerat pass", text: "Sätt verksamhetens QR-kod vid personalingången eller på en annan plats som personalen passerar innan arbetet börjar. Den anställde skannar koden och öppnar incheckningen i mobilens webbläsare. När arbetet slutar används samma rutin för utcheckning. Ni kan också använda en gemensam surfplatta eller dator i lokalen. Välj den lösning som fungerar under både lugna morgnar och intensiva luncher. En bra placering gör rutinen naturlig och minskar risken att instämplingen glöms bort när någon snabbt behöver hjälpa till i serveringen.", links: ["ledger"] },
       { heading: "En app utan nya kortläsare", text: "QR-incheckningen kräver inte att varje anställd laddar ner en app från en appbutik. Den öppnas direkt i webbläsaren, och Restaurangboken kan även installeras som webbapp på hemskärmen. Det passar extraanställda och personer som bara arbetar vissa dagar. Ansvarig kan använda datorn för uppföljning och personalen sina mobiler för registrering. Kontrollera att internetanslutningen fungerar där QR-koden sitter. Prova också den gemensamma enheten innan ni börjar använda den skarpt, så att hela personalgruppen vet hur rutinen fungerar." },
       { heading: "Stämpelklocka och personalliggare har olika uppgifter", text: "En stämpelklocka används för att följa arbetad tid. Personalliggaren dokumenterar vilka som är verksamma och när deras arbetspass börjar och slutar enligt Skatteverkets regler. Med Restaurangboken används in- och utcheckningarna i båda sammanhangen. Det betyder inte att all registrerad närvaro automatiskt är färdigt löneunderlag. Ansvarig behöver granska tiderna och hantera sådant som påverkar lönen enligt verksamhetens avtal och rutiner. Ett planerat pass är inte heller bevis på att personen faktiskt arbetade under hela den schemalagda tiden." },
-      { heading: "Granska arbetad tid före lönen", text: "Jämför schemalagda pass med in- och utcheckningarna per anställd. Om någon började tidigare, stannade längre eller glömde att checka ut behöver avvikelsen stämmas av innan arbetstiden godkänns. Ta hjälp av personalen för att förstå vad som faktiskt hände och undvik att ändra registreringar enbart för att de inte stämmer med planen. Godkända timmar och tidrapporter ger ett underlag för nästa steg i lönearbetet. Löneberäkning, ersättningar och bedömning av avtalsregler måste fortfarande hanteras i er ordinarie löneprocess.", links: ["ob", "schedule"] },
+      { heading: "Granska arbetad tid före lönen", text: "Jämför schemalagda pass med in- och utcheckningarna per anställd. Om någon började tidigare, stannade längre eller glömde att checka ut behöver avvikelsen stämmas av innan arbetstiden godkänns. Ta hjälp av personalen för att förstå vad som faktiskt hände och undvik att ändra registreringar enbart för att de inte stämmer med planen. Godkända timmar och tidrapporter ger ett underlag för nästa steg i lönearbetet. Löneberäkning, ersättningar och bedömning av avtalsregler måste fortfarande hanteras i er ordinarie löneprocess.", links: ["timereport", "ob", "schedule"] },
       { heading: "Inför en rutin som fungerar för hela teamet", text: "Börja med ett gemensamt genomgångspass där alla provar incheckning och utcheckning. Incheckningen finns på 22 språk, vilket kan underlätta för personal som inte har svenska som förstaspråk. Utse en ansvarig för frågor och följ upp att nya kollegor finns registrerade innan deras första pass. Har ni flera caféer ska personalen använda rätt verksamhets QR-kod. Schemaläggning ingår men kan stängas av om ni enbart vill arbeta med stämpelklocka och tidrapportering. Utvärdera rutinen efter de första arbetsdagarna och anpassa placeringen vid behov." },
     ]),
   },
@@ -101,5 +101,77 @@ export const RESTAURANT_TOPICS = {
       { heading: "Planera schemat med OB i åtanke", text: "OB påverkar lönekostnaden redan när schemat läggs. Ett stängningspass som slutar 01.30 i stället för 00.45 ger både mer ordinarie OB och nattillägg. Se över om förberedelser och städning kan läggas före kvällsgränsen, och jämför varje vecka hur många OB-timmar det blev mot vad ni planerade. Ett schema som visar planerade pass bredvid stämplad tid gör det lättare att se var timmarna tar vägen. Börjar ni med Excel kan vår gratis schemamall räkna kvälls- och helgtimmar per pass.", links: ["template", "schedule"] },
     ]),
   },
+  timereport: {
+    path: "/tidrapportering-restaurang" as const,
+    title: "Tidrapportering restaurang – från stämpling till lön",
+    anchor: "tidrapportering för restaurang",
+    description: "Tidrapportering för restaurang och café: personalens stämplingar blir en tidrapport per anställd med OB-timmar, avvikelser mot schemat och export till lön.",
+    heading: "Tidrapportering för restaurang – från stämpling till löneunderlag",
+    intro: "Tidrapporten ska visa den tid som faktiskt arbetades, inte den som planerades. I Restaurangboken bygger tidrapporteringen på personalens egna in- och utstämplingar med QR-kod. Du granskar avvikelserna, godkänner timmarna och exporterar månadens underlag till lönen – utan lappar och manuella summeringar.",
+    sections: sections([
+      { heading: "Tidrapporten bygger på faktiska stämplingar", text: "Varje gång någon checkar in och ut med verksamhetens QR-kod sparas start- och sluttid för passet. Samma registrering används i personalliggaren, så personalen behöver inte rapportera sin tid en gång till i efterhand. Tidrapporten visar arbetade timmar per anställd och dag, och du ser den i mobilen eller på datorn. Den som arbetar extra en enstaka kväll får sin tid registrerad på samma sätt som den fasta personalen.", links: ["clock", "ledger"] },
+      { heading: "Avvikelser mot schemat syns direkt", text: "Restaurangboken jämför stämplingarna med de schemalagda passen. Pass som började tidigare, slutade senare eller blev kortare än planerat flaggas när skillnaden är större än femton minuter. Du ser också pass som stämplats utan schema och schemalagda pass som saknar stämpling. Det gör att du kan ställa rätt fråga till rätt person medan veckan fortfarande är färsk, i stället för att reda ut allt vid månadens slut.", links: ["schedule"] },
+      { heading: "Rätta missade utstämplingar på ett spårbart sätt", text: "Ibland glömmer någon att stämpla ut efter stängning. Ansvarig kan då rätta tiden i efterhand. Den ursprungliga registreringen finns kvar och rättelsen loggas, så att det går att se vad som ändrades och av vem. Ett pass som saknar sluttid får aldrig en påhittad tid automatiskt. Stäm av med den som arbetade innan du rättar, och gör det helst samma dag eller dagen efter." },
+      { heading: "OB-timmar och nattillägg delas upp automatiskt", text: "Varje stämplat pass delas upp i ordinarie tid, OB vardag, OB helg och nattillägg. Som standard följer uppdelningen Gröna riksavtalets tider, och har ni ett annat avtal ändrar ni tiderna under verksamhetens OB-regler. Uppdelningen räknas på arbetad tid, inte på schemat. Restaurangboken räknar timmar, inte kronor – beloppen sätter ni i lönesystemet.", links: ["ob"] },
+      { heading: "Exportera månadens löneunderlag", text: "Välj månad och exportera ett underlag per anställd med ordinarie timmar, OB-timmar, nattillägg, antal pass och antal personalmåltider. Filen öppnas i Excel och kan skickas till redovisningsbyrån eller läsas in i ert lönesystem. Gå igenom och godkänn timmarna innan du exporterar, så att byrån får ett underlag som ni står för." },
+      { heading: "Det här gör tidrapporteringen inte", text: "Restaurangboken är inget lönesystem. Tjänsten räknar inte ut lön, skatt eller semesterersättning och lagrar inga lönebelopp. Löneberäkningen sköter ni som tidigare, själva eller via er redovisningsbyrå. Tidrapporten ersätter inte heller en bedömning av vad ert kollektivavtal säger om övertid, mertid och raster – den ger er ett tydligt underlag att utgå från." },
+    ]),
+  },
+  planning: {
+    path: "/personalplanering-restaurang" as const,
+    title: "Personalplanering restaurang – bemanna rätt varje pass",
+    anchor: "personalplanering för restaurang",
+    description: "Personalplanering för restaurang och café: utgå från gästflödet, bemanna rätt roller per pass, håll koll på OB-kostnaden och följ upp planen mot arbetad tid.",
+    heading: "Personalplanering för restaurang: rätt bemanning på rätt pass",
+    intro: "Personalplanering handlar om att bestämma hur många som behövs, i vilka roller och vid vilka tider – innan namnen sätts i schemat. För en restaurang eller ett café avgör det både hur gästerna upplever servicen och hur stor lönekostnaden blir. Här går vi igenom ett arbetssätt som fungerar i en liten verksamhet och hur Restaurangboken stödjer det.",
+    sections: sections([
+      { heading: "Börja med behovet, inte med namnen", text: "Utgå från när gästerna faktiskt kommer. Dela upp dagen i förberedelser, lunch, eftermiddag, kväll och stängning, och skriv ner hur många som behövs i kök, servering och disk under varje del. Titta på kassans försäljning per timme och på bokningarna för de senaste veckorna. Ett pass som är överbemannat varje tisdag eller underbemannat varje fredag syns snabbt när du jämför några veckor i rad." },
+      { heading: "Rätt roller och ansvar på varje pass", text: "Det räcker inte att antalet stämmer. Se till att någon som kan öppna, någon som kan stänga och någon med ansvar för kassan finns på plats när det behövs. Planera in upplärning så att ny personal går bredvid en erfaren kollega de första passen. Bestäm också vem som är ansvarig under passet och som kan visa personalliggaren om Skatteverket kommer på kontrollbesök.", links: ["ledger"] },
+      { heading: "Ta hänsyn till ledighet, vila och avtal", text: "Samla in önskemål om ledighet i god tid och bestäm ett sista datum för dem. Arbetstidslagen och ert kollektivavtal sätter ramar för bland annat vila och hur långt i förväg schemat ska vara känt. Kontrollera vad som gäller för er verksamhet innan ni bestämmer era rutiner. En plan som håller sig till reglerna från början blir både enklare att försvara och lättare för personalen att leva med." },
+      { heading: "Räkna med OB redan i planeringen", text: "Kvällar, nätter och helger kostar mer per timme när avtalet ger OB-ersättning. Ett stängningspass som går in på natten ger både OB och nattillägg. Se över om förberedelser och städning kan läggas tidigare på dagen, och jämför alltid mot vad gästerna behöver. Det är billigare att justera en plan än att upptäcka kostnaden på lönespecifikationen.", links: ["ob"] },
+      { heading: "Från plan till schema i Restaurangboken", text: "När behovet är klart lägger du passen i veckovyn och sätter namn på dem. Arbeta i utkast tills veckan är genomgången och publicera sedan schemat, så att personalen ser sina pass i mobilen. En tidigare vecka kan användas som utgångspunkt. Restaurangboken gör inga automatiska prognoser över gästflödet – planen bygger på din kunskap om verksamheten, och tjänsten hjälper dig att lägga, publicera och följa upp den.", links: ["schedule", "template"] },
+      { heading: "Följ upp planen mot utfallet", text: "En personalplan blir bättre för varje vecka den jämförs med verkligheten. I Restaurangboken stämplar personalen in och ut med QR-kod, och du ser skillnaden mellan schemalagd och arbetad tid per pass. Återkommande avvikelser är en signal om att planen behöver justeras: börjar köket alltid en halvtimme tidigare bör passet också göra det. Använd tidrapporten som underlag när nästa period planeras.", links: ["timereport"] },
+    ]),
+  },
 };
 export type RestaurantTopic = keyof typeof RESTAURANT_TOPICS;
+
+const PRICE_FAQ = { q: "Vad kostar Restaurangboken?", a: "849 kr per månad exklusive moms per verksamhet, med obegränsat antal anställda. Första månaden är gratis och det finns ingen bindningstid. Schema, stämpelklocka, tidrapportering och personalliggare ingår, och ingen extra hårdvara behövs." };
+
+/** Visible FAQ per topic page. Answers describe real functions only; no FAQPage markup is emitted. */
+export const RESTAURANT_TOPIC_FAQ: Partial<Record<RestaurantTopic, { q: string; a: string }[]>> = {
+  ledger: [
+    { q: "Måste en restaurang ha personalliggare?", a: "Restaurangverksamhet omfattas normalt av kravet, och dit räknas bland annat caféer, catering och avhämtning. Det finns undantag, till exempel för vissa verksamheter där bara ägaren och nära familj arbetar. Kontrollera vad som gäller för er hos Skatteverket." },
+    { q: "Får personalliggaren föras digitalt?", a: "Ja. I restaurangbranschen får personalliggaren föras manuellt eller elektroniskt. Verksamheten ansvarar i båda fallen för att uppgifterna är fullständiga och korrekta." },
+    { q: "Vilka ska registreras i personalliggaren?", a: "Alla som är verksamma i restaurangen, även extrapersonal, inhyrda och den som hjälper till utan lön. För varje person registreras namn, personnummer eller motsvarande samt när arbetspasset börjar och slutar." },
+    { q: "Behövs någon särskild utrustning?", a: "Nej. Personalen skannar verksamhetens QR-kod med sin egen mobil, eller checkar in på en surfplatta eller dator som ni redan har i lokalen." },
+    PRICE_FAQ,
+  ],
+  clock: [
+    { q: "Behöver personalen ladda ner en app för att stämpla?", a: "Nej. Personalen skannar QR-koden med mobilens kamera och stämplingen öppnas i webbläsaren. Den som vill kan spara Restaurangboken på hemskärmen." },
+    { q: "Behövs en stämpelterminal eller kortläsare?", a: "Nej. Stämpelklockan fungerar i personalens mobiler eller på en surfplatta eller dator som ni redan har. Ingen extra hårdvara krävs." },
+    { q: "Vad händer om någon glömmer att stämpla ut?", a: "Passet visas som öppet tills ansvarig rättar tiden. Den ursprungliga registreringen finns kvar och rättelsen loggas." },
+    { q: "På vilka språk fungerar stämplingen?", a: "Incheckningen finns på 22 språk, så att personalen kan stämpla på det språk de är mest bekväma med." },
+    PRICE_FAQ,
+  ],
+  schedule: [
+    { q: "Ser personalen schemat i mobilen?", a: "Ja. Publicerade pass visas under Mina pass i personalens mobil, och den som publicerar kan välja att även skicka passen med e-post." },
+    { q: "Kan personalen byta pass med varandra?", a: "Ja. Personalen föreslår ett passbyte och chefen godkänner det innan schemat ändras." },
+    { q: "Räknas OB-timmar automatiskt?", a: "Ja. Varje stämplat pass delas upp i ordinarie tid, OB vardag, OB helg och nattillägg. Standard är Gröna riksavtalets tider, och ni kan ändra reglerna om ni har ett annat avtal." },
+    { q: "Kan vi använda personalliggaren utan schemat?", a: "Ja. Schemaläggningen ingår men kan stängas av om ni bara vill använda stämpelklocka, tidrapportering och personalliggare." },
+    PRICE_FAQ,
+  ],
+  timereport: [
+    { q: "Måste personalen fylla i en tidrapport själva?", a: "Nej. Tidrapporten skapas av personalens in- och utstämplingar med QR-kod. Ansvarig granskar och godkänner timmarna." },
+    { q: "Kan tidrapporten skickas till redovisningsbyrån?", a: "Ja. Du exporterar månadens underlag per anställd som en fil som öppnas i Excel, med ordinarie timmar, OB-timmar, nattillägg och antal pass." },
+    { q: "Räknar Restaurangboken ut lönen?", a: "Nej. Tjänsten räknar timmar och OB-timmar men inga lönebelopp. Lön, skatt och utbetalning sköter ni i ert lönesystem eller via byrån." },
+    { q: "Går det att rätta en felaktig stämpling?", a: "Ja. Ansvarig kan rätta tiden i efterhand. Originalet sparas och rättelsen loggas så att ändringen går att följa." },
+    PRICE_FAQ,
+  ],
+  planning: [
+    { q: "Vad är skillnaden mellan personalplanering och schemaläggning?", a: "Personalplaneringen bestämmer hur många som behövs, i vilka roller och när. Schemaläggningen sätter namn och klockslag på passen och publicerar dem för personalen." },
+    { q: "Gör Restaurangboken prognoser över hur många som behövs?", a: "Nej. Du planerar bemanningen själv utifrån din kunskap om verksamheten. Restaurangboken hjälper dig att lägga och publicera schemat och att jämföra planen med arbetad tid." },
+    { q: "Hur ser jag om planen höll?", a: "Restaurangboken jämför schemalagda pass med personalens stämplingar och flaggar skillnader som är större än femton minuter, liksom pass utan schema och schema utan stämpling." },
+    PRICE_FAQ,
+  ],
+};

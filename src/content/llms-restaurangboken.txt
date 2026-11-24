@@ -52,7 +52,9 @@ Restaurangboken hjälper med steg 8 och 9: personalliggare med QR-instämpling, 
 - [Startsida](https://restaurangboken.se/): Översikt över tjänsten.
 - [Starta restaurang – checklista](https://restaurangboken.se/starta-restaurang): Tillstånd, livsmedelsregistrering, kassaregister, personalliggare och tidsplan.
 - [Personalliggare för restaurang](https://restaurangboken.se/personalliggare-restaurang): Krav och hur tjänsten fungerar.
-- [Stämpelklocka för café](https://restaurangboken.se/stampelklocka-cafe): QR-instämpling i mobil eller surfplatta.
+- [Digital stämpelklocka för restaurang](https://restaurangboken.se/stampelklocka-restaurang): QR-instämpling i mobil eller surfplatta, ingen extra hårdvara.
+- [Tidrapportering för restaurang](https://restaurangboken.se/tidrapportering-restaurang): Tidrapport per anställd från stämplingarna, avvikelser mot schemat och export till lön.
+- [Personalplanering för restaurang](https://restaurangboken.se/personalplanering-restaurang): Arbetssätt för bemanning per pass och uppföljning mot arbetad tid.
 - [Schemaläggning för restaurang](https://restaurangboken.se/schemalaggning-restaurang): Veckoschema, passbyten, arbetad tid och OB-timmar som räknas automatiskt enligt Gröna riksavtalet som standard (egna tider kan anges).
 - [OB i restaurang](https://restaurangboken.se/ob-restaurang): OB-tider och OB-tillägg per timme enligt Gröna riksavtalet 2025–2027, med räkneexempel.
 - [Gratis schemamall för restaurang](https://restaurangboken.se/schemamall-restaurang): Excelmall som räknar timmar, kvälls- och helgtimmar.

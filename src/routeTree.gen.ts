@@ -54,6 +54,7 @@ import { Route as PersonalliggareSystemRouteImport } from './routes/personalligg
 import { Route as PersonalliggareTaklaggareRouteImport } from './routes/personalliggare-taklaggare'
 import { Route as PersonalliggareTjansterRouteImport } from './routes/personalliggare-tjanster'
 import { Route as PersonalliggareVvsRouteImport } from './routes/personalliggare-vvs'
+import { Route as PersonalplaneringRestaurangRouteImport } from './routes/personalplanering-restaurang'
 import { Route as PrisRouteImport } from './routes/pris'
 import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -61,10 +62,12 @@ import { Route as SchemalaggningRestaurangRouteImport } from './routes/schemalag
 import { Route as SchemamallRestaurangRouteImport } from './routes/schemamall-restaurang'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StampelklockaCafeRouteImport } from './routes/stampelklocka-cafe'
+import { Route as StampelklockaRestaurangRouteImport } from './routes/stampelklocka-restaurang'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as StartaRestaurangRouteImport } from './routes/starta-restaurang'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TestaRouteImport } from './routes/testa'
+import { Route as TidrapporteringRestaurangRouteImport } from './routes/tidrapportering-restaurang'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as UpphandlingStartRouteImport } from './routes/upphandling-start'
 import { Route as VerkstadStartRouteImport } from './routes/verkstad-start'
@@ -394,6 +397,12 @@ const PersonalliggareVvsRoute = PersonalliggareVvsRouteImport.update({
   path: '/personalliggare-vvs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PersonalplaneringRestaurangRoute =
+  PersonalplaneringRestaurangRouteImport.update({
+    id: '/personalplanering-restaurang',
+    path: '/personalplanering-restaurang',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const PrisRoute = PrisRouteImport.update({
   id: '/pris',
   path: '/pris',
@@ -430,6 +439,11 @@ const StampelklockaCafeRoute = StampelklockaCafeRouteImport.update({
   path: '/stampelklocka-cafe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StampelklockaRestaurangRoute = StampelklockaRestaurangRouteImport.update({
+  id: '/stampelklocka-restaurang',
+  path: '/stampelklocka-restaurang',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StartRoute = StartRouteImport.update({
   id: '/start',
   path: '/start',
@@ -450,6 +464,12 @@ const TestaRoute = TestaRouteImport.update({
   path: '/testa',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TidrapporteringRestaurangRoute =
+  TidrapporteringRestaurangRouteImport.update({
+    id: '/tidrapportering-restaurang',
+    path: '/tidrapportering-restaurang',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
   path: '/unsubscribe',
@@ -978,6 +998,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-taklaggare': typeof PersonalliggareTaklaggareRoute
   '/personalliggare-tjanster': typeof PersonalliggareTjansterRoute
   '/personalliggare-vvs': typeof PersonalliggareVvsRoute
+  '/personalplanering-restaurang': typeof PersonalplaneringRestaurangRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -985,10 +1006,12 @@ export interface FileRoutesByFullPath {
   '/schemamall-restaurang': typeof SchemamallRestaurangRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stampelklocka-cafe': typeof StampelklockaCafeRoute
+  '/stampelklocka-restaurang': typeof StampelklockaRestaurangRoute
   '/start': typeof StartRoute
   '/starta-restaurang': typeof StartaRestaurangRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
+  '/tidrapportering-restaurang': typeof TidrapporteringRestaurangRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
@@ -1126,6 +1149,7 @@ export interface FileRoutesByTo {
   '/personalliggare-taklaggare': typeof PersonalliggareTaklaggareRoute
   '/personalliggare-tjanster': typeof PersonalliggareTjansterRoute
   '/personalliggare-vvs': typeof PersonalliggareVvsRoute
+  '/personalplanering-restaurang': typeof PersonalplaneringRestaurangRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -1133,10 +1157,12 @@ export interface FileRoutesByTo {
   '/schemamall-restaurang': typeof SchemamallRestaurangRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stampelklocka-cafe': typeof StampelklockaCafeRoute
+  '/stampelklocka-restaurang': typeof StampelklockaRestaurangRoute
   '/start': typeof StartRoute
   '/starta-restaurang': typeof StartaRestaurangRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
+  '/tidrapportering-restaurang': typeof TidrapporteringRestaurangRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
@@ -1275,6 +1301,7 @@ export interface FileRoutesById {
   '/personalliggare-taklaggare': typeof PersonalliggareTaklaggareRoute
   '/personalliggare-tjanster': typeof PersonalliggareTjansterRoute
   '/personalliggare-vvs': typeof PersonalliggareVvsRoute
+  '/personalplanering-restaurang': typeof PersonalplaneringRestaurangRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -1282,10 +1309,12 @@ export interface FileRoutesById {
   '/schemamall-restaurang': typeof SchemamallRestaurangRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/stampelklocka-cafe': typeof StampelklockaCafeRoute
+  '/stampelklocka-restaurang': typeof StampelklockaRestaurangRoute
   '/start': typeof StartRoute
   '/starta-restaurang': typeof StartaRestaurangRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
+  '/tidrapportering-restaurang': typeof TidrapporteringRestaurangRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
@@ -1426,6 +1455,7 @@ export interface FileRouteTypes {
     | '/personalliggare-taklaggare'
     | '/personalliggare-tjanster'
     | '/personalliggare-vvs'
+    | '/personalplanering-restaurang'
     | '/pris'
     | '/projekt'
     | '/robots.txt'
@@ -1433,10 +1463,12 @@ export interface FileRouteTypes {
     | '/schemamall-restaurang'
     | '/sitemap.xml'
     | '/stampelklocka-cafe'
+    | '/stampelklocka-restaurang'
     | '/start'
     | '/starta-restaurang'
     | '/terms'
     | '/testa'
+    | '/tidrapportering-restaurang'
     | '/unsubscribe'
     | '/upphandling-start'
     | '/verkstad-start'
@@ -1574,6 +1606,7 @@ export interface FileRouteTypes {
     | '/personalliggare-taklaggare'
     | '/personalliggare-tjanster'
     | '/personalliggare-vvs'
+    | '/personalplanering-restaurang'
     | '/pris'
     | '/projekt'
     | '/robots.txt'
@@ -1581,10 +1614,12 @@ export interface FileRouteTypes {
     | '/schemamall-restaurang'
     | '/sitemap.xml'
     | '/stampelklocka-cafe'
+    | '/stampelklocka-restaurang'
     | '/start'
     | '/starta-restaurang'
     | '/terms'
     | '/testa'
+    | '/tidrapportering-restaurang'
     | '/unsubscribe'
     | '/upphandling-start'
     | '/verkstad-start'
@@ -1722,6 +1757,7 @@ export interface FileRouteTypes {
     | '/personalliggare-taklaggare'
     | '/personalliggare-tjanster'
     | '/personalliggare-vvs'
+    | '/personalplanering-restaurang'
     | '/pris'
     | '/projekt'
     | '/robots.txt'
@@ -1729,10 +1765,12 @@ export interface FileRouteTypes {
     | '/schemamall-restaurang'
     | '/sitemap.xml'
     | '/stampelklocka-cafe'
+    | '/stampelklocka-restaurang'
     | '/start'
     | '/starta-restaurang'
     | '/terms'
     | '/testa'
+    | '/tidrapportering-restaurang'
     | '/unsubscribe'
     | '/upphandling-start'
     | '/verkstad-start'
@@ -1872,6 +1910,7 @@ export interface RootRouteChildren {
   PersonalliggareTaklaggareRoute: typeof PersonalliggareTaklaggareRoute
   PersonalliggareTjansterRoute: typeof PersonalliggareTjansterRoute
   PersonalliggareVvsRoute: typeof PersonalliggareVvsRoute
+  PersonalplaneringRestaurangRoute: typeof PersonalplaneringRestaurangRoute
   PrisRoute: typeof PrisRoute
   ProjektRoute: typeof ProjektRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -1879,10 +1918,12 @@ export interface RootRouteChildren {
   SchemamallRestaurangRoute: typeof SchemamallRestaurangRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StampelklockaCafeRoute: typeof StampelklockaCafeRoute
+  StampelklockaRestaurangRoute: typeof StampelklockaRestaurangRoute
   StartRoute: typeof StartRoute
   StartaRestaurangRoute: typeof StartaRestaurangRoute
   TermsRoute: typeof TermsRoute
   TestaRoute: typeof TestaRoute
+  TidrapporteringRestaurangRoute: typeof TidrapporteringRestaurangRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   UpphandlingStartRoute: typeof UpphandlingStartRoute
   VerkstadStartRoute: typeof VerkstadStartRoute
@@ -2252,6 +2293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonalliggareVvsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/personalplanering-restaurang': {
+      id: '/personalplanering-restaurang'
+      path: '/personalplanering-restaurang'
+      fullPath: '/personalplanering-restaurang'
+      preLoaderRoute: typeof PersonalplaneringRestaurangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pris': {
       id: '/pris'
       path: '/pris'
@@ -2301,6 +2349,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StampelklockaCafeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/stampelklocka-restaurang': {
+      id: '/stampelklocka-restaurang'
+      path: '/stampelklocka-restaurang'
+      fullPath: '/stampelklocka-restaurang'
+      preLoaderRoute: typeof StampelklockaRestaurangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/start': {
       id: '/start'
       path: '/start'
@@ -2327,6 +2382,13 @@ declare module '@tanstack/react-router' {
       path: '/testa'
       fullPath: '/testa'
       preLoaderRoute: typeof TestaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tidrapportering-restaurang': {
+      id: '/tidrapportering-restaurang'
+      path: '/tidrapportering-restaurang'
+      fullPath: '/tidrapportering-restaurang'
+      preLoaderRoute: typeof TidrapporteringRestaurangRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/unsubscribe': {
@@ -3116,6 +3178,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalliggareTaklaggareRoute: PersonalliggareTaklaggareRoute,
   PersonalliggareTjansterRoute: PersonalliggareTjansterRoute,
   PersonalliggareVvsRoute: PersonalliggareVvsRoute,
+  PersonalplaneringRestaurangRoute: PersonalplaneringRestaurangRoute,
   PrisRoute: PrisRoute,
   ProjektRoute: ProjektRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
@@ -3123,10 +3186,12 @@ const rootRouteChildren: RootRouteChildren = {
   SchemamallRestaurangRoute: SchemamallRestaurangRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StampelklockaCafeRoute: StampelklockaCafeRoute,
+  StampelklockaRestaurangRoute: StampelklockaRestaurangRoute,
   StartRoute: StartRoute,
   StartaRestaurangRoute: StartaRestaurangRoute,
   TermsRoute: TermsRoute,
   TestaRoute: TestaRoute,
+  TidrapporteringRestaurangRoute: TidrapporteringRestaurangRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   UpphandlingStartRoute: UpphandlingStartRoute,
   VerkstadStartRoute: VerkstadStartRoute,

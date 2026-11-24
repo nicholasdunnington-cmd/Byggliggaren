@@ -11,6 +11,8 @@ type PostLike = { slug: string; title: string; keywords?: string[] };
 const OB_RE = /\bob\b|ob-|lön|lone|kväll|kvall|helg|natt|tidrapport|arbetad tid/;
 const CLOCK_RE = /stämpel|stampel|incheck|tidrapport|arbetad tid|tid\b/;
 const TEMPLATE_RE = /schema|bemanning/;
+const TIMEREPORT_RE = /tidrapport|arbetad tid|löneunderlag|loneunderlag/;
+const PLANNING_RE = /schema|bemanning|planer/;
 
 const md = (key: RestaurantTopicKey) => `[${RESTAURANT_TOPICS[key].anchor}](${RESTAURANT_TOPICS[key].path})`;
 
@@ -20,6 +22,8 @@ export function restaurantGuideLinks(post: PostLike): RestaurantTopicKey[] {
   const keys: RestaurantTopicKey[] = ["ledger", "schedule"];
   if (OB_RE.test(t)) keys.push("ob");
   if (CLOCK_RE.test(t)) keys.push("clock");
+  if (TIMEREPORT_RE.test(t)) keys.push("timereport");
+  if (PLANNING_RE.test(t)) keys.push("planning");
   if (TEMPLATE_RE.test(t)) keys.push("template");
   return keys;
 }

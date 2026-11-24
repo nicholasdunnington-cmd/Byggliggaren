@@ -81,7 +81,9 @@ export function LoggenFunktion() {
           </p>
           <SkatteverketSource topic="restaurant" />
           <Link to="/personalliggare-restaurang" className="block text-primary underline">Personalliggare för restaurang: krav och rutiner</Link>
-          <Link to="/stampelklocka-cafe" className="block text-primary underline">Stämpelklocka för café: incheckning och arbetad tid</Link>
+          <Link to="/stampelklocka-restaurang" className="block text-primary underline">Digital stämpelklocka för restaurang: incheckning och arbetad tid</Link>
+          <Link to="/tidrapportering-restaurang" className="block text-primary underline">Tidrapportering för restaurang: från stämpling till löneunderlag</Link>
+          <Link to="/personalplanering-restaurang" className="block text-primary underline">Personalplanering för restaurang: rätt bemanning per pass</Link>
           <Link to="/schemalaggning-restaurang" className="block text-primary underline">Schemaläggning för restaurang: från utkast till godkända timmar</Link>
           <Link to="/ob-restaurang" className="block text-primary underline">OB i restaurang: tider och tillägg per timme</Link>
         </section>

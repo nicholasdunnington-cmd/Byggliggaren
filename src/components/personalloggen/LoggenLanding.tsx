@@ -11,6 +11,7 @@ import { MarketingCheck } from "@/components/MarketingCheck";
 import { LoggenBuyerGuide } from "@/components/personalloggen/LoggenBuyerGuide";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
+import { trackRestaurantCta } from "@/lib/restaurant-cta-tracking";
 
 const BENEFITS = [
   ["Schema och tid på ett ställe", "planera veckans pass och följ upp arbetstiden – i samma vy som personalliggaren."],
@@ -23,6 +24,11 @@ const BENEFITS = [
   ["Löneunderlag till byrån", "exportera månadens ordinarie timmar, OB-timmar och personalmåltider per anställd."],
 ];
 
+const STEPS = [
+  ["Lägg upp verksamheten och personalen", "Skapa ett konto, fyll i verksamhetens uppgifter och lägg till personalen. Det tar en stund vid datorn eller i mobilen."],
+  ["Sätt upp QR-skylten", "Skriv ut verksamhetens QR-kod och sätt den vid personalingången. Personalen stämplar in och ut med sin egen mobil – ingen extra hårdvara."],
+  ["Lägg schemat och följ upp", "Publicera veckans pass i personalens mobil. Stämplingarna hamnar i personalliggaren och blir en tidrapport med OB-timmar inför lönen."],
+];
 
 export function LoggenLanding() {
   return (
@@ -50,21 +56,30 @@ export function LoggenLanding() {
           </div>
           <div>
             <h1 className="text-3xl md:text-4xl font-semibold leading-tight">
-              Schemaläggning för café och restaurang – med personalliggaren på köpet
+              Schemaläggning och digital personalliggare för restaurang
             </h1>
-            <p className="mt-3 text-lg font-medium">Schemat i personalens mobil. Kvälls- och helgtimmar uträknade.</p>
+            <p className="mt-3 text-lg font-medium">Personalschema, stämpelklocka och personalliggare i ett och samma system.</p>
             <p className="mt-3 text-base md:text-lg text-muted-foreground">
-              Planera scheman, följ upp arbetstid och hantera personalliggaren på ett och samma ställe – för caféer och fristående restauranger.
+              Restaurangboken är ett personalsystem för restauranger och caféer. Lägg schemat, låt personalen stämpla in med QR-kod i mobilen och få tidrapport och personalliggare på köpet – 849 kr/mån med obegränsat antal anställda.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Link
                 to="/login"
+                onClick={() => trackRestaurantCta("signup", "home_hero")}
                 className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-6 py-3 text-base font-semibold hover:opacity-90"
               >
-                Kom igång <ArrowRight className="h-5 w-5" />
+                Prova gratis i 30 dagar <ArrowRight className="h-5 w-5" />
               </Link>
-              <InstallAppButton variant="outline" label="Installera appen – gratis" />
+              <a
+                href="#sa-fungerar-det"
+                onClick={() => trackRestaurantCta("how_it_works", "home_hero")}
+                className="inline-flex items-center justify-center rounded-lg border border-border bg-card px-6 py-3 text-base font-semibold hover:bg-muted"
+              >
+                Se hur det fungerar
+              </a>
             </div>
+            <p className="mt-3 text-sm text-muted-foreground">Första månaden gratis · Ingen bindningstid · Ingen extra hårdvara</p>
+            <div className="mt-3"><InstallAppButton variant="outline" label="Installera appen – gratis" /></div>
           </div>
         </div>
 
@@ -77,6 +92,26 @@ export function LoggenLanding() {
           ))}
         </ul>
 
+        <section id="sa-fungerar-det" className="scroll-mt-20 space-y-4">
+          <h2 className="text-xl md:text-2xl font-semibold">Så fungerar det – tre steg</h2>
+          <ol className="grid gap-4 md:grid-cols-3">
+            {STEPS.map(([title, text], i) => (
+              <li key={title} className="rounded-xl border border-border bg-card p-5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">{i + 1}</span>
+                <h3 className="mt-3 font-semibold">{title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{text}</p>
+              </li>
+            ))}
+          </ol>
+          <Link
+            to="/login"
+            onClick={() => trackRestaurantCta("signup", "home_steps")}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-6 py-3 text-base font-semibold hover:opacity-90"
+          >
+            Prova gratis i 30 dagar <ArrowRight className="h-5 w-5" />
+          </Link>
+        </section>
+
         <section id="pris" className="rounded-xl border border-border bg-card p-5 md:p-6">
           <p className="flex flex-wrap items-baseline gap-x-2">
             <span className="text-4xl md:text-5xl font-semibold">849 kr</span>
@@ -86,7 +121,7 @@ export function LoggenLanding() {
           <p className="mt-1 text-sm text-muted-foreground">Exkl. moms · Ingen bindningstid · Webb + app ingår</p>
           <p className="mt-1 text-sm text-muted-foreground">Upp till tre verksamhetsställen ingår – varje ställe får egen personalliggare och QR-kod.</p>
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
-            <Link to="/pris" className="inline-block text-primary underline">Se priset och allt som ingår</Link>
+            <Link to="/pris" onClick={() => trackRestaurantCta("pricing", "home_price")} className="inline-block text-primary underline">Se priset och allt som ingår</Link>
             <a href={RESTAURANT_MANUAL_PATH} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
               <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
               Läs användarhandboken
@@ -102,7 +137,7 @@ export function LoggenLanding() {
             I ett café eller en restaurang ändrar sig veckan snabbt. I restaurangboken.se lägger du in passen i en
             tydlig veckovy, personalen ser sitt schema i mobilen och du ser direkt vem som är på plats. När passet
             börjar checkar personalen in med QR-kod – schemat och närvaron hänger alltid ihop.
-            {" "}<Link to="/schemalaggning-restaurang" className="text-primary underline">Läs om schemaläggning för restaurang.</Link>
+            {" "}<Link to="/schemalaggning-restaurang" className="text-primary underline">Läs om schemaläggning för restaurang</Link>{" "}eller om{" "}<Link to="/personalplanering-restaurang" className="text-primary underline">personalplanering för restaurang</Link>.
           </p>
           <h2 className="text-xl md:text-2xl font-semibold pt-2">Digital stämpelklocka för café och restaurang</h2>
           <p>
@@ -110,7 +145,7 @@ export function LoggenLanding() {
             QR-kod – ingen extra hårdvara, inga stämpelkort och inga brickor. Instämplingen hamnar direkt i
             personalliggaren och i tidrapporten, och du ser i realtid vem som är på plats i köket, i kassan eller i
             serveringen. Glömmer någon att stämpla ut kan du rätta tiden i efterhand.
-            {" "}<Link to="/stampelklocka-cafe" className="text-primary underline">Så fungerar stämpelklockan för café.</Link>
+            {" "}<Link to="/stampelklocka-restaurang" className="text-primary underline">Så fungerar den digitala stämpelklockan för restaurang.</Link>
           </p>
           <h2 className="text-xl md:text-2xl font-semibold pt-2">Personalliggare som möter Skatteverkets krav</h2>
           <p>
@@ -125,6 +160,7 @@ export function LoggenLanding() {
             In- och utcheckningarna ger en tidrapport per anställd som du kan exportera och använda som underlag för
             lönen. Jämför schemalagd tid med faktiskt arbetad tid utan papperslappar och manuella summeringar.
             Kvälls- och helgtimmar delas upp automatiskt.
+            {" "}<Link to="/tidrapportering-restaurang" className="text-primary underline">Läs om tidrapportering för restaurang.</Link>
             {" "}<Link to="/ob-restaurang" className="text-primary underline">Se när OB gäller i restaurang och vad tillägget är per timme.</Link>
           </p>
           <p><Link to="/starta-restaurang" className="text-primary underline">Ska du starta restaurang eller café? Se checklistan med alla tillstånd.</Link></p>
