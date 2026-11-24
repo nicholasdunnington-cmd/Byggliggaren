@@ -2,7 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { scanText } from "./brand-risk.server";
 import { RESTAURANT_GUIDES } from "./restaurant-guides";
-import { RESTAURANT_TOPICS } from "./restaurant-topics";
+import { RESTAURANT_TOPICS, RESTAURANT_TOPIC_FAQ } from "./restaurant-topics";
 import { STARTUP_GUIDE } from "./restaurant-startup-guide";
 import { LOGGEN_FAQ } from "../data/personalloggen-landing-faq";
 import { loggenHead } from "./personalloggen-landing-head";
@@ -52,5 +52,27 @@ describe("Restaurangboken copy guard", () => {
     for (const k of RESTAURANT_AD_KEYWORDS) assert.deepEqual(red(k.text), [], k.text);
     for (const b of RESTAURANT_AD_BRAND_NEGATIVES) assert.ok(RESTAURANT_AD_NEGATIVES.includes(b));
     for (const k of RESTAURANT_AD_KEYWORDS) for (const n of RESTAURANT_AD_NEGATIVES) assert.ok(!k.text.split(" ").includes(n), `${n} blocks ${k.text}`);
+  });
+  it("stämpelklocka, tidrapportering and personalplanering have their own restaurant pages with unique titles and headings", () => {
+    assert.equal(RESTAURANT_TOPICS.clock.path, "/stampelklocka-restaurang");
+    assert.equal(RESTAURANT_TOPICS.timereport.path, "/tidrapportering-restaurang");
+    assert.equal(RESTAURANT_TOPICS.planning.path, "/personalplanering-restaurang");
+    const all = Object.values(RESTAURANT_TOPICS);
+    assert.equal(new Set(all.map((t) => t.title)).size, all.length);
+    assert.equal(new Set(all.map((t) => t.heading)).size, all.length);
+  });
+  it("topic FAQ answers are clean and state the price as 849 kr with the first month free", () => {
+    for (const [key, list] of Object.entries(RESTAURANT_TOPIC_FAQ)) {
+      const text = list.map((f) => `${f.q} ${f.a}`).join(". ");
+      assert.deepEqual(red(text), [], key);
+      assert.match(text, /849 kr/, key);
+      assert.match(text, /Första månaden är gratis/, key);
+    }
+  });
+  it("the landing title names schemaläggning and digital personalliggare for restaurang", () => {
+    const title = ((loggenHead.meta as { title?: string }[]).find((m) => m.title)?.title ?? "").toLowerCase();
+    assert.match(title, /schemaläggning/);
+    assert.match(title, /digital personalliggare/);
+    assert.match(title, /restaurang/);
   });
 });

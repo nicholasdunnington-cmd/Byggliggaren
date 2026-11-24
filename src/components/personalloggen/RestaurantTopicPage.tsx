@@ -11,6 +11,7 @@ import { InstallAppButton } from "@/components/InstallAppButton";
 export function restaurantTopicHead(topic: RestaurantTopic) {
   const page = RESTAURANT_TOPICS[topic];
   const url = `https://restaurangboken.se${page.path}`;
+  const faq = RESTAURANT_TOPIC_FAQ[topic] ?? [];
   return {
     meta: [
       { title: page.title }, { name: "description", content: page.description },
@@ -24,7 +25,14 @@ export function restaurantTopicHead(topic: RestaurantTopic) {
         { "@type": "ListItem", position: 1, name: "Restaurangboken", item: "https://restaurangboken.se/" },
         { "@type": "ListItem", position: 2, name: page.heading, item: url },
       ],
-    }) }],
+    }) }, { type: "application/ld+json", children: JSON.stringify({
+      "@context": "https://schema.org", "@type": "SoftwareApplication", name: "Restaurangboken", url,
+      applicationCategory: "BusinessApplication", operatingSystem: "Web, iOS, Android", description: page.description, inLanguage: "sv-SE",
+      offers: { "@type": "Offer", price: "849", priceCurrency: "SEK", url: "https://restaurangboken.se/pris", description: "Per månad, exklusive moms. Första månaden gratis." },
+    }) }, ...(faq.length ? [{ type: "application/ld+json", children: JSON.stringify({
+      "@context": "https://schema.org", "@type": "FAQPage",
+      mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    }) }] : [])],
   };
 }
 
