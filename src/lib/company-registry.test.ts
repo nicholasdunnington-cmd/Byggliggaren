@@ -1,6 +1,22 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { interpretRegistry, registrySummary, toPeOrgNr } from "./company-registry";
+import { companyNameFromLookup, interpretRegistry, registrySummary, toPeOrgNr } from "./company-registry";
+
+describe("editable company name autofill", () => {
+  const lookup = { currentName: "J", registeredName: "Exempelbygg AB", autoFilledName: null, replaceSavedName: true, manuallyEdited: false };
+  it("automatically fills the registered name after entering an org.nr in the edit form", () => {
+    assert.equal(companyNameFromLookup(lookup), "Exempelbygg AB");
+  });
+  it("keeps a user's name edit even when the lookup completes later", () => {
+    assert.equal(companyNameFromLookup({ ...lookup, currentName: "Mitt eget företagsnamn", manuallyEdited: true }), "Mitt eget företagsnamn");
+  });
+  it("fills an empty company name in the existing new-company form", () => {
+    assert.equal(companyNameFromLookup({ ...lookup, currentName: "", replaceSavedName: false }), "Exempelbygg AB");
+  });
+  it("preserves saved or prefilled custom names until the org.nr is edited", () => {
+    assert.equal(companyNameFromLookup({ ...lookup, currentName: "Mitt eget företagsnamn", replaceSavedName: false }), "Mitt eget företagsnamn");
+  });
+});
 
 describe("toPeOrgNr", () => {
   it("prefixes Swedish organisation numbers with 16", () => {

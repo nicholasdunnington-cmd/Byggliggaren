@@ -1,5 +1,9 @@
 # Roadmap
 
+## Organisationsnummer först vid företagsredigering
+- [ ] Visa organisationsnummer före företagsnamn i Byggliggarens ”Redigera företag”; hämta namn från befintligt företagsregister och behåll direkt redigering
+- [ ] Kontrollera inloggat mobil-/datorflöde med hämtning, egen namnändring och sparade uppgifter; övriga varumärken oförändrade
+
 ## Avskalad ID-skanning
 - [x] Förenkla Byggliggarens och Restaurangbokens befintliga skanningsfönster med kort text, hörnmarkörer och tydligt manuellt alternativ; kamera, avläsning och andra varumärken bevaras
 - [x] Inloggad automatisk kameraavläsning och fotoavläsning med påhittat kort för över korrekta, redigerbara uppgifter till befintliga person-/personalformulär; manuell ifyllnad, nekad kamera, oläsbart kort, omtag, tangentbordsfokus och mobil/dator kontrollerade utan sidfel. Sex avläsningstester passerar och build OK; ingen personal sparad. Fysisk iPhone/Safari ej provad.

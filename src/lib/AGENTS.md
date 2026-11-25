@@ -72,7 +72,7 @@
 # Popup control
 
 - Signed-in popups share one browser-safe catalog/rules module (`notice-settings.ts`, `notice-rules.ts`): admin settings per popup (sites limited to the content's allowed brands, Stockholm-date period, snooze/opt-out days, max showings) are combined server-side with the user's own logged responses, and the site comes from the request host (preview hosts may override), so answers follow the account across devices and one brand's popups never leak to another. One popup per session; catalog order is the priority.
-- New-company forms on Byggliggaren (project creation's huvudentreprenör, team page's company dialog) put org.nr first via shared OrgNrCompanyFields: a user-typed valid org.nr suggests the SCB-registered name through an authenticated, cached lookup; names stay editable, prefilled values are never looked up and edit dialogs are untouched so existing data never changes.
+- Byggliggaren's company fields reuse OrgNrCompanyFields with org.nr first and an authenticated, cached SCB lookup; the team edit dialog opts into replacing the saved name after org.nr entry, while mount preserves saved values and manual edits win over pending lookups to prevent silent overwrites. Other brands stay unchanged.
 
 # Safety roles and roll call
 

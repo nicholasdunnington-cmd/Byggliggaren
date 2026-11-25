@@ -405,8 +405,14 @@ function Team() {
           <DialogHeader><DialogTitle>Redigera företag</DialogTitle></DialogHeader>
           {editCompany && (
             <form onSubmit={saveEditCompany} className="space-y-3">
-              <div className="space-y-1.5"><Label>Företagsnamn *</Label><Input name="name" defaultValue={editCompany.name} required /></div>
-              <div className="space-y-1.5"><Label>Org.nummer</Label><Input name="org_nr" defaultValue={editCompany.org_nr ?? ""} /></div>
+              {isConstruction ? (
+                <OrgNrCompanyFields key={editCompany.id} nameLabel="Företagsnamn" nameRequired defaultOrgNr={editCompany.org_nr ?? ""} defaultName={editCompany.name} hideHelp replaceSavedNameOnOrgEdit />
+              ) : (
+                <>
+                  <div className="space-y-1.5"><Label>Företagsnamn *</Label><Input name="name" defaultValue={editCompany.name} required /></div>
+                  <div className="space-y-1.5"><Label>Org.nummer</Label><Input name="org_nr" defaultValue={editCompany.org_nr ?? ""} /></div>
+                </>
+              )}
               <div className="space-y-1.5"><Label>Kontaktperson</Label><Input name="contact_person" defaultValue={editCompany.contact_person ?? ""} /></div>
               <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" defaultValue={editCompany.phone ?? ""} /></div>
               <DialogFooter><CtaPill type="submit" size="sm">Spara</CtaPill></DialogFooter>

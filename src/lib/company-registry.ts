@@ -16,6 +16,18 @@ export type RegistryCheck = {
 /** Checks older than this are refreshed automatically when the project's companies are viewed. */
 export const REGISTRY_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
+/** Only a user-edited org.nr may replace a saved name; a manual name edit always wins over a pending lookup. */
+export function companyNameFromLookup({ currentName, registeredName, autoFilledName, replaceSavedName, manuallyEdited }: {
+  currentName: string;
+  registeredName: string;
+  autoFilledName: string | null;
+  replaceSavedName: boolean;
+  manuallyEdited: boolean;
+}) {
+  if (manuallyEdited) return currentName;
+  return !currentName.trim() || currentName === autoFilledName || replaceSavedName ? registeredName : currentName;
+}
+
 function luhnOk(ten: string) {
   let sum = 0;
   for (let i = 0; i < 10; i++) {
