@@ -51,3 +51,7 @@
 # Tender-award leads
 
 - Admin → Tilldelade upphandlingar pulls Swedish construction contract awards from TED's free search API daily via the ticketed scheduled hook, one row per winner keyed by notice + org.nr so re-runs never reset outreach status; value cap, ID06 exclusion and the works-only rule (contract nature, main CPV 45 except 455, consultancy title words) live in browser-safe `tender-awards.ts` (tested), and re-runs delete only untouched rows that the rules now exclude. Each row has an invite token; `/upphandling-start?t=` (construction brand only) reads it via a security-definer RPC and prefills "Nytt projekt" with the contract as project, buyer as byggherre and winner as huvudentreprenör. The list joins the shared follow-up via `lead-followups.ts`.
+
+# Simplified first-project start
+
+- On Byggliggaren the new-project dialog shows only the project name; other fields stay mounted but folded (`MoreFields`) so prefills and copied values still submit, and personal start links always unfold them for review. The dialog opens by itself once per browser session for users without projects (rules in browser-safe `project-start.ts`, tested), replacing the new-customer welcome popup so two dialogs never stack; other brands keep their full forms.

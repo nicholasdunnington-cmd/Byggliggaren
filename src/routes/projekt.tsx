@@ -16,7 +16,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { fetchProjects } from "@/lib/queries";
 import { readPostLoginIntent, clearPostLoginIntent } from "@/lib/post-login-redirect";
 import { supabase } from "@/integrations/supabase/client";
-import { Plus, MapPin, ArrowRight, CheckCircle2, AlertCircle, Zap } from "lucide-react";
+import { Plus, MapPin, ArrowRight, CheckCircle2, AlertCircle, Zap, ChevronDown } from "lucide-react";
+import { AUTO_OPEN_SESSION_KEY, shouldAutoOpenNewProject, usesSimpleProjectStart } from "@/lib/project-start";
 import { toast } from "sonner";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { TERMS_VERSION } from "@/lib/terms";
@@ -108,6 +109,20 @@ function ProjectsList() {
   useEffect(() => {
     if (!open) setCopySourceId("");
   }, [open]);
+  // Byggliggaren: bara projektnamnet syns först; övriga uppgifter fälls ut och kan fyllas i senare.
+  const simpleStart = usesSimpleProjectStart(brand);
+  const [showMore, setShowMore] = useState(false);
+  useEffect(() => {
+    if (!open) setShowMore(false);
+  }, [open]);
+  // Ny användare utan projekt: öppna formuläret direkt, en gång per besök.
+  useEffect(() => {
+    let alreadyOffered = true;
+    try { alreadyOffered = !!window.sessionStorage.getItem(AUTO_OPEN_SESSION_KEY); } catch { /* ignore */ }
+    if (!shouldAutoOpenNewProject({ brand, loaded: !isLoading && !!projects, projectCount: projects?.length ?? 0, alreadyOffered })) return;
+    try { window.sessionStorage.setItem(AUTO_OPEN_SESSION_KEY, "1"); } catch { /* ignore */ }
+    setOpen(true);
+  }, [brand, isLoading, projects]);
   // Restaurangboken: upp till tre verksamhetsställen ingår i samma abonnemang.
   const [userId, setUserId] = useState<string | null>(null);
   const [attachTo, setAttachTo] = useState("");
@@ -163,6 +178,8 @@ function ProjectsList() {
 
   const isBygg = industry === "bygg";
   const navigate = useNavigate();
+  // Ifyllda uppgifter från en personlig startlänk visas alltid, så att kunden kan kontrollera dem.
+  const moreOpen = !simpleStart || showMore || !!invite;
 
 
   const MAX_PROJECTS = 10;
@@ -288,7 +305,7 @@ function ProjectsList() {
   return (
     <AppShell>
       {brand === "byggliggaren" && (
-        <WelcomeInfoDialog ready={!isLoading && !!projects} isNewCustomer={(projects?.length ?? 0) === 0} />
+        <WelcomeInfoDialog ready={!isLoading && !!projects && projects.length > 0} isNewCustomer={false} />
       )}
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-semibold">{isPizza || isLoggen ? "Verksamheter" : "Projekt"}</h1>
@@ -305,7 +322,7 @@ function ProjectsList() {
               {isPizza || isLoggen ? (
                 <input type="hidden" name="industry" value="restaurang" />
               ) : (
-              <div className="min-w-0 space-y-1">
+              <div className={moreOpen ? "min-w-0 space-y-1" : "hidden"}>
                 <Label htmlFor="industry" className="text-xs text-muted-foreground">Bransch *</Label>
                 <select
                   id="industry"
@@ -353,7 +370,19 @@ function ProjectsList() {
                   {inviteKey === TENDER_STORAGE_KEY ? "Vi har fyllt i projektet, beställaren och ert företag från upphandlingen. Kontrollera uppgifterna, fyll i datum, godkänn villkoren och klicka på Skapa projekt." : inviteKey === PERMIT_STORAGE_KEY ? "Vi har fyllt i fastigheten och byggherren från bygglovet. Kontrollera uppgifterna, fyll i datum, godkänn villkoren och klicka på Skapa projekt." : `Vi har fyllt i uppgifterna från företagsregistret. Kontrollera uppgifterna, godkänn villkoren och klicka på ${isPizza || isLoggen ? "Skapa verksamhet" : "Skapa projekt"}.`}
                 </p>
               )}
-              <Field name="name" label={isBygg ? "Projektnamn" : isPizza ? "Pizzerians namn" : isLoggen ? "Verksamhetens namn" : "Namn på arbetsställe"} required defaultValue={invite?.name} />
+              <Field name="name" label={isBygg ? "Projektnamn" : isPizza ? "Pizzerians namn" : isLoggen ? "Verksamhetens namn" : "Namn på arbetsställe"} required defaultValue={invite?.name} placeholder={simpleStart && isBygg ? "t.ex. Villa Ekbacken eller Storgatan 12" : undefined} />
+              {simpleStart && !invite && (
+                <button
+                  type="button"
+                  onClick={() => setShowMore((v) => !v)}
+                  aria-expanded={showMore}
+                  className="flex items-center gap-1 py-1 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                >
+                  Fler uppgifter (kan fyllas i senare)
+                  <ChevronDown className={"h-3.5 w-3.5 transition-transform " + (showMore ? "rotate-180" : "")} />
+                </button>
+              )}
+              <MoreFields wrap={simpleStart} open={moreOpen} className="contents">
               <div className="grid grid-cols-2 gap-2.5">
                 <Field name="address" label="Adress" defaultValue={invite?.address} />
                 <Field name="city" label="Ort" defaultValue={invite?.city} />
@@ -459,7 +488,9 @@ function ProjectsList() {
                   {isPizza || isLoggen ? "Restauranger och caféer behöver ingen anmälan av byggarbetsplats till Skatteverket – liggaren förs per restauranglokal." : "För den här branschen behövs ingen anmälan av byggarbetsplats till Skatteverket – liggaren förs per verksamhetslokal."}
                 </p>
               )}
-              <div className={isLoggen ? "min-w-0 space-y-3" : "min-w-0 space-y-2 pt-2.5"}>
+              </MoreFields>
+              <div className={isLoggen ? "min-w-0 space-y-3" : moreOpen ? "min-w-0 space-y-2 pt-2.5" : "min-w-0 space-y-2"}>
+              <MoreFields wrap={simpleStart} open={moreOpen} className="space-y-2">
               <div className="grid grid-cols-2 gap-2.5">
                 <Field name="start_date" label={isPizza || isLoggen ? "Startdatum för liggaren" : "Startdatum"} type="date" />
                 {ongoing ? (
@@ -477,6 +508,7 @@ function ProjectsList() {
                 <Checkbox checked={ongoing} onCheckedChange={(v) => setOngoing(v === true)} />
                 Tillsvidare (inget slutdatum)
               </label>
+              </MoreFields>
 
               <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
                 <Checkbox
@@ -635,6 +667,12 @@ function ProjectList({ projects, all, status }: { projects: (ProjectRow & { site
       })}
     </ul>
   );
+}
+
+/** Byggliggaren: fälten ligger kvar i formuläret (och sparas) även när de är infällda. */
+function MoreFields({ wrap, open, className, children }: { wrap: boolean; open: boolean; className: string; children: ReactNode }) {
+  if (!wrap) return <>{children}</>;
+  return <div className={open ? className : "hidden"}>{children}</div>;
 }
 
 function Field({ name, label, type = "text", required, disabled, placeholder, defaultValue, labelAction }: { name: string; label: string; type?: string; required?: boolean; disabled?: boolean; placeholder?: string; defaultValue?: string; labelAction?: ReactNode }) {
