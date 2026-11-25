@@ -4,37 +4,29 @@ import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
 import { SafetyPlanSettings } from "@/components/SafetyPlanSettings";
 import { DocumentShareDialog } from "@/components/DocumentShareDialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import {
   FileCheck2,
-  FileWarning,
+  Check,
+  X,
+  Smartphone,
   Upload,
   Loader2,
   ExternalLink,
   ShieldCheck,
-  Share2,
   Download,
-  Lock,
   Info,
   FileText,
-  Copy,
-  CheckCircle2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogDescription,
-  DialogFooter,
 } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { cancelDocumentsAddon } from "@/utils/payments.functions";
@@ -47,13 +39,10 @@ import {
 } from "@/lib/documents.functions";
 import {
   ADDON_PRICE_LABEL,
-  AUTHORITIES,
-  DOCUMENT_TYPES,
   DOC_LABELS,
   DOC_WHY,
   MAX_FILE_BYTES,
   FILE_TOO_LARGE_MESSAGE,
-  SHARE_DEFAULT_DAYS,
   formatBytes,
   formatDate,
   type DocumentRow,
@@ -82,73 +71,12 @@ export const Route = createFileRoute("/projects/$id/dokument")({
   component: DocumentsAdmin,
 });
 
-// Fördelarna med tillägget. Sakliga formuleringar: bevis på att planen nått ut,
-// aldrig löften om utfall vid inspektion (se mem: saklig arbetsmiljömarknadsföring).
-const ADDON_BENEFITS: Array<{ title: string; text: string }> = [
-  {
-    title: "Arbetsmiljöplanen når alla på bygget",
-    text: "Planen öppnas i mobilen vid incheckningen och måste godkännas innan personen kan checka in – på svenska eller engelska.",
-  },
-  {
-    title: "Tidsstämplat bevis per person",
-    text: "Varje godkännande sparas med namn, företag, klockslag och planversion. Laddar ni upp en ny version krävs nytt godkännande.",
-  },
-  {
-    title: "Underlag vid Arbetsmiljöverkets inspektion",
-    text: "Ladda ner en godkännanderapport (PDF) som visar vilka som tagit del av den gällande planen.",
-  },
-  {
-    title: "Alla dokument på ett ställe",
-    text: "Riskbedömning, F-skattebevis per underentreprenör och bygglov – dela med myndighet via QR-kod eller e-post.",
-  },
-  {
-    title: "Färdig mall att utgå från",
-    text: "Saknar ni en arbetsmiljöplan finns en Word-mall för mindre byggen. Slipp papperspärmen i boden.",
-  },
-];
-
-function AddonBenefits({ compact = false }: { compact?: boolean }) {
-  return (
-    <ul className={compact ? "mt-3 grid gap-2 sm:grid-cols-2" : "mt-4 space-y-3"}>
-      {ADDON_BENEFITS.map((b) => (
-        <li key={b.title} className="flex gap-2.5">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-          <div>
-            <p className="text-sm font-medium">{b.title}</p>
-            {!compact && <p className="text-sm text-muted-foreground">{b.text}</p>}
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function SeparateActivationNote() {
-  return (
-    <p className="flex gap-2 rounded-md border border-primary/20 bg-primary/5 p-3 text-sm">
-      <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-      <span>
-        <span className="font-medium">Kräver separat aktivering.</span> Arbetsmiljö & Dokument är ett
-        valfritt tillägg med eget abonnemang ({ADDON_PRICE_LABEL} per projekt). Ditt abonnemang för
-        personalliggaren påverkas inte.
-      </span>
-    </p>
-  );
-}
-
-function StatusPill({ row }: { row: DocumentRow }) {
-  if (row.filename) {
-    return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">
-        <FileCheck2 className="h-3.5 w-3.5" /> Uppladdad · {formatDate(row.uploadedAt)}
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive">
-      <FileWarning className="h-3.5 w-3.5" /> Saknas
-    </span>
-  );
+function DocumentStatus({ row }: { row: DocumentRow }) {
+  const label = row.filename ? "Uppladdad" : "Inte uppladdad";
+  return <span title={label} className={`inline-flex h-5 w-5 shrink-0 items-center justify-center ${row.filename ? "text-success" : "text-destructive"}`}>
+    {row.filename ? <Check aria-hidden="true" className="h-4 w-4" /> : <X aria-hidden="true" className="h-4 w-4" />}
+    <span className="sr-only">{label}</span>
+  </span>;
 }
 
 function DocumentsAdmin() {
@@ -305,68 +233,44 @@ function DocumentsAdmin() {
   /* ---------------- Paywall ---------------- */
   if (data && !data.addon.active && !data.retention.locked) {
     return (
-      <div className="max-w-xl">
-        <div className="rounded-lg border border-border bg-surface p-5">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground">
-            <Lock className="h-3.5 w-3.5" /> Tillägg
-          </span>
-          <h1 className="mt-3 text-xl font-semibold">Arbetsmiljöplan och dokument i samma QR-kod</h1>
-          <div className="mt-3">
-            <SeparateActivationNote />
+      <div className="max-w-3xl">
+        <p className="text-xs font-medium text-muted-foreground">Valfritt tillägg</p>
+        <h1 className="mt-1 text-xl font-semibold">Arbetsmiljö & Dokument</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Arbetsmiljöplanen i samma QR-kod som personalliggaren.</p>
+        <div className="mt-6 grid items-start gap-6 border-y border-border py-6 sm:grid-cols-[1fr_220px]">
+          <div>
+            <ul className="space-y-4 text-sm">
+              {[
+                "Låt personalen läsa och godkänna planen vid incheckning.",
+                "Spara godkännanden med företag, tidpunkt och planversion.",
+                "Samla underlagen och ladda ner en godkännanderapport.",
+              ].map((text) => <li key={text} className="flex gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /><span>{text}</span></li>)}
+            </ul>
+            <p className="mt-6 text-lg font-semibold">{ADDON_PRICE_LABEL}</p>
+            <p className="mt-1 text-xs text-muted-foreground">Per projekt, utöver personalliggaren.</p>
+            <Button className="mt-4 h-11 w-full sm:w-auto" onClick={() => setCheckoutOpen(true)}>Testa gratis i 14 dagar</Button>
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">
-            Samma QR-kod som personalliggaren – nu även för arbetsmiljöplanen. Så här hjälper tillägget er:
-          </p>
-          <AddonBenefits />
-          <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            Dokument som saknas i projektet
-          </p>
-          <ul className="mt-2 divide-y divide-border rounded-md border border-border bg-card">
-            {DOCUMENT_TYPES.map((t) => (
-              <li
-                key={t}
-                className="flex items-center justify-between gap-3 border-l-4 border-l-destructive/60 p-3"
-              >
-                <p className="text-sm font-medium">{DOC_LABELS[t]}</p>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-medium text-destructive">
-                  <FileWarning className="h-3.5 w-3.5" /> Saknas
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-lg font-semibold">{ADDON_PRICE_LABEL} per projekt</p>
-          <Button className="mt-4 h-11 w-full sm:w-auto" onClick={() => setCheckoutOpen(true)}>
-            Testa gratis i 14 dagar
-          </Button>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Gratis i 14 dagar första gången. Första dragningen, 149 kr exkl. moms (186,25 kr inkl.
-            moms), sker tidigast {formatSwedishDate(addonFirstChargeDate())}. Säg upp innan dess så dras
-            inget, och du får ett påminnelsemejl några dagar innan.
-          </p>
-          <p className="mt-3 text-xs text-muted-foreground">
-            Stöd för att dokumentera att arbetsmiljöplanen nått ut till alla på arbetsplatsen, i linje
-            med Arbetsmiljöverkets föreskrifter (AFS 2023:3). Innehållet i planen ansvarar byggherre och
-            BAS-P/BAS-U för.
-          </p>
-          <a
-            href="/downloads/arbetsmiljoplan-mall.docx"
-            download="arbetsmiljoplan-mall.docx"
-            className="mt-3 inline-block text-sm font-medium underline underline-offset-4"
-          >
-            Ladda ner mall för arbetsmiljöplan (Word)
-          </a>
-          <Button asChild variant="outline" className="mt-2 h-11 w-full gap-1.5 sm:w-auto">
-            <Link to="/projects/$id/kontroll" params={{ id }}>
-              <ShieldCheck className="h-4 w-4" /> Se hur kontrolläget ser ut
-            </Link>
-          </Button>
-          {data.addon.status === "past_due" && (
-            <p className="mt-3 text-sm text-destructive">
-              Betalningen för tillägget gick inte igenom. Dokumenten finns kvar och låses upp igen när
-              betalningen är genomförd.
-            </p>
-          )}
+          <div className="mx-auto w-full max-w-[220px] rounded-lg border border-border bg-card p-4" aria-label="Exempel på arbetsmiljöplan i mobilen">
+            <div className="flex items-center gap-2 border-b border-border pb-3 text-xs font-medium text-muted-foreground"><Smartphone className="h-4 w-4" /> Vid incheckning</div>
+            <FileCheck2 className="my-5 h-9 w-9 text-primary" />
+            <p className="text-sm font-semibold">Arbetsmiljöplan</p>
+            <div className="my-4 space-y-2" aria-hidden="true"><div className="h-1.5 w-full rounded bg-muted" /><div className="h-1.5 w-4/5 rounded bg-muted" /><div className="h-1.5 w-3/5 rounded bg-muted" /></div>
+            <p className="flex items-center gap-2 border-t border-border pt-3 text-xs text-success"><Check className="h-4 w-4" /> Godkännande sparat</p>
+          </div>
         </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button asChild variant="ghost" size="sm" className="h-10 gap-1.5"><a href="/downloads/arbetsmiljoplan-mall.docx" download="arbetsmiljoplan-mall.docx"><Download className="h-4 w-4" /> Mall för arbetsmiljöplan (Word)</a></Button>
+          <Button asChild variant="ghost" size="sm" className="h-10 gap-1.5"><Link to="/projects/$id/kontroll" params={{ id }}><ShieldCheck className="h-4 w-4" /> Visa kontrolläget</Link></Button>
+        </div>
+        <details className="mt-4 border-t border-border pt-4 text-xs text-muted-foreground">
+          <summary className="cursor-pointer font-medium">Pris, provperiod och ansvar</summary>
+          <div className="mt-3 space-y-3 leading-relaxed">
+            <p>Gratis i 14 dagar första gången. Första dragningen, 149 kr exkl. moms (186,25 kr inkl. moms), sker tidigast {formatSwedishDate(addonFirstChargeDate())}. Säg upp innan dess så dras inget. Du får ett påminnelsemejl några dagar innan.</p>
+            <p>Tillägget har eget abonnemang och kan sägas upp separat. Det avslutas också när projektets abonnemang avslutas.</p>
+            <p>Godkännanderapporten är underlag vid inspektion, inte ett godkännande av planens innehåll. Ansvaret ligger hos byggherren och BAS-P/BAS-U.</p>
+          </div>
+        </details>
+        {data.addon.status === "past_due" && <p className="mt-4 text-sm text-destructive">Betalningen för tillägget gick inte igenom. Dokumenten finns kvar och låses upp igen när betalningen är genomförd.</p>}
 
         <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
           <DialogContent className="max-w-2xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
@@ -386,11 +290,10 @@ function DocumentsAdmin() {
   const sections: Array<{
     title: string;
     rows: DocumentRow[];
-    muted?: boolean;
     subcontractors?: boolean;
     empty?: string;
   }> = [
-    { title: "Arbetsmiljö", rows: rows.filter((r) => r.documentType === "arbetsmiljoplan" || r.documentType === "riskbedomning") },
+    { title: "Övriga underlag", rows: rows.filter((r) => r.documentType === "riskbedomning" || r.documentType === "bygglov") },
     {
       title: "Underentreprenörer",
       rows: rows.filter((r) => r.documentType === "f_skattebevis"),
@@ -398,8 +301,9 @@ function DocumentsAdmin() {
       empty:
         "Inga företag är registrerade i projektet ännu. Lägg till företagen under Företag – sedan får du en rad per företag här.",
     },
-    { title: "Övrigt", rows: rows.filter((r) => r.documentType === "bygglov"), muted: true },
   ];
+
+  const plan = rows.find((r) => r.documentType === "arbetsmiljoplan");
 
   return (
     <div className="max-w-3xl">
@@ -413,11 +317,7 @@ function DocumentsAdmin() {
 
       <div>
         <h1 className="text-xl font-semibold">Arbetsmiljö & Dokument</h1>
-        <p className={`mt-1 text-sm ${data?.missingCount ? "text-destructive" : "text-success"}`}>
-          {data?.missingCount
-            ? `${data.missingCount} dokument saknas`
-            : "Alla dokument finns uppladdade"}
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">{rows.filter((r) => r.filename).length} av {rows.length} dokument uppladdade</p>
         <div className="mt-4 flex flex-wrap gap-2">
           <DocumentShareDialog projectId={id} />
           <Button asChild variant="outline" className="h-11 gap-1.5">
@@ -446,28 +346,37 @@ function DocumentsAdmin() {
         </div>
       )}
 
-      <Tabs defaultValue="dokument" className="mt-6">
-        <TabsList className="w-full sm:w-auto">
-          <TabsTrigger value="dokument" className="flex-1 sm:flex-none">Dokument</TabsTrigger>
-          <TabsTrigger value="godkannande" className="flex-1 sm:flex-none">Godkännande av plan</TabsTrigger>
-        </TabsList>
-        <TabsContent value="dokument">
-          <a
-            href="/downloads/arbetsmiljoplan-mall.docx"
-            download="arbetsmiljoplan-mall.docx"
-            className="text-xs text-muted-foreground underline underline-offset-4"
-          >
-            Saknar ni arbetsmiljöplan? Ladda ner mall (Word)
-          </a>
+      <SafetyPlanSettings projectId={id}>
+        {plan && <>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex min-w-0 items-start gap-2">
+              <DocumentStatus row={plan} />
+              <div className="min-w-0">
+                <p className="break-words text-sm font-medium">{plan.filename ?? "Ingen plan uppladdad"}</p>
+                {plan.filename && <p className="mt-1 text-xs text-muted-foreground">Uppladdad {formatDate(plan.uploadedAt)}</p>}
+              </div>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2">
+              {plan.filename && <Button variant="outline" size="sm" className="h-10 gap-1.5" onClick={() => openFile(plan)}><ExternalLink className="h-4 w-4" /> Visa plan</Button>}
+              {!readOnly && <Button size="sm" className="h-10 gap-1.5" disabled={busyKey === plan.key} onClick={() => pickFile(plan)}>{busyKey === plan.key ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}{plan.filename ? "Byt plan" : "Ladda upp plan"}</Button>}
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+            <label className="flex items-center gap-2 text-xs text-muted-foreground"><Checkbox checked={plan.visibleToWorkers} disabled={busyKey === plan.key} onCheckedChange={(v) => toggleVisible(plan, v === true)} />Visas för personal</label>
+            <Button asChild variant="link" size="sm" className="h-auto p-0 text-xs"><a href="/downloads/arbetsmiljoplan-mall.docx" download="arbetsmiljoplan-mall.docx">Ladda ner mall (Word)</a></Button>
+          </div>
+        </>}
+      </SafetyPlanSettings>
+
       {sections.map((s) => (
-        <section key={s.title} className="mt-4">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{s.title}</h2>
+        <section key={s.title} className="mt-7">
+          <h2 className="text-sm font-semibold">{s.title}</h2>
           {s.subcontractors && s.rows.length > 0 && (
             <p className="mt-1 text-xs text-muted-foreground">
-              Ett företag per rad – ladda upp eller ersätt F-skattebeviset för varje företag i projektet.
+              F-skattebevis per företag.
             </p>
           )}
-          <ul className="mt-2 divide-y divide-border rounded-md border border-border bg-card">
+          <ul className="mt-2 divide-y divide-border border-y border-border">
             {s.rows.length === 0 && (
               <li className="p-4 text-sm text-muted-foreground">
                 {s.empty ?? "Inget att visa ännu."}
@@ -476,26 +385,16 @@ function DocumentsAdmin() {
             {s.rows.map((row) => (
               <li
                 key={row.key}
-                className={`flex flex-col gap-2 border-l-4 p-3 sm:flex-row sm:items-center sm:justify-between ${
-                  row.filename ? "border-l-success bg-success/5" : "border-l-destructive/60 bg-destructive/5"
-                }`}
+                className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between"
               >
-                <button type="button" className="min-w-0 text-left" onClick={() => setDetail(row)}>
-                  <p className="truncate text-sm font-medium">
-                    {row.subcontractorName ? (
-                      <>
-                        {row.subcontractorName}
-                        <span className="text-muted-foreground"> · {DOC_LABELS[row.documentType]}</span>
-                      </>
-                    ) : (
-                      DOC_LABELS[row.documentType]
-                    )}
-                  </p>
-                  <span className="mt-1 inline-flex">
-                    <StatusPill row={row} />
+                <Button variant="ghost" className="h-auto min-w-0 justify-start gap-2 self-start px-0 py-1 text-left whitespace-normal hover:bg-transparent" onClick={() => setDetail(row)}>
+                  <DocumentStatus row={row} />
+                  <span className="min-w-0">
+                    <span className="block break-words text-sm font-medium">{row.subcontractorName ?? DOC_LABELS[row.documentType]}</span>
+                    <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{row.filename ? `Uppladdad ${formatDate(row.uploadedAt)}` : "Inte uppladdad"}</span>
                   </span>
-                </button>
-                <div className="flex shrink-0 items-center gap-3">
+                </Button>
+                <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
                   <label className="flex items-center gap-2 text-xs text-muted-foreground">
                     <Checkbox
                       checked={row.visibleToWorkers}
@@ -527,11 +426,6 @@ function DocumentsAdmin() {
         </section>
       ))}
 
-        </TabsContent>
-        <TabsContent value="godkannande">
-          <SafetyPlanSettings projectId={id} />
-        </TabsContent>
-      </Tabs>
 
       {(data?.shares ?? []).length > 0 && (
         <details className="mt-8 rounded-md border border-border bg-card">
@@ -566,9 +460,9 @@ function DocumentsAdmin() {
             : ""}
         </span>
         {!data?.addon.cancelAtPeriodEnd && data?.addon.hasSubscription && (
-          <button type="button" className="underline underline-offset-4" onClick={onCancelAddon}>
+          <Button variant="link" size="sm" className="h-auto p-0 text-xs text-muted-foreground" onClick={onCancelAddon}>
             {data?.addon.status === "trialing" ? "Säg upp under provperioden" : "Säg upp tillägget"}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -618,15 +512,18 @@ function DocumentsAdmin() {
                 </div>
               ) : (
                 !readOnly && (
-                  <Button className="h-12 w-full gap-1.5" onClick={() => pickFile(detail)}>
-                    <Upload className="h-4 w-4" /> Ladda upp dokument (PDF, JPG eller PNG · max 10 MB)
-                  </Button>
+                  <div>
+                    <Button className="h-11 w-full gap-1.5" onClick={() => pickFile(detail)}>
+                      <Upload className="h-4 w-4" /> Ladda upp dokument
+                    </Button>
+                    <p className="mt-2 text-center text-xs text-muted-foreground">PDF, JPG eller PNG · max 10 MB</p>
+                  </div>
                 )
               )}
 
               <div className="mt-2 rounded-md border border-border bg-muted/40 p-3">
                 <p className="flex items-center gap-1.5 text-xs font-semibold">
-                  <Info className="h-3.5 w-3.5" /> Varför krävs detta?
+                  <Info className="h-3.5 w-3.5" /> Om underlaget
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">{DOC_WHY[detail.documentType]}</p>
               </div>

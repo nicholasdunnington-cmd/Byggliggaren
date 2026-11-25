@@ -1,5 +1,10 @@
 # Roadmap
 
+## Enklare Arbetsmiljö & Dokument
+- [x] Samla arbetsmiljöplan, uppladdning, kravbrytare och godkännanden utan underflikar; kompakta dokumentrader och kortare aktiveringsvy
+- [x] Inloggad riktig dokumentvy på mobil/dator, godkännanderapport och Word-mall nedladdade, detaljer öppnade; inaktiv vy testad med tillfälligt visningssvar utan abonnemangsändring. 16 godkännande-/uppsägningstester passerar, inga sidfel eller sidledsrullning; build OK
+- [ ] Publicera (väntar på uttryckligt publiceringsbesked)
+
 ## Dokumenttillägget följer projektets uppsägning
 - [x] Koppla manuell uppsägning, slutdatum och avslut via betalportalen till tillägget; behåll separat uppsägning och 30 dagars nedladdning
 - [x] Sju tester för båda/separata uppsägningar, fel/återförsök, Stripe-perioder och 30 dagars nedladdning passerar; inloggad dialog med tillfälligt visat tillägg kontrollerad på mobil/dator utan sidfel eller sidledsrullning; build OK
