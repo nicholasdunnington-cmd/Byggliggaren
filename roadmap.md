@@ -1,5 +1,10 @@
 # Roadmap
 
+## Avskalad ID-skanning
+- [x] Förenkla Byggliggarens och Restaurangbokens befintliga skanningsfönster med kort text, hörnmarkörer och tydligt manuellt alternativ; kamera, avläsning och andra varumärken bevaras
+- [x] Inloggad automatisk kameraavläsning och fotoavläsning med påhittat kort för över korrekta, redigerbara uppgifter till befintliga person-/personalformulär; manuell ifyllnad, nekad kamera, oläsbart kort, omtag, tangentbordsfokus och mobil/dator kontrollerade utan sidfel. Sex avläsningstester passerar och build OK; ingen personal sparad. Fysisk iPhone/Safari ej provad.
+- [ ] Publicera (väntar på uttryckligt publiceringsbesked)
+
 ## Sakligare prisspråk på Byggliggaren
 - [x] Ersätt billig/billigt/billigare med prisvärd, fast pris eller saklig text på berörda sidor och i statiska bloggartiklar; priser och övriga varumärken oförändrade
 - [x] Sju berörda sidor/guider kontrollerade på mobil och dator: ingen billig-formulering i visad text eller sökuppgifter, pris 299 kr kvar och prislänken fungerar; inga sidfel, 50 befintliga tester passerar och build OK

@@ -28,7 +28,50 @@ const RAW: Record<Lang, string[]> = {
   tr: ["Kimlik tarama", "Kartı iyi ışıkta, yansıma olmadan çerçevenin içinde düz tutun – bilgiler otomatik okunur. Görüntü telefonda işlenir ve kaydedilmez.", "Kamera başlatılıyor…", "Metin okuyucu yükleniyor…", "Kartı çerçevenin içinde tutun", "Bir kısmı bulundu – sabit durun…", "Her şey okunamadı. Aşağıdaki bilgileri tamamlayın veya tekrar deneyin.", "Kamera başlatılamadı. Kameraya izin verin veya fotoğraf çekin.", "Bilgiler okunamadı. Kartı düz tutun, görüntüyü kartla doldurun ve yansımadan kaçının – veya elle girin.", "Tarama başarısız. Tekrar deneyin veya elle girin.", "Kartı görüntüye yerleştirip buraya dokunun", "Fotoğraflanan kimlik kartı", "Kart okunuyor…", "Devam etmeden önce bilgileri kontrol edin.", "Ad", "Kişisel numara", "Fotoğraf çek", "Kişisel numara olmadan devam et", "Tekrar tara", "Yeni fotoğraf", "Bilgileri kullan"],
 };
 
-export function idScanDict(lang: Lang = "sv"): IdScanDict {
+const COMPACT_KEYS = ["title", "desc", "privacy", "manual", "detailsFound", "verify", "tapToPhoto"] as const;
+const COMPACT: Record<Lang, string[]> = {
+  sv: ["Skanna ID-kort", "Placera kortet framför kameran.", "Bilden läses i din enhet och sparas inte.", "Fyll i manuellt", "Uppgifter avlästa", "Kontrollera uppgifterna.", "Ta foto av ID-kort"],
+  no: ["Skann ID-kort", "Plasser kortet foran kameraet.", "Bildet leses på enheten og lagres ikke.", "Fyll ut manuelt", "Opplysninger lest", "Kontroller opplysningene.", "Ta bilde av ID-kort"],
+  da: ["Scan ID-kort", "Placér kortet foran kameraet.", "Billedet læses på din enhed og gemmes ikke.", "Udfyld manuelt", "Oplysninger aflæst", "Kontrollér oplysningerne.", "Tag foto af ID-kort"],
+  en: ["Scan ID card", "Place the card in front of the camera.", "The image is read on your device and not stored.", "Enter manually", "Details read", "Check the details.", "Take a photo of your ID"],
+  de: ["Ausweis scannen", "Halten Sie den Ausweis vor die Kamera.", "Das Bild wird auf Ihrem Gerät gelesen und nicht gespeichert.", "Manuell eingeben", "Daten gelesen", "Prüfen Sie die Angaben.", "Ausweis fotografieren"],
+  fr: ["Scanner la pièce d’identité", "Placez la carte devant la caméra.", "L’image est lue sur votre appareil et n’est pas enregistrée.", "Saisir manuellement", "Informations lues", "Vérifiez les informations.", "Photographier la pièce d’identité"],
+  es: ["Escanear identificación", "Coloca la tarjeta delante de la cámara.", "La imagen se lee en tu dispositivo y no se guarda.", "Introducir manualmente", "Datos leídos", "Comprueba los datos.", "Fotografiar identificación"],
+  pt: ["Ler identificação", "Coloque o cartão à frente da câmara.", "A imagem é lida no seu dispositivo e não é guardada.", "Preencher manualmente", "Dados lidos", "Verifique os dados.", "Fotografar identificação"],
+  ru: ["Сканировать документ", "Поместите карту перед камерой.", "Изображение читается на устройстве и не сохраняется.", "Ввести вручную", "Данные прочитаны", "Проверьте данные.", "Сфотографировать документ"],
+  uk: ["Сканувати документ", "Помістіть картку перед камерою.", "Зображення читається на пристрої й не зберігається.", "Ввести вручну", "Дані прочитано", "Перевірте дані.", "Сфотографувати документ"],
+  be: ["Сканаваць дакумент", "Змясціце картку перад камерай.", "Выява чытаецца на прыладзе і не захоўваецца.", "Увесці ўручную", "Даныя прачытаны", "Праверце даныя.", "Сфатаграфаваць дакумент"],
+  pl: ["Skanuj dokument", "Umieść kartę przed aparatem.", "Obraz jest odczytywany na urządzeniu i nie jest zapisywany.", "Wpisz ręcznie", "Dane odczytane", "Sprawdź dane.", "Zrób zdjęcie dokumentu"],
+  hu: ["Igazolvány beolvasása", "Helyezze a kártyát a kamera elé.", "A kép az eszközön kerül beolvasásra, és nem tárolódik.", "Kitöltés kézzel", "Adatok beolvasva", "Ellenőrizze az adatokat.", "Igazolvány lefotózása"],
+  it: ["Scansiona documento", "Posiziona la carta davanti alla fotocamera.", "L’immagine viene letta sul dispositivo e non salvata.", "Inserisci manualmente", "Dati letti", "Verifica i dati.", "Fotografa documento"],
+  el: ["Σάρωση ταυτότητας", "Τοποθετήστε την κάρτα μπροστά στην κάμερα.", "Η εικόνα διαβάζεται στη συσκευή και δεν αποθηκεύεται.", "Συμπλήρωση χειροκίνητα", "Τα στοιχεία διαβάστηκαν", "Ελέγξτε τα στοιχεία.", "Φωτογράφιση ταυτότητας"],
+  et: ["Skanni ID-kaart", "Aseta kaart kaamera ette.", "Pilti loetakse seadmes ja seda ei salvestata.", "Sisesta käsitsi", "Andmed loetud", "Kontrolli andmeid.", "Pildista ID-kaarti"],
+  lv: ["Skenēt ID karti", "Novietojiet karti kameras priekšā.", "Attēls tiek nolasīts ierīcē un netiek saglabāts.", "Ievadīt manuāli", "Dati nolasīti", "Pārbaudiet datus.", "Fotografēt ID karti"],
+  lt: ["Nuskaityti ID kortelę", "Padėkite kortelę prieš kamerą.", "Vaizdas skaitomas įrenginyje ir nesaugomas.", "Įvesti rankiniu būdu", "Duomenys nuskaityti", "Patikrinkite duomenis.", "Fotografuoti ID kortelę"],
+  hr: ["Skeniraj osobnu", "Postavite karticu ispred kamere.", "Slika se čita na uređaju i ne sprema se.", "Unesi ručno", "Podaci pročitani", "Provjerite podatke.", "Fotografiraj osobnu"],
+  bs: ["Skeniraj ličnu kartu", "Postavite karticu ispred kamere.", "Slika se čita na uređaju i ne sprema se.", "Unesi ručno", "Podaci pročitani", "Provjerite podatke.", "Fotografiši ličnu kartu"],
+  ar: ["مسح بطاقة الهوية", "ضع البطاقة أمام الكاميرا.", "تُقرأ الصورة على جهازك ولا تُحفظ.", "أدخل البيانات يدويًا", "تمت قراءة البيانات", "تحقق من البيانات.", "صوّر بطاقة الهوية"],
+  tr: ["Kimlik kartını tara", "Kartı kameranın önüne yerleştirin.", "Görüntü cihazınızda okunur ve kaydedilmez.", "Elle doldur", "Bilgiler okundu", "Bilgileri kontrol edin.", "Kimlik kartını fotoğrafla"],
+};
+
+export function idScanDict(lang: Lang = "sv", compact = false): IdScanDict & { privacy: string; manual: string; detailsFound: string } {
   const row = RAW[lang] ?? RAW.sv;
-  return Object.fromEntries(KEYS.map((k, i) => [k, row[i] ?? RAW.sv[i]])) as IdScanDict;
+  const base = Object.fromEntries(KEYS.map((k, i) => [k, row[i] ?? RAW.sv[i]])) as IdScanDict;
+  const copy = COMPACT[lang] ?? COMPACT.sv;
+  const short = Object.fromEntries(COMPACT_KEYS.map((k, i) => [k, copy[i] ?? COMPACT.sv[i]])) as Pick<IdScanDict, "title" | "desc" | "verify" | "tapToPhoto"> & { privacy: string; manual: string; detailsFound: string };
+  if (!compact) return { ...base, privacy: short.privacy, manual: short.manual, detailsFound: short.detailsFound };
+  return {
+    ...base,
+    ...short,
+    ...(lang === "sv" ? {
+      loadingReader: "Förbereder skanning…",
+      foundPartial: "Läser kortet…",
+      partialRead: "Komplettera uppgifterna eller skanna igen.",
+      cameraFailed: "Kameran kunde inte öppnas. Ta ett foto eller fyll i manuellt.",
+      readFailed: "Kortet kunde inte läsas. Fyll i uppgifterna eller skanna igen.",
+      scanFailed: "Skanningen misslyckades. Fyll i uppgifterna eller försök igen.",
+      takePhoto: "Ta foto",
+      use: "Fortsätt",
+    } : {}),
+  };
 }

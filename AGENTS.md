@@ -12,6 +12,7 @@
 - Inspection CSV/PDF share a browser-safe builder: registered identities, second-precision timestamps, originals and append-only audits; empty fields stay empty and aggregates anonymous.
 
 - Check-in styling uses scoped classes and semantic tokens; preserve shared buttons and attendance behavior.
+- ID scan styling is brand-scoped in the existing dialog; its corner guide retains the OCR crop geometry, and manual entry returns to existing forms so identity handling stays unchanged.
 
 - Aggregate PDFs are client-side, anonymous and prepared before iOS downloads; retain unresolved warnings and project/period.
 

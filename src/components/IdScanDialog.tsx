@@ -1,11 +1,13 @@
 import type { Lang } from "@/lib/checkin-i18n";
 import { idScanDict } from "@/lib/id-scan-i18n";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Loader2, ScanLine } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { Camera, Check, Loader2, ScanLine, ShieldCheck } from "lucide-react";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { mergeResults, parseIdText, type IdScanResult } from "@/lib/id-scan-parse";
+import { getSiteBrand } from "@/lib/site-brand";
+import { useFormViewport } from "@/hooks/use-form-viewport";
 
 type Variant = "contrast" | "threshold" | "rot90" | "rot270";
 type Source = HTMLCanvasElement | ImageBitmap;
@@ -83,7 +85,12 @@ type Props = {
 };
 
 export function IdScanDialog({ open, onOpenChange, onResult, className, lang = "sv" }: Props) {
-  const t = useMemo(() => idScanDict(lang), [lang]);
+  const brand = getSiteBrand();
+  const compact = brand !== "pizza";
+  const t = useMemo(() => idScanDict(lang, compact), [lang, compact]);
+  const formViewport = useFormViewport(compact && open);
+  const fieldId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [mode, setMode] = useState<"live" | "photo" | "done">("live");
@@ -122,7 +129,7 @@ export function IdScanDialog({ open, onOpenChange, onResult, className, lang = "
         setStatus(t.loadingReader);
         worker = await makeWorker();
         if (cancelled) return;
-        setStatus(t.holdCard);
+        setStatus(compact ? t.reading : t.holdCard);
         let acc: IdScanResult = { name: "", personalNumber: "" };
         let i = 0;
         while (!cancelled) {
@@ -139,7 +146,7 @@ export function IdScanDialog({ open, onOpenChange, onResult, className, lang = "
               break;
             }
             setPartial(acc);
-            setStatus(acc.personalNumber || acc.name ? t.foundPartial : t.holdCard);
+            setStatus(acc.personalNumber || acc.name ? t.foundPartial : compact ? t.reading : t.holdCard);
             if (i >= 24) { // ~ half a minute without full match: let user confirm what we have
               setResult(acc); setMode("done"); setStatus("");
               setError(t.partialRead);
@@ -157,7 +164,7 @@ export function IdScanDialog({ open, onOpenChange, onResult, className, lang = "
       stream?.getTracks().forEach((t) => t.stop());
       void worker?.terminate();
     };
-  }, [open, mode, attempt, t]);
+  }, [open, mode, attempt, t, compact]);
 
   async function handleFile(file: File | undefined) {
     if (!file) return;
@@ -189,68 +196,92 @@ export function IdScanDialog({ open, onOpenChange, onResult, className, lang = "
   }
 
   const retryLive = () => { setPartial(null); setResult(null); setError(""); setPreview(""); setMode("live"); setAttempt((a) => a + 1); };
+  const useResult = (value: IdScanResult) => { onResult(value); onOpenChange(false); reset(); };
 
   return (
     <Dialog open={open} onOpenChange={(o) => { onOpenChange(o); if (!o) reset(); }}>
-      <DialogContent className={`max-w-md max-h-[90vh] overflow-y-auto rounded-md ${className ?? ""}`}>
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><ScanLine className="h-5 w-5" /> {t.title}</DialogTitle>
-          <DialogDescription>{t.desc}</DialogDescription>
+      <DialogContent
+        ref={dialogRef}
+        style={formViewport}
+        onOpenAutoFocus={compact ? (event) => { event.preventDefault(); dialogRef.current?.focus({ preventScroll: true }); } : undefined}
+        className={`${compact ? `id-scan-dialog gap-5 max-h-[calc(100dvh-1rem)] p-4 sm:p-6 ${brand === "personalloggen" ? "theme-loggen" : ""}` : "max-h-[90vh]"} max-w-md overflow-y-auto rounded-md ${className ?? ""}`}
+        dir={lang === "ar" ? "rtl" : "ltr"}
+      >
+        <DialogHeader className={compact ? "gap-1 space-y-0 text-start pr-9" : undefined}>
+          <DialogTitle className={compact ? "text-xl leading-snug tracking-normal" : "flex items-center gap-2"}>
+            {!compact && <ScanLine className="h-5 w-5" />} {t.title}
+          </DialogTitle>
+          <DialogDescription className={compact ? "leading-relaxed" : undefined}>{compact && mode === "done" ? t.verify : t.desc}</DialogDescription>
         </DialogHeader>
 
         <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden"
           onChange={(e) => { void handleFile(e.target.files?.[0]); e.target.value = ""; }} />
 
         {mode === "live" && (
-          <div className="relative w-full overflow-hidden rounded-md border border-border bg-foreground" style={{ aspectRatio: "4 / 3" }}>
+          <div className={`relative aspect-[4/3] w-full overflow-hidden rounded-md ${compact ? "id-scan-camera" : "border border-border bg-foreground"}`} aria-busy={Boolean(status)}>
             <video ref={videoRef} playsInline muted autoPlay className="h-full w-full object-cover" />
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="rounded-lg border-2 border-primary shadow-[0_0_0_9999px_hsl(0_0%_0%/0.45)]"
-                style={{ width: `${GUIDE_WIDTH * 100}%`, aspectRatio: String(CARD_ASPECT) }} />
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
+              {compact ? <div className="id-scan-guide">
+                <span className="id-scan-corner left-0 top-0 rounded-tl-md border-l-2 border-t-2" />
+                <span className="id-scan-corner right-0 top-0 rounded-tr-md border-r-2 border-t-2" />
+                <span className="id-scan-corner bottom-0 left-0 rounded-bl-md border-b-2 border-l-2" />
+                <span className="id-scan-corner bottom-0 right-0 rounded-br-md border-b-2 border-r-2" />
+              </div> : <div className="id-scan-legacy-guide rounded-lg border-2 border-primary" />}
             </div>
             {status && (
-              <p className="absolute inset-x-0 bottom-2 mx-auto w-fit rounded-md bg-background/90 px-3 py-1 text-xs text-foreground flex items-center gap-2">
-                <Loader2 className="h-3 w-3 animate-spin" /> {status}
+              <p role="status" className={compact ? "id-scan-status absolute inset-x-3 bottom-3 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] items-center justify-center gap-2 rounded-md px-3 py-2 text-xs" : "absolute inset-x-0 bottom-2 mx-auto w-fit rounded-md bg-background/90 px-3 py-1 text-xs text-foreground flex items-center gap-2"}>
+                <Loader2 className={`${compact ? "h-3.5 w-3.5 shrink-0" : "h-3 w-3"} animate-spin motion-reduce:animate-none`} aria-hidden="true" /> <span>{status}</span>
               </p>
             )}
           </div>
         )}
 
         {mode === "photo" && !preview && (
-          <button type="button" onClick={() => fileRef.current?.click()}
-            className="flex aspect-[1.6] w-full flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-border bg-muted/40 text-sm text-muted-foreground">
-            <Camera className="h-8 w-8" />
+          <Button type="button" variant="ghost" onClick={() => fileRef.current?.click()}
+            className={`flex h-auto aspect-[1.6] w-full flex-col items-center justify-center rounded-md border bg-muted/40 whitespace-normal text-sm text-muted-foreground ${compact ? "gap-3 border-border [&_svg]:size-7" : "gap-2 border-2 border-dashed border-border [&_svg]:size-8"}`}>
+            <Camera aria-hidden="true" />
             {t.tapToPhoto}
-          </button>
+          </Button>
         )}
         {preview && mode !== "live" && <img src={preview} alt={t.photoAlt} className="w-full rounded-md border border-border object-contain max-h-48" />}
 
-        {busy && <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> {t.reading}</p>}
-        {error && <p className="text-sm text-destructive">{error}</p>}
+        {busy && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> {t.reading}</p>}
+        {error && <p role="alert" className={`text-sm text-destructive ${compact ? "leading-relaxed" : ""}`}>{error}</p>}
 
         {result && !busy && mode === "done" && (
-          <div className="space-y-3">
-            <p className="text-xs text-muted-foreground">{t.verify}</p>
+          <div className={compact ? "space-y-4" : "space-y-3"}>
+            {compact ? result.name && result.personalNumber && !error && <p role="status" className="flex items-center gap-2 text-sm text-foreground"><Check className="h-4 w-4 text-success" aria-hidden="true" />{t.detailsFound}</p> : <p className="text-xs text-muted-foreground">{t.verify}</p>}
             <div>
-              <label className="block text-sm font-medium mb-1">{t.name}</label>
-              <Input value={result.name} onChange={(e) => setResult({ ...result, name: e.target.value })} />
+              <label htmlFor={`${fieldId}-name`} className={`block text-sm font-medium ${compact ? "mb-1.5" : "mb-1"}`}>{t.name}</label>
+              <Input id={`${fieldId}-name`} className={compact ? "h-11 text-base" : undefined} autoComplete="name" value={result.name} onChange={(e) => setResult({ ...result, name: e.target.value })} />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">{t.pnr}</label>
-              <Input value={result.personalNumber} inputMode="numeric" onChange={(e) => setResult({ ...result, personalNumber: e.target.value })} />
+              <label htmlFor={`${fieldId}-pnr`} className={`block text-sm font-medium ${compact ? "mb-1.5" : "mb-1"}`}>{t.pnr}</label>
+              <Input id={`${fieldId}-pnr`} className={compact ? "h-11 text-base" : undefined} value={result.personalNumber} inputMode="numeric" onChange={(e) => setResult({ ...result, personalNumber: e.target.value })} />
             </div>
           </div>
         )}
 
-        <DialogFooter className="gap-2">
+        {compact ? <div data-slot="scan-actions" className="flex flex-col gap-2">
+          {mode === "done" && <Button disabled={!result || busy} onClick={() => { if (result) useResult(result); }}>{t.use}</Button>}
+          <div className="grid grid-cols-2 gap-2">
+            {mode === "live" ? <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => setMode("photo")}><Camera aria-hidden="true" />{t.takePhoto}</Button>
+              : <Button type="button" variant="ghost" disabled={busy} className="text-muted-foreground" onClick={retryLive}>{t.scanAgain}</Button>}
+            <Button type="button" variant="ghost" disabled={busy} className="text-muted-foreground" onClick={() => useResult(result ?? partial ?? { name: "", personalNumber: "" })}>{t.manual}</Button>
+          </div>
+          {mode === "live" && partial?.name && <Button variant="ghost" className="text-muted-foreground" onClick={() => { setResult(partial); setMode("done"); setStatus(""); }}>{t.continueNoPnr}</Button>}
+          {mode === "photo" && preview && !busy && <Button variant="ghost" className="text-muted-foreground" onClick={() => fileRef.current?.click()}>{t.newPhoto}</Button>}
+          <p className="mt-1 flex items-start justify-center gap-1.5 text-center text-xs leading-relaxed text-muted-foreground"><ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span>{t.privacy}</span></p>
+        </div> : <DialogFooter className="gap-2">
           {mode === "live" && <Button variant="outline" onClick={() => setMode("photo")}>{t.takePhoto}</Button>}
           {mode === "live" && partial?.name && (
             <Button variant="outline" onClick={() => { setResult(partial); setMode("done"); setStatus(""); }}>{t.continueNoPnr}</Button>
           )}
           {mode !== "live" && !busy && <Button variant="outline" onClick={retryLive}>{t.scanAgain}</Button>}
           {mode === "photo" && preview && !busy && <Button variant="outline" onClick={() => fileRef.current?.click()}>{t.newPhoto}</Button>}
-          <Button disabled={!result || busy || mode === "live"} onClick={() => { if (result) { onResult(result); onOpenChange(false); reset(); } }}>{t.use}</Button>
+          <Button disabled={!result || busy || mode === "live"} onClick={() => { if (result) useResult(result); }}>{t.use}</Button>
         </DialogFooter>
+        }
       </DialogContent>
     </Dialog>
   );
