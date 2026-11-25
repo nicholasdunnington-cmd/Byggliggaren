@@ -4,13 +4,16 @@ import { createClient } from "@supabase/supabase-js";
 import { createStripeClient, type StripeEnv, verifyWebhook } from "@/lib/stripe.server";
 import { restaurantReceiptState } from "@/lib/restaurant-payment-rules";
 import { shouldNotifyFirstPayment, paidActivationKey } from "@/lib/admin-notification-rules";
+import { scheduleDocumentsCancellation } from "@/lib/project-cancellation.server";
+import type { Database } from "@/integrations/supabase/types";
+import { documentRetentionUntil } from "@/lib/document-retention";
 
-let _supabase: ReturnType<typeof createClient> | null = null;
+let _supabase: ReturnType<typeof createClient<Database>> | null = null;
 function getSupabase() {
   if (!_supabase) {
-    _supabase = createClient(
-      process.env.SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!
+    _supabase = createClient<Database>(
+      process.env['SUPABASE_URL']!,
+      process.env['SUPABASE_SERVICE_ROLE_KEY']!
     );
   }
   return _supabase;
@@ -46,8 +49,6 @@ function activationPeriod(input: {
   return { start: paidFrom, end: paidFrom + THIRTY_DAYS_SECONDS };
 }
 
-const DOCUMENTS_RETENTION_DAYS = 30;
-
 function isDocumentsAddon(metadata: any): boolean {
   return metadata?.addon === "documents";
 }
@@ -71,7 +72,19 @@ async function applyDocumentsAddon(subscription: any) {
     .eq("id", projectId);
 }
 
-async function applySubscription(subscription: any) {
+async function cancelProjectAddon(projectId: string, env: StripeEnv) {
+  const { data: project, error } = await getSupabase().from("projects")
+    .select("documents_addon_subscription_id").eq("id", projectId).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!project?.documents_addon_subscription_id) return;
+  const update = await scheduleDocumentsCancellation(createStripeClient(env), project?.documents_addon_subscription_id ?? null);
+  if (update) {
+    const { error: updateError } = await getSupabase().from("projects").update(update).eq("id", projectId);
+    if (updateError) throw new Error(updateError.message);
+  }
+}
+
+async function applySubscription(subscription: any, env: StripeEnv) {
   if (isDocumentsAddon(subscription.metadata)) {
     await applyDocumentsAddon(subscription);
     return;
@@ -82,6 +95,9 @@ async function applySubscription(subscription: any) {
     return;
   }
   const isActive = ACTIVE_STATUSES.has(subscription.status);
+  if (subscription.cancel_at_period_end || ["canceled", "unpaid", "incomplete_expired"].includes(subscription.status)) {
+    await cancelProjectAddon(projectId, env);
+  }
   const item = subscription.items?.data?.[0];
   const periodEnd = item?.current_period_end ?? subscription.current_period_end;
   await (getSupabase().from("projects") as any)
@@ -95,24 +111,26 @@ async function applySubscription(subscription: any) {
     .eq("id", projectId);
 }
 
-async function handleSubscriptionDeleted(subscription: any) {
+async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
   const projectId = subscription.metadata?.projectId;
   if (!projectId) return;
   if (isDocumentsAddon(subscription.metadata)) {
     // Dokumenten raderas inte direkt – de behålls i 30 dagar och kan exporteras.
+    const { data: project, error } = await getSupabase().from("projects")
+      .select("documents_retention_until").eq("id", projectId).maybeSingle();
+    if (error) throw new Error(error.message);
     await (getSupabase().from("projects") as any)
       .update({
         documents_addon_active: false,
         documents_addon_status: "canceled",
         documents_addon_subscription_id: null,
         documents_addon_cancel_at_period_end: false,
-        documents_retention_until: new Date(
-          Date.now() + DOCUMENTS_RETENTION_DAYS * 24 * 60 * 60 * 1000,
-        ).toISOString(),
+        documents_retention_until: documentRetentionUntil(Date.now(), project?.documents_retention_until ?? null),
       })
       .eq("id", projectId);
     return;
   }
+  await cancelProjectAddon(projectId, env);
   await (getSupabase().from("projects") as any)
     .update({ active: false, cancel_at_period_end: false })
     .eq("id", projectId);
@@ -770,10 +788,10 @@ async function handleWebhook(req: Request, env: StripeEnv) {
   switch (event.type) {
     case "customer.subscription.created":
     case "customer.subscription.updated":
-      await applySubscription(event.data.object);
+      await applySubscription(event.data.object, env);
       break;
     case "customer.subscription.deleted":
-      await handleSubscriptionDeleted(event.data.object);
+      await handleSubscriptionDeleted(event.data.object, env);
       break;
     case "customer.subscription.trial_will_end":
       await handleTrialWillEnd(event.data.object);

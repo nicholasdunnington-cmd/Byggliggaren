@@ -44,6 +44,15 @@ export const Route = createFileRoute("/projects/$id")({
     const { data } = await supabase.auth.getSession();
     if (!data.session) throw redirect({ to: "/login" });
   },
+  head: () => ({ meta: [
+    { title: "Projekt och abonnemang – Byggliggaren" },
+    { name: "description", content: "Hantera projektets personalliggare och abonnemang." },
+    { property: "og:title", content: "Projekt och abonnemang – Byggliggaren" },
+    { property: "og:description", content: "Hantera projektets personalliggare och abonnemang." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: ProjectLayout,
 });
 
@@ -216,6 +225,7 @@ function ProjectLayout() {
         },
       });
 
+      if ("error" in res) throw new Error(res.error);
       const date = res.cancelAt ? new Date(res.cancelAt).toLocaleDateString("sv-SE") : null;
       toast.success(
         date
@@ -583,8 +593,11 @@ function ProjectLayout() {
               </span>
               <span className="block">
                 <span className="font-medium text-foreground">Ingen ytterligare debitering</span> görs för detta projekt.
-                All data och historik finns kvar och du kan när som helst återaktivera projektet.
+                Personalliggarens data och historik finns kvar och du kan när som helst återaktivera projektet.
               </span>
+              {(project?.documents_addon_subscription_id || project?.documents_addon_active) && (
+                <span className="block">Även Arbetsmiljö &amp; Dokument sägs upp vid tilläggets periodslut. Dokumenten kan laddas ner i 30 dagar efter avslut.</span>
+              )}
               {needsSkvDeregistration({ site_brand: getSiteBrand(), industry: project?.industry ?? null }) && <SkvDeregisterNote />}
             </DialogDescription>
           </DialogHeader>

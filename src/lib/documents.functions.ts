@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { documentAccess } from "@/lib/document-retention";
 import {
   DOCUMENT_TYPES,
   DOC_LABELS,
@@ -49,7 +50,8 @@ export const getDocumentsOverview = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const project = await requireProjectAdmin(context, data.projectId);
-    const { buildDocumentRows, retentionInfo, admin } = await import("@/lib/documents.server");
+    const { buildDocumentRows, admin } = await import("@/lib/documents.server");
+    const access = documentAccess(project);
 
     const addon = {
       active: project.documents_addon_active === true,
@@ -59,7 +61,7 @@ export const getDocumentsOverview = createServerFn({ method: "POST" })
       hasSubscription: Boolean(project.documents_addon_subscription_id),
     };
 
-    if (!addon.active) {
+    if (!access.readable) {
       // Ingen dokumentdata bakom paywallen.
       return {
         addon,
@@ -134,10 +136,7 @@ export const getDocumentsOverview = createServerFn({ method: "POST" })
     return {
       addon,
       project: { id: project.id, name: project.name, active: project.active === true, industry: (project.industry as string | null) ?? "bygg" },
-      retention: retentionInfo({
-        active: project.active === true,
-        documents_retention_until: project.documents_retention_until ?? null,
-      }),
+      retention: { locked: access.locked, daysLeft: access.daysLeft },
       rows,
       missingCount: rows.filter((r) => !r.filename).length,
       shares,
@@ -332,7 +331,8 @@ export const getDocumentFileUrl = createServerFn({ method: "POST" })
     return data;
   })
   .handler(async ({ data, context }) => {
-    await requireProjectAdmin(context, data.projectId);
+    const project = await requireProjectAdmin(context, data.projectId);
+    if (!documentAccess(project).readable) throw new Error("Dokumentens nedladdningsperiod har löpt ut");
     const { admin, signedUrl } = await import("@/lib/documents.server");
     const sb = await admin();
     const { data: row } = await sb
@@ -445,6 +445,7 @@ export const exportProjectDocumentsZip = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const project = await requireProjectAdmin(context, data.projectId);
+    if (!documentAccess(project).readable) throw new Error("Dokumentens nedladdningsperiod har löpt ut");
     const { admin, BUCKET, loadDocumentRecords, listSubcontractors } = await import(
       "@/lib/documents.server"
     );

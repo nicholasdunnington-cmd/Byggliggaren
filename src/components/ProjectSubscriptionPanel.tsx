@@ -11,7 +11,7 @@ import { getSiteBrand } from "@/lib/site-brand";
 import { needsSkvDeregistration } from "@/lib/skv-deregistration";
 import { SkvDeregisterNote } from "@/components/SkvDeregisterNote";
 
-type Project = { active?: boolean | null; stripe_customer_id?: string | null; cancel_at_period_end?: boolean | null; current_period_end?: string | null; industry?: string | null };
+type Project = { active?: boolean | null; stripe_customer_id?: string | null; cancel_at_period_end?: boolean | null; current_period_end?: string | null; industry?: string | null; documents_addon_subscription_id?: string | null; documents_addon_active?: boolean | null };
 
 /** Prenumerationshantering och avaktivering – samma logik oavsett var den visas. */
 export function ProjectSubscriptionPanel({ projectId, project, isPizza = false }: { projectId: string; project: Project; isPizza?: boolean }) {
@@ -28,6 +28,7 @@ export function ProjectSubscriptionPanel({ projectId, project, isPizza = false }
     setCancelling(true);
     try {
       const res = await cancelSub({ data: { projectId, environment: getStripeEnvironment() } });
+      if ("error" in res) throw new Error(res.error);
       const date = res?.cancelAt ? new Date(res.cancelAt).toLocaleDateString("sv-SE") : null;
       toast.success(date ? `Projektet avslutas ${date}. Ingen ytterligare debitering görs.` : "Projektet avslutas vid periodens slut.");
       setCancelOpen(false);
@@ -71,9 +72,12 @@ export function ProjectSubscriptionPanel({ projectId, project, isPizza = false }
                 {activeUntilDate ? <> (<span className="font-medium text-foreground">{activeUntilDate}</span>)</> : null}.
               </span>
               <span className="block">
-                <span className="font-medium text-foreground">Ingen ytterligare debitering</span> görs. All data och
+                <span className="font-medium text-foreground">Ingen ytterligare debitering</span> görs. Personalliggarens data och
                 historik finns kvar och du kan återaktivera {isPizza ? "verksamheten" : "projektet"} när som helst.
               </span>
+              {!isPizza && (project.documents_addon_subscription_id || project.documents_addon_active) && (
+                <span className="block">Även Arbetsmiljö &amp; Dokument sägs upp vid tilläggets periodslut. Dokumenten kan laddas ner i 30 dagar efter avslut.</span>
+              )}
               {!isPizza && needsSkvDeregistration({ site_brand: getSiteBrand(), industry: project.industry ?? null }) && <SkvDeregisterNote />}
             </DialogDescription>
           </DialogHeader>

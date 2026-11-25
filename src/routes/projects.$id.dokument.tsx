@@ -174,7 +174,7 @@ function DocumentsAdmin() {
   const pendingRow = useRef<DocumentRow | null>(null);
 
   const rows = data?.rows ?? [];
-  const readOnly = data ? !data.project.active : false;
+  const readOnly = data?.retention.locked ?? false;
   const notBygg = !!data && (data.project.industry ?? "bygg") !== "bygg";
 
   if (notBygg) {
@@ -288,6 +288,7 @@ function DocumentsAdmin() {
   async function onCancelAddon() {
     try {
       const res = await cancelAddon({ data: { projectId: id, environment: getStripeEnvironment() } });
+      if ("error" in res) throw new Error(res.error);
       toast.success(
         res.cancelAt
           ? `Tillägget avslutas ${new Date(res.cancelAt).toLocaleDateString("sv-SE")}.${data?.addon.status === "trialing" ? " Inget dras." : ""}`
@@ -302,7 +303,7 @@ function DocumentsAdmin() {
   if (isLoading) return <p className="text-sm text-muted-foreground">Laddar…</p>;
 
   /* ---------------- Paywall ---------------- */
-  if (data && !data.addon.active) {
+  if (data && !data.addon.active && !data.retention.locked) {
     return (
       <div className="max-w-xl">
         <div className="rounded-lg border border-border bg-surface p-5">
@@ -434,10 +435,10 @@ function DocumentsAdmin() {
       {readOnly && (
         <div className="mt-4 rounded-md border border-warning/30 bg-warning/10 p-4">
           <p className="font-medium">
-            Projektet är avslutat. Dokumenten raderas automatiskt om {data?.retention.daysLeft ?? 30} dagar.
+            Projektet eller tillägget är avslutat. Dokumenten raderas automatiskt om {data?.retention.daysLeft ?? 30} dagar.
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Du kan fortfarande visa, ladda ner och dela dokumenten, men inte ladda upp eller ersätta dem.
+            Du kan fortfarande visa och ladda ner dokumenten, men inte ladda upp eller ersätta dem.
           </p>
           <Button className="mt-3 h-11 gap-1.5" onClick={downloadAll} disabled={exporting}>
             <Download className="h-4 w-4" /> Ladda ner alla dokument
@@ -556,8 +557,10 @@ function DocumentsAdmin() {
       <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
         <span>
           Tillägg: {addonStatusLabel(data?.addon.status, !!data?.addon.cancelAtPeriodEnd)} · {ADDON_PRICE_LABEL}
-          {data?.addon.periodEnd && !data?.addon.cancelAtPeriodEnd
-            ? data?.addon.status === "trialing"
+          {data?.addon.periodEnd
+            ? data?.addon.cancelAtPeriodEnd
+              ? ` · avslutas ${formatDate(data.addon.periodEnd)}`
+              : data?.addon.status === "trialing"
               ? ` · gratis till ${formatDate(data.addon.periodEnd)}`
               : ` · nästa faktura ${formatDate(data.addon.periodEnd)}`
             : ""}

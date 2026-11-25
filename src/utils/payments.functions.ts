@@ -349,44 +349,36 @@ export const cancelProjectSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; environment: StripeEnv; reason?: string; reasonNote?: string }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
-    if (data.reason && !CANCEL_REASONS.includes(data.reason as (typeof CANCEL_REASONS)[number])) {
-      throw new Error("Invalid reason");
-    }
+    if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Invalid environment");
+    if (data.reason && !CANCEL_REASONS.includes(data.reason as (typeof CANCEL_REASONS)[number])) throw new Error("Invalid reason");
     return data;
   })
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { data: project, error } = await supabase
-      .from("projects")
-      .select("stripe_subscription_id")
-      .eq("id", data.projectId)
-      .maybeSingle();
-    if (error || !project?.stripe_subscription_id) {
-      throw new Error("No subscription found for this project");
-    }
-
-    const stripe = createStripeClient(data.environment);
-    const sub = (await stripe.subscriptions.update(project.stripe_subscription_id as string, {
-      cancel_at_period_end: true,
-    })) as unknown as { current_period_end?: number };
-
-    if (data.reason) {
-      await supabase
-        .from("projects")
-        .update({
+    try {
+      const { data: project, error } = await supabase.from("projects")
+        .select("stripe_subscription_id,documents_addon_subscription_id")
+        .eq("id", data.projectId).maybeSingle();
+      if (error || !project?.stripe_subscription_id) throw new Error("No subscription found for this project");
+      const { scheduleProjectCancellation } = await import("@/lib/project-cancellation.server");
+      const update = await scheduleProjectCancellation(createStripeClient(data.environment), {
+        stripe_subscription_id: project.stripe_subscription_id,
+        documents_addon_subscription_id: project.documents_addon_subscription_id,
+      });
+      const { error: updateError } = await supabase.from("projects").update({
+        ...update,
+        ...(data.reason ? {
           cancel_reason: data.reason,
           cancel_reason_note: data.reasonNote?.slice(0, 1000) || null,
           cancel_reason_at: new Date().toISOString(),
-        })
-        .eq("id", data.projectId);
+        } : {}),
+      }).eq("id", data.projectId);
+      if (updateError) throw new Error(updateError.message);
+      return { success: true, cancelAt: update.current_period_end };
+    } catch (error) {
+      return { error: getStripeErrorMessage(error) };
     }
-
-    return {
-      success: true,
-      cancelAt: sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null,
-    };
   });
-
 
 export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -622,28 +614,22 @@ export const cancelDocumentsAddon = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; environment: StripeEnv }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Invalid environment");
     return data;
   })
   .handler(async ({ data, context }) => {
-    const { supabase } = context;
-    const { data: project, error } = await supabase
-      .from("projects")
-      .select("documents_addon_subscription_id")
-      .eq("id", data.projectId)
-      .maybeSingle();
-    const subId = (project as any)?.documents_addon_subscription_id as string | null | undefined;
-    if (error || !subId) throw new Error("Det finns ingen aktiv dokumentprenumeration för projektet");
-
-    const stripe = createStripeClient(data.environment);
-    const sub = (await stripe.subscriptions.update(subId, { cancel_at_period_end: true })) as unknown as {
-      current_period_end?: number;
-    };
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await (supabaseAdmin.from("projects") as any)
-      .update({ documents_addon_cancel_at_period_end: true })
-      .eq("id", data.projectId);
-    return {
-      success: true,
-      cancelAt: sub.current_period_end ? new Date(sub.current_period_end * 1000).toISOString() : null,
-    };
+    try {
+      const { data: project, error } = await context.supabase.from("projects")
+        .select("documents_addon_subscription_id").eq("id", data.projectId).maybeSingle();
+      if (error || !project?.documents_addon_subscription_id) throw new Error("Det finns ingen aktiv dokumentprenumeration för projektet");
+      const { scheduleDocumentsCancellation } = await import("@/lib/project-cancellation.server");
+      const update = await scheduleDocumentsCancellation(createStripeClient(data.environment), project.documents_addon_subscription_id);
+      if (update) {
+        const { error: updateError } = await context.supabase.from("projects").update(update).eq("id", data.projectId);
+        if (updateError) throw new Error(updateError.message);
+      }
+      return { success: true, cancelAt: update?.documents_addon_period_end ?? null };
+    } catch (error) {
+      return { error: getStripeErrorMessage(error) };
+    }
   });

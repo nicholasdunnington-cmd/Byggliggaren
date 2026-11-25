@@ -1,5 +1,11 @@
 # Roadmap
 
+## Dokumenttillägget följer projektets uppsägning
+- [x] Koppla manuell uppsägning, slutdatum och avslut via betalportalen till tillägget; behåll separat uppsägning och 30 dagars nedladdning
+- [x] Sju tester för båda/separata uppsägningar, fel/återförsök, Stripe-perioder och 30 dagars nedladdning passerar; inloggad dialog med tillfälligt visat tillägg kontrollerad på mobil/dator utan sidfel eller sidledsrullning; build OK
+- [ ] Verifiera verklig uppsägning och återläst Stripe-status efter publicering (inget kundabonnemang avslutat under kontrollen)
+- [ ] Publicera (väntar på uttryckligt publiceringsbesked)
+
 ## Organisationsnummer först vid företagsredigering
 - [x] Visa organisationsnummer före företagsnamn i Byggliggarens ”Redigera företag”; hämta namn från befintligt företagsregister och behåll direkt redigering
 - [x] Verklig SCB-hämtning, egen namnändring, sparning och återläsning kontrollerade inloggat på mobil/dator; testföretag återställt. 24 register-/kvalitetstester passerar; övriga varumärken oförändrade

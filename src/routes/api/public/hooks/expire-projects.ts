@@ -2,25 +2,28 @@ import { authorizeScheduledHook } from "@/lib/scheduled-hook.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { createStripeClient, type StripeEnv } from "@/lib/stripe.server";
+import { scheduleDocumentsCancellation, scheduleProjectCancellation } from "@/lib/project-cancellation.server";
+import type { Database } from "@/integrations/supabase/types";
+import { documentRetentionUntil } from "@/lib/document-retention";
 
-let _sb: ReturnType<typeof createClient> | null = null;
+let _sb: ReturnType<typeof createClient<Database>> | null = null;
 function sb() {
   if (!_sb) {
-    _sb = createClient(
-      process.env.SUPABASE_URL!,
-      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    _sb = createClient<Database>(
+      process.env['SUPABASE_URL']!,
+      process.env['SUPABASE_SERVICE_ROLE_KEY']!,
     );
   }
   return _sb;
 }
 
-async function scheduleCancel(subId: string): Promise<{ env: StripeEnv } | null> {
+async function scheduleCancel(project: { stripe_subscription_id: string; documents_addon_subscription_id: string | null }) {
   const envs: StripeEnv[] = ["live", "sandbox"];
   for (const env of envs) {
     try {
       const stripe = createStripeClient(env);
-      await stripe.subscriptions.update(subId, { cancel_at_period_end: true });
-      return { env };
+      const update = await scheduleProjectCancellation(stripe, project);
+      return { env, update };
     } catch (e) {
       // Try next env
       continue;
@@ -40,7 +43,7 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
 
         // 1) Schedule Stripe cancellation for projects past end_date.
         const { data: toCancelRows, error: cancelErr } = await (sb().from("projects") as any)
-          .select("id, name, end_date, stripe_subscription_id, cancel_at_period_end, active")
+          .select("id, name, end_date, stripe_subscription_id, documents_addon_subscription_id, cancel_at_period_end, active")
           .eq("active", true)
           .eq("cancel_at_period_end", false)
           .not("stripe_subscription_id", "is", null)
@@ -58,15 +61,16 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
         const toCancel = (toCancelRows as Array<{
           id: string;
           stripe_subscription_id: string;
+          documents_addon_subscription_id: string | null;
         }>) ?? [];
 
         const cancelResults: Array<{ id: string; ok: boolean; env?: string; error?: string }> = [];
         for (const p of toCancel) {
-          const r = await scheduleCancel(p.stripe_subscription_id);
+          const r = await scheduleCancel(p);
           if (r) {
             cancelResults.push({ id: p.id, ok: true, env: r.env });
             await (sb().from("projects") as any)
-              .update({ cancel_at_period_end: true })
+              .update(r.update)
               .eq("id", p.id);
           } else {
             cancelResults.push({ id: p.id, ok: false, error: "Stripe update failed in both envs" });
@@ -178,9 +182,32 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
           .lt("documents_addon_period_end", nowIso);
         if (addonErr) console.error("expire-projects addon expiry error", addonErr);
 
+        // Reconcile portal/deletion/expiry paths and retry failed add-on cancellations.
+        const { data: orphanAddons, error: orphanError } = await sb().from("projects")
+          .select("id,documents_addon_subscription_id")
+          .not("documents_addon_subscription_id", "is", null)
+          .eq("documents_addon_cancel_at_period_end", false)
+          .or("active.eq.false,cancel_at_period_end.eq.true");
+        if (orphanError) throw new Error(orphanError.message);
+        for (const p of orphanAddons ?? []) {
+          let canceled = false;
+          for (const env of ["live", "sandbox"] as StripeEnv[]) {
+            try {
+              const update = await scheduleDocumentsCancellation(createStripeClient(env), p.documents_addon_subscription_id as string);
+              if (update) {
+                const { error } = await sb().from("projects").update(update).eq("id", p.id);
+                if (error) throw new Error(error.message);
+              }
+              canceled = true;
+              break;
+            } catch { /* retry in the correct environment, then on the next scheduled run */ }
+          }
+          if (!canceled) console.error("expire-projects documents cancellation failed", p.id);
+        }
+
         // 4) Arbetsmiljö & Dokument: starta 30 dagars retention när projektet
         // avslutas, och radera filerna permanent när perioden löpt ut.
-        const retentionUntil = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+        const retentionUntil = documentRetentionUntil(Date.now());
         const { data: inactiveWithDocs } = await (sb().from("projects") as any)
           .select("id")
           .eq("active", false)
@@ -200,7 +227,6 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
 
         const { data: purgeProjects } = await (sb().from("projects") as any)
           .select("id")
-          .eq("active", false)
           .not("documents_retention_until", "is", null)
           .lte("documents_retention_until", nowIso);
         let documentsPurged = 0;
