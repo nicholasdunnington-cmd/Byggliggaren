@@ -322,7 +322,7 @@ function ProjectsList() {
               {isPizza || isLoggen ? (
                 <input type="hidden" name="industry" value="restaurang" />
               ) : (
-              <div className={moreOpen ? "min-w-0 space-y-1" : "hidden"}>
+              <div className="min-w-0 space-y-1">
                 <Label htmlFor="industry" className="text-xs text-muted-foreground">Bransch *</Label>
                 <select
                   id="industry"

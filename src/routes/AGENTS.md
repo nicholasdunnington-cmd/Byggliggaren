@@ -54,4 +54,4 @@
 
 # Simplified first-project start
 
-- On Byggliggaren the new-project dialog shows only the project name; other fields stay mounted but folded (`MoreFields`) so prefills and copied values still submit, and personal start links always unfold them for review. The dialog opens by itself once per browser session for users without projects (rules in browser-safe `project-start.ts`, tested), replacing the new-customer welcome popup so two dialogs never stack; other brands keep their full forms.
+- On Byggliggaren the new-project dialog shows only industry (it decides the workshop free month) and project name; other fields stay mounted but folded (`MoreFields`) so prefills and copied values still submit, and personal start links always unfold them for review. The dialog opens by itself once per browser session for users without projects (rules in browser-safe `project-start.ts`, tested), replacing the new-customer welcome popup so two dialogs never stack; other brands keep their full forms.
