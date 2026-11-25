@@ -19,7 +19,7 @@ const FAQ = [
     a: "Du skapar ett konto på byggliggaren.com, lägger upp ditt projekt eller din verksamhet och betalar med kort. Hela köpet tar ungefär fem minuter och liggaren kan användas direkt.",
   },
   {
-    q: "Finns det en billig personalliggare app som ändå uppfyller kraven?",
+    q: "Finns det en prisvärd personalliggare-app som uppfyller kraven?",
     a: "Ja. Byggliggaren kostar 299 kr/mån per projekt och möter Skatteverkets krav: in- och utcheckning med tidpunkt, personnummer, arkivering i två år och export i Skatteverkets XML-format.",
   },
   {
@@ -31,13 +31,13 @@ const FAQ = [
 export const Route = createFileRoute("/personalliggare-system")({
   head: () => ({
     meta: [
-      { title: "Personalliggare system – köp billig app | Byggliggaren" },
+      { title: "Personalliggare system – fast pris | Byggliggaren" },
       {
         name: "description",
         content:
-          "Köpa personalliggare? Byggliggaren är ett billigt personalliggare system och app: QR-incheckning, Skatteverkets krav, 299 kr/mån utan bindningstid.",
+          "Personalliggare med QR-incheckning i app och webb. 299 kr/mån per aktivt projekt exkl. moms, utan bindningstid. Obegränsat antal personer ingår.",
       },
-      { property: "og:title", content: "Personalliggare system – köp en billig personalliggare app" },
+      { property: "og:title", content: "Personalliggare system – fast pris | Byggliggaren" },
       {
         property: "og:description",
         content:
@@ -96,10 +96,10 @@ function Page() {
       <main className="flex-1">
         <article className="mx-auto max-w-3xl px-4 py-10 md:py-14">
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">
-            Personalliggare system – köp en billig personalliggare app
+            Personalliggare system – app och webb till fast pris
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Letar du efter ett personalliggare system som är enkelt att köpa, billigt att använda
+            Letar du efter ett personalliggare system som är enkelt att köpa, har ett fast pris
             och som uppfyller Skatteverkets krav? Byggliggaren är en personalliggare app i mobilen
             och ett komplett system i webbläsaren – utan hårdvara, installationer eller bindningstid.
           </p>
@@ -112,7 +112,7 @@ function Page() {
             <Card icon={<Server className="h-5 w-5" />} title="Komplett system">
               Incheckning, närvarolista, historik och XML-export till Skatteverket.
             </Card>
-            <Card icon={<Wallet className="h-5 w-5" />} title="Billig app">
+            <Card icon={<Wallet className="h-5 w-5" />} title="Fast pris">
               299 kr/mån per aktivt projekt – obegränsat antal personer.
             </Card>
             <Card icon={<ShoppingCart className="h-5 w-5" />} title="Köp på 5 minuter">
@@ -151,12 +151,11 @@ function Page() {
 
           <div className="mt-10"><BlogPriceCompare /></div>
 
-          <h2 className="text-2xl font-semibold mt-10">Billig personalliggare app – utan att tumma på kraven</h2>
+          <h2 className="text-2xl font-semibold mt-10">Personalliggare-app till fast pris per projekt</h2>
           <p className="mt-3 text-muted-foreground">
-            Många system tar betalt per användare eller kräver dyr hårdvara. En billig
-            personalliggare app behöver inte betyda sämre kvalitet: Byggliggaren har ett fast pris
-            per projekt oavsett hur många som checkar in. För ett mindre byggföretag, en pizzeria
-            eller en frisörsalong blir det ofta en bråkdel av kostnaden för traditionella lösningar.
+            Byggliggaren kostar 299 kr per aktivt projekt och månad exklusive moms,
+            oavsett hur många som checkar in. App och webb ingår, liksom obegränsat antal
+            personer och företag. Ingen startavgift eller bindningstid.
             Läs mer om <Link to="/personalliggare-app" className="text-primary underline underline-offset-2">personalliggare-appen</Link>{" "}
             eller <Link to="/funktion" className="text-primary underline underline-offset-2">läs om funktionerna</Link>.
           </p>

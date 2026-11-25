@@ -192,15 +192,15 @@ function PersonalliggarePage() {
             sig — bara att personalliggaren uppfyller reglerna kring registrering och närvaro. Skillnaden mellan
             ID06 och en personalliggare som Byggliggaren är att ID06 är ett separat behörighetssystem med kort
             och kortläsare, medan Byggliggaren är en ren digital personalliggare där incheckning sker via QR-kod
-            i mobilen — utan dyra kort, läsare eller långa abonnemang. Läs mer om vår <Link to="/digital-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">digitala
+            i mobilen. Läs mer om vår <Link to="/digital-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">digitala
             personalliggare</Link> eller om reglerna för <Link to="/personalliggare-bygg" className="text-primary underline underline-offset-2 hover:opacity-80">personalliggare bygg</Link>.
           </p>
 
           <h2 className="text-2xl font-semibold mt-10">Varför Byggliggaren?</h2>
           <p className="mt-3 text-muted-foreground">
-            Byggliggaren är gjord för mindre byggprojekt där andra system är onödigt dyra och komplicerade.
+            Byggliggaren är gjord för mindre byggprojekt med enkel administration och ett fast pris.
             Du skapar ett projekt, lägger till företag och personer, skriver ut QR-koden — klart på fem minuter.
-            En billig personalliggare för bygg utan bindningstid och utan abonnemang som låser dig — du betalar
+            En prisvärd personalliggare för bygg utan bindningstid — du betalar
             bara per aktivt projekt.
           </p>
           <ul className="mt-3 space-y-2">

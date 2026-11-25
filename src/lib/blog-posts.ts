@@ -408,7 +408,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       "elektronisk personalliggare bygg pris",
       "personalliggare pris",
       "vad kostar personalliggare bygg",
-      "billig elektronisk personalliggare",
+      "prisvärd elektronisk personalliggare",
       "personalliggare pris 2026",
       "personalliggare utan bindningstid",
       "personalliggare Fortnox",
@@ -852,7 +852,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       "personalliggare små byggfirmor",
       "personalliggare små företag",
       "personalliggare bygg små",
-      "billig personalliggare bygg",
+      "prisvärd personalliggare bygg",
       "byggliggaren små byggfirmor",
       "personalliggare app små bygg",
     ],
@@ -958,7 +958,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Vad kostar en smidig personalliggare app?" },
       {
         type: "p",
-        text: "Byggliggaren kostar 299 kr per månad och projekt. I det priset ingår både webb och app, obegränsat antal personer och företag, automatisk arkivering i två år, samt fullt stöd för [Skatteverkets krav på personalliggare](/krav). Det är betydligt billigare än kontrollavgifterna Skatteverket kan ta ut – 25 000 kr för en utebliven eller felaktig personalliggare, plus 2 500 kr per oregistrerad person.",
+        text: "Byggliggaren kostar 299 kr per månad och projekt. I det priset ingår både webb och app, obegränsat antal personer och företag, automatisk arkivering i två år, samt fullt stöd för [Skatteverkets krav på personalliggare](/krav). Priset är detsamma oavsett hur många personer som checkar in.",
       },
       { type: "h2", text: "Kom igång med Byggliggaren på 10 minuter" },
       {
@@ -1128,7 +1128,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       },
       {
         q: "Vad kostar det att inte ha personalliggare?",
-        a: "Skatteverket kan ta ut 25 000 kr i kontrollavgift om personalliggaren saknas eller är felaktig, plus 2 500 kr per person som inte är registrerad. Det är därför betydligt billigare – och tryggare – att säkerställa en fungerande personalliggare från start.",
+        a: "Skatteverket kan ta ut 25 000 kr i kontrollavgift om personalliggaren saknas eller är felaktig, plus 2 500 kr per person som inte är registrerad. Säkerställ därför en fungerande personalliggare från start.",
       },
     ],
   },
@@ -1448,7 +1448,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       "personalliggare 2026",
       "digital personalliggare bygg",
       "personalliggare utan id06",
-      "billig personalliggare",
+      "prisvärd personalliggare",
       "personalliggare app",
       "personalliggare bygg",
       "byta personalliggare",
@@ -1745,7 +1745,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Vad händer om du får en kontrollavgift?" },
       {
         type: "p",
-        text: "Skatteverket skickar ett beslut om kontrollavgift som du har 60 dagar på dig att betala eller överklaga. Du kan begära omprövning om du har en giltig förklaring – exempelvis tekniskt fel som du åtgärdat omedelbart. Att rätta felet i efterhand påverkar dock inte avgiften för själva kontrolltillfället. Det är därför billigare att investera i ett pålitligt system i förväg än att hoppas att kontrollen aldrig kommer.",
+        text: "Skatteverket skickar ett beslut om kontrollavgift som du har 60 dagar på dig att betala eller överklaga. Du kan begära omprövning om du har en giltig förklaring – exempelvis tekniskt fel som du åtgärdat omedelbart. Att rätta felet i efterhand påverkar dock inte avgiften för själva kontrolltillfället. Ha därför personalliggaren och rutinerna för registrering på plats innan arbetet börjar.",
       },
       { type: "h2", text: "Säkra kontrollen med en modern digital personalliggare" },
       {
@@ -1858,7 +1858,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       },
       {
         q: "Kan jag använda mobilen som personalliggare?",
-        a: "Ja. En mobiltelefon med en app eller QR-kodlösning räcker för att uppfylla lagkraven på elektronisk personalliggare. Det är ofta snabbare och billigare än fysiska ID06-kort.",
+        a: "Ja. En mobiltelefon med en app eller QR-kodlösning räcker, förutsatt att registrering, spårbarhet, lagring och tillgänglighet vid kontroll uppfyller kraven på elektronisk personalliggare.",
       },
     ],
   },
@@ -1992,7 +1992,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Byggliggarens funktioner och pris" },
       {
         type: "p",
-        text: "ID06 är branschstandard på stora byggen och ställs ibland som krav i upphandlingar. Men för det juridiska kravet på personalliggare räcker det med en elektronisk registrering som uppfyller Skatteverkets lagkrav.En personalliggare-app som Byggliggaren ger dig samma lagstiftade registrering – namn, personnummer, tider, elektroniskt sparad i två år – direkt i telefonen från 299 kr per månad och projekt. Om en beställare uttryckligen kräver ID06-kort ska du följa det, men för de allra flesta små och medelstora projekt är appen ett fullgott och billigare alternativ.",
+        text: "Byggliggaren registrerar namn, personnummer och tider elektroniskt och sparar uppgifterna i två år. Personalen checkar in med mobilen och du följer närvaron i appen eller webbläsaren. Priset är 299 kr per månad och projekt. Om en beställare ställer särskilda krav på identifiering eller passerkontroll behöver de hanteras separat.",
       },
       { type: "h2", text: "Checklista: uppfyller din lösning lagkraven?" },
       {
@@ -2198,7 +2198,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       "digital personalliggare",
       "kontrollavgift personalliggare",
       "personalliggare kostnad",
-      "billig personalliggare bygg",
+      "prisvärd personalliggare bygg",
       "personalliggare app",
       "personalliggare byggbranschen",
     ],

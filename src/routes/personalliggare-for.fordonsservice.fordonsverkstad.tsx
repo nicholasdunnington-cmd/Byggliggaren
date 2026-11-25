@@ -90,7 +90,7 @@ function FordonsverkstadPage() {
           },
           {
             title: "Fungerar med oljiga händer",
-            text: "Sätt upp en billig platta i omklädningsrummet om skanning i mobilen inte passar – samma liggare, samma arbetsställe.",
+            text: "Sätt upp en surfplatta i omklädningsrummet om skanning i mobilen inte passar – samma liggare, samma arbetsställe.",
           },
           {
             title: "Automatisk utcheckning",

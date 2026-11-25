@@ -95,7 +95,7 @@ function PersonalliggareByggPage() {
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
             Byggliggaren är en personalliggare för bygg som uppfyller Skatteverkets krav på elektronisk
-            personalliggare i byggbranschen. Gjord för mindre byggprojekt — enkelt, billigt och utan app.
+            personalliggare i byggbranschen. Gjord för mindre byggprojekt — till fast pris och direkt i webbläsaren.
           </p>
           <p className="mt-3 text-base text-muted-foreground">
             Faktagranskad 14 juni 2026 mot {" "}
@@ -178,7 +178,7 @@ function PersonalliggareByggPage() {
             år efter projektets slut — utan att du behöver tänka på backuper.
           </p>
 
-          <h2 className="text-2xl font-semibold mt-10">Pris – billig personalliggare bygg utan bindningstid</h2>
+          <h2 className="text-2xl font-semibold mt-10">Pris – personalliggare bygg till fast pris utan bindningstid</h2>
           <p className="mt-3 text-muted-foreground">
             <span className="font-semibold text-foreground">299 kr per månad och aktivt projekt.</span> Inga
             startavgifter, ingen bindningstid och inget årsabonnemang. Obegränsat antal personer och företag

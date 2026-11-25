@@ -1,5 +1,9 @@
 # Roadmap
 
+## Sakligare prisspråk på Byggliggaren
+- [x] Ersätt billig/billigt/billigare med prisvärd, fast pris eller saklig text på berörda sidor och i statiska bloggartiklar; priser och övriga varumärken oförändrade
+- [x] Sju berörda sidor/guider kontrollerade på mobil och dator: ingen billig-formulering i visad text eller sökuppgifter, pris 299 kr kvar och prislänken fungerar; inga sidfel, 50 befintliga tester passerar och build OK
+
 ## Företagsuppgifter på äldre byggprojekt
 - [x] Separata namn och org.nr för byggherre och huvudentreprenör, även i äldre projekt; befintliga värden bevaras
 - [x] Kvalitetskontroll flaggar saknade uppgifter utan att blockera start eller stämpling; SCB-namn kan ändras
