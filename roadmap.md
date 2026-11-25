@@ -1,8 +1,13 @@
 # Roadmap
 
 ## Organisationsnummer först vid företagsredigering
-- [ ] Visa organisationsnummer före företagsnamn i Byggliggarens ”Redigera företag”; hämta namn från befintligt företagsregister och behåll direkt redigering
-- [ ] Kontrollera inloggat mobil-/datorflöde med hämtning, egen namnändring och sparade uppgifter; övriga varumärken oförändrade
+- [x] Visa organisationsnummer före företagsnamn i Byggliggarens ”Redigera företag”; hämta namn från befintligt företagsregister och behåll direkt redigering
+- [x] Verklig SCB-hämtning, egen namnändring, sparning och återläsning kontrollerade inloggat på mobil/dator; testföretag återställt. 24 register-/kvalitetstester passerar; övriga varumärken oförändrade
+
+## Diskret företagsstatus
+- [x] Ersätt långa statusrader per företag med grön bock utan anmärkningar och rött kryss vid anmärkning; behåll registeruppgifter åtkomliga och skilj okänd status från kontrollerad
+- [x] Inloggad grön/grå status och trycköppnade detaljer kontrollerade på mobil/dator; rött kryss och anmärkning verifierade med tillfälligt fångat testsvar utan databasändring. Inga sidfel eller sidledsrullning; build OK
+- [ ] Publicera företagsformulär och statusmarkeringar (väntar på uttryckligt publiceringsbesked)
 
 ## Avskalad ID-skanning
 - [x] Förenkla Byggliggarens och Restaurangbokens befintliga skanningsfönster med kort text, hörnmarkörer och tydligt manuellt alternativ; kamera, avläsning och andra varumärken bevaras

@@ -23,9 +23,9 @@ import { AdminPhonebookDialog } from "@/components/AdminPhonebookDialog";
 import { cleanCardNumber, showsCardNumberField } from "@/lib/id-card-number";
 import { useServerFn } from "@tanstack/react-start";
 import { checkProjectCompanies } from "@/lib/company-registry.functions";
-import { registrySummary } from "@/lib/company-registry";
+import { CompanyRegistryStatus } from "@/components/CompanyRegistryStatus";
 import { SKATTEVERKET_LINKS } from "@/lib/skatteverket-links";
-import { RefreshCw, ShieldAlert } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { OrgNrCompanyFields } from "@/components/OrgNrCompanyFields";
 import { SAFETY_ROLES, joinRole, splitRole } from "@/lib/safety-roles";
 
@@ -260,22 +260,11 @@ function Team() {
                 {companies.map((c) => (
                   <tr key={c.id}>
                     <td className="px-4 py-3">
-                      <span className="font-medium break-words">{c.name}</span>
+                      <span className="flex items-center gap-1">
+                        <span className="font-medium break-words">{c.name}</span>
+                        {registryEnabled && <CompanyRegistryStatus companyName={c.name} checking={checkingRegistry} check={registryById.get(c.id)} />}
+                      </span>
                       <span className="block text-xs text-muted-foreground sm:hidden">{c.org_nr || "Org.nr saknas"}</span>
-                      {registryEnabled && (() => {
-                        const check = registryById.get(c.id);
-                        const sum = registrySummary(check ?? (checkingRegistry ? null : { status: "error", warnings: [] }));
-                        return (
-                          <span className={`mt-1 flex items-start gap-1 text-xs ${sum.tone === "warning" ? "text-destructive" : "text-muted-foreground"}`}>
-                            {sum.tone === "warning" && <ShieldAlert className="h-3.5 w-3.5 shrink-0 mt-px" aria-hidden />}
-                            <span className="break-words">
-                              {sum.text}
-                              {check && <span className="text-muted-foreground"> · kontrollerat {new Date(check.checked_at).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm", day: "numeric", month: "short" })}</span>}
-                              {check?.notes?.length ? <span className="block text-muted-foreground">{check.notes.join(" · ")}</span> : null}
-                            </span>
-                          </span>
-                        );
-                      })()}
                     </td>
                     <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{c.org_nr || "—"}</td>
                     <td className="px-4 py-3 text-muted-foreground hidden sm:table-cell">{c.contact_person || "—"}</td>

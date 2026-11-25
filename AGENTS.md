@@ -1,5 +1,7 @@
 # Project conventions
 
+- Shared company fields/status follow src/lib/AGENTS.md to preserve lookup behavior.
+
 - Construction projects store the developer identity in `byggherre_org_nr` separately from the main contractor's `org_nr`; never infer one from the other, and quality checks cover old projects without blocking creation or attendance.
 
 - All brands share the compact, sticky ProjectTabs navigation; only the primary band sticks, while project headers and secondary settings links scroll away to preserve mobile workspace.

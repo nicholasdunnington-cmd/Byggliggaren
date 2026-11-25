@@ -68,6 +68,7 @@
 # Company registry check (UE)
 
 - Construction project companies are checked against SCB AFR (F-skatt, activity, Bolagsverket status) by a member-authorized server function that refreshes new, changed or week-old checks when the team page or overview opens, storing results in member-readable `company_registry_checks` written only by the service role; copy stays neutral (remarks, never approval) because the register updates weekly and responsibility stays with the customer.
+- CompanyRegistryStatus reuses results with tap icons; unknown never means clear.
 
 # Popup control
 
