@@ -250,7 +250,7 @@ function KravPage() {
           <p className="mt-2 text-base text-muted-foreground">
             Skatteverket kontrollerar personalliggaren. Arbetsmiljöverket kan vid en inspektion fråga
             efter arbetsmiljöplanen, som enligt AFS 2023:3 ska finnas för byggarbetsplatsen och vara
-            tillgänglig för dem som arbetar där. Med tillägget Arbetsmiljö & Dokument (149 kr/mån per
+            tillgänglig för dem som arbetar där. Med tillägget Arbetsmiljö & Byggdagbok (229 kr/mån per
             projekt exkl. moms) öppnas planen i mobilen vid första incheckningen, och varje
             godkännande sparas med namn, företag, tidpunkt och planversion. Ni kan ladda ner en
             godkännanderapport som underlag vid inspektionen.

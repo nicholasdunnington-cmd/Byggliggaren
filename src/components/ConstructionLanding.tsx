@@ -226,7 +226,7 @@ export function ConstructionLanding() {
                     <strong className="font-semibold text-foreground">Telefonbok</strong> – valfri funktion där alla på projektet snabbt hittar telefonnummer till övriga på arbetsplatsen.
                   </Bullet>
                   <Bullet>
-                    <strong className="font-semibold text-foreground">Arbetsmiljöplan i samma QR-kod</strong> (valfritt tillägg, 149 kr/mån) – planen öppnas i mobilen vid incheckningen och varje godkännande sparas med namn, företag, tidpunkt och planversion. Slipp papperspärmen i boden och ha ett ordnat underlag att visa vid en inspektion från Arbetsmiljöverket. Tillägget samlar även riskbedömning och F-skattebevis.
+                    <strong className="font-semibold text-foreground">Arbetsmiljöplan och byggdagbok</strong> (valfritt tillägg, 229 kr/mån exkl. moms) – planen öppnas i mobilen vid incheckningen och varje godkännande sparas med namn, företag, tidpunkt och planversion. Samla dagsrapporter med närvaro, bilder och PDF tillsammans med riskbedömning och F-skattebevis.
                   </Bullet>
                 </ul>
               </div>

@@ -34,7 +34,7 @@ async function requireProjectAdmin(context: any, projectId: string) {
   const { data: project, error: projErr } = await sb
     .from("projects")
     .select(
-      "id, name, active, industry, documents_addon_active, documents_addon_status, documents_addon_period_end, documents_addon_cancel_at_period_end, documents_addon_subscription_id, documents_retention_until",
+      "id, name, active, industry, documents_addon_active, documents_addon_status, documents_addon_period_end, documents_addon_cancel_at_period_end, documents_addon_subscription_id, documents_retention_until, documents_addon_gross_ore",
     )
     .eq("id", projectId)
     .maybeSingle();
@@ -44,14 +44,23 @@ async function requireProjectAdmin(context: any, projectId: string) {
 
 export const getDocumentsOverview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { projectId: string }) => {
+  .inputValidator((data: { projectId: string; environment?: "sandbox" | "live" }) => {
     assertUuid(data.projectId, "projekt");
+    if (data.environment && data.environment !== "sandbox" && data.environment !== "live") throw new Error("Ogiltig betalningsmiljö");
     return data;
   })
   .handler(async ({ data, context }) => {
     const project = await requireProjectAdmin(context, data.projectId);
     const { buildDocumentRows, admin } = await import("@/lib/documents.server");
     const access = documentAccess(project);
+    let grossOre: number | null = project.documents_addon_gross_ore ?? null;
+    if (data.environment && project.documents_addon_subscription_id) {
+      try {
+        const { createStripeClient } = await import("@/lib/stripe.server");
+        const subscription = await createStripeClient(data.environment).subscriptions.retrieve(project.documents_addon_subscription_id);
+        grossOre = subscription.items.data[0]?.price.unit_amount ?? grossOre;
+      } catch { /* Never substitute today's sales price for a customer's existing price. */ }
+    }
 
     const addon = {
       active: project.documents_addon_active === true,
@@ -59,6 +68,7 @@ export const getDocumentsOverview = createServerFn({ method: "POST" })
       periodEnd: (project.documents_addon_period_end as string | null) ?? null,
       cancelAtPeriodEnd: project.documents_addon_cancel_at_period_end === true,
       hasSubscription: Boolean(project.documents_addon_subscription_id),
+      grossOre,
     };
 
     if (!access.readable) {

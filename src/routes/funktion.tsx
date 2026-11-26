@@ -265,11 +265,11 @@ function FunktionPage() {
             <div className="grid grid-cols-[1fr_88px_88px] sm:grid-cols-[1fr_120px_120px] border-t-2 border-brand-accent/40 bg-brand-accent/5">
               <div className="px-4 sm:px-5 py-4">
                 <div className="text-sm font-semibold text-card-foreground">
-                  Arbetsmiljö & Dokument
+                  Arbetsmiljö & Byggdagbok
                 </div>
                 <div className="text-xs text-muted-foreground mt-0.5">
                   Arbetsmiljöplan, riskbedömning & F-skattebevis samlade i projektet, med
-                  tidsstämplade godkännanden av planen. 149 kr/mån per projekt (exkl. moms).
+                  tidsstämplade godkännanden av planen och byggdagbok med bilder och PDF. 229 kr/mån per projekt (exkl. moms).
                 </div>
               </div>
               <div className="flex items-center justify-center py-4">
@@ -308,7 +308,7 @@ function FunktionPage() {
               Företagen på projektet kontrolleras automatiskt mot SCB:s företagsregister (F-skatt,
               konkurs, likvidation och avregistrering), och vid larm eller utrymningsövning finns en
               återsamlingslista där du prickar av alla incheckade.
-              Tillägget Arbetsmiljö & Dokument samlar arbetsmiljöplan, riskbedömningar och
+              Tillägget Arbetsmiljö & Byggdagbok samlar dagsrapporter, arbetsmiljöplan, riskbedömningar och
               underentreprenörernas F-skattebevis när projektet behöver det.
             </p>
             <p>

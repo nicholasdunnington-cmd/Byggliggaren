@@ -218,7 +218,8 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
             .select("id")
             .eq("project_id", p.id)
             .limit(1);
-          if (!((docs as any[]) ?? []).length) continue;
+          const { data: diary } = await sb().from("project_diary_entries").select("id").eq("project_id", p.id).limit(1);
+          if (!((docs as any[]) ?? []).length && !diary?.length) continue;
           await (sb().from("projects") as any)
             .update({ documents_retention_until: retentionUntil })
             .eq("id", p.id);
@@ -247,6 +248,15 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
           }
           await (sb().from("project_documents") as any).delete().eq("project_id", p.id);
           documentsPurged += paths.length;
+          const { data: entries, error: diaryError } = await sb().from("project_diary_entries").select("photos").eq("project_id", p.id);
+          if (diaryError) throw new Error(diaryError.message);
+          const diaryPaths = (entries ?? []).flatMap(e => Array.isArray(e.photos) ? e.photos.filter((v): v is string => typeof v === "string") : []);
+          if (diaryPaths.length) {
+            const { error } = await sb().storage.from("project-diary").remove(diaryPaths);
+            if (error) throw new Error(error.message);
+          }
+          const { error: purgeDiaryError } = await sb().from("project_diary_entries").delete().eq("project_id", p.id);
+          if (purgeDiaryError) throw new Error(purgeDiaryError.message);
         }
 
         return new Response(

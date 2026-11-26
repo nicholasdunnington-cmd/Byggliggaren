@@ -1,0 +1,21 @@
+import type { DiaryEntry } from './diary';
+/** Browser-only PDF; no personal names or identity numbers in the attendance summary. */
+export async function createDiaryPdf(entry:DiaryEntry,project:{name:string;address:string|null}):Promise<Uint8Array> {
+  const {PDFDocument,StandardFonts}=await import('pdf-lib');
+  const doc=await PDFDocument.create();const font=await doc.embedFont(StandardFonts.Helvetica);const bold=await doc.embedFont(StandardFonts.HelveticaBold);
+  let page=doc.addPage([595.28,841.89]);let y=792;
+  const clean=(s:string)=>[...s].map(c=>{try{font.encodeText(c);return c;}catch{return '?';}}).join('');
+  function newPage(){page=doc.addPage([595.28,841.89]);y=790;}
+  function line(text:string,size=11,strong=false){if(y<55)newPage();page.drawText(clean(text),{x:42,y,size,font:strong?bold:font});y-=size+7;}
+  function paragraph(text:string){for(const block of text.split('\n')){let row='';for(const word of block.split(/\s+/)){for(const chunk of word.match(/.{1,65}/g)??['']){const candidate=row?`${row} ${chunk}`:chunk;if(font.widthOfTextAtSize(clean(candidate),11)>505){line(row);row=chunk;}else row=candidate;}}line(row||' ');}}
+  line('BYGGLIGGAREN · BYGGDAGBOK',10,true);line(project.name,18,true);paragraph(project.address??'');line(entry.entry_date,12,true);line(`Sparad ${new Date(entry.updated_at).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'})}`,9);
+  line('Väder',12,true);paragraph(entry.weather||'Ej angivet');
+  line('Närvaro per företag · sparad sammanställning',12,true);
+  for(const r of entry.attendance.rows) paragraph(`${r.company}: ${r.people} personer, ${r.hours.toLocaleString('sv-SE')} avslutade timmar`);
+  if(!entry.attendance.rows.length)line('Ingen registrerad närvaro');
+  if(entry.attendance.unresolved || entry.attendance.open)paragraph(`${entry.attendance.unresolved} olösta avvikelser, ${entry.attendance.open??0} öppna pass. Ej avslutade eller olösta pass ingår inte i timmarna.`);
+  y-=8;line('Utförda arbeten',12,true);paragraph(entry.work||'Ej angivet');y-=8;line('Hinder och avvikelser',12,true);paragraph(entry.obstacles||'Ej angivet');
+  for(let i=0;i<entry.photos.length;i++){const photo=entry.photos[i];if(!photo)continue;const response=await fetch(photo.url);if(!response.ok)throw new Error('En bild kunde inte hämtas till PDF');const image=await doc.embedJpg(await response.arrayBuffer());const scale=Math.min(505/image.width,260/image.height);const height=image.height*scale;if(y-height<55)newPage();line(`Bild ${i+1}`,10,true);page.drawImage(image,{x:42,y:y-height,width:image.width*scale,height});y-=height+20;}
+  for(const [i,p]of doc.getPages().entries())p.drawText(`Byggliggaren · ${entry.entry_date} · ${i+1}/${doc.getPageCount()}`,{x:42,y:25,size:8,font});
+  return doc.save();
+}

@@ -1,0 +1,88 @@
+import { createServerFn } from '@tanstack/react-start';
+import { z } from 'zod';
+import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Database } from '@/integrations/supabase/types';
+import { diaryInput, diaryAttendance, DIARY_MAX_PHOTOS, type DiaryEntry, type DiaryPhoto } from './diary';
+import { documentAccess } from './document-retention';
+import { localDate } from './hours';
+const BUCKET='project-diary';
+type Context={supabase:SupabaseClient<Database>;userId:string};
+async function projectAccess(context:Context,id:string) {
+  const {data:project,error}=await context.supabase.from('projects').select('id,name,address,site_brand,industry,active,documents_addon_active,documents_retention_until,address_lat,address_lng').eq('id',id).single();
+  if (error || !project || project.site_brand!=='byggliggaren' || (project.industry??'bygg')!=='bygg') throw new Error('Byggprojektet hittades inte');
+  const {data:viewer}=await context.supabase.rpc('is_project_viewer',{_user:context.userId,_project:id});
+  if (!viewer) throw new Error('Du har inte behörighet till byggdagboken');
+  const {data:editor}=await context.supabase.rpc('is_project_attendance_admin',{_user:context.userId,_project:id});
+  return {project,access:documentAccess(project),editor:editor===true};
+}
+async function attendance(context:Context,id:string,date:string) {
+  const events: Parameters<typeof diaryAttendance>[0]=[];
+  for(let from=0;;from+=1000) {
+    const {data,error}=await context.supabase.from('check_ins').select('id,employee_id,ts,type,employees(companies(name))').eq('project_id',id).order('ts').order('id').range(from,from+999);
+    if(error) throw new Error('Närvaron kunde inte hämtas');
+    for(const e of data??[]) events.push({id:e.id,employee_id:e.employee_id,ts:e.ts,type:e.type,company:e.employees?.companies?.name??'Företag saknas'});
+    if((data??[]).length<1000) break;
+  }
+  const reviews=new Set<string>();
+  for(let from=0;;from+=1000) {
+    const {data,error}=await context.supabase.from('attendance_reviews').select('fingerprint').eq('project_id',id).order('id').range(from,from+999);
+    if(error) throw new Error('Granskningarna kunde inte hämtas');
+    for(const r of data??[]) reviews.add(r.fingerprint);
+    if((data??[]).length<1000) break;
+  }
+  return diaryAttendance(events,date,reviews);
+}
+async function photoUrls(paths:string[]):Promise<DiaryPhoto[]> {
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  return Promise.all(paths.map(async path=>{const {data,error}=await supabaseAdmin.storage.from(BUCKET).createSignedUrl(path,600);if(error || !data) throw new Error('Bilden kunde inte öppnas');return {path,url:data.signedUrl};}));
+}
+function pathsFrom(value:unknown):string[] { return Array.isArray(value)?value.filter((p):p is string=>typeof p==='string'):[]; }
+export const loadDiary=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((data:unknown)=>diaryInput.extend({page:z.number().int().min(0).default(0)}).parse(data)).handler(async({data,context})=>{
+  const {project,access,editor}=await projectAccess(context,data.projectId);
+  if(!access.readable) return {project,locked:true,readable:false,editor,entry:null,history:[],hasMore:false,attendance:{rows:[],unresolved:0,open:0},daysLeft:access.daysLeft};
+  const [entryResult,historyResult,summary]=await Promise.all([
+    context.supabase.from('project_diary_entries').select('*').eq('project_id',data.projectId).eq('entry_date',data.date).maybeSingle(),
+    context.supabase.from('project_diary_entries').select('entry_date,updated_at').eq('project_id',data.projectId).order('entry_date',{ascending:false}).range(data.page*20,data.page*20+20),
+    attendance(context,data.projectId,data.date)
+  ]);
+  if(entryResult.error || historyResult.error) throw new Error('Dagboken kunde inte hämtas');
+  const row=entryResult.data;
+  const entry:DiaryEntry|null=row?{id:row.id,entry_date:row.entry_date,work:row.work,obstacles:row.obstacles,weather:row.weather,attendance:row.attendance as unknown as DiaryEntry['attendance'],photos:await photoUrls(pathsFrom(row.photos)),updated_at:row.updated_at}:null;
+  return {project,locked:access.locked || !editor,readable:true,editor,entry,history:(historyResult.data??[]).slice(0,20),hasMore:(historyResult.data??[]).length>20,attendance:summary,daysLeft:access.daysLeft};
+});
+export const saveDiary=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>diaryInput.extend({work:z.string().max(10000),obstacles:z.string().max(10000),weather:z.string().max(500),expectedUpdatedAt:z.string().nullable(),photos:z.array(z.object({path:z.string().max(300).optional(),base64:z.string().max(1300000).optional()}).refine(p=>Boolean(p.path)!==Boolean(p.base64),'Ogiltig bild')).max(DIARY_MAX_PHOTOS)}).parse(input)).handler(async({data,context})=>{
+  const {access,editor}=await projectAccess(context,data.projectId);
+  if(access.locked || !access.readable || !editor) throw new Error('Byggdagboken är låst för ändringar');
+  const {data:existing,error:readError}=await context.supabase.from('project_diary_entries').select('id,photos,updated_at').eq('project_id',data.projectId).eq('entry_date',data.date).maybeSingle();
+  if(readError) throw new Error(readError.message);
+  if((existing?.updated_at??null)!==data.expectedUpdatedAt) throw new Error('Rapporten har ändrats av någon annan. Ladda om innan du sparar.');
+  const prior=pathsFrom(existing?.photos);const paths:string[]=[];const uploaded:string[]=[];
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  try {
+    for(const photo of data.photos) {
+      if(photo.path) { if(!prior.includes(photo.path)) throw new Error('Bilden tillhör inte dagsrapporten');paths.push(photo.path);continue; }
+      const bytes=Buffer.from(photo.base64??'','base64');if(bytes.length>1000000 || bytes[0]!==255 || bytes[1]!==216 || bytes[2]!==255) throw new Error('Bilden är inte en giltig komprimerad JPEG');
+      const path=`${data.projectId}/${data.date}/${crypto.randomUUID()}.jpg`;
+      const {error}=await supabaseAdmin.storage.from(BUCKET).upload(path,bytes,{contentType:'image/jpeg',upsert:false});if(error) throw new Error('Bilden kunde inte sparas');paths.push(path);uploaded.push(path);
+    }
+    const summary=await attendance(context,data.projectId,data.date);
+    const payload={work:data.work,obstacles:data.obstacles,weather:data.weather,photos:paths,attendance:JSON.parse(JSON.stringify(summary)),updated_by:context.userId,updated_at:new Date().toISOString()};
+    const result=existing?await context.supabase.from('project_diary_entries').update(payload).eq('id',existing.id).eq('updated_at',data.expectedUpdatedAt??'').select('id').maybeSingle():await context.supabase.from('project_diary_entries').insert({...payload,project_id:data.projectId,entry_date:data.date,created_by:context.userId}).select('id').single();
+    if(result.error || !result.data) throw new Error('Rapporten kunde inte sparas. Ladda om om någon annan har ändrat den.');
+  } catch(error) {if(uploaded.length) await supabaseAdmin.storage.from(BUCKET).remove(uploaded);throw error;}
+  const removed=prior.filter(p=>!paths.includes(p));if(removed.length) await supabaseAdmin.storage.from(BUCKET).remove(removed);
+  return {success:true};
+});
+export const diaryWeather=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>diaryInput.parse(input)).handler(async({data,context})=>{
+  const {project,access}=await projectAccess(context,data.projectId);
+  if(!access.readable || access.locked) return {weather:''};
+  if(data.date!==localDate(new Date().toISOString()) || project.address_lat==null || project.address_lng==null) return {weather:''};
+  try {
+    const response=await fetch(`https://opendata-download-metfcst.smhi.se/api/category/pmp3g/version/2/geotype/point/lon/${project.address_lng.toFixed(4)}/lat/${project.address_lat.toFixed(4)}/data.json`,{signal:AbortSignal.timeout(6000)});
+    if(!response.ok) return {weather:''};
+    const schema=z.object({timeSeries:z.array(z.object({validTime:z.string(),parameters:z.array(z.object({name:z.string(),values:z.array(z.number())}))}))});
+    const json=schema.parse(await response.json());const point=json.timeSeries.find(p=>localDate(p.validTime)===data.date);const temp=point?.parameters.find(p=>p.name==='t')?.values[0];const wind=point?.parameters.find(p=>p.name==='ws')?.values[0];
+    return {weather:temp==null?'':`SMHI prognos: ${temp} °C${wind==null?'':`, vind ${wind} m/s`}`};
+  } catch {return {weather:''};}
+});

@@ -517,46 +517,14 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
     return { synced: true, source: "subscription" as const };
   });
 
-/* ---------------- Tillägget "Arbetsmiljö & Dokument" (149 kr/mån exkl. moms = 186,25 kr inkl. moms) ---------------- */
-
-// Priset debiteras inkl. moms, precis som projektpriset: 149 kr exkl. moms + 25 % = 186,25 kr.
-const DOCUMENTS_ADDON_LOOKUP_KEY = "byggliggaren_documents_addon_monthly_vat";
-const DOCUMENTS_ADDON_GROSS_ORE = 18625;
+/* Gemensamt tillägg: nya köp 229 kr exkl. moms. Befintliga Stripe-priser ändras aldrig. */
 const DOCUMENTS_ADDON_TRIAL_DAYS = 14;
-
-async function ensureDocumentsAddonPrice(stripe: ReturnType<typeof createStripeClient>) {
-  const existing = await stripe.prices.list({ lookup_keys: [DOCUMENTS_ADDON_LOOKUP_KEY], active: true, limit: 1 });
-  const found = existing.data[0];
-  if (found && found.unit_amount === DOCUMENTS_ADDON_GROSS_ORE) return found;
-
-  const productId =
-    typeof found?.product === "string" ? found.product : (found?.product as { id?: string } | undefined)?.id;
-  const product =
-    productId ??
-    (
-      await stripe.products.create({
-        name: "Byggliggaren – Arbetsmiljö & Dokument",
-        description:
-          "Tillägg per projekt: arbetsmiljöplan, riskbedömningar, F-skattebevis och bygglov samlat. 149 kr/mån exkl. moms (186,25 kr inkl. moms).",
-      })
-    ).id;
-
-  if (found) await stripe.prices.update(found.id, { lookup_key: null as unknown as string });
-
-  return stripe.prices.create({
-    product,
-    currency: "sek",
-    unit_amount: DOCUMENTS_ADDON_GROSS_ORE,
-    tax_behavior: "inclusive",
-    recurring: { interval: "month" },
-    lookup_key: DOCUMENTS_ADDON_LOOKUP_KEY,
-  });
-}
 
 export const createDocumentsAddonCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: { projectId: string; returnUrl: string; environment: StripeEnv }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Invalid environment");
     data.returnUrl = assertSafeReturnUrl(data.returnUrl);
     return data;
   })
@@ -565,12 +533,19 @@ export const createDocumentsAddonCheckout = createServerFn({ method: "POST" })
     try {
       const { data: project, error } = await supabase
         .from("projects")
-        .select("id, name, stripe_customer_id")
+        .select("id, name, stripe_customer_id, owner_id, site_brand, industry, active, documents_addon_active, documents_addon_subscription_id")
         .eq("id", data.projectId)
         .maybeSingle();
       if (error || !project) throw new Error("Project not found");
+      if (project.owner_id !== userId || project.site_brand !== "byggliggaren" || (project.industry ?? "bygg") !== "bygg") throw new Error("Endast byggprojektets ägare kan köpa tillägget");
+      if (!project.active) throw new Error("Aktivera personalliggaren först");
+      if (project.documents_addon_active) throw new Error("Tillägget är redan aktivt och behåller sitt nuvarande pris");
 
       const stripe = createStripeClient(data.environment);
+      if (project.documents_addon_subscription_id) {
+        const current = await stripe.subscriptions.retrieve(project.documents_addon_subscription_id);
+        if (["active", "trialing", "past_due", "incomplete", "unpaid", "paused"].includes(current.status)) throw new Error("Projektet har redan ett tilläggsabonnemang. Hantera det befintliga abonnemanget i stället.");
+      }
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: profile } = await supabaseAdmin
         .from("profiles")
@@ -582,7 +557,8 @@ export const createDocumentsAddonCheckout = createServerFn({ method: "POST" })
         (project.stripe_customer_id as string | null) ||
         (await resolveOrCreateCustomer(stripe, { email, userId }));
 
-      const price = await ensureDocumentsAddonPrice(stripe);
+      const { ensureConstructionAddonPrice } = await import("@/lib/construction-addon.server");
+      const price = await ensureConstructionAddonPrice(stripe);
       // 14 dagars gratis provperiod – bara första gången tillägget köps för projektet.
       const previous = await stripe.subscriptions.search({
         query: `metadata['projectId']:'${data.projectId}' AND metadata['addon']:'documents'`,
@@ -591,6 +567,8 @@ export const createDocumentsAddonCheckout = createServerFn({ method: "POST" })
       const trialEligible = previous.data.length === 0;
       const session = await stripe.checkout.sessions.create({
         line_items: [{ price: price.id, quantity: 1 }],
+        locale: "sv",
+        adaptive_pricing: { enabled: false },
         mode: "subscription",
         ui_mode: "embedded_page",
         return_url: data.returnUrl,

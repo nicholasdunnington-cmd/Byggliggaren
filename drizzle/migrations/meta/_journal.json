@@ -316,6 +316,20 @@
       "when": 1795515689066,
       "tag": "0044_project_developer_org_number",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1795724079349,
+      "tag": "0045_construction_daily_diary",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1795724309679,
+      "tag": "0046_diary_private_photo_access",
+      "breakpoints": true
     }
   ]
 }

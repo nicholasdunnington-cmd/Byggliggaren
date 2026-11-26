@@ -122,6 +122,7 @@ import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.acce
 import { Route as ProjectsIdAtersamlingRouteImport } from './routes/projects.$id.atersamling'
 import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
 import { Route as ProjectsIdBokioRouteImport } from './routes/projects.$id.bokio'
+import { Route as ProjectsIdDagbokRouteImport } from './routes/projects.$id.dagbok'
 import { Route as ProjectsIdDokumentRouteImport } from './routes/projects.$id.dokument'
 import { Route as ProjectsIdFortnoxRouteImport } from './routes/projects.$id.fortnox'
 import { Route as ProjectsIdFunktionerRouteImport } from './routes/projects.$id.funktioner'
@@ -749,6 +750,11 @@ const ProjectsIdBokioRoute = ProjectsIdBokioRouteImport.update({
   path: '/bokio',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdDagbokRoute = ProjectsIdDagbokRouteImport.update({
+  id: '/dagbok',
+  path: '/dagbok',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdDokumentRoute = ProjectsIdDokumentRouteImport.update({
   id: '/dokument',
   path: '/dokument',
@@ -1064,6 +1070,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/atersamling': typeof ProjectsIdAtersamlingRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
+  '/projects/$id/dagbok': typeof ProjectsIdDagbokRoute
   '/projects/$id/dokument': typeof ProjectsIdDokumentRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
@@ -1214,6 +1221,7 @@ export interface FileRoutesByTo {
   '/projects/$id/atersamling': typeof ProjectsIdAtersamlingRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
+  '/projects/$id/dagbok': typeof ProjectsIdDagbokRoute
   '/projects/$id/dokument': typeof ProjectsIdDokumentRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
@@ -1367,6 +1375,7 @@ export interface FileRoutesById {
   '/projects/$id/atersamling': typeof ProjectsIdAtersamlingRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
+  '/projects/$id/dagbok': typeof ProjectsIdDagbokRoute
   '/projects/$id/dokument': typeof ProjectsIdDokumentRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
@@ -1521,6 +1530,7 @@ export interface FileRouteTypes {
     | '/projects/$id/atersamling'
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
+    | '/projects/$id/dagbok'
     | '/projects/$id/dokument'
     | '/projects/$id/fortnox'
     | '/projects/$id/funktioner'
@@ -1671,6 +1681,7 @@ export interface FileRouteTypes {
     | '/projects/$id/atersamling'
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
+    | '/projects/$id/dagbok'
     | '/projects/$id/dokument'
     | '/projects/$id/fortnox'
     | '/projects/$id/funktioner'
@@ -1823,6 +1834,7 @@ export interface FileRouteTypes {
     | '/projects/$id/atersamling'
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
+    | '/projects/$id/dagbok'
     | '/projects/$id/dokument'
     | '/projects/$id/fortnox'
     | '/projects/$id/funktioner'
@@ -2769,6 +2781,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdBokioRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/dagbok': {
+      id: '/projects/$id/dagbok'
+      path: '/dagbok'
+      fullPath: '/projects/$id/dagbok'
+      preLoaderRoute: typeof ProjectsIdDagbokRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/dokument': {
       id: '/projects/$id/dokument'
       path: '/dokument'
@@ -3089,6 +3108,7 @@ interface ProjectsIdRouteChildren {
   ProjectsIdAtersamlingRoute: typeof ProjectsIdAtersamlingRoute
   ProjectsIdAutologoutRoute: typeof ProjectsIdAutologoutRoute
   ProjectsIdBokioRoute: typeof ProjectsIdBokioRoute
+  ProjectsIdDagbokRoute: typeof ProjectsIdDagbokRoute
   ProjectsIdDokumentRoute: typeof ProjectsIdDokumentRoute
   ProjectsIdFortnoxRoute: typeof ProjectsIdFortnoxRoute
   ProjectsIdFunktionerRoute: typeof ProjectsIdFunktionerRoute
@@ -3111,6 +3131,7 @@ const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdAtersamlingRoute: ProjectsIdAtersamlingRoute,
   ProjectsIdAutologoutRoute: ProjectsIdAutologoutRoute,
   ProjectsIdBokioRoute: ProjectsIdBokioRoute,
+  ProjectsIdDagbokRoute: ProjectsIdDagbokRoute,
   ProjectsIdDokumentRoute: ProjectsIdDokumentRoute,
   ProjectsIdFortnoxRoute: ProjectsIdFortnoxRoute,
   ProjectsIdFunktionerRoute: ProjectsIdFunktionerRoute,

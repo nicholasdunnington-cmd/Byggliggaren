@@ -8,7 +8,7 @@ interface Props {
   projectId: string;
   returnUrl?: string;
   couponCode?: string;
-  /** Checkout för tillägget Arbetsmiljö & Dokument (149 kr/mån) i stället för projektpriset. */
+  /** Checkout för det gemensamma byggtillägget i stället för projektpriset. */
   documentsAddon?: boolean;
 }
 
@@ -24,6 +24,7 @@ export function StripeEmbeddedCheckoutForm({ priceId, projectId, returnUrl, coup
             environment,
           },
         });
+        if ("error" in addon) throw new Error(addon.error);
         if (!addon?.clientSecret) throw new Error("Stripe returnerade ingen checkout-nyckel");
         return addon.clientSecret;
       }

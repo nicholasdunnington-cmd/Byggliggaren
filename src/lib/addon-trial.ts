@@ -1,6 +1,6 @@
 // Delad, webbläsarsäker logik för provperioden på tillägget Arbetsmiljö & Dokument.
 export const ADDON_TRIAL_DAYS = 14;
-export const ADDON_NET_PRICE_LABEL = "149 kr/mån exkl. moms";
+export const ADDON_NET_PRICE_LABEL = "229 kr/mån exkl. moms";
 
 /** Datum då första dragningen tidigast sker om provperioden startar `from`. */
 export function addonFirstChargeDate(from: Date = new Date()): Date {

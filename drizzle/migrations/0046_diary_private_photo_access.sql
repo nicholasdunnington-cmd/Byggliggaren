@@ -1,0 +1,1 @@
+CREATE POLICY diary_photo_read ON storage.objects FOR SELECT TO authenticated USING (bucket_id='project-diary' AND EXISTS(SELECT 1 FROM public.project_diary_entries e WHERE e.photos ? storage.objects.name));

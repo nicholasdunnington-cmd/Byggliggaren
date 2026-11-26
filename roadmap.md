@@ -1,5 +1,11 @@
 # Roadmap
 
+## Gemensamt tillägg med byggdagbok
+- [x] Dagliga rapporter med arbeten, hinder, tre komprimerade bilder, sparad närvarosammanställning, valfri SMHI-prognos och PDF; projektägare/accepterade admins skriver, läsare läser, gemensam retention
+- [x] Nytt tilläggspris 229 kr/mån exkl. moms i test och live; återläst befintligt liveabonnemang kvar på 149 kr. Nya försäljningspriser ändrar aldrig befintliga abonnemang
+- [x] Riktig inloggad sparning → återläsning av text/bild → PDF hämtad; dator/mobil utan sidfel eller sidledsrullning. Testkassa öppnad med 14 dagars provperiod och 286,25 kr inkl. moms, inget köp genomfört. 55 regeltester passerar; testuppgifter borttagna
+- [ ] Publicera dagboken (väntar på publiceringsbesked); ny skarp kundbetalning ännu inte genomförd
+
 ## Topprad vid uppscrollning
 - [x] Återvisa toppraden i projektadmin och superadmin vid uppscrollning; projektflikar följer under loggan
 - [x] Inloggad mobilkontroll: toppen återkommer i projekt och superadmin, projektflikar ligger under loggan, öppnad adminmeny kvar. Dator: superadminscroll verifierad, kort projektvy ryms utan scroll. Tre scrolltester passerar; build OK

@@ -1725,6 +1725,59 @@ export type Database = {
           },
         ]
       }
+      project_diary_entries: {
+        Row: {
+          attendance: Json
+          created_at: string
+          created_by: string
+          entry_date: string
+          id: string
+          obstacles: string
+          photos: Json
+          project_id: string
+          updated_at: string
+          updated_by: string
+          weather: string
+          work: string
+        }
+        Insert: {
+          attendance?: Json
+          created_at?: string
+          created_by: string
+          entry_date: string
+          id?: string
+          obstacles?: string
+          photos?: Json
+          project_id: string
+          updated_at?: string
+          updated_by: string
+          weather?: string
+          work?: string
+        }
+        Update: {
+          attendance?: Json
+          created_at?: string
+          created_by?: string
+          entry_date?: string
+          id?: string
+          obstacles?: string
+          photos?: Json
+          project_id?: string
+          updated_at?: string
+          updated_by?: string
+          weather?: string
+          work?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_diary_entries_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_documents: {
         Row: {
           created_at: string
@@ -1912,6 +1965,7 @@ export type Database = {
           documents_addon_active: boolean
           documents_addon_cancel_at_period_end: boolean
           documents_addon_customer_id: string | null
+          documents_addon_gross_ore: number | null
           documents_addon_period_end: string | null
           documents_addon_status: string | null
           documents_addon_subscription_id: string | null
@@ -1964,6 +2018,7 @@ export type Database = {
           documents_addon_active?: boolean
           documents_addon_cancel_at_period_end?: boolean
           documents_addon_customer_id?: string | null
+          documents_addon_gross_ore?: number | null
           documents_addon_period_end?: string | null
           documents_addon_status?: string | null
           documents_addon_subscription_id?: string | null
@@ -2016,6 +2071,7 @@ export type Database = {
           documents_addon_active?: boolean
           documents_addon_cancel_at_period_end?: boolean
           documents_addon_customer_id?: string | null
+          documents_addon_gross_ore?: number | null
           documents_addon_period_end?: string | null
           documents_addon_status?: string | null
           documents_addon_subscription_id?: string | null

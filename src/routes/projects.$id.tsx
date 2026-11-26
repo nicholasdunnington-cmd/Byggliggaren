@@ -561,17 +561,17 @@ function ProjectLayout() {
       <Dialog open={addonOfferOpen} onOpenChange={setAddonOfferOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Vill du även ha koll på arbetsmiljöplanen?</DialogTitle>
+            <DialogTitle>Arbetsmiljöplan och byggdagbok i samma tillägg</DialogTitle>
             <DialogDescription className="pt-2 space-y-2">
               <span className="block">
-                Personalliggaren är aktiverad. Med tillägget Arbetsmiljö &amp; Dokument godkänner alla
+                Personalliggaren är aktiverad. Med tillägget Arbetsmiljö &amp; Byggdagbok godkänner alla
                 arbetsmiljöplanen i samma QR-kod innan de checkar in, och du samlar F-skattebevis och
-                riskbedömningar på ett ställe.
+                riskbedömningar på ett ställe. Byggdagbok med närvaro, bilder och PDF ingår också.
               </span>
               <span className="block">
                 Gratis i 14 dagar. Första dragningen ({ADDON_NET_PRICE_LABEL}) sker tidigast{" "}
                 <span className="font-medium text-foreground">{formatSwedishDate(addonFirstChargeDate())}</span>.
-                Säg upp med ett klick under Arbetsmiljö &amp; Dokument innan dess så dras inget. Du får ett
+                Säg upp med ett klick under Arbetsmiljö &amp; Byggdagbok innan dess så dras inget. Du får ett
                 påminnelsemejl några dagar innan provperioden tar slut.
               </span>
               <span className="block">Tillägget är ett eget abonnemang och påverkar inte personalliggaren du nyss aktiverade.</span>

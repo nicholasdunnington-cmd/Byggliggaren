@@ -9,7 +9,7 @@ const tabs = [
   { to: "/projects/$id/timmar", label: "Arbetade timmar", exact: false },
   { to: "/projects/$id/inspection", label: "Inspektion", exact: false },
   // Tillägget ligger direkt till vänster om Inställningar så att det syns i huvudmenyn.
-  { to: "/projects/$id/dokument", label: "Arbetsmiljö & Dokument", exact: false },
+  { to: "/projects/$id/dokument", label: "Arbetsmiljö & Byggdagbok", exact: false },
 ] as const;
 
 // Sällan använda inställningar samlas under en flik; alla adresser finns kvar.
@@ -50,7 +50,7 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
     <nav aria-label="Projektmeny" className="sticky top-[var(--app-header-offset,0px)] z-30 transition-[top] duration-200 motion-reduce:transition-none border-y border-border bg-muted no-print -mx-4 px-4 mb-6 overflow-x-auto">
       <div className="flex gap-1 min-w-max">
         {visibleTabs.map((t) => {
-          const forceActive = false;
+          const forceActive = t.to === "/projects/$id/dokument" && pathname.endsWith("/dagbok");
           return (
             <Link
               key={t.to}
@@ -74,6 +74,12 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
         </Link>
       </div>
     </nav>
+    {visibleTabs.some(t => t.to === "/projects/$id/dokument") && (pathname.endsWith("/dokument") || pathname.endsWith("/dagbok")) && (
+      <nav aria-label="Tillägg" className="no-print -mt-3 mb-6 flex gap-4 border-b border-border">
+        <Link to="/projects/$id/dokument" params={{ id }} activeProps={{ className: activeClass }} inactiveProps={{ className: inactiveClass }} className="border-b-2 py-2 text-sm">Arbetsmiljö & dokument</Link>
+        <Link to="/projects/$id/dagbok" params={{ id }} activeProps={{ className: activeClass }} inactiveProps={{ className: inactiveClass }} className="border-b-2 py-2 text-sm">Byggdagbok</Link>
+      </nav>
+    )}
     {inSettings && (
       <nav aria-label="Inställningar" className="no-print -mt-3 mb-6 overflow-x-auto">
         <div className="flex gap-1 min-w-max border-b border-border/60">

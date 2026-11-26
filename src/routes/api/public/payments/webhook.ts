@@ -63,6 +63,7 @@ async function applyDocumentsAddon(subscription: any) {
     .update({
       documents_addon_active: isActive,
       documents_addon_status: subscription.status ?? null,
+      documents_addon_gross_ore: item?.price?.unit_amount ?? null,
       documents_addon_subscription_id: subscription.id,
       documents_addon_customer_id: subscription.customer,
       documents_addon_cancel_at_period_end: subscription.cancel_at_period_end ?? false,
@@ -778,6 +779,7 @@ async function handleTrialWillEnd(subscription: any) {
     templateData: {
       projectName: project.name ?? null,
       chargeDate,
+      grossOre: subscription.items?.data?.[0]?.price?.unit_amount ?? null,
       manageUrl: `https://byggliggaren.com/projects/${project.id}/dokument`,
     },
   });
