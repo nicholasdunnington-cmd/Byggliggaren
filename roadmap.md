@@ -1,11 +1,12 @@
 # Roadmap
 
 ## Enkel byggdagbok och byggherredelning
-- [ ] SMHI-observationer per datum med station/källa och tydlig begränsning för ofullständig dag; kalender och tre bilder
-- [ ] Frivilliga korta fält för händelser, hinder, tillbud, beställarinstruktioner/ÄTA och leveranser; närvarande namn internt
-- [ ] Återkallelig löpande läsdelning via dagbokens inställningar; inga personnummer eller namn i byggherrens sammanställning
-- [ ] Saklig AB 04/ABT 06-text, startsidelyft och egen byggdagbokssida i sökoptimering/sitemap; tydligt valfritt tillägg
-- [ ] Tester och verklig sparning/återläsning/delning på mobil och dator
+- [x] SMHI-observationer per datum med station, avstånd och upplysning om ofullständig dag; månadskalender och tre bilder
+- [x] Frivilliga hopfällda fält för hinder, tillbud, beställarinstruktioner/ÄTA och leveranser; närvarande namn visas bara internt
+- [x] Återkallelig löpande läsdelning via dagbokens inställningar; byggherren ser företag och antal, inga namn eller personnummer; tillbud delas bara vid aktivt val
+- [x] Saklig AB 04/ABT 06-text, startsidelyft, egen sida /byggdagbok, vanliga frågor, sitemap och AI-fakta; tydligt valfritt tillägg 229 kr/mån
+- [x] 20 regeltester passerar; inloggat sparad och återläst rapport med alla fält och tre bilder, PDF hämtad, delning läst utloggad och nekad efter avslut, mobil utan sidledsrullning; testuppgifter borttagna
+- [ ] Publicera (väntar på publiceringsbesked); arkivväder äldre än ca fyra månader ej provat mot riktig data
 
 ## Gemensamt tillägg med byggdagbok
 - [x] Dagliga rapporter med arbeten, hinder, tre komprimerade bilder, sparad närvarosammanställning, valfri SMHI-prognos och PDF; projektägare/accepterade admins skriver, läsare läser, gemensam retention
