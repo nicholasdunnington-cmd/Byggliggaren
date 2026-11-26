@@ -30,6 +30,7 @@ import {
 import { getStripeEnvironment } from "@/lib/stripe";
 import { logProjectVisit } from "@/lib/project-logins.functions";
 import { ADDON_NET_PRICE_LABEL, addonFirstChargeDate, formatSwedishDate } from "@/lib/addon-trial";
+import { Checkbox } from "@/components/ui/checkbox";
 import { activationPrice, canBundleAddon, readAddonChoice, rememberAddonChoice } from "@/lib/addon-bundle";
 import { CONSTRUCTION_ADDON_NAME, CONSTRUCTION_ADDON_NET } from "@/lib/construction-addon";
 
@@ -544,7 +545,7 @@ function ProjectLayout() {
               <Checkbox
                 className="mt-0.5"
                 checked={withAddon}
-                onCheckedChange={(v) => { setWithAddon(v === true); rememberAddonChoice(id, v === true); }}
+                onCheckedChange={(v: boolean | "indeterminate") => { setWithAddon(v === true); rememberAddonChoice(id, v === true); }}
               />
               <span className="text-sm leading-snug">
                 <span className="font-medium">Lägg till {CONSTRUCTION_ADDON_NAME} – {CONSTRUCTION_ADDON_NET} kr/mån exkl. moms</span>

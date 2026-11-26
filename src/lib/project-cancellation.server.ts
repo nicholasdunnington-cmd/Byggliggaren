@@ -11,8 +11,15 @@ export function subscriptionPeriodEnd(subscription: {
   return end ? new Date(end * 1000).toISOString() : null;
 }
 
+type AddonUpdate = {
+  documents_addon_cancel_at_period_end: boolean;
+  documents_addon_period_end: string | null;
+  documents_addon_subscription_id?: null;
+  documents_addon_status?: string;
+};
+
 /** Cancel the add-on first: a failure must never report the whole project as canceled. */
-export async function scheduleDocumentsCancellation(stripe: SubscriptionClient, subscriptionId: string | null) {
+export async function scheduleDocumentsCancellation(stripe: SubscriptionClient, subscriptionId: string | null): Promise<AddonUpdate | null> {
   if (!subscriptionId) return null;
   const subscription = await stripe.subscriptions.retrieve(subscriptionId);
   if (subscription.status === "canceled" || subscription.status === "incomplete_expired") return null;
@@ -47,7 +54,7 @@ export async function scheduleDocumentsCancellation(stripe: SubscriptionClient, 
 export async function scheduleProjectCancellation(
   stripe: SubscriptionClient,
   project: { stripe_subscription_id: string; documents_addon_subscription_id: string | null },
-) {
+): Promise<{ cancel_at_period_end: boolean; current_period_end: string | null } & Partial<AddonUpdate>> {
   // Shared subscription: one cancellation ends both, so the add-on row must not be removed first.
   const shared = project.documents_addon_subscription_id === project.stripe_subscription_id;
   const addon = shared ? null : await scheduleDocumentsCancellation(stripe, project.documents_addon_subscription_id);
@@ -56,6 +63,6 @@ export async function scheduleProjectCancellation(
   return {
     cancel_at_period_end: true,
     current_period_end: end,
-    ...(shared ? { documents_addon_cancel_at_period_end: true, documents_addon_period_end: end } : addon),
+    ...(shared ? { documents_addon_cancel_at_period_end: true, documents_addon_period_end: end } : addon ?? {}),
   };
 }
