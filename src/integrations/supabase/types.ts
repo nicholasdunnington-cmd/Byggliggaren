@@ -2203,6 +2203,7 @@ export type Database = {
       }
       receipts: {
         Row: {
+          addon_amount: number | null
           amount: number
           created_at: string
           currency: string
@@ -2218,6 +2219,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          addon_amount?: number | null
           amount?: number
           created_at?: string
           currency?: string
@@ -2233,6 +2235,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          addon_amount?: number | null
           amount?: number
           created_at?: string
           currency?: string

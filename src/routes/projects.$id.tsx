@@ -30,6 +30,8 @@ import {
 import { getStripeEnvironment } from "@/lib/stripe";
 import { logProjectVisit } from "@/lib/project-logins.functions";
 import { ADDON_NET_PRICE_LABEL, addonFirstChargeDate, formatSwedishDate } from "@/lib/addon-trial";
+import { activationPrice, canBundleAddon, readAddonChoice, rememberAddonChoice } from "@/lib/addon-bundle";
+import { CONSTRUCTION_ADDON_NAME, CONSTRUCTION_ADDON_NET } from "@/lib/construction-addon";
 
 
 type Search = { checkout?: string; activate?: string };
@@ -125,6 +127,12 @@ function ProjectLayout() {
   const [cancelReasonNote, setCancelReasonNote] = useState("");
 
   const [addonOfferOpen, setAddonOfferOpen] = useState(false);
+  // Tillägget i samma betalning: valet från "Nytt projekt" följer med hit.
+  const [withAddon, setWithAddon] = useState(false);
+  useEffect(() => { setWithAddon(readAddonChoice(id)); }, [id]);
+  const addonSelectable = !workshopFree && canBundleAddon({ site_brand: getSiteBrand(), industry: project?.industry ?? null, documents_addon_active: project?.documents_addon_active ?? null, documents_addon_subscription_id: project?.documents_addon_subscription_id ?? null });
+  const bundle = withAddon && addonSelectable;
+  const price = activationPrice(bundle);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -163,7 +171,10 @@ function ProjectLayout() {
         clearInterval(interval);
         setWaitingForActivation(false);
         toast.success("Projektet är aktiverat!");
-        if (getSiteBrand() === "byggliggaren") setAddonOfferOpen(true);
+        // Erbjud tillägget bara om det inte redan köptes i samma betalning.
+        const boughtTogether = readAddonChoice(id);
+        rememberAddonChoice(id, false);
+        if (getSiteBrand() === "byggliggaren" && !boughtTogether) setAddonOfferOpen(true);
       } else if (attempts >= maxAttempts) {
         clearInterval(interval);
         setWaitingForActivation(false);
@@ -480,7 +491,7 @@ function ProjectLayout() {
         <div className="mb-6 border border-border bg-surface rounded-md p-4 flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <div className="font-medium">{getSiteBrand() === "personalloggen" ? "Aktivera verksamheten – första månaden gratis, sedan 849 kr/mån exkl. moms" : getSiteBrand() === "pizza" ? "Aktivera verksamheten – första månaden gratis, sedan 299 kr/mån exkl. moms" : workshopFree ? "Aktivera verkstaden – första månaden gratis, sedan 299 kr/mån exkl. moms" : "Aktivera projektet – 299 kr/mån exkl. moms (373,75 kr inkl. moms)"}</div>
+              <div className="font-medium">{getSiteBrand() === "personalloggen" ? "Aktivera verksamheten – första månaden gratis, sedan 849 kr/mån exkl. moms" : getSiteBrand() === "pizza" ? "Aktivera verksamheten – första månaden gratis, sedan 299 kr/mån exkl. moms" : workshopFree ? "Aktivera verkstaden – första månaden gratis, sedan 299 kr/mån exkl. moms" : `Aktivera projektet – ${price.netLabel} (${price.grossLabel})`}</div>
               {getSiteBrand() === "personalloggen" && (
                 <p className="text-sm text-muted-foreground mt-0.5">
                   {childSites.length > 0
@@ -507,11 +518,11 @@ function ProjectLayout() {
                 </p>
               ) : startLabel ? (
                 <p className="text-xs text-muted-foreground text-right max-w-[17rem]">
-                  Du betalar 373,75 kr inkl. moms direkt idag. Nästa dragning sker 30 dagar efter startdatumet {startLabel}.
+                  Du betalar {price.grossLabel} direkt idag. Nästa dragning sker 30 dagar efter startdatumet {startLabel}.
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground text-right max-w-[17rem]">
-                  Du betalar 373,75 kr inkl. moms direkt idag. Nästa förnyelse sker månadsvis från aktiveringsdagen.
+                  Du betalar {price.grossLabel} direkt idag. Nästa förnyelse sker månadsvis från aktiveringsdagen.
                 </p>
               )}
             </div>
@@ -528,8 +539,21 @@ function ProjectLayout() {
               className="h-8 px-2 text-sm border border-border rounded-sm bg-background"
             />
           </div>
-          <div className="pt-2 border-t border-border/60">
-          </div>
+          {addonSelectable && (
+            <label className="flex items-start gap-2.5 pt-3 border-t border-border/60 cursor-pointer">
+              <Checkbox
+                className="mt-0.5"
+                checked={withAddon}
+                onCheckedChange={(v) => { setWithAddon(v === true); rememberAddonChoice(id, v === true); }}
+              />
+              <span className="text-sm leading-snug">
+                <span className="font-medium">Lägg till {CONSTRUCTION_ADDON_NAME} – {CONSTRUCTION_ADDON_NET} kr/mån exkl. moms</span>
+                <span className="block text-xs text-muted-foreground mt-0.5">
+                  Valfritt tillägg. Arbetsmiljöplan som godkänns vid incheckning, dokument och daglig entreprenaddagbok. Betalas i samma betalning och visas som egen rad på fakturan. Kan sägas upp separat.
+                </span>
+              </span>
+            </label>
+          )}
         </div>
         );
       })()}
@@ -537,12 +561,13 @@ function ProjectLayout() {
       <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
         <DialogContent className="max-w-2xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
           <DialogHeader className="px-6 pt-6 shrink-0">
-            <DialogTitle>{getSiteBrand() === "personalloggen" ? "Aktivera verksamhet – första månaden gratis, sedan 849 kr/mån exkl. moms (1 061,25 kr inkl. moms)" : getSiteBrand() === "pizza" ? "Aktivera verksamhet – första månaden gratis, sedan 299 kr/mån exkl. moms" : workshopFree ? "Aktivera verkstad – första månaden gratis, sedan 299 kr/mån exkl. moms (373,75 kr inkl. moms)" : "Aktivera projekt – 299 kr/mån exkl. moms (373,75 kr inkl. moms)"}</DialogTitle>
+            <DialogTitle>{getSiteBrand() === "personalloggen" ? "Aktivera verksamhet – första månaden gratis, sedan 849 kr/mån exkl. moms (1 061,25 kr inkl. moms)" : getSiteBrand() === "pizza" ? "Aktivera verksamhet – första månaden gratis, sedan 299 kr/mån exkl. moms" : workshopFree ? "Aktivera verkstad – första månaden gratis, sedan 299 kr/mån exkl. moms (373,75 kr inkl. moms)" : bundle ? `Aktivera projekt med tillägg – ${price.netLabel} (${price.grossLabel})` : "Aktivera projekt – 299 kr/mån exkl. moms (373,75 kr inkl. moms)"}</DialogTitle>
           </DialogHeader>
           <div className="p-4 overflow-y-auto overscroll-contain flex-1">
             {checkoutOpen && (
               <StripeEmbeddedCheckoutForm
-                key={coupon?.code ?? "no-coupon"}
+                key={`${coupon?.code ?? "no-coupon"}-${bundle ? "addon" : "plain"}`}
+                withAddon={bundle}
                 priceId={getSiteBrand() === "personalloggen" ? "personalloggen_verksamhet_monthly" : "byggliggaren_project_monthly"}
                 projectId={id}
                 couponCode={coupon?.code}

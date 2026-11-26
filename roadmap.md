@@ -367,3 +367,8 @@
 - [x] Restaurangvarianten "Ny verksamhet" omkontrollerad: 12 px mellan datumrad, tillsvidare och villkor, ingen SKV ID-länk finns där; Byggliggarens oförändrade
 - [x] Byggdagbok: egen bekräftelseruta i stället för webbläsarens, väder hämtas automatiskt
 - [x] Byggdagbok: väderruta i väderapp-stil (plats, stor temperatur, högst/lägst, vind, nederbörd)
+
+## Tillägg i samma betalning och namnbyte till Entreprenaddagbok
+- [ ] Kryssruta för tillägget vid Nytt projekt och i aktiveringsrutan; en Stripe-betalning med tillägget som egen rad (betalas direkt, ingen provperiod)
+- [ ] Uppsägning, kvitto och avslut fungerar för gemensamt abonnemang
+- [ ] Byt namn från byggdagbok till Entreprenaddagbok överallt, gammal adress leder vidare

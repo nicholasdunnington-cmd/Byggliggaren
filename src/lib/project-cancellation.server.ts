@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
+import { BUNDLE_ENDING_STATUS, bundledAddonItem, isBundledSubscription } from "./addon-bundle";
 
-type SubscriptionClient = Pick<Stripe, "subscriptions">;
+type SubscriptionClient = Pick<Stripe, "subscriptions"> & Partial<Pick<Stripe, "subscriptionItems">>;
 
 export function subscriptionPeriodEnd(subscription: {
   current_period_end?: number;
@@ -15,6 +16,25 @@ export async function scheduleDocumentsCancellation(stripe: SubscriptionClient, 
   if (!subscriptionId) return null;
   const subscription = await stripe.subscriptions.retrieve(subscriptionId);
   if (subscription.status === "canceled" || subscription.status === "incomplete_expired") return null;
+  if (isBundledSubscription(subscription)) {
+    // Shared subscription: only the add-on row is removed, the project keeps running.
+    // Nothing is refunded; access lasts until the period already paid for ends.
+    const periodEnd = subscriptionPeriodEnd(subscription);
+    if (subscription.cancel_at_period_end) {
+      return { documents_addon_cancel_at_period_end: true, documents_addon_period_end: periodEnd };
+    }
+    const item = bundledAddonItem(subscription);
+    if (item?.id) {
+      if (!stripe.subscriptionItems) throw new Error("Stripe client cannot remove subscription items");
+      await stripe.subscriptionItems.del(item.id, { proration_behavior: "none" });
+    }
+    return {
+      documents_addon_cancel_at_period_end: true,
+      documents_addon_period_end: periodEnd,
+      documents_addon_subscription_id: null,
+      documents_addon_status: BUNDLE_ENDING_STATUS,
+    };
+  }
   const canceled = subscription.cancel_at_period_end
     ? subscription
     : await stripe.subscriptions.update(subscriptionId, { cancel_at_period_end: true });
@@ -28,7 +48,14 @@ export async function scheduleProjectCancellation(
   stripe: SubscriptionClient,
   project: { stripe_subscription_id: string; documents_addon_subscription_id: string | null },
 ) {
-  const addon = await scheduleDocumentsCancellation(stripe, project.documents_addon_subscription_id);
+  // Shared subscription: one cancellation ends both, so the add-on row must not be removed first.
+  const shared = project.documents_addon_subscription_id === project.stripe_subscription_id;
+  const addon = shared ? null : await scheduleDocumentsCancellation(stripe, project.documents_addon_subscription_id);
   const main = await stripe.subscriptions.update(project.stripe_subscription_id, { cancel_at_period_end: true });
-  return { cancel_at_period_end: true, current_period_end: subscriptionPeriodEnd(main), ...addon };
+  const end = subscriptionPeriodEnd(main);
+  return {
+    cancel_at_period_end: true,
+    current_period_end: end,
+    ...(shared ? { documents_addon_cancel_at_period_end: true, documents_addon_period_end: end } : addon),
+  };
 }

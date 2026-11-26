@@ -7,6 +7,8 @@ import { shouldNotifyFirstPayment, paidActivationKey } from "@/lib/admin-notific
 import { scheduleDocumentsCancellation } from "@/lib/project-cancellation.server";
 import type { Database } from "@/integrations/supabase/types";
 import { documentRetentionUntil } from "@/lib/document-retention";
+import { BUNDLE_ENDING_STATUS, addonShareOfInvoice, bundledAddonItem, isBundledSubscription } from "@/lib/addon-bundle";
+import { CONSTRUCTION_ADDON_NAME } from "@/lib/construction-addon";
 
 let _supabase: ReturnType<typeof createClient<Database>> | null = null;
 function getSupabase() {
@@ -73,6 +75,35 @@ async function applyDocumentsAddon(subscription: any) {
     .eq("id", projectId);
 }
 
+/** Tillägget som egen rad på projektets abonnemang (köpt i samma betalning). */
+async function applyBundledAddon(subscription: any, projectId: string) {
+  if (!isBundledSubscription(subscription)) return;
+  const item = bundledAddonItem(subscription);
+  // Raden borttagen = tillägget uppsagt separat; åtkomsten till periodslut sköts av expire-hooken.
+  if (!item) return;
+  const { data: project } = await getSupabase().from("projects")
+    .select("documents_addon_status, documents_addon_subscription_id").eq("id", projectId).maybeSingle();
+  // En sent levererad äldre händelse får inte väcka ett redan uppsagt tillägg,
+  // och ett senare separat köpt tillägg får inte skrivas över.
+  if (project?.documents_addon_status === BUNDLE_ENDING_STATUS) return;
+  if (project?.documents_addon_subscription_id && project.documents_addon_subscription_id !== subscription.id) return;
+  const isActive = ACTIVE_STATUSES.has(subscription.status);
+  const periodEnd = item.current_period_end ?? subscription.current_period_end;
+  await (getSupabase().from("projects") as any)
+    .update({
+      documents_addon_active: isActive,
+      // Första månaden är betald direkt även när projektet startar senare.
+      documents_addon_status: subscription.status === "trialing" ? "active" : subscription.status ?? null,
+      documents_addon_gross_ore: item.price?.unit_amount ?? null,
+      documents_addon_subscription_id: subscription.id,
+      documents_addon_customer_id: subscription.customer,
+      documents_addon_cancel_at_period_end: subscription.cancel_at_period_end ?? false,
+      documents_addon_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
+      ...(isActive ? { documents_retention_until: null } : {}),
+    })
+    .eq("id", projectId);
+}
+
 async function cancelProjectAddon(projectId: string, env: StripeEnv) {
   const { data: project, error } = await getSupabase().from("projects")
     .select("documents_addon_subscription_id").eq("id", projectId).maybeSingle();
@@ -110,6 +141,7 @@ async function applySubscription(subscription: any, env: StripeEnv) {
       current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
     })
     .eq("id", projectId);
+  await applyBundledAddon(subscription, projectId);
 }
 
 async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
@@ -132,8 +164,21 @@ async function handleSubscriptionDeleted(subscription: any, env: StripeEnv) {
     return;
   }
   await cancelProjectAddon(projectId, env);
+  const { data: ended } = await getSupabase().from("projects")
+    .select("documents_addon_subscription_id, documents_retention_until").eq("id", projectId).maybeSingle();
   await (getSupabase().from("projects") as any)
-    .update({ active: false, cancel_at_period_end: false })
+    .update({
+      active: false,
+      cancel_at_period_end: false,
+      // Gemensamt abonnemang: tillägget avslutas samtidigt, dokumenten sparas i 30 dagar.
+      ...(ended?.documents_addon_subscription_id === subscription.id ? {
+        documents_addon_active: false,
+        documents_addon_status: "canceled",
+        documents_addon_subscription_id: null,
+        documents_addon_cancel_at_period_end: false,
+        documents_retention_until: documentRetentionUntil(Date.now(), ended?.documents_retention_until ?? null),
+      } : {}),
+    })
     .eq("id", projectId);
 }
 
@@ -172,10 +217,24 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
   // Dokumenttillägget har egen prenumeration – betalstatus sätts där,
   // men kvitto/faktura hamnar på samma ställe som projektaktiveringen.
   const { data: addonProject } = await (sb.from("projects") as any)
-    .select("id, owner_id, name")
+    .select("id, owner_id, name, stripe_subscription_id")
     .eq("documents_addon_subscription_id", subId)
     .maybeSingle();
-  if (addonProject?.id) {
+  // Gemensamt abonnemang: en faktura och ett kvitto, med tillägget som egen rad.
+  const sharedInvoice = Boolean(addonProject?.id && addonProject.stripe_subscription_id === subId);
+  let addonAmount: number | null = null;
+  if (sharedInvoice) {
+    await (sb.from("projects") as any)
+      .update({ documents_addon_active: true, documents_addon_status: "active", documents_retention_until: null })
+      .eq("id", addonProject.id);
+    try {
+      const shared: any = await stripe.subscriptions.retrieve(subId);
+      addonAmount = addonShareOfInvoice(hydratedInvoice.lines?.data ?? [], paidAmount, shared.metadata?.bundledAddonPrice, CONSTRUCTION_ADDON_NAME) || null;
+    } catch (e) {
+      console.error("invoice.paid: could not split add-on row", e);
+    }
+  }
+  if (addonProject?.id && !sharedInvoice) {
     await (sb.from("projects") as any)
       .update({ documents_addon_active: true, documents_addon_status: "active", documents_retention_until: null })
       .eq("id", addonProject.id);
@@ -185,7 +244,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
         {
           user_id: addonProject.owner_id,
           project_id: addonProject.id,
-          project_name: `${addonProject.name ?? ""} – Arbetsmiljö & Dokument`.trim(),
+          project_name: `${addonProject.name ?? ""} – ${CONSTRUCTION_ADDON_NAME}`.trim(),
           amount: paidAmount,
           currency: (hydratedInvoice.currency ?? "sek").toLowerCase(),
           stripe_invoice_id: hydratedInvoice.id,
@@ -232,6 +291,10 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
 
 
   const line = hydratedInvoice.lines?.data?.[0];
+  // Första fakturan kan komma före abonnemangshändelsen: läs då tilläggsraden ur fakturan.
+  if (addonAmount == null && (hydratedInvoice.lines?.data?.length ?? 0) > 1) {
+    addonAmount = addonShareOfInvoice(hydratedInvoice.lines.data, paidAmount, null, CONSTRUCTION_ADDON_NAME) || null;
+  }
   const invoiceCreated = Number(hydratedInvoice.created ?? Math.floor(Date.now() / 1000));
   const initialActivationPeriod = activationPeriod({
     metadata: subscriptionMetadata,
@@ -251,6 +314,7 @@ async function handleInvoicePaid(invoice: any, env: StripeEnv) {
       project_id: project.id,
       project_name: project.name ?? "",
       amount: paidAmount,
+      ...(addonAmount ? { addon_amount: addonAmount } : {}),
       currency: (hydratedInvoice.currency ?? "sek").toLowerCase(),
       stripe_invoice_id: hydratedInvoice.id,
       stripe_hosted_invoice_url: hydratedInvoice.hosted_invoice_url ?? null,
@@ -453,8 +517,9 @@ async function handleInvoicePaymentFailed(invoice: any, env: StripeEnv) {
   const { data: addonFailed } = await (sb.from("projects") as any)
     .update({ documents_addon_status: "past_due" })
     .eq("documents_addon_subscription_id", subId)
-    .select("id");
-  if (((addonFailed as any[]) ?? []).length) return;
+    .select("id, stripe_subscription_id");
+  // Gemensamt abonnemang: den nekade betalningen gäller även projektet, fortsätt nedan.
+  if (((addonFailed as any[]) ?? []).some((p) => p.stripe_subscription_id !== subId)) return;
 
   const attempts = Number(hydrated.attempt_count ?? 1) || 1;
   // Projektet ska hållas aktivt i 5 dagar från första nekade betalningen.
@@ -638,6 +703,9 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
     return;
   }
 
+  const checkoutAddonAmount = isBundledSubscription({ metadata: session.metadata })
+    ? addonShareOfInvoice(hydratedInvoice?.lines?.data ?? [], checkoutAmount, session.metadata?.bundledAddonPrice, CONSTRUCTION_ADDON_NAME)
+    : 0;
   const { data: receiptRow } = await (sb.from("receipts") as any)
     .upsert(
       {
@@ -645,6 +713,7 @@ async function handleCheckoutCompleted(session: any, env: StripeEnv) {
         project_id: projectId,
         project_name: project?.name ?? "",
         amount: checkoutAmount,
+        ...(checkoutAddonAmount ? { addon_amount: checkoutAddonAmount } : {}),
         currency: (session.currency ?? hydratedInvoice?.currency ?? "sek").toLowerCase(),
         stripe_invoice_id: hydratedInvoice?.id ?? invoiceId ?? session.id,
         stripe_hosted_invoice_url: hydratedInvoice?.hosted_invoice_url ?? null,

@@ -1,3 +1,4 @@
+import { BUNDLE_ENDING_STATUS } from "@/lib/addon-bundle";
 import { authorizeScheduledHook } from "@/lib/scheduled-hook.server";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
@@ -181,6 +182,15 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
           .eq("documents_addon_active", true)
           .lt("documents_addon_period_end", nowIso);
         if (addonErr) console.error("expire-projects addon expiry error", addonErr);
+
+        // 3c) Tillägg som sagts upp ur ett gemensamt abonnemang: åtkomsten upphör
+        // när den redan betalda perioden är slut, och dokumenten sparas i 30 dagar.
+        const { error: bundleErr } = await (sb().from("projects") as any)
+          .update({ documents_addon_active: false, documents_addon_status: "canceled", documents_addon_cancel_at_period_end: false, documents_retention_until: documentRetentionUntil(Date.now()) })
+          .eq("documents_addon_status", BUNDLE_ENDING_STATUS)
+          .eq("documents_addon_active", true)
+          .lt("documents_addon_period_end", nowIso);
+        if (bundleErr) console.error("expire-projects bundled addon expiry error", bundleErr);
 
         // Reconcile portal/deletion/expiry paths and retry failed add-on cancellations.
         const { data: orphanAddons, error: orphanError } = await sb().from("projects")

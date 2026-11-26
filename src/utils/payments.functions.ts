@@ -3,6 +3,8 @@ import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { logStripeProblem, resolveOrCreateCustomer } from "./payments.server";
 import { hasWorkshopFreeMonth, workshopTrialEnd } from "@/lib/workshop-free-month";
+import { BUNDLED_ADDON_MARK, canBundleAddon } from "@/lib/addon-bundle";
+import { CONSTRUCTION_ADDON_NAME } from "@/lib/construction-addon";
 import { assertRestaurantPrice, RESTAURANT_PRICE_KEY, RESTAURANT_MONTHLY_GROSS_ORE, restaurantTrialEnd, restaurantTrialIsActive } from "@/lib/restaurant-payment-rules";
 
 function assertSafeReturnUrl(raw: unknown): string {
@@ -39,12 +41,14 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
     returnUrl: string;
     environment: StripeEnv;
     couponCode?: string;
+    /** Byggliggaren: köp tillägget i samma betalning (egen rad, debiteras direkt). */
+    withAddon?: boolean;
   }) => {
     if (!/^[a-zA-Z0-9_-]+$/.test(data.priceId)) throw new Error("Invalid priceId");
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
     if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Invalid environment");
     data.returnUrl = assertSafeReturnUrl(data.returnUrl);
-    return { ...data, couponCode: (data.couponCode ?? "").slice(0, 64) };
+    return { ...data, withAddon: data.withAddon === true, couponCode: (data.couponCode ?? "").slice(0, 64) };
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -56,7 +60,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       // Verify ownership via RLS
       const { data: project, error: projErr } = await supabase
         .from("projects")
-        .select("id, name, start_date, site_brand, parent_project_id, industry")
+        .select("id, name, start_date, site_brand, parent_project_id, industry, documents_addon_active, documents_addon_subscription_id")
         .eq("id", data.projectId)
         .maybeSingle();
       if (projErr || !project) throw new Error("Project not found");
@@ -197,6 +201,27 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         });
       }
 
+      // Tillägget i samma betalning: egen rad på samma abonnemang och faktura,
+      // debiteras direkt utan provperiod. Gäller bara vanliga byggprojekt.
+      if (data.withAddon && !isWorkshopProject && canBundleAddon(project)) {
+        const { ensureConstructionAddonPrice } = await import("@/lib/construction-addon.server");
+        const addonPrice = await ensureConstructionAddonPrice(stripe);
+        lineItems.push({ price: addonPrice.id, quantity: 1 });
+        subscriptionData.metadata["bundledAddon"] = BUNDLED_ADDON_MARK;
+        subscriptionData.metadata["bundledAddonPrice"] = addonPrice.id;
+        if (hasFutureStart && addonPrice.unit_amount) {
+          lineItems.push({
+            price_data: {
+              currency: addonPrice.currency,
+              unit_amount: addonPrice.unit_amount,
+              product_data: { name: `${CONSTRUCTION_ADDON_NAME} – första månaden` },
+              tax_behavior: "inclusive",
+            },
+            quantity: 1,
+          });
+        }
+      }
+
       // Optional coupon: either a percentage off the first month only (duration: once),
       // or a free trial period (e.g. GRATIS14 – 14 dagar gratis, kort krävs men inget
       // dras förrän provperioden tar slut). VAT follows the discounted amount
@@ -244,6 +269,10 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
           userId,
           activationPaidFrom: String(activationPaidFrom),
           activationPaidUntil: String(activationPaidUntil),
+          ...(subscriptionData.metadata["bundledAddon"] ? {
+            bundledAddon: subscriptionData.metadata["bundledAddon"],
+            bundledAddonPrice: subscriptionData.metadata["bundledAddonPrice"] ?? "",
+          } : {}),
         },
         subscription_data: subscriptionData,
         ...(discounts ? { discounts } : {}),
@@ -564,7 +593,11 @@ export const createDocumentsAddonCheckout = createServerFn({ method: "POST" })
         query: `metadata['projectId']:'${data.projectId}' AND metadata['addon']:'documents'`,
         limit: 1,
       });
-      const trialEligible = previous.data.length === 0;
+      const previousBundle = await stripe.subscriptions.search({
+        query: `metadata['projectId']:'${data.projectId}' AND metadata['bundledAddon']:'documents'`,
+        limit: 1,
+      });
+      const trialEligible = previous.data.length === 0 && previousBundle.data.length === 0;
       const session = await stripe.checkout.sessions.create({
         line_items: [{ price: price.id, quantity: 1 }],
         locale: "sv",

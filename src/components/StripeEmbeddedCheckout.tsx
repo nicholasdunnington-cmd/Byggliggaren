@@ -10,9 +10,11 @@ interface Props {
   couponCode?: string;
   /** Checkout för det gemensamma byggtillägget i stället för projektpriset. */
   documentsAddon?: boolean;
+  /** Byggliggaren: tillägget köps i samma betalning som projektet. */
+  withAddon?: boolean;
 }
 
-export function StripeEmbeddedCheckoutForm({ priceId, projectId, returnUrl, couponCode, documentsAddon }: Props) {
+export function StripeEmbeddedCheckoutForm({ priceId, projectId, returnUrl, couponCode, documentsAddon, withAddon }: Props) {
   const fetchClientSecret = async (): Promise<string> => {
     const environment = getStripeEnvironment();
     try {
@@ -35,6 +37,7 @@ export function StripeEmbeddedCheckoutForm({ priceId, projectId, returnUrl, coup
           returnUrl: returnUrl || `${window.location.origin}/projects/${projectId}?checkout=success`,
           environment,
           ...(couponCode ? { couponCode } : {}),
+          ...(withAddon ? { withAddon: true } : {}),
         },
       });
       if (typeof result === "string") return result;

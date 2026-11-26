@@ -58,7 +58,9 @@ export const getDocumentsOverview = createServerFn({ method: "POST" })
       try {
         const { createStripeClient } = await import("@/lib/stripe.server");
         const subscription = await createStripeClient(data.environment).subscriptions.retrieve(project.documents_addon_subscription_id);
-        grossOre = subscription.items.data[0]?.price.unit_amount ?? grossOre;
+        const { bundledAddonItem, isBundledSubscription } = await import("@/lib/addon-bundle");
+        const addonItem = isBundledSubscription(subscription) ? bundledAddonItem(subscription) : subscription.items.data[0];
+        grossOre = addonItem?.price?.unit_amount ?? grossOre;
       } catch { /* Never substitute today's sales price for a customer's existing price. */ }
     }
 

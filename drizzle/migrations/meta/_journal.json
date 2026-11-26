@@ -351,6 +351,13 @@
       "when": 1795725852530,
       "tag": "0049_diary_observation_text_capacity",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1795728656388,
+      "tag": "0050_receipts_addon_amount",
+      "breakpoints": true
     }
   ]
 }

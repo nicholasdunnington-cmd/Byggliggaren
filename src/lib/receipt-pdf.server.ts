@@ -1,4 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { CONSTRUCTION_ADDON_NAME } from "./construction-addon";
 import restaurantWordmark from "@/assets/restaurangboken-wordmark.jpg.asset.json";
 
 const VAT_RATE = 0.25; // 25% moms
@@ -30,6 +31,8 @@ export interface ReceiptRow {
   period_end?: string | null;
   stripe_invoice_id?: string | null;
   receipt_number?: string | null;
+  /** Del av beloppet (inkl. moms) som gäller tillägget, när det betalats på samma faktura. */
+  addon_amount?: number | string | null;
 }
 
 export interface ProjectRow {
@@ -232,9 +235,19 @@ export async function buildReceiptPdf(
       ? `${fmtDate(receipt.period_start)} – ${fmtDate(receipt.period_end)}`
       : "—";
   page.drawText(periodStr, { x: cols.qty, y, size: 10, font, color: text });
-  const netStr = fmtSek(netOren);
+  const addonGross = Math.min(Math.max(Number(receipt.addon_amount) || 0, 0), grossOren);
+  const addonNet = Math.round(addonGross / (1 + VAT_RATE));
+  const netStr = fmtSek(netOren - addonNet);
   const netW = font.widthOfTextAtSize(netStr, 10);
   page.drawText(netStr, { x: cols.total - netW, y, size: 10, font, color: text });
+  if (addonNet > 0) {
+    // Tillägget betalas på samma faktura men redovisas som egen rad.
+    y -= 16;
+    page.drawText(`Tillägg – ${CONSTRUCTION_ADDON_NAME}`, { x: cols.desc, y, size: 10, font, color: text });
+    page.drawText(periodStr, { x: cols.qty, y, size: 10, font, color: text });
+    const addonStr = fmtSek(addonNet);
+    page.drawText(addonStr, { x: cols.total - font.widthOfTextAtSize(addonStr, 10), y, size: 10, font, color: text });
+  }
   y -= 26;
 
   page.drawLine({
