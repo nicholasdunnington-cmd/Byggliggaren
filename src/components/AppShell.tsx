@@ -1,7 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { LogOut, Shield, Receipt, CalendarDays, Menu } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { RecommendButton } from "@/components/RecommendButton";
@@ -35,19 +34,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isPizza = brand === "pizza";
   const isLoggen = brand === "personalloggen";
   const navigate = useNavigate();
-  // Toppen göms vid nedscrollning och glider fram vid uppscrollning; flikmenyn i projekt lägger sig under den.
-  const headerHidden = useHideOnScroll();
-  const headerRef = useRef<HTMLElement>(null);
-  const [headerHeight, setHeaderHeight] = useState(0);
-  useEffect(() => {
-    const el = headerRef.current;
-    if (!el) return;
-    const measure = () => setHeaderHeight(el.offsetHeight);
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
   const [email, setEmail] = useState<string | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [canRecommend, setCanRecommend] = useState(false);
@@ -102,8 +88,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className={`${isPizza ? "theme-pizza " : isLoggen ? "theme-loggen " : ""}min-h-screen bg-background text-foreground`} style={{ "--app-header-offset": `${headerHidden ? 0 : headerHeight}px` } as React.CSSProperties}>
-      <header ref={headerRef} className={`sticky top-0 z-40 no-print transition-[translate] duration-200 ${headerHidden ? "-translate-y-full " : ""}${isLoggen ? "bg-loggen-banner text-loggen-banner-foreground" : "border-b border-border bg-card"}`}>
+    <div className={`${isPizza ? "theme-pizza " : isLoggen ? "theme-loggen " : ""}min-h-screen bg-background text-foreground`}>
+      <header className={isLoggen ? "bg-loggen-banner text-loggen-banner-foreground no-print" : "border-b border-border bg-card no-print"}>
         <div className="mx-auto max-w-5xl px-4 py-3 flex items-center gap-3">
           <Link to="/projekt" className="flex min-w-0 flex-1 items-center">
             {isLoggen ? (

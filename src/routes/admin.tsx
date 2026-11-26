@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { ReviewPrompt } from "@/components/ReviewPrompt";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
-import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator, Filter, Search, Bell, ShieldCheck, Store, Menu, X } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
@@ -32,7 +31,6 @@ function AdminLayout() {
   const [userId, setUserId] = useState<string | null>(null);
   const [reviewEligible, setReviewEligible] = useState(false);
   const checkReview = useServerFn(getOwnerReviewEligibility);
-  const headerHidden = useHideOnScroll();
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => { setMenuOpen(false); }, [pathname]);
@@ -57,7 +55,7 @@ function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className={`sticky top-0 z-30 border-b border-border bg-card transition-[translate] duration-200 ${headerHidden && !menuOpen ? "-translate-y-full" : ""}`}>
+      <header className="sticky top-0 z-30 border-b border-border bg-card">
         <div className="mx-auto max-w-6xl px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap">
           <div className="flex shrink-0 items-center gap-2">
             <Link to="/admin" className="flex items-center gap-2">
