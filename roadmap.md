@@ -1,14 +1,14 @@
 # Roadmap
 
-## Enkel byggdagbok och byggherredelning
+## Enkel entreprenaddagbok och byggherredelning
 - [x] SMHI-observationer per datum med station, avstånd och upplysning om ofullständig dag; månadskalender och tre bilder
 - [x] Frivilliga hopfällda fält för hinder, tillbud, beställarinstruktioner/ÄTA och leveranser; närvarande namn visas bara internt
 - [x] Återkallelig löpande läsdelning via dagbokens inställningar; byggherren ser företag och antal, inga namn eller personnummer; tillbud delas bara vid aktivt val
-- [x] Saklig AB 04/ABT 06-text, startsidelyft, egen sida /byggdagbok, vanliga frågor, sitemap och AI-fakta; tydligt valfritt tillägg 229 kr/mån
+- [x] Saklig AB 04/ABT 06-text, startsidelyft, egen sida /entreprenaddagbok, vanliga frågor, sitemap och AI-fakta; tydligt valfritt tillägg 229 kr/mån
 - [x] 20 regeltester passerar; inloggat sparad och återläst rapport med alla fält och tre bilder, PDF hämtad, delning läst utloggad och nekad efter avslut, mobil utan sidledsrullning; testuppgifter borttagna
 - [ ] Publicera (väntar på publiceringsbesked); arkivväder äldre än ca fyra månader ej provat mot riktig data
 
-## Gemensamt tillägg med byggdagbok
+## Gemensamt tillägg med entreprenaddagbok
 - [x] Dagliga rapporter med arbeten, hinder, tre komprimerade bilder, sparad närvarosammanställning, valfri SMHI-prognos och PDF; projektägare/accepterade admins skriver, läsare läser, gemensam retention
 - [x] Nytt tilläggspris 229 kr/mån exkl. moms i test och live; återläst befintligt liveabonnemang kvar på 149 kr. Nya försäljningspriser ändrar aldrig befintliga abonnemang
 - [x] Riktig inloggad sparning → återläsning av text/bild → PDF hämtad; dator/mobil utan sidfel eller sidledsrullning. Testkassa öppnad med 14 dagars provperiod och 286,25 kr inkl. moms, inget köp genomfört. 55 regeltester passerar; testuppgifter borttagna
@@ -365,8 +365,8 @@
 - [x] Flytta Skatteverket-länken till SKV ID-radens högra sida i både "Nytt projekt" och "Redigera projekt"; öppnas fortsatt i nytt fönster
 - [x] Ge datumraden tydligt avstånd till "Tillsvidare" och användarvillkoren; inloggad mobilkontroll mätte 8 px mot tidigare 0 px mellan rutorna, build OK
 - [x] Restaurangvarianten "Ny verksamhet" omkontrollerad: 12 px mellan datumrad, tillsvidare och villkor, ingen SKV ID-länk finns där; Byggliggarens oförändrade
-- [x] Byggdagbok: egen bekräftelseruta i stället för webbläsarens, väder hämtas automatiskt
-- [x] Byggdagbok: väderruta i väderapp-stil (plats, stor temperatur, högst/lägst, vind, nederbörd)
+- [x] Entreprenaddagbok: egen bekräftelseruta i stället för webbläsarens, väder hämtas automatiskt
+- [x] Entreprenaddagbok: väderruta i väderapp-stil (plats, stor temperatur, högst/lägst, vind, nederbörd)
 
 ## Tillägg i samma betalning och namnbyte till Entreprenaddagbok
 - [x] Kryssruta för tillägget vid Nytt projekt och i aktiveringsrutan; en Stripe-betalning med tillägget som egen rad (betalas direkt, ingen provperiod)
@@ -376,3 +376,4 @@
 - [x] Tilläggets namn hos Stripe (live) bytt till Entreprenaddagbok så fakturaraden blir rätt
 - [x] Nytt projekt: tydlig prisruta som växlar 299 → 528 kr/mån när tillägget kryssas i (provat inloggat i mobilstorlek)
 - [ ] Publicera (väntar på publiceringsbesked)
+- [x] Väderrutan: vädret först, station och avstånd i liten text under
