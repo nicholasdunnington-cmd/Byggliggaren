@@ -13,7 +13,6 @@ import {
   Upload,
   Loader2,
   ExternalLink,
-  ShieldCheck,
   Download,
   Info,
   FileText,
@@ -260,7 +259,6 @@ function DocumentsAdmin() {
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button asChild variant="ghost" size="sm" className="h-10 gap-1.5"><a href="/downloads/arbetsmiljoplan-mall.docx" download="arbetsmiljoplan-mall.docx"><Download className="h-4 w-4" /> Mall för arbetsmiljöplan (Word)</a></Button>
-          <Button asChild variant="ghost" size="sm" className="h-10 gap-1.5"><Link to="/projects/$id/kontroll" params={{ id }}><ShieldCheck className="h-4 w-4" /> Visa kontrolläget</Link></Button>
         </div>
         <details className="mt-4 border-t border-border pt-4 text-xs text-muted-foreground">
           <summary className="cursor-pointer font-medium">Pris, provperiod och ansvar</summary>
@@ -318,18 +316,6 @@ function DocumentsAdmin() {
       <div>
         <h1 className="text-xl font-semibold">Arbetsmiljö & Dokument</h1>
         <p className="mt-1 text-sm text-muted-foreground">{rows.filter((r) => r.filename).length} av {rows.length} dokument uppladdade</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <DocumentShareDialog projectId={id} />
-          <Button asChild variant="outline" className="h-11 gap-1.5">
-            <Link to="/projects/$id/kontroll" params={{ id }}>
-              <ShieldCheck className="h-4 w-4" /> Visa vid kontroll
-            </Link>
-          </Button>
-          <Button variant="ghost" className="h-11 gap-1.5" onClick={downloadAll} disabled={exporting}>
-            {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-            Ladda ner alla
-          </Button>
-        </div>
       </div>
 
       {readOnly && (
@@ -427,14 +413,26 @@ function DocumentsAdmin() {
       ))}
 
 
+      <section className="mt-8 rounded-md border border-border bg-card p-4">
+        <h2 className="text-sm font-semibold">Vid kontroll</h2>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Visa dokumenten direkt i listan ovan, eller ge inspektören en tidsbegränsad länk eller QR-kod.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <DocumentShareDialog projectId={id} variant="outline" />
+          <Button variant="ghost" className="h-11 gap-1.5" onClick={downloadAll} disabled={exporting}>
+            {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            Ladda ner alla
+          </Button>
+        </div>
       {(data?.shares ?? []).length > 0 && (
-        <details className="mt-8 rounded-md border border-border bg-card">
-          <summary className="cursor-pointer p-3 text-sm font-medium">
+        <details className="mt-3 border-t border-border pt-3">
+          <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
             Tidigare delningar ({data?.shares.length})
           </summary>
-          <ul className="divide-y divide-border border-t border-border">
+          <ul className="mt-2 divide-y divide-border">
             {(data?.shares ?? []).map((s) => (
-              <li key={s.id} className="p-3 text-sm">
+              <li key={s.id} className="py-2 text-sm">
                 <p className="font-medium">
                   {s.authorityLabel} · {s.method === "email" ? "E-post" : "QR"}
                 </p>
@@ -447,6 +445,7 @@ function DocumentsAdmin() {
           </ul>
         </details>
       )}
+      </section>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
         <span>
