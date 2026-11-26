@@ -369,6 +369,6 @@
 - [x] Byggdagbok: väderruta i väderapp-stil (plats, stor temperatur, högst/lägst, vind, nederbörd)
 
 ## Tillägg i samma betalning och namnbyte till Entreprenaddagbok
-- [ ] Kryssruta för tillägget vid Nytt projekt och i aktiveringsrutan; en Stripe-betalning med tillägget som egen rad (betalas direkt, ingen provperiod)
-- [ ] Uppsägning, kvitto och avslut fungerar för gemensamt abonnemang
-- [ ] Byt namn från byggdagbok till Entreprenaddagbok överallt, gammal adress leder vidare
+- [x] Kryssruta för tillägget vid Nytt projekt och i aktiveringsrutan; en Stripe-betalning med tillägget som egen rad (betalas direkt, ingen provperiod)
+- [x] Uppsägning, kvitto och avslut fungerar för gemensamt abonnemang
+- [x] Byt namn från det gamla dagboksnamnet till Entreprenaddagbok överallt, gammal adress leder vidare

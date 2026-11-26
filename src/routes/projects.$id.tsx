@@ -540,21 +540,6 @@ function ProjectLayout() {
               className="h-8 px-2 text-sm border border-border rounded-sm bg-background"
             />
           </div>
-          {addonSelectable && (
-            <label className="flex items-start gap-2.5 pt-3 border-t border-border/60 cursor-pointer">
-              <Checkbox
-                className="mt-0.5"
-                checked={withAddon}
-                onCheckedChange={(v: boolean | "indeterminate") => { setWithAddon(v === true); rememberAddonChoice(id, v === true); }}
-              />
-              <span className="text-sm leading-snug">
-                <span className="font-medium">Lägg till {CONSTRUCTION_ADDON_NAME} – {CONSTRUCTION_ADDON_NET} kr/mån exkl. moms</span>
-                <span className="block text-xs text-muted-foreground mt-0.5">
-                  Valfritt tillägg. Arbetsmiljöplan som godkänns vid incheckning, dokument och daglig entreprenaddagbok. Betalas i samma betalning och visas som egen rad på fakturan. Kan sägas upp separat.
-                </span>
-              </span>
-            </label>
-          )}
         </div>
         );
       })()}
@@ -565,6 +550,21 @@ function ProjectLayout() {
             <DialogTitle>{getSiteBrand() === "personalloggen" ? "Aktivera verksamhet – första månaden gratis, sedan 849 kr/mån exkl. moms (1 061,25 kr inkl. moms)" : getSiteBrand() === "pizza" ? "Aktivera verksamhet – första månaden gratis, sedan 299 kr/mån exkl. moms" : workshopFree ? "Aktivera verkstad – första månaden gratis, sedan 299 kr/mån exkl. moms (373,75 kr inkl. moms)" : bundle ? `Aktivera projekt med tillägg – ${price.netLabel} (${price.grossLabel})` : "Aktivera projekt – 299 kr/mån exkl. moms (373,75 kr inkl. moms)"}</DialogTitle>
           </DialogHeader>
           <div className="p-4 overflow-y-auto overscroll-contain flex-1">
+            {addonSelectable && (
+              <label className="mb-3 flex items-start gap-2.5 rounded-md border border-border bg-surface p-3 cursor-pointer">
+                <Checkbox
+                  className="mt-0.5"
+                  checked={withAddon}
+                  onCheckedChange={(v: boolean | "indeterminate") => { setWithAddon(v === true); rememberAddonChoice(id, v === true); }}
+                />
+                <span className="text-sm leading-snug">
+                  <span className="font-medium">Lägg till {CONSTRUCTION_ADDON_NAME} – {CONSTRUCTION_ADDON_NET} kr/mån exkl. moms</span>
+                  <span className="block text-xs text-muted-foreground mt-0.5">
+                    Valfritt tillägg med arbetsmiljöplan, dokument och daglig entreprenaddagbok. Betalas direkt i samma betalning och visas som egen rad på fakturan. Kan sägas upp separat.
+                  </span>
+                </span>
+              </label>
+            )}
             {checkoutOpen && (
               <StripeEmbeddedCheckoutForm
                 key={`${coupon?.code ?? "no-coupon"}-${bundle ? "addon" : "plain"}`}
@@ -587,17 +587,17 @@ function ProjectLayout() {
       <Dialog open={addonOfferOpen} onOpenChange={setAddonOfferOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Arbetsmiljöplan och byggdagbok i samma tillägg</DialogTitle>
+            <DialogTitle>Arbetsmiljöplan och entreprenaddagbok i samma tillägg</DialogTitle>
             <DialogDescription className="pt-2 space-y-2">
               <span className="block">
-                Personalliggaren är aktiverad. Med tillägget Arbetsmiljö &amp; Byggdagbok godkänner alla
+                Personalliggaren är aktiverad. Med tillägget Arbetsmiljö &amp; Entreprenaddagbok godkänner alla
                 arbetsmiljöplanen i samma QR-kod innan de checkar in, och du samlar F-skattebevis och
-                riskbedömningar på ett ställe. Byggdagbok med närvaro, bilder och PDF ingår också.
+                riskbedömningar på ett ställe. Entreprenaddagbok med närvaro, bilder och PDF ingår också.
               </span>
               <span className="block">
                 Gratis i 14 dagar. Första dragningen ({ADDON_NET_PRICE_LABEL}) sker tidigast{" "}
                 <span className="font-medium text-foreground">{formatSwedishDate(addonFirstChargeDate())}</span>.
-                Säg upp med ett klick under Arbetsmiljö &amp; Byggdagbok innan dess så dras inget. Du får ett
+                Säg upp med ett klick under Arbetsmiljö &amp; Entreprenaddagbok innan dess så dras inget. Du får ett
                 påminnelsemejl några dagar innan provperioden tar slut.
               </span>
               <span className="block">Tillägget är ett eget abonnemang och påverkar inte personalliggaren du nyss aktiverade.</span>
@@ -626,7 +626,7 @@ function ProjectLayout() {
                 Personalliggarens data och historik finns kvar och du kan när som helst återaktivera projektet.
               </span>
               {(project?.documents_addon_subscription_id || project?.documents_addon_active) && (
-                <span className="block">Även Arbetsmiljö &amp; Dokument sägs upp vid tilläggets periodslut. Dokumenten kan laddas ner i 30 dagar efter avslut.</span>
+                <span className="block">Även tillägget Arbetsmiljö &amp; Entreprenaddagbok sägs upp vid tilläggets periodslut. Dokumenten kan laddas ner i 30 dagar efter avslut.</span>
               )}
               {needsSkvDeregistration({ site_brand: getSiteBrand(), industry: project?.industry ?? null }) && <SkvDeregisterNote />}
             </DialogDescription>

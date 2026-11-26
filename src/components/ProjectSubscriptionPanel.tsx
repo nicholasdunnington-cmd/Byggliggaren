@@ -76,7 +76,7 @@ export function ProjectSubscriptionPanel({ projectId, project, isPizza = false }
                 historik finns kvar och du kan återaktivera {isPizza ? "verksamheten" : "projektet"} när som helst.
               </span>
               {!isPizza && (project.documents_addon_subscription_id || project.documents_addon_active) && (
-                <span className="block">Även Arbetsmiljö &amp; Dokument sägs upp vid tilläggets periodslut. Dokumenten kan laddas ner i 30 dagar efter avslut.</span>
+                <span className="block">Även tillägget Arbetsmiljö &amp; Entreprenaddagbok sägs upp vid tilläggets periodslut. Dokumenten kan laddas ner i 30 dagar efter avslut.</span>
               )}
               {!isPizza && needsSkvDeregistration({ site_brand: getSiteBrand(), industry: project.industry ?? null }) && <SkvDeregisterNote />}
             </DialogDescription>

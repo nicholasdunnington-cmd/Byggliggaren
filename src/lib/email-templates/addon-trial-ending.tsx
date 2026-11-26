@@ -16,18 +16,18 @@ interface AddonTrialEndingProps {
 const AddonTrialEnding = ({ projectName, chargeDate, manageUrl, grossOre }: AddonTrialEndingProps) => {
   const url = manageUrl || `${BRAND.siteUrl}/projekt`;
   return (
-    <BrandLayout preview="Din gratis provperiod för Arbetsmiljö & Byggdagbok tar snart slut">
+    <BrandLayout preview="Din gratis provperiod för Arbetsmiljö & Entreprenaddagbok tar snart slut">
       <Heading style={styles.h1}>Provperioden tar snart slut</Heading>
       <span style={styles.accentBar} />
       <Text style={styles.text}>
-        Den gratis provperioden för tillägget Arbetsmiljö &amp; Byggdagbok
+        Den gratis provperioden för tillägget Arbetsmiljö &amp; Entreprenaddagbok
         {projectName ? ` i projektet ${projectName}` : ""} tar slut
         {chargeDate ? ` ${chargeDate}` : " om några dagar"}. Därefter debiteras tillägget månadsvis.
         {grossOre != null ? ` ${addonBillingLabel(grossOre)}.` : " Ditt avtalade pris gäller."}
       </Text>
       <Text style={styles.text}>
         Vill du behålla tillägget behöver du inte göra något. Vill du inte fortsätta kan du säga upp det
-        med ett klick under Arbetsmiljö &amp; Byggdagbok i projektet innan dess, så dras inget.
+        med ett klick under Arbetsmiljö &amp; Entreprenaddagbok i projektet innan dess, så dras inget.
       </Text>
       <Text style={styles.text}>
         Tillägget är ett eget abonnemang. Personalliggaren för projektet fortsätter som vanligt oavsett vad
@@ -45,7 +45,7 @@ const AddonTrialEnding = ({ projectName, chargeDate, manageUrl, grossOre }: Addo
 
 export const template = {
   component: AddonTrialEnding,
-  subject: "Provperioden för Arbetsmiljö & Byggdagbok tar snart slut",
+  subject: "Provperioden för Arbetsmiljö & Entreprenaddagbok tar snart slut",
   displayName: "Provperiod tillägg tar slut",
   previewData: {
     projectName: "Jula Etapp 6",

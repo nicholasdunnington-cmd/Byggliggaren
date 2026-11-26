@@ -13,7 +13,7 @@ async function projectAccess(context:Context,id:string) {
   const {data:project,error}=await context.supabase.from('projects').select('id,name,address,site_brand,industry,active,documents_addon_active,documents_retention_until,address_lat,address_lng').eq('id',id).single();
   if (error || !project || project.site_brand!=='byggliggaren' || (project.industry??'bygg')!=='bygg') throw new Error('Byggprojektet hittades inte');
   const {data:viewer}=await context.supabase.rpc('is_project_viewer',{_user:context.userId,_project:id});
-  if (!viewer) throw new Error('Du har inte behörighet till byggdagboken');
+  if (!viewer) throw new Error('Du har inte behörighet till entreprenaddagboken');
   const {data:editor}=await context.supabase.rpc('is_project_attendance_admin',{_user:context.userId,_project:id});
   return {project,access:documentAccess(project),editor:editor===true};
 }
@@ -54,7 +54,7 @@ export const loadDiary=createServerFn({method:'POST'}).middleware([requireSupaba
 });
 export const saveDiary=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>diarySaveInput.parse(input)).handler(async({data,context})=>{
   const {access,editor}=await projectAccess(context,data.projectId);
-  if(access.locked || !access.readable || !editor) throw new Error('Byggdagboken är låst för ändringar');
+  if(access.locked || !access.readable || !editor) throw new Error('Entreprenaddagboken är låst för ändringar');
   const {data:existing,error:readError}=await context.supabase.from('project_diary_entries').select('id,photos,updated_at').eq('project_id',data.projectId).eq('entry_date',data.date).maybeSingle();
   if(readError) throw new Error(readError.message);
   if((existing?.updated_at??null)!==data.expectedUpdatedAt) throw new Error('Rapporten har ändrats av någon annan. Ladda om innan du sparar.');

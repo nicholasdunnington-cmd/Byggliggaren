@@ -29,6 +29,7 @@ import {
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { cancelDocumentsAddon } from "@/utils/payments.functions";
+import { askConfirm } from "@/components/ConfirmHost";
 import {
   getDocumentsOverview,
   uploadProjectDocument,
@@ -214,6 +215,14 @@ function DocumentsAdmin() {
   }
 
   async function onCancelAddon() {
+    if (!(await askConfirm({
+      title: "Säga upp tillägget?",
+      description: data?.addon.periodEnd
+        ? `Tillägget gäller till ${new Date(data.addon.periodEnd).toLocaleDateString("sv-SE")} och förnyas inte. Personalliggaren påverkas inte. Dokumenten kan laddas ner i 30 dagar efter avslut.`
+        : "Tillägget gäller perioden ut och förnyas inte. Personalliggaren påverkas inte.",
+      confirmLabel: "Säg upp tillägget",
+      destructive: true,
+    }))) return;
     try {
       const res = await cancelAddon({ data: { projectId: id, environment: getStripeEnvironment() } });
       if ("error" in res) throw new Error(res.error);
@@ -235,7 +244,7 @@ function DocumentsAdmin() {
     return (
       <div className="max-w-3xl">
         <p className="text-xs font-medium text-muted-foreground">Valfritt tillägg</p>
-        <h1 className="mt-1 text-xl font-semibold">Arbetsmiljö & Byggdagbok</h1>
+        <h1 className="mt-1 text-xl font-semibold">Arbetsmiljö & Entreprenaddagbok</h1>
         <p className="mt-2 text-sm text-muted-foreground">Arbetsmiljöplan, dokument och dagsrapporter i samma projekt.</p>
         <div className="mt-6 grid items-start gap-6 border-y border-border py-6 sm:grid-cols-[1fr_220px]">
           <div>
@@ -244,7 +253,7 @@ function DocumentsAdmin() {
                 "Låt personalen läsa och godkänna planen vid incheckning.",
                 "Spara godkännanden med företag, tidpunkt och planversion.",
                 "Samla underlagen och ladda ner en godkännanderapport.",
-                "Byggdagbok med närvaro, utförda arbeten, hinder, tre bilder per dag och PDF.",
+                "Entreprenaddagbok med närvaro, utförda arbeten, hinder, tre bilder per dag och PDF.",
               ].map((text) => <li key={text} className="flex gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /><span>{text}</span></li>)}
             </ul>
             <p className="mt-6 text-lg font-semibold">{ADDON_PRICE_LABEL}</p>
@@ -266,7 +275,7 @@ function DocumentsAdmin() {
           <summary className="cursor-pointer font-medium">Pris, provperiod och ansvar</summary>
           <div className="mt-3 space-y-3 leading-relaxed">
             <p>Gratis i 14 dagar första gången. Första dragningen, 229 kr exkl. moms (286,25 kr inkl. moms), sker tidigast {formatSwedishDate(addonFirstChargeDate())}. Säg upp innan dess så dras inget. Du får ett påminnelsemejl några dagar innan.</p>
-            <p>Befintliga aktiva tillägg får byggdagboken utan prishöjning. Ditt tidigare pris gäller tills tillägget avslutas. Vid ny aktivering gäller 229 kr/mån exkl. moms.</p>
+            <p>Befintliga aktiva tillägg får entreprenaddagboken utan prishöjning. Ditt tidigare pris gäller tills tillägget avslutas. Vid ny aktivering gäller 229 kr/mån exkl. moms.</p>
             <p>Tillägget har eget abonnemang och kan sägas upp separat. Det avslutas också när projektets abonnemang avslutas.</p>
             <p>Godkännanderapporten är underlag vid inspektion, inte ett godkännande av planens innehåll. Ansvaret ligger hos byggherren och BAS-P/BAS-U.</p>
           </div>
@@ -276,8 +285,8 @@ function DocumentsAdmin() {
         <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
           <DialogContent className="max-w-2xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
             <DialogHeader className="px-6 pt-6 shrink-0">
-              <DialogTitle>Arbetsmiljö & Byggdagbok – {ADDON_PRICE_LABEL}</DialogTitle>
-              <DialogDescription>Ditt abonnemang för personalliggaren fortsätter som vanligt. Det här är ett frivilligt tillägg för byggdagbok, dokument och arbetsmiljöplan i samma projekt, med egen avgift som kan sägas upp när som helst.</DialogDescription>
+              <DialogTitle>Arbetsmiljö & Entreprenaddagbok – {ADDON_PRICE_LABEL}</DialogTitle>
+              <DialogDescription>Ditt abonnemang för personalliggaren fortsätter som vanligt. Det här är ett frivilligt tillägg för entreprenaddagbok, dokument och arbetsmiljöplan i samma projekt, med egen avgift som kan sägas upp när som helst.</DialogDescription>
             </DialogHeader>
             <div className="p-4 overflow-y-auto overscroll-contain flex-1">
               {checkoutOpen && <StripeEmbeddedCheckoutForm documentsAddon priceId="documents" projectId={id} />}

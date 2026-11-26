@@ -21,6 +21,7 @@ import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-per
 import { Route as ElektroniskPersonalliggareRouteImport } from './routes/elektronisk-personalliggare'
 import { Route as ElektroniskPersonalliggareByggRouteImport } from './routes/elektronisk-personalliggare-bygg'
 import { Route as ElektroniskPersonalliggareByggbranschenRouteImport } from './routes/elektronisk-personalliggare-byggbranschen'
+import { Route as EntreprenaddagbokRouteImport } from './routes/entreprenaddagbok'
 import { Route as FastighetsbolagRouteImport } from './routes/fastighetsbolag'
 import { Route as FortnoxRouteImport } from './routes/fortnox'
 import { Route as FunktionRouteImport } from './routes/funktion'
@@ -228,6 +229,11 @@ const ElektroniskPersonalliggareByggbranschenRoute =
     path: '/elektronisk-personalliggare-byggbranschen',
     getParentRoute: () => rootRouteImport,
   } as any)
+const EntreprenaddagbokRoute = EntreprenaddagbokRouteImport.update({
+  id: '/entreprenaddagbok',
+  path: '/entreprenaddagbok',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FastighetsbolagRoute = FastighetsbolagRouteImport.update({
   id: '/fastighetsbolag',
   path: '/fastighetsbolag',
@@ -990,6 +996,7 @@ export interface FileRoutesByFullPath {
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
   '/elektronisk-personalliggare-byggbranschen': typeof ElektroniskPersonalliggareByggbranschenRoute
+  '/entreprenaddagbok': typeof EntreprenaddagbokRoute
   '/fastighetsbolag': typeof FastighetsbolagRoute
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
@@ -1145,6 +1152,7 @@ export interface FileRoutesByTo {
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
   '/elektronisk-personalliggare-byggbranschen': typeof ElektroniskPersonalliggareByggbranschenRoute
+  '/entreprenaddagbok': typeof EntreprenaddagbokRoute
   '/fastighetsbolag': typeof FastighetsbolagRoute
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
@@ -1301,6 +1309,7 @@ export interface FileRoutesById {
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
   '/elektronisk-personalliggare-byggbranschen': typeof ElektroniskPersonalliggareByggbranschenRoute
+  '/entreprenaddagbok': typeof EntreprenaddagbokRoute
   '/fastighetsbolag': typeof FastighetsbolagRoute
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
@@ -1459,6 +1468,7 @@ export interface FileRouteTypes {
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
     | '/elektronisk-personalliggare-byggbranschen'
+    | '/entreprenaddagbok'
     | '/fastighetsbolag'
     | '/fortnox'
     | '/funktion'
@@ -1614,6 +1624,7 @@ export interface FileRouteTypes {
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
     | '/elektronisk-personalliggare-byggbranschen'
+    | '/entreprenaddagbok'
     | '/fastighetsbolag'
     | '/fortnox'
     | '/funktion'
@@ -1769,6 +1780,7 @@ export interface FileRouteTypes {
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
     | '/elektronisk-personalliggare-byggbranschen'
+    | '/entreprenaddagbok'
     | '/fastighetsbolag'
     | '/fortnox'
     | '/funktion'
@@ -1926,6 +1938,7 @@ export interface RootRouteChildren {
   ElektroniskPersonalliggareRoute: typeof ElektroniskPersonalliggareRoute
   ElektroniskPersonalliggareByggRoute: typeof ElektroniskPersonalliggareByggRoute
   ElektroniskPersonalliggareByggbranschenRoute: typeof ElektroniskPersonalliggareByggbranschenRoute
+  EntreprenaddagbokRoute: typeof EntreprenaddagbokRoute
   FastighetsbolagRoute: typeof FastighetsbolagRoute
   FortnoxRoute: typeof FortnoxRoute
   FunktionRoute: typeof FunktionRoute
@@ -2111,6 +2124,13 @@ declare module '@tanstack/react-router' {
       path: '/elektronisk-personalliggare-byggbranschen'
       fullPath: '/elektronisk-personalliggare-byggbranschen'
       preLoaderRoute: typeof ElektroniskPersonalliggareByggbranschenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entreprenaddagbok': {
+      id: '/entreprenaddagbok'
+      path: '/entreprenaddagbok'
+      fullPath: '/entreprenaddagbok'
+      preLoaderRoute: typeof EntreprenaddagbokRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/fastighetsbolag': {
@@ -3228,6 +3248,7 @@ const rootRouteChildren: RootRouteChildren = {
   ElektroniskPersonalliggareByggRoute: ElektroniskPersonalliggareByggRoute,
   ElektroniskPersonalliggareByggbranschenRoute:
     ElektroniskPersonalliggareByggbranschenRoute,
+  EntreprenaddagbokRoute: EntreprenaddagbokRoute,
   FastighetsbolagRoute: FastighetsbolagRoute,
   FortnoxRoute: FortnoxRoute,
   FunktionRoute: FunktionRoute,

@@ -143,12 +143,12 @@ export const Route = createFileRoute("/api/public/facts.json")({
           ],
           alternatives: [],
           constructionAddon: {
-            name: "Arbetsmiljö & Byggdagbok", optional: true, includedInBasePrice: false,
+            name: "Arbetsmiljö & Entreprenaddagbok", optional: true, includedInBasePrice: false,
             amount: 229, currency: "SEK", vatExcluded: true, model: "per_project_per_month",
             existingActiveSubscriptionsKeepPrice: true, trialDays: 14,
-            features: ["Arbetsmiljö och dokument", "Digital byggdagbok", "Närvaro från personalliggaren", "Tillgängliga SMHI-observationer från närliggande stationer", "Tre bilder per dagsrapport", "Frivilliga händelse-, hinder-, tillbuds-, instruktion- och leveransfält", "Månadskalender", "Dagsrapport som PDF", "Återkallelig löpande läsdelning med byggherre"],
+            features: ["Arbetsmiljö och dokument", "Digital entreprenaddagbok", "Närvaro från personalliggaren", "Tillgängliga SMHI-observationer från närliggande stationer", "Tre bilder per dagsrapport", "Frivilliga händelse-, hinder-, tillbuds-, instruktion- och leveransfält", "Månadskalender", "Dagsrapport som PDF", "Återkallelig löpande läsdelning med byggherre"],
             agreementSupport: "Stöd för löpande dokumentation där AB 04 eller ABT 06 gäller; ersätter inte avtalets underrättelser, beställningar eller godkännanden.",
-            url: "https://byggliggaren.com/byggdagbok",
+            url: "https://byggliggaren.com/entreprenaddagbok",
           },
           answers: [
             { q: "Vad kostar Byggliggaren 2026?", a: "Byggliggaren kostar 299 kr/mån per aktivt projekt, utan uppstartsavgift och utan bindningstid." },

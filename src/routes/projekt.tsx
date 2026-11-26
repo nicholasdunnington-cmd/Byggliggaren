@@ -23,6 +23,8 @@ import { sendTransactionalEmail } from "@/lib/email/send";
 import { TERMS_VERSION } from "@/lib/terms";
 import { getSiteBrand } from "@/lib/site-brand";
 import { trackProjectCreated } from "@/lib/gtag";
+import { activationPrice, rememberAddonChoice } from "@/lib/addon-bundle";
+import { CONSTRUCTION_ADDON_NAME, CONSTRUCTION_ADDON_NET } from "@/lib/construction-addon";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { useFormViewport } from "@/hooks/use-form-viewport";
 import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
@@ -179,6 +181,9 @@ function ProjectsList() {
 
 
   const isBygg = industry === "bygg";
+  // Valfritt tillägg som betalas i samma betalning vid aktiveringen.
+  const [wantAddon, setWantAddon] = useState(false);
+  const addonOffered = canCopy && isBygg;
   const navigate = useNavigate();
   // Ifyllda uppgifter från en personlig startlänk visas alltid, så att kunden kan kontrollera dem.
   const moreOpen = !simpleStart || showMore || !!invite;
@@ -256,6 +261,8 @@ function ProjectsList() {
     }
     setCreating(false);
     void trackProjectCreated(data.id);
+    if (addonOffered && wantAddon) rememberAddonChoice(data.id, true);
+    setWantAddon(false);
     if (invite) {
       void supabase.rpc(isLoggen ? "scb_invite_registered" : inviteKey === TENDER_STORAGE_KEY ? "tender_invite_registered" : inviteKey === PERMIT_STORAGE_KEY ? "permit_invite_registered" : "workshop_invite_registered", { _token: invite.token });
       clearPrefill(inviteKey ?? undefined);
@@ -530,9 +537,18 @@ function ProjectsList() {
 
 
 
+              {addonOffered && (
+                <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
+                  <Checkbox className="mt-0.5" checked={wantAddon} onCheckedChange={(v) => setWantAddon(v === true)} />
+                  <span className="leading-snug">
+                    Lägg till {CONSTRUCTION_ADDON_NAME} (+{CONSTRUCTION_ADDON_NET} kr/mån exkl. moms) – valfritt tillägg som betalas i samma betalning
+                  </span>
+                </label>
+              )}
+
               <p className="text-[11px] leading-snug text-muted-foreground">
                 {isBygg
-                  ? "Projektet skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) för att börja registrera incheckningar."
+                  ? `Projektet skapas inaktivt. Aktivera för ${activationPrice(addonOffered && wantAddon).netLabel} (${activationPrice(addonOffered && wantAddon).grossLabel}) för att börja registrera incheckningar.`
                   : isLoggen ? (attachSel
                     ? `Stället ingår i abonnemanget för ${attachSel.name} och är aktivt när ${attachSel.name} är aktiv – ingen extra kostnad.`
                     : "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 849 kr/mån exkl. moms (1 061,25 kr inkl. moms). Upp till tre verksamhetsställen ingår i priset.")

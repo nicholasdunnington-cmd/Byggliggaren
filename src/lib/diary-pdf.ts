@@ -9,7 +9,7 @@ export async function createDiaryPdf(entry:DiaryEntry,project:{name:string;addre
   function newPage(){page=doc.addPage([595.28,841.89]);y=790;}
   function line(text:string,size=11,strong=false){if(y<55)newPage();page.drawText(clean(text),{x:42,y,size,font:strong?bold:font});y-=size+7;}
   function paragraph(text:string){for(const block of text.split('\n')){let row='';for(const word of block.split(/\s+/)){for(const chunk of word.match(/.{1,65}/g)??['']){const candidate=row?`${row} ${chunk}`:chunk;if(font.widthOfTextAtSize(clean(candidate),11)>505){line(row);row=chunk;}else row=candidate;}}line(row||' ');}}
-  line('BYGGLIGGAREN · BYGGDAGBOK',10,true);line(project.name,18,true);paragraph(project.address??'');line(entry.entry_date,12,true);line(`Sparad ${new Date(entry.updated_at).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'})}`,9);
+  line('BYGGLIGGAREN · ENTREPRENADDAGBOK',10,true);line(project.name,18,true);paragraph(project.address??'');line(entry.entry_date,12,true);line(`Sparad ${new Date(entry.updated_at).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'})}`,9);
   line('Väder',12,true);paragraph(entry.weather||'Ej angivet');
   line('Närvaro per företag · sparad sammanställning',12,true);
   for(const r of entry.attendance.rows) paragraph(`${r.company}: ${r.people} personer, ${r.hours.toLocaleString('sv-SE')} avslutade timmar`);

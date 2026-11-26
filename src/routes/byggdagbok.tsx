@@ -1,27 +1,8 @@
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
-import { MarketingHeader } from '@/components/MarketingHeader';
-import { MarketingFooter } from '@/components/MarketingFooter';
-import { MarketingCheck } from '@/components/MarketingCheck';
-import { StickyMobileCta } from '@/components/StickyMobileCta';
-import { QuickStartSignup } from '@/components/QuickStartSignup';
-import { DIARY_AGREEMENT_TEXT } from '@/lib/diary-support';
-import { getSiteBrand } from '@/lib/site-brand';
-import { CONSTRUCTION_ADDON_NET } from '@/lib/construction-addon';
-import renovationImage from '@/assets/fastighetsbolag-renovering.jpg';
-const TITLE='Digital byggdagbok – app med bilder och PDF | Byggliggaren';
-const DESCRIPTION='Digital byggdagbok med närvaro, SMHI-observationer, tre bilder per dag och byggherredelning. Valfritt tillägg med arbetsmiljö och dokument: 229 kr/mån exkl. moms.';
-const benefits=[
-  ['Kort dagsrapport','Skriv kort vad som hänt. Lägg bara till hinder, tillbud, beställarinstruktioner/ÄTA eller leveranser när det behövs. Inget av textfälten är obligatoriskt.'],
-  ['Närvaro utan dubbelarbete','Närvaron hämtas från personalliggaren. Namn kan visas för behöriga i projektet; delade rapporter och PDF visar företag, antal personer och avslutade timmar. Öppna eller olösta pass får inte påhittade timmar.'],
-  ['Uppmätt väder från SMHI','Tillgängliga observationer för valt datum hämtas från närliggande SMHI-stationer, med temperatur, vind och nederbörd. Station och avstånd framgår. Värdena är inte mätningar på själva byggplatsen; dagens värden kan vara ofullständiga.'],
-  ['Tre bilder per dag','Fotografera arbetet, en leverans eller ett hinder. Spara upp till tre bilder med dagens rapport och ta med dem i PDF-underlaget.'],
-  ['Kalender och PDF','Välj dag i månadskalendern och se vilka dagar som har rapport. Närvarodagar utan rapport markeras separat. Hämta en sparad dagsrapport som PDF inför byggmötet.'],
-  ['Byggherren kan följa löpande','Skapa en tidsbegränsad läslänk i Inställningar → Byggherredelning. Nya sparade rapporter blir tillgängliga via samma länk. Tillbud delas bara om du väljer det. Avsluta delningen när som helst.'],
-];
-export const Route=createFileRoute('/byggdagbok')({loader:()=>{if(getSiteBrand()!=='byggliggaren')throw notFound();},head:()=>({meta:[{title:TITLE},{name:'description',content:DESCRIPTION},{property:'og:title',content:TITLE},{property:'og:description',content:DESCRIPTION},{property:'og:type',content:'website'},{property:'og:url',content:'https://byggliggaren.com/byggdagbok'},{name:'twitter:card',content:'summary'}],links:[{rel:'canonical',href:'https://byggliggaren.com/byggdagbok'}],scripts:[{type:'application/ld+json',children:JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Byggliggaren',item:'https://byggliggaren.com/'},{'@type':'ListItem',position:2,name:'Digital byggdagbok',item:'https://byggliggaren.com/byggdagbok'}]})}]}),component:DiaryMarketing});
-function DiaryMarketing(){return <div className="property-company-page min-h-screen bg-background pb-24 md:pb-0"><MarketingHeader/><main>
-  <section className="relative h-[280px] overflow-hidden sm:h-[440px]"><img src={renovationImage} width={1536} height={1024} fetchPriority="high" alt="Byggarbete på ett flerbostadshus med ställningar" className="absolute inset-0 h-full w-full object-cover"/><div className="absolute inset-x-0 bottom-0 bg-property-hero-backdrop text-property-hero-foreground"><div className="mx-auto max-w-6xl px-5 py-6"><p className="text-sm">Valfritt tillägg · Arbetsmiljö & Byggdagbok</p><h1 className="mt-2 text-3xl font-semibold sm:text-4xl">Digital byggdagbok</h1><p className="mt-3 max-w-2xl">Dagens arbete, närvaro och bilder på samma ställe – utan dubbla listor.</p></div></div></section>
-  <section className="mx-auto max-w-6xl px-5 py-9"><h2 className="text-2xl font-semibold">En byggdagbok som app i mobilen</h2><p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">Byggdagboken finns i Byggliggarens app och webbläsare, tillsammans med projektets personalliggare. Välj datum, skriv några rader och spara. Extra uppgifter ligger hopfällda tills du behöver dem.</p><ul className="mt-8 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">{benefits.map(([title,text])=><li key={title} className="flex items-start gap-3"><MarketingCheck size="md"/><div><h3 className="font-semibold">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p></div></li>)}</ul></section>
-  <section className="border-y border-border bg-muted"><div className="mx-auto max-w-6xl px-5 py-9"><h2 className="text-2xl font-semibold">Byggdagbok och AB 04 / ABT 06</h2><p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">{DIARY_AGREEMENT_TEXT}</p><p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">En anteckning om ett hinder eller en instruktion är ett underlag för uppföljning, inte automatiskt en underrättelse till beställaren eller en godkänd ÄTA-beställning. Kontrollera vad det egna avtalet kräver. Tillbudsrutan ersätter inte eventuell anmälan till Arbetsmiljöverket.</p></div></section>
-  <section className="mx-auto max-w-6xl px-5 py-9"><h2 className="text-2xl font-semibold">Vad kostar byggdagboken?</h2><p className="mt-3 max-w-3xl leading-relaxed">Byggdagbok, arbetsmiljö och dokument är ett gemensamt, valfritt tillägg för <strong>{CONSTRUCTION_ADDON_NET} kr/mån per projekt exkl. moms</strong>. Personalliggaren kostar separat 299 kr/mån exkl. moms. Med båda blir det 528 kr/mån exkl. moms.</p><p className="mt-3 max-w-3xl text-sm text-muted-foreground">Tillägget erbjuds efter att huvudprojektet har aktiverats och har 14 dagars provperiod. Befintliga aktiva tillägg behåller sitt tidigare pris så länge de hålls aktiva. Byggdagboken är ingen separat tredje prenumeration.</p><div className="mt-6 hidden max-w-xl md:block"><QuickStartSignup brand="byggliggaren" compact/></div><p className="mt-5 text-sm"><Link to="/personalliggare-bygg" className="text-primary underline underline-offset-2">Personalliggare för bygg</Link> · <Link to="/funktion" className="text-primary underline underline-offset-2">Så fungerar Byggliggaren</Link></p></section>
-  </main><MarketingFooter/><StickyMobileCta/></div>;}
+import { createFileRoute, redirect } from "@tanstack/react-router";
+
+// Tidigare adress – leder vidare så gamla länkar och bokmärken fungerar.
+export const Route = createFileRoute("/byggdagbok")({
+  beforeLoad: () => {
+    throw redirect({ href: "/entreprenaddagbok", statusCode: 301 });
+  },
+});

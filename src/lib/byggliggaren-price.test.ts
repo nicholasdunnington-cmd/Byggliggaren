@@ -18,11 +18,12 @@ describe("Byggliggarens pris", () => {
     }
   });
 
-  it("AI-informationen anger bara 299 kr som månadspris", () => {
+  it("AI-informationen anger bara 299 kr och tilläggets 229 kr som månadspris", () => {
     const llms = readFileSync(new URL("../content/llms-byggliggaren.txt", import.meta.url), "utf8");
     const prices = monthlyPrices(llms);
     assert.ok(prices.length > 0);
-    for (const price of prices) assert.equal(price, "299");
+    // 229 kr är det valfria tillägget, som alltid anges utöver personalliggarens 299 kr.
+    for (const price of prices) assert.ok(price === "299" || price === "229", `${price} kr/mån`);
   });
 
   it("visar inga andra kampanjpriser i kronor", () => {

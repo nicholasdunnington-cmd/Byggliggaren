@@ -46,7 +46,7 @@ it('stationens avstånd baseras på projektets koordinater',()=>{
   expect(stationDistance(59.3417,18.0549,{latitude:60.3417,longitude:18.0549})).toBeCloseTo(111.195,2);
 });
 import { parseDiaryWeather } from './diary-weather';
-describe('byggdagbokens väderruta', () => {
+describe('entreprenaddagbokens väderruta', () => {
   it('läser temperatur, vind, nederbörd och mätstation ur sparat SMHI-väder', () => {
     const text = 'SMHI observationer 2026-11-21: temperatur -1.5–4.2 °C (Stockholm-Observatoriekullen A, 4 km; 24 mätningar, till 23:00); vind högsta timmätning 7.3 m/s (Stockholm-Bromma Flygplats, 9 km; 24 mätningar, till 23:00); nederbörd 1.2 mm (Stockholm-Observatoriekullen A, 4 km; 24 mätningar, till 23:00). Stationsdata, inte mätning på byggplatsen. Dygnet kan vara ofullständigt.';
     expect(parseDiaryWeather(text)).toEqual({ tempMin: -1.5, tempMax: 4.2, wind: 7.3, rain: 1.2, station: 'Stockholm-Observatoriekullen A', distanceKm: 4, ongoing: false });
