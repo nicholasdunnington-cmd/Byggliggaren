@@ -372,3 +372,7 @@
 - [x] Kryssruta för tillägget vid Nytt projekt och i aktiveringsrutan; en Stripe-betalning med tillägget som egen rad (betalas direkt, ingen provperiod)
 - [x] Uppsägning, kvitto och avslut fungerar för gemensamt abonnemang
 - [x] Byt namn från det gamla dagboksnamnet till Entreprenaddagbok överallt, gammal adress leder vidare
+- [x] 14 dagars provperiod nämns bara inloggat när projektet är aktiverat men tillägget inte är det; borta från öppna sidor och villkor
+- [x] Tilläggets namn hos Stripe (live) bytt till Entreprenaddagbok så fakturaraden blir rätt
+- [x] Nytt projekt: tydlig prisruta som växlar 299 → 528 kr/mån när tillägget kryssas i (provat inloggat i mobilstorlek)
+- [ ] Publicera (väntar på publiceringsbesked)

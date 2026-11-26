@@ -258,7 +258,9 @@ function DocumentsAdmin() {
             </ul>
             <p className="mt-6 text-lg font-semibold">{ADDON_PRICE_LABEL}</p>
             <p className="mt-1 text-xs text-muted-foreground">Per projekt, utöver personalliggaren.</p>
-            <Button className="mt-4 h-11 w-full sm:w-auto" onClick={() => setCheckoutOpen(true)}>Testa gratis i 14 dagar</Button>
+            {data.project.active
+              ? <Button className="mt-4 h-11 w-full sm:w-auto" onClick={() => setCheckoutOpen(true)}>Testa gratis i 14 dagar</Button>
+              : <><p className="mt-3 text-sm text-muted-foreground">Aktivera projektet först. Tillägget kan väljas i samma betalning.</p><Button asChild className="mt-3 h-11 w-full sm:w-auto"><Link to="/projects/$id" params={{ id }}>Till aktiveringen</Link></Button></>}
           </div>
           <div className="mx-auto w-full max-w-[220px] rounded-lg border border-border bg-card p-4" aria-label="Exempel på arbetsmiljöplan i mobilen">
             <div className="flex items-center gap-2 border-b border-border pb-3 text-xs font-medium text-muted-foreground"><Smartphone className="h-4 w-4" /> Vid incheckning</div>
@@ -272,9 +274,9 @@ function DocumentsAdmin() {
           <Button asChild variant="ghost" size="sm" className="h-10 gap-1.5"><a href="/downloads/arbetsmiljoplan-mall.docx" download="arbetsmiljoplan-mall.docx"><Download className="h-4 w-4" /> Mall för arbetsmiljöplan (Word)</a></Button>
         </div>
         <details className="mt-4 border-t border-border pt-4 text-xs text-muted-foreground">
-          <summary className="cursor-pointer font-medium">Pris, provperiod och ansvar</summary>
+          <summary className="cursor-pointer font-medium">{data.project.active ? "Pris, provperiod och ansvar" : "Pris och ansvar"}</summary>
           <div className="mt-3 space-y-3 leading-relaxed">
-            <p>Gratis i 14 dagar första gången. Första dragningen, 229 kr exkl. moms (286,25 kr inkl. moms), sker tidigast {formatSwedishDate(addonFirstChargeDate())}. Säg upp innan dess så dras inget. Du får ett påminnelsemejl några dagar innan.</p>
+            {data.project.active && <p>Gratis i 14 dagar första gången. Första dragningen, 229 kr exkl. moms (286,25 kr inkl. moms), sker tidigast {formatSwedishDate(addonFirstChargeDate())}. Säg upp innan dess så dras inget. Du får ett påminnelsemejl några dagar innan.</p>}
             <p>Befintliga aktiva tillägg får entreprenaddagboken utan prishöjning. Ditt tidigare pris gäller tills tillägget avslutas. Vid ny aktivering gäller 229 kr/mån exkl. moms.</p>
             <p>Tillägget har eget abonnemang och kan sägas upp separat. Det avslutas också när projektets abonnemang avslutas.</p>
             <p>Godkännanderapporten är underlag vid inspektion, inte ett godkännande av planens innehåll. Ansvaret ligger hos byggherren och BAS-P/BAS-U.</p>

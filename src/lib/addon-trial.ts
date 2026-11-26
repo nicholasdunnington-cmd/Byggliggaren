@@ -31,3 +31,8 @@ export function addonStatusLabel(status: string | null | undefined, cancelAtPeri
       return "aktivt";
   }
 }
+
+/** Provperioden nämns bara inloggat, när projektet är aktiverat men tillägget inte är det. */
+export function showAddonTrialOffer(state: { projectActive: boolean; addonActive: boolean }) {
+  return state.projectActive && !state.addonActive;
+}

@@ -105,9 +105,6 @@ function TermsPage() {
         <p className="mt-2 text-muted-foreground">
           Ansvaret för arbetsmiljön ligger alltid hos kunden och de roller som lagen anger, till exempel byggherre, BAS-P och BAS-U. Kunden ansvarar för att arbetsmiljöplanen finns, att innehållet är korrekt och anpassat till projektet, att den hålls uppdaterad, att riskerna åtgärdas och att alla får den information de behöver. Ett godkännande i Byggliggaren visar att personen har bekräftat planen, men ersätter inte genomgång, introduktion eller tillsyn på plats. Valverick AB ansvarar inte för olyckor, brister i arbetsmiljön eller beslut och sanktioner från Arbetsmiljöverket eller andra myndigheter.
         </p>
-        <p className="mt-2 text-muted-foreground">
-          Första gången tillägget aktiveras i ett projekt ingår 14 dagars gratis provperiod. Säger kunden upp tillägget under provperioden debiteras inget.
-        </p>
 
         <h2 className="mt-8 text-xl font-semibold">Ansvarsbegränsning</h2>
         <p className="mt-2 text-muted-foreground">

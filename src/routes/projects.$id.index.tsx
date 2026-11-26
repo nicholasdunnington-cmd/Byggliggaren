@@ -156,7 +156,7 @@ function Dashboard() {
       </div>
       {project && showDeregistrationReminder({ site_brand: getSiteBrand(), industry: project.industry ?? null, end_date: project.end_date ?? null }, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" })) && <SkvDeregisterNote />}
       {isConstruction && storedBrand === "byggliggaren" && <div className={showQuickStart ? "order-2" : ""}><CompanyRegistryAlert projectId={id} /></div>}
-      {isConstruction && <div className={showQuickStart ? "order-2" : ""}><SafetyPlanStatusCard projectId={id} /></div>}
+      {isConstruction && <div className={showQuickStart ? "order-2" : ""}><SafetyPlanStatusCard projectId={id} projectActive={!!project?.active} /></div>}
 
       <div className={`grid md:grid-cols-2 gap-6 ${showQuickStart ? "order-1" : ""}`}>
         <div className={isConstruction ? "min-w-0 order-2" : "border border-border rounded-md bg-card p-6"}>

@@ -23,7 +23,7 @@ import { sendTransactionalEmail } from "@/lib/email/send";
 import { TERMS_VERSION } from "@/lib/terms";
 import { getSiteBrand } from "@/lib/site-brand";
 import { trackProjectCreated } from "@/lib/gtag";
-import { activationPrice, rememberAddonChoice } from "@/lib/addon-bundle";
+import { activationPrice, PROJECT_NET, rememberAddonChoice } from "@/lib/addon-bundle";
 import { CONSTRUCTION_ADDON_NAME, CONSTRUCTION_ADDON_NET } from "@/lib/construction-addon";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { useFormViewport } from "@/hooks/use-form-viewport";
@@ -546,16 +546,29 @@ function ProjectsList() {
                 </label>
               )}
 
+              {isBygg ? (
+                <div className="rounded-md border border-border bg-muted px-3 py-2.5" aria-live="polite">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-xs text-muted-foreground">Pris vid aktivering</span>
+                    <span className="text-lg font-semibold text-foreground">{activationPrice(addonOffered && wantAddon).net} kr/mån</span>
+                  </div>
+                  <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+                    {addonOffered && wantAddon
+                      ? `Personalliggare ${PROJECT_NET} kr + tillägg ${CONSTRUCTION_ADDON_NET} kr, exkl. moms (${activationPrice(true).grossLabel}).`
+                      : `Exkl. moms (${activationPrice(false).grossLabel}).`}{" "}
+                    Projektet skapas inaktivt och inget dras förrän du aktiverar det.
+                  </p>
+                </div>
+              ) : (
               <p className="text-[11px] leading-snug text-muted-foreground">
-                {isBygg
-                  ? `Projektet skapas inaktivt. Aktivera för ${activationPrice(addonOffered && wantAddon).netLabel} (${activationPrice(addonOffered && wantAddon).grossLabel}) för att börja registrera incheckningar.`
-                  : isLoggen ? (attachSel
+                {isLoggen ? (attachSel
                     ? `Stället ingår i abonnemanget för ${attachSel.name} och är aktivt när ${attachSel.name} är aktiv – ingen extra kostnad.`
                     : "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 849 kr/mån exkl. moms (1 061,25 kr inkl. moms). Upp till tre verksamhetsställen ingår i priset.")
                   : isPizza ? "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms) per pizzeria."
                   : hasWorkshopFreeMonth({ site_brand: brand, industry }) ? "Första månaden är gratis! Verkstaden skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms)."
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}
               </p>
+              )}
               </div>
               </div>
               <div className={isLoggen ? "shrink-0 px-4 py-3 bg-background border-t border-border" : "sticky bottom-0 -mx-4 px-4 py-3 bg-background/95 backdrop-blur border-t border-border mt-2"}>

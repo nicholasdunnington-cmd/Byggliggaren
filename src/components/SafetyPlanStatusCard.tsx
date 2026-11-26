@@ -2,15 +2,16 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
+import { showAddonTrialOffer } from "@/lib/addon-trial";
 import { projectSafetyPlanOverview } from "@/lib/safety-plan.functions";
 
-export function SafetyPlanStatusCard({ projectId }: { projectId: string }) {
+export function SafetyPlanStatusCard({ projectId, projectActive }: { projectId: string; projectActive: boolean }) {
   const load = useServerFn(projectSafetyPlanOverview);
   const { data } = useQuery({ queryKey: ["safety-plan", projectId, 0], queryFn: () => load({ data: { projectId, page: 0 } }), retry: false });
   if (!data) return null;
   const ready = data.required && !!data.version;
   const text = !data.addonActive
-    ? "Ingår i tillägget Arbetsmiljö & Entreprenaddagbok (229 kr/mån exkl. moms utöver projektets abonnemang, gratis i 14 dagar första gången). Personalen godkänner då planen i mobilen vid incheckning, i samma QR-kod."
+    ? `Ingår i tillägget Arbetsmiljö & Entreprenaddagbok (229 kr/mån exkl. moms utöver projektets abonnemang${showAddonTrialOffer({ projectActive, addonActive: false }) ? ", gratis i 14 dagar första gången" : ""}). Personalen godkänner då planen i mobilen vid incheckning, i samma QR-kod.`
     : !data.version
       ? "Ladda upp arbetsmiljöplanen så kan du kräva att alla godkänner den före incheckning."
       : !data.required

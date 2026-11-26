@@ -69,7 +69,7 @@ export const Route = createFileRoute("/digital-personalliggare")({
               name: "Finns det en gratis elektronisk personalliggare?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Gratisalternativ finns men har oftast begränsningar i antal projekt, personer eller export. Byggliggaren har en fri provperiod och därefter en fast kostnad på 299 kr/mån per projekt utan dolda avgifter.",
+                text: "Gratisalternativ finns men har oftast begränsningar i antal projekt, personer eller export. Byggliggaren har en fast kostnad på 299 kr/mån per projekt utan dolda avgifter.",
               },
             },
             {
