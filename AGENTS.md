@@ -4,7 +4,7 @@
 
 - Construction projects store the developer identity in `byggherre_org_nr` separately from the main contractor's `org_nr`; never infer one from the other, and quality checks cover old projects without blocking creation or attendance.
 
-- All brands share the compact, sticky ProjectTabs navigation; top bars hide on scroll down and return on scroll up; ProjectTabs sticks below via AppShell's `--app-header-offset` to avoid overlap, while project headers scroll away.
+- All brands share the compact, sticky ProjectTabs navigation; top bars hide on scroll down and return on scroll up; ProjectTabs sticks below via `--app-header-offset` to avoid overlap.
 
 - Admin finance uses paginated admin-RLS voucher lines, voucher dates and BAS 3–7.
 - Admin weekly activation reuses period-end expiry and checks construction brand server-side; monthly activation is unchanged.
