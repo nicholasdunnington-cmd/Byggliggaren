@@ -4,6 +4,7 @@ import { Mail, LogIn, BookOpen } from "lucide-react";
 import { RESTAURANT_MANUAL_PATH } from "@/lib/restaurant-manual";
 import { NavMenu, type NavItem } from "@/components/NavMenu";
 import { RestaurantBrand } from "@/components/personalloggen/RestaurantBrand";
+import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 
 /** Sparad app på hemskärmen: loggan går till inloggningen och säljlänkarna döljs. */
 function useStandalone() {
@@ -19,6 +20,7 @@ function useStandalone() {
 
 export function LoggenHeader() {
   const standalone = useStandalone();
+  const hidden = useHideOnScroll();
   const items: NavItem[] = standalone
     ? [{ to: "/funktion", label: "Funktion" }]
     : [
@@ -28,7 +30,7 @@ export function LoggenHeader() {
         { to: "/blogg", label: "Blogg" },
       ];
   return (
-    <header className="bg-loggen-banner text-loggen-banner-foreground mb-6">
+    <header className={`sticky top-0 z-30 bg-loggen-banner text-loggen-banner-foreground mb-6 transition-[translate] duration-200 ${hidden ? "-translate-y-full" : ""}`}>
     <div className="mx-auto max-w-5xl px-4 min-h-16 py-3 flex items-center justify-between gap-3">
       <Link to={standalone ? "/login" : "/"} aria-label="restaurangboken.se – startsida" className="flex flex-1 items-center min-w-0">
         <RestaurantBrand />

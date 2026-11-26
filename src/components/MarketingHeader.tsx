@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import logo from "@/assets/logo.webp";
 import { CtaPill } from "@/components/CtaPill";
 import { NavMenu, type NavItem } from "@/components/NavMenu";
+import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 
 export function MarketingHeader({
   maxWidth = "max-w-6xl",
@@ -23,8 +24,9 @@ export function MarketingHeader({
     setIsStandalone(!!standalone);
   }, []);
   const logoTarget = isStandalone ? "/login" : "/";
+  const hidden = useHideOnScroll();
   return (
-    <header className="border-b border-border bg-card">
+    <header className={`sticky top-0 z-30 border-b border-border bg-card transition-[translate] duration-200 ${hidden ? "-translate-y-full" : ""}`}>
       <div className={`mx-auto ${maxWidth} px-4 h-14 flex items-center justify-between gap-3`}>
         <Link to={logoTarget} className="flex items-center shrink-0">
           <img src={logo} alt="Byggliggaren" width={320} height={104} decoding="async" className="h-7 sm:h-8 w-auto" />
