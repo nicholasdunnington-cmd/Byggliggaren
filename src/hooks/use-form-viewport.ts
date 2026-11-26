@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-/** Keep restaurant form actions above the mobile software keyboard. */
+/** Keep form dialogs inside the visible area when the mobile software keyboard opens, so the page never jumps. */
 export function useFormViewport(enabled: boolean) {
   const [viewport, setViewport] = useState<{ height: number; top: number }>();
   useEffect(() => {

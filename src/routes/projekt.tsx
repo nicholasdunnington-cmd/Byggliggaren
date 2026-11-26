@@ -79,7 +79,7 @@ function ProjectsList() {
   const [brand] = useState(() => getSiteBrand());
   const isPizza = brand === "pizza";
   const isLoggen = brand === "personalloggen";
-  const formViewport = useFormViewport(isLoggen && open);
+  const formViewport = useFormViewport(!isPizza && open);
   const [industry, setIndustry] = useState<string>(() => (brand !== "byggliggaren" ? "restaurang" : "bygg"));
   const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
   const [ongoing, setOngoing] = useState(false);
@@ -323,7 +323,7 @@ function ProjectsList() {
           <DialogTrigger asChild>
             <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</CtaPill>
           </DialogTrigger>
-          <DialogContent style={formViewport} className={isLoggen ? "max-w-md h-[min(88dvh,44rem)] max-h-[calc(100dvh-1rem)] overflow-hidden p-0 flex flex-col" : "max-w-md max-h-[85vh] overflow-hidden p-0 flex flex-col"}>
+          <DialogContent style={formViewport} className={isLoggen ? "max-w-md h-[min(88dvh,44rem)] max-h-[calc(100dvh-1rem)] overflow-hidden p-0 flex flex-col" : isPizza ? "max-w-md max-h-[85vh] overflow-hidden p-0 flex flex-col" : "max-w-md max-h-[85dvh] overflow-hidden p-0 flex flex-col"}>
             <DialogHeader className="shrink-0 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">
               <DialogTitle className="text-base">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</DialogTitle>
             </DialogHeader>
@@ -339,7 +339,7 @@ function ProjectsList() {
                   name="industry"
                   value={industry}
                   onChange={(e) => setIndustry(e.target.value)}
-                  className="h-9 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-2 text-sm"
+                  className="h-9 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-2 text-base md:text-sm"
                 >
                   {INDUSTRIES.map((i) => (
                     <option key={i.value} value={i.value}>{i.label}</option>
@@ -366,7 +366,7 @@ function ProjectsList() {
                     id="attach_to"
                     value={attachTo}
                     onChange={(e) => setAttachTo(e.target.value)}
-                    className="h-9 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-2 text-sm"
+                    className="h-9 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-2 text-base md:text-sm"
                   >
                     <option value="">Nytt abonnemang – 849 kr/mån, upp till tre ställen</option>
                     {subscriptionOptions.map((o) => (
@@ -424,7 +424,7 @@ function ProjectsList() {
                           setExtraSites((prev) => prev.map((s, i) => (i === idx ? { ...s, name: e.target.value } : s)))
                         }
                         placeholder="Namn på arbetsställe"
-                        className="h-9 w-full min-w-0 text-sm"
+                        className="h-9 w-full min-w-0 text-base md:text-sm"
                       />
                       <div className="grid grid-cols-2 gap-2.5">
                         <Input
@@ -433,7 +433,7 @@ function ProjectsList() {
                             setExtraSites((prev) => prev.map((s, i) => (i === idx ? { ...s, address: e.target.value } : s)))
                           }
                           placeholder="Adress"
-                          className="h-9 w-full min-w-0 text-sm"
+                          className="h-9 w-full min-w-0 text-base md:text-sm"
                         />
                         <Input
                           value={site.city}
@@ -441,7 +441,7 @@ function ProjectsList() {
                             setExtraSites((prev) => prev.map((s, i) => (i === idx ? { ...s, city: e.target.value } : s)))
                           }
                           placeholder="Ort"
-                          className="h-9 w-full min-w-0 text-sm"
+                          className="h-9 w-full min-w-0 text-base md:text-sm"
                         />
                       </div>
                     </div>
@@ -463,7 +463,7 @@ function ProjectsList() {
               )}
               {isBygg ? (
                 <>
-                  <OrgNrCompanyFields orgFieldName="byggherre_org_nr" nameFieldName="byggherre" orgLabel="Byggherrens organisationsnummer" nameLabel="Byggherre (beställare)" defaultName={invite?.byggherre ?? ""} hideHelp wrapperClassName="min-w-0 space-y-1" labelClassName="text-xs text-muted-foreground" inputClassName="h-9 w-full min-w-0 max-w-full appearance-none text-sm" />
+                  <OrgNrCompanyFields orgFieldName="byggherre_org_nr" nameFieldName="byggherre" orgLabel="Byggherrens organisationsnummer" nameLabel="Byggherre (beställare)" defaultName={invite?.byggherre ?? ""} hideHelp wrapperClassName="min-w-0 space-y-1" labelClassName="text-xs text-muted-foreground" inputClassName="h-9 w-full min-w-0 max-w-full appearance-none text-base md:text-sm" />
                   <div className="space-y-0.5 border-t border-border pt-2.5">
                     <p className="text-xs font-medium">Huvudentreprenör – företaget som ansvarar för entreprenaden</p>
                   </div>
@@ -477,7 +477,7 @@ function ProjectsList() {
                     defaultName={invite?.huvudentreprenor ?? copySource?.huvudentreprenor ?? ""}
                     wrapperClassName="min-w-0 space-y-1"
                     labelClassName="text-xs text-muted-foreground"
-                    inputClassName="h-9 w-full min-w-0 max-w-full appearance-none text-sm"
+                    inputClassName="h-9 w-full min-w-0 max-w-full appearance-none text-base md:text-sm"
                   />
                   <Field
                     name="skv_id"
@@ -722,7 +722,7 @@ function Field({ name, label, type = "text", required, disabled, placeholder, de
         disabled={disabled}
         placeholder={placeholder}
         defaultValue={defaultValue}
-        className="h-9 w-full min-w-0 max-w-full appearance-none text-sm"
+        className="h-9 w-full min-w-0 max-w-full appearance-none text-base md:text-sm"
       />
     </div>
   );
