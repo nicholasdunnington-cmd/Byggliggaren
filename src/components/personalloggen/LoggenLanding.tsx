@@ -3,26 +3,14 @@ import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLa
 export { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLayout";
 import { LOGGEN_FAQ } from "@/data/personalloggen-landing-faq";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ShieldCheck, BookOpen } from "lucide-react";
+import { ArrowRight, BookOpen } from "lucide-react";
 import { RESTAURANT_MANUAL_PATH } from "@/lib/restaurant-manual";
 import { StickyMobileCta } from "@/components/StickyMobileCta";
 import heroAsset from "@/assets/personalloggen-hero.jpg.asset.json";
-import { MarketingCheck } from "@/components/MarketingCheck";
 import { LoggenBuyerGuide } from "@/components/personalloggen/LoggenBuyerGuide";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { trackRestaurantCta } from "@/lib/restaurant-cta-tracking";
-
-const BENEFITS = [
-  ["Schema och tid på ett ställe", "planera veckans pass och följ upp arbetstiden – i samma vy som personalliggaren."],
-  ["Enkel och smidig", "sköt schemat och personalliggaren i webbläsaren eller appen."],
-  ["App eller webb", "använd den kostnadsfria appen eller tjänsten direkt i webbläsaren på en iPad i lokalen, båda ingår i priset."],
-  ["Obegränsat antal personer", "ett fast pris för upp till tre verksamhetsställen."],
-  ["22 språk", "alla ska kunna använda tjänsten."],
-  ["Automatisk OB-beräkning", "kvällar, nätter och helger räknas enligt Gröna riksavtalet som standard – eller efter era egna OB-tider."],
-  ["Avvikelser mot schemat", "se direkt vem som stämplat tidigare, senare eller utan schema – innan timmarna godkänns."],
-  ["Löneunderlag till byrån", "exportera månadens ordinarie timmar, OB-timmar och personalmåltider per anställd."],
-];
 
 const STEPS = [
   ["Lägg upp verksamheten och personalen", "Skapa ett konto, fyll i verksamhetens uppgifter och lägg till personalen. Det tar en stund vid datorn eller i mobilen."],
@@ -46,13 +34,7 @@ export function LoggenLanding() {
               fetchPriority="high"
               className="w-full aspect-[16/9] object-cover rounded-xl border border-border"
             />
-            <div className="relative -mt-8 mx-3 md:mx-5 rounded-xl border border-border bg-card px-4 py-3 shadow-sm">
-              <p className="flex flex-wrap items-center gap-x-1.5 text-sm md:text-base font-medium">
-                <ShieldCheck className="h-5 w-5 shrink-0 text-primary" />
-                Schema, tid och personalliggare – samlat på ett ställe
-              </p>
-              <div className="mt-1"><SwedishCityTicker prefix="Vi är aktiva på caféer och restauranger i" /></div>
-            </div>
+            <div className="mt-2 px-1"><SwedishCityTicker prefix="Vi är aktiva på caféer och restauranger i" /></div>
           </div>
           <div>
             <h1 className="text-3xl md:text-4xl font-semibold leading-tight">
@@ -66,7 +48,7 @@ export function LoggenLanding() {
               <Link
                 to="/login"
                 onClick={() => trackRestaurantCta("signup", "home_hero")}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-6 py-3 text-base font-semibold hover:opacity-90"
+                className="hidden md:inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-6 py-3 text-base font-semibold hover:opacity-90"
               >
                 Prova gratis i 30 dagar <ArrowRight className="h-5 w-5" />
               </Link>
@@ -78,19 +60,10 @@ export function LoggenLanding() {
                 Se hur det fungerar
               </a>
             </div>
-            <p className="mt-3 text-sm text-muted-foreground">Första månaden gratis · Ingen bindningstid · Ingen extra hårdvara</p>
+            <p className="mt-3 hidden text-sm text-muted-foreground md:block">Första månaden gratis · Ingen bindningstid · Ingen extra hårdvara</p>
             <div className="mt-3"><InstallAppButton variant="outline" label="Installera appen – gratis" /></div>
           </div>
         </div>
-
-        <ul className="space-y-3">
-          {BENEFITS.map(([title, text]) => (
-            <li key={title} className="flex items-start gap-3 text-base">
-              <MarketingCheck size="md" className="bg-primary text-primary-foreground" />
-              <span><strong className="font-semibold">{title}</strong> – {text}</span>
-            </li>
-          ))}
-        </ul>
 
         <section id="sa-fungerar-det" className="scroll-mt-20 space-y-4">
           <h2 className="text-xl md:text-2xl font-semibold">Så fungerar det – tre steg</h2>
@@ -106,7 +79,7 @@ export function LoggenLanding() {
           <Link
             to="/login"
             onClick={() => trackRestaurantCta("signup", "home_steps")}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-6 py-3 text-base font-semibold hover:opacity-90"
+            className="hidden md:inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-6 py-3 text-base font-semibold hover:opacity-90"
           >
             Prova gratis i 30 dagar <ArrowRight className="h-5 w-5" />
           </Link>
