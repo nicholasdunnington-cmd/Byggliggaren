@@ -330,6 +330,27 @@
       "when": 1795724309679,
       "tag": "0046_diary_private_photo_access",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1795725229541,
+      "tag": "0047_diary_details_and_revocable_shares",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1795725262923,
+      "tag": "0048_diary_attendance_and_weather_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1795725852530,
+      "tag": "0049_diary_observation_text_capacity",
+      "breakpoints": true
     }
   ]
 }

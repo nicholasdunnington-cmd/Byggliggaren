@@ -1,4 +1,5 @@
 import type { DiaryEntry } from './diary';
+import { DIARY_AGREEMENT_TEXT } from './diary-support';
 /** Browser-only PDF; no personal names or identity numbers in the attendance summary. */
 export async function createDiaryPdf(entry:DiaryEntry,project:{name:string;address:string|null}):Promise<Uint8Array> {
   const {PDFDocument,StandardFonts}=await import('pdf-lib');
@@ -14,7 +15,9 @@ export async function createDiaryPdf(entry:DiaryEntry,project:{name:string;addre
   for(const r of entry.attendance.rows) paragraph(`${r.company}: ${r.people} personer, ${r.hours.toLocaleString('sv-SE')} avslutade timmar`);
   if(!entry.attendance.rows.length)line('Ingen registrerad närvaro');
   if(entry.attendance.unresolved || entry.attendance.open)paragraph(`${entry.attendance.unresolved} olösta avvikelser, ${entry.attendance.open??0} öppna pass. Ej avslutade eller olösta pass ingår inte i timmarna.`);
-  y-=8;line('Utförda arbeten',12,true);paragraph(entry.work||'Ej angivet');y-=8;line('Hinder och avvikelser',12,true);paragraph(entry.obstacles||'Ej angivet');
+  y-=8;line('Utförda arbeten och händelser',12,true);paragraph(entry.work||'Ej angivet');
+  for(const [title,text] of [['Hinder och stillestånd',entry.obstacles],['Tillbud och arbetsmiljö',entry.incidents],['Beställarinstruktioner / ÄTA',entry.instructions],['Materialleveranser',entry.deliveries]]){if(text){y-=8;line(title??'',12,true);paragraph(text);}}
+  y-=8;paragraph(DIARY_AGREEMENT_TEXT);
   for(let i=0;i<entry.photos.length;i++){const photo=entry.photos[i];if(!photo)continue;const response=await fetch(photo.url);if(!response.ok)throw new Error('En bild kunde inte hämtas till PDF');const image=await doc.embedJpg(await response.arrayBuffer());const scale=Math.min(505/image.width,260/image.height);const height=image.height*scale;if(y-height<55)newPage();line(`Bild ${i+1}`,10,true);page.drawImage(image,{x:42,y:y-height,width:image.width*scale,height});y-=height+20;}
   for(const [i,p]of doc.getPages().entries())p.drawText(`Byggliggaren · ${entry.entry_date} · ${i+1}/${doc.getPageCount()}`,{x:42,y:25,size:8,font});
   return doc.save();

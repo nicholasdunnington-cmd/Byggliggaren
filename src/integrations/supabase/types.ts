@@ -1728,10 +1728,14 @@ export type Database = {
       project_diary_entries: {
         Row: {
           attendance: Json
+          attendance_people: Json
           created_at: string
           created_by: string
+          deliveries: string
           entry_date: string
           id: string
+          incidents: string
+          instructions: string
           obstacles: string
           photos: Json
           project_id: string
@@ -1742,10 +1746,14 @@ export type Database = {
         }
         Insert: {
           attendance?: Json
+          attendance_people?: Json
           created_at?: string
           created_by: string
+          deliveries?: string
           entry_date: string
           id?: string
+          incidents?: string
+          instructions?: string
           obstacles?: string
           photos?: Json
           project_id: string
@@ -1756,10 +1764,14 @@ export type Database = {
         }
         Update: {
           attendance?: Json
+          attendance_people?: Json
           created_at?: string
           created_by?: string
+          deliveries?: string
           entry_date?: string
           id?: string
+          incidents?: string
+          instructions?: string
           obstacles?: string
           photos?: Json
           project_id?: string
@@ -1771,6 +1783,79 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "project_diary_entries_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_diary_shares: {
+        Row: {
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          include_incidents: boolean
+          project_id: string
+          recipient: string
+          revoked_at: string | null
+          token_hash: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          include_incidents?: boolean
+          project_id: string
+          recipient?: string
+          revoked_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          include_incidents?: boolean
+          project_id?: string
+          recipient?: string
+          revoked_at?: string | null
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_diary_shares_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_diary_weather: {
+        Row: {
+          entry_date: string
+          fetched_at: string
+          project_id: string
+          weather: string
+        }
+        Insert: {
+          entry_date: string
+          fetched_at?: string
+          project_id: string
+          weather: string
+        }
+        Update: {
+          entry_date?: string
+          fetched_at?: string
+          project_id?: string
+          weather?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_diary_weather_project_id_fkey"
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"

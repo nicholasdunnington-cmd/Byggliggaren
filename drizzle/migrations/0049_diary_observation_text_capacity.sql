@@ -1,0 +1,2 @@
+ALTER TABLE public.project_diary_entries DROP CONSTRAINT project_diary_entries_weather_check;
+ALTER TABLE public.project_diary_entries ADD CONSTRAINT project_diary_entries_weather_check CHECK (length(weather)<=1500);

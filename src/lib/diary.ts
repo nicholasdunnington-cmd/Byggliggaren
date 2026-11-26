@@ -1,12 +1,14 @@
 import { z } from 'zod';
 import { analyzeAttendance, validatedAttendancePairs, type AttendanceEvent } from './attendance-analysis';
 import { localDate } from './hours';
+import type { DiaryPerson } from './diary-support';
 export const DIARY_MAX_PHOTOS = 3;
 export const diaryDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(d => { const date = new Date(`${d}T12:00:00Z`); return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === d; }, 'Ogiltigt datum');
 export const diaryInput = z.object({ projectId: z.string().uuid(), date: diaryDate });
+export const diarySaveInput = diaryInput.extend({work:z.string().max(10000),obstacles:z.string().max(10000),incidents:z.string().max(10000).default(''),instructions:z.string().max(10000).default(''),deliveries:z.string().max(10000).default(''),weather:z.string().max(1500),expectedUpdatedAt:z.string().nullable(),photos:z.array(z.object({path:z.string().max(300).optional(),base64:z.string().max(1300000).optional()}).refine(p=>Boolean(p.path)!==Boolean(p.base64),'Ogiltig bild')).max(DIARY_MAX_PHOTOS)});
 export type DiaryPhoto = { path: string; url: string };
 export type DiaryAttendance = { rows: { company: string; people: number; hours: number }[]; unresolved: number; open: number };
-export type DiaryEntry = { id: string; entry_date: string; work: string; obstacles: string; weather: string; attendance: DiaryAttendance; photos: DiaryPhoto[]; updated_at: string };
+export type DiaryEntry = { id: string; entry_date: string; work: string; obstacles: string; weather: string; attendance: DiaryAttendance; photos: DiaryPhoto[]; updated_at: string; incidents?: string; instructions?: string; deliveries?: string; attendance_people?: DiaryPerson[] };
 export function diaryAttendance(events: (AttendanceEvent & { company: string })[], date: string, reviews = new Set<string>()): DiaryAttendance {
   const issues = analyzeAttendance(events, reviews);
   const pairs = validatedAttendancePairs(events, issues);

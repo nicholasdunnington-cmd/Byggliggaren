@@ -1,5 +1,12 @@
 # Roadmap
 
+## Enkel byggdagbok och byggherredelning
+- [ ] SMHI-observationer per datum med station/källa och tydlig begränsning för ofullständig dag; kalender och tre bilder
+- [ ] Frivilliga korta fält för händelser, hinder, tillbud, beställarinstruktioner/ÄTA och leveranser; närvarande namn internt
+- [ ] Återkallelig löpande läsdelning via dagbokens inställningar; inga personnummer eller namn i byggherrens sammanställning
+- [ ] Saklig AB 04/ABT 06-text, startsidelyft och egen byggdagbokssida i sökoptimering/sitemap; tydligt valfritt tillägg
+- [ ] Tester och verklig sparning/återläsning/delning på mobil och dator
+
 ## Gemensamt tillägg med byggdagbok
 - [x] Dagliga rapporter med arbeten, hinder, tre komprimerade bilder, sparad närvarosammanställning, valfri SMHI-prognos och PDF; projektägare/accepterade admins skriver, läsare läser, gemensam retention
 - [x] Nytt tilläggspris 229 kr/mån exkl. moms i test och live; återläst befintligt liveabonnemang kvar på 149 kr. Nya försäljningspriser ändrar aldrig befintliga abonnemang

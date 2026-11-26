@@ -18,9 +18,10 @@ const settingsTabs = [
   { to: "/projects/$id/autologout", label: "Stämpelklocka", exact: false },
   { to: "/projects/$id/integrationer", label: "Integrationer", exact: false },
   { to: "/projects/$id/access", label: "Behörigheter", exact: false },
+  { to: "/projects/$id/dagboksdelning", label: "Byggherredelning", exact: false },
   { to: "/projects/$id/abonnemang", label: "Abonnemang", exact: false },
 ] as const;
-const settingsPaths = ["/funktioner", "/autologout", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris", "/abonnemang"];
+const settingsPaths = ["/funktioner", "/autologout", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris", "/abonnemang", "/dagboksdelning"];
 
 const activeClass = "border-primary text-foreground";
 const inactiveClass = "border-transparent text-muted-foreground hover:text-foreground";
@@ -34,6 +35,7 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
   const isLoggen = brand === "personalloggen";
   const inSettings = settingsPaths.some((p) => pathname.endsWith(p) || pathname.includes(p + "/"));
   const visibleSettings = settingsTabs.filter((t) => {
+    if (t.to === "/projects/$id/dagboksdelning") return !isPizza && !isLoggen && (industry ?? "bygg") === "bygg";
     if (t.to === "/projects/$id/integrationer") return !isPizza && !isLoggen;
     // Funktionsvalet finns bara i restaurangboken.se.
     if (t.to === "/projects/$id/funktioner") return isLoggen;

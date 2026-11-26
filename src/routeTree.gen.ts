@@ -14,7 +14,9 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AllmannyttanRouteImport } from './routes/allmannyttan'
 import { Route as BehoverJagPersonalliggareRouteImport } from './routes/behover-jag-personalliggare'
 import { Route as BloggRouteImport } from './routes/blogg'
+import { Route as ByggdagbokRouteImport } from './routes/byggdagbok'
 import { Route as BygglovStartRouteImport } from './routes/bygglov-start'
+import { Route as DagbokDelningRouteImport } from './routes/dagbok-delning'
 import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
 import { Route as ElektroniskPersonalliggareRouteImport } from './routes/elektronisk-personalliggare'
 import { Route as ElektroniskPersonalliggareByggRouteImport } from './routes/elektronisk-personalliggare-bygg'
@@ -123,6 +125,7 @@ import { Route as ProjectsIdAtersamlingRouteImport } from './routes/projects.$id
 import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
 import { Route as ProjectsIdBokioRouteImport } from './routes/projects.$id.bokio'
 import { Route as ProjectsIdDagbokRouteImport } from './routes/projects.$id.dagbok'
+import { Route as ProjectsIdDagboksdelningRouteImport } from './routes/projects.$id.dagboksdelning'
 import { Route as ProjectsIdDokumentRouteImport } from './routes/projects.$id.dokument'
 import { Route as ProjectsIdFortnoxRouteImport } from './routes/projects.$id.fortnox'
 import { Route as ProjectsIdFunktionerRouteImport } from './routes/projects.$id.funktioner'
@@ -187,9 +190,19 @@ const BloggRoute = BloggRouteImport.update({
   path: '/blogg',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ByggdagbokRoute = ByggdagbokRouteImport.update({
+  id: '/byggdagbok',
+  path: '/byggdagbok',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BygglovStartRoute = BygglovStartRouteImport.update({
   id: '/bygglov-start',
   path: '/bygglov-start',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DagbokDelningRoute = DagbokDelningRouteImport.update({
+  id: '/dagbok-delning',
+  path: '/dagbok-delning',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DigitalPersonalliggareRoute = DigitalPersonalliggareRouteImport.update({
@@ -755,6 +768,12 @@ const ProjectsIdDagbokRoute = ProjectsIdDagbokRouteImport.update({
   path: '/dagbok',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdDagboksdelningRoute =
+  ProjectsIdDagboksdelningRouteImport.update({
+    id: '/dagboksdelning',
+    path: '/dagboksdelning',
+    getParentRoute: () => ProjectsIdRoute,
+  } as any)
 const ProjectsIdDokumentRoute = ProjectsIdDokumentRouteImport.update({
   id: '/dokument',
   path: '/dokument',
@@ -964,7 +983,9 @@ export interface FileRoutesByFullPath {
   '/allmannyttan': typeof AllmannyttanRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/byggdagbok': typeof ByggdagbokRoute
   '/bygglov-start': typeof BygglovStartRoute
+  '/dagbok-delning': typeof DagbokDelningRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
@@ -1071,6 +1092,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
   '/projects/$id/dagbok': typeof ProjectsIdDagbokRoute
+  '/projects/$id/dagboksdelning': typeof ProjectsIdDagboksdelningRoute
   '/projects/$id/dokument': typeof ProjectsIdDokumentRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
@@ -1116,7 +1138,9 @@ export interface FileRoutesByTo {
   '/allmannyttan': typeof AllmannyttanRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/byggdagbok': typeof ByggdagbokRoute
   '/bygglov-start': typeof BygglovStartRoute
+  '/dagbok-delning': typeof DagbokDelningRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
@@ -1222,6 +1246,7 @@ export interface FileRoutesByTo {
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
   '/projects/$id/dagbok': typeof ProjectsIdDagbokRoute
+  '/projects/$id/dagboksdelning': typeof ProjectsIdDagboksdelningRoute
   '/projects/$id/dokument': typeof ProjectsIdDokumentRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
@@ -1269,7 +1294,9 @@ export interface FileRoutesById {
   '/allmannyttan': typeof AllmannyttanRoute
   '/behover-jag-personalliggare': typeof BehoverJagPersonalliggareRoute
   '/blogg': typeof BloggRoute
+  '/byggdagbok': typeof ByggdagbokRoute
   '/bygglov-start': typeof BygglovStartRoute
+  '/dagbok-delning': typeof DagbokDelningRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
@@ -1376,6 +1403,7 @@ export interface FileRoutesById {
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
   '/projects/$id/dagbok': typeof ProjectsIdDagbokRoute
+  '/projects/$id/dagboksdelning': typeof ProjectsIdDagboksdelningRoute
   '/projects/$id/dokument': typeof ProjectsIdDokumentRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
@@ -1424,7 +1452,9 @@ export interface FileRouteTypes {
     | '/allmannyttan'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/byggdagbok'
     | '/bygglov-start'
+    | '/dagbok-delning'
     | '/digital-personalliggare'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
@@ -1531,6 +1561,7 @@ export interface FileRouteTypes {
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
     | '/projects/$id/dagbok'
+    | '/projects/$id/dagboksdelning'
     | '/projects/$id/dokument'
     | '/projects/$id/fortnox'
     | '/projects/$id/funktioner'
@@ -1576,7 +1607,9 @@ export interface FileRouteTypes {
     | '/allmannyttan'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/byggdagbok'
     | '/bygglov-start'
+    | '/dagbok-delning'
     | '/digital-personalliggare'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
@@ -1682,6 +1715,7 @@ export interface FileRouteTypes {
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
     | '/projects/$id/dagbok'
+    | '/projects/$id/dagboksdelning'
     | '/projects/$id/dokument'
     | '/projects/$id/fortnox'
     | '/projects/$id/funktioner'
@@ -1728,7 +1762,9 @@ export interface FileRouteTypes {
     | '/allmannyttan'
     | '/behover-jag-personalliggare'
     | '/blogg'
+    | '/byggdagbok'
     | '/bygglov-start'
+    | '/dagbok-delning'
     | '/digital-personalliggare'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
@@ -1835,6 +1871,7 @@ export interface FileRouteTypes {
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
     | '/projects/$id/dagbok'
+    | '/projects/$id/dagboksdelning'
     | '/projects/$id/dokument'
     | '/projects/$id/fortnox'
     | '/projects/$id/funktioner'
@@ -1882,7 +1919,9 @@ export interface RootRouteChildren {
   AllmannyttanRoute: typeof AllmannyttanRoute
   BehoverJagPersonalliggareRoute: typeof BehoverJagPersonalliggareRoute
   BloggRoute: typeof BloggRoute
+  ByggdagbokRoute: typeof ByggdagbokRoute
   BygglovStartRoute: typeof BygglovStartRoute
+  DagbokDelningRoute: typeof DagbokDelningRoute
   DigitalPersonalliggareRoute: typeof DigitalPersonalliggareRoute
   ElektroniskPersonalliggareRoute: typeof ElektroniskPersonalliggareRoute
   ElektroniskPersonalliggareByggRoute: typeof ElektroniskPersonalliggareByggRoute
@@ -2025,11 +2064,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BloggRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/byggdagbok': {
+      id: '/byggdagbok'
+      path: '/byggdagbok'
+      fullPath: '/byggdagbok'
+      preLoaderRoute: typeof ByggdagbokRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/bygglov-start': {
       id: '/bygglov-start'
       path: '/bygglov-start'
       fullPath: '/bygglov-start'
       preLoaderRoute: typeof BygglovStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dagbok-delning': {
+      id: '/dagbok-delning'
+      path: '/dagbok-delning'
+      fullPath: '/dagbok-delning'
+      preLoaderRoute: typeof DagbokDelningRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/digital-personalliggare': {
@@ -2788,6 +2841,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdDagbokRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/dagboksdelning': {
+      id: '/projects/$id/dagboksdelning'
+      path: '/dagboksdelning'
+      fullPath: '/projects/$id/dagboksdelning'
+      preLoaderRoute: typeof ProjectsIdDagboksdelningRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/dokument': {
       id: '/projects/$id/dokument'
       path: '/dokument'
@@ -3109,6 +3169,7 @@ interface ProjectsIdRouteChildren {
   ProjectsIdAutologoutRoute: typeof ProjectsIdAutologoutRoute
   ProjectsIdBokioRoute: typeof ProjectsIdBokioRoute
   ProjectsIdDagbokRoute: typeof ProjectsIdDagbokRoute
+  ProjectsIdDagboksdelningRoute: typeof ProjectsIdDagboksdelningRoute
   ProjectsIdDokumentRoute: typeof ProjectsIdDokumentRoute
   ProjectsIdFortnoxRoute: typeof ProjectsIdFortnoxRoute
   ProjectsIdFunktionerRoute: typeof ProjectsIdFunktionerRoute
@@ -3132,6 +3193,7 @@ const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdAutologoutRoute: ProjectsIdAutologoutRoute,
   ProjectsIdBokioRoute: ProjectsIdBokioRoute,
   ProjectsIdDagbokRoute: ProjectsIdDagbokRoute,
+  ProjectsIdDagboksdelningRoute: ProjectsIdDagboksdelningRoute,
   ProjectsIdDokumentRoute: ProjectsIdDokumentRoute,
   ProjectsIdFortnoxRoute: ProjectsIdFortnoxRoute,
   ProjectsIdFunktionerRoute: ProjectsIdFunktionerRoute,
@@ -3158,7 +3220,9 @@ const rootRouteChildren: RootRouteChildren = {
   AllmannyttanRoute: AllmannyttanRoute,
   BehoverJagPersonalliggareRoute: BehoverJagPersonalliggareRoute,
   BloggRoute: BloggRoute,
+  ByggdagbokRoute: ByggdagbokRoute,
   BygglovStartRoute: BygglovStartRoute,
+  DagbokDelningRoute: DagbokDelningRoute,
   DigitalPersonalliggareRoute: DigitalPersonalliggareRoute,
   ElektroniskPersonalliggareRoute: ElektroniskPersonalliggareRoute,
   ElektroniskPersonalliggareByggRoute: ElektroniskPersonalliggareByggRoute,

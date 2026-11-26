@@ -213,6 +213,10 @@ export const FAQ_GROUPS: FaqGroup[] = [
         a: "Ja. Med tillägget Arbetsmiljö & Byggdagbok (229 kr/mån per projekt, exkl. moms) samlar du arbetsmiljöplan, riskbedömning, F-skattebevis och byggdagbok med dagsrapporter, bilder och PDF. Vid en oanmäld kontroll visar du dokumenten direkt i mobilen eller delar en tidsbegränsad läslänk via QR-kod eller e-post till kontrollanten. Befintliga aktiva tillägg behåller sitt tidigare pris tills de avslutas.",
       },
       {
+        q: "Finns digital byggdagbok och ingår den i grundpriset?",
+        a: "Byggdagboken ingår i det valfria gemensamma tillägget Arbetsmiljö & Byggdagbok, 229 kr/mån per projekt exkl. moms – inte i personalliggarens grundpris 299 kr/mån. Samla närvaro, tillgängliga SMHI-observationer, korta anteckningar och tre bilder per dag. Använd kalendern, hämta PDF och dela sparade rapporter löpande med byggherren. Den stödjer löpande dokumentation där AB 04 eller ABT 06 gäller, men ersätter inte avtalets underrättelser, beställningar eller godkännanden.",
+      },
+      {
         q: "Behöver jag installera en app eller köpa hårdvara?",
         a: "Nej. Byggliggaren fungerar direkt i webbläsaren och kan installeras som app om du vill – appen ingår i priset. Du behöver ingen terminal, inga kort och ingen annan hårdvara. Skriv ut QR-koden och kom igång.",
       },

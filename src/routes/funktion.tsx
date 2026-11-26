@@ -4,7 +4,7 @@ import { PizzaFunktion } from "@/components/pizza/PizzaPages";
 import { pizzaFunktionHead } from "@/lib/pizza-pages-head";
 import { LoggenFunktion } from "@/components/personalloggen/LoggenPages";
 import { loggenFunktionHead } from "@/lib/personalloggen-pages-head";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -269,7 +269,7 @@ function FunktionPage() {
                 </div>
                 <div className="text-xs text-muted-foreground mt-0.5">
                   Arbetsmiljöplan, riskbedömning & F-skattebevis samlade i projektet, med
-                  tidsstämplade godkännanden av planen och byggdagbok med bilder och PDF. 229 kr/mån per projekt (exkl. moms).
+                  tidsstämplade godkännanden av planen och <Link to="/byggdagbok" className="text-primary underline">digital byggdagbok</Link> med närvaro, bilder, PDF och byggherredelning. Valfritt tillägg: 229 kr/mån per projekt (exkl. moms).
                 </div>
               </div>
               <div className="flex items-center justify-center py-4">
