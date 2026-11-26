@@ -13,6 +13,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
+import { ConfirmHost } from "@/components/ConfirmHost";
 import { CouponNotice } from "@/components/CouponNotice";
 import { supabase } from "@/integrations/supabase/client";
 import { trackPageView, initClickTracking } from "@/lib/tracker";
@@ -390,6 +391,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <Outlet />
       <Toaster />
+      <ConfirmHost />
       <InstallAppPrompt />
       <CouponNotice />
       <CookieConsent />

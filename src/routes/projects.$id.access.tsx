@@ -1,4 +1,5 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
+import { askConfirm } from "@/components/ConfirmHost";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -93,7 +94,7 @@ function Access() {
   }
 
   async function remove(memberId: string) {
-    if (!confirm("Ta bort denna behörighet?")) return;
+    if (!(await askConfirm({ title: "Ta bort behörigheten?", description: "Personen kan inte längre öppna projektet.", confirmLabel: "Ta bort", destructive: true }))) return;
     const { error } = await supabase.from("project_members").delete().eq("id", memberId);
     if (error) return toast.error(error.message);
     toast.success("Borttagen");

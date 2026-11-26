@@ -365,3 +365,5 @@
 - [x] Flytta Skatteverket-länken till SKV ID-radens högra sida i både "Nytt projekt" och "Redigera projekt"; öppnas fortsatt i nytt fönster
 - [x] Ge datumraden tydligt avstånd till "Tillsvidare" och användarvillkoren; inloggad mobilkontroll mätte 8 px mot tidigare 0 px mellan rutorna, build OK
 - [x] Restaurangvarianten "Ny verksamhet" omkontrollerad: 12 px mellan datumrad, tillsvidare och villkor, ingen SKV ID-länk finns där; Byggliggarens oförändrade
+- [x] Byggdagbok: egen bekräftelseruta i stället för webbläsarens, väder hämtas automatiskt
+- [x] Byggdagbok: väderruta i väderapp-stil (plats, stor temperatur, högst/lägst, vind, nederbörd)

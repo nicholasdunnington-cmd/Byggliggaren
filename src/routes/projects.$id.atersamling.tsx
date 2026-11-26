@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
+import { askConfirm } from "@/components/ConfirmHost";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Check, Phone } from "lucide-react";
@@ -77,7 +78,7 @@ function Muster() {
             {onlyMissing ? "Visa alla" : "Visa bara saknade"}
           </Button>
           {marks && (
-            <Button size="sm" variant="ghost" onClick={() => { if (confirm("Börja om avprickningen?")) save(null); }}>Börja om</Button>
+            <Button size="sm" variant="ghost" onClick={() => { void askConfirm({ title: "Börja om avprickningen?", description: "Alla avprickade namn nollställs.", confirmLabel: "Börja om" }).then(ok => { if (ok) save(null); }); }}>Börja om</Button>
           )}
         </div>
       </div>

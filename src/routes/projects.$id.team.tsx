@@ -1,4 +1,5 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
+import { askConfirm } from "@/components/ConfirmHost";
 import { restaurantCompanyId, restaurantPageHead } from "@/lib/restaurant-settings";
 import { useFormViewport } from "@/hooks/use-form-viewport";
 import { getSiteBrand } from "@/lib/site-brand";
@@ -167,7 +168,7 @@ function Team() {
   }
 
   async function deleteCompany(cid: string) {
-    if (!confirm("Ta bort företaget och alla personer?")) return;
+    if (!(await askConfirm({ title: "Ta bort företaget?", description: "Företaget och alla personer som hör till det tas bort från projektet.", confirmLabel: "Ta bort", destructive: true }))) return;
     const { error } = await supabase.from("companies").delete().eq("id", cid);
     if (error) return toast.error(error.message);
     refetchCompanies();
@@ -175,7 +176,7 @@ function Team() {
   }
 
   async function deletePerson(eid: string) {
-    if (!confirm("Ta bort person?")) return;
+    if (!(await askConfirm({ title: "Ta bort personen?", description: "Personen tas bort från projektet.", confirmLabel: "Ta bort", destructive: true }))) return;
     const { error } = await supabase.from("employees").delete().eq("id", eid);
     if (error) return toast.error(error.message);
     refetchEmployees();

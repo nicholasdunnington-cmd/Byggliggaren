@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { diaryPeople, shareIsAvailable } from './diary-support';
 import { diarySaveInput } from './diary';
 import { observationStats, stationDistance } from './diary-weather';
@@ -44,4 +44,16 @@ it('saknade observationer blir tomt underlag, inte noll graders väder',()=>expe
 it('stationens avstånd baseras på projektets koordinater',()=>{
   expect(stationDistance(59.3417,18.0549,{latitude:59.3417,longitude:18.0549})).toBe(0);
   expect(stationDistance(59.3417,18.0549,{latitude:60.3417,longitude:18.0549})).toBeCloseTo(111.195,2);
+});
+import { parseDiaryWeather } from './diary-weather';
+describe('byggdagbokens väderruta', () => {
+  it('läser temperatur, vind, nederbörd och mätstation ur sparat SMHI-väder', () => {
+    const text = 'SMHI observationer 2026-11-21: temperatur -1.5–4.2 °C (Stockholm-Observatoriekullen A, 4 km; 24 mätningar, till 23:00); vind högsta timmätning 7.3 m/s (Stockholm-Bromma Flygplats, 9 km; 24 mätningar, till 23:00); nederbörd 1.2 mm (Stockholm-Observatoriekullen A, 4 km; 24 mätningar, till 23:00). Stationsdata, inte mätning på byggplatsen. Dygnet kan vara ofullständigt.';
+    expect(parseDiaryWeather(text)).toEqual({ tempMin: -1.5, tempMax: 4.2, wind: 7.3, rain: 1.2, station: 'Stockholm-Observatoriekullen A', distanceKm: 4, ongoing: false });
+  });
+  it('visar egen vädertext som text och saknade mätvärden som tomma', () => {
+    expect(parseDiaryWeather('Mulet, 4 grader, lätt regn')).toBeNull();
+    const partial = parseDiaryWeather('SMHI observationer 2026-11-26 · pågående dag: temperatur 2–3 °C (Tullinge A, 12 km; 9 mätningar, till 09:00); vind: observation saknas; nederbörd: observation saknas. Stationsdata.');
+    expect(partial).toMatchObject({ tempMin: 2, tempMax: 3, wind: null, rain: null, ongoing: true });
+  });
 });
