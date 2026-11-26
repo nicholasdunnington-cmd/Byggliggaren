@@ -5,7 +5,7 @@ mock.module("@/lib/consent", () => ({
   canTrack: async () => allowed,
   CONSENT_CHANGED_EVENT: "bl:consent-changed",
 }));
-const { trackRegistrationIntent, gtagEvent } = await import("./gtag");
+const { trackRegistrationIntent, gtagEvent, trackProjectPurchase, trackProjectCreated } = await import("./gtag");
 const storage = new Map();
 let events = [];
 
@@ -17,6 +17,10 @@ beforeEach(() => {
     window: {
       location: { hostname: "byggliggaren.com" },
       sessionStorage: {
+        getItem: (key) => storage.get(key) ?? null,
+        setItem: (key, value) => storage.set(key, value),
+      },
+      localStorage: {
         getItem: (key) => storage.get(key) ?? null,
         setItem: (key, value) => storage.set(key, value),
       },
@@ -74,4 +78,35 @@ test("restaurangboken.se skickar ingen Byggliggaren-registrering", async () => {
     await trackRegistrationIntent("email_link");
   }
   expect(conversionEvents()).toHaveLength(0);
+});
+const named = (name) => events.filter(e => e[0] === "event" && e[1] === name);
+
+test("betald aktivering skickas som köp med fakturans belopp, en gång per faktura", async () => {
+  const invoice = { invoiceId: "in_test_1", amountMinor: 37375, currency: "sek" };
+  expect(await trackProjectPurchase(invoice)).toBe(true);
+  expect(await trackProjectPurchase(invoice)).toBe(false);
+  expect(named("purchase")).toHaveLength(1);
+  expect(named("purchase")[0][2]).toEqual(expect.objectContaining({ transaction_id: "in_test_1", value: 373.75, currency: "SEK" }));
+});
+
+test("gratisstart utan betalt belopp räknas aldrig som köp", async () => {
+  expect(await trackProjectPurchase({ invoiceId: "in_test_2", amountMinor: 0, currency: "sek" })).toBe(false);
+  expect(named("purchase")).toHaveLength(0);
+});
+
+test("köp och skapat projekt skickas inte från Restaurangboken", async () => {
+  window.location.hostname = "www.restaurangboken.se";
+  await trackProjectPurchase({ invoiceId: "in_test_3", amountMinor: 106125, currency: "sek" });
+  await trackProjectCreated("p1");
+  expect(named("purchase")).toHaveLength(0);
+  expect(named("project_created")).toHaveLength(0);
+});
+
+test("skapat projekt skickas en gång per projekt och inte utan samtycke", async () => {
+  allowed = false;
+  expect(await trackProjectCreated("p2")).toBe(false);
+  allowed = true;
+  expect(await trackProjectCreated("p2")).toBe(true);
+  expect(await trackProjectCreated("p2")).toBe(false);
+  expect(named("project_created")).toHaveLength(1);
 });

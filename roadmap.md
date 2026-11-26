@@ -1,5 +1,10 @@
 # Roadmap
 
+## Mätning av skapat projekt och betalning (Byggliggaren)
+- [x] Skicka skapat projekt och betald aktivering till Google; förkryssa villkorsrutan i Byggliggarens projektformulär
+- [x] Nio mättester passerar (belopp 373,75 kr, en gång per faktura, ingen gratisstart, inga andra varumärken)
+- [ ] Publicera, sedan slå på köp som mål i Google Ads när första köpet syns (väntar på publiceringsbesked)
+
 ## Enklare Arbetsmiljö & Dokument
 - [x] Samla arbetsmiljöplan, uppladdning, kravbrytare och godkännanden utan underflikar; kompakta dokumentrader och kortare aktiveringsvy
 - [x] Inloggad riktig dokumentvy på mobil/dator, godkännanderapport och Word-mall nedladdade, detaljer öppnade; inaktiv vy testad med tillfälligt visningssvar utan abonnemangsändring. 16 godkännande-/uppsägningstester passerar, inga sidfel eller sidledsrullning; build OK

@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet, useParams, redirect, useSearch, useNavigate, useRouterState, Link } from "@tanstack/react-router";
 import { getSiteBrand } from "@/lib/site-brand";
+import { trackProjectPurchase } from "@/lib/gtag";
 import { hasWorkshopFreeMonth } from "@/lib/workshop-free-month";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -143,6 +144,9 @@ function ProjectLayout() {
           data: { projectId: id, environment: getStripeEnvironment() },
         });
         receiptSynced = syncResult?.synced === true;
+        if (syncResult?.synced === true && syncResult.source === "invoice") {
+          void trackProjectPurchase(syncResult);
+        }
         if (receiptSynced) {
           await qc.invalidateQueries({ queryKey: ["receipts"] });
         }

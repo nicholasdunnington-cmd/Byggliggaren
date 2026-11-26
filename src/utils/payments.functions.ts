@@ -469,7 +469,13 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
         { onConflict: "stripe_invoice_id" },
       );
 
-      return { synced: true, source: "invoice" as const };
+      return {
+        synced: true,
+        source: "invoice" as const,
+        invoiceId: String(invoice.id),
+        amountMinor: Number(invoice.amount_paid ?? invoice.total ?? 0),
+        currency: String(invoice.currency ?? "sek"),
+      };
     }
 
     const { data: existingReceipt } = await supabase

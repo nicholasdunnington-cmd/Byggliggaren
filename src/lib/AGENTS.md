@@ -83,3 +83,7 @@
 # Server-side email enqueue
 
 - Server code queues app emails through `queueTemplateEmail` (`queue-email.server.ts`), which adds the unsubscribe token the sender requires; hand-built queue payloads without it are rejected and dead-lettered.
+
+# Ads conversion events
+
+- Byggliggaren reports `project_created` and `purchase` through the existing consent-gated `gtagEvent`; purchase fires only for a paid invoice returned by the receipt sync, with the invoice id as transaction id and its actual amount, so free starts and other brands never count as sales.

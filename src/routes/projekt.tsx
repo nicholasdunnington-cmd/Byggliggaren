@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { TERMS_VERSION } from "@/lib/terms";
 import { getSiteBrand } from "@/lib/site-brand";
+import { trackProjectCreated } from "@/lib/gtag";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { useFormViewport } from "@/hooks/use-form-viewport";
 import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
@@ -82,7 +83,8 @@ function ProjectsList() {
   const [ongoing, setOngoing] = useState(false);
   const [startInput, setStartInput] = useState("");
   const startInFuture = futureStartDate(startInput);
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  // Byggliggaren: förkryssat så att projektstarten inte fastnar; rutan syns och kan kryssas ur.
+  const [acceptedTerms, setAcceptedTerms] = useState(() => getSiteBrand() === "byggliggaren");
   const [creating, setCreating] = useState(false);
   const canCopy = brand === "byggliggaren";
   const [copySourceId, setCopySourceId] = useState("");
@@ -253,6 +255,7 @@ function ProjectsList() {
       }
     }
     setCreating(false);
+    void trackProjectCreated(data.id);
     if (invite) {
       void supabase.rpc(isLoggen ? "scb_invite_registered" : inviteKey === TENDER_STORAGE_KEY ? "tender_invite_registered" : inviteKey === PERMIT_STORAGE_KEY ? "permit_invite_registered" : "workshop_invite_registered", { _token: invite.token });
       clearPrefill(inviteKey ?? undefined);
@@ -289,7 +292,7 @@ function ProjectsList() {
     setOpen(false);
     setExtraSites([]);
     setOngoing(false);
-    setAcceptedTerms(false);
+    setAcceptedTerms(brand === "byggliggaren");
 
 
     await refetch();

@@ -163,3 +163,47 @@ export async function trackRegistrationIntent(method: "email_link" | "google") {
     registrationIntentPending = false;
   }
 }
+
+const PROJECT_CREATED_PREFIX = "bl_project_created_sent_";
+const PURCHASE_PREFIX = "bl_purchase_sent_";
+
+function isOtherBrandHost() {
+  return /pizz(a|eria)registret\.se|restaurangboken\.se|personalloggen\.se/i.test(window.location.hostname);
+}
+
+/** Skickar en händelse högst en gång per nyckel; blockerade försök markeras aldrig som skickade. */
+async function sendOnce(key: string, name: string, params: Record<string, unknown>) {
+  try {
+    if (window.localStorage.getItem(key)) return false;
+  } catch {
+    // skicka ändå
+  }
+  const sent = await gtagEvent(name, params);
+  if (!sent) return false;
+  try {
+    window.localStorage.setItem(key, "1");
+  } catch {
+    // mätningen fungerar även utan lagring
+  }
+  return true;
+}
+
+/** Första projektet har sparats. Endast Byggliggaren, en gång per projekt. */
+export async function trackProjectCreated(projectId: string) {
+  if (typeof window === "undefined" || !projectId || isOtherBrandHost()) return false;
+  return sendOnce(`${PROJECT_CREATED_PREFIX}${projectId}`, "project_created", {});
+}
+
+/**
+ * Betald aktivering: skickas bara för en betald faktura, med fakturans faktiska belopp.
+ * Gratisstarter (verkstädernas första månad) räknas aldrig som köp.
+ */
+export async function trackProjectPurchase(invoice: { invoiceId: string; amountMinor: number; currency: string }) {
+  if (typeof window === "undefined" || isOtherBrandHost()) return false;
+  if (!invoice.invoiceId || !(invoice.amountMinor > 0)) return false;
+  return sendOnce(`${PURCHASE_PREFIX}${invoice.invoiceId}`, "purchase", {
+    transaction_id: invoice.invoiceId,
+    value: invoice.amountMinor / 100,
+    currency: invoice.currency.toUpperCase(),
+  });
+}
