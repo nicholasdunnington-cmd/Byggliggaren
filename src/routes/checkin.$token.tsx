@@ -29,6 +29,7 @@ import pizzaLogo from "@/assets/pizza-logo.webp";
 import loggenIcon from "@/assets/personalloggen-icon.png.asset.json";
 import restaurantWordmark from "@/assets/restaurangboken-wordmark.jpg.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
+import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { IdScanDialog } from "@/components/IdScanDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreVertical, ScanLine } from "lucide-react";
@@ -165,6 +166,7 @@ function Checkin() {
   const t = DICTS[lang];
   const isPizza = getSiteBrand() === "pizza";
   const isLoggen = getSiteBrand() === "personalloggen";
+  const headerHidden = useHideOnScroll();
 
   const callDirectory = useServerFn(getCheckinDirectory);
   const callStatus = useServerFn(getMyCheckinStatus);
@@ -526,7 +528,7 @@ function Checkin() {
 
   return (
     <div className={`${isLoggen ? "theme-loggen restaurant-checkin " : ""}checkin-controls min-h-screen flex flex-col bg-background text-foreground`}>
-      <header className={isLoggen ? "restaurant-checkin-header px-4 py-2" : "border-b border-border px-4 py-2"}>
+      <header className={`${isLoggen ? "restaurant-checkin-header px-4 py-2" : "border-b border-border px-4 py-2"}${isPizza ? "" : ` sticky top-0 z-30 transition-[translate] duration-200${isLoggen ? "" : " bg-background"}${headerHidden ? " -translate-y-full" : ""}`}`}>
         <div className="mx-auto w-full max-w-md">
         <div className="flex min-h-11 items-center justify-between gap-2">
           {isLoggen ? (
