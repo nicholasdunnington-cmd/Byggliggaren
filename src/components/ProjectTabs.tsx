@@ -47,7 +47,7 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
 
   return (
     <>
-    <nav aria-label="Projektmeny" className="sticky top-0 z-30 border-y border-border bg-muted no-print -mx-4 px-4 mb-6 overflow-x-auto">
+    <nav aria-label="Projektmeny" className="sticky top-[var(--app-header-offset,0px)] z-30 transition-[top] duration-200 motion-reduce:transition-none border-y border-border bg-muted no-print -mx-4 px-4 mb-6 overflow-x-auto">
       <div className="flex gap-1 min-w-max">
         {visibleTabs.map((t) => {
           const forceActive = false;

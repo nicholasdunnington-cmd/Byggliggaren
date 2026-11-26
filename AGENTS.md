@@ -4,7 +4,7 @@
 
 - Construction projects store the developer identity in `byggherre_org_nr` separately from the main contractor's `org_nr`; never infer one from the other, and quality checks cover old projects without blocking creation or attendance.
 
-- ProjectTabs is sticky while the AppShell header scrolls away; public and check-in top bars hide on scroll down and return on scroll up; the super-admin top bar stays pinned.
+- AppShell/admin reuse useHideOnScroll; ProjectTabs uses the measured --app-header-offset to avoid covering the returning header. Open admin menus stay visible.
 
 - Admin finance uses paginated admin-RLS voucher lines, voucher dates and BAS 3–7.
 - Admin weekly activation reuses period-end expiry and checks construction brand server-side; monthly activation is unchanged.

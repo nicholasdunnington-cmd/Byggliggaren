@@ -1,5 +1,9 @@
 # Roadmap
 
+## Topprad vid uppscrollning
+- [x] Återvisa toppraden i projektadmin och superadmin vid uppscrollning; projektflikar följer under loggan
+- [x] Inloggad mobilkontroll: toppen återkommer i projekt och superadmin, projektflikar ligger under loggan, öppnad adminmeny kvar. Dator: superadminscroll verifierad, kort projektvy ryms utan scroll. Tre scrolltester passerar; build OK
+
 ## Mätning av skapat projekt och betalning (Byggliggaren)
 - [x] Skicka skapat projekt och betald aktivering till Google; förkryssa villkorsrutan i Byggliggarens projektformulär
 - [x] Nio mättester passerar (belopp 373,75 kr, en gång per faktura, ingen gratisstart, inga andra varumärken)
