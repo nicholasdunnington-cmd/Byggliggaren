@@ -379,7 +379,7 @@ function LoginPage() {
               <div>
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <p className="text-sm text-muted-foreground">
-                    {lang === "sv" ? "Nytt eller befintligt konto – samma inloggning." : lang === "en" ? "New or existing account – sign in below." : t.loginSectionSubtitle}
+                    {isConstruction ? t.loginSectionSubtitle : lang === "sv" ? "Nytt eller befintligt konto – samma inloggning." : lang === "en" ? "New or existing account – sign in below." : t.loginSectionSubtitle}
                   </p>
                   <LanguageSelect lang={lang} setLang={setLang} />
                 </div>
@@ -388,7 +388,11 @@ function LoginPage() {
                   <MarketingCheck className={isConstruction ? undefined : "bg-primary text-primary-foreground"} />
                   <span>{t.bullets[0]}</span>
                 </div>
-                <details className="mt-7 border-t border-border pt-4">
+                {isConstruction ? <section className="mt-5 border-t border-border pt-4" aria-label={t.checkinSectionTitle}>
+                  <h2 className="flex items-center gap-2 text-sm font-semibold"><QrCode className="h-4 w-4" />{t.checkinSectionTitle}</h2>
+                  <p className="mt-1 mb-3 text-sm text-muted-foreground">{lang === "sv" ? "Som arbetare behöver du inget konto. Skanna QR-koden på arbetsplatsens skylt." : lang === "en" ? "Workers do not need an account. Scan the QR code on the workplace sign." : t.checkinSectionSubtitle}</p>
+                  <QrScanButton label={t.scanButton} dialogTitle={t.scanDialogTitle} aimHint={t.scanAimHint} cameraError={t.scanCameraError} noDetectorError={t.scanNoDetector} cameraInfo={t.scanCameraInfo} lang={lang} />
+                </section> : <details className="mt-7 border-t border-border pt-4">
                   <summary className="cursor-pointer text-sm font-medium text-muted-foreground hover:text-foreground">
                     {lang === "sv" ? "Ska du checka in eller ut på jobbet?" : t.checkinSectionTitle}
                   </summary>
@@ -396,7 +400,7 @@ function LoginPage() {
                     <p className="text-xs text-muted-foreground">{t.checkinSectionSubtitle}</p>
                     <QrScanButton label={t.scanButton} dialogTitle={t.scanDialogTitle} aimHint={t.scanAimHint} cameraError={t.scanCameraError} noDetectorError={t.scanNoDetector} cameraInfo={t.scanCameraInfo} lang={lang} />
                   </div>
-                </details>
+                </details>}
               </div>
             ) : <div className="space-y-5">
               <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">

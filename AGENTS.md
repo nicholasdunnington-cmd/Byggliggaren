@@ -52,7 +52,7 @@
 - Blog content blocks may declare a `sourceTopic` rendered by `SkatteverketSource` beside the paragraph, keeping official citations centralized without embedding source URLs in article copy.
 - Load Google tag (gtag) only via loadGoogleTag in src/lib/gtag.ts, gated by src/lib/consent.ts (regional cookie consent) — keeps ad/analytics measurement compliant.
 - The Google tag command stub must enqueue the function's Arguments object, never a rest-parameter array, because gtag.js ignores array-shaped commands.
-- Registration-intent deduplication is recorded only after an eligible conversion signal, with a pending-send guard; blocked attempts are never replayed because consent cannot authorize past events.
+- Login emits only `login_intent`; `Registrering` fires after the first owned project is saved, once per owner, so workers never count as customers. Consent gates and pending guards prevent replay and duplicates.
 - Client crashes that mean the running page holds two module graphs (missing hashed chunk, or React's `resolveDispatcher` nulling out) are healed by the one-shot reload in src/lib/error-reporter.ts — add new signatures to that pattern list rather than handling them per component.
 - Install error reporting before root rendering and in router defaultOnCatch; recovery must not depend on an error screen's hooks.
 - Auto-blog reads/writes and hooks stay site-scoped. Construction editorial policy gates keywords, generation, manual publishing and public reads; a database guard protects old deployments and AI review detects unlisted competitors.

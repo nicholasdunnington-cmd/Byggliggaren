@@ -10,7 +10,8 @@ export const GA_MEASUREMENT_ID = "G-4C0CYCLHKS";
 let loading: Promise<boolean> | undefined;
 
 function setConsent(decision: "granted" | "denied") {
-  (window as unknown as Record<string, boolean>)[`ga-disable-${GA_MEASUREMENT_ID}`] = decision === "denied";
+  (window as unknown as Record<string, boolean>)[`ga-disable-${GA_MEASUREMENT_ID}`] =
+    decision === "denied";
   window.gtag?.("consent", "update", {
     ad_storage: decision,
     ad_user_data: decision,
@@ -94,14 +95,19 @@ export function trackLoginConversion(_userId?: string | null) {
 }
 
 /**
- * Huvudkonverteringen: nytt konto. En gång per användare,
+ * Analys av nytt konto (inte Google Ads-målet Registrering). En gång per användare,
  * endast när kontot är nyskapat (inom 10 minuter).
  */
-export function trackSignupConversion(user: {
-  id: string;
-  created_at?: string;
-  email?: string | null;
-} | null | undefined) {
+export function trackSignupConversion(
+  user:
+    | {
+        id: string;
+        created_at?: string;
+        email?: string | null;
+      }
+    | null
+    | undefined,
+) {
   if (typeof window === "undefined" || !user?.id) return;
 
   const created = user.created_at ? Date.parse(user.created_at) : NaN;
@@ -117,22 +123,21 @@ export function trackSignupConversion(user: {
   }
 
   void gtagEvent("sign_up", { method: "byggliggaren" });
-  // Google Ads-konverteringen "Registrering" skickas nu från inloggningssidan
-  // (trackRegistrationIntent) för att inte räknas dubbelt.
+  // Google Ads-målet Registrering skickas först efter användarens första sparade projekt.
 }
 
 const LOGIN_INTENT_KEY = "bl_registration_intent_sent";
 let registrationIntentPending = false;
 
 /**
- * Registrering enligt affärsdefinitionen: besökaren begär inloggningslänk
- * eller startar Google-inloggning på inloggningssidan. En gång per session.
+ * Analys av startad inloggning, aldrig en registreringskonvertering.
+ * En gång per session, utan att fördröja Google-inloggningen.
  * Endast Byggliggaren (Google Ads-kontot gäller varken Pizzaregistret eller restaurangboken.se).
  * Följer samtyckesvalet via gtagEvent.
  */
 export async function trackRegistrationIntent(method: "email_link" | "google") {
   if (typeof window === "undefined") return;
-  if (/pizz(a|eria)registret\.se|restaurangboken\.se/i.test(window.location.hostname)) return;
+  if (isOtherBrandHost()) return;
   if (registrationIntentPending) return;
   try {
     if (window.sessionStorage.getItem(LOGIN_INTENT_KEY)) return;
@@ -142,23 +147,13 @@ export async function trackRegistrationIntent(method: "email_link" | "google") {
   registrationIntentPending = true;
   try {
     // Markera bara en tillåten signal. Blockerade försök spelas aldrig upp senare.
-    let finish: (() => void) | undefined;
-    const delivered = new Promise<void>((resolve) => { finish = resolve; });
-    const sent = await gtagEvent("ads_conversion_Registrering_1", {
-      method,
-      event_callback: () => finish?.(),
-      event_timeout: 1500,
-    });
+    const sent = await gtagEvent("login_intent", { method });
     if (!sent) return;
     try {
       window.sessionStorage.setItem(LOGIN_INTENT_KEY, "1");
     } catch {
       // mätningen fungerar även utan lagring
     }
-    await gtagEvent("Registrering", { method });
-    await gtagEvent("sign_up", { method });
-    // Ge taggen tid före Google-inloggningens sidbyte, men blockera aldrig inloggningen.
-    await Promise.race([delivered, new Promise<void>((resolve) => window.setTimeout(resolve, 1500))]);
   } finally {
     registrationIntentPending = false;
   }
@@ -166,39 +161,62 @@ export async function trackRegistrationIntent(method: "email_link" | "google") {
 
 const PROJECT_CREATED_PREFIX = "bl_project_created_sent_";
 const PURCHASE_PREFIX = "bl_purchase_sent_";
+const PROJECT_REGISTRATION_PREFIX = "bl_project_registration_sent_";
+const pendingEvents = new Set<string>();
 
 function isOtherBrandHost() {
-  return /pizz(a|eria)registret\.se|restaurangboken\.se|personalloggen\.se/i.test(window.location.hostname);
+  return /pizz(a|eria)registret\.se|restaurangboken\.se|personalloggen\.se/i.test(
+    window.location.hostname,
+  );
 }
 
 /** Skickar en händelse högst en gång per nyckel; blockerade försök markeras aldrig som skickade. */
 async function sendOnce(key: string, name: string, params: Record<string, unknown>) {
+  if (pendingEvents.has(key)) return false;
+  pendingEvents.add(key);
   try {
-    if (window.localStorage.getItem(key)) return false;
-  } catch {
-    // skicka ändå
+    try {
+      if (window.localStorage.getItem(key)) return false;
+    } catch {
+      // skicka ändå
+    }
+    const sent = await gtagEvent(name, params);
+    if (!sent) return false;
+    try {
+      window.localStorage.setItem(key, "1");
+    } catch {
+      // mätningen fungerar även utan lagring
+    }
+    return true;
+  } finally {
+    pendingEvents.delete(key);
   }
-  const sent = await gtagEvent(name, params);
-  if (!sent) return false;
-  try {
-    window.localStorage.setItem(key, "1");
-  } catch {
-    // mätningen fungerar även utan lagring
-  }
-  return true;
 }
 
-/** Första projektet har sparats. Endast Byggliggaren, en gång per projekt. */
-export async function trackProjectCreated(projectId: string) {
+/** Sparat projekt; Registrering räknas bara vid ägarens första projekt. Inga identiteter skickas. */
+export async function trackProjectCreated(
+  projectId: string,
+  owner?: { id: string; previousOwnedCount: number },
+) {
   if (typeof window === "undefined" || !projectId || isOtherBrandHost()) return false;
-  return sendOnce(`${PROJECT_CREATED_PREFIX}${projectId}`, "project_created", {});
+  const sent = await sendOnce(`${PROJECT_CREATED_PREFIX}${projectId}`, "project_created", {});
+  if (owner?.id && owner.previousOwnedCount === 0) {
+    await sendOnce(`${PROJECT_REGISTRATION_PREFIX}${owner.id}`, "Registrering", {
+      method: "project_created",
+    });
+  }
+  return sent;
 }
 
 /**
  * Betald aktivering: skickas bara för en betald faktura, med fakturans faktiska belopp.
  * Gratisstarter (verkstädernas första månad) räknas aldrig som köp.
  */
-export async function trackProjectPurchase(invoice: { invoiceId: string; amountMinor: number; currency: string }) {
+export async function trackProjectPurchase(invoice: {
+  invoiceId: string;
+  amountMinor: number;
+  currency: string;
+}) {
   if (typeof window === "undefined" || isOtherBrandHost()) return false;
   if (!invoice.invoiceId || !(invoice.amountMinor > 0)) return false;
   return sendOnce(`${PURCHASE_PREFIX}${invoice.invoiceId}`, "purchase", {

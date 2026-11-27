@@ -32,7 +32,7 @@ beforeEach(() => {
   });
 });
 
-const conversionEvents = () => events.filter(e => e[0] === "event" && e[1] === "ads_conversion_Registrering_1");
+const conversionEvents = () => events.filter(e => e[0] === "event" && e[1] === "Registrering");
 
 test("Google-taggen köar kommandon som Arguments så Google kan läsa registreringssignalen", async () => {
   window.gtag = undefined;
@@ -46,7 +46,7 @@ test("Google-taggen köar kommandon som Arguments så Google kan läsa registrer
   expect(event?.[2].send_to).toBe("G-4C0CYCLHKS");
 });
 
-test("ett nekat registreringsförsök skickas inte och återspelas inte efter samtycke", async () => {
+test("ett nekat inloggningsförsök skickas inte och återspelas inte efter samtycke", async () => {
   allowed = false;
   await trackRegistrationIntent("email_link");
   expect(conversionEvents()).toHaveLength(0);
@@ -54,14 +54,17 @@ test("ett nekat registreringsförsök skickas inte och återspelas inte efter sa
   allowed = true;
   expect(conversionEvents()).toHaveLength(0);
   await trackRegistrationIntent("email_link");
-  expect(conversionEvents()).toHaveLength(1);
+  expect(conversionEvents()).toHaveLength(0);
+  expect(named("login_intent")).toHaveLength(1);
 });
 
-test("Google-start och begärd länk räknas högst en gång per session", async () => {
+test("Google-start och begärd länk ger aldrig Registrering eller sign_up", async () => {
   await Promise.all([trackRegistrationIntent("google"), trackRegistrationIntent("email_link")]);
   await trackRegistrationIntent("email_link");
-  expect(conversionEvents()).toHaveLength(1);
-  expect(conversionEvents()[0]?.[2]).toEqual(expect.objectContaining({ send_to: "G-4C0CYCLHKS", method: "google" }));
+  expect(conversionEvents()).toHaveLength(0);
+  expect(named("ads_conversion_Registrering_1")).toHaveLength(0);
+  expect(named("sign_up")).toHaveLength(0);
+  expect(named("login_intent")).toHaveLength(1);
 });
 
 test("Pizzaregistret skickar ingen Byggliggaren-registrering", async () => {
@@ -109,4 +112,47 @@ test("skapat projekt skickas en gång per projekt och inte utan samtycke", async
   expect(await trackProjectCreated("p2")).toBe(true);
   expect(await trackProjectCreated("p2")).toBe(false);
   expect(named("project_created")).toHaveLength(1);
+});
+
+test("Registrering skickas vid första sparade egna projektet, inte vid inloggning", async () => {
+  await trackRegistrationIntent("google");
+  expect(conversionEvents()).toHaveLength(0);
+  await trackProjectCreated("first-project", { id: "owner-1", previousOwnedCount: 0 });
+  expect(conversionEvents()).toHaveLength(1);
+  expect(conversionEvents()[0]?.[2]).toEqual({ send_to: "G-4C0CYCLHKS", method: "project_created" });
+});
+
+test("ytterligare egna projekt räknas inte som en ny Registrering", async () => {
+  await trackProjectCreated("second-project", { id: "owner-1", previousOwnedCount: 1 });
+  expect(named("project_created")).toHaveLength(1);
+  expect(conversionEvents()).toHaveLength(0);
+});
+
+test("dubbla samtidiga projektanrop räknar en Registrering per ägare", async () => {
+  const owner = { id: "owner-1", previousOwnedCount: 0 };
+  await Promise.all([trackProjectCreated("p1", owner), trackProjectCreated("p1", owner)]);
+  await trackProjectCreated("p2", owner);
+  expect(conversionEvents()).toHaveLength(1);
+  expect(named("project_created")).toHaveLength(2);
+});
+
+test("tomt projektsvar ger ingen Registrering", async () => {
+  await trackProjectCreated("", { id: "owner-1", previousOwnedCount: 0 });
+  expect(conversionEvents()).toHaveLength(0);
+});
+
+test("nekad projektregistrering återspelas inte vid senare samtycke", async () => {
+  allowed = false;
+  await trackProjectCreated("p1", { id: "owner-1", previousOwnedCount: 0 });
+  allowed = true;
+  expect(conversionEvents()).toHaveLength(0);
+  expect(storage.has("bl_project_registration_sent_owner-1")).toBe(false);
+});
+
+test("andra varumärken skickar aldrig Byggliggarens Registrering från projekt", async () => {
+  for (const hostname of ["pizzaregistret.se", "www.pizzeriaregistret.se", "restaurangboken.se", "personalloggen.se"]) {
+    window.location.hostname = hostname;
+    await trackProjectCreated("p1", { id: "owner-1", previousOwnedCount: 0 });
+  }
+  expect(conversionEvents()).toHaveLength(0);
 });

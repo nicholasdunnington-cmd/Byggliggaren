@@ -1,5 +1,11 @@
 # Roadmap
 
+## Registrering efter sparat projekt och tydlig QR-incheckning
+- [x] Flytta Google Ads-signalen Registrering från inloggningsklick till första sparade egna projektet; behåll köp, samtycke, budget och övriga varumärken
+- [x] Visa QR-incheckning direkt på Byggliggarens inloggningssida utan extra steg för projektkunden
+- [x] 15 regeltester; inloggat testprojekt sparat och återläst med exakt en Registrering och inget köp, testprojekt borttaget. Mobil/dator: mejlinloggning ger endast login_intent och QR-knappen öppnar kameravyn utan extra val
+- [ ] Publicera och verifiera Google-mottagning (testsignaler fångade lokalt, ingen tillskriven Ads-konvertering verifierad)
+
 ## Enkel entreprenaddagbok och byggherredelning
 - [x] SMHI-observationer per datum med station, avstånd och upplysning om ofullständig dag; månadskalender och tre bilder
 - [x] Frivilliga hopfällda fält för hinder, tillbud, beställarinstruktioner/ÄTA och leveranser; närvarande namn visas bara internt
