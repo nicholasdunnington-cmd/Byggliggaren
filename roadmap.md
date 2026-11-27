@@ -382,3 +382,6 @@
 - [x] Byggherrens åtkomst styrs av Inställningar → Behörigheter (visningsbehörighet); separat delningssida och läslänkar borttagna
 - [x] Dagbokens datum följer projektets start- och slutdatum; övriga dagar gråa i kalendern, spärr även vid sparande
 - [x] Vy utan tillägg: förhandsvisning av dagens rapport med väder, närvaro, låsta fält och aktiveringsknapp
+
+## Entreprenaddagbok: kompakt topp
+- [x] Dubbla rubriker borta; vald dag är rubrik med kalender, pilar och ”Idag” på samma rad; visningsbehörighet som länk längst ner
