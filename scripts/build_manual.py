@@ -294,7 +294,7 @@ state["y"]=image(IMG+"i-013.png",M+60,state["y"],CW-120)-2
 h2("Inställningar")
 para("Sällan använda inställningar är samlade under fliken Inställningar, med egna underflikar:",size=9,gap=4)
 checks([("Stämpelklocka","Automatisk utcheckning på valda tider och veckodagar om någon glömmer checka ut. Här finns även platsbegränsning (500 m, 1 km eller 2 km)."),
-        ("Obligatoriska dokument","Tillägg (99 kr/mån exkl. moms) som samlar arbetsmiljöplan, F-skattebevis och försäkringar per företag. Slå på Kräv godkännande före incheckning och se vilka som godkänt planen och när."),
+        ("Arbetsmiljö & Entreprenaddagbok","Valfritt tillägg (229 kr/mån exkl. moms) som samlar arbetsmiljöplan, F-skattebevis, försäkringar per företag och entreprenaddagbok. Slå på Kräv godkännande före incheckning och se vilka som godkänt planen och när."),
         ("Integrationer","Koppla Fortnox eller Bokio för tidsunderlag."),
         ("Behörigheter","Bjud in platschef och arbetsledare med egna inloggningar. Här styr du även projektets telefonbok."),
         ("Abonnemang","Status, betalningar och avslut av projektets abonnemang.")])
