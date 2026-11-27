@@ -120,6 +120,7 @@
 - [x] Fyra beräkningstester passerar; autentiserad adminroll och RLS krävs, riktiga bokförda belopp och årsbyte kontrollerade inloggad, dator/mobil utan sidfel eller sidledsrullning; build OK
 
 ## Säkerhetsåtgärder 1 november
+- [x] Endast valda fynd för expire-projects och send-renewal-reminders verifierade: befintligt engångsbiljettskydd nekar obehöriga i preview och live; 14 nya regressionstester passerar, dagens skarpa jobb har förbrukat giltiga biljetter och databasbehörigheter/RLS är kontrollerade
 - [x] Testinloggningsgenväg borttagen och exponerat testlösenord bytt; schemalagda jobb använder projektspecifika engångsbiljetter med oförändrade tider
 - [x] Telefonbok och arbetardokument kräver aktiv incheckning på aktuell enhet; projektets vanliga QR-incheckning behålls
 - [x] Interna trigger-/mejlfunktioner och schemaläggare spärrade för anon/vanliga konton; avsedda användar-RPC behåller autentiserad åtkomst
