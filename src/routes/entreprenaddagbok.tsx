@@ -8,8 +8,8 @@ import { DIARY_AGREEMENT_TEXT } from '@/lib/diary-support';
 import { getSiteBrand } from '@/lib/site-brand';
 import { CONSTRUCTION_ADDON_NET } from '@/lib/construction-addon';
 import renovationImage from '@/assets/fastighetsbolag-renovering.jpg';
-const TITLE='Digital entreprenaddagbok – app med bilder och PDF | Byggliggaren';
-const DESCRIPTION='Digital entreprenaddagbok med närvaro, SMHI-observationer, tre bilder per dag och läsbehörighet för byggherren. Valfritt tillägg med arbetsmiljö och dokument: 229 kr/mån exkl. moms.';
+const TITLE='Digital byggdagbok för entreprenad – Entreprenaddagbok | Byggliggaren';
+const DESCRIPTION='Digital byggdagbok för entreprenaden: Entreprenaddagbok med närvaro, SMHI-observationer, tre bilder per dag och läsbehörighet för byggherren. Valfritt tillägg med arbetsmiljö och dokument: 229 kr/mån exkl. moms.';
 const benefits=[
   ['Kort dagsrapport','Skriv kort vad som hänt. Lägg bara till hinder, tillbud, beställarinstruktioner/ÄTA eller leveranser när det behövs. Inget av textfälten är obligatoriskt.'],
   ['Närvaro utan dubbelarbete','Närvaron hämtas från personalliggaren. Namn visas för behöriga i projektet; PDF visar företag, antal personer och avslutade timmar. Öppna eller olösta pass får inte påhittade timmar.'],

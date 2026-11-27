@@ -385,3 +385,7 @@
 
 ## Entreprenaddagbok: kompakt topp
 - [x] Dubbla rubriker borta; vald dag är rubrik med kalender, pilar och ”Idag” på samma rad; visningsbehörighet som länk längst ner
+
+## SEO: digital byggdagbok
+- [x] Sökfrasen endast i titel och metabeskrivning på /entreprenaddagbok (ingen synlig text)
+- [ ] Publicera och skicka in webbplatskartan till Google
