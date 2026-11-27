@@ -26,7 +26,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
+import { AddonCheckoutDialog } from "@/components/AddonCheckoutDialog";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { cancelDocumentsAddon } from "@/utils/payments.functions";
 import { askConfirm } from "@/components/ConfirmHost";
@@ -259,7 +259,7 @@ function DocumentsAdmin() {
             <p className="mt-6 text-lg font-semibold">{ADDON_PRICE_LABEL}</p>
             <p className="mt-1 text-xs text-muted-foreground">Per projekt, utöver personalliggaren.</p>
             {data.project.active
-              ? <Button className="mt-4 h-11 w-full sm:w-auto" onClick={() => setCheckoutOpen(true)}>Testa gratis i 14 dagar</Button>
+              ? <><Button className="mt-4 h-11 w-full sm:w-auto" onClick={() => setCheckoutOpen(true)}>Testa gratis i 14 dagar</Button><p className="mt-2 text-xs text-muted-foreground">Inget dras före {formatSwedishDate(addonFirstChargeDate())}. Säg upp innan dess så kostar det ingenting.</p></>
               : <><p className="mt-3 text-sm text-muted-foreground">Aktivera projektet först. Tillägget kan väljas i samma betalning.</p><Button asChild className="mt-3 h-11 w-full sm:w-auto"><Link to="/projects/$id" params={{ id }}>Till aktiveringen</Link></Button></>}
           </div>
           <div className="mx-auto w-full max-w-[220px] rounded-lg border border-border bg-card p-4" aria-label="Exempel på arbetsmiljöplan i mobilen">
@@ -272,6 +272,7 @@ function DocumentsAdmin() {
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <Button asChild variant="ghost" size="sm" className="h-10 gap-1.5"><a href="/downloads/arbetsmiljoplan-mall.docx" download="arbetsmiljoplan-mall.docx"><Download className="h-4 w-4" /> Mall för arbetsmiljöplan (Word)</a></Button>
+          <Button asChild variant="ghost" size="sm" className="h-10 gap-1.5"><Link to="/projects/$id/dagbok" params={{ id }}>Se dagens rapport i entreprenaddagboken</Link></Button>
         </div>
         <details className="mt-4 border-t border-border pt-4 text-xs text-muted-foreground">
           <summary className="cursor-pointer font-medium">{data.project.active ? "Pris, provperiod och ansvar" : "Pris och ansvar"}</summary>
@@ -284,17 +285,7 @@ function DocumentsAdmin() {
         </details>
         {data.addon.status === "past_due" && <p className="mt-4 text-sm text-destructive">Betalningen för tillägget gick inte igenom. Dokumenten finns kvar och låses upp igen när betalningen är genomförd.</p>}
 
-        <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
-          <DialogContent className="max-w-2xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
-            <DialogHeader className="px-6 pt-6 shrink-0">
-              <DialogTitle>Arbetsmiljö & Entreprenaddagbok – {ADDON_PRICE_LABEL}</DialogTitle>
-              <DialogDescription>Ditt abonnemang för personalliggaren fortsätter som vanligt. Det här är ett frivilligt tillägg för entreprenaddagbok, dokument och arbetsmiljöplan i samma projekt, med egen avgift som kan sägas upp när som helst.</DialogDescription>
-            </DialogHeader>
-            <div className="p-4 overflow-y-auto overscroll-contain flex-1">
-              {checkoutOpen && <StripeEmbeddedCheckoutForm documentsAddon priceId="documents" projectId={id} />}
-            </div>
-          </DialogContent>
-        </Dialog>
+        <AddonCheckoutDialog projectId={id} open={checkoutOpen} onOpenChange={setCheckoutOpen} />
       </div>
     );
   }

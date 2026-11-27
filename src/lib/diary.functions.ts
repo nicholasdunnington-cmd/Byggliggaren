@@ -6,16 +6,16 @@ import type { Database } from '@/integrations/supabase/types';
 import { diaryInput, diarySaveInput, diaryAttendance, type DiaryEntry, type DiaryPhoto } from './diary';
 import { documentAccess } from './document-retention';
 import { localDate } from './hours';
-import { diaryPeople } from './diary-support';
+import { diaryPeople, diaryDateAllowed, diaryDateRange } from './diary-support';
 const BUCKET='project-diary';
 type Context={supabase:SupabaseClient<Database>;userId:string};
 async function projectAccess(context:Context,id:string) {
-  const {data:project,error}=await context.supabase.from('projects').select('id,name,address,site_brand,industry,active,documents_addon_active,documents_retention_until,address_lat,address_lng').eq('id',id).single();
+  const {data:project,error}=await context.supabase.from('projects').select('id,name,address,site_brand,industry,active,documents_addon_active,documents_retention_until,address_lat,address_lng,start_date,end_date').eq('id',id).single();
   if (error || !project || project.site_brand!=='byggliggaren' || (project.industry??'bygg')!=='bygg') throw new Error('Byggprojektet hittades inte');
   const {data:viewer}=await context.supabase.rpc('is_project_viewer',{_user:context.userId,_project:id});
   if (!viewer) throw new Error('Du har inte behörighet till entreprenaddagboken');
   const {data:editor}=await context.supabase.rpc('is_project_attendance_admin',{_user:context.userId,_project:id});
-  return {project,access:documentAccess(project),editor:editor===true};
+  return {project,access:documentAccess(project),editor:editor===true,range:diaryDateRange(project)};
 }
 async function attendance(context:Context,id:string,date:string) {
   const events: (Parameters<typeof diaryAttendance>[0][number] & {name:string})[]=[];
@@ -40,8 +40,9 @@ async function photoUrls(paths:string[]):Promise<DiaryPhoto[]> {
 }
 function pathsFrom(value:unknown):string[] { return Array.isArray(value)?value.filter((p):p is string=>typeof p==='string'):[]; }
 export const loadDiary=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((data:unknown)=>diaryInput.extend({page:z.number().int().min(0).default(0)}).parse(data)).handler(async({data,context})=>{
-  const {project,access,editor}=await projectAccess(context,data.projectId);
-  if(!access.readable) return {project,locked:true,readable:false,editor,entry:null,history:[],hasMore:false,attendance:{rows:[],unresolved:0,open:0},people:[],daysLeft:access.daysLeft};
+  const {project,access,editor,range}=await projectAccess(context,data.projectId);
+  // Not purchased: return only today's company-level attendance so the offer can show the report that is already started.
+  if(!access.readable) return {project,range,locked:true,readable:false,editor,entry:null,history:[],hasMore:false,attendance:(await attendance(context,data.projectId,localDate(new Date().toISOString()))).summary,people:[],daysLeft:access.daysLeft};
   const [entryResult,historyResult,summary]=await Promise.all([
     context.supabase.from('project_diary_entries').select('*').eq('project_id',data.projectId).eq('entry_date',data.date).maybeSingle(),
     context.supabase.from('project_diary_entries').select('entry_date,updated_at').eq('project_id',data.projectId).order('entry_date',{ascending:false}).range(data.page*20,data.page*20+20),
@@ -50,11 +51,12 @@ export const loadDiary=createServerFn({method:'POST'}).middleware([requireSupaba
   if(entryResult.error || historyResult.error) throw new Error('Dagboken kunde inte hämtas');
   const row=entryResult.data;
   const entry:DiaryEntry|null=row?{id:row.id,entry_date:row.entry_date,work:row.work,obstacles:row.obstacles,incidents:row.incidents,instructions:row.instructions,deliveries:row.deliveries,attendance_people:row.attendance_people as unknown as DiaryEntry['attendance_people'],weather:row.weather,attendance:row.attendance as unknown as DiaryEntry['attendance'],photos:await photoUrls(pathsFrom(row.photos)),updated_at:row.updated_at}:null;
-  return {project,locked:access.locked || !editor,readable:true,editor,entry,history:(historyResult.data??[]).slice(0,20),hasMore:(historyResult.data??[]).length>20,attendance:entry?.attendance??summary.summary,people:entry?.attendance_people??summary.people,daysLeft:access.daysLeft};
+  return {project,range,locked:access.locked || !editor,readable:true,editor,entry,history:(historyResult.data??[]).slice(0,20),hasMore:(historyResult.data??[]).length>20,attendance:entry?.attendance??summary.summary,people:entry?.attendance_people??summary.people,daysLeft:access.daysLeft};
 });
 export const saveDiary=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>diarySaveInput.parse(input)).handler(async({data,context})=>{
-  const {access,editor}=await projectAccess(context,data.projectId);
+  const {access,editor,range}=await projectAccess(context,data.projectId);
   if(access.locked || !access.readable || !editor) throw new Error('Entreprenaddagboken är låst för ändringar');
+  if(!diaryDateAllowed(data.date,range)) throw new Error('Dagen ligger utanför projektets start- och slutdatum');
   const {data:existing,error:readError}=await context.supabase.from('project_diary_entries').select('id,photos,updated_at').eq('project_id',data.projectId).eq('entry_date',data.date).maybeSingle();
   if(readError) throw new Error(readError.message);
   if((existing?.updated_at??null)!==data.expectedUpdatedAt) throw new Error('Rapporten har ändrats av någon annan. Ladda om innan du sparar.');
@@ -77,7 +79,8 @@ export const saveDiary=createServerFn({method:'POST'}).middleware([requireSupaba
 });
 export const diaryWeather=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>diaryInput.parse(input)).handler(async({data,context})=>{
   const {project,access}=await projectAccess(context,data.projectId);
-  if(!access.readable || access.locked) return {weather:''};
+  // Without the add-on only today's weather is served, for the offer preview.
+  if(access.readable?access.locked:data.date!==localDate(new Date().toISOString())) return {weather:''};
   if(data.date>localDate(new Date().toISOString()) || project.address_lat==null || project.address_lng==null) return {weather:''};
   try {
     const {supabaseAdmin}=await import('@/integrations/supabase/client.server');

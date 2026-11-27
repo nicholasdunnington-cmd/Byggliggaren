@@ -18,7 +18,7 @@
 
 # Documents add-on trial
 
-- Construction diary uses the existing add-on entitlement and retention, private JPEGs, per-day optimistic writes and saved company-only attendance snapshots; only project owners/accepted admins edit, so it cannot alter ledger history or expose worker identities.
+- Construction diary uses the existing add-on entitlement and retention, private JPEGs, per-day optimistic writes and saved company-only attendance snapshots; only project owners/accepted admins edit, so it cannot alter ledger history or expose worker identities. The developer reads it through the existing viewer membership (no separate share links), and selectable days follow the project period via `diary-support.ts`, enforced again on save. Without the add-on the page shows only today's company-level attendance and weather as an offer preview.
 - Sales price changes transfer only the add-on lookup key; subscription items are never repriced, and displays/reminders use their actual Stripe amount, so uninterrupted legacy subscriptions retain their rate.
 
 - The add-on is either its own trial subscription (bought after activation) or an extra row on the project subscription when ticked at activation (`addon-bundle.ts`, charged directly, one invoice); a shared subscription is recognised by `documents_addon_subscription_id` equalling the project subscription, and cancelling the add-on alone removes only its row with access until the paid period ends, so the project is never cancelled by mistake. Trial dates/labels come from `addon-trial.ts`, with one `trial_will_end` reminder per subscription and trial end.

@@ -9,14 +9,14 @@ import { getSiteBrand } from '@/lib/site-brand';
 import { CONSTRUCTION_ADDON_NET } from '@/lib/construction-addon';
 import renovationImage from '@/assets/fastighetsbolag-renovering.jpg';
 const TITLE='Digital entreprenaddagbok – app med bilder och PDF | Byggliggaren';
-const DESCRIPTION='Digital entreprenaddagbok med närvaro, SMHI-observationer, tre bilder per dag och byggherredelning. Valfritt tillägg med arbetsmiljö och dokument: 229 kr/mån exkl. moms.';
+const DESCRIPTION='Digital entreprenaddagbok med närvaro, SMHI-observationer, tre bilder per dag och läsbehörighet för byggherren. Valfritt tillägg med arbetsmiljö och dokument: 229 kr/mån exkl. moms.';
 const benefits=[
   ['Kort dagsrapport','Skriv kort vad som hänt. Lägg bara till hinder, tillbud, beställarinstruktioner/ÄTA eller leveranser när det behövs. Inget av textfälten är obligatoriskt.'],
-  ['Närvaro utan dubbelarbete','Närvaron hämtas från personalliggaren. Namn kan visas för behöriga i projektet; delade rapporter och PDF visar företag, antal personer och avslutade timmar. Öppna eller olösta pass får inte påhittade timmar.'],
+  ['Närvaro utan dubbelarbete','Närvaron hämtas från personalliggaren. Namn visas för behöriga i projektet; PDF visar företag, antal personer och avslutade timmar. Öppna eller olösta pass får inte påhittade timmar.'],
   ['Uppmätt väder från SMHI','Tillgängliga observationer för valt datum hämtas från närliggande SMHI-stationer, med temperatur, vind och nederbörd. Station och avstånd framgår. Värdena är inte mätningar på själva byggplatsen; dagens värden kan vara ofullständiga.'],
   ['Tre bilder per dag','Fotografera arbetet, en leverans eller ett hinder. Spara upp till tre bilder med dagens rapport och ta med dem i PDF-underlaget.'],
   ['Kalender och PDF','Välj dag i månadskalendern och se vilka dagar som har rapport. Närvarodagar utan rapport markeras separat. Hämta en sparad dagsrapport som PDF inför byggmötet.'],
-  ['Byggherren kan följa löpande','Skapa en tidsbegränsad läslänk i Inställningar → Byggherredelning. Nya sparade rapporter blir tillgängliga via samma länk. Tillbud delas bara om du väljer det. Avsluta delningen när som helst.'],
+  ['Byggherren kan följa löpande','Bjud in byggherren med visningsbehörighet under Inställningar → Behörigheter. Byggherren loggar in och läser sparade dagsrapporter löpande, utan att kunna ändra något. Ta bort behörigheten när som helst.'],
 ];
 export const Route=createFileRoute('/entreprenaddagbok')({loader:()=>{if(getSiteBrand()!=='byggliggaren')throw notFound();},head:()=>({meta:[{title:TITLE},{name:'description',content:DESCRIPTION},{property:'og:title',content:TITLE},{property:'og:description',content:DESCRIPTION},{property:'og:type',content:'website'},{property:'og:url',content:'https://byggliggaren.com/entreprenaddagbok'},{name:'twitter:card',content:'summary'}],links:[{rel:'canonical',href:'https://byggliggaren.com/entreprenaddagbok'}],scripts:[{type:'application/ld+json',children:JSON.stringify({'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'Byggliggaren',item:'https://byggliggaren.com/'},{'@type':'ListItem',position:2,name:'Digital entreprenaddagbok',item:'https://byggliggaren.com/entreprenaddagbok'}]})}]}),component:DiaryMarketing});
 function DiaryMarketing(){return <div className="property-company-page min-h-screen bg-background pb-24 md:pb-0"><MarketingHeader/><main>

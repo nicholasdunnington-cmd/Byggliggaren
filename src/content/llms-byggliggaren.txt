@@ -105,7 +105,7 @@ Nej. Byggliggaren är en webbaserad tjänst. Både administratörer och hantverk
 - [Digital personalliggare](https://byggliggaren.com/digital-personalliggare): Hur en digital personalliggare fungerar med QR-incheckning.
 - [Behöver jag personalliggare?](https://byggliggaren.com/behover-jag-personalliggare): 1-minutstest som svarar på om ditt projekt omfattas av lagkravet.
 - [Så fungerar det](https://byggliggaren.com/funktion): Tjänsten i fyra steg — skapa projekt, QR-kod, incheckning, live-vy och export.
-- [Digital entreprenaddagbok](https://byggliggaren.com/entreprenaddagbok): Frivilliga dagsrapporter, bilder, kalender och byggherredelning i det gemensamma tillägget; stöd för dokumentation enligt AB 04/ABT 06 utan juridiska garantier.
+- [Digital entreprenaddagbok](https://byggliggaren.com/entreprenaddagbok): Frivilliga dagsrapporter, bilder, kalender och läsbehörighet för byggherren i det gemensamma tillägget; stöd för dokumentation enligt AB 04/ABT 06 utan juridiska garantier.
 - [Lagkrav](https://byggliggaren.com/krav): Skatteverkets krav på elektronisk personalliggare, kontrollavgifter och ansvar.
 - [Fortnox-integration](https://byggliggaren.com/fortnox): Koppla personalliggaren till Fortnox för bokföring, fakturering och lön.
 - [Om oss](https://byggliggaren.com/om-oss): Företaget bakom Byggliggaren, kontaktuppgifter och affärsidé.

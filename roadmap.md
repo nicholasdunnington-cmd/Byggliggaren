@@ -377,3 +377,8 @@
 - [x] Nytt projekt: tydlig prisruta som växlar 299 → 528 kr/mån när tillägget kryssas i (provat inloggat i mobilstorlek)
 - [ ] Publicera (väntar på publiceringsbesked)
 - [x] Väderrutan: vädret först, station och avstånd i liten text under
+
+## Entreprenaddagbok: delning, datum och vy utan tillägg
+- [x] Byggherrens åtkomst styrs av Inställningar → Behörigheter (visningsbehörighet); separat delningssida och läslänkar borttagna
+- [x] Dagbokens datum följer projektets start- och slutdatum; övriga dagar gråa i kalendern, spärr även vid sparande
+- [x] Vy utan tillägg: förhandsvisning av dagens rapport med väder, närvaro, låsta fält och aktiveringsknapp

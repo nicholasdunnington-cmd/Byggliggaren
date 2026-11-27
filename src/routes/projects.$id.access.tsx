@@ -162,7 +162,7 @@ function Access() {
           {getSiteBrand() === "byggliggaren" ? "Visningsbehörighet (byggherre m.fl.)" : "Visningsbehörighet (revisor m.fl.)"}
         </h2>
         <p className="text-sm text-muted-foreground mb-4">
-          Bjud in t.ex. {getSiteBrand() === "byggliggaren" ? "byggherre, beställare" : "redovisningskonsult, delägare"} eller revisor med enbart läsbehörighet. De kan se {getSiteBrand() === "byggliggaren" ? "projektet, företag, personer" : "verksamheten, personalen"} och in-/utcheckningar – men kan inte ändra, lägga till eller ta bort något.
+          Bjud in t.ex. {getSiteBrand() === "byggliggaren" ? "byggherre, beställare" : "redovisningskonsult, delägare"} eller revisor med enbart läsbehörighet. De kan se {getSiteBrand() === "byggliggaren" ? "projektet, företag, personer" : "verksamheten, personalen"} och in-/utcheckningar{getSiteBrand() === "byggliggaren" ? " samt entreprenaddagboken när tillägget är aktivt" : ""} – men kan inte ändra, lägga till eller ta bort något.
         </p>
 
         {isOwner ? (

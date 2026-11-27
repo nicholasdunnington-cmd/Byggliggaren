@@ -14,6 +14,16 @@ export function diaryPeople(events: { employee_id: string; name: string; company
   }
   return [...people.values()].sort((a,b) => a.company.localeCompare(b.company,'sv') || a.name.localeCompare(b.name,'sv'));
 }
-export function shareIsAvailable(share: { revoked_at: string | null; expires_at: string }, now = Date.now()) {
-  return share.revoked_at === null && Date.parse(share.expires_at) > now;
+/** The diary covers the project's own period: start date to end date (open-ended sides stay open). */
+export type DiaryRange = { from: string | null; to: string | null };
+export function diaryDateRange(project: { start_date: string | null; end_date: string | null }): DiaryRange {
+  return { from: project.start_date?.slice(0, 10) || null, to: project.end_date?.slice(0, 10) || null };
+}
+export function diaryDateAllowed(date: string, range: DiaryRange) {
+  return (!range.from || date >= range.from) && (!range.to || date <= range.to);
+}
+export function clampDiaryDate(date: string, range: DiaryRange) {
+  if (range.from && date < range.from) return range.from;
+  if (range.to && date > range.to) return range.to;
+  return date;
 }
