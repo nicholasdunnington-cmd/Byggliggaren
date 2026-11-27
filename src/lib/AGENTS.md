@@ -16,10 +16,6 @@
 
 - The person card number is a construction-only, optional internal field kept out of Skatteverket exports and the worker register; it copies with people between projects and is never readable by anonymous visitors.
 
-# Admin receipt filtering
-
-- Admin receipts filter by paying owner account (browser-safe helper over the already-loaded list), so one customer's projects group together even when company names differ.
-
 # Documents add-on trial
 
 - Construction diary uses the existing add-on entitlement and retention, private JPEGs, per-day optimistic writes and saved company-only attendance snapshots; only project owners/accepted admins edit, so it cannot alter ledger history or expose worker identities.
@@ -41,10 +37,6 @@
 - Extra restaurant locations link to a main project; database triggers cap them per subscription, block their own checkout state and mirror the main project's activation, so every payment, admin and expiry path stays in sync without per-path code.
 - Lists show one row/card per subscription via `groupSites` (extra sites fold out under the main project; orphans stay visible) and admin counts skip extra sites, so a three-site customer never looks like three projects.
 
-# Receipt attachments
-
-- Byggliggaren receipt emails (activation and monthly) go through the linked Resend connection from its verified receipt subdomain with the PDF attached, because accounting inboxes cannot follow links; other brands and any Resend failure fall back to the existing link-based queue so receipts are never lost or sent from another brand's domain.
-
 # Restaurant OB and payroll
 
 - OB split, schedule-vs-check-in deviations and payroll CSV live in the browser-safe `restaurant-ob.ts`, with per-project rules in `projects.ob_settings` (version 2: day windows that may run past midnight, additive night window, Swedish holidays/eves, half-hour rounding; older shapes parse to the agreement default); output is hours only (no pay rates) and check-ins are never altered, so customers keep their own payroll and can override the default rules.
@@ -60,10 +52,6 @@
 # KA and project-manager leads
 
 - KA/byggledare/projektledare leads live in admin-only `pm_leads`: manual register entries plus the SCB register for chosen consultant SNI codes, limited to companies whose legal-entity size class is known and within the cap in `pm-leads.ts` (no ad-blocked rows; re-imports delete untouched rows of oversized firms); contact details are fetched in small browser-looped batches, largest firms first, to respect SCB's rate limit and worker time. The partner email links to `/fastighetsbolag` since these are multipliers, not single-site signups.
-
-# Visitor scroll depth
-
-- Scroll depth rides on the existing cumulative `page_time` checkpoints (`meta.scroll_pct`, deepest point seen per page view) and is aggregated by browser-safe `visitor-scroll.ts`; older checkpoints without it are excluded rather than counted as 0 %, and measurement waits briefly after navigation so the previous page's scroll position is never attributed to the new page.
 
 # Client report and payroll file
 
@@ -82,10 +70,6 @@
 # Safety roles and roll call
 
 - BAS-U/BAS-P/Skyddsombud are tags in the existing employee role text (`safety-roles.ts`), so no schema change and older rows stay valid; the roll call (`muster.ts`, construction only) derives presence from check-ins and keeps tick-offs in the device's localStorage, never altering the ledger.
-
-# Server-side email enqueue
-
-- Server code queues app emails through `queueTemplateEmail` (`queue-email.server.ts`), which adds the unsubscribe token the sender requires; hand-built queue payloads without it are rejected and dead-lettered.
 
 # Ads conversion events
 

@@ -55,3 +55,11 @@
 # Simplified first-project start
 
 - On Byggliggaren the new-project dialog shows only industry (it decides the workshop free month) and project name; other fields stay mounted but folded (`MoreFields`) so prefills and copied values still submit, and personal start links always unfold them for review. The dialog opens by itself once per browser session for users without projects (rules in browser-safe `project-start.ts`, tested), replacing the new-customer welcome popup so two dialogs never stack; other brands keep their full forms.
+
+# Admin receipt filtering
+
+- Admin receipts filter by paying owner account (browser-safe helper over the already-loaded list), so one customer's projects group together even when company names differ.
+
+# Visitor scroll depth
+
+- Scroll depth rides on the existing cumulative `page_time` checkpoints (`meta.scroll_pct`, deepest point seen per page view) and is aggregated by browser-safe `visitor-scroll.ts`; older checkpoints without it are excluded rather than counted as 0 %, and measurement waits briefly after navigation so the previous page's scroll position is never attributed to the new page.
