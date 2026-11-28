@@ -74,3 +74,7 @@
 # Ads conversion events
 
 - Byggliggaren reports `project_created` and `purchase` through the existing consent-gated `gtagEvent`; purchase fires only for a paid invoice returned by the receipt sync, with the invoice id as transaction id and its actual amount, so free starts and other brands never count as sales.
+
+# Restaurant food self-check (egenkontroll)
+
+- Restaurangboken-only and included in the base price: points and append-only signed logs live in `selfcheck_points`/`selfcheck_logs` (insert policies require the restaurant brand; a trigger stores the limit in force and decides ok, so history survives later limit changes and a new reading never overwrites an old one). Rules, template and help texts are in browser-safe `selfcheck.ts` (tested); staff sign via the same checked-in device session as the phonebook, with the date set by the server; the inspection PDF is built in the browser.

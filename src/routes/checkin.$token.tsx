@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin, BookUser, FileText, Clock, DoorOpen, IdCard } from "lucide-react";
+import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin, BookUser, ClipboardCheck, FileText, Clock, DoorOpen, IdCard } from "lucide-react";
 import { DICTS, LANGUAGES, OWNER_ACTIVATE, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { InstallAppButton } from "@/components/InstallAppButton";
@@ -783,6 +783,15 @@ function Checkin() {
 
         <div className="mt-6 flex flex-col items-center gap-2">
           <InstallAppButton variant="ghost" label="Använd app" className="w-full max-w-[260px] justify-center rounded-md!" />
+          {(project as any).selfcheck_enabled && myStatus?.type === "in" && (
+            <Button
+              variant="ghost"
+              className="w-full max-w-[260px] justify-center gap-2 border border-border"
+              onClick={() => { window.location.href = `/egenkontroll/${token}`; }}
+            >
+              <ClipboardCheck className="h-4 w-4" /> Egenkontroll
+            </Button>
+          )}
           {(project as any).phonebook_enabled && myStatus?.type === "in" && (
             <Button
               variant="ghost"

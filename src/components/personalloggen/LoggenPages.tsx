@@ -85,6 +85,7 @@ export function LoggenFunktion() {
           <Link to="/tidrapportering-restaurang" className="block text-primary underline">Tidrapportering för restaurang: från stämpling till löneunderlag</Link>
           <Link to="/personalplanering-restaurang" className="block text-primary underline">Personalplanering för restaurang: rätt bemanning per pass</Link>
           <Link to="/schemalaggning-restaurang" className="block text-primary underline">Schemaläggning för restaurang: från utkast till godkända timmar</Link>
+          <Link to="/egenkontroll-restaurang" className="block text-primary underline">Egenkontroll för restaurang: temperaturlogg och rutiner i mobilen</Link>
           <Link to="/ob-restaurang" className="block text-primary underline">OB i restaurang: tider och tillägg per timme</Link>
         </section>
 

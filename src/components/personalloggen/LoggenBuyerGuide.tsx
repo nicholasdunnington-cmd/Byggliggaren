@@ -6,6 +6,7 @@ const INCLUDED_FEATURES = [
   ["Personalliggare", "varje in- och utstämpling registreras med datum och klockslag."],
   ["QR-incheckning", "personalen skannar verksamhetens QR-kod med mobilen eller stämplar på en iPad i lokalen."],
   ["Schemaläggning", "planera veckans pass; personalen ser sitt schema i mobilen."],
+  ["Egenkontroll för livsmedel", "temperaturlogg och rutiner signeras i mobilen; avvikelser sparas med åtgärd och rapporten är klar vid inspektion."],
   ["Tiduppföljning", "arbetad tid per anställd jämförs direkt med schemat."],
   ["Automatisk OB-beräkning", "kvällar, nätter och helger räknas enligt Gröna riksavtalet som standard – eller efter era egna OB-tider."],
   ["Avvikelser mot schemat", "se direkt vem som stämplat tidigare, senare eller utan schema – innan timmarna godkänns."],

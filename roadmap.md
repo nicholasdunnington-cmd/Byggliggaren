@@ -1,5 +1,14 @@
 # Roadmap
 
+## Egenkontroll i Restaurangboken (ingår i 849 kr)
+- [x] Kontrollpunkter med grundmall, egna punkter (t.ex. fler kylar), temperaturlogg, rutiner, avvikelse med obligatorisk åtgärd, signering med ett klick, frågetecken med krav och råd, månadsöversikt och PDF vid inspektion; kan stängas av under Funktioner
+- [x] Ansvar för egenkontrollen kan läggas på ett pass i schemat; incheckad personal öppnar egenkontrollen från incheckningssidan
+- [x] Startsida, ny sida /egenkontroll-restaurang, vanliga frågor, sitemap, AI-fakta och annonstexter i koden; 15 regeltester + textspärrar passerar
+- [x] Inloggad mobilkontroll på testrestaurangen: mall, frågetecken, avvikelse kräver åtgärd, signering återläst efter omladdning, extra kyl, PDF nedladdad och läst, pass med ansvar sparat; provdata borttagen
+- [ ] Personalens signering på egen mobil är inte provad hela vägen (kräver riktig incheckning på enheten); endast spärren utan incheckning är kontrollerad
+- [ ] Publicera; därefter lägga in egenkontroll i Google Ads (sökord och annonser pekar på /egenkontroll-restaurang, som inte finns live före publicering) och skicka in sitemap
+- [ ] Användarhandboken (PDF) beskriver ännu inte egenkontrollen
+
 ## Entreprenaddagbok: diskret väder från en station
 - [x] Kort väderrad i app och PDF med endast närmaste stationens uppgifter och stationsnamn inom parentes; sparade rapporter bevaras
 - [x] 11 tester passerar; inloggad Kålroten visar endast närmaste stationens uppgifter, mobil utan sidledsrullning; riktig PDF nedladdad med korrekt negativa temperaturer och utan längre stationsförklaringar

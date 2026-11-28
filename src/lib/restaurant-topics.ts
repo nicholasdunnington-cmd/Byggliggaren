@@ -1,4 +1,4 @@
-export type RestaurantTopicKey = "ledger" | "clock" | "schedule" | "app" | "template" | "ob" | "timereport" | "planning";
+export type RestaurantTopicKey = "ledger" | "clock" | "schedule" | "app" | "template" | "ob" | "timereport" | "planning" | "selfcheck";
 /** A topic section; `links` point to other topic pages with their keyword anchor, `cite` is an external source. */
 export type RestaurantTopicSection = { heading: string; text: string; source?: boolean; links?: RestaurantTopicKey[]; cite?: { href: string; label: string } };
 
@@ -133,6 +133,23 @@ export const RESTAURANT_TOPICS = {
       { heading: "Följ upp planen mot utfallet", text: "En personalplan blir bättre för varje vecka den jämförs med verkligheten. I Restaurangboken stämplar personalen in och ut med QR-kod, och du ser skillnaden mellan schemalagd och arbetad tid per pass. Återkommande avvikelser är en signal om att planen behöver justeras: börjar köket alltid en halvtimme tidigare bör passet också göra det. Använd tidrapporten som underlag när nästa period planeras.", links: ["timereport"] },
     ]),
   },
+  selfcheck: {
+    path: "/egenkontroll-restaurang" as const,
+    title: "Egenkontroll restaurang – digital temperaturlogg i mobilen",
+    anchor: "digital egenkontroll för restaurang",
+    description: "Digital egenkontroll för restaurang och café: temperaturlogg, rutiner och avvikelser signeras i mobilen. Rapport vid inspektion. Ingår i Restaurangboken.",
+    heading: "Digital egenkontroll för restaurang och café",
+    intro: "Egenkontrollen visar att ni har koll på temperaturer, rengöring och hygien – varje dag. I Restaurangboken fyller personalen i dagens kontroller i mobilen och signerar med ett klick. Avvikelser sparas med åtgärd och månadens underlag finns som rapport när kommunens inspektör kommer.",
+    sections: sections([
+      { heading: "Vad innebär egenkontroll i en restaurang?", text: "Den som driver en restaurang, ett café eller ett annat livsmedelsföretag ansvarar för att maten är säker. Det sker genom egna rutiner för bland annat temperaturer, rengöring, personlig hygien, skadedjur och varumottagning, och genom att ni kan visa att rutinerna följs. Hur omfattande dokumentationen behöver vara beror på verksamhetens storlek och vilka livsmedel ni hanterar. Reglerna säger inte att egenkontrollen måste föras på papper – det viktiga är att uppgifterna är sanna, aktuella och går att visa upp. Utgå från Livsmedelsverkets information och er kommuns besked när ni bestämmer era rutiner.", cite: { href: "https://www.livsmedelsverket.se", label: "Livsmedelsverket" } },
+      { heading: "Temperaturlogg för kyl, frys och varmhållning", text: "Lägg upp de kylar, frysar och värmeskåp ni har och ange gränsvärdet för var och en. Personalen skriver in temperaturen i mobilen, och värdet jämförs direkt med gränsen. Har ni tre kylar och en pizzabänk lägger ni upp fyra punkter – det finns ingen begränsning. Grundmallen startar med vanliga riktvärden, som högst +8 °C i kyl, −18 °C eller kallare i frys och minst +60 °C vid varmhållning, och ni ändrar dem efter varornas märkning och er egen bedömning. Varje mätning sparas med namn, datum och klockslag." },
+      { heading: "Rutiner som bockas av", text: "Allt i egenkontrollen är inte temperaturer. Rengöring av kök och redskap, handtvätt och arbetskläder, kontroll av diskmaskinen, storstädning av kylar och tillsyn mot skadedjur är rutiner som ska göras med jämna mellanrum. I Restaurangboken väljer ni om en rutin gäller varje dag, varje vecka eller varje månad. Personalen bockar av när den är gjord, och ni ser i månadsöversikten vilka dagar allt blev klart. Vid varje punkt finns ett litet frågetecken med en kort förklaring av vad som gäller och ett praktiskt råd, så att ny personal vet varför kontrollen görs." },
+      { heading: "Avvikelser och åtgärder", text: "Det som en inspektör ofta frågar efter är vad ni gjorde när något inte stämde. Visar kylen för hög temperatur markeras värdet som en avvikelse, och den som mäter anger vad som gjordes – till exempel att varorna flyttades, att temperaturen justerades eller att service kontaktades. Åtgärden sparas tillsammans med mätningen och går inte att ändra i efterhand. Görs en ny mätning läggs den till, så att både avvikelsen och uppföljningen syns i historiken." },
+      { heading: "När kommunen kommer på kontroll", text: "Livsmedelskontrollen kommer ofta oanmäld. Med egenkontrollen i mobilen behöver ni inte leta efter pärmen: månadsöversikten visar vilka dagar kontrollerna gjordes, och avvikelserna står samlade med åtgärd och namn. Ni kan också ta fram månadens underlag som PDF och visa det på skärmen eller skicka det till inspektören. Gå gärna igenom med personalen i förväg var översikten finns, så att även den som öppnar eller stänger kan visa den." },
+      { heading: "Lägg ansvaret på ett pass i schemat", text: "Kontroller som alla tror att någon annan gör blir lätt ogjorda. När ni lägger schemat kan ni markera att ett pass ansvarar för egenkontrollen. Den som har passet ser det när den checkar in och får veta hur många kontroller som återstår. Eftersom personalen redan använder Restaurangboken för att stämpla in behövs ingen ny inloggning eller extra app – egenkontrollen öppnas från samma sida.", links: ["schedule", "ledger"] },
+      { heading: "Digitalt stöd ersätter inte ert ansvar", text: "Restaurangboken hjälper er att göra kontrollerna, spara dem och visa dem. Tjänsten avgör inte vilka rutiner just er verksamhet behöver och ersätter inte kommunens bedömning. Gränsvärdena i grundmallen är vanliga riktvärden som ni själva ansvarar för att anpassa. Hanterar ni känsliga livsmedel eller har en mer omfattande produktion kan ni behöva fler kontrollpunkter än grundmallen innehåller. Fråga kommunens livsmedelskontroll om ni är osäkra på vad som gäller för er." },
+    ]),
+  },
 };
 export type RestaurantTopic = keyof typeof RESTAURANT_TOPICS;
 
@@ -172,6 +189,14 @@ export const RESTAURANT_TOPIC_FAQ: Partial<Record<RestaurantTopic, { q: string; 
     { q: "Vad är skillnaden mellan personalplanering och schemaläggning?", a: "Personalplaneringen bestämmer hur många som behövs, i vilka roller och när. Schemaläggningen sätter namn och klockslag på passen och publicerar dem för personalen." },
     { q: "Gör Restaurangboken prognoser över hur många som behövs?", a: "Nej. Du planerar bemanningen själv utifrån din kunskap om verksamheten. Restaurangboken hjälper dig att lägga och publicera schemat och att jämföra planen med arbetad tid." },
     { q: "Hur ser jag om planen höll?", a: "Restaurangboken jämför schemalagda pass med personalens stämplingar och flaggar skillnader som är större än femton minuter, liksom pass utan schema och schema utan stämpling." },
+    PRICE_FAQ,
+  ],
+  selfcheck: [
+    { q: "Får egenkontrollen föras digitalt?", a: "Ja. Reglerna kräver inte papper. Det viktiga är att uppgifterna är sanna, aktuella och går att visa upp vid kontroll." },
+    { q: "Kan vi lägga till fler kylar och egna kontrollpunkter?", a: "Ja. Ni lägger till så många kylar, frysar och rutiner ni behöver, väljer hur ofta de ska kontrolleras och sätter egna gränsvärden." },
+    { q: "Hur signerar personalen en kontroll?", a: "Den som är incheckad fyller i dagens kontroller i mobilen och signerar med ett klick. Namn, datum och klockslag sparas automatiskt." },
+    { q: "Vad händer om en temperatur är för hög?", a: "Värdet markeras som avvikelse och den som mäter anger vilken åtgärd som gjordes. Avvikelsen och åtgärden sparas och visas i rapporten." },
+    { q: "Kostar egenkontrollen extra?", a: "Nej. Egenkontrollen ingår i Restaurangboken tillsammans med personalliggare, schema och stämpelklocka." },
     PRICE_FAQ,
   ],
 };

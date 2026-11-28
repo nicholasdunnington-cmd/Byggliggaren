@@ -724,7 +724,7 @@ function ProjectLayout() {
 
 
       </div>
-      <ProjectTabs id={id} industry={project?.industry} scheduling={project?.scheduling_enabled !== false} />
+      <ProjectTabs id={id} industry={project?.industry} scheduling={project?.scheduling_enabled !== false} selfcheck={(project as { selfcheck_enabled?: boolean } | undefined)?.selfcheck_enabled !== false} />
       <Outlet />
     </AppShell>
   );

@@ -15,6 +15,9 @@ export const RESTAURANT_AD_HEADLINES = [
   "849 kr/mån efter gratis",
   "Incheckning på 22 språk",
   "Digital stämpelklocka",
+  "Egenkontroll ingår",
+  "Digital egenkontroll",
+  "Temperaturlogg i mobilen",
 ];
 
 export const RESTAURANT_AD_DESCRIPTIONS = [
@@ -22,6 +25,8 @@ export const RESTAURANT_AD_DESCRIPTIONS = [
   "Personalen checkar in med QR-kod i mobilen, utan app. Möter Skatteverkets krav.",
   "Första månaden gratis, därefter 849 kr/mån exkl. moms. Ingen bindningstid.",
   "Visa närvaro och historik vid kontrollbesök och exportera tidrapporter till lönen.",
+  "Schema, personalliggare och egenkontroll för livsmedel i ett system. 849 kr/mån.",
+  "Temperaturlogg och rutiner signeras i mobilen. Rapporten är klar vid inspektion.",
 ];
 
 export const RESTAURANT_AD_KEYWORDS: { text: string; matchType: "EXACT" | "PHRASE" }[] = [
@@ -33,6 +38,11 @@ export const RESTAURANT_AD_KEYWORDS: { text: string; matchType: "EXACT" | "PHRAS
   { text: "stämpelklocka restaurang", matchType: "PHRASE" },
   { text: "personalliggare café", matchType: "PHRASE" },
   { text: "stämpelklocka café", matchType: "PHRASE" },
+  { text: "egenkontroll restaurang", matchType: "PHRASE" },
+  { text: "digital egenkontroll", matchType: "PHRASE" },
+  { text: "egenkontroll livsmedel", matchType: "PHRASE" },
+  { text: "temperaturlogg restaurang", matchType: "PHRASE" },
+  { text: "egenkontrollprogram restaurang", matchType: "PHRASE" },
 ];
 
 /** Andra aktörers varumärken läggs som negativa sökord – vi budar aldrig på dem. */

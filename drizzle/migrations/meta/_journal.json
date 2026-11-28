@@ -358,6 +358,13 @@
       "when": 1795728656388,
       "tag": "0050_receipts_addon_amount",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1795893323358,
+      "tag": "0051_migration",
+      "breakpoints": true
     }
   ]
 }

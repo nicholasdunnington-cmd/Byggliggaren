@@ -1,7 +1,7 @@
 // Restaurangboken: funktioner som kunden själv slår på eller av per verksamhetsställe.
 // Webbläsarsäker – används av kom igång-guiden, översikten och Inställningar → Funktioner.
 
-export type RestaurantFeatureKey = "scheduling" | "payroll" | "phonebook" | "location";
+export type RestaurantFeatureKey = "scheduling" | "payroll" | "selfcheck" | "phonebook" | "location";
 
 export type RestaurantFeature = {
   key: RestaurantFeatureKey;
@@ -22,6 +22,11 @@ export const RESTAURANT_FEATURES: RestaurantFeature[] = [
     key: "payroll",
     title: "OB och löneunderlag",
     on: "Kvälls- och helgtimmar räknas ut, avvikelser mot schemat flaggas och underlaget exporteras till lön.",
+  },
+  {
+    key: "selfcheck",
+    title: "Egenkontroll för livsmedel",
+    on: "Temperaturlogg och rutiner signeras med ett klick, avvikelser sparas med åtgärd och rapporten är klar vid inspektion.",
   },
   {
     key: "phonebook",
@@ -47,13 +52,15 @@ type FeatureRow = {
   payroll_enabled?: boolean | null;
   phonebook_enabled?: boolean | null;
   capture_location?: boolean | null;
+  selfcheck_enabled?: boolean | null;
 };
 
-/** Schema och löneunderlag är på från start; telefonbok och platskontroll väljs till. */
+/** Schema, löneunderlag och egenkontroll är på från start; telefonbok och platskontroll väljs till. */
 export function restaurantFeatureState(p: FeatureRow | null | undefined): Record<RestaurantFeatureKey, boolean> {
   return {
     scheduling: p?.scheduling_enabled !== false,
     payroll: p?.payroll_enabled !== false,
+    selfcheck: p?.selfcheck_enabled !== false,
     phonebook: p?.phonebook_enabled === true,
     location: p?.capture_location === true,
   };

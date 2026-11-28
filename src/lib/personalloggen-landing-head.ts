@@ -4,7 +4,7 @@ import { restaurantShareMeta } from "@/lib/restaurant-share";
 const LOGGEN_URL = "https://restaurangboken.se/";
 const LOGGEN_TITLE = "Schemaläggning & digital personalliggare för restaurang";
 const LOGGEN_DESC =
-  "Personalsystem för restaurang och café: schemaläggning, stämpelklocka och digital personalliggare med QR-incheckning. Första månaden gratis, 849 kr/mån.";
+  "Schemaläggning, digital personalliggare och egenkontroll för restaurang och café i ett system. QR-incheckning i mobilen. Första månaden gratis, 849 kr/mån.";
 
 /** Head för restaurangboken.se – används bara när brand === "personalloggen". */
 export const loggenHead = {

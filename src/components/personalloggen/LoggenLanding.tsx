@@ -38,11 +38,11 @@ export function LoggenLanding() {
           </div>
           <div>
             <h1 className="text-3xl md:text-4xl font-semibold leading-tight">
-              Schemaläggning och digital personalliggare för restaurang
+              Schemaläggning, personalliggare och egenkontroll för restaurang
             </h1>
-            <p className="mt-3 text-lg font-medium">Personalschema, stämpelklocka och personalliggare i ett och samma system.</p>
+            <p className="mt-3 text-lg font-medium">Personalschema, digital personalliggare och egenkontroll för livsmedel i ett och samma system.</p>
             <p className="mt-3 text-base md:text-lg text-muted-foreground">
-              Restaurangboken är ett personalsystem för restauranger och caféer. Lägg schemat, låt personalen stämpla in med QR-kod i mobilen och få tidrapport och personalliggare på köpet – 849 kr/mån med obegränsat antal anställda.
+              Restaurangboken är ett personalsystem för restauranger och caféer. Lägg schemat, låt personalen stämpla in med QR-kod i mobilen och signera dagens egenkontroll på samma ställe. Tidrapport, personalliggare och temperaturlogg ingår – 849 kr/mån med obegränsat antal anställda.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Link
@@ -128,6 +128,14 @@ export function LoggenLanding() {
             {" "}<Link to="/personalliggare-restaurang" className="text-primary underline">Läs om personalliggare för restaurang och vilka regler som gäller.</Link>
           </p>
           <SkatteverketSource topic="restaurant" />
+          <h2 className="text-xl md:text-2xl font-semibold pt-2">Egenkontroll för livsmedel – temperaturlogg i mobilen</h2>
+          <p>
+            Kyl, frys, varmhållning, rengöring och hygien fylls i på mobilen och signeras med ett klick av den som är
+            incheckad. Lägg till egna kontrollpunkter, till exempel fler kylar, och lägg ansvaret på ett pass i schemat.
+            Avvikelser sparas med åtgärd, och månadens underlag finns som rapport när kommunen kommer på kontroll.
+            Egenkontrollen ingår i priset.
+            {" "}<Link to="/egenkontroll-restaurang" className="text-primary underline">Läs om digital egenkontroll för restaurang.</Link>
+          </p>
           <h2 className="text-xl md:text-2xl font-semibold pt-2">Tiduppföljning som blir underlag för lön</h2>
           <p>
             In- och utcheckningarna ger en tidrapport per anställd som du kan exportera och använda som underlag för

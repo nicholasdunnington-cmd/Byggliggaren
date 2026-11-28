@@ -30,3 +30,11 @@ export async function checkedInWorker(projectId: string, employeeId?: string) {
   if (error) throw new Error("Kunde inte kontrollera incheckningen");
   return hasActiveWorkerAccess(session.data, id, latest);
 }
+
+/** Id för den som är incheckad på den här enheten, eller null. */
+export async function checkedInWorkerId(projectId: string): Promise<string | null> {
+  const session = await workerSession(projectId);
+  const id = session.data.employeeId;
+  if (!id) return null;
+  return (await checkedInWorker(projectId, id)) ? id : null;
+}

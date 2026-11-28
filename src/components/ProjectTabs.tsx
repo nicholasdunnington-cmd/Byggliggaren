@@ -25,7 +25,7 @@ const settingsPaths = ["/funktioner", "/autologout", "/integrationer", "/access"
 const activeClass = "border-primary text-foreground";
 const inactiveClass = "border-transparent text-muted-foreground hover:text-foreground";
 
-export function ProjectTabs({ id, industry, scheduling = true }: { id: string; industry?: string | null; scheduling?: boolean }) {
+export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false }: { id: string; industry?: string | null; scheduling?: boolean; selfcheck?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const partnerActive = pathname.includes("/fortnox") || pathname.includes("/bokio") || pathname.includes("/spiris");
   // Arbetsmiljö & Dokument är en byggspecifik funktion (arbetsmiljöplan, F-skattebevis m.m.)
@@ -43,6 +43,8 @@ export function ProjectTabs({ id, industry, scheduling = true }: { id: string; i
     // Schemaläggning finns bara i restaurangboken.se.
     ...(isLoggen ? [{ to: "/projects/$id/schema", label: scheduling ? "Schema" : "Tidrapportering", exact: false } as const] : []),
     ...tabs.filter((t) => t.to !== "/projects/$id/dokument" || ((industry ?? "bygg") === "bygg" && !isPizza && !isLoggen)),
+    // Egenkontroll för livsmedel finns bara i restaurangboken.se och kan stängas av per verksamhetsställe.
+    ...(isLoggen && selfcheck ? [{ to: "/projects/$id/egenkontroll", label: "Egenkontroll", exact: false } as const] : []),
   ];
 
   return (

@@ -83,6 +83,7 @@ export function LoggenFooter() {
         <Link to="/tidrapportering-restaurang" className="underline text-foreground">Tidrapportering för restaurang</Link>
         <Link to="/personalplanering-restaurang" className="underline text-foreground">Personalplanering för restaurang</Link>
         <Link to="/schemalaggning-restaurang" className="underline text-foreground">Schemaläggning för restaurang</Link>
+        <Link to="/egenkontroll-restaurang" className="underline text-foreground">Egenkontroll för restaurang</Link>
         <Link to="/ob-restaurang" className="underline text-foreground">OB i restaurang</Link>
         <Link to="/schemamall-restaurang" className="underline text-foreground">Schemamall (Excel)</Link>
         <Link to="/personalliggare-app-restaurang" className="underline text-foreground">Appen</Link>

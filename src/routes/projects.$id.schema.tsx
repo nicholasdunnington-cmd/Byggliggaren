@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { publishRestaurantShift } from "@/lib/restaurant-schedule.functions";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { fetchProject } from "@/lib/queries";
+import { selfcheckEnabled } from "@/lib/selfcheck";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -34,6 +35,7 @@ type Shift = {
   note: string | null;
   department: string;
   published: boolean;
+  selfcheck?: boolean;
 };
 
 const DEPARTMENTS = ["Matsal", "Kök", "Bar", "Disk"];
@@ -114,11 +116,12 @@ function SchedulePage() {
   const [emailOnPublish, setEmailOnPublish] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
+  const selfcheckOn = selfcheckEnabled(project as { site_brand?: string; selfcheck_enabled?: boolean } | undefined);
   const scheduling = project?.scheduling_enabled !== false;
   const [weekStart, setWeekStart] = useState(() => mondayOf(new Date()));
   const [addOpen, setAddOpen] = useState(false);
   const [selected, setSelected] = useState<Shift | null>(null);
-  const [form, setForm] = useState({ employee_id: "", shift_date: "", start_time: "08:00", end_time: "16:00", note: "", department: "Matsal" });
+  const [form, setForm] = useState({ employee_id: "", shift_date: "", start_time: "08:00", end_time: "16:00", note: "", department: "Matsal", selfcheck: false });
   const [saving, setSaving] = useState(false);
 
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => {
@@ -200,7 +203,7 @@ function SchedulePage() {
     if (prev.length === 0) return toast.error("Förra veckan har inga pass");
     const rows = prev.map((s) => {
       const d = new Date(`${s.shift_date}T12:00:00`); d.setDate(d.getDate() + 7);
-      return { project_id: id, employee_id: s.employee_id, shift_date: ymd(d), start_time: s.start_time, end_time: s.end_time, note: s.note, department: s.department, published: false };
+      return { project_id: id, employee_id: s.employee_id, shift_date: ymd(d), start_time: s.start_time, end_time: s.end_time, note: s.note, department: s.department, selfcheck: s.selfcheck === true, published: false };
     });
     const { error } = await supabase.from("shifts").insert(rows as any);
     if (error) return toast.error(error.message);
@@ -277,13 +280,22 @@ function SchedulePage() {
       end_time: form.end_time,
       note: form.note.trim() || null,
       department: form.department,
+      selfcheck: form.selfcheck,
       published: false,
     } as any);
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success("Passet är tillagt");
     setAddOpen(false);
-    setForm((f) => ({ ...f, note: "" }));
+    setForm((f) => ({ ...f, note: "", selfcheck: false }));
+    refresh();
+  }
+
+  async function toggleSelfcheck(shift: Shift, next: boolean) {
+    const { error } = await supabase.from("shifts").update({ selfcheck: next } as never).eq("id", shift.id);
+    if (error) return toast.error("Kunde inte spara ansvaret");
+    setSelected({ ...shift, selfcheck: next });
+    toast.success(next ? "Ansvar för egenkontrollen är lagt på passet" : "Ansvaret är borttaget från passet");
     refresh();
   }
 
@@ -396,7 +408,7 @@ function SchedulePage() {
                               title={s.note ?? undefined}
                             >
                               {fmtTime(s.start_time)}–{fmtTime(s.end_time)}
-                              <span className="block text-[10px] font-normal text-muted-foreground">{s.department}{s.published ? "" : " · utkast"}</span>
+                              <span className="block text-[10px] font-normal text-muted-foreground">{s.department}{s.selfcheck ? " · egenkontroll" : ""}{s.published ? "" : " · utkast"}</span>
                             </button>
                           ))}
                           <button
@@ -506,6 +518,12 @@ function SchedulePage() {
               <Label htmlFor="shift-note">Anteckning (valfritt)</Label>
               <Input id="shift-note" value={form.note} onChange={(e) => setForm((f) => ({ ...f, note: e.target.value }))} placeholder="T.ex. kassa, bar" />
             </div>
+            {selfcheckOn && (
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={form.selfcheck} onChange={(e) => setForm((f) => ({ ...f, selfcheck: e.target.checked }))} className="h-4 w-4 rounded border-input accent-primary" />
+                Ansvarar för egenkontrollen på passet
+              </label>
+            )}
             <Button type="submit" className="w-full" disabled={saving}>{saving ? "Sparar…" : "Spara pass"}</Button>
           </form>
         </DialogContent>
@@ -519,6 +537,12 @@ function SchedulePage() {
               <p className="font-medium">{fmtTime(selected.start_time)}–{fmtTime(selected.end_time)} · {selected.shift_date}</p>
               <p className="text-muted-foreground">{(employees ?? []).find((e) => e.id === selected.employee_id)?.name ?? ""}</p>
               {selected.note && <p className="text-muted-foreground">{selected.note}</p>}
+              {selfcheckOn && (
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" checked={selected.selfcheck === true} onChange={(e) => toggleSelfcheck(selected, e.target.checked)} className="h-4 w-4 rounded border-input accent-primary" />
+                  Ansvarar för egenkontrollen
+                </label>
+              )}
               <Button variant="destructive" className="w-full" onClick={() => deleteShift(selected)}>
                 <Trash2 className="h-4 w-4 mr-1.5" /> Ta bort passet
               </Button>

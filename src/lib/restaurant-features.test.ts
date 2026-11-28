@@ -5,11 +5,14 @@ import { restaurantFeatureState, restaurantGuideSteps } from "./restaurant-featu
 const base = { details: true, featuresChosen: false, active: false, staff: 0, qrPrinted: false, scheduling: true, shifts: 0 };
 
 describe("Restaurangboken – valbara funktioner", () => {
-  it("a new business starts with schedule and payroll on, phonebook and location off", () => {
-    assert.deepEqual(restaurantFeatureState({}), { scheduling: true, payroll: true, phonebook: false, location: false });
+  it("a new business starts with schedule, payroll and self-check on, phonebook and location off", () => {
+    assert.deepEqual(restaurantFeatureState({}), { scheduling: true, payroll: true, selfcheck: true, phonebook: false, location: false });
   });
   it("turning off the schedule is respected", () => {
     assert.equal(restaurantFeatureState({ scheduling_enabled: false }).scheduling, false);
+  });
+  it("turning off the food self-check is respected", () => {
+    assert.equal(restaurantFeatureState({ selfcheck_enabled: false }).selfcheck, false);
   });
   it("turning off payroll is respected", () => {
     assert.equal(restaurantFeatureState({ payroll_enabled: false }).payroll, false);

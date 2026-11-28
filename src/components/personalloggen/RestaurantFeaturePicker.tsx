@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CalendarDays, Check, Contact, Loader2, MapPin, Moon, ShieldCheck } from "lucide-react";
+import { CalendarDays, Check, ClipboardCheck, Contact, Loader2, MapPin, Moon, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { updateProjectLocationSettings } from "@/lib/project-location.functions";
@@ -15,6 +15,7 @@ import {
 const ICONS: Record<RestaurantFeatureKey, typeof CalendarDays> = {
   scheduling: CalendarDays,
   payroll: Moon,
+  selfcheck: ClipboardCheck,
   phonebook: Contact,
   location: MapPin,
 };
@@ -24,6 +25,7 @@ type ProjectLike = {
   payroll_enabled?: boolean | null;
   phonebook_enabled?: boolean | null;
   capture_location?: boolean | null;
+  selfcheck_enabled?: boolean | null;
   location_radius_meters?: number | null;
 };
 
@@ -54,7 +56,7 @@ export function RestaurantFeaturePicker({ projectId, project, onChanged, showAlw
           },
         });
       } else {
-        const column = key === "scheduling" ? "scheduling_enabled" : key === "payroll" ? "payroll_enabled" : "phonebook_enabled";
+        const column = key === "scheduling" ? "scheduling_enabled" : key === "payroll" ? "payroll_enabled" : key === "selfcheck" ? "selfcheck_enabled" : "phonebook_enabled";
         const { error } = await supabase.from("projects").update({ [column]: next } as never).eq("id", projectId);
         if (error) throw error;
       }

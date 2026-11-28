@@ -2077,6 +2077,7 @@ export type Database = {
           receipt_email: string | null
           safety_plan_required: boolean
           scheduling_enabled: boolean
+          selfcheck_enabled: boolean
           site_brand: string
           skv_id: string
           start_date: string | null
@@ -2130,6 +2131,7 @@ export type Database = {
           receipt_email?: string | null
           safety_plan_required?: boolean
           scheduling_enabled?: boolean
+          selfcheck_enabled?: boolean
           site_brand?: string
           skv_id?: string
           start_date?: string | null
@@ -2183,6 +2185,7 @@ export type Database = {
           receipt_email?: string | null
           safety_plan_required?: boolean
           scheduling_enabled?: boolean
+          selfcheck_enabled?: boolean
           site_brand?: string
           skv_id?: string
           start_date?: string | null
@@ -2802,6 +2805,122 @@ export type Database = {
         }
         Relationships: []
       }
+      selfcheck_logs: {
+        Row: {
+          action: string | null
+          id: string
+          limit_max: number | null
+          limit_min: number | null
+          log_date: string
+          note: string | null
+          ok: boolean
+          point_id: string
+          project_id: string
+          signed_at: string
+          signed_by_employee: string | null
+          signed_by_name: string
+          signed_by_user: string | null
+          value: number | null
+        }
+        Insert: {
+          action?: string | null
+          id?: string
+          limit_max?: number | null
+          limit_min?: number | null
+          log_date: string
+          note?: string | null
+          ok?: boolean
+          point_id: string
+          project_id: string
+          signed_at?: string
+          signed_by_employee?: string | null
+          signed_by_name: string
+          signed_by_user?: string | null
+          value?: number | null
+        }
+        Update: {
+          action?: string | null
+          id?: string
+          limit_max?: number | null
+          limit_min?: number | null
+          log_date?: string
+          note?: string | null
+          ok?: boolean
+          point_id?: string
+          project_id?: string
+          signed_at?: string
+          signed_by_employee?: string | null
+          signed_by_name?: string
+          signed_by_user?: string | null
+          value?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "selfcheck_logs_point_id_project_id_fkey"
+            columns: ["point_id", "project_id"]
+            isOneToOne: false
+            referencedRelation: "selfcheck_points"
+            referencedColumns: ["id", "project_id"]
+          },
+          {
+            foreignKeyName: "selfcheck_logs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      selfcheck_points: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          frequency: string
+          help_key: string | null
+          id: string
+          kind: string
+          max_temp: number | null
+          min_temp: number | null
+          name: string
+          project_id: string
+          sort: number
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          frequency?: string
+          help_key?: string | null
+          id?: string
+          kind: string
+          max_temp?: number | null
+          min_temp?: number | null
+          name: string
+          project_id: string
+          sort?: number
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          frequency?: string
+          help_key?: string | null
+          id?: string
+          kind?: string
+          max_temp?: number | null
+          min_temp?: number | null
+          name?: string
+          project_id?: string
+          sort?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "selfcheck_points_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shift_swaps: {
         Row: {
           created_at: string
@@ -2890,6 +3009,7 @@ export type Database = {
           note: string | null
           project_id: string
           published: boolean
+          selfcheck: boolean
           shift_date: string
           start_time: string
         }
@@ -2902,6 +3022,7 @@ export type Database = {
           note?: string | null
           project_id: string
           published?: boolean
+          selfcheck?: boolean
           shift_date: string
           start_time: string
         }
@@ -2914,6 +3035,7 @@ export type Database = {
           note?: string | null
           project_id?: string
           published?: boolean
+          selfcheck?: boolean
           shift_date?: string
           start_time?: string
         }

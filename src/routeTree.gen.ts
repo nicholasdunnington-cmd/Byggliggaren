@@ -17,6 +17,7 @@ import { Route as BloggRouteImport } from './routes/blogg'
 import { Route as ByggdagbokRouteImport } from './routes/byggdagbok'
 import { Route as BygglovStartRouteImport } from './routes/bygglov-start'
 import { Route as DigitalPersonalliggareRouteImport } from './routes/digital-personalliggare'
+import { Route as EgenkontrollRestaurangRouteImport } from './routes/egenkontroll-restaurang'
 import { Route as ElektroniskPersonalliggareRouteImport } from './routes/elektronisk-personalliggare'
 import { Route as ElektroniskPersonalliggareByggRouteImport } from './routes/elektronisk-personalliggare-bygg'
 import { Route as ElektroniskPersonalliggareByggbranschenRouteImport } from './routes/elektronisk-personalliggare-byggbranschen'
@@ -99,6 +100,7 @@ import { Route as AdminVarumarkenRouteImport } from './routes/admin.varumarken'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as DokumentTokenRouteImport } from './routes/dokument.$token'
+import { Route as EgenkontrollTokenRouteImport } from './routes/egenkontroll.$token'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as GuiderSlugRouteImport } from './routes/guider.$slug'
 import { Route as JamforelseSlugRouteImport } from './routes/jamforelse.$slug'
@@ -127,6 +129,7 @@ import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.
 import { Route as ProjectsIdBokioRouteImport } from './routes/projects.$id.bokio'
 import { Route as ProjectsIdDagbokRouteImport } from './routes/projects.$id.dagbok'
 import { Route as ProjectsIdDokumentRouteImport } from './routes/projects.$id.dokument'
+import { Route as ProjectsIdEgenkontrollRouteImport } from './routes/projects.$id.egenkontroll'
 import { Route as ProjectsIdFortnoxRouteImport } from './routes/projects.$id.fortnox'
 import { Route as ProjectsIdFunktionerRouteImport } from './routes/projects.$id.funktioner'
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
@@ -203,6 +206,11 @@ const BygglovStartRoute = BygglovStartRouteImport.update({
 const DigitalPersonalliggareRoute = DigitalPersonalliggareRouteImport.update({
   id: '/digital-personalliggare',
   path: '/digital-personalliggare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EgenkontrollRestaurangRoute = EgenkontrollRestaurangRouteImport.update({
+  id: '/egenkontroll-restaurang',
+  path: '/egenkontroll-restaurang',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ElektroniskPersonalliggareRoute =
@@ -629,6 +637,11 @@ const DokumentTokenRoute = DokumentTokenRouteImport.update({
   path: '/dokument/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EgenkontrollTokenRoute = EgenkontrollTokenRouteImport.update({
+  id: '/egenkontroll/$token',
+  path: '/egenkontroll/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   id: '/email/unsubscribe',
   path: '/email/unsubscribe',
@@ -776,6 +789,11 @@ const ProjectsIdDagbokRoute = ProjectsIdDagbokRouteImport.update({
 const ProjectsIdDokumentRoute = ProjectsIdDokumentRouteImport.update({
   id: '/dokument',
   path: '/dokument',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdEgenkontrollRoute = ProjectsIdEgenkontrollRouteImport.update({
+  id: '/egenkontroll',
+  path: '/egenkontroll',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
 const ProjectsIdFortnoxRoute = ProjectsIdFortnoxRouteImport.update({
@@ -985,6 +1003,7 @@ export interface FileRoutesByFullPath {
   '/byggdagbok': typeof ByggdagbokRoute
   '/bygglov-start': typeof BygglovStartRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
+  '/egenkontroll-restaurang': typeof EgenkontrollRestaurangRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
   '/elektronisk-personalliggare-byggbranschen': typeof ElektroniskPersonalliggareByggbranschenRoute
@@ -1066,6 +1085,7 @@ export interface FileRoutesByFullPath {
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
+  '/egenkontroll/$token': typeof EgenkontrollTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
@@ -1093,6 +1113,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
   '/projects/$id/dagbok': typeof ProjectsIdDagbokRoute
   '/projects/$id/dokument': typeof ProjectsIdDokumentRoute
+  '/projects/$id/egenkontroll': typeof ProjectsIdEgenkontrollRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
@@ -1140,6 +1161,7 @@ export interface FileRoutesByTo {
   '/byggdagbok': typeof ByggdagbokRoute
   '/bygglov-start': typeof BygglovStartRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
+  '/egenkontroll-restaurang': typeof EgenkontrollRestaurangRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
   '/elektronisk-personalliggare-byggbranschen': typeof ElektroniskPersonalliggareByggbranschenRoute
@@ -1221,6 +1243,7 @@ export interface FileRoutesByTo {
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
+  '/egenkontroll/$token': typeof EgenkontrollTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
@@ -1247,6 +1270,7 @@ export interface FileRoutesByTo {
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
   '/projects/$id/dagbok': typeof ProjectsIdDagbokRoute
   '/projects/$id/dokument': typeof ProjectsIdDokumentRoute
+  '/projects/$id/egenkontroll': typeof ProjectsIdEgenkontrollRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
@@ -1296,6 +1320,7 @@ export interface FileRoutesById {
   '/byggdagbok': typeof ByggdagbokRoute
   '/bygglov-start': typeof BygglovStartRoute
   '/digital-personalliggare': typeof DigitalPersonalliggareRoute
+  '/egenkontroll-restaurang': typeof EgenkontrollRestaurangRoute
   '/elektronisk-personalliggare': typeof ElektroniskPersonalliggareRoute
   '/elektronisk-personalliggare-bygg': typeof ElektroniskPersonalliggareByggRoute
   '/elektronisk-personalliggare-byggbranschen': typeof ElektroniskPersonalliggareByggbranschenRoute
@@ -1377,6 +1402,7 @@ export interface FileRoutesById {
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
+  '/egenkontroll/$token': typeof EgenkontrollTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
@@ -1404,6 +1430,7 @@ export interface FileRoutesById {
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
   '/projects/$id/dagbok': typeof ProjectsIdDagbokRoute
   '/projects/$id/dokument': typeof ProjectsIdDokumentRoute
+  '/projects/$id/egenkontroll': typeof ProjectsIdEgenkontrollRoute
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
@@ -1454,6 +1481,7 @@ export interface FileRouteTypes {
     | '/byggdagbok'
     | '/bygglov-start'
     | '/digital-personalliggare'
+    | '/egenkontroll-restaurang'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
     | '/elektronisk-personalliggare-byggbranschen'
@@ -1535,6 +1563,7 @@ export interface FileRouteTypes {
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/dokument/$token'
+    | '/egenkontroll/$token'
     | '/email/unsubscribe'
     | '/guider/$slug'
     | '/jamforelse/$slug'
@@ -1562,6 +1591,7 @@ export interface FileRouteTypes {
     | '/projects/$id/bokio'
     | '/projects/$id/dagbok'
     | '/projects/$id/dokument'
+    | '/projects/$id/egenkontroll'
     | '/projects/$id/fortnox'
     | '/projects/$id/funktioner'
     | '/projects/$id/history'
@@ -1609,6 +1639,7 @@ export interface FileRouteTypes {
     | '/byggdagbok'
     | '/bygglov-start'
     | '/digital-personalliggare'
+    | '/egenkontroll-restaurang'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
     | '/elektronisk-personalliggare-byggbranschen'
@@ -1690,6 +1721,7 @@ export interface FileRouteTypes {
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/dokument/$token'
+    | '/egenkontroll/$token'
     | '/email/unsubscribe'
     | '/guider/$slug'
     | '/jamforelse/$slug'
@@ -1716,6 +1748,7 @@ export interface FileRouteTypes {
     | '/projects/$id/bokio'
     | '/projects/$id/dagbok'
     | '/projects/$id/dokument'
+    | '/projects/$id/egenkontroll'
     | '/projects/$id/fortnox'
     | '/projects/$id/funktioner'
     | '/projects/$id/history'
@@ -1764,6 +1797,7 @@ export interface FileRouteTypes {
     | '/byggdagbok'
     | '/bygglov-start'
     | '/digital-personalliggare'
+    | '/egenkontroll-restaurang'
     | '/elektronisk-personalliggare'
     | '/elektronisk-personalliggare-bygg'
     | '/elektronisk-personalliggare-byggbranschen'
@@ -1845,6 +1879,7 @@ export interface FileRouteTypes {
     | '/blogg_/$slug'
     | '/checkin/$token'
     | '/dokument/$token'
+    | '/egenkontroll/$token'
     | '/email/unsubscribe'
     | '/guider/$slug'
     | '/jamforelse/$slug'
@@ -1872,6 +1907,7 @@ export interface FileRouteTypes {
     | '/projects/$id/bokio'
     | '/projects/$id/dagbok'
     | '/projects/$id/dokument'
+    | '/projects/$id/egenkontroll'
     | '/projects/$id/fortnox'
     | '/projects/$id/funktioner'
     | '/projects/$id/history'
@@ -1921,6 +1957,7 @@ export interface RootRouteChildren {
   ByggdagbokRoute: typeof ByggdagbokRoute
   BygglovStartRoute: typeof BygglovStartRoute
   DigitalPersonalliggareRoute: typeof DigitalPersonalliggareRoute
+  EgenkontrollRestaurangRoute: typeof EgenkontrollRestaurangRoute
   ElektroniskPersonalliggareRoute: typeof ElektroniskPersonalliggareRoute
   ElektroniskPersonalliggareByggRoute: typeof ElektroniskPersonalliggareByggRoute
   ElektroniskPersonalliggareByggbranschenRoute: typeof ElektroniskPersonalliggareByggbranschenRoute
@@ -1980,6 +2017,7 @@ export interface RootRouteChildren {
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
   DokumentTokenRoute: typeof DokumentTokenRoute
+  EgenkontrollTokenRoute: typeof EgenkontrollTokenRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   GuiderSlugRoute: typeof GuiderSlugRoute
   JamforelseSlugRoute: typeof JamforelseSlugRoute
@@ -2082,6 +2120,13 @@ declare module '@tanstack/react-router' {
       path: '/digital-personalliggare'
       fullPath: '/digital-personalliggare'
       preLoaderRoute: typeof DigitalPersonalliggareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/egenkontroll-restaurang': {
+      id: '/egenkontroll-restaurang'
+      path: '/egenkontroll-restaurang'
+      fullPath: '/egenkontroll-restaurang'
+      preLoaderRoute: typeof EgenkontrollRestaurangRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/elektronisk-personalliggare': {
@@ -2658,6 +2703,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DokumentTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/egenkontroll/$token': {
+      id: '/egenkontroll/$token'
+      path: '/egenkontroll/$token'
+      fullPath: '/egenkontroll/$token'
+      preLoaderRoute: typeof EgenkontrollTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/email/unsubscribe': {
       id: '/email/unsubscribe'
       path: '/email/unsubscribe'
@@ -2852,6 +2904,13 @@ declare module '@tanstack/react-router' {
       path: '/dokument'
       fullPath: '/projects/$id/dokument'
       preLoaderRoute: typeof ProjectsIdDokumentRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
+    '/projects/$id/egenkontroll': {
+      id: '/projects/$id/egenkontroll'
+      path: '/egenkontroll'
+      fullPath: '/projects/$id/egenkontroll'
+      preLoaderRoute: typeof ProjectsIdEgenkontrollRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
     '/projects/$id/fortnox': {
@@ -3171,6 +3230,7 @@ interface ProjectsIdRouteChildren {
   ProjectsIdBokioRoute: typeof ProjectsIdBokioRoute
   ProjectsIdDagbokRoute: typeof ProjectsIdDagbokRoute
   ProjectsIdDokumentRoute: typeof ProjectsIdDokumentRoute
+  ProjectsIdEgenkontrollRoute: typeof ProjectsIdEgenkontrollRoute
   ProjectsIdFortnoxRoute: typeof ProjectsIdFortnoxRoute
   ProjectsIdFunktionerRoute: typeof ProjectsIdFunktionerRoute
   ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
@@ -3194,6 +3254,7 @@ const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdBokioRoute: ProjectsIdBokioRoute,
   ProjectsIdDagbokRoute: ProjectsIdDagbokRoute,
   ProjectsIdDokumentRoute: ProjectsIdDokumentRoute,
+  ProjectsIdEgenkontrollRoute: ProjectsIdEgenkontrollRoute,
   ProjectsIdFortnoxRoute: ProjectsIdFortnoxRoute,
   ProjectsIdFunktionerRoute: ProjectsIdFunktionerRoute,
   ProjectsIdHistoryRoute: ProjectsIdHistoryRoute,
@@ -3222,6 +3283,7 @@ const rootRouteChildren: RootRouteChildren = {
   ByggdagbokRoute: ByggdagbokRoute,
   BygglovStartRoute: BygglovStartRoute,
   DigitalPersonalliggareRoute: DigitalPersonalliggareRoute,
+  EgenkontrollRestaurangRoute: EgenkontrollRestaurangRoute,
   ElektroniskPersonalliggareRoute: ElektroniskPersonalliggareRoute,
   ElektroniskPersonalliggareByggRoute: ElektroniskPersonalliggareByggRoute,
   ElektroniskPersonalliggareByggbranschenRoute:
@@ -3282,6 +3344,7 @@ const rootRouteChildren: RootRouteChildren = {
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,
   DokumentTokenRoute: DokumentTokenRoute,
+  EgenkontrollTokenRoute: EgenkontrollTokenRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   GuiderSlugRoute: GuiderSlugRoute,
   JamforelseSlugRoute: JamforelseSlugRoute,
