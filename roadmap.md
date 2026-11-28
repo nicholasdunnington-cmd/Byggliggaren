@@ -1,5 +1,9 @@
 # Roadmap
 
+## Superadmin: synlig meny och besök som startsida
+- [x] Visa hela menyn direkt på mobil och dator; öppna besökssidan som standard och behåll projektlistan som eget menyval
+- [x] Inloggad kontroll på mobil och dator: /admin öppnar Besökare, alla 22 menyval syns utan menyknapp, Projekt öppnar projektlistan; inget sidfel eller sidledsrullning. Ett regeltest passerar; build OK
+
 ## Registrering efter sparat projekt och tydlig QR-incheckning
 - [x] Flytta Google Ads-signalen Registrering från inloggningsklick till första sparade egna projektet; behåll köp, samtycke, budget och övriga varumärken
 - [x] Visa QR-incheckning direkt på Byggliggarens inloggningssida utan extra steg för projektkunden

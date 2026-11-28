@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, Link, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Outlet, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -6,7 +6,8 @@ import { ReviewPrompt } from "@/components/ReviewPrompt";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
-import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator, Filter, Search, Bell, ShieldCheck, Store, Menu, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator, Filter, Search, Bell, ShieldCheck, Store } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
@@ -32,10 +33,7 @@ function AdminLayout() {
   const [userId, setUserId] = useState<string | null>(null);
   const [reviewEligible, setReviewEligible] = useState(false);
   const checkReview = useServerFn(getOwnerReviewEligibility);
-  const [menuOpen, setMenuOpen] = useState(false);
   const headerHidden = useHideOnScroll();
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
-  useEffect(() => { setMenuOpen(false); }, [pathname]);
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       setEmail(data.user?.email ?? null);
@@ -57,8 +55,8 @@ function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className={`sticky top-0 z-40 border-b border-border bg-card transition-transform duration-200 motion-reduce:transition-none ${headerHidden && !menuOpen ? "-translate-y-full" : ""}`}>
-        <div className="mx-auto max-w-6xl px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2 sm:flex-nowrap">
+      <header className={`sticky top-0 z-40 border-b border-border bg-card transition-transform duration-200 motion-reduce:transition-none ${headerHidden ? "-translate-y-full" : ""}`}>
+        <div className="mx-auto max-w-6xl px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
           <div className="flex shrink-0 items-center gap-2">
             <Link to="/admin" className="flex items-center gap-2">
               <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
@@ -71,11 +69,11 @@ function AdminLayout() {
               Vanlig användare
             </Link>
           </div>
-          <nav className={`${menuOpen ? "flex" : "hidden"} order-3 w-full max-h-[70vh] flex-col gap-1 overflow-y-auto text-sm sm:order-2 sm:flex sm:w-auto sm:max-h-none sm:flex-row sm:items-center sm:overflow-visible sm:ml-4`}>
-            <NavItem to="/admin" icon={<LayoutDashboard className="h-4 w-4" />}>Projekt</NavItem>
+          <nav aria-label="Superadmin" className="order-3 grid w-full grid-cols-2 gap-1 border-t border-border pt-2 text-xs sm:flex sm:flex-wrap sm:text-sm">
+            <NavItem to="/admin/analytics" icon={<BarChart3 className="h-4 w-4" />}>Besökare</NavItem>
+            <NavItem to="/admin/projekt" icon={<LayoutDashboard className="h-4 w-4" />}>Projekt</NavItem>
             <NavItem to="/admin/business" icon={<BarChart3 className="h-4 w-4" />}>Analytics</NavItem>
             <NavItem to="/admin/betalningar" icon={<CreditCard className="h-4 w-4" />}>Betalningar</NavItem>
-            <NavItem to="/admin/analytics" icon={<BarChart3 className="h-4 w-4" />}>Besökare</NavItem>
             <NavItem to="/admin/konvertering" icon={<Filter className="h-4 w-4" />}>Konvertering</NavItem>
             <NavItem to="/admin/seo" icon={<Search className="h-4 w-4" />}>SEO &amp; AI-sök</NavItem>
             <NavItem to="/admin/varumarken" icon={<ShieldCheck className="h-4 w-4" />}>Varumärkesrisk</NavItem>
@@ -95,21 +93,12 @@ function AdminLayout() {
             <NavItem to="/admin/email-templates" icon={<Mail className="h-4 w-4" />}>Mailmallar</NavItem>
             <NavItem to="/admin/emails" icon={<Send className="h-4 w-4" />}>Mailaktivitet</NavItem>
           </nav>
-          <div className="order-2 ml-auto flex items-center gap-3 text-sm sm:order-3">
-            <button
-              type="button"
-              onClick={() => setMenuOpen((o) => !o)}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-foreground sm:hidden"
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-              Meny
-            </button>
+          <div className="order-2 ml-auto flex items-center gap-3 text-sm">
             {email && <span className="text-muted-foreground hidden sm:inline truncate max-w-[200px]">{email}</span>}
-            <button onClick={logout} className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground" aria-label="Logga ut">
+            <Button variant="ghost" size="sm" onClick={logout} className="text-muted-foreground hover:text-foreground" aria-label="Logga ut">
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Logga ut</span>
-            </button>
+            </Button>
           </div>
         </div>
       </header>
@@ -133,7 +122,7 @@ function NavItem({ to, icon, children }: { to: string; icon: React.ReactNode; ch
       to={to}
       activeOptions={{ exact: true }}
       activeProps={{ className: "bg-surface text-foreground" }}
-      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-surface sm:inline-flex"
+      className="flex min-w-0 items-center gap-1.5 px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-surface [&_svg]:shrink-0 sm:inline-flex"
     >
       {icon}
       {children}
