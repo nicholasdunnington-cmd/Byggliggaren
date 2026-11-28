@@ -1,5 +1,7 @@
 import type { DiaryEntry } from './diary';
 import { DIARY_AGREEMENT_TEXT } from './diary-support';
+import { diaryWeatherReport } from './diary-weather';
+import logoUrl from '@/assets/logo.jpeg';
 /** Browser-only PDF; no personal names or identity numbers in the attendance summary. */
 export async function createDiaryPdf(entry:DiaryEntry,project:{name:string;address:string|null}):Promise<Uint8Array> {
   const {PDFDocument,StandardFonts}=await import('pdf-lib');
@@ -9,8 +11,13 @@ export async function createDiaryPdf(entry:DiaryEntry,project:{name:string;addre
   function newPage(){page=doc.addPage([595.28,841.89]);y=790;}
   function line(text:string,size=11,strong=false){if(y<55)newPage();page.drawText(clean(text),{x:42,y,size,font:strong?bold:font});y-=size+7;}
   function paragraph(text:string){for(const block of text.split('\n')){let row='';for(const word of block.split(/\s+/)){for(const chunk of word.match(/.{1,65}/g)??['']){const candidate=row?`${row} ${chunk}`:chunk;if(font.widthOfTextAtSize(clean(candidate),11)>505){line(row);row=chunk;}else row=candidate;}}line(row||' ');}}
-  line('BYGGLIGGAREN · ENTREPRENADDAGBOK',10,true);line(project.name,18,true);paragraph(project.address??'');line(entry.entry_date,12,true);line(`Sparad ${new Date(entry.updated_at).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'})}`,9);
-  line('Väder',12,true);paragraph(entry.weather||'Ej angivet');
+  const logoResponse=await fetch(logoUrl);
+  if(!logoResponse.ok)throw new Error('Loggan kunde inte hämtas till rapporten');
+  const logo=await doc.embedJpg(await logoResponse.arrayBuffer());
+  const logoWidth=145;const logoHeight=logoWidth*logo.height/logo.width;
+  page.drawImage(logo,{x:42,y:y-logoHeight,width:logoWidth,height:logoHeight});y-=logoHeight+18;
+  line('ENTREPRENADDAGBOK',10,true);line(project.name,18,true);paragraph(project.address??'');line(entry.entry_date,12,true);line(`Sparad ${new Date(entry.updated_at).toLocaleString('sv-SE',{timeZone:'Europe/Stockholm'})}`,9);
+  paragraph(`Väder: ${diaryWeatherReport(entry.weather)||'Ej angivet'}`);
   line('Närvaro per företag · sparad sammanställning',12,true);
   for(const r of entry.attendance.rows) paragraph(`${r.company}: ${r.people} personer, ${r.hours.toLocaleString('sv-SE')} avslutade timmar`);
   if(!entry.attendance.rows.length)line('Ingen registrerad närvaro');

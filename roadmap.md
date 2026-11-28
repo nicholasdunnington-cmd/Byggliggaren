@@ -1,5 +1,10 @@
 # Roadmap
 
+## Entreprenaddagbok: diskret väder från en station
+- [x] Kort väderrad i app och PDF med endast närmaste stationens uppgifter och stationsnamn inom parentes; sparade rapporter bevaras
+- [x] 11 tester passerar; inloggad Kålroten visar endast närmaste stationens uppgifter, mobil utan sidledsrullning; riktig PDF nedladdad med korrekt negativa temperaturer och utan längre stationsförklaringar
+- [x] Byggliggarens logga uppe till vänster i nedladdad rapport, visuellt kontrollerad; inga sidfel
+
 ## Superadmin: synlig meny och besök som startsida
 - [x] Visa hela menyn direkt på mobil och dator; öppna besökssidan som standard och behåll projektlistan som eget menyval
 - [x] Inloggad kontroll på mobil och dator: /admin öppnar Besökare, alla 22 menyval syns utan menyknapp, Projekt öppnar projektlistan; inget sidfel eller sidledsrullning. Ett regeltest passerar; build OK
