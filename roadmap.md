@@ -1,5 +1,9 @@
 # Roadmap
 
+## Restaurangbokens prissida
+- [x] Byggliggarens upplägg med bild och pris i två spalter, tre inkluderade delar, inga extraavgifter och korta prisfrågor; befintligt pris och andra sajter oförändrade
+- [x] Mobil/dator: appbild, pris, egenkontrollslänk och start till login fungerar utan sidfel eller sidledsrullning; 11 innehållstester passerar, build OK
+
 ## Restaurangboken: tydligare startsida och kort start av ny verksamhet
 - [x] Startsidan: en knapp, riktig appbild (incheckning och egenkontroll med exempelnamn), tre jämställda delar, prisruta med handbok; ortsraden, kundexemplet, appknappen och den långa textdelen borttagna, länkarna till ämnessidorna kvar
 - [x] Ny verksamhet: bara namnet syns först, övrigt under "Fler uppgifter", rutan öppnas själv för konto utan verksamhet; Pizzaregistret orört

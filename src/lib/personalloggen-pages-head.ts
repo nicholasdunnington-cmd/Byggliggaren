@@ -27,8 +27,8 @@ export const loggenFunktionHead = makeHead(
 
 export const loggenPrisHead = makeHead(
   "/pris",
-  "Personalliggare och schema: pris | Restaurangboken",
-  "restaurangboken.se kostar 849 kr/mån exkl. moms för upp till tre verksamhetsställen. Schema, tid, personalliggare och obegränsat antal anställda.",
+  "Pris: schema, personalliggare & egenkontroll | Restaurangboken",
+  "849 kr/mån exkl. moms för schema, personalliggare och egenkontroll. Upp till tre verksamhetsställen, obegränsad personal och första månaden gratis.",
 );
 
 export const loggenOmOssHead = (() => {

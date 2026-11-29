@@ -1,10 +1,13 @@
 export { loggenFunktionHead, loggenPrisHead, loggenOmOssHead } from "@/lib/personalloggen-pages-head";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Store, QrCode, Smartphone, ShieldCheck, Languages, FileDown, Users, Clock, CalendarDays } from "lucide-react";
+import { ArrowRight, Store, QrCode, ShieldCheck, CalendarDays, BookOpen, X } from "lucide-react";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { Mail } from "lucide-react";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLayout";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
+import { CtaPill } from "@/components/CtaPill";
+import { RESTAURANT_MANUAL_PATH } from "@/lib/restaurant-manual";
+import heroAsset from "@/assets/restaurangboken-hero-app.jpg.asset.json";
 
 function Cta({ children = "Kom igång" }: { children?: React.ReactNode }) {
   return (
@@ -100,86 +103,110 @@ export function LoggenFunktion() {
   );
 }
 
-const INCLUDED = [
-  { icon: CalendarDays, text: "Schemaläggning med veckovy" },
-  { icon: Clock, text: "Tiduppföljning per anställd" },
-  { icon: Users, text: "Obegränsat antal anställda" },
-  { icon: Smartphone, text: "Webb + app" },
-  { icon: QrCode, text: "QR-incheckning" },
-  { icon: Languages, text: "22 språk" },
-  { icon: FileDown, text: "Export vid kontroll" },
-  { icon: ShieldCheck, text: "Live-vy över närvaro" },
+const PRICE_FEATURES = [
+  { title: "Schemaläggning och OB", text: "Planera veckans pass och publicera dem till personalens mobil. Följ upp arbetad tid och OB-timmar med egna inställningar.", to: "/schemalaggning-restaurang" },
+  { title: "Personalliggare med QR-kod", text: "Personalen stämplar in och ut i mobilen. Se vilka som är på plats och visa personalliggaren vid kontroll.", to: "/personalliggare-restaurang" },
+  { title: "Egenkontroll för livsmedel", text: "Logga temperaturer och rutiner, signera med ett klick och spara avvikelser med åtgärd. Exportera rapporten vid inspektion.", to: "/egenkontroll-restaurang" },
+] as const;
+
+const PRICE_FAQ = [
+  { q: "Vad kostar Restaurangboken?", a: "849 kr per månad exklusive moms (1 061,25 kr inklusive moms) per abonnemang. Upp till tre verksamhetsställen och obegränsat antal anställda ingår." },
+  { q: "Hur fungerar den första gratis månaden?", a: "De första 30 dagarna är gratis. Därefter debiteras 849 kr/mån exkl. moms. Ingen uppstartsavgift och ingen bindningstid." },
+  { q: "Ingår egenkontrollen eller är det ett tillägg?", a: "Egenkontrollen ingår i samma pris som schemat och personalliggaren. Egna kontrollpunkter, signering, avvikelser och PDF-rapport ingår utan extra avgift." },
+  { q: "Har jag flera caféer eller restauranger?", a: "Upp till tre verksamhetsställen ingår i samma abonnemang. Varje ställe får egen personalliggare, eget schema och egen QR-kod. Fler än tre kräver ett nytt abonnemang." },
+  { q: "Kostar fler anställda eller appen extra?", a: "Nej. Antalet anställda är obegränsat och både appen och webben ingår. Använd de mobiler, surfplattor och datorer ni redan har." },
+  { q: "Kan jag välja vilka funktioner vi använder?", a: "Ja. Du väljer aktiva funktioner under Inställningar → Funktioner. Att stänga av exempelvis schemat ändrar inte månadspriset." },
 ];
 
 export function LoggenPris() {
   return (
-    <div className="theme-loggen min-h-screen bg-background text-foreground pb-10">
+    <div className="theme-loggen min-h-screen flex flex-col bg-background text-foreground pb-10">
       <LoggenHeader />
-      <main className="mx-auto max-w-5xl px-4 space-y-10">
-        <section className="pt-4">
-          <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.15]">
-            Pris för personalliggare, stämpelklocka och schema
-          </h1>
-          <p className="mt-3 text-base md:text-lg text-muted-foreground">
-            Första månaden gratis, inga startavgifter, ingen hårdvara och ingen bindningstid.
-          </p>
-        </section>
-
-        <section className="rounded-xl border border-border bg-card p-6 max-w-xl">
-          <p className="text-sm font-semibold text-primary">restaurangboken.se</p>
-          <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
-            <span className="text-5xl font-semibold">849 kr</span>
-            <span className="text-lg">/mån per verksamhet</span>
-          </p>
-          <p className="mt-1 text-sm text-muted-foreground">Exkl. moms (1 061,25 kr inkl. moms) · Ingen bindningstid</p>
-          <p className="mt-1 text-sm text-muted-foreground">Upp till tre verksamhetsställen ingår – varje ställe får egen personalliggare och QR-kod.</p>
-          <p className="mt-1 text-sm font-semibold text-primary">Första månaden gratis – därefter debiteras månadspriset</p>
-          <ul className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {INCLUDED.map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center gap-2.5 text-sm">
-                <Icon className="h-5 w-5 shrink-0 text-primary" /> {text}
-              </li>
-            ))}
-          </ul>
-          <div className="mt-6"><Cta>Kom igång</Cta></div>
-        </section>
-
-        <section>
-          <h2 className="text-xl md:text-2xl font-semibold">Varför restaurangboken.se?</h2>
-          <ul className="mt-4 space-y-3">
-            <Check>Samma pris oavsett hur många som jobbar.</Check>
-            <Check>Schema, tiduppföljning och personalliggare i samma tjänst.</Check>
-            <Check>Säg upp när du vill – betalar bara för aktiva verksamheter.</Check>
-            <Check>Fungerar på datorn, iPaden eller mobilen du redan har.</Check>
-            <Check>Möter Skatteverkets krav på personalliggare i restaurangbranschen.</Check>
-          </ul>
-        </section>
-
-        <section className="max-w-3xl space-y-4 leading-relaxed">
-          <h2 className="text-xl md:text-2xl font-semibold">Vad betalar du för?</h2>
-          <p className="text-muted-foreground">Abonnemanget gäller en verksamhet med upp till tre verksamhetsställen och samlar planering av personalens pass, registrering av faktisk närvaro och uppföljning av arbetade timmar. Du behöver inte köpa separata abonnemang för stämpelklocka och schema. Schemaläggning är på som standard, men kan stängas av om verksamheten enbart vill använda personalliggare och tidrapportering. Det ändrar inte månadspriset. Appen och webbläsaren använder samma verksamhet, så ansvarig kan planera vid datorn medan personalen checkar in på mobilen.</p>
-          <p className="text-muted-foreground">Första månaden är gratis utan startavgift. Den gratis perioden är 30 dagar; därefter debiteras abonnemangets månadspris. Beloppet ovan är exklusive moms och priset inklusive moms visas också, så att du kan jämföra kostnaden på samma grund som andra erbjudanden. Har du flera caféer eller restauranger ingår upp till tre verksamhetsställen i samma abonnemang, var och ett med egen personalliggare, eget schema och egen QR-kod. Först vid ett fjärde ställe behövs ett nytt abonnemang.</p>
-          <h2 className="text-xl md:text-2xl font-semibold">Jämför hela lösningen, inte bara månadspriset</h2>
-          <p className="text-muted-foreground">När du jämför en digital personalliggare med andra alternativ bör du kontrollera om priset räknas per anställd eller per verksamhet, om schema och tidrapportering ingår och om en särskild terminal måste köpas. Kontrollera också eventuell startavgift, bindningstid och kostnad för export. Vi anger inga konkurrentpriser här eftersom de kan ändras och olika paket kan ha olika innehåll. Jämför aktuella offerter med samma antal arbetsställen och samma funktioner.</p>
-          <p className="text-muted-foreground">En pappersliggare och ett manuellt schema kan fungera i vissa verksamheter men kräver en annan daglig rutin. Restaurangbokens digitala upplägg är till för att samla närvaro och planering samt förenkla granskningen före löneunderlaget. Tidrapportering är inte samma sak som automatisk löneberäkning eller en juridisk garanti. Prova att lägga ett pass, registrera arbetad tid och granska uppgifterna innan du väljer hur ni ska arbeta.</p>
-          <p><Link to="/funktion" className="text-primary underline">Se hur tjänsten fungerar</Link> · <Link to="/kontakt" className="text-primary underline">Fråga oss om abonnemanget</Link></p>
-        </section>
-
-        <section className="space-y-4">
-          <h2 className="text-xl md:text-2xl font-semibold">Vanliga frågor om priset</h2>
-          <div>
-            <h3 className="font-semibold">Har ni bindningstid?</h3>
-            <p className="text-muted-foreground">Nej. Du kan avsluta verksamheten när du vill.</p>
+      <main className="flex-1">
+        <div className="mx-auto max-w-6xl px-4 py-8 md:py-14 space-y-10 md:space-y-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 md:items-start">
+            <div className="min-w-0">
+              <h1 className="text-2xl md:text-4xl font-semibold leading-tight">Pris och paketering</h1>
+              <p className="mt-4 text-base md:text-lg leading-relaxed text-muted-foreground">
+                Ett paket, ett pris. Schemaläggning, personalliggare och egenkontroll för livsmedel
+                ingår för 849 kr/mån exkl. moms. Upp till tre verksamhetsställen, obegränsat antal
+                anställda och ingen bindningstid.
+              </p>
+              <figure className="mt-6">
+                <img src={heroAsset.url} alt="Restaurangboken i mobilen: QR-incheckning och dagens egenkontroll" width={1600} height={900} loading="eager" className="w-full aspect-video rounded-lg border border-border object-cover" />
+              </figure>
+            </div>
+            <div className="min-w-0 rounded-lg border-2 border-primary/30 bg-primary/5 p-5 sm:p-6">
+              <p className="text-sm font-semibold text-primary">Restaurangboken Komplett</p>
+              <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="text-3xl md:text-4xl font-bold">849 kr</span>
+                <span className="text-sm text-muted-foreground">/mån</span>
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">per abonnemang · exkl. moms (1 061,25 kr inkl. moms)</p>
+              <p className="mt-3 text-sm font-semibold text-primary">Första månaden gratis</p>
+              <ul className="mt-5 space-y-2">
+                {["Schemaläggning och OB-timmar", "Personalliggare med QR-incheckning", "Egenkontroll för livsmedel med signering och PDF", "Upp till tre verksamhetsställen", "Obegränsat antal anställda", "App och webb ingår", "Tidrapporter och löneunderlag", "Support via e-post"].map(text => (
+                  <li key={text} className="flex items-start gap-2 text-sm"><MarketingCheck /><span>{text}</span></li>
+                ))}
+              </ul>
+              <div className="mt-6"><CtaPill to="/login">Prova gratis i 30 dagar</CtaPill></div>
+              <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Därefter 849 kr/mån exkl. moms. Månadsvis debitering, ingen bindningstid.</p>
+              <a href={RESTAURANT_MANUAL_PATH} target="_blank" rel="noopener" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"><BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />Läs användarhandboken</a>
+            </div>
           </div>
-          <div>
-            <h3 className="font-semibold">Har jag flera caféer eller restauranger?</h3>
-            <p className="text-muted-foreground">Upp till tre verksamhetsställen ingår i samma abonnemang för 849 kr/mån. Varje ställe får egen personalliggare och QR-kod, och allt hanteras från samma inloggning. Behöver du fler än tre startar du ett nytt abonnemang.</p>
+
+          <section>
+            <h2 className="text-lg md:text-xl font-semibold">Det här ingår i priset</h2>
+            <p className="mt-2 text-muted-foreground">Alla tre delar ingår från första dagen. Inga separata tillägg behövs.</p>
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              {PRICE_FEATURES.map(feature => (
+                <div key={feature.title} className="rounded-lg border border-border bg-card p-5">
+                  <MarketingCheck size="md" />
+                  <h3 className="mt-3 font-semibold">{feature.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.text}</p>
+                  <Link to={feature.to} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Läs mer<ArrowRight className="h-4 w-4" aria-hidden="true" /><span className="sr-only"> om {feature.title}</span></Link>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-12">
+            <section>
+              <h2 className="text-lg md:text-xl font-semibold">Det här betalar du aldrig för</h2>
+              <div className="mt-6 grid sm:grid-cols-2 gap-3">
+                {["Uppstarts- eller installationsavgift", "Licens per anställd", "Separata tillägg för schema eller egenkontroll", "Avgift för appen", "Extra hårdvara eller kortläsare", "Extra avgift för rapportexport"].map(text => (
+                  <div key={text} className="flex items-start gap-2 rounded-lg border border-border bg-card p-3 text-sm">
+                    <X className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span className="text-muted-foreground">{text}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+            <section>
+              <h2 className="text-lg md:text-xl font-semibold">Ett abonnemang, upp till tre ställen</h2>
+              <p className="mt-6 leading-relaxed text-muted-foreground">Varje restaurang eller café får egen personalliggare, eget schema, egenkontroll och egen QR-kod. Du hanterar allt från samma inloggning.</p>
+              <p className="mt-3 leading-relaxed text-muted-foreground">Ställe två och tre ingår i samma abonnemang och följer dess aktivering och avslut. Behöver du fler än tre ställen startar du ett nytt abonnemang.</p>
+              <Link to="/kontakt" className="mt-4 inline-block text-sm font-semibold text-primary hover:underline">Fråga oss om abonnemanget →</Link>
+            </section>
           </div>
-          <div>
-            <h3 className="font-semibold">Behöver jag köpa utrustning?</h3>
-            <p className="text-muted-foreground">Nej. Det räcker med en dator, iPad eller personalens egna mobiler.</p>
-          </div>
-        </section>
+
+          <section>
+            <h2 className="text-lg md:text-xl font-semibold">Vanliga frågor om priset</h2>
+            <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              {PRICE_FAQ.map(faq => (
+                <div key={faq.q} className="rounded-lg border border-border bg-card p-4">
+                  <h3 className="font-semibold">{faq.q}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{faq.a}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="border-t border-border pt-6">
+            <h2 className="text-lg md:text-xl font-semibold">Kom igång med Restaurangboken</h2>
+            <p className="mt-2 text-muted-foreground">Skapa verksamheten och lägg till personalen. Schema, personalliggare och egenkontroll ingår – första månaden är gratis.</p>
+            <div className="mt-4 flex flex-wrap items-center gap-4"><CtaPill to="/login">Prova gratis i 30 dagar</CtaPill><Link to="/funktion" className="text-sm font-semibold text-primary hover:underline">Se hur tjänsten fungerar →</Link></div>
+          </section>
+        </div>
       </main>
       <LoggenFooter />
     </div>
