@@ -263,6 +263,18 @@
 }
 @utility bg-loggen-banner { background-color: var(--loggen-banner); }
 @utility text-loggen-banner-foreground { color: var(--loggen-banner-foreground); }
+@utility border-loggen-banner-foreground\/20 { border-color: color-mix(in oklab, var(--loggen-banner-foreground) 20%, transparent); }
+
+.restaurant-signup-bar {
+  --foreground: var(--loggen-banner-foreground);
+  --muted-foreground: color-mix(in oklab, var(--loggen-banner-foreground) 80%, var(--loggen-banner));
+  --primary: var(--brand-accent);
+  --primary-foreground: var(--brand-accent-foreground);
+}
+.restaurant-signup-bar input,
+.restaurant-signup-bar button.bg-background {
+  color: var(--card-foreground);
+}
 
 .restaurant-wordmark { width: 180px; max-width: 100%; height: auto; }
 @media (min-width: 768px) { .restaurant-wordmark { width: 220px; } }

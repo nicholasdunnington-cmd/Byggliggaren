@@ -1,5 +1,10 @@
 # Roadmap
 
+## Restaurangboken: snabbare egenkontroll och kontrasterande nederlist
+- [x] Snabbval för uppmätt temperatur, manuell inmatning, signerade raders färgstatus och framsteg; extra kontrollpunkter, tidpunkter och signering bevarade
+- [x] Mörk fast mobilnederlist med ljus text och tydlig startknapp; andra varumärken oförändrade
+- [x] 20 regeltester; inloggad extra testkyl +4, snabbval, manuell +3,7, avvikelsespärr och signering återläst efter omladdning; mobil/dator utan sidfel eller sidledsrullning, mörk nederlist kontrollerad. Testpunkten arkiverad med spårbar testlogg; personalens enhetsflöde ej provat på nytt
+
 ## Restaurangbokens prissida
 - [x] Byggliggarens upplägg med bild och pris i två spalter, tre inkluderade delar, inga extraavgifter och korta prisfrågor; befintligt pris och andra sajter oförändrade
 - [x] Mobil/dator: appbild, pris, egenkontrollslänk och start till login fungerar utan sidfel eller sidledsrullning; 11 innehållstester passerar, build OK

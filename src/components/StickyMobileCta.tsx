@@ -26,14 +26,14 @@ export function StickyMobileCta({ brand = "byggliggaren" }: { brand?: SiteBrand 
 
   if (brand !== "byggliggaren") {
     return (
-      <div className="brand-signup-bar md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-surface px-4 pt-2.5">
+      <div className={"brand-signup-bar md:hidden fixed bottom-0 inset-x-0 z-40 border-t px-4 pt-2.5 " + (brand === "personalloggen" ? "restaurant-signup-bar bg-loggen-banner text-loggen-banner-foreground border-loggen-banner-foreground/20" : "border-border bg-surface")}>
         <div className="mb-2 flex items-start justify-between gap-3 text-xs leading-relaxed">
           <div className="min-w-0">
-            <p className="font-semibold text-primary">Första månaden gratis</p>
-            <p className="text-muted-foreground">Sedan {brand === "personalloggen" ? "849" : "299"} kr/mån · exkl. moms · ingen bindningstid</p>
+            <p className={"font-semibold " + (brand === "personalloggen" ? "text-brand-accent" : "text-primary")}>Första månaden gratis</p>
+            <p className={brand === "personalloggen" ? "text-loggen-banner-foreground" : "text-muted-foreground"}>Sedan {brand === "personalloggen" ? "849" : "299"} kr/mån · exkl. moms · ingen bindningstid</p>
           </div>
           {brand === "personalloggen" && (
-            <a href={RESTAURANT_MANUAL_PATH} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-1 font-semibold text-primary hover:underline">
+            <a href={RESTAURANT_MANUAL_PATH} target="_blank" rel="noopener" className="inline-flex shrink-0 items-center gap-1 font-semibold text-loggen-banner-foreground hover:underline">
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
               Handbok
             </a>
