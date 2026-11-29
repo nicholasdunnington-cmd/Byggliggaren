@@ -54,7 +54,7 @@
 
 # Simplified first-project start
 
-- On Byggliggaren the new-project dialog shows only industry (it decides the workshop free month) and project name; other fields stay mounted but folded (`MoreFields`) so prefills and copied values still submit, and personal start links always unfold them for review. The dialog opens by itself once per browser session for users without projects (rules in browser-safe `project-start.ts`, tested), replacing the new-customer welcome popup so two dialogs never stack; other brands keep their full forms.
+- On Byggliggaren and Restaurangboken the new-project dialog shows only the name (plus industry on Byggliggaren, since it decides the workshop free month); other fields stay mounted but folded (`MoreFields`) so prefills and copied values still submit, and personal start links always unfold them for review. The dialog opens by itself once per browser session for users without projects and the terms box starts ticked (rules in browser-safe `project-start.ts`, tested), replacing the new-customer welcome popup so two dialogs never stack; Pizzaregistret keeps its full form.
 
 # Admin receipt filtering
 
@@ -63,3 +63,7 @@
 # Visitor scroll depth
 
 - Scroll depth rides on the existing cumulative `page_time` checkpoints (`meta.scroll_pct`, deepest point seen per page view) and is aggregated by browser-safe `visitor-scroll.ts`; older checkpoints without it are excluded rather than counted as 0 %, and measurement waits briefly after navigation so the previous page's scroll position is never attributed to the new page.
+
+# Restaurangboken landing page
+
+- The home page mirrors Byggliggaren's layout (image, heading and price box left; feature blocks right) with three equal parts: schedule, staff register, self-checks. The hero image is composed from real app screenshots with example names, and each keyword's owning topic page is linked from its block, so no location ticker, unnamed customer story or second hero button is used.

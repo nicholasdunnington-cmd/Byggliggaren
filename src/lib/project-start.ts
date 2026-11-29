@@ -1,13 +1,20 @@
-/** Browser-safe rules for the simplified first-project start (Byggliggaren only). */
+/** Browser-safe rules for the simplified first-project start (Byggliggaren and Restaurangboken). */
 
 export const AUTO_OPEN_SESSION_KEY = "byggliggaren-new-project-offered";
 
-/** The short form (project name first, the rest folded away) is only used on Byggliggaren. */
+const SIMPLE_START_BRANDS = ["byggliggaren", "personalloggen"];
+
+/** The short form (name first, the rest folded away) is used on Byggliggaren and Restaurangboken; Pizzaregistret keeps its full form. */
 export function usesSimpleProjectStart(brand: string): boolean {
-  return brand === "byggliggaren";
+  return SIMPLE_START_BRANDS.includes(brand);
 }
 
-/** Open "Nytt projekt" by itself once per browser session for a signed-in user without any project. */
+/** The terms box starts ticked (visible, can be unticked) where the short form is used, so the start never stops on an error message. */
+export function termsStartAccepted(brand: string): boolean {
+  return usesSimpleProjectStart(brand);
+}
+
+/** Open the new-project form by itself once per browser session for a signed-in user without any project. */
 export function shouldAutoOpenNewProject(input: {
   brand: string;
   loaded: boolean;

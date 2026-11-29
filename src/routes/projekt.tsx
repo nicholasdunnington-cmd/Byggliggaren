@@ -17,7 +17,7 @@ import { fetchProjects } from "@/lib/queries";
 import { readPostLoginIntent, clearPostLoginIntent } from "@/lib/post-login-redirect";
 import { supabase } from "@/integrations/supabase/client";
 import { Plus, MapPin, ArrowRight, CheckCircle2, AlertCircle, Zap, ChevronDown } from "lucide-react";
-import { AUTO_OPEN_SESSION_KEY, shouldAutoOpenNewProject, usesSimpleProjectStart } from "@/lib/project-start";
+import { AUTO_OPEN_SESSION_KEY, shouldAutoOpenNewProject, termsStartAccepted, usesSimpleProjectStart } from "@/lib/project-start";
 import { toast } from "sonner";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { TERMS_VERSION } from "@/lib/terms";
@@ -85,8 +85,8 @@ function ProjectsList() {
   const [ongoing, setOngoing] = useState(false);
   const [startInput, setStartInput] = useState("");
   const startInFuture = futureStartDate(startInput);
-  // Byggliggaren: förkryssat så att projektstarten inte fastnar; rutan syns och kan kryssas ur.
-  const [acceptedTerms, setAcceptedTerms] = useState(() => getSiteBrand() === "byggliggaren");
+  // Byggliggaren och Restaurangboken: förkryssat så att starten inte fastnar; rutan syns och kan kryssas ur.
+  const [acceptedTerms, setAcceptedTerms] = useState(() => termsStartAccepted(getSiteBrand()));
   const [creating, setCreating] = useState(false);
   const canCopy = brand === "byggliggaren";
   const [copySourceId, setCopySourceId] = useState("");
@@ -113,7 +113,7 @@ function ProjectsList() {
   useEffect(() => {
     if (!open) setCopySourceId("");
   }, [open]);
-  // Byggliggaren: bara projektnamnet syns först; övriga uppgifter fälls ut och kan fyllas i senare.
+  // Byggliggaren och Restaurangboken: bara namnet syns först; övriga uppgifter fälls ut och kan fyllas i senare.
   const simpleStart = usesSimpleProjectStart(brand);
   const [showMore, setShowMore] = useState(false);
   useEffect(() => {
@@ -299,7 +299,7 @@ function ProjectsList() {
     setOpen(false);
     setExtraSites([]);
     setOngoing(false);
-    setAcceptedTerms(brand === "byggliggaren");
+    setAcceptedTerms(termsStartAccepted(brand));
 
 
     await refetch();
@@ -323,7 +323,7 @@ function ProjectsList() {
           <DialogTrigger asChild>
             <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</CtaPill>
           </DialogTrigger>
-          <DialogContent style={formViewport} className={isLoggen ? "max-w-md h-[min(88dvh,44rem)] max-h-[calc(100dvh-1rem)] overflow-hidden p-0 flex flex-col" : isPizza ? "max-w-md max-h-[85vh] overflow-hidden p-0 flex flex-col" : "max-w-md max-h-[85dvh] overflow-hidden p-0 flex flex-col"}>
+          <DialogContent style={formViewport} className={isLoggen ? "max-w-md max-h-[min(88dvh,44rem)] overflow-hidden p-0 flex flex-col" : isPizza ? "max-w-md max-h-[85vh] overflow-hidden p-0 flex flex-col" : "max-w-md max-h-[85dvh] overflow-hidden p-0 flex flex-col"}>
             <DialogHeader className="shrink-0 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">
               <DialogTitle className="text-base">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</DialogTitle>
             </DialogHeader>
@@ -380,7 +380,7 @@ function ProjectsList() {
                   {inviteKey === TENDER_STORAGE_KEY ? "Vi har fyllt i projektet, beställaren och ert företag från upphandlingen. Kontrollera uppgifterna, fyll i datum, godkänn villkoren och klicka på Skapa projekt." : inviteKey === PERMIT_STORAGE_KEY ? "Vi har fyllt i fastigheten och byggherren från bygglovet. Kontrollera uppgifterna, fyll i datum, godkänn villkoren och klicka på Skapa projekt." : `Vi har fyllt i uppgifterna från företagsregistret. Kontrollera uppgifterna, godkänn villkoren och klicka på ${isPizza || isLoggen ? "Skapa verksamhet" : "Skapa projekt"}.`}
                 </p>
               )}
-              <Field name="name" label={isBygg ? "Projektnamn" : isPizza ? "Pizzerians namn" : isLoggen ? "Verksamhetens namn" : "Namn på arbetsställe"} required defaultValue={invite?.name} placeholder={simpleStart && isBygg ? "t.ex. Villa Ekbacken eller Storgatan 12" : undefined} />
+              <Field name="name" label={isBygg ? "Projektnamn" : isPizza ? "Pizzerians namn" : isLoggen ? "Verksamhetens namn" : "Namn på arbetsställe"} required defaultValue={invite?.name} placeholder={simpleStart && isBygg ? "t.ex. Villa Ekbacken eller Storgatan 12" : simpleStart && isLoggen ? "t.ex. Café Solsidan" : undefined} />
               {simpleStart && !invite && (
                 <button
                   type="button"
@@ -563,7 +563,7 @@ function ProjectsList() {
               <p className="text-[11px] leading-snug text-muted-foreground">
                 {isLoggen ? (attachSel
                     ? `Stället ingår i abonnemanget för ${attachSel.name} och är aktivt när ${attachSel.name} är aktiv – ingen extra kostnad.`
-                    : "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 849 kr/mån exkl. moms (1 061,25 kr inkl. moms). Upp till tre verksamhetsställen ingår i priset.")
+                    : "Första månaden är gratis. Verksamheten skapas inaktiv och inget dras förrän du aktiverar den – därefter 30 dagar gratis, sedan 849 kr/mån exkl. moms (1 061,25 kr inkl. moms) för upp till tre verksamhetsställen.")
                   : isPizza ? "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms) per pizzeria."
                   : hasWorkshopFreeMonth({ site_brand: brand, industry }) ? "Första månaden är gratis! Verkstaden skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms)."
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}

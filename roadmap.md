@@ -1,5 +1,11 @@
 # Roadmap
 
+## Restaurangboken: tydligare startsida och kort start av ny verksamhet
+- [x] Startsidan: en knapp, riktig appbild (incheckning och egenkontroll med exempelnamn), tre jämställda delar, prisruta med handbok; ortsraden, kundexemplet, appknappen och den långa textdelen borttagna, länkarna till ämnessidorna kvar
+- [x] Ny verksamhet: bara namnet syns först, övrigt under "Fler uppgifter", rutan öppnas själv för konto utan verksamhet; Pizzaregistret orört
+- [ ] Villkorsrutan är förkryssad som på Byggliggaren – väntar på Nicholas svar
+- [ ] Riktig bild av schemat saknas på startsidan (testrestaurangen har inga pass att visa)
+
 ## Egenkontroll i Restaurangboken (ingår i 849 kr)
 - [x] Kontrollpunkter med grundmall, egna punkter (t.ex. fler kylar), temperaturlogg, rutiner, avvikelse med obligatorisk åtgärd, signering med ett klick, frågetecken med krav och råd, månadsöversikt och PDF vid inspektion; kan stängas av under Funktioner
 - [x] Ansvar för egenkontrollen kan läggas på ett pass i schemat; incheckad personal öppnar egenkontrollen från incheckningssidan

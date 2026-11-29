@@ -20,7 +20,7 @@ const INCLUDED_FEATURES = [
 
 const FIT = ["Restauranger", "Caféer och konditorier", "Barer", "Pizzerior", "Nyöppnade verksamheter", "Ägare med flera ställen (upp till tre)"];
 
-/** Köpguide, vad som ingår och anonymt kundexempel på Restaurangbokens startsida. */
+/** Vad som ingår och kort köpguide på Restaurangbokens startsida. */
 export function LoggenBuyerGuide() {
   return (
     <>
@@ -59,10 +59,6 @@ export function LoggenBuyerGuide() {
           </ul>
         </div>
         <div>
-          <h3 className="font-semibold">Vad priset gäller</h3>
-          <p className="text-muted-foreground">849 kr/mån exkl. moms per abonnemang, med upp till tre verksamhetsställen och obegränsat antal anställda. Schema, stämpelklocka, personalliggare och löneunderlag ingår – inga tillägg krävs.</p>
-        </div>
-        <div>
           <h3 className="font-semibold">Löneunderlag – inte lönehantering</h3>
           <p className="text-muted-foreground">Restaurangboken räknar fram arbetade timmar, OB-timmar och avvikelser mot schemat och ger en exportfil per månad. Själva lönen, skatten och utbetalningen sköter ni som tidigare, själva eller via er redovisningsbyrå. Inga lönebelopp lagras.</p>
         </div>
@@ -72,20 +68,6 @@ export function LoggenBuyerGuide() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-border bg-card p-5 md:p-6 space-y-3">
-        <p className="text-sm font-semibold uppercase tracking-wide text-primary">Kundexempel</p>
-        <h2 className="text-xl md:text-2xl font-semibold">Ett café i Stockholm med tolv anställda</h2>
-        <p className="leading-relaxed text-muted-foreground">
-          Caféet hade schemat i ett kalkylark och personalliggaren på papper vid kassan. Ägaren lade upp verksamheten
-          och personalen en förmiddag, satte upp QR-skylten vid personalingången och lät alla prova att stämpla in och ut
-          innan första passet.
-        </p>
-        <p className="leading-relaxed text-muted-foreground">
-          Nu läggs veckans schema i samma vy som närvaron, och ägaren ser direkt vem som stämplat tidigare, senare eller utan
-          schema. Vid månadens slut skickas timmar och OB-timmar per person till redovisningsbyrån – utan att räkna ihop
-          papperslappar.
-        </p>
-      </section>
     </>
   );
 }
