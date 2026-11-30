@@ -265,11 +265,13 @@
 @utility text-loggen-banner-foreground { color: var(--loggen-banner-foreground); }
 @utility border-loggen-banner-foreground\/20 { border-color: color-mix(in oklab, var(--loggen-banner-foreground) 20%, transparent); }
 
-.restaurant-signup-bar {
-  --foreground: var(--loggen-banner-foreground);
-  --muted-foreground: color-mix(in oklab, var(--loggen-banner-foreground) 80%, var(--loggen-banner));
+.brand-signup-bar.restaurant-signup-bar {
+  background: color-mix(in oklab, var(--ring) 16%, var(--background));
+  border-color: color-mix(in oklab, var(--ring) 32%, var(--border));
   --primary: var(--brand-accent);
   --primary-foreground: var(--brand-accent-foreground);
+  padding-top: 0.5rem;
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
 .restaurant-signup-bar input,
 .restaurant-signup-bar button.bg-background {
