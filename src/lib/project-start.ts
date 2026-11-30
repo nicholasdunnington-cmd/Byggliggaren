@@ -23,3 +23,15 @@ export function shouldAutoOpenNewProject(input: {
 }): boolean {
   return usesSimpleProjectStart(input.brand) && input.loaded && input.projectCount === 0 && !input.alreadyOffered;
 }
+
+/** Presentation only: never changes project permissions or the checkout flow. */
+export function shouldShowColleaguePrompt(input: {
+  brand: string;
+  onOverview: boolean;
+  active: boolean;
+  isOwner: boolean;
+  projectId: string;
+  confirmedProjectId: string | null;
+}): boolean {
+  return input.brand === "byggliggaren" && input.onOverview && input.active && input.isOwner && input.confirmedProjectId === input.projectId;
+}

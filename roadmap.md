@@ -429,3 +429,8 @@
 ## SEO: digital byggdagbok
 - [x] Sökfrasen endast i titel och metabeskrivning på /entreprenaddagbok (ingen synlig text)
 - [ ] Publicera och skicka in webbplatskartan till Google
+
+## Tydligare väg för kollegor på Byggliggaren
+- [x] Diskret hjälp i första projektstarten och tom projektlista: inbjudan via Behörigheter, QR för incheckning; inga extra steg
+- [x] Valfri, stängbar kollegelänk efter bekräftad aktivering för projektägaren, utan nytt popupfönster
+- [x] Inloggad mobilkontroll av projektstart, regeltester för kollegelänkens aktivering/ägare/sajt; ingen ny betalning genomförd

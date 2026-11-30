@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { shouldAutoOpenNewProject, termsStartAccepted, usesSimpleProjectStart } from "./project-start";
+import { shouldAutoOpenNewProject, shouldShowColleaguePrompt, termsStartAccepted, usesSimpleProjectStart } from "./project-start";
 
 const base = { brand: "byggliggaren", loaded: true, projectCount: 0, alreadyOffered: false };
 
@@ -28,4 +28,23 @@ test("Pizzaregistret påverkas inte", () => {
   assert.equal(shouldAutoOpenNewProject({ ...base, brand: "pizza" }), false);
   assert.equal(usesSimpleProjectStart("pizza"), false);
   assert.equal(termsStartAccepted("pizza"), false);
+});
+
+const confirmed = { brand: "byggliggaren", onOverview: true, active: true, isOwner: true, projectId: "p1", confirmedProjectId: "p1" };
+
+test("kollegelänken visas först efter bekräftad aktivering", () => {
+  assert.equal(shouldShowColleaguePrompt(confirmed), true);
+  assert.equal(shouldShowColleaguePrompt({ ...confirmed, active: false }), false);
+  assert.equal(shouldShowColleaguePrompt({ ...confirmed, confirmedProjectId: null }), false);
+});
+
+test("kollegelänken visas endast för ägaren på projektets översikt", () => {
+  assert.equal(shouldShowColleaguePrompt({ ...confirmed, isOwner: false }), false);
+  assert.equal(shouldShowColleaguePrompt({ ...confirmed, onOverview: false }), false);
+  assert.equal(shouldShowColleaguePrompt({ ...confirmed, projectId: "p2" }), false);
+});
+
+test("kollegelänken berör inte restaurang eller pizza", () => {
+  assert.equal(shouldShowColleaguePrompt({ ...confirmed, brand: "personalloggen" }), false);
+  assert.equal(shouldShowColleaguePrompt({ ...confirmed, brand: "pizza" }), false);
 });

@@ -327,6 +327,11 @@ function ProjectsList() {
             <DialogHeader className="shrink-0 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">
               <DialogTitle className="text-base">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</DialogTitle>
             </DialogHeader>
+            {brand === "byggliggaren" && projects?.length === 0 && (
+              <p className="shrink-0 px-4 pt-3 text-xs leading-snug text-muted-foreground">
+                Ska du till ett befintligt projekt? Be ansvarig bjuda in din e-post via Inställningar → Behörigheter. För incheckning använder du projektets QR-kod.
+              </p>
+            )}
             <form onSubmit={onCreate} onChange={(e) => { const t = e.target as unknown as HTMLInputElement; if (t.name === "start_date") setStartInput(t.value); }} className={isLoggen ? "flex min-h-0 flex-1 flex-col" : "space-y-2.5 px-4 pb-4 pt-3 overflow-y-auto flex-1"}>
               <div className={isLoggen ? "min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 [&_input]:text-base" : "contents"}>
               {isPizza || isLoggen ? (
@@ -591,6 +596,11 @@ function ProjectsList() {
         <div className="border border-dashed border-border rounded-md p-12 text-center">
           <p className="text-muted-foreground">{isPizza || isLoggen ? "Inga verksamheter än." : "Inga projekt än."}</p>
           <p className="text-sm text-muted-foreground mt-1">{isPizza || isLoggen ? "Skapa din första verksamhet för att börja – första månaden är gratis." : "Skapa ditt första projekt för att börja."}</p>
+          {brand === "byggliggaren" && (
+            <p className="mt-3 text-xs leading-snug text-muted-foreground">
+              Väntar du på ett projekt från en kollega? Be dem bjuda in din e-post via Inställningar → Behörigheter. För incheckning använder du projektets QR-kod.
+            </p>
+          )}
         </div>
       ) : (
         <div className="space-y-6">

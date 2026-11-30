@@ -17,7 +17,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { StripeEmbeddedCheckoutForm } from "@/components/StripeEmbeddedCheckout";
 import { CouponBox } from "@/components/CouponBox";
 import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
-import { Settings, Loader2, PowerOff, Trash2, MapPin, Plus, ArrowLeft, ChevronDown } from "lucide-react";
+import { Settings, Loader2, PowerOff, Trash2, MapPin, Plus, ArrowLeft, ChevronDown, UserPlus, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { groupSites, RESTAURANT_SITES_PER_SUBSCRIPTION, siteGroupOf } from "@/lib/restaurant-sites";
 import { toast } from "sonner";
@@ -33,6 +33,7 @@ import { ADDON_NET_PRICE_LABEL, addonFirstChargeDate, formatSwedishDate } from "
 import { Checkbox } from "@/components/ui/checkbox";
 import { activationPrice, canBundleAddon, readAddonChoice, rememberAddonChoice } from "@/lib/addon-bundle";
 import { CONSTRUCTION_ADDON_NAME, CONSTRUCTION_ADDON_NET } from "@/lib/construction-addon";
+import { shouldShowColleaguePrompt } from "@/lib/project-start";
 
 
 type Search = { checkout?: string; activate?: string };
@@ -120,6 +121,11 @@ function ProjectLayout() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [coupon, setCoupon] = useState<{ code: string; percent: number } | null>(null);
   const [waitingForActivation, setWaitingForActivation] = useState(false);
+  const [colleaguePromptProjectId, setColleaguePromptProjectId] = useState<string | null>(null);
+  const { data: me } = useQuery({
+    queryKey: ["me"],
+    queryFn: async () => (await supabase.auth.getUser()).data.user,
+  });
   const [portalLoading, setPortalLoading] = useState(false);
   const [reactivating, setReactivating] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -172,6 +178,7 @@ function ProjectLayout() {
         clearInterval(interval);
         setWaitingForActivation(false);
         toast.success("Projektet är aktiverat!");
+        if (getSiteBrand() === "byggliggaren") setColleaguePromptProjectId(id);
         // Erbjud tillägget bara om det inte redan köptes i samma betalning.
         const boughtTogether = readAddonChoice(id);
         rememberAddonChoice(id, false);
@@ -404,6 +411,21 @@ function ProjectLayout() {
             <div className="font-medium">Bearbetar betalning…</div>
             <p className="text-sm text-muted-foreground mt-0.5">Projektet aktiveras inom några sekunder.</p>
           </div>
+        </div>
+      )}
+
+      {guideBrand && shouldShowColleaguePrompt({ brand: getSiteBrand(), onOverview, active: !!project?.active, isOwner: !!me && me.id === project?.owner_id, projectId: id, confirmedProjectId: colleaguePromptProjectId }) && (
+        <div className="mb-4 flex items-start gap-2 border-b border-border pb-3 print:hidden">
+          <UserPlus className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm text-muted-foreground">Ska en kollega också administrera projektet?</p>
+            <Button variant="link" size="sm" className="h-auto px-0 py-1 text-xs" asChild>
+              <Link to="/projects/$id/access" params={{ id }} onClick={() => setColleaguePromptProjectId(null)}>Bjud in kollega</Link>
+            </Button>
+          </div>
+          <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" aria-label="Dölj kollegapåminnelse" onClick={() => setColleaguePromptProjectId(null)}>
+            <X className="h-3.5 w-3.5" />
+          </Button>
         </div>
       )}
 
