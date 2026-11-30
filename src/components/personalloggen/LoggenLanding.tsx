@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { RESTAURANT_MANUAL_PATH } from "@/lib/restaurant-manual";
 import { StickyMobileCta } from "@/components/StickyMobileCta";
-import heroAsset from "@/assets/restaurangboken-hero-app.jpg.asset.json";
+import heroAsset from "@/assets/restaurangboken-incheckning-app.webp.asset.json";
 import { LoggenBuyerGuide } from "@/components/personalloggen/LoggenBuyerGuide";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { trackRestaurantCta } from "@/lib/restaurant-cta-tracking";
