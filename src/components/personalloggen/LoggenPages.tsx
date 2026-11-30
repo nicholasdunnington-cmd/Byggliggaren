@@ -146,7 +146,7 @@ export function LoggenPris() {
               <p className="mt-3 text-sm font-semibold text-primary">Första månaden gratis</p>
               <ul className="mt-5 space-y-2">
                 {["Schemaläggning och OB-timmar", "Personalliggare med QR-incheckning", "Egenkontroll för livsmedel med signering och PDF", "Upp till tre verksamhetsställen", "Obegränsat antal anställda", "App och webb ingår", "Tidrapporter och löneunderlag", "Support via e-post"].map(text => (
-                  <li key={text} className="flex items-start gap-2 text-sm"><MarketingCheck /><span>{text}</span></li>
+                  <li key={text} className="flex items-start gap-2 text-sm"><MarketingCheck className="bg-primary text-primary-foreground" /><span>{text}</span></li>
                 ))}
               </ul>
               <div className="mt-6"><CtaPill to="/login">Prova gratis i 30 dagar</CtaPill></div>
@@ -161,7 +161,7 @@ export function LoggenPris() {
             <div className="mt-6 grid gap-4 md:grid-cols-3">
               {PRICE_FEATURES.map(feature => (
                 <div key={feature.title} className="rounded-lg border border-border bg-card p-5">
-                  <MarketingCheck size="md" />
+                  <MarketingCheck size="md" className="bg-primary text-primary-foreground" />
                   <h3 className="mt-3 font-semibold">{feature.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.text}</p>
                   <Link to={feature.to} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Läs mer<ArrowRight className="h-4 w-4" aria-hidden="true" /><span className="sr-only"> om {feature.title}</span></Link>
