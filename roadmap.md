@@ -1,5 +1,9 @@
 # Roadmap
 
+## Automatiska momskonton för återkommande bokningar
+- [x] Läs tidigare bokningar utan ändringar; välj omvänd moms från mallens konton och erbjud tidigare kostnadsbokningar som snabbval (inklusive Google)
+- [x] 19 regeltester; inloggad Lovable 167,24 kr och Google 5 108,07 kr väljer automatiskt omvänd moms med 2614/2615 och balanserar; inga sidfel och build OK. Ingen bokning sparad eller ändrad.
+
 ## Återkommande kostnader i bokföringen
 - [x] Belopp draget från konto och betalningsdatum, befintliga kostnadsmallar, valbar moms och redigerbart konteringsförslag; kvitto via befintlig uppladdning
 - [x] 15 regeltester och inloggad kontroll med verkliga mallar: 1 250 kr med svensk moms, 1 000 kr med omvänd moms, datum och bilageval; ingen testbokning sparad i skarp bokföring. Automatisk kvittotolkning ingår inte.

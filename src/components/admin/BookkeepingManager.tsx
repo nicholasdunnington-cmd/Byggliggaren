@@ -26,7 +26,7 @@ import {
 import { getStripeEnvironment } from "@/lib/stripe";
 import { RevenueJournals } from "@/components/admin/RevenueJournals";
 import { BokioBilling } from "@/components/admin/BokioBilling";
-import { buildQuickPosting, quickAccounts, type QuickVat } from "@/lib/bookkeeping-quick";
+import { buildQuickPosting, defaultQuickVat, recurringPostingChoices, quickAccounts, type QuickVat } from "@/lib/bookkeeping-quick";
 import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis, ResponsiveContainer } from "recharts";
 
 
@@ -427,24 +427,30 @@ export function BookkeepingManager() {
     return `${MONTHS_SV[Number(m) - 1]} ${y}`;
   };
 
+  const postingChoices = useMemo(() => recurringPostingChoices(
+    (templatesQ.data?.templates ?? []).map((t) => ({
+      id: t.id, name: t.name,
+      lines: (templatesQ.data?.templateLines ?? []).filter((l) => l.template_id === t.id).sort((a, b) => a.sort_order - b.sort_order),
+    })), vouchers, allLines,
+  ), [templatesQ.data, vouchers, allLines]);
+
   function applyTemplate(id: string) {
     setTemplateId(id);
     setPaidAmount("");
     setQuickReady(false);
-    setReverseCharge(false);
-    setQuickVat("none");
-    const tl = (templatesQ.data?.templateLines ?? []).filter((l) => l.template_id === id);
+    const choice = postingChoices.find((t) => t.id === id);
+    const tl = choice?.lines ?? [];
+    const vat = defaultQuickVat(tl);
+    setReverseCharge(vat === "reverse");
+    setQuickVat(vat);
     if (!tl.length) return;
     setLines(
-      tl
-        .sort((a, b) => a.sort_order - b.sort_order)
-        .map((l) => ({ account_number: l.account_number, debit: l.is_debit ? "" : "", credit: "" })),
+      tl.map((l) => ({ account_number: l.account_number, debit: "", credit: "" })),
     );
-    const t = templatesQ.data?.templates.find((x) => x.id === id);
-    if (t) setDescription(t.name);
+    if (choice) setDescription(choice.name);
   }
 
-  const selectedTemplateLines = (templatesQ.data?.templateLines ?? []).filter((l) => l.template_id === templateId);
+  const selectedTemplateLines = postingChoices.find((t) => t.id === templateId)?.lines ?? [];
   const supportsQuickPosting = quickAccounts(selectedTemplateLines) !== null;
 
   function fillQuickPosting() {
@@ -957,7 +963,7 @@ export function BookkeepingManager() {
                 <Select value={templateId} onValueChange={applyTemplate}>
                   <SelectTrigger><SelectValue placeholder="Välj mall…" /></SelectTrigger>
                   <SelectContent>
-                    {(templatesQ.data?.templates ?? []).map((t) => (
+                    {postingChoices.map((t) => (
                       <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>
                     ))}
                   </SelectContent>
