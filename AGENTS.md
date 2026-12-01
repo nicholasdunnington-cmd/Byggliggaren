@@ -78,4 +78,3 @@
 
 - Byggliggaren blog posts (static and auto) end with a topic-aware keyword-link paragraph from browser-safe `blog-keyword-links.ts`, and removed/blocked post URLs 301 to the same-topic hero page via `removedPostTarget`, so internal anchors and earned rankings consolidate on one page per keyword.
 - Restaurangboken blog posts (static and auto) end with a topic-aware keyword-link paragraph from browser-safe `restaurant-keyword-links.ts`, using each topic's `anchor` in `restaurant-topics.ts` (topic sections link to each other the same way), so every keyword has one owning page.
-- Removing a suggested lead sets `dismissed_at` via `DismissLeadButton` instead of deleting, because imports skip existing keys and a deleted row would return; every lead list, follow-up, search and paid lookup filters on it.

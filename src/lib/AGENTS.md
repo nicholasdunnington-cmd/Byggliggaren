@@ -90,3 +90,7 @@
 # Bank statement import
 
 - Bank CSV rows live in admin-only `bookkeeping_bank_rows` (unique fingerprint from the bank's transaction id when the file has one, so re-imports and overlapping exports are no-ops; a row that is part of a larger voucher is linked by hand via `voucher_id`); browser-safe `bank-import.ts` matches each row to at most one voucher by bank-account amount and date and drafts postings from earlier bookings, saving through the same voucher insert path, so the ledger is never edited by matching and unknown texts get no guessed account.
+
+# Removing suggested leads
+
+- Removing a suggested lead sets `dismissed_at` via `DismissLeadButton` instead of deleting, because imports skip existing keys and a deleted row would return; every lead list, follow-up, search and paid lookup filters on it.
