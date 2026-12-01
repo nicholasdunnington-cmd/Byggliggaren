@@ -98,3 +98,7 @@
 # Outreach add-on copy
 
 - Construction outreach emails take their add-on sentence from the shared constants in `construction-addon.ts`, so name and sales price stay in step with checkout and never say "byggdagbok".
+
+# Trade-media pitches
+
+- Media pitch emails are static in browser-safe `media-pitches.ts` and open in the admin's own email app (not the transactional sender, since they are outreach); the copy test bans other brands, offers and unverified "new rules" claims.

@@ -12,6 +12,7 @@ import { sendTransactionalEmail } from "@/lib/email/send";
 import { adminListRecommendations } from "@/lib/recommendations.functions";
 import { adminRenderEmailTemplate } from "@/lib/email-templates.functions";
 import { LeadFinder } from "@/components/admin/LeadFinder";
+import { MediaPitches } from "@/components/admin/MediaPitches";
 import { MAIL_FONT, mailtoHref } from "@/lib/scb-restaurants";
 import { BILVERKSTAD_RECIPIENTS } from "@/data/bilverkstad-recipients";
 
@@ -143,6 +144,8 @@ function EmailActivityPage() {
       </div>
 
       <OutreachSender />
+
+      <MediaPitches />
 
       <BilverkstadBulkSender />
       <BilverkstadBulkSender variant="reminder" />
