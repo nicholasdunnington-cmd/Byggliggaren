@@ -31,7 +31,7 @@ export const listRestaurantLeads = createServerFn({ method: "GET" })
     await assertAdmin(supabase, userId);
     const [runs, leads] = await Promise.all([
       supabase.from("lead_search_runs").select(RUN_FIELDS).order("started_at", { ascending: false }).limit(10),
-      supabase.from("restaurant_leads").select(LEAD_FIELDS).order("first_seen_at", { ascending: false }).order("id").limit(1000),
+      supabase.from("restaurant_leads").select(LEAD_FIELDS).is("dismissed_at", null).order("first_seen_at", { ascending: false }).order("id").limit(1000),
     ]);
     if (runs.error) throw new Error(runs.error.message);
     if (leads.error) throw new Error(leads.error.message);

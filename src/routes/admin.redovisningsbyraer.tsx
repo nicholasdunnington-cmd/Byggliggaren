@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { DismissLeadButton } from "@/components/admin/DismissLeadButton";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -50,10 +51,10 @@ function TradePage() {
     const db = supabase as any;
     const c = (q: any) => q.then((r: any) => r.count ?? 0);
     const [all, withEmail, pending, googlePending, run] = await Promise.all([
-      c(db.from("accounting_leads").select("id", { count: "exact", head: true })),
-      c(db.from("accounting_leads").select("id", { count: "exact", head: true }).not("email", "is", null)),
-      c(db.from("accounting_leads").select("id", { count: "exact", head: true }).is("enriched_at", null).not("cfar_nr", "is", null)),
-      c(db.from("accounting_leads").select("id", { count: "exact", head: true }).is("email", null).is("google_checked_at", null).eq("email_blocked", false)),
+      c(db.from("accounting_leads").select("id", { count: "exact", head: true }).is("dismissed_at", null)),
+      c(db.from("accounting_leads").select("id", { count: "exact", head: true }).is("dismissed_at", null).not("email", "is", null)),
+      c(db.from("accounting_leads").select("id", { count: "exact", head: true }).is("dismissed_at", null).is("enriched_at", null).not("cfar_nr", "is", null)),
+      c(db.from("accounting_leads").select("id", { count: "exact", head: true }).is("dismissed_at", null).is("email", null).is("google_checked_at", null).eq("email_blocked", false)),
       db.from("accounting_google_runs").select("status,searched,found,finished_at").order("created_at", { ascending: false }).limit(1).maybeSingle().then((r: any) => r.data ?? null),
     ]);
     setStats({ all, withEmail, pending, googlePending });
@@ -61,7 +62,7 @@ function TradePage() {
   }, []);
 
   const load = useCallback(async (p: number, filters: Filters) => {
-    let q = (supabase as any).from("accounting_leads").select("*", { count: "exact" });
+    let q = (supabase as any).from("accounting_leads").select("*", { count: "exact" }).is("dismissed_at", null);
     const term = filters.q.trim().replace(/[%,()]/g, " ");
     if (term) q = q.or(`name.ilike.%${term}%,company_name.ilike.%${term}%,city.ilike.%${term}%,email.ilike.%${term}%`);
     if (filters.status !== "alla") q = q.eq("status", filters.status);
@@ -275,6 +276,7 @@ function TradePage() {
                 <select className="h-8 rounded-md border border-input bg-background px-2 text-sm" value={r.status} onChange={(e) => void update(r, { status: e.target.value })} aria-label="Status">
                   {Object.entries(STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
+                <DismissLeadButton source="redovisning" id={r.id} name={r.name} onChange={() => { void load(page, f); void loadStats(); }} />
               </div>
             </CardContent>
           </Card>

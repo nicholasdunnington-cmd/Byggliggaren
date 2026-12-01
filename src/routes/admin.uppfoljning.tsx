@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { DismissLeadButton } from "@/components/admin/DismissLeadButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Copy, ExternalLink, Loader2, Mail, MapPin, Phone, RefreshCw, Search } from "lucide-react";
@@ -11,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   FOLLOWUP_SOURCE_KEYS, LEAD_FOLLOWUP_DAYS, LEAD_SOURCE_KEYS, LEAD_SOURCES, followupCutoff, followupHtml, followupMailto,
   followupWithOriginal, isLeadFollowupDue, leadSearchFilter, statusLabel, swedishDate, toLeadItem, type LeadItem, type LeadSource,
+  isDismissable,
 } from "@/lib/lead-followups";
 
 export const Route = createFileRoute("/admin/uppfoljning")({
@@ -42,7 +44,7 @@ function FollowupPage() {
     const cutoff = followupCutoff();
     const lists = await Promise.all(FOLLOWUP_SOURCE_KEYS.map(async (k) => {
       const d = LEAD_SOURCES[k];
-      let q = db.from(d.table).select(d.select).eq("status", "kontaktad").lte(d.contactedCol, cutoff).is(d.followupCol, null).not("email", "is", null);
+      let q = db.from(d.table).select(d.select).eq("status", "kontaktad").lte(d.contactedCol, cutoff).is(d.followupCol, null).not("email", "is", null).is("dismissed_at", null);
       for (const c of d.blockCols) q = q.eq(c, false);
       if ("stage" in d && d.stage) q = q.eq("stage", d.stage);
       const { data, error } = await q.order(d.contactedCol, { ascending: true }).limit(300);
@@ -92,7 +94,7 @@ function FollowupPage() {
           </div>
           {!due ? <p className="text-sm text-muted-foreground">Laddar…</p> : shown.length === 0 ? (
             <p className="text-sm text-muted-foreground">Ingen att följa upp just nu. Nya dyker upp {LEAD_FOLLOWUP_DAYS} dagar efter första mejlet.</p>
-          ) : shown.map((i) => <LeadCard key={`${i.source}-${i.id}`} item={i} showMail onSent={onSent} onUndo={onUndo} />)}
+          ) : shown.map((i) => <LeadCard key={`${i.source}-${i.id}`} item={i} showMail onSent={onSent} onUndo={onUndo} onListChange={() => void loadDue()} />)}
         </TabsContent>
 
         <TabsContent value="sok">
@@ -107,6 +109,7 @@ function LeadSearch({ onSent }: { onSent: () => void }) {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<{ source: LeadSource; items: LeadItem[] }[] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [tick, setTick] = useState(0);
 
   useEffect(() => {
     const t = setTimeout(async () => {
@@ -118,6 +121,7 @@ function LeadSearch({ onSent }: { onSent: () => void }) {
         if (!filter) return { source: k, items: [] as LeadItem[] };
         let query = db.from(d.table).select(d.select).or(filter);
         if ("stage" in d && d.stage) query = query.eq("stage", d.stage);
+        if (isDismissable(k)) query = query.is("dismissed_at", null);
         const { data, error } = await query.limit(SEARCH_LIMIT);
         if (error) { console.error(d.table, error); return { source: k, items: [] as LeadItem[] }; }
         return { source: k, items: (data ?? []).map((r: any) => toLeadItem(k, r)) };
@@ -126,7 +130,7 @@ function LeadSearch({ onSent }: { onSent: () => void }) {
       setBusy(false);
     }, 300);
     return () => clearTimeout(t);
-  }, [q]);
+  }, [q, tick]);
 
   const total = hits?.reduce((n, h) => n + h.items.length, 0) ?? 0;
   return (
@@ -145,7 +149,7 @@ function LeadSearch({ onSent }: { onSent: () => void }) {
             <h3 className="text-sm font-semibold">{LEAD_SOURCES[h.source].label}</h3>
             <Link to={LEAD_SOURCES[h.source].path} className="text-xs underline text-muted-foreground flex items-center gap-1">Öppna listan <ExternalLink className="h-3 w-3" /></Link>
           </div>
-          {h.items.map((i) => <LeadCard key={i.id} item={i} showMail={isLeadFollowupDue(i)} onSent={onSent} onUndo={onSent} />)}
+          {h.items.map((i) => <LeadCard key={i.id} item={i} showMail={isLeadFollowupDue(i)} onSent={onSent} onUndo={onSent} onListChange={() => { setTick((t) => t + 1); onSent(); }} />)}
           {h.items.length >= SEARCH_LIMIT && <p className="text-xs text-muted-foreground">Visar de första {SEARCH_LIMIT}. Skriv mer för att smalna av.</p>}
         </div>
       ))}
@@ -153,7 +157,7 @@ function LeadSearch({ onSent }: { onSent: () => void }) {
   );
 }
 
-function LeadCard({ item, showMail, onSent, onUndo }: { item: LeadItem; showMail: boolean; onSent: (i: LeadItem) => void; onUndo: (i: LeadItem) => void }) {
+function LeadCard({ item, showMail, onSent, onUndo, onListChange }: { item: LeadItem; showMail: boolean; onSent: (i: LeadItem) => void; onUndo: (i: LeadItem) => void; onListChange: () => void }) {
   const def = LEAD_SOURCES[item.source];
   const due = isLeadFollowupDue(item);
   const m = showMail ? followupWithOriginal(item) : null;
@@ -186,6 +190,7 @@ function LeadCard({ item, showMail, onSent, onUndo }: { item: LeadItem; showMail
           <Badge variant="secondary">{def.label}</Badge>
           {item.status && <Badge variant="outline">{statusLabel(item.status)}</Badge>}
           {due && <Badge>Uppföljning väntar</Badge>}
+          {isDismissable(item.source) && <DismissLeadButton source={item.source} id={item.id} name={item.name} onChange={onListChange} />}
         </div>
         <div className="text-sm text-muted-foreground space-y-0.5">
           {(item.company || item.orgLabel) && <div>{[item.company, item.orgLabel].filter(Boolean).join(" · ")}</div>}

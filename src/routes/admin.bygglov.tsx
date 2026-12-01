@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { DismissLeadButton } from "@/components/admin/DismissLeadButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -68,7 +69,7 @@ function PermitLeadsPage() {
 
   const load = useCallback(async () => {
     const [p, r] = await Promise.all([
-      (supabase as any).from("building_permits").select("*").eq("stage", "klar").order("decision_date", { ascending: false, nullsFirst: false }).limit(1000),
+      (supabase as any).from("building_permits").select("*").eq("stage", "klar").is("dismissed_at", null).order("decision_date", { ascending: false, nullsFirst: false }).limit(1000),
       (supabase as any).from("building_permit_runs").select("id, lan, status, days, budget_usd, spent_usd, found_count, qualified_count, created_at, error").order("created_at", { ascending: false }).limit(6),
     ]);
     if (p.error) return toast.error(p.error.message);
@@ -270,6 +271,7 @@ function PermitLeadsPage() {
                     {r.status === "kontaktad" && r.follow_up_at && !r.followed_up_at && !due(r) && (
                       <span className="text-xs text-muted-foreground">Följ upp {d.format(new Date(r.follow_up_at))} ({PERMIT_FOLLOW_UP_DAYS} dagar)</span>
                     )}
+                    <DismissLeadButton source="bygglov" id={r.id} name={niceCase(r.fastighet) || "Bygglovet"} onChange={() => void load()} />
                   </div>
                 </CardContent>
               </Card>

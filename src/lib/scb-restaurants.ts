@@ -133,6 +133,8 @@ export function scbWelcomeEmail(r: MailRow) {
       "",
       "I samma tjänst lägger ni schemat: planera passen, publicera dem direkt i personalens mobil och låt dem byta pass med varandra. Kvälls- och helgtimmar räknas ut automatiskt och underlaget kan exporteras till lönen.",
       "",
+      "Dessutom ingår en digital egenkontroll för livsmedel. Personalen signerar dagens kontrollpunkter och temperaturer för kyl och frys i mobilen, avvikelser sparas och allt går att visa upp direkt när kommunens livsmedelsinspektör kommer på besök.",
+      "",
       "Jag har förberett en sida för er med namn och adress så att ni kan kika:",
       scbStartUrl(r.invite_token),
       "",
@@ -153,15 +155,16 @@ export function scbWelcomeEmail(r: MailRow) {
 export function scbFollowupEmail(r: MailRow) {
   const n = placeName(r);
   return {
-    subject: `Snabb fråga om personalliggaren för ${n}`,
+    subject: `Snabb fråga om personalliggare och egenkontroll för ${n}`,
     body: [
       "Hej!",
       "",
       `Hoppas uppstarten rullar på bra för er på ${n}!`,
       "",
-      "Jag hör av mig kort för att se om ni har hunnit få rutinerna för personalliggaren på plats inför öppningen.",
+      "Jag hör av mig kort för att se om ni har hunnit få rutinerna för personalliggaren och egenkontrollen på plats inför öppningen.",
       "",
-      "Tre funktioner som brukar uppskattas mycket vid nystart:",
+      "Fyra funktioner som brukar uppskattas mycket vid nystart:",
+      "– Egenkontrollen för livsmedel sköts i samma tjänst: kontrollpunkter och temperaturer för kyl och frys signeras i mobilen och finns sparade när kommunens livsmedelsinspektör kommer.",
       "– Schemat läggs direkt i tjänsten och publiceras i personalens mobil, där de också kan byta pass med varandra.",
       "– Ni kan scanna personalens körkort eller ID-kort direkt med mobilkameran för att lägga till dem.",
       "– Nya timanställda och inhoppare checkar in på sekunder via QR-koden utan att behöva ladda ner någon app.",

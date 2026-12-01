@@ -17,7 +17,7 @@ export const listScbNew = createServerFn({ method: "GET" })
     await assertAdmin(supabase, userId);
     const [runs, rows, total] = await Promise.all([
       supabase.from("scb_sync_runs").select("id,status,trigger,total_count,new_count,baseline,error,started_at,finished_at,apify_status,apify_found").order("started_at", { ascending: false }).limit(10),
-      supabase.from("scb_establishments").select(FIELDS).eq("is_baseline", false).order("first_seen_at", { ascending: false }).order("cfar_nr").limit(1000),
+      supabase.from("scb_establishments").select(FIELDS).eq("is_baseline", false).is("dismissed_at", null).order("first_seen_at", { ascending: false }).order("cfar_nr").limit(1000),
       supabase.from("scb_establishments").select("cfar_nr", { count: "exact", head: true }),
     ]);
     if (runs.error) throw new Error(runs.error.message);

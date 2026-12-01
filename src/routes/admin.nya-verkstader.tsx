@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { DismissLeadButton } from "@/components/admin/DismissLeadButton";
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -29,7 +30,7 @@ function WorkshopsPage() {
   const [running, setRunning] = useState(false);
 
   const load = useCallback(async () => {
-    const { data, error } = await (supabase as any).from("scb_workshops").select("*").order("start_date", { ascending: false, nullsFirst: false }).limit(500);
+    const { data, error } = await (supabase as any).from("scb_workshops").select("*").is("dismissed_at", null).order("start_date", { ascending: false, nullsFirst: false }).limit(500);
     if (error) return toast.error(error.message);
     setRows(sortNewestWorkshops(data ?? []));
   }, []);
@@ -119,6 +120,7 @@ function WorkshopsPage() {
                     >
                       {SCB_STATUSES.map((s) => <option key={s} value={s}>{SCB_STATUS_LABELS[s]}</option>)}
                     </select>
+                    <DismissLeadButton source="verkstad" id={r.cfar_nr} name={niceCase(r.name || r.company_name) || "Verkstaden"} onChange={() => void load()} />
                   </div>
                 </CardContent>
               </Card>

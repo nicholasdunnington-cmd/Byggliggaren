@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { DismissLeadButton } from "@/components/admin/DismissLeadButton";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -45,15 +46,15 @@ function TradePage() {
     const db = supabase as any;
     const c = (q: any) => q.then((r: any) => r.count ?? 0);
     const [all, withEmail, pending] = await Promise.all([
-      c(db.from("trade_leads").select("id", { count: "exact", head: true })),
-      c(db.from("trade_leads").select("id", { count: "exact", head: true }).not("email", "is", null)),
-      c(db.from("trade_leads").select("id", { count: "exact", head: true }).is("enriched_at", null).not("cfar_nr", "is", null)),
+      c(db.from("trade_leads").select("id", { count: "exact", head: true }).is("dismissed_at", null)),
+      c(db.from("trade_leads").select("id", { count: "exact", head: true }).is("dismissed_at", null).not("email", "is", null)),
+      c(db.from("trade_leads").select("id", { count: "exact", head: true }).is("dismissed_at", null).is("enriched_at", null).not("cfar_nr", "is", null)),
     ]);
     setStats({ all, withEmail, pending });
   }, []);
 
   const load = useCallback(async (p: number, filters: Filters) => {
-    let q = (supabase as any).from("trade_leads").select("*", { count: "exact" });
+    let q = (supabase as any).from("trade_leads").select("*", { count: "exact" }).is("dismissed_at", null);
     const term = filters.q.trim().replace(/[%,()]/g, " ");
     if (term) q = q.or(`name.ilike.%${term}%,company_name.ilike.%${term}%,city.ilike.%${term}%,email.ilike.%${term}%`);
     if (filters.status !== "alla") q = q.eq("status", filters.status);
@@ -218,6 +219,7 @@ function TradePage() {
                 <select className="h-8 rounded-md border border-input bg-background px-2 text-sm" value={r.status} onChange={(e) => void update(r, { status: e.target.value })} aria-label="Status">
                   {Object.entries(STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
+                <DismissLeadButton source="entreprenor" id={r.id} name={r.name} onChange={() => { void load(page, f); void loadStats(); }} />
               </div>
             </CardContent>
           </Card>

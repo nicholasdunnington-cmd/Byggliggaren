@@ -65,6 +65,9 @@ export const LEAD_SOURCES = {
 export type LeadSource = keyof typeof LEAD_SOURCES;
 export const LEAD_SOURCE_KEYS = Object.keys(LEAD_SOURCES) as LeadSource[];
 /** Listor med ett känt ursprungsmejl; företagssöken skickades via mejlmallar och följs upp där. */
+/** Listor där ett föreslaget lead kan tas bort med krysset (kolumnen dismissed_at); företagssöken har egen radering. */
+export type DismissableLeadSource = Exclude<LeadSource, "foretag">;
+export const isDismissable = (s: LeadSource): s is DismissableLeadSource => s !== "foretag";
 export const FOLLOWUP_SOURCE_KEYS = LEAD_SOURCE_KEYS.filter((k) => LEAD_SOURCES[k].followupCol);
 
 const STATUS_LABELS: Record<string, string> = {
@@ -137,11 +140,12 @@ export function followupEmail(item: LeadItem): Mail {
     case "restaurang": return scbFollowupEmail(r as any);
     case "bygglov": return permitFollowUpEmail(r as any);
     case "restaurang_maps": return {
-      subject: `Personalliggaren för ${item.name} – en kort uppföljning`,
+      subject: `Personalliggare och egenkontroll för ${item.name} – en kort uppföljning`,
       body: [
         "Hej igen!", "",
         `Jag hörde av mig ${sent} om Restaurangboken för ${item.name}. Hann ni kika på det?`, "",
         "Personalen stämplar in och ut med mobilen via en QR-kod, och liggaren finns redo direkt vid en kontroll från Skatteverket.", "",
+        "I samma tjänst ingår schemat och en digital egenkontroll för livsmedel: dagens kontrollpunkter och temperaturer för kyl och frys signeras i mobilen och kan visas upp när kommunens livsmedelsinspektör kommer.", "",
         "Här kommer ni igång:", SIGNUP_URL, "",
         "Första månaden är gratis och upp till tre verksamhetsställen ingår. Hör gärna av er om ni har frågor!", "",
         "Vänliga hälsningar,", "Nicholas", "Restaurangboken.se", "info@restaurangboken.se", "",

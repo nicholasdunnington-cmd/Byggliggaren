@@ -151,17 +151,19 @@ export function placeToLead(place: ApifyPlace, maxReviews: number): LeadRow | nu
 export const SIGNUP_URL = "https://restaurangboken.se/?utm_source=leads&utm_medium=email&utm_campaign=nya-restauranger";
 
 export function leadEmailDraft(lead: { name: string }) {
-  const subject = `Digital personalliggare för ${lead.name}`;
+  const subject = `Personalliggare, schema och egenkontroll för ${lead.name}`;
   const body = [
     "Hej!",
     "",
-    `Jag hittade ${lead.name} på Google Maps och ville tipsa om Restaurangboken – en digital personalliggare för restauranger och kaféer.`,
+    `Jag hittade ${lead.name} på Google Maps och ville tipsa om Restaurangboken – digital personalliggare, schema och egenkontroll för restauranger och kaféer i en och samma tjänst.`,
     "",
     "Personalen checkar in och ut med mobilen via en QR-kod, och liggaren möter Skatteverkets krav.",
     "",
     "I samma tjänst sköter ni schemat: planera passen, publicera schemat direkt i personalens mobil och låt dem byta pass med varandra. Kvälls- och helgtimmar räknas ut automatiskt och underlaget kan exporteras till lönen.",
     "",
-    "Det kostar 849 kr/mån exkl. moms, första månaden är gratis och upp till tre verksamhetsställen ingår. Ingen bindningstid.",
+    "Egenkontrollen för livsmedel ingår också: personalen signerar dagens kontrollpunkter och temperaturer för kyl och frys i mobilen, avvikelser sparas och allt går att visa upp när kommunens livsmedelsinspektör kommer på besök.",
+    "",
+    "Allt ingår för 849 kr/mån exkl. moms, första månaden är gratis och upp till tre verksamhetsställen ingår. Ingen bindningstid.",
     "",
     "Kom igång på ett par minuter:",
     SIGNUP_URL,

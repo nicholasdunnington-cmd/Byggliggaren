@@ -55,6 +55,7 @@ export type Database = {
           company_name: string | null
           contacted_at: string | null
           created_at: string
+          dismissed_at: string | null
           email: string | null
           email_blocked: boolean
           email_source: string | null
@@ -83,6 +84,7 @@ export type Database = {
           company_name?: string | null
           contacted_at?: string | null
           created_at?: string
+          dismissed_at?: string | null
           email?: string | null
           email_blocked?: boolean
           email_source?: string | null
@@ -110,6 +112,7 @@ export type Database = {
           company_name?: string | null
           contacted_at?: string | null
           created_at?: string
+          dismissed_at?: string | null
           email?: string | null
           email_blocked?: boolean
           email_source?: string | null
@@ -701,6 +704,7 @@ export type Database = {
           contacted_at: string | null
           created_at: string
           decision_date: string | null
+          dismissed_at: string | null
           email: string | null
           employees_class: number | null
           fastighet: string
@@ -736,6 +740,7 @@ export type Database = {
           contacted_at?: string | null
           created_at?: string
           decision_date?: string | null
+          dismissed_at?: string | null
           email?: string | null
           employees_class?: number | null
           fastighet: string
@@ -770,6 +775,7 @@ export type Database = {
           contacted_at?: string | null
           created_at?: string
           decision_date?: string | null
+          dismissed_at?: string | null
           email?: string | null
           employees_class?: number | null
           fastighet?: string
@@ -1677,6 +1683,7 @@ export type Database = {
           company_name: string | null
           contacted_at: string | null
           created_at: string
+          dismissed_at: string | null
           email: string | null
           email_blocked: boolean
           employees_class: number | null
@@ -1704,6 +1711,7 @@ export type Database = {
           company_name?: string | null
           contacted_at?: string | null
           created_at?: string
+          dismissed_at?: string | null
           email?: string | null
           email_blocked?: boolean
           employees_class?: number | null
@@ -1730,6 +1738,7 @@ export type Database = {
           company_name?: string | null
           contacted_at?: string | null
           created_at?: string
+          dismissed_at?: string | null
           email?: string | null
           email_blocked?: boolean
           employees_class?: number | null
@@ -2398,6 +2407,7 @@ export type Database = {
           category: string | null
           city: string | null
           contacted_at: string | null
+          dismissed_at: string | null
           email: string | null
           emails: string[]
           first_seen_at: string
@@ -2421,6 +2431,7 @@ export type Database = {
           category?: string | null
           city?: string | null
           contacted_at?: string | null
+          dismissed_at?: string | null
           email?: string | null
           emails?: string[]
           first_seen_at?: string
@@ -2443,6 +2454,7 @@ export type Database = {
           category?: string | null
           city?: string | null
           contacted_at?: string | null
+          dismissed_at?: string | null
           email?: string | null
           emails?: string[]
           first_seen_at?: string
@@ -2645,6 +2657,7 @@ export type Database = {
           city: string | null
           company_name: string | null
           contacted_at: string | null
+          dismissed_at: string | null
           email: string | null
           email_blocked: boolean
           email_source: string | null
@@ -2682,6 +2695,7 @@ export type Database = {
           city?: string | null
           company_name?: string | null
           contacted_at?: string | null
+          dismissed_at?: string | null
           email?: string | null
           email_blocked?: boolean
           email_source?: string | null
@@ -2718,6 +2732,7 @@ export type Database = {
           city?: string | null
           company_name?: string | null
           contacted_at?: string | null
+          dismissed_at?: string | null
           email?: string | null
           email_blocked?: boolean
           email_source?: string | null
@@ -2814,6 +2829,7 @@ export type Database = {
           city: string | null
           company_name: string | null
           contacted_at: string | null
+          dismissed_at: string | null
           email: string | null
           email_blocked: boolean
           employees_class: string | null
@@ -2841,6 +2857,7 @@ export type Database = {
           city?: string | null
           company_name?: string | null
           contacted_at?: string | null
+          dismissed_at?: string | null
           email?: string | null
           email_blocked?: boolean
           employees_class?: string | null
@@ -2867,6 +2884,7 @@ export type Database = {
           city?: string | null
           company_name?: string | null
           contacted_at?: string | null
+          dismissed_at?: string | null
           email?: string | null
           email_blocked?: boolean
           employees_class?: string | null
@@ -3335,6 +3353,7 @@ export type Database = {
           city: string | null
           contacted_at: string | null
           created_at: string
+          dismissed_at: string | null
           email: string | null
           email_blocked: boolean
           followup_sent_at: string | null
@@ -3358,6 +3377,7 @@ export type Database = {
           city?: string | null
           contacted_at?: string | null
           created_at?: string
+          dismissed_at?: string | null
           email?: string | null
           email_blocked?: boolean
           followup_sent_at?: string | null
@@ -3380,6 +3400,7 @@ export type Database = {
           city?: string | null
           contacted_at?: string | null
           created_at?: string
+          dismissed_at?: string | null
           email?: string | null
           email_blocked?: boolean
           followup_sent_at?: string | null
@@ -3457,6 +3478,7 @@ export type Database = {
           company_name: string | null
           contacted_at: string | null
           created_at: string
+          dismissed_at: string | null
           email: string | null
           email_blocked: boolean
           employees_class: number | null
@@ -3482,6 +3504,7 @@ export type Database = {
           company_name?: string | null
           contacted_at?: string | null
           created_at?: string
+          dismissed_at?: string | null
           email?: string | null
           email_blocked?: boolean
           employees_class?: number | null
@@ -3506,6 +3529,7 @@ export type Database = {
           company_name?: string | null
           contacted_at?: string | null
           created_at?: string
+          dismissed_at?: string | null
           email?: string | null
           email_blocked?: boolean
           employees_class?: number | null

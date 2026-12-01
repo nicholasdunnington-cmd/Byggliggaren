@@ -76,7 +76,7 @@ export async function startAccountingGoogleLookup(filters: { lan?: string; sni?:
   const { data: active } = await db.from("accounting_google_runs").select("id").in("status", ["running", "importing"]).limit(1);
   if (active?.length) return { started: 0, alreadyRunning: true };
   let q = db.from("accounting_leads").select("id,name,street,city,email,email_blocked,google_checked_at")
-    .is("email", null).is("google_checked_at", null).eq("email_blocked", false);
+    .is("email", null).is("google_checked_at", null).eq("email_blocked", false).is("dismissed_at", null);
   if (filters.lan) q = q.eq("lan", filters.lan);
   if (filters.sni) q = q.eq("sni", filters.sni);
   const { data: candidates, error } = await q.order("employees_class", { ascending: false, nullsFirst: false }).limit(ACCOUNTING_GOOGLE_BATCH * 2);

@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { DismissLeadButton } from "@/components/admin/DismissLeadButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -230,7 +231,7 @@ function LeadsPage() {
         ) : (
           <div className="space-y-2">
             {visible.map((lead) => (
-              <LeadCard key={lead.id} lead={lead} onStatus={(s) => changeStatus(lead, s)} />
+              <LeadCard key={lead.id} lead={lead} onStatus={(s) => changeStatus(lead, s)} onRemoved={() => void reload()} />
             ))}
           </div>
         )}
@@ -239,13 +240,13 @@ function LeadsPage() {
   );
 }
 
-function LeadCard({ lead, onStatus }: { lead: Lead; onStatus: (s: LeadStatus) => void }) {
+function LeadCard({ lead, onStatus, onRemoved }: { lead: Lead; onStatus: (s: LeadStatus) => void; onRemoved: () => void }) {
   const blocked = lead.status === "avregistrerad";
   return (
     <Card>
       <CardContent className="p-4 space-y-2">
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0">
+        <div className="flex flex-wrap items-start gap-2">
+          <div className="min-w-0 flex-1">
             <div className="font-semibold">{lead.name}</div>
             <div className="text-sm text-muted-foreground">
               {[lead.category, lead.city].filter(Boolean).join(" · ")}
@@ -267,6 +268,7 @@ function LeadCard({ lead, onStatus }: { lead: Lead; onStatus: (s: LeadStatus) =>
               </option>
             ))}
           </select>
+          <DismissLeadButton source="restaurang_maps" id={lead.id} name={lead.name} onChange={onRemoved} />
         </div>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {lead.email && (

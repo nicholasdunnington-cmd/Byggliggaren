@@ -88,3 +88,14 @@ it("mejl 1 och uppföljningen lyfter fram schemaläggning", () => {
   assert.match(scbWelcomeEmail(r).body, /schemat/);
   assert.match(_scbFollowup(r).body, /byta pass/);
 });
+
+import { leadEmailDraft as _mapsDraft } from "./restaurant-leads";
+import { followupEmail as _followupEmail, toLeadItem as _toLeadItem } from "./lead-followups";
+it("restaurangmejlen lyfter egenkontrollen som en del av tjänsten", () => {
+  const r = { name: "Krogen", company_name: null, city: "Borås", invite_token: null };
+  const maps = _toLeadItem("restaurang_maps", { id: "1", name: "Krogen", email: "a@b.se", status: "kontaktad", contacted_at: "2026-11-01T12:00:00Z" });
+  for (const m of [scbWelcomeEmail(r), _scbFollowup(r), _mapsDraft({ name: "Krogen" }), _followupEmail(maps)]) {
+    assert.match(m.body, /[Ee]genkontroll/);
+    assert.match(m.body, /livsmedelsinspektör/);
+  }
+});

@@ -151,7 +151,7 @@ export async function startGoogleLookup(runId: string, opts: { enrichRun?: boole
   const busy = new Set<number>();
   for (const a of active ?? []) for (const v of Object.values(a.apify_terms ?? {})) busy.add(Number(v));
   const { data: candidates, error: cErr } = await db.from("scb_establishments").select(ROW_FIELDS)
-    .eq("is_baseline", false).is("email", null).is("google_checked_at", null).not("enriched_at", "is", null)
+    .eq("is_baseline", false).is("email", null).is("google_checked_at", null).not("enriched_at", "is", null).is("dismissed_at", null)
     .order("first_seen_at", { ascending: false }).limit(LOOKUP_MAX * 3);
   if (cErr) throw new Error(cErr.message);
   const terms: Record<string, number> = {};

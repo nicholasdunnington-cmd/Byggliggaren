@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { DismissLeadButton } from "@/components/admin/DismissLeadButton";
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -37,7 +38,7 @@ function TenderPage() {
   const [syncing, setSyncing] = useState(false);
 
   const load = useCallback(async (p: number) => {
-    let qq = (supabase as any).from("tender_awards").select("*", { count: "exact" });
+    let qq = (supabase as any).from("tender_awards").select("*", { count: "exact" }).is("dismissed_at", null);
     const term = q.trim().replace(/[%,()]/g, " ");
     if (term) qq = qq.or(`name.ilike.%${term}%,title.ilike.%${term}%,buyer.ilike.%${term}%,city.ilike.%${term}%`);
     if (status !== "alla") qq = qq.eq("status", status);
@@ -140,6 +141,7 @@ function TenderPage() {
                 <select className="h-8 rounded-md border border-input bg-background px-2 text-sm" value={r.status} onChange={(e) => void update(r, { status: e.target.value })} aria-label="Status">
                   {Object.entries(STATUSES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
                 </select>
+                <DismissLeadButton source="upphandling" id={r.id} name={r.name} onChange={() => void load(page)} />
               </div>
             </CardContent>
           </Card>
