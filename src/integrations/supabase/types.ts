@@ -568,7 +568,7 @@ export type Database = {
           description: string
           id?: string
           voucher_date: string
-          voucher_number: number
+          voucher_number?: number
         }
         Update: {
           attachment_path?: string | null

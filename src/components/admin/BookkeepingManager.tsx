@@ -531,11 +531,11 @@ export function BookkeepingManager() {
       const userId = userData.user?.id;
       if (!userId) throw new Error("Ingen inloggad användare");
 
-      const nextNumber = (vouchers[0]?.voucher_number ?? 0) + 1;
+      // The database assigns the number on save, so the file name cannot carry it.
       let attachmentPath: string | null = null;
       if (file) {
         const ext = file.name.split(".").pop()?.toLowerCase() || "png";
-        attachmentPath = `voucher-${nextNumber}-${Date.now()}.${ext}`;
+        attachmentPath = `voucher-${Date.now()}.${ext}`;
         const { error: upErr } = await supabase.storage
           .from("bookkeeping-attachments")
           .upload(attachmentPath, file, { upsert: false });
@@ -545,22 +545,25 @@ export function BookkeepingManager() {
       const { data: voucher, error: vErr } = await supabase
         .from("bookkeeping_vouchers")
         .insert({
-          voucher_number: nextNumber,
           voucher_date: date,
           description: description.trim(),
           attachment_path: attachmentPath,
           created_by: userId,
         })
-        .select("id")
+        .select("id, voucher_number")
         .single();
       if (vErr) throw vErr;
 
       const { error: lErr } = await supabase
         .from("bookkeeping_voucher_lines")
         .insert(rows.map((r) => ({ ...r, voucher_id: voucher.id })));
-      if (lErr) throw lErr;
+      if (lErr) {
+        // Never leave a numbered voucher without its lines.
+        await supabase.from("bookkeeping_vouchers").delete().eq("id", voucher.id);
+        throw lErr;
+      }
 
-      toast.success(`Verifikat V${nextNumber} sparat`);
+      toast.success(`Verifikat V${voucher.voucher_number} sparat`);
       setDescription("");
       setTemplateId("");
       setPaidAmount("");
@@ -938,7 +941,7 @@ export function BookkeepingManager() {
             <CardHeader>
               <CardTitle>Registrera verifikat</CardTitle>
               <CardDescription>
-                Nästa nummer blir V{(vouchers[0]?.voucher_number ?? 0) + 1}. Debet och kredit måste vara lika.
+                Numret tilldelas när verifikatet sparas (näst på tur: V{(vouchers[0]?.voucher_number ?? 0) + 1}). Debet och kredit måste vara lika.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

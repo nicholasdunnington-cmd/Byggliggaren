@@ -49,6 +49,8 @@ export function RevenueJournals() {
         journalQ.refetch(),
         listQ.refetch(),
         qc.invalidateQueries({ queryKey: ["bookkeeping"] }),
+        qc.invalidateQueries({ queryKey: ["bk-vouchers"] }),
+        qc.invalidateQueries({ queryKey: ["bk-voucher-lines"] }),
       ]);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Kunde inte bokföra journalen");

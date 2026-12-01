@@ -105,18 +105,10 @@ export const postRevenueJournal = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const bounds = monthBounds(data.month);
 
-    const { data: latest } = await (supabaseAdmin as any)
-      .from("bookkeeping_vouchers")
-      .select("voucher_number")
-      .order("voucher_number", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const nextNumber = Number(latest?.voucher_number ?? 0) + 1;
-
+    // The voucher number comes from the database's shared series on insert.
     const { data: voucher, error: voucherError } = await (supabaseAdmin as any)
       .from("bookkeeping_vouchers")
       .insert({
-        voucher_number: nextNumber,
         voucher_date: bounds.lastDate,
         description: built.label,
         created_by: context.userId,

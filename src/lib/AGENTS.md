@@ -82,3 +82,7 @@
 # Stripe costs in bookkeeping
 
 - The revenue journal and the Stripe reconciliation both sum Stripe costs through browser-safe `revenue-journal-fees.ts` (card `fee` plus separate fee-type balance transactions such as `stripe_fee`), so account 1941/6571 match Stripe's balance; posted journals keep their stored amounts and past differences are fixed with a correction voucher, never by editing vouchers.
+
+# Voucher numbers
+
+- Voucher numbers are assigned by the `assign_voucher_number` insert trigger (advisory lock, next after the highest) with a unique constraint, so manual vouchers and revenue journals share one gap-free series; writers never send a number and read the assigned one back from the insert.
