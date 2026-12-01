@@ -13,6 +13,7 @@ import { adminListRecommendations } from "@/lib/recommendations.functions";
 import { adminRenderEmailTemplate } from "@/lib/email-templates.functions";
 import { LeadFinder } from "@/components/admin/LeadFinder";
 import { MediaPitches } from "@/components/admin/MediaPitches";
+import { PartnerPitches } from "@/components/admin/PartnerPitches";
 import { MAIL_FONT, mailtoHref } from "@/lib/scb-restaurants";
 import { BILVERKSTAD_RECIPIENTS } from "@/data/bilverkstad-recipients";
 
@@ -146,6 +147,8 @@ function EmailActivityPage() {
       <OutreachSender />
 
       <MediaPitches />
+
+      <PartnerPitches />
 
       <BilverkstadBulkSender />
       <BilverkstadBulkSender variant="reminder" />
