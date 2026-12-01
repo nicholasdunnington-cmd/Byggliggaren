@@ -1,4 +1,5 @@
 /** Browser-safe helpers for tilldelade offentliga byggupphandlingar (TED) – Byggliggaren. */
+import { ADDON_MAIL_LINE, ADDON_MAIL_LINE_SHORT } from "./construction-addon";
 
 /** Över detta belopp (kr) tas kontraktet inte med: storbolag och ramavtal har redan egna system. */
 export const TENDER_MAX_VALUE_SEK = 15_000_000;
@@ -67,6 +68,8 @@ export function tenderEmail(r: MailRow) {
       "",
       "Det kostar 299 kr/mån exkl. moms per projekt, utan bindningstid.",
       "",
+      ADDON_MAIL_LINE,
+      "",
       "Vänliga hälsningar,",
       "Nicholas",
       "Byggliggaren",
@@ -92,6 +95,8 @@ export function tenderFollowupEmail(r: MailRow, sent: string) {
       tenderStartUrl(r.invite_token),
       "",
       "Det kostar 299 kr/mån exkl. moms per projekt, utan bindningstid.",
+      "",
+      ADDON_MAIL_LINE_SHORT,
     ].join("\n"),
   };
 }

@@ -1,4 +1,5 @@
 /** Browser-safe helpers for tak-, fasad-, mark- och installationsentreprenörer (Byggliggaren). */
+import { ADDON_MAIL_LINE } from "./construction-addon";
 export const TRADE_SCB_CODES = {
   "43412": "Takarbeten",
   "43411": "Byggplåtslageri",
@@ -54,6 +55,8 @@ export function tradeEmail(r: MailRow) {
       tradeLandingUrl(r.sni),
       "",
       "Det kostar 299 kr/mån exkl. moms per projekt, utan bindningstid.",
+      "",
+      ADDON_MAIL_LINE,
       "",
       "Vänliga hälsningar,",
       "Nicholas",

@@ -7,6 +7,7 @@ import { accountingEmail } from "./accounting-leads";
 import { tradeEmail, tradeLandingUrl, tradeWork } from "./trade-leads";
 import { leadEmailDraft, SIGNUP_URL } from "./restaurant-leads";
 import { tenderEmail, tenderFollowupEmail } from "./tender-awards";
+import { ADDON_MAIL_LINE_SHORT } from "./construction-addon";
 
 /** Uppföljningen dyker upp så här många dagar efter första mejlet – samma för alla listor. */
 export const LEAD_FOLLOWUP_DAYS = 7;
@@ -201,6 +202,7 @@ export function followupEmail(item: LeadItem): Mail {
           "Ni lägger upp projektet, skriver ut QR-koden och sätter upp den på plats. Sedan checkar alla in med sin egen mobil, även underentreprenörerna.", "",
           "Så fungerar det för er bransch:", tradeLandingUrl(r.sni), "",
           "Det kostar 299 kr/mån exkl. moms per projekt, utan bindningstid.", "",
+          ADDON_MAIL_LINE_SHORT, "",
           ...BYGG_SIGN,
         ].join("\n"),
       };

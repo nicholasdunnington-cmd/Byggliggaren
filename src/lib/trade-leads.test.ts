@@ -31,3 +31,22 @@ test("urvalet tar bara bolag med 1–49 anställda", () => {
   assert.equal(isTradeCompanySizeAllowed(6), false); // 50–99
   assert.equal(isTradeCompanySizeAllowed(null), false);
 });
+
+test("byggmejlen lyfter Entreprenaddagbok som valfritt tillägg för 229 kr och skriver aldrig byggdagbok", async () => {
+  const { tenderEmail, tenderFollowupEmail } = await import("./tender-awards");
+  const { permitEmail } = await import("./permit-leads");
+  const { pmPartnerEmail } = await import("./pm-leads");
+  const mails = [
+    tradeEmail({ name: "Takab AB", sni: "43412" }),
+    tenderEmail({ title: "Ny förskola", name: "Bygg AB" }),
+    permitEmail({ fastighet: "KÅBO 95:1", kommun: "Uppsala", title: "Bygglov för nybyggnad av flerbostadshus", owner_name: "FASTIGHETS AB KÅBO", invite_token: null }),
+    pmPartnerEmail({ name: "Anna Berg", role: "ka" }),
+  ];
+  for (const m of mails) {
+    assert.match(m.body, /valfritt tillägg finns Arbetsmiljö & Entreprenaddagbok för 229 kr\/mån exkl\. moms/);
+    assert.doesNotMatch(m.subject + m.body, /byggdagbok|provperiod|gratis/i);
+  }
+  const f = tenderFollowupEmail({ title: "Ny förskola", name: "Bygg AB" }, "den 1 december");
+  assert.match(f.body, /valfritt tillägg.*entreprenaddagbok/);
+  assert.doesNotMatch(f.body, /byggdagbok/i);
+});

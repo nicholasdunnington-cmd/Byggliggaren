@@ -1,5 +1,6 @@
 /** Browser-safe helpers for building-permit leads (Admin → Bygglov). */
 import { niceCase } from "./scb-restaurants";
+import { ADDON_MAIL_LINE } from "./construction-addon";
 
 export type PermitKommun = { code: string; name: string; slug: string; domain: string };
 
@@ -226,6 +227,8 @@ export function permitEmail(r: PermitMailRow) {
       permitStartUrl(r.invite_token),
       "",
       "Det kostar 299 kr/mån exkl. moms per projekt, utan bindningstid. Ni kan lägga upp projektet redan nu – månadsavgiften räknas från byggstarten.",
+      "",
+      ADDON_MAIL_LINE,
       "",
       "Vänliga hälsningar,",
       "Nicholas",

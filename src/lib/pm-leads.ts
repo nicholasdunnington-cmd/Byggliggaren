@@ -1,4 +1,5 @@
 /** Browser-safe helpers for KA/byggledare/projektledare leads (Byggliggaren). */
+import { ADDON_MAIL_LINE } from "./construction-addon";
 export const PM_ROLES = { konsultbolag: "Byggkonsultbolag", ka: "Kontrollansvarig (KA)", byggledare: "Byggledare", projektledare: "Projektledare", besiktning: "Besiktningsman" } as const;
 export type PmRole = keyof typeof PM_ROLES;
 export const PM_SOURCES = { rise: "RISE-registret", kiwa: "Kiwa-registret", boverket: "Boverket", sbr: "SBR", scb: "SCB (teknisk konsult)", manuell: "Manuell" } as const;
@@ -55,6 +56,8 @@ export function pmPartnerEmail(r: MailRow) {
       PM_SIGNUP_URL,
       "",
       "Priset är 299 kr/mån exkl. moms per projekt, utan bindningstid.",
+      "",
+      ADDON_MAIL_LINE,
       "",
       "Hör gärna av er om ni vill ha ett upplägg för flera projekt.",
       "",

@@ -232,7 +232,7 @@ export function scbHelpEmail(r: MailRow, stage: StuckStage) {
       "",
       `Jag såg att du kikade på Restaurangboken för ${n}. ${q}?`,
       "",
-      "Säg till så lägger jag gärna upp personalliggaren åt er, det tar bara några minuter. Länken fungerar fortfarande:",
+      "Säg till så lägger jag gärna upp personalliggaren åt er, det tar bara några minuter. Schemat och egenkontrollen för livsmedel ingår i samma tjänst. Länken fungerar fortfarande:",
       scbStartUrl(r.invite_token),
       "",
       "Vänliga hälsningar,",

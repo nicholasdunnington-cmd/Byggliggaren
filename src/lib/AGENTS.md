@@ -94,3 +94,7 @@
 # Removing suggested leads
 
 - Removing a suggested lead sets `dismissed_at` via `DismissLeadButton` instead of deleting, because imports skip existing keys and a deleted row would return; every lead list, follow-up, search and paid lookup filters on it.
+
+# Outreach add-on copy
+
+- Construction outreach emails take their add-on sentence from the shared constants in `construction-addon.ts`, so name and sales price stay in step with checkout and never say "byggdagbok".
