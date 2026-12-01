@@ -86,3 +86,7 @@
 # Voucher numbers
 
 - Voucher numbers are assigned by the `assign_voucher_number` insert trigger (advisory lock, next after the highest) with a unique constraint, so manual vouchers and revenue journals share one gap-free series; writers never send a number and read the assigned one back from the insert.
+
+# Bank statement import
+
+- Bank CSV rows live in admin-only `bookkeeping_bank_rows` (unique fingerprint, so re-imports are no-ops); browser-safe `bank-import.ts` matches each row to at most one voucher by bank-account amount and date and drafts postings from earlier bookings, saving through the same voucher insert path, so the ledger is never edited by matching and unknown texts get no guessed account.

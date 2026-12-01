@@ -442,6 +442,54 @@ export type Database = {
         }
         Relationships: []
       }
+      bookkeeping_bank_rows: {
+        Row: {
+          account_number: string
+          amount: number
+          balance: number | null
+          booking_date: string
+          created_at: string
+          created_by: string | null
+          description: string
+          fingerprint: string
+          id: string
+          voucher_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_number?: string
+          amount: number
+          balance?: number | null
+          booking_date: string
+          created_at?: string
+          created_by?: string | null
+          description: string
+          fingerprint: string
+          id?: string
+          voucher_id?: string | null
+        }
+        Update: {
+          account_number?: string
+          amount?: number
+          balance?: number | null
+          booking_date?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          fingerprint?: string
+          id?: string
+          voucher_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookkeeping_bank_rows_voucher_id_fkey"
+            columns: ["voucher_id"]
+            isOneToOne: false
+            referencedRelation: "bookkeeping_vouchers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bookkeeping_template_lines: {
         Row: {
           account_number: string

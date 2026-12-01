@@ -26,6 +26,7 @@ import {
 import { getStripeEnvironment } from "@/lib/stripe";
 import { RevenueJournals } from "@/components/admin/RevenueJournals";
 import { BokioBilling } from "@/components/admin/BokioBilling";
+import { BankImport, type BankPrefill } from "@/components/admin/BankImport";
 import { buildQuickPosting, defaultQuickVat, recurringPostingChoices, quickAccounts, type QuickVat } from "@/lib/bookkeeping-quick";
 import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis, ResponsiveContainer } from "recharts";
 
@@ -84,6 +85,7 @@ function todayIso() {
 export function BookkeepingManager() {
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
+  const [tab, setTab] = useState("vouchers");
   const [openVoucher, setOpenVoucher] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [monthKey, setMonthKey] = useState(() => new Date().toISOString().slice(0, 7));
@@ -450,6 +452,20 @@ export function BookkeepingManager() {
     if (choice) setDescription(choice.name);
   }
 
+  /** A bank row opens the ordinary form prefilled, so unusual postings follow the same save path. */
+  function openBankRowInForm(prefill: BankPrefill) {
+    setTemplateId("");
+    setPaidAmount("");
+    setQuickReady(false);
+    setQuickVat("none");
+    setFile(null);
+    setDate(prefill.date);
+    setDescription(prefill.description);
+    setLines(prefill.lines);
+    setReverseCharge(prefill.lines.some((l) => l.account_number === "2615"));
+    setTab("new");
+  }
+
   const selectedTemplateLines = postingChoices.find((t) => t.id === templateId)?.lines ?? [];
   const supportsQuickPosting = quickAccounts(selectedTemplateLines) !== null;
 
@@ -814,7 +830,7 @@ export function BookkeepingManager() {
         </Card>
       </div>
 
-      <Tabs defaultValue="vouchers" className="space-y-4">
+      <Tabs value={tab} onValueChange={setTab} className="space-y-4">
         <TabsList className="flex-wrap h-auto max-w-full">
           <TabsTrigger value="vouchers" className="gap-1.5"><Receipt className="h-4 w-4" />Verifikat</TabsTrigger>
           <TabsTrigger value="new" className="gap-1.5"><Plus className="h-4 w-4" />Nytt verifikat</TabsTrigger>
@@ -1110,6 +1126,13 @@ export function BookkeepingManager() {
 
         {/* Bankavstämning */}
         <TabsContent value="bank">
+          <BankImport
+            vouchers={vouchers}
+            lines={allLines}
+            accountNumbers={accounts.map((a) => a.account_number)}
+            outgoingChoices={postingChoices}
+            onOpenInForm={openBankRowInForm}
+          />
           <div className="grid gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader className="pb-3">
