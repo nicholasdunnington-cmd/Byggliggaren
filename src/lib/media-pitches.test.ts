@@ -5,13 +5,13 @@ import { MEDIA_PITCHES } from "./media-pitches";
 import { mailtoHref } from "./scb-restaurants";
 
 describe("branschmediamejl", () => {
-  it("covers the four outlets with a valid address and their own link", () => {
-    assert.deepEqual(MEDIA_PITCHES.map((p) => p.id), ["husbyggaren", "byggvarlden", "byggindustrin", "fastighetstidningen"]);
+  it("covers the seven outlets with a valid address and their own link", () => {
+    assert.deepEqual(MEDIA_PITCHES.map((p) => p.id), ["husbyggaren", "byggvarlden", "byggindustrin", "fastighetstidningen", "forvaltarforum", "vvsforum", "elinstallatoren"]);
     for (const p of MEDIA_PITCHES) {
       assert.match(p.to, /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/, p.id);
       assert.ok(p.body.includes(p.link), p.id);
     }
-    assert.ok(MEDIA_PITCHES[3]!.link.endsWith("/fastighetsbolag"));
+    assert.ok(MEDIA_PITCHES[3]?.link.endsWith("/fastighetsbolag"));
   });
   it("names no other brands, offers or banned words", () => {
     for (const p of MEDIA_PITCHES) {
