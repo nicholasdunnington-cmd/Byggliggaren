@@ -372,7 +372,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       "elektronisk personalliggare QR",
     ],
     content: [
-      { type: "p", text: "QR-incheckning på byggarbetsplatsen betyder att varje person som arbetar på platsen skannar en QR-kod med sin egen mobil när arbetet börjar och avslutas. Det ersätter manuella papperslistor och fasta stämpelstationer för personalliggaren – och uppfyller Skatteverkets krav på personalliggare från 299 kr/mån per aktivt projekt hos [Byggliggaren](/pris). Läs mer om [elektronisk personalliggare för bygg](/personalliggare-bygg)." },
+      { type: "p", text: "QR-incheckning på byggarbetsplatsen betyder att varje person som arbetar på platsen skannar en QR-kod med sin egen mobil när arbetet börjar och avslutas. Det ersätter manuella papperslistor och fasta stämpelstationer för personalliggaren – och uppfyller Skatteverkets krav på personalliggare från 299 kr/mån per aktivt projekt hos [Byggliggaren](/pris). Läs mer om elektronisk [personalliggare för bygg](/personalliggare-bygg)." },
       { type: "h2", text: "Så fungerar QR-incheckning steg för steg" },
       { type: "p", text: "1. Byggföretaget skapar projektet i appen eller webben – tar under tio minuter. 2. En färdig A4-skylt med projektets QR-kod skrivs ut och sätts upp vid entrén eller i boden. 3. Varje person skannar koden med mobilens kamera när arbetet börjar. 4. Personen fyller i namn, företag och personnummer – på över 20 språk – direkt i telefonen. 5. Vid slutet av dagen skannas koden igen för utcheckning. Liggaren uppdateras i realtid och du ser direkt vilka som är inne. Läs mer om hur [QR-incheckning och personalliggare fungerar](/digital-personalliggare)." },
       { type: "h2", text: "Byggliggarens funktioner och pris" },
@@ -415,7 +415,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       "personalliggare Bokio",
     ],
     content: [
-      { type: "p", text: "Kort svar: hos Byggliggaren kostar en elektronisk personalliggare för bygg 299 kr per månad och aktivt projekt, exklusive moms, med obegränsat antal personer och företag, ingen bindningstid och ingen hårdvara. Se hela [prislistan](/pris) eller läs mer om [elektronisk personalliggare för bygg](/personalliggare-bygg)." },
+      { type: "p", text: "Kort svar: hos Byggliggaren kostar en elektronisk personalliggare för bygg 299 kr per månad och aktivt projekt, exklusive moms, med obegränsat antal personer och företag, ingen bindningstid och ingen hårdvara. Se hela [prislistan](/pris) eller läs mer om elektronisk [personalliggare för bygg](/personalliggare-bygg)." },
       { type: "h2", text: "Vad påverkar priset på en elektronisk personalliggare?" },
       { type: "p", text: "Prisbilden i byggbranschen styrs av fyra saker: hur många projekt du har igång, hur många personer som ska checka in, om lösningen kräver hårdvara och om du binder upp dig på ett år.  Det är där kostnaden springer iväg för små byggföretag som bara har ett eller två projekt igång samtidigt." },
       { type: "h2", text: "Byggliggarens funktioner och pris" },
@@ -632,7 +632,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Hur fungerar Skatteverkets kontroll?" },
       { type: "p", text: "Skatteverket gör oanmälda kontrollbesök. Handläggaren begär att få se personalliggaren för aktuell dag och stämmer av att alla på plats finns registrerade. Saknas personalliggare eller är den bristfällig kan Skatteverket ta ut kontrollavgift på 25 000 kr, plus 2 500 kr per oregistrerad person – och avgiften kan upprepas vid nya kontroller." },
       { type: "h2", text: "Vår rekommendation som entreprenör" },
-      { type: "p", text: "Välj en [digital personalliggare för byggarbetsplatser](/personalliggare-bygg) som är enkel att sätta upp och som personalen förstår direkt. Byggliggaren fungerar via QR-kod i mobilen, kostar [299 kr per projekt och månad](/pris) och arkiverar allt i två år automatiskt. Se även [så fungerar Byggliggaren steg för steg](/funktion)." },
+      { type: "p", text: "Välj en digital [personalliggare för byggarbetsplatser](/personalliggare-bygg) som är enkel att sätta upp och som personalen förstår direkt. Byggliggaren fungerar via QR-kod i mobilen, kostar [299 kr per projekt och månad](/pris) och arkiverar allt i två år automatiskt. Se även [så fungerar Byggliggaren steg för steg](/funktion)." },
     ],
     faq: [
       { q: "När krävs personalliggare på bygget?", a: "När byggkostnaden överstiger fyra prisbasbelopp (ca 240 000 kr 2026). Kravet gäller från byggstart till slutbesiktning." },
@@ -658,7 +658,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       "elektronisk personalliggare utan id06",
     ],
     content: [
-      { type: "p", text: "En av de vanligaste frågorna vi får är: måste vi ha ID06 för att uppfylla kraven på personalliggare? Det korta svaret är nej. Här går vi igenom varför – och när ID06 ändå kan vara motiverat. Vill du bara ha en enkel [digital personalliggare för byggarbetsplatser](/personalliggare-bygg)? Byggliggaren fungerar helt utan ID06." },
+      { type: "p", text: "En av de vanligaste frågorna vi får är: måste vi ha ID06 för att uppfylla kraven på personalliggare? Det korta svaret är nej. Här går vi igenom varför – och när ID06 ändå kan vara motiverat. Vill du bara ha en enkel digital [personalliggare för byggarbetsplatser](/personalliggare-bygg)? Byggliggaren fungerar helt utan ID06." },
       { type: "h2", text: "ID06 är inte ett lagkrav" },
       { type: "p", text: "ID06 är ett separat legitimations- och behörighetssystem som administreras av ID06 AB och är inte ett krav i Skatteverkets regler om personalliggare. [Skatteverkets krav på personalliggare](/krav) säger enbart att namn, personnummer, arbetsgivare och tider ska registreras – hur det görs är upp till dig." },
       { type: "h2", text: "När kräver beställaren ändå ID06?" },
@@ -695,7 +695,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "När krävs personalliggare på ROT-projekt?" },
       { type: "p", text: "Personalliggare krävs så fort den totala byggkostnaden överstiger fyra prisbasbelopp – ca 240 000 kr 2026. Många renoveringar och tillbyggnader hamnar över den gränsen. Räkna med kostnaden inklusive material och arbete, före ROT-avdraget." },
       { type: "h2", text: "Vem ansvarar – hantverkaren eller kunden?" },
-      { type: "p", text: "Privatpersonen som anlitar hantverkaren räknas som byggherre och är formellt ansvarig. I praktiken förväntas hantverkaren hjälpa till med den digitala lösningen – det blir en tydlig konkurrensfördel om du kan erbjuda en färdig [digital personalliggare för byggarbetsplatser](/personalliggare-bygg)." },
+      { type: "p", text: "Privatpersonen som anlitar hantverkaren räknas som byggherre och är formellt ansvarig. I praktiken förväntas hantverkaren hjälpa till med den digitala lösningen – det blir en tydlig konkurrensfördel om du kan erbjuda en färdig digital [personalliggare för byggarbetsplatser](/personalliggare-bygg)." },
       { type: "h2", text: "Personalliggare + ROT-avdrag hänger ihop" },
       { type: "p", text: "Skatteverket kan använda personalliggaren för att stämma av att den arbetade tiden matchar det som ROT-avdraget söks för. En välskött personalliggare skyddar alltså både dig och kunden vid en granskning." },
       { type: "h2", text: "Så väljer ROT-företag rätt personalliggare" },
@@ -759,7 +759,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       "digital personalliggare skatteverket",
     ],
     content: [
-      { type: "p", text: "Skatteverkets kontrollbesök på byggarbetsplatser är oanmälda och kan ge 25 000 kr i kontrollavgift plus 2 500 kr per oregistrerad person. Här är de fem vanligaste misstagen – och hur du undviker dem med en [digital personalliggare för byggarbetsplatser](/personalliggare-bygg)." },
+      { type: "p", text: "Skatteverkets kontrollbesök på byggarbetsplatser är oanmälda och kan ge 25 000 kr i kontrollavgift plus 2 500 kr per oregistrerad person. Här är de fem vanligaste misstagen – och hur du undviker dem med en digital [personalliggare för byggarbetsplatser](/personalliggare-bygg)." },
       { type: "h2", text: "1. Personal på plats som inte är incheckad" },
       { type: "p", text: "Det vanligaste felet: en underentreprenör dyker upp för att leverera material, går in på bygget och glöms bort. Skatteverket räknar hen som oregistrerad. Lösning: tydliga skyltar och QR-kod redan vid grinden." },
       { type: "h2", text: "2. Personalliggaren är oåtkomlig vid kontroll" },
@@ -825,7 +825,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       "byggliggaren elektronisk",
     ],
     content: [
-      { type: "p", text: "En vanlig fråga: får jag använda pappersliggare på bygget 2026? Kort svar: ja, det är fortfarande tillåtet – men i praktiken är [digital personalliggare för byggarbetsplatser](/personalliggare-bygg) nästan alltid det bättre valet. Här är varför." },
+      { type: "p", text: "En vanlig fråga: får jag använda pappersliggare på bygget 2026? Kort svar: ja, det är fortfarande tillåtet – men i praktiken är digital [personalliggare för byggarbetsplatser](/personalliggare-bygg) nästan alltid det bättre valet. Här är varför." },
       { type: "h2", text: "Vad säger lagen?" },
       { type: "p", text: "[Skatteverkets krav på personalliggare](/krav) är teknikneutrala. Papper är tillåtet så länge namn, personnummer, arbetsgivare och tider registreras korrekt och kan visas upp vid kontroll." },
       { type: "h2", text: "Problemen med papper" },
@@ -889,7 +889,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       "personalliggare bygg app",
     ],
     content: [
-      { type: "p", text: "Ska du välja app eller webblösning för personalliggaren? Frågan dyker upp ofta – och sanningen är att båda har sina styrkor. Med rätt [digital personalliggare för byggarbetsplatser](/personalliggare-bygg) får du båda i samma paket." },
+      { type: "p", text: "Ska du välja app eller webblösning för personalliggaren? Frågan dyker upp ofta – och sanningen är att båda har sina styrkor. Med rätt digital [personalliggare för byggarbetsplatser](/personalliggare-bygg) får du båda i samma paket." },
       { type: "h2", text: "Fördelar med app" },
       { type: "p", text: "Snabb åtkomst från hemskärmen, offline-stöd, push-notiser och en upplevelse anpassad för mobilen. Byggliggaren är en PWA – installeras utan appbutik och funkar direkt på iPhone och Android." },
       { type: "h2", text: "Fördelar med webblösning" },
@@ -963,7 +963,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Kom igång med Byggliggaren på 10 minuter" },
       {
         type: "p",
-        text: "Det tar längre tid att göra kaffe än att komma igång med Byggliggaren. Skapa projektet, skriv ut QR-koden och sätt upp den på arbetsplatsen. Därefter kan hantverkarna börja checka in direkt. Vill du se mer om funktionerna? Läs om [vår digitala personalliggare för byggarbetsplatser](/personalliggare-bygg) eller gå till [funktionssidan](/funktion) för en full översikt. Läs mer om [pris 299 kr per projekt och månad](/pris).",
+        text: "Det tar längre tid att göra kaffe än att komma igång med Byggliggaren. Skapa projektet, skriv ut QR-koden och sätt upp den på arbetsplatsen. Därefter kan hantverkarna börja checka in direkt. Vill du se mer om funktionerna? Läs om vår digitala [personalliggare för byggarbetsplatser](/personalliggare-bygg) eller gå till [funktionssidan](/funktion) för en full översikt. Läs mer om [pris 299 kr per projekt och månad](/pris).",
       },
     ],
     faq: [
@@ -1259,7 +1259,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "Innan första spadtaget tas ska byggherren anmäla byggarbetsplatsen till Skatteverket. Det är ett lagkrav som gäller alla byggprojekt där den sammanlagda kostnaden överstiger fyra prisbasbelopp (236 800 kr år 2026) exklusive moms. Här får du en steg-för-steg-guide som fungerar oavsett om du är byggherre, entreprenör eller hantverkare – och hur du direkt kopplar anmälan till en [digital personalliggare för byggarbetsplatser](/personalliggare-bygg).",
+        text: "Innan första spadtaget tas ska byggherren anmäla byggarbetsplatsen till Skatteverket. Det är ett lagkrav som gäller alla byggprojekt där den sammanlagda kostnaden överstiger fyra prisbasbelopp (236 800 kr år 2026) exklusive moms. Här får du en steg-för-steg-guide som fungerar oavsett om du är byggherre, entreprenör eller hantverkare – och hur du direkt kopplar anmälan till en digital [personalliggare för byggarbetsplatser](/personalliggare-bygg).",
       },
       { type: "h2", text: "Anmäla byggarbetsplats i korthet" },
       { type: "p", text: "Vem anmäler: byggherren. När: innan byggandet påbörjas. Gräns: byggkostnad över fyra prisbasbelopp (236 800 kr år 2026, exkl. moms). Hur: via Skatteverkets e-tjänst med BankID. Avgift vid utebliven anmälan: 25 000 kr. Efter anmälan får byggarbetsplatsen ett ID som ska finnas med i personalliggaren." },
@@ -1365,7 +1365,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "Sommaren är semestertid för många byggföretag. Entreprenader står stilla, personalen är ledig och skrivbordslådan fylls av allt som ska göras när verksamheten drar igång igen. Ett av de enklaste – och mest lukrativa – besluten du kan fatta inför hösten är att byta till en [elektronisk personalliggare för bygg- och anläggningsbranschen](/personalliggare-bygg). Det tar tio minuter att komma igång, kostar 299 kr per projekt och månad, och ger dig full koll på alla Skatteverkets krav.",
+        text: "Sommaren är semestertid för många byggföretag. Entreprenader står stilla, personalen är ledig och skrivbordslådan fylls av allt som ska göras när verksamheten drar igång igen. Ett av de enklaste – och mest lukrativa – besluten du kan fatta inför hösten är att byta till en elektronisk [personalliggare för bygg- och anläggningsbranschen](/personalliggare-bygg). Det tar tio minuter att komma igång, kostar 299 kr per projekt och månad, och ger dig full koll på alla Skatteverkets krav.",
       },
       { type: "h2", text: "Varför just nu är rätt tidpunkt att starta" },
       {
@@ -1457,7 +1457,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
     content: [
       {
         type: "p",
-        text: "Under första halvåret 2026 har allt fler byggföretag valt Byggliggaren som elektronisk personalliggare. Den här artikeln går igenom de konkreta skälen – inte marknadsföringssnack, utan vad verkliga byggare uppger som anledning när de väljer vår [digitala personalliggare för byggarbetsplatser](/personalliggare-bygg).",
+        text: "Under första halvåret 2026 har allt fler byggföretag valt Byggliggaren som elektronisk personalliggare. Den här artikeln går igenom de konkreta skälen – inte marknadsföringssnack, utan vad verkliga byggare uppger som anledning när de väljer vår digitala [personalliggare för byggarbetsplatser](/personalliggare-bygg).",
       },
       { type: "h2", text: "1. Priset – 299 kr per projekt och månad" },
       {
@@ -1594,7 +1594,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Räkneexempel: kostnaden för att skippa kontra att ha personalliggare" },
       {
         type: "p",
-        text: "Två kontroller med brister kostade Anders 42 500 kronor i rena avgifter. En aktiv [digital personalliggare för bygg](/personalliggare-bygg) hos Byggliggaren kostar 299 kronor per projekt och månad. För ett halvårsprojekt motsvarar det 6 × 299 = 1 794 kronor – mindre än 5 % av kontrollavgifterna. Lägger man till tappade kunder och tid blir skillnaden ännu större. Faktauppgifterna i artikeln är kontrollerade mot Skatteverkets regler för 2026. Se även [så fungerar Byggliggaren steg för steg](/funktion). Läs mer om [pris 299 kr per projekt och månad](/pris).",
+        text: "Två kontroller med brister kostade Anders 42 500 kronor i rena avgifter. En aktiv digital [personalliggare för bygg](/personalliggare-bygg) hos Byggliggaren kostar 299 kronor per projekt och månad. För ett halvårsprojekt motsvarar det 6 × 299 = 1 794 kronor – mindre än 5 % av kontrollavgifterna. Lägger man till tappade kunder och tid blir skillnaden ännu större. Faktauppgifterna i artikeln är kontrollerade mot Skatteverkets regler för 2026. Se även [så fungerar Byggliggaren steg för steg](/funktion). Läs mer om [pris 299 kr per projekt och månad](/pris).",
       },
     ],
     faq: [
@@ -1671,7 +1671,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Om projektet omfattas – välj en enkel digital lösning" },
       {
         type: "p",
-        text: "Om ditt projekt omfattas ska alla som bedriver byggverksamhet registreras elektroniskt och liggaren kunna visas omedelbart vid kontroll. Med [digital personalliggare för bygg](/personalliggare-bygg) kan hantverkare och underentreprenörer checka in via QR-kod i mobilen utan app eller ID06-läsare. Byggliggaren kostar 299 kronor per aktivt projekt och månad och sparar uppgifterna i två år. Faktauppgifterna i guiden är kontrollerade mot [Skatteverkets frågor och svar](https://www.skatteverket.se/foretag/arbetsgivare/personalliggare/personalliggarebyggbranschen/fragorochsvarompersonalliggareibyggbranschen.4.361dc8c15312eff6fd6ba7.html) och det officiella prisbasbeloppet för 2026. Se även [så fungerar Byggliggaren steg för steg](/funktion). Läs mer om [pris 299 kr per projekt och månad](/pris).",
+        text: "Om ditt projekt omfattas ska alla som bedriver byggverksamhet registreras elektroniskt och liggaren kunna visas omedelbart vid kontroll. Med digital [personalliggare för bygg](/personalliggare-bygg) kan hantverkare och underentreprenörer checka in via QR-kod i mobilen utan app eller ID06-läsare. Byggliggaren kostar 299 kronor per aktivt projekt och månad och sparar uppgifterna i två år. Faktauppgifterna i guiden är kontrollerade mot [Skatteverkets frågor och svar](https://www.skatteverket.se/foretag/arbetsgivare/personalliggare/personalliggarebyggbranschen/fragorochsvarompersonalliggareibyggbranschen.4.361dc8c15312eff6fd6ba7.html) och det officiella prisbasbeloppet för 2026. Se även [så fungerar Byggliggaren steg för steg](/funktion). Läs mer om [pris 299 kr per projekt och månad](/pris).",
       },
     ],
     faq: [
@@ -1735,7 +1735,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Underentreprenörer – det vanligaste felet" },
       {
         type: "p",
-        text: "Det absolut vanligaste felet vid en kontroll är att underentreprenörer inte är registrerade. Som byggherre eller huvudentreprenör är du ansvarig för att alla på platsen finns i liggaren – även personal från företag du inte direkt anlitat. Lösningen är att använda en [digital personalliggare för byggarbetsplatser](/personalliggare-bygg) där underentreprenörer kan checka in själva med mobilen vid ankomst, utan att du behöver förregistrera dem eller dela ut kort. Läs mer om [Skatteverkets krav på personalliggare](/krav) för att se exakt vilka uppgifter som måste finnas.",
+        text: "Det absolut vanligaste felet vid en kontroll är att underentreprenörer inte är registrerade. Som byggherre eller huvudentreprenör är du ansvarig för att alla på platsen finns i liggaren – även personal från företag du inte direkt anlitat. Lösningen är att använda en digital [personalliggare för byggarbetsplatser](/personalliggare-bygg) där underentreprenörer kan checka in själva med mobilen vid ankomst, utan att du behöver förregistrera dem eller dela ut kort. Läs mer om [Skatteverkets krav på personalliggare](/krav) för att se exakt vilka uppgifter som måste finnas.",
       },
       { type: "h2", text: "Checklista: så är du alltid redo för kontroll" },
       {
@@ -2106,7 +2106,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Det behöver inte vara dyrt eller komplext" },
       {
         type: "p",
-        text: "En elektronisk personalliggare behöver inte, som många tror, vara komplex och dyr. Med smarta och användarvänliga lösningar kan både små och stora byggföretag komma igång snabbt – se [vår digitala personalliggare för byggarbetsplatser](/personalliggare-bygg).",
+        text: "En elektronisk personalliggare behöver inte, som många tror, vara komplex och dyr. Med smarta och användarvänliga lösningar kan både små och stora byggföretag komma igång snabbt – se vår digitala [personalliggare för byggarbetsplatser](/personalliggare-bygg).",
       },
       {
         type: "p",
@@ -2278,7 +2278,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Förbered dig redan nu – håll personalliggare kostnad nere" },
       {
         type: "p",
-        text: "För byggherrar, totalentreprenörer och underentreprenörer blir det viktigt att använda ett system för byggliggare som uppfyller personalliggare Skatteverket krav både idag och inför 2027. [Vår digitala personalliggare för byggarbetsplatser](/personalliggare-bygg) erbjuder en smidig och prisvärd elektronisk personalliggare som hjälper företag att uppfylla kraven från Skatteverket – utan ID06-kort, utan bindningstid och med transparent personalliggare kostnad. Se även [så fungerar Byggliggaren steg för steg](/funktion). Läs mer om [pris 299 kr per projekt och månad](/pris).",
+        text: "För byggherrar, totalentreprenörer och underentreprenörer blir det viktigt att använda ett system för byggliggare som uppfyller personalliggare Skatteverket krav både idag och inför 2027. Vår digitala [personalliggare för byggarbetsplatser](/personalliggare-bygg) erbjuder en smidig och prisvärd elektronisk personalliggare som hjälper företag att uppfylla kraven från Skatteverket – utan ID06-kort, utan bindningstid och med transparent personalliggare kostnad. Se även [så fungerar Byggliggaren steg för steg](/funktion). Läs mer om [pris 299 kr per projekt och månad](/pris).",
       },
     ],
     faq: [

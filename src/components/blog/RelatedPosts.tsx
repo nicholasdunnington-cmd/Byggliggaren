@@ -26,7 +26,10 @@ export function RelatedPosts({ posts }: { posts: BlogPost[] }) {
       </ul>
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm">
         <Link to="/personalliggare-bygg" className="inline-flex items-center gap-1 font-semibold text-primary hover:opacity-80">
-          Personalliggare för bygg <ArrowRight className="h-3.5 w-3.5" />
+          Personalliggare bygg <ArrowRight className="h-3.5 w-3.5" />
+        </Link>
+        <Link to="/elektronisk-personalliggare" className="inline-flex items-center gap-1 font-semibold text-primary hover:opacity-80">
+          Elektronisk personalliggare <ArrowRight className="h-3.5 w-3.5" />
         </Link>
         <Link to="/krav" className="inline-flex items-center gap-1 font-semibold text-primary hover:opacity-80">
           Skatteverkets krav på personalliggare <ArrowRight className="h-3.5 w-3.5" />

@@ -105,7 +105,7 @@ export function TradePage({ d }: { d: TradePageData }) {
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <CtaPill to="/login">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
             <Link to="/personalliggare-bygg" className="text-sm font-medium text-primary hover:underline">
-              Allt om elektronisk personalliggare för bygg →
+              Allt om personalliggare bygg →
             </Link>
           </div>
           <div className="mt-4">
@@ -140,6 +140,9 @@ export function TradePage({ d }: { d: TradePageData }) {
             <Link to="/behover-jag-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">testet på en minut</Link>{" "}
             eller se{" "}
             <Link to="/pris" className="text-primary underline underline-offset-2 hover:opacity-80">vad det kostar</Link>.
+            Vad lagen kräver av en{" "}
+            <Link to="/elektronisk-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">elektronisk personalliggare</Link>{" "}
+            går vi igenom på en egen sida.
           </p>
           <p className="mt-3 text-sm text-muted-foreground">
             Källa:{" "}

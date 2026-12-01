@@ -5,6 +5,9 @@
  * points to the page we want to rank for each main keyword, using a
  * descriptive anchor instead of "läs mer". The choice depends on the post's
  * topic so the links stay relevant to what the reader just read.
+ *
+ * One owning page per keyword: link text naming a keyword points at its
+ * owner below, never at a sibling page, so the pages do not compete.
  */
 
 export type KeywordLink = { href: string; anchor: string };
@@ -12,7 +15,8 @@ export type KeywordLink = { href: string; anchor: string };
 type PostLike = { slug: string; title: string; keywords?: string[] };
 
 export const HOME_LINK: KeywordLink = { href: "/", anchor: "personalliggare" };
-export const BYGG_LINK: KeywordLink = { href: "/personalliggare-bygg", anchor: "elektronisk personalliggare för bygg" };
+export const BYGG_LINK: KeywordLink = { href: "/personalliggare-bygg", anchor: "personalliggare bygg" };
+export const ELEKTRONISK_LINK: KeywordLink = { href: "/elektronisk-personalliggare", anchor: "elektronisk personalliggare" };
 export const DIGITAL_LINK: KeywordLink = { href: "/digital-personalliggare", anchor: "digital personalliggare med QR-kod" };
 export const APP_LINK: KeywordLink = { href: "/personalliggare-app", anchor: "personalliggare som app" };
 export const TEST_LINK: KeywordLink = { href: "/behover-jag-personalliggare", anchor: "Gör snabbtestet: behöver jag personalliggare?" };
@@ -30,7 +34,7 @@ const RULES_RE = /vad-ar|vad är|behöver|behover|krav|regler|när |nar-|obligat
 export function blogKeywordLinks(post: PostLike): KeywordLink[] {
   const t = topicText(post);
   const links: KeywordLink[] = [HOME_LINK];
-  if (!VEHICLE_RE.test(t)) links.push(BYGG_LINK);
+  if (!VEHICLE_RE.test(t)) links.push(BYGG_LINK, ELEKTRONISK_LINK);
   if (APP_RE.test(t)) links.push(APP_LINK);
   if (DIGITAL_RE.test(t) || VEHICLE_RE.test(t) || !APP_RE.test(t)) links.push(DIGITAL_LINK);
   if (RULES_RE.test(t)) links.push(TEST_LINK);
@@ -49,6 +53,7 @@ export function blogKeywordParagraph(post: PostLike): string {
   ];
   const more: string[] = [];
   if (has(BYGG_LINK)) more.push(`regler och pris för ${md(BYGG_LINK)}`);
+  if (has(ELEKTRONISK_LINK)) more.push(`vad som krävs av en ${md(ELEKTRONISK_LINK)}`);
   if (has(DIGITAL_LINK)) more.push(`hur en ${md(DIGITAL_LINK)} fungerar`);
   if (has(APP_LINK)) more.push(`hur du använder vår ${md(APP_LINK)}`);
   if (more.length) {

@@ -89,7 +89,7 @@ function ElektrikerPage() {
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <CtaPill to="/login">Skapa projekt – 299 kr/mån exkl. moms</CtaPill>
             <Link to="/personalliggare-bygg" className="text-sm font-medium text-primary hover:underline">
-              Allt om elektronisk personalliggare för bygg →
+              Allt om personalliggare bygg →
             </Link>
           </div>
           <div className="mt-4">

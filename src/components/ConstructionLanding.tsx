@@ -262,7 +262,8 @@ export function ConstructionLanding() {
             <h2 id="faq" className="text-base md:text-lg font-semibold tracking-tight">FAQ – Vanliga frågor</h2>
             <p className="mt-1 text-base text-muted-foreground">
               Svar på de vanligaste frågorna om personalliggare,{" "}
-              <Link to="/personalliggare-bygg" className="text-primary underline underline-offset-2 hover:opacity-80">elektronisk personalliggare för bygg</Link>{" "}
+              <Link to="/elektronisk-personalliggare" className="text-primary underline underline-offset-2 hover:opacity-80">elektronisk personalliggare</Link>,{" "}
+              <Link to="/personalliggare-bygg" className="text-primary underline underline-offset-2 hover:opacity-80">personalliggare bygg</Link>{" "}
               och Skatteverkets krav på byggarbetsplatser.
             </p>
             <Accordion type="single" collapsible className="mt-4">

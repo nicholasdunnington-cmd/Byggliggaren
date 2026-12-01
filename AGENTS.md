@@ -76,5 +76,5 @@
 
 - Restaurant auth emails use dedicated templates in `restaurant-auth.tsx`, chosen in the auth webhook when the link returns to a restaurant domain; other restaurant emails get the uploaded wordmark via `loggenBrandEmail`, so Byggliggaren and pizza emails stay untouched.
 
-- Byggliggaren blog posts (static and auto) end with a topic-aware keyword-link paragraph from browser-safe `blog-keyword-links.ts`, and removed/blocked post URLs 301 to the same-topic hero page via `removedPostTarget`, so internal anchors and earned rankings consolidate on one page per keyword.
+- Byggliggaren blog posts (static and auto) end with a keyword-link paragraph from browser-safe `blog-keyword-links.ts`; removed post URLs 301 to the same-topic page via `removedPostTarget`; link text naming a keyword points only at its owning page (tested), so rankings consolidate on one page per keyword.
 - Restaurangboken blog posts (static and auto) end with a topic-aware keyword-link paragraph from browser-safe `restaurant-keyword-links.ts`, using each topic's `anchor` in `restaurant-topics.ts` (topic sections link to each other the same way), so every keyword has one owning page.

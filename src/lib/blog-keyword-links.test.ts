@@ -1,6 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { blogKeywordLinks, blogKeywordParagraph, removedPostTarget } from "./blog-keyword-links";
+import { BLOG_POSTS } from "./blog-posts";
 
 const hrefs = (p: Parameters<typeof blogKeywordLinks>[0]) => blogKeywordLinks(p).map((l) => l.href);
 
@@ -11,7 +12,14 @@ describe("internlänkar i blogginlägg", () => {
   });
   it("byggmål länkar till /personalliggare-bygg med beskrivande ankartext", () => {
     const text = blogKeywordParagraph({ slug: "byggherre-ansvar", title: "Byggherrens ansvar" });
-    assert.match(text, /\[elektronisk personalliggare för bygg\]\(\/personalliggare-bygg\)/);
+    assert.match(text, /\[personalliggare bygg\]\(\/personalliggare-bygg\)/);
+    assert.match(text, /\[elektronisk personalliggare\]\(\/elektronisk-personalliggare\)/);
+  });
+  it("länktext med elektronisk eller digital pekar aldrig på byggsidan", () => {
+    const wrong = [...JSON.stringify(BLOG_POSTS).matchAll(/\[([^[\]]+)\]\(\/personalliggare-bygg\)/g)]
+      .map((m) => m[1] ?? "")
+      .filter((a) => /elektronisk|digital/i.test(a));
+    assert.deepEqual(wrong, []);
   });
   it("app-inlägg länkar till /personalliggare-app", () => {
     assert.ok(hrefs({ slug: "personalliggare-app-branschguide", title: "Personalliggare-app" }).includes("/personalliggare-app"));
