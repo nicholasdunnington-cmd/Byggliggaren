@@ -1,5 +1,9 @@
 # Roadmap
 
+## Återkommande kostnader i bokföringen
+- [x] Belopp draget från konto och betalningsdatum, befintliga kostnadsmallar, valbar moms och redigerbart konteringsförslag; kvitto via befintlig uppladdning
+- [x] 15 regeltester och inloggad kontroll med verkliga mallar: 1 250 kr med svensk moms, 1 000 kr med omvänd moms, datum och bilageval; ingen testbokning sparad i skarp bokföring. Automatisk kvittotolkning ingår inte.
+
 ## Restaurangboken: snabbare egenkontroll och kontrasterande nederlist
 - [x] Snabbval för uppmätt temperatur, manuell inmatning, signerade raders färgstatus och framsteg; extra kontrollpunkter, tidpunkter och signering bevarade
 - [x] Mörk fast mobilnederlist med ljus text och tydlig startknapp; andra varumärken oförändrade

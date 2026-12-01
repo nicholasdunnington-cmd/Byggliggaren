@@ -26,6 +26,7 @@ import {
 import { getStripeEnvironment } from "@/lib/stripe";
 import { RevenueJournals } from "@/components/admin/RevenueJournals";
 import { BokioBilling } from "@/components/admin/BokioBilling";
+import { buildQuickPosting, quickAccounts, type QuickVat } from "@/lib/bookkeeping-quick";
 import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis, ResponsiveContainer } from "recharts";
 
 
@@ -102,6 +103,9 @@ export function BookkeepingManager() {
   const [date, setDate] = useState(todayIso());
   const [description, setDescription] = useState("");
   const [templateId, setTemplateId] = useState<string>("");
+  const [paidAmount, setPaidAmount] = useState("");
+  const [quickVat, setQuickVat] = useState<QuickVat>("none");
+  const [quickReady, setQuickReady] = useState(false);
   const [lines, setLines] = useState<DraftLine[]>([
     { account_number: "", debit: "", credit: "" },
     { account_number: "", debit: "", credit: "" },
@@ -425,6 +429,10 @@ export function BookkeepingManager() {
 
   function applyTemplate(id: string) {
     setTemplateId(id);
+    setPaidAmount("");
+    setQuickReady(false);
+    setReverseCharge(false);
+    setQuickVat("none");
     const tl = (templatesQ.data?.templateLines ?? []).filter((l) => l.template_id === id);
     if (!tl.length) return;
     setLines(
@@ -433,7 +441,24 @@ export function BookkeepingManager() {
         .map((l) => ({ account_number: l.account_number, debit: l.is_debit ? "" : "", credit: "" })),
     );
     const t = templatesQ.data?.templates.find((x) => x.id === id);
-    if (t && !description) setDescription(t.name);
+    if (t) setDescription(t.name);
+  }
+
+  const selectedTemplateLines = (templatesQ.data?.templateLines ?? []).filter((l) => l.template_id === templateId);
+  const supportsQuickPosting = quickAccounts(selectedTemplateLines) !== null;
+
+  function fillQuickPosting() {
+    try {
+      const result = buildQuickPosting(paidAmount, selectedTemplateLines, quickVat);
+      if (result.some((l) => !accounts.some((a) => a.account_number === l.account_number))) {
+        return toast.error("Ett konto saknas i kontoplanen. Lägg till kontot innan förslaget används.");
+      }
+      setLines(result);
+      setReverseCharge(quickVat === "reverse");
+      setQuickReady(true);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Kunde inte räkna ut bokföringsförslaget");
+    }
   }
 
   const draftDebit = lines.reduce((s, l) => s + (parseFloat(l.debit.replace(",", ".")) || 0), 0);
@@ -482,6 +507,7 @@ export function BookkeepingManager() {
 
 
   async function saveVoucher() {
+    if (paidAmount && !quickReady) return toast.error("Uppdatera bokföringsförslaget innan du sparar");
     if (!description.trim()) return toast.error("Ange beskrivning");
     const rows = lines
       .map((l) => ({
@@ -531,6 +557,9 @@ export function BookkeepingManager() {
       toast.success(`Verifikat V${nextNumber} sparat`);
       setDescription("");
       setTemplateId("");
+      setPaidAmount("");
+      setQuickReady(false);
+      setQuickVat("none");
       setFile(null);
       setReverseCharge(false);
       setLines([
@@ -777,7 +806,7 @@ export function BookkeepingManager() {
       </div>
 
       <Tabs defaultValue="vouchers" className="space-y-4">
-        <TabsList className="flex-wrap h-auto">
+        <TabsList className="flex-wrap h-auto max-w-full">
           <TabsTrigger value="vouchers" className="gap-1.5"><Receipt className="h-4 w-4" />Verifikat</TabsTrigger>
           <TabsTrigger value="new" className="gap-1.5"><Plus className="h-4 w-4" />Nytt verifikat</TabsTrigger>
           <TabsTrigger value="report" className="gap-1.5"><PieChart className="h-4 w-4" />Resultat &amp; balans</TabsTrigger>
@@ -909,7 +938,7 @@ export function BookkeepingManager() {
             <CardContent className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="bk-date">Datum</Label>
+                  <Label htmlFor="bk-date">{supportsQuickPosting ? "Betalningsdatum" : "Datum"}</Label>
                   <Input id="bk-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
                 </div>
                 <div className="space-y-1.5 sm:col-span-2">
@@ -934,6 +963,35 @@ export function BookkeepingManager() {
                   </SelectContent>
                 </Select>
               </div>
+
+              {supportsQuickPosting && (
+                <div className="space-y-3 border-y py-4">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="bk-paid">Belopp draget från kontot (kr)</Label>
+                      <Input id="bk-paid" inputMode="decimal" placeholder="0,00" value={paidAmount}
+                        onChange={(e) => { setPaidAmount(e.target.value); setQuickReady(false); }} />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="bk-vat">Moms enligt underlaget</Label>
+                      <Select value={quickVat} onValueChange={(value) => { setQuickVat(value as QuickVat); setQuickReady(false); }}>
+                        <SelectTrigger id="bk-vat"><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">Ingen moms</SelectItem>
+                          <SelectItem value="25">25 % – ingår i beloppet</SelectItem>
+                          <SelectItem value="12">12 % – ingår i beloppet</SelectItem>
+                          <SelectItem value="6">6 % – ingår i beloppet</SelectItem>
+                          <SelectItem value="reverse">Omvänd moms 25 %</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Kontrollera moms mot kvittot. Ange datumet för betalningen; det läses inte från bilagan.</p>
+                  <Button type="button" variant="secondary" onClick={fillQuickPosting} disabled={!paidAmount}>
+                    <RefreshCw className="mr-2 h-4 w-4" />{quickReady ? "Räkna om förslag" : "Fyll i bokföringsförslag"}
+                  </Button>
+                </div>
+              )}
 
               <div className="space-y-2">
                 <Label>Konteringsrader</Label>
@@ -998,7 +1056,7 @@ export function BookkeepingManager() {
                 </Button>
               </div>
 
-              <div className="flex items-start gap-2 rounded-md border p-3">
+              {!paidAmount && <div className="flex items-start gap-2 rounded-md border p-3">
                 <Checkbox
                   id="bk-reverse"
                   checked={reverseCharge}
@@ -1010,7 +1068,7 @@ export function BookkeepingManager() {
                     Kostnadskonto (debet) och 1931 (kredit) behålls oförändrade. 25% av underlaget debiteras 2614 och krediteras 2615.
                   </p>
                 </div>
-              </div>
+              </div>}
 
 
               <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -1033,7 +1091,7 @@ export function BookkeepingManager() {
                 />
               </div>
 
-              <Button onClick={saveVoucher} disabled={saving}>
+              <Button onClick={saveVoucher} disabled={saving || (!!paidAmount && !quickReady)}>
                 {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
                 Spara verifikat
               </Button>

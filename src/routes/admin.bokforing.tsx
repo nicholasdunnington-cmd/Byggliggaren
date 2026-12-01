@@ -5,6 +5,11 @@ export const Route = createFileRoute("/admin/bokforing")({
   head: () => ({
     meta: [
       { title: "Bokföring – Admin | Byggliggaren" },
+      { name: "description", content: "Byggliggarens interna bokföring med verifikat, återkommande kostnader och bokföringsrapporter." },
+      { property: "og:title", content: "Bokföring – Admin | Byggliggaren" },
+      { property: "og:description", content: "Hantera verifikat och återkommande kostnader i Byggliggarens administration." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
