@@ -21,6 +21,22 @@ describe("kontoutdrag som grund för månadens verifikat", () => {
     expect(new Set(a).size).toBe(2);
     expect(parseBankCsv(text).rows.map((r) => r.fingerprint)).toEqual(a);
   });
+  it("läser Lunars export med tid, balans och transaktions-id", () => {
+    const csv = parseBankCsv(
+      '\uFEFFDatum,Tid,Titel,Belopp,Balans,Transaktions-ID\n' +
+        '2026-12-01,06:33,STRIPE STRIP,"11 443,82","19 668,19",aaa-1\n' +
+        '2026-11-27,21:12,LOVABLE,"-170,53","8 394,71",aaa-2\n' +
+        '2026-11-27,20:57,LOVABLE,"-170,53","8 565,24",aaa-3\n' +
+        '2026-11-18,21:40,GOOGLE*ADS8483612086,"-5 000,00","9 466,97",aaa-4\n',
+    );
+    expect(csv.rows.map((r) => [r.date, r.text, r.amountOre, r.balanceOre, r.fingerprint])).toEqual([
+      ["2026-11-18", "GOOGLE*ADS8483612086", -500000, 946697, "id:aaa-4"],
+      ["2026-11-27", "LOVABLE", -17053, 856524, "id:aaa-3"],
+      ["2026-11-27", "LOVABLE", -17053, 839471, "id:aaa-2"],
+      ["2026-12-01", "STRIPE STRIP", 1144382, 1966819, "id:aaa-1"],
+    ]);
+    expect([csv.closingDate, csv.closingBalanceOre]).toEqual(["2026-12-01", 1966819]);
+  });
   it("stoppar en fil utan belopp", () => {
     expect(() => parseBankCsv("Datum;Text\n2026-11-01;Lovable\n")).toThrow("Hittade inte kolumnerna");
   });

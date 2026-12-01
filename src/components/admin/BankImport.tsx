@@ -170,6 +170,17 @@ export function BankImport({ vouchers, lines, accountNumbers, outgoingChoices, o
     await qc.invalidateQueries({ queryKey: ["bk-bank-rows"] });
   }
 
+  // For a payment that is part of a voucher with another total; only the import row changes, never the voucher.
+  async function linkExisting(r: BankRow, voucherId: string) {
+    const { error } = await supabase.from("bookkeeping_bank_rows").update({ voucher_id: voucherId }).eq("id", r.id);
+    if (error) return toast.error(error.message);
+    await qc.invalidateQueries({ queryKey: ["bk-bank-rows"] });
+  }
+  const nearbyVouchers = (r: BankRow) =>
+    vouchers
+      .filter((v) => Math.abs(Date.parse(v.voucher_date) - Date.parse(r.booking_date)) <= 45 * 86_400_000)
+      .sort((a, b) => b.voucher_date.localeCompare(a.voucher_date) || b.voucher_number - a.voucher_number);
+
   function openInForm(r: BankRow) {
     const amount = (Math.abs(ore(r.amount)) / 100).toFixed(2);
     const fallback: QuickLine[] = [
@@ -279,6 +290,16 @@ export function BankImport({ vouchers, lines, accountNumbers, outgoingChoices, o
                         {busy === r.id && <Loader2 className="h-4 w-4 animate-spin" />}Bokför
                       </Button>
                       <Button variant="ghost" size="sm" onClick={() => openInForm(r)}><Pencil className="h-4 w-4" />Ändra kontering</Button>
+                      <Select value="" onValueChange={(v) => void linkExisting(r, v)}>
+                        <SelectTrigger className="h-9 w-auto gap-1 border-0 px-2 shadow-none" aria-label="Redan bokförd i ett verifikat">
+                          <SelectValue placeholder="Redan bokförd…" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {nearbyVouchers(r).map((v) => (
+                            <SelectItem key={v.id} value={v.id}>V{v.voucher_number} · {v.voucher_date} · {v.description}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                       <Button variant="ghost" size="icon" aria-label="Ta bort raden från importen" onClick={() => void remove(r)}><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   </div>

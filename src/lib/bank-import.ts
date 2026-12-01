@@ -7,7 +7,9 @@ export type BankCsv = { rows: BankCsvRow[]; closingDate: string | null; closingB
 const DATE_HEADERS = ["bokföringsdatum", "bokforingsdatum", "datum", "transaktionsdatum", "date", "booking date", "dato"];
 const TEXT_HEADERS = ["text", "beskrivning", "description", "titel", "title", "mottagare", "namn", "name", "meddelande", "tekst"];
 const AMOUNT_HEADERS = ["belopp", "amount", "beløb", "summa"];
-const BALANCE_HEADERS = ["saldo", "balance"];
+const BALANCE_HEADERS = ["saldo", "balans", "balance"];
+const TIME_HEADERS = ["tid", "time", "klockslag"];
+const ID_HEADERS = ["transaktions-id", "transaktionsid", "transaktions id", "transaction id", "transaction-id", "id"];
 
 function splitCsv(text: string, delimiter: string): string[][] {
   const out: string[][] = [];
@@ -78,12 +80,14 @@ export function parseBankCsv(input: string): BankCsv {
   const dateCol = find(DATE_HEADERS);
   const amountCol = find(AMOUNT_HEADERS);
   const balanceCol = find(BALANCE_HEADERS);
+  const timeCol = TIME_HEADERS.map((n) => header.indexOf(n)).find((i) => i >= 0) ?? -1;
+  const idCol = ID_HEADERS.map((n) => header.indexOf(n)).find((i) => i >= 0) ?? -1;
   const textCols = TEXT_HEADERS.map((n) => header.indexOf(n)).filter((i) => i >= 0);
   if (dateCol < 0 || amountCol < 0 || !textCols.length) {
     throw new Error("Hittade inte kolumnerna datum, text och belopp i filen");
   }
   const seen = new Map<string, number>();
-  const rows: BankCsvRow[] = [];
+  const rows: (BankCsvRow & { time: string })[] = [];
   for (const cells of table.slice(1)) {
     const date = parseDate(cells[dateCol] ?? "");
     const amountOre = parseBankAmount(cells[amountCol] ?? "");
@@ -94,14 +98,17 @@ export function parseBankCsv(input: string): BankCsv {
     const n = (seen.get(key) ?? 0) + 1;
     seen.set(key, n);
     // The occurrence counter keeps two identical purchases on one day apart, while a re-import stays a no-op.
-    rows.push({ date, text: label, amountOre, balanceOre, fingerprint: `${key}|${n}` });
+    // The bank's own transaction id, when the file has one, identifies the row across overlapping exports.
+    const bankId = idCol >= 0 ? (cells[idCol] ?? "").trim() : "";
+    const time = timeCol >= 0 ? (cells[timeCol] ?? "").trim() : "";
+    rows.push({ date, time, text: label, amountOre, balanceOre, fingerprint: bankId ? `id:${bankId}` : `${key}|${n}` });
   }
   if (!rows.length) throw new Error("Filen innehåller inga transaktioner");
   const first = rows[0]!;
   const last = rows[rows.length - 1]!;
-  const closing = first.date > last.date ? first : last;
-  rows.sort((a, b) => a.date.localeCompare(b.date));
-  return { rows, closingDate: closing.date, closingBalanceOre: closing.balanceOre };
+  const closing = `${first.date} ${first.time}` > `${last.date} ${last.time}` ? first : last;
+  rows.sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time));
+  return { rows: rows.map(({ time: _time, ...r }) => r), closingDate: closing.date, closingBalanceOre: closing.balanceOre };
 }
 
 type MatchRow = { id: string; date: string; amountOre: number; voucherId: string | null };
