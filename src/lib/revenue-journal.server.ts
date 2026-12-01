@@ -1,4 +1,5 @@
 import { createStripeClient, getStripeErrorMessage, type StripeEnv } from "@/lib/stripe.server";
+import { stripeCostOre } from "@/lib/revenue-journal-fees";
 
 export const ACCOUNTS_KEY = "revenue_journal_accounts";
 
@@ -97,7 +98,7 @@ async function fetchStripeMonth(environment: StripeEnv, month: string): Promise<
         ...(startingAfter ? { starting_after: startingAfter } : {}),
       });
       for (const t of txs.data) {
-        fees += t.fee;
+        fees += stripeCostOre(t);
         gross += t.amount;
         net += t.net;
         const source = t.source as any;

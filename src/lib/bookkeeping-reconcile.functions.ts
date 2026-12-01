@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { createStripeClient, getStripeErrorMessage, type StripeEnv } from "@/lib/stripe.server";
+import { stripeCostOre } from "@/lib/revenue-journal-fees";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data } = await supabase
@@ -44,7 +45,7 @@ export const getStripeBalanceSummary = createServerFn({ method: "POST" })
           ...(startingAfter ? { starting_after: startingAfter } : {}),
         });
         for (const t of txs.data) {
-          feeTotal += t.fee;
+          feeTotal += stripeCostOre(t);
           grossTotal += t.amount;
           netTotal += t.net;
           count++;

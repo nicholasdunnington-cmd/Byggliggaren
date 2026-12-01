@@ -78,3 +78,7 @@
 # Restaurant food self-check (egenkontroll)
 
 - Restaurangboken-only and included in the base price: points and append-only signed logs live in `selfcheck_points`/`selfcheck_logs` (insert policies require the restaurant brand; a trigger stores the limit in force and decides ok, so history survives later limit changes and a new reading never overwrites an old one). Rules, template and help texts are in browser-safe `selfcheck.ts` (tested); staff sign via the same checked-in device session as the phonebook, with the date set by the server; the inspection PDF is built in the browser.
+
+# Stripe costs in bookkeeping
+
+- The revenue journal and the Stripe reconciliation both sum Stripe costs through browser-safe `revenue-journal-fees.ts` (card `fee` plus separate fee-type balance transactions such as `stripe_fee`), so account 1941/6571 match Stripe's balance; posted journals keep their stored amounts and past differences are fixed with a correction voucher, never by editing vouchers.
