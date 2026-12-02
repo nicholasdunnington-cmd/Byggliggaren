@@ -1566,6 +1566,62 @@ export type Database = {
         }
         Relationships: []
       }
+      outreach_inbox_state: {
+        Row: {
+          checked_at: string
+          last_error: string | null
+          last_uid: number
+          sender: string
+          uid_validity: number
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          last_error?: string | null
+          last_uid?: number
+          sender: string
+          uid_validity: number
+        }
+        Update: {
+          checked_at?: string
+          last_error?: string | null
+          last_uid?: number
+          sender?: string
+          uid_validity?: number
+        }
+        Relationships: []
+      }
+      outreach_optouts: {
+        Row: {
+          created_at: string
+          email: string
+          leads_updated: number
+          matched: string
+          received_at: string | null
+          sender: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          leads_updated?: number
+          matched?: string
+          received_at?: string | null
+          sender: string
+          subject?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          leads_updated?: number
+          matched?: string
+          received_at?: string | null
+          sender?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       outreach_queue: {
         Row: {
           attempts: number

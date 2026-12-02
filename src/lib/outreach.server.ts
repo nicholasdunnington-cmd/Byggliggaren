@@ -72,6 +72,12 @@ export async function processOutreachDue(now = new Date()) {
     .lte("scheduled_at", now.toISOString()).order("scheduled_at", { ascending: true }).limit(OUTREACH_RUN_LIMIT);
   if (error) throw new Error(error.message);
 
+  // Läs nya svar först, så att den som just tackat nej inte får ett planerat mejl. Ett fel här stoppar inte utskicken.
+  try {
+    const { scanAllOutreachReplies } = await import("./outreach-replies.server");
+    await scanAllOutreachReplies(30, now);
+  } catch (e) { console.error("outreach: inbox check failed", e); }
+
   const sessions = new Map<SenderKey, SmtpSession>();
   const dead = new Set<SenderKey>();
   try {
@@ -102,6 +108,8 @@ export async function processOutreachDue(now = new Date()) {
       if (!skip) {
         const { data: suppressed } = await db.from("suppressed_emails").select("id").eq("email", to.toLowerCase()).maybeSingle();
         if (suppressed) skip = "Adressen har avböjt mejl";
+        const { data: optout } = await db.from("outreach_optouts").select("email").eq("email", to.toLowerCase()).maybeSingle();
+        if (optout) skip = "Svarade nej tack";
       }
       const mail = skip ? null : originalEmail(toLeadItem(source, raw));
       if (!skip && (!mail?.subject || !mail.body)) skip = "Inget färdigt mejl för listan";

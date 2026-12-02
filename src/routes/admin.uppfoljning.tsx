@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { checkOutreachReplies } from "@/lib/outreach.functions";
 import { DismissLeadButton } from "@/components/admin/DismissLeadButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -54,7 +56,21 @@ function FollowupPage() {
     setDue(lists.flat().sort((a, b) => (a.contactedAt ?? "").localeCompare(b.contactedAt ?? "")));
     setLoading(false);
   }, []);
-  useEffect(() => { void loadDue(); }, [loadDue]);
+  // Nya svar läses innan listan visas, så att den som tackat nej aldrig ligger kvar för uppföljning.
+  const checkReplies = useServerFn(checkOutreachReplies);
+  const [inbox, setInbox] = useState<{ state: "checking" | "done" | "off" | "error"; found: number; error?: string }>({ state: "checking", found: 0 });
+  const [optouts, setOptouts] = useState<{ email: string; received_at: string | null; created_at: string; matched: string; leads_updated: number }[]>([]);
+  const refresh = useCallback(async () => {
+    setInbox((p) => ({ ...p, state: "checking" }));
+    try {
+      const r = await checkReplies();
+      setInbox(!r.configured ? { state: "off", found: 0 } : r.ok ? { state: "done", found: r.declined.length } : { state: "error", found: r.declined.length, error: r.error ?? "" });
+    } catch (e) { setInbox({ state: "error", found: 0, error: e instanceof Error ? e.message : "" }); }
+    const { data } = await db.from("outreach_optouts").select("email,received_at,created_at,matched,leads_updated").order("created_at", { ascending: false }).limit(20);
+    setOptouts(data ?? []);
+    await loadDue();
+  }, [checkReplies, loadDue]);
+  useEffect(() => { void refresh(); }, [refresh]);
 
   const counts = useMemo(() => {
     const c: Partial<Record<LeadSource, number>> = {};
@@ -88,10 +104,30 @@ function FollowupPage() {
               <option value="alla">Alla listor ({due?.length ?? 0})</option>
               {FOLLOWUP_SOURCE_KEYS.map((k) => <option key={k} value={k}>{LEAD_SOURCES[k].label} ({counts[k] ?? 0})</option>)}
             </select>
-            <Button size="sm" variant="outline" onClick={() => void loadDue()} disabled={loading}>
-              {loading ? <Loader2 className="animate-spin" /> : <RefreshCw />} Uppdatera
+            <Button size="sm" variant="outline" onClick={() => void refresh()} disabled={loading || inbox.state === "checking"}>
+              {loading || inbox.state === "checking" ? <Loader2 className="animate-spin" /> : <RefreshCw />} Uppdatera
             </Button>
           </div>
+          <p className="text-xs text-muted-foreground" data-testid="inbox-status">
+            {inbox.state === "checking" ? "Läser nya svar i inkorgen…"
+              : inbox.state === "off" ? "Inget e-postkonto är inlagt, så svar läses inte av automatiskt."
+              : inbox.state === "error" ? `Inkorgen kunde inte läsas just nu${inbox.error ? ` (${inbox.error})` : ""}. Kontrollera själv om någon nedan har svarat nej tack.`
+              : inbox.found > 0 ? `Inkorgen är läst: ${inbox.found} ${inbox.found === 1 ? "nytt nej tack-svar" : "nya nej tack-svar"} har strukits ur listorna.`
+              : "Inkorgen är läst: inga nya nej tack-svar."}
+          </p>
+          {optouts.length > 0 && (
+            <details className="rounded-md border border-border px-3 py-2 text-sm">
+              <summary className="cursor-pointer font-medium">Har svarat nej tack ({optouts.length})</summary>
+              <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
+                {optouts.map((o) => (
+                  <li key={o.email} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                    <span className="min-w-0 truncate"><span className="text-foreground">{o.email}</span> · ”{o.matched}”{o.leads_updated === 0 ? " · fanns inte i någon lista" : ""}</span>
+                    <span className="shrink-0">{swedishDate(o.received_at ?? o.created_at)}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           {!due ? <p className="text-sm text-muted-foreground">Laddar…</p> : shown.length === 0 ? (
             <p className="text-sm text-muted-foreground">Ingen att följa upp just nu. Nya dyker upp {LEAD_FOLLOWUP_DAYS} dagar efter första mejlet.</p>
           ) : shown.map((i) => <LeadCard key={`${i.source}-${i.id}`} item={i} showMail onSent={onSent} onUndo={onUndo} onListChange={() => void loadDue()} />)}

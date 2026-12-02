@@ -442,3 +442,7 @@
 - [x] Diskret hjälp i första projektstarten och tom projektlista: inbjudan via Behörigheter, QR för incheckning; inga extra steg
 - [x] Valfri, stängbar kollegelänk efter bekräftad aktivering för projektägaren, utan nytt popupfönster
 - [x] Inloggad mobilkontroll av projektstart, regeltester för kollegelänkens aktivering/ägare/sajt; ingen ny betalning genomförd
+
+## Nej tack-svar stoppar uppföljning
+- [x] Svar i avsändarkontots inkorg läses skrivskyddat när uppföljningen öppnas och före varje utskicksomgång; "nej tack" stryker leadet ur uppföljning och kommande utskick
+- [ ] Riktigt nej tack-svar har inte kommit in än, så hela kedjan är bara provad med regeltester och läsning av inkorgen

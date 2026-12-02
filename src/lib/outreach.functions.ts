@@ -100,3 +100,19 @@ export const planOutreach = createServerFn({ method: "POST" })
     for (const p of placed) perDay.set(p.date, (perDay.get(p.date) ?? 0) + 1);
     return { ok: true as const, planned: Number(planned) || 0, days: [...perDay].map(([date, count]) => ({ date, count })) };
   });
+
+/** Läser nya svar i avsändarkontonas inkorgar och stryker dem som svarat nej tack. Körs när uppföljningen öppnas. */
+export const checkOutreachReplies = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { scanAllOutreachReplies } = await import("./outreach-replies.server");
+    const scans = Object.values(await scanAllOutreachReplies());
+    return {
+      configured: scans.length > 0,
+      ok: scans.every((s) => s.ok),
+      checked: scans.reduce((n, s) => n + s.checked, 0),
+      declined: scans.flatMap((s) => s.declined),
+      error: scans.find((s) => s.error)?.error ?? null,
+    };
+  });
