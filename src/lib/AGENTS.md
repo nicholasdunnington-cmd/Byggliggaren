@@ -106,3 +106,8 @@
 # Critical error alerts
 
 - Critical-error emails are decided by the browser-safe `error-alert-policy.ts` and sent from the two error-log write paths via `error-alert.server.ts`; the `error_alerts` primary key allows one email per error type and Stockholm day, so new alert rules go in the policy (with a test), never per call site.
+
+# Scheduled outreach
+
+- First emails from the lead lists are queued in admin-only `outreach_queue` and sent through the owner's own mailbox over SMTP (`smtp.server.ts`, credentials per sender brand in secrets), never the transactional sender, so cold outreach cannot hurt receipt and login delivery. Selection, send window, pacing and the "contacted" patch live in browser-safe `outreach-schedule.ts` (tested) and reuse `LEAD_SOURCES`/`originalEmail`, so a new list needs no outreach code; eligibility is rechecked at send time and a row stuck mid-send is never resent automatically.
+- The queue's cron job is armed by a trigger when rows are planned and unschedules itself when none remain, so there is no permanent poller.

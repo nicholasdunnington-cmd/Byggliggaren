@@ -1,0 +1,90 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import {
+  OUTREACH_RUN_LIMIT, contactedPatch, firstMailSkipReason, interleave, isWithinSendWindow, nextSendDate, sendWindow, spreadSlots,
+  stockholmTimeToUtc, senderKeyFor,
+} from "./outreach-schedule";
+import { buildMimeMessage, dotStuff, encodeHeaderWord } from "./mime-message";
+
+const lead = { status: "ny", email: "info@exempel.se", contacted_at: null, dismissed_at: null, email_blocked: false };
+
+describe("schemalagda utskick", () => {
+  it("mejlen går bara mellan 07 och 16 svensk tid, sommar som vinter", () => {
+    assert.equal(stockholmTimeToUtc("2026-12-03", 7).toISOString(), "2026-12-03T06:00:00.000Z");
+    assert.equal(stockholmTimeToUtc("2026-07-01", 16).toISOString(), "2026-07-01T14:00:00.000Z");
+    assert.equal(isWithinSendWindow(new Date("2026-12-03T05:59:00Z")), false);
+    assert.equal(isWithinSendWindow(new Date("2026-12-03T06:00:00Z")), true);
+    assert.equal(isWithinSendWindow(new Date("2026-12-03T14:59:00Z")), true);
+    assert.equal(isWithinSendWindow(new Date("2026-12-03T15:00:00Z")), false);
+  });
+  it("planerade tider sprids jämnt över hela fönstret", () => {
+    const w = sendWindow("2026-12-03", new Date("2026-12-02T19:00:00Z"));
+    assert.ok(w);
+    const slots = spreadSlots(90, w.start, w.end);
+    assert.equal(slots.length, 90);
+    assert.ok(slots[0]! >= w.start && slots[89]! < w.end);
+    assert.equal(slots[1]!.getTime() - slots[0]!.getTime(), 6 * 60000);
+  });
+  it("dagstaket ryms inom leverantörens gräns på 25 mejl per fem minuter", () => {
+    assert.ok(OUTREACH_RUN_LIMIT < 25);
+  });
+  it("förvald sänddag är nästa dag, eller måndag efter en fredag", () => {
+    assert.equal(nextSendDate(new Date("2026-12-02T19:00:00Z")), "2026-12-03");
+    assert.equal(nextSendDate(new Date("2026-12-04T10:00:00Z")), "2026-12-07");
+  });
+  it("en dag som passerat 16 eller ligger bakåt i tiden kan inte planeras", () => {
+    assert.equal(sendWindow("2026-12-02", new Date("2026-12-02T15:30:00Z")), null);
+    assert.equal(sendWindow("2026-12-01", new Date("2026-12-02T08:00:00Z")), null);
+    const rest = sendWindow("2026-12-02", new Date("2026-12-02T10:00:00Z"));
+    assert.equal(rest?.start.toISOString(), "2026-12-02T10:00:00.000Z");
+  });
+  it("kontaktade, borttagna, spärrade och leads utan e-post får aldrig mejlet", () => {
+    assert.equal(firstMailSkipReason("entreprenor", lead), null);
+    assert.ok(firstMailSkipReason("entreprenor", { ...lead, contacted_at: "2026-12-01T08:00:00Z" }));
+    assert.ok(firstMailSkipReason("entreprenor", { ...lead, status: "nej_tack" }));
+    assert.ok(firstMailSkipReason("entreprenor", { ...lead, dismissed_at: "2026-12-01T08:00:00Z" }));
+    assert.ok(firstMailSkipReason("entreprenor", { ...lead, email_blocked: true }));
+    assert.ok(firstMailSkipReason("entreprenor", { ...lead, email: "saknas" }));
+    assert.ok(firstMailSkipReason("entreprenor", null));
+    assert.ok(firstMailSkipReason("bygglov", { ...lead, stage: "soker" }));
+    assert.equal(firstMailSkipReason("bygglov", { ...lead, stage: "klar" }), null);
+  });
+  it("skickat mejl sparas som listans egen Mejl 1-knapp", () => {
+    const now = new Date("2026-12-03T08:00:00Z");
+    assert.deepEqual(contactedPatch("entreprenor", now), { status: "kontaktad", contacted_at: now.toISOString() });
+    assert.ok(contactedPatch("bygglov", now).follow_up_at);
+  });
+  it("listorna turas om när dagstaket nås", () => {
+    assert.deepEqual(interleave([["a1", "a2", "a3", "a4"], ["b1"]], 4), ["a1", "b1", "a2", "a3"]);
+    assert.deepEqual(interleave([[], ["b1"]], 10), ["b1"]);
+  });
+  it("restauranglistorna använder Restaurangbokens avsändare, övriga Byggliggarens", () => {
+    assert.equal(senderKeyFor("restaurang"), "restaurangboken");
+    assert.equal(senderKeyFor("restaurang_maps"), "restaurangboken");
+    assert.equal(senderKeyFor("entreprenor"), "byggliggaren");
+    assert.equal(senderKeyFor("redovisning"), "byggliggaren");
+  });
+});
+
+describe("e-postmeddelandet", () => {
+  const raw = buildMimeMessage({
+    fromName: "Nicholas, Byggliggaren", fromEmail: "info@byggliggaren.com", to: "info@exempel.se",
+    subject: "Personalliggare för era tak- och plåtjobb på Västkusten – en kort fråga till er",
+    text: "Hej!\n.punkt först\nÅäö", html: "<div>Hej</div>", messageId: "abc@byggliggaren.com", date: new Date("2026-12-03T06:00:00Z"), boundary: "=_b",
+  });
+  it("svenska tecken i ämnesraden kodas och rubrikrader hålls korta", () => {
+    assert.match(raw, /^Subject: =\?UTF-8\?B\?/m);
+    for (const line of raw.split("\r\n")) assert.ok(line.length <= 78, line);
+    const decoded = [...encodeHeaderWord("Åäö – test").matchAll(/=\?UTF-8\?B\?([^?]+)\?=/g)].map((m) => Buffer.from(m[1]!, "base64").toString("utf8")).join("");
+    assert.equal(decoded, "Åäö – test");
+  });
+  it("radbrytningar i ämne eller adress kan inte skjuta in egna rubriker", () => {
+    assert.ok(!encodeHeaderWord("Hej\r\nBcc: x@y.se").includes("\n"));
+  });
+  it("har både text- och HTML-del samt en avregistreringsrubrik", () => {
+    assert.match(raw, /Content-Type: text\/plain; charset=UTF-8/);
+    assert.match(raw, /Content-Type: text\/html; charset=UTF-8/);
+    assert.match(raw, /List-Unsubscribe: <mailto:info@byggliggaren\.com\?subject=Nej%20tack>/);
+    assert.equal(dotStuff("a\r\n.b"), "a\r\n..b");
+  });
+});

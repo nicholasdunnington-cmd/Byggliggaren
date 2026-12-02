@@ -1566,6 +1566,61 @@ export type Database = {
         }
         Relationships: []
       }
+      outreach_queue: {
+        Row: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          created_by: string | null
+          error: string | null
+          id: string
+          lead_id: string
+          lead_name: string
+          scheduled_at: string
+          send_date: string
+          sent_at: string | null
+          source: string
+          status: string
+          subject: string | null
+          to_email: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          id?: string
+          lead_id: string
+          lead_name?: string
+          scheduled_at: string
+          send_date: string
+          sent_at?: string | null
+          source: string
+          status?: string
+          subject?: string | null
+          to_email: string
+        }
+        Update: {
+          attempts?: number
+          claimed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          id?: string
+          lead_id?: string
+          lead_name?: string
+          scheduled_at?: string
+          send_date?: string
+          sent_at?: string | null
+          source?: string
+          status?: string
+          subject?: string | null
+          to_email?: string
+        }
+        Relationships: []
+      }
       page_events: {
         Row: {
           event_name: string
@@ -3888,6 +3943,7 @@ export type Database = {
         Args: { _note: string; _shift_id: string; _target: string }
         Returns: string
       }
+      outreach_tick: { Args: Record<PropertyKey, never>; Returns: undefined }
       permit_invite_open: {
         Args: { _token: string }
         Returns: {
@@ -3899,6 +3955,7 @@ export type Database = {
         }[]
       }
       permit_invite_registered: { Args: { _token: string }; Returns: boolean }
+      plan_outreach_rows: { Args: { _rows: Json }; Returns: number }
       project_start_reminder_ticket: {
         Args: { p_ticket: string }
         Returns: string

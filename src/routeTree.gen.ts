@@ -96,6 +96,7 @@ import { Route as AdminRedovisningsbyraerRouteImport } from './routes/admin.redo
 import { Route as AdminSeoRouteImport } from './routes/admin.seo'
 import { Route as AdminUppfoljningRouteImport } from './routes/admin.uppfoljning'
 import { Route as AdminUpphandlingarRouteImport } from './routes/admin.upphandlingar'
+import { Route as AdminUtskickRouteImport } from './routes/admin.utskick'
 import { Route as AdminVarumarkenRouteImport } from './routes/admin.varumarken'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
@@ -149,6 +150,7 @@ import { Route as ApiPublicHooksAutoCheckoutRouteImport } from './routes/api/pub
 import { Route as ApiPublicHooksBokioQuarterReminderRouteImport } from './routes/api/public/hooks/bokio-quarter-reminder'
 import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
 import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
+import { Route as ApiPublicHooksOutreachSendRouteImport } from './routes/api/public/hooks/outreach-send'
 import { Route as ApiPublicHooksScbRestaurantsRouteImport } from './routes/api/public/hooks/scb-restaurants'
 import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './routes/api/public/hooks/send-activation-reminders'
 import { Route as ApiPublicHooksSendProjectActivationRemindersRouteImport } from './routes/api/public/hooks/send-project-activation-reminders'
@@ -617,6 +619,11 @@ const AdminUpphandlingarRoute = AdminUpphandlingarRouteImport.update({
   path: '/upphandlingar',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminUtskickRoute = AdminUtskickRouteImport.update({
+  id: '/utskick',
+  path: '/utskick',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminVarumarkenRoute = AdminVarumarkenRouteImport.update({
   id: '/varumarken',
   path: '/varumarken',
@@ -895,6 +902,12 @@ const ApiPublicHooksIndexnowRoute = ApiPublicHooksIndexnowRouteImport.update({
   path: '/api/public/hooks/indexnow',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksOutreachSendRoute =
+  ApiPublicHooksOutreachSendRouteImport.update({
+    id: '/api/public/hooks/outreach-send',
+    path: '/api/public/hooks/outreach-send',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksScbRestaurantsRoute =
   ApiPublicHooksScbRestaurantsRouteImport.update({
     id: '/api/public/hooks/scb-restaurants',
@@ -1081,6 +1094,7 @@ export interface FileRoutesByFullPath {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/uppfoljning': typeof AdminUppfoljningRoute
   '/admin/upphandlingar': typeof AdminUpphandlingarRoute
+  '/admin/utskick': typeof AdminUtskickRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -1135,6 +1149,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/bokio-quarter-reminder': typeof ApiPublicHooksBokioQuarterReminderRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
+  '/api/public/hooks/outreach-send': typeof ApiPublicHooksOutreachSendRoute
   '/api/public/hooks/scb-restaurants': typeof ApiPublicHooksScbRestaurantsRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
@@ -1239,6 +1254,7 @@ export interface FileRoutesByTo {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/uppfoljning': typeof AdminUppfoljningRoute
   '/admin/upphandlingar': typeof AdminUpphandlingarRoute
+  '/admin/utskick': typeof AdminUtskickRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -1292,6 +1308,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/bokio-quarter-reminder': typeof ApiPublicHooksBokioQuarterReminderRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
+  '/api/public/hooks/outreach-send': typeof ApiPublicHooksOutreachSendRoute
   '/api/public/hooks/scb-restaurants': typeof ApiPublicHooksScbRestaurantsRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
@@ -1398,6 +1415,7 @@ export interface FileRoutesById {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/uppfoljning': typeof AdminUppfoljningRoute
   '/admin/upphandlingar': typeof AdminUpphandlingarRoute
+  '/admin/utskick': typeof AdminUtskickRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
@@ -1452,6 +1470,7 @@ export interface FileRoutesById {
   '/api/public/hooks/bokio-quarter-reminder': typeof ApiPublicHooksBokioQuarterReminderRoute
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
+  '/api/public/hooks/outreach-send': typeof ApiPublicHooksOutreachSendRoute
   '/api/public/hooks/scb-restaurants': typeof ApiPublicHooksScbRestaurantsRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
@@ -1559,6 +1578,7 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/uppfoljning'
     | '/admin/upphandlingar'
+    | '/admin/utskick'
     | '/admin/varumarken'
     | '/blogg/$slug'
     | '/checkin/$token'
@@ -1613,6 +1633,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/bokio-quarter-reminder'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
+    | '/api/public/hooks/outreach-send'
     | '/api/public/hooks/scb-restaurants'
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
@@ -1717,6 +1738,7 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/uppfoljning'
     | '/admin/upphandlingar'
+    | '/admin/utskick'
     | '/admin/varumarken'
     | '/blogg/$slug'
     | '/checkin/$token'
@@ -1770,6 +1792,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/bokio-quarter-reminder'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
+    | '/api/public/hooks/outreach-send'
     | '/api/public/hooks/scb-restaurants'
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
@@ -1875,6 +1898,7 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/uppfoljning'
     | '/admin/upphandlingar'
+    | '/admin/utskick'
     | '/admin/varumarken'
     | '/blogg_/$slug'
     | '/checkin/$token'
@@ -1929,6 +1953,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/bokio-quarter-reminder'
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
+    | '/api/public/hooks/outreach-send'
     | '/api/public/hooks/scb-restaurants'
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
@@ -2045,6 +2070,7 @@ export interface RootRouteChildren {
   ApiPublicHooksBokioQuarterReminderRoute: typeof ApiPublicHooksBokioQuarterReminderRoute
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
   ApiPublicHooksIndexnowRoute: typeof ApiPublicHooksIndexnowRoute
+  ApiPublicHooksOutreachSendRoute: typeof ApiPublicHooksOutreachSendRoute
   ApiPublicHooksScbRestaurantsRoute: typeof ApiPublicHooksScbRestaurantsRoute
   ApiPublicHooksSendActivationRemindersRoute: typeof ApiPublicHooksSendActivationRemindersRoute
   ApiPublicHooksSendProjectActivationRemindersRoute: typeof ApiPublicHooksSendProjectActivationRemindersRoute
@@ -2675,6 +2701,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUpphandlingarRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/utskick': {
+      id: '/admin/utskick'
+      path: '/utskick'
+      fullPath: '/admin/utskick'
+      preLoaderRoute: typeof AdminUtskickRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/varumarken': {
       id: '/admin/varumarken'
       path: '/varumarken'
@@ -3046,6 +3079,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksIndexnowRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/outreach-send': {
+      id: '/api/public/hooks/outreach-send'
+      path: '/api/public/hooks/outreach-send'
+      fullPath: '/api/public/hooks/outreach-send'
+      preLoaderRoute: typeof ApiPublicHooksOutreachSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/scb-restaurants': {
       id: '/api/public/hooks/scb-restaurants'
       path: '/api/public/hooks/scb-restaurants'
@@ -3190,6 +3230,7 @@ interface AdminRouteChildren {
   AdminSeoRoute: typeof AdminSeoRoute
   AdminUppfoljningRoute: typeof AdminUppfoljningRoute
   AdminUpphandlingarRoute: typeof AdminUpphandlingarRoute
+  AdminUtskickRoute: typeof AdminUtskickRoute
   AdminVarumarkenRoute: typeof AdminVarumarkenRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -3216,6 +3257,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSeoRoute: AdminSeoRoute,
   AdminUppfoljningRoute: AdminUppfoljningRoute,
   AdminUpphandlingarRoute: AdminUpphandlingarRoute,
+  AdminUtskickRoute: AdminUtskickRoute,
   AdminVarumarkenRoute: AdminVarumarkenRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
@@ -3379,6 +3421,7 @@ const rootRouteChildren: RootRouteChildren = {
     ApiPublicHooksBokioQuarterReminderRoute,
   ApiPublicHooksExpireProjectsRoute: ApiPublicHooksExpireProjectsRoute,
   ApiPublicHooksIndexnowRoute: ApiPublicHooksIndexnowRoute,
+  ApiPublicHooksOutreachSendRoute: ApiPublicHooksOutreachSendRoute,
   ApiPublicHooksScbRestaurantsRoute: ApiPublicHooksScbRestaurantsRoute,
   ApiPublicHooksSendActivationRemindersRoute:
     ApiPublicHooksSendActivationRemindersRoute,

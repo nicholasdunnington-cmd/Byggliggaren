@@ -230,6 +230,9 @@ const htmlLines = (text: string, color = "#222222") => {
     /^https:\/\/\S+$/.test(line) ? `<div style="${st}"><a href="${esc(line)}" style="color:#1a5fb4">${esc(linkText(line))}</a></div>` : `<div style="${st}">${line ? esc(line) : "<br>"}</div>`).join("");
 };
 
+/** HTML-versionen av ett första-mejl (schemalagda utskick): samma typsnitt och korta klickbara länkar som i urklippet. */
+export const leadMailHtml = (body: string) => `<div style="${MAIL_FONT_BASE};color:#222222">${htmlLines(body.replace(/\r\n?/g, "\n"))}</div>`;
+
 /** HTML för urklipp: klickbara korta länkar och ursprungsmejlet som citat. Arial utan fetstil. */
 export function followupHtml(item: LeadItem) {
   const m = followupWithOriginal(item);

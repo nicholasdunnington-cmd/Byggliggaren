@@ -1,0 +1,132 @@
+/** Browser-safe: regler för schemalagda första-mejl ur leadslistorna (urval, tider och status). */
+import { LEAD_SOURCES, statusLabel, type LeadSource } from "./lead-followups";
+import { followUpDate } from "./permit-leads";
+
+/** Företagssöken saknar färdigt första-mejl och skickas via sina mejlmallar. */
+export type OutreachSource = Exclude<LeadSource, "foretag">;
+export const OUTREACH_SOURCE_KEYS = (Object.keys(LEAD_SOURCES) as LeadSource[]).filter((k): k is OutreachSource => k !== "foretag");
+export const isOutreachSource = (v: unknown): v is OutreachSource => typeof v === "string" && (OUTREACH_SOURCE_KEYS as string[]).includes(v);
+
+/** Mejlen går ut mellan 07:00 och 16:00 svensk tid. */
+export const OUTREACH_START_HOUR = 7;
+export const OUTREACH_END_HOUR = 16;
+export const OUTREACH_DAILY_DEFAULT = 100;
+export const OUTREACH_DAILY_MAX = 400;
+/** Per kontroll (var femte minut). Håller sig med marginal under e-postleverantörens tak på 25 mejl per fem minuter. */
+export const OUTREACH_RUN_LIMIT = 8;
+export const OUTREACH_MAX_ATTEMPTS = 3;
+export const OUTREACH_PLAN_DAYS_AHEAD = 14;
+
+/** Vilket avsändarkonto en lista använder: restauranglistorna är signerade Restaurangboken, övriga Byggliggaren. */
+export type SenderKey = "byggliggaren" | "restaurangboken";
+export const senderKeyFor = (source: OutreachSource): SenderKey => (LEAD_SOURCES[source].brand === "Restaurangboken" ? "restaurangboken" : "byggliggaren");
+export const SENDER_LABELS: Record<SenderKey, string> = { byggliggaren: "Byggliggaren", restaurangboken: "Restaurangboken" };
+
+export type QueueStatus = "planerad" | "skickar" | "skickad" | "misslyckad" | "avbruten" | "hoppad";
+export const QUEUE_STATUS_LABELS: Record<QueueStatus, string> = {
+  planerad: "Planerad", skickar: "Skickas", skickad: "Skickad", misslyckad: "Misslyckad", avbruten: "Avbruten", hoppad: "Hoppades över",
+};
+
+type Raw = Record<string, any>;
+export const EMAIL_RE = /^[^\s@<>,;:"'()\\]+@[^\s@<>,;:"'()\\]+\.[a-z]{2,}$/i;
+export const isSendableEmail = (v: unknown): v is string => typeof v === "string" && v.length <= 254 && EMAIL_RE.test(v.trim());
+
+/** Samma urval som knappen "Mejl 1" i listorna: nytt lead med e-post, inte kontaktat, inte spärrat och inte borttaget. */
+export function applyFirstMailFilter<Q extends { eq: any; is: any; not: any }>(q: Q, source: OutreachSource): Q {
+  const d = LEAD_SOURCES[source];
+  let out: any = q.eq("status", "ny").is(d.contactedCol, null).is("dismissed_at", null).not("email", "is", null);
+  for (const c of d.blockCols) out = out.eq(c, false);
+  if ("stage" in d && d.stage) out = out.eq("stage", d.stage);
+  return out;
+}
+
+/** Kontrolleras igen precis före sändning, så att ett lead som hanterats för hand under tiden aldrig får mejlet. Null = skicka. */
+export function firstMailSkipReason(source: OutreachSource, raw: Raw | null | undefined): string | null {
+  const d = LEAD_SOURCES[source];
+  if (!raw) return "Leadet finns inte kvar i listan";
+  if (raw.dismissed_at) return "Borttaget ur listan";
+  if (raw[d.contactedCol]) return "Redan kontaktad";
+  if (raw.status !== "ny") return `Status ändrad till ${statusLabel(raw.status) || "okänd"}`;
+  if (d.blockCols.some((c) => raw[c] === true)) return "Spärrad för utskick";
+  if ("stage" in d && d.stage && raw.stage !== d.stage) return "Inte klar för utskick";
+  if (!isSendableEmail(raw.email)) return "Saknar giltig e-postadress";
+  return null;
+}
+
+/** Det listans egen "Mejl 1"-knapp sparar, så att uppföljningen efter sju dagar fungerar som vanligt. */
+export function contactedPatch(source: OutreachSource, now: Date): Raw {
+  const iso = now.toISOString();
+  const patch: Raw = { status: "kontaktad", [LEAD_SOURCES[source].contactedCol]: iso };
+  if (source === "bygglov") patch.follow_up_at = followUpDate(now);
+  if (source === "restaurang_maps") patch.updated_at = iso;
+  return patch;
+}
+
+const partsFmt = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+function stockholmParts(d: Date) {
+  const p: Record<string, string> = {};
+  for (const x of partsFmt.formatToParts(d)) p[x.type] = x.value;
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour), minute: Number(p.minute) };
+}
+export const stockholmDate = (d = new Date()) => stockholmParts(d).date;
+export const stockholmHour = (d = new Date()) => stockholmParts(d).hour;
+export const isWithinSendWindow = (d = new Date()) => { const h = stockholmHour(d); return h >= OUTREACH_START_HOUR && h < OUTREACH_END_HOUR; };
+
+/** Tidpunkten (UTC) för ett klockslag svensk tid en viss dag, rätt även över sommar- och vintertid. */
+export function stockholmTimeToUtc(date: string, hour: number): Date {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  let guess = Date.UTC(y, m - 1, d, hour);
+  for (let i = 0; i < 2; i++) {
+    const p = stockholmParts(new Date(guess));
+    const [py, pm, pd] = p.date.split("-").map(Number) as [number, number, number];
+    guess -= Date.UTC(py, pm - 1, pd, p.hour, p.minute) - Date.UTC(y, m - 1, d, hour);
+  }
+  return new Date(guess);
+}
+
+export const isIsoDate = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T12:00:00Z`));
+export function addDays(date: string, days: number) {
+  return new Date(Date.parse(`${date}T12:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+}
+/** Förvald sänddag: i morgon, eller måndag om i morgon är lördag eller söndag. */
+export function nextSendDate(now = new Date()) {
+  let d = addDays(stockholmDate(now), 1);
+  while ([0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay())) d = addDays(d, 1);
+  return d;
+}
+
+/** Fönstret som återstår en viss dag; null när dagen ligger fel eller fönstret redan har stängt. */
+export function sendWindow(date: string, now = new Date()): { start: Date; end: Date } | null {
+  if (!isIsoDate(date)) return null;
+  const today = stockholmDate(now);
+  if (date < today || date > addDays(today, OUTREACH_PLAN_DAYS_AHEAD)) return null;
+  const end = stockholmTimeToUtc(date, OUTREACH_END_HOUR);
+  const start = new Date(Math.max(stockholmTimeToUtc(date, OUTREACH_START_HOUR).getTime(), now.getTime()));
+  return end.getTime() - start.getTime() < 10 * 60000 ? null : { start, end };
+}
+
+/** Jämnt utspridda tidpunkter över fönstret, så att mejlen aldrig går i klump. */
+export function spreadSlots(count: number, start: Date, end: Date): Date[] {
+  const step = (end.getTime() - start.getTime()) / Math.max(count, 1);
+  return Array.from({ length: count }, (_, i) => new Date(Math.floor((start.getTime() + (i + 0.5) * step) / 1000) * 1000));
+}
+
+/** Turas om mellan listorna så att en stor lista inte tränger undan de små när dagstaket nås. */
+export function interleave<T>(lists: T[][], max: number): T[] {
+  const out: T[] = [];
+  for (let i = 0; out.length < max; i++) {
+    let any = false;
+    for (const l of lists) {
+      const item = l[i];
+      if (item === undefined) continue;
+      any = true;
+      if (out.length < max) out.push(item);
+    }
+    if (!any) break;
+  }
+  return out;
+}
+
+export const clampDailyMax = (v: unknown) => Math.min(OUTREACH_DAILY_MAX, Math.max(1, Math.round(Number(v) || OUTREACH_DAILY_DEFAULT)));

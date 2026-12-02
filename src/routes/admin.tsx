@@ -7,7 +7,7 @@ import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { Button } from "@/components/ui/button";
-import { Menu, LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator, Filter, Search, Bell, ShieldCheck, Store } from "lucide-react";
+import { Menu, LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator, Filter, Search, Bell, ShieldCheck, Store, CalendarClock } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
@@ -82,6 +82,7 @@ function AdminLayout() {
             <NavItem to="/admin/varumarken" icon={<ShieldCheck className="h-4 w-4" />}>Varumärkesrisk</NavItem>
             <NavItem to="/admin/marknadsforing" icon={<Megaphone className="h-4 w-4" />}>Marknadsföring</NavItem>
             <NavItem to="/admin/uppfoljning" icon={<Search className="h-4 w-4" />}>Leadsök &amp; uppföljning</NavItem>
+            <NavItem to="/admin/utskick" icon={<CalendarClock className="h-4 w-4" />}>Schemalagda utskick</NavItem>
             <NavItem to="/admin/leads" icon={<Store className="h-4 w-4" />}>Restaurangleads</NavItem>
             <NavItem to="/admin/nya-restauranger" icon={<Store className="h-4 w-4" />}>Nya restauranger (SCB)</NavItem>
             <NavItem to="/admin/nya-verkstader" icon={<Store className="h-4 w-4" />}>Nya verkstäder (SCB)</NavItem>
