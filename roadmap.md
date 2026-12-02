@@ -446,3 +446,9 @@
 ## Nej tack-svar stoppar uppföljning
 - [x] Svar i avsändarkontots inkorg läses skrivskyddat när uppföljningen öppnas och före varje utskicksomgång; "nej tack" stryker leadet ur uppföljning och kommande utskick
 - [ ] Riktigt nej tack-svar har inte kommit in än, så hela kedjan är bara provad med regeltester och läsning av inkorgen
+
+## Automatiska uppföljningar i Schemalagda utskick
+- [ ] Samla leadsök, kontaktuppgifter och uppföljningar under Schemalagda utskick; gamla adressen leder dit
+- [ ] Skicka automatiskt sju dagar efter första mejlet med separat kvot på 150 uppföljningar per dag; förstamejlens 400-kvot och väntande restauranglistor påverkas inte
+- [ ] Kontrollera nej tack, spärrar och leadstatus före varje utskick; markera uppföljningen först efter godkänd sändning och testa regler samt inloggat flöde utan att skicka leadmejl
+- [ ] Visa både planerade uppföljningar och skickade mejl i utskickslistan med mottagare, tid, status och klickbar mejltext
