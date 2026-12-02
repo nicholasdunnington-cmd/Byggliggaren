@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { LEAD_SOURCES } from "@/lib/lead-followups";
+import { LEAD_SOURCES, originalEmail, toLeadItem } from "@/lib/lead-followups";
 import {
   OUTREACH_DAILY_DEFAULT, OUTREACH_DAILY_MAX, OUTREACH_END_HOUR, OUTREACH_SOURCE_KEYS, OUTREACH_START_HOUR, QUEUE_STATUS_LABELS, SENDER_LABELS,
   addDays, applyFirstMailFilter, clampDailyMax, fillDays, isOutreachSource, nextSendDate, planDays, senderKeyFor, stockholmDate,
@@ -24,10 +25,11 @@ export const Route = createFileRoute("/admin/utskick")({
 
 const db = supabase as any;
 type QueueRow = {
-  id: string; source: string; lead_name: string; to_email: string; send_date: string; scheduled_at: string;
+  id: string; source: string; lead_id: string; lead_name: string; to_email: string; send_date: string; scheduled_at: string;
   status: QueueStatus; error: string | null; sent_at: string | null;
 };
 type Senders = Record<SenderKey, string | null>;
+type MailView = { row: QueueRow; loading: boolean; subject?: string; body?: string; error?: string };
 
 const timeFmt = new Intl.DateTimeFormat("sv-SE", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Stockholm" });
 const dayFmt = new Intl.DateTimeFormat("sv-SE", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Stockholm" });
@@ -52,6 +54,22 @@ function OutreachPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
+  const [view, setView] = useState<MailView | null>(null);
+
+  /** Mejlet återskapas ur leadets uppgifter med samma mall som utskicket använder, så texten är den som går iväg. */
+  async function openMail(row: QueueRow) {
+    setView({ row, loading: true });
+    const fail = (error: string) => setView((v) => (v?.row.id === row.id ? { row, loading: false, error } : v));
+    if (!isOutreachSource(row.source)) return fail("Listan finns inte längre.");
+    const def = LEAD_SOURCES[row.source];
+    const { data, error } = await db.from(def.table).select(def.select).eq(def.idCol, def.idCol === "cfar_nr" ? Number(row.lead_id) : row.lead_id).maybeSingle();
+    if (error) return fail(error.message);
+    if (!data) return fail("Leadet finns inte kvar i listan, så mejlet kan inte visas.");
+    const mail = originalEmail(toLeadItem(row.source, data));
+    if (!mail.subject || !mail.body) return fail("Det finns inget färdigt mejl för den här listan.");
+    setView((v) => (v?.row.id === row.id ? { row, loading: false, subject: mail.subject, body: mail.body } : v));
+  }
+
   const today = stockholmDate();
   const load = useCallback(async () => {
     const since = addDays(stockholmDate(), -7);
@@ -60,7 +78,7 @@ function OutreachPage() {
         // En fråga ger högst 1 000 rader, och flera fulla dagar kan ligga planerade.
         const all: QueueRow[] = [];
         for (let from = 0; from < 20000; from += 1000) {
-          const { data, error } = await db.from("outreach_queue").select("id,source,lead_name,to_email,send_date,scheduled_at,status,error,sent_at")
+          const { data, error } = await db.from("outreach_queue").select("id,source,lead_id,lead_name,to_email,send_date,scheduled_at,status,error,sent_at")
             .gte("send_date", since).order("scheduled_at", { ascending: true }).order("id", { ascending: true }).range(from, from + 999);
           if (error) return { data: null, error };
           all.push(...(data ?? []));
@@ -240,12 +258,12 @@ function OutreachPage() {
                     {rows.map((r) => (
                       <li key={r.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2">
                         <span className="tabular-nums text-muted-foreground">{timeFmt.format(new Date(r.sent_at ?? r.scheduled_at))}</span>
-                        <span className="min-w-0">
+                        <button type="button" className="min-w-0 rounded-sm text-left hover:underline focus-visible:outline-2 focus-visible:outline-ring" aria-label={`Visa mejlet till ${r.lead_name || r.to_email}`} onClick={() => void openMail(r)}>
                           <span className="block truncate">{r.lead_name || r.to_email}</span>
                           <span className="block truncate text-xs text-muted-foreground">
                             {isOutreachSource(r.source) ? LEAD_SOURCES[r.source].label : r.source} · {r.to_email}{r.error ? ` · ${r.error}` : ""}
                           </span>
-                        </span>
+                        </button>
                         <span className="flex shrink-0 items-center gap-1">
                           <Badge className={STATUS_STYLE[r.status]}>{QUEUE_STATUS_LABELS[r.status]}</Badge>
                           {r.status === "planerad" && (
@@ -265,6 +283,31 @@ function OutreachPage() {
           })}
         </CardContent>
       </Card>
+
+      <Dialog open={!!view} onOpenChange={(o) => { if (!o) setView(null); }}>
+        <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
+          {view && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="text-left">{view.row.lead_name || view.row.to_email}</DialogTitle>
+                <DialogDescription className="text-left">
+                  Till {view.row.to_email} · {QUEUE_STATUS_LABELS[view.row.status]} {dayLabel(view.row.send_date)} kl. {timeFmt.format(new Date(view.row.sent_at ?? view.row.scheduled_at))}
+                  {view.row.error ? ` · ${view.row.error}` : ""}
+                </DialogDescription>
+              </DialogHeader>
+              {view.loading ? <p className="text-sm text-muted-foreground">Hämtar mejlet…</p> : view.error ? <p className="text-sm text-destructive">{view.error}</p> : (
+                <div className="space-y-3 text-sm">
+                  <p><span className="text-muted-foreground">Ämne:</span> <span className="font-medium" data-testid="outreach-mail-subject">{view.subject}</span></p>
+                  <div className="whitespace-pre-wrap break-words rounded-md border border-border bg-muted/40 p-3" data-testid="outreach-mail-body">{view.body}</div>
+                  {view.row.status !== "planerad" && view.row.status !== "skickar" && (
+                    <p className="text-xs text-muted-foreground">Texten visas som mallen ser ut i dag med leadets nuvarande uppgifter.</p>
+                  )}
+                </div>
+              )}
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
