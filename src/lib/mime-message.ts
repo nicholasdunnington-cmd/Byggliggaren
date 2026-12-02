@@ -29,6 +29,13 @@ export type MimeInput = {
   messageId: string; date: Date; boundary: string;
 };
 
+/** ASCII-namn är quoted-string; UTF-8-namn använder RFC 2047 utan yttre citattecken. */
+export function encodeDisplayName(value: string): string {
+  const name = oneLine(value);
+  if (!/^[\x20-\x7e]*$/.test(name)) return encodeHeaderWord(name);
+  return `"${name.replace(/[\\"]/g, "\\$&")}"`;
+}
+
 export function buildMimeMessage(m: MimeInput): string {
   const crlf = (s: string) => s.replace(/\r\n?/g, "\n").replace(/\n/g, "\r\n");
   const part = (type: string, body: string) => [
@@ -36,7 +43,7 @@ export function buildMimeMessage(m: MimeInput): string {
   ];
   const from = oneLine(m.fromEmail);
   return [
-    `From: ${encodeHeaderWord(m.fromName)} <${from}>`,
+    `From: ${encodeDisplayName(m.fromName)} <${from}>`,
     `To: <${oneLine(m.to)}>`,
     `Subject: ${encodeHeaderWord(m.subject)}`,
     `Date: ${m.date.toUTCString().replace("GMT", "+0000")}`,

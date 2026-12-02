@@ -4,7 +4,8 @@ import {
   OUTREACH_RUN_LIMIT, contactedPatch, fillDays, firstMailSkipReason, interleave, planDays, isWithinSendWindow, nextSendDate, sendWindow, spreadSlots,
   stockholmTimeToUtc, senderKeyFor,
 } from "./outreach-schedule";
-import { buildMimeMessage, dotStuff, encodeHeaderWord } from "./mime-message";
+import { buildMimeMessage, dotStuff, encodeDisplayName, encodeHeaderWord } from "./mime-message";
+import PostalMime from "postal-mime";
 
 const lead = { status: "ny", email: "info@exempel.se", contacted_at: null, dismissed_at: null, email_blocked: false };
 
@@ -96,6 +97,19 @@ describe("e-postmeddelandet", () => {
     fromName: "Nicholas, Byggliggaren", fromEmail: "info@byggliggaren.com", to: "info@exempel.se",
     subject: "Personalliggare för era tak- och plåtjobb på Västkusten – en kort fråga till er",
     text: "Hej!\n.punkt först\nÅäö", html: "<div>Hej</div>", messageId: "abc@byggliggaren.com", date: new Date("2026-12-03T06:00:00Z"), boundary: "=_b",
+  });
+  it("kommatecknet i Nicholas, Byggliggaren ger exakt en avsändare", async () => {
+    assert.equal(raw.split("\r\n")[0], 'From: "Nicholas, Byggliggaren" <info@byggliggaren.com>');
+    const parsed = await PostalMime.parse(raw);
+    assert.equal(parsed.from?.name, "Nicholas, Byggliggaren");
+    assert.equal(parsed.from?.address, "info@byggliggaren.com");
+  });
+  it("citattecken och bakstreck i visningsnamnet skyddas", () => {
+    assert.equal(encodeDisplayName('Nicholas "N" \\ Byggliggaren'), '"Nicholas \\"N\\" \\\\ Byggliggaren"');
+    assert.equal(encodeDisplayName("Nicholas\r\nBcc: annan@example.se"), '"Nicholas Bcc: annan@example.se"');
+  });
+  it("svenska visningsnamn behåller RFC 2047-kodning", () => {
+    assert.equal(encodeDisplayName("Nicholas, Restaurangboken – Sverige"), encodeHeaderWord("Nicholas, Restaurangboken – Sverige"));
   });
   it("svenska tecken i ämnesraden kodas och rubrikrader hålls korta", () => {
     assert.match(raw, /^Subject: =\?UTF-8\?B\?/m);
