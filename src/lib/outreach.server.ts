@@ -1,13 +1,14 @@
-import { LEAD_SOURCES, leadMailHtml, originalEmail, toLeadItem } from "./lead-followups";
+import { LEAD_SOURCES, followupHtml, followupWithOriginal, leadMailHtml, originalEmail, toLeadItem } from "./lead-followups";
 import { buildMimeMessage } from "./mime-message";
 import {
-  OUTREACH_MAX_ATTEMPTS, OUTREACH_RUN_LIMIT, SENDER_LABELS, contactedPatch, firstMailSkipReason, isOutreachSource, isSendableEmail,
-  isWithinSendWindow, senderKeyFor, type OutreachSource, type SenderKey,
+  OUTREACH_MAX_ATTEMPTS, OUTREACH_RUN_LIMIT, SENDER_LABELS, contactedPatch, firstMailSkipReason, followupPatch,
+  followupSkipReason, isOutreachSource, isSendableEmail, isWithinSendWindow, senderKeyFor,
+  type OutreachMailType, type OutreachSource, type SenderKey,
 } from "./outreach-schedule";
 import { SmtpError, openSmtp, type SmtpSession } from "./smtp.server";
 
 /**
- * Schemalagda första-mejl ur leadslistorna, skickade via kundens eget e-postkonto (inte appens kvitto- och
+ * Schemalagda säljmejl skickas via kundens eget e-postkonto (inte appens kvitto- och
  * inloggningsmejl), så att uppsökande mejl aldrig påverkar leveransen av kundmejlen.
  */
 export type Sender = { key: SenderKey; host: string; port: number; user: string; pass: string; fromName: string };
@@ -26,10 +27,10 @@ export function senderConfig(key: SenderKey): Sender | null {
   };
 }
 
-function mime(sender: Sender, to: string, mail: { subject: string; body: string }) {
+function mime(sender: Sender, to: string, mail: { subject: string; body: string }, html?: string) {
   const id = crypto.randomUUID();
   return buildMimeMessage({
-    fromName: sender.fromName, fromEmail: sender.user, to, subject: mail.subject, text: mail.body, html: leadMailHtml(mail.body),
+    fromName: sender.fromName, fromEmail: sender.user, to, subject: mail.subject, text: mail.body, html: html ?? leadMailHtml(mail.body),
     messageId: `${id}@${sender.user.split("@")[1]}`, date: new Date(), boundary: `=_${id.replace(/-/g, "")}`,
   });
 }
@@ -54,11 +55,11 @@ export async function sendOutreachTest(key: SenderKey): Promise<{ ok: boolean; t
   }
 }
 
-type QueueRow = { id: string; source: string; lead_id: string; attempts: number };
+type QueueRow = { id: string; source: string; lead_id: string; attempts: number; mail_type: OutreachMailType };
 
-/** Körs av schemat var femte minut 07–16 när något är planerat. Skickar de mejl vars tid har kommit, ett i taget. */
+/** Körs av schemat var femte minut 07–16 när något är planerat. Dagskvoterna låses atomiskt i databasen. */
 export async function processOutreachDue(now = new Date()) {
-  const result = { sent: 0, skipped: 0, failed: 0, deferred: 0, note: "" };
+  const result = { sent: 0, firstSent: 0, followupsSent: 0, skipped: 0, failed: 0, deferred: 0, note: "" };
   if (!isWithinSendWindow(now)) { result.note = "utanför 07–16"; return result; }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const db = supabaseAdmin as any;
@@ -67,10 +68,6 @@ export async function processOutreachDue(now = new Date()) {
   // En rad som fastnat mitt i en sändning skickas aldrig om automatiskt: mejlet kan redan ha gått iväg.
   await queue().update({ status: "misslyckad", error: "Avbröts mitt i sändningen. Kontrollera om mejlet gått iväg innan du försöker igen." })
     .eq("status", "skickar").lt("claimed_at", new Date(now.getTime() - 15 * 60000).toISOString());
-
-  const { data: due, error } = await queue().select("id,source,lead_id,attempts").eq("status", "planerad")
-    .lte("scheduled_at", now.toISOString()).order("scheduled_at", { ascending: true }).limit(OUTREACH_RUN_LIMIT);
-  if (error) throw new Error(error.message);
 
   // Läs nya svar först, så att den som just tackat nej inte får ett planerat mejl. Ett fel här stoppar inte utskicken.
   try {
@@ -81,67 +78,75 @@ export async function processOutreachDue(now = new Date()) {
   const sessions = new Map<SenderKey, SmtpSession>();
   const dead = new Set<SenderKey>();
   try {
-    for (const row of (due ?? []) as QueueRow[]) {
-      // Atomiskt anspråk: två samtidiga körningar kan aldrig skicka samma rad.
-      const { data: claimed } = await queue().update({ status: "skickar", claimed_at: new Date().toISOString(), attempts: row.attempts + 1 })
-        .eq("id", row.id).eq("status", "planerad").select("id");
-      if (!claimed?.length) continue;
-      const finish = (patch: Record<string, unknown>) => queue().update(patch).eq("id", row.id);
-      const requeue = (message: string) => finish(row.attempts + 1 >= OUTREACH_MAX_ATTEMPTS
-        ? { status: "misslyckad", error: message } : { status: "planerad", error: message });
+    for (const mailType of ["forsta", "uppfoljning"] as OutreachMailType[]) {
+      // Funktionen räknar den egna 400/150-kvoten och gör anspråk på raderna i samma transaktion.
+      const { data: claimedRows, error } = await db.rpc("claim_outreach_batch", {
+        _mail_type: mailType, _now: now.toISOString(), _limit: OUTREACH_RUN_LIMIT,
+      });
+      if (error) throw new Error(error.message);
 
-      if (!isOutreachSource(row.source)) { await finish({ status: "hoppad", error: "Okänd lista" }); result.skipped++; continue; }
-      const source: OutreachSource = row.source;
-      const def = LEAD_SOURCES[source];
-      const senderKey = senderKeyFor(source);
-      const sender = senderConfig(senderKey);
-      if (!sender || dead.has(senderKey)) {
-        await requeue(sender ? "E-postkontot svarade inte, nytt försök görs" : `Inget e-postkonto är inlagt för ${SENDER_LABELS[senderKey]}`);
-        result.deferred++;
-        continue;
-      }
+      for (const row of (claimedRows ?? []) as QueueRow[]) {
+        const finish = (patch: Record<string, unknown>) => queue().update(patch).eq("id", row.id);
+        const requeue = (message: string) => finish(row.attempts >= OUTREACH_MAX_ATTEMPTS
+          ? { status: "misslyckad", error: message } : { status: "planerad", error: message });
 
-      const leadId = def.idCol === "cfar_nr" ? Number(row.lead_id) : row.lead_id;
-      const { data: raw } = await db.from(def.table).select(`${def.select},dismissed_at${"stage" in def ? ",stage" : ""}`).eq(def.idCol, leadId).maybeSingle();
-      let skip = firstMailSkipReason(source, raw);
-      const to = skip ? "" : String(raw.email).trim();
-      if (!skip) {
-        const { data: suppressed } = await db.from("suppressed_emails").select("id").eq("email", to.toLowerCase()).maybeSingle();
-        if (suppressed) skip = "Adressen har avböjt mejl";
-        const { data: optout } = await db.from("outreach_optouts").select("email").eq("email", to.toLowerCase()).maybeSingle();
-        if (optout) skip = "Svarade nej tack";
-      }
-      const mail = skip ? null : originalEmail(toLeadItem(source, raw));
-      if (!skip && (!mail?.subject || !mail.body)) skip = "Inget färdigt mejl för listan";
-      if (skip || !mail) { await finish({ status: "hoppad", error: skip }); result.skipped++; continue; }
-
-      try {
-        let session = sessions.get(senderKey);
-        if (!session) { session = await openSmtp(sender); sessions.set(senderKey, session); }
-        await session.send(sender.user, to, mime(sender, to, mail));
-      } catch (e) {
-        const err = e instanceof SmtpError ? e : new SmtpError(e instanceof Error ? e.message : "Okänt fel", 0, true);
-        console.error("outreach send failed", row.id, err.code, err.message);
-        const temporary = err.fatal || (err.code >= 400 && err.code < 500);
-        if (temporary) {
-          // Inloggning, anslutning eller tillfälligt stopp hos leverantören: försök igen senare, och sluta för den här omgången.
-          await requeue(err.message);
+        if (!isOutreachSource(row.source)) { await finish({ status: "hoppad", error: "Okänd lista" }); result.skipped++; continue; }
+        const source: OutreachSource = row.source;
+        const def = LEAD_SOURCES[source];
+        const senderKey = senderKeyFor(source);
+        const sender = senderConfig(senderKey);
+        if (!sender || dead.has(senderKey)) {
+          await requeue(sender ? "E-postkontot svarade inte, nytt försök görs" : `Inget e-postkonto är inlagt för ${SENDER_LABELS[senderKey]}`);
           result.deferred++;
-          dead.add(senderKey);
-          await sessions.get(senderKey)?.close();
-          sessions.delete(senderKey);
-        } else {
-          await finish({ status: "misslyckad", error: err.message });
-          result.failed++;
+          continue;
         }
-        continue;
-      }
 
-      const sentAt = new Date();
-      await finish({ status: "skickad", sent_at: sentAt.toISOString(), subject: mail.subject, to_email: to, error: null });
-      const { error: markError } = await db.from(def.table).update(contactedPatch(source, sentAt)).eq(def.idCol, leadId);
-      if (markError) console.error("outreach: lead could not be marked contacted", source, row.lead_id, markError.message);
-      result.sent++;
+        const leadId = def.idCol === "cfar_nr" ? Number(row.lead_id) : row.lead_id;
+        const { data: raw } = await db.from(def.table).select(`${def.select},dismissed_at${"stage" in def ? ",stage" : ""}`).eq(def.idCol, leadId).maybeSingle();
+        let skip = mailType === "forsta" ? firstMailSkipReason(source, raw) : followupSkipReason(source, raw, now);
+        const to = skip ? "" : String(raw.email).trim();
+        if (!skip) {
+          const { data: suppressed } = await db.from("suppressed_emails").select("id").eq("email", to.toLowerCase()).maybeSingle();
+          if (suppressed) skip = "Adressen har avböjt mejl";
+          const { data: optout } = await db.from("outreach_optouts").select("email").eq("email", to.toLowerCase()).maybeSingle();
+          if (optout) skip = "Svarade nej tack";
+        }
+        const item = skip ? null : toLeadItem(source, raw);
+        const mail = skip || !item ? null : mailType === "forsta" ? originalEmail(item) : followupWithOriginal(item);
+        if (!skip && (!mail?.subject || !mail.body)) skip = "Inget färdigt mejl för listan";
+        if (skip || !mail || !item) { await finish({ status: "hoppad", error: skip }); result.skipped++; continue; }
+
+        try {
+          let session = sessions.get(senderKey);
+          if (!session) { session = await openSmtp(sender); sessions.set(senderKey, session); }
+          await session.send(sender.user, to, mime(sender, to, mail, mailType === "uppfoljning" ? followupHtml(item) : undefined));
+        } catch (e) {
+          const err = e instanceof SmtpError ? e : new SmtpError(e instanceof Error ? e.message : "Okänt fel", 0, true);
+          console.error("outreach send failed", row.id, err.code, err.message);
+          const temporary = err.fatal || (err.code >= 400 && err.code < 500);
+          if (temporary) {
+            // Inloggning, anslutning eller tillfälligt stopp hos leverantören: försök igen senare, och sluta för den här avsändaren.
+            await requeue(err.message);
+            result.deferred++;
+            dead.add(senderKey);
+            await sessions.get(senderKey)?.close();
+            sessions.delete(senderKey);
+          } else {
+            await finish({ status: "misslyckad", error: err.message });
+            result.failed++;
+          }
+          continue;
+        }
+
+        const sentAt = new Date();
+        await finish({ status: "skickad", sent_at: sentAt.toISOString(), subject: mail.subject, to_email: to, error: null });
+        let markQuery = db.from(def.table).update(mailType === "forsta" ? contactedPatch(source, sentAt) : followupPatch(source, sentAt)).eq(def.idCol, leadId);
+        if (mailType === "uppfoljning" && def.followupCol) markQuery = markQuery.is(def.followupCol, null);
+        const { error: markError } = await markQuery;
+        if (markError) console.error("outreach: lead could not be marked", mailType, source, row.lead_id, markError.message);
+        result.sent++;
+        if (mailType === "forsta") result.firstSent++; else result.followupsSent++;
+      }
     }
   } finally {
     for (const s of sessions.values()) await s.close();

@@ -81,8 +81,7 @@ function AdminLayout() {
             <NavItem to="/admin/seo" icon={<Search className="h-4 w-4" />}>SEO &amp; AI-sök</NavItem>
             <NavItem to="/admin/varumarken" icon={<ShieldCheck className="h-4 w-4" />}>Varumärkesrisk</NavItem>
             <NavItem to="/admin/marknadsforing" icon={<Megaphone className="h-4 w-4" />}>Marknadsföring</NavItem>
-            <NavItem to="/admin/uppfoljning" icon={<Search className="h-4 w-4" />}>Leadsök &amp; uppföljning</NavItem>
-            <NavItem to="/admin/utskick" icon={<CalendarClock className="h-4 w-4" />}>Schemalagda utskick</NavItem>
+            <NavItem to="/admin/utskick" icon={<CalendarClock className="h-4 w-4" />}>Utskick &amp; uppföljning</NavItem>
             <NavItem to="/admin/leads" icon={<Store className="h-4 w-4" />}>Restaurangleads</NavItem>
             <NavItem to="/admin/nya-restauranger" icon={<Store className="h-4 w-4" />}>Nya restauranger (SCB)</NavItem>
             <NavItem to="/admin/nya-verkstader" icon={<Store className="h-4 w-4" />}>Nya verkstäder (SCB)</NavItem>

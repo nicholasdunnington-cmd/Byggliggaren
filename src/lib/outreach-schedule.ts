@@ -1,6 +1,6 @@
 /** Browser-safe: regler för schemalagda första-mejl ur leadslistorna (urval, tider och status). */
 import { isPrivatePersonOrgNr } from "./sender-identity";
-import { LEAD_SOURCES, statusLabel, type LeadSource } from "./lead-followups";
+import { LEAD_SOURCES, isLeadFollowupDue, statusLabel, toLeadItem, type LeadSource } from "./lead-followups";
 import { followUpDate } from "./permit-leads";
 
 /** Företagssöken saknar färdigt första-mejl och skickas via sina mejlmallar. */
@@ -13,6 +13,11 @@ export const OUTREACH_START_HOUR = 7;
 export const OUTREACH_END_HOUR = 16;
 export const OUTREACH_DAILY_DEFAULT = 100;
 export const OUTREACH_DAILY_MAX = 400;
+/** Uppföljningar har en helt separat dagskvot och förbrukar inte förstamejlens 400 platser. */
+export const OUTREACH_FOLLOWUP_DAILY_MAX = 150;
+export type OutreachMailType = "forsta" | "uppfoljning";
+export const MAIL_TYPE_LABELS: Record<OutreachMailType, string> = { forsta: "Första mejl", uppfoljning: "Uppföljning" };
+export const outreachDailyLimit = (type: OutreachMailType) => type === "uppfoljning" ? OUTREACH_FOLLOWUP_DAILY_MAX : OUTREACH_DAILY_MAX;
 /** Per kontroll (var femte minut). Håller sig med marginal under e-postleverantörens tak på 25 mejl per fem minuter. */
 export const OUTREACH_RUN_LIMIT = 8;
 export const OUTREACH_MAX_ATTEMPTS = 3;
@@ -62,6 +67,30 @@ export function contactedPatch(source: OutreachSource, now: Date): Raw {
   if (source === "bygglov") patch.follow_up_at = followUpDate(now);
   if (source === "restaurang_maps") patch.updated_at = iso;
   return patch;
+}
+
+/** Uppföljning kontrolleras på nytt precis före sändning, även om den planerats flera veckor i förväg. */
+export function followupSkipReason(source: OutreachSource, raw: Raw | null | undefined, now = new Date()): string | null {
+  const d = LEAD_SOURCES[source];
+  if (!raw) return "Leadet finns inte kvar i listan";
+  if (raw.dismissed_at) return "Borttaget ur listan";
+  if (!d.followupCol) return "Listan har ingen uppföljning";
+  if (raw.status !== "kontaktad") return `Status ändrad till ${statusLabel(raw.status) || "okänd"}`;
+  if (raw[d.followupCol]) return "Uppföljning redan skickad";
+  if (!raw[d.contactedCol]) return "Första mejlet är inte skickat";
+  if (d.blockCols.some((c) => raw[c] === true)) return "Spärrad för utskick";
+  if ("stage" in d && d.stage && raw.stage !== d.stage) return "Inte klar för utskick";
+  if (!isSendableEmail(raw.email)) return "Saknar giltig e-postadress";
+  if (isPrivatePersonOrgNr(raw.org_nr ?? raw.pe_org_nr)) return "Enskild firma – kräver samtycke";
+  if (!isLeadFollowupDue(toLeadItem(source, raw), now)) return "Det har inte gått sju dagar sedan första mejlet";
+  return null;
+}
+
+/** Stämplas först när e-postservern har tagit emot uppföljningen. */
+export function followupPatch(source: OutreachSource, now: Date): Raw {
+  const col = LEAD_SOURCES[source].followupCol;
+  if (!col) throw new Error("Listan har ingen uppföljning");
+  return { [col]: now.toISOString() };
 }
 
 const partsFmt = new Intl.DateTimeFormat("en-CA", {

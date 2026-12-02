@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
-  OUTREACH_RUN_LIMIT, contactedPatch, fillDays, firstMailSkipReason, interleave, planDays, isWithinSendWindow, nextSendDate, sendWindow, spreadSlots,
+  OUTREACH_RUN_LIMIT, contactedPatch, fillDays, firstMailSkipReason, followupPatch, followupSkipReason, interleave, isWeekend, planDays, isWithinSendWindow, nextSendDate, outreachDailyLimit, sendWindow, spreadSlots,
   stockholmTimeToUtc, senderKeyFor,
 } from "./outreach-schedule";
 import { buildMimeMessage, dotStuff, encodeDisplayName, encodeHeaderWord } from "./mime-message";
@@ -27,7 +27,7 @@ describe("schemalagda utskick", () => {
     assert.equal(slots[1]!.getTime() - slots[0]!.getTime(), 6 * 60000);
   });
   it("dagstaket ryms inom leverantörens gräns på 25 mejl per fem minuter", () => {
-    assert.ok(OUTREACH_RUN_LIMIT < 25);
+    assert.ok(2 * OUTREACH_RUN_LIMIT < 25);
   });
   it("förvald sänddag är nästa dag, eller måndag efter en fredag", () => {
     assert.equal(nextSendDate(new Date("2026-12-02T19:00:00Z")), "2026-12-03");
@@ -83,6 +83,35 @@ describe("schemalagda utskick", () => {
     const days = planDays("2026-12-03", 400, { "2026-12-03": 400, "2026-12-04": 300 }, now);
     assert.deepEqual(days.slice(0, 2).map((d) => [d.date, d.room]), [["2026-12-04", 100], ["2026-12-07", 400]]);
     assert.equal(fillDays(Array.from({ length: 50 }), days).every((p) => p.date === "2026-12-04"), true);
+  });
+  it("uppföljningar har separat kvot 150 och förstamejlen behåller 400", () => {
+    assert.equal(outreachDailyLimit("forsta"), 400);
+    assert.equal(outreachDailyLimit("uppfoljning"), 150);
+    assert.notEqual(outreachDailyLimit("forsta"), outreachDailyLimit("uppfoljning"));
+  });
+  it("uppföljning skickas först efter exakt sju dagar och bara en gång", () => {
+    const contacted = { ...lead, status: "kontaktad", contacted_at: "2026-11-26T08:00:00Z", followup_sent_at: null, org_nr: "559573-1869" };
+    assert.equal(followupSkipReason("entreprenor", contacted, new Date("2026-12-03T07:59:59Z")), "Det har inte gått sju dagar sedan första mejlet");
+    assert.equal(followupSkipReason("entreprenor", contacted, new Date("2026-12-03T08:00:00Z")), null);
+    assert.equal(followupSkipReason("entreprenor", { ...contacted, followup_sent_at: "2026-12-03T09:00:00Z" }, new Date("2026-12-04T08:00:00Z")), "Uppföljning redan skickad");
+  });
+  it("nej tack, borttagna, registrerade och enskilda firmor får ingen automatisk uppföljning", () => {
+    const contacted = { ...lead, status: "kontaktad", contacted_at: "2026-11-20T08:00:00Z", followup_sent_at: null, org_nr: "559573-1869" };
+    const now = new Date("2026-12-03T08:00:00Z");
+    assert.equal(followupSkipReason("entreprenor", { ...contacted, status: "nej_tack" }, now), "Status ändrad till Nej tack");
+    assert.equal(followupSkipReason("entreprenor", { ...contacted, status: "registrerad" }, now), "Status ändrad till Registrerad");
+    assert.equal(followupSkipReason("entreprenor", { ...contacted, dismissed_at: "2026-12-01" }, now), "Borttaget ur listan");
+    assert.equal(followupSkipReason("entreprenor", { ...contacted, org_nr: "196212124371" }, now), "Enskild firma – kräver samtycke");
+  });
+  it("uppföljningen stämplas i listans egen kolumn först efter sändning", () => {
+    const now = new Date("2026-12-03T08:00:00Z");
+    assert.deepEqual(followupPatch("entreprenor", now), { followup_sent_at: now.toISOString() });
+    assert.deepEqual(followupPatch("bygglov", now), { followed_up_at: now.toISOString() });
+  });
+  it("helger är inte vardagar för uppföljningar", () => {
+    assert.equal(isWeekend("2026-12-05"), true);
+    assert.equal(isWeekend("2026-12-06"), true);
+    assert.equal(isWeekend("2026-12-07"), false);
   });
   it("restauranglistorna använder Restaurangbokens avsändare, övriga Byggliggarens", () => {
     assert.equal(senderKeyFor("restaurang"), "restaurangboken");

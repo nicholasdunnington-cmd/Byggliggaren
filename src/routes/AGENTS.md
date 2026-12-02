@@ -46,7 +46,7 @@
 
 # Shared lead search and follow-up
 
-- Admin → Leadsök & uppföljning reads every lead table through admin RLS using the source map in browser-safe `lead-followups.ts` (table, id, contacted/follow-up columns, opt-out flags), so adding a list means one entry there; the original email is regenerated from the same template and quoted under the follow-up, and sending only stamps that table's follow-up column (with undo), so per-list pages stay in sync.
+- Admin → Utskick & uppföljning gathers first emails, automatic seven-day follow-ups and the shared lead search on one page; `/admin/uppfoljning` remains a redirect. Search reads every lead table through admin RLS using the source map in browser-safe `lead-followups.ts`, while scheduled follow-ups cannot also be sent manually from search. Original emails are quoted under follow-ups, telephone links remain available, and manual sending stamps only that table's follow-up column (with undo), so per-list pages stay in sync.
 
 # Tender-award leads
 

@@ -407,6 +407,34 @@
       "when": 1796241989497,
       "tag": "0057_outreach_optouts",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796248419962,
+      "tag": "0058_automatic_outreach_followups",
+      "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1796248464027,
+      "tag": "0059_enforce_outreach_daily_quotas",
+      "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796248780958,
+      "tag": "0060_separate_outreach_email_deduplication",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796248855985,
+      "tag": "0061_protect_followups_during_deploy",
+      "breakpoints": true
     }
   ]
 }

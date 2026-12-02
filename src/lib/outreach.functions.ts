@@ -63,7 +63,7 @@ export const planOutreach = createServerFn({ method: "POST" })
     if (missing.length) return { ok: false as const, error: `Inget e-postkonto är inlagt för ${missing.map((k) => SENDER_LABELS[k]).join(" och ")}.` };
 
     const pending = await fetchAll((from, to) => supabase.from("outreach_queue").select("source,lead_id,to_email,send_date")
-      .in("status", ["planerad", "skickar"]).order("id", { ascending: true }).range(from, to), 20000);
+      .eq("mail_type", "forsta").in("status", ["planerad", "skickar"]).order("id", { ascending: true }).range(from, to), 20000);
     const takenLeads = new Set(pending.map((r: any) => `${r.source}:${r.lead_id}`));
     const takenEmails = new Set(pending.map((r: any) => String(r.to_email).toLowerCase()));
     const pendingByDate: Partial<Record<string, number>> = {};

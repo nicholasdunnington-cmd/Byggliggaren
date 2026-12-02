@@ -448,7 +448,9 @@
 - [ ] Riktigt nej tack-svar har inte kommit in än, så hela kedjan är bara provad med regeltester och läsning av inkorgen
 
 ## Automatiska uppföljningar i Schemalagda utskick
-- [ ] Samla leadsök, kontaktuppgifter och uppföljningar under Schemalagda utskick; gamla adressen leder dit
-- [ ] Skicka automatiskt sju dagar efter första mejlet med separat kvot på 150 uppföljningar per dag; förstamejlens 400-kvot och väntande restauranglistor påverkas inte
-- [ ] Kontrollera nej tack, spärrar och leadstatus före varje utskick; markera uppföljningen först efter godkänd sändning och testa regler samt inloggat flöde utan att skicka leadmejl
-- [ ] Visa både planerade uppföljningar och skickade mejl i utskickslistan med mottagare, tid, status och klickbar mejltext
+- [x] Samla leadsök, kontaktuppgifter och uppföljningar under Utskick & uppföljning; gamla adressen leder till rätt flik
+- [x] Skicka automatiskt sju dagar efter första mejlet med separat kvot på 150 uppföljningar per vardag; förstamejlens 400-kvot och restauranglistornas tidigare kontakter påverkas inte
+- [x] Kontrollera nej tack, spärrar och leadstatus före varje utskick; markera uppföljningen först efter godkänd sändning. Kontaktad-triggers täcker även manuella förstamejl och atomiska uttag hindrar kvotöverskridande vid samtidiga körningar
+- [x] Visa både planerade uppföljningar och hela den skickade historiken med mottagare, tid, status, klickbar mejltext och telefonnummer; 436 befintliga byggrelaterade uppföljningar är fördelade på högst 150 per vardag
+- [x] 31 regeltester passerar. Inloggad dator/mobil: flikar, originalmejl i uppföljning, leadsök och gammal genväg verifierade utan sidfel eller sidledsrullning. Transaktionstester bekräftar gammalt uttag stoppat, nytt uttag fungerar, exakt 150-dagstak och manuell kontakt skapar uppföljning; all testdata återställd/borttagen och inga leadmejl skickade
+- [ ] Publicera före kl. 07 den 3 december så att den nya uppföljningsmotorn används; gamla versionen är databas-spärrad från att skicka uppföljningarna som förstamejl

@@ -1632,6 +1632,7 @@ export type Database = {
           id: string
           lead_id: string
           lead_name: string
+          mail_type: string
           scheduled_at: string
           send_date: string
           sent_at: string | null
@@ -1650,6 +1651,7 @@ export type Database = {
           id?: string
           lead_id: string
           lead_name?: string
+          mail_type?: string
           scheduled_at: string
           send_date: string
           sent_at?: string | null
@@ -1667,6 +1669,7 @@ export type Database = {
           id?: string
           lead_id?: string
           lead_name?: string
+          mail_type?: string
           scheduled_at?: string
           send_date?: string
           sent_at?: string | null
@@ -3826,6 +3829,33 @@ export type Database = {
         }
       }
       cancel_shift_swap: { Args: { _swap_id: string }; Returns: undefined }
+      claim_outreach_batch: {
+        Args: { _limit: number; _mail_type: string; _now: string }
+        Returns: {
+          attempts: number
+          claimed_at: string | null
+          created_at: string
+          created_by: string | null
+          error: string | null
+          id: string
+          lead_id: string
+          lead_name: string
+          mail_type: string
+          scheduled_at: string
+          send_date: string
+          sent_at: string | null
+          source: string
+          status: string
+          subject: string | null
+          to_email: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "outreach_queue"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_project_invites: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -4011,6 +4041,17 @@ export type Database = {
         }[]
       }
       permit_invite_registered: { Args: { _token: string }; Returns: boolean }
+      plan_outreach_followup: {
+        Args: {
+          _created_by?: string
+          _eligible_at: string
+          _lead_id: string
+          _lead_name: string
+          _source: string
+          _to_email: string
+        }
+        Returns: string
+      }
       plan_outreach_rows: { Args: { _rows: Json }; Returns: number }
       project_start_reminder_ticket: {
         Args: { p_ticket: string }
