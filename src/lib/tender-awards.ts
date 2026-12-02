@@ -1,4 +1,5 @@
 /** Browser-safe helpers for tilldelade offentliga byggupphandlingar (TED) – Byggliggaren. */
+import { SENDER_LEGAL_LINE } from "./sender-identity";
 import { ADDON_MAIL_LINE, ADDON_MAIL_LINE_SHORT } from "./construction-addon";
 
 /** Över detta belopp (kr) tas kontraktet inte med: storbolag och ramavtal har redan egna system. */
@@ -73,7 +74,7 @@ export function tenderEmail(r: MailRow) {
       "Vänliga hälsningar,",
       "Nicholas",
       "Byggliggaren",
-      "info@byggliggaren.com",
+      "info@byggliggaren.com", SENDER_LEGAL_LINE,
       "",
       "Vill ni inte ha fler mejl från mig? Svara bara \"nej tack\" så stryker jag er direkt.",
     ].join("\n"),

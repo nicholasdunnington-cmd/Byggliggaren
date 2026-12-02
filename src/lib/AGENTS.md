@@ -113,3 +113,7 @@
 - The queue's cron job is armed by a trigger when rows are planned and unschedules itself when none remain, so there is no permanent poller.
 - Outreach overflow beyond the daily cap is placed on following weekdays by `planDays`/`fillDays` in `outreach-schedule.ts`, shared by the server plan and the page preview so both always agree; queue reads paginate because one query returns at most 1,000 rows.
 - Replies are read from the sender mailbox over read-only IMAP (`imap.server.ts`, EXAMINE + PEEK so nothing is marked read) when the follow-up page opens and before each send run; a decline (rules in browser-safe `reply-optout.ts`, tested against every list's own opt-out footer) sets the list's declined status, cancels planned rows and stores the address in `outreach_optouts`, kept apart from `suppressed_emails` so a later customer still gets receipts.
+
+# Lead email sender identity
+
+- Lead email signatures end with `SENDER_LEGAL_LINE` and name greetings go through `greetingFirstName` (both in browser-safe `sender-identity.ts`), so every mailing names the legal sender and placeholder names never reach the greeting; scheduled outreach skips sole traders via `isPrivatePersonOrgNr` because unsolicited email to natural persons needs consent.

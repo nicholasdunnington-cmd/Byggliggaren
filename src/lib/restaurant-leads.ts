@@ -1,3 +1,4 @@
+import { SENDER_LEGAL_LINE } from "./sender-identity";
 import { mailtoHref } from "./scb-restaurants";
 // Webbläsarsäkra hjälpare för restaurangleads från Google Maps (via Apify).
 
@@ -173,6 +174,7 @@ export function leadEmailDraft(lead: { name: string }) {
     "Vänliga hälsningar,",
     "Nicholas",
     "Restaurangboken.se",
+    SENDER_LEGAL_LINE,
   ].join("\n");
   return { subject, body };
 }

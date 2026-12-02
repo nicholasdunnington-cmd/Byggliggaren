@@ -1,4 +1,5 @@
 /** Browser-safe helpers for KA/byggledare/projektledare leads (Byggliggaren). */
+import { SENDER_LEGAL_LINE, greetingFirstName } from "./sender-identity";
 import { ADDON_MAIL_LINE } from "./construction-addon";
 export const PM_ROLES = { konsultbolag: "Byggkonsultbolag", ka: "Kontrollansvarig (KA)", byggledare: "Byggledare", projektledare: "Projektledare", besiktning: "Besiktningsman" } as const;
 export type PmRole = keyof typeof PM_ROLES;
@@ -37,12 +38,12 @@ export const PM_SIGNUP_URL = "https://byggliggaren.com/fastighetsbolag";
 
 type MailRow = { name: string; company_name?: string | null; role: string };
 export function pmPartnerEmail(r: MailRow) {
-  const first = r.role === "konsultbolag" ? "" : r.name.trim().split(/\s+/)[0] || "";
+  const first = r.role === "konsultbolag" ? "" : greetingFirstName(r.name);
   const ka = r.role === "ka";
   return {
     subject: ka ? "Tips till era kontrollplaner – personalliggare för byggherren" : "Tips till era byggen – personalliggare för byggherren",
     body: [
-      `Hej${first && !/\b(ab|hb|kb)\b/i.test(r.name) ? ` ${first}` : ""}!`,
+      `Hej${first ? ` ${first}` : ""}!`,
       "",
       ka
         ? "Jag hör av mig eftersom ni som kontrollansvarig ofta möter byggherrar, inte minst bostadsrättsföreningar, som inte känner till att byggarbetsplatsen ska anmälas och att en personalliggare krävs när projektet överstiger fyra prisbasbelopp."
@@ -64,7 +65,7 @@ export function pmPartnerEmail(r: MailRow) {
       "Vänliga hälsningar,",
       "Nicholas",
       "Byggliggaren",
-      "info@byggliggaren.com",
+      "info@byggliggaren.com", SENDER_LEGAL_LINE,
       "",
       "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\" så stryker jag er direkt.",
     ].join("\n"),

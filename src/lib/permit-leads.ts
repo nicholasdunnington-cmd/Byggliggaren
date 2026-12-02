@@ -1,4 +1,5 @@
 /** Browser-safe helpers for building-permit leads (Admin → Bygglov). */
+import { SENDER_LEGAL_LINE } from "./sender-identity";
 import { niceCase } from "./scb-restaurants";
 import { ADDON_MAIL_LINE } from "./construction-addon";
 
@@ -233,7 +234,7 @@ export function permitEmail(r: PermitMailRow) {
       "Vänliga hälsningar,",
       "Nicholas",
       "Byggliggaren",
-      "info@byggliggaren.com",
+      "info@byggliggaren.com", SENDER_LEGAL_LINE,
       "",
       "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\".",
     ].join("\n"),
@@ -254,6 +255,7 @@ export function permitFollowUpEmail(r: PermitMailRow) {
       "",
       "Vänliga hälsningar,",
       "Nicholas, Byggliggaren",
+      SENDER_LEGAL_LINE,
       "",
       "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\".",
     ].join("\n"),

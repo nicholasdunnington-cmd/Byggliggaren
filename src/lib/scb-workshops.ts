@@ -1,4 +1,5 @@
 /** Browser-safe helpers for new vehicle workshops from SCB (Byggliggaren leads). */
+import { SENDER_LEGAL_LINE } from "./sender-identity";
 import { niceCase } from "./scb-restaurants";
 
 /** SNI 2025 (SCB bytte 2025: fordonsservice flyttade från 45.20 till 95.3). */
@@ -47,7 +48,7 @@ export function workshopWelcomeEmail(r: MailRow) {
       "Vänliga hälsningar,",
       "Nicholas",
       "Byggliggaren",
-      "info@byggliggaren.com",
+      "info@byggliggaren.com", SENDER_LEGAL_LINE,
       "",
       "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\" så stryker jag er direkt.",
     ].join("\n"),

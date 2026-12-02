@@ -46,6 +46,13 @@ describe("schemalagda utskick", () => {
     assert.ok(firstMailSkipReason("entreprenor", { ...lead, email_blocked: true }));
     assert.ok(firstMailSkipReason("entreprenor", { ...lead, email: "saknas" }));
     assert.ok(firstMailSkipReason("entreprenor", null));
+    // Enskild firma (personnummer som org.nr) kräver samtycke; aktiebolag, handelsbolag och föreningar får mejl.
+    assert.ok(firstMailSkipReason("redovisning", { ...lead, org_nr: "196212124371" }));
+    assert.ok(firstMailSkipReason("redovisning", { ...lead, org_nr: "621212-4371" }));
+    assert.equal(firstMailSkipReason("redovisning", { ...lead, org_nr: "165596113315" }), null);
+    assert.equal(firstMailSkipReason("konsult", { ...lead, org_nr: "169697820216" }), null);
+    assert.equal(firstMailSkipReason("konsult", { ...lead, org_nr: "167176004641" }), null);
+    assert.equal(firstMailSkipReason("redovisning", { ...lead, org_nr: "559573-1869" }), null);
     assert.ok(firstMailSkipReason("bygglov", { ...lead, stage: "soker" }));
     assert.equal(firstMailSkipReason("bygglov", { ...lead, stage: "klar" }), null);
   });

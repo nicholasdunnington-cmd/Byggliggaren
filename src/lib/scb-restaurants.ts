@@ -1,3 +1,4 @@
+import { SENDER_LEGAL_LINE } from "./sender-identity";
 /** Browser-safe helpers for the SCB restaurant register (Restaurangboken leads). */
 export const SCB_SNI_CODES = {
   "56110": "Restaurang",
@@ -145,7 +146,7 @@ export function scbWelcomeEmail(r: MailRow) {
       "Vänliga hälsningar,",
       "Nicholas",
       "Restaurangboken.se",
-      "info@restaurangboken.se",
+      "info@restaurangboken.se", SENDER_LEGAL_LINE,
       "",
       "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\" så stryker jag er direkt.",
     ].join("\n"),
@@ -177,7 +178,7 @@ export function scbFollowupEmail(r: MailRow) {
       "Vänliga hälsningar,",
       "Nicholas",
       "Restaurangboken.se",
-      "info@restaurangboken.se",
+      "info@restaurangboken.se", SENDER_LEGAL_LINE,
       "",
       "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\".",
     ].join("\n"),
@@ -238,7 +239,7 @@ export function scbHelpEmail(r: MailRow, stage: StuckStage) {
       "Vänliga hälsningar,",
       "Nicholas",
       "Restaurangboken.se",
-      "info@restaurangboken.se",
+      "info@restaurangboken.se", SENDER_LEGAL_LINE,
     ].join("\n"),
   };
 }

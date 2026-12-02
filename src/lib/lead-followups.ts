@@ -1,4 +1,5 @@
 /** Browser-safe: gemensam leadsök och uppföljning över alla leadslistor i superadmin. */
+import { SENDER_LEGAL_LINE, greetingFirstName } from "./sender-identity";
 import { MAIL_FONT_BASE, mailtoHref, niceCase, orgNrLabel, scbFollowupEmail, scbWelcomeEmail } from "./scb-restaurants";
 import { workshopStartUrl, workshopWelcomeEmail } from "./scb-workshops";
 import { permitEmail, permitFollowUpEmail } from "./permit-leads";
@@ -115,7 +116,7 @@ const dayFmt = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long",
 const when = (iso: string | null) => (iso ? `den ${dayFmt.format(new Date(iso))}` : "nyligen");
 
 type Mail = { subject: string; body: string };
-const BYGG_SIGN = ["Vänliga hälsningar,", "Nicholas", "Byggliggaren", "info@byggliggaren.com", "", "Vill ni inte ha fler mejl från mig? Svara bara \"nej tack\" så stryker jag er direkt."];
+const BYGG_SIGN = ["Vänliga hälsningar,", "Nicholas", "Byggliggaren", "info@byggliggaren.com", SENDER_LEGAL_LINE, "", "Vill ni inte ha fler mejl från mig? Svara bara \"nej tack\" så stryker jag er direkt."];
 
 /** Det första mejlet, återskapat med samma mall som när det skickades. */
 export function originalEmail(item: LeadItem): Mail {
@@ -149,7 +150,7 @@ export function followupEmail(item: LeadItem): Mail {
         "I samma tjänst ingår schemat och en digital egenkontroll för livsmedel: dagens kontrollpunkter och temperaturer för kyl och frys signeras i mobilen och kan visas upp när kommunens livsmedelsinspektör kommer.", "",
         "Här kommer ni igång:", SIGNUP_URL, "",
         "Första månaden är gratis och upp till tre verksamhetsställen ingår. Hör gärna av er om ni har frågor!", "",
-        "Vänliga hälsningar,", "Nicholas", "Restaurangboken.se", "info@restaurangboken.se", "",
+        "Vänliga hälsningar,", "Nicholas", "Restaurangboken.se", "info@restaurangboken.se", SENDER_LEGAL_LINE, "",
         "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\".",
       ].join("\n"),
     };
@@ -165,11 +166,11 @@ export function followupEmail(item: LeadItem): Mail {
       ].join("\n"),
     };
     case "konsult": {
-      const first = r.role === "konsultbolag" ? "" : String(r.name ?? "").trim().split(/\s+/)[0] || "";
+      const first = r.role === "konsultbolag" ? "" : greetingFirstName(r.name);
       return {
         subject: "Personalliggare i era projekt – en kort uppföljning",
         body: [
-          `Hej${first && !/\b(ab|hb|kb)\b/i.test(r.name ?? "") ? ` ${first}` : ""}!`, "",
+          `Hej${first ? ` ${first}` : ""}!`, "",
           `Jag hörde av mig ${sent} om personalliggare för byggherrar. Har ni något projekt på gång där det skulle passa?`, "",
           "Byggherren lägger upp projektet och bjuder in er som administratör, så ser ni vilka som är incheckade inför era platsbesök.", "",
           "Kort sammanfattning för byggherren:", PM_SIGNUP_URL, "",
@@ -184,7 +185,7 @@ export function followupEmail(item: LeadItem): Mail {
         "Hej igen!", "",
         `Jag hörde av mig ${sent} med en fråga till er på ${String(r.name ?? "").trim()}: ser ni ett behov av digital personalliggare hos era kunder inom bygg, restaurang, café eller fordonsservice?`, "",
         "Ett kort svar räcker, även ett nej hjälper mig att förstå behovet.", "",
-        "Vänliga hälsningar,", "Nicholas", "Byggliggaren och Restaurangboken", "info@byggliggaren.com", "",
+        "Vänliga hälsningar,", "Nicholas", "Byggliggaren och Restaurangboken", "info@byggliggaren.com", SENDER_LEGAL_LINE, "",
         "Vill ni inte ha fler mejl från mig? Svara bara \"nej tack\" så stryker jag er direkt.",
       ].join("\n"),
     };

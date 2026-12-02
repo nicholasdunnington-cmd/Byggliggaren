@@ -1,3 +1,4 @@
+import { SENDER_LEGAL_LINE } from "./sender-identity";
 /** Browser-safe helpers för redovisningsbyråer som partners (multiplikatorer) till Byggliggaren och Restaurangboken. */
 export const ACCOUNTING_SCB_CODES = {
   "69201": "Redovisning och bokföring",
@@ -36,7 +37,7 @@ export function accountingEmail(r: { name: string; sni?: string | null }) {
       "Vänliga hälsningar,",
       "Nicholas",
       "Byggliggaren och Restaurangboken",
-      "info@byggliggaren.com",
+      "info@byggliggaren.com", SENDER_LEGAL_LINE,
       "",
       "Vill ni inte ha fler mejl från mig? Svara bara \"nej tack\" så stryker jag er direkt.",
     ].join("\n"),

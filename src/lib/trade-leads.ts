@@ -1,4 +1,5 @@
 /** Browser-safe helpers for tak-, fasad-, mark- och installationsentreprenörer (Byggliggaren). */
+import { SENDER_LEGAL_LINE } from "./sender-identity";
 import { ADDON_MAIL_LINE } from "./construction-addon";
 export const TRADE_SCB_CODES = {
   "43412": "Takarbeten",
@@ -61,7 +62,7 @@ export function tradeEmail(r: MailRow) {
       "Vänliga hälsningar,",
       "Nicholas",
       "Byggliggaren",
-      "info@byggliggaren.com",
+      "info@byggliggaren.com", SENDER_LEGAL_LINE,
       "",
       "Vill ni inte ha fler mejl från mig? Svara bara \"nej tack\" så stryker jag er direkt.",
     ].join("\n"),

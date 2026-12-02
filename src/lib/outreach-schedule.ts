@@ -1,4 +1,5 @@
 /** Browser-safe: regler för schemalagda första-mejl ur leadslistorna (urval, tider och status). */
+import { isPrivatePersonOrgNr } from "./sender-identity";
 import { LEAD_SOURCES, statusLabel, type LeadSource } from "./lead-followups";
 import { followUpDate } from "./permit-leads";
 
@@ -50,6 +51,7 @@ export function firstMailSkipReason(source: OutreachSource, raw: Raw | null | un
   if (d.blockCols.some((c) => raw[c] === true)) return "Spärrad för utskick";
   if ("stage" in d && d.stage && raw.stage !== d.stage) return "Inte klar för utskick";
   if (!isSendableEmail(raw.email)) return "Saknar giltig e-postadress";
+  if (isPrivatePersonOrgNr(raw.org_nr ?? raw.pe_org_nr)) return "Enskild firma – kräver samtycke";
   return null;
 }
 

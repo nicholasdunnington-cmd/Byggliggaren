@@ -24,3 +24,15 @@ test("SCB import keeps only companies with at most 100 employees", () => {
   assert.equal(isPmCompanySizeAllowed(9), false);
   assert.equal(isPmCompanySizeAllowed(null), false); // storlek okänd kan inte verifieras
 });
+
+test("a missing or placeholder name gives a plain greeting, never 'Hej Okänt!'", () => {
+  for (const name of ["Okänt", "okänt namn", "Okänd", "", "  ", "-"]) {
+    const m = pmPartnerEmail({ name, role: "ka" });
+    assert.ok(m.body.startsWith("Hej!\n"), name);
+  }
+});
+
+test("partner email names the company behind the mailing", () => {
+  const m = pmPartnerEmail({ name: "Anna Berg", role: "ka" });
+  assert.ok(m.body.includes("Valverick AB · Org.nr 559573-1869 · Stockholm"));
+});
