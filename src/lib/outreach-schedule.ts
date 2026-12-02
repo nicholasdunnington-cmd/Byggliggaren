@@ -107,6 +107,38 @@ export function sendWindow(date: string, now = new Date()): { start: Date; end: 
   return end.getTime() - start.getTime() < 10 * 60000 ? null : { start, end };
 }
 
+export const isWeekend = (date: string) => [0, 6].includes(new Date(`${date}T12:00:00Z`).getUTCDay());
+export type PlanDay = { date: string; start: Date; end: Date; room: number };
+/**
+ * Sänddagarna för en planering: den valda dagen och därefter kommande vardagar, så långt fram som går att planera.
+ * Dagar som redan är fulla hoppas över, så det som inte ryms en dag går vidare till nästa vardag.
+ */
+export function planDays(startDate: string, max: number, pendingByDate: Partial<Record<string, number>>, now = new Date()): PlanDay[] {
+  if (!isIsoDate(startDate)) return [];
+  const out: PlanDay[] = [];
+  const last = addDays(stockholmDate(now), OUTREACH_PLAN_DAYS_AHEAD);
+  for (let d = startDate; d <= last; d = addDays(d, 1)) {
+    if (d !== startDate && isWeekend(d)) continue;
+    const w = sendWindow(d, now);
+    const room = max - (pendingByDate[d] ?? 0);
+    if (w && room > 0) out.push({ date: d, start: w.start, end: w.end, room });
+  }
+  return out;
+}
+/** Fyller dagarna i tur och ordning upp till varje dags utrymme, jämnt utspritt inom dagen. Det som inte ryms lämnas kvar. */
+export function fillDays<T>(items: T[], days: PlanDay[]): { item: T; date: string; at: Date }[] {
+  const out: { item: T; date: string; at: Date }[] = [];
+  let i = 0;
+  for (const day of days) {
+    const part = items.slice(i, i + day.room);
+    if (!part.length) break;
+    const slots = spreadSlots(part.length, day.start, day.end);
+    part.forEach((item, n) => out.push({ item, date: day.date, at: slots[n]! }));
+    i += part.length;
+  }
+  return out;
+}
+
 /** Jämnt utspridda tidpunkter över fönstret, så att mejlen aldrig går i klump. */
 export function spreadSlots(count: number, start: Date, end: Date): Date[] {
   const step = (end.getTime() - start.getTime()) / Math.max(count, 1);

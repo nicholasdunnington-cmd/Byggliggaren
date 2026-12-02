@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
-  OUTREACH_RUN_LIMIT, contactedPatch, firstMailSkipReason, interleave, isWithinSendWindow, nextSendDate, sendWindow, spreadSlots,
+  OUTREACH_RUN_LIMIT, contactedPatch, fillDays, firstMailSkipReason, interleave, planDays, isWithinSendWindow, nextSendDate, sendWindow, spreadSlots,
   stockholmTimeToUtc, senderKeyFor,
 } from "./outreach-schedule";
 import { buildMimeMessage, dotStuff, encodeHeaderWord } from "./mime-message";
@@ -57,6 +57,24 @@ describe("schemalagda utskick", () => {
   it("listorna turas om när dagstaket nås", () => {
     assert.deepEqual(interleave([["a1", "a2", "a3", "a4"], ["b1"]], 4), ["a1", "b1", "a2", "a3"]);
     assert.deepEqual(interleave([[], ["b1"]], 10), ["b1"]);
+  });
+  it("fler mejl än dagstaket går vidare till kommande vardagar, aldrig helg", () => {
+    const now = new Date("2026-12-02T19:00:00Z"); // onsdag kväll
+    const days = planDays("2026-12-03", 400, {}, now);
+    const placed = fillDays(Array.from({ length: 950 }, (_, i) => i), days);
+    const count = (d: string) => placed.filter((p) => p.date === d).length;
+    assert.equal(count("2026-12-03"), 400); // torsdag
+    assert.equal(count("2026-12-04"), 400); // fredag
+    assert.equal(count("2026-12-05") + count("2026-12-06"), 0); // helg
+    assert.equal(count("2026-12-07"), 150); // måndag
+    assert.equal(placed.length, 950);
+    for (const p of placed) assert.ok(isWithinSendWindow(p.at), p.at.toISOString());
+  });
+  it("redan planerade mejl räknas av dagens tak och fulla dagar hoppas över", () => {
+    const now = new Date("2026-12-02T19:00:00Z");
+    const days = planDays("2026-12-03", 400, { "2026-12-03": 400, "2026-12-04": 300 }, now);
+    assert.deepEqual(days.slice(0, 2).map((d) => [d.date, d.room]), [["2026-12-04", 100], ["2026-12-07", 400]]);
+    assert.equal(fillDays(Array.from({ length: 50 }), days).every((p) => p.date === "2026-12-04"), true);
   });
   it("restauranglistorna använder Restaurangbokens avsändare, övriga Byggliggarens", () => {
     assert.equal(senderKeyFor("restaurang"), "restaurangboken");

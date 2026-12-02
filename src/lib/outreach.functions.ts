@@ -2,8 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { LEAD_SOURCES, toLeadItem } from "./lead-followups";
 import {
-  SENDER_LABELS, applyFirstMailFilter, clampDailyMax, firstMailSkipReason, interleave, isIsoDate, isOutreachSource,
-  sendWindow, senderKeyFor, spreadSlots, type OutreachSource, type SenderKey,
+  SENDER_LABELS, applyFirstMailFilter, clampDailyMax, fillDays, firstMailSkipReason, interleave, isIsoDate, isOutreachSource,
+  planDays, sendWindow, senderKeyFor, type OutreachSource, type SenderKey,
 } from "./outreach-schedule";
 
 async function assertAdmin(supabase: any, userId: string) {
@@ -31,7 +31,19 @@ export const sendOutreachTestMail = createServerFn({ method: "POST" })
     return sendOutreachTest(data.sender);
   });
 
-/** Lägger valda listors nya leads i kön, jämnt utspridda över 07–16 den valda dagen. */
+/** Läser alla rader i omgångar: en enskild fråga ger högst 1 000 rader. */
+async function fetchAll(build: (from: number, to: number) => PromiseLike<{ data: any[] | null; error: { message: string } | null }>, cap: number) {
+  const out: any[] = [];
+  for (let from = 0; from < cap; from += 1000) {
+    const { data, error } = await build(from, Math.min(from + 1000, cap) - 1);
+    if (error) throw new Error(error.message);
+    out.push(...(data ?? []));
+    if ((data ?? []).length < 1000) break;
+  }
+  return out;
+}
+
+/** Lägger valda listors nya leads i kön, jämnt utspridda över 07–16. Det som inte ryms inom dagstaket går vidare till kommande vardagar. */
 export const planOutreach = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { sources?: unknown; date?: unknown; max?: unknown }) => {
@@ -50,24 +62,25 @@ export const planOutreach = createServerFn({ method: "POST" })
     const missing = [...new Set(data.sources.map(senderKeyFor))].filter((k) => !senderConfig(k));
     if (missing.length) return { ok: false as const, error: `Inget e-postkonto är inlagt för ${missing.map((k) => SENDER_LABELS[k]).join(" och ")}.` };
 
-    const { data: pending, error: pendingError } = await supabase.from("outreach_queue").select("source,lead_id,to_email,send_date")
-      .in("status", ["planerad", "skickar"]).limit(5000);
-    if (pendingError) throw new Error(pendingError.message);
-    const takenLeads = new Set((pending ?? []).map((r: any) => `${r.source}:${r.lead_id}`));
-    const takenEmails = new Set((pending ?? []).map((r: any) => String(r.to_email).toLowerCase()));
-    const room = data.max - (pending ?? []).filter((r: any) => r.send_date === data.date).length;
-    if (room <= 0) return { ok: false as const, error: `Dagens tak på ${data.max} mejl är redan planerat för den dagen.` };
+    const pending = await fetchAll((from, to) => supabase.from("outreach_queue").select("source,lead_id,to_email,send_date")
+      .in("status", ["planerad", "skickar"]).order("id", { ascending: true }).range(from, to), 20000);
+    const takenLeads = new Set(pending.map((r: any) => `${r.source}:${r.lead_id}`));
+    const takenEmails = new Set(pending.map((r: any) => String(r.to_email).toLowerCase()));
+    const pendingByDate: Partial<Record<string, number>> = {};
+    for (const r of pending) pendingByDate[r.send_date] = (pendingByDate[r.send_date] ?? 0) + 1;
+    const days = planDays(data.date, data.max, pendingByDate);
+    const room = days.reduce((n, d) => n + d.room, 0);
+    if (room <= 0) return { ok: false as const, error: `Taket på ${data.max} mejl per dag är redan planerat för alla dagar som går att välja.` };
 
     const perList: { source: OutreachSource; lead_id: string; lead_name: string; to_email: string }[][] = [];
     for (const source of data.sources) {
       const def = LEAD_SOURCES[source];
       const select = `${def.select},dismissed_at${"stage" in def ? ",stage" : ""}`;
       // Hämtar lite extra så att leads som redan ligger i kön inte äter upp utrymmet.
-      const { data: rows, error } = await applyFirstMailFilter(supabase.from(def.table).select(select), source)
-        .order(def.idCol, { ascending: true }).limit(room + takenLeads.size);
-      if (error) throw new Error(`${def.label}: ${error.message}`);
+      const rows = await fetchAll((from, to) => applyFirstMailFilter(supabase.from(def.table).select(select), source)
+        .order(def.idCol, { ascending: true }).range(from, to), room + takenLeads.size);
       const list: (typeof perList)[number] = [];
-      for (const raw of rows ?? []) {
+      for (const raw of rows) {
         if (firstMailSkipReason(source, raw)) continue;
         const item = toLeadItem(source, raw);
         const email = String(raw.email).trim();
@@ -78,11 +91,12 @@ export const planOutreach = createServerFn({ method: "POST" })
       perList.push(list);
     }
 
-    const chosen = interleave(perList, room);
-    if (!chosen.length) return { ok: true as const, planned: 0, date: data.date };
-    const slots = spreadSlots(chosen.length, window.start, window.end);
-    const rows = chosen.map((c, i) => ({ ...c, send_date: data.date, scheduled_at: slots[i]!.toISOString() }));
+    const placed = fillDays(interleave(perList, room), days);
+    if (!placed.length) return { ok: true as const, planned: 0, days: [] as { date: string; count: number }[] };
+    const rows = placed.map((p) => ({ ...p.item, send_date: p.date, scheduled_at: p.at.toISOString() }));
     const { data: planned, error } = await supabase.rpc("plan_outreach_rows", { _rows: rows });
     if (error) throw new Error(error.message);
-    return { ok: true as const, planned: Number(planned) || 0, date: data.date };
+    const perDay = new Map<string, number>();
+    for (const p of placed) perDay.set(p.date, (perDay.get(p.date) ?? 0) + 1);
+    return { ok: true as const, planned: Number(planned) || 0, days: [...perDay].map(([date, count]) => ({ date, count })) };
   });

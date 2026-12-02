@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { LEAD_SOURCES } from "@/lib/lead-followups";
 import {
   OUTREACH_DAILY_DEFAULT, OUTREACH_DAILY_MAX, OUTREACH_END_HOUR, OUTREACH_SOURCE_KEYS, OUTREACH_START_HOUR, QUEUE_STATUS_LABELS, SENDER_LABELS,
-  addDays, applyFirstMailFilter, clampDailyMax, isOutreachSource, nextSendDate, senderKeyFor, stockholmDate,
+  addDays, applyFirstMailFilter, clampDailyMax, fillDays, isOutreachSource, nextSendDate, planDays, senderKeyFor, stockholmDate,
   type OutreachSource, type QueueStatus, type SenderKey,
 } from "@/lib/outreach-schedule";
 import { getOutreachSenders, planOutreach, sendOutreachTestMail } from "@/lib/outreach.functions";
@@ -54,9 +54,20 @@ function OutreachPage() {
 
   const today = stockholmDate();
   const load = useCallback(async () => {
+    const since = addDays(stockholmDate(), -7);
     const [q] = await Promise.all([
-      db.from("outreach_queue").select("id,source,lead_name,to_email,send_date,scheduled_at,status,error,sent_at")
-        .gte("send_date", addDays(stockholmDate(), -7)).order("scheduled_at", { ascending: true }).limit(2000),
+      (async () => {
+        // En fråga ger högst 1 000 rader, och flera fulla dagar kan ligga planerade.
+        const all: QueueRow[] = [];
+        for (let from = 0; from < 20000; from += 1000) {
+          const { data, error } = await db.from("outreach_queue").select("id,source,lead_name,to_email,send_date,scheduled_at,status,error,sent_at")
+            .gte("send_date", since).order("scheduled_at", { ascending: true }).order("id", { ascending: true }).range(from, from + 999);
+          if (error) return { data: null, error };
+          all.push(...(data ?? []));
+          if ((data ?? []).length < 1000) break;
+        }
+        return { data: all, error: null };
+      })(),
       ...OUTREACH_SOURCE_KEYS.map(async (k) => {
         const { count, error } = await applyFirstMailFilter(db.from(LEAD_SOURCES[k].table).select(LEAD_SOURCES[k].idCol, { count: "exact", head: true }), k);
         if (error) { console.error(k, error); return; }
@@ -82,7 +93,15 @@ function OutreachPage() {
   const toggle = (k: OutreachSource, on: boolean) => setPicked((p) => { const n = new Set(p); if (on) n.add(k); else n.delete(k); return n; });
   const available = (k: OutreachSource) => Math.max(0, (counts[k] ?? 0) - (pendingBySource[k] ?? 0));
   const pickedTotal = [...picked].reduce((n, k) => n + available(k), 0);
-  const willPlan = Math.min(pickedTotal, clampDailyMax(max));
+  const preview = useMemo(() => {
+    const pendingByDate: Partial<Record<string, number>> = {};
+    for (const r of queue ?? []) if (r.status === "planerad" || r.status === "skickar") pendingByDate[r.send_date] = (pendingByDate[r.send_date] ?? 0) + 1;
+    const perDay = new Map<string, number>();
+    for (const p of fillDays(Array.from({ length: pickedTotal }), planDays(date, clampDailyMax(max), pendingByDate))) perDay.set(p.date, (perDay.get(p.date) ?? 0) + 1);
+    return [...perDay];
+  }, [queue, pickedTotal, date, max]);
+  const willPlan = preview.reduce((n, [, c]) => n + c, 0);
+  const daysText = (list: [string, number][]) => list.map(([d, c]) => `${dayLabel(d)} (${c})`).join(", ");
 
   async function onPlan() {
     setBusy("plan");
@@ -90,7 +109,12 @@ function OutreachPage() {
       const res = await plan({ data: { sources: [...picked], date, max: clampDailyMax(max) } });
       if (!res.ok) toast.error(res.error);
       else if (res.planned === 0) toast.info("Inga nya leads att planera i de valda listorna.");
-      else { toast.success(`${res.planned} mejl planerade ${dayLabel(res.date)} kl. ${hours}.`); setPicked(new Set()); setOpen(res.date); }
+      else {
+        toast.success(res.days.length > 1
+          ? `${res.planned} mejl planerade kl. ${hours} på ${res.days.length} dagar: ${daysText(res.days.map((d) => [d.date, d.count]))}.`
+          : `${res.planned} mejl planerade ${dayLabel(res.days[0]?.date ?? date)} kl. ${hours}.`);
+        setPicked(new Set()); setOpen(res.days[0]?.date ?? null);
+      }
       await load();
     } catch (e) { toast.error(e instanceof Error ? e.message : "Kunde inte planera"); }
     setBusy(null);
@@ -117,7 +141,7 @@ function OutreachPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><CalendarClock className="h-5 w-5" /> Schemalagda utskick</CardTitle>
           <CardDescription>
-            Kryssa i de listor som ska få sitt första mejl. Mejlen går ut från ditt eget e-postkonto, jämnt utspridda kl. {hours} den valda dagen, och svaren kommer till din vanliga inkorg.
+            Kryssa i de listor som ska få sitt första mejl. Mejlen går ut från ditt eget e-postkonto, jämnt utspridda kl. {hours} från den valda dagen, och svaren kommer till din vanliga inkorg.
             Varje lead markeras som kontaktat när mejlet har gått iväg och dyker upp under <Link to="/admin/uppfoljning" className="underline">uppföljning</Link> efter sju dagar.
           </CardDescription>
         </CardHeader>
@@ -168,7 +192,7 @@ function OutreachPage() {
               <Input type="date" className="w-44" min={today} value={date} onChange={(e) => setDate(e.target.value)} />
             </label>
             <label className="text-sm">
-              <span className="mb-1 block text-muted-foreground">Högst antal mejl den dagen</span>
+              <span className="mb-1 block text-muted-foreground">Högst antal mejl per dag</span>
               <Input type="number" inputMode="numeric" className="w-28" min={1} max={OUTREACH_DAILY_MAX} value={max} onChange={(e) => setMax(e.target.value)} />
             </label>
             <Button disabled={!picked.size || busy === "plan" || willPlan === 0} onClick={() => void onPlan()}>
@@ -176,8 +200,12 @@ function OutreachPage() {
             </Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            När fler leads finns än dagens tak turas listorna om, och resten ligger kvar till nästa gång du planerar. Högst {OUTREACH_DAILY_MAX} per dag.
+            Högst {OUTREACH_DAILY_MAX} per dag. Det som inte ryms på sänddagen går vidare till kommande vardagar, upp till två veckor framåt, och listorna turas om.
           </p>
+          {preview.length > 1 && <p className="text-sm" data-testid="outreach-preview">Fördelas på {preview.length} dagar: {daysText(preview)}.</p>}
+          {picked.size > 0 && willPlan < pickedTotal && (
+            <p className="text-sm text-muted-foreground">{pickedTotal - willPlan} leads ryms inte inom två veckor och ligger kvar i listorna till nästa gång du planerar.</p>
+          )}
         </CardContent>
       </Card>
 

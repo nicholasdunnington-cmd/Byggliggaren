@@ -111,3 +111,4 @@
 
 - First emails from the lead lists are queued in admin-only `outreach_queue` and sent through the owner's own mailbox over SMTP (`smtp.server.ts`, credentials per sender brand in secrets), never the transactional sender, so cold outreach cannot hurt receipt and login delivery. Selection, send window, pacing and the "contacted" patch live in browser-safe `outreach-schedule.ts` (tested) and reuse `LEAD_SOURCES`/`originalEmail`, so a new list needs no outreach code; eligibility is rechecked at send time and a row stuck mid-send is never resent automatically.
 - The queue's cron job is armed by a trigger when rows are planned and unschedules itself when none remain, so there is no permanent poller.
+- Outreach overflow beyond the daily cap is placed on following weekdays by `planDays`/`fillDays` in `outreach-schedule.ts`, shared by the server plan and the page preview so both always agree; queue reads paginate because one query returns at most 1,000 rows.
