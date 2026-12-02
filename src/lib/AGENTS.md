@@ -102,3 +102,7 @@
 # Trade-media pitches
 
 - Media pitch emails are static in browser-safe `media-pitches.ts` and open in the admin's own email app (not the transactional sender, since they are outreach); the copy test bans other brands, offers and unverified "new rules" claims.
+
+# Critical error alerts
+
+- Critical-error emails are decided by the browser-safe `error-alert-policy.ts` and sent from the two error-log write paths via `error-alert.server.ts`; the `error_alerts` primary key allows one email per error type and Stockholm day, so new alert rules go in the policy (with a test), never per call site.

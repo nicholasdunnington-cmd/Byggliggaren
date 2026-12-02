@@ -1297,6 +1297,31 @@ export type Database = {
           },
         ]
       }
+      error_alerts: {
+        Row: {
+          created_at: string
+          day: string
+          error_log_id: string | null
+          fingerprint: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          error_log_id?: string | null
+          fingerprint: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          error_log_id?: string | null
+          fingerprint?: string
+          title?: string
+        }
+        Relationships: []
+      }
       error_logs: {
         Row: {
           id: string

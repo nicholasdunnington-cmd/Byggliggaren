@@ -55,7 +55,7 @@ export const logClientError = createServerFn({ method: "POST" })
       /* unauthenticated visitor – fine */
     }
 
-    await supabaseAdmin.from("error_logs").insert({
+    const row = {
       user_id,
       user_email,
       path: data.path,
@@ -64,7 +64,10 @@ export const logClientError = createServerFn({ method: "POST" })
       reason: data.reason,
       stack: data.stack,
       user_agent,
-    });
+    };
+    const { data: saved } = await supabaseAdmin.from("error_logs").insert(row).select("id").maybeSingle();
+    const { alertIfCritical } = await import("@/lib/error-alert.server");
+    await alertIfCritical({ ...row, id: saved?.id ?? null });
     return { ok: true };
   });
 

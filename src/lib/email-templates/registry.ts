@@ -24,6 +24,7 @@ import { template as pizzaPaymentReceiptTemplate } from './pizza-payment-receipt
 import { template as loggenFreeStartTemplate } from './loggen-free-start'
 import { template as loggenPaymentReceiptTemplate } from './loggen-payment-receipt'
 import { template as addonTrialEndingTemplate } from './addon-trial-ending'
+import { template as errorAlertTemplate } from './error-alert'
 
 
 
@@ -50,6 +51,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'activation-reminder': activationReminderTemplate,
   'project-activation-reminder': projectActivationReminderTemplate,
   'admin-notification': adminNotificationTemplate,
+  'error-alert': errorAlertTemplate,
   'outreach-satisfaction': outreachSatisfactionTemplate,
   'recommendation': recommendationTemplate,
   'nudge-new-registrant': nudgeNewRegistrantTemplate,

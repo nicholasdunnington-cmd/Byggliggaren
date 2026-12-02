@@ -18,7 +18,7 @@ export async function logStripeProblem(input: {
 }) {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("error_logs").insert({
+    const row = {
       user_id: input.userId ?? null,
       user_email: input.userEmail ?? null,
       path: input.projectId ? `/projects/${input.projectId}` : null,
@@ -31,7 +31,10 @@ export async function logStripeProblem(input: {
       ].filter(Boolean).join(" · ").slice(0, 1000),
       stack: input.stack ? input.stack.slice(0, 8000) : null,
       user_agent: null,
-    });
+    };
+    const { data: saved } = await supabaseAdmin.from("error_logs").insert(row).select("id").maybeSingle();
+    const { alertIfCritical } = await import("@/lib/error-alert.server");
+    await alertIfCritical({ ...row, id: saved?.id ?? null });
   } catch (logError) {
     console.error("Stripe problem could not be written to error log", logError);
   }
