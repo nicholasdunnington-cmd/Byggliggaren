@@ -134,8 +134,15 @@ function DeviationForm({ projectId, round, item, existing, people, disabled, bef
   </div>;
 }
 
-function RoundEditor({ projectId, round, deviations, open, people, writable, onDone }: {
-  projectId: string; round: SafetyRound; deviations: SafetyDeviation[]; open: SafetyDeviation[]; people: { name: string; company: string; tags: string[] }[]; writable: boolean; onDone: (roundId: string) => void;
+type Suggest = Awaited<ReturnType<typeof loadSafetyRounds>>["suggest"];
+/** Namn att trycka på i stället för att skriva. */
+function NameChips({ names, label, disabled, onPick }: { names: string[]; label: string; disabled: boolean; onPick: (name: string) => void }) {
+  if (disabled || !names.length) return null;
+  return <div className="mt-1.5 flex flex-wrap gap-1.5" aria-label={label}>{names.slice(0, 4).map((n) => <button key={n} type="button" className="max-w-full truncate rounded-full border border-border bg-card px-2.5 py-1 text-xs text-foreground hover:bg-muted" onClick={() => onPick(n)}>{n}</button>)}</div>;
+}
+
+function RoundEditor({ projectId, round, deviations, open, suggest, writable }: {
+  projectId: string; round: SafetyRound; deviations: SafetyDeviation[]; open: SafetyDeviation[]; suggest: Suggest; writable: boolean;
 }) {
   const qc = useQueryClient();
   const save = useServerFn(saveSafetyRound);
@@ -191,14 +198,20 @@ function RoundEditor({ projectId, round, deviations, open, people, writable, onD
   }
   const progress = roundProgress(items);
   const blockers = signBlockers({ items, deviationItemIds: devs.map((d) => d.itemId), responsibleName });
-  const personNames = useMemo(() => people.map((p) => p.company ? `${p.name}, ${p.company}` : p.name), [people]);
-  const peopleSuggest = useMemo(() => [...new Set([...people.map((p) => p.name), ...participants.map((p) => p.name)])], [people, participants]);
+  const people = suggest.participants;
+  const personNames = useMemo(() => suggest.everyone.map((p) => p.company ? `${p.name}, ${p.company}` : p.name), [suggest]);
+  const peopleSuggest = useMemo(() => [...new Set([...suggest.responsible, ...suggest.rep, ...suggest.everyone.map((p) => p.name), ...participants.map((p) => p.name)])], [suggest, participants]);
 
-  function toggleParticipant(p: { name: string; company: string; tags: string[] }, on: boolean) {
-    setParticipants((list) => on ? [...list, { name: p.name, company: p.company, role: p.tags.join(", ") }] : list.filter((x) => x.name !== p.name));
+  function toggleParticipant(p: Participant, on: boolean) {
+    setParticipants((list) => on ? [...list.filter((x) => x.name !== p.name), p] : list.filter((x) => x.name !== p.name));
     touch();
   }
-  function addGuest() { const name = guest.trim(); if (!name) return; setParticipants((l) => [...l, { name, company: "", role: "" }]); setGuest(""); touch(); }
+  function addGuest() {
+    const name = guest.trim(); if (!name || participants.some((p) => p.name === name)) { setGuest(""); return; }
+    const known = suggest.everyone.find((p) => p.name === name);
+    setParticipants((l) => [...l, { name, company: known?.company ?? "", role: "" }]); setGuest(""); touch();
+  }
+  function pickResponsible(name: string) { if (!signName || signName === responsibleName) setSignName(name); set(setResponsible)(name); }
 
   async function onSign() {
     if (!approved) { toast.error("Bocka i att du godkänner protokollet"); return; }
@@ -208,7 +221,6 @@ function RoundEditor({ projectId, round, deviations, open, people, writable, onD
       await sign({ data: { projectId, roundId: round.id, name: signName, approved: true, repConfirmed } });
       await qc.invalidateQueries({ queryKey: ["safety-rounds", projectId] });
       toast.success("Protokollet är godkänt och sparat");
-      onDone(round.id);
     } catch (e) { toast.error(e instanceof Error ? e.message : "Protokollet kunde inte godkännas"); } finally { setSigning(false); }
   }
   async function onDelete() {
@@ -231,18 +243,18 @@ function RoundEditor({ projectId, round, deviations, open, people, writable, onD
 
     <section className="mt-6 grid gap-4 sm:grid-cols-3" aria-label="Uppgifter om ronden">
       <div><Label htmlFor="round-date">Datum</Label><Input id="round-date" type="date" className="mt-1" max={localDate(new Date().toISOString())} value={date} disabled={disabled} onChange={(e) => set(setDate)(e.target.value)} /></div>
-      <div><Label htmlFor="round-resp">Ansvarig (BAS-U)</Label><Input id="round-resp" list="round-people" className="mt-1" maxLength={120} value={responsibleName} disabled={disabled} onChange={(e) => { set(setResponsible)(e.target.value); if (!signName || signName === responsibleName) setSignName(e.target.value); }} /></div>
-      <div><Label htmlFor="round-rep">Skyddsombud</Label><Input id="round-rep" list="round-people" className="mt-1" maxLength={120} value={repName} disabled={disabled} onChange={(e) => set(setRep)(e.target.value)} placeholder="Namn" /></div>
+      <div><Label htmlFor="round-resp">Ansvarig (BAS-U)</Label><Input id="round-resp" list="round-people" className="mt-1" maxLength={120} value={responsibleName} disabled={disabled} onChange={(e) => { set(setResponsible)(e.target.value); if (!signName || signName === responsibleName) setSignName(e.target.value); }} /><NameChips label="Förslag på ansvarig" names={suggest.responsible.filter((n) => n !== responsibleName)} disabled={disabled} onPick={pickResponsible} /></div>
+      <div><Label htmlFor="round-rep">Skyddsombud</Label><Input id="round-rep" list="round-people" className="mt-1" maxLength={120} value={repName} disabled={disabled} onChange={(e) => set(setRep)(e.target.value)} placeholder="Namn" /><NameChips label="Förslag på skyddsombud" names={suggest.rep.filter((n) => n !== repName)} disabled={disabled} onPick={set(setRep)} /></div>
       <datalist id="round-people">{peopleSuggest.map((p) => <option key={p} value={p} />)}</datalist>
     </section>
 
     <details className="mt-4 rounded-md border border-border p-3" open={participants.length === 0 && people.length > 0 ? true : undefined}>
       <summary className="cursor-pointer text-sm font-medium">Deltagare ({participants.length})</summary>
       <div className="mt-3 space-y-2">
-        {people.map((p) => { const id = `part-${p.name}`; const on = participants.some((x) => x.name === p.name); return <div key={id} className="flex items-center gap-3"><Checkbox id={id} className="h-5 w-5" checked={on} disabled={disabled} onCheckedChange={(v) => toggleParticipant(p, v === true)} /><Label htmlFor={id} className="font-normal">{p.name} <span className="text-muted-foreground">· {p.tags.join(", ")}{p.company ? ` · ${p.company}` : ""}</span></Label></div>; })}
+        {people.map((p) => { const id = `part-${p.name}`; const on = participants.some((x) => x.name === p.name); return <div key={id} className="flex items-center gap-3"><Checkbox id={id} className="h-5 w-5" checked={on} disabled={disabled} onCheckedChange={(v) => toggleParticipant(p, v === true)} /><Label htmlFor={id} className="font-normal">{p.name}{(p.role || p.company) && <span className="text-muted-foreground"> · {[p.role, p.company].filter(Boolean).join(" · ")}</span>}</Label></div>; })}
         {participants.filter((x) => !people.some((p) => p.name === x.name)).map((x) => <div key={x.name} className="flex items-center gap-3"><Checkbox className="h-5 w-5" checked disabled={disabled} aria-label={`Ta bort ${x.name}`} onCheckedChange={() => { setParticipants((l) => l.filter((y) => y.name !== x.name)); touch(); }} /><span className="text-sm">{x.name}</span></div>)}
-        {!disabled && <div className="flex gap-2 pt-1"><Input aria-label="Lägg till deltagare" placeholder="Lägg till deltagare, t.ex. UE-arbetsledare" value={guest} maxLength={120} onChange={(e) => setGuest(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addGuest(); } }} /><Button type="button" variant="outline" size="icon" aria-label="Lägg till deltagare" onClick={addGuest}><Plus className="h-4 w-4" /></Button></div>}
-        {!people.length && <p className="text-xs text-muted-foreground">Tips: tagga personer som BAS-U eller Skyddsombud under Personer &amp; företag så föreslås de här.</p>}
+        {!disabled && <div className="flex gap-2 pt-1"><Input aria-label="Lägg till deltagare" list="round-people" placeholder="Lägg till deltagare, t.ex. UE-arbetsledare" value={guest} maxLength={120} onChange={(e) => setGuest(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addGuest(); } }} /><Button type="button" variant="outline" size="icon" aria-label="Lägg till deltagare" onClick={addGuest}><Plus className="h-4 w-4" /></Button></div>}
+        {!people.length && <p className="text-xs text-muted-foreground">Börja skriva ett namn så föreslås personer i projektet.</p>}
       </div>
     </details>
 
@@ -294,7 +306,6 @@ function SafetyRoundPage() {
   const start = useServerFn(startSafetyRound);
   const [page, setPage] = useState(0);
   const [starting, setStarting] = useState(false);
-  const [justSigned, setJustSigned] = useState<string | null>(null);
   const pdf = usePdf();
   const { data, isLoading, error } = useQuery({ queryKey: ["safety-rounds", id, page], queryFn: () => load({ data: { projectId: id, page } }) });
 
@@ -313,10 +324,9 @@ function SafetyRoundPage() {
   const s = data.settings;
   async function onStart() {
     setStarting(true);
-    try { await start({ data: { projectId: id } }); await qc.invalidateQueries({ queryKey: ["safety-rounds", id] }); setJustSigned(null); }
+    try { await start({ data: { projectId: id } }); await qc.invalidateQueries({ queryKey: ["safety-rounds", id] }); }
     catch (e) { toast.error(e instanceof Error ? e.message : "Skyddsronden kunde inte startas"); } finally { setStarting(false); }
   }
-  const signedRound = justSigned ? data.history.find((h) => h.id === justSigned) : null;
 
   return <div className="max-w-3xl pb-8">
     <header className="flex items-start justify-between gap-3">
@@ -326,9 +336,7 @@ function SafetyRoundPage() {
     </header>
     {data.daysLeft != null && <p className="mt-4 border-l-2 border-warning pl-3 text-sm text-muted-foreground">Tillägget eller projektet är avslutat. Protokollen kan laddas ner i {data.daysLeft} dagar till.</p>}
 
-    {signedRound && <div className="mt-5 rounded-lg border border-success/50 bg-success/5 p-4"><p className="flex items-center gap-2 text-sm font-semibold"><Check className="h-4 w-4 text-success" />Skyddsrond nr {signedRound.roundNo} är godkänd</p><p className="mt-1 text-sm text-muted-foreground">Protokollet är sparat i projektet.</p><div className="mt-3"><PdfButton projectId={id} round={signedRound} pdf={pdf} size="default" /></div></div>}
-
-    {data.draft ? <RoundEditor key={data.draft.id} projectId={id} round={data.draft} deviations={data.draftDeviations} open={data.open} people={data.people} writable={data.writable} onDone={setJustSigned} />
+    {data.draft ? <RoundEditor key={data.draft.id} projectId={id} round={data.draft} deviations={data.draftDeviations} open={data.open} suggest={data.suggest} writable={data.writable} />
       : <>
         {data.writable && <div className="mt-5 rounded-lg border border-border bg-card p-5">
           <p className="text-sm text-muted-foreground">{data.template.length} punkter i {groupItems(data.template).length} områden. Bocka av i mobilen medan ni går runt – det sparas medan du går.</p>

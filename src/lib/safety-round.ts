@@ -114,6 +114,27 @@ export function parseRoundItems(value: unknown): RoundItem[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((v) => { const r = roundItemSchema.safeParse(v); return r.success ? [r.data] : []; });
 }
+type SuggestPerson = { name: string; company: string; tags: string[] };
+export type LastRound = { responsibleName: string; repName: string; participants: Participant[] } | null;
+/**
+ * Förslag till ett nytt protokoll: taggade personer i projektet först, sedan förra godkända ronden
+ * och sist den som fyller i. Förslagen går alltid att ändra i protokollet.
+ */
+export function roundSuggestions(input: { people: SuggestPerson[]; last: LastRound; me: string }) {
+  const uniq = (list: string[]) => [...new Set(list.map((s) => s.trim()).filter(Boolean))];
+  const tagged = (tag: string) => input.people.filter((p) => p.tags.includes(tag));
+  const responsible = uniq([...tagged("BAS-U").map((p) => p.name), input.last?.responsibleName ?? "", input.me]);
+  const rep = uniq([...tagged("Skyddsombud").map((p) => p.name), input.last?.repName ?? ""]);
+  const seen = new Set<string>();
+  const participants = [
+    ...input.people.filter((p) => p.tags.length).map((p) => ({ name: p.name.trim(), company: p.company, role: p.tags.join(", ") })),
+    ...(input.last?.participants ?? []),
+  ].filter((p) => p.name && !seen.has(p.name) && Boolean(seen.add(p.name))).slice(0, 30);
+  const names = new Set<string>();
+  const everyone = [...input.people.filter((p) => p.tags.length), ...input.people.filter((p) => !p.tags.length)]
+    .map((p) => ({ name: p.name.trim(), company: p.company })).filter((p) => p.name && !names.has(p.name) && Boolean(names.add(p.name)));
+  return { responsible, rep, participants, everyone };
+}
 export function parseParticipants(value: unknown): Participant[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((v) => { const r = participantSchema.safeParse(v); return r.success ? [r.data] : []; });

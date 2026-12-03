@@ -146,3 +146,7 @@
 - Construction-only part of the documents add-on: rules, checklist template and reminder logic live in browser-safe `safety-round.ts` (tested); rounds, deviations and settings are project-scoped tables whose RLS uses `construction_addon_state`, so access follows the add-on and its 30-day retention like the diary.
 - Signing is a database-guarded state change: signed rounds and their deviation content are immutable, only "resolved" may change afterwards, and the signer's account, name and time are stamped server-side so the PDF's approval tick is trustworthy.
 - Reminders run inside the existing 15-minute auto-checkout hook (no extra cron), are off by default, deduplicate with one `safety_round_reminder_runs` row per project and day, and go by email (transactional template) and in-app notice to admins and people tagged BAS-U/Skyddsombud.
+
+# Safety-round name suggestions
+
+- Safety-round name suggestions (responsible, rep, participants) come from browser-safe `roundSuggestions`: tagged project people, then the last signed round, then the signed-in user; both draft prefill and editor chips use it so they never disagree.

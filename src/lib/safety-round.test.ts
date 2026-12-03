@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_ITEMS, DEFAULT_SETTINGS, effectiveTemplate, groupItems, newRoundItems, reminderRecipients, roundProgress, safetyReminderDue, signBlockers,
+  DEFAULT_ITEMS, DEFAULT_SETTINGS, effectiveTemplate, groupItems, newRoundItems, reminderRecipients, roundProgress, roundSuggestions, safetyReminderDue, signBlockers,
   type RoundItem, type SafetySettings,
 } from "./safety-round";
 
@@ -69,5 +69,30 @@ describe("skyddsrondens checklista", () => {
   it("godkänner inte en rond där allt är markerat som ej aktuellt", () => {
     const items = newRoundItems(DEFAULT_ITEMS.slice(0, 2)).map((i) => ({ ...i, status: "na" as const }));
     expect(signBlockers({ items, deviationItemIds: [], responsibleName: "Bo" })).toEqual(["Minst en punkt måste vara kontrollerad"]);
+  });
+});
+
+describe("namnförslag i protokollet", () => {
+  const people = [
+    { name: "Anna Berg", company: "Bygg AB", tags: ["BAS-U"] },
+    { name: "Olle Ek", company: "El AB", tags: ["Skyddsombud"] },
+    { name: "Sara Lind", company: "Måleri AB", tags: [] },
+  ];
+  it("föreslår taggade personer från projektet först", () => {
+    const s = roundSuggestions({ people, last: null, me: "Erik Admin" });
+    expect(s.responsible).toEqual(["Anna Berg", "Erik Admin"]);
+    expect(s.rep).toEqual(["Olle Ek"]);
+    expect(s.participants.map((p) => p.name)).toEqual(["Anna Berg", "Olle Ek"]);
+    expect(s.everyone.map((p) => p.name)).toEqual(["Anna Berg", "Olle Ek", "Sara Lind"]);
+  });
+  it("tar namnen från förra godkända ronden när ingen är taggad", () => {
+    const last = { responsibleName: "Karin Bas", repName: "Per Ombud", participants: [{ name: "Sara Lind", company: "Måleri AB", role: "" }, { name: "Sara Lind", company: "", role: "" }] };
+    const s = roundSuggestions({ people: [people[2]!], last, me: "Erik Admin" });
+    expect(s.responsible).toEqual(["Karin Bas", "Erik Admin"]);
+    expect(s.rep).toEqual(["Per Ombud"]);
+    expect(s.participants).toEqual([{ name: "Sara Lind", company: "Måleri AB", role: "" }]);
+  });
+  it("lämnar fälten tomma när projektet saknar uppgifter", () => {
+    expect(roundSuggestions({ people: [], last: null, me: "" })).toEqual({ responsible: [], rep: [], participants: [], everyone: [] });
   });
 });

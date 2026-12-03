@@ -7,8 +7,8 @@ import { documentAccess } from "./document-retention";
 import { localDate } from "./hours";
 import { splitRole } from "./safety-roles";
 import {
-  deviationSaveSchema, effectiveTemplate, newRoundItems, parseParticipants, parseRoundItems, roundSaveSchema, settingsFromRow, settingsSchema, signBlockers, signSchema,
-  type Participant, type RoundItem,
+  deviationSaveSchema, effectiveTemplate, newRoundItems, parseParticipants, parseRoundItems, roundSaveSchema, roundSuggestions, settingsFromRow, settingsSchema, signBlockers, signSchema,
+  type RoundItem,
 } from "./safety-round";
 
 const BUCKET = "safety-rounds";
@@ -57,6 +57,21 @@ async function safetyPeople(context: Context, projectId: string) {
   }).filter((p) => p.tags.length);
 }
 
+/** Namnförslag till protokollet från projektets personer, förra godkända ronden och den inloggade. */
+async function suggestions(context: Context, projectId: string) {
+  const [{ data: employees }, { data: last }, { data: me }] = await Promise.all([
+    context.supabase.from("employees").select("name,role,companies!inner(name,project_id)").eq("companies.project_id", projectId).order("name").limit(2000),
+    context.supabase.from("safety_rounds").select("responsible_name,rep_name,participants").eq("project_id", projectId).eq("status", "signed").order("round_no", { ascending: false }).limit(1).maybeSingle(),
+    context.supabase.from("profiles").select("full_name").eq("id", context.userId).maybeSingle(),
+  ]);
+  return roundSuggestions({
+    people: (employees ?? []).map((e) => ({ name: e.name, company: e.companies?.name ?? "", tags: splitRole(e.role).tags.filter((t) => t !== "BAS-P") })),
+    last: last ? { responsibleName: last.responsible_name, repName: last.rep_name, participants: parseParticipants(last.participants) } : null,
+    me: me?.full_name ?? "",
+  });
+}
+const NO_SUGGESTIONS = roundSuggestions({ people: [], last: null, me: "" });
+
 export const loadSafetyRounds = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => ids.extend({ page: z.number().int().min(0).default(0) }).parse(d))
   .handler(async ({ data, context }) => {
@@ -64,12 +79,13 @@ export const loadSafetyRounds = createServerFn({ method: "POST" }).middleware([r
     const { data: settingsRow } = await context.supabase.from("safety_round_settings").select("*").eq("project_id", data.projectId).maybeSingle();
     const settings = settingsFromRow(settingsRow);
     const base = { project: { id: project.id, name: project.name, address: project.address, orgNr: project.org_nr, active: project.active === true }, editor, writable, readable: access.readable, daysLeft: access.daysLeft, settings, template: effectiveTemplate(settings) };
-    if (!access.readable) return { ...base, draft: null, history: [], hasMore: false, open: [] as SafetyDeviation[], draftDeviations: [] as SafetyDeviation[], people: [], lastSigned: null as string | null };
-    const [draftRes, historyRes, openRes, people] = await Promise.all([
+    if (!access.readable) return { ...base, draft: null, history: [], hasMore: false, open: [] as SafetyDeviation[], draftDeviations: [] as SafetyDeviation[], people: [], suggest: NO_SUGGESTIONS, lastSigned: null as string | null };
+    const [draftRes, historyRes, openRes, people, suggest] = await Promise.all([
       context.supabase.from("safety_rounds").select("*").eq("project_id", data.projectId).eq("status", "draft").maybeSingle(),
       context.supabase.from("safety_rounds").select("id,round_no,round_date,signed_name,signed_at,items").eq("project_id", data.projectId).eq("status", "signed").order("round_date", { ascending: false }).order("round_no", { ascending: false }).range(data.page * 20, data.page * 20 + 20),
       context.supabase.from("safety_round_deviations").select("*").eq("project_id", data.projectId).is("resolved_at", null).order("created_at").limit(200),
       safetyPeople(context, data.projectId),
+      writable ? suggestions(context, data.projectId) : NO_SUGGESTIONS,
     ]);
     if (draftRes.error || historyRes.error || openRes.error) throw new Error("Skyddsronderna kunde inte hämtas");
     const draft = draftRes.data ? roundDto(draftRes.data) : null;
@@ -79,7 +95,7 @@ export const loadSafetyRounds = createServerFn({ method: "POST" }).middleware([r
       return { id: r.id, roundNo: r.round_no, date: r.round_date, signedName: r.signed_name, signedAt: r.signed_at, deviations: items.filter((i) => i.status === "deviation").length, checked: items.filter((i) => i.status !== "na").length };
     });
     const open = await Promise.all((openRes.data ?? []).filter((d) => d.round_id !== draft?.id).map(deviationDto));
-    return { ...base, draft, history, hasMore: (historyRes.data ?? []).length > 20, open, draftDeviations: await Promise.all((draftDevs ?? []).map(deviationDto)), people, lastSigned: history[0]?.date ?? null };
+    return { ...base, draft, history, hasMore: (historyRes.data ?? []).length > 20, open, draftDeviations: await Promise.all((draftDevs ?? []).map(deviationDto)), people, suggest, lastSigned: history[0]?.date ?? null };
   });
 
 /** Startar en ny rond med projektets checklista; det finns högst ett utkast per projekt. */
@@ -91,14 +107,11 @@ export const startSafetyRound = createServerFn({ method: "POST" }).middleware([r
     if (existing) return { id: existing.id };
     const { data: settingsRow } = await context.supabase.from("safety_round_settings").select("*").eq("project_id", data.projectId).maybeSingle();
     const items = newRoundItems(effectiveTemplate(settingsFromRow(settingsRow)));
-    const { data: me } = await context.supabase.from("profiles").select("full_name").eq("id", context.userId).maybeSingle();
-    const { data: people } = await context.supabase.from("employees").select("name,role,companies!inner(name,project_id)").eq("companies.project_id", data.projectId).limit(2000);
-    const tagged = (tag: string) => (people ?? []).filter((p) => splitRole(p.role).tags.includes(tag as never));
-    const basU = tagged("BAS-U")[0]; const rep = tagged("Skyddsombud")[0];
-    const participants: Participant[] = [basU, rep].flatMap((p, i) => p ? [{ name: p.name, company: p.companies?.name ?? "", role: i === 0 ? "BAS-U" : "Skyddsombud" }] : []);
+    const suggest = await suggestions(context, data.projectId);
+    const participants = suggest.participants;
     const { data: row, error } = await context.supabase.from("safety_rounds").insert({
       project_id: data.projectId, round_date: localDate(new Date().toISOString()), items: JSON.parse(JSON.stringify(items)), participants: JSON.parse(JSON.stringify(participants)),
-      responsible_name: basU?.name ?? me?.full_name ?? "", rep_name: rep?.name ?? "", created_by: context.userId, updated_by: context.userId,
+      responsible_name: suggest.responsible[0] ?? "", rep_name: suggest.rep[0] ?? "", created_by: context.userId, updated_by: context.userId,
     }).select("id").single();
     if (error || !row) throw new Error("Skyddsronden kunde inte startas");
     return { id: row.id };
