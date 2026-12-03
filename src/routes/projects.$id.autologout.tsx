@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { CtaPill } from "@/components/CtaPill";
+import { CheckoutReminderSetting } from "@/components/CheckoutReminderSetting";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -105,6 +106,7 @@ function AutoLogout() {
 
   return (
     <div className="max-w-2xl space-y-6">
+      <CheckoutReminderSetting project={rawProject as { id: string } | undefined} />
       <div className="border border-border rounded-md bg-card p-6">
         <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-1 flex items-center gap-2">
           <Clock className="h-4 w-4" /> Automatisk utcheckning

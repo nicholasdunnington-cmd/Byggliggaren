@@ -11,6 +11,7 @@ import { PriceHikeNotice } from "@/components/PriceHikeNotice";
 import { StaleCheckinNotice } from "@/components/StaleCheckinNotice";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
 import { UeCheckNotice } from "@/components/UeCheckNotice";
+import { NotificationBell } from "@/components/NotificationBell";
 import { useNoticeAllowed } from "@/lib/use-notice-plan";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import logo from "@/assets/logo.webp";
@@ -113,6 +114,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
             )}
           </Link>
+          {isLoggen && <NotificationBell userId={userId} brand={brand} themeClass="theme-loggen" triggerClassName="restaurant-menu-trigger" />}
           {isLoggen ? (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild><Button aria-label="Meny" variant="ghost" size="icon" className="restaurant-menu-trigger h-10 w-10 shrink-0"><Menu /></Button></DropdownMenuTrigger>
@@ -128,6 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </DropdownMenu>
           ) : <div className="ml-auto flex items-center gap-3 text-sm">
             {canRecommend && !isPizza && !isLoggen && <RecommendButton />}
+            <NotificationBell userId={userId} brand={brand} themeClass={isPizza ? "theme-pizza" : ""} triggerClassName="-mx-1.5 text-muted-foreground hover:text-foreground" />
             {isLoggen && (
               <Link to="/mina-pass" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
                 <CalendarDays className="h-4 w-4" />

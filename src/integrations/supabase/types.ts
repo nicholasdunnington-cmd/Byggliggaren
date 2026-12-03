@@ -905,6 +905,39 @@ export type Database = {
           },
         ]
       }
+      checkout_reminder_runs: {
+        Row: {
+          created_at: string
+          project_id: string
+          pushes_sent: number
+          run_date: string
+          still_in: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          project_id: string
+          pushes_sent?: number
+          run_date: string
+          still_in?: number
+        }
+        Update: {
+          created_at?: string
+          project_id?: string
+          pushes_sent?: number
+          run_date?: string
+          still_in?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checkout_reminder_runs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       companies: {
         Row: {
           contact_person: string
@@ -2293,6 +2326,8 @@ export type Database = {
           cancel_reason_at: string | null
           cancel_reason_note: string | null
           capture_location: boolean
+          checkout_reminder_enabled: boolean
+          checkout_reminder_time: string | null
           city: string
           created_at: string
           current_period_end: string | null
@@ -2348,6 +2383,8 @@ export type Database = {
           cancel_reason_at?: string | null
           cancel_reason_note?: string | null
           capture_location?: boolean
+          checkout_reminder_enabled?: boolean
+          checkout_reminder_time?: string | null
           city?: string
           created_at?: string
           current_period_end?: string | null
@@ -2402,6 +2439,8 @@ export type Database = {
           cancel_reason_at?: string | null
           cancel_reason_note?: string | null
           capture_location?: boolean
+          checkout_reminder_enabled?: boolean
+          checkout_reminder_time?: string | null
           city?: string
           created_at?: string
           current_period_end?: string | null
@@ -2448,6 +2487,61 @@ export type Database = {
           {
             foreignKeyName: "projects_parent_project_id_fkey"
             columns: ["parent_project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          employee_id: string
+          endpoint: string
+          id: string
+          lang: string
+          p256dh: string
+          project_id: string
+          reminded_check_in_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          auth: string
+          created_at?: string
+          employee_id: string
+          endpoint: string
+          id?: string
+          lang?: string
+          p256dh: string
+          project_id: string
+          reminded_check_in_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          employee_id?: string
+          endpoint?: string
+          id?: string
+          lang?: string
+          p256dh?: string
+          project_id?: string
+          reminded_check_in_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_employee_id_fkey"
+            columns: ["employee_id"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "push_subscriptions_project_id_fkey"
+            columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
             referencedColumns: ["id"]
@@ -3695,6 +3789,54 @@ export type Database = {
         }
         Relationships: []
       }
+      user_notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          project_id: string | null
+          read_at: string | null
+          site_brand: string | null
+          title: string
+          url: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind: string
+          project_id?: string | null
+          read_at?: string | null
+          site_brand?: string | null
+          title: string
+          url?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          project_id?: string | null
+          read_at?: string | null
+          site_brand?: string | null
+          title?: string
+          url?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_notifications_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -3951,6 +4093,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      employee_user_id: { Args: { _employee: string }; Returns: string }
       enqueue_email: {
         Args: { delay_seconds?: number; payload: Json; queue_name: string }
         Returns: number
@@ -4031,6 +4174,30 @@ export type Database = {
         Returns: number
       }
       my_employee_ids: { Args: Record<PropertyKey, never>; Returns: string[] }
+      notify_project_admins: {
+        Args: {
+          _body: string
+          _except?: string
+          _kind: string
+          _project: string
+          _title: string
+          _url: string
+        }
+        Returns: undefined
+      }
+      notify_user: {
+        Args: {
+          _body: string
+          _kind: string
+          _merged_body?: string
+          _merged_title?: string
+          _project: string
+          _title: string
+          _url: string
+          _user: string
+        }
+        Returns: undefined
+      }
       offer_shift_swap: {
         Args: { _note: string; _shift_id: string; _target: string }
         Returns: string

@@ -3,6 +3,7 @@ import { trackPageViewServer } from "@/lib/tracking.functions";
 import { notifyRevisitWithoutProject } from "@/lib/revisit-reminder.functions";
 import { createVisibleClock } from "@/lib/visitor-time";
 import { scrollPercent } from "@/lib/visitor-scroll";
+import { leadRefFromLocation } from "@/lib/warm-leads";
 
 const REVISIT_KEY = "bl_revisit_nudge";
 
@@ -261,6 +262,22 @@ async function trackLanding(path: string) {
   } as any);
 }
 
+const LEAD_REF_KEY = "bl_lead_ref";
+
+/** Besök via en länk i ett utskick: sparar vilket mejl det gällde, en gång per session, så att superadmin ser vilka mottagare som visat intresse. */
+function trackLeadRef() {
+  const ref = leadRefFromLocation(window.location.pathname, window.location.search);
+  if (!ref) return;
+  const mark = `${ref.kind}:${ref.value}`;
+  try {
+    if (sessionStorage.getItem(LEAD_REF_KEY) === mark) return;
+    sessionStorage.setItem(LEAD_REF_KEY, mark);
+  } catch {
+    return;
+  }
+  void trackEvent("lead_visit", undefined, { [ref.kind]: ref.value });
+}
+
 export async function trackPageView(path: string, identityChanged = false) {
   if (typeof window === "undefined") return;
   if (shouldSkip(path)) {
@@ -274,6 +291,7 @@ export async function trackPageView(path: string, identityChanged = false) {
   startPageTime(path, identityChanged);
 
   void trackLanding(path);
+  trackLeadRef();
 
   const user_id = await getUserId();
   await trackPageViewServer({

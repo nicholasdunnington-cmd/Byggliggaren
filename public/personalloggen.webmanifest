@@ -9,13 +9,74 @@
   "theme_color": "#788873",
   "lang": "sv",
   "icons": [
-    { "src": "/personalloggen-icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/personalloggen-icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/personalloggen-icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/personalloggen-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/personalloggen-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/personalloggen-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/personalloggen-icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/personalloggen-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Mina verksamheter", "url": "/projekt" },
-    { "name": "Kvitton", "url": "/kvitton" }
+    {
+      "name": "Stämpla in eller ut",
+      "short_name": "Stämpla",
+      "description": "Öppnar den senast använda incheckningssidan",
+      "url": "/genvag/stampla",
+      "icons": [
+        {
+          "src": "/personalloggen-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Dagens egenkontroll",
+      "short_name": "Egenkontroll",
+      "url": "/genvag/egenkontroll",
+      "icons": [
+        {
+          "src": "/personalloggen-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Mina pass",
+      "short_name": "Pass",
+      "url": "/mina-pass",
+      "icons": [
+        {
+          "src": "/personalloggen-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Mina verksamheter",
+      "short_name": "Verksamheter",
+      "url": "/projekt",
+      "icons": [
+        {
+          "src": "/personalloggen-icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

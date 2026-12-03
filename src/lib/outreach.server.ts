@@ -1,4 +1,5 @@
 import { LEAD_SOURCES, followupHtml, followupWithOriginal, leadMailHtml, originalEmail, toLeadItem } from "./lead-followups";
+import { tagLeadLinks } from "./warm-leads";
 import { buildMimeMessage } from "./mime-message";
 import {
   OUTREACH_MAX_ATTEMPTS, OUTREACH_RUN_LIMIT, SENDER_LABELS, contactedPatch, firstMailSkipReason, followupPatch,
@@ -28,10 +29,13 @@ export function senderConfig(key: SenderKey): Sender | null {
   };
 }
 
-function mime(sender: Sender, to: string, mail: { subject: string; body: string }, html?: string) {
+/** `ref` är utskicksradens id: länkarna märks med det så att ett senare besök kan kopplas till rätt lead. */
+function mime(sender: Sender, to: string, mail: { subject: string; body: string }, html?: string, ref?: string) {
   const id = crypto.randomUUID();
+  const htmlBody = html ?? leadMailHtml(mail.body);
   return buildMimeMessage({
-    fromName: sender.fromName, fromEmail: sender.user, to, subject: mail.subject, text: mail.body, html: html ?? leadMailHtml(mail.body),
+    fromName: sender.fromName, fromEmail: sender.user, to, subject: mail.subject,
+    text: ref ? tagLeadLinks(mail.body, ref) : mail.body, html: ref ? tagLeadLinks(htmlBody, ref, true) : htmlBody,
     messageId: `${id}@${sender.user.split("@")[1]}`, date: new Date(), boundary: `=_${id.replace(/-/g, "")}`,
   });
 }
@@ -128,7 +132,7 @@ export async function processOutreachDue(now = new Date()) {
         try {
           let session = sessions.get(senderKey);
           if (!session) { session = await openSmtp(sender); sessions.set(senderKey, session); }
-          await session.send(sender.user, to, mime(sender, to, mail, mailType === "uppfoljning" ? followupHtml(item) : undefined));
+          await session.send(sender.user, to, mime(sender, to, mail, mailType === "uppfoljning" ? followupHtml(item) : undefined, row.id));
         } catch (e) {
           const err = e instanceof SmtpError ? e : new SmtpError(e instanceof Error ? e.message : "Okänt fel", 0, true);
           console.error("outreach send failed", row.id, err.code, err.message);

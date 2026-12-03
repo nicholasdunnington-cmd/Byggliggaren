@@ -4,6 +4,7 @@ import { trackProjectPurchase } from "@/lib/gtag";
 import { hasWorkshopFreeMonth } from "@/lib/workshop-free-month";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { rememberProject } from "@/lib/app-shortcuts";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ProjectTabs } from "@/components/ProjectTabs";
@@ -73,6 +74,8 @@ const CANCEL_REASON_OPTIONS: { value: string; label: string }[] = [
 
 function ProjectLayout() {
   const { id } = useParams({ from: "/projects/$id" });
+  // Genvägarna på appikonen (QR-kod, egenkontroll) öppnar det senast besökta projektet.
+  useEffect(() => { rememberProject(id); }, [id]);
   const search = useSearch({ from: "/projects/$id" });
   const navigate = useNavigate();
   const qc = useQueryClient();

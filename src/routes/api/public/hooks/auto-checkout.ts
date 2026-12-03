@@ -119,11 +119,21 @@ export const Route = createFileRoute("/api/public/hooks/auto-checkout")({
           }
         }
 
+        // Efter den automatiska utcheckningen: påminn den som fortfarande står kvar vid projektets valda tid.
+        let reminders: unknown = null;
+        try {
+          const { runCheckoutReminders } = await import("@/lib/checkout-reminder.server");
+          reminders = await runCheckoutReminders(now);
+        } catch (e) {
+          console.error("checkout reminders failed", e);
+        }
+
         return Response.json({
           weekday,
           localTime: `${p.hour}:${p.minute}`,
           projectsDue: due.length,
           results,
+          reminders,
         });
       },
     },

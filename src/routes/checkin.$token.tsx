@@ -1,6 +1,10 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { CheckoutReminderOffer } from "@/components/CheckoutReminderOffer";
+import { haptic } from "@/lib/haptics";
+import { isPersonalPhone } from "@/lib/push-client";
+import { rememberCheckinToken } from "@/lib/app-shortcuts";
 import { useServerFn } from "@tanstack/react-start";
 import {
   getCheckinDirectory,
@@ -40,14 +44,6 @@ import { getWorkerCompletion } from "@/lib/data-quality.functions";
 import { WorkerCompletionDialog } from "@/components/WorkerCompletionDialog";
 
 /** Egen mobil: pekskärm + smal skärm + mobil user-agent. Surfplattor/datorer i boden räknas inte. */
-function isPersonalPhone(): boolean {
-  if (typeof window === "undefined") return false;
-  const ua = navigator.userAgent || "";
-  const phoneUa = /iPhone|iPod|Android.*Mobile|Mobile.*Android|Windows Phone/i.test(ua);
-  const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
-  return phoneUa && coarse && Math.min(window.screen.width, window.screen.height) < 600;
-}
-
 export const Route = createFileRoute("/checkin/$token")({
   head: () => ({
     meta: [
@@ -162,6 +158,9 @@ function Checkin() {
       document.documentElement.classList.remove("notranslate");
     };
   }, [lang]);
+
+  // Genvägen "Stämpla in/ut" på appikonen öppnar den senast använda incheckningssidan.
+  useEffect(() => { rememberCheckinToken(token); }, [token]);
 
   const t = DICTS[lang];
   const isPizza = getSiteBrand() === "pizza";
@@ -415,6 +414,7 @@ function Checkin() {
       } else {
         // Servern har bekräftat sparningen – först nu visar vi bocken.
         setDone(type);
+        haptic(type);
         // Diskret tips endast vid utcheckning i egen mobil på Byggliggaren – aldrig på gemensam dator.
         const tip = type === "out" && !isPizza && !isLoggen && isPersonalPhone();
         setShowTip(tip);
@@ -636,6 +636,9 @@ function Checkin() {
                     </span>
                   )}
                 </div>
+              )}
+              {project?.active && (
+                <CheckoutReminderOffer token={token} projectId={project.id} employeeId={employeeId} lang={lang} checkedIn={myStatus?.type === "in"} />
               )}
             </div>
           )}

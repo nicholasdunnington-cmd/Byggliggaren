@@ -442,6 +442,20 @@
       "when": 1796294417051,
       "tag": "0062_outreach_bounces",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796308000948,
+      "tag": "0063_notiser_och_utcheckningspaminnelse",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796308347514,
+      "tag": "0064_notiser_per_sajt",
+      "breakpoints": true
     }
   ]
 }

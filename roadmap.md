@@ -1,5 +1,15 @@
 # Roadmap
 
+## Påminnelser, notiser, genvägar, vibration och ringlista
+- [x] Påminnelse om utcheckning: på som standard, av/på och tid per projekt under Inställningar → Stämpelklocka; går bara till den som står kvar som incheckad och själv tackat ja på incheckningssidan (22 språk)
+- [x] Klockan i sidhuvudet: inbjudningar, ändrat schema, godkända timmar, föreslagna uppgifter och kvar incheckade; en sajts notiser visas aldrig på en annan
+- [x] Genvägar på appikonen (Stämpla, QR-kod, Egenkontroll) och vibration vid sparad stämpling
+- [x] Ring upp i Utskick & uppföljning: fått mejl, minst 1 minut på sajten och klickat runt, med telefonnummer
+- [x] 20 regeltester + 70 befintliga; inloggad kontroll av inställningen, klockan (mobil/dator, båda sajterna), genvägarna och fliken Ring upp; påminnelsekörningen provad mot testprojektet utan dubbletter; testdata borttagen
+- [ ] Notisen i en riktig telefon och vibrationen är inte provade – kräver publicering och en mobil; iPhone får notiser först när sidan ligger på hemskärmen
+- [ ] Ringlistan fylls först av mejl som går ut efter publicering (tidigare mejl saknar märkt länk)
+- [ ] Integritetspolicyn nämner ännu inte notisadresser eller koppling mellan mejllänk och besök – väntar på Nicholas besked
+
 ## Automatiska momskonton för återkommande bokningar
 - [x] Läs tidigare bokningar utan ändringar; välj omvänd moms från mallens konton och erbjud tidigare kostnadsbokningar som snabbval (inklusive Google)
 - [x] 19 regeltester; inloggad Lovable 167,24 kr och Google 5 108,07 kr väljer automatiskt omvänd moms med 2614/2615 och balanserar; inga sidfel och build OK. Ingen bokning sparad eller ändrad.

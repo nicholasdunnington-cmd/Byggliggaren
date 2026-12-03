@@ -103,6 +103,7 @@ import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as DokumentTokenRouteImport } from './routes/dokument.$token'
 import { Route as EgenkontrollTokenRouteImport } from './routes/egenkontroll.$token'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as GenvagTillRouteImport } from './routes/genvag.$till'
 import { Route as GuiderSlugRouteImport } from './routes/guider.$slug'
 import { Route as JamforelseSlugRouteImport } from './routes/jamforelse.$slug'
 import { Route as KontrollTokenRouteImport } from './routes/kontroll.$token'
@@ -654,6 +655,11 @@ const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   path: '/email/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GenvagTillRoute = GenvagTillRouteImport.update({
+  id: '/genvag/$till',
+  path: '/genvag/$till',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuiderSlugRoute = GuiderSlugRouteImport.update({
   id: '/guider/$slug',
   path: '/guider/$slug',
@@ -1101,6 +1107,7 @@ export interface FileRoutesByFullPath {
   '/dokument/$token': typeof DokumentTokenRoute
   '/egenkontroll/$token': typeof EgenkontrollTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/genvag/$till': typeof GenvagTillRoute
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
   '/kontroll/$token': typeof KontrollTokenRoute
@@ -1261,6 +1268,7 @@ export interface FileRoutesByTo {
   '/dokument/$token': typeof DokumentTokenRoute
   '/egenkontroll/$token': typeof EgenkontrollTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/genvag/$till': typeof GenvagTillRoute
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
   '/kontroll/$token': typeof KontrollTokenRoute
@@ -1422,6 +1430,7 @@ export interface FileRoutesById {
   '/dokument/$token': typeof DokumentTokenRoute
   '/egenkontroll/$token': typeof EgenkontrollTokenRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/genvag/$till': typeof GenvagTillRoute
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
   '/kontroll/$token': typeof KontrollTokenRoute
@@ -1585,6 +1594,7 @@ export interface FileRouteTypes {
     | '/dokument/$token'
     | '/egenkontroll/$token'
     | '/email/unsubscribe'
+    | '/genvag/$till'
     | '/guider/$slug'
     | '/jamforelse/$slug'
     | '/kontroll/$token'
@@ -1745,6 +1755,7 @@ export interface FileRouteTypes {
     | '/dokument/$token'
     | '/egenkontroll/$token'
     | '/email/unsubscribe'
+    | '/genvag/$till'
     | '/guider/$slug'
     | '/jamforelse/$slug'
     | '/kontroll/$token'
@@ -1905,6 +1916,7 @@ export interface FileRouteTypes {
     | '/dokument/$token'
     | '/egenkontroll/$token'
     | '/email/unsubscribe'
+    | '/genvag/$till'
     | '/guider/$slug'
     | '/jamforelse/$slug'
     | '/kontroll/$token'
@@ -2044,6 +2056,7 @@ export interface RootRouteChildren {
   DokumentTokenRoute: typeof DokumentTokenRoute
   EgenkontrollTokenRoute: typeof EgenkontrollTokenRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
+  GenvagTillRoute: typeof GenvagTillRoute
   GuiderSlugRoute: typeof GuiderSlugRoute
   JamforelseSlugRoute: typeof JamforelseSlugRoute
   KontrollTokenRoute: typeof KontrollTokenRoute
@@ -2750,6 +2763,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmailUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/genvag/$till': {
+      id: '/genvag/$till'
+      path: '/genvag/$till'
+      fullPath: '/genvag/$till'
+      preLoaderRoute: typeof GenvagTillRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guider/$slug': {
       id: '/guider/$slug'
       path: '/guider/$slug'
@@ -3388,6 +3408,7 @@ const rootRouteChildren: RootRouteChildren = {
   DokumentTokenRoute: DokumentTokenRoute,
   EgenkontrollTokenRoute: EgenkontrollTokenRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
+  GenvagTillRoute: GenvagTillRoute,
   GuiderSlugRoute: GuiderSlugRoute,
   JamforelseSlugRoute: JamforelseSlugRoute,
   KontrollTokenRoute: KontrollTokenRoute,

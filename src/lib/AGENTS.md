@@ -123,3 +123,20 @@
 
 - Contact details from Google Maps lookups (accounting and restaurant leads) are stored only when the hit's name passes `company-name-match.ts` against the lead's own name, because Google returns a neighbour at the same address when the company is missing and outreach emails name the lead.
 - Before each scheduled outreach send, `sharedAddressConflict` skips a lead whose address is also held by an unrelated company in the same list (same chain or a name visible in the address domain passes), so a mail never names a company the address does not belong to.
+
+# Checkout reminder and web push
+
+- Reminders use standard Web Push (`web-push.server.ts`; sender key derived from `WEB_PUSH_VAPID_SEED`, own `/push-sw.js` at scope `/push/`, separate from the app-shell worker), so no external push account is needed; endpoints are limited to known push hosts and saving one requires the checked-in device session.
+- The reminder runs inside the existing 15-minute auto-checkout hook (no extra scheduled job); per-project on/off and time live on `projects` (empty time = brand default in browser-safe `checkout-reminder.ts`) and one claim row per project and day prevents repeats.
+
+# In-app notifications
+
+- `user_notifications` rows are written only by database triggers or the service role through `notify_user` (never by clients), carry `site_brand` so one brand's notices never show on another, and every trigger swallows its own errors so a notice can never block the underlying save.
+
+# Warm leads
+
+- Scheduled outreach tags own-domain links with the queue row id (`m=`); the tracker logs one `lead_visit` event per session and admin "Ring upp" joins it to page-time and click events with the rules in browser-safe `warm-leads.ts`, so the threshold lives in one tested place.
+
+# App icon shortcuts
+
+- Manifest shortcuts point at `/genvag/$till`, which resolves from the check-in token and project remembered on the device (`app-shortcuts.ts`), because manifest URLs are static and cannot name a project.

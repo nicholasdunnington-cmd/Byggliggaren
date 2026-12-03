@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { LeadSearch } from "@/components/admin/LeadSearch";
+import { WarmLeads } from "@/components/admin/WarmLeads";
 import { OutreachReplyStatus } from "@/components/admin/OutreachReplyStatus";
 import { LEAD_SOURCES, followupWithOriginal, originalEmail, toLeadItem } from "@/lib/lead-followups";
 import {
@@ -22,10 +23,10 @@ import {
 } from "@/lib/outreach-schedule";
 import { getOutreachSenders, planOutreach, sendOutreachTestMail } from "@/lib/outreach.functions";
 
-type OutreachTab = "forsta" | "uppfoljning" | "sok";
+type OutreachTab = "forsta" | "uppfoljning" | "sok" | "ring";
 export const Route = createFileRoute("/admin/utskick")({
   validateSearch: (search: Record<string, unknown>): { tab: OutreachTab } => ({
-    tab: search.tab === "uppfoljning" || search.tab === "sok" ? search.tab : "forsta",
+    tab: search.tab === "uppfoljning" || search.tab === "sok" || search.tab === "ring" ? search.tab : "forsta",
   }),
   head: () => ({ meta: [
     { title: "Utskick & uppföljning – Admin" },
@@ -270,12 +271,13 @@ function OutreachPage() {
       </Card>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as OutreachTab)}>
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="forsta" className="px-1 text-xs sm:px-3 sm:text-sm">Första mejl</TabsTrigger>
           <TabsTrigger value="uppfoljning" className="px-1 text-xs sm:px-3 sm:text-sm">
             Uppföljningar<span className="hidden sm:inline">{queue ? ` (${daysByType.uppfoljning.reduce((n, [, rows]) => n + rows.filter((r) => r.status === "planerad").length, 0)})` : ""}</span>
           </TabsTrigger>
           <TabsTrigger value="sok" className="px-1 text-xs sm:px-3 sm:text-sm">Leadsök</TabsTrigger>
+          <TabsTrigger value="ring" className="px-1 text-xs sm:px-3 sm:text-sm">Ring upp</TabsTrigger>
         </TabsList>
 
         <TabsContent value="forsta" className="space-y-4">
@@ -348,6 +350,16 @@ function OutreachPage() {
               <CardDescription>Sök i alla leadslistor. Telefonnumret kan öppnas direkt för ett samtal; redan schemalagda uppföljningar kan inte skickas en andra gång härifrån.</CardDescription>
             </CardHeader>
             <CardContent><LeadSearch onSent={() => void load()} scheduledFollowups={scheduledFollowups} /></CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="ring" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Ring upp – visat intresse</CardTitle>
+              <CardDescription>De som fått ett mejl, varit inne på sajten i mer än en minut och klickat runt. Nyast besök överst.</CardDescription>
+            </CardHeader>
+            <CardContent><WarmLeads /></CardContent>
           </Card>
         </TabsContent>
       </Tabs>
