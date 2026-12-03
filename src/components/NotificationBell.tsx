@@ -63,7 +63,9 @@ export function NotificationBell({ userId, brand, themeClass = "", triggerClassN
         <div className="border-b border-border px-4 py-3 text-sm font-semibold">Notiser</div>
         {items.length === 0 ? (
           <p className="px-4 py-6 text-sm text-muted-foreground">
-            Inget nytt. Här samlas inbjudningar, ändringar i schemat, godkända timmar och personer som står kvar som incheckade.
+            {brand === "byggliggaren"
+              ? "Inget nytt. Här samlas projektinbjudningar, föreslagna ändringar av personuppgifter och personer som står kvar som incheckade."
+              : "Inget nytt. Här samlas inbjudningar, ändringar i schemat, godkända timmar och personer som står kvar som incheckade."}
           </p>
         ) : (
           <ul className="max-h-[60vh] divide-y divide-border overflow-y-auto">
