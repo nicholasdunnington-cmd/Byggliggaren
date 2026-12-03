@@ -101,7 +101,7 @@ export const planOutreach = createServerFn({ method: "POST" })
     return { ok: true as const, planned: Number(planned) || 0, days: [...perDay].map(([date, count]) => ({ date, count })) };
   });
 
-/** Läser nya svar i avsändarkontonas inkorgar och stryker dem som svarat nej tack. Körs när uppföljningen öppnas. */
+/** Läser nya svar i avsändarkontonas inkorgar och stryker dem som svarat nej tack eller vars mejl studsat. Körs när uppföljningen öppnas. */
 export const checkOutreachReplies = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -113,6 +113,7 @@ export const checkOutreachReplies = createServerFn({ method: "POST" })
       ok: scans.every((s) => s.ok),
       checked: scans.reduce((n, s) => n + s.checked, 0),
       declined: scans.flatMap((s) => s.declined),
+      bounced: scans.flatMap((s) => s.bounced),
       error: scans.find((s) => s.error)?.error ?? null,
     };
   });

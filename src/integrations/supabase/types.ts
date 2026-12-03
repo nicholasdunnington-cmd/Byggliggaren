@@ -1568,6 +1568,7 @@ export type Database = {
       }
       outreach_inbox_state: {
         Row: {
+          bounce_scan_done: boolean
           checked_at: string
           last_error: string | null
           last_uid: number
@@ -1576,6 +1577,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          bounce_scan_done?: boolean
           checked_at?: string
           last_error?: string | null
           last_uid?: number
@@ -1583,6 +1585,7 @@ export type Database = {
           uid_validity: number
         }
         Update: {
+          bounce_scan_done?: boolean
           checked_at?: string
           last_error?: string | null
           last_uid?: number
@@ -1597,6 +1600,7 @@ export type Database = {
           email: string
           leads_updated: number
           matched: string
+          reason: string
           received_at: string | null
           sender: string
           subject: string
@@ -1607,6 +1611,7 @@ export type Database = {
           email: string
           leads_updated?: number
           matched?: string
+          reason?: string
           received_at?: string | null
           sender: string
           subject?: string
@@ -1616,6 +1621,7 @@ export type Database = {
           email?: string
           leads_updated?: number
           matched?: string
+          reason?: string
           received_at?: string | null
           sender?: string
           subject?: string

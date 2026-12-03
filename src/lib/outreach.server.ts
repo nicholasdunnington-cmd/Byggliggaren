@@ -108,8 +108,8 @@ export async function processOutreachDue(now = new Date()) {
         if (!skip) {
           const { data: suppressed } = await db.from("suppressed_emails").select("id").eq("email", to.toLowerCase()).maybeSingle();
           if (suppressed) skip = "Adressen har avböjt mejl";
-          const { data: optout } = await db.from("outreach_optouts").select("email").eq("email", to.toLowerCase()).maybeSingle();
-          if (optout) skip = "Svarade nej tack";
+          const { data: optout } = await db.from("outreach_optouts").select("email,reason").eq("email", to.toLowerCase()).maybeSingle();
+          if (optout) skip = optout.reason === "studs" ? "Ett tidigare mejl studsade – adressen tar inte emot mejl" : "Svarade nej tack";
         }
         const item = skip ? null : toLeadItem(source, raw);
         const mail = skip || !item ? null : mailType === "forsta" ? originalEmail(item) : followupWithOriginal(item);
