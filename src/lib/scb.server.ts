@@ -1,5 +1,7 @@
 import { aeToRow, isOldStart, needsGoogleLookup, pickEmail, scbSearchTerm, SCB_SNI_CODES, type ScbAe } from "@/lib/scb-restaurants";
 
+import { anyCompanyNameMatches } from "@/lib/company-name-match";
+
 const BASE = "https://apiafr.scb.se/v1";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -188,9 +190,19 @@ export async function importFinishedGoogleLookups() {
       const items = run.status === "SUCCEEDED" || run.defaultDatasetId ? await getDatasetItems<any>(run.defaultDatasetId, 500) : [];
       const terms = (p.apify_terms ?? {}) as Record<string, number>;
       const now = new Date().toISOString();
+      // Google svarar ibland med ett annat ställe på samma adress; bara träffar med rätt namn får lämna uppgifter.
+      const wanted = new Map<number, { name: string | null; company_name: string | null; city: string | null }>();
+      const cfars = Object.values(terms).map(Number);
+      for (let i = 0; i < cfars.length; i += 200) {
+        const { data: rows, error: nameErr } = await db.from("scb_establishments").select("cfar_nr,name,company_name,city").in("cfar_nr", cfars.slice(i, i + 200));
+        if (nameErr) throw new Error(nameErr.message);
+        for (const r of rows ?? []) wanted.set(Number(r.cfar_nr), r);
+      }
       for (const it of items) {
         const cfar = terms[it.searchString ?? ""];
         if (!cfar) continue;
+        const lead = wanted.get(Number(cfar));
+        if (!lead || !anyCompanyNameMatches([lead.name, lead.company_name], it.title, lead.city)) continue;
         const email = pickEmail(it.emails);
         const patch: Record<string, unknown> = { google_checked_at: now };
         if (it.website) patch.website = it.website;

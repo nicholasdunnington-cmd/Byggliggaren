@@ -118,3 +118,7 @@
 # Lead email sender identity
 
 - Lead email signatures end with `SENDER_LEGAL_LINE` and name greetings go through `greetingFirstName` (both in browser-safe `sender-identity.ts`), so every mailing names the legal sender and placeholder names never reach the greeting; scheduled outreach skips sole traders via `isPrivatePersonOrgNr` because unsolicited email to natural persons needs consent.
+
+# Google-found contact details
+
+- Contact details from Google Maps lookups (accounting and restaurant leads) are stored only when the hit's name passes `company-name-match.ts` against the lead's own name, because Google returns a neighbour at the same address when the company is missing and outreach emails name the lead.

@@ -1,6 +1,7 @@
 import { aeToRow, niceCase, type ScbAe } from "@/lib/scb-restaurants";
 import { ACCOUNTING_GOOGLE_BATCH, accountingGoogleCostCap, accountingSearchTerm, needsAccountingGoogleLookup, pickAccountingEmail, isAccountingCompanySizeAllowed as isTradeCompanySizeAllowed, ACCOUNTING_ENRICH_BATCH as TRADE_ENRICH_BATCH, type AccountingScbCode as TradeScbCode } from "@/lib/accounting-leads";
 import { paginate, scbGet } from "@/lib/scb.server";
+import { companyNameMatches } from "@/lib/company-name-match";
 
 /** Hämtar SCB-registret för valda branscher (utan reklamspärr, bolag med 1–99 anställda) och lägger in ställen som inte redan finns. */
 export async function importAccountingFromScb(codes: TradeScbCode[]) {
@@ -117,9 +118,19 @@ export async function importAccountingGoogleLookups() {
       const items = run.defaultDatasetId ? await getDatasetItems<any>(run.defaultDatasetId, 500) : [];
       const terms = (p.terms ?? {}) as Record<string, string>;
       const now = new Date().toISOString();
+      // Google svarar ibland med en annan byrå på samma adress; bara träffar med rätt namn får lämna uppgifter.
+      const wanted = new Map<string, { name: string | null; city: string | null }>();
+      const ids = Object.values(terms);
+      for (let i = 0; i < ids.length; i += 200) {
+        const { data: rows, error: nameErr } = await db.from("accounting_leads").select("id,name,city").in("id", ids.slice(i, i + 200));
+        if (nameErr) throw new Error(nameErr.message);
+        for (const r of rows ?? []) wanted.set(r.id, r);
+      }
       for (const it of items) {
         const id = terms[it.searchString ?? ""];
         if (!id || it.permanentlyClosed) continue;
+        const lead = wanted.get(id);
+        if (!lead || !companyNameMatches(lead.name, it.title, lead.city)) continue;
         const email = pickAccountingEmail(it.emails);
         const patch: Record<string, unknown> = { google_checked_at: now };
         if (it.website) patch.website = it.website;
