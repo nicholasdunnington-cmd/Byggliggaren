@@ -57,6 +57,17 @@ function GdprPage() {
           Kontouppgifter (namn, e-post), företagsuppgifter, samt incheckningsdata (namn, personnummer eller ID06-nummer,
           tidpunkt, projekt). Uppgifterna sparas så länge det krävs av Skatteverket (minst 2 år).
         </p>
+        <p className="mt-2 text-muted-foreground">
+          Väljer du på incheckningssidan att få en påminnelse om utcheckning sparas mobilens notisadress
+          tillsammans med projektet och ditt namn i personallistan. Den används bara för påminnelsen och
+          tas bort när du stänger av den eller när telefonen avslutar prenumerationen.
+        </p>
+        <p className="mt-2 text-muted-foreground">
+          Skickar vi ett mejl till ett företag och mottagaren klickar på länken i mejlet kopplas besöket
+          på webbplatsen (besökta sidor, tid och klick) till det företaget, så att vi kan följa upp
+          intresset. Behandlingen grundas på berättigat intresse, och den som svarar nej tack får inga
+          fler mejl.
+        </p>
         <h2 className="mt-8 text-xl font-semibold">Varför uppgifterna behandlas</h2>
         <p className="mt-2 text-muted-foreground">
           Uppgifterna behövs för att skapa och administrera konton och projekt, föra den elektroniska
@@ -105,6 +116,34 @@ function GdprPage() {
             business.safety.google/privacy
           </a>
           .
+        </p>
+        <p className="mt-2 text-muted-foreground">
+          För vår egen besöksstatistik sparas ett slumpat besöks-ID i webbläsarens lokala lagring. Det
+          används för att räkna besök, besökta sidor, tid på sidan och klick.
+        </p>
+        <p className="mt-2 text-muted-foreground">
+          Webbplatsen använder dessutom Lovables besöksstatistik. Den använder inga cookies, sparar
+          ingenting på din enhet, behåller inga IP-adresser och identifierar inte besökare. Den
+          registrerar besökta sidor, varifrån besökare kommer, land, webbläsare, operativsystem och
+          enhetstyp, hur länge besöket varar, hur snabbt sidorna laddas, fel samt klick. Detaljerade
+          uppgifter sparas i 90 dagar och dagliga sammanställningar i ett år. Lovable samlar in
+          uppgifterna åt oss.{" "}
+          <a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+            Lovables integritetspolicy
+          </a>{" "}
+          förklarar hur de hanteras.
+        </p>
+        <p className="mt-2 text-muted-foreground">
+          Där vi frågar först registreras klick först efter att du har godkänt. På andra håll
+          registreras de tills du säger nej. Skickar din webbläsare en Global Privacy Control-signal
+          registreras de aldrig. Grundläggande besöksstatistik räknas för alla besökare, oavsett vad du
+          väljer i cookie-rutan: besökta sidor, tid på sidan, sidhastighet och fel. Det sker utan
+          cookies och identifierar dig inte.
+        </p>
+        <p className="mt-2 text-muted-foreground">
+          Vår driftleverantör sätter en strikt nödvändig cookie. Den ser till att varje sida du laddar
+          kommer från samma version av webbplatsen. Den innehåller ingen information om dig och upphör
+          inom 7 dagar.
         </p>
         <h2 className="mt-8 text-xl font-semibold">Dina rättigheter</h2>
         <p className="mt-2 text-muted-foreground">

@@ -8,7 +8,7 @@
 - [x] 20 regeltester + 70 befintliga; inloggad kontroll av inställningen, klockan (mobil/dator, båda sajterna), genvägarna och fliken Ring upp; påminnelsekörningen provad mot testprojektet utan dubbletter; testdata borttagen
 - [ ] Notisen i en riktig telefon och vibrationen är inte provade – kräver publicering och en mobil; iPhone får notiser först när sidan ligger på hemskärmen
 - [ ] Ringlistan fylls först av mejl som går ut efter publicering (tidigare mejl saknar märkt länk)
-- [ ] Integritetspolicyn nämner ännu inte notisadresser eller koppling mellan mejllänk och besök – väntar på Nicholas besked
+- [x] Integritetspolicyn beskriver notisadresser, kopplingen mellan mejllänk och besök samt besöksstatistiken
 
 ## Automatiska momskonton för återkommande bokningar
 - [x] Läs tidigare bokningar utan ändringar; välj omvänd moms från mallens konton och erbjud tidigare kostnadsbokningar som snabbval (inklusive Google)
