@@ -7,6 +7,13 @@ import { LEAD_SOURCES, originalEmail, toLeadItem } from "./lead-followups";
 const quoted = (own: string, original: string) => `${own}\n\nDen 3 dec. 2026 kl. 08:12 skrev Nicholas, Byggliggaren <info@byggliggaren.eu>:\n\n${original.split("\n").map((l) => `> ${l}`).join("\n")}`;
 
 describe("nej tack-svar", () => {
+  for (const reply of ["nej tack", "Nej tack", "Nej Tack", "NEJ TACK", "nEj TaCk"]) {
+    it(`känner igen ${reply} oavsett stora och små bokstäver`, () => {
+      assert.equal(declineMatch("SV: Personalliggare", `${reply}!\n\nMvh Anna`), reply);
+      assert.equal(declineMatch(`SV: ${reply}`, ""), reply);
+      assert.equal(isReplyCandidate({ self: "info@byggliggaren.eu", from: "anna@exempel.se", subject: reply }), true);
+    });
+  }
   it("ett nej tack i svaret känns igen", () => {
     assert.equal(declineMatch("SV: Personalliggare för era takjobb", "Nej tack!\n\nMvh Anna"), "Nej tack");
     assert.ok(declineMatch("Re: Hej", "Hej, vi är inte intresserade.\nHälsningar"));
