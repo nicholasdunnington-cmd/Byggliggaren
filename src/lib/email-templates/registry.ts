@@ -25,6 +25,7 @@ import { template as loggenFreeStartTemplate } from './loggen-free-start'
 import { template as loggenPaymentReceiptTemplate } from './loggen-payment-receipt'
 import { template as addonTrialEndingTemplate } from './addon-trial-ending'
 import { template as errorAlertTemplate } from './error-alert'
+import { template as safetyRoundReminderTemplate } from './safety-round-reminder'
 
 
 
@@ -52,6 +53,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'project-activation-reminder': projectActivationReminderTemplate,
   'admin-notification': adminNotificationTemplate,
   'error-alert': errorAlertTemplate,
+  'safety-round-reminder': safetyRoundReminderTemplate,
   'outreach-satisfaction': outreachSatisfactionTemplate,
   'recommendation': recommendationTemplate,
   'nudge-new-registrant': nudgeNewRegistrantTemplate,

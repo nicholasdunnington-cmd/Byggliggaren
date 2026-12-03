@@ -128,7 +128,17 @@ export const Route = createFileRoute("/api/public/hooks/auto-checkout")({
           console.error("checkout reminders failed", e);
         }
 
+        // Påminnelse om skyddsrond på vald veckodag och tid (samma kvartskontroll, inget eget schema).
+        let safetyRounds: unknown = null;
+        try {
+          const { runSafetyRoundReminders } = await import("@/lib/safety-round-reminder.server");
+          safetyRounds = await runSafetyRoundReminders(now);
+        } catch (e) {
+          console.error("safety round reminders failed", e);
+        }
+
         return Response.json({
+          safetyRounds,
           weekday,
           localTime: `${p.hour}:${p.minute}`,
           projectsDue: due.length,

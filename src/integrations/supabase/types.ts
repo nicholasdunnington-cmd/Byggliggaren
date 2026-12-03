@@ -2889,6 +2889,250 @@ export type Database = {
           },
         ]
       }
+      safety_round_deviations: {
+        Row: {
+          action: string
+          created_at: string
+          created_by: string
+          description: string
+          due_date: string | null
+          id: string
+          item_id: string
+          item_label: string
+          photo: string | null
+          project_id: string
+          resolved_at: string | null
+          resolved_by: string | null
+          resolved_name: string | null
+          responsible: string
+          round_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          action?: string
+          created_at?: string
+          created_by: string
+          description: string
+          due_date?: string | null
+          id?: string
+          item_id: string
+          item_label: string
+          photo?: string | null
+          project_id: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          resolved_name?: string | null
+          responsible?: string
+          round_id: string
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          due_date?: string | null
+          id?: string
+          item_id?: string
+          item_label?: string
+          photo?: string | null
+          project_id?: string
+          resolved_at?: string | null
+          resolved_by?: string | null
+          resolved_name?: string | null
+          responsible?: string
+          round_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "safety_round_deviations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "safety_round_deviations_round_id_fkey"
+            columns: ["round_id"]
+            isOneToOne: false
+            referencedRelation: "safety_rounds"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      safety_round_reminder_runs: {
+        Row: {
+          created_at: string
+          emails: number
+          notices: number
+          project_id: string
+          run_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          emails?: number
+          notices?: number
+          project_id: string
+          run_date: string
+        }
+        Update: {
+          created_at?: string
+          emails?: number
+          notices?: number
+          project_id?: string
+          run_date?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "safety_round_reminder_runs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      safety_round_settings: {
+        Row: {
+          custom_items: NonNullable<Json>
+          extra_emails: string[]
+          hidden_items: string[]
+          interval_days: number
+          notify_app: boolean
+          notify_email: boolean
+          project_id: string
+          reminder_enabled: boolean
+          time_local: string
+          to_admins: boolean
+          to_bas_u: boolean
+          to_rep: boolean
+          updated_at: string
+          updated_by: string | null
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          custom_items?: NonNullable<Json>
+          extra_emails?: string[]
+          hidden_items?: string[]
+          interval_days?: number
+          notify_app?: boolean
+          notify_email?: boolean
+          project_id: string
+          reminder_enabled?: boolean
+          time_local?: string
+          to_admins?: boolean
+          to_bas_u?: boolean
+          to_rep?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          weekday?: number
+        }
+        Update: {
+          custom_items?: NonNullable<Json>
+          extra_emails?: string[]
+          hidden_items?: string[]
+          interval_days?: number
+          notify_app?: boolean
+          notify_email?: boolean
+          project_id?: string
+          reminder_enabled?: boolean
+          time_local?: string
+          to_admins?: boolean
+          to_bas_u?: boolean
+          to_rep?: boolean
+          updated_at?: string
+          updated_by?: string | null
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "safety_round_settings_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      safety_rounds: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          items: NonNullable<Json>
+          note: string
+          participants: NonNullable<Json>
+          project_id: string
+          rep_confirmed: boolean
+          rep_name: string
+          responsible_name: string
+          round_date: string
+          round_no: number
+          signed_at: string | null
+          signed_by: string | null
+          signed_email: string | null
+          signed_name: string | null
+          status: string
+          updated_at: string
+          updated_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          items?: NonNullable<Json>
+          note?: string
+          participants?: NonNullable<Json>
+          project_id: string
+          rep_confirmed?: boolean
+          rep_name?: string
+          responsible_name?: string
+          round_date: string
+          round_no?: number
+          signed_at?: string | null
+          signed_by?: string | null
+          signed_email?: string | null
+          signed_name?: string | null
+          status?: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          items?: NonNullable<Json>
+          note?: string
+          participants?: NonNullable<Json>
+          project_id?: string
+          rep_confirmed?: boolean
+          rep_name?: string
+          responsible_name?: string
+          round_date?: string
+          round_no?: number
+          signed_at?: string | null
+          signed_by?: string | null
+          signed_email?: string | null
+          signed_name?: string | null
+          status?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "safety_rounds_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       scb_establishments: {
         Row: {
           ad_blocked: boolean
@@ -4017,6 +4261,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      construction_addon_state: { Args: { _project: string }; Returns: string }
       consume_scheduled_hook_ticket: {
         Args: { _path: string; _ticket: string }
         Returns: boolean

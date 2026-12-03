@@ -229,7 +229,8 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
             .eq("project_id", p.id)
             .limit(1);
           const { data: diary } = await sb().from("project_diary_entries").select("id").eq("project_id", p.id).limit(1);
-          if (!((docs as any[]) ?? []).length && !diary?.length) continue;
+          const { data: rounds } = await sb().from("safety_rounds").select("id").eq("project_id", p.id).limit(1);
+          if (!((docs as any[]) ?? []).length && !diary?.length && !rounds?.length) continue;
           await (sb().from("projects") as any)
             .update({ documents_retention_until: retentionUntil })
             .eq("id", p.id);
@@ -267,6 +268,15 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
           }
           const { error: purgeDiaryError } = await sb().from("project_diary_entries").delete().eq("project_id", p.id);
           if (purgeDiaryError) throw new Error(purgeDiaryError.message);
+          const { data: safetyDevs, error: safetyError } = await sb().from("safety_round_deviations").select("photo").eq("project_id", p.id);
+          if (safetyError) throw new Error(safetyError.message);
+          const safetyPaths = (safetyDevs ?? []).flatMap((d) => (d.photo ? [d.photo] : []));
+          if (safetyPaths.length) {
+            const { error } = await sb().storage.from("safety-rounds").remove(safetyPaths);
+            if (error) throw new Error(error.message);
+          }
+          const { error: purgeSafetyError } = await sb().from("safety_rounds").delete().eq("project_id", p.id);
+          if (purgeSafetyError) throw new Error(purgeSafetyError.message);
         }
 
         return new Response(

@@ -18,9 +18,10 @@ const settingsTabs = [
   { to: "/projects/$id/autologout", label: "Stämpelklocka", exact: false },
   { to: "/projects/$id/integrationer", label: "Integrationer", exact: false },
   { to: "/projects/$id/access", label: "Behörigheter", exact: false },
+  { to: "/projects/$id/skyddsrond-installningar", label: "Skyddsrond", exact: false },
   { to: "/projects/$id/abonnemang", label: "Abonnemang", exact: false },
 ] as const;
-const settingsPaths = ["/funktioner", "/autologout", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris", "/abonnemang"];
+const settingsPaths = ["/funktioner", "/autologout", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris", "/abonnemang", "/skyddsrond-installningar"];
 
 const activeClass = "border-primary text-foreground";
 const inactiveClass = "border-transparent text-muted-foreground hover:text-foreground";
@@ -37,6 +38,8 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
     if (t.to === "/projects/$id/integrationer") return !isPizza && !isLoggen;
     // Funktionsvalet finns bara i restaurangboken.se.
     if (t.to === "/projects/$id/funktioner") return isLoggen;
+    // Skyddsronden ingår i byggtillägget och finns bara för byggprojekt på Byggliggaren.
+    if (t.to === "/projects/$id/skyddsrond-installningar") return !isPizza && !isLoggen && (industry ?? "bygg") === "bygg";
     return true;
   });
   const visibleTabs = [
@@ -52,7 +55,7 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
     <nav aria-label="Projektmeny" className="sticky top-[var(--app-header-offset,0px)] z-30 transition-[top] duration-200 motion-reduce:transition-none border-y border-border bg-muted no-print -mx-4 px-4 mb-6 overflow-x-auto">
       <div className="flex gap-1 min-w-max">
         {visibleTabs.map((t) => {
-          const forceActive = t.to === "/projects/$id/dokument" && pathname.endsWith("/dagbok");
+          const forceActive = t.to === "/projects/$id/dokument" && (pathname.endsWith("/dagbok") || pathname.endsWith("/skyddsrond"));
           return (
             <Link
               key={t.to}
@@ -76,10 +79,11 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
         </Link>
       </div>
     </nav>
-    {visibleTabs.some(t => t.to === "/projects/$id/dokument") && (pathname.endsWith("/dokument") || pathname.endsWith("/dagbok")) && (
-      <nav aria-label="Tillägg" className="no-print -mt-3 mb-6 flex gap-4 border-b border-border">
+    {visibleTabs.some(t => t.to === "/projects/$id/dokument") && (pathname.endsWith("/dokument") || pathname.endsWith("/dagbok") || pathname.endsWith("/skyddsrond")) && (
+      <nav aria-label="Tillägg" className="no-print -mt-3 mb-6 flex gap-4 overflow-x-auto whitespace-nowrap border-b border-border">
         <Link to="/projects/$id/dokument" params={{ id }} activeProps={{ className: activeClass }} inactiveProps={{ className: inactiveClass }} className="border-b-2 py-2 text-sm">Arbetsmiljö & dokument</Link>
         <Link to="/projects/$id/dagbok" params={{ id }} activeProps={{ className: activeClass }} inactiveProps={{ className: inactiveClass }} className="border-b-2 py-2 text-sm">Entreprenaddagbok</Link>
+        <Link to="/projects/$id/skyddsrond" params={{ id }} activeProps={{ className: activeClass }} inactiveProps={{ className: inactiveClass }} className="border-b-2 py-2 text-sm">Skyddsrond</Link>
       </nav>
     )}
     {inSettings && (
