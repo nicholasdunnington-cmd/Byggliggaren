@@ -51,6 +51,8 @@ export const DEFAULT_ITEMS: TemplateItem[] = [
 
 export const MAX_CUSTOM_ITEMS = 30;
 export const MAX_ROUND_ITEMS = 80;
+/** Public wording: the regulation requires regular investigation and a written action plan, not the word "skyddsrond". */
+export const SAFETY_ROUND_LEGAL_TEXT = "Arbetsmiljöverkets föreskrifter om systematiskt arbetsmiljöarbete (AFS 2023:1) kräver att arbetsgivaren regelbundet undersöker arbetsförhållandena, bedömer riskerna skriftligt och för in det som inte åtgärdas direkt i en handlingsplan med ansvarig och datum, i samverkan med skyddsombud och arbetstagare. Föreskrifterna nämner inte ordet skyddsrond, men skyddsronden är det vanligaste sättet att göra undersökningen. På byggarbetsplatsen samordnas arbetet av BAS-U enligt reglerna om byggarbetsmiljösamordning (AFS 2023:3).";
 export const SAFETY_ROUND_DISCLAIMER = "Checklistan är ett stöd för skyddsronden. Ansvaret för arbetsmiljön ligger kvar hos byggherren, BAS-P och BAS-U.";
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => { const x = new Date(`${d}T12:00:00Z`); return Number.isFinite(x.getTime()) && x.toISOString().slice(0, 10) === d; }, "Ogiltigt datum");
@@ -134,6 +136,18 @@ export function roundSuggestions(input: { people: SuggestPerson[]; last: LastRou
   const everyone = [...input.people.filter((p) => p.tags.length), ...input.people.filter((p) => !p.tags.length)]
     .map((p) => ({ name: p.name.trim(), company: p.company })).filter((p) => p.name && !names.has(p.name) && Boolean(names.add(p.name)));
   return { responsible, rep, participants, everyone };
+}
+export type DiarySafetyRound = { id: string; roundNo: number; signedName: string | null; checked: number; deviations: number };
+/** Godkända protokoll visas i Entreprenaddagboken den dag ronden gicks; utkast förs aldrig in. */
+export function diarySafetyRounds(rows: { id: string; round_no: number; round_date: string; status: string; signed_name: string | null; items: unknown }[], date: string): DiarySafetyRound[] {
+  return rows.filter((r) => r.status === "signed" && r.round_date === date).sort((a, b) => a.round_no - b.round_no).map((r) => {
+    const items = parseRoundItems(r.items);
+    return { id: r.id, roundNo: r.round_no, signedName: r.signed_name, checked: items.filter((i) => i.status !== "na").length, deviations: items.filter((i) => i.status === "deviation").length };
+  });
+}
+export function diarySafetyRoundLine(r: DiarySafetyRound) {
+  const result = r.deviations ? `${r.deviations} ${r.deviations === 1 ? "avvikelse" : "avvikelser"}` : "inga avvikelser";
+  return `Skyddsrond nr ${r.roundNo}: ${r.checked} punkter kontrollerade, ${result}${r.signedName ? `. Protokollet godkänt av ${r.signedName}` : ""}.`;
 }
 export function parseParticipants(value: unknown): Participant[] {
   if (!Array.isArray(value)) return [];

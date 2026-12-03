@@ -254,6 +254,7 @@ function DocumentsAdmin() {
                 "Spara godkännanden med företag, tidpunkt och planversion.",
                 "Samla underlagen och ladda ner en godkännanderapport.",
                 "Entreprenaddagbok med närvaro, utförda arbeten, hinder, tre bilder per dag och PDF.",
+                "Skyddsrond med checklista i mobilen och godkänt protokoll som förs in i dagboken.",
               ].map((text) => <li key={text} className="flex gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /><span>{text}</span></li>)}
             </ul>
             <p className="mt-6 text-lg font-semibold">{ADDON_PRICE_LABEL}</p>

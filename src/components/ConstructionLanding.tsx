@@ -252,10 +252,11 @@ export function ConstructionLanding() {
 
           <section className="border-y border-border py-7 md:py-9" aria-labelledby="diary-title">
             <p className="text-xs font-semibold uppercase tracking-wide text-primary">Valfritt tillägg · 229 kr/mån per projekt exkl. moms</p>
-            <h2 id="diary-title" className="mt-2 text-xl font-semibold md:text-2xl">Entreprenaddagbok, arbetsmiljö och dokument</h2>
+            <h2 id="diary-title" className="mt-2 text-xl font-semibold md:text-2xl">Entreprenaddagbok, skyddsrond och arbetsmiljö</h2>
             <p className="mt-3 max-w-3xl text-muted-foreground leading-relaxed">Samla dagens arbete, närvaro och upp till tre bilder i en enkel dagsrapport. Tillgängliga SMHI-observationer hämtas per datum. Lägg till hinder, tillbud, beställarinstruktioner eller leveranser när det behövs och låt byggherren följa sparade rapporter med visningsbehörighet.</p>
-            <p className="mt-3 max-w-3xl text-sm text-muted-foreground">Stöd för löpande dokumentation i projekt där AB 04 eller ABT 06 gäller – inte en ersättning för avtalets underrättelser eller godkännanden. Arbetsmiljöplan och dokument hanteras i samma tillägg. Personalliggaren kostar separat 299 kr/mån exkl. moms.</p>
-            <Link to="/entreprenaddagbok" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4"><BookOpen className="h-4 w-4"/>Digital entreprenaddagbok – innehåll och pris</Link>
+            <p className="mt-3 max-w-3xl text-sm text-muted-foreground">Stöd för löpande dokumentation i projekt där AB 04 eller ABT 06 gäller – inte en ersättning för avtalets underrättelser eller godkännanden. I samma tillägg finns digital skyddsrond med checklista i mobilen, avvikelser med foto och godkänt PDF-protokoll som förs in i dagboken, samt arbetsmiljöplan och dokument. Personalliggaren kostar separat 299 kr/mån exkl. moms.</p>
+            <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2"><Link to="/entreprenaddagbok" className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4"><BookOpen className="h-4 w-4"/>Digital entreprenaddagbok – innehåll och pris</Link>
+            <Link to="/skyddsrond" className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4"><ShieldCheck className="h-4 w-4"/>Digital skyddsrond – checklista och protokoll</Link></div>
           </section>
           {/* FAQ i fullbredd under */}
           <div className="rounded-xl border border-border bg-card p-4 md:p-5">

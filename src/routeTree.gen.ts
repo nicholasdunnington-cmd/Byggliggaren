@@ -64,6 +64,7 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SchemalaggningRestaurangRouteImport } from './routes/schemalaggning-restaurang'
 import { Route as SchemamallRestaurangRouteImport } from './routes/schemamall-restaurang'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SkyddsrondRouteImport } from './routes/skyddsrond'
 import { Route as StampelklockaCafeRouteImport } from './routes/stampelklocka-cafe'
 import { Route as StampelklockaRestaurangRouteImport } from './routes/stampelklocka-restaurang'
 import { Route as StartRouteImport } from './routes/start'
@@ -459,6 +460,11 @@ const SchemamallRestaurangRoute = SchemamallRestaurangRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SkyddsrondRoute = SkyddsrondRouteImport.update({
+  id: '/skyddsrond',
+  path: '/skyddsrond',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StampelklockaCafeRoute = StampelklockaCafeRouteImport.update({
@@ -1082,6 +1088,7 @@ export interface FileRoutesByFullPath {
   '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/schemamall-restaurang': typeof SchemamallRestaurangRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/skyddsrond': typeof SkyddsrondRoute
   '/stampelklocka-cafe': typeof StampelklockaCafeRoute
   '/stampelklocka-restaurang': typeof StampelklockaRestaurangRoute
   '/start': typeof StartRoute
@@ -1245,6 +1252,7 @@ export interface FileRoutesByTo {
   '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/schemamall-restaurang': typeof SchemamallRestaurangRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/skyddsrond': typeof SkyddsrondRoute
   '/stampelklocka-cafe': typeof StampelklockaCafeRoute
   '/stampelklocka-restaurang': typeof StampelklockaRestaurangRoute
   '/start': typeof StartRoute
@@ -1409,6 +1417,7 @@ export interface FileRoutesById {
   '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/schemamall-restaurang': typeof SchemamallRestaurangRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/skyddsrond': typeof SkyddsrondRoute
   '/stampelklocka-cafe': typeof StampelklockaCafeRoute
   '/stampelklocka-restaurang': typeof StampelklockaRestaurangRoute
   '/start': typeof StartRoute
@@ -1575,6 +1584,7 @@ export interface FileRouteTypes {
     | '/schemalaggning-restaurang'
     | '/schemamall-restaurang'
     | '/sitemap.xml'
+    | '/skyddsrond'
     | '/stampelklocka-cafe'
     | '/stampelklocka-restaurang'
     | '/start'
@@ -1738,6 +1748,7 @@ export interface FileRouteTypes {
     | '/schemalaggning-restaurang'
     | '/schemamall-restaurang'
     | '/sitemap.xml'
+    | '/skyddsrond'
     | '/stampelklocka-cafe'
     | '/stampelklocka-restaurang'
     | '/start'
@@ -1901,6 +1912,7 @@ export interface FileRouteTypes {
     | '/schemalaggning-restaurang'
     | '/schemamall-restaurang'
     | '/sitemap.xml'
+    | '/skyddsrond'
     | '/stampelklocka-cafe'
     | '/stampelklocka-restaurang'
     | '/start'
@@ -2066,6 +2078,7 @@ export interface RootRouteChildren {
   SchemalaggningRestaurangRoute: typeof SchemalaggningRestaurangRoute
   SchemamallRestaurangRoute: typeof SchemamallRestaurangRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SkyddsrondRoute: typeof SkyddsrondRoute
   StampelklockaCafeRoute: typeof StampelklockaCafeRoute
   StampelklockaRestaurangRoute: typeof StampelklockaRestaurangRoute
   StartRoute: typeof StartRoute
@@ -2513,6 +2526,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/skyddsrond': {
+      id: '/skyddsrond'
+      path: '/skyddsrond'
+      fullPath: '/skyddsrond'
+      preLoaderRoute: typeof SkyddsrondRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stampelklocka-cafe': {
@@ -3437,6 +3457,7 @@ const rootRouteChildren: RootRouteChildren = {
   SchemalaggningRestaurangRoute: SchemalaggningRestaurangRoute,
   SchemamallRestaurangRoute: SchemamallRestaurangRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SkyddsrondRoute: SkyddsrondRoute,
   StampelklockaCafeRoute: StampelklockaCafeRoute,
   StampelklockaRestaurangRoute: StampelklockaRestaurangRoute,
   StartRoute: StartRoute,

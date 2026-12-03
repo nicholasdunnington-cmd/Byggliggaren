@@ -150,3 +150,8 @@
 # Safety-round name suggestions
 
 - Safety-round name suggestions (responsible, rep, participants) come from browser-safe `roundSuggestions`: tagged project people, then the last signed round, then the signed-in user; both draft prefill and editor chips use it so they never disagree.
+
+# Safety round in the diary and public copy
+
+- Signed safety rounds are read into the diary by round date through browser-safe `diarySafetyRounds`/`diarySafetyRoundLine` (screen and PDF share the line); nothing is copied into diary rows, so drafts never appear and the diary's saved entries stay untouched.
+- Public legal wording for the safety round lives in `SAFETY_ROUND_LEGAL_TEXT`; `/skyddsrond` owns the keyword and other pages link to it.

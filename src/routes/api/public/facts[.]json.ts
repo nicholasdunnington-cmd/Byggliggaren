@@ -146,7 +146,7 @@ export const Route = createFileRoute("/api/public/facts.json")({
             name: "Arbetsmiljö & Entreprenaddagbok", optional: true, includedInBasePrice: false,
             amount: 229, currency: "SEK", vatExcluded: true, model: "per_project_per_month",
             existingActiveSubscriptionsKeepPrice: true, trialDays: 14,
-            features: ["Arbetsmiljö och dokument", "Digital entreprenaddagbok", "Närvaro från personalliggaren", "Tillgängliga SMHI-observationer från närliggande stationer", "Tre bilder per dagsrapport", "Frivilliga händelse-, hinder-, tillbuds-, instruktion- och leveransfält", "Månadskalender", "Dagsrapport som PDF", "Återkallelig löpande läsdelning med byggherre"],
+            features: ["Arbetsmiljö och dokument", "Digital entreprenaddagbok", "Digital skyddsrond med checklista, avvikelser med foto och godkänt PDF-protokoll", "Godkända skyddsrondsprotokoll förs automatiskt in i entreprenaddagboken", "Påminnelse om skyddsrond till BAS-U och skyddsombud (avstängd tills projektet slår på den)", "Närvaro från personalliggaren", "Tillgängliga SMHI-observationer från närliggande stationer", "Tre bilder per dagsrapport", "Frivilliga händelse-, hinder-, tillbuds-, instruktion- och leveransfält", "Månadskalender", "Dagsrapport som PDF", "Återkallelig löpande läsdelning med byggherre"],
             agreementSupport: "Stöd för löpande dokumentation där AB 04 eller ABT 06 gäller; ersätter inte avtalets underrättelser, beställningar eller godkännanden.",
             url: "https://byggliggaren.com/entreprenaddagbok",
           },

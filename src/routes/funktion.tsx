@@ -269,7 +269,7 @@ function FunktionPage() {
                 </div>
                 <div className="text-xs text-muted-foreground mt-0.5">
                   Arbetsmiljöplan, riskbedömning & F-skattebevis samlade i projektet, med
-                  tidsstämplade godkännanden av planen och <Link to="/entreprenaddagbok" className="text-primary underline">digital entreprenaddagbok</Link> med närvaro, bilder, PDF och läsbehörighet för byggherren. Valfritt tillägg: 229 kr/mån per projekt (exkl. moms).
+                  tidsstämplade godkännanden av planen och <Link to="/entreprenaddagbok" className="text-primary underline">digital entreprenaddagbok</Link> med närvaro, bilder, PDF och läsbehörighet för byggherren, samt <Link to="/skyddsrond" className="text-primary underline">digital skyddsrond</Link> med checklista och godkänt protokoll. Valfritt tillägg: 229 kr/mån per projekt (exkl. moms).
                 </div>
               </div>
               <div className="flex items-center justify-center py-4">
@@ -308,7 +308,7 @@ function FunktionPage() {
               Företagen på projektet kontrolleras automatiskt mot SCB:s företagsregister (F-skatt,
               konkurs, likvidation och avregistrering), och vid larm eller utrymningsövning finns en
               återsamlingslista där du prickar av alla incheckade.
-              Tillägget Arbetsmiljö & Entreprenaddagbok samlar dagsrapporter, arbetsmiljöplan, riskbedömningar och
+              Tillägget Arbetsmiljö & Entreprenaddagbok samlar dagsrapporter, skyddsronder, arbetsmiljöplan, riskbedömningar och
               underentreprenörernas F-skattebevis när projektet behöver det.
             </p>
             <p>

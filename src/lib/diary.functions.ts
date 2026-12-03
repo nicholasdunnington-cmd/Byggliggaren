@@ -7,6 +7,7 @@ import { diaryInput, diarySaveInput, diaryAttendance, type DiaryEntry, type Diar
 import { documentAccess } from './document-retention';
 import { localDate } from './hours';
 import { diaryPeople, diaryDateAllowed, diaryDateRange } from './diary-support';
+import { diarySafetyRounds, type DiarySafetyRound } from './safety-round';
 const BUCKET='project-diary';
 type Context={supabase:SupabaseClient<Database>;userId:string};
 async function projectAccess(context:Context,id:string) {
@@ -42,16 +43,18 @@ function pathsFrom(value:unknown):string[] { return Array.isArray(value)?value.f
 export const loadDiary=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((data:unknown)=>diaryInput.extend({page:z.number().int().min(0).default(0)}).parse(data)).handler(async({data,context})=>{
   const {project,access,editor,range}=await projectAccess(context,data.projectId);
   // Not purchased: return only today's company-level attendance so the offer can show the report that is already started.
-  if(!access.readable) return {project,range,locked:true,readable:false,editor,entry:null,history:[],hasMore:false,attendance:(await attendance(context,data.projectId,localDate(new Date().toISOString()))).summary,people:[],daysLeft:access.daysLeft};
-  const [entryResult,historyResult,summary]=await Promise.all([
+  if(!access.readable) return {project,range,locked:true,readable:false,editor,entry:null,history:[],hasMore:false,attendance:(await attendance(context,data.projectId,localDate(new Date().toISOString()))).summary,people:[],safetyRounds:[] as DiarySafetyRound[],daysLeft:access.daysLeft};
+  const [entryResult,historyResult,summary,roundsResult]=await Promise.all([
     context.supabase.from('project_diary_entries').select('*').eq('project_id',data.projectId).eq('entry_date',data.date).maybeSingle(),
     context.supabase.from('project_diary_entries').select('entry_date,updated_at').eq('project_id',data.projectId).order('entry_date',{ascending:false}).range(data.page*20,data.page*20+20),
-    attendance(context,data.projectId,data.date)
+    attendance(context,data.projectId,data.date),
+    // Godkända skyddsrondsprotokoll för dagen förs in i dagboken utan att någon skriver av dem.
+    context.supabase.from('safety_rounds').select('id,round_no,round_date,status,signed_name,items').eq('project_id',data.projectId).eq('status','signed').eq('round_date',data.date).limit(20)
   ]);
   if(entryResult.error || historyResult.error) throw new Error('Dagboken kunde inte hämtas');
   const row=entryResult.data;
   const entry:DiaryEntry|null=row?{id:row.id,entry_date:row.entry_date,work:row.work,obstacles:row.obstacles,incidents:row.incidents,instructions:row.instructions,deliveries:row.deliveries,attendance_people:row.attendance_people as unknown as DiaryEntry['attendance_people'],weather:row.weather,attendance:row.attendance as unknown as DiaryEntry['attendance'],photos:await photoUrls(pathsFrom(row.photos)),updated_at:row.updated_at}:null;
-  return {project,range,locked:access.locked || !editor,readable:true,editor,entry,history:(historyResult.data??[]).slice(0,20),hasMore:(historyResult.data??[]).length>20,attendance:entry?.attendance??summary.summary,people:entry?.attendance_people??summary.people,daysLeft:access.daysLeft};
+  return {project,range,locked:access.locked || !editor,readable:true,editor,entry,history:(historyResult.data??[]).slice(0,20),hasMore:(historyResult.data??[]).length>20,attendance:entry?.attendance??summary.summary,people:entry?.attendance_people??summary.people,safetyRounds:diarySafetyRounds(roundsResult.data??[],data.date),daysLeft:access.daysLeft};
 });
 export const saveDiary=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>diarySaveInput.parse(input)).handler(async({data,context})=>{
   const {access,editor,range}=await projectAccess(context,data.projectId);

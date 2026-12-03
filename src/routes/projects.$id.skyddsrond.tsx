@@ -219,8 +219,8 @@ function RoundEditor({ projectId, round, deviations, open, suggest, writable }: 
     try {
       await flush();
       await sign({ data: { projectId, roundId: round.id, name: signName, approved: true, repConfirmed } });
-      await qc.invalidateQueries({ queryKey: ["safety-rounds", projectId] });
-      toast.success("Protokollet är godkänt och sparat");
+      await Promise.all([qc.invalidateQueries({ queryKey: ["safety-rounds", projectId] }), qc.invalidateQueries({ queryKey: ["diary", projectId] })]);
+      toast.success("Protokollet är godkänt och finns nu även i Entreprenaddagboken");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Protokollet kunde inte godkännas"); } finally { setSigning(false); }
   }
   async function onDelete() {

@@ -16,6 +16,7 @@ const CORE_PATHS = [
   "/elektronisk-personalliggare-bygg",
   "/elektronisk-personalliggare-byggbranschen",
   "/entreprenaddagbok",
+  "/skyddsrond",
   "/fastighetsbolag",
   "/personalliggare-app",
   "/personalliggare-system",

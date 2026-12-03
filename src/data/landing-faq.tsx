@@ -210,7 +210,11 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Kan jag samla obligatoriska dokument för byggprojektet i Byggliggaren?",
-        a: "Ja. Med tillägget Arbetsmiljö & Entreprenaddagbok (229 kr/mån per projekt, exkl. moms) samlar du arbetsmiljöplan, riskbedömning, F-skattebevis och entreprenaddagbok med dagsrapporter, bilder och PDF. Vid en oanmäld kontroll visar du dokumenten direkt i mobilen eller delar en tidsbegränsad läslänk via QR-kod eller e-post till kontrollanten. Befintliga aktiva tillägg behåller sitt tidigare pris tills de avslutas.",
+        a: "Ja. Med tillägget Arbetsmiljö & Entreprenaddagbok (229 kr/mån per projekt, exkl. moms) samlar du arbetsmiljöplan, riskbedömning, F-skattebevis, skyddsrondsprotokoll och entreprenaddagbok med dagsrapporter, bilder och PDF. Vid en oanmäld kontroll visar du dokumenten direkt i mobilen eller delar en tidsbegränsad läslänk via QR-kod eller e-post till kontrollanten. Befintliga aktiva tillägg behåller sitt tidigare pris tills de avslutas.",
+      },
+      {
+        q: "Finns digital skyddsrond i Byggliggaren?",
+        a: "Ja. Skyddsronden ingår i det valfria tillägget Arbetsmiljö & Entreprenaddagbok, 229 kr/mån per projekt exkl. moms. Gå ronden med en checklista i mobilen, fotografera avvikelser och ange ansvarig och datum. Det godkända protokollet sparas som PDF och förs automatiskt in i entreprenaddagboken, och BAS-U och skyddsombud kan få påminnelse inför nästa rond. Det är ett stöd för den regelbundna undersökning som AFS 2023:1 kräver; ansvaret för arbetsmiljön ligger kvar hos arbetsgivare, byggherre och BAS-U.",
       },
       {
         q: "Finns digital entreprenaddagbok och ingår den i grundpriset?",

@@ -16,7 +16,7 @@ const benefits = [
 ];
 const portfolio = [
   { title: "Överblick över hela projektportföljen", text: "Som fastighetschef ser du alla era projekt på ett ställe och vilka som har aktiv personalliggare. I varje projekt syns vem som är incheckad, om arbetsmiljöplanen är uppladdad och hur många som har godkänt den." },
-  { title: "Godkänd plan före incheckning", text: "Slå på kravet per projekt så kan ingen checka in innan planen är godkänd. Arbetsmiljöplanen hanteras i tillägget Arbetsmiljö & Entreprenaddagbok, 229 kr/mån per projekt exkl. moms. Där ingår också entreprenaddagbok med dagsrapporter, bilder och PDF." },
+  { title: "Godkänd plan före incheckning", text: "Slå på kravet per projekt så kan ingen checka in innan planen är godkänd. Arbetsmiljöplanen hanteras i tillägget Arbetsmiljö & Entreprenaddagbok, 229 kr/mån per projekt exkl. moms. Där ingår också digital skyddsrond med protokoll och entreprenaddagbok med dagsrapporter, bilder och PDF." },
   { title: "Underlag vid Arbetsmiljöverkets inspektion", text: "Ladda ner en godkännanderapport med gällande plan och vilka personer och företag som har godkänt den, med exakt tidpunkt. Ansvaret för planens innehåll och arbetsmiljön på plats ligger kvar hos byggherren och BAS-P/BAS-U." },
 ];
 const security = [

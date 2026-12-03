@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_ITEMS, DEFAULT_SETTINGS, effectiveTemplate, groupItems, newRoundItems, reminderRecipients, roundProgress, roundSuggestions, safetyReminderDue, signBlockers,
+  DEFAULT_ITEMS, DEFAULT_SETTINGS, effectiveTemplate, groupItems, diarySafetyRoundLine, diarySafetyRounds, newRoundItems, reminderRecipients, roundProgress, roundSuggestions, safetyReminderDue, signBlockers,
   type RoundItem, type SafetySettings,
 } from "./safety-round";
 
@@ -94,5 +94,18 @@ describe("namnförslag i protokollet", () => {
   });
   it("lämnar fälten tomma när projektet saknar uppgifter", () => {
     expect(roundSuggestions({ people: [], last: null, me: "" })).toEqual({ responsible: [], rep: [], participants: [], everyone: [] });
+  });
+});
+
+describe("skyddsrond i entreprenaddagboken", () => {
+  const items = [{ id: "a", category: "Fallrisker", label: "Räcken", status: "ok" }, { id: "b", category: "Fallrisker", label: "Ställning", status: "deviation" }, { id: "c", category: "El", label: "Kablar", status: "na" }];
+  const row = (over: object) => ({ id: "r1", round_no: 1, round_date: "2026-12-03", status: "signed", signed_name: "Erik Admin", items, ...over });
+  it("för in godkända protokoll den dag ronden gicks", () => {
+    const rounds = diarySafetyRounds([row({}), row({ id: "r2", round_no: 2, status: "draft" }), row({ id: "r3", round_no: 3, round_date: "2026-12-04" })], "2026-12-03");
+    expect(rounds).toEqual([{ id: "r1", roundNo: 1, signedName: "Erik Admin", checked: 2, deviations: 1 }]);
+  });
+  it("skriver en rad med resultat och vem som godkände", () => {
+    expect(diarySafetyRoundLine({ id: "r1", roundNo: 1, signedName: "Erik Admin", checked: 24, deviations: 0 })).toBe("Skyddsrond nr 1: 24 punkter kontrollerade, inga avvikelser. Protokollet godkänt av Erik Admin.");
+    expect(diarySafetyRoundLine({ id: "r1", roundNo: 2, signedName: null, checked: 20, deviations: 1 })).toBe("Skyddsrond nr 2: 20 punkter kontrollerade, 1 avvikelse.");
   });
 });

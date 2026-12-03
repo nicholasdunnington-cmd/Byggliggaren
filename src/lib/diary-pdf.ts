@@ -1,9 +1,10 @@
 import type { DiaryEntry } from './diary';
 import { DIARY_AGREEMENT_TEXT } from './diary-support';
 import { diaryWeatherReport } from './diary-weather';
+import { diarySafetyRoundLine, type DiarySafetyRound } from './safety-round';
 import logoUrl from '@/assets/logo.jpeg';
 /** Browser-only PDF; no personal names or identity numbers in the attendance summary. */
-export async function createDiaryPdf(entry:DiaryEntry,project:{name:string;address:string|null}):Promise<Uint8Array> {
+export async function createDiaryPdf(entry:DiaryEntry,project:{name:string;address:string|null},safetyRounds:DiarySafetyRound[]=[]):Promise<Uint8Array> {
   const {PDFDocument,StandardFonts}=await import('pdf-lib');
   const doc=await PDFDocument.create();const font=await doc.embedFont(StandardFonts.Helvetica);const bold=await doc.embedFont(StandardFonts.HelveticaBold);
   let page=doc.addPage([595.28,841.89]);let y=792;
@@ -22,6 +23,7 @@ export async function createDiaryPdf(entry:DiaryEntry,project:{name:string;addre
   for(const r of entry.attendance.rows) paragraph(`${r.company}: ${r.people} personer, ${r.hours.toLocaleString('sv-SE')} avslutade timmar`);
   if(!entry.attendance.rows.length)line('Ingen registrerad närvaro');
   if(entry.attendance.unresolved || entry.attendance.open)paragraph(`${entry.attendance.unresolved} olösta avvikelser, ${entry.attendance.open??0} öppna pass. Ej avslutade eller olösta pass ingår inte i timmarna.`);
+  if(safetyRounds.length){y-=8;line('Skyddsrond',12,true);for(const r of safetyRounds)paragraph(diarySafetyRoundLine(r));}
   y-=8;line('Utförda arbeten och händelser',12,true);paragraph(entry.work||'Ej angivet');
   for(const [title,text] of [['Hinder och stillestånd',entry.obstacles],['Tillbud och arbetsmiljö',entry.incidents],['Beställarinstruktioner / ÄTA',entry.instructions],['Materialleveranser',entry.deliveries]]){if(text){y-=8;line(title??'',12,true);paragraph(text);}}
   y-=8;paragraph(DIARY_AGREEMENT_TEXT);
