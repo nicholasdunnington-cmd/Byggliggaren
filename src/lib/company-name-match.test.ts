@@ -29,3 +29,21 @@ test("ett ställe godkänns via arbetsställets eller bolagets namn", () => {
   assert.equal(anyCompanyNameMatches(["Pizzeria Napoli", "Napoli Mat AB"], "Napoli Mat", "Lund"), true);
   assert.equal(anyCompanyNameMatches(["Pizzeria Napoli", "Napoli Mat AB"], "Pizzeria Roma", "Lund"), false);
 });
+
+import { leadIdentityNames, sharedAddressConflict } from "./company-name-match";
+
+test("en adress som delas med ett orelaterat företag stoppar utskicket", () => {
+  assert.equal(sharedAddressConflict(["Visby Redovisningstjänst AB"], "hej@assistina.se", [["Assistina Redovisning AB"]], "Visby"), "Assistina Redovisning AB");
+  assert.equal(sharedAddressConflict(["Addito Finans AB"], "startaforetag@fortnox.se", [["Tereli AB"]], null), "Tereli AB");
+});
+
+test("adressens rätta ägare, kontor i samma kedja och ensamma adresser går igenom", () => {
+  assert.equal(sharedAddressConflict(["Assistina Redovisning AB"], "hej@assistina.se", [["Visby Redovisningstjänst AB"]], "Visby"), null);
+  assert.equal(sharedAddressConflict(["Contrado Göteborg AB"], "info@contrado.se", [["Contrado AB"], ["Contrado Mariefred AB"]], "Göteborg"), null);
+  assert.equal(sharedAddressConflict(["Revisionsbyrån Andersson & Co i Bromölla AB"], "pernilla@andco.se", [["Revisionsbyrån Andersson & Co i Karlshamn AB"]], "Bromölla"), null);
+  assert.equal(sharedAddressConflict(["Siffror AB"], "info@siffror.se", [], null), null);
+});
+
+test("ett leads namn hämtas från ägare, bolag och arbetsställe", () => {
+  assert.deepEqual(leadIdentityNames({ owner_name: "Bygg AB", name: " Kv. Eken 1 ", company_name: null }), ["Bygg AB", "Kv. Eken 1"]);
+});

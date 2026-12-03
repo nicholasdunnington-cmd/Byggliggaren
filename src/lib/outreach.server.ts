@@ -5,6 +5,7 @@ import {
   followupSkipReason, isOutreachSource, isSendableEmail, isWithinSendWindow, senderKeyFor,
   type OutreachMailType, type OutreachSource, type SenderKey,
 } from "./outreach-schedule";
+import { leadIdentityNames, sharedAddressConflict } from "./company-name-match";
 import { SmtpError, openSmtp, type SmtpSession } from "./smtp.server";
 
 /**
@@ -110,6 +111,14 @@ export async function processOutreachDue(now = new Date()) {
           if (suppressed) skip = "Adressen har avböjt mejl";
           const { data: optout } = await db.from("outreach_optouts").select("email,reason").eq("email", to.toLowerCase()).maybeSingle();
           if (optout) skip = optout.reason === "studs" ? "Ett tidigare mejl studsade – adressen tar inte emot mejl" : "Svarade nej tack";
+        }
+        if (!skip) {
+          // Samma adress hos ett orelaterat företag i listan betyder att adressen kan vara någon annans: då nämner mejlet fel namn.
+          const { data: same, error: sameErr } = await db.from(def.table).select(def.select)
+            .ilike("email", to.replace(/[\\%_]/g, "\\$&")).neq(def.idCol, leadId).limit(50);
+          if (sameErr) { await requeue("Adresskontrollen gick inte att göra, nytt försök görs"); result.deferred++; continue; }
+          const clash = sharedAddressConflict(leadIdentityNames(raw), to, (same ?? []).map(leadIdentityNames), raw.city ?? raw.kommun ?? null);
+          if (clash) skip = `Adressen delas med ${clash} – oklart vems den är`;
         }
         const item = skip ? null : toLeadItem(source, raw);
         const mail = skip || !item ? null : mailType === "forsta" ? originalEmail(item) : followupWithOriginal(item);

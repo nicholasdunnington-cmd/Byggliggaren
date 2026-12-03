@@ -32,3 +32,31 @@ export function companyNameMatches(wanted: string | null | undefined, found: str
 export function anyCompanyNameMatches(wanted: Array<string | null | undefined>, found: string | null | undefined, city?: string | null): boolean {
   return wanted.some((w) => companyNameMatches(w, found, city));
 }
+
+const distinctive = (name: string | null | undefined, city?: string | null) => {
+  const place = new Set(tokens(city));
+  return tokens(name).filter((t) => t.length > 2 && !GENERIC.test(t) && !place.has(t));
+};
+
+/** Namnen ett lead kan omtalas med i ett mejl: ägare, bolag och arbetsställe. */
+export function leadIdentityNames(raw: { owner_name?: unknown; company_name?: unknown; name?: unknown } | null | undefined): string[] {
+  return [raw?.owner_name, raw?.company_name, raw?.name].map((v) => (typeof v === "string" ? v.trim() : "")).filter(Boolean);
+}
+
+/**
+ * Kontroll före varje utskick: delas adressen av ett annat lead med ett orelaterat
+ * namn går det inte att veta vems adressen är, och då får mejlet inte nämna det här
+ * företaget. Kontor i samma kedja (gemensamt särskiljande ord) och företag vars namn
+ * syns i adressens domän godkänns. Returnerar det krockande namnet, annars null.
+ */
+export function sharedAddressConflict(names: string[], email: string, others: string[][], city?: string | null): string | null {
+  const own = names.flatMap((n) => distinctive(n, city));
+  const domain = fold(email.split("@")[1] ?? "").replace(/[^a-z0-9]/g, "");
+  if (own.some((t) => t.length > 3 && domain.includes(t))) return null;
+  for (const other of others) {
+    if (!other.length) continue;
+    const related = other.some((o) => names.some((n) => companyNameMatches(n, o, city)) || distinctive(o, city).some((t) => own.includes(t)));
+    if (!related) return other[0] ?? null;
+  }
+  return null;
+}

@@ -122,3 +122,4 @@
 # Google-found contact details
 
 - Contact details from Google Maps lookups (accounting and restaurant leads) are stored only when the hit's name passes `company-name-match.ts` against the lead's own name, because Google returns a neighbour at the same address when the company is missing and outreach emails name the lead.
+- Before each scheduled outreach send, `sharedAddressConflict` skips a lead whose address is also held by an unrelated company in the same list (same chain or a name visible in the address domain passes), so a mail never names a company the address does not belong to.
