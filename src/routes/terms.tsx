@@ -37,6 +37,7 @@ function TermsPage() {
   const { brand } = Route.useLoaderData();
   const pizza = brand === "pizza";
   const loggen = brand === "personalloggen";
+  const construction = !pizza && !loggen;
   return (
     <div className={pizza ? "theme-pizza min-h-screen flex flex-col bg-background text-foreground" : loggen ? "theme-loggen min-h-screen flex flex-col bg-background text-foreground" : "min-h-screen flex flex-col bg-background"}>
       {loggen ? <LoggenHeader /> : pizza ? <PizzaHeader /> : <MarketingHeader />}
@@ -98,13 +99,33 @@ function TermsPage() {
           Om ett fel i tjänsten beror på oss åtgärdar vi det utan kostnad. Kunden ansvarar för att arbetet på arbetsplatsen sköts enligt lag, till exempel att alla som arbetar faktiskt checkar in.
         </p>
 
-        <h2 className="mt-8 text-xl font-semibold">Arbetsmiljö &amp; Dokument</h2>
-        <p className="mt-2 text-muted-foreground">
-          Tillägget är ett verktyg för att samla dokument och för att dela arbetsmiljöplanen med dem som arbetar på arbetsplatsen samt spara vem som godkänt vilken version och när. Mallar, checklistor och texter från Byggliggaren är vägledning och ingen juridisk eller arbetsmiljömässig rådgivning.
-        </p>
-        <p className="mt-2 text-muted-foreground">
-          Ansvaret för arbetsmiljön ligger alltid hos kunden och de roller som lagen anger, till exempel byggherre, BAS-P och BAS-U. Kunden ansvarar för att arbetsmiljöplanen finns, att innehållet är korrekt och anpassat till projektet, att den hålls uppdaterad, att riskerna åtgärdas och att alla får den information de behöver. Ett godkännande i Byggliggaren visar att personen har bekräftat planen, men ersätter inte genomgång, introduktion eller tillsyn på plats. Valverick AB ansvarar inte för olyckor, brister i arbetsmiljön eller beslut och sanktioner från Arbetsmiljöverket eller andra myndigheter.
-        </p>
+        {construction ? (
+          <>
+            <h2 className="mt-8 text-xl font-semibold">Arbetsmiljö, skyddsrond och Entreprenaddagbok</h2>
+            <p className="mt-2 text-muted-foreground">
+              Tilläggets funktioner för arbetsmiljöplan, dokument, entreprenaddagbok och digital skyddsrond är administrativa och tekniska hjälpmedel för kundens egen dokumentation och informationsspridning. Mallar, checklistor, påminnelser och exempeltexter från Byggliggaren är vägledning och utgör varken juridisk, teknisk eller arbetsmiljömässig rådgivning eller besiktning.
+            </p>
+            <p className="mt-2 text-muted-foreground">
+              Ansvaret för arbetsmiljön ligger alltid hos kunden och de roller som lagen anger, till exempel byggherre, BAS-P, BAS-U och berörda arbetsgivare. Det gäller det systematiska arbetsmiljöarbetet, riskbedömningar, åtgärder och uppföljning samt att arbetsmiljöplanen finns, är korrekt och anpassad till projektet, hålls uppdaterad och att alla får den information de behöver. Kunden ansvarar också för att uppgifterna i checklistor, protokoll och dagbok är riktiga och fullständiga.
+            </p>
+            <p className="mt-2 text-muted-foreground">
+              Att en checklista fylls i, att en plan godkänns eller att ett skyddsrondsprotokoll skapas i Byggliggaren visar vad kunden själv har registrerat. Det innebär ingen granskning från Valverick AB och ingen garanti för att arbetsplatsen uppfyller gällande regler eller är fri från risker och brister, och det ersätter inte genomgång, introduktion eller tillsyn på plats. Valverick AB utför ingen kontroll eller tillsyn på arbetsplatsen.
+            </p>
+            <p className="mt-2 text-muted-foreground">
+              Valverick AB ansvarar inte för brister i arbetsmiljön, tillbud, olyckor, personskador eller sakskador på kundens arbetsplats, och inte heller för beslut, förelägganden, sanktionsavgifter eller viten från Arbetsmiljöverket eller andra myndigheter. Om någon utomstående, till exempel en arbetstagare, en underentreprenör eller en myndighet, riktar krav mot Valverick AB på grund av förhållanden på kundens arbetsplats ska kunden hålla Valverick AB skadeslöst.
+            </p>
+          </>
+        ) : (
+          <>
+            <h2 className="mt-8 text-xl font-semibold">Arbetsmiljö &amp; Dokument</h2>
+            <p className="mt-2 text-muted-foreground">
+              Tillägget är ett verktyg för att samla dokument och för att dela arbetsmiljöplanen med dem som arbetar på arbetsplatsen samt spara vem som godkänt vilken version och när. Mallar, checklistor och texter från Byggliggaren är vägledning och ingen juridisk eller arbetsmiljömässig rådgivning.
+            </p>
+            <p className="mt-2 text-muted-foreground">
+              Ansvaret för arbetsmiljön ligger alltid hos kunden och de roller som lagen anger, till exempel byggherre, BAS-P och BAS-U. Kunden ansvarar för att arbetsmiljöplanen finns, att innehållet är korrekt och anpassat till projektet, att den hålls uppdaterad, att riskerna åtgärdas och att alla får den information de behöver. Ett godkännande i Byggliggaren visar att personen har bekräftat planen, men ersätter inte genomgång, introduktion eller tillsyn på plats. Valverick AB ansvarar inte för olyckor, brister i arbetsmiljön eller beslut och sanktioner från Arbetsmiljöverket eller andra myndigheter.
+            </p>
+          </>
+        )}
 
         <h2 className="mt-8 text-xl font-semibold">Ansvarsbegränsning</h2>
         <p className="mt-2 text-muted-foreground">
