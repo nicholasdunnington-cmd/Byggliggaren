@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  DEFAULT_ITEMS, DEFAULT_SETTINGS, effectiveTemplate, groupItems, diarySafetyRoundLine, diarySafetyRounds, newRoundItems, reminderRecipients, roundProgress, roundSuggestions, safetyReminderDue, signBlockers,
+  DEFAULT_ITEMS, DEFAULT_SETTINGS, effectiveTemplate, groupItems, diarySafetyRoundLine, diarySafetyRounds, newRoundItems, reminderRecipients, roundProgress, roundSuggestions, safetyReminderDue, safetyRoundDateError, signBlockers,
   type RoundItem, type SafetySettings,
 } from "./safety-round";
 
@@ -8,6 +8,21 @@ const on: SafetySettings = { ...DEFAULT_SETTINGS, reminderEnabled: true, weekday
 // 2026-12-07 är en måndag.
 const due = (over: Partial<Parameters<typeof safetyReminderDue>[0]> = {}) =>
   safetyReminderDue({ settings: on, today: "2026-12-07", weekday: 0, nowMinutes: 7 * 60 + 5, lastReminder: null, lastSignedRound: null, ...over });
+
+describe("skyddsrondens datum", () => {
+  it("tillåter dagens datum men inte bakdatering av en ny rond", () => {
+    expect(safetyRoundDateError("2026-12-04", "2026-12-04")).toBeNull();
+    expect(safetyRoundDateError("2026-12-03", "2026-12-04")).not.toBeNull();
+    expect(safetyRoundDateError("2026-12-03", "2026-12-04", "2026-12-04")).not.toBeNull();
+  });
+  it("behåller äldre sparade datum utan att tillåta annan bakdatering", () => {
+    expect(safetyRoundDateError("2026-12-03", "2026-12-04", "2026-12-03")).toBeNull();
+    expect(safetyRoundDateError("2026-12-02", "2026-12-04", "2026-12-03")).not.toBeNull();
+  });
+  it("behåller spärren mot framtida datum", () => {
+    expect(safetyRoundDateError("2026-12-05", "2026-12-04")).not.toBeNull();
+  });
+});
 
 describe("skyddsrondens påminnelse", () => {
   it("är av från start", () => {

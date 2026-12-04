@@ -1,5 +1,10 @@
 # Roadmap
 
+## Skyddsrond: kompakt överdel och datumspärr
+- [x] Kompaktare datum, ansvarig och skyddsombud med bibehållna namnförslag
+- [x] Förhindra bakdatering av nya skyddsronder i datumfältet och vid sparning; redan sparade äldre datum bevaras
+- [x] 16 tester passerar; inloggad mobil/dator: kompakt överdel, namnförslag kvar, ingen sidledsrullning och tidigare datum avvisas utan sparning
+
 ## Påminnelser, notiser, genvägar, vibration och ringlista
 - [x] Påminnelse om utcheckning: på som standard, av/på och tid per projekt under Inställningar → Stämpelklocka; går bara till den som står kvar som incheckad och själv tackat ja på incheckningssidan (22 språk)
 - [x] Klockan i sidhuvudet: inbjudningar, ändrat schema, godkända timmar, föreslagna uppgifter och kvar incheckade; en sajts notiser visas aldrig på en annan

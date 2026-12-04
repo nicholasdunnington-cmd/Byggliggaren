@@ -71,6 +71,12 @@ export const roundSaveSchema = z.object({
   participants: z.array(participantSchema).max(30), items: z.array(roundItemSchema).min(1).max(MAX_ROUND_ITEMS),
   note: z.string().max(4000),
 });
+/** Nya datum är dagens datum; äldre ronders redan sparade datum får behållas. */
+export function safetyRoundDateError(date: string, today: string, savedDate: string | null = null): string | null {
+  if (date > today) return "Ronden kan inte dateras framåt i tiden";
+  if (date < today && date !== savedDate) return "Skyddsronden kan inte dateras till ett tidigare datum än idag";
+  return null;
+}
 export const deviationSaveSchema = z.object({
   projectId, roundId, itemId,
   description: z.string().trim().min(1, "Beskriv bristen").max(2000), action: z.string().trim().max(2000), responsible: z.string().trim().max(160),

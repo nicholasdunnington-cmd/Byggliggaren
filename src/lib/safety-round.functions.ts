@@ -7,7 +7,7 @@ import { documentAccess } from "./document-retention";
 import { localDate } from "./hours";
 import { splitRole } from "./safety-roles";
 import {
-  deviationSaveSchema, effectiveTemplate, newRoundItems, parseParticipants, parseRoundItems, roundSaveSchema, roundSuggestions, settingsFromRow, settingsSchema, signBlockers, signSchema,
+  deviationSaveSchema, effectiveTemplate, newRoundItems, parseParticipants, parseRoundItems, roundSaveSchema, roundSuggestions, safetyRoundDateError, settingsFromRow, settingsSchema, signBlockers, signSchema,
   type RoundItem,
 } from "./safety-round";
 
@@ -121,7 +121,10 @@ export const saveSafetyRound = createServerFn({ method: "POST" }).middleware([re
   .inputValidator((d: unknown) => roundSaveSchema.parse(d))
   .handler(async ({ data, context }) => {
     await writable(context, data.projectId);
-    if (data.date > localDate(new Date().toISOString())) throw new Error("Ronden kan inte dateras framåt i tiden");
+    const { data: existing, error: readError } = await context.supabase.from("safety_rounds").select("round_date").eq("id", data.roundId).eq("project_id", data.projectId).eq("status", "draft").maybeSingle();
+    if (readError || !existing) throw new Error("Skyddsronden kunde inte hämtas");
+    const dateError = safetyRoundDateError(data.date, localDate(new Date().toISOString()), existing.round_date);
+    if (dateError) throw new Error(dateError);
     const ids = new Set<string>();
     for (const i of data.items) { if (ids.has(i.id)) throw new Error("Checklistan har dubbla punkter"); ids.add(i.id); }
     const { data: row, error } = await context.supabase.from("safety_rounds").update({
