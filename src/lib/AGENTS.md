@@ -155,3 +155,5 @@
 
 - Signed safety rounds are read into the diary by round date through browser-safe `diarySafetyRounds`/`diarySafetyRoundLine` (screen and PDF share the line); nothing is copied into diary rows, so drafts never appear and the diary's saved entries stay untouched.
 - Public legal wording for the safety round lives in `SAFETY_ROUND_LEGAL_TEXT`; `/skyddsrond` owns the keyword and other pages link to it.
+
+- Add-on customer codes stay server-side in `construction-addon.server.ts` and pick their own recurring add-on price, so the project price and existing subscriptions never change.
