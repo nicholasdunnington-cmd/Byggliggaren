@@ -261,7 +261,7 @@ function RoundEditor({ projectId, round, deviations, open, suggest, writable }: 
     {groupItems(items).map((group) => {
       const left = group.items.filter((i) => i.status === "").length;
       return <section key={group.category} className="mt-6" aria-label={group.category}>
-        <div className="flex items-center justify-between gap-2 border-b border-border pb-2">
+        <div className="-mx-4 flex min-h-11 items-center justify-between gap-2 border-y border-border bg-muted px-4 py-1.5">
           <h2 className="min-w-0 truncate text-sm font-semibold">{group.category} <span className="font-normal text-muted-foreground">{group.items.length - left}/{group.items.length}</span></h2>
           {!disabled && left > 0 && <Button type="button" variant="ghost" size="sm" className="shrink-0 text-xs" onClick={() => allOk(group.category)}><Check className="h-3.5 w-3.5" />Resten OK</Button>}
         </div>

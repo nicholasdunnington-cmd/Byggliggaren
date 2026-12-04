@@ -17,9 +17,11 @@ export function canBundleAddon(project: { site_brand?: string | null; industry?:
     && !project.documents_addon_subscription_id;
 }
 
-export function activationPrice(withAddon: boolean) {
-  const net = PROJECT_NET + (withAddon ? CONSTRUCTION_ADDON_NET : 0);
-  const grossOre = PROJECT_GROSS_ORE + (withAddon ? CONSTRUCTION_ADDON_GROSS_ORE : 0);
+export function activationPrice(withAddon: boolean, addonCodeNet?: number | null) {
+  // A customer code only replaces the add-on's price; the project price stays.
+  const addonNet = addonCodeNet && addonCodeNet > 0 ? addonCodeNet : CONSTRUCTION_ADDON_NET;
+  const net = PROJECT_NET + (withAddon ? addonNet : 0);
+  const grossOre = PROJECT_GROSS_ORE + (withAddon ? (addonNet === CONSTRUCTION_ADDON_NET ? CONSTRUCTION_ADDON_GROSS_ORE : addonNet * 125) : 0);
   return { net, grossOre, netLabel: `${net} kr/mån exkl. moms`, grossLabel: `${kr(grossOre)} kr inkl. moms` };
 }
 

@@ -79,3 +79,4 @@
 - Byggliggaren blog posts (static and auto) end with a keyword-link paragraph from browser-safe `blog-keyword-links.ts`; removed post URLs 301 to the same-topic page via `removedPostTarget`; link text naming a keyword points only at its owning page (tested), so rankings consolidate on one page per keyword.
 - Restaurangboken blog posts (static and auto) end with a topic-aware keyword-link paragraph from browser-safe `restaurant-keyword-links.ts`, using each topic's `anchor` in `restaurant-topics.ts` (topic sections link to each other the same way), so every keyword has one owning page.
 
+- Add-on customer codes live server-side in `construction-addon.server.ts` and select their own recurring Stripe price for the add-on only (activation and later purchase), so the project price and existing subscriptions never change.

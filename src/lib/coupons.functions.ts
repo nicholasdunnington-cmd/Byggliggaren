@@ -8,6 +8,9 @@ export const checkCouponCode = createServerFn({ method: "POST" })
   .inputValidator((d: { code: string }) => ({ code: String(d?.code ?? "").slice(0, 64) }))
   .handler(async ({ data }) => {
     const { resolveCoupon, normalizeCode } = await import("@/lib/coupons.server");
+    const { resolveAddonDeal } = await import("@/lib/construction-addon.server");
+    const deal = resolveAddonDeal(data.code);
+    if (deal) return { valid: true as const, code: deal.code, percent: 0, trialDays: 0, addonNet: deal.net };
     const coupon = await resolveCoupon(data.code);
     if (!coupon) return { valid: false as const };
     return {
@@ -15,6 +18,7 @@ export const checkCouponCode = createServerFn({ method: "POST" })
       code: normalizeCode(data.code),
       percent: coupon.percent,
       trialDays: coupon.trialDays ?? 0,
+      addonNet: 0,
     };
   });
 

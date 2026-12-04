@@ -24,6 +24,7 @@ export function StripeEmbeddedCheckoutForm({ priceId, projectId, returnUrl, coup
             projectId,
             returnUrl: returnUrl || `${window.location.origin}/projects/${projectId}/dokument?addon=success`,
             environment,
+            ...(couponCode ? { addonCode: couponCode } : {}),
           },
         });
         if ("error" in addon) throw new Error(addon.error);

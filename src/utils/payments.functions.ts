@@ -201,11 +201,14 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
         });
       }
 
+      // Kundkod som bara sänker tilläggets pris; projektpriset påverkas aldrig.
+      const addonDeal = (await import("@/lib/construction-addon.server")).resolveAddonDeal(data.couponCode);
       // Tillägget i samma betalning: egen rad på samma abonnemang och faktura,
       // debiteras direkt utan provperiod. Gäller bara vanliga byggprojekt.
       if (data.withAddon && !isWorkshopProject && canBundleAddon(project)) {
         const { ensureConstructionAddonPrice } = await import("@/lib/construction-addon.server");
-        const addonPrice = await ensureConstructionAddonPrice(stripe);
+        const addonPrice = await ensureConstructionAddonPrice(stripe, addonDeal);
+        if (addonDeal) subscriptionData.metadata["addonCode"] = addonDeal.code;
         lineItems.push({ price: addonPrice.id, quantity: 1 });
         subscriptionData.metadata["bundledAddon"] = BUNDLED_ADDON_MARK;
         subscriptionData.metadata["bundledAddonPrice"] = addonPrice.id;
@@ -228,7 +231,7 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       // automatically since the price is VAT-inclusive.
       let discounts: { coupon: string }[] | undefined;
       let appliedCoupon: { code: string; percent: number; trialDays: number } | null = null;
-      if (data.couponCode) {
+      if (data.couponCode && !addonDeal) {
         const { resolveCoupon, ensureStripeOnceCoupon, normalizeCode, incrementCouponRedemption } =
           await import("@/lib/coupons.server");
         const coupon = await resolveCoupon(data.couponCode);
@@ -551,11 +554,11 @@ const DOCUMENTS_ADDON_TRIAL_DAYS = 14;
 
 export const createDocumentsAddonCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((data: { projectId: string; returnUrl: string; environment: StripeEnv }) => {
+  .inputValidator((data: { projectId: string; returnUrl: string; environment: StripeEnv; addonCode?: string }) => {
     if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
     if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Invalid environment");
     data.returnUrl = assertSafeReturnUrl(data.returnUrl);
-    return data;
+    return { ...data, addonCode: String(data.addonCode ?? "").slice(0, 64) };
   })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
@@ -586,8 +589,10 @@ export const createDocumentsAddonCheckout = createServerFn({ method: "POST" })
         (project.stripe_customer_id as string | null) ||
         (await resolveOrCreateCustomer(stripe, { email, userId }));
 
-      const { ensureConstructionAddonPrice } = await import("@/lib/construction-addon.server");
-      const price = await ensureConstructionAddonPrice(stripe);
+      const { ensureConstructionAddonPrice, resolveAddonDeal } = await import("@/lib/construction-addon.server");
+      const deal = resolveAddonDeal(data.addonCode);
+      if (data.addonCode.trim() && !deal) throw new Error("Koden gäller inte för tillägget");
+      const price = await ensureConstructionAddonPrice(stripe, deal);
       // 14 dagars gratis provperiod – bara första gången tillägget köps för projektet.
       const previous = await stripe.subscriptions.search({
         query: `metadata['projectId']:'${data.projectId}' AND metadata['addon']:'documents'`,
@@ -608,7 +613,7 @@ export const createDocumentsAddonCheckout = createServerFn({ method: "POST" })
         customer: customerId,
         metadata: { projectId: data.projectId, userId, addon: "documents" },
         subscription_data: {
-          metadata: { projectId: data.projectId, userId, addon: "documents" },
+          metadata: { projectId: data.projectId, userId, addon: "documents", ...(deal ? { addonCode: deal.code } : {}) },
           ...(trialEligible && { trial_period_days: DOCUMENTS_ADDON_TRIAL_DAYS }),
         },
       });

@@ -4,11 +4,13 @@ import { checkCouponCode } from "@/lib/coupons.functions";
 import { Loader2, TicketPercent, Check, X } from "lucide-react";
 
 interface Props {
-  applied: { code: string; percent: number; trialDays?: number } | null;
-  onApply: (coupon: { code: string; percent: number; trialDays?: number } | null) => void;
+  applied: { code: string; percent: number; trialDays?: number; addonNet?: number } | null;
+  onApply: (coupon: { code: string; percent: number; trialDays?: number; addonNet?: number } | null) => void;
+  /** Tilläggsköp: bara koder som sänker tilläggets pris godtas. */
+  addonOnly?: boolean;
 }
 
-export function CouponBox({ applied, onApply }: Props) {
+export function CouponBox({ applied, onApply, addonOnly }: Props) {
   const check = useServerFn(checkCouponCode);
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
@@ -21,8 +23,10 @@ export function CouponBox({ applied, onApply }: Props) {
     setError(null);
     try {
       const res = await check({ data: { code } });
-      if (res.valid) {
-        onApply({ code: res.code, percent: res.percent, trialDays: res.trialDays });
+      if (res.valid && addonOnly && !res.addonNet) {
+        setError("Koden gäller inte för tillägget.");
+      } else if (res.valid) {
+        onApply({ code: res.code, percent: res.percent, trialDays: res.trialDays, addonNet: res.addonNet });
         setOpen(false);
       } else {
         setError("Koden är inte giltig.");
@@ -40,7 +44,9 @@ export function CouponBox({ applied, onApply }: Props) {
         <span className="flex items-center gap-2 text-foreground">
           <Check className="h-4 w-4 text-success" />
           Kupong <span className="font-mono">{applied.code}</span>
-          {applied.trialDays
+          {applied.addonNet
+            ? ` · tillägget ${applied.addonNet} kr/mån exkl. moms löpande`
+            : applied.trialDays
             ? ` · ${applied.trialDays} dagar gratis – inget dras förrän perioden tar slut`
             : ` · −${applied.percent}% första månaden`}
         </span>

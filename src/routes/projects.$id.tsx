@@ -122,7 +122,7 @@ function ProjectLayout() {
   }, [id]);
   const activationInGuide = (guideBrand || restaurantGuide) && onOverview && guideCheckIns?.length === 0 && !guideDismissed;
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [coupon, setCoupon] = useState<{ code: string; percent: number } | null>(null);
+  const [coupon, setCoupon] = useState<{ code: string; percent: number; trialDays?: number; addonNet?: number } | null>(null);
   const [waitingForActivation, setWaitingForActivation] = useState(false);
   const [colleaguePromptProjectId, setColleaguePromptProjectId] = useState<string | null>(null);
   const { data: me } = useQuery({
@@ -142,7 +142,7 @@ function ProjectLayout() {
   useEffect(() => { setWithAddon(readAddonChoice(id)); }, [id]);
   const addonSelectable = !workshopFree && canBundleAddon({ site_brand: getSiteBrand(), industry: project?.industry ?? null, documents_addon_active: project?.documents_addon_active ?? null, documents_addon_subscription_id: project?.documents_addon_subscription_id ?? null });
   const bundle = withAddon && addonSelectable;
-  const price = activationPrice(bundle);
+  const price = activationPrice(bundle, coupon?.addonNet);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -583,7 +583,7 @@ function ProjectLayout() {
                   onCheckedChange={(v: boolean | "indeterminate") => { setWithAddon(v === true); rememberAddonChoice(id, v === true); }}
                 />
                 <span className="text-sm leading-snug">
-                  <span className="font-medium">Lägg till {CONSTRUCTION_ADDON_NAME} – {CONSTRUCTION_ADDON_NET} kr/mån exkl. moms</span>
+                  <span className="font-medium">Lägg till {CONSTRUCTION_ADDON_NAME} – {coupon?.addonNet || CONSTRUCTION_ADDON_NET} kr/mån exkl. moms</span>
                   <span className="block text-xs text-muted-foreground mt-0.5">
                     Valfritt tillägg med arbetsmiljöplan, dokument och daglig entreprenaddagbok. Betalas direkt i samma betalning och visas som egen rad på fakturan. Kan sägas upp separat.
                   </span>
@@ -602,6 +602,7 @@ function ProjectLayout() {
           </div>
           <div className="px-6 pb-6 pt-2 shrink-0 border-t border-border/60">
             <CouponBox applied={coupon} onApply={setCoupon} />
+            {coupon?.addonNet && !bundle ? <p className="mt-1.5 text-xs text-muted-foreground">Koden gäller tillägget. {addonSelectable ? "Kryssa i tillägget ovan för att använda den." : "Ange den när du lägger till tillägget i projektet."}</p> : null}
           </div>
         </DialogContent>
       </Dialog>
