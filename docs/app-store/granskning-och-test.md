@@ -1,19 +1,21 @@
 # Granskning, skärmbilder och telefonkontroll
 
-## Granskningskonto – inte skapat ännu
-E-postadress väljs av Nicholas. Skapa ett separat konto med ett starkt unikt lösenord och enbart ett påhittat demonstrationsprojekt, utan superadminroll. Det måste gå att testa utan betalning eller åtkomst till en privat inkorg. Åtkomsten ska gälla under hela granskningen; den vanliga korta testperioden räcker inte säkert. Inget lösenord, token eller riktiga personuppgifter får finnas i detta paket eller på offentliga sidor.
+## Granskningskonto – skapat, lösenord återstår
+Ett separat konto utan superadminroll finns, och äger enbart demonstrationsprojektet **Exempelbygget – Appgranskning**: tre påhittade företag, fem påhittade personer utan personnummer, stämplingar 1–4 december 2026, två dagsrapporter i entreprenaddagboken och en godkänd skyddsrond med en avvikelse. Projektet är aktivt utan betalning och utan slutdatum, med tillägget påslaget, så det låses inte under granskningen.
 
-Förbered exempelprojektet **Exempelbygget – Appgranskning** med syntetiska företag, personer, en dagboksanteckning och en skyddsrond. Använd inga verkliga personnummer. All användning ska följa vanliga behörighetskontroller; inga hårdkodade granskningsgenvägar eller undantag i inloggningen.
+Kvar: kontots innehavare loggar in med mejllänk, väljer ett starkt unikt lösenord under Mitt konto och anger det enbart i App Store Connects privata granskningsfält. Granskaren använder sedan länken ”Logga in med lösenord” på inloggningssidan. Inget lösenord, token eller riktiga personuppgifter får finnas i detta paket eller på offentliga sidor. Det finns inga hårdkodade granskningsgenvägar; kontot följer vanliga behörighetskontroller.
+
+Kontoradering finns i appen under Mitt konto. Konton som äger projekt kan inte raderas, eftersom personalliggaren ska sparas; det förklaras på sidan.
 
 ## Instruktion för App Review – utkast att komplettera
-1. Logga in med uppgifterna i App Store Connects privata granskningsfält.
+1. Välj ”Logga in med lösenord” på inloggningssidan och använd uppgifterna i App Store Connects privata granskningsfält.
 2. Öppna demonstrationsprojektet.
 3. Kontrollera närvaro och historik.
 4. Öppna Arbetsmiljö & Entreprenaddagbok → Entreprenaddagbok och visa exempelrapporten.
 5. Öppna Skyddsrond, granska exempelprotokollet och ladda ner dess PDF.
 6. Kamera och notiser är användarstyrda behörigheter. Ange den färdiga iOS-versionens verkliga reservvägar och hur QR-testet görs innan instruktionen skickas in.
 
-Texten är inte en bekräftelse på att kontot, projektet eller native funktioner finns ännu.
+Kontot och projektet finns; texten är inte en bekräftelse på att native funktioner finns ännu.
 
 ## Skärmbilder – plan, inte färdiga bilder
 Ta 4–5 bilder från den faktiska iOS-versionen, med endast syntetiska uppgifter:
@@ -40,7 +42,7 @@ Apples aktuella tabell accepterar bland annat 1290 × 2796 eller 1320 × 2868 px
 - [ ] Push: av/på, samtycke, projekttid och endast kvar incheckade respekteras.
 - [ ] Haptik: endast efter bekräftad stämpling, även när nätverket är långsamt.
 - [ ] iOS-betalningsvägar följer det beslutade Apple-upplägget.
-- [ ] Kontoradering kan initieras i appen om konton kan skapas där.
+- [ ] Kontoradering kan initieras i appen (Mitt konto) och förklarar varför konton med projekt inte raderas.
 - [ ] Ingen sidledsrullning, dolda formulär bakom tangentbord eller osäker navigation.
 - [ ] Webbappen och QR-incheckning i Safari fungerar oförändrat efter samma ändringar.
 
