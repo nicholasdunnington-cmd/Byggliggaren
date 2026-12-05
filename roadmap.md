@@ -4,6 +4,10 @@
 - [x] Ikon 1024 × 1024 RGB från befintlig logga, svenska butikstexter inom Apples teckengränser och nedladdningsbart ZIP-underlag; fem filer verifierade och nedladdning svarar 200
 - [x] Gemensam webb/app-funktionalitet, Apples regler och kontrollista för riktig iPhone dokumenterade; befintlig inloggningssida fungerar utan sidfel, build OK
 - [ ] Permanent granskningskonto med enbart påhittade projektuppgifter – Nicholas har valt info@byggliggaren.com; inget befintligt konto hittades den 5 december 2026. Kontot är inte skapat: kräver säker inbjudan via Lovable Cloud → Users → Add user → Send invitation, bekräftelse av mottagaren och därefter isolerat demonstrationsprojekt utan superadminroll. Adress och inloggningsuppgifter ska inte läggas i det nedladdningsbara underlaget.
+- [x] Radera konto i appen (Mitt konto i sidhuvudet): konton utan egna projekt raderas efter bekräftelse; konton som äger projekt stoppas, och databasen vägrar ta bort ett konto som äger projekt så att stämplingar och uppgifter för Skatteverket aldrig följer med
+- [ ] Radera konto: hela flödet inloggat (radering av ett riktigt testkonto) är inte provat – kräver ett inloggat testkonto
+- [x] Lösenordsinloggning: diskret länk på Byggliggarens inloggningssida och valfritt lösenord under Mitt konto; inget lösenord i koden
+- [ ] Granskningskontot: Nicholas loggar in med info@byggliggaren.com via mejllänk och väljer lösenord under Mitt konto; därefter läggs demoprojektet Exempelbygget – Appgranskning upp på kontot
 - [ ] iOS-paketering, TestFlight och App Store-publicering – kräver Apple Developer-konto och separat Mac/Xcode-miljö
 
 ## Skyddsrond: kompakt överdel och datumspärr

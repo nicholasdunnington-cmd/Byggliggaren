@@ -28,6 +28,7 @@ import { Route as FunktionRouteImport } from './routes/funktion'
 import { Route as GdprRouteImport } from './routes/gdpr'
 import { Route as JamforRouteImport } from './routes/jamfor'
 import { Route as KontaktRouteImport } from './routes/kontakt'
+import { Route as KontoRouteImport } from './routes/konto'
 import { Route as KravRouteImport } from './routes/krav'
 import { Route as KvittonRouteImport } from './routes/kvitton'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
@@ -270,6 +271,11 @@ const JamforRoute = JamforRouteImport.update({
 const KontaktRoute = KontaktRouteImport.update({
   id: '/kontakt',
   path: '/kontakt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KontoRoute = KontoRouteImport.update({
+  id: '/konto',
+  path: '/konto',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KravRoute = KravRouteImport.update({
@@ -1052,6 +1058,7 @@ export interface FileRoutesByFullPath {
   '/gdpr': typeof GdprRoute
   '/jamfor': typeof JamforRoute
   '/kontakt': typeof KontaktRoute
+  '/konto': typeof KontoRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -1216,6 +1223,7 @@ export interface FileRoutesByTo {
   '/gdpr': typeof GdprRoute
   '/jamfor': typeof JamforRoute
   '/kontakt': typeof KontaktRoute
+  '/konto': typeof KontoRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -1381,6 +1389,7 @@ export interface FileRoutesById {
   '/gdpr': typeof GdprRoute
   '/jamfor': typeof JamforRoute
   '/kontakt': typeof KontaktRoute
+  '/konto': typeof KontoRoute
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/llms.txt': typeof LlmsDottxtRoute
@@ -1548,6 +1557,7 @@ export interface FileRouteTypes {
     | '/gdpr'
     | '/jamfor'
     | '/kontakt'
+    | '/konto'
     | '/krav'
     | '/kvitton'
     | '/llms.txt'
@@ -1712,6 +1722,7 @@ export interface FileRouteTypes {
     | '/gdpr'
     | '/jamfor'
     | '/kontakt'
+    | '/konto'
     | '/krav'
     | '/kvitton'
     | '/llms.txt'
@@ -1876,6 +1887,7 @@ export interface FileRouteTypes {
     | '/gdpr'
     | '/jamfor'
     | '/kontakt'
+    | '/konto'
     | '/krav'
     | '/kvitton'
     | '/llms.txt'
@@ -2042,6 +2054,7 @@ export interface RootRouteChildren {
   GdprRoute: typeof GdprRoute
   JamforRoute: typeof JamforRoute
   KontaktRoute: typeof KontaktRoute
+  KontoRoute: typeof KontoRoute
   KravRoute: typeof KravRoute
   KvittonRoute: typeof KvittonRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
@@ -2274,6 +2287,13 @@ declare module '@tanstack/react-router' {
       path: '/kontakt'
       fullPath: '/kontakt'
       preLoaderRoute: typeof KontaktRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/konto': {
+      id: '/konto'
+      path: '/konto'
+      fullPath: '/konto'
+      preLoaderRoute: typeof KontoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/krav': {
@@ -3421,6 +3441,7 @@ const rootRouteChildren: RootRouteChildren = {
   GdprRoute: GdprRoute,
   JamforRoute: JamforRoute,
   KontaktRoute: KontaktRoute,
+  KontoRoute: KontoRoute,
   KravRoute: KravRoute,
   KvittonRoute: KvittonRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,

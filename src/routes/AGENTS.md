@@ -67,3 +67,7 @@
 # Restaurangboken landing page
 
 - The home page mirrors Byggliggaren's layout (image, heading and price box left; feature blocks right) with three equal parts: schedule, staff register, self-checks. The hero image is composed from real app screenshots with example names, and each keyword's owning topic page is linked from its block, so no location ticker, unnamed customer story or second hero button is used.
+
+# Password sign-in
+
+- Password sign-in is a discreet, construction-only link on the login page for accounts that set a password on `/konto` (needed for App Review, which cannot open email links); it never creates accounts and no password lives in code, so email link and Google stay the main paths.

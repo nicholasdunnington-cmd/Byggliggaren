@@ -25,6 +25,7 @@ import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLa
 import type { LoginDict } from "@/lib/login-i18n";
 import { emailLoginRedirect, restaurantLinkError } from "@/lib/login-callback";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
+import { PasswordLogin } from "@/components/PasswordLogin";
 
 // Pizzaregistret: samma inloggning, egna ord. Påverkar inte Byggliggaren.
 function pizzaDict(t: LoginDict, lang: Lang): LoginDict {
@@ -446,6 +447,7 @@ function LoginPage() {
               </section>
             </div>
           )}
+          {isConstruction && !sent && <PasswordLogin english={lang !== "sv"} defaultEmail={email} onSignedIn={syncSessionAndOpenProjects} />}
         </div>
 
       </main>

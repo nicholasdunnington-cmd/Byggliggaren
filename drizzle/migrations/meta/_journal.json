@@ -463,6 +463,13 @@
       "when": 1796329955488,
       "tag": "0065_safety_rounds",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796488066534,
+      "tag": "0066_protect_projects_from_account_deletion",
+      "breakpoints": true
     }
   ]
 }

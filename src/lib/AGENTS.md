@@ -157,3 +157,7 @@
 - Public legal wording for the safety round lives in `SAFETY_ROUND_LEGAL_TEXT`; `/skyddsrond` owns the keyword and other pages link to it.
 
 - Add-on customer codes stay server-side in `construction-addon.server.ts` and pick their own recurring add-on price, so the project price and existing subscriptions never change.
+
+# Account deletion
+
+- Users delete their own account on `/konto` via `account.functions.ts` (rules in browser-safe `account-deletion.ts`, tested); accounts owning projects are refused and `projects.owner_id` is ON DELETE RESTRICT, so no account removal path (self-service, admin purge or backend) can cascade away attendance history that must be kept for Skatteverket. Only the account's own traces (profile, memberships, notifications) are removed.

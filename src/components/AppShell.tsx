@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { LogOut, Shield, Receipt, CalendarDays, Menu } from "lucide-react";
+import { LogOut, Shield, Receipt, CalendarDays, Menu, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { useServerFn } from "@tanstack/react-start";
@@ -123,6 +123,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <DropdownMenuItem asChild><Link to="/projekt" className="restaurant-nav-item px-3 py-3 text-base">Verksamheter</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link to="/mina-pass" className="restaurant-nav-item px-3 py-3 text-base">Mina pass</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link to="/kvitton" className="restaurant-nav-item px-3 py-3 text-base">Kvitton</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/konto" className="restaurant-nav-item px-3 py-3 text-base">Mitt konto</Link></DropdownMenuItem>
                 {isAdmin && <DropdownMenuItem asChild><Link to="/admin" className="restaurant-nav-item px-3 py-3 text-base">Admin</Link></DropdownMenuItem>}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => void logout()} className="px-3 py-3 text-base cursor-pointer">Logga ut</DropdownMenuItem>
@@ -151,7 +152,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="hidden sm:inline">Admin</span>
               </Link>
             )}
-            {email && <span className="text-muted-foreground hidden md:inline truncate max-w-[180px]">{email}</span>}
+            <Link to="/konto" className="inline-flex min-w-0 items-center gap-1.5 text-muted-foreground hover:text-foreground" aria-label="Mitt konto">
+              <UserRound className="h-4 w-4 shrink-0" />
+              <span className="hidden md:inline truncate max-w-[180px]">{email ?? "Mitt konto"}</span>
+            </Link>
             <button
               onClick={logout}
               className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
