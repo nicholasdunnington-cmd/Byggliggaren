@@ -1,5 +1,11 @@
 # Roadmap
 
+## Byggliggaren: App Store-förberedelser
+- [x] Ikon 1024 × 1024 RGB från befintlig logga, svenska butikstexter inom Apples teckengränser och nedladdningsbart ZIP-underlag; fem filer verifierade och nedladdning svarar 200
+- [x] Gemensam webb/app-funktionalitet, Apples regler och kontrollista för riktig iPhone dokumenterade; befintlig inloggningssida fungerar utan sidfel, build OK
+- [ ] Permanent granskningskonto med enbart påhittade projektuppgifter – väntar på vald e-postadress och säker kontoprovisionering
+- [ ] iOS-paketering, TestFlight och App Store-publicering – kräver Apple Developer-konto och separat Mac/Xcode-miljö
+
 ## Skyddsrond: kompakt överdel och datumspärr
 - [x] Kompaktare datum, ansvarig och skyddsombud med bibehållna namnförslag
 - [x] Förhindra bakdatering av nya skyddsronder i datumfältet och vid sparning; redan sparade äldre datum bevaras

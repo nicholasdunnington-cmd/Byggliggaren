@@ -1,0 +1,16 @@
+{
+  "status": "Förslag – inte inskickat till Apple",
+  "locale": "sv-SE",
+  "name": "Byggliggaren – Personalliggare",
+  "subtitle": "Personalliggare för bygg",
+  "primaryCategory": "BUSINESS",
+  "secondaryCategory": "PRODUCTIVITY",
+  "proposedBundleId": "se.valverick.byggliggaren",
+  "supportUrl": "https://byggliggaren.com/kontakt",
+  "privacyPolicyUrl": "https://byggliggaren.com/gdpr",
+  "marketingUrl": "https://byggliggaren.com",
+  "keywords": "personalliggare,byggliggare,skyddsrond,entreprenaddagbok,bygge,bas-u,arbetsmiljö,qr,närvaro",
+  "promotionalText": "Personalliggare för byggprojekt med QR-incheckning. Valfritt tillägg med Entreprenaddagbok, arbetsmiljödokument och digital skyddsrond.",
+  "description": "Byggliggaren hjälper byggföretag och byggherrar att föra elektronisk personalliggare och samla projektets dokumentation.\n\nPERSONALLIGGARE\n• In- och utcheckning via projektets QR-kod.\n• Närvaro, företag och projekthistorik på samma plats.\n• Rapporter och export som underlag vid kontroll.\n• Behörigheter för projektägare och inbjudna administratörer.\n\nVALFRITT TILLÄGG: ARBETSMILJÖ & ENTREPRENADDAGBOK\n• Dokumentera dagens arbete, ändringar och hinder med text och foton.\n• Samla närvaro per företag och tillgängliga väderuppgifter i dagboken.\n• Genomför digital skyddsrond med checklista, egna kontrollpunkter och dokumenterade avvikelser med ansvarig och datum för åtgärd.\n• Skapa ett godkänt PDF-protokoll som även visas i Entreprenaddagboken.\n• Samla arbetsmiljödokument och dokumenterade godkännanden.\n\nDagboken kan vara ett dokumentationsunderlag i projekt som använder AB 04 eller ABT 06. Skyddsronden stödjer regelbundna undersökningar och dokumentation inom det systematiska arbetsmiljöarbetet. Verktygen ersätter inte projektets riskbedömning, avtalskrav eller ansvar hos arbetsgivare, byggherre och BAS-P/BAS-U.\n\nByggliggaren används med ett konto och tillgång till ett projekt. Personalliggaren och tillägget har separata abonnemangsvillkor; tillägget är valfritt. Vilka funktioner du kommer åt beror på projektets abonnemang och din behörighet.\n\nDen befintliga webbappen finns kvar, och arbetare kan fortsätta använda QR-incheckningen i webbläsaren utan att installera appen.",
+  "submissionNote": "Verifiera funktionerna i den färdiga iOS-versionen före inskick. Betalningsupplägg, åldersklassificering och App Privacy återstår att besluta; denna text innebär ingen garanti om regelefterlevnad eller Apple-godkännande."
+}
