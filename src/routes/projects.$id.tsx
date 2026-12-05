@@ -35,6 +35,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { activationPrice, canBundleAddon, readAddonChoice, rememberAddonChoice } from "@/lib/addon-bundle";
 import { CONSTRUCTION_ADDON_NAME, CONSTRUCTION_ADDON_NET } from "@/lib/construction-addon";
 import { shouldShowColleaguePrompt } from "@/lib/project-start";
+import { projectDeleteConfirmed } from "@/lib/project-deletion";
 
 
 type Search = { checkout?: string; activate?: string };
@@ -146,6 +147,14 @@ function ProjectLayout() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleteStep, setDeleteStep] = useState<1 | 2>(1);
+  const [deleteExportAcknowledged, setDeleteExportAcknowledged] = useState(false);
+  const deleteConfirmed = projectDeleteConfirmed({ construction: guideBrand, step: deleteStep, exportAcknowledged: deleteExportAcknowledged, text: deleteConfirmText });
+  function resetDeleteConfirmation() {
+    setDeleteStep(1);
+    setDeleteExportAcknowledged(false);
+    setDeleteConfirmText("");
+  }
 
   // Poll for activation after Stripe checkout returns
   useEffect(() => {
@@ -273,8 +282,8 @@ function ProjectLayout() {
       toast.error("Inaktivera projektet först innan du tar bort det.");
       return;
     }
-    if (deleteConfirmText.trim().toUpperCase() !== "TA BORT") {
-      toast.error('Skriv "TA BORT" för att bekräfta.');
+    if (!deleteConfirmed) {
+      toast.error(guideBrand ? "Gå igenom båda bekräftelsestegen innan du raderar projektet." : 'Skriv "TA BORT" för att bekräfta.');
       return;
     }
     setDeleting(true);
@@ -395,7 +404,7 @@ function ProjectLayout() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => { setDeleteConfirmText(""); setDeleteOpen(true); }}
+              onClick={() => { resetDeleteConfirmation(); setDeleteOpen(true); }}
               aria-label="Ta bort projekt"
               title="Ta bort projekt"
               className="text-destructive hover:text-destructive"
@@ -704,11 +713,12 @@ function ProjectLayout() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={deleteOpen} onOpenChange={(o) => { setDeleteOpen(o); if (!o) setDeleteConfirmText(""); }}>
-        <DialogContent className="max-w-md">
+      <Dialog open={deleteOpen} onOpenChange={(o) => { if (deleting) return; setDeleteOpen(o); if (!o) resetDeleteConfirmation(); }}>
+        <DialogContent className="max-w-md max-h-[85dvh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Ta bort projekt permanent?</DialogTitle>
+            <DialogTitle>{guideBrand ? (deleteStep === 1 ? "Spara underlag före radering" : "Bekräfta permanent radering") : "Ta bort projekt permanent?"}</DialogTitle>
             <DialogDescription className="pt-2 space-y-2">
+              {guideBrand && <span className="block text-xs">Steg {deleteStep} av 2 · {project?.name}</span>}
               <span className="block">
                 Detta tar bort <span className="font-medium text-foreground">{project?.name}</span> och
                 <span className="font-medium text-foreground"> all tillhörande data</span> (företag, personer, in-/utcheckningar, historik). Åtgärden går inte att ångra.
@@ -718,31 +728,56 @@ function ProjectLayout() {
                 <span className="font-medium"> {getSiteBrand() === "byggliggaren" ? "2 år efter att byggarbetsplatsen färdigställts" : "2 år efter utgången av det kalenderår då uppgifterna fördes in"}</span>. Se till att du
                 har exporterat och sparat SKV-fil och historik innan du raderar projektet.
               </span>
+              {guideBrand && deleteStep === 2 && (
+                <span className="block rounded-md border border-destructive/30 bg-destructive/10 p-3 text-foreground">
+                  <span className="font-semibold">Sista bekräftelsen.</span> Projektets stämplingar, historik, dokument och protokoll raderas permanent. De kan inte återställas i appen. Dina exporterade kopior måste förvaras separat under den återstående spartiden.
+                </span>
+              )}
+              {(!guideBrand || deleteStep === 2) && (
               <span className="block">
-                Skriv <span className="font-mono font-semibold text-foreground">TA BORT</span> för att bekräfta.
+                Skriv <span className="font-mono font-semibold text-foreground">{guideBrand ? "RADERA PERMANENT" : "TA BORT"}</span> för att bekräfta.
               </span>
+              )}
             </DialogDescription>
           </DialogHeader>
+          {guideBrand && deleteStep === 1 ? (
+            <label className="flex items-start gap-3 text-sm leading-relaxed cursor-pointer">
+              <Checkbox className="mt-1 shrink-0" checked={deleteExportAcknowledged} onCheckedChange={(checked) => setDeleteExportAcknowledged(checked === true)} />
+              <span>Jag har tagit del av Skatteverkets lagringskrav och har exporterat och sparat nödvändiga personalliggare, historik och övriga underlag separat.</span>
+            </label>
+          ) : (
+          <label className="space-y-2 text-sm font-medium">
+            <span>Bekräftelse</span>
           <input
             type="text"
             value={deleteConfirmText}
             onChange={(e) => setDeleteConfirmText(e.target.value)}
-            placeholder="TA BORT"
+            placeholder={guideBrand ? "RADERA PERMANENT" : "TA BORT"}
             className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
             autoFocus
+            disabled={deleting}
           />
+          </label>
+          )}
           <DialogFooter className="gap-2 sm:gap-2">
             <Button variant="outline" onClick={() => setDeleteOpen(false)} disabled={deleting}>
               Avbryt
             </Button>
+            {guideBrand && deleteStep === 2 && (
+              <Button variant="outline" disabled={deleting} onClick={() => { setDeleteConfirmText(""); setDeleteStep(1); }}>Tillbaka</Button>
+            )}
+            {guideBrand && deleteStep === 1 ? (
+              <Button disabled={!deleteExportAcknowledged} onClick={() => { setDeleteConfirmText(""); setDeleteStep(2); }}>Fortsätt till slutbekräftelse</Button>
+            ) : (
             <Button
               variant="destructive"
               onClick={onDelete}
-              disabled={deleting || deleteConfirmText.trim().toUpperCase() !== "TA BORT"}
+              disabled={deleting || !deleteConfirmed}
             >
               {deleting ? <Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> : <Trash2 className="h-4 w-4 mr-1.5" />}
               Ta bort permanent
             </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
