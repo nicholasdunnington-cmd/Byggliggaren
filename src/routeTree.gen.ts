@@ -108,13 +108,16 @@ import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe
 import { Route as GenvagTillRouteImport } from './routes/genvag.$till'
 import { Route as GuiderSlugRouteImport } from './routes/guider.$slug'
 import { Route as JamforelseSlugRouteImport } from './routes/jamforelse.$slug'
+import { Route as KIdRouteImport } from './routes/k.$id'
 import { Route as KontrollTokenRouteImport } from './routes/kontroll.$token'
+import { Route as KontrollbesokTokenRouteImport } from './routes/kontrollbesok.$token'
 import { Route as PersonalliggareForIndexRouteImport } from './routes/personalliggare-for.index'
 import { Route as PersonalliggareForFrisorRouteImport } from './routes/personalliggare-for.frisor'
 import { Route as PersonalliggareForLivsmedelsgrossistRouteImport } from './routes/personalliggare-for.livsmedelsgrossist'
 import { Route as PersonalliggareForRestaurangRouteImport } from './routes/personalliggare-for.restaurang'
 import { Route as PersonalliggareForTvatteriRouteImport } from './routes/personalliggare-for.tvatteri'
 import { Route as ProjectsIdRouteImport } from './routes/projects.$id'
+import { Route as RondTokenRouteImport } from './routes/rond.$token'
 import { Route as SkvIdRouteImport } from './routes/skv.$id'
 import { Route as TelefonbokTokenRouteImport } from './routes/telefonbok.$token'
 import { Route as ApiPublicFactsDotjsonRouteImport } from './routes/api/public/facts[.]json'
@@ -684,9 +687,19 @@ const JamforelseSlugRoute = JamforelseSlugRouteImport.update({
   path: '/jamforelse/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KIdRoute = KIdRouteImport.update({
+  id: '/k/$id',
+  path: '/k/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KontrollTokenRoute = KontrollTokenRouteImport.update({
   id: '/kontroll/$token',
   path: '/kontroll/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KontrollbesokTokenRoute = KontrollbesokTokenRouteImport.update({
+  id: '/kontrollbesok/$token',
+  path: '/kontrollbesok/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PersonalliggareForIndexRoute = PersonalliggareForIndexRouteImport.update({
@@ -721,6 +734,11 @@ const PersonalliggareForTvatteriRoute =
 const ProjectsIdRoute = ProjectsIdRouteImport.update({
   id: '/projects/$id',
   path: '/projects/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RondTokenRoute = RondTokenRouteImport.update({
+  id: '/rond/$token',
+  path: '/rond/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SkvIdRoute = SkvIdRouteImport.update({
@@ -1137,12 +1155,15 @@ export interface FileRoutesByFullPath {
   '/genvag/$till': typeof GenvagTillRoute
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
+  '/k/$id': typeof KIdRoute
   '/kontroll/$token': typeof KontrollTokenRoute
+  '/kontrollbesok/$token': typeof KontrollbesokTokenRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
   '/personalliggare-for/restaurang': typeof PersonalliggareForRestaurangRoute
   '/personalliggare-for/tvatteri': typeof PersonalliggareForTvatteriRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
+  '/rond/$token': typeof RondTokenRoute
   '/skv/$id': typeof SkvIdRoute
   '/telefonbok/$token': typeof TelefonbokTokenRoute
   '/admin/': typeof AdminIndexRoute
@@ -1302,11 +1323,14 @@ export interface FileRoutesByTo {
   '/genvag/$till': typeof GenvagTillRoute
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
+  '/k/$id': typeof KIdRoute
   '/kontroll/$token': typeof KontrollTokenRoute
+  '/kontrollbesok/$token': typeof KontrollbesokTokenRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
   '/personalliggare-for/restaurang': typeof PersonalliggareForRestaurangRoute
   '/personalliggare-for/tvatteri': typeof PersonalliggareForTvatteriRoute
+  '/rond/$token': typeof RondTokenRoute
   '/skv/$id': typeof SkvIdRoute
   '/telefonbok/$token': typeof TelefonbokTokenRoute
   '/admin': typeof AdminIndexRoute
@@ -1468,12 +1492,15 @@ export interface FileRoutesById {
   '/genvag/$till': typeof GenvagTillRoute
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
+  '/k/$id': typeof KIdRoute
   '/kontroll/$token': typeof KontrollTokenRoute
+  '/kontrollbesok/$token': typeof KontrollbesokTokenRoute
   '/personalliggare-for/frisor': typeof PersonalliggareForFrisorRoute
   '/personalliggare-for/livsmedelsgrossist': typeof PersonalliggareForLivsmedelsgrossistRoute
   '/personalliggare-for/restaurang': typeof PersonalliggareForRestaurangRoute
   '/personalliggare-for/tvatteri': typeof PersonalliggareForTvatteriRoute
   '/projects/$id': typeof ProjectsIdRouteWithChildren
+  '/rond/$token': typeof RondTokenRoute
   '/skv/$id': typeof SkvIdRoute
   '/telefonbok/$token': typeof TelefonbokTokenRoute
   '/admin/': typeof AdminIndexRoute
@@ -1636,12 +1663,15 @@ export interface FileRouteTypes {
     | '/genvag/$till'
     | '/guider/$slug'
     | '/jamforelse/$slug'
+    | '/k/$id'
     | '/kontroll/$token'
+    | '/kontrollbesok/$token'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
     | '/personalliggare-for/restaurang'
     | '/personalliggare-for/tvatteri'
     | '/projects/$id'
+    | '/rond/$token'
     | '/skv/$id'
     | '/telefonbok/$token'
     | '/admin/'
@@ -1801,11 +1831,14 @@ export interface FileRouteTypes {
     | '/genvag/$till'
     | '/guider/$slug'
     | '/jamforelse/$slug'
+    | '/k/$id'
     | '/kontroll/$token'
+    | '/kontrollbesok/$token'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
     | '/personalliggare-for/restaurang'
     | '/personalliggare-for/tvatteri'
+    | '/rond/$token'
     | '/skv/$id'
     | '/telefonbok/$token'
     | '/admin'
@@ -1966,12 +1999,15 @@ export interface FileRouteTypes {
     | '/genvag/$till'
     | '/guider/$slug'
     | '/jamforelse/$slug'
+    | '/k/$id'
     | '/kontroll/$token'
+    | '/kontrollbesok/$token'
     | '/personalliggare-for/frisor'
     | '/personalliggare-for/livsmedelsgrossist'
     | '/personalliggare-for/restaurang'
     | '/personalliggare-for/tvatteri'
     | '/projects/$id'
+    | '/rond/$token'
     | '/skv/$id'
     | '/telefonbok/$token'
     | '/admin/'
@@ -2110,12 +2146,15 @@ export interface RootRouteChildren {
   GenvagTillRoute: typeof GenvagTillRoute
   GuiderSlugRoute: typeof GuiderSlugRoute
   JamforelseSlugRoute: typeof JamforelseSlugRoute
+  KIdRoute: typeof KIdRoute
   KontrollTokenRoute: typeof KontrollTokenRoute
+  KontrollbesokTokenRoute: typeof KontrollbesokTokenRoute
   PersonalliggareForFrisorRoute: typeof PersonalliggareForFrisorRoute
   PersonalliggareForLivsmedelsgrossistRoute: typeof PersonalliggareForLivsmedelsgrossistRoute
   PersonalliggareForRestaurangRoute: typeof PersonalliggareForRestaurangRoute
   PersonalliggareForTvatteriRoute: typeof PersonalliggareForTvatteriRoute
   ProjectsIdRoute: typeof ProjectsIdRouteWithChildren
+  RondTokenRoute: typeof RondTokenRoute
   SkvIdRoute: typeof SkvIdRoute
   TelefonbokTokenRoute: typeof TelefonbokTokenRoute
   PersonalliggareForIndexRoute: typeof PersonalliggareForIndexRoute
@@ -2849,11 +2888,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JamforelseSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/k/$id': {
+      id: '/k/$id'
+      path: '/k/$id'
+      fullPath: '/k/$id'
+      preLoaderRoute: typeof KIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/kontroll/$token': {
       id: '/kontroll/$token'
       path: '/kontroll/$token'
       fullPath: '/kontroll/$token'
       preLoaderRoute: typeof KontrollTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kontrollbesok/$token': {
+      id: '/kontrollbesok/$token'
+      path: '/kontrollbesok/$token'
+      fullPath: '/kontrollbesok/$token'
+      preLoaderRoute: typeof KontrollbesokTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/personalliggare-for/': {
@@ -2896,6 +2949,13 @@ declare module '@tanstack/react-router' {
       path: '/projects/$id'
       fullPath: '/projects/$id'
       preLoaderRoute: typeof ProjectsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/rond/$token': {
+      id: '/rond/$token'
+      path: '/rond/$token'
+      fullPath: '/rond/$token'
+      preLoaderRoute: typeof RondTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/skv/$id': {
@@ -3497,13 +3557,16 @@ const rootRouteChildren: RootRouteChildren = {
   GenvagTillRoute: GenvagTillRoute,
   GuiderSlugRoute: GuiderSlugRoute,
   JamforelseSlugRoute: JamforelseSlugRoute,
+  KIdRoute: KIdRoute,
   KontrollTokenRoute: KontrollTokenRoute,
+  KontrollbesokTokenRoute: KontrollbesokTokenRoute,
   PersonalliggareForFrisorRoute: PersonalliggareForFrisorRoute,
   PersonalliggareForLivsmedelsgrossistRoute:
     PersonalliggareForLivsmedelsgrossistRoute,
   PersonalliggareForRestaurangRoute: PersonalliggareForRestaurangRoute,
   PersonalliggareForTvatteriRoute: PersonalliggareForTvatteriRoute,
   ProjectsIdRoute: ProjectsIdRouteWithChildren,
+  RondTokenRoute: RondTokenRoute,
   SkvIdRoute: SkvIdRoute,
   TelefonbokTokenRoute: TelefonbokTokenRoute,
   PersonalliggareForIndexRoute: PersonalliggareForIndexRoute,

@@ -1,4 +1,5 @@
 import { getSiteBrand } from "@/lib/site-brand";
+import { readAppMode } from "@/lib/app-mode";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -19,12 +20,9 @@ type BIPEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
+/** Sparad app eller appskalet: där visas aldrig någon uppmaning att installera. */
 function isStandalone() {
-  if (typeof window === "undefined") return false;
-  return (
-    window.matchMedia?.("(display-mode: standalone)").matches ||
-    (window.navigator as unknown as { standalone?: boolean }).standalone === true
-  );
+  return readAppMode().installed;
 }
 
 function isIOS() {

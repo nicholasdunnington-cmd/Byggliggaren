@@ -1,5 +1,20 @@
 # Roadmap
 
+## Byggliggaren: app etapp 1 och 2
+- [x] Appinloggning (sparad app/appskal): "På arbetsplatsen" med grön QR-knapp överst, "Hantera projekt" med Apple, Google, mejllänk och lösenord; inga priser, säljtexter eller installationsknappar. Provad i mobilvy; vanlig webbinloggning oförändrad
+- [x] Installationsknappar och -rutor döljs i appläge via en gemensam kontroll (regeltest)
+- [x] Kontrollbesök: länk på incheckningssidan, begäran, mejl + notis till ägare och administratörer, upplåsning i 2 timmar, kontrollantens vy med XML/CSV, logg och mobilnummer under Kontroll. Provat mot demoprojektet: låst utan giltig kod, upplåst med kod, annan mobil fortsatt låst, XML nedladdad; testdata borttagen
+- [x] BAS-U/skyddsombud: "Starta skyddsrond" efter incheckning och skyddsrond utan konto på /rond; provat start, sparning, borttaget utkast och nekad åtkomst utan incheckning
+- [x] Appskal i mobile/ (laddar byggliggaren.com, egen offline-sida, ikon) och GitHub-bygge till TestFlight; iPhone-projektet går att generera
+- [ ] Apples logga på knappen "Fortsätt med Apple" – väntar på att Nicholas laddar upp Apples originalfil (knappen visar bara text tills dess)
+- [ ] Apple-inloggningen är påslagen men inte provad hela vägen – kräver ett riktigt Apple-konto i publicerad sida/app
+- [ ] Kontrollbesökets mejl är inte provat i en riktig inkorg (mejlet spärrades i testet för att inte gå till en adress som kanske saknas); mejltexten har eget test
+- [ ] Sms-knappen kräver att mobilnummer läggs in per projekt under Kontroll; inte provad på riktig telefon
+- [ ] Godkännande av en hel skyddsrond som incheckad BAS-U är inte provat hela vägen (start, sparning och borttagning är provade)
+- [ ] TestFlight-bygget är inte kört – kräver godkänt Apple-konto och fyra hemligheter i GitHub (se mobile/README.md)
+- [ ] Före App Review: dölj priser, aktivering och köp av tillägg i appskalet (visa "Aktiveras via byggliggaren.com")
+- [ ] Senare: Google-inloggning och mejllänk inne i appskalet, notiser via Apple, platsbaserade påminnelser, Live Activity, "byt arbetsplats", projektväljare i topplisten, offline-kö för skyddsrond
+
 ## Byggliggaren: App Store-förberedelser
 - [x] Ikon 1024 × 1024 RGB från befintlig logga, svenska butikstexter inom Apples teckengränser och nedladdningsbart ZIP-underlag; fem filer verifierade och nedladdning svarar 200
 - [x] Gemensam webb/app-funktionalitet, Apples regler och kontrollista för riktig iPhone dokumenterade; befintlig inloggningssida fungerar utan sidfel, build OK

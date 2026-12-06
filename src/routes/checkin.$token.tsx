@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { CheckoutReminderOffer } from "@/components/CheckoutReminderOffer";
 import { haptic } from "@/lib/haptics";
+import { splitRole } from "@/lib/safety-roles";
 import { isPersonalPhone } from "@/lib/push-client";
 import { rememberCheckinToken } from "@/lib/app-shortcuts";
 import { useServerFn } from "@tanstack/react-start";
@@ -201,6 +202,9 @@ function Checkin() {
   }, [pausedProjectId]);
 
   const [locationNote, setLocationNote] = useState<string>("");
+
+  // BAS-U och skyddsombud som checkat in når skyddsronden direkt, utan eget konto.
+  const [canDoRound, setCanDoRound] = useState(false);
 
   const [employeeId, setEmployeeId] = useState<string>("");
   const [done, setDone] = useState<null | "in" | "out">(null);
@@ -418,7 +422,7 @@ function Checkin() {
         // Diskret tips endast vid utcheckning i egen mobil på Byggliggaren – aldrig på gemensam dator.
         const tip = type === "out" && !isPizza && !isLoggen && isPersonalPhone();
         setShowTip(tip);
-        setTimeout(() => { setDone(null); setShowTip(false); }, tip ? 8000 : 2500);
+        setTimeout(() => { setDone(null); setShowTip(false); }, tip || (type === "in" && canDoRound) ? 8000 : 2500);
         if (type === "in" && !isPizza && !isLoggen) {
           try {
             const info = await callCompletion({ data: { token, employeeId } });
@@ -432,6 +436,11 @@ function Checkin() {
       setBusy(false);
     }
   }
+
+  const selectedRole = employees.find((e: any) => e.id === employeeId)?.role as string | undefined;
+  const roundRole = splitRole(selectedRole).tags.some((tag) => tag === "BAS-U" || tag === "Skyddsombud");
+  const showRound = Boolean(project?.safety_round_enabled) && roundRole && !isPizza && !isLoggen;
+  useEffect(() => { setCanDoRound(showRound); }, [showRound]);
 
   const LangPicker = (
     <Select value={lang} onValueChange={(v) => setLang(v as Lang)}>
@@ -501,6 +510,11 @@ function Checkin() {
           <CheckCircle2 className="h-20 w-20 text-success mx-auto mb-4" strokeWidth={2} />
           <h1 className="text-3xl font-semibold">{t.registered}</h1>
           <p className="text-muted-foreground mt-2">{done === "in" ? t.checkedIn : t.checkedOut}</p>
+          {done === "in" && canDoRound && (
+            <Button asChild className="mt-8 h-12 w-full max-w-xs gap-2 text-base">
+              <Link to="/rond/$token" params={{ token }}><ClipboardCheck className="h-5 w-5" />{lang === "sv" ? "Starta skyddsrond" : "Start safety round"}</Link>
+            </Button>
+          )}
           {showTip && (
             <div className="mt-8 max-w-xs mx-auto rounded-md border border-border p-4 text-sm">
               <p className="font-medium">{lang === "sv" ? "Tack för idag!" : "Thanks for today!"}</p>
@@ -786,6 +800,11 @@ function Checkin() {
 
         <div className="mt-6 flex flex-col items-center gap-2">
           <InstallAppButton variant="ghost" label="Använd app" className="w-full max-w-[260px] justify-center rounded-md!" />
+          {showRound && myStatus?.type === "in" && (
+            <Button asChild variant="ghost" className="w-full max-w-[260px] justify-center gap-2 border border-border">
+              <Link to="/rond/$token" params={{ token }}><ClipboardCheck className="h-4 w-4" />{lang === "sv" ? "Starta skyddsrond" : "Start safety round"}</Link>
+            </Button>
+          )}
           {(project as any).selfcheck_enabled && myStatus?.type === "in" && (
             <Button
               variant="ghost"
@@ -822,7 +841,8 @@ function Checkin() {
         <StandaloneCloseButton />
       </main>
 
-      <footer className="py-4 text-center text-xs text-muted-foreground">
+      <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 py-4 text-center text-xs text-muted-foreground">
+        {!isPizza && !isLoggen && <Link to="/kontrollbesok/$token" params={{ token }} className="hover:text-foreground hover:underline">Skatteverket / Kontrollbesök</Link>}
         <a href="/gdpr" className="hover:text-foreground hover:underline">{t.gdpr}</a>
       </footer>
 

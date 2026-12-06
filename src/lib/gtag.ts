@@ -135,7 +135,7 @@ let registrationIntentPending = false;
  * Endast Byggliggaren (Google Ads-kontot gäller varken Pizzaregistret eller restaurangboken.se).
  * Följer samtyckesvalet via gtagEvent.
  */
-export async function trackRegistrationIntent(method: "email_link" | "google") {
+export async function trackRegistrationIntent(method: "email_link" | "google" | "apple") {
   if (typeof window === "undefined") return;
   if (isOtherBrandHost()) return;
   if (registrationIntentPending) return;

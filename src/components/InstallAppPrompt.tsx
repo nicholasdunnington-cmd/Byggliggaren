@@ -1,4 +1,5 @@
 import { getSiteBrand } from "@/lib/site-brand";
+import { readAppMode } from "@/lib/app-mode";
 import { useEffect, useState } from "react";
 import { getStoredChoice, isConsentRequiredRegion, CONSENT_CHANGED_EVENT, OPEN_SETTINGS_EVENT } from "@/lib/consent";
 import { Download, ExternalLink, MoreVertical, Share, X } from "lucide-react";
@@ -21,12 +22,9 @@ function loadInstallRules() {
   return installRules;
 }
 
+/** Sparad app eller appskalet: där visas aldrig någon uppmaning att installera. */
 function isStandalone() {
-  if (typeof window === "undefined") return false;
-  return (
-    window.matchMedia?.("(display-mode: standalone)").matches ||
-    (window.navigator as unknown as { standalone?: boolean }).standalone === true
-  );
+  return readAppMode().installed;
 }
 
 function isIOS() {

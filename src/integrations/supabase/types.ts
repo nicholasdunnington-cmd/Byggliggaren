@@ -1102,6 +1102,66 @@ export type Database = {
           },
         ]
       }
+      control_access_requests: {
+        Row: {
+          approve_code_hash: string
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          decided_via: string | null
+          expires_at: string | null
+          first_viewed_at: string | null
+          id: string
+          last_viewed_at: string | null
+          project_id: string
+          requester_note: string
+          status: string
+          view_count: number
+          viewer_key_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          approve_code_hash: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_via?: string | null
+          expires_at?: string | null
+          first_viewed_at?: string | null
+          id?: string
+          last_viewed_at?: string | null
+          project_id: string
+          requester_note?: string
+          status?: string
+          view_count?: number
+          viewer_key_hash: string
+        }
+        Update: {
+          approve_code_hash?: string
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          decided_via?: string | null
+          expires_at?: string | null
+          first_viewed_at?: string | null
+          id?: string
+          last_viewed_at?: string | null
+          project_id?: string
+          requester_note?: string
+          status?: string
+          view_count?: number
+          viewer_key_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "control_access_requests_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_share_items: {
         Row: {
           created_at: string
@@ -2329,6 +2389,7 @@ export type Database = {
           checkout_reminder_enabled: boolean
           checkout_reminder_time: string | null
           city: string
+          control_contact_phone: string | null
           created_at: string
           current_period_end: string | null
           documents_addon_active: boolean
@@ -2386,6 +2447,7 @@ export type Database = {
           checkout_reminder_enabled?: boolean
           checkout_reminder_time?: string | null
           city?: string
+          control_contact_phone?: string | null
           created_at?: string
           current_period_end?: string | null
           documents_addon_active?: boolean
@@ -2442,6 +2504,7 @@ export type Database = {
           checkout_reminder_enabled?: boolean
           checkout_reminder_time?: string | null
           city?: string
+          control_contact_phone?: string | null
           created_at?: string
           current_period_end?: string | null
           documents_addon_active?: boolean
@@ -3074,6 +3137,7 @@ export type Database = {
           round_no: number
           signed_at: string | null
           signed_by: string | null
+          signed_by_employee: string | null
           signed_email: string | null
           signed_name: string | null
           status: string
@@ -3096,6 +3160,7 @@ export type Database = {
           round_no?: number
           signed_at?: string | null
           signed_by?: string | null
+          signed_by_employee?: string | null
           signed_email?: string | null
           signed_name?: string | null
           status?: string
@@ -3117,6 +3182,7 @@ export type Database = {
           round_no?: number
           signed_at?: string | null
           signed_by?: string | null
+          signed_by_employee?: string | null
           signed_email?: string | null
           signed_name?: string | null
           status?: string

@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { readAppMode } from "@/lib/app-mode";
 import { LogOut, Shield, Receipt, CalendarDays, Menu, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
@@ -26,8 +27,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 function isStandalone() {
   if (typeof window === "undefined") return false;
   return (
-    window.matchMedia?.("(display-mode: standalone)").matches ||
-    (window.navigator as unknown as { standalone?: boolean }).standalone === true
+    readAppMode().installed
   );
 }
 

@@ -76,6 +76,8 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
         address_lng: project.address_lng,
         phonebook_enabled: (project as any).phonebook_enabled === true,
         selfcheck_enabled: (project as any).site_brand === "personalloggen" && (project as any).selfcheck_enabled !== false,
+        // Skyddsrond för incheckad BAS-U/skyddsombud: bara byggprojekt med aktivt tillägg.
+        safety_round_enabled: (project as any).site_brand === "byggliggaren" && (project as any).documents_addon_active === true && !(project as any).documents_retention_until,
         safety_plan_required: (project as any).site_brand === "byggliggaren" && (project as any).documents_addon_active === true && (project as any).safety_plan_required === true,
       },
       projectId: project.id,

@@ -26,6 +26,8 @@ import type { LoginDict } from "@/lib/login-i18n";
 import { emailLoginRedirect, restaurantLinkError } from "@/lib/login-callback";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
 import { PasswordLogin } from "@/components/PasswordLogin";
+import { useAppMode } from "@/lib/app-mode";
+import { AppLoginScreen } from "@/components/AppLoginScreen";
 
 // Pizzaregistret: samma inloggning, egna ord. Påverkar inte Byggliggaren.
 function pizzaDict(t: LoginDict, lang: Lang): LoginDict {
@@ -142,14 +144,9 @@ function LoginPage() {
   }, []);
 
 
-  const [isStandalone, setIsStandalone] = useState(false);
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const standalone =
-      window.matchMedia?.("(display-mode: standalone)").matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    setIsStandalone(!!standalone);
-  }, []);
+  // Sparad app eller appskalet: ren inloggning utan säljtexter, priser och installationsknappar.
+  const app = useAppMode();
+  const isStandalone = app.installed;
 
   const [lang, setLang] = useState<Lang>("sv");
   useEffect(() => { setLang(detectLang()); }, []);
@@ -273,15 +270,16 @@ function LoginPage() {
     setSent(true);
   }
 
-  async function onGoogle() {
+  async function onOAuth(provider: "google" | "apple") {
+    const providerName = provider === "apple" ? "Apple" : "Google";
     setLoading(true);
     // Säkerhetsnät: om användaren avbryter Google-flödet (t.ex. stänger popup
     // eller extern Safari-flik) släpps knappen efter en stund så den kan tryckas
     // igen. På web hinner popup-flödet klart långt före detta.
     const releaseLoadingTimer = window.setTimeout(() => setLoading(false), 20000);
-    await trackRegistrationIntent("google");
+    await trackRegistrationIntent(provider);
     try {
-      const result = await lovable.auth.signInWithOAuth("google", {
+      const result = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri:
           readPostLoginIntent() === "fortnox"
             ? `${window.location.origin}/login?next=fortnox`
@@ -290,12 +288,12 @@ function LoginPage() {
               : window.location.origin,
         // I PWA vill vi tvinga kontoval eftersom iOS ofta cachar fel konto;
         // i webbläsaren är det bättre UX att låta Google välja senast använda.
-        ...(isStandalone ? { extraParams: { prompt: "select_account" } } : {}),
+        ...(isStandalone && provider === "google" ? { extraParams: { prompt: "select_account" } } : {}),
       });
       if (result.error) {
         window.clearTimeout(releaseLoadingTimer);
         setLoading(false);
-        toast.error("Kunde inte logga in med Google.");
+        toast.error(`Kunde inte logga in med ${providerName}.`);
         return;
       }
       if (result.redirected) return;
@@ -307,15 +305,38 @@ function LoginPage() {
     } catch (err) {
       window.clearTimeout(releaseLoadingTimer);
       setLoading(false);
-      toast.error("Kunde inte logga in med Google.");
+      toast.error(`Kunde inte logga in med ${providerName}.`);
     }
   }
+
+  const onGoogle = () => { void onOAuth("google"); };
 
   if (redirecting) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <AppLoadingMark label="Loggar in…" />
       </div>
+    );
+  }
+
+  if (isConstruction && isStandalone) {
+    return (
+      <AppLoginScreen
+        lang={lang}
+        setLang={setLang}
+        t={t}
+        native={app.native}
+        loading={loading}
+        sent={sent}
+        email={email}
+        setEmail={setEmail}
+        linkError={linkError}
+        onApple={() => { void onOAuth("apple"); }}
+        onGoogle={onGoogle}
+        onMagicLink={onMagicLink}
+        onUseOtherEmail={() => setSent(false)}
+        onPasswordSignedIn={syncSessionAndOpenProjects}
+      />
     );
   }
 

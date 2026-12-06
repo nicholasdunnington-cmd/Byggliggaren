@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { readAppMode } from "@/lib/app-mode";
 import byggLoadingLogo from "@/assets/byggliggaren-loading-logo.png.asset.json";
 import pizzaLoadingLogo from "@/assets/pizza-loading-logo.png";
 import loggenLoadingLogo from "@/assets/personalloggen-loading-logo.png.asset.json";
@@ -24,8 +25,7 @@ export function AppSplash() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const isStandalone =
-      window.matchMedia?.("(display-mode: standalone)").matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+      readAppMode().installed;
     if (!isStandalone) {
       setVisible(false);
       return;

@@ -470,6 +470,13 @@
       "when": 1796488066534,
       "tag": "0066_protect_projects_from_account_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1796515565093,
+      "tag": "0067_control_access_and_worker_safety_round",
+      "breakpoints": true
     }
   ]
 }

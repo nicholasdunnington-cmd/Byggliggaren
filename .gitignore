@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# App-skalet: iOS/Android-projekten genereras vid bygget
+mobile/ios
+mobile/android

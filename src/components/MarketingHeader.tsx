@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { readAppMode } from "@/lib/app-mode";
 import { useEffect, useState } from "react";
 import logo from "@/assets/logo.webp";
 import { CtaPill } from "@/components/CtaPill";
@@ -19,8 +20,7 @@ export function MarketingHeader({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const standalone =
-      window.matchMedia?.("(display-mode: standalone)").matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+      readAppMode().installed;
     setIsStandalone(!!standalone);
   }, []);
   const logoTarget = isStandalone ? "/login" : "/";

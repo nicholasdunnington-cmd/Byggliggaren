@@ -26,6 +26,7 @@ import { template as loggenPaymentReceiptTemplate } from './loggen-payment-recei
 import { template as addonTrialEndingTemplate } from './addon-trial-ending'
 import { template as errorAlertTemplate } from './error-alert'
 import { template as safetyRoundReminderTemplate } from './safety-round-reminder'
+import { template as controlAccessRequestTemplate } from './control-access-request'
 
 
 
@@ -54,6 +55,7 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'admin-notification': adminNotificationTemplate,
   'error-alert': errorAlertTemplate,
   'safety-round-reminder': safetyRoundReminderTemplate,
+  'control-access-request': controlAccessRequestTemplate,
   'outreach-satisfaction': outreachSatisfactionTemplate,
   'recommendation': recommendationTemplate,
   'nudge-new-registrant': nudgeNewRegistrantTemplate,

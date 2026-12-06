@@ -161,3 +161,11 @@
 # Account deletion
 
 - Users delete their own account on `/konto` via `account.functions.ts` (rules in browser-safe `account-deletion.ts`, tested); accounts owning projects are refused and `projects.owner_id` is ON DELETE RESTRICT, so no account removal path (self-service, admin purge or backend) can cascade away attendance history that must be kept for Skatteverket. Only the account's own traces (profile, memberships, notifications) are removed.
+
+# App mode, control visits and worker safety round
+
+- App mode (home-screen install or store shell) is detected only through `src/lib/app-mode.ts`; install offers, the marketing login and (in the shell) the Google button key off it, so the browser QR flow never changes. Preview hosts may force it with `?app=1|native|0`.
+- Control-visit access (`control-access*.ts`) never returns ledger data without an approved, unexpired request bound to the requesting device's key; the emailed link carries the only one-click approval code, while links that pass through the inspector's phone require a signed-in owner/admin, so a sign scanner can never approve their own request.
+- Safety-round rules live in `safety-round.server.ts` and are shared by the signed-in functions and the worker functions; the worker path rechecks the device check-in session and BAS-U/Skyddsombud role on every call and records the signer in `signed_by_employee`.
+- The safety round UI is `components/safety-round/SafetyRoundView` with an injected API, so `/projects/$id/skyddsrond` and `/rond/$token` never diverge.
+- The store shell lives in the root `mobile/` folder with its own package.json and loads the published site by URL; never add Capacitor packages to the web app, so web builds and other brands stay untouched. Native projects are generated in CI, not committed.

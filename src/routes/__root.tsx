@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
+import { readAppMode } from "@/lib/app-mode";
 import { TriangleAlert, RefreshCw, Home } from "lucide-react";
 import logo from "@/assets/logo.webp";
 import pizzaLogo from "@/assets/pizza-logo.webp";
@@ -369,8 +370,7 @@ function RootComponent() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const standalone =
-      window.matchMedia?.("(display-mode: standalone)").matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+      readAppMode().installed;
     if (!standalone) return;
     const path = window.location.pathname;
     // Only redirect from the marketing landing; leave deep links (e.g.

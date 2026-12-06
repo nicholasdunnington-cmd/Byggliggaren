@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { readAppMode } from "@/lib/app-mode";
 import { useLocation } from "@tanstack/react-router";
 import { BookOpen } from "lucide-react";
 import { QuickStartSignup } from "@/components/QuickStartSignup";
@@ -8,8 +9,7 @@ import { RESTAURANT_MANUAL_PATH } from "@/lib/restaurant-manual";
 function isStandalone() {
   if (typeof window === "undefined") return false;
   return (
-    window.matchMedia?.("(display-mode: standalone)").matches ||
-    (window.navigator as unknown as { standalone?: boolean }).standalone === true
+    readAppMode().installed
   );
 }
 

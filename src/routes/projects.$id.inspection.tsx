@@ -22,6 +22,7 @@ import { exportCsv, exportPdf, type InspectionRow } from "@/lib/export";
 import { buildSkvXml, downloadXml, skvFilename, skvTime, type SkvExportMode } from "@/lib/skv-xml";
 import { createSkvShare } from "@/utils/skv.functions";
 import { toast } from "sonner";
+import { ControlVisitPanel } from "@/components/ControlVisitPanel";
 import skatteverketLogo from "@/assets/skatteverket-logo.jpg.asset.json";
 
 export const Route = createFileRoute("/projects/$id/inspection")({
@@ -185,6 +186,7 @@ function Inspection() {
           <span className="font-mono">{project ? skvFilename(project as any) : "..."}</span>
         </p>
       </section>
+      {project && getSiteBrand() === "byggliggaren" && project.site_brand === "byggliggaren" && <ControlVisitPanel projectId={id} phone={project.control_contact_phone} />}
       {incomplete && <p role="status" className="text-sm text-muted-foreground">{entriesError || auditsError ? "Kunde inte hämta komplett historik. Export är spärrad." : "Hämtar komplett stämplings- och rättelsehistorik…"}</p>}
       <details className="border-t border-border pt-3"><summary className="cursor-pointer text-sm font-medium">Rättelser och tillägg ({audits?.length ?? 0})</summary><div className="space-y-3 mt-3">{(audits ?? []).map(a => { const person = rowById.get(a.check_in_id)?.employees; return <div key={a.id} className="text-xs border-l-2 border-border pl-3"><p className="font-medium">{person?.name} · {person?.personal_number} · {person?.companies?.name} · {person?.companies?.org_nr}</p><p>{skvTime(a.created_at).replace("T", " ")} · {a.editor_name ?? a.edited_by} · {a.editor_identity}</p><p>{a.old_ts ? `${skvTime(a.old_ts).replace("T", " ")} (${a.old_type}) → ` : "Efterhandsregistrering: "}{skvTime(a.new_ts).replace("T", " ")} ({a.new_type})</p><p>{a.reason}</p><p className="text-muted-foreground break-all">Stämplings-ID: {a.check_in_id} · Rättelse-ID: {a.id}</p></div>; })}</div></details>
 

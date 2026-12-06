@@ -1,0 +1,27 @@
+{
+  "appId": "com.byggliggaren.app",
+  "appName": "Byggliggaren",
+  "webDir": "www",
+  "appendUserAgent": "ByggliggarenApp/1",
+  "server": {
+    "url": "https://byggliggaren.com/login",
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": ["byggliggaren.com", "oauth.lovable.app", "appleid.apple.com"]
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#ffffff"
+  },
+  "android": {
+    "backgroundColor": "#ffffff"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 400,
+      "launchAutoHide": true,
+      "backgroundColor": "#ffffff",
+      "showSpinner": false
+    }
+  }
+}
