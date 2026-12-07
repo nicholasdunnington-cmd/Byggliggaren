@@ -2,6 +2,9 @@ import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { CheckoutReminderOffer } from "@/components/CheckoutReminderOffer";
+import { AppCheckoutReminder } from "@/components/AppCheckoutReminder";
+import { CHECKOUT_INTENT_EVENT, cancelCheckoutNotification, takeCheckoutIntent } from "@/lib/app-checkout-notification";
+import { clearWorkerProfile, loadWorkerProfile, matchProfileCompany, saveWorkerProfile, workerProfileAvailable } from "@/lib/app-worker-profile";
 import { haptic } from "@/lib/haptics";
 import { splitRole } from "@/lib/safety-roles";
 import { isPersonalPhone } from "@/lib/push-client";
@@ -271,10 +274,35 @@ function Checkin() {
   const [regNewCompany, setRegNewCompany] = useState("");
   const [regOrgNr, setRegOrgNr] = useState("");
   const [regBusy, setRegBusy] = useState(false);
+  // Appskalet: uppgifterna kan sparas i telefonens krypterade nyckelförvar och fyllas i på nästa arbetsplats.
+  const appProfile = nativeApp && !isPizza && !isLoggen;
+  const [profileStore, setProfileStore] = useState(false);
+  const [regRemember, setRegRemember] = useState(true);
+  const [regFromPhone, setRegFromPhone] = useState(false);
+  useEffect(() => { setProfileStore(appProfile && workerProfileAvailable()); }, [appProfile]);
+  useEffect(() => {
+    if (!regOpen || !profileStore) return;
+    let cancelled = false;
+    void loadWorkerProfile().then((saved) => {
+      if (cancelled || !saved) return;
+      // Det personen redan hunnit skriva (eller ID-skanningen fyllt i) skrivs aldrig över.
+      setRegName((v) => v || saved.name);
+      setRegPnr((v) => v || saved.personalNumber);
+      setRegPhone((v) => v || saved.phone);
+      setRegRole((v) => v || saved.role);
+      const match = matchProfileCompany(saved, (directory?.companies ?? []) as Array<{ id: string; name: string }>);
+      setRegCompanyId((v) => v || match || (saved.companyName ? "__new__" : ""));
+      if (!match) { setRegNewCompany((v) => v || saved.companyName); setRegOrgNr((v) => v || saved.companyOrgNr); }
+      setRegFromPhone(true);
+    });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [regOpen, profileStore]);
 
   function resetReg() {
     setRegName(""); setRegPnr(""); setRegPhone(""); setRegRole("");
     setRegCompanyId(""); setRegNewCompany(""); setRegOrgNr("");
+    setRegFromPhone(false);
   }
 
   async function submitRegistration() {
@@ -297,6 +325,12 @@ function Checkin() {
         },
       });
       await qc.invalidateQueries({ queryKey: ["checkin-directory", token] });
+      if (profileStore) {
+        if (regRemember) {
+          const companyName = usingNewCompany ? regNewCompany.trim() : String((companies as Array<{ id: string; name: string }>).find((c) => c.id === regCompanyId)?.name ?? "");
+          await saveWorkerProfile({ name: regName.trim(), personalNumber: regPnr.trim(), phone: regPhone.trim(), role: regRole.trim(), companyName, companyOrgNr: usingNewCompany ? regOrgNr.trim() : "" });
+        } else await clearWorkerProfile();
+      }
       setEmployeeId(res.employeeId);
       setRegOpen(false);
       resetReg();
@@ -443,6 +477,8 @@ function Checkin() {
         if (nativeApp && !isPizza && !isLoggen) {
           if (type === "in") rememberAppWorksite({ token, projectId: project.id, employeeId });
           else if (readAppWorksite()?.employeeId === employeeId) rememberAppWorksite(null);
+          // Utcheckad: telefonens påminnelse tas bort direkt, så den aldrig visas för den som redan gått.
+          if (type === "out") void cancelCheckoutNotification(project.id);
         }
         setDone(type);
         haptic(type);
@@ -463,6 +499,21 @@ function Checkin() {
       setBusy(false);
     }
   }
+
+  // Appskalet: tryck på "Checka ut" i telefonens notis öppnar sidan och gör utcheckningen direkt.
+  const [intentTick, setIntentTick] = useState(0);
+  useEffect(() => {
+    const onIntent = () => setIntentTick((n) => n + 1);
+    window.addEventListener(CHECKOUT_INTENT_EVENT, onIntent);
+    return () => window.removeEventListener(CHECKOUT_INTENT_EVENT, onIntent);
+  }, []);
+  useEffect(() => {
+    if (!nativeApp || !project?.active || !employeeId || !myStatus || busy) return;
+    if (!takeCheckoutIntent(token, employeeId, Date.now())) return;
+    if (myStatus.type !== "in") { alert(t.alreadyOut); return; }
+    void act("out");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nativeApp, project?.id, project?.active, employeeId, myStatus?.type, myStatus?.ts, intentTick]);
 
   const selectedRole = employees.find((e: any) => e.id === employeeId)?.role as string | undefined;
   const roundRole = splitRole(selectedRole).tags.some((tag) => tag === "BAS-U" || tag === "Skyddsombud");
@@ -679,7 +730,10 @@ function Checkin() {
                 </div>
               )}
               {project?.active && (
-                <CheckoutReminderOffer token={token} projectId={project.id} employeeId={employeeId} lang={lang} checkedIn={myStatus?.type === "in"} />
+                nativeApp
+                  ? <AppCheckoutReminder token={token} projectId={project.id} projectName={project.name} employeeId={employeeId} lang={lang}
+                      checkedIn={myStatus?.type === "in"} checkedInAt={myStatus?.type === "in" ? myStatus.ts : null} />
+                  : <CheckoutReminderOffer token={token} projectId={project.id} employeeId={employeeId} lang={lang} checkedIn={myStatus?.type === "in"} />
               )}
             </div>
           )}
@@ -749,6 +803,22 @@ function Checkin() {
                 <label className="block text-sm font-medium mb-1">{t.role}</label>
                 <Input value={regRole} onChange={(e) => setRegRole(e.target.value)} placeholder={t.rolePlaceholder} />
               </div>
+              {profileStore && (
+                <div className="space-y-1.5 rounded-md border border-border bg-muted/40 p-3 text-sm">
+                  <label className="flex items-start gap-2">
+                    <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0" checked={regRemember} onChange={(e) => setRegRemember(e.target.checked)} />
+                    <span>{lang === "sv" ? "Spara mina uppgifter krypterat i den här telefonen, så fylls de i på nästa arbetsplats" : "Save my details encrypted on this phone, so they are filled in at the next site"}</span>
+                  </label>
+                  {regFromPhone && (
+                    <p className="text-xs text-muted-foreground">
+                      {lang === "sv" ? "Uppgifterna är hämtade från din telefon. " : "The details were filled in from your phone. "}
+                      <button type="button" className="underline" onClick={() => { void clearWorkerProfile(); resetReg(); }}>
+                        {lang === "sv" ? "Glöm mina uppgifter" : "Forget my details"}
+                      </button>
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
             <DialogFooter className="gap-2">
               <Button variant="outline" onClick={() => { setRegOpen(false); resetReg(); }}>{t.cancel}</Button>

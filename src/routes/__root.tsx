@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
 import { applyNativeAppChrome, readAppMode } from "@/lib/app-mode";
+import { CHECKOUT_INTENT_EVENT, onCheckoutNotification, rememberCheckoutIntent } from "@/lib/app-checkout-notification";
 import { TriangleAlert, RefreshCw, Home } from "lucide-react";
 import logo from "@/assets/logo.webp";
 import pizzaLogo from "@/assets/pizza-logo.webp";
@@ -300,6 +301,15 @@ function RootComponent() {
 
   // Appskalet: luft för statusraden och app-känsla. Vanliga webbläsare påverkas inte.
   useEffect(() => { applyNativeAppChrome(document, readAppMode().native); }, []);
+
+  // Appskalet: tryck på telefonens påminnelse öppnar arbetsplatsens stämpelsida; knappen "Checka ut" gör utcheckningen där.
+  useEffect(() => {
+    if (!readAppMode().native) return;
+    return onCheckoutNotification(({ token, employeeId, checkout }) => {
+      if (checkout) rememberCheckoutIntent({ token, employeeId, at: Date.now() });
+      void router.navigate({ to: "/checkin/$token", params: { token } }).then(() => window.dispatchEvent(new Event(CHECKOUT_INTENT_EVENT)));
+    });
+  }, [router]);
 
   useEffect(() => {
     // Konvertering mäts först när användaren är i inloggat läge.

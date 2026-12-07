@@ -7,6 +7,13 @@ byggas om när något i själva telefon-delen ändras (ikon, behörigheter, nya 
 Webbplatsen känner igen appen på tillägget `ByggliggarenApp/1` i webbläsarens signatur och visar då
 app-inloggningen, döljer "Installera appen" och Google-knappen (Google tillåter inte sin inloggning i en inbäddad vy).
 
+## Telefonfunktioner i skalet
+
+- `capacitor-secure-storage-plugin`: arbetarens egna uppgifter sparas krypterat i telefonens nyckelförvar och fyller i registreringen på nästa arbetsplats.
+- `@capacitor/local-notifications`: påminnelsen om utcheckning visas av telefonen själv, med knappen "Checka ut". Ingen notistjänst hos Apple behöver ställas in.
+
+Webbplatsen använder funktionerna bara när de finns i den installerade appversionen; äldre versioner fungerar som förut.
+
 ## Bygga iPhone-appen utan egen Mac (GitHub)
 
 1. Apple Developer-kontot för Valverick AB måste vara godkänt.
@@ -38,6 +45,8 @@ Lägg sedan till texterna för kamera, bilder och plats i Info.plist (samma som 
 
 - Fortsätt med Apple: hela vägen tillbaka till projektlistan.
 - Inloggningslänk via mejl öppnas i Safari, inte i appen – använd lösenord eller Apple tills appen kan öppna länkar själv.
+- Registrera dig på en arbetsplats med rutan "Spara mina uppgifter" ikryssad, öppna en annan arbetsplats: uppgifterna ska vara ifyllda.
+- Tacka ja till påminnelsen efter incheckning; vid projektets tid ska notisen komma med knappen "Checka ut", som öppnar appen och checkar ut.
 - QR-skanning med kameran, foto i dagbok och skyddsrond, nedladdning av PDF.
 - Flygplansläge: sidan "Ingen uppkoppling" visas och appen kommer tillbaka när nätet är tillbaka.
 - Aktivering och tillägg får inte visa pris eller betalning i appen (inte klart ännu – se roadmap.md).

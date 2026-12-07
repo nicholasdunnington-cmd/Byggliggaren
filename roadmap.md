@@ -5,14 +5,16 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Sidhuvudet börjar under telefonens statusrad (logga och ikoner hamnade bakom klockan); fasta rader följer med. Provat i mobilvy med simulerad statusrad, inte på riktig iPhone
 - [x] Ingen textmarkering vid långtryck i appen (textfält går fortfarande att markera)
 - [x] Aktivering, priser och köp borta i appen: projektlista, projektsida, översikt, Nytt projekt, dagbok, dokument och arbetsmiljöplanens ruta visar neutral text om byggliggaren.com; kassan öppnas inte ens via direktlänk. Provat inloggat; webben har kvar Aktivera
-- [ ] Kräver publicering innan det syns i TestFlight-appen (appen laddar byggliggaren.com)
+- [x] Publicering begärd 2026-12-07 så att ändringarna når TestFlight-appen (appen laddar byggliggaren.com)
 - [x] Återstående köpvägar dolda endast i appen: Kvitton, abonnemangssida, QR-utskriftens aktivering, skyddsrondens säljruta, återaktivering, betalningsbanner, prisnotis och rekommendation. Kvitton, projektsida och skyddsrond kontrollerade i mobilvy
 - [ ] [FÖRB-01] Öppna i appen efter webbaktivering – avvaktar tillåtelse att ändra webben och konfiguration av verifierade applänkar; vanlig webb ska förbli orörd under testningen
 - [x] [FÖRB-05] Bekräftat arbetsplatsbyte: säkra sessions-/identitetskontroller, idempotent atomisk ut- och incheckning med exakt samma tid; verkligt byte mellan två testprojekt verifierat
 - [x] [FÖRB-07] Tillfällig fyrsiffrig kontroll-PIN: projektansvarig skapar, begärande enhet löser in; tio minuter, högst fem försök, engångskod; upplåsning mellan två enheter verifierad
 - [x] [FÖRB-08/09] Separata ägartilldelade approller: byggherre läser dagsrapport/väder/godkända protokoll utan personallista; UE-chef ser eget företag och föranmäler personal. Inloggat mobilprov: sparning återläst efter omladdning, annat företag osynligt och återkallad behörighet nekad
 - [x] [FÖRB-10] Avvikelsevarning före export i appens timvy med genväg till granskning; befintliga exportspärrar och originalhistorik bevarade. Tolv befintliga analys-/exporttester och elva appregeltester passerar
-- [ ] [FÖRB-03/04] Säker telefonlagring och utcheckning från systemnotis är inte genomförda; kräver separat native-arbete och Apples pushkonfiguration samt fysisk telefonprovning
+- [x] [FÖRB-03] Sparade uppgifter i appen: arbetaren kan kryssa i att namn, personnummer, telefon, yrke och företag sparas krypterat i telefonens nyckelförvar; registreringen på nästa arbetsplats fylls då i, med "Glöm mina uppgifter". Provat i mobilvy med simulerad telefon; inte på riktig iPhone. Face ID-spärr ingår inte
+- [x] [FÖRB-04] Påminnelse om utcheckning i appen: telefonen visar själv notisen vid projektets tid med knappen "Checka ut"; trycket öppnar appen och checkar ut direkt (telefonen låses upp först). Samma regler som webbens påminnelse, först efter att arbetaren tackat ja. Provat i mobilvy med simulerad telefon; inte på riktig iPhone
+- [ ] Riktig iPhone efter nytt TestFlight-bygge: spara/hämta uppgifter, notis vid vald tid och knappen "Checka ut" (även när appen varit helt stängd)
 - [ ] Riktig iPhone: statusrad, tangentbord, PIN och arbetsplatsbyte återstår att verifiera efter publicering; webbläsarens mobilprov ersätter inte telefonprov
 
 ## Byggliggaren: app etapp 1 och 2
