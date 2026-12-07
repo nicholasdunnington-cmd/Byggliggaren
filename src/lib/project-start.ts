@@ -35,3 +35,8 @@ export function shouldShowColleaguePrompt(input: {
 }): boolean {
   return input.brand === "byggliggaren" && input.onOverview && input.active && input.isOwner && input.confirmedProjectId === input.projectId;
 }
+
+/** The new-project form is a page of its own only in the App Store app; the browser and the home-screen web app keep the dialog. */
+export function opensNewProjectAsPage(input: { native: boolean; requested: boolean }): boolean {
+  return input.native && input.requested;
+}

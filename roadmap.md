@@ -1,6 +1,8 @@
 # Roadmap
 
 ## Byggliggaren: app och säkerhet (2026-12-07 kväll)
+- [x] Appen: Nytt projekt är en egen sida under det vanliga sidhuvudet med loggan (webben och sparad webbapp behåller rutan). Provat i mobilvy: sidan öppnas, fler uppgifter fälls ut, krysset går tillbaka; inget projekt skapat i provet
+- [ ] Nytt appbygge till TestFlight startat 2026-12-07 kväll – resultatet går inte att läsa av härifrån; Nicholas ser det i TestFlight
 - [x] Abonnemang, kundportal och uppsägning låsta till projektets ägare; kvitton knyts alltid till ägaren
 - [x] Projekt och tillägg kan inte slås på direkt av ett inloggat konto (databasspärr, migrering 0072)
 - [x] Formelskydd i CSV-exporterna (timmar, samlad rapport, löneunderlag, kontrollexport)

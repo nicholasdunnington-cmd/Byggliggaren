@@ -422,3 +422,13 @@ html.app-native [contenteditable="true"] {
   color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
   box-shadow: none;
 }
+
+/* App Store-appen: Nytt projekt som egen sida – större fält och text än i webbens ruta. */
+.app-project-form input:not([type="hidden"]),
+.app-project-form select {
+  height: 2.75rem;
+  font-size: 1rem;
+}
+.app-project-form label {
+  font-size: 0.875rem;
+}

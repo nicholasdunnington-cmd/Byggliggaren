@@ -7,7 +7,7 @@ import { OrgNrCompanyFields } from "@/components/OrgNrCompanyFields";
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
 import type { Database } from "@/integrations/supabase/types";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
@@ -19,8 +19,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { fetchProjects } from "@/lib/queries";
 import { readPostLoginIntent, clearPostLoginIntent } from "@/lib/post-login-redirect";
 import { supabase } from "@/integrations/supabase/client";
-import { Plus, MapPin, ArrowRight, CheckCircle2, AlertCircle, Zap, ChevronDown } from "lucide-react";
-import { AUTO_OPEN_SESSION_KEY, shouldAutoOpenNewProject, termsStartAccepted, usesSimpleProjectStart } from "@/lib/project-start";
+import { Plus, MapPin, ArrowRight, CheckCircle2, AlertCircle, Zap, ChevronDown, X } from "lucide-react";
+import { AUTO_OPEN_SESSION_KEY, opensNewProjectAsPage, shouldAutoOpenNewProject, termsStartAccepted, usesSimpleProjectStart } from "@/lib/project-start";
 import { toast } from "sonner";
 import { sendTransactionalEmail } from "@/lib/email/send";
 import { TERMS_VERSION } from "@/lib/terms";
@@ -42,8 +42,10 @@ export const Route = createFileRoute("/projekt")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
   ssr: false,
   // ?stalle=<huvudverksamhet> öppnar "Ny verksamhet" kopplad till det abonnemanget.
-  validateSearch: (s: Record<string, unknown>): { stalle?: string } => ({
+  // ?ny=1 visar "Nytt projekt" som egen sida i appen (App Store-appen); webben använder rutan.
+  validateSearch: (s: Record<string, unknown>): { stalle?: string; ny?: "1" } => ({
     stalle: typeof s.stalle === "string" ? s.stalle : undefined,
+    ny: s.ny === "1" || s.ny === 1 ? "1" : undefined,
   }),
   head: () => getSiteBrand() === "personalloggen" ? restaurantPageHead("Verksamheter", "Skapa och hantera dina restauranger och caféer i Restaurangboken.") : ({
     meta: [
@@ -86,7 +88,19 @@ function ProjectsList() {
   const nativeApp = appMode.native;
   const loadAppProjects = useServerFn(getAppProjects);
   const { data: appProjects, isLoading: appProjectsLoading } = useQuery({ queryKey: ["app-projects"], queryFn: () => loadAppProjects({}), enabled: nativeApp && brand === "byggliggaren" });
-  const formViewport = useFormViewport(!isPizza && open);
+  const { stalle, ny } = Route.useSearch();
+  const navigateTo = useNavigate();
+  // App Store-appen: formuläret är en egen sida under det vanliga sidhuvudet; webben och sparad webbapp behåller rutan.
+  const pageOpen = opensNewProjectAsPage({ native: nativeApp, requested: ny === "1" });
+  const formOpen = open || pageOpen;
+  const pagePushed = useRef(false);
+  useEffect(() => {
+    if (!nativeApp || !open) return;
+    setOpen(false);
+    if (!pageOpen) { pagePushed.current = true; void navigateTo({ to: "/projekt", search: { ny: "1" } }); }
+  }, [nativeApp, open, pageOpen, navigateTo]);
+  useEffect(() => { if (pageOpen) window.scrollTo(0, 0); }, [pageOpen]);
+  const formViewport = useFormViewport(!isPizza && open && !nativeApp);
   const [industry, setIndustry] = useState<string>(() => (brand !== "byggliggaren" ? "restaurang" : "bygg"));
   const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
   const [ongoing, setOngoing] = useState(false);
@@ -102,7 +116,7 @@ function ProjectsList() {
   const { data: copySources } = useQuery({
     queryKey: ["copy_sources"],
     queryFn: fetchCopySources,
-    enabled: canCopy && open,
+    enabled: canCopy && formOpen,
   });
   const { data: copyPreview, isLoading: copyPreviewLoading } = useQuery({
     queryKey: ["copy_preview", copySourceId],
@@ -114,18 +128,18 @@ function ProjectsList() {
     setCopyOptions(copyPreview ? defaultCopyOptions(copyPreview.companies, copyPreview.settings, copyPreview.members) : null);
   }, [copyPreview]);
   useEffect(() => {
-    if (!canCopy || !open) return;
+    if (!canCopy || !formOpen) return;
     void supabase.auth.getSession().then(({ data }) => setOwnerEmail(data.session?.user.email ?? null));
-  }, [canCopy, open]);
+  }, [canCopy, formOpen]);
   useEffect(() => {
-    if (!open) setCopySourceId("");
-  }, [open]);
+    if (!formOpen) setCopySourceId("");
+  }, [formOpen]);
   // Byggliggaren och Restaurangboken: bara namnet syns först; övriga uppgifter fälls ut och kan fyllas i senare.
   const simpleStart = usesSimpleProjectStart(brand);
   const [showMore, setShowMore] = useState(false);
   useEffect(() => {
-    if (!open) setShowMore(false);
-  }, [open]);
+    if (!formOpen) setShowMore(false);
+  }, [formOpen]);
   // Ny användare utan projekt: öppna formuläret direkt, en gång per besök.
   useEffect(() => {
     if (!appMode.ready || (nativeApp && (appProjectsLoading || (appProjects?.length ?? 0) > 0))) return;
@@ -146,8 +160,6 @@ function ProjectsList() {
     if (!open) setAttachTo("");
   }, [open]);
   // "+ Nytt ställe" inne i en verksamhet: öppna formuläret med rätt abonnemang valt.
-  const { stalle } = Route.useSearch();
-  const navigateTo = useNavigate();
   useEffect(() => {
     if (!isLoggen || !stalle || isLoading || !projects) return;
     if (projects.some((p) => p.id === stalle && !p.parent_project_id)) {
@@ -185,6 +197,11 @@ function ProjectsList() {
   function onDialogChange(next: boolean) {
     setOpen(next);
     if (!next && invite && inviteKey) { clearPrefill(inviteKey); setInvite(null); }
+  }
+  function closePage() {
+    if (invite && inviteKey) { clearPrefill(inviteKey); setInvite(null); }
+    if (pagePushed.current) { pagePushed.current = false; window.history.back(); }
+    else void navigateTo({ to: "/projekt", search: {}, replace: true });
   }
 
 
@@ -316,32 +333,19 @@ function ProjectsList() {
       navigate({ to: "/projects/$id/fortnox", params: { id: data.id } });
       return;
     }
-    navigate({ to: "/projects/$id", params: { id: data.id } });
+    navigate({ to: "/projects/$id", params: { id: data.id }, replace: pageOpen });
   }
 
 
-  return (
-    <AppShell>
-      {brand === "byggliggaren" && (
-        <WelcomeInfoDialog ready={!isLoading && !!projects && projects.length > 0} isNewCustomer={false} />
-      )}
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-semibold">{isPizza || isLoggen ? "Verksamheter" : "Projekt"}</h1>
-        <Dialog open={open} onOpenChange={onDialogChange}>
-          <DialogTrigger asChild>
-            <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</CtaPill>
-          </DialogTrigger>
-          <DialogContent style={formViewport} className={isLoggen ? "max-w-md max-h-[min(88dvh,44rem)] overflow-hidden p-0 flex flex-col" : isPizza ? "max-w-md max-h-[85vh] overflow-hidden p-0 flex flex-col" : "max-w-md max-h-[85dvh] overflow-hidden p-0 flex flex-col"}>
-            <DialogHeader className="shrink-0 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">
-              <DialogTitle className="text-base">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</DialogTitle>
-            </DialogHeader>
+  const formBody = (
+    <>
             {brand === "byggliggaren" && projects?.length === 0 && (
-              <p className="shrink-0 px-4 pt-3 text-xs leading-snug text-muted-foreground">
+              <p className={pageOpen ? "mt-3 text-sm leading-snug text-muted-foreground" : "shrink-0 px-4 pt-3 text-xs leading-snug text-muted-foreground"}>
                 Ska du till ett befintligt projekt? Be ansvarig bjuda in din e-post via Inställningar → Behörigheter. För incheckning använder du projektets QR-kod.
               </p>
             )}
-            <form onSubmit={onCreate} onChange={(e) => { const t = e.target as unknown as HTMLInputElement; if (t.name === "start_date") setStartInput(t.value); }} className={isLoggen ? "flex min-h-0 flex-1 flex-col" : "space-y-2.5 px-4 pb-4 pt-3 overflow-y-auto flex-1"}>
-              <div className={isLoggen ? "min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 [&_input]:text-base" : "contents"}>
+            <form onSubmit={onCreate} onChange={(e) => { const t = e.target as unknown as HTMLInputElement; if (t.name === "start_date") setStartInput(t.value); }} className={pageOpen ? "app-project-form space-y-3.5 pt-4" : isLoggen ? "flex min-h-0 flex-1 flex-col" : "space-y-2.5 px-4 pb-4 pt-3 overflow-y-auto flex-1"}>
+              <div className={pageOpen ? "flex flex-col gap-4" : isLoggen ? "min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 [&_input]:text-base" : "contents"}>
               {isPizza || isLoggen ? (
                 <input type="hidden" name="industry" value="restaurang" />
               ) : (
@@ -512,8 +516,8 @@ function ProjectsList() {
                 </p>
               )}
               </MoreFields>
-              <div className={isLoggen ? "min-w-0 space-y-3" : moreOpen ? "min-w-0 space-y-2 pt-2.5" : "min-w-0 space-y-2"}>
-              <MoreFields wrap={simpleStart} open={moreOpen} className="space-y-2">
+              <div className={pageOpen ? "min-w-0 space-y-4" : isLoggen ? "min-w-0 space-y-3" : moreOpen ? "min-w-0 space-y-2 pt-2.5" : "min-w-0 space-y-2"}>
+              <MoreFields wrap={simpleStart} open={moreOpen} className={pageOpen ? "space-y-4" : "space-y-2"}>
               <div className="grid grid-cols-2 gap-2.5">
                 <Field name="start_date" label={isPizza || isLoggen ? "Startdatum för liggaren" : "Startdatum"} type="date" />
                 {ongoing ? (
@@ -586,10 +590,42 @@ function ProjectsList() {
               )}
               </div>
               </div>
-              <div className={isLoggen ? "shrink-0 px-4 py-3 bg-background border-t border-border" : "sticky bottom-0 -mx-4 px-4 py-3 bg-background/95 backdrop-blur border-t border-border mt-2"}>
-                <Button type="submit" className="w-full" disabled={creating}>{creating ? "Skapar…" : isPizza || isLoggen ? "Skapa verksamhet" : "Skapa projekt"}</Button>
+              <div className={pageOpen ? "sticky bottom-0 -mx-4 mt-3 border-t border-border bg-background/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur" : isLoggen ? "shrink-0 px-4 py-3 bg-background border-t border-border" : "sticky bottom-0 -mx-4 px-4 py-3 bg-background/95 backdrop-blur border-t border-border mt-2"}>
+                <Button type="submit" className={pageOpen ? "h-12 w-full text-base" : "w-full"} disabled={creating}>{creating ? "Skapar…" : isPizza || isLoggen ? "Skapa verksamhet" : "Skapa projekt"}</Button>
               </div>
             </form>
+    </>
+  );
+
+  if (pageOpen) return (
+    <AppShell>
+      <div className="mx-auto max-w-lg">
+        <div className="flex items-center gap-1">
+          <Button type="button" variant="ghost" size="icon" className="-ml-2 h-11 w-11 shrink-0" aria-label="Stäng" onClick={closePage}><X className="h-5 w-5" /></Button>
+          <h1 className="text-2xl font-semibold">Nytt projekt</h1>
+        </div>
+        {formBody}
+      </div>
+    </AppShell>
+  );
+
+
+  return (
+    <AppShell>
+      {brand === "byggliggaren" && (
+        <WelcomeInfoDialog ready={!isLoading && !!projects && projects.length > 0} isNewCustomer={false} />
+      )}
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-semibold">{isPizza || isLoggen ? "Verksamheter" : "Projekt"}</h1>
+        <Dialog open={open && !nativeApp} onOpenChange={onDialogChange}>
+          <DialogTrigger asChild>
+            <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</CtaPill>
+          </DialogTrigger>
+          <DialogContent style={formViewport} className={isLoggen ? "max-w-md max-h-[min(88dvh,44rem)] overflow-hidden p-0 flex flex-col" : isPizza ? "max-w-md max-h-[85vh] overflow-hidden p-0 flex flex-col" : "max-w-md max-h-[85dvh] overflow-hidden p-0 flex flex-col"}>
+            <DialogHeader className="shrink-0 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">
+              <DialogTitle className="text-base">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</DialogTitle>
+            </DialogHeader>
+            {formBody}
 
           </DialogContent>
         </Dialog>

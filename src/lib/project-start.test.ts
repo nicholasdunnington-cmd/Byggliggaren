@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { shouldAutoOpenNewProject, shouldShowColleaguePrompt, termsStartAccepted, usesSimpleProjectStart } from "./project-start";
+import { opensNewProjectAsPage, shouldAutoOpenNewProject, shouldShowColleaguePrompt, termsStartAccepted, usesSimpleProjectStart } from "./project-start";
 
 const base = { brand: "byggliggaren", loaded: true, projectCount: 0, alreadyOffered: false };
 
@@ -47,4 +47,10 @@ test("kollegelänken visas endast för ägaren på projektets översikt", () => 
 test("kollegelänken berör inte restaurang eller pizza", () => {
   assert.equal(shouldShowColleaguePrompt({ ...confirmed, brand: "personalloggen" }), false);
   assert.equal(shouldShowColleaguePrompt({ ...confirmed, brand: "pizza" }), false);
+});
+
+test("Nytt projekt är en egen sida bara i App Store-appen", () => {
+  assert.equal(opensNewProjectAsPage({ native: true, requested: true }), true);
+  assert.equal(opensNewProjectAsPage({ native: false, requested: true }), false);
+  assert.equal(opensNewProjectAsPage({ native: true, requested: false }), false);
 });

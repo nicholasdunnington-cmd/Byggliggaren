@@ -55,6 +55,7 @@
 # Simplified first-project start
 
 - On Byggliggaren and Restaurangboken the new-project dialog shows only the name (plus industry on Byggliggaren, since it decides the workshop free month); other fields stay mounted but folded (`MoreFields`) so prefills and copied values still submit, and personal start links always unfold them for review. The dialog opens by itself once per browser session for users without projects and the terms box starts ticked (rules in browser-safe `project-start.ts`, tested), replacing the new-customer welcome popup so two dialogs never stack; Pizzaregistret keeps its full form.
+- In the App Store shell the same form renders as a page under the normal AppShell header (`/projekt?ny=1`, `opensNewProjectAsPage`), because centred dialogs fight the phone keyboard; every `setOpen(true)` path is translated to that page, and the browser and home-screen web app keep the dialog.
 
 # Admin receipt filtering
 
