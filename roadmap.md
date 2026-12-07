@@ -17,6 +17,9 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [ ] Riktig iPhone efter nytt TestFlight-bygge: spara/hämta uppgifter, notis vid vald tid och knappen "Checka ut" (även när appen varit helt stängd)
 - [ ] Riktig iPhone: statusrad, tangentbord, PIN och arbetsplatsbyte återstår att verifiera efter publicering; webbläsarens mobilprov ersätter inte telefonprov
 
+## Säkerhetsgenomgångens sex allvarliga anmärkningar (2026-12-07)
+- [ ] Förklarade för Nicholas i klartext; inget ändras förrän han valt vilka som ska åtgärdas
+
 ## Byggliggaren: app etapp 1 och 2
 - [x] Appinloggning (sparad app/appskal): "På arbetsplatsen" med grön QR-knapp överst, "Hantera projekt" med Apple, Google, mejllänk och lösenord; inga priser, säljtexter eller installationsknappar. Provad i mobilvy; vanlig webbinloggning oförändrad
 - [x] Installationsknappar och -rutor döljs i appläge via en gemensam kontroll (regeltest)
