@@ -12,7 +12,7 @@
 - [ ] Sms-knappen kräver att mobilnummer läggs in per projekt under Kontroll; inte provad på riktig telefon
 - [ ] Godkännande av en hel skyddsrond som incheckad BAS-U är inte provat hela vägen (start, sparning och borttagning är provade)
 - [x] TestFlight: byggmaskinen är macos-15-intel (macos-15 och macos-latest fastnade i GitHubs kö); ändra till osignerad arkivering och Apple-signering vid export för att undvika krav på registrerad testtelefon
-- [ ] TestFlight: verifiera uppladdningen (signeringen gick igenom; Apple krävde iOS 26 SDK, bygget väljer nu Xcode 26+)
+- [x] TestFlight: uppladdningen gick igenom 2026-12-07 (Intel-Mac, Xcode 26+, molnsignering vid export)
 - [ ] Före App Review: dölj priser, aktivering och köp av tillägg i appskalet (visa "Aktiveras via byggliggaren.com")
 - [ ] Senare: Google-inloggning och mejllänk inne i appskalet, notiser via Apple, platsbaserade påminnelser, Live Activity, "byt arbetsplats", projektväljare i topplisten, offline-kö för skyddsrond
 
