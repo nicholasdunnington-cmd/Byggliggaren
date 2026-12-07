@@ -10,11 +10,11 @@ describe("tillbakapilen i appen", () => {
   });
   it("leder till projektlistan från projektets sidor, kontot och kvitton", () => {
     for (const p of ["/projects/abc", "/projects/abc/team", "/projects/abc/history", "/app-projects/abc", "/konto", "/kvitton", "/mina-pass"]) {
-      expect(appBackTarget(p)).toEqual({ label: "Projekt", to: "/projekt" });
+      expect(appBackTarget(p)).toEqual({ label: "Alla projekt", to: "/projekt" });
     }
   });
   it("leder till projektet från QR-skylten", () => {
-    expect(appBackTarget("/projects/abc/print")).toEqual({ label: "Projektet", to: "/projects/$id", id: "abc" });
+    expect(appBackTarget("/projects/abc/print")).toEqual({ label: "Tillbaka till projektet", to: "/projects/$id", id: "abc" });
   });
 });
 

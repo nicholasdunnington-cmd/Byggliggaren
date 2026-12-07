@@ -543,3 +543,4 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Sidhuvudet hamnade under telefonens klocka efter första sidbytet (sidbytet skrev över statusradsinställningen); bevakas och sätts tillbaka, bekräftat med och utan rättningen
 - [x] Formulärvyerna (person, företag m.fl.) fastnade halvt utanför skärmen i Safari; samma animationsrättning som kamerasökarna. Inforutan i oaktiverat projekt kortad till en mening
 - [ ] Publicera och prova formulärvyerna på riktig iPhone (går inte att återskapa utanför Safari)
+- [x] Tillbakalänken flyttad från sidhuvudet till under det ("Alla projekt" / "Tillbaka till projektet") så att loggan står orörd

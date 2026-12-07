@@ -40,7 +40,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const pathname = useLocation({ select: (l) => l.pathname });
   const newProjectPage = useLocation({ select: (l) => (l.search as Record<string, unknown>)["ny"] !== undefined });
-  // Appen: tydlig tillbakapil uppe till vänster på alla sidor utom projektlistan (Nytt projekt har eget kryss).
+  // Appen: tillbakalänk under sidhuvudet, ovanför innehållet, så att loggan aldrig knuffas (Nytt projekt har eget kryss).
   const back = appMode.native && !newProjectPage ? appBackTarget(pathname) : null;
   const headerHidden = useHideOnScroll();
   const headerRef = useRef<HTMLElement>(null);
@@ -111,9 +111,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className={`${isPizza ? "theme-pizza " : isLoggen ? "theme-loggen " : ""}min-h-screen bg-background text-foreground`} style={{ "--app-header-offset": `${headerHidden ? 0 : headerHeight}px` } as React.CSSProperties}>
       <header ref={headerRef} className={`sticky top-[var(--app-safe-top,0px)] z-40 no-print transition-transform duration-200 motion-reduce:transition-none ${headerHidden ? "-translate-y-full " : ""}${isLoggen ? "bg-loggen-banner text-loggen-banner-foreground" : "border-b border-border bg-card"}`}>
         <div className="mx-auto max-w-5xl px-4 py-3 flex items-center gap-3">
-          {back && (back.to === "/projekt"
-            ? <Link to="/projekt" className="app-back -ml-2 inline-flex h-10 shrink-0 items-center gap-0.5 pr-1 text-base font-medium text-primary"><ChevronLeft className="h-6 w-6" />{back.label}</Link>
-            : <Link to="/projects/$id" params={{ id: back.id }} className="app-back -ml-2 inline-flex h-10 shrink-0 items-center gap-0.5 pr-1 text-base font-medium text-primary"><ChevronLeft className="h-6 w-6" />{back.label}</Link>)}
           <Link to="/projekt" className="flex min-w-0 flex-1 items-center">
             {isLoggen ? (
               <RestaurantBrand />
@@ -178,6 +175,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-6">
+        {back && (back.to === "/projekt"
+          ? <Link to="/projekt" className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>
+          : <Link to="/projects/$id" params={{ id: back.id }} className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>)}
         {appMode.ready && !appMode.native && <PaymentIssueBanner />}
         {children}
       </main>
