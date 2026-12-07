@@ -37,6 +37,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Välj Apples nyaste byggverktyg
+        run: |
+          # App Store Connect tar bara emot appar byggda med iOS 26 SDK eller senare; maskinens standard är äldre.
+          XCODE=$(ls -d /Applications/Xcode_26*.app /Applications/Xcode_27*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
+          if [ -z "$XCODE" ]; then echo "Ingen Xcode 26 eller senare finns på byggmaskinen:"; ls /Applications | grep -i xcode; exit 1; fi
+          echo "Använder $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
       - name: Byggnummer och version
         env:
           INPUT_BUILD: ${{ inputs.build_number }}
