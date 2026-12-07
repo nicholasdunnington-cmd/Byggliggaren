@@ -3,6 +3,8 @@
  * Rutan visas bara i länder där samtycke krävs (EES, UK, Schweiz, Kanada).
  * Valet sparas med tidpunkt och textversion som underlag.
  */
+import { readAppMode } from "./app-mode";
+
 declare global {
   interface Window {
     dataLayer?: unknown[];
@@ -46,6 +48,8 @@ export function getStoredChoice(): "granted" | "denied" | null {
 }
 
 export async function canTrack(): Promise<boolean> {
+  // Appskalet mäter ingenting, så där behövs varken samtycke eller cookieruta.
+  if (readAppMode().native) return false;
   const choice = getStoredChoice();
   if (choice !== null) return choice === "granted";
   const required = await isConsentRequiredRegion();

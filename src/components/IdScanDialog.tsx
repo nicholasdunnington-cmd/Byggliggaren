@@ -1,7 +1,9 @@
 import type { Lang } from "@/lib/checkin-i18n";
 import { idScanDict } from "@/lib/id-scan-i18n";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { Camera, Check, Loader2, ScanLine, ShieldCheck } from "lucide-react";
+import { Camera, Check, Flashlight, Loader2, ScanLine, ShieldCheck } from "lucide-react";
+import { setTorch, torchSupported } from "@/lib/camera-torch";
+import { scanDict } from "@/lib/qr-scan-i18n";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,6 +103,9 @@ export function IdScanDialog({ open, onOpenChange, onResult, className, lang = "
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const [partial, setPartial] = useState<IdScanResult | null>(null);
+  const trackRef = useRef<MediaStreamTrack | null>(null);
+  const [torchAvailable, setTorchAvailable] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
 
   const reset = () => { setBusy(false); setPreview(""); setResult(null); setError(""); setStatus(""); setMode("live"); setPartial(null); };
 
@@ -125,6 +130,8 @@ export function IdScanDialog({ open, onOpenChange, onResult, className, lang = "
         await v.play().catch(() => {});
         // Try continuous autofocus where supported.
         const track = stream.getVideoTracks()[0];
+        trackRef.current = track ?? null;
+        setTorchAvailable(torchSupported(track));
         try { await track.applyConstraints({ advanced: [{ focusMode: "continuous" } as MediaTrackConstraintSet] }); } catch { /* unsupported */ }
         setStatus(t.loadingReader);
         worker = await makeWorker();
@@ -162,6 +169,9 @@ export function IdScanDialog({ open, onOpenChange, onResult, className, lang = "
     return () => {
       cancelled = true;
       stream?.getTracks().forEach((t) => t.stop());
+      trackRef.current = null;
+      setTorchAvailable(false);
+      setTorchOn(false);
       void worker?.terminate();
     };
   }, [open, mode, attempt, t, compact]);
@@ -228,6 +238,12 @@ export function IdScanDialog({ open, onOpenChange, onResult, className, lang = "
                 <span className="id-scan-corner bottom-0 right-0 rounded-br-md border-b-2 border-r-2" />
               </div> : <div className="id-scan-legacy-guide rounded-lg border-2 border-primary" />}
             </div>
+            {torchAvailable && (
+              <button type="button" className="scan-torch" aria-pressed={torchOn} aria-label={scanDict(lang).torch}
+                onClick={() => { void setTorch(trackRef.current, !torchOn, torchOn).then(setTorchOn); }}>
+                <Flashlight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            )}
             {status && (
               <p role="status" className={compact ? "id-scan-status absolute inset-x-3 bottom-3 mx-auto flex w-fit max-w-[calc(100%-1.5rem)] items-center justify-center gap-2 rounded-md px-3 py-2 text-xs" : "absolute inset-x-0 bottom-2 mx-auto w-fit rounded-md bg-background/90 px-3 py-1 text-xs text-foreground flex items-center gap-2"}>
                 <Loader2 className={`${compact ? "h-3.5 w-3.5 shrink-0" : "h-3 w-3"} animate-spin motion-reduce:animate-none`} aria-hidden="true" /> <span>{status}</span>

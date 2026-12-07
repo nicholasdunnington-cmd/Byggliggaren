@@ -532,3 +532,10 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Visa både planerade uppföljningar och hela den skickade historiken med mottagare, tid, status, klickbar mejltext och telefonnummer; 436 befintliga byggrelaterade uppföljningar är fördelade på högst 150 per vardag
 - [x] 31 regeltester passerar. Inloggad dator/mobil: flikar, originalmejl i uppföljning, leadsök och gammal genväg verifierade utan sidfel eller sidledsrullning. Transaktionstester bekräftar gammalt uttag stoppat, nytt uttag fungerar, exakt 150-dagstak och manuell kontakt skapar uppföljning; all testdata återställd/borttagen och inga leadmejl skickade
 - [ ] Publicera före kl. 07 den 3 december så att den nya uppföljningsmotorn används; gamla versionen är databas-spärrad från att skicka uppföljningarna som förstamejl
+
+## Appen: skanning, cookieruta och inloggning
+- [x] QR- och ID-skanning som kamerasökare över hela skärmen i appen (ett kryss, hörnvinklar, lampa, Välj bild/Skriv in kod); webben behåller rutan
+- [x] Ingen cookieruta och ingen mätning i appen; appens inloggning visas direkt utan att webbens sida syns först
+- [x] Apple-inloggning i appen går via telefonens webbläsare som Google
+- [ ] Apple avvisar inloggningen: Client ID i Apple-inställningen är appens ID, inte ett Services ID – Nicholas behöver skapa ett Services ID hos Apple och byta
+- [ ] Publicera så ändringarna når appen; lampan och kameran är inte provade på en riktig iPhone

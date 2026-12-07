@@ -27,6 +27,7 @@ import { emailLoginRedirect, restaurantLinkError } from "@/lib/login-callback";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
 import { PasswordLogin } from "@/components/PasswordLogin";
 import { useAppMode } from "@/lib/app-mode";
+import { requestIsNativeApp } from "@/lib/app-mode-request";
 import { AppLoginScreen } from "@/components/AppLoginScreen";
 import { appBrowserLoginAvailable, startAppBrowserLogin } from "@/lib/app-browser-login";
 
@@ -91,7 +92,7 @@ function loggenDict(t: LoginDict, lang: Lang): LoginDict {
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): { next?: "fortnox" } =>
     search.next === "fortnox" ? { next: "fortnox" } : {},
-  loader: () => ({ brand: getSiteBrand() }),
+  loader: () => ({ brand: getSiteBrand(), nativeApp: requestIsNativeApp() }),
   head: ({ loaderData }) => ({
     meta:
       loaderData?.brand === "personalloggen"
@@ -123,6 +124,8 @@ export const Route = createFileRoute("/login")({
             { property: "og:description", content: "Logga in eller skapa konto gratis för din elektroniska personalliggare." },
             { property: "og:type", content: "website" },
             { name: "twitter:card", content: "summary" },
+            // Appskalet: innehållet får gå ut till skärmens kanter redan i första bilden.
+            ...(loaderData?.nativeApp ? [{ name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" }] : []),
           ],
   }),
   component: LoginPage,
@@ -147,7 +150,9 @@ function LoginPage() {
 
   // Sparad app eller appskalet: ren inloggning utan säljtexter, priser och installationsknappar.
   const app = useAppMode();
-  const isStandalone = app.installed;
+  const { brand, nativeApp } = Route.useLoaderData();
+  // Appskalet känns igen redan på servern, så appens inloggning visas direkt utan att webbens sida hinner synas.
+  const isStandalone = app.ready ? app.installed : nativeApp;
   // Appskalet: Google loggas in i telefonens egen webbläsare ovanpå appen (äldre appversioner saknar den vägen).
   const [googleInApp, setGoogleInApp] = useState(false);
   useEffect(() => { setGoogleInApp(appBrowserLoginAvailable()); }, []);
@@ -160,7 +165,6 @@ function LoginPage() {
     document.documentElement.lang = lang;
     document.documentElement.dir = RTL_LANGS.includes(lang) ? "rtl" : "ltr";
   }, [lang]);
-  const { brand } = Route.useLoaderData();
   const [previewSite, setPreviewSite] = useState<string | null>(null);
   useEffect(() => {
     setPreviewSite(readPreviewSite());
@@ -276,16 +280,19 @@ function LoginPage() {
 
   async function onOAuth(provider: "google" | "apple") {
     const providerName = provider === "apple" ? "Apple" : "Google";
-    if (app.native && provider === "google") {
+    // Appskalet: både Google och Apple loggas in i telefonens egen webbläsare ovanpå appen. Google kräver det,
+    // och för Apple finns då alltid en Klar-knapp tillbaka till appen om Apple visar ett fel.
+    // Äldre appversioner utan den vägen: Google-knappen är dold och Apple går som förut.
+    if (app.native && (provider === "google" || appBrowserLoginAvailable())) {
       if (!appBrowserLoginAvailable()) return;
       setLoading(true);
       window.setTimeout(() => setLoading(false), 3000);
       await trackRegistrationIntent(provider);
       try {
-        await startAppBrowserLogin("google", window.location.origin);
+        await startAppBrowserLogin(provider, window.location.origin);
       } catch {
         setLoading(false);
-        toast.error("Kunde inte logga in med Google.");
+        toast.error(`Kunde inte logga in med ${providerName}.`);
       }
       return;
     }

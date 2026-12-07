@@ -7,12 +7,15 @@ import {
   saveChoice,
   OPEN_SETTINGS_EVENT,
 } from "@/lib/consent";
+import { readAppMode } from "@/lib/app-mode";
 
 export function CookieConsent() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     if (window.location.pathname.startsWith("/checkin")) return;
+    // App Store-appen mäter ingenting (se canTrack), så rutan visas aldrig där.
+    if (readAppMode().native) return;
     if (getStoredChoice() === null) {
       void isConsentRequiredRegion().then((req) => {
         if (req && getStoredChoice() === null) setOpen(true);
@@ -21,7 +24,7 @@ export function CookieConsent() {
   }, []);
 
   useEffect(() => {
-    const onOpen = () => setOpen(true);
+    const onOpen = () => { if (!readAppMode().native) setOpen(true); };
     window.addEventListener(OPEN_SETTINGS_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_SETTINGS_EVENT, onOpen);
   }, []);

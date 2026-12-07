@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Camera, X, Image as ImageIcon } from "lucide-react";
+import { Camera, Flashlight, Image as ImageIcon, Keyboard } from "lucide-react";
+import { setTorch, torchSupported } from "@/lib/camera-torch";
 import { toast } from "sonner";
 import jsQR from "jsqr";
 import { reportError } from "@/lib/error-reporter";
@@ -43,6 +44,9 @@ export function QrScanButton({
   const [error, setError] = useState<string | null>(null);
   const [cameraState, setCameraState] = useState<CameraState>("idle");
   const [manualValue, setManualValue] = useState("");
+  const [manualOpen, setManualOpen] = useState(false);
+  const [torchAvailable, setTorchAvailable] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -58,6 +62,8 @@ export function QrScanButton({
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
     setCameraState("idle");
+    setTorchAvailable(false);
+    setTorchOn(false);
   }, []);
 
   const handleValue = useCallback(
@@ -111,6 +117,7 @@ export function QrScanButton({
         return;
       }
       streamRef.current = stream;
+      setTorchAvailable(torchSupported(stream.getVideoTracks()[0]));
       const video = videoRef.current;
       if (!video) return;
       video.srcObject = stream;
@@ -198,6 +205,10 @@ export function QrScanButton({
     };
   }, [open, startCamera, cleanupCamera]);
 
+  async function toggleTorch() {
+    setTorchOn(await setTorch(streamRef.current?.getVideoTracks()[0], !torchOn, torchOn));
+  }
+
   async function onPickImage(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -249,22 +260,23 @@ export function QrScanButton({
         {label ?? "Skanna QR-kod med kameran"}
       </button>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-md p-0 overflow-hidden">
-          <DialogHeader className="px-4 pt-4">
+      <Dialog open={open} onOpenChange={(next) => { setOpen(next); if (!next) setManualOpen(false); }}>
+        {/* Samma innehåll överallt: en ruta på webben, en kamerasökare över hela skärmen i App Store-appen (.qr-scan-view i stilmallen). */}
+        <DialogContent className="qr-scan-view max-w-md gap-0 overflow-hidden p-0">
+          <DialogHeader className="qr-scan-header px-4 pb-3 pt-4">
             <DialogTitle className="flex items-center gap-2">
-              <Camera className="h-4 w-4" /> {dialogTitle ?? "Skanna incheckningskod"}
+              <Camera className="h-4 w-4" aria-hidden="true" /> {dialogTitle ?? "Skanna incheckningskod"}
             </DialogTitle>
           </DialogHeader>
           {cameraInfo && (
-            <div className="px-4 py-2 bg-muted/50 border-b border-border">
+            <div className="qr-scan-info px-4 py-2 bg-muted/50 border-y border-border">
               <p className="text-xs text-muted-foreground flex items-center gap-1.5">
-                <Camera className="h-3.5 w-3.5 shrink-0" />
+                <Camera className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 {cameraInfo}
               </p>
             </div>
           )}
-          <div className="relative bg-black aspect-square">
+          <div className="qr-scan-camera relative aspect-square">
             <video
               ref={videoRef}
               playsInline
@@ -273,41 +285,46 @@ export function QrScanButton({
               className="absolute inset-0 h-full w-full object-cover"
             />
             {cameraState !== "scanning" && (
-              <div className="absolute inset-0 flex items-center justify-center bg-black/55 px-6 text-center text-sm text-white">
+              <div className="qr-scan-idle absolute inset-0 flex items-center justify-center px-6 text-center text-sm">
                 {cameraState === "starting"
                   ? tt.openingCamera
                   : tt.blackHint}
               </div>
             )}
-            <div className="pointer-events-none absolute inset-8 border-2 border-white/80 rounded-lg" />
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="absolute top-2 right-2 h-9 w-9 inline-flex items-center justify-center rounded-full bg-black/50 text-white"
-              aria-label={tt.close}
-            >
-              <X className="h-4 w-4" />
-            </button>
+            <div className="qr-scan-frame" data-active={cameraState === "scanning"} aria-hidden="true">
+              <span /><span /><span /><span />
+            </div>
+            {torchAvailable && (
+              <button
+                type="button"
+                onClick={() => void toggleTorch()}
+                aria-pressed={torchOn}
+                aria-label={tt.torch}
+                className="scan-torch"
+              >
+                <Flashlight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            )}
           </div>
-          <div className="px-4 py-3 space-y-3">
-            <div className="text-xs text-muted-foreground">
+          <div className="qr-scan-controls px-4 py-3 space-y-3">
+            <p className="qr-scan-hint text-xs text-muted-foreground" role={error ? "alert" : undefined}>
               {error ??
                 (cameraState === "scanning"
                   ? aimHint ?? tt.blackHint
                   : tt.startHint)}
-            </div>
+            </p>
             {cameraState !== "scanning" && (
               <button
                 type="button"
                 onClick={() => void startCamera()}
                 disabled={cameraState === "starting"}
-                className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-foreground text-background text-sm font-semibold hover:bg-foreground/90 disabled:opacity-60"
+                className="qr-scan-start w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-foreground text-background text-sm font-semibold hover:bg-foreground/90 disabled:opacity-60"
               >
-                <Camera className="h-4 w-4" />
+                <Camera className="h-4 w-4" aria-hidden="true" />
                 {cameraState === "starting" ? tt.openingCamera : tt.startCamera}
               </button>
             )}
-            <div>
+            <div className="qr-scan-actions">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -319,13 +336,23 @@ export function QrScanButton({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg border border-border bg-background text-sm font-medium hover:bg-muted"
+                className="qr-scan-action w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg border border-border bg-background text-sm font-medium hover:bg-muted"
               >
-                <ImageIcon className="h-4 w-4" />
-                {tt.photoButton}
+                <ImageIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="qr-scan-label-long">{tt.photoButton}</span>
+                <span className="qr-scan-label-short">{tt.photoShort}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setManualOpen((value) => !value)}
+                aria-expanded={manualOpen}
+                className="qr-scan-action qr-scan-manual-toggle"
+              >
+                <Keyboard className="h-4 w-4 shrink-0" aria-hidden="true" />
+                {tt.manualToggle}
               </button>
             </div>
-            <form onSubmit={onManualSubmit} className="space-y-2 border-t border-border pt-3">
+            <form onSubmit={onManualSubmit} data-open={manualOpen} className="qr-scan-manual space-y-2 border-t border-border pt-3">
               <label htmlFor="manual-qr" className="block text-xs font-medium text-muted-foreground">
                 {tt.manualLabel}
               </label>
@@ -335,6 +362,8 @@ export function QrScanButton({
                   value={manualValue}
                   onChange={(e) => setManualValue(e.target.value)}
                   placeholder="/checkin/..."
+                  autoCapitalize="none"
+                  autoCorrect="off"
                   className="min-w-0 flex-1 h-10 rounded-lg border border-border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
                 />
                 <button

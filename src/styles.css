@@ -366,6 +366,48 @@
 }
 
 
+/* QR-skanning: sökram med hörnvinklar och lampknapp. Rutan på webben; App Store-appens helskärmsvy står längre ner. */
+.qr-scan-camera {
+  background: var(--id-scan-camera);
+  color: var(--id-scan-camera-foreground);
+}
+.qr-scan-idle { background: var(--id-scan-status); }
+.qr-scan-frame {
+  pointer-events: none;
+  position: absolute;
+  inset: 2rem;
+  border-radius: 1rem;
+}
+.qr-scan-frame > span {
+  position: absolute;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0 solid var(--id-scan-camera-foreground);
+}
+.qr-scan-frame > span:nth-child(1) { left: 0; top: 0; border-left-width: 3px; border-top-width: 3px; border-top-left-radius: 1rem; }
+.qr-scan-frame > span:nth-child(2) { right: 0; top: 0; border-right-width: 3px; border-top-width: 3px; border-top-right-radius: 1rem; }
+.qr-scan-frame > span:nth-child(3) { left: 0; bottom: 0; border-left-width: 3px; border-bottom-width: 3px; border-bottom-left-radius: 1rem; }
+.qr-scan-frame > span:nth-child(4) { right: 0; bottom: 0; border-right-width: 3px; border-bottom-width: 3px; border-bottom-right-radius: 1rem; }
+.scan-torch {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  background: var(--id-scan-status);
+  color: var(--id-scan-camera-foreground);
+}
+.scan-torch[aria-pressed="true"] {
+  background: var(--id-scan-camera-foreground);
+  color: var(--id-scan-camera);
+}
+.qr-scan-manual-toggle,
+.qr-scan-label-short { display: none; }
+
 /* iOS zooms the page when a focused field has text under 16px; keep fields at 16px on touch screens. */
 @media (pointer: coarse) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([class*="text-lg"]):not([class*="text-xl"]):not([class*="text-2xl"]):not([class*="text-3xl"]),
@@ -551,3 +593,173 @@ html.app-native .app-form-view [data-slot="dialog-footer"] > button > span:only-
   width: 100%;
   justify-content: center;
 }
+
+/* Appskalet: QR-skanningen blir en kamerasökare över hela skärmen – kamerabilden kant till kant,
+   ett kryss uppe till höger, lampa uppe till vänster och två val i nederkanten. Samma innehåll som webbens ruta. */
+html.app-native .qr-scan-view,
+html.app-native .id-scan-dialog {
+  inset: 0 !important;
+  translate: none !important;
+  transform: none !important;
+  z-index: 70;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html.app-native .qr-scan-view {
+  display: block;
+  background: var(--id-scan-camera);
+  color: var(--id-scan-camera-foreground);
+}
+html.app-native .qr-scan-view > [data-slot="dialog-close"],
+html.app-native .id-scan-dialog > [data-slot="dialog-close"] {
+  top: calc(var(--app-safe-top) + 0.5rem);
+  right: 0.75rem;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 9999px;
+  opacity: 1;
+}
+html.app-native .qr-scan-view > [data-slot="dialog-close"] {
+  background: var(--id-scan-status);
+  color: var(--id-scan-camera-foreground);
+}
+html.app-native .id-scan-dialog > [data-slot="dialog-close"] {
+  background: var(--muted);
+  color: var(--foreground);
+}
+html.app-native .qr-scan-view > [data-slot="dialog-close"] svg,
+html.app-native .id-scan-dialog > [data-slot="dialog-close"] svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+html.app-native .qr-scan-header {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 3;
+  align-items: center;
+  padding: calc(var(--app-safe-top) + 1.125rem) 4.25rem 2.5rem;
+  background: linear-gradient(to bottom, var(--id-scan-status), transparent);
+  text-align: center;
+}
+html.app-native .qr-scan-header h2 { font-size: 1rem; }
+html.app-native .qr-scan-header svg,
+html.app-native .qr-scan-info,
+html.app-native .qr-scan-label-long { display: none; }
+html.app-native .qr-scan-label-short { display: inline; }
+html.app-native .qr-scan-camera {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+}
+html.app-native .qr-scan-frame {
+  inset: auto;
+  left: 50%;
+  top: 44%;
+  width: min(70vw, 18rem);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 1.5rem;
+  box-shadow: 0 0 0 100vmax var(--id-scan-camera-shade);
+}
+html.app-native .qr-scan-frame > span { width: 2.75rem; height: 2.75rem; border-color: var(--brand-accent); }
+html.app-native .qr-scan-frame > span:nth-child(1) { border-top-left-radius: 1.5rem; }
+html.app-native .qr-scan-frame > span:nth-child(2) { border-top-right-radius: 1.5rem; }
+html.app-native .qr-scan-frame > span:nth-child(3) { border-bottom-left-radius: 1.5rem; }
+html.app-native .qr-scan-frame > span:nth-child(4) { border-bottom-right-radius: 1.5rem; }
+html.app-native .qr-scan-idle { align-items: flex-end; padding-bottom: 16rem; background: transparent; }
+html.app-native .qr-scan-view .scan-torch {
+  top: calc(var(--app-safe-top) + 0.5rem);
+  right: auto;
+  bottom: auto;
+  left: 0.75rem;
+  z-index: 3;
+}
+html.app-native .qr-scan-controls {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 3rem 1rem calc(1rem + var(--app-safe-bottom, 0px));
+  background: linear-gradient(to top, var(--id-scan-status) 55%, transparent);
+}
+html.app-native .qr-scan-controls > * { margin: 0; }
+html.app-native .qr-scan-hint {
+  color: var(--id-scan-camera-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  text-align: center;
+}
+html.app-native .qr-scan-start {
+  height: 3rem;
+  border-radius: 9999px;
+  background: var(--id-scan-camera-foreground);
+  color: var(--id-scan-camera);
+  font-size: 1rem;
+}
+html.app-native .qr-scan-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+}
+html.app-native .qr-scan-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 3rem;
+  border: 1px solid color-mix(in oklab, var(--id-scan-camera-foreground) 28%, transparent);
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--id-scan-camera-foreground) 14%, transparent);
+  color: var(--id-scan-camera-foreground);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+html.app-native .qr-scan-action[aria-expanded="true"] {
+  background: var(--id-scan-camera-foreground);
+  color: var(--id-scan-camera);
+}
+html.app-native .qr-scan-manual { display: none; border: 0; padding: 0; }
+html.app-native .qr-scan-manual[data-open="true"] { display: block; order: -1; }
+html.app-native .qr-scan-manual label { color: var(--id-scan-camera-foreground); font-size: 0.875rem; }
+html.app-native .qr-scan-manual input { height: 3rem; background: var(--background); color: var(--foreground); }
+html.app-native .qr-scan-manual button { height: 3rem; background: var(--brand-accent); color: var(--brand-accent-foreground); }
+/* Skriv in kod: fältet flyttas upp så att telefonens tangentbord aldrig täcker det. */
+html.app-native .qr-scan-controls:has(.qr-scan-manual[data-open="true"]) {
+  inset: 0;
+  justify-content: flex-start;
+  padding-top: calc(var(--app-safe-top) + 5rem);
+  background: var(--id-scan-camera);
+}
+html.app-native .qr-scan-controls:has(.qr-scan-manual[data-open="true"]) .qr-scan-hint,
+html.app-native .qr-scan-controls:has(.qr-scan-manual[data-open="true"]) .qr-scan-start { display: none; }
+
+/* Appskalet: ID-skanningen som egen vy – kamerabilden fyller ytan mellan rubrik och knappar.
+   Ramen ligger kvar mitt i bilden med samma mått, så avläsningen är oförändrad. */
+html.app-native .id-scan-dialog {
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--app-safe-top) + 1rem) 1rem calc(1rem + var(--app-safe-bottom, 0px));
+  overflow-y: auto;
+}
+html.app-native .id-scan-dialog > [data-slot="dialog-header"] { padding-right: 3.25rem; }
+html.app-native .id-scan-dialog .id-scan-camera {
+  flex: 1 1 auto;
+  min-height: 15rem;
+  aspect-ratio: auto;
+  border-radius: 1.25rem;
+}
+html.app-native .id-scan-dialog .id-scan-corner { border-color: var(--brand-accent); }
+html.app-native .id-scan-dialog [data-slot="scan-actions"] { margin-top: auto; }
+html.app-native .id-scan-dialog [data-slot="scan-actions"] button { min-height: 3rem; }
