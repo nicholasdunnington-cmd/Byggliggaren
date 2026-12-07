@@ -11,7 +11,7 @@ app-inloggningen, döljer "Installera appen" och Google-knappen (Google tillåte
 
 1. Apple Developer-kontot för Valverick AB måste vara godkänt.
 2. I App Store Connect: skapa appen med Bundle ID `com.byggliggaren.app` och namnet "Byggliggaren – Personalliggare".
-3. I App Store Connect → Users and Access → Integrations → App Store Connect API: skapa en nyckel med rollen App Manager och ladda ner `.p8`-filen.
+3. I App Store Connect → Users and Access → Integrations → App Store Connect API: använd en teamnyckel med rollen Admin och ladda ner `.p8`-filen. Apples molnhanterade distributionssignering kräver denna behörighet; App Manager räcker inte för den här byggmetoden.
 4. I GitHub-projektet → Settings → Secrets and variables → Actions, lägg in fyra hemligheter:
    - `APPLE_TEAM_ID` – Team ID från developer.apple.com → Membership
    - `APPSTORE_KEY_ID` – nyckelns Key ID
@@ -20,7 +20,7 @@ app-inloggningen, döljer "Installera appen" och Google-knappen (Google tillåte
 5. GitHub → Actions → "iOS – bygg och skicka till TestFlight" → Run workflow. Behövs bara för hand i undantagsfall: bygget startar av sig självt när något under `mobile/` ändras, och byggnumret sätts automatiskt.
 6. Efter några minuter finns bygget i App Store Connect → TestFlight.
 
-Bygget är inte provkört ännu eftersom det kräver det godkända Apple-kontot.
+Bygget arkiveras utan utvecklarsignering och signeras för App Store/TestFlight först vid export via Apple. Därför behöver ingen testtelefon registreras. Signering hoppas aldrig över för den uppladdade appen.
 
 ## Bygga lokalt på en Mac
 
