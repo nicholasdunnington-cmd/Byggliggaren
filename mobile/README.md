@@ -56,3 +56,12 @@ Lägg sedan till texterna för kamera, bilder och plats i Info.plist (samma som 
 - Namnet under ikonen är "Byggliggaren" (`appName` och `CFBundleDisplayName`). Namnet i App Store sätts i App Store Connect.
 - Google-inloggningen öppnas i telefonens egen webbläsare ovanpå appen (`@capacitor/browser`) och kommer tillbaka via appens adress `com.byggliggaren.app://login` (`@capacitor/app`, registrerad i byggfilen). Äldre appversioner utan dessa delar visar ingen Google-knapp.
 - Prova på riktig iPhone: Fortsätt med Google → välj konto → appen öppnas inloggad.
+
+## Länkar som öppnar appen
+
+- QR-skyltens adress (`byggliggaren.com/checkin/…`) och inloggningslänken i mejlet (`byggliggaren.com/mejl-inlogg`) öppnar appen när den är installerad. Utan appen öppnas samma adress i webbläsaren som förut.
+- Webbplatsen intygar kopplingen på `byggliggaren.com/.well-known/apple-app-site-association`. Byggflödet lägger bara in behörigheten när intyget ligger ute och stämmer med appens team-ID; annars byggs appen som förut.
+- Byggflödet slår själv på "Associated Domains" för appens ID hos Apple (`scripts/associated-domains.mjs`).
+- Ordning: publicera webbplatsen först, starta sedan ett nytt appbygge.
+- Prova på riktig iPhone: rikta kameran mot QR-skylten – den gula knappen ska visa "Byggliggaren"; tryck på inloggningslänken i Mail – appen ska öppnas inloggad.
+

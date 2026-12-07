@@ -8,6 +8,7 @@ import { QrScanButton } from "@/components/QrScanButton";
 import { PasswordLogin } from "@/components/PasswordLogin";
 import { LANGUAGES, type Lang } from "@/lib/checkin-i18n";
 import type { LoginDict } from "@/lib/login-i18n";
+import { workerDict } from "@/lib/worker-i18n";
 import logo from "@/assets/logo.webp";
 
 /**
@@ -35,7 +36,7 @@ export function AppLoginScreen({
   onUseOtherEmail: () => void;
   onPasswordSignedIn: () => void | Promise<unknown>;
 }) {
-  const sv = lang === "sv";
+  const w = workerDict(lang);
   const providerButton = "h-12 w-full rounded-lg text-base font-medium active:scale-[0.98] transition-transform";
   return (
     <div className="flex min-h-dvh flex-col bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] text-foreground">
@@ -117,7 +118,7 @@ export function AppLoginScreen({
                   {loading ? t.sending : w.sendLink}
                 </Button>
               </form>
-              <PasswordLogin english={!sv} defaultEmail={email} onSignedIn={onPasswordSignedIn} />
+              <PasswordLogin lang={lang} defaultEmail={email} onSignedIn={onPasswordSignedIn} />
             </div>
           )}
         </section>

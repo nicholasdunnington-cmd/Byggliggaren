@@ -23,6 +23,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin, BookUser, ClipboardCheck, FileText, Clock, DoorOpen, IdCard } from "lucide-react";
 import { DICTS, LANGUAGES, OWNER_ACTIVATE, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
+import { fillWorkerText, workerDict } from "@/lib/worker-i18n";
+import { idScanDict } from "@/lib/id-scan-i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { RecommendButton } from "@/components/RecommendButton";
@@ -175,6 +177,7 @@ function Checkin() {
   useEffect(() => { rememberCheckinToken(token); }, [token]);
 
   const t = DICTS[lang];
+  const w = workerDict(lang);
   const isPizza = getSiteBrand() === "pizza";
   const isLoggen = getSiteBrand() === "personalloggen";
   const headerHidden = useHideOnScroll();
@@ -374,7 +377,7 @@ function Checkin() {
           return;
         }
       } catch (err) {
-        alert(err instanceof Error ? err.message : "Kunde inte kontrollera arbetsmiljöplanen. Anslut till internet och försök igen.");
+        alert(lang === "sv" && err instanceof Error ? err.message : w.safetyPlanError);
         return;
       } finally { setBusy(false); }
     }
@@ -397,21 +400,13 @@ function Checkin() {
       enforced = await getPosition(12000, 60000);
       setBusy(false);
       if (!enforced) {
-        alert(
-          lang === "sv"
-            ? `Det här projektet har platsbegränsning. Vi kunde inte läsa din position – tillåt platsåtkomst i webbläsaren och försök igen.`
-            : `This site has a location restriction. We could not read your position – allow location access and try again.`,
-        );
+        alert(w.locUnreadable);
         return;
       }
       if (project.address_lat && project.address_lng) {
         const distance = haversineMeters(enforced.lat, enforced.lng, project.address_lat, project.address_lng);
         if (distance > radius) {
-          alert(
-            lang === "sv"
-              ? `Du är för långt från arbetsplatsen (ca ${Math.round(distance)} meter). In- och utcheckning kan bara göras inom ${km} från arbetsplatsen.`
-              : `You are too far from the site (about ${Math.round(distance)} metres). Check-in and check-out are only allowed within ${km} of the site.`,
-          );
+          alert(fillWorkerText(w.tooFar, { m: Math.round(distance), km }));
           return;
         }
       }
@@ -442,7 +437,7 @@ function Checkin() {
         const retry = switchAttempt?.key === key ? switchAttempt : null;
         const offer = retry ? null : await callSwitchOffer({ data: { sourceToken: previous.token, token, employeeId } });
         if (offer || retry) {
-          if (offer && !(await askConfirm({ title: "Byt arbetsplats?", description: `Checka ut från ${offer.sourceName} och checka in på ${offer.targetName} vid samma tidpunkt?`, confirmLabel: "Byt arbetsplats", cancelLabel: "Avbryt" }))) return;
+          if (offer && !(await askConfirm({ title: w.switchTitle, description: fillWorkerText(w.switchBody, { from: offer.sourceName, to: offer.targetName }), confirmLabel: w.switchConfirm, cancelLabel: t.cancel }))) return;
           const operationId = retry?.id ?? crypto.randomUUID();
           setSwitchAttempt({ key, id: operationId });
           await callSwitch({ data: { sourceToken: previous.token, token, employeeId, operationId, ...(location ? location : {}) } });
@@ -467,11 +462,7 @@ function Checkin() {
       void qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, token] });
       if (result === "queued") {
         const pending = getQueueSize();
-        alert(
-          lang === "sv"
-            ? `Du är offline. ${type === "in" ? "Incheckning" : "Utcheckning"} sparad och skickas när nätet är tillbaka (${pending} i kö).`
-            : `You are offline. ${type === "in" ? "Check-in" : "Check-out"} saved and will sync when you're back online (${pending} pending).`,
-        );
+        alert(fillWorkerText(type === "in" ? w.offlineIn : w.offlineOut, { n: pending }));
       } else {
         // Servern har bekräftat sparningen – först nu visar vi bocken.
         if (nativeApp && !isPizza && !isLoggen) {
@@ -646,10 +637,10 @@ function Checkin() {
             {LangPicker}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-9 w-9" aria-label="Fler val"><MoreVertical className="h-4 w-4" /></Button>
+                <Button variant="ghost" size="icon" className="h-9 w-9" aria-label={w.moreOptions}><MoreVertical className="h-4 w-4" /></Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="checkin-controls rounded-md">
-                <DropdownMenuItem onSelect={() => setIdScanOpen(true)}><ScanLine className="h-4 w-4 mr-2" />ID-skanning</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => setIdScanOpen(true)}><ScanLine className="h-4 w-4 mr-2" />{idScanDict(lang).title}</DropdownMenuItem>
                 {!isPizza && !isLoggen && employeeId && <DropdownMenuItem onSelect={async () => {
                   try {
                     const info = await callCompletion({ data: { token, employeeId } });
@@ -753,7 +744,7 @@ function Checkin() {
             </DialogHeader>
             <div className="space-y-3">
               <Button type="button" variant="outline" className="w-full gap-2" onClick={() => setIdScanOpen(true)}>
-                <ScanLine className="h-4 w-4" /> ID-skanning
+                <ScanLine className="h-4 w-4" /> {idScanDict(lang).title}
               </Button>
               <div>
                 <label className="block text-sm font-medium mb-1">{t.company}</label>
@@ -809,7 +800,7 @@ function Checkin() {
                   </label>
                   {regFromPhone && (
                     <p className="text-xs text-muted-foreground">
-                      {lang === "sv" ? "Uppgifterna är hämtade från din telefon. " : "The details were filled in from your phone. "}
+                      {w.filledFromPhone}{" "}
                       <button type="button" className="underline" onClick={() => { void clearWorkerProfile(); resetReg(); }}>
                         {w.forgetDetails}
                       </button>
@@ -894,7 +885,7 @@ function Checkin() {
         )}
 
         <div className="mt-6 flex flex-col items-center gap-2">
-          <InstallAppButton variant="ghost" label="Använd app" className="w-full max-w-[260px] justify-center rounded-md!" />
+          <InstallAppButton variant="ghost" label={w.useApp} className="w-full max-w-[260px] justify-center rounded-md!" />
           {showRound && myStatus?.type === "in" && (
             <Button asChild variant="ghost" className="w-full max-w-[260px] justify-center gap-2 border border-border">
               <Link to="/rond/$token" params={{ token }}><ClipboardCheck className="h-4 w-4" />{w.startRound}</Link>
@@ -933,7 +924,7 @@ function Checkin() {
 
 
 
-        <StandaloneCloseButton />
+        <StandaloneCloseButton label={w.closeView} />
       </main>
 
       <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 py-4 text-center text-xs text-muted-foreground">
@@ -947,7 +938,7 @@ function Checkin() {
         laterDays={reviewCheck?.laterDays}
         optoutDays={reviewCheck?.optoutDays}
         optoutLabel={w.notInterested}
-        title={isPizza ? (lang === "sv" ? "Nöjd med Pizzaregistret?" : "Happy with Pizzaregistret?") : lang === "sv" ? "Nöjd med Byggliggaren?" : "Happy with Byggliggaren?"}
+        title={fillWorkerText(w.happy, { brand: isPizza ? "Pizzaregistret" : "Byggliggaren" })}
         body={
           w.reviewBody
         }
@@ -960,7 +951,7 @@ function Checkin() {
 
 
 
-function StandaloneCloseButton() {
+function StandaloneCloseButton({ label }: { label: string }) {
   const [isStandalone, setIsStandalone] = useState(false);
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -979,7 +970,7 @@ function StandaloneCloseButton() {
         onClick={() => { window.location.href = "/login"; }}
         className="gap-2"
       >
-        <X className="h-4 w-4" /> Stäng vy
+        <X className="h-4 w-4" /> {label}
       </Button>
     </div>
   );

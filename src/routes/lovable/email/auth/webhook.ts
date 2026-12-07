@@ -15,6 +15,7 @@ import {
   RESTAURANT_AUTH_TEMPLATES,
   isRestaurantAuthUrl,
 } from '@/lib/email-templates/restaurant-auth'
+import { mailLoginLink } from '@/lib/app-links'
 
 const EMAIL_SUBJECTS: Record<string, string> = {
   signup: 'Bekräfta din e-postadress',
@@ -143,7 +144,9 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           siteName: SITE_NAME,
           siteUrl: `https://${ROOT_DOMAIN}`,
           recipient: payload.data.email,
-          confirmationUrl: payload.data.url,
+          // Byggliggarens inloggningsmejl länkar till den egna adressen så att telefonen kan öppna appen;
+          // i webbläsaren leder länken vidare till samma inloggning som förut. Övriga sajter och mejltyper är orörda.
+          confirmationUrl: isRestaurant ? payload.data.url : mailLoginLink(payload.data.url),
           token: payload.data.token,
           email: payload.data.email,
           oldEmail: payload.data.old_email,

@@ -4,6 +4,7 @@ import { BellRing } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Lang } from "@/lib/checkin-i18n";
 import { fill, reminderText } from "@/lib/checkout-reminder";
+import { workerDict } from "@/lib/worker-i18n";
 import { getCheckoutReminderInfo, removeCheckoutReminder, saveCheckoutReminder } from "@/lib/checkout-reminder.functions";
 import { currentPushEndpoint, enablePush, isPersonalPhone, pushSupported } from "@/lib/push-client";
 
@@ -21,7 +22,7 @@ export function CheckoutReminderOffer({ token, projectId, employeeId, lang, chec
   const publicKey = useRef("");
   const storageKey = `checkout-reminder:${projectId}`;
   const text = reminderText(lang);
-  const sv = lang === "sv";
+  const w = workerDict(lang);
 
   useEffect(() => {
     setNote("");

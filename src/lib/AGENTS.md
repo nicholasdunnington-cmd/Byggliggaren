@@ -184,3 +184,9 @@
 - `projects.active` and `documents_addon_active` can only be switched on by the service role (trigger `guard_project_activation`); keep activation paths on `supabaseAdmin` after verifying the caller.
 - CSV exports quote cells with `csvCell` from `csv-safe.ts` so names starting with formula characters open as text in Excel.
 - In the app shell without the add-on, add-on pages render their fields inside `AppAddonLocked` (disabled, lighter grey, no prices) and neutral notices use `AppNotice`; the web keeps its offer views.
+
+# Worker languages and app links
+
+- Worker-facing copy (app login, check-in page, own-details completion, reminder, worksite switch) comes from `worker-i18n.ts` with every picker language (tested for completeness and placeholders); never add `lang === "sv" ? … : …` there, because any other chosen language then falls back to English.
+- Links that open the installed app are limited to the check-in link and the sign-in email (`app-links.ts`, association file served only on the construction hosts); the email link goes through `/mejl-inlogg`, which forwards browsers to the unchanged auth link and verifies in the shell, so users without the app and other brands see no difference.
+

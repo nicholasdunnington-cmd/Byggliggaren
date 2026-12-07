@@ -34,6 +34,7 @@ import { Route as KravRouteImport } from './routes/krav'
 import { Route as KvittonRouteImport } from './routes/kvitton'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MejlInloggRouteImport } from './routes/mejl-inlogg'
 import { Route as MinaPassRouteImport } from './routes/mina-pass'
 import { Route as ObRestaurangRouteImport } from './routes/ob-restaurang'
 import { Route as OmOssRouteImport } from './routes/om-oss'
@@ -77,6 +78,7 @@ import { Route as TidrapporteringRestaurangRouteImport } from './routes/tidrappo
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as UpphandlingStartRouteImport } from './routes/upphandling-start'
 import { Route as VerkstadStartRouteImport } from './routes/verkstad-start'
+import { Route as DotwellKnownAppleAppSiteAssociationRouteImport } from './routes/[.]well-known.apple-app-site-association'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminBetalningarRouteImport } from './routes/admin.betalningar'
@@ -308,6 +310,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MejlInloggRoute = MejlInloggRouteImport.update({
+  id: '/mejl-inlogg',
+  path: '/mejl-inlogg',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MinaPassRoute = MinaPassRouteImport.update({
   id: '/mina-pass',
   path: '/mina-pass',
@@ -534,6 +541,12 @@ const VerkstadStartRoute = VerkstadStartRouteImport.update({
   path: '/verkstad-start',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownAppleAppSiteAssociationRoute =
+  DotwellKnownAppleAppSiteAssociationRouteImport.update({
+    id: '/.well-known/apple-app-site-association',
+    path: '/.well-known/apple-app-site-association',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -1094,6 +1107,7 @@ export interface FileRoutesByFullPath {
   '/kvitton': typeof KvittonRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
+  '/mejl-inlogg': typeof MejlInloggRoute
   '/mina-pass': typeof MinaPassRoute
   '/ob-restaurang': typeof ObRestaurangRoute
   '/om-oss': typeof OmOssRoute
@@ -1137,6 +1151,7 @@ export interface FileRoutesByFullPath {
   '/unsubscribe': typeof UnsubscribeRoute
   '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
+  '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
@@ -1264,6 +1279,7 @@ export interface FileRoutesByTo {
   '/kvitton': typeof KvittonRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
+  '/mejl-inlogg': typeof MejlInloggRoute
   '/mina-pass': typeof MinaPassRoute
   '/ob-restaurang': typeof ObRestaurangRoute
   '/om-oss': typeof OmOssRoute
@@ -1307,6 +1323,7 @@ export interface FileRoutesByTo {
   '/unsubscribe': typeof UnsubscribeRoute
   '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
+  '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
@@ -1435,6 +1452,7 @@ export interface FileRoutesById {
   '/kvitton': typeof KvittonRoute
   '/llms.txt': typeof LlmsDottxtRoute
   '/login': typeof LoginRoute
+  '/mejl-inlogg': typeof MejlInloggRoute
   '/mina-pass': typeof MinaPassRoute
   '/ob-restaurang': typeof ObRestaurangRoute
   '/om-oss': typeof OmOssRoute
@@ -1478,6 +1496,7 @@ export interface FileRoutesById {
   '/unsubscribe': typeof UnsubscribeRoute
   '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
+  '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
@@ -1608,6 +1627,7 @@ export interface FileRouteTypes {
     | '/kvitton'
     | '/llms.txt'
     | '/login'
+    | '/mejl-inlogg'
     | '/mina-pass'
     | '/ob-restaurang'
     | '/om-oss'
@@ -1651,6 +1671,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/upphandling-start'
     | '/verkstad-start'
+    | '/.well-known/apple-app-site-association'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
@@ -1778,6 +1799,7 @@ export interface FileRouteTypes {
     | '/kvitton'
     | '/llms.txt'
     | '/login'
+    | '/mejl-inlogg'
     | '/mina-pass'
     | '/ob-restaurang'
     | '/om-oss'
@@ -1821,6 +1843,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/upphandling-start'
     | '/verkstad-start'
+    | '/.well-known/apple-app-site-association'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
@@ -1948,6 +1971,7 @@ export interface FileRouteTypes {
     | '/kvitton'
     | '/llms.txt'
     | '/login'
+    | '/mejl-inlogg'
     | '/mina-pass'
     | '/ob-restaurang'
     | '/om-oss'
@@ -1991,6 +2015,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/upphandling-start'
     | '/verkstad-start'
+    | '/.well-known/apple-app-site-association'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
@@ -2120,6 +2145,7 @@ export interface RootRouteChildren {
   KvittonRoute: typeof KvittonRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
   LoginRoute: typeof LoginRoute
+  MejlInloggRoute: typeof MejlInloggRoute
   MinaPassRoute: typeof MinaPassRoute
   ObRestaurangRoute: typeof ObRestaurangRoute
   OmOssRoute: typeof OmOssRoute
@@ -2163,6 +2189,7 @@ export interface RootRouteChildren {
   UnsubscribeRoute: typeof UnsubscribeRoute
   UpphandlingStartRoute: typeof UpphandlingStartRoute
   VerkstadStartRoute: typeof VerkstadStartRoute
+  DotwellKnownAppleAppSiteAssociationRoute: typeof DotwellKnownAppleAppSiteAssociationRoute
   AppProjectsIdRoute: typeof AppProjectsIdRoute
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
@@ -2394,6 +2421,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mejl-inlogg': {
+      id: '/mejl-inlogg'
+      path: '/mejl-inlogg'
+      fullPath: '/mejl-inlogg'
+      preLoaderRoute: typeof MejlInloggRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mina-pass': {
@@ -2695,6 +2729,13 @@ declare module '@tanstack/react-router' {
       path: '/verkstad-start'
       fullPath: '/verkstad-start'
       preLoaderRoute: typeof VerkstadStartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/apple-app-site-association': {
+      id: '/.well-known/apple-app-site-association'
+      path: '/.well-known/apple-app-site-association'
+      fullPath: '/.well-known/apple-app-site-association'
+      preLoaderRoute: typeof DotwellKnownAppleAppSiteAssociationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -3547,6 +3588,7 @@ const rootRouteChildren: RootRouteChildren = {
   KvittonRoute: KvittonRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
   LoginRoute: LoginRoute,
+  MejlInloggRoute: MejlInloggRoute,
   MinaPassRoute: MinaPassRoute,
   ObRestaurangRoute: ObRestaurangRoute,
   OmOssRoute: OmOssRoute,
@@ -3590,6 +3632,8 @@ const rootRouteChildren: RootRouteChildren = {
   UnsubscribeRoute: UnsubscribeRoute,
   UpphandlingStartRoute: UpphandlingStartRoute,
   VerkstadStartRoute: VerkstadStartRoute,
+  DotwellKnownAppleAppSiteAssociationRoute:
+    DotwellKnownAppleAppSiteAssociationRoute,
   AppProjectsIdRoute: AppProjectsIdRoute,
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,

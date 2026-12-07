@@ -1,5 +1,16 @@
 # Roadmap
 
+## Byggliggaren: alla språk för arbetaren och länkar som öppnar appen (2026-12-08)
+- [x] Språkbyte: appens inloggning, incheckningssidan, registrering, komplettering av egna uppgifter, påminnelse och arbetsplatsbyte finns på alla 22 språk (tidigare föll allt utom svenska tillbaka på engelska). Provat i mobilvy på polska och arabiska
+- [ ] Ännu bara svenska/engelska: godkännandet av arbetsmiljöplanen; bara svenska: skyddsrond utan konto, telefonbok och dokument för arbetare, webbens installationsruta – väntar på Nicholas besked om de ska med
+- [ ] Översättningarna är inte granskade av modersmålstalare
+- [x] Länkar som öppnar appen är byggda: intyg på webbplatsen, QR-skyltens länk och inloggningsmejlets länk (via /mejl-inlogg), mottagning i appen och förberett appbygge med reservväg
+- [ ] Publicera webbplatsen så att intyget ligger ute – väntar på Nicholas besked
+- [ ] Därefter: starta nytt appbygge (ändra mobile/BUILD_REQUEST.txt) så att appen får behörigheten för länkarna – kan göras först efter publiceringen
+- [ ] Riktig iPhone: kameran mot QR-skylten ska erbjuda appen; inloggningslänken i Mail ska öppna appen inloggad. Inget av detta går att prova härifrån, inte heller att Apple godtar behörigheten i bygget
+- [ ] Inloggning i appen med mejllänkens kod är provad med simulerat svar, inte med en riktig länk
+- [ ] Senare: knapp "Öppna i appen" när länken ändå hamnar i webbläsaren (t.ex. Gmail), och samma länkar för Android
+
 ## Byggliggaren: app och säkerhet (2026-12-07 kväll)
 - [x] Appens designstruktur: formulären (person, företag, projektuppgifter, stämpling) är samma som på webben men visas som egen vy med stängknapp; tillbakapil i sidhuvudet; Logga ut under Mitt konto; avstånd till hem-strecket; QR-skylt och rapporter via telefonens delningsruta. Provat i mobilvy; formulären för stämpling och själva delningsrutan är inte provade (kräver riktig iPhone)
 - [ ] Publicera så att appens nya utformning når telefonen (appen laddar byggliggaren.com) – väntar på Nicholas besked

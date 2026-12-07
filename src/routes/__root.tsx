@@ -25,6 +25,7 @@ import { registerServiceWorker } from "@/lib/register-sw";
 import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 import { AppSplash } from "@/components/AppSplash";
 import { AppBrowserLoginListener } from "@/components/AppBrowserLoginListener";
+import { AppLinkListener } from "@/components/AppLinkListener";
 import { trackLoginConversion, trackSignupConversion, loadGoogleTag } from "@/lib/gtag";
 import { CookieConsent } from "@/components/CookieConsent";
 
@@ -408,6 +409,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <Outlet />
       <AppBrowserLoginListener />
+      <AppLinkListener />
       <Toaster />
       <ConfirmHost />
       <InstallAppPrompt />

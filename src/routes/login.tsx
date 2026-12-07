@@ -492,7 +492,7 @@ function LoginPage() {
               </section>
             </div>
           )}
-          {isConstruction && !sent && <PasswordLogin english={lang !== "sv"} defaultEmail={email} onSignedIn={syncSessionAndOpenProjects} />}
+          {isConstruction && !sent && <PasswordLogin lang={lang} defaultEmail={email} onSignedIn={syncSessionAndOpenProjects} />}
         </div>
 
       </main>

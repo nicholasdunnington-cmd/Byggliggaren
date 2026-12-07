@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { BellRing } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { Lang } from "@/lib/checkin-i18n";
+import { DICTS, type Lang } from "@/lib/checkin-i18n";
 import { fill, reminderText } from "@/lib/checkout-reminder";
 import { getCheckoutReminderInfo } from "@/lib/checkout-reminder.functions";
 import {
@@ -31,7 +31,7 @@ export function AppCheckoutReminder({ token, projectId, projectName, employeeId,
     await scheduleCheckoutNotification({
       projectId, token, employeeId, at,
       title: text.title, body: fill(text.body, { project: projectName, time: reminderTime }),
-      actionTitle: lang === "sv" ? "Checka ut" : "Check out",
+      actionTitle: DICTS[lang].checkOut,
     });
   }
 

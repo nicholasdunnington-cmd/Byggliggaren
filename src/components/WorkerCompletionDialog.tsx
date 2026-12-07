@@ -7,9 +7,14 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { IdScanDialog } from '@/components/IdScanDialog';
 import { ScanLine } from 'lucide-react';
+import { DICTS, type Lang } from '@/lib/checkin-i18n';
+import { idScanDict } from '@/lib/id-scan-i18n';
+import { workerDict } from '@/lib/worker-i18n';
 
 export function WorkerCompletionDialog({ token, employeeId, info, lang, onClose }: { token: string; employeeId: string; info: { name: string; identityMissing: boolean; missing: string[] }; lang: string; onClose: () => void }) {
   const sv = lang === 'sv';
+  const w = workerDict(lang);
+  const base = (DICTS as Record<string, (typeof DICTS)[Lang] | undefined>)[lang] ?? DICTS.sv;
   const [name, setName] = useState(info.name);
   const [identity, setIdentity] = useState('');
   const [scan, setScan] = useState(false);
@@ -34,14 +39,14 @@ export function WorkerCompletionDialog({ token, employeeId, info, lang, onClose 
         {saved ? <Button onClick={onClose}>{w.close}</Button> : <form className="space-y-4" onSubmit={async e => {
           e.preventDefault(); setBusy(true); setError('');
           try { const r = await submit({ data: { token, employeeId, name, identity: info.identityMissing ? identity : '' } }); setIdentity(''); setSaved(r.applied ? 'applied' : 'review'); }
-          catch (e) { setError(sv && e instanceof Error ? e.message : 'Could not save. Please try again.'); }
+          catch (e) { setError(sv && e instanceof Error ? e.message : w.couldNotSave); }
           finally { setBusy(false); }
         }}>
-          <Button type="button" variant="outline" className="w-full gap-2" onClick={() => setScan(true)}><ScanLine className="h-4 w-4" />{sv ? 'ID-skanning' : 'Scan ID'}</Button>
+          <Button type="button" variant="outline" className="w-full gap-2" onClick={() => setScan(true)}><ScanLine className="h-4 w-4" />{idScanDict(lang as Lang).title}</Button>
           <div className="space-y-1.5"><Label htmlFor="completion-name">{w.fullName}</Label><Input id="completion-name" autoComplete="name" value={name} onChange={e => setName(e.target.value)} maxLength={200} required /></div>
           {info.identityMissing && <div className="space-y-1.5"><Label htmlFor="completion-identity">{w.identityLabel}</Label><Input id="completion-identity" value={identity} onChange={e => setIdentity(e.target.value)} autoComplete="off" maxLength={50} /><p className="text-xs text-muted-foreground">{w.identityHint}</p></div>}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <DialogFooter className="gap-2"><Button type="button" variant="outline" disabled={busy} onClick={onClose}>{w.later}</Button><Button type="submit" disabled={busy}>{busy ? (sv ? 'Sparar…' : 'Saving…') : (sv ? 'Spara' : 'Save')}</Button></DialogFooter>
+          <DialogFooter className="gap-2"><Button type="button" variant="outline" disabled={busy} onClick={onClose}>{w.later}</Button><Button type="submit" disabled={busy}>{busy ? base.saving : base.save}</Button></DialogFooter>
         </form>}
       </DialogContent>
     </Dialog>

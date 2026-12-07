@@ -85,6 +85,18 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
           printf '%s' "$APPSTORE_PRIVATE_KEY" > "$RUNNER_TEMP/keys/AuthKey.p8"
+      - name: Applänkar – är webbplatsen redo?
+        id: applinks
+        continue-on-error: true
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER: ${{ secrets.APPSTORE_ISSUER_ID }}
+        run: |
+          # Länkar till byggliggaren.com (QR-skylten, inloggningsmejlet) öppnar appen först när webbplatsen intygar kopplingen
+          # till just den här appen. Saknas intyget, eller går behörigheten inte att slå på, byggs appen precis som förut.
+          curl -fsSL --max-time 20 https://byggliggaren.com/.well-known/apple-app-site-association | grep -q "$TEAM.com.byggliggaren.app"
+          KEY_PATH="$RUNNER_TEMP/keys/AuthKey.p8" node scripts/associated-domains.mjs
       - name: Arkivera
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
@@ -96,6 +108,33 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
             MARKETING_VERSION="$APP_VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
             archive
+      - name: Applänkar – lägg in behörigheten
+        if: steps.applinks.outcome == 'success'
+        continue-on-error: true
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # Arkivet är osignerat och bär därför inga behörigheter. En lokal signatur med behörigheten gör att
+          # Apples signering vid exporten tar med den. En orörd kopia sparas om exporten inte skulle godta den.
+          ARCHIVE="$RUNNER_TEMP/App.xcarchive"
+          APP="$ARCHIVE/Products/Applications/App.app"
+          cp -R "$ARCHIVE" "$RUNNER_TEMP/App-utan-lankar.xcarchive"
+          cat > "$RUNNER_TEMP/app.entitlements" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>application-identifier</key><string>$TEAM.com.byggliggaren.app</string>
+            <key>com.apple.developer.team-identifier</key><string>$TEAM</string>
+            <key>com.apple.developer.associated-domains</key>
+            <array><string>applinks:byggliggaren.com</string><string>applinks:www.byggliggaren.com</string></array>
+          </dict></plist>
+          PLIST
+          if [ -d "$APP/Frameworks" ]; then
+            find "$APP/Frameworks" -mindepth 1 -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -exec codesign --force --sign - {} \;
+          fi
+          codesign --force --sign - --entitlements "$RUNNER_TEMP/app.entitlements" "$APP"
+          codesign -d --entitlements - "$APP" 2>/dev/null | grep -q "applinks:byggliggaren.com"
+          echo "Behörigheten för applänkar ligger i arkivet."
       - name: Ladda upp till TestFlight
         env:
           TEAM: ${{ secrets.APPLE_TEAM_ID }}
@@ -112,9 +151,22 @@ jobs:
             <key>signingStyle</key><string>automatic</string>
           </dict></plist>
           PLIST
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
-            -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+          upload() {
+            rm -rf "$RUNNER_TEMP/export"
+            xcodebuild -exportArchive -archivePath "$1" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+              -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates \
+              -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
+          }
+          # Godtar Apple inte arkivet med applänkar laddas den orörda kopian upp, så att appen alltid kommer fram.
+          PLAIN="$RUNNER_TEMP/App-utan-lankar.xcarchive"
+          if ! upload "$RUNNER_TEMP/App.xcarchive"; then
+            if [ -d "$PLAIN" ]; then
+              echo "::warning::Uppladdningen med applänkar gick inte igenom – laddar upp utan dem."
+              upload "$PLAIN"
+            else
+              exit 1
+            fi
+          fi
       - name: Städa nyckeln
         if: always()
         run: rm -rf "$RUNNER_TEMP/keys"

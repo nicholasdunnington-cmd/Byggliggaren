@@ -4,7 +4,7 @@
  * Valet sparas med tidpunkt och textversion som underlag.
  */
 import { readAppMode } from "./app-mode";
-import { isAppLoginPath } from "./app-browser-login";
+import { isHandoffPath } from "./app-links";
 
 declare global {
   interface Window {
@@ -50,7 +50,7 @@ export function getStoredChoice(): "granted" | "denied" | null {
 
 export async function canTrack(): Promise<boolean> {
   // Appskalet mäter ingenting, så där behövs varken samtycke eller cookieruta.
-  if (readAppMode().native || (typeof window !== "undefined" && isAppLoginPath(window.location.pathname))) return false;
+  if (readAppMode().native || (typeof window !== "undefined" && isHandoffPath(window.location.pathname))) return false;
   const choice = getStoredChoice();
   if (choice !== null) return choice === "granted";
   const required = await isConsentRequiredRegion();

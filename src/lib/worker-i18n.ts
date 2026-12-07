@@ -4,7 +4,7 @@ import type { Lang } from "./checkin-i18n";
  * Browser-safe: texter som möter arbetaren (appens inloggning, incheckningssidan, komplettering av egna
  * uppgifter och påminnelsen) på alla språk i språkväljaren. Tidigare fanns de bara på svenska och engelska,
  * så ett annat valt språk föll tillbaka på engelska.
- * {m}, {km}, {n} och {brand} fylls i med fillWorkerText.
+ * {m}, {km}, {n}, {brand}, {from} och {to} fylls i med fillWorkerText.
  */
 export type WorkerDict = {
   siteTitle: string; siteBody: string; scanCta: string; manageTitle: string; manageBody: string;
@@ -18,6 +18,7 @@ export type WorkerDict = {
   savedTitle: string; submittedTitle: string; completeTitle: string; savedBody: string; reviewPendingBody: string; completeBody: string;
   close: string; fullName: string; identityLabel: string; identityHint: string; couldNotSave: string;
   reminderNewTab: string; reminderBrowser: string; reminderNotSaved: string;
+  switchTitle: string; switchBody: string; switchConfirm: string; safetyPlanError: string; closeView: string; moreOptions: string; useApp: string;
 };
 
 const sv: WorkerDict = {
@@ -54,6 +55,13 @@ const sv: WorkerDict = {
   reminderNewTab: "Öppna sidan i en egen flik för att slå på påminnelsen.",
   reminderBrowser: "Påminnelsen kunde inte slås på i den här webbläsaren.",
   reminderNotSaved: "Påminnelsen kunde inte sparas. Försök igen.",
+  switchTitle: "Byt arbetsplats?",
+  switchBody: "Checka ut från {from} och checka in på {to} vid samma tidpunkt?",
+  switchConfirm: "Byt arbetsplats",
+  safetyPlanError: "Kunde inte kontrollera arbetsmiljöplanen. Anslut till internet och försök igen.",
+  closeView: "Stäng vy",
+  moreOptions: "Fler val",
+  useApp: "Använd app",
 };
 
 const no: WorkerDict = {
@@ -90,6 +98,13 @@ const no: WorkerDict = {
   reminderNewTab: "Åpne siden i en egen fane for å slå på påminnelsen.",
   reminderBrowser: "Påminnelsen kunne ikke slås på i denne nettleseren.",
   reminderNotSaved: "Påminnelsen kunne ikke lagres. Prøv igjen.",
+  switchTitle: "Bytte arbeidsplass?",
+  switchBody: "Sjekke ut fra {from} og sjekke inn på {to} på samme tidspunkt?",
+  switchConfirm: "Bytt arbeidsplass",
+  safetyPlanError: "Kunne ikke kontrollere HMS-planen. Koble til internett og prøv igjen.",
+  closeView: "Lukk visning",
+  moreOptions: "Flere valg",
+  useApp: "Bruk appen",
 };
 
 const da: WorkerDict = {
@@ -126,6 +141,13 @@ const da: WorkerDict = {
   reminderNewTab: "Åbn siden i sin egen fane for at slå påmindelsen til.",
   reminderBrowser: "Påmindelsen kunne ikke slås til i denne browser.",
   reminderNotSaved: "Påmindelsen kunne ikke gemmes. Prøv igen.",
+  switchTitle: "Skift arbejdsplads?",
+  switchBody: "Tjek ud fra {from} og tjek ind på {to} på samme tidspunkt?",
+  switchConfirm: "Skift arbejdsplads",
+  safetyPlanError: "Kunne ikke kontrollere arbejdsmiljøplanen. Opret forbindelse til internettet, og prøv igen.",
+  closeView: "Luk visning",
+  moreOptions: "Flere valg",
+  useApp: "Brug appen",
 };
 
 const en: WorkerDict = {
@@ -162,6 +184,13 @@ const en: WorkerDict = {
   reminderNewTab: "Open the page in its own tab to turn on the reminder.",
   reminderBrowser: "The reminder could not be turned on in this browser.",
   reminderNotSaved: "The reminder could not be saved. Try again.",
+  switchTitle: "Switch workplace?",
+  switchBody: "Check out from {from} and check in at {to} at the same time?",
+  switchConfirm: "Switch workplace",
+  safetyPlanError: "Could not check the site safety plan. Connect to the internet and try again.",
+  closeView: "Close view",
+  moreOptions: "More options",
+  useApp: "Use the app",
 };
 
 const de: WorkerDict = {
@@ -198,6 +227,13 @@ const de: WorkerDict = {
   reminderNewTab: "Öffnen Sie die Seite in einem eigenen Tab, um die Erinnerung einzuschalten.",
   reminderBrowser: "Die Erinnerung konnte in diesem Browser nicht eingeschaltet werden.",
   reminderNotSaved: "Die Erinnerung konnte nicht gespeichert werden. Bitte erneut versuchen.",
+  switchTitle: "Baustelle wechseln?",
+  switchBody: "Bei {from} auschecken und zur gleichen Zeit bei {to} einchecken?",
+  switchConfirm: "Baustelle wechseln",
+  safetyPlanError: "Der Arbeitsschutzplan konnte nicht geprüft werden. Stellen Sie eine Internetverbindung her und versuchen Sie es erneut.",
+  closeView: "Ansicht schließen",
+  moreOptions: "Weitere Optionen",
+  useApp: "App verwenden",
 };
 
 const fr: WorkerDict = {
@@ -234,6 +270,13 @@ const fr: WorkerDict = {
   reminderNewTab: "Ouvrez la page dans son propre onglet pour activer le rappel.",
   reminderBrowser: "Le rappel n'a pas pu être activé dans ce navigateur.",
   reminderNotSaved: "Le rappel n'a pas pu être enregistré. Réessayez.",
+  switchTitle: "Changer de chantier ?",
+  switchBody: "Pointer le départ de {from} et l'arrivée sur {to} au même moment ?",
+  switchConfirm: "Changer de chantier",
+  safetyPlanError: "Impossible de vérifier le plan de sécurité. Connectez-vous à internet et réessayez.",
+  closeView: "Fermer la vue",
+  moreOptions: "Plus d'options",
+  useApp: "Utiliser l'application",
 };
 
 const es: WorkerDict = {
@@ -270,6 +313,13 @@ const es: WorkerDict = {
   reminderNewTab: "Abre la página en su propia pestaña para activar el recordatorio.",
   reminderBrowser: "No se pudo activar el recordatorio en este navegador.",
   reminderNotSaved: "No se pudo guardar el recordatorio. Inténtalo de nuevo.",
+  switchTitle: "¿Cambiar de obra?",
+  switchBody: "¿Fichar la salida de {from} y la entrada en {to} a la misma hora?",
+  switchConfirm: "Cambiar de obra",
+  safetyPlanError: "No se pudo comprobar el plan de seguridad. Conéctate a internet e inténtalo de nuevo.",
+  closeView: "Cerrar vista",
+  moreOptions: "Más opciones",
+  useApp: "Usar la app",
 };
 
 const pt: WorkerDict = {
@@ -306,6 +356,13 @@ const pt: WorkerDict = {
   reminderNewTab: "Abra a página num separador próprio para ativar o lembrete.",
   reminderBrowser: "Não foi possível ativar o lembrete neste navegador.",
   reminderNotSaved: "Não foi possível guardar o lembrete. Tente novamente.",
+  switchTitle: "Mudar de obra?",
+  switchBody: "Registar a saída de {from} e a entrada em {to} à mesma hora?",
+  switchConfirm: "Mudar de obra",
+  safetyPlanError: "Não foi possível verificar o plano de segurança. Ligue-se à internet e tente novamente.",
+  closeView: "Fechar vista",
+  moreOptions: "Mais opções",
+  useApp: "Usar a app",
 };
 
 const it: WorkerDict = {
@@ -342,6 +399,13 @@ const it: WorkerDict = {
   reminderNewTab: "Apri la pagina in una scheda a parte per attivare il promemoria.",
   reminderBrowser: "Non è stato possibile attivare il promemoria in questo browser.",
   reminderNotSaved: "Non è stato possibile salvare il promemoria. Riprova.",
+  switchTitle: "Cambiare cantiere?",
+  switchBody: "Registrare l'uscita da {from} e l'entrata in {to} alla stessa ora?",
+  switchConfirm: "Cambia cantiere",
+  safetyPlanError: "Impossibile verificare il piano di sicurezza. Connettiti a internet e riprova.",
+  closeView: "Chiudi vista",
+  moreOptions: "Altre opzioni",
+  useApp: "Usa l'app",
 };
 
 const pl: WorkerDict = {
@@ -378,6 +442,13 @@ const pl: WorkerDict = {
   reminderNewTab: "Otwórz stronę w osobnej karcie, aby włączyć przypomnienie.",
   reminderBrowser: "Nie udało się włączyć przypomnienia w tej przeglądarce.",
   reminderNotSaved: "Nie udało się zapisać przypomnienia. Spróbuj ponownie.",
+  switchTitle: "Zmienić miejsce pracy?",
+  switchBody: "Odbić wyjście z {from} i wejście na {to} o tej samej godzinie?",
+  switchConfirm: "Zmień miejsce pracy",
+  safetyPlanError: "Nie udało się sprawdzić planu BHP. Połącz się z internetem i spróbuj ponownie.",
+  closeView: "Zamknij widok",
+  moreOptions: "Więcej opcji",
+  useApp: "Użyj aplikacji",
 };
 
 const ru: WorkerDict = {
@@ -414,6 +485,13 @@ const ru: WorkerDict = {
   reminderNewTab: "Откройте страницу в отдельной вкладке, чтобы включить напоминание.",
   reminderBrowser: "Не удалось включить напоминание в этом браузере.",
   reminderNotSaved: "Не удалось сохранить напоминание. Попробуйте снова.",
+  switchTitle: "Сменить объект?",
+  switchBody: "Отметить уход с {from} и приход на {to} в одно и то же время?",
+  switchConfirm: "Сменить объект",
+  safetyPlanError: "Не удалось проверить план охраны труда. Подключитесь к интернету и попробуйте снова.",
+  closeView: "Закрыть",
+  moreOptions: "Другие действия",
+  useApp: "Использовать приложение",
 };
 
 const uk: WorkerDict = {
@@ -450,6 +528,13 @@ const uk: WorkerDict = {
   reminderNewTab: "Відкрийте сторінку в окремій вкладці, щоб увімкнути нагадування.",
   reminderBrowser: "Не вдалося ввімкнути нагадування в цьому браузері.",
   reminderNotSaved: "Не вдалося зберегти нагадування. Спробуйте ще раз.",
+  switchTitle: "Змінити об'єкт?",
+  switchBody: "Відмітити вихід з {from} і прихід на {to} в один і той самий час?",
+  switchConfirm: "Змінити об'єкт",
+  safetyPlanError: "Не вдалося перевірити план охорони праці. Підключіться до інтернету та спробуйте ще раз.",
+  closeView: "Закрити",
+  moreOptions: "Інші дії",
+  useApp: "Використати застосунок",
 };
 
 const be: WorkerDict = {
@@ -486,6 +571,13 @@ const be: WorkerDict = {
   reminderNewTab: "Адкрыйце старонку ў асобнай укладцы, каб уключыць напамін.",
   reminderBrowser: "Не ўдалося ўключыць напамін у гэтым браўзеры.",
   reminderNotSaved: "Не ўдалося захаваць напамін. Паспрабуйце зноў.",
+  switchTitle: "Змяніць аб'ект?",
+  switchBody: "Адзначыць сыход з {from} і прыход на {to} у адзін і той жа час?",
+  switchConfirm: "Змяніць аб'ект",
+  safetyPlanError: "Не ўдалося праверыць план аховы працы. Падключыцеся да інтэрнэту і паспрабуйце зноў.",
+  closeView: "Закрыць",
+  moreOptions: "Іншыя дзеянні",
+  useApp: "Выкарыстаць праграму",
 };
 
 const hu: WorkerDict = {
@@ -522,6 +614,13 @@ const hu: WorkerDict = {
   reminderNewTab: "Nyissa meg az oldalt külön lapon az emlékeztető bekapcsolásához.",
   reminderBrowser: "Az emlékeztetőt nem sikerült bekapcsolni ebben a böngészőben.",
   reminderNotSaved: "Az emlékeztetőt nem sikerült menteni. Próbálja újra.",
+  switchTitle: "Munkahelyet vált?",
+  switchBody: "Kijelentkezik innen: {from}, és ugyanabban az időpontban bejelentkezik ide: {to}?",
+  switchConfirm: "Munkahely váltása",
+  safetyPlanError: "Nem sikerült ellenőrizni a munkavédelmi tervet. Csatlakozzon az internethez, és próbálja újra.",
+  closeView: "Nézet bezárása",
+  moreOptions: "További lehetőségek",
+  useApp: "Alkalmazás használata",
 };
 
 const el: WorkerDict = {
@@ -558,6 +657,13 @@ const el: WorkerDict = {
   reminderNewTab: "Ανοίξτε τη σελίδα σε δική της καρτέλα για να ενεργοποιήσετε την υπενθύμιση.",
   reminderBrowser: "Η υπενθύμιση δεν μπόρεσε να ενεργοποιηθεί σε αυτό το πρόγραμμα περιήγησης.",
   reminderNotSaved: "Η υπενθύμιση δεν αποθηκεύτηκε. Δοκιμάστε ξανά.",
+  switchTitle: "Αλλαγή χώρου εργασίας;",
+  switchBody: "Check-out από {from} και check-in στο {to} την ίδια ώρα;",
+  switchConfirm: "Αλλαγή χώρου εργασίας",
+  safetyPlanError: "Δεν ήταν δυνατός ο έλεγχος του σχεδίου ασφάλειας. Συνδεθείτε στο διαδίκτυο και δοκιμάστε ξανά.",
+  closeView: "Κλείσιμο προβολής",
+  moreOptions: "Περισσότερες επιλογές",
+  useApp: "Χρήση της εφαρμογής",
 };
 
 const et: WorkerDict = {
@@ -594,6 +700,13 @@ const et: WorkerDict = {
   reminderNewTab: "Meeldetuletuse sisselülitamiseks ava leht eraldi vahekaardil.",
   reminderBrowser: "Meeldetuletust ei saanud selles brauseris sisse lülitada.",
   reminderNotSaved: "Meeldetuletust ei saanud salvestada. Proovi uuesti.",
+  switchTitle: "Vahetada töökohta?",
+  switchBody: "Registreerida lahkumine töökohalt {from} ja saabumine töökohale {to} samal ajal?",
+  switchConfirm: "Vaheta töökohta",
+  safetyPlanError: "Töökeskkonna plaani ei saanud kontrollida. Loo internetiühendus ja proovi uuesti.",
+  closeView: "Sulge vaade",
+  moreOptions: "Rohkem valikuid",
+  useApp: "Kasuta rakendust",
 };
 
 const lv: WorkerDict = {
@@ -630,6 +743,13 @@ const lv: WorkerDict = {
   reminderNewTab: "Atveriet lapu atsevišķā cilnē, lai ieslēgtu atgādinājumu.",
   reminderBrowser: "Atgādinājumu neizdevās ieslēgt šajā pārlūkā.",
   reminderNotSaved: "Atgādinājumu neizdevās saglabāt. Mēģiniet vēlreiz.",
+  switchTitle: "Mainīt darba vietu?",
+  switchBody: "Reģistrēt aiziešanu no {from} un ierašanos {to} vienā un tajā pašā laikā?",
+  switchConfirm: "Mainīt darba vietu",
+  safetyPlanError: "Neizdevās pārbaudīt darba drošības plānu. Izveidojiet savienojumu ar internetu un mēģiniet vēlreiz.",
+  closeView: "Aizvērt skatu",
+  moreOptions: "Vairāk iespēju",
+  useApp: "Lietot lietotni",
 };
 
 const lt: WorkerDict = {
@@ -666,6 +786,13 @@ const lt: WorkerDict = {
   reminderNewTab: "Atidarykite puslapį atskirame skirtuke, kad įjungtumėte priminimą.",
   reminderBrowser: "Priminimo nepavyko įjungti šioje naršyklėje.",
   reminderNotSaved: "Priminimo nepavyko išsaugoti. Bandykite dar kartą.",
+  switchTitle: "Keisti darbo vietą?",
+  switchBody: "Užregistruoti išvykimą iš {from} ir atvykimą į {to} tuo pačiu metu?",
+  switchConfirm: "Keisti darbo vietą",
+  safetyPlanError: "Nepavyko patikrinti darbų saugos plano. Prisijunkite prie interneto ir bandykite dar kartą.",
+  closeView: "Uždaryti rodinį",
+  moreOptions: "Daugiau parinkčių",
+  useApp: "Naudoti programėlę",
 };
 
 const hr: WorkerDict = {
@@ -702,6 +829,13 @@ const hr: WorkerDict = {
   reminderNewTab: "Otvorite stranicu u vlastitoj kartici da biste uključili podsjetnik.",
   reminderBrowser: "Podsjetnik se nije mogao uključiti u ovom pregledniku.",
   reminderNotSaved: "Podsjetnik se nije mogao spremiti. Pokušajte ponovno.",
+  switchTitle: "Promijeniti radno mjesto?",
+  switchBody: "Odjaviti se s {from} i prijaviti se na {to} u isto vrijeme?",
+  switchConfirm: "Promijeni radno mjesto",
+  safetyPlanError: "Plan zaštite na radu nije se mogao provjeriti. Povežite se na internet i pokušajte ponovno.",
+  closeView: "Zatvori prikaz",
+  moreOptions: "Više mogućnosti",
+  useApp: "Koristi aplikaciju",
 };
 
 const bs: WorkerDict = {
@@ -738,6 +872,13 @@ const bs: WorkerDict = {
   reminderNewTab: "Otvorite stranicu u vlastitoj kartici da biste uključili podsjetnik.",
   reminderBrowser: "Podsjetnik se nije mogao uključiti u ovom pregledniku.",
   reminderNotSaved: "Podsjetnik se nije mogao sačuvati. Pokušajte ponovo.",
+  switchTitle: "Promijeniti radno mjesto?",
+  switchBody: "Odjaviti se sa {from} i prijaviti se na {to} u isto vrijeme?",
+  switchConfirm: "Promijeni radno mjesto",
+  safetyPlanError: "Plan zaštite na radu nije se mogao provjeriti. Povežite se na internet i pokušajte ponovo.",
+  closeView: "Zatvori prikaz",
+  moreOptions: "Više opcija",
+  useApp: "Koristi aplikaciju",
 };
 
 const ar: WorkerDict = {
@@ -774,6 +915,13 @@ const ar: WorkerDict = {
   reminderNewTab: "افتح الصفحة في علامة تبويب خاصة بها لتشغيل التذكير.",
   reminderBrowser: "تعذر تشغيل التذكير في هذا المتصفح.",
   reminderNotSaved: "تعذر حفظ التذكير. حاول مرة أخرى.",
+  switchTitle: "تغيير موقع العمل؟",
+  switchBody: "تسجيل الانصراف من {from} وتسجيل الحضور في {to} في الوقت نفسه؟",
+  switchConfirm: "تغيير موقع العمل",
+  safetyPlanError: "تعذر التحقق من خطة السلامة. اتصل بالإنترنت وحاول مرة أخرى.",
+  closeView: "إغلاق العرض",
+  moreOptions: "خيارات أخرى",
+  useApp: "استخدام التطبيق",
 };
 
 const tr: WorkerDict = {
@@ -810,6 +958,13 @@ const tr: WorkerDict = {
   reminderNewTab: "Hatırlatıcıyı açmak için sayfayı kendi sekmesinde açın.",
   reminderBrowser: "Hatırlatıcı bu tarayıcıda açılamadı.",
   reminderNotSaved: "Hatırlatıcı kaydedilemedi. Tekrar deneyin.",
+  switchTitle: "İş yeri değiştirilsin mi?",
+  switchBody: "{from} iş yerinden çıkış yapıp aynı anda {to} iş yerine giriş yapılsın mı?",
+  switchConfirm: "İş yerini değiştir",
+  safetyPlanError: "İş güvenliği planı kontrol edilemedi. İnternete bağlanıp tekrar deneyin.",
+  closeView: "Görünümü kapat",
+  moreOptions: "Diğer seçenekler",
+  useApp: "Uygulamayı kullan",
 };
 
 export const WORKER_DICTS: Record<Lang, WorkerDict> = {
