@@ -1,6 +1,6 @@
 {
   "appId": "com.byggliggaren.app",
-  "appName": "Byggliggaren",
+  "appName": "Byggliggaren - Personalliggare",
   "webDir": "www",
   "appendUserAgent": "ByggliggarenApp/1",
   "server": {
