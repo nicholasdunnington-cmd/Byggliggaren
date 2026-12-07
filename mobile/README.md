@@ -17,7 +17,7 @@ app-inloggningen, döljer "Installera appen" och Google-knappen (Google tillåte
    - `APPSTORE_KEY_ID` – nyckelns Key ID
    - `APPSTORE_ISSUER_ID` – Issuer ID på samma sida
    - `APPSTORE_PRIVATE_KEY` – hela innehållet i `.p8`-filen
-5. GitHub → Actions → "iOS – bygg och skicka till TestFlight" → Run workflow. Höj byggnumret för varje körning.
+5. GitHub → Actions → "iOS – bygg och skicka till TestFlight" → Run workflow. Behövs bara för hand i undantagsfall: bygget startar av sig självt när något under `mobile/` ändras, och byggnumret sätts automatiskt.
 6. Efter några minuter finns bygget i App Store Connect → TestFlight.
 
 Bygget är inte provkört ännu eftersom det kräver det godkända Apple-kontot.
