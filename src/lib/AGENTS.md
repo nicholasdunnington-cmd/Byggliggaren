@@ -169,3 +169,7 @@
 - Safety-round rules live in `safety-round.server.ts` and are shared by the signed-in functions and the worker functions; the worker path rechecks the device check-in session and BAS-U/Skyddsombud role on every call and records the signer in `signed_by_employee`.
 - The safety round UI is `components/safety-round/SafetyRoundView` with an injected API, so `/projects/$id/skyddsrond` and `/rond/$token` never diverge.
 - The store shell lives in the root `mobile/` folder with its own package.json and loads the published site by URL; never add Capacitor packages to the web app, so web builds and other brands stay untouched. Native projects are generated in CI, not committed.
+
+# App shell
+
+- App-shell-only behaviour (status-bar inset, no text selection, no activation/prices/checkout) is gated on `useAppMode().native` with the shared `APP_WEB_MANAGED_TEXT`, never on `installed`, so the browser and home-screen web app stay unchanged.
