@@ -176,3 +176,11 @@
 - Limited app project access uses its own owner-managed invitation table and server projections after confirmed identity validation; builder responses contain no worker identities, contractor responses are scoped to the assigned organisation number, and revoked access is rechecked on every call so existing web memberships remain unchanged.
 - App worksite switches validate the encrypted source session, destination identity, location and safety consent before one idempotent database transaction writes both events at the same instant; temporary control PINs are request-bound, hashed, expiring and attempt-limited so neither feature replaces the browser flow.
 - Phone-only features (encrypted saved worker details, checkout reminder with action button) call the shell's injected bridge through `native-bridge.ts`, which returns null in browsers and older shell builds, so the web flow never depends on them; the reminder is a local phone notification mirroring the web reminder rules, and its button opens the app before stamping so a locked screen can never check anyone out.
+
+# App sign-in, billing guards and CSV
+
+- Google sign-in in the app shell runs in the phone's own browser (`/app-login`) and returns a single-use code through the app's URL scheme; the code is redeemable only with a secret kept in the app (`app-browser-login.ts`, `app-login.server.ts`), because Google blocks embedded web views and a remotely started sign-in must never hand a session to someone else.
+- Subscription, portal and cancellation server functions call `assertProjectOwner`, and receipts always use the project's `owner_id`; invited members can read a project but must not change or take over its billing.
+- `projects.active` and `documents_addon_active` can only be switched on by the service role (trigger `guard_project_activation`); keep activation paths on `supabaseAdmin` after verifying the caller.
+- CSV exports quote cells with `csvCell` from `csv-safe.ts` so names starting with formula characters open as text in Excel.
+- In the app shell without the add-on, add-on pages render their fields inside `AppAddonLocked` (disabled, lighter grey, no prices) and neutral notices use `AppNotice`; the web keeps its offer views.

@@ -26,7 +26,7 @@ const settingsPaths = ["/funktioner", "/autologout", "/integrationer", "/access"
 const activeClass = "border-primary text-foreground";
 const inactiveClass = "border-transparent text-muted-foreground hover:text-foreground";
 
-export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false }: { id: string; industry?: string | null; scheduling?: boolean; selfcheck?: boolean }) {
+export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false, addonSettings = true }: { id: string; industry?: string | null; scheduling?: boolean; selfcheck?: boolean; /** Appskalet utan tillägget: tilläggets inställningar visas inte. */ addonSettings?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const partnerActive = pathname.includes("/fortnox") || pathname.includes("/bokio") || pathname.includes("/spiris");
   // Arbetsmiljö & Dokument är en byggspecifik funktion (arbetsmiljöplan, F-skattebevis m.m.)
@@ -39,7 +39,7 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
     // Funktionsvalet finns bara i restaurangboken.se.
     if (t.to === "/projects/$id/funktioner") return isLoggen;
     // Skyddsronden ingår i byggtillägget och finns bara för byggprojekt på Byggliggaren.
-    if (t.to === "/projects/$id/skyddsrond-installningar") return !isPizza && !isLoggen && (industry ?? "bygg") === "bygg";
+    if (t.to === "/projects/$id/skyddsrond-installningar") return addonSettings && !isPizza && !isLoggen && (industry ?? "bygg") === "bygg";
     return true;
   });
   const visibleTabs = [

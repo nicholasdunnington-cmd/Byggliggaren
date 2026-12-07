@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
 import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
+import { AppAddonLocked } from "@/components/AppAddonLocked";
 import { SafetyPlanSettings } from "@/components/SafetyPlanSettings";
 import { DocumentShareDialog } from "@/components/DocumentShareDialog";
 import { toast } from "sonner";
@@ -243,6 +244,36 @@ function DocumentsAdmin() {
 
   /* ---------------- Paywall ---------------- */
   if (data && !data.addon.active && !data.retention.locked) {
+    if (nativeApp) return (
+      <AppAddonLocked title="Arbetsmiljö & Dokument">
+        <section>
+          <h2 className="text-sm font-semibold">Arbetsmiljöplan</h2>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm">Ingen plan uppladdad</p>
+            <Button type="button" size="sm" className="h-10 gap-1.5"><Upload className="h-4 w-4" />Ladda upp plan</Button>
+          </div>
+          <label className="mt-3 flex items-center gap-2 text-xs"><Checkbox checked={false} disabled />Visas för personal</label>
+          <label className="mt-2 flex items-center gap-2 text-xs"><Checkbox checked={false} disabled />Personalen godkänner planen vid incheckning</label>
+        </section>
+        {[{ title: "Övriga underlag", rows: ["Riskbedömning", "Bygglov"] }, { title: "Underentreprenörer", rows: ["F-skattebevis per företag"] }].map((group) => (
+          <section key={group.title} className="mt-7">
+            <h2 className="text-sm font-semibold">{group.title}</h2>
+            <ul className="mt-2 divide-y divide-border border-y border-border">
+              {group.rows.map((label) => (
+                <li key={label} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3 text-sm">
+                  <span className="min-w-0">{label}</span>
+                  <Button type="button" variant="outline" size="sm" className="h-10 shrink-0 gap-1.5"><Upload className="h-4 w-4" />Ladda upp</Button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <section className="mt-7">
+          <h2 className="text-sm font-semibold">Vid kontroll</h2>
+          <Button type="button" variant="outline" className="mt-2 h-11 gap-1.5"><Download className="h-4 w-4" />Ladda ner godkännanderapport</Button>
+        </section>
+      </AppAddonLocked>
+    );
     return (
       <div className="max-w-3xl">
         <p className="text-xs font-medium text-muted-foreground">Valfritt tillägg</p>

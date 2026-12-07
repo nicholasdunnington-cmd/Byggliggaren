@@ -50,3 +50,9 @@ Lägg sedan till texterna för kamera, bilder och plats i Info.plist (samma som 
 - QR-skanning med kameran, foto i dagbok och skyddsrond, nedladdning av PDF.
 - Flygplansläge: sidan "Ingen uppkoppling" visas och appen kommer tillbaka när nätet är tillbaka.
 - Aktivering och tillägg får inte visa pris eller betalning i appen (inte klart ännu – se roadmap.md).
+
+## Google-inloggning och namnet under ikonen
+
+- Namnet under ikonen är "Byggliggaren" (`appName` och `CFBundleDisplayName`). Namnet i App Store sätts i App Store Connect.
+- Google-inloggningen öppnas i telefonens egen webbläsare ovanpå appen (`@capacitor/browser`) och kommer tillbaka via appens adress `com.byggliggaren.app://login` (`@capacitor/app`, registrerad i byggfilen). Äldre appversioner utan dessa delar visar ingen Google-knapp.
+- Prova på riktig iPhone: Fortsätt med Google → välj konto → appen öppnas inloggad.

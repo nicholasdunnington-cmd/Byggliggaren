@@ -16,7 +16,7 @@ describe("app mode", () => {
   });
 });
 
-import { applyNativeAppChrome, APP_WEB_MANAGED_TEXT } from "./app-mode";
+import { applyNativeAppChrome, APP_ADDON_WEB_TEXT, APP_WEB_MANAGED_TEXT } from "./app-mode";
 
 describe("appskalets anpassningar", () => {
   function fakeDoc() {
@@ -41,5 +41,7 @@ describe("appskalets anpassningar", () => {
   });
   it("appens text om aktivering nämner varken pris eller köp", () => {
     expect(APP_WEB_MANAGED_TEXT).not.toMatch(/\d|kr|köp|betal/i);
+    expect(APP_ADDON_WEB_TEXT).toContain("byggliggaren.com");
+    expect(APP_ADDON_WEB_TEXT).not.toMatch(/\d|kr\b|köp|betal|pris/i);
   });
 });

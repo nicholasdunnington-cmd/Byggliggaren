@@ -58,6 +58,9 @@ export function useAppMode(): AppMode & { ready: boolean } {
 /** Neutral text i appskalet där webben visar aktivering, priser eller köp (Apples regler för köp utanför appen). */
 export const APP_WEB_MANAGED_TEXT = "Aktivering och abonnemang hanteras via webbplatsen byggliggaren.com. När projektet är aktiverat syns det automatiskt här i appen.";
 
+/** Appskalet utan tillägget: fälten visas låsta med den här texten i stället för köp och priser. */
+export const APP_ADDON_WEB_TEXT = "Tillägget aktiveras på byggliggaren.com. När det är aktiverat låses fälten upp här i appen.";
+
 /** Märker sidan som appskal: plats för telefonens statusrad och ingen textmarkering vid långtryck. */
 export function applyNativeAppChrome(doc: Document, native: boolean) {
   if (!native) return;

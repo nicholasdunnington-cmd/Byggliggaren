@@ -8,6 +8,7 @@ import { rememberProject } from "@/lib/app-shortcuts";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { ProjectTabs } from "@/components/ProjectTabs";
+import { AppNotice } from "@/components/AppNotice";
 import { fetchProject, fetchProjects, fetchCheckIns } from "@/lib/queries";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -469,10 +470,7 @@ function ProjectLayout() {
       )}
 
       {nativeApp && project && !project.active && !parentId && (
-        <div className="mb-4 rounded-xl border border-border bg-surface px-4 py-3">
-          <p className="text-sm font-medium text-foreground">Projektet är inte aktiverat</p>
-          <p className="mt-1 text-sm text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p>
-        </div>
+        <AppNotice title="Projektet är inte aktiverat" className="mb-4">{APP_WEB_MANAGED_TEXT}</AppNotice>
       )}
       {!nativeApp && project && !project.active && !parentId && !waitingForActivation && !activationInGuide && !onOverview && !(onPrint && guideBrand) && (() => {
         const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;
@@ -794,7 +792,7 @@ function ProjectLayout() {
 
 
       </div>
-      <ProjectTabs id={id} industry={project?.industry} scheduling={project?.scheduling_enabled !== false} selfcheck={(project as { selfcheck_enabled?: boolean } | undefined)?.selfcheck_enabled !== false} />
+      <ProjectTabs id={id} industry={project?.industry} scheduling={project?.scheduling_enabled !== false} selfcheck={(project as { selfcheck_enabled?: boolean } | undefined)?.selfcheck_enabled !== false} addonSettings={!nativeApp || project?.documents_addon_active === true} />
       <Outlet />
     </AppShell>
   );

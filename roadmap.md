@@ -8,8 +8,8 @@
 - [x] Ingen sidfot under villkor och integritet i appen
 - [ ] Google-inloggning i appen via telefonens webbläsare – byggd; kräver nytt TestFlight-bygge och prov på riktig iPhone
 - [ ] Apple-inloggningen ska visa Valverick AB – kräver Nicholas egna Apple-uppgifter i inloggningsinställningarna
-- [ ] Rutan på bilden (IMG_8119): mycket tunnare på alla sidor och annan, dov men tydligare nyans – ge nyansförslag FÖRE ändring
-- [ ] Appen: Arbetsmiljö, Entreprenaddagbok och Skyddsrond syns som vanligt utan tillägg men med låsta, ljusgrå fält och text om att tillägget aktiveras på byggliggaren.com; tilläggets inställningar döljs under Inställningar när tillägget inte är aktiverat
+- [x] Rutan "Projektet är inte aktiverat" i appen: tunn och i dämpad blågrå (Nicholas val), gemensam med tilläggets besked
+- [x] Appen: Arbetsmiljö, Entreprenaddagbok och Skyddsrond syns som vanligt utan tillägg men med låsta, ljusgrå fält och text om att tillägget aktiveras på byggliggaren.com; tilläggets inställningar döljs under Inställningar när tillägget inte är aktiverat
 
 ## Byggliggaren: direkta åtgärder enbart i appen (2026-12-07)
 Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade tills Nicholas testat klart riktiga appen.

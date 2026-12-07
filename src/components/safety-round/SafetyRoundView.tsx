@@ -16,6 +16,7 @@ import type { SafetyDeviation, SafetyRound, SafetyRoundReport } from "@/lib/safe
 import type { loadSafetyRounds } from "@/lib/safety-round.functions";
 import { OTHER_CATEGORY, SAFETY_ROUND_DISCLAIMER, WEEKDAYS, customItemId, groupItems, intervalLabel, roundProgress, signBlockers, type ItemStatus, type Participant, type RoundItem } from "@/lib/safety-round";
 import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
+import { AppAddonLocked } from "@/components/AppAddonLocked";
 
 
 type RoundsData = Awaited<ReturnType<typeof loadSafetyRounds>>;
@@ -321,6 +322,18 @@ function SafetyRoundPage({ id }: { id: string }) {
   if (isLoading) return <p className="text-sm text-muted-foreground">Laddar skyddsronden…</p>;
   if (error) return <p role="alert" className="text-sm text-destructive">Skyddsronden kunde inte öppnas. Kontrollera att du har behörighet till ett byggprojekt.</p>;
   if (!data) return null;
+
+  if (!data.readable && mode.native) return <AppAddonLocked title="Skyddsrond">
+    <Button type="button" className="h-11 gap-1.5"><ClipboardCheck className="h-4 w-4" />Starta skyddsrond</Button>
+    {groupItems(data.template).map((group) => <section key={group.category} className="mt-6">
+      <h2 className="text-sm font-semibold">{group.category}</h2>
+      <ul className="mt-2 divide-y divide-border border-y border-border">{group.items.map((item) => <li key={item.id} className="py-3">
+        <p className="text-sm">{item.label}</p>
+        <div className="mt-2 grid grid-cols-3 gap-2">{["OK", "Avvikelse", "Ej aktuellt"].map((label) => <button key={label} type="button" className="h-10 rounded-md border text-xs font-medium">{label}</button>)}</div>
+      </li>)}</ul>
+    </section>)}
+    <section className="mt-8 border-t border-border pt-4"><h2 className="text-sm font-semibold">Godkända protokoll</h2><p className="mt-3 text-sm">Inga godkända skyddsronder ännu</p></section>
+  </AppAddonLocked>;
 
   if (!data.readable) return <section className="max-w-3xl pb-8">
     <p className="text-xs font-medium text-muted-foreground">Valfritt tillägg</p>

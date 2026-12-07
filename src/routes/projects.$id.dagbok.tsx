@@ -21,6 +21,7 @@ import { parseDiaryWeather } from '@/lib/diary-weather';
 import { DiaryWeatherCard } from '@/components/DiaryWeatherCard';
 import { askConfirm } from '@/components/ConfirmHost';
 import { ADDON_PRICE_LABEL } from '@/lib/documents.shared';
+import { AppAddonLocked } from '@/components/AppAddonLocked';
 import { APP_WEB_MANAGED_TEXT, useAppMode } from '@/lib/app-mode';
 
 export const Route=createFileRoute('/projects/$id/dagbok')({head:()=>({meta:[
@@ -56,6 +57,17 @@ function DiaryPage(){
  if(error)return <p role="alert" className="text-sm text-destructive">Entreprenaddagboken kunde inte öppnas. Kontrollera att du har behörighet till ett byggprojekt.</p>;
  if(!data)return null;
  if(!data.readable){const facts=parseDiaryWeather(weather);const rows=data.attendance.rows;const people=rows.reduce((n,row)=>n+row.people,0);
+  if(nativeApp)return <AppAddonLocked title="Entreprenaddagbok">
+   <p className="text-sm font-medium">{new Date(`${date}T12:00:00Z`).toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long'})}</p>
+   <section className="mt-3 border-y border-border py-4"><h2 className="flex items-center gap-2 text-sm font-semibold"><Users className="h-4 w-4"/>Närvaro</h2>{rows.length?<div className="mt-2 divide-y divide-border">{rows.map(row=><div key={row.company} className="flex flex-wrap justify-between gap-2 py-2 text-sm"><span>{row.company}</span><span>{row.people} {row.people===1?'person':'personer'}</span></div>)}</div>:<p className="mt-2 text-sm">Ingen registrerad närvaro denna dag</p>}</section>
+   <div className="mt-5 space-y-5">
+    <div><Label htmlFor="locked-weather" className="flex items-center gap-2"><CloudSun className="h-4 w-4"/>Väder</Label><Textarea id="locked-weather" rows={2} className="mt-2" readOnly value="" placeholder="Hämtas automatiskt från SMHI"/></div>
+    <div><Label htmlFor="locked-work">Utförda arbeten och händelser</Label><Textarea id="locked-work" rows={3} className="mt-2" readOnly value=""/></div>
+    <div><Label htmlFor="locked-obstacles">Hinder, ÄTA och leveranser</Label><Textarea id="locked-obstacles" rows={3} className="mt-2" readOnly value=""/></div>
+    <div><p className="text-sm font-medium">Bilder 0/3</p><Button type="button" variant="outline" className="mt-2 h-11">Lägg till bild</Button></div>
+    <div className="flex flex-wrap gap-2"><Button type="button" className="h-11">Spara rapport</Button><Button type="button" variant="outline" className="h-11">Dagsrapport som PDF</Button></div>
+   </div>
+  </AppAddonLocked>;
   return <section className="max-w-3xl pb-8">
    <p className="text-xs font-medium text-muted-foreground">Valfritt tillägg</p>
    <h1 className="mt-1 text-xl font-semibold">Entreprenaddagbok</h1>

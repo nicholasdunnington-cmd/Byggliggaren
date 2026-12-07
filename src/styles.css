@@ -35,6 +35,9 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-surface: var(--surface);
+  --color-info-surface: var(--info-surface);
+  --color-info-border: var(--info-border);
+  --color-info-foreground: var(--info-foreground);
   --color-brand-accent: var(--brand-accent);
   --color-brand-accent-foreground: var(--brand-accent-foreground);
   --color-highlight: var(--highlight);
@@ -59,6 +62,10 @@
   --background: oklch(0.99 0 0);
   --foreground: oklch(0.18 0.01 250);
   --surface: oklch(0.965 0.003 250);
+  /* Dämpad blågrå inforuta (appens neutrala besked). */
+  --info-surface: oklch(0.962 0.008 247);
+  --info-border: oklch(0.835 0.032 250);
+  --info-foreground: oklch(0.39 0.04 250);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.18 0.01 250);
   --popover: oklch(1 0 0);
@@ -97,6 +104,9 @@
   --background: oklch(0.15 0.01 250);
   --foreground: oklch(0.97 0 0);
   --surface: oklch(0.2 0.01 250);
+  --info-surface: oklch(0.26 0.025 250);
+  --info-border: oklch(0.4 0.04 250);
+  --info-foreground: oklch(0.86 0.03 250);
   --card: oklch(0.2 0.01 250);
   --card-foreground: oklch(0.97 0 0);
   --popover: oklch(0.2 0.01 250);
@@ -392,4 +402,23 @@ html.app-native input,
 html.app-native textarea,
 html.app-native [contenteditable="true"] {
   user-select: text;
+}
+
+/* Appskalet utan tillägget: fälten syns men är låsta och ljusare grå än aktiva fält. */
+.app-addon-locked {
+  color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+}
+.app-addon-locked h2,
+.app-addon-locked label {
+  color: color-mix(in oklab, var(--foreground) 55%, transparent);
+}
+.app-addon-locked input,
+.app-addon-locked textarea,
+.app-addon-locked button {
+  opacity: 1;
+  cursor: default;
+  border-color: color-mix(in oklab, var(--border) 70%, transparent);
+  background-color: var(--muted);
+  color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+  box-shadow: none;
 }
