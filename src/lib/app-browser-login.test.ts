@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { APP_LOGIN_PENDING_MAX_AGE_MS, APP_LOGIN_TOKEN, appBrowserLoginAvailable, appLoginReturnCode, appLoginReturnUrl, parseAppLoginPending, randomAppLoginToken, sha256Base64Url } from "./app-browser-login";
+import { APP_LOGIN_PENDING_MAX_AGE_MS, APP_LOGIN_TOKEN, appBrowserLoginAvailable, appLoginReturnCode, appLoginReturnUrl, isAppLoginPath, parseAppLoginPending, randomAppLoginToken, sha256Base64Url } from "./app-browser-login";
 import { isProjectOwner } from "@/utils/payments.server";
 
 describe("Google-inloggning i appen via telefonens webbläsare", () => {
+  it("undantar endast appens webbläsarinloggning från mätning och cookieruta", () => {
+    expect(isAppLoginPath("/app-login")).toBe(true);
+    expect(isAppLoginPath("/app-login/")).toBe(true);
+    expect(isAppLoginPath("/login")).toBe(false);
+    expect(isAppLoginPath("/app-login-other")).toBe(false);
+  });
   it("hemligheten och dess kontrollsumma har rätt form", async () => {
     const verifier = randomAppLoginToken();
     expect(verifier).toMatch(APP_LOGIN_TOKEN);

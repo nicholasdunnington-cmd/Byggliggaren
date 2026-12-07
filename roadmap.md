@@ -534,8 +534,9 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [ ] Publicera före kl. 07 den 3 december så att den nya uppföljningsmotorn används; gamla versionen är databas-spärrad från att skicka uppföljningarna som förstamejl
 
 ## Appen: skanning, cookieruta och inloggning
+- [x] Skanningens Safari-animation borttagen (QR och ID); QR fyller 390×844 i mobilprov. Webbläsarövergången visar en logga och ingen cookieruta; mätning avstängd där. Åtta regeltester passerar. Riktig iPhone återstår.
 - [x] QR- och ID-skanning som kamerasökare över hela skärmen i appen (ett kryss, hörnvinklar, lampa, Välj bild/Skriv in kod); webben behåller rutan
 - [x] Ingen cookieruta och ingen mätning i appen; appens inloggning visas direkt utan att webbens sida syns först
 - [x] Apple-inloggning i appen går via telefonens webbläsare som Google
-- [ ] Apple avvisar inloggningen: Client ID i Apple-inställningen är appens ID, inte ett Services ID – Nicholas behöver skapa ett Services ID hos Apple och byta
-- [ ] Publicera så ändringarna når appen; lampan och kameran är inte provade på en riktig iPhone
+- [ ] Apple avvisar den riktiga appvägen: Services ID är nu rätt, men Return URLs behöver även https://byggliggaren.com/~oauth/callback hos Apple (verifierat via publicerad app-login). Väntar på Nicholas.
+- [ ] Publicera Safari-placeringens och webbläsarövergångens rättelser; lampan och kameran behöver sedan provas på riktig iPhone

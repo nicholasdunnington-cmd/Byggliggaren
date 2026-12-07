@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
-import { AppLoadingMark } from "@/components/AppLoadingMark";
+import { LoaderCircle } from "lucide-react";
 import { createAppLoginCode } from "@/lib/app-login.functions";
 import { APP_LOGIN_PATH, APP_LOGIN_PENDING_KEY, APP_LOGIN_TOKEN, appLoginReturnUrl, parseAppLoginPending, type AppLoginPending } from "@/lib/app-browser-login";
 import logo from "@/assets/logo.webp";
@@ -98,7 +98,7 @@ function AppLoginPage() {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-background px-6 text-center text-foreground">
       <img src={logo} alt="Byggliggaren" className="h-10 w-auto rounded-md object-contain" />
-      {step.kind === "working" && <div className="mt-8"><AppLoadingMark label="Loggar in…" /></div>}
+      {step.kind === "working" && <div className="mt-8 flex flex-col items-center gap-3" role="status"><LoaderCircle className="h-6 w-6 animate-spin text-brand-accent" aria-hidden="true" /><p className="text-sm text-muted-foreground">Öppnar inloggningen…</p></div>}
       {step.kind === "done" && (
         <div className="mt-8 w-full max-w-sm">
           <h1 className="text-xl font-semibold tracking-tight">Du är inloggad</h1>
@@ -112,7 +112,7 @@ function AppLoginPage() {
           <p className="mt-2 text-sm text-muted-foreground">
             {step.retry ? "Försök igen, eller stäng fönstret och välj ett annat sätt att logga in i appen." : "Den här sidan öppnas från Byggliggarens app. Stäng fönstret och logga in i appen."}
           </p>
-          {step.retry && <Button className="mt-6 h-12 w-full rounded-lg text-base font-medium" onClick={() => { void start(step.retry!); }}>Försök igen</Button>}
+          {step.retry && <Button className="mt-6 h-12 w-full rounded-lg text-base font-medium" onClick={() => { if (step.retry) void start(step.retry); }}>Försök igen</Button>}
         </div>
       )}
     </main>

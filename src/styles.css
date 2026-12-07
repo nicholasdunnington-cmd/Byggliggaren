@@ -599,6 +599,10 @@ html.app-native .app-form-view [data-slot="dialog-footer"] > button > span:only-
 html.app-native .qr-scan-view,
 html.app-native .id-scan-dialog {
   inset: 0 !important;
+  /* Safari keeps the dialog's animation translation even after it finishes. */
+  animation: none !important;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
   translate: none !important;
   transform: none !important;
   z-index: 70;

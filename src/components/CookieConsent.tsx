@@ -8,28 +8,33 @@ import {
   OPEN_SETTINGS_EVENT,
 } from "@/lib/consent";
 import { readAppMode } from "@/lib/app-mode";
+import { isAppLoginPath } from "@/lib/app-browser-login";
+import { useRouterState } from "@tanstack/react-router";
 
 export function CookieConsent() {
   const [open, setOpen] = useState(false);
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const handoff = isAppLoginPath(pathname);
 
   useEffect(() => {
     if (window.location.pathname.startsWith("/checkin")) return;
+    if (isAppLoginPath(window.location.pathname)) return;
     // App Store-appen mäter ingenting (se canTrack), så rutan visas aldrig där.
     if (readAppMode().native) return;
     if (getStoredChoice() === null) {
       void isConsentRequiredRegion().then((req) => {
-        if (req && getStoredChoice() === null) setOpen(true);
+        if (req && getStoredChoice() === null && !isAppLoginPath(window.location.pathname) && !readAppMode().native) setOpen(true);
       });
     }
   }, []);
 
   useEffect(() => {
-    const onOpen = () => { if (!readAppMode().native) setOpen(true); };
+    const onOpen = () => { if (!readAppMode().native && !isAppLoginPath(window.location.pathname)) setOpen(true); };
     window.addEventListener(OPEN_SETTINGS_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_SETTINGS_EVENT, onOpen);
   }, []);
 
-  if (!open) return null;
+  if (!open || handoff) return null;
 
   const choose = (d: "granted" | "denied") => {
     saveChoice(d);

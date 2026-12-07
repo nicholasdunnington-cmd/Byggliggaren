@@ -8,6 +8,10 @@ import { nativePlugin } from "./native-bridge";
 
 export const APP_URL_SCHEME = "com.byggliggaren.app";
 export const APP_LOGIN_PATH = "/app-login";
+/** The browser hand-off is part of app login, not a marketing visit. */
+export function isAppLoginPath(pathname: string): boolean {
+  return pathname === APP_LOGIN_PATH || pathname === `${APP_LOGIN_PATH}/`;
+}
 /** 32 slumpade byte som base64url. */
 export const APP_LOGIN_TOKEN = /^[A-Za-z0-9_-]{43}$/;
 export const APP_LOGIN_PENDING_KEY = "app-login-pending";
