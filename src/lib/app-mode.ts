@@ -58,14 +58,29 @@ export function useAppMode(): AppMode & { ready: boolean } {
 /** Neutral text i appskalet där webben visar aktivering, priser eller köp (Apples regler för köp utanför appen). */
 export const APP_WEB_MANAGED_TEXT = "Aktivering och abonnemang hanteras via webbplatsen byggliggaren.com. När projektet är aktiverat syns det automatiskt här i appen.";
 
+/** Kort besked överst i ett oaktiverat projekt i appskalet: vad som väntar och var det görs, utan pris eller köpknapp. */
+export const APP_NOT_ACTIVATED_TEXT = "Incheckningen öppnar när projektet aktiverats på byggliggaren.com.";
+
 /** Appskalet utan tillägget: fälten visas låsta med den här texten i stället för köp och priser. */
 export const APP_ADDON_WEB_TEXT = "Tillägget aktiveras på byggliggaren.com. När det är aktiverat låses fälten upp här i appen.";
 
-/** Märker sidan som appskal: plats för telefonens statusrad och ingen textmarkering vid långtryck. */
+const chromeObserved = new WeakSet<Document>();
+
+/**
+ * Märker sidan som appskal: plats för telefonens statusrad och ingen textmarkering vid långtryck.
+ * Sidhuvudets metataggar skrivs om vid varje sidbyte, så inställningen bevakas och sätts tillbaka –
+ * annars hamnar sidhuvudet under telefonens klocka efter första navigeringen.
+ */
 export function applyNativeAppChrome(doc: Document, native: boolean) {
   if (!native) return;
-  doc.documentElement.classList.add("app-native");
-  const viewport = doc.querySelector('meta[name="viewport"]');
-  const content = viewport?.getAttribute("content") ?? "";
-  if (viewport && !content.includes("viewport-fit")) viewport.setAttribute("content", `${content}, viewport-fit=cover`);
+  const apply = () => {
+    doc.documentElement.classList.add("app-native");
+    const viewport = doc.querySelector('meta[name="viewport"]');
+    const content = viewport?.getAttribute("content") ?? "";
+    if (viewport && !content.includes("viewport-fit")) viewport.setAttribute("content", `${content}, viewport-fit=cover`);
+  };
+  apply();
+  if (typeof MutationObserver === "undefined" || !doc.head || chromeObserved.has(doc)) return;
+  chromeObserved.add(doc);
+  new MutationObserver(apply).observe(doc.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["content"] });
 }

@@ -5,3 +5,5 @@
 - The App Store shell measures nothing (`canTrack` is false there), so the cookie banner never renders in it; the login route detects the shell server-side from its user-agent tag (`requestIsNativeApp`, uncached routes only) so the app login is the first paint, and Apple and Google both sign in through the phone browser hand-off.
 
 - Native camera dialogs disable inherited dialog animations as well as translation, because Safari can retain animation translation and crop full-screen views. The app browser hand-off route suppresses app-controlled tracking and cookie UI without changing ordinary web consent.
+
+- The App Store shell re-applies `viewport-fit=cover` whenever the head changes (`applyNativeAppChrome` observer), because route head updates rewrite the viewport tag and drop the status-bar inset; `.app-form-view` disables inherited dialog animations like the camera views, since Safari keeps the animation translation and pushes the view off screen.

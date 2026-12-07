@@ -487,6 +487,10 @@ html.app-native main {
    stängknapp uppe till höger och knapparna fast i nederkanten. Samma formulär som på webben. */
 html.app-native .app-form-view {
   inset: var(--app-safe-top) 0 0 0 !important;
+  /* Safari keeps the dialog's animation translation even after it finishes, which pushes the view half off screen. */
+  animation: none !important;
+  --tw-translate-x: 0;
+  --tw-translate-y: 0;
   translate: none !important;
   transform: none !important;
   width: 100%;

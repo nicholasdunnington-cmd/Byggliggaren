@@ -33,7 +33,7 @@ import { getStripeEnvironment } from "@/lib/stripe";
 import { logProjectVisit } from "@/lib/project-logins.functions";
 import { ADDON_NET_PRICE_LABEL, addonFirstChargeDate, formatSwedishDate } from "@/lib/addon-trial";
 import { Checkbox } from "@/components/ui/checkbox";
-import { APP_WEB_MANAGED_TEXT, readAppMode, useAppMode } from "@/lib/app-mode";
+import { APP_NOT_ACTIVATED_TEXT, readAppMode, useAppMode } from "@/lib/app-mode";
 import { activationPrice, canBundleAddon, readAddonChoice, rememberAddonChoice } from "@/lib/addon-bundle";
 import { CONSTRUCTION_ADDON_NAME, CONSTRUCTION_ADDON_NET } from "@/lib/construction-addon";
 import { shouldShowColleaguePrompt } from "@/lib/project-start";
@@ -470,7 +470,7 @@ function ProjectLayout() {
       )}
 
       {nativeApp && project && !project.active && !parentId && (
-        <AppNotice title="Projektet är inte aktiverat" className="mb-4">{APP_WEB_MANAGED_TEXT}</AppNotice>
+        <AppNotice title="Inte aktiverat" className="mb-3">{APP_NOT_ACTIVATED_TEXT}</AppNotice>
       )}
       {!nativeApp && project && !project.active && !parentId && !waitingForActivation && !activationInGuide && !onOverview && !(onPrint && guideBrand) && (() => {
         const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;

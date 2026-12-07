@@ -538,5 +538,8 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] QR- och ID-skanning som kamerasökare över hela skärmen i appen (ett kryss, hörnvinklar, lampa, Välj bild/Skriv in kod); webben behåller rutan
 - [x] Ingen cookieruta och ingen mätning i appen; appens inloggning visas direkt utan att webbens sida syns först
 - [x] Apple-inloggning i appen går via telefonens webbläsare som Google
-- [ ] Apple avvisar den riktiga appvägen: Services ID är nu rätt, men Return URLs behöver även https://byggliggaren.com/~oauth/callback hos Apple (verifierat via publicerad app-login). Väntar på Nicholas.
-- [ ] Publicera Safari-placeringens och webbläsarövergångens rättelser; lampan och kameran behöver sedan provas på riktig iPhone
+- [x] Apple godkänner returadressen för appvägen (båda Return URLs inlagda); hela inloggningen behöver provas på riktig iPhone
+- [x] Publicerat Safari-placeringens och webbläsarövergångens rättelser; lampan och kameran behöver provas på riktig iPhone
+- [x] Sidhuvudet hamnade under telefonens klocka efter första sidbytet (sidbytet skrev över statusradsinställningen); bevakas och sätts tillbaka, bekräftat med och utan rättningen
+- [x] Formulärvyerna (person, företag m.fl.) fastnade halvt utanför skärmen i Safari; samma animationsrättning som kamerasökarna. Inforutan i oaktiverat projekt kortad till en mening
+- [ ] Publicera och prova formulärvyerna på riktig iPhone (går inte att återskapa utanför Safari)
