@@ -11,7 +11,7 @@
 - [ ] Kontrollbesökets mejl är inte provat i en riktig inkorg (mejlet spärrades i testet för att inte gå till en adress som kanske saknas); mejltexten har eget test
 - [ ] Sms-knappen kräver att mobilnummer läggs in per projekt under Kontroll; inte provad på riktig telefon
 - [ ] Godkännande av en hel skyddsrond som incheckad BAS-U är inte provat hela vägen (start, sparning och borttagning är provade)
-- [x] TestFlight: macOS 15 kör; ändra till osignerad arkivering och Apple-signering vid export för att undvika krav på registrerad testtelefon
+- [x] TestFlight: byggmaskinen är macos-latest (macOS 15 fastnade i GitHubs kö); ändra till osignerad arkivering och Apple-signering vid export för att undvika krav på registrerad testtelefon
 - [ ] TestFlight: verifiera uppladdningen efter signeringsrättningen; eventuell Apple-behörighet behöver ändras av Nicholas (teamnyckel med Admin för molnsignering)
 - [ ] Före App Review: dölj priser, aktivering och köp av tillägg i appskalet (visa "Aktiveras via byggliggaren.com")
 - [ ] Senare: Google-inloggning och mejllänk inne i appskalet, notiser via Apple, platsbaserade påminnelser, Live Activity, "byt arbetsplats", projektväljare i topplisten, offline-kö för skyddsrond
