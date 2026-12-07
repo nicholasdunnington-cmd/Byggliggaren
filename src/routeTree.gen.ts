@@ -100,6 +100,7 @@ import { Route as AdminUppfoljningRouteImport } from './routes/admin.uppfoljning
 import { Route as AdminUpphandlingarRouteImport } from './routes/admin.upphandlingar'
 import { Route as AdminUtskickRouteImport } from './routes/admin.utskick'
 import { Route as AdminVarumarkenRouteImport } from './routes/admin.varumarken'
+import { Route as AppProjectsIdRouteImport } from './routes/app-projects.$id'
 import { Route as BloggSlugRouteImport } from './routes/blogg_.$slug'
 import { Route as CheckinTokenRouteImport } from './routes/checkin.$token'
 import { Route as DokumentTokenRouteImport } from './routes/dokument.$token'
@@ -647,6 +648,11 @@ const AdminVarumarkenRoute = AdminVarumarkenRouteImport.update({
   path: '/varumarken',
   getParentRoute: () => AdminRoute,
 } as any)
+const AppProjectsIdRoute = AppProjectsIdRouteImport.update({
+  id: '/app-projects/$id',
+  path: '/app-projects/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BloggSlugRoute = BloggSlugRouteImport.update({
   id: '/blogg_/$slug',
   path: '/blogg/$slug',
@@ -1147,6 +1153,7 @@ export interface FileRoutesByFullPath {
   '/admin/upphandlingar': typeof AdminUpphandlingarRoute
   '/admin/utskick': typeof AdminUtskickRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
+  '/app-projects/$id': typeof AppProjectsIdRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
@@ -1315,6 +1322,7 @@ export interface FileRoutesByTo {
   '/admin/upphandlingar': typeof AdminUpphandlingarRoute
   '/admin/utskick': typeof AdminUtskickRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
+  '/app-projects/$id': typeof AppProjectsIdRoute
   '/blogg/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
@@ -1484,6 +1492,7 @@ export interface FileRoutesById {
   '/admin/upphandlingar': typeof AdminUpphandlingarRoute
   '/admin/utskick': typeof AdminUtskickRoute
   '/admin/varumarken': typeof AdminVarumarkenRoute
+  '/app-projects/$id': typeof AppProjectsIdRoute
   '/blogg_/$slug': typeof BloggSlugRoute
   '/checkin/$token': typeof CheckinTokenRoute
   '/dokument/$token': typeof DokumentTokenRoute
@@ -1655,6 +1664,7 @@ export interface FileRouteTypes {
     | '/admin/upphandlingar'
     | '/admin/utskick'
     | '/admin/varumarken'
+    | '/app-projects/$id'
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/dokument/$token'
@@ -1823,6 +1833,7 @@ export interface FileRouteTypes {
     | '/admin/upphandlingar'
     | '/admin/utskick'
     | '/admin/varumarken'
+    | '/app-projects/$id'
     | '/blogg/$slug'
     | '/checkin/$token'
     | '/dokument/$token'
@@ -1991,6 +2002,7 @@ export interface FileRouteTypes {
     | '/admin/upphandlingar'
     | '/admin/utskick'
     | '/admin/varumarken'
+    | '/app-projects/$id'
     | '/blogg_/$slug'
     | '/checkin/$token'
     | '/dokument/$token'
@@ -2138,6 +2150,7 @@ export interface RootRouteChildren {
   UnsubscribeRoute: typeof UnsubscribeRoute
   UpphandlingStartRoute: typeof UpphandlingStartRoute
   VerkstadStartRoute: typeof VerkstadStartRoute
+  AppProjectsIdRoute: typeof AppProjectsIdRoute
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
   DokumentTokenRoute: typeof DokumentTokenRoute
@@ -2831,6 +2844,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/varumarken'
       preLoaderRoute: typeof AdminVarumarkenRouteImport
       parentRoute: typeof AdminRoute
+    }
+    '/app-projects/$id': {
+      id: '/app-projects/$id'
+      path: '/app-projects/$id'
+      fullPath: '/app-projects/$id'
+      preLoaderRoute: typeof AppProjectsIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/blogg_/$slug': {
       id: '/blogg_/$slug'
@@ -3549,6 +3569,7 @@ const rootRouteChildren: RootRouteChildren = {
   UnsubscribeRoute: UnsubscribeRoute,
   UpphandlingStartRoute: UpphandlingStartRoute,
   VerkstadStartRoute: VerkstadStartRoute,
+  AppProjectsIdRoute: AppProjectsIdRoute,
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,
   DokumentTokenRoute: DokumentTokenRoute,

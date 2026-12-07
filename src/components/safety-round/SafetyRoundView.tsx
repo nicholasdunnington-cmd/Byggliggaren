@@ -15,6 +15,7 @@ import { localDate } from "@/lib/hours";
 import type { SafetyDeviation, SafetyRound, SafetyRoundReport } from "@/lib/safety-round.functions";
 import type { loadSafetyRounds } from "@/lib/safety-round.functions";
 import { OTHER_CATEGORY, SAFETY_ROUND_DISCLAIMER, WEEKDAYS, customItemId, groupItems, intervalLabel, roundProgress, signBlockers, type ItemStatus, type Participant, type RoundItem } from "@/lib/safety-round";
+import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
 
 
 type RoundsData = Awaited<ReturnType<typeof loadSafetyRounds>>;
@@ -309,6 +310,7 @@ export function SafetyRoundView({ projectId, api }: { projectId: string; api: Sa
 }
 
 function SafetyRoundPage({ id }: { id: string }) {
+  const mode = useAppMode();
   const qc = useQueryClient();
   const { load, start } = useApi();
   const [page, setPage] = useState(0);
@@ -325,7 +327,7 @@ function SafetyRoundPage({ id }: { id: string }) {
     <h1 className="mt-1 text-xl font-semibold">Skyddsrond</h1>
     <p className="mt-2 text-sm text-muted-foreground">Gå skyddsronden i mobilen: bocka av {data.template.length} punkter, fotografera brister och godkänn ett PDF-protokoll med Byggliggarens logga.</p>
     <ul className="mt-4 divide-y divide-border rounded-lg border border-border bg-card text-sm text-muted-foreground">{["Checklista med OK, avvikelse och ej aktuellt", "Avvikelser med ansvarig, datum och foto", "Godkännande med namn och tidpunkt", "Påminnelse till BAS-U och skyddsombud"].map((l) => <li key={l} className="flex items-center justify-between gap-2 px-4 py-3"><span>{l}</span><Lock className="h-3.5 w-3.5" aria-label="Ingår i tillägget" /></li>)}</ul>
-    {data.editor ? <Button asChild className="mt-5 h-11"><Link to="/projects/$id/dokument" params={{ id }}>Se tillägget Arbetsmiljö &amp; Entreprenaddagbok</Link></Button> : <p className="mt-4 text-sm text-muted-foreground">Tillägget aktiveras av projektets ägare eller administratör.</p>}
+    {mode.native ? <p className="mt-4 text-sm text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p> : mode.ready && (data.editor ? <Button asChild className="mt-5 h-11"><Link to="/projects/$id/dokument" params={{ id }}>Se tillägget Arbetsmiljö &amp; Entreprenaddagbok</Link></Button> : <p className="mt-4 text-sm text-muted-foreground">Tillägget aktiveras av projektets ägare eller administratör.</p>)}
   </section>;
 
   const s = data.settings;

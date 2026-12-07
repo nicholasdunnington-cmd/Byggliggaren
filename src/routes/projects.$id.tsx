@@ -220,7 +220,7 @@ function ProjectLayout() {
   }, [search.activate, project, id, navigate]);
 
   async function openPortal() {
-    if (portalLoading) return;
+    if (portalLoading || readAppMode().native) return;
     setPortalLoading(true);
     try {
       const url = await createBillingPortalSession({
@@ -235,7 +235,7 @@ function ProjectLayout() {
   }
 
   async function onReactivate() {
-    if (reactivating) return;
+    if (reactivating || readAppMode().native) return;
     setReactivating(true);
     try {
       await reactivateProjectSubscription({
@@ -380,7 +380,7 @@ function ProjectLayout() {
           )}
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          {project?.active && !project.cancel_at_period_end && !parentId && (
+          {!nativeApp && project?.active && !project.cancel_at_period_end && !parentId && (
             <Button
               variant="ghost"
               size="icon"
@@ -391,7 +391,7 @@ function ProjectLayout() {
               <PowerOff className="h-4 w-4" />
             </Button>
           )}
-          {project?.active && !parentId && (
+          {!nativeApp && project?.active && !parentId && (
             <Button
               variant="ghost"
               size="icon"
@@ -461,10 +461,10 @@ function ProjectLayout() {
           <p className="text-sm text-muted-foreground truncate">
             <span className="font-medium text-foreground">Uppsagt</span> · Aktivt t.o.m. {cancelDate}
           </p>
-          <Button variant="outline" size="sm" className="h-7 shrink-0 px-2.5 text-xs" onClick={onReactivate} disabled={reactivating}>
+          {!nativeApp && <Button variant="outline" size="sm" className="h-7 shrink-0 px-2.5 text-xs" onClick={onReactivate} disabled={reactivating}>
             {reactivating && <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" />}
             Återaktivera
-          </Button>
+          </Button>}
         </div>
       )}
 
@@ -628,7 +628,7 @@ function ProjectLayout() {
 
 
 
-      <Dialog open={addonOfferOpen} onOpenChange={setAddonOfferOpen}>
+      <Dialog open={addonOfferOpen && !nativeApp} onOpenChange={setAddonOfferOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>Arbetsmiljöplan och entreprenaddagbok i samma tillägg</DialogTitle>

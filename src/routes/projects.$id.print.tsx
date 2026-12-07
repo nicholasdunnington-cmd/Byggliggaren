@@ -11,10 +11,12 @@ import { getSiteBrand } from "@/lib/site-brand";
 import { CtaPill } from "@/components/CtaPill";
 import { ArrowLeft, Printer } from "lucide-react";
 import { stockholmToday } from "@/lib/print-activation";
+import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
 
 export const Route = createFileRoute("/projects/$id/print")({
   component: Print,
   head: () => ({
+    meta: [{ title: "QR-skylt för arbetsplatsen – Byggliggaren" }, { name: "description", content: "Skriv ut projektets QR-skylt för in- och utcheckning." }, { property: "og:title", content: "QR-skylt för arbetsplatsen – Byggliggaren" }, { property: "og:description", content: "Projektets skylt för personalliggaren." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }],
     styles: [
       {
         children: `
@@ -55,12 +57,15 @@ export const Route = createFileRoute("/projects/$id/print")({
 });
 
 function Print() {
+  const mode = useAppMode();
   const { id } = useParams({ from: "/projects/$id/print" });
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
 
   useEffect(() => {
-    if (project) setTimeout(() => window.print(), 400);
-  }, [project]);
+    if (!project || !mode.ready || mode.native) return;
+    const timer = setTimeout(() => window.print(), 400);
+    return () => clearTimeout(timer);
+  }, [project, mode.ready, mode.native]);
 
   if (!project) return null;
   const storedBrand = (project as { site_brand?: string }).site_brand;
@@ -100,7 +105,7 @@ function Print() {
             Skriv ut
           </Button>
         </div>
-        {needsActivation && (
+        {needsActivation && mode.ready && (mode.native ? <p className="text-sm text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p> : (
           <div className="rounded-md border border-primary/30 bg-primary/5 p-4 text-foreground">
             <p className="font-semibold">Skylten är klar – aktivera projektet så att QR-koden fungerar</p>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -112,7 +117,7 @@ function Print() {
               Aktivera projektet
             </CtaPill>
           </div>
-        )}
+        ))}
       </div>
       <div className="print-sheet bg-white text-black border-2 border-black flex flex-col items-center text-center gap-[4mm]">
         <div className="flex flex-col items-center w-full">

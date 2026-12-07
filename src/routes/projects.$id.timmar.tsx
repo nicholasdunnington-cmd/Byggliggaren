@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Download, FileText } from "lucide-react";
+import { AlertTriangle, Download, FileText } from "lucide-react";
 import { summarizeForClient } from "@/lib/client-report";
 import { toast } from "sonner";
 import { computeHours, groupByCompany, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
@@ -15,6 +15,7 @@ import { getAttendanceReport } from "@/lib/attendance.functions";
 import { AttendanceReport } from "@/components/AttendanceReport";
 import { AggregateAttendanceReport } from "@/components/AggregateAttendanceReport";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { useAppMode } from "@/lib/app-mode";
 
 export const Route = createFileRoute("/projects/$id/timmar")({
   head: () => {
@@ -52,6 +53,8 @@ async function fetchPeriod(projectId: string, from: string, to: string) {
 }
 
 function HoursPage() {
+  const nativeApp = useAppMode().native;
+  const [tab, setTab] = useState("hours");
   const { id } = useParams({ from: "/projects/$id/timmar" });
   const today = new Date();
   const first = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -165,8 +168,8 @@ function HoursPage() {
       {isConstruction && groups.length > 0 && <p className="text-xs text-muted-foreground -mt-3">Rapporten visar företag, antal personer, dagar och timmar för vald period – utan personnummer – och kan bifogas till beställaren.</p>}
 
       {from > to && <p className="text-sm text-destructive">Från-datum måste vara före till-datum.</p>}
-      {blocked && <p role="alert" className="text-sm text-destructive">Olösta avvikande pass finns. Summeringen är preliminär och CSV för löneunderlag är spärrad.</p>}
-      <Tabs defaultValue="hours"><TabsList className="flex-wrap h-auto"><TabsTrigger value="hours">Arbetade timmar</TabsTrigger><TabsTrigger value="issues">Avvikande pass</TabsTrigger>{isConstruction && <TabsTrigger value="aggregate">Samlad rapport</TabsTrigger>}</TabsList><TabsContent value="issues"><AttendanceReport projectId={id} from={from} to={to}/></TabsContent>{isConstruction && <TabsContent value="aggregate"><AggregateAttendanceReport events={(data ?? []) as any} from={from} to={to} blocked={blocked} projectName={report?.projectName ?? ""}/></TabsContent>}<TabsContent value="hours">
+      {blocked && (nativeApp ? <section role="alert" className="flex items-start gap-3 border-l-4 border-warning bg-warning/10 p-4"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" /><div className="min-w-0"><p className="text-sm font-semibold">{(report?.issues ?? []).filter(i => i.blocking && !i.reviewed && i.date >= from && i.date <= to).length} avvikande pass behöver granskas före export</p><p className="mt-1 text-sm text-muted-foreground">Summeringen är preliminär. Löneexporten är spärrad tills passen har granskats.</p><Button variant="outline" size="sm" className="mt-3" onClick={() => setTab("issues")}>Granska passen</Button></div></section> : <p role="alert" className="text-sm text-destructive">Olösta avvikande pass finns. Summeringen är preliminär och CSV för löneunderlag är spärrad.</p>)}
+      <Tabs value={tab} onValueChange={setTab}><TabsList className="flex-wrap h-auto"><TabsTrigger value="hours">Arbetade timmar</TabsTrigger><TabsTrigger value="issues">Avvikande pass</TabsTrigger>{isConstruction && <TabsTrigger value="aggregate">Samlad rapport</TabsTrigger>}</TabsList><TabsContent value="issues"><AttendanceReport projectId={id} from={from} to={to}/></TabsContent>{isConstruction && <TabsContent value="aggregate"><AggregateAttendanceReport events={(data ?? []) as any} from={from} to={to} blocked={blocked} projectName={report?.projectName ?? ""}/></TabsContent>}<TabsContent value="hours">
       {error && <p className="text-sm text-destructive">Kunde inte hämta stämplingar.</p>}
       {isLoading && <p className="text-sm text-muted-foreground">Laddar…</p>}
       {!isLoading && groups.length === 0 && from <= to && (

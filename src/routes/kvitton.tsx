@@ -8,11 +8,16 @@ import { Receipt, Download, Loader2 } from "lucide-react";
 import { getReceiptPdf } from "@/utils/receipt-pdf.functions";
 import { toast } from "sonner";
 import { getSiteBrand } from "@/lib/site-brand";
+import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
 
 export const Route = createFileRoute("/kvitton")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
   ssr: false,
-  head: () => ({ meta: [{ title: getSiteBrand() === "personalloggen" ? "Kvitton – restaurangboken.se" : getSiteBrand() === "pizza" ? "Kvitton – Pizzaregistret" : "Kvitton – Byggliggaren" }] }),
+  head: () => {
+    const title = getSiteBrand() === "personalloggen" ? "Kvitton – Restaurangboken" : getSiteBrand() === "pizza" ? "Kvitton – Pizzaregistret" : "Kvitton – Byggliggaren";
+    const description = "Dina sparade kvitton och fakturor för projekt och verksamheter.";
+    return { meta: [{ title }, { name: "description", content: description }, { property: "og:title", content: title }, { property: "og:description", content: description }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] };
+  },
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();
     if (!data.session) throw redirect({ to: "/login" });
@@ -66,12 +71,14 @@ function ReceiptDownloadButton({
 }
 
 function ReceiptsPage() {
-  const { data: receipts, isLoading } = useQuery({ queryKey: ["receipts"], queryFn: fetchReceipts });
+  const mode = useAppMode();
+  const { data: receipts, isLoading } = useQuery({ queryKey: ["receipts"], queryFn: fetchReceipts, enabled: mode.ready && !mode.native });
   const fetchPdf = useServerFn(getReceiptPdf);
   const [downloading, setDownloading] = useState<string | null>(null);
   const [isPizza] = useState(() => getSiteBrand() !== "byggliggaren");
 
   async function download(id: string) {
+    if (mode.native || !mode.ready) return;
     setDownloading(id);
     try {
       const { base64, filename } = await fetchPdf({ data: { receiptId: id } });
@@ -101,6 +108,9 @@ function ReceiptsPage() {
     }
   }
 
+
+  if (!mode.ready) return <AppShell><p className="text-sm text-muted-foreground">Laddar…</p></AppShell>;
+  if (mode.native) return <AppShell><h1 className="text-xl font-semibold">Kvitton</h1><p className="mt-3 max-w-md text-sm text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p></AppShell>;
 
   return (
     <AppShell>

@@ -38,3 +38,9 @@ export async function checkedInWorkerId(projectId: string): Promise<string | nul
   if (!id) return null;
   return (await checkedInWorker(projectId, id)) ? id : null;
 }
+
+/** Server-only receipt, also usable after a committed switch whose response was lost. */
+export async function workerSessionStamp(projectId: string) {
+  const session = await workerSession(projectId);
+  return { employeeId: session.data.employeeId, checkInId: session.data.checkInId };
+}

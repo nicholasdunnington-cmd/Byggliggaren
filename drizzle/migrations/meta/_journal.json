@@ -477,6 +477,27 @@
       "when": 1796515565093,
       "tag": "0067_control_access_and_worker_safety_round",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1796658194349,
+      "tag": "0068_app_control_visit_pin",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1796658397104,
+      "tag": "0069_app_atomic_worksite_switch",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "7",
+      "when": 1796658739578,
+      "tag": "0070_app_limited_project_access",
+      "breakpoints": true
     }
   ]
 }

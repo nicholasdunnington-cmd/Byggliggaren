@@ -6,10 +6,11 @@ import { Loader2, ShieldCheck, ShieldX } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { answerControlRequest, answerControlRequestAsAdmin, getControlApproval, getControlApprovalAsAdmin } from "@/lib/control-access.functions";
+import { answerControlRequest, answerControlRequestAsAdmin, getControlApproval, getControlApprovalAsAdmin, createControlPin } from "@/lib/control-access.functions";
 import { CONTROL_UNLOCK_HOURS } from "@/lib/control-access";
 import { formatDateTime, formatTime } from "@/lib/presence";
 import logo from "@/assets/logo.webp";
+import { useAppMode } from "@/lib/app-mode";
 
 export const Route = createFileRoute("/k/$id")({
   validateSearch: (search: Record<string, unknown>): { c?: string } => {
@@ -31,6 +32,9 @@ export const Route = createFileRoute("/k/$id")({
 });
 
 function ControlApproval() {
+  const nativeApp = useAppMode().native;
+  const makePin = useServerFn(createControlPin);
+  const [pin, setPin] = useState<string | null>(null);
   const { id } = Route.useParams();
   const { c: code } = Route.useSearch();
   const qc = useQueryClient();
@@ -67,6 +71,15 @@ function ControlApproval() {
     finally { setBusy(null); }
   }
 
+  async function onPin() {
+    setBusy("pin");
+    try {
+      const result = await makePin({ data: { requestId: id } });
+      if (result.ok) setPin(result.pin); else toast.error(result.error);
+    } catch { toast.error("PIN-koden kunde inte skapas. Försök igen."); }
+    finally { setBusy(null); }
+  }
+
   return (
     <main className="min-h-dvh bg-background px-4 py-6 text-foreground">
       <div className="mx-auto w-full max-w-md">
@@ -97,6 +110,10 @@ function ControlApproval() {
               <p className="mt-4 text-sm text-muted-foreground">Någon har skannat projektets QR-skylt och begär att få se personalliggaren med namn och personnummer. Lås bara upp om du vet att Skatteverket är på plats – ring gärna arbetsplatsen först.</p>
               <Button className="mt-4 h-12 w-full text-base" disabled={busy !== null} onClick={() => void answer("approve")}>{busy === "approve" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}Lås upp i {CONTROL_UNLOCK_HOURS} timmar</Button>
               <Button variant="outline" className="mt-2 h-11 w-full" disabled={busy !== null} onClick={() => void answer("deny")}><ShieldX className="h-4 w-4" />Neka</Button>
+              {nativeApp && signedIn && <div className="mt-4 border-t border-border pt-4">
+                <Button variant="outline" className="h-11 w-full" disabled={busy !== null} onClick={() => void onPin()}>{busy === "pin" && <Loader2 className="h-4 w-4 animate-spin" />}Skapa tillfällig PIN</Button>
+                {pin && <div role="status" className="mt-3 text-center"><p className="text-3xl font-semibold tabular-nums">{pin}</p><p className="mt-1 text-xs text-muted-foreground">Läs upp koden för kontrollanten. Gäller i 10 minuter, en gång.</p></div>}
+              </div>}
             </>}
             {data.state === "approved" && <>
               <p className="mt-4 flex items-start gap-2 rounded-md border border-success/30 bg-success/10 px-3 py-2 text-sm"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" /><span>Personalliggaren är upplåst{data.expiresAt ? ` till kl. ${formatTime(data.expiresAt)}` : ""} på den mobil som begärde åtkomst{data.viewed ? " och har visats" : ""}. Den stängs sedan av sig själv.</span></p>

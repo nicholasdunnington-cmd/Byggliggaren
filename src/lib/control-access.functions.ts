@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
   controlApprovalByCode, controlApprovalForAdmin, controlProject, controlViewerLedger, controlViewerStatus,
   decideControlByCode, decideControlForAdmin, requestControlAccess, saveControlPhone,
+  issueControlPin, redeemControlPin,
 } from "./control-access.server";
 
 const token = z.string().regex(/^[A-Za-z0-9_-]{8,128}$/);
@@ -59,3 +60,14 @@ export const setControlPhone = createServerFn({ method: "POST" }).middleware([re
     if (ok !== true) return { ok: false as const, error: "Du har inte behörighet till projektet" };
     return saveControlPhone(data.projectId, data.phone);
   });
+
+export const createControlPin = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ requestId }).parse(d))
+  .handler(async ({ data, context }) => issueControlPin(data.requestId, context.userId, async (projectId) => {
+    const { data: ok } = await context.supabase.rpc("is_project_attendance_admin", { _user: context.userId, _project: projectId });
+    return ok === true;
+  }));
+
+export const unlockControlWithPin = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => z.object({ requestId, viewerKey: key, pin: z.string().regex(/^\d{4}$/) }).parse(d))
+  .handler(async ({ data }) => redeemControlPin(data.requestId, data.viewerKey, data.pin));

@@ -11,6 +11,7 @@ import { fetchProject } from "@/lib/queries";
 import { getSiteBrand } from "@/lib/site-brand";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { ProjectSubscriptionPanel } from "@/components/ProjectSubscriptionPanel";
+import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
 
 export const Route = createFileRoute("/projects/$id/abonnemang")({
   head: () => getSiteBrand() === "personalloggen" ? restaurantPageHead("Abonnemang", "Hantera abonnemang, kvitton och avaktivering för verksamheten.") : ({ meta: [
@@ -24,10 +25,12 @@ export const Route = createFileRoute("/projects/$id/abonnemang")({
 });
 
 function Subscription() {
+  const mode = useAppMode();
   const { id } = useParams({ from: "/projects/$id/abonnemang" });
   const { data: project, isLoading } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
-  if (isLoading || !project) return <p className="text-sm text-muted-foreground">Laddar…</p>;
+  if (!mode.ready || isLoading || !project) return <p className="text-sm text-muted-foreground">Laddar…</p>;
   const p = project as any;
+  if (mode.native) return <section className="max-w-md space-y-3"><h2 className="text-xl font-semibold">Projektstatus</h2><p className="text-sm">Status: <span className="font-medium">{p.active ? "Aktivt" : "Inaktivt"}</span></p><p className="text-sm text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p></section>;
   return (
     <div className="max-w-md space-y-2">
       <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Abonnemang</h2>

@@ -1,0 +1,11 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { appAccessSettings, appProjectOverview, listAppProjects, manageAppAccess, preregisterAppWorker, revokeAppAccess } from "./app-project-access.server";
+const project = z.object({ projectId: z.string().uuid() });
+export const getAppProjects = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => listAppProjects(context));
+export const getAppAccessSettings = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => project.parse(v)).handler(async ({ data, context }) => appAccessSettings(context, data.projectId));
+export const inviteAppProjectUser = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => project.extend({ email: z.string().trim().email().max(254), role: z.enum(["builder", "contractor"]), companyId: z.string().uuid().optional() }).parse(v)).handler(async ({ data, context }) => manageAppAccess(context, data));
+export const removeAppProjectUser = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => project.extend({ memberId: z.string().uuid() }).parse(v)).handler(async ({ data, context }) => revokeAppAccess(context, data.projectId, data.memberId));
+export const getAppProjectOverview = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => project.extend({ page: z.number().int().min(0).default(0) }).parse(v)).handler(async ({ data, context }) => appProjectOverview(context, data.projectId, data.page));
+export const preregisterAppEmployee = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((v: unknown) => project.extend({ name: z.string().trim().min(1).max(200), personalNumber: z.string().trim().regex(/^\d{10}$|^\d{12}$/), phone: z.string().trim().max(50) }).parse(v)).handler(async ({ data, context }) => preregisterAppWorker(context, data));

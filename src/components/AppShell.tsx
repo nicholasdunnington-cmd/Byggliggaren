@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { readAppMode } from "@/lib/app-mode";
+import { readAppMode, useAppMode } from "@/lib/app-mode";
 import { LogOut, Shield, Receipt, CalendarDays, Menu, UserRound } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
@@ -32,6 +32,7 @@ function isStandalone() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const appMode = useAppMode();
   const [brand] = useState<SiteBrand>(() => getSiteBrand());
   const isPizza = brand === "pizza";
   const isLoggen = brand === "personalloggen";
@@ -130,7 +131,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </DropdownMenuContent>
             </DropdownMenu>
           ) : <div className="ml-auto flex items-center gap-3 text-sm">
-            {canRecommend && !isPizza && !isLoggen && <RecommendButton />}
+            {canRecommend && !isPizza && !isLoggen && appMode.ready && !appMode.native && <RecommendButton />}
             <NotificationBell userId={userId} brand={brand} themeClass={isPizza ? "theme-pizza" : ""} triggerClassName="-mx-1.5 text-muted-foreground hover:text-foreground" />
             {isLoggen && (
               <Link to="/mina-pass" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
@@ -138,14 +139,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="hidden sm:inline">Mina pass</span>
               </Link>
             )}
-            <Link
+            {appMode.ready && !appMode.native && <Link
               to="/kvitton"
               className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
               aria-label="Betalningshistorik"
             >
               <Receipt className="h-4 w-4" />
               <span className="hidden sm:inline">Kvitton</span>
-            </Link>
+            </Link>}
             {isAdmin && (
               <Link to="/admin" className="inline-flex items-center gap-1.5 text-primary hover:underline">
                 <Shield className="h-4 w-4" />
@@ -168,7 +169,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-4 py-6">
-        <PaymentIssueBanner />
+        {appMode.ready && !appMode.native && <PaymentIssueBanner />}
         {children}
       </main>
       <UeCheckNotice userId={userId} />
@@ -181,7 +182,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         title={isLoggen ? "Nöjd med restaurangboken.se?" : isPizza ? "Nöjd med Pizzaregistret?" : "Nöjd med Byggliggaren?"}
         body="Ge oss gärna en recension på Google – det tar 30 sekunder och hjälper oss mycket."
       />
-      <PriceHikeNotice userId={userId} show={canRecommend} />
+      {appMode.ready && !appMode.native && <PriceHikeNotice userId={userId} show={canRecommend} />}
       <StaleCheckinNotice userId={userId} />
       <ComplianceNotice userId={userId} />
 

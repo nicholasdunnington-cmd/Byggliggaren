@@ -1,4 +1,6 @@
 import { SKATTEVERKET_LINKS } from "@/lib/skatteverket-links";
+import { useServerFn } from "@tanstack/react-start";
+import { getAppProjects } from "@/lib/app-project-access.functions";
 import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
 import { hasWorkshopFreeMonth } from "@/lib/workshop-free-month";
 import { OrgNrCompanyFields } from "@/components/OrgNrCompanyFields";
@@ -80,7 +82,10 @@ function ProjectsList() {
   const [brand] = useState(() => getSiteBrand());
   const isPizza = brand === "pizza";
   const isLoggen = brand === "personalloggen";
-  const nativeApp = useAppMode().native;
+  const appMode = useAppMode();
+  const nativeApp = appMode.native;
+  const loadAppProjects = useServerFn(getAppProjects);
+  const { data: appProjects, isLoading: appProjectsLoading } = useQuery({ queryKey: ["app-projects"], queryFn: () => loadAppProjects({}), enabled: nativeApp && brand === "byggliggaren" });
   const formViewport = useFormViewport(!isPizza && open);
   const [industry, setIndustry] = useState<string>(() => (brand !== "byggliggaren" ? "restaurang" : "bygg"));
   const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
@@ -123,12 +128,13 @@ function ProjectsList() {
   }, [open]);
   // Ny användare utan projekt: öppna formuläret direkt, en gång per besök.
   useEffect(() => {
+    if (!appMode.ready || (nativeApp && (appProjectsLoading || (appProjects?.length ?? 0) > 0))) return;
     let alreadyOffered = true;
     try { alreadyOffered = !!window.sessionStorage.getItem(AUTO_OPEN_SESSION_KEY); } catch { /* ignore */ }
     if (!shouldAutoOpenNewProject({ brand, loaded: !isLoading && !!projects, projectCount: projects?.length ?? 0, alreadyOffered })) return;
     try { window.sessionStorage.setItem(AUTO_OPEN_SESSION_KEY, "1"); } catch { /* ignore */ }
     setOpen(true);
-  }, [brand, isLoading, projects]);
+  }, [brand, isLoading, projects, appMode.ready, nativeApp, appProjectsLoading, appProjects]);
   // Restaurangboken: upp till tre verksamhetsställen ingår i samma abonnemang.
   const [userId, setUserId] = useState<string | null>(null);
   const [attachTo, setAttachTo] = useState("");
@@ -596,7 +602,7 @@ function ProjectsList() {
 
       {isLoading ? (
         <p className="text-muted-foreground text-sm">Laddar…</p>
-      ) : !projects || projects.length === 0 ? (
+      ) : (!projects || projects.length === 0) && !appProjects?.length ? (
         <div className="border border-dashed border-border rounded-md p-12 text-center">
           <p className="text-muted-foreground">{isPizza || isLoggen ? "Inga verksamheter än." : "Inga projekt än."}</p>
           <p className="text-sm text-muted-foreground mt-1">{isPizza || isLoggen ? "Skapa din första verksamhet för att börja – första månaden är gratis." : "Skapa ditt första projekt för att börja."}</p>
@@ -611,7 +617,7 @@ function ProjectsList() {
           {activeProjects.length > 0 && (
             <section>
               <h2 className="text-sm font-semibold text-foreground mb-2">{isPizza || isLoggen ? "Aktiva verksamheter" : "Aktiva projekt"}</h2>
-              <ProjectList projects={activeProjects} all={projects} status="active" />
+              <ProjectList projects={activeProjects} all={projects ?? []} status="active" />
             </section>
           )}
           {pendingProjects.length > 0 && (
@@ -619,17 +625,18 @@ function ProjectsList() {
               {isPizza && <p className="mb-2 rounded-md bg-primary/10 px-3 py-2 text-sm font-medium text-primary">Första månaden gratis – aktivera din pizzeria, inget dras de första 30 dagarna.</p>}
               {isLoggen && <p className="mb-2 rounded-md bg-primary/10 px-3 py-2 text-sm font-medium text-primary">Första månaden gratis – aktivera din verksamhet, inget dras de första 30 dagarna.</p>}
               <h2 className="text-sm font-semibold text-foreground mb-2">{isPizza || isLoggen ? "Inaktiva verksamheter" : "Projekt ännu ej aktiverat"}</h2>
-              <ProjectList projects={pendingProjects} all={projects} status="pending" />
+              <ProjectList projects={pendingProjects} all={projects ?? []} status="pending" />
             </section>
           )}
           {archivedProjects.length > 0 && (
             <section>
               <h2 className="text-sm font-semibold text-muted-foreground mb-2">{isPizza || isLoggen ? "Avslutade verksamheter" : "Avslutade/arkiverade projekt"}</h2>
-              <ProjectList projects={archivedProjects} all={projects} status="archived" />
+              <ProjectList projects={archivedProjects} all={projects ?? []} status="archived" />
             </section>
           )}
         </div>
       )}
+      {nativeApp && appProjects && appProjects.length > 0 && <section className="mt-6 border-t border-border pt-5"><h2 className="mb-2 text-sm font-semibold">Tilldelade projekt</h2><ul className="divide-y divide-border">{appProjects.map(p => <li key={p.id}><Button variant="ghost" asChild className="h-auto w-full justify-between gap-3 py-4"><Link to="/app-projects/$id" params={{ id: p.id }}><span className="min-w-0 text-left"><span className="block truncate font-medium">{p.name}</span><span className="mt-1 block text-xs text-muted-foreground">{p.role === "builder" ? "Byggherre · Skrivskyddat" : "UE-chef · Eget företag"}</span></span><ArrowRight className="h-4 w-4 shrink-0" /></Link></Button></li>)}</ul></section>}
     </AppShell>
   );
 }

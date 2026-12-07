@@ -173,3 +173,5 @@
 # App shell
 
 - App-shell-only behaviour (status-bar inset, no text selection, no activation/prices/checkout) is gated on `useAppMode().native` with the shared `APP_WEB_MANAGED_TEXT`, never on `installed`, so the browser and home-screen web app stay unchanged.
+- Limited app project access uses its own owner-managed invitation table and server projections after confirmed identity validation; builder responses contain no worker identities, contractor responses are scoped to the assigned organisation number, and revoked access is rechecked on every call so existing web memberships remain unchanged.
+- App worksite switches validate the encrypted source session, destination identity, location and safety consent before one idempotent database transaction writes both events at the same instant; temporary control PINs are request-bound, hashed, expiring and attempt-limited so neither feature replaces the browser flow.

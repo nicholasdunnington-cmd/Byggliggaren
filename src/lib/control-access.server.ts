@@ -1,6 +1,7 @@
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { queueTemplateEmail } from "./queue-email.server";
 import { CONTROL_UNLOCK_HOURS, controlRateLimited, controlSmsBody, controlState, normalizeControlPhone } from "./control-access";
+import { controlPinFromSample } from "./control-pin";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -208,4 +209,23 @@ export async function saveControlPhone(projectId: string, phone: string) {
   const { error } = await db.from("projects").update({ control_contact_phone: parsed.value }).eq("id", projectId).eq("site_brand", "byggliggaren");
   if (error) throw new Error("Numret kunde inte sparas");
   return { ok: true as const, phone: parsed.value };
+}
+
+/** Only the authenticated project manager receives the plaintext code; storage contains its hash. */
+export async function issueControlPin(requestId: string, userId: string, isAdmin: (projectId: string) => Promise<boolean>) {
+  const row = await requestRow(requestId);
+  if (!row || !(await isAdmin(row.project_id)) || controlState(row) !== "pending") return { ok: false as const, error: "Begäran kan inte låsas upp med PIN." };
+  let pin: string | null = null;
+  while (pin === null) pin = controlPinFromSample(crypto.getRandomValues(new Uint16Array(1))[0] ?? -1);
+  const db = await admin();
+  const { data, error } = await db.rpc("issue_control_access_pin", { _request: requestId, _actor: userId, _hash: await sha256(`${requestId}:${pin}`) });
+  if (error) throw new Error("PIN-koden kunde inte skapas");
+  return data === true ? { ok: true as const, pin } : { ok: false as const, error: "Begäran är avslutad eller har för många PIN-försök." };
+}
+
+export async function redeemControlPin(requestId: string, viewerKey: string, pin: string) {
+  const db = await admin();
+  const { data, error } = await db.rpc("redeem_control_access_pin", { _request: requestId, _viewer_hash: await sha256(viewerKey), _pin_hash: await sha256(`${requestId}:${pin}`) });
+  if (error) throw new Error("PIN-koden kunde inte kontrolleras");
+  return data === true ? { ok: true as const } : { ok: false as const, error: "Koden är fel, har gått ut eller kan inte användas längre. Be ansvarig låsa upp via sin notis." };
 }

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Download, FileCode2, Loader2, Lock, MessageSquare, ShieldCheck } from "lucide-react";
@@ -7,12 +7,14 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createControlRequest, getControlLedger, getControlProject, getControlStatus } from "@/lib/control-access.functions";
+import { createControlRequest, getControlLedger, getControlProject, getControlStatus, unlockControlWithPin } from "@/lib/control-access.functions";
 import { CONTROL_UNLOCK_HOURS, controlSmsHref } from "@/lib/control-access";
 import { computeLivePresence, formatDateTime, formatTime } from "@/lib/presence";
 import { buildSkvXml, downloadXml, skvFilename } from "@/lib/skv-xml";
 import { exportCsv, type InspectionRow } from "@/lib/export";
 import logo from "@/assets/logo.webp";
+import { useAppMode } from "@/lib/app-mode";
+import { validControlPin } from "@/lib/control-pin";
 
 export const Route = createFileRoute("/kontrollbesok/$token")({
   head: () => ({
@@ -37,6 +39,10 @@ function readSaved(token: string): Saved | null {
 }
 
 function ControlVisit() {
+  const nativeApp = useAppMode().native;
+  const qc = useQueryClient();
+  const unlockPin = useServerFn(unlockControlWithPin);
+  const [pin, setPin] = useState("");
   const { token } = useParams({ from: "/kontrollbesok/$token" });
   const loadProject = useServerFn(getControlProject);
   const request = useServerFn(createControlRequest);
@@ -50,14 +56,14 @@ function ControlVisit() {
   const { data: project, isLoading } = useQuery({ queryKey: ["control-project", token], queryFn: () => loadProject({ data: { token } }) });
   const { data: status } = useQuery({
     queryKey: ["control-status", saved?.requestId],
-    queryFn: () => loadStatus({ data: { requestId: saved!.requestId, viewerKey: saved!.viewerKey } }),
+    queryFn: () => { if (!saved) throw new Error("Ingen kontrollbegäran"); return loadStatus({ data: { requestId: saved.requestId, viewerKey: saved.viewerKey } }); },
     enabled: !!saved,
     refetchInterval: (q) => (q.state.data?.state === "pending" ? 4000 : q.state.data?.state === "approved" ? 60000 : false),
   });
   const state = status?.state;
   const { data: ledger, isFetching: ledgerLoading, refetch } = useQuery({
     queryKey: ["control-ledger", saved?.requestId],
-    queryFn: () => loadLedger({ data: { requestId: saved!.requestId, viewerKey: saved!.viewerKey } }),
+    queryFn: () => { if (!saved) throw new Error("Ingen kontrollbegäran"); return loadLedger({ data: { requestId: saved.requestId, viewerKey: saved.viewerKey } }); },
     enabled: !!saved && state === "approved",
     refetchInterval: 60000,
   });
@@ -76,6 +82,17 @@ function ControlVisit() {
   function startOver() {
     try { window.localStorage.removeItem(storageKey(token)); } catch { /* ignore */ }
     setSaved(null);
+  }
+
+  async function onPin() {
+    if (!saved || !validControlPin(pin)) return;
+    setBusy(true);
+    try {
+      const result = await unlockPin({ data: { requestId: saved.requestId, viewerKey: saved.viewerKey, pin } });
+      if (!result.ok) toast.error(result.error);
+      else { setPin(""); await qc.invalidateQueries({ queryKey: ["control-status", saved.requestId] }); }
+    } catch { toast.error("Koden kunde inte kontrolleras. Försök igen."); }
+    finally { setBusy(false); }
   }
 
   const open = state === "approved" && ledger?.open === true ? ledger : null;
@@ -117,6 +134,10 @@ function ControlVisit() {
                 <Button asChild className="mt-4 h-12 w-full text-base"><a href={controlSmsHref(saved.phone, saved.smsBody)}><MessageSquare className="h-4 w-4" />Skicka sms till ansvarig</a></Button>
                 <p className="mt-2 text-xs text-muted-foreground">Sms:et skickas från din egen mobil med en färdig text och länk. Du kan också ringa <a className="underline" href={`tel:${saved.phone}`}>{saved.phone}</a>.</p>
               </> : <p className="mt-3 text-xs text-muted-foreground">Projektet har inget mobilnummer inlagt för kontrollbesök. Be någon på arbetsplatsen ringa den som ansvarar för projektet.</p>}
+              {nativeApp && <form className="mt-4 border-t border-border pt-4" onSubmit={(e) => { e.preventDefault(); void onPin(); }}>
+                <Label htmlFor="control-pin">PIN från projektets ansvariga</Label>
+                <div className="mt-2 flex gap-2"><Input id="control-pin" inputMode="numeric" autoComplete="one-time-code" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} className="h-11 min-w-0 text-base tabular-nums" /><Button type="submit" className="h-11" disabled={busy || !validControlPin(pin)}>Lås upp</Button></div>
+              </form>}
             </>}
             {state === "denied" && <p className="text-sm">Begäran nekades av projektets ansvariga. Kontakta dem för att få personalliggaren på annat sätt.</p>}
             {state === "expired" && <p className="text-sm">Åtkomsten är avslutad. Skicka en ny begäran om du behöver se personalliggaren igen.</p>}

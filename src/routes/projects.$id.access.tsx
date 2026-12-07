@@ -12,8 +12,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ShieldCheck, Trash2, UserPlus, Mail, Check, Clock, Eye } from "lucide-react";
 import { toast } from "sonner";
+import { useAppMode } from "@/lib/app-mode";
+import { AppProjectAccessSettings } from "@/components/AppProjectAccessSettings";
 
 export const Route = createFileRoute("/projects/$id/access")({
+  head: () => ({ meta: [{ title: "Projektbehörigheter – Byggliggaren" }, { name: "description", content: "Hantera administratörer, visningsbehörigheter och appens projektroller." }, { property: "og:title", content: "Projektbehörigheter – Byggliggaren" }, { property: "og:description", content: "Tilldela och ta bort behörighet i projektet." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
   component: Access,
 });
 
@@ -27,6 +30,7 @@ type Member = {
 };
 
 function Access() {
+  const nativeApp = useAppMode().native;
   const { id } = useParams({ from: "/projects/$id/access" });
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -156,7 +160,7 @@ function Access() {
         </p>
       </section>
 
-      <section>
+      {nativeApp && isConstruction ? <AppProjectAccessSettings projectId={id} isOwner={isOwner} /> : <section>
         <h2 className="text-base font-semibold flex items-center gap-2 mb-1">
           <Eye className="h-4 w-4 text-muted-foreground" />
           {getSiteBrand() === "byggliggaren" ? "Visningsbehörighet (byggherre m.fl.)" : "Visningsbehörighet (revisor m.fl.)"}
@@ -198,7 +202,7 @@ function Access() {
             emptyText="Ingen med enbart visningsbehörighet än."
           />
         )}
-      </section>
+      </section>}
     </div>
   );
 }

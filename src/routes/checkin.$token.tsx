@@ -43,6 +43,10 @@ import { prepareSafetyPlan } from "@/lib/safety-plan.functions";
 import { SafetyPlanGate } from "@/components/SafetyPlanGate";
 import { getWorkerCompletion } from "@/lib/data-quality.functions";
 import { WorkerCompletionDialog } from "@/components/WorkerCompletionDialog";
+import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
+import { readAppWorksite, rememberAppWorksite } from "@/lib/app-worksite";
+import { getAppWorksiteOffer, switchAppWorksite } from "@/lib/app-worksite.functions";
+import { askConfirm } from "@/components/ConfirmHost";
 
 /** Egen mobil: pekskärm + smal skärm + mobil user-agent. Surfplattor/datorer i boden räknas inte. */
 export const Route = createFileRoute("/checkin/$token")({
@@ -139,6 +143,10 @@ const RESTAURANT_SHIFT_TIPS: Partial<Record<Lang, { title: string; points: [stri
 };
 
 function Checkin() {
+  const nativeApp = useAppMode().native;
+  const callSwitchOffer = useServerFn(getAppWorksiteOffer);
+  const callSwitch = useServerFn(switchAppWorksite);
+  const [switchAttempt, setSwitchAttempt] = useState<{ key: string; id: string } | null>(null);
   const { token } = useParams({ from: "/checkin/$token" });
   const qc = useQueryClient();
 
@@ -322,7 +330,7 @@ function Checkin() {
   }, [project?.capture_location, t.locationDenied]);
 
   async function act(type: "in" | "out") {
-    if (!employeeId || !project) return;
+    if (!employeeId || !project || busy) return;
     if (type === "in" && project.safety_plan_required) {
       setBusy(true);
       try {
@@ -393,7 +401,22 @@ function Checkin() {
         token, employeeId, type, ts,
         lat: location?.lat, lng: location?.lng, accuracy: location?.accuracy,
       };
-      const result = type === "in" && project.safety_plan_required
+      const previous = nativeApp && !isPizza && !isLoggen ? readAppWorksite() : null;
+      let switched = false;
+      if (type === "in" && previous && previous.projectId !== project.id) {
+        const key = `${previous.token}:${token}:${employeeId}`;
+        const retry = switchAttempt?.key === key ? switchAttempt : null;
+        const offer = retry ? null : await callSwitchOffer({ data: { sourceToken: previous.token, token, employeeId } });
+        if (offer || retry) {
+          if (offer && !(await askConfirm({ title: "Byt arbetsplats?", description: `Checka ut från ${offer.sourceName} och checka in på ${offer.targetName} vid samma tidpunkt?`, confirmLabel: "Byt arbetsplats", cancelLabel: "Avbryt" }))) return;
+          const operationId = retry?.id ?? crypto.randomUUID();
+          setSwitchAttempt({ key, id: operationId });
+          await callSwitch({ data: { sourceToken: previous.token, token, employeeId, operationId, ...(location ? location : {}) } });
+          switched = true;
+          setSwitchAttempt(null);
+        }
+      }
+      const result = switched ? "sent" as const : type === "in" && project.safety_plan_required
         ? await callRecord({ data: payload }).then(() => "sent" as const)
         : await sendOrQueueCheckin(
         (payload) => callRecord({ data: payload }),
@@ -417,10 +440,14 @@ function Checkin() {
         );
       } else {
         // Servern har bekräftat sparningen – först nu visar vi bocken.
+        if (nativeApp && !isPizza && !isLoggen) {
+          if (type === "in") rememberAppWorksite({ token, projectId: project.id, employeeId });
+          else if (readAppWorksite()?.employeeId === employeeId) rememberAppWorksite(null);
+        }
         setDone(type);
         haptic(type);
         // Diskret tips endast vid utcheckning i egen mobil på Byggliggaren – aldrig på gemensam dator.
-        const tip = type === "out" && !isPizza && !isLoggen && isPersonalPhone();
+        const tip = type === "out" && !nativeApp && !isPizza && !isLoggen && isPersonalPhone();
         setShowTip(tip);
         setTimeout(() => { setDone(null); setShowTip(false); }, tip || (type === "in" && canDoRound) ? 8000 : 2500);
         if (type === "in" && !isPizza && !isLoggen) {
@@ -489,14 +516,14 @@ function Checkin() {
             {ownerContact && (
               <p className="mt-3 text-sm font-medium">{t.notActiveContact(ownerContact)}</p>
             )}
-            {viewerIsOwner && (
+            {viewerIsOwner && (nativeApp ? <p className="mt-5 text-sm text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p> : (
               <div className="mt-5 rounded-md border border-primary/30 bg-primary/5 p-4">
                 <p className="text-sm">{ownerCta.body}</p>
                 <Button asChild className="mt-3 w-full">
                   <Link to="/projects/$id" params={{ id: project.id }} search={{ activate: "1" }}>{ownerCta.button}</Link>
                 </Button>
               </div>
-            )}
+            ))}
           </div>
         </div>
       </div>
@@ -833,7 +860,7 @@ function Checkin() {
             </Button>
           )}
 
-          {!isPizza && !isLoggen && <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px] rounded-md!" />}
+          {!nativeApp && !isPizza && !isLoggen && <RecommendButton variant="ghost" label="Rekommendera Byggliggaren" className="w-full max-w-[260px] rounded-md!" />}
         </div>
 
 

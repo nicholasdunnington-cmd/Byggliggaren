@@ -189,6 +189,148 @@ export type Database = {
         }
         Relationships: []
       }
+      app_project_access: {
+        Row: {
+          accepted_at: string | null
+          company_id: string | null
+          created_at: string
+          id: string
+          invited_by: string
+          invited_email: string
+          project_id: string
+          revoked_at: string | null
+          role: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          invited_by: string
+          invited_email: string
+          project_id: string
+          revoked_at?: string | null
+          role: string
+          user_id?: string | null
+        }
+        Update: {
+          accepted_at?: string | null
+          company_id?: string | null
+          created_at?: string
+          id?: string
+          invited_by?: string
+          invited_email?: string
+          project_id?: string
+          revoked_at?: string | null
+          role?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_project_access_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_project_access_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      app_worksite_switches: {
+        Row: {
+          id: string
+          source_employee: string
+          source_in: string
+          source_out: string
+          source_project: string
+          switched_at: string
+          target_employee: string
+          target_in: string
+          target_project: string
+        }
+        ComputedFields: never
+        Insert: {
+          id: string
+          source_employee: string
+          source_in: string
+          source_out: string
+          source_project: string
+          switched_at: string
+          target_employee: string
+          target_in: string
+          target_project: string
+        }
+        Update: {
+          id?: string
+          source_employee?: string
+          source_in?: string
+          source_out?: string
+          source_project?: string
+          switched_at?: string
+          target_employee?: string
+          target_in?: string
+          target_project?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_worksite_switches_source_employee_fkey"
+            columns: ["source_employee"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_worksite_switches_source_in_fkey"
+            columns: ["source_in"]
+            isOneToOne: false
+            referencedRelation: "check_ins"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_worksite_switches_source_out_fkey"
+            columns: ["source_out"]
+            isOneToOne: false
+            referencedRelation: "check_ins"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_worksite_switches_source_project_fkey"
+            columns: ["source_project"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_worksite_switches_target_employee_fkey"
+            columns: ["target_employee"]
+            isOneToOne: false
+            referencedRelation: "employees"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_worksite_switches_target_in_fkey"
+            columns: ["target_in"]
+            isOneToOne: false
+            referencedRelation: "check_ins"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_worksite_switches_target_project_fkey"
+            columns: ["target_project"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       attendance_reviews: {
         Row: {
           created_at: string
@@ -1098,6 +1240,42 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      control_access_pins: {
+        Row: {
+          attempts: number
+          consumed_at: string | null
+          expires_at: string
+          issued_by: string
+          pin_hash: string
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          consumed_at?: string | null
+          expires_at: string
+          issued_by: string
+          pin_hash: string
+          request_id: string
+        }
+        Update: {
+          attempts?: number
+          consumed_at?: string | null
+          expires_at?: string
+          issued_by?: string
+          pin_hash?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "control_access_pins_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "control_access_requests"
             referencedColumns: ["id"]
           },
         ]
@@ -4286,6 +4464,20 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      app_switch_worksite: {
+        Args: {
+          _accuracy?: number
+          _id: string
+          _lat?: number
+          _lng?: number
+          _source_employee: string
+          _source_in: string
+          _source_project: string
+          _target_employee: string
+          _target_project: string
+        }
+        Returns: Json
+      }
       cancel_shift_swap: { Args: { _swap_id: string }; Returns: undefined }
       claim_outreach_batch: {
         Args: { _limit: number; _mail_type: string; _now: string }
@@ -4475,6 +4667,10 @@ export type Database = {
         Args: { _project: string; _user: string }
         Returns: boolean
       }
+      issue_control_access_pin: {
+        Args: { _actor: string; _hash: string; _request: string }
+        Returns: boolean
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -4553,6 +4749,10 @@ export type Database = {
           msg_id: number
           read_ct: number
         }[]
+      }
+      redeem_control_access_pin: {
+        Args: { _pin_hash: string; _request: string; _viewer_hash: string }
+        Returns: boolean
       }
       review_worker_completion: {
         Args: { _approve: boolean; _request: string }
