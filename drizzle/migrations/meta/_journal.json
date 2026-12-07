@@ -498,6 +498,13 @@
       "when": 1796658739578,
       "tag": "0070_app_limited_project_access",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1796660204239,
+      "tag": "0071_remove_open_diary_photo_read_rule",
+      "breakpoints": true
     }
   ]
 }

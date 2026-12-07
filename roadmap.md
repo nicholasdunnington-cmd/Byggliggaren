@@ -18,7 +18,8 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [ ] Riktig iPhone: statusrad, tangentbord, PIN och arbetsplatsbyte återstår att verifiera efter publicering; webbläsarens mobilprov ersätter inte telefonprov
 
 ## Säkerhetsgenomgångens sex allvarliga anmärkningar (2026-12-07)
-- [ ] Förklarade för Nicholas i klartext; inget ändras förrän han valt vilka som ska åtgärdas
+- [x] Dagboksbilder: den öppna läsregeln för bildlagringen borttagen (migrering 0071); bilder visas via serverns tillfälliga länkar. Provat: spara och visa bild i dagboken fungerar, direkt hämtning nekas även för projektets ägare
+- [ ] Övriga fem: förklarade för Nicholas; inget ändras förrän han valt. Förslag: kör om den djupa genomgången för att se vilka som verkligen kvarstår
 
 ## Byggliggaren: app etapp 1 och 2
 - [x] Appinloggning (sparad app/appskal): "På arbetsplatsen" med grön QR-knapp överst, "Hantera projekt" med Apple, Google, mejllänk och lösenord; inga priser, säljtexter eller installationsknappar. Provad i mobilvy; vanlig webbinloggning oförändrad
