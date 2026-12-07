@@ -1,5 +1,12 @@
 # Roadmap
 
+## Byggliggaren: direkta åtgärder enbart i appen (begärt 2026-12-07, inte påbörjat)
+Gäller bara appskalet/appläget; vanliga webbappen ska vara oförändrad tills Nicholas testat klart riktiga appen.
+- [ ] Sidhuvudet hamnar bakom telefonens klocka och kameraö (logga och ikoner för högt upp): ge appläget luft upptill enligt telefonens säkra yta
+- [ ] Text i knappar går att markera vid långtryck i appen (syns på skärmbilden) – stäng av i appläge
+- [ ] "Aktivera"-knappen på oaktiverat projekt syns i appen – ersätt med neutral text om byggliggaren.com ([FÖRB-02])
+- [ ] Gå igenom [FÖRB-01]–[FÖRB-10] i den uppladdade listan och bygg det som saknas, enbart i appläge
+
 ## Byggliggaren: app etapp 1 och 2
 - [x] Appinloggning (sparad app/appskal): "På arbetsplatsen" med grön QR-knapp överst, "Hantera projekt" med Apple, Google, mejllänk och lösenord; inga priser, säljtexter eller installationsknappar. Provad i mobilvy; vanlig webbinloggning oförändrad
 - [x] Installationsknappar och -rutor döljs i appläge via en gemensam kontroll (regeltest)
