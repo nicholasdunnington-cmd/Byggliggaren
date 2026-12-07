@@ -62,10 +62,10 @@ export function CheckoutReminderOffer({ token, projectId, employeeId, lang, chec
           setState("on");
         } else setState("hidden");
       } else if (result.status === "denied") setState("blocked");
-      else if (result.status === "open-in-new-tab") setNote(sv ? "Öppna sidan i en egen flik för att slå på påminnelsen." : "Open the page in its own tab to turn on the reminder.");
-      else setNote(sv ? "Påminnelsen kunde inte slås på i den här webbläsaren." : "The reminder could not be turned on in this browser.");
+      else if (result.status === "open-in-new-tab") setNote(w.reminderNewTab);
+      else setNote(w.reminderBrowser);
     } catch {
-      setNote(sv ? "Påminnelsen kunde inte sparas. Försök igen." : "The reminder could not be saved. Try again.");
+      setNote(w.reminderNotSaved);
     } finally {
       setBusy(false);
     }

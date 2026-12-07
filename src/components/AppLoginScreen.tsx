@@ -58,13 +58,13 @@ export function AppLoginScreen({
         </header>
 
         <section className="mt-8" aria-labelledby="app-login-site">
-          <h1 id="app-login-site" className="text-xl font-semibold tracking-tight">{sv ? "På arbetsplatsen" : "At the workplace"}</h1>
+          <h1 id="app-login-site" className="text-xl font-semibold tracking-tight">{w.siteTitle}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {sv ? "För arbetare och BAS-U – stämpla in och ut eller gå skyddsrond. Inget konto behövs." : "For workers and site safety coordinators – check in and out or do the safety round. No account needed."}
+            {w.siteBody}
           </p>
           <QrScanButton
             className="mt-4 h-16! gap-3! rounded-xl! bg-success! text-base! font-semibold! text-success-foreground! hover:bg-success/90!"
-            label={sv ? "Skanna arbetsplatsens QR-kod" : "Scan the workplace QR code"}
+            label={w.scanCta}
             dialogTitle={t.scanDialogTitle}
             aimHint={t.scanAimHint}
             cameraError={t.scanCameraError}
@@ -75,9 +75,9 @@ export function AppLoginScreen({
         </section>
 
         <section className="mt-8 border-t border-border pt-6" aria-labelledby="app-login-manage">
-          <h2 id="app-login-manage" className="text-xl font-semibold tracking-tight">{sv ? "Hantera projekt" : "Manage projects"}</h2>
+          <h2 id="app-login-manage" className="text-xl font-semibold tracking-tight">{w.manageTitle}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {sv ? "För projektägare, platschefer och administratörer." : "For project owners, site managers and administrators."}
+            {w.manageBody}
           </p>
           {linkError && <p role="alert" className="mt-3 text-sm text-destructive">{linkError}</p>}
 
@@ -96,12 +96,12 @@ export function AppLoginScreen({
             <div className="mt-4 space-y-3">
               {/* Apples regler: svart knapp på ljus bakgrund, samma storlek som övriga, loggan läggs till när Apples originalfil finns. */}
               <Button type="button" onClick={onApple} disabled={loading} className={`${providerButton} bg-black text-white hover:bg-black/85`}>
-                {sv ? "Fortsätt med Apple" : "Continue with Apple"}
+                {w.apple}
               </Button>
               {showGoogle && (
                 <Button type="button" variant="outline" onClick={onGoogle} disabled={loading} className={`${providerButton} gap-3 bg-background`}>
                   <GoogleMark />
-                  {sv ? "Fortsätt med Google" : "Continue with Google"}
+                  {w.google}
                 </Button>
               )}
 
@@ -114,7 +114,7 @@ export function AppLoginScreen({
                 <Label htmlFor="app-login-email" className="text-xs text-muted-foreground">{t.email}</Label>
                 <Input id="app-login-email" type="text" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t.emailPlaceholder} className="h-12 bg-background text-base" />
                 <Button type="submit" variant="outline" disabled={loading} className={`${providerButton} bg-background`}>
-                  {loading ? t.sending : sv ? "Skicka inloggningslänk" : "Send sign-in link"}
+                  {loading ? t.sending : w.sendLink}
                 </Button>
               </form>
               <PasswordLogin english={!sv} defaultEmail={email} onSignedIn={onPasswordSignedIn} />
@@ -123,8 +123,8 @@ export function AppLoginScreen({
         </section>
 
         <footer className="mt-auto flex items-center justify-center gap-4 pt-8 text-xs text-muted-foreground">
-          <Link to="/terms" className="hover:text-foreground hover:underline">{sv ? "Villkor" : "Terms"}</Link>
-          <Link to="/gdpr" className="hover:text-foreground hover:underline">{sv ? "Integritet" : "Privacy"}</Link>
+          <Link to="/terms" className="hover:text-foreground hover:underline">{w.terms}</Link>
+          <Link to="/gdpr" className="hover:text-foreground hover:underline">{w.privacy}</Link>
         </footer>
       </div>
     </div>

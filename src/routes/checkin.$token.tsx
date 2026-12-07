@@ -590,14 +590,14 @@ function Checkin() {
           <p className="text-muted-foreground mt-2">{done === "in" ? t.checkedIn : t.checkedOut}</p>
           {done === "in" && canDoRound && (
             <Button asChild className="mt-8 h-12 w-full max-w-xs gap-2 text-base">
-              <Link to="/rond/$token" params={{ token }}><ClipboardCheck className="h-5 w-5" />{lang === "sv" ? "Starta skyddsrond" : "Start safety round"}</Link>
+              <Link to="/rond/$token" params={{ token }}><ClipboardCheck className="h-5 w-5" />{w.startRound}</Link>
             </Button>
           )}
           {showTip && (
             <div className="mt-8 max-w-xs mx-auto rounded-md border border-border p-4 text-sm">
-              <p className="font-medium">{lang === "sv" ? "Tack för idag!" : "Thanks for today!"}</p>
+              <p className="font-medium">{w.thanks}</p>
               <p className="text-muted-foreground mt-1">
-                {lang === "sv" ? "Kör du eller din firma egna byggen? Skapa en egen QR-kod för personalliggaren på byggliggaren.com." : "Do you or your company run your own sites? Create your own staff register QR code at byggliggaren.com."}
+                {w.ownSites}
               </p>
               <a
                 href="/?utm_source=checkout&utm_medium=worker"
@@ -609,7 +609,7 @@ function Checkin() {
                 <span>byggliggaren.com</span>
               </a>
               <button type="button" className="mt-2 text-xs text-muted-foreground underline" onClick={() => { setDone(null); setShowTip(false); }}>
-                {lang === "sv" ? "Klar" : "Done"}
+                {w.done}
               </button>
             </div>
           )}
@@ -653,11 +653,11 @@ function Checkin() {
                 {!isPizza && !isLoggen && employeeId && <DropdownMenuItem onSelect={async () => {
                   try {
                     const info = await callCompletion({ data: { token, employeeId } });
-                    if (info.pending) return alert(lang === "sv" ? "Din komplettering väntar på projektadmins granskning." : "Your details are awaiting administrator review.");
-                    if (!info.missing.length) return alert(lang === "sv" ? "Dina uppgifter är redan kompletterade." : "Your details are already complete.");
+                    if (info.pending) return alert(w.completionPending);
+                    if (!info.missing.length) return alert(w.completionDone);
                     setCompletion({ ...info, employeeId });
-                  } catch { alert(lang === "sv" ? "Checka in på denna enhet först." : "Check in on this device first."); }
-                }}>{lang === "sv" ? "Komplettera mina uppgifter" : "Complete my details"}</DropdownMenuItem>}
+                  } catch { alert(w.checkInFirst); }
+                }}>{w.completeDetails}</DropdownMenuItem>}
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -792,9 +792,7 @@ function Checkin() {
                 <Input value={regPhone} onChange={(e) => setRegPhone(e.target.value)} inputMode="tel" autoComplete="tel" />
                 {(project as any).phonebook_enabled && (
                   <p className="mt-1.5 text-xs text-muted-foreground">
-                    {lang === "sv"
-                      ? "Projektet har en telefonbok. Genom att registrera dig godkänner du att ditt namn, din uppgift och ditt mobilnummer visas för andra på samma projekt."
-                      : "This site has a phonebook. By registering you agree that your name, role and mobile number are shown to others on the same project."}
+                    {w.phonebookConsent}
                   </p>
                 )}
 
@@ -807,13 +805,13 @@ function Checkin() {
                 <div className="space-y-1.5 rounded-md border border-border bg-muted/40 p-3 text-sm">
                   <label className="flex items-start gap-2">
                     <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0" checked={regRemember} onChange={(e) => setRegRemember(e.target.checked)} />
-                    <span>{lang === "sv" ? "Spara mina uppgifter krypterat i den här telefonen, så fylls de i på nästa arbetsplats" : "Save my details encrypted on this phone, so they are filled in at the next site"}</span>
+                    <span>{w.saveOnPhone}</span>
                   </label>
                   {regFromPhone && (
                     <p className="text-xs text-muted-foreground">
                       {lang === "sv" ? "Uppgifterna är hämtade från din telefon. " : "The details were filled in from your phone. "}
                       <button type="button" className="underline" onClick={() => { void clearWorkerProfile(); resetReg(); }}>
-                        {lang === "sv" ? "Glöm mina uppgifter" : "Forget my details"}
+                        {w.forgetDetails}
                       </button>
                     </p>
                   )}
@@ -899,7 +897,7 @@ function Checkin() {
           <InstallAppButton variant="ghost" label="Använd app" className="w-full max-w-[260px] justify-center rounded-md!" />
           {showRound && myStatus?.type === "in" && (
             <Button asChild variant="ghost" className="w-full max-w-[260px] justify-center gap-2 border border-border">
-              <Link to="/rond/$token" params={{ token }}><ClipboardCheck className="h-4 w-4" />{lang === "sv" ? "Starta skyddsrond" : "Start safety round"}</Link>
+              <Link to="/rond/$token" params={{ token }}><ClipboardCheck className="h-4 w-4" />{w.startRound}</Link>
             </Button>
           )}
           {(project as any).selfcheck_enabled && myStatus?.type === "in" && (
@@ -926,7 +924,7 @@ function Checkin() {
               className="w-full max-w-[260px] justify-center gap-2 border border-border"
               onClick={() => { window.location.href = `/dokument/${token}?e=${employeeId}`; }}
             >
-              <FileText className="h-4 w-4" /> {lang === "sv" ? "Arbetsmiljö & Dokument" : "Work environment & documents"}
+              <FileText className="h-4 w-4" /> {w.docs}
             </Button>
           )}
 
@@ -948,15 +946,13 @@ function Checkin() {
         storageKey={`review-prompt:worker:${employeeId}`}
         laterDays={reviewCheck?.laterDays}
         optoutDays={reviewCheck?.optoutDays}
-        optoutLabel={lang === "sv" ? "Ej intresserad" : "Not interested"}
+        optoutLabel={w.notInterested}
         title={isPizza ? (lang === "sv" ? "Nöjd med Pizzaregistret?" : "Happy with Pizzaregistret?") : lang === "sv" ? "Nöjd med Byggliggaren?" : "Happy with Byggliggaren?"}
         body={
-          lang === "sv"
-            ? "Ge oss gärna en recension på Google – det tar 30 sekunder."
-            : "Please leave us a Google review – it only takes 30 seconds."
+          w.reviewBody
         }
-        ctaLabel={lang === "sv" ? "Ge oss en recension" : "Leave a review"}
-        laterLabel={lang === "sv" ? "Senare" : "Later"}
+        ctaLabel={w.reviewCta}
+        laterLabel={w.later}
       />
     </div>
   );
