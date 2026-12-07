@@ -1,11 +1,14 @@
 # Roadmap
 
-## Byggliggaren: direkta åtgärder enbart i appen (begärt 2026-12-07, inte påbörjat)
-Gäller bara appskalet/appläget; vanliga webbappen ska vara oförändrad tills Nicholas testat klart riktiga appen.
-- [ ] Sidhuvudet hamnar bakom telefonens klocka och kameraö (logga och ikoner för högt upp): ge appläget luft upptill enligt telefonens säkra yta
-- [ ] Text i knappar går att markera vid långtryck i appen (syns på skärmbilden) – stäng av i appläge
-- [ ] "Aktivera"-knappen på oaktiverat projekt syns i appen – ersätt med neutral text om byggliggaren.com ([FÖRB-02])
-- [ ] Gå igenom [FÖRB-01]–[FÖRB-10] i den uppladdade listan och bygg det som saknas, enbart i appläge
+## Byggliggaren: direkta åtgärder enbart i appen (2026-12-07)
+Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade tills Nicholas testat klart riktiga appen.
+- [x] Sidhuvudet börjar under telefonens statusrad (logga och ikoner hamnade bakom klockan); fasta rader följer med. Provat i mobilvy med simulerad statusrad, inte på riktig iPhone
+- [x] Ingen textmarkering vid långtryck i appen (textfält går fortfarande att markera)
+- [x] Aktivering, priser och köp borta i appen: projektlista, projektsida, översikt, Nytt projekt, dagbok, dokument och arbetsmiljöplanens ruta visar neutral text om byggliggaren.com; kassan öppnas inte ens via direktlänk. Provat inloggat; webben har kvar Aktivera
+- [ ] Kräver publicering innan det syns i TestFlight-appen (appen laddar byggliggaren.com)
+- [ ] Inte genomgånget för priser i appläge: Kvitton, abonnemangssidan (länken är dold i appen), utskriftssidan för QR-skylt, skyddsrondens säljruta och "Återaktivera"
+- [ ] [FÖRB-01] Knapp/QR "Öppna i appen" efter aktivering på webben och landning direkt i projektet
+- [ ] [FÖRB-04] Utcheckning från notis, [FÖRB-05] byt arbetsplats, [FÖRB-07] PIN-upplåsning vid kontroll, [FÖRB-08] byggherreläge, [FÖRB-09] UE-chefens vy, [FÖRB-10] varning före löneexport – stäm av mot det som redan finns och bygg det som saknas
 
 ## Byggliggaren: app etapp 1 och 2
 - [x] Appinloggning (sparad app/appskal): "På arbetsplatsen" med grön QR-knapp överst, "Hantera projekt" med Apple, Google, mejllänk och lösenord; inga priser, säljtexter eller installationsknappar. Provad i mobilvy; vanlig webbinloggning oförändrad

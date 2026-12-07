@@ -103,7 +103,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className={`${isPizza ? "theme-pizza " : isLoggen ? "theme-loggen " : ""}min-h-screen bg-background text-foreground`} style={{ "--app-header-offset": `${headerHidden ? 0 : headerHeight}px` } as React.CSSProperties}>
-      <header ref={headerRef} className={`sticky top-0 z-40 no-print transition-transform duration-200 motion-reduce:transition-none ${headerHidden ? "-translate-y-full " : ""}${isLoggen ? "bg-loggen-banner text-loggen-banner-foreground" : "border-b border-border bg-card"}`}>
+      <header ref={headerRef} className={`sticky top-[var(--app-safe-top,0px)] z-40 no-print transition-transform duration-200 motion-reduce:transition-none ${headerHidden ? "-translate-y-full " : ""}${isLoggen ? "bg-loggen-banner text-loggen-banner-foreground" : "border-b border-border bg-card"}`}>
         <div className="mx-auto max-w-5xl px-4 py-3 flex items-center gap-3">
           <Link to="/projekt" className="flex min-w-0 flex-1 items-center">
             {isLoggen ? (

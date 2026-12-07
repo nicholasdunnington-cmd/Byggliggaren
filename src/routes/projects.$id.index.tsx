@@ -22,6 +22,7 @@ import { ProjectSubscriptionPanel } from "@/components/ProjectSubscriptionPanel"
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
 import { ProjectQuickStart } from "@/components/ProjectQuickStart";
+import { useAppMode } from "@/lib/app-mode";
 import { SafetyPlanStatusCard } from "@/components/SafetyPlanStatusCard";
 import { showDeregistrationReminder } from "@/lib/skv-deregistration";
 import { SkvDeregisterNote } from "@/components/SkvDeregisterNote";
@@ -59,6 +60,7 @@ function Dashboard() {
     try { window.localStorage.setItem(quickStartKey, "1"); } catch { /* ignore */ }
     window.dispatchEvent(new Event("byggliggaren:quickstart-dismissed"));
   };
+  const nativeApp = useAppMode().native;
   const showQuickStart = isConstruction && checkIns?.length === 0 && !quickStartDismissed;
   // Restaurangboken: samma princip – guiden visas tills första incheckningen eller tills den döljs.
   const [guideReopened, setGuideReopened] = useState(false);
@@ -129,7 +131,7 @@ function Dashboard() {
 
   return (
     <div className={showQuickStart ? "flex flex-col gap-6" : "space-y-6"}>
-      {showQuickStart && <ProjectQuickStart projectId={id} active={!!project?.active} startDate={project?.start_date ?? null} freeMonth={hasWorkshopFreeMonth({ site_brand: getSiteBrand(), industry: project?.industry ?? null })} onEdit={() => setOpen(true)} onDismiss={dismissQuickStart} onStartDateChanged={() => qc.invalidateQueries({ queryKey: ["project", id] })} />}
+      {showQuickStart && !(nativeApp && !project?.active) && <ProjectQuickStart projectId={id} active={!!project?.active} startDate={project?.start_date ?? null} freeMonth={hasWorkshopFreeMonth({ site_brand: getSiteBrand(), industry: project?.industry ?? null })} onEdit={() => setOpen(true)} onDismiss={dismissQuickStart} onStartDateChanged={() => qc.invalidateQueries({ queryKey: ["project", id] })} />}
       {showRestaurantGuide && <RestaurantQuickStart projectId={id} project={rawProject as never} onEdit={() => setOpen(true)} onDismiss={() => { setGuideReopened(false); dismissQuickStart(); }} />}
       {isLoggen && !showRestaurantGuide && (() => {
         const state = restaurantFeatureState(rawProject as never);
@@ -172,10 +174,10 @@ function Dashboard() {
           <Row label="Startdatum" value={project.start_date} />
           <Row label="Slutdatum" value={project.end_date} />
           <Row label="Status" value={project.active ? "Aktivt" : "Inaktivt"} />
-          <Row label="Månadskostnad" value={project.active || isExtraSite ? monthlyLabel : `${monthlyLabel} vid aktivering`} />
-          {!isExtraSite && <Row label="Nästa betalning" value={nextPaymentLabel} />}
+          {!nativeApp && <Row label="Månadskostnad" value={project.active || isExtraSite ? monthlyLabel : `${monthlyLabel} vid aktivering`} />}
+          {!isExtraSite && !nativeApp && <Row label="Nästa betalning" value={nextPaymentLabel} />}
 
-          {isConstruction ? (
+          {nativeApp ? null : isConstruction ? (
             <Link to="/projects/$id/abonnemang" params={{ id }} className="mt-3 inline-block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">Abonnemang och avaktivering finns under Inställningar → Abonnemang</Link>
           ) : isExtraSite ? null : <ProjectSubscriptionPanel projectId={id} project={project} isPizza={isPizza || isLoggen} />}
 
@@ -232,7 +234,7 @@ function Dashboard() {
             const start = futureStartDate(project.start_date);
             return (
               <p className="mt-3 w-full rounded-md bg-primary/10 px-3 py-2 text-xs text-foreground">
-                {start
+                {start && !nativeApp
                   ? `Vill du ha skylten klar till starten? Aktivera nu och skriv ut direkt – månadsperioden börjar först ${formatSvDate(start)}.`
                   : isLoggen ? "QR-koden fungerar för incheckning först när verksamheten är aktiverad." : "QR-koden fungerar för incheckning först när projektet är aktiverat."}
               </p>

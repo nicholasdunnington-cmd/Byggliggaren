@@ -1,4 +1,5 @@
 import { SKATTEVERKET_LINKS } from "@/lib/skatteverket-links";
+import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
 import { hasWorkshopFreeMonth } from "@/lib/workshop-free-month";
 import { OrgNrCompanyFields } from "@/components/OrgNrCompanyFields";
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
@@ -79,6 +80,7 @@ function ProjectsList() {
   const [brand] = useState(() => getSiteBrand());
   const isPizza = brand === "pizza";
   const isLoggen = brand === "personalloggen";
+  const nativeApp = useAppMode().native;
   const formViewport = useFormViewport(!isPizza && open);
   const [industry, setIndustry] = useState<string>(() => (brand !== "byggliggaren" ? "restaurang" : "bygg"));
   const [extraSites, setExtraSites] = useState<{ name: string; address: string; city: string }[]>([]);
@@ -542,7 +544,7 @@ function ProjectsList() {
 
 
 
-              {addonOffered && (
+              {addonOffered && !nativeApp && (
                 <label className="flex items-start gap-2 text-xs text-muted-foreground cursor-pointer">
                   <Checkbox className="mt-0.5" checked={wantAddon} onCheckedChange={(v) => setWantAddon(v === true)} />
                   <span className="leading-snug">
@@ -551,7 +553,9 @@ function ProjectsList() {
                 </label>
               )}
 
-              {isBygg ? (
+              {nativeApp ? (
+                <p className="text-[11px] leading-snug text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p>
+              ) : isBygg ? (
                 <div className="rounded-md border border-border bg-muted px-3 py-2.5" aria-live="polite">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-xs text-muted-foreground">Pris vid aktivering</span>
@@ -633,6 +637,8 @@ function ProjectsList() {
 type ProjectRow = Database["public"]["Tables"]["projects"]["Row"];
 
 function ProjectList({ projects, all, status }: { projects: (ProjectRow & { sites: ProjectRow[] })[]; all: ProjectRow[]; status: "active" | "pending" | "archived" }) {
+  // I appskalet visas ingen aktiveringsknapp – aktivering sker på webbplatsen.
+  const nativeApp = useAppMode().native;
   return (
     <ul className="divide-y divide-border border border-border rounded-md bg-card">
       {projects.map((p) => {
@@ -674,7 +680,7 @@ function ProjectList({ projects, all, status }: { projects: (ProjectRow & { site
             </div>
             {status === "active" && <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />}
           </Link>
-          {status !== "active" && (
+          {status !== "active" && !nativeApp && (
             <div className="flex items-center pr-3 pl-1 shrink-0">
               <CtaPill
                 to="/projects/$id"

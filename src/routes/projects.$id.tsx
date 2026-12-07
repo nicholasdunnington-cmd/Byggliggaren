@@ -32,6 +32,7 @@ import { getStripeEnvironment } from "@/lib/stripe";
 import { logProjectVisit } from "@/lib/project-logins.functions";
 import { ADDON_NET_PRICE_LABEL, addonFirstChargeDate, formatSwedishDate } from "@/lib/addon-trial";
 import { Checkbox } from "@/components/ui/checkbox";
+import { APP_WEB_MANAGED_TEXT, readAppMode, useAppMode } from "@/lib/app-mode";
 import { activationPrice, canBundleAddon, readAddonChoice, rememberAddonChoice } from "@/lib/addon-bundle";
 import { CONSTRUCTION_ADDON_NAME, CONSTRUCTION_ADDON_NET } from "@/lib/construction-addon";
 import { shouldShowColleaguePrompt } from "@/lib/project-start";
@@ -123,6 +124,8 @@ function ProjectLayout() {
   }, [id]);
   const activationInGuide = (guideBrand || restaurantGuide) && onOverview && guideCheckIns?.length === 0 && !guideDismissed;
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  // I appskalet visas aldrig aktivering, priser eller köp – bara neutral information.
+  const nativeApp = useAppMode().native;
   const [coupon, setCoupon] = useState<{ code: string; percent: number; trialDays?: number; addonNet?: number } | null>(null);
   const [waitingForActivation, setWaitingForActivation] = useState(false);
   const [colleaguePromptProjectId, setColleaguePromptProjectId] = useState<string | null>(null);
@@ -211,7 +214,7 @@ function ProjectLayout() {
         navigate({ to: "/projects/$id", params: { id: project.parent_project_id }, search: { activate: "1" }, replace: true });
         return;
       }
-      setCheckoutOpen(true);
+      if (!readAppMode().native) setCheckoutOpen(true);
       navigate({ to: "/projects/$id", params: { id }, search: {}, replace: true });
     }
   }, [search.activate, project, id, navigate]);
@@ -447,9 +450,9 @@ function ProjectLayout() {
             <span className="font-medium text-foreground">Ingår i abonnemanget för {parentSite?.name ?? "huvudverksamheten"}.</span>{" "}
             {project.active ? "Stället är aktivt så länge abonnemanget är aktivt – ingen extra kostnad." : "Stället aktiveras automatiskt när huvudverksamheten aktiveras – ingen extra kostnad."}
           </p>
-          <CtaPill to="/projects/$id" params={{ id: parentId }} search={project.active ? {} : { activate: "1" }} size="sm" className="shrink-0">
+{!nativeApp && (<CtaPill to="/projects/$id" params={{ id: parentId }} search={project.active ? {} : { activate: "1" }} size="sm" className="shrink-0">
             {project.active ? "Visa abonnemang" : "Aktivera"}
-          </CtaPill>
+          </CtaPill>)}
         </div>
       )}
 
@@ -465,7 +468,13 @@ function ProjectLayout() {
         </div>
       )}
 
-      {project && !project.active && !parentId && !waitingForActivation && !activationInGuide && !onOverview && !(onPrint && guideBrand) && (() => {
+      {nativeApp && project && !project.active && !parentId && (
+        <div className="mb-4 rounded-xl border border-border bg-surface px-4 py-3">
+          <p className="text-sm font-medium text-foreground">Projektet är inte aktiverat</p>
+          <p className="mt-1 text-sm text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p>
+        </div>
+      )}
+      {!nativeApp && project && !project.active && !parentId && !waitingForActivation && !activationInGuide && !onOverview && !(onPrint && guideBrand) && (() => {
         const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;
         const deferred = Number.isFinite(startMs) && startMs > Date.now();
         const label = deferred ? new Date(startMs).toLocaleDateString("sv-SE", { day: "numeric", month: "long" }) : null;
@@ -479,7 +488,7 @@ function ProjectLayout() {
           </div>
         );
       })()}
-      {project && !project.active && !parentId && !waitingForActivation && !activationInGuide && onOverview && (() => {
+      {!nativeApp && project && !project.active && !parentId && !waitingForActivation && !activationInGuide && onOverview && (() => {
         const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;
         const deferredStart = Number.isFinite(startMs) && startMs > Date.now();
         const startLabel = deferredStart
@@ -578,7 +587,7 @@ function ProjectLayout() {
         );
       })()}
 
-      <Dialog open={checkoutOpen} onOpenChange={setCheckoutOpen}>
+      <Dialog open={checkoutOpen && !nativeApp} onOpenChange={setCheckoutOpen}>
         <DialogContent className="max-w-2xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
           <DialogHeader className="px-6 pt-6 shrink-0">
             <DialogTitle>{getSiteBrand() === "personalloggen" ? "Aktivera verksamhet – första månaden gratis, sedan 849 kr/mån exkl. moms (1 061,25 kr inkl. moms)" : getSiteBrand() === "pizza" ? "Aktivera verksamhet – första månaden gratis, sedan 299 kr/mån exkl. moms" : workshopFree ? "Aktivera verkstad – första månaden gratis, sedan 299 kr/mån exkl. moms (373,75 kr inkl. moms)" : bundle ? `Aktivera projekt med tillägg – ${price.netLabel} (${price.grossLabel})` : "Aktivera projekt – 299 kr/mån exkl. moms (373,75 kr inkl. moms)"}</DialogTitle>

@@ -2,6 +2,7 @@ import { createFileRoute, useParams, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
+import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
 import { SafetyPlanSettings } from "@/components/SafetyPlanSettings";
 import { DocumentShareDialog } from "@/components/DocumentShareDialog";
 import { toast } from "sonner";
@@ -98,6 +99,7 @@ function DocumentsAdmin() {
   const [detail, setDetail] = useState<DocumentRow | null>(null);
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const nativeApp = useAppMode().native;
   const [exporting, setExporting] = useState(false);
   const fileInput = useRef<HTMLInputElement | null>(null);
   const pendingRow = useRef<DocumentRow | null>(null);
@@ -257,9 +259,9 @@ function DocumentsAdmin() {
                 "Skyddsrond med checklista i mobilen och godkänt protokoll som förs in i dagboken.",
               ].map((text) => <li key={text} className="flex gap-2.5"><Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /><span>{text}</span></li>)}
             </ul>
-            <p className="mt-6 text-lg font-semibold">{ADDON_PRICE_LABEL}</p>
-            <p className="mt-1 text-xs text-muted-foreground">Per projekt, utöver personalliggaren.</p>
-            {data.project.active
+            {nativeApp ? <p className="mt-6 text-sm text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p> : <><p className="mt-6 text-lg font-semibold">{ADDON_PRICE_LABEL}</p>
+            <p className="mt-1 text-xs text-muted-foreground">Per projekt, utöver personalliggaren.</p></>}
+            {nativeApp ? null : data.project.active
               ? <><Button className="mt-4 h-11 w-full sm:w-auto" onClick={() => setCheckoutOpen(true)}>Testa gratis i 14 dagar</Button><p className="mt-2 text-xs text-muted-foreground">Inget dras före {formatSwedishDate(addonFirstChargeDate())}. Säg upp innan dess så kostar det ingenting.</p></>
               : <><p className="mt-3 text-sm text-muted-foreground">Aktivera projektet först. Tillägget kan väljas i samma betalning.</p><Button asChild className="mt-3 h-11 w-full sm:w-auto"><Link to="/projects/$id" params={{ id }}>Till aktiveringen</Link></Button></>}
           </div>

@@ -364,3 +364,32 @@
     font-size: 16px;
   }
 }
+
+/* Appskalet (App Store/Google Play): innehållet börjar under telefonens statusrad och text
+   markeras inte vid långtryck. Gäller aldrig vanliga webbläsare eller sparad webbapp. */
+html.app-native {
+  --app-safe-top: env(safe-area-inset-top, 0px);
+}
+html.app-native body {
+  padding-top: var(--app-safe-top);
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+html.app-native body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--app-safe-top);
+  background: var(--card);
+  z-index: 60;
+}
+html.app-native .min-h-screen {
+  min-height: calc(100vh - var(--app-safe-top));
+}
+html.app-native input,
+html.app-native textarea,
+html.app-native [contenteditable="true"] {
+  user-select: text;
+}

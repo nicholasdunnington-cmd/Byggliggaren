@@ -54,3 +54,15 @@ export function useAppMode(): AppMode & { ready: boolean } {
   useEffect(() => { setMode({ ...readAppMode(), ready: true }); }, []);
   return mode;
 }
+
+/** Neutral text i appskalet där webben visar aktivering, priser eller köp (Apples regler för köp utanför appen). */
+export const APP_WEB_MANAGED_TEXT = "Aktivering och abonnemang hanteras via webbplatsen byggliggaren.com. När projektet är aktiverat syns det automatiskt här i appen.";
+
+/** Märker sidan som appskal: plats för telefonens statusrad och ingen textmarkering vid långtryck. */
+export function applyNativeAppChrome(doc: Document, native: boolean) {
+  if (!native) return;
+  doc.documentElement.classList.add("app-native");
+  const viewport = doc.querySelector('meta[name="viewport"]');
+  const content = viewport?.getAttribute("content") ?? "";
+  if (viewport && !content.includes("viewport-fit")) viewport.setAttribute("content", `${content}, viewport-fit=cover`);
+}

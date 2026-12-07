@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { readAppMode } from "@/lib/app-mode";
+import { applyNativeAppChrome, readAppMode } from "@/lib/app-mode";
 import { TriangleAlert, RefreshCw, Home } from "lucide-react";
 import logo from "@/assets/logo.webp";
 import pizzaLogo from "@/assets/pizza-logo.webp";
@@ -75,6 +75,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     });
   }, [error]);
   const router = useRouter();
+
+  // Appskalet: luft för statusraden och app-känsla. Vanliga webbläsare påverkas inte.
+  useEffect(() => { applyNativeAppChrome(document, readAppMode().native); }, []);
   const brand = getSiteBrand();
   const isPizza = brand === "pizza";
   const isLoggen = brand === "personalloggen";
@@ -294,6 +297,9 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+
+  // Appskalet: luft för statusraden och app-känsla. Vanliga webbläsare påverkas inte.
+  useEffect(() => { applyNativeAppChrome(document, readAppMode().native); }, []);
 
   useEffect(() => {
     // Konvertering mäts först när användaren är i inloggat läge.

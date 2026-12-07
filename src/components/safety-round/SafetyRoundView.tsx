@@ -235,7 +235,7 @@ function RoundEditor({ projectId, round, deviations, open, suggest, writable }: 
   }
 
   return <div className="mt-4">
-    <div className="sticky top-[calc(var(--app-header-offset,0px)+var(--round-tabs-offset,2.75rem))] z-20 -mx-4 border-b border-border bg-background/95 px-4 py-3 backdrop-blur">
+    <div className="sticky top-[calc(var(--app-header-offset,0px)_+_var(--round-tabs-offset,2.75rem)_+_var(--app-safe-top,0px))] z-20 -mx-4 border-b border-border bg-background/95 px-4 py-3 backdrop-blur">
       <div className="flex items-center justify-between gap-3 text-sm">
         <span className="font-semibold">Skyddsrond nr {round.roundNo} · {progress.done} av {progress.total} punkter</span>
         <span className="shrink-0 text-xs text-muted-foreground" aria-live="polite">{saveState === "saving" ? "Sparar…" : saveState === "pending" ? "Osparat" : saveState === "error" ? "Kunde inte spara" : "Sparat"}</span>
