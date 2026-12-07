@@ -1,4 +1,5 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
+import { csvCell } from "@/lib/csv-safe";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -110,7 +111,7 @@ function HoursPage() {
       })),
     );
     const keys = Object.keys(rows[0] ?? {});
-    const esc = (v: unknown) => `"${String(v).replace(/"/g, '""')}"`;
+    const esc = csvCell;
     const csv = "\uFEFF" + [keys.join(";"), ...rows.map((r: any) => keys.map((k) => esc(r[k])).join(";"))].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));

@@ -1,3 +1,4 @@
+import { csvCell } from "./csv-safe";
 /** OB, avvikelser och löneunderlag för Restaurangboken. Webbläsarsäkert. */
 /**
  * OB-regler per verksamhet. Standard följer Gröna riksavtalet (Visita–HRF 2025–2027):
@@ -205,14 +206,14 @@ export function buildPayroll(intervals: Interval[], people: Map<string, { name: 
 
 export function payrollCsv(rows: PayrollRow[]): string {
   const n = (x: number) => x.toFixed(2).replace(".", ",");
-  const esc = (x: string) => `"${x.replace(/"/g, '""')}"`;
+  const esc = csvCell;
   return ["Namn;Personnummer;Ordinarie timmar;OB vardag;OB helg;Nattillägg 01–06;Totalt;Antal pass;Personalmåltider", ...rows.map((r) => [esc(r.name), esc(r.personal_number), n(r.ordinary), n(r.weekday), n(r.weekend), n(r.night), n(r.total), r.shifts, r.meals].join(";"))].join("\r\n");
 }
 
 /** Importvänlig lönefil: en rad per person och löneart (timmar), utan belopp. */
 export function payrollImportCsv(rows: PayrollRow[], period: string): string {
   const n = (x: number) => x.toFixed(2).replace(".", ",");
-  const esc = (x: string) => `"${x.replace(/"/g, '""')}"`;
+  const esc = csvCell;
   const out = ["Period;Personnummer;Namn;Löneart;Antal;Enhet"];
   for (const r of rows) {
     const items: [string, number, string][] = [["Ordinarie tid", r.ordinary, "tim"], ["OB vardag", r.weekday, "tim"], ["OB helg", r.weekend, "tim"], ["OB natt", r.night, "tim"], ["Personalmåltider", r.meals, "st"]];

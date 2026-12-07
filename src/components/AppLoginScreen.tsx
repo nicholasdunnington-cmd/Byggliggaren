@@ -16,14 +16,14 @@ import logo from "@/assets/logo.webp";
  * för den som hanterar projekt. Inga priser, säljtexter eller installationsknappar.
  */
 export function AppLoginScreen({
-  lang, setLang, t, native, loading, sent, email, setEmail, linkError,
+  lang, setLang, t, showGoogle, loading, sent, email, setEmail, linkError,
   onApple, onGoogle, onMagicLink, onUseOtherEmail, onPasswordSignedIn,
 }: {
   lang: Lang;
   setLang: (lang: Lang) => void;
   t: LoginDict;
-  /** Appskalet: Google tillåter inte sin inloggning i en inbäddad webbvy, så knappen visas inte där. */
-  native: boolean;
+  /** Appskalet: Google tillåter inte sin inloggning i en inbäddad webbvy. Knappen visas där bara när appen kan öppna telefonens webbläsare. */
+  showGoogle: boolean;
   loading: boolean;
   sent: boolean;
   email: string;
@@ -98,7 +98,7 @@ export function AppLoginScreen({
               <Button type="button" onClick={onApple} disabled={loading} className={`${providerButton} bg-black text-white hover:bg-black/85`}>
                 {sv ? "Fortsätt med Apple" : "Continue with Apple"}
               </Button>
-              {!native && (
+              {showGoogle && (
                 <Button type="button" variant="outline" onClick={onGoogle} disabled={loading} className={`${providerButton} gap-3 bg-background`}>
                   <GoogleMark />
                   {sv ? "Fortsätt med Google" : "Continue with Google"}

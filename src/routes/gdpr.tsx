@@ -5,6 +5,7 @@ import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
 import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLanding";
 import { BrandedLegal } from "@/components/pizza/BrandedLegal";
 import { getSiteBrand } from "@/lib/site-brand";
+import { useAppMode } from "@/lib/app-mode";
 
 export const Route = createFileRoute("/gdpr")({
   loader: () => ({ brand: getSiteBrand() }),
@@ -36,6 +37,7 @@ function GdprPage() {
   const { brand } = Route.useLoaderData();
   const pizza = brand === "pizza";
   const loggen = brand === "personalloggen";
+  const app = useAppMode();
   return (
     <div className={pizza ? "theme-pizza min-h-screen flex flex-col bg-background text-foreground" : loggen ? "theme-loggen min-h-screen flex flex-col bg-background text-foreground" : "min-h-screen flex flex-col bg-background"}>
       {loggen ? <LoggenHeader /> : pizza ? <PizzaHeader /> : <MarketingHeader />}
@@ -159,7 +161,8 @@ function GdprPage() {
         </p>
         </BrandedLegal>
       </main>
-      {loggen ? <LoggenFooter /> : pizza ? <PizzaFooter /> : <MarketingFooter />}
+      {/* Appskalet: ingen marknadssidfot under villkor och integritet. */}
+      {!app.native && (loggen ? <LoggenFooter /> : pizza ? <PizzaFooter /> : <MarketingFooter />)}
     </div>
   );
 }

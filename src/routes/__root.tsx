@@ -24,6 +24,7 @@ import { installFriendlyToastErrors } from "@/lib/friendly-toast";
 import { registerServiceWorker } from "@/lib/register-sw";
 import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 import { AppSplash } from "@/components/AppSplash";
+import { AppBrowserLoginListener } from "@/components/AppBrowserLoginListener";
 import { trackLoginConversion, trackSignupConversion, loadGoogleTag } from "@/lib/gtag";
 import { CookieConsent } from "@/components/CookieConsent";
 
@@ -406,6 +407,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
+      <AppBrowserLoginListener />
       <Toaster />
       <ConfirmHost />
       <InstallAppPrompt />

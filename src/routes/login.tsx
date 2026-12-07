@@ -28,6 +28,7 @@ import { restaurantShareMeta } from "@/lib/restaurant-share";
 import { PasswordLogin } from "@/components/PasswordLogin";
 import { useAppMode } from "@/lib/app-mode";
 import { AppLoginScreen } from "@/components/AppLoginScreen";
+import { appBrowserLoginAvailable, startAppBrowserLogin } from "@/lib/app-browser-login";
 
 // Pizzaregistret: samma inloggning, egna ord. Påverkar inte Byggliggaren.
 function pizzaDict(t: LoginDict, lang: Lang): LoginDict {
@@ -147,6 +148,9 @@ function LoginPage() {
   // Sparad app eller appskalet: ren inloggning utan säljtexter, priser och installationsknappar.
   const app = useAppMode();
   const isStandalone = app.installed;
+  // Appskalet: Google loggas in i telefonens egen webbläsare ovanpå appen (äldre appversioner saknar den vägen).
+  const [googleInApp, setGoogleInApp] = useState(false);
+  useEffect(() => { setGoogleInApp(appBrowserLoginAvailable()); }, []);
 
   const [lang, setLang] = useState<Lang>("sv");
   useEffect(() => { setLang(detectLang()); }, []);
@@ -272,6 +276,19 @@ function LoginPage() {
 
   async function onOAuth(provider: "google" | "apple") {
     const providerName = provider === "apple" ? "Apple" : "Google";
+    if (app.native && provider === "google") {
+      if (!appBrowserLoginAvailable()) return;
+      setLoading(true);
+      window.setTimeout(() => setLoading(false), 3000);
+      await trackRegistrationIntent(provider);
+      try {
+        await startAppBrowserLogin("google", window.location.origin);
+      } catch {
+        setLoading(false);
+        toast.error("Kunde inte logga in med Google.");
+      }
+      return;
+    }
     setLoading(true);
     // Säkerhetsnät: om användaren avbryter Google-flödet (t.ex. stänger popup
     // eller extern Safari-flik) släpps knappen efter en stund så den kan tryckas
@@ -325,7 +342,7 @@ function LoginPage() {
         lang={lang}
         setLang={setLang}
         t={t}
-        native={app.native}
+        showGoogle={!app.native || googleInApp}
         loading={loading}
         sent={sent}
         email={email}

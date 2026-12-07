@@ -1,3 +1,4 @@
+import { csvCell } from "./csv-safe";
 import { skvTime, type SkvProject, type SkvCheckIn, type SkvAudit } from "./skv-xml";
 
 export type InspectionRow = SkvCheckIn & { employees?: (NonNullable<SkvCheckIn["employees"]> & { role?: string | null }) | null };
@@ -30,7 +31,7 @@ export const inspectionColumns = ["Projekt/verksamhet", "Adress", "Ort", "Byggpl
 
 export function buildInspectionCsv(rows: InspectionRow[], context: InspectionContext = {}) {
   const { events, changes } = inspectionRecords(rows, context);
-  const quote = (value: string) => `"${value.replace(/"/g, '""')}"`;
+  const quote = csvCell;
   return "\uFEFF" + [inspectionColumns, ...events, ...changes].map(row => row.map(quote).join(",")).join("\r\n");
 }
 

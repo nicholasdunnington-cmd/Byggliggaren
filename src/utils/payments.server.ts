@@ -73,3 +73,18 @@ export async function resolveOrCreateCustomer(
   });
   return created.id;
 }
+/** Abonnemang, kundportal och uppsägning får bara hanteras av projektets ägare – inbjudna medlemmar kan läsa projektet men inte ändra betalningen. */
+export async function assertProjectOwner(
+  supabase: { from: (table: "projects") => any },
+  userId: string,
+  projectId: string,
+) {
+  const { data, error } = await supabase.from("projects").select("owner_id").eq("id", projectId).maybeSingle();
+  if (error || !data || !isProjectOwner(data.owner_id, userId)) {
+    throw new Error("Bara projektets ägare kan hantera abonnemanget.");
+  }
+}
+
+export function isProjectOwner(ownerId: unknown, userId: unknown): boolean {
+  return typeof ownerId === "string" && ownerId.length > 0 && ownerId === userId;
+}

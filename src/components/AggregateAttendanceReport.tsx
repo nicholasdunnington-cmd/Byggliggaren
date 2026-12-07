@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { csvCell } from "@/lib/csv-safe";
 import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 import { aggregateByDay, aggregateByHour, toShifts } from "@/lib/aggregate-attendance";
@@ -9,7 +10,7 @@ const fmt = (n: number) => n.toLocaleString("sv-SE", { minimumFractionDigits: 2,
 
 function download(name: string, rows: Record<string, string | number>[]) {
   const keys = Object.keys(rows[0] ?? {});
-  const esc = (v: unknown) => `"${String(v).replace(/"/g, '""')}"`;
+  const esc = csvCell;
   const csv = "\uFEFF" + [keys.join(";"), ...rows.map(r => keys.map(k => esc(r[k])).join(";"))].join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));

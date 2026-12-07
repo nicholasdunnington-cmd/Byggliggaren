@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { logStripeProblem, resolveOrCreateCustomer } from "./payments.server";
+import { assertProjectOwner, logStripeProblem, resolveOrCreateCustomer } from "./payments.server";
 import { hasWorkshopFreeMonth, workshopTrialEnd } from "@/lib/workshop-free-month";
 import { BUNDLED_ADDON_MARK, canBundleAddon } from "@/lib/addon-bundle";
 import { CONSTRUCTION_ADDON_NAME } from "@/lib/construction-addon";
@@ -307,6 +307,7 @@ export const createBillingPortalSession = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabase } = context;
+    await assertProjectOwner(supabase, context.userId, data.projectId);
     const { data: project, error } = await supabase
       .from("projects")
       .select("stripe_customer_id")
@@ -351,6 +352,7 @@ export const reactivateProjectSubscription = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { supabase } = context;
+    await assertProjectOwner(supabase, context.userId, data.projectId);
     const { data: project, error } = await supabase
       .from("projects")
       .select("stripe_subscription_id")
@@ -388,6 +390,7 @@ export const cancelProjectSubscription = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     try {
+      await assertProjectOwner(supabase, context.userId, data.projectId);
       const { data: project, error } = await supabase.from("projects")
         .select("stripe_subscription_id,documents_addon_subscription_id")
         .eq("id", data.projectId).maybeSingle();
@@ -419,10 +422,10 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
     return data;
   })
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+    const { supabase } = context;
     const { data: project, error } = await supabase
       .from("projects")
-      .select("id, name, start_date, stripe_subscription_id, site_brand")
+      .select("id, name, start_date, stripe_subscription_id, site_brand, owner_id")
       .eq("id", data.projectId)
       .maybeSingle();
 
@@ -433,6 +436,8 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
     if (!project.stripe_subscription_id) {
       return { synced: false, reason: "missing_subscription" as const };
     }
+    // Kvittot tillhör alltid projektets ägare, även när en inbjuden medlem öppnar sidan.
+    const receiptOwnerId = project.owner_id as string;
 
     const stripe = createStripeClient(data.environment);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -483,7 +488,7 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
       }
       await (supabaseAdmin.from("receipts") as any).upsert(
         {
-          user_id: userId,
+          user_id: receiptOwnerId,
           project_id: project.id,
           project_name: project.name ?? "",
           amount: invoice.amount_paid ?? invoice.total ?? 0,
@@ -534,7 +539,7 @@ export const syncProjectReceiptAfterCheckout = createServerFn({ method: "POST" }
 
     await (supabaseAdmin.from("receipts") as any).upsert(
       {
-        user_id: userId,
+        user_id: receiptOwnerId,
         project_id: project.id,
         project_name: project.name ?? "",
         amount: item?.price?.unit_amount ?? 0,
@@ -641,6 +646,7 @@ export const cancelDocumentsAddon = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     try {
+      await assertProjectOwner(context.supabase, context.userId, data.projectId);
       const { data: project, error } = await context.supabase.from("projects")
         .select("documents_addon_subscription_id").eq("id", data.projectId).maybeSingle();
       if (error || !project?.documents_addon_subscription_id) throw new Error("Det finns ingen aktiv dokumentprenumeration för projektet");
