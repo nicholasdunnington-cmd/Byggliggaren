@@ -1,3 +1,4 @@
+import { deliverFile } from "@/lib/app-share";
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { csvCell } from "@/lib/csv-safe";
 import { getSiteBrand } from "@/lib/site-brand";
@@ -113,10 +114,7 @@ function HoursPage() {
     const keys = Object.keys(rows[0] ?? {});
     const esc = csvCell;
     const csv = "\uFEFF" + [keys.join(";"), ...rows.map((r: any) => keys.map((k) => esc(r[k])).join(";"))].join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    a.download = `timmar_${from}_${to}.csv`;
-    a.click();
+    void deliverFile(new Blob([csv], { type: "text/csv;charset=utf-8" }), `timmar_${from}_${to}.csv`);
   }
 
   const isConstruction = !["personalloggen", "pizza"].includes(getSiteBrand());
@@ -131,10 +129,7 @@ function HoursPage() {
         projectName: p?.name ?? report?.projectName ?? "", address: [p?.address, p?.city].filter(Boolean).join(", "),
         byggherre: p?.byggherre ?? "", huvudentreprenor: p?.huvudentreprenor ?? "", from, to, preliminary: blocked,
       });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = `narvarosammanstallning_${from}_${to}.pdf`;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      await deliverFile(blob, `narvarosammanstallning_${from}_${to}.pdf`);
     } catch { toast.error("Kunde inte skapa rapporten"); } finally { setPdfBusy(false); }
   }
 

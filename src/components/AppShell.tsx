@@ -1,6 +1,7 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { appBackTarget } from "@/lib/app-back";
 import { readAppMode, useAppMode } from "@/lib/app-mode";
-import { LogOut, Shield, Receipt, CalendarDays, Menu, UserRound } from "lucide-react";
+import { LogOut, Shield, Receipt, CalendarDays, Menu, UserRound, ChevronLeft } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { useServerFn } from "@tanstack/react-start";
@@ -37,6 +38,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isPizza = brand === "pizza";
   const isLoggen = brand === "personalloggen";
   const navigate = useNavigate();
+  const pathname = useLocation({ select: (l) => l.pathname });
+  const newProjectPage = useLocation({ select: (l) => (l.search as Record<string, unknown>)["ny"] !== undefined });
+  // Appen: tydlig tillbakapil uppe till vänster på alla sidor utom projektlistan (Nytt projekt har eget kryss).
+  const back = appMode.native && !newProjectPage ? appBackTarget(pathname) : null;
   const headerHidden = useHideOnScroll();
   const headerRef = useRef<HTMLElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -106,6 +111,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className={`${isPizza ? "theme-pizza " : isLoggen ? "theme-loggen " : ""}min-h-screen bg-background text-foreground`} style={{ "--app-header-offset": `${headerHidden ? 0 : headerHeight}px` } as React.CSSProperties}>
       <header ref={headerRef} className={`sticky top-[var(--app-safe-top,0px)] z-40 no-print transition-transform duration-200 motion-reduce:transition-none ${headerHidden ? "-translate-y-full " : ""}${isLoggen ? "bg-loggen-banner text-loggen-banner-foreground" : "border-b border-border bg-card"}`}>
         <div className="mx-auto max-w-5xl px-4 py-3 flex items-center gap-3">
+          {back && (back.to === "/projekt"
+            ? <Link to="/projekt" className="app-back -ml-2 inline-flex h-10 shrink-0 items-center gap-0.5 pr-1 text-base font-medium text-primary"><ChevronLeft className="h-6 w-6" />{back.label}</Link>
+            : <Link to="/projects/$id" params={{ id: back.id }} className="app-back -ml-2 inline-flex h-10 shrink-0 items-center gap-0.5 pr-1 text-base font-medium text-primary"><ChevronLeft className="h-6 w-6" />{back.label}</Link>)}
           <Link to="/projekt" className="flex min-w-0 flex-1 items-center">
             {isLoggen ? (
               <RestaurantBrand />
@@ -157,14 +165,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <UserRound className="h-4 w-4 shrink-0" />
               <span className="hidden md:inline truncate max-w-[180px]">{email ?? "Mitt konto"}</span>
             </Link>
-            <button
+            {/* I appen ligger Logga ut under Mitt konto, så att den inte trycks av misstag bredvid klockan. */}
+            {!appMode.native && <button
               onClick={logout}
               className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
               aria-label="Logga ut"
             >
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Logga ut</span>
-            </button>
+            </button>}
           </div>}
         </div>
       </header>

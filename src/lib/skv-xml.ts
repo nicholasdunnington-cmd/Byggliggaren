@@ -1,3 +1,4 @@
+import { deliverFile } from "@/lib/app-share";
 // Genererar XML enligt Skatteverkets XML-schema för personalliggare v1.1
 // (byggverksamhet). Referens: beskrivning_schema.pdf, Skatteverket.
 //
@@ -318,11 +319,5 @@ ${byggherreXml}${loggXml}
 }
 
 export function downloadXml(filename: string, xml: string) {
-  const blob = new Blob([xml], { type: "application/xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+  void deliverFile(new Blob([xml], { type: "application/xml;charset=utf-8" }), filename);
 }

@@ -1,3 +1,4 @@
+import { deliverFile } from "@/lib/app-share";
 import { csvCell } from "./csv-safe";
 import { skvTime, type SkvProject, type SkvCheckIn, type SkvAudit } from "./skv-xml";
 
@@ -64,10 +65,5 @@ export function exportPdf(rows: InspectionRow[], context: InspectionContext = {}
 }
 
 function download(blob: Blob, name: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
+  void deliverFile(blob, name);
 }

@@ -1,3 +1,4 @@
+import { deliverFile } from "@/lib/app-share";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -52,8 +53,7 @@ export function AttendanceReport({ projectId, from, to }: { projectId: string; f
     if (!data) return;
     const esc = (v: string) => `"${(/^[=+@\-\t\r]/.test(v) ? "'" + v : v).replace(/"/g,'""')}"`;
     const lines = issues.map(i => [data.projectName,data.rows.find(r => r.employee_id === i.employee_id)?.employees?.name ?? i.employee_id,i.date,labels[i.kind],i.events.map(e => `${e.type}: ${formatDateTime(e.ts)}`).join(" / "),i.reviewed ? "Granskad" : "Ej granskad",data.reviews.filter(r => r.fingerprint === i.key).map(r => `${r.created_at} · ${r.reviewed_by} · ${r.reason}`).join(" / ")].map(esc).join(";"));
-    const url = URL.createObjectURL(new Blob(["\uFEFFProjekt;Person;Datum;Avvikelse;Stämplingar;Status;Granskningslogg\n"+lines.join("\n")],{type:"text/csv;charset=utf-8"}));
-    const a = document.createElement("a"); a.href=url; a.download=`avvikelser_${from}_${to}.csv`; a.click(); URL.revokeObjectURL(url);
+    void deliverFile(new Blob(["\uFEFFProjekt;Person;Datum;Avvikelse;Stämplingar;Status;Granskningslogg\n"+lines.join("\n")],{type:"text/csv;charset=utf-8"}), `avvikelser_${from}_${to}.csv`);
   }
   if (isPending) return <p className="text-sm text-muted-foreground">Laddar avvikande pass…</p>;
   if (error || !data) return <p role="alert" className="text-sm text-destructive">Kunde inte hämta avvikelser och rättelselogg.</p>;

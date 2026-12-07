@@ -2,14 +2,16 @@ import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CheckinQr, projectHasLogoQr } from "@/components/CheckinQr";
 import { fetchProject } from "@/lib/queries";
-import { useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { QRCodeCanvas } from "qrcode.react";
+import { deliverFile } from "@/lib/app-share";
 import { Button } from "@/components/ui/button";
 import logo from "@/assets/logo.jpeg";
 import pizzaLogo from "@/assets/pizza-logo.webp";
 import loggenIcon from "@/assets/personalloggen-icon.png.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
 import { CtaPill } from "@/components/CtaPill";
-import { ArrowLeft, Printer } from "lucide-react";
+import { ArrowLeft, Printer, Share } from "lucide-react";
 import { stockholmToday } from "@/lib/print-activation";
 import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
 
@@ -67,6 +69,34 @@ function Print() {
     return () => clearTimeout(timer);
   }, [project, mode.ready, mode.native]);
 
+  // Appen: skylten förbereds som PDF så att trycket kan öppna telefonens delningsruta direkt.
+  const qrCanvas = useRef<HTMLCanvasElement>(null);
+  const [signPdf, setSignPdf] = useState<Blob | null>(null);
+  const signReady = !!project && mode.native && getSiteBrand() === "byggliggaren";
+  useEffect(() => {
+    if (!signReady || !project) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const canvas = qrCanvas.current;
+        if (!canvas) return;
+        const png = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (!png) return;
+        const [qrPng, logoJpg, { createQrSignPdf }] = await Promise.all([
+          png.arrayBuffer(), fetch(logo).then((r) => r.arrayBuffer()), import("@/lib/qr-sign-pdf"),
+        ]);
+        const bytes = await createQrSignPdf({
+          name: project.name, address: project.address, skvId: project.skv_id,
+          url: `${window.location.origin}/checkin/${project.qr_token}`,
+          qrPng: new Uint8Array(qrPng), logoJpg: new Uint8Array(logoJpg), logoInQr: projectHasLogoQr(project.created_at),
+          footer: "byggliggaren.com · Personalliggaren ska finnas tillgänglig på arbetsplatsen",
+        });
+        if (!cancelled) setSignPdf(new Blob([Uint8Array.from(bytes)], { type: "application/pdf" }));
+      } catch { /* knappen faller tillbaka på vanlig utskrift */ }
+    })();
+    return () => { cancelled = true; };
+  }, [signReady, project]);
+
   if (!project) return null;
   const storedBrand = (project as { site_brand?: string }).site_brand;
   const isPizza = getSiteBrand() === "pizza" || storedBrand === "pizza";
@@ -80,18 +110,18 @@ function Print() {
   const deferred = !!startDate && startDate > today;
   const tomorrow = (() => { const d = new Date(`${today}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); })();
   const startLabel = !startDate ? null : startDate === tomorrow ? "i morgon" : new Date(`${startDate}T12:00:00Z`).toLocaleDateString("sv-SE", { day: "numeric", month: "long" });
-  const doPrint = () => window.print();
+  const doPrint = () => { if (signPdf) void deliverFile(signPdf, "qr-skylt.pdf"); else window.print(); };
 
   return (
     <div className="print-wrap min-h-screen w-full bg-white text-black flex flex-col items-center justify-start p-4">
       <div className="no-print w-full max-w-[186mm] mb-4 flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
-          <Button asChild variant="ghost" size="sm" className="-ml-2">
+          {mode.native ? <span /> : <Button asChild variant="ghost" size="sm" className="-ml-2">
             <Link to="/projects/$id" params={{ id }}>
               <ArrowLeft className="h-4 w-4" />
               {isBygg ? "Tillbaka till projektet" : "Tillbaka till verksamheten"}
             </Link>
-          </Button>
+          </Button>}
           <Button
             variant="outline"
             size="sm"
@@ -101,8 +131,8 @@ function Print() {
               doPrint();
             }}
           >
-            <Printer className="h-4 w-4" />
-            Skriv ut
+            {mode.native ? <Share className="h-4 w-4" /> : <Printer className="h-4 w-4" />}
+            {mode.native ? "Dela eller skriv ut" : "Skriv ut"}
           </Button>
         </div>
         {needsActivation && mode.ready && (mode.native ? <p className="text-sm text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p> : (
@@ -119,6 +149,7 @@ function Print() {
           </div>
         ))}
       </div>
+      {signReady && <QRCodeCanvas ref={qrCanvas} value={url} size={1000} level={projectHasLogoQr(project.created_at) ? "H" : "M"} marginSize={0} className="hidden" aria-hidden />}
       <div className="print-sheet bg-white text-black border-2 border-black flex flex-col items-center text-center gap-[4mm]">
         <div className="flex flex-col items-center w-full">
           <h1 style={{ fontSize: "10mm", lineHeight: 1.1 }} className="font-bold break-words w-full">

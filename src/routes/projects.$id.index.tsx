@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { FormDialogContent } from "@/components/FormDialogContent";
+import { Dialog, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Pencil, Printer } from "lucide-react";
 import { toast } from "sonner";
 import type { ProjectWithLocation } from "@/lib/location.types";
@@ -187,7 +188,7 @@ function Dashboard() {
                 <Pencil className="h-3 w-3" /> {isPizza || isLoggen ? "Redigera verksamhet" : "Redigera projekt"}
               </button>
             </DialogTrigger>
-            <DialogContent className="flex h-[min(88dvh,44rem)] max-h-[calc(100dvh-1rem)] max-w-lg flex-col gap-0 overflow-hidden p-0">
+            <FormDialogContent className="flex h-[min(88dvh,44rem)] max-h-[calc(100dvh-1rem)] max-w-lg flex-col gap-0 overflow-hidden p-0">
               <DialogHeader className="shrink-0 border-b border-border bg-background px-4 pb-3 pt-4 text-left sm:px-6 sm:pt-5">
                 <DialogTitle>{isPizza || isLoggen ? "Redigera verksamhet" : "Redigera projekt"}</DialogTitle>
               </DialogHeader>
@@ -217,7 +218,7 @@ function Dashboard() {
                   <CtaPill type="submit" size="sm" className="w-full justify-center sm:w-auto">Spara ändringar</CtaPill>
                 </DialogFooter>
               </form>
-            </DialogContent>
+            </FormDialogContent>
           </Dialog>
         </div>
 

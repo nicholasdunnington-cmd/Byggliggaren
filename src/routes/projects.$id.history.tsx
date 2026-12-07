@@ -9,7 +9,8 @@ import { CtaPill } from "@/components/CtaPill";
 import { Download, Pencil, Plus, History as HistoryIcon, MapPin } from "lucide-react";
 import { exportCsv, exportPdf } from "@/lib/export";
 import { supabase } from "@/integrations/supabase/client";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { FormDialogContent } from "@/components/FormDialogContent";
+import { Dialog, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -223,7 +224,7 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-md">
+      <FormDialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Justera stämpling</DialogTitle>
           <DialogDescription>
@@ -283,7 +284,7 @@ function EditDialog({ row, onClose, onSaved }: { row: Row; onClose: () => void; 
           <Button variant="outline" onClick={onClose} disabled={saving}>Avbryt</Button>
           <CtaPill onClick={save} disabled={saving} size="sm">{saving ? "Sparar..." : "Spara"}</CtaPill>
         </DialogFooter>
-      </DialogContent>
+      </FormDialogContent>
     </Dialog>
   );
 }
@@ -332,7 +333,7 @@ function AddDialog({ projectId, onClose, onSaved }: { projectId: string; onClose
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-md">
+      <FormDialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle>Lägg till stämpling i efterhand</DialogTitle>
           <DialogDescription>
@@ -384,7 +385,7 @@ function AddDialog({ projectId, onClose, onSaved }: { projectId: string; onClose
           <Button variant="outline" onClick={onClose} disabled={saving}>Avbryt</Button>
           <CtaPill onClick={save} disabled={saving} size="sm">{saving ? "Sparar..." : "Lägg till"}</CtaPill>
         </DialogFooter>
-      </DialogContent>
+      </FormDialogContent>
     </Dialog>
   );
 }

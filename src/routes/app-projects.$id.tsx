@@ -44,7 +44,7 @@ function LimitedProject() {
     catch (e) { toast.error(e instanceof Error ? e.message : "Personen kunde inte föranmälas"); }
     finally { setBusy(false); }
   }
-  return <AppShell><Link to="/projekt" className="inline-flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" />Alla projekt</Link>
+  return <AppShell>{!mode.native && <Link to="/projekt" className="inline-flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" />Alla projekt</Link>}
     {isLoading && <p className="mt-6 text-sm text-muted-foreground">Laddar projektet…</p>}
     {error && <p role="alert" className="mt-6 text-sm text-destructive">Du saknar appbehörighet till projektet, eller behörigheten har tagits bort.</p>}
     {data && <div className="mt-4 max-w-3xl space-y-6">

@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { deleteMyAccount, getMyAccountStatus } from "@/lib/account.functions";
 import { ACCOUNT_DELETE_WORD, PASSWORD_MIN_LENGTH, accountDeleteConfirmed } from "@/lib/account-deletion";
 import { getSiteBrand } from "@/lib/site-brand";
+import { useAppMode } from "@/lib/app-mode";
 
 export const Route = createFileRoute("/konto")({
   // Sessionen finns bara i webbläsaren.
@@ -40,6 +41,7 @@ export const Route = createFileRoute("/konto")({
 
 function AccountPage() {
   const navigate = useNavigate();
+  const nativeApp = useAppMode().native;
   const [construction] = useState(() => getSiteBrand() === "byggliggaren");
   const one = construction ? "projekt" : "verksamhet";
   const many = construction ? "projekt" : "verksamheter";
@@ -72,6 +74,14 @@ function AccountPage() {
           Mitt konto
         </h1>
         <p className="mb-8 text-sm text-muted-foreground break-all">{email ? `Inloggad som ${email}` : "\u00a0"}</p>
+
+        {nativeApp && (
+          <section className="mb-8 border-t border-border pt-6">
+            <h2 className="text-lg font-semibold">Logga ut</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Du loggas ut från appen på den här telefonen. Projekten och personalliggaren finns kvar.</p>
+            <Button variant="outline" className="mt-3 h-11 w-full" onClick={async () => { await supabase.auth.signOut(); void navigate({ to: "/login", replace: true }); }}>Logga ut</Button>
+          </section>
+        )}
 
         {construction && <PasswordSection />}
 

@@ -1,6 +1,9 @@
 # Roadmap
 
 ## Byggliggaren: app och säkerhet (2026-12-07 kväll)
+- [x] Appens designstruktur: formulären (person, företag, projektuppgifter, stämpling) är samma som på webben men visas som egen vy med stängknapp; tillbakapil i sidhuvudet; Logga ut under Mitt konto; avstånd till hem-strecket; QR-skylt och rapporter via telefonens delningsruta. Provat i mobilvy; formulären för stämpling och själva delningsrutan är inte provade (kräver riktig iPhone)
+- [ ] Publicera så att appens nya utformning når telefonen (appen laddar byggliggaren.com) – väntar på Nicholas besked
+- [ ] Förberedda PDF-länkar (dagbok, skyddsrond, arbetsmiljöplanens godkännanden, egenkontroll, kvitton, dokument-zip) går ännu inte via delningsrutan
 - [x] Appen: Nytt projekt är en egen sida under det vanliga sidhuvudet med loggan (webben och sparad webbapp behåller rutan). Provat i mobilvy: sidan öppnas, fler uppgifter fälls ut, krysset går tillbaka; inget projekt skapat i provet
 - [ ] Nytt appbygge till TestFlight startat 2026-12-07 kväll – resultatet går inte att läsa av härifrån; Nicholas ser det i TestFlight
 - [x] Abonnemang, kundportal och uppsägning låsta till projektets ägare; kvitton knyts alltid till ägaren

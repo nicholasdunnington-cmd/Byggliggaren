@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
+import { FormDialogContent } from "@/components/FormDialogContent";
+import { Dialog, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Trash2, Building2, User, Pencil } from "lucide-react";
 import { toast } from "sonner";
@@ -209,7 +210,7 @@ function Team() {
               <Button size="sm" variant="outline"><Plus className="h-4 w-4 mr-1.5" />Lägg till företag</Button>
             </DialogTrigger>
 
-            <DialogContent>
+            <FormDialogContent>
               <DialogHeader><DialogTitle>Nytt företag</DialogTitle></DialogHeader>
               <form onSubmit={addCompany} className="space-y-3">
                 {isConstruction ? (
@@ -227,7 +228,7 @@ function Team() {
                 )}
                 <DialogFooter><CtaPill type="submit" size="sm">Spara</CtaPill></DialogFooter>
               </form>
-            </DialogContent>
+            </FormDialogContent>
           </Dialog>
           </div>
         </div>
@@ -306,7 +307,7 @@ function Team() {
             <DialogTrigger asChild>
               <CtaPill size="sm" disabled={isLoggen ? loadingCompanies || !project : !companies?.length} leftIcon={<Plus className="h-3.5 w-3.5" />}>{isLoggen ? "Lägg till personal" : "Lägg till person"}</CtaPill>
             </DialogTrigger>
-            <DialogContent style={formViewport} className={isLoggen ? "flex h-[min(88dvh,38rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0" : undefined}>
+            <FormDialogContent style={formViewport} className={isLoggen ? "flex h-[min(88dvh,38rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0" : undefined}>
               <DialogHeader className={isLoggen ? "shrink-0 border-b border-border px-4 py-4 pr-12 text-left" : "pr-8"}>
                 <div className="flex items-center justify-between gap-2">
                   <DialogTitle>{isLoggen ? "Lägg till personal" : "Ny person"}</DialogTitle>
@@ -344,7 +345,7 @@ function Team() {
                 </div>
                 <DialogFooter className={isLoggen ? "shrink-0 border-t border-border px-4 py-3" : undefined}><CtaPill type="submit" size="sm" disabled={savingPerson} className={isLoggen ? "w-full justify-center" : undefined}>{savingPerson ? "Sparar…" : "Spara"}</CtaPill></DialogFooter>
               </form>
-            </DialogContent>
+            </FormDialogContent>
           </Dialog>
           </div>
         </div>
@@ -391,7 +392,7 @@ function Team() {
 
       {/* Edit company dialog */}
       <Dialog open={!!editCompany} onOpenChange={(o) => !o && setEditCompany(null)}>
-        <DialogContent>
+        <FormDialogContent>
           <DialogHeader><DialogTitle>Redigera företag</DialogTitle></DialogHeader>
           {editCompany && (
             <form onSubmit={saveEditCompany} className="space-y-3">
@@ -408,12 +409,12 @@ function Team() {
               <DialogFooter><CtaPill type="submit" size="sm">Spara</CtaPill></DialogFooter>
             </form>
           )}
-        </DialogContent>
+        </FormDialogContent>
       </Dialog>
 
       {/* Edit person dialog */}
       <Dialog open={!!editPerson} onOpenChange={(o) => !o && setEditPerson(null)}>
-        <DialogContent style={formViewport} className={isLoggen ? "flex h-[min(88dvh,38rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0" : undefined}>
+        <FormDialogContent style={formViewport} className={isLoggen ? "flex h-[min(88dvh,38rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0" : undefined}>
           <DialogHeader className={isLoggen ? "shrink-0 border-b border-border px-4 py-4 text-left" : undefined}><DialogTitle>Redigera person</DialogTitle></DialogHeader>
           {editPerson && (
             <EditPersonForm
@@ -425,7 +426,7 @@ function Team() {
               onSubmit={saveEditPerson}
             />
           )}
-        </DialogContent>
+        </FormDialogContent>
       </Dialog>
     </div>
   );

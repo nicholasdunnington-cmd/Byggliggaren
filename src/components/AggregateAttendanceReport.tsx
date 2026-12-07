@@ -1,3 +1,4 @@
+import { deliverFile } from "@/lib/app-share";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { csvCell } from "@/lib/csv-safe";
 import { Button } from "@/components/ui/button";
@@ -12,10 +13,7 @@ function download(name: string, rows: Record<string, string | number>[]) {
   const keys = Object.keys(rows[0] ?? {});
   const esc = csvCell;
   const csv = "\uFEFF" + [keys.join(";"), ...rows.map(r => keys.map(k => esc(r[k])).join(";"))].join("\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-  a.download = name;
-  a.click();
+  void deliverFile(new Blob([csv], { type: "text/csv;charset=utf-8" }), name);
 }
 
 export function AggregateAttendanceReport({ events, from, to, blocked, projectName }: { events: AttendanceRow[]; from: string; to: string; blocked: boolean; projectName: string }) {
