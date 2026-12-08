@@ -566,4 +566,5 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 ## App Store: inskick
 - [x] Granskningskontots läsbehörighet till Kålroten borttagen; kontot ser enbart Exempelbygget – Appgranskning
 - [x] Fem butiksbilder (1290 × 2796) från exempelprojektet sparade bland filerna; dagbok och skyddsrond märkta Valfritt tillägg
+- [x] Kompletterande butiksbilder: fem iPhone Dynamic Island medium (1179 × 2556) och en iPad 13 tum (2048 × 2732); iPad visar ny fångst av appens surfplattevy, samtliga bilder visuellt kontrollerade
 - [ ] Nicholas: lösenord på granskningskontot, ladda upp bilderna och skicka in i App Store Connect
