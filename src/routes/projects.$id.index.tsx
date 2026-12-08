@@ -17,22 +17,17 @@ import { Dialog, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "
 import { Pencil, Printer } from "lucide-react";
 import { toast } from "sonner";
 import type { ProjectWithLocation } from "@/lib/location.types";
-import { Switch } from "@/components/ui/switch";
-import { PresenceBoard, PresenceSummary } from "@/components/PresenceBoard";
+import { PresenceBoard } from "@/components/PresenceBoard";
 import { ProjectSubscriptionPanel } from "@/components/ProjectSubscriptionPanel";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { futureStartDate, formatSvDate } from "@/lib/deferred-start";
 import { ProjectQuickStart } from "@/components/ProjectQuickStart";
 import { useAppMode } from "@/lib/app-mode";
-import { SafetyPlanStatusCard } from "@/components/SafetyPlanStatusCard";
-import { showDeregistrationReminder } from "@/lib/skv-deregistration";
-import { SkvDeregisterNote } from "@/components/SkvDeregisterNote";
-import { CompanyRegistryAlert } from "@/components/CompanyRegistryAlert";
 import { RestaurantQuickStart } from "@/components/personalloggen/RestaurantQuickStart";
 import { RESTAURANT_FEATURES, restaurantFeatureState } from "@/lib/restaurant-features";
 
 export const Route = createFileRoute("/projects/$id/")({
-  head: () => getSiteBrand() === "byggliggaren" ? { meta: [{ title: "Projektöversikt – Byggliggaren" }, { name: "description", content: "Projektinformation, QR-kod och närvarostatus på arbetsplatsen." }, { property: "og:title", content: "Projektöversikt – Byggliggaren" }, { property: "og:description", content: "Projektinformation, QR-kod och närvarostatus på arbetsplatsen." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] } : restaurantPageHead("Verksamhetsöversikt", "Verksamhetsinformation, QR-kod, närvaro och inställningar för schemaläggning."),
+  head: () => getSiteBrand() === "byggliggaren" ? { meta: [{ title: "Projektöversikt – Byggliggaren" }, { name: "description", content: "Projektinformation och QR-kod för incheckning på arbetsplatsen." }, { property: "og:title", content: "Projektöversikt – Byggliggaren" }, { property: "og:description", content: "Projektinformation och QR-kod för incheckning på arbetsplatsen." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] } : restaurantPageHead("Verksamhetsöversikt", "Verksamhetsinformation, QR-kod, närvaro och inställningar för schemaläggning."),
   component: Dashboard,
 });
 
@@ -150,16 +145,13 @@ function Dashboard() {
           </section>
         );
       })()}
-      <div className={isConstruction ? `border-b border-border pb-6 ${showQuickStart ? "order-2" : ""}` : "border border-border rounded-md bg-card p-4 sm:p-6"}>
+      {!isConstruction && <div className="border border-border rounded-md bg-card p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-4">
-          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">{isPizza || isLoggen ? "Status i verksamheten" : "Status på arbetsplatsen"}</h2>
+          <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Status i verksamheten</h2>
           <span className="text-xs text-muted-foreground">svensk tid</span>
         </div>
-        {isConstruction ? <PresenceSummary projectId={id} /> : <PresenceBoard projectId={id} />}
-      </div>
-      {project && showDeregistrationReminder({ site_brand: getSiteBrand(), industry: project.industry ?? null, end_date: project.end_date ?? null }, new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" })) && <SkvDeregisterNote />}
-      {isConstruction && storedBrand === "byggliggaren" && <div className={showQuickStart ? "order-2" : ""}><CompanyRegistryAlert projectId={id} /></div>}
-      {isConstruction && <div className={showQuickStart ? "order-2" : ""}><SafetyPlanStatusCard projectId={id} projectActive={!!project?.active} /></div>}
+        <PresenceBoard projectId={id} />
+      </div>}
 
       <div className={`grid md:grid-cols-2 gap-6 ${showQuickStart ? "order-1" : ""}`}>
         <div className={isConstruction ? "min-w-0 order-2" : "border border-border rounded-md bg-card p-6"}>
