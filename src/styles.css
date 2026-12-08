@@ -35,6 +35,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-surface: var(--surface);
+  --color-apple-button: var(--apple-button);
+  --color-apple-button-foreground: var(--apple-button-foreground);
   --color-info-surface: var(--info-surface);
   --color-info-border: var(--info-border);
   --color-info-foreground: var(--info-foreground);
@@ -48,6 +50,8 @@
 }
 
 :root {
+  --apple-button: #000000;
+  --apple-button-foreground: #ffffff;
   --radius: 0.375rem;
   --checkin-radius: 0.5rem;
   --checkin-in: #108542;
@@ -101,6 +105,8 @@
 }
 
 .dark {
+  --apple-button: #ffffff;
+  --apple-button-foreground: #000000;
   --background: oklch(0.15 0.01 250);
   --foreground: oklch(0.97 0 0);
   --surface: oklch(0.2 0.01 250);

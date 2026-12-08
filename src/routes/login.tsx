@@ -30,6 +30,9 @@ import { useAppMode } from "@/lib/app-mode";
 import { requestIsNativeApp } from "@/lib/app-mode-request";
 import { AppLoginScreen } from "@/components/AppLoginScreen";
 import { appBrowserLoginAvailable, startAppBrowserLogin } from "@/lib/app-browser-login";
+import { workerDict } from "@/lib/worker-i18n";
+import appleWhite from "@/assets/apple-login-white.svg.asset.json";
+import appleBlack from "@/assets/apple-login-black.svg.asset.json";
 
 // Pizzaregistret: samma inloggning, egna ord. Påverkar inte Byggliggaren.
 function pizzaDict(t: LoginDict, lang: Lang): LoginDict {
@@ -429,7 +432,7 @@ function LoginPage() {
                   </p>
                   <LanguageSelect lang={lang} setLang={setLang} />
                 </div>
-                <LoginControls loading={loading} onGoogle={onGoogle} onMagicLink={onMagicLink} email={email} setEmail={setEmail} t={t} primaryGoogle />
+                <LoginControls loading={loading} onGoogle={onGoogle} onApple={isConstruction ? () => { void onOAuth("apple"); } : undefined} appleLabel={workerDict(lang).apple} onMagicLink={onMagicLink} email={email} setEmail={setEmail} t={t} primaryGoogle />
                 <div className="mt-5 flex items-center justify-center gap-2 text-sm text-muted-foreground">
                   <MarketingCheck className={isConstruction ? undefined : "bg-primary text-primary-foreground"} />
                   <span>{t.bullets[0]}</span>
@@ -523,6 +526,8 @@ function LanguageSelect({ lang, setLang }: { lang: Lang; setLang: (lang: Lang) =
 function LoginControls({
   loading,
   onGoogle,
+  onApple,
+  appleLabel,
   onMagicLink,
   email,
   setEmail,
@@ -532,6 +537,8 @@ function LoginControls({
 }: {
   loading: boolean;
   onGoogle: () => void;
+  onApple?: (() => void) | undefined;
+  appleLabel?: string;
   onMagicLink: (e: React.FormEvent) => void;
   email: string;
   setEmail: (v: string) => void;
@@ -553,6 +560,19 @@ function LoginControls({
             <GoogleIcon />
             {primaryGoogle ? documentLabel(t.google) : t.google}
           </Button>
+
+          {onApple && (
+            <Button
+              type="button"
+              onClick={onApple}
+              disabled={loading}
+              className="w-full h-12 gap-2 rounded-lg bg-apple-button text-apple-button-foreground hover:bg-apple-button/85 text-[20.64px] font-normal active:scale-[0.98] transition-all"
+            >
+              <img src={appleWhite.url} alt="" className="h-12 w-auto shrink-0 dark:hidden" />
+              <img src={appleBlack.url} alt="" className="hidden h-12 w-auto shrink-0 dark:block" />
+              {appleLabel}
+            </Button>
+          )}
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
