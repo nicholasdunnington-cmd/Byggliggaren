@@ -63,6 +63,7 @@ import { Route as PersonalliggareVvsRouteImport } from './routes/personalliggare
 import { Route as PersonalplaneringRestaurangRouteImport } from './routes/personalplanering-restaurang'
 import { Route as PrisRouteImport } from './routes/pris'
 import { Route as ProjektRouteImport } from './routes/projekt'
+import { Route as RaderaKontoRouteImport } from './routes/radera-konto'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SchemalaggningRestaurangRouteImport } from './routes/schemalaggning-restaurang'
 import { Route as SchemamallRestaurangRouteImport } from './routes/schemamall-restaurang'
@@ -79,6 +80,7 @@ import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as UpphandlingStartRouteImport } from './routes/upphandling-start'
 import { Route as VerkstadStartRouteImport } from './routes/verkstad-start'
 import { Route as DotwellKnownAppleAppSiteAssociationRouteImport } from './routes/[.]well-known.apple-app-site-association'
+import { Route as DotwellKnownAssetlinksDotjsonRouteImport } from './routes/[.]well-known.assetlinks[.]json'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminBetalningarRouteImport } from './routes/admin.betalningar'
@@ -464,6 +466,11 @@ const ProjektRoute = ProjektRouteImport.update({
   path: '/projekt',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RaderaKontoRoute = RaderaKontoRouteImport.update({
+  id: '/radera-konto',
+  path: '/radera-konto',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
@@ -545,6 +552,12 @@ const DotwellKnownAppleAppSiteAssociationRoute =
   DotwellKnownAppleAppSiteAssociationRouteImport.update({
     id: '/.well-known/apple-app-site-association',
     path: '/.well-known/apple-app-site-association',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotwellKnownAssetlinksDotjsonRoute =
+  DotwellKnownAssetlinksDotjsonRouteImport.update({
+    id: '/.well-known/assetlinks.json',
+    path: '/.well-known/assetlinks.json',
     getParentRoute: () => rootRouteImport,
   } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -1136,6 +1149,7 @@ export interface FileRoutesByFullPath {
   '/personalplanering-restaurang': typeof PersonalplaneringRestaurangRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
+  '/radera-konto': typeof RaderaKontoRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/schemamall-restaurang': typeof SchemamallRestaurangRoute
@@ -1152,6 +1166,7 @@ export interface FileRoutesByFullPath {
   '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
+  '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
@@ -1308,6 +1323,7 @@ export interface FileRoutesByTo {
   '/personalplanering-restaurang': typeof PersonalplaneringRestaurangRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
+  '/radera-konto': typeof RaderaKontoRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/schemamall-restaurang': typeof SchemamallRestaurangRoute
@@ -1324,6 +1340,7 @@ export interface FileRoutesByTo {
   '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
+  '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
@@ -1481,6 +1498,7 @@ export interface FileRoutesById {
   '/personalplanering-restaurang': typeof PersonalplaneringRestaurangRoute
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
+  '/radera-konto': typeof RaderaKontoRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/schemamall-restaurang': typeof SchemamallRestaurangRoute
@@ -1497,6 +1515,7 @@ export interface FileRoutesById {
   '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
+  '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
@@ -1656,6 +1675,7 @@ export interface FileRouteTypes {
     | '/personalplanering-restaurang'
     | '/pris'
     | '/projekt'
+    | '/radera-konto'
     | '/robots.txt'
     | '/schemalaggning-restaurang'
     | '/schemamall-restaurang'
@@ -1672,6 +1692,7 @@ export interface FileRouteTypes {
     | '/upphandling-start'
     | '/verkstad-start'
     | '/.well-known/apple-app-site-association'
+    | '/.well-known/assetlinks.json'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
@@ -1828,6 +1849,7 @@ export interface FileRouteTypes {
     | '/personalplanering-restaurang'
     | '/pris'
     | '/projekt'
+    | '/radera-konto'
     | '/robots.txt'
     | '/schemalaggning-restaurang'
     | '/schemamall-restaurang'
@@ -1844,6 +1866,7 @@ export interface FileRouteTypes {
     | '/upphandling-start'
     | '/verkstad-start'
     | '/.well-known/apple-app-site-association'
+    | '/.well-known/assetlinks.json'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
@@ -2000,6 +2023,7 @@ export interface FileRouteTypes {
     | '/personalplanering-restaurang'
     | '/pris'
     | '/projekt'
+    | '/radera-konto'
     | '/robots.txt'
     | '/schemalaggning-restaurang'
     | '/schemamall-restaurang'
@@ -2016,6 +2040,7 @@ export interface FileRouteTypes {
     | '/upphandling-start'
     | '/verkstad-start'
     | '/.well-known/apple-app-site-association'
+    | '/.well-known/assetlinks.json'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
@@ -2174,6 +2199,7 @@ export interface RootRouteChildren {
   PersonalplaneringRestaurangRoute: typeof PersonalplaneringRestaurangRoute
   PrisRoute: typeof PrisRoute
   ProjektRoute: typeof ProjektRoute
+  RaderaKontoRoute: typeof RaderaKontoRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SchemalaggningRestaurangRoute: typeof SchemalaggningRestaurangRoute
   SchemamallRestaurangRoute: typeof SchemamallRestaurangRoute
@@ -2190,6 +2216,7 @@ export interface RootRouteChildren {
   UpphandlingStartRoute: typeof UpphandlingStartRoute
   VerkstadStartRoute: typeof VerkstadStartRoute
   DotwellKnownAppleAppSiteAssociationRoute: typeof DotwellKnownAppleAppSiteAssociationRoute
+  DotwellKnownAssetlinksDotjsonRoute: typeof DotwellKnownAssetlinksDotjsonRoute
   AppProjectsIdRoute: typeof AppProjectsIdRoute
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
@@ -2626,6 +2653,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjektRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/radera-konto': {
+      id: '/radera-konto'
+      path: '/radera-konto'
+      fullPath: '/radera-konto'
+      preLoaderRoute: typeof RaderaKontoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/robots.txt': {
       id: '/robots.txt'
       path: '/robots.txt'
@@ -2736,6 +2770,13 @@ declare module '@tanstack/react-router' {
       path: '/.well-known/apple-app-site-association'
       fullPath: '/.well-known/apple-app-site-association'
       preLoaderRoute: typeof DotwellKnownAppleAppSiteAssociationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/assetlinks.json': {
+      id: '/.well-known/assetlinks.json'
+      path: '/.well-known/assetlinks.json'
+      fullPath: '/.well-known/assetlinks.json'
+      preLoaderRoute: typeof DotwellKnownAssetlinksDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -3617,6 +3658,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonalplaneringRestaurangRoute: PersonalplaneringRestaurangRoute,
   PrisRoute: PrisRoute,
   ProjektRoute: ProjektRoute,
+  RaderaKontoRoute: RaderaKontoRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SchemalaggningRestaurangRoute: SchemalaggningRestaurangRoute,
   SchemamallRestaurangRoute: SchemamallRestaurangRoute,
@@ -3634,6 +3676,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerkstadStartRoute: VerkstadStartRoute,
   DotwellKnownAppleAppSiteAssociationRoute:
     DotwellKnownAppleAppSiteAssociationRoute,
+  DotwellKnownAssetlinksDotjsonRoute: DotwellKnownAssetlinksDotjsonRoute,
   AppProjectsIdRoute: AppProjectsIdRoute,
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,

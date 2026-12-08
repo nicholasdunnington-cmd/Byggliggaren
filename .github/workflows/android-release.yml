@@ -1,0 +1,98 @@
+name: Android – bygg för Google Play
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/android/**
+      - mobile/package.json
+      - mobile/capacitor.config.json
+      - mobile/assets/**
+      - mobile/www/**
+      - .github/workflows/android-release.yml
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Appversion
+        required: false
+        default: '1.0.0'
+      version_code:
+        description: Byggnummer (tomt = automatiskt)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ANDROID_VERSION_NAME: ${{ inputs.version || '1.0.0' }}
+      ANDROID_VERSION_CODE: ${{ inputs.version_code || github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Kontrollera Android-regler
+        run: node --test scripts/android/prepare.test.mjs
+      - name: Installera appens delar
+        working-directory: mobile
+        run: npm install --no-audit --no-fund
+      - name: Skapa Android-appen och ikoner
+        working-directory: mobile
+        run: |
+          npx cap add android
+          npm run assets -- --android
+          npx cap sync android
+      - name: Behörigheter, länkar och versionsnummer
+        run: node scripts/android/prepare.mjs
+      - name: Installera rätt Android SDK
+        run: |
+          API=$(node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('mobile/android/variables.gradle','utf8'); const m=/compileSdkVersion\s*=\s*(\d+)/.exec(s); if(!m) throw Error('SDK missing'); console.log(m[1]);")
+          sdkmanager "platforms;android-$API" "build-tools;$API.0.0"
+      - name: Återställ skyddad uppladdningsnyckel
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE" && test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD" || { echo 'Android-signering saknas i GitHub Secrets.'; exit 1; }
+          umask 077
+          printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/android-upload.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/android-upload.jks" >> "$GITHUB_ENV"
+      - name: Bygg signerad AAB och APK
+        working-directory: mobile/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --max-workers=2 bundleRelease assembleRelease
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab
+          "$ANDROID_HOME/build-tools/$(node --input-type=module -e "import fs from 'node:fs';console.log(/compileSdkVersion\s*=\s*(\d+)/.exec(fs.readFileSync('variables.gradle','utf8'))[1]+'.0.0')")/apksigner" verify app/build/outputs/apk/release/app-release.apk
+      - name: Lägg Google Play-filer bland nedladdningarna
+        uses: actions/upload-artifact@v4
+        with:
+          name: Byggliggaren-Google-Play-${{ env.ANDROID_VERSION_CODE }}
+          path: |
+            mobile/android/app/build/outputs/bundle/release/app-release.aab
+            mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Radera tillfällig nyckel
+        if: always()
+        run: rm -f "$RUNNER_TEMP/android-upload.jks"

@@ -568,3 +568,13 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Fem butiksbilder (1290 × 2796) från exempelprojektet sparade bland filerna; dagbok och skyddsrond märkta Valfritt tillägg
 - [x] Kompletterande butiksbilder: fem iPhone Dynamic Island medium (1179 × 2556) och en iPad 13 tum (2048 × 2732); iPad visar ny fångst av appens surfplattevy, samtliga bilder visuellt kontrollerade
 - [ ] Nicholas: lösenord på granskningskontot, ladda upp bilderna och skicka in i App Store Connect
+
+## Google Play: lansering
+- [x] Android-skal genereras från befintlig mobilapp; separat signerat AAB/APK-flöde och fyra krypterade GitHub-signeringar utan ändring av iOS
+- [x] Förberedda Android-applänkar, endast byggdomäner och QR/mejl; 23 regeltester godkända och domänisolering provad
+- [ ] Koppla applänkarna med Googles riktiga appsigneringscertifikat (Nicholas hämtar SHA-256 i Play Console efter första uppladdning)
+- [x] Google Play-ikon, funktionsgrafik, fem nya Android-liknande telefonbilder och surfplattebild; alla visuellt kontrollerade och sparade i Files
+- [x] Ifyllnadsguide och kodbaserat datasäkerhetsunderlag; verklig Android-insamling återstår att verifiera
+- [x] Offentlig kontoraderingssida återanvänder befintlig radering och historikregler; provad på mobil/dator utan sidfel
+- [ ] Signerad AAB/APK från första GitHub-körningen (startar efter kodsynk; inte provad här)
+- [ ] Telefonprov och inskick (Nicholas har Play Console och Android-telefon; ingen granskning kan garanteras)

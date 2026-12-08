@@ -1,0 +1,11 @@
+{
+  "language": "sv-SE",
+  "name": "Byggliggaren",
+  "shortDescription": "Personalliggare med QR-incheckning. Dagbok och skyddsrond som valfritt tillägg.",
+  "fullDescription": "Byggliggaren samlar byggprojektets personalliggare och hjälper dig att hålla ordning på närvaro och dokumentation. Arbetare checkar in och ut med arbetsplatsens QR-kod. Projektägare och inbjudna administratörer får tillgång till projektets uppgifter i samma tjänst som på webben.\n\nPERSONALLIGGARE\n• Skanna arbetsplatsens QR-kod och välj ditt namn.\n• Registrera och komplettera egna uppgifter.\n• Se närvaro och historik för projektets personer och företag.\n• Ta fram rapporter och exportera underlag.\n• Incheckningen finns på 22 språk.\n\nVALFRITT TILLÄGG: ARBETSMILJÖ & ENTREPRENADDAGBOK\n• Dokumentera dagens arbete, händelser och hinder med text och foton.\n• Samla projektets arbetsmiljödokument och godkännanden.\n• Genomför digitala skyddsronder och dokumentera avvikelser.\n• Skapa PDF-protokoll och dagsrapporter.\n\nDagboken kan vara ett dokumentationsunderlag i projekt som använder AB 04 eller ABT 06. Verktygen ersätter inte avtalskrav, riskbedömningar eller ansvar hos arbetsgivare, byggherre och BAS-P/BAS-U.\n\nAppen är kostnadsfri att ladda ner. Tillgång till ett projekt och dess funktioner beror på abonnemang och behörighet. Tillägget är valfritt. Arbetare kan även fortsätta checka in i webbläsaren utan att installera appen.\n\nByggliggaren tillhandahålls av Valverick AB. Läs mer och kontakta oss på byggliggaren.com.",
+  "category": "Business",
+  "supportEmail": "info@byggliggaren.com",
+  "website": "https://byggliggaren.com",
+  "privacyPolicy": "https://byggliggaren.com/gdpr",
+  "accountDeletion": "https://byggliggaren.com/radera-konto"
+}
