@@ -576,5 +576,5 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Google Play-ikon, funktionsgrafik, fem nya Android-liknande telefonbilder och surfplattebild; alla visuellt kontrollerade och sparade i Files
 - [x] Ifyllnadsguide och kodbaserat datasäkerhetsunderlag; verklig Android-insamling återstår att verifiera
 - [x] Offentlig kontoraderingssida återanvänder befintlig radering och historikregler; provad på mobil/dator utan sidfel
-- [ ] Signerad AAB/APK: första körningen stoppades när SDK-installationen försökte hämta borttagna paketet tools; rättat till platform-tools, ny körning startar automatiskt efter kodsynk. Appfil ännu inte verifierad.
+- [ ] Signerad AAB/APK: andra körningen stoppades för att plattformspaketet heter android-37.0 hos Google; flödet provar nu båda namnen. Hela bygget provkört lokalt med testnyckel (AAB + APK signerade). GitHub-körningen med riktiga nyckeln startar efter kodsynk och är inte kontrollerad än.
 - [ ] Telefonprov och inskick (Nicholas har Play Console och Android-telefon; ingen granskning kan garanteras)

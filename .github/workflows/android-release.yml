@@ -63,7 +63,9 @@ jobs:
       - name: Installera rätt Android SDK
         run: |
           API=$(node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('mobile/android/variables.gradle','utf8'); const m=/compileSdkVersion\s*=\s*(\d+)/.exec(s); if(!m) throw Error('SDK missing'); console.log(m[1]);")
-          sdkmanager "platforms;android-$API" "build-tools;$API.0.0"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-$API" || sdkmanager "platforms;android-$API.0"
+          sdkmanager "build-tools;$API.0.0"
       - name: Återställ skyddad uppladdningsnyckel
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -85,7 +87,8 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --max-workers=2 bundleRelease assembleRelease
           jarsigner -verify app/build/outputs/bundle/release/app-release.aab
-          "$ANDROID_HOME/build-tools/$(node --input-type=module -e "import fs from 'node:fs';console.log(/compileSdkVersion\s*=\s*(\d+)/.exec(fs.readFileSync('variables.gradle','utf8'))[1]+'.0.0')")/apksigner" verify app/build/outputs/apk/release/app-release.apk
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify app/build/outputs/apk/release/app-release.apk
       - name: Lägg Google Play-filer bland nedladdningarna
         uses: actions/upload-artifact@v4
         with:
