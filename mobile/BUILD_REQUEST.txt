@@ -1,1 +1,1 @@
-Senast begärt appbygge: 2026-12-07 19:49 UTC (Nytt projekt som egen sida, Google-inloggning, namn under ikonen)
+Senast begärt appbygge: 2026-12-08 07:19 UTC (Inför App Store: filer delas från appens mapp, formulär som egna vyer, länkar som öppnar appen, alla språk)
