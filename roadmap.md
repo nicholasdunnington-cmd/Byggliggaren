@@ -555,3 +555,10 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Formulärvyerna (person, företag m.fl.) fastnade halvt utanför skärmen i Safari; samma animationsrättning som kamerasökarna. Inforutan i oaktiverat projekt kortad till en mening
 - [ ] Publicera och prova formulärvyerna på riktig iPhone (går inte att återskapa utanför Safari)
 - [x] Tillbakalänken flyttad från sidhuvudet till under det ("Alla projekt" / "Tillbaka till projektet") så att loggan står orörd
+
+## Appen: filer, integritetspolicy och ostörd incheckning
+- [x] Filer (CSV, XML, PDF) sparas i appens mapp och delas därifrån via telefonens filfunktion; äldre appbygge delar som förut men med ren filtyp. Provat med simulerad telefon: hela innehållet följer med
+- [x] Integritetspolicy och villkor som egen appvy med logga och kryss; länken från incheckningen stannar i appen
+- [x] Ingen recensionsruta vid incheckning i appen; cookie- och installationsrutan visas aldrig på incheckningen
+- [x] Genomgång i mobilvy: projektlista, 15 projektsidor, konto, kvitton, Nytt projekt, Lägg till person, incheckning, inloggning
+- [ ] Nytt appbygge krävs för den nya filfunktionen; tom CSV är inte återskapad utanför en riktig iPhone

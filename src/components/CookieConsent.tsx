@@ -14,7 +14,7 @@ import { useRouterState } from "@tanstack/react-router";
 export function CookieConsent() {
   const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const handoff = isHandoffPath(pathname);
+  const handoff = isHandoffPath(pathname) || pathname.startsWith("/checkin");
 
   useEffect(() => {
     if (window.location.pathname.startsWith("/checkin")) return;

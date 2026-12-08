@@ -7,3 +7,6 @@
 - Native camera dialogs disable inherited dialog animations as well as translation, because Safari can retain animation translation and crop full-screen views. The app browser hand-off route suppresses app-controlled tracking and cookie UI without changing ordinary web consent.
 
 - The App Store shell re-applies `viewport-fit=cover` whenever the head changes (`applyNativeAppChrome` observer), because route head updates rewrite the viewport tag and drop the status-bar inset; `.app-form-view` disables inherited dialog animations like the camera views, since Safari keeps the animation translation and pushes the view off screen.
+
+- In the shell, `deliverFile` first writes the file to the app's cache folder and shares that path through the injected Filesystem/Share plugins (web share is only the fallback for older builds), because files handed straight to the web share sheet can arrive empty in the receiving app. Legal pages swap the marketing header for `AppLegalBar` by CSS (`html.app-native`), since those routes are shared-cached and must not branch on the server.
+- The check-in page stays free of overlays: cookie and install prompts never render on `/checkin`, and the worker review prompt is off in the shell.

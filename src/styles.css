@@ -481,6 +481,12 @@ html.app-native [contenteditable="true"] {
   font-size: 0.875rem;
 }
 
+/* Villkor och integritetspolicy: appskalet visar en egen vy med logga och kryss i stället för webbens meny. */
+.app-legal-bar { display: none; }
+.legal-web-header { display: contents; }
+html.app-native .app-legal-bar { display: flex; }
+html.app-native .legal-web-header { display: none; }
+
 /* Appskalet: innehåll och fasta knappar håller avstånd till telefonens hem-streck. */
 html.app-native {
   --app-safe-bottom: env(safe-area-inset-bottom, 0px);

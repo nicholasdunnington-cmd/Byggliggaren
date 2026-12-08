@@ -6,6 +6,7 @@ import { LoggenHeader, LoggenFooter } from "@/components/personalloggen/LoggenLa
 import { BrandedLegal } from "@/components/pizza/BrandedLegal";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useAppMode } from "@/lib/app-mode";
+import { AppLegalBar } from "@/components/AppLegalBar";
 import { TERMS_VERSION, TERMS_UPDATED_AT, formatTermsDate } from "@/lib/terms";
 
 export const Route = createFileRoute("/terms")({
@@ -42,7 +43,9 @@ function TermsPage() {
   const app = useAppMode();
   return (
     <div className={pizza ? "theme-pizza min-h-screen flex flex-col bg-background text-foreground" : loggen ? "theme-loggen min-h-screen flex flex-col bg-background text-foreground" : "min-h-screen flex flex-col bg-background"}>
-      {loggen ? <LoggenHeader /> : pizza ? <PizzaHeader /> : <MarketingHeader />}
+      {/* Appskalet: egen vy med logga och kryss i stället för webbens meny (styrs av CSS). */}
+      <AppLegalBar />
+      <div className="legal-web-header">{loggen ? <LoggenHeader /> : pizza ? <PizzaHeader /> : <MarketingHeader />}</div>
       <main className="flex-1 mx-auto max-w-3xl w-full px-4 py-12">
         <BrandedLegal pizza={pizza} loggen={loggen}>
         <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">Användarvillkor</h1>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { appBackTarget } from "./app-back";
-import { sharesThroughPhone } from "./app-share";
+import { blobBase64, shareFileType, sharesThroughPhone } from "./app-share";
 import { createQrSignPdf, pdfSafeText } from "./qr-sign-pdf";
 
 describe("tillbakapilen i appen", () => {
@@ -23,6 +23,13 @@ describe("delningsrutan", () => {
     expect(sharesThroughPhone({ native: true, canShareFile: true })).toBe(true);
     expect(sharesThroughPhone({ native: false, canShareFile: true })).toBe(false);
     expect(sharesThroughPhone({ native: true, canShareFile: false })).toBe(false);
+  });
+  it("delar CSV som ren filtyp och med hela innehållet", async () => {
+    expect(shareFileType("text/csv;charset=utf-8")).toBe("text/csv");
+    expect(shareFileType("application/pdf")).toBe("application/pdf");
+    const csv = "\uFEFFNamn;Tid\nÅsa Öberg;07:51";
+    const decoded = new TextDecoder().decode(Uint8Array.from(atob(await blobBase64(new Blob([csv], { type: "text/csv;charset=utf-8" }))), (c) => c.charCodeAt(0)));
+    expect(decoded).toBe("Namn;Tid\nÅsa Öberg;07:51");
   });
 });
 

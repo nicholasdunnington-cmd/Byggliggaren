@@ -929,11 +929,11 @@ function Checkin() {
 
       <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 py-4 text-center text-xs text-muted-foreground">
         {!isPizza && !isLoggen && <Link to="/kontrollbesok/$token" params={{ token }} className="hover:text-foreground hover:underline">Skatteverket / Kontrollbesök</Link>}
-        <a href="/gdpr" className="hover:text-foreground hover:underline">{t.gdpr}</a>
+        <Link to="/gdpr" className="hover:text-foreground hover:underline">{t.gdpr}</Link>
       </footer>
 
       <ReviewPrompt
-        eligible={!!reviewCheck?.eligible}
+        eligible={!!reviewCheck?.eligible && !nativeApp}
         storageKey={`review-prompt:worker:${employeeId}`}
         laterDays={reviewCheck?.laterDays}
         optoutDays={reviewCheck?.optoutDays}

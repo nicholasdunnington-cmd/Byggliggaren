@@ -1,6 +1,7 @@
 import { getSiteBrand } from "@/lib/site-brand";
 import { readAppMode } from "@/lib/app-mode";
 import { useEffect, useState } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { getStoredChoice, isConsentRequiredRegion, CONSENT_CHANGED_EVENT, OPEN_SETTINGS_EVENT } from "@/lib/consent";
 import { Download, ExternalLink, MoreVertical, Share, X } from "lucide-react";
 import { getPublicNoticeSettings } from "@/lib/notices.functions";
@@ -64,6 +65,7 @@ function isLovablePreview() {
 }
 
 export function InstallAppPrompt() {
+  const onCheckin = useRouterState({ select: (s) => s.location.pathname.startsWith("/checkin") });
   const [visible, setVisible] = useState(false);
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [showTip, setShowTip] = useState<"ios" | "android" | null>(null);
@@ -171,7 +173,8 @@ export function InstallAppPrompt() {
     window.open(getSiteBrand() === "personalloggen" ? "https://restaurangboken.se" : getSiteBrand() === "pizza" ? "https://pizzaregistret.se" : "https://byggliggaren.com", "_blank", "noopener,noreferrer");
   }
 
-  if (!visible || cookieOpen) return null;
+  // Incheckningen ska vara ostörd: ingen uppmaning ovanpå stämplingen.
+  if (!visible || cookieOpen || onCheckin) return null;
 
   return (
     <div data-install-app-prompt className="no-print fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-xl border border-border bg-card shadow-lg">
