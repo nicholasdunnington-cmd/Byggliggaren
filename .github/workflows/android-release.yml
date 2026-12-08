@@ -45,6 +45,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - name: Kontrollera Android-regler
         run: node --test scripts/android/prepare.test.mjs
       - name: Installera appens delar
