@@ -562,3 +562,8 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Ingen recensionsruta vid incheckning i appen; cookie- och installationsrutan visas aldrig på incheckningen
 - [x] Genomgång i mobilvy: projektlista, 15 projektsidor, konto, kvitton, Nytt projekt, Lägg till person, incheckning, inloggning
 - [ ] Nytt appbygge krävs för den nya filfunktionen; tom CSV är inte återskapad utanför en riktig iPhone
+
+## App Store: inskick
+- [x] Granskningskontots läsbehörighet till Kålroten borttagen; kontot ser enbart Exempelbygget – Appgranskning
+- [x] Fem butiksbilder (1290 × 2796) från exempelprojektet sparade bland filerna; dagbok och skyddsrond märkta Valfritt tillägg
+- [ ] Nicholas: lösenord på granskningskontot, ladda upp bilderna och skicka in i App Store Connect
