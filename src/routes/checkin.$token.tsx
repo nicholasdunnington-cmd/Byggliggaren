@@ -20,7 +20,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { FormDialogContent } from "@/components/FormDialogContent";
 import { LogIn, LogOut, CheckCircle2, UserPlus, Languages, X, MapPin, BookUser, ClipboardCheck, FileText, Clock, DoorOpen, IdCard } from "lucide-react";
 import { DICTS, LANGUAGES, OWNER_ACTIVATE, RTL_LANGS, detectLang, type Lang } from "@/lib/checkin-i18n";
 import { fillWorkerText, workerDict } from "@/lib/worker-i18n";
@@ -738,7 +739,7 @@ function Checkin() {
           version={pendingPlan.version} filename={pendingPlan.filename} onClose={() => setPendingPlan(null)}
           onAccepted={() => { setPendingPlan(null); void act("in"); }} />}
         <Dialog open={regOpen} onOpenChange={(o) => { setRegOpen(o); if (!o) resetReg(); }}>
-          <DialogContent className="checkin-controls rounded-md max-w-md max-h-[90vh] overflow-y-auto">
+          <FormDialogContent className="checkin-controls rounded-md max-w-md max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>{t.register}</DialogTitle>
             </DialogHeader>
@@ -815,7 +816,7 @@ function Checkin() {
                 {regBusy ? t.saving : t.save}
               </Button>
             </DialogFooter>
-          </DialogContent>
+          </FormDialogContent>
         </Dialog>
 
         {project.capture_location && !locationNote && (

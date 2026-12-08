@@ -4,7 +4,8 @@ import { recordWorkerCompletionReminder, submitWorkerCompletion } from '@/lib/da
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
+import { FormDialogContent } from '@/components/FormDialogContent';
 import { IdScanDialog } from '@/components/IdScanDialog';
 import { ScanLine } from 'lucide-react';
 import { DICTS, type Lang } from '@/lib/checkin-i18n';
@@ -32,11 +33,11 @@ export function WorkerCompletionDialog({ token, employeeId, info, lang, onClose 
   }, [recordReminder, token, employeeId]);
   return <>
     <Dialog open={!scan} onOpenChange={open => { if (!open) onClose(); }}>
-      <DialogContent className="checkin-controls max-w-md max-h-[90dvh] overflow-y-auto">
+      <FormDialogContent className="checkin-controls max-w-md max-h-[90dvh] overflow-y-auto">
         <DialogHeader><DialogTitle>{saved === 'applied' ? (w.savedTitle) : saved ? (w.submittedTitle) : (w.completeTitle)}</DialogTitle>
           <DialogDescription>{saved === 'applied' ? (w.savedBody) : saved ? (w.reviewPendingBody) : (w.completeBody)}</DialogDescription>
         </DialogHeader>
-        {saved ? <Button onClick={onClose}>{w.close}</Button> : <form className="space-y-4" onSubmit={async e => {
+        {saved ? <DialogFooter><Button className="w-full" onClick={onClose}>{w.close}</Button></DialogFooter> : <form className="space-y-4" onSubmit={async e => {
           e.preventDefault(); setBusy(true); setError('');
           try { const r = await submit({ data: { token, employeeId, name, identity: info.identityMissing ? identity : '' } }); setIdentity(''); setSaved(r.applied ? 'applied' : 'review'); }
           catch (e) { setError(sv && e instanceof Error ? e.message : w.couldNotSave); }
@@ -48,7 +49,7 @@ export function WorkerCompletionDialog({ token, employeeId, info, lang, onClose 
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           <DialogFooter className="gap-2"><Button type="button" variant="outline" disabled={busy} onClick={onClose}>{w.later}</Button><Button type="submit" disabled={busy}>{busy ? base.saving : base.save}</Button></DialogFooter>
         </form>}
-      </DialogContent>
+      </FormDialogContent>
     </Dialog>
     <IdScanDialog open={scan} onOpenChange={setScan} className="checkin-controls" lang={lang as never} onResult={r => { if (r.name) setName(r.name); if (info.identityMissing && r.personalNumber) setIdentity(r.personalNumber); setScan(false); }} />
   </>;
