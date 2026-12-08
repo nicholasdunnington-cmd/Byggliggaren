@@ -65,7 +65,7 @@ jobs:
           API=$(node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('mobile/android/variables.gradle','utf8'); const m=/compileSdkVersion\s*=\s*(\d+)/.exec(s); if(!m) throw Error('SDK missing'); console.log(m[1]);")
           yes | sdkmanager --licenses > /dev/null || true
           sdkmanager "platforms;android-$API" || sdkmanager "platforms;android-$API.0"
-          sdkmanager "build-tools;$API.0.0"
+          sdkmanager "build-tools;$API.0.0" || echo "Byggverktyg $API.0.0 saknas hos Google; bygget hämtar sin egen version."
       - name: Återställ skyddad uppladdningsnyckel
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
