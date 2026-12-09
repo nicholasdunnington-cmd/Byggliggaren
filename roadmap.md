@@ -593,6 +593,6 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 ## Restaurangboken: Google Play (2026-12-09)
 - [x] Separat manuellt Android-flöde med Restaurangbokens paket, ikon, webbplats och reservsidor; Byggliggarens filer och iOS oförändrade
 - [x] Lanseringsguide och restaurangspecifik butikstext utan löfte om publicering
-- [ ] Regeltester och signerad AAB/APK från GitHub
+- [x] Sex regeltester godkända; GitHub-körning 48422767848 grön, signerad AAB/APK version 1.0.0/kod 1, verkligt paket och restaurangkonfiguration verifierade
 - [ ] Telefonprov, butiksbilder, datasäkerhet och inskick i Play Console (kräver Nicholas Androidtelefon och Console-åtkomst)
 - [ ] Verifierade restaurang-applänkar (kräver Googles appsigneringscertifikat efter uppladdning)

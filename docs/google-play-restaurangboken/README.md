@@ -2,6 +2,9 @@
 
 Paketnamn: `se.restaurangboken.app`. Appnamn: Restaurangboken. Version: 1.0.0.
 
+## Färdig version
+Första Android-körningen är grön: https://github.com/nicholasdunnington-cmd/Byggliggaren/actions/runs/48422767848. Signerad AAB och APK är skapade, version 1.0.0, versionskod 1. Paketnamn och appens verkliga inställningar har kontrollerats i AAB. Signaturerna kontrollerades i GitHub med jarsigner och apksigner. Ingen publicering eller fysisk Androidtestning har genomförts.
+
 ## Bygg och signering
 GitHub Actions → **Android Restaurangboken – bygg för Google Play** → Run workflow.
 Flödet startas endast manuellt, återanvänder det gemensamma appskalet och krypterade Android-uppladdningsnyckeln. Restaurangbokens inställningar, ikon och reservsidor läggs på i den tillfälliga byggmiljön. Ingen Byggliggaren- eller iOS-körning startas.
@@ -9,7 +12,7 @@ Artefakten innehåller signerad AAB (Google Play) och APK (telefonprov), aldrig 
 
 ## Inskick
 1. Öppna play.google.com/console med Valverick AB-kontot och skapa appen Restaurangboken, svenska, app, gratis.
-2. Kategori Företag. Kontakt/support: https://restaurangboken.se/kontakt. Integritet: https://restaurangboken.se/integritetspolicy.
+2. Kategori Företag. Kontakt/support: https://restaurangboken.se/kontakt. Integritet: https://restaurangboken.se/gdpr.
 3. Fyll butikstext, skärmbilder, appåtkomst/granskningskonto och innehållsdeklarationerna. Säkerställ att kontot har åtkomst till en exempelverksamhet utan betalvägg.
 4. Produktion → Skapa ny version → ladda upp AAB → spara och granska. Eventuella krav på testning och kontoverifiering styrs av Google för kontot.
 5. Skicka för granskning när Console visar att allt är klart. En signerad fil är inte en publicerad app.
