@@ -589,3 +589,10 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [ ] Nicholas: skapa appens ID se.restaurangboken.app och appen Restaurangboken hos Apple; därefter första bygget till TestFlight
 - [ ] Restaurangbokens inloggningsmejl öppnar appen (väntar tills appen är publicerad); Android-app för Restaurangboken inte påbörjad
 - [ ] Prov på riktig iPhone: statusraden mot det mörka sidhuvudet, delning av filer, sparade uppgifter
+
+## Restaurangboken: Google Play (2026-12-09)
+- [x] Separat manuellt Android-flöde med Restaurangbokens paket, ikon, webbplats och reservsidor; Byggliggarens filer och iOS oförändrade
+- [x] Lanseringsguide och restaurangspecifik butikstext utan löfte om publicering
+- [ ] Regeltester och signerad AAB/APK från GitHub
+- [ ] Telefonprov, butiksbilder, datasäkerhet och inskick i Play Console (kräver Nicholas Androidtelefon och Console-åtkomst)
+- [ ] Verifierade restaurang-applänkar (kräver Googles appsigneringscertifikat efter uppladdning)
