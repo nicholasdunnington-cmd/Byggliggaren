@@ -13,7 +13,8 @@ import { getSiteBrand } from "@/lib/site-brand";
 import { CtaPill } from "@/components/CtaPill";
 import { ArrowLeft, Printer, Share } from "lucide-react";
 import { stockholmToday } from "@/lib/print-activation";
-import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
+import { useAppMode } from "@/lib/app-mode";
+import { appWebManagedText } from "@/lib/app-identity";
 
 export const Route = createFileRoute("/projects/$id/print")({
   component: Print,
@@ -135,7 +136,7 @@ function Print() {
             {mode.native ? "Dela eller skriv ut" : "Skriv ut"}
           </Button>
         </div>
-        {needsActivation && mode.ready && (mode.native ? <p className="text-sm text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p> : (
+        {needsActivation && mode.ready && (mode.native ? <p className="text-sm text-muted-foreground">{appWebManagedText(getSiteBrand())}</p> : (
           <div className="rounded-md border border-primary/30 bg-primary/5 p-4 text-foreground">
             <p className="font-semibold">Skylten är klar – aktivera projektet så att QR-koden fungerar</p>
             <p className="mt-1 text-sm text-muted-foreground">

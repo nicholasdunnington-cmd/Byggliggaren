@@ -248,8 +248,10 @@
   .no-print { display: none !important; }
 }
 
-/* Restaurangboken – varm benvit bas, dämpad salvia, mörk oliv (skandinavisk caféestetik) */
-.theme-loggen {
+/* Restaurangboken – varm benvit bas, dämpad salvia, mörk oliv (skandinavisk caféestetik).
+   Appens formulärvyer ritas utanför sidans tema och får samma färger via sitt sajtmärke; webbens rutor är orörda. */
+.theme-loggen,
+html.app-native .app-form-view[data-site="personalloggen"] {
   --background: #F7F5EF;
   --foreground: #343D31;
   --surface: #EFECE4;
@@ -310,10 +312,12 @@
 }
 
 /* Typsnitt enligt designbriefen: Manrope för rubriker, Inter för brödtext */
-.theme-loggen {
+.theme-loggen,
+html.app-native .app-form-view[data-site="personalloggen"] {
   font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
-.theme-loggen h1, .theme-loggen h2, .theme-loggen h3, .theme-loggen h4 {
+.theme-loggen h1, .theme-loggen h2, .theme-loggen h3, .theme-loggen h4,
+html.app-native .app-form-view[data-site="personalloggen"] :is(h1, h2, h3, h4) {
   font-family: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
   font-weight: 600;
 }

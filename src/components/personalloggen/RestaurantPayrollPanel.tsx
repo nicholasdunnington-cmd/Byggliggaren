@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
+import { deliverFile } from "@/lib/app-share";
 import { Download, Moon, AlertTriangle } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { parseObSettings, pairCheckIns, buildPayroll, findDeviations, payrollCsv, payrollImportCsv, agreementDefaultOb, isAgreementDefault, describeObWindow, type ObSettings, type ObRuleKey, type ObWindow } from "@/lib/restaurant-ob";
@@ -60,11 +61,9 @@ export function RestaurantPayrollPanel({ projectId }: { projectId: string }) {
     qc.invalidateQueries({ queryKey: ["restaurant-payroll", projectId] });
   }
 
+  // Appen lämnar filen till telefonens delningsruta; webben laddar ner som förut.
   function download(csv: string, name: string) {
-    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
-    const a = document.createElement("a"); a.href = url; a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    void deliverFile(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }), name);
   }
   function exportCsv() { if (result) download(payrollCsv(result.rows), `loneunderlag-${month}.csv`); }
   function exportImport() { if (result) download(payrollImportCsv(result.rows, month), `lonefil-${month}.csv`); }

@@ -4,9 +4,11 @@
  * Där loggar personen in, och sidan lämnar en engångskod tillbaka till appen via appens egen adress.
  * Koden går bara att lösa in tillsammans med en hemlighet som aldrig lämnar appen, så en kod som hamnar fel är värdelös.
  */
+import { appFor, appForScheme } from "./app-identity";
 import { nativePlugin } from "./native-bridge";
 
-export const APP_URL_SCHEME = "com.byggliggaren.app";
+/** Byggliggarens egen adress; Restaurangbokens app har sin egen (se app-identity). */
+export const APP_URL_SCHEME = appFor("byggliggaren").appId;
 export const APP_LOGIN_PATH = "/app-login";
 /** The browser hand-off is part of app login, not a marketing visit. */
 export function isAppLoginPath(pathname: string): boolean {
@@ -39,16 +41,17 @@ export function appLoginStartUrl(origin: string, provider: AppLoginProvider, cha
   return `${origin}${APP_LOGIN_PATH}?provider=${provider}&c=${challenge}`;
 }
 
-export function appLoginReturnUrl(code: string): string {
-  return `${APP_URL_SCHEME}://login?code=${code}`;
+/** Återvägen till appen som hör till sajten inloggningen gjordes på. */
+export function appLoginReturnUrl(code: string, brand?: string | null): string {
+  return `${appFor(brand).appId}://login?code=${code}`;
 }
 
 /** Koden ur adressen som öppnade appen, eller null om adressen är något annat. */
 export function appLoginReturnCode(url: unknown): string | null {
   if (typeof url !== "string") return null;
-  const match = /^com\.byggliggaren\.app:\/\/login\/?\?([^#]*)/.exec(url);
-  if (!match) return null;
-  const code = new URLSearchParams(match[1] ?? "").get("code");
+  const match = /^([a-z][a-z0-9.]*):\/\/login\/?\?([^#]*)/i.exec(url);
+  if (!match || !appForScheme(match[1] ?? "")) return null;
+  const code = new URLSearchParams(match[2] ?? "").get("code");
   return code && APP_LOGIN_TOKEN.test(code) ? code : null;
 }
 

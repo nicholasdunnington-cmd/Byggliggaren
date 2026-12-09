@@ -190,3 +190,8 @@
 - Worker-facing copy (app login, check-in page, own-details completion, reminder, worksite switch) comes from `worker-i18n.ts` with every picker language (tested for completeness and placeholders); never add `lang === "sv" ? … : …` there, because any other chosen language then falls back to English.
 - Links that open the installed app are limited to the check-in link and the sign-in email (`app-links.ts`, association file served only on the construction hosts); the email link goes through `/mejl-inlogg`, which forwards browsers to the unchanged auth link and verifies in the shell, so users without the app and other brands see no difference.
 
+
+# Restaurangboken app (second store app)
+
+- Each store app is one entry in browser-safe `app-identity.ts` (name, site, app ID/URL scheme, link hosts); user-agent detection, the browser sign-in return address, app-link certificates and the "managed on the website" texts all derive from it, so a host only ever opens or names its own app and Pizzaregistret (no app) keeps Byggliggaren's defaults.
+- Sign-in mail links are rewritten for the app only on Byggliggaren hosts; Restaurangboken's mails stay untouched until its app is published, so its live sign-in cannot break before the app exists.

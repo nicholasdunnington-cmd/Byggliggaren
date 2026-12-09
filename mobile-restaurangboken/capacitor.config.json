@@ -1,0 +1,31 @@
+{
+  "appId": "se.restaurangboken.app",
+  "appName": "Restaurangboken",
+  "webDir": "www",
+  "appendUserAgent": "RestaurangbokenApp/1",
+  "server": {
+    "url": "https://restaurangboken.se/login",
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "restaurangboken.se",
+      "oauth.lovable.app",
+      "appleid.apple.com"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0c0d10"
+  },
+  "android": {
+    "backgroundColor": "#0c0d10"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 400,
+      "launchAutoHide": true,
+      "backgroundColor": "#0c0d10",
+      "showSpinner": false
+    }
+  }
+}

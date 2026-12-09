@@ -8,7 +8,8 @@ import { Receipt, Download, Loader2 } from "lucide-react";
 import { getReceiptPdf } from "@/utils/receipt-pdf.functions";
 import { toast } from "sonner";
 import { getSiteBrand } from "@/lib/site-brand";
-import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
+import { useAppMode } from "@/lib/app-mode";
+import { appWebManagedText } from "@/lib/app-identity";
 
 export const Route = createFileRoute("/kvitton")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
@@ -110,7 +111,7 @@ function ReceiptsPage() {
 
 
   if (!mode.ready) return <AppShell><p className="text-sm text-muted-foreground">Laddar…</p></AppShell>;
-  if (mode.native) return <AppShell><h1 className="text-xl font-semibold">Kvitton</h1><p className="mt-3 max-w-md text-sm text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p></AppShell>;
+  if (mode.native) return <AppShell><h1 className="text-xl font-semibold">Kvitton</h1><p className="mt-3 max-w-md text-sm text-muted-foreground">{appWebManagedText(getSiteBrand())}</p></AppShell>;
 
   return (
     <AppShell>

@@ -49,7 +49,8 @@ import { prepareSafetyPlan } from "@/lib/safety-plan.functions";
 import { SafetyPlanGate } from "@/components/SafetyPlanGate";
 import { getWorkerCompletion } from "@/lib/data-quality.functions";
 import { WorkerCompletionDialog } from "@/components/WorkerCompletionDialog";
-import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
+import { useAppMode } from "@/lib/app-mode";
+import { appWebManagedText } from "@/lib/app-identity";
 import { readAppWorksite, rememberAppWorksite } from "@/lib/app-worksite";
 import { getAppWorksiteOffer, switchAppWorksite } from "@/lib/app-worksite.functions";
 import { askConfirm } from "@/components/ConfirmHost";
@@ -279,7 +280,8 @@ function Checkin() {
   const [regOrgNr, setRegOrgNr] = useState("");
   const [regBusy, setRegBusy] = useState(false);
   // Appskalet: uppgifterna kan sparas i telefonens krypterade nyckelförvar och fyllas i på nästa arbetsplats.
-  const appProfile = nativeApp && !isPizza && !isLoggen;
+  // Restaurangbokens app sparar namn, personnummer och telefon men aldrig arbetsgivare – den hör till varje restaurang.
+  const appProfile = nativeApp && !isPizza;
   const [profileStore, setProfileStore] = useState(false);
   const [regRemember, setRegRemember] = useState(true);
   const [regFromPhone, setRegFromPhone] = useState(false);
@@ -294,6 +296,7 @@ function Checkin() {
       setRegPnr((v) => v || saved.personalNumber);
       setRegPhone((v) => v || saved.phone);
       setRegRole((v) => v || saved.role);
+      if (isLoggen) { setRegFromPhone(true); return; }
       const match = matchProfileCompany(saved, (directory?.companies ?? []) as Array<{ id: string; name: string }>);
       setRegCompanyId((v) => v || match || (saved.companyName ? "__new__" : ""));
       if (!match) { setRegNewCompany((v) => v || saved.companyName); setRegOrgNr((v) => v || saved.companyOrgNr); }
@@ -559,7 +562,7 @@ function Checkin() {
             {ownerContact && (
               <p className="mt-3 text-sm font-medium">{t.notActiveContact(ownerContact)}</p>
             )}
-            {viewerIsOwner && (nativeApp ? <p className="mt-5 text-sm text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p> : (
+            {viewerIsOwner && (nativeApp ? <p className="mt-5 text-sm text-muted-foreground">{appWebManagedText(getSiteBrand())}</p> : (
               <div className="mt-5 rounded-md border border-primary/30 bg-primary/5 p-4">
                 <p className="text-sm">{ownerCta.body}</p>
                 <Button asChild className="mt-3 w-full">

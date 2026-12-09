@@ -10,3 +10,5 @@
 
 - In the shell, `deliverFile` first writes the file to the app's cache folder and shares that path through the injected Filesystem/Share plugins (web share is only the fallback for older builds), because files handed straight to the web share sheet can arrive empty in the receiving app. Legal pages swap the marketing header for `AppLegalBar` by CSS (`html.app-native`), since those routes are shared-cached and must not branch on the server.
 - The check-in page stays free of overlays: cookie and install prompts never render on `/checkin`, and the worker review prompt is off in the shell.
+
+- `AppLoginScreen` serves both store apps: Restaurangboken gets its own logo, theme and wording without construction terms through the `brand` prop, never a second screen; app form views take the site's colours from `data-site` on `FormDialogContent`, because dialogs render outside the page theme and would otherwise show Byggliggaren's colours.

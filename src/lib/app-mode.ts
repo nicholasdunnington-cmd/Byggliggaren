@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { appNotActivatedText, appWebManagedText } from "./app-identity";
 
 /**
  * Hur sidan körs: i appskalet (App Store/Google Play), som sparad app på hemskärmen
@@ -7,7 +8,8 @@ import { useEffect, useState } from "react";
  */
 export type AppMode = { installed: boolean; native: boolean };
 
-export const NATIVE_APP_UA = /ByggliggarenApp\//;
+/** Båda apparna (Byggliggaren och Restaurangboken) märker sig i webbläsarnamnet. */
+export const NATIVE_APP_UA = /(?:Byggliggaren|Restaurangboken)App\//;
 const PREVIEW_KEY = "app-preview";
 
 export function detectAppMode(env: {
@@ -56,10 +58,10 @@ export function useAppMode(): AppMode & { ready: boolean } {
 }
 
 /** Neutral text i appskalet där webben visar aktivering, priser eller köp (Apples regler för köp utanför appen). */
-export const APP_WEB_MANAGED_TEXT = "Aktivering och abonnemang hanteras via webbplatsen byggliggaren.com. När projektet är aktiverat syns det automatiskt här i appen.";
+export const APP_WEB_MANAGED_TEXT = appWebManagedText("byggliggaren");
 
 /** Kort besked överst i ett oaktiverat projekt i appskalet: vad som väntar och var det görs, utan pris eller köpknapp. */
-export const APP_NOT_ACTIVATED_TEXT = "Incheckningen öppnar när projektet aktiverats på byggliggaren.com.";
+export const APP_NOT_ACTIVATED_TEXT = appNotActivatedText("byggliggaren");
 
 /** Appskalet utan tillägget: fälten visas låsta med den här texten i stället för köp och priser. */
 export const APP_ADDON_WEB_TEXT = "Tillägget aktiveras på byggliggaren.com. När det är aktiverat låses fälten upp här i appen.";

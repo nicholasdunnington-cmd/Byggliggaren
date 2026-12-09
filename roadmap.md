@@ -578,3 +578,14 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Offentlig kontoraderingssida återanvänder befintlig radering och historikregler; provad på mobil/dator utan sidfel
 - [ ] Signerad AAB/APK: andra körningen stoppades för att plattformspaketet heter android-37.0 hos Google; flödet provar nu båda namnen. Hela bygget provkört lokalt med testnyckel (AAB + APK signerade). GitHub-körningen med riktiga nyckeln startar efter kodsynk och är inte kontrollerad än.
 - [ ] Telefonprov och inskick (Nicholas har Play Console och Android-telefon; ingen granskning kan garanteras)
+
+## Restaurangboken: webb i nivå med Byggliggaren och egen app
+- [x] Apple-knapp under Google på Restaurangbokens webbinloggning; Pizzaregistret oförändrat (provat)
+- [x] Appens inloggning även för Restaurangboken med egen logga, färger och texter på alla 22 språk (provat i mobilvy)
+- [x] Schemapass och kontrollpunkter som egna appvyer; löneunderlag, lönefil och egenkontroll-PDF via delningsrutan
+- [x] Sparade uppgifter i telefonen även i Restaurangbokens app (utan arbetsgivare); tillbakalänken heter Alla verksamheter
+- [x] Restaurangbokens appinställningar, ikon, reservsidor, eget byggflöde (startas för hand) och intyg för applänkar på restaurangboken.se
+- [ ] Nicholas: byt namnet "Byggliggaren webb" hos Apple till ett neutralt namn innan Apple-knappen publiceras på Restaurangboken
+- [ ] Nicholas: skapa appens ID se.restaurangboken.app och appen Restaurangboken hos Apple; därefter första bygget till TestFlight
+- [ ] Restaurangbokens inloggningsmejl öppnar appen (väntar tills appen är publicerad); Android-app för Restaurangboken inte påbörjad
+- [ ] Prov på riktig iPhone: statusraden mot det mörka sidhuvudet, delning av filer, sparade uppgifter

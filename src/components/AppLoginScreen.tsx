@@ -10,16 +10,21 @@ import { LANGUAGES, type Lang } from "@/lib/checkin-i18n";
 import type { LoginDict } from "@/lib/login-i18n";
 import { workerDict } from "@/lib/worker-i18n";
 import logo from "@/assets/logo.webp";
+import { RestaurantBrand } from "@/components/personalloggen/RestaurantBrand";
 
 /**
- * Byggliggarens inloggning i appen (sparad på hemskärmen eller från App Store/Google Play):
+ * Inloggningen i appen (sparad på hemskärmen eller från App Store/Google Play), för Byggliggaren och Restaurangboken:
  * stämpling överst eftersom de flesta som öppnar appen ska checka in, därefter inloggning
- * för den som hanterar projekt. Inga priser, säljtexter eller installationsknappar.
+ * för den som hanterar projekt eller verksamhet. Inga priser, säljtexter eller installationsknappar.
+ * Restaurangboken får sin egen logga, sina färger och texter utan byggord; uppställningen är densamma.
  */
 export function AppLoginScreen({
-  lang, setLang, t, showGoogle, loading, sent, email, setEmail, linkError,
+  brand = "byggliggaren", showApple = true, lang, setLang, t, showGoogle, loading, sent, email, setEmail, linkError,
   onApple, onGoogle, onMagicLink, onUseOtherEmail, onPasswordSignedIn,
 }: {
+  brand?: "byggliggaren" | "personalloggen";
+  /** Apple visas först när sajtens adress är godkänd hos Apple. */
+  showApple?: boolean;
   lang: Lang;
   setLang: (lang: Lang) => void;
   t: LoginDict;
@@ -37,12 +42,13 @@ export function AppLoginScreen({
   onPasswordSignedIn: () => void | Promise<unknown>;
 }) {
   const w = workerDict(lang);
+  const restaurant = brand === "personalloggen";
   const providerButton = "h-12 w-full rounded-lg text-base font-medium active:scale-[0.98] transition-transform";
   return (
-    <div className="flex min-h-dvh flex-col bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] text-foreground">
+    <div className={`${restaurant ? "theme-loggen " : ""}flex min-h-dvh flex-col bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${restaurant ? "" : "pt-[max(1.25rem,env(safe-area-inset-top))] "}text-foreground`}>
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3">
-          <img src={logo} alt="Byggliggaren" className="h-9 w-auto rounded-md object-contain" />
+        <header className={restaurant ? "-mx-5 flex items-center justify-between gap-3 bg-loggen-banner px-5 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-loggen-banner-foreground" : "flex items-center justify-between gap-3"}>
+          {restaurant ? <span className="flex min-w-0 flex-1 items-center"><RestaurantBrand /></span> : <img src={logo} alt="Byggliggaren" className="h-9 w-auto rounded-md object-contain" />}
           <Select value={lang} onValueChange={(value) => setLang(value as Lang)}>
             <SelectTrigger aria-label="Språk / Language" className="h-10 w-auto shrink-0 gap-1.5 border-0 bg-transparent px-2 text-sm shadow-none focus:ring-0">
               <Languages className="h-4 w-4" aria-hidden="true" />
@@ -61,7 +67,7 @@ export function AppLoginScreen({
         <section className="mt-8" aria-labelledby="app-login-site">
           <h1 id="app-login-site" className="text-xl font-semibold tracking-tight">{w.siteTitle}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {w.siteBody}
+            {restaurant ? w.restaurantSiteBody : w.siteBody}
           </p>
           <QrScanButton
             className="mt-4 h-16! gap-3! rounded-xl! bg-success! text-base! font-semibold! text-success-foreground! hover:bg-success/90!"
@@ -76,9 +82,9 @@ export function AppLoginScreen({
         </section>
 
         <section className="mt-8 border-t border-border pt-6" aria-labelledby="app-login-manage">
-          <h2 id="app-login-manage" className="text-xl font-semibold tracking-tight">{w.manageTitle}</h2>
+          <h2 id="app-login-manage" className="text-xl font-semibold tracking-tight">{restaurant ? w.restaurantManageTitle : w.manageTitle}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {w.manageBody}
+            {restaurant ? w.restaurantManageBody : w.manageBody}
           </p>
           {linkError && <p role="alert" className="mt-3 text-sm text-destructive">{linkError}</p>}
 
@@ -96,9 +102,9 @@ export function AppLoginScreen({
           ) : (
             <div className="mt-4 space-y-3">
               {/* Apples regler: svart knapp på ljus bakgrund, samma storlek som övriga, loggan läggs till när Apples originalfil finns. */}
-              <Button type="button" onClick={onApple} disabled={loading} className={`${providerButton} bg-black text-white hover:bg-black/85`}>
+              {showApple && <Button type="button" onClick={onApple} disabled={loading} className={`${providerButton} bg-black text-white hover:bg-black/85`}>
                 {w.apple}
-              </Button>
+              </Button>}
               {showGoogle && (
                 <Button type="button" variant="outline" onClick={onGoogle} disabled={loading} className={`${providerButton} gap-3 bg-background`}>
                   <GoogleMark />

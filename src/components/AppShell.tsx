@@ -41,7 +41,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = useLocation({ select: (l) => l.pathname });
   const newProjectPage = useLocation({ select: (l) => (l.search as Record<string, unknown>)["ny"] !== undefined });
   // Appen: tillbakalänk under sidhuvudet, ovanför innehållet, så att loggan aldrig knuffas (Nytt projekt har eget kryss).
-  const back = appMode.native && !newProjectPage ? appBackTarget(pathname) : null;
+  const back = appMode.native && !newProjectPage ? appBackTarget(pathname, brand) : null;
   const headerHidden = useHideOnScroll();
   const headerRef = useRef<HTMLElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);

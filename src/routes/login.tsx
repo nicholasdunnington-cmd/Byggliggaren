@@ -28,6 +28,7 @@ import { restaurantShareMeta } from "@/lib/restaurant-share";
 import { PasswordLogin } from "@/components/PasswordLogin";
 import { useAppMode } from "@/lib/app-mode";
 import { requestIsNativeApp } from "@/lib/app-mode-request";
+import { appleSignInReady } from "@/lib/app-identity";
 import { AppLoginScreen } from "@/components/AppLoginScreen";
 import { appBrowserLoginAvailable, startAppBrowserLogin } from "@/lib/app-browser-login";
 import { workerDict } from "@/lib/worker-i18n";
@@ -346,9 +347,12 @@ function LoginPage() {
     );
   }
 
-  if (isConstruction && isStandalone) {
+  // Byggliggaren och Restaurangboken delar appens inloggning; Pizzaregistret har ingen app och behåller webbsidan.
+  if (!isPizza && isStandalone) {
     return (
       <AppLoginScreen
+        brand={isLoggen ? "personalloggen" : "byggliggaren"}
+        showApple={appleSignInReady(effectiveBrand)}
         lang={lang}
         setLang={setLang}
         t={t}
@@ -432,7 +436,7 @@ function LoginPage() {
                   </p>
                   <LanguageSelect lang={lang} setLang={setLang} />
                 </div>
-                <LoginControls loading={loading} onGoogle={onGoogle} onApple={isConstruction ? () => { void onOAuth("apple"); } : undefined} appleLabel={workerDict(lang).apple} onMagicLink={onMagicLink} email={email} setEmail={setEmail} t={t} primaryGoogle />
+                <LoginControls loading={loading} onGoogle={onGoogle} onApple={appleSignInReady(effectiveBrand) ? () => { void onOAuth("apple"); } : undefined} appleLabel={workerDict(lang).apple} onMagicLink={onMagicLink} email={email} setEmail={setEmail} t={t} primaryGoogle />
                 <div className="mt-5 flex items-center justify-center gap-2 text-sm text-muted-foreground">
                   <MarketingCheck className={isConstruction ? undefined : "bg-primary text-primary-foreground"} />
                   <span>{t.bullets[0]}</span>

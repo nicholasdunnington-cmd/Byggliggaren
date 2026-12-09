@@ -5,10 +5,12 @@
  * Bara incheckningslänken (QR-skylten) och inloggningslänken i mejlet ingår – inga säljsidor.
  */
 import { isAppLoginPath } from "./app-browser-login";
+import { APPLE_TEAM_ID, APPS, appForHost } from "./app-identity";
 
 /** Apples team-ID följt av appens ID. Måste stämma med appbygget, annars avstår bygget från länkarna. */
-export const APPLE_APP_ID = "9ANKGNBZ86.com.byggliggaren.app";
-export const APP_LINK_HOSTS: readonly string[] = ["byggliggaren.com", "www.byggliggaren.com"];
+export const APPLE_APP_ID = `${APPLE_TEAM_ID}.${APPS.byggliggaren.appId}`;
+/** Alla adresser som har en egen app: Byggliggarens och Restaurangbokens. Varje adress öppnar bara sin egen app. */
+export const APP_LINK_HOSTS: readonly string[] = Object.values(APPS).flatMap((app) => app.hosts);
 export const MAIL_LOGIN_PATH = "/mejl-inlogg";
 /** Inloggningsmejl som lämnar över till appen. Lösenordsbyte, inbjudan och adressbyte går som förut. */
 export const MAIL_LOGIN_TYPES = ["magiclink", "signup"] as const;
@@ -20,7 +22,13 @@ const MAIL_TOKEN = /^[A-Za-z0-9_-]{16,200}$/;
 const isMailLoginType = (v: string): v is MailLoginType => (MAIL_LOGIN_TYPES as readonly string[]).includes(v);
 
 export function isAppLinkHost(host: string): boolean {
-  return APP_LINK_HOSTS.includes(host.trim().toLowerCase().replace(/:\d+$/, ""));
+  return appForHost(host) !== null;
+}
+
+/** Apples ID för appen som hör till adressen, eller null om adressen saknar app. */
+export function appleAppIdForHost(host: string): string | null {
+  const app = appForHost(host);
+  return app ? `${APPLE_TEAM_ID}.${app.appId}` : null;
 }
 
 export function isMailLoginPath(pathname: string): boolean {
@@ -33,12 +41,12 @@ export function isHandoffPath(pathname: string): boolean {
 }
 
 /** Intyget som Apple hämtar från webbplatsen. */
-export function appleAppSiteAssociation() {
+export function appleAppSiteAssociation(appId: string = APPLE_APP_ID) {
   const paths = ["/checkin/*", MAIL_LOGIN_PATH];
   return {
     applinks: {
       apps: [] as string[],
-      details: [{ appIDs: [APPLE_APP_ID], appID: APPLE_APP_ID, paths, components: paths.map((path) => ({ "/": path })) }],
+      details: [{ appIDs: [appId], appID: appId, paths, components: paths.map((path) => ({ "/": path })) }],
     },
   };
 }
@@ -67,7 +75,8 @@ export function mailLoginLink(verifyUrl: string): string {
     const type = source.searchParams.get("type") ?? "";
     if (!MAIL_TOKEN.test(token) || !isMailLoginType(type)) return verifyUrl;
     const target = new URL(source.searchParams.get("redirect_to") ?? "");
-    if (target.protocol !== "https:" || !isAppLinkHost(target.host) || target.hash) return verifyUrl;
+    // Bara Byggliggarens mejl skrivs om; Restaurangbokens inloggningsmejl går som förut tills dess app är publicerad.
+    if (target.protocol !== "https:" || appForHost(target.host)?.key !== "byggliggaren" || target.hash) return verifyUrl;
     const link = new URL(MAIL_LOGIN_PATH, target.origin);
     link.searchParams.set("t", token);
     link.searchParams.set("k", type);

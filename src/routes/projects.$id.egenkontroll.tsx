@@ -7,7 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FormDialogContent } from "@/components/FormDialogContent";
+import { deliverFile } from "@/lib/app-share";
 import { askConfirm } from "@/components/ConfirmHost";
 import { fetchProject } from "@/lib/queries";
 import { localDate } from "@/lib/hours";
@@ -61,7 +63,7 @@ function SelfcheckPage() {
   const [editing, setEditing] = useState<Editing | null>(null);
   const [saving, setSaving] = useState(false);
   const [pdfBusy, setPdfBusy] = useState(false);
-  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [pdfFile, setPdfFile] = useState<Blob | null>(null);
 
   const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   const { data: me } = useQuery({
@@ -91,8 +93,7 @@ function SelfcheckPage() {
   }, [date]);
   const { data: logs } = useQuery({ queryKey: ["selfcheck-logs", id, range.from, range.to], queryFn: () => loadLogs(id, range.from, range.to) });
 
-  useEffect(() => () => { if (pdfUrl) URL.revokeObjectURL(pdfUrl); }, [pdfUrl]);
-  useEffect(() => { setPdfUrl(null); }, [date, logs]);
+  useEffect(() => { setPdfFile(null); }, [date, logs]);
 
   if (project && !selfcheckEnabled(project as { site_brand?: string; selfcheck_enabled?: boolean })) {
     return <p className="text-sm text-muted-foreground">Egenkontrollen är inte påslagen för den här verksamheten. Slå på den under Inställningar → Funktioner.</p>;
@@ -163,7 +164,7 @@ function SelfcheckPage() {
     try {
       const { createSelfcheckPdf } = await import("@/lib/selfcheck-pdf");
       const bytes = await createSelfcheckPdf({ project: project as never, from: month.from, to: month.to, today, points, logs: monthLogs });
-      setPdfUrl(URL.createObjectURL(new Blob([Uint8Array.from(bytes)], { type: "application/pdf" })));
+      setPdfFile(new Blob([Uint8Array.from(bytes)], { type: "application/pdf" }));
     } catch { toast.error("Rapporten kunde inte skapas"); } finally { setPdfBusy(false); }
   }
 
@@ -250,8 +251,8 @@ function SelfcheckPage() {
             <h3 className="text-sm font-semibold">Rapport vid inspektion</h3>
             <p className="mt-1 text-sm text-muted-foreground">Månadens signerade kontroller och avvikelser som PDF – visa den på skärmen eller skicka den till inspektören.</p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {pdfUrl
-                ? <Button asChild className="gap-2"><a href={pdfUrl} download={`egenkontroll-${month.from.slice(0, 7)}.pdf`}><Download className="h-4 w-4" />Ladda ner PDF</a></Button>
+              {pdfFile
+                ? <Button className="gap-2" onClick={() => { void deliverFile(pdfFile, `egenkontroll-${month.from.slice(0, 7)}.pdf`); }}><Download className="h-4 w-4" />Ladda ner PDF</Button>
                 : <Button onClick={preparePdf} disabled={pdfBusy} className="gap-2">{pdfBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}Förbered PDF</Button>}
             </div>
           </div>
@@ -281,7 +282,7 @@ function SelfcheckPage() {
       )}
 
       <Dialog open={!!editing} onOpenChange={(o) => { if (!o) setEditing(null); }}>
-        <DialogContent className="max-w-sm">
+        <FormDialogContent className="max-w-sm">
           <DialogHeader><DialogTitle className="text-base">{editing?.id ? "Ändra kontrollpunkt" : "Lägg till kontrollpunkt"}</DialogTitle></DialogHeader>
           {editing && (
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); void savePoint(); }}>
@@ -307,10 +308,10 @@ function SelfcheckPage() {
                   <div className="space-y-1"><Label htmlFor="sc-max">Högst (°C)</Label><Input id="sc-max" value={editing.max} onChange={(e) => setEditing({ ...editing, max: e.target.value })} placeholder="T.ex. 8 eller -18" /></div>
                 </div>
               )}
-              <Button type="submit" className="w-full" disabled={saving}>{saving && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}Spara</Button>
+              <DialogFooter><Button type="submit" className="w-full" disabled={saving}>{saving && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}Spara</Button></DialogFooter>
             </form>
           )}
-        </DialogContent>
+        </FormDialogContent>
       </Dialog>
     </section>
   );

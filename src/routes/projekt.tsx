@@ -1,7 +1,8 @@
 import { SKATTEVERKET_LINKS } from "@/lib/skatteverket-links";
 import { useServerFn } from "@tanstack/react-start";
 import { getAppProjects } from "@/lib/app-project-access.functions";
-import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
+import { useAppMode } from "@/lib/app-mode";
+import { appWebManagedText } from "@/lib/app-identity";
 import { hasWorkshopFreeMonth } from "@/lib/workshop-free-month";
 import { OrgNrCompanyFields } from "@/components/OrgNrCompanyFields";
 import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
@@ -564,7 +565,7 @@ function ProjectsList() {
               )}
 
               {nativeApp ? (
-                <p className="text-[11px] leading-snug text-muted-foreground">{APP_WEB_MANAGED_TEXT}</p>
+                <p className="text-[11px] leading-snug text-muted-foreground">{appWebManagedText(getSiteBrand())}</p>
               ) : isBygg ? (
                 <div className="rounded-md border border-border bg-muted px-3 py-2.5" aria-live="polite">
                   <div className="flex items-baseline justify-between gap-3">

@@ -12,7 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { FormDialogContent } from "@/components/FormDialogContent";
 import { ChevronLeft, ChevronRight, Plus, Trash2, Copy, Send } from "lucide-react";
 import { toast } from "sonner";
 import { computeHours, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
@@ -478,7 +479,7 @@ function SchedulePage() {
       {isLoggen && project?.payroll_enabled !== false && <RestaurantPayrollPanel projectId={id} />}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
-        <DialogContent className="max-w-sm">
+        <FormDialogContent className="max-w-sm">
           <DialogHeader><DialogTitle className="text-base">Lägg till pass</DialogTitle></DialogHeader>
           <form onSubmit={addShift} className="space-y-3">
             <div className="space-y-1">
@@ -524,9 +525,9 @@ function SchedulePage() {
                 Ansvarar för egenkontrollen på passet
               </label>
             )}
-            <Button type="submit" className="w-full" disabled={saving}>{saving ? "Sparar…" : "Spara pass"}</Button>
+            <DialogFooter><Button type="submit" className="w-full" disabled={saving}>{saving ? "Sparar…" : "Spara pass"}</Button></DialogFooter>
           </form>
-        </DialogContent>
+        </FormDialogContent>
       </Dialog>
 
       <Dialog open={!!selected} onOpenChange={(o) => { if (!o) setSelected(null); }}>
