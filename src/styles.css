@@ -490,6 +490,8 @@ html.app-native [contenteditable="true"] {
 .legal-web-header { display: contents; }
 html.app-native .app-legal-bar { display: flex; }
 html.app-native .legal-web-header { display: none; }
+/* Appskalet: webbens inloggningslänk, meny och säljlänkar i sidfoten visas aldrig. */
+html.app-native .app-web-only { display: none; }
 
 /* Appskalet: innehåll och fasta knappar håller avstånd till telefonens hem-streck. */
 html.app-native {
