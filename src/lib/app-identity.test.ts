@@ -58,6 +58,7 @@ describe("två appar: Byggliggaren och Restaurangboken", () => {
 
   it("visar Apple-inloggning bara där Apple godkänner adressen", () => {
     expect(appleSignInReady("byggliggaren")).toBe(true);
+    expect(appleSignInReady("personalloggen")).toBe(true);
     expect(appleSignInReady("pizza")).toBe(false);
   });
 

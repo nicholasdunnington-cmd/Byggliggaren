@@ -58,10 +58,10 @@ export function appNotActivatedText(brand: string | null | undefined): string {
 }
 
 /**
- * Apple godkänner bara inloggning från adresser som lagts in hos Apple (Return URLs). Restaurangbokens adress
- * är inte inlagd än, så knappen visas inte där förrän det är gjort – annars möts besökaren av Apples felsida.
+ * Apple godkänner bara inloggning från adresser som lagts in hos Apple (Return URLs). Både Byggliggaren och
+ * Restaurangboken är godkända under Valverick; Pizzaregistret har aldrig Apple-inloggning.
  */
-const APPLE_SIGN_IN_READY: Record<AppKey, boolean> = { byggliggaren: true, personalloggen: false };
+const APPLE_SIGN_IN_READY: Record<AppKey, boolean> = { byggliggaren: true, personalloggen: true };
 
 /** Om "Fortsätt med Apple" ska visas på sajten. Pizzaregistret har aldrig Apple-inloggning. */
 export function appleSignInReady(brand: string | null | undefined): boolean {
