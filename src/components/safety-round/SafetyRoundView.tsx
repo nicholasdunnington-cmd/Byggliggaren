@@ -17,6 +17,9 @@ import type { loadSafetyRounds } from "@/lib/safety-round.functions";
 import { OTHER_CATEGORY, SAFETY_ROUND_DISCLAIMER, WEEKDAYS, customItemId, groupItems, intervalLabel, roundProgress, signBlockers, type ItemStatus, type Participant, type RoundItem } from "@/lib/safety-round";
 import { APP_WEB_MANAGED_TEXT, useAppMode } from "@/lib/app-mode";
 import { AppAddonLocked } from "@/components/AppAddonLocked";
+import { isNetworkError, isOffline } from "@/lib/offline-store";
+import { LOCAL_ROUND, dropQueuedDeviation, dropRoundDraft, dropRoundWork, loadRoundsOffline, localRoundState, putQueuedDeviation, putRoundDraft, type QueuedDeviation, type RoundState } from "@/lib/offline-work";
+import { onOfflineSynced, useRoundOfflineSync } from "@/lib/offline-sync";
 
 
 type RoundsData = Awaited<ReturnType<typeof loadSafetyRounds>>;
@@ -24,7 +27,7 @@ type Call<I, O> = (opts: { data: I }) => Promise<O>;
 /** Samma skyddsrond för inloggad administratör och för incheckad BAS-U/skyddsombud; bara anropen skiljer. */
 export type SafetyRoundApi = {
   load: Call<{ projectId: string; page: number }, RoundsData>;
-  start: Call<{ projectId: string }, unknown>;
+  start: Call<{ projectId: string }, { id: string }>;
   save: Call<{ projectId: string; roundId: string; date: string; responsibleName: string; repName: string; participants: Participant[]; items: RoundItem[]; note: string }, unknown>;
   saveDeviation: Call<{ projectId: string; roundId: string; itemId: string; description: string; action: string; responsible: string; dueDate: string | null; photo: { path: string } | { base64: string } | null }, SafetyDeviation>;
   sign: Call<{ projectId: string; roundId: string; name: string; approved: true; repConfirmed: boolean }, unknown>;
@@ -37,6 +40,15 @@ function useApi() {
   const api = useContext(ApiContext);
   if (!api) throw new Error("SafetyRoundView saknar api");
   return api;
+}
+/** Vems arbete som sparas i telefonen utan täckning: undefined medan inloggningen läses, null när inget kan sparas. */
+const ScopeContext = createContext<string | null | undefined>(undefined);
+const OFFLINE_TEXT = "Du saknar täckning. Det du fyller i sparas i telefonen och skickas automatiskt när täckningen är tillbaka.";
+/** Avvikelse som väntar i telefonen; fotot följer med så att det inte tappas om formuläret öppnas igen. */
+type LocalDeviation = SafetyDeviation & { photoBase64?: string };
+function localDeviation(q: QueuedDeviation, itemLabel: string): LocalDeviation {
+  const base64 = q.photo && "base64" in q.photo ? q.photo.base64 : undefined;
+  return { id: `local-${q.itemId}`, roundId: q.roundId, itemId: q.itemId, itemLabel, description: q.description, action: q.action, responsible: q.responsible, dueDate: q.dueDate, photoPath: q.photo && "path" in q.photo ? q.photo.path : null, photoUrl: base64 ? `data:image/jpeg;base64,${base64}` : null, resolvedAt: null, resolvedName: null, createdAt: q.changedAt, ...(base64 ? { photoBase64: base64 } : {}) };
 }
 
 const STATUS: { value: Exclude<ItemStatus, "">; label: string; icon: typeof Check; on: string }[] = [
@@ -99,14 +111,15 @@ function OpenDeviations({ projectId, items, writable }: { projectId: string; ite
 }
 
 function DeviationForm({ projectId, round, item, existing, people, disabled, beforeSave, onSaved }: {
-  projectId: string; round: SafetyRound; item: RoundItem; existing: SafetyDeviation | undefined; people: string[]; disabled: boolean; beforeSave: () => Promise<void>; onSaved: (d: SafetyDeviation) => void;
+  projectId: string; round: SafetyRound; item: RoundItem; existing: LocalDeviation | undefined; people: string[]; disabled: boolean; beforeSave: () => Promise<void>; onSaved: (d: LocalDeviation) => void;
 }) {
   const { saveDeviation: save } = useApi();
+  const scope = useContext(ScopeContext);
   const [description, setDescription] = useState(existing?.description ?? "");
   const [action, setAction] = useState(existing?.action ?? "");
   const [responsible, setResponsible] = useState(existing?.responsible ?? "");
   const [dueDate, setDueDate] = useState(existing?.dueDate ?? "");
-  const [photo, setPhoto] = useState<{ path?: string; base64?: string; url: string } | null>(existing?.photoUrl && existing.photoPath ? { path: existing.photoPath, url: existing.photoUrl } : null);
+  const [photo, setPhoto] = useState<{ path?: string; base64?: string; url: string } | null>(existing?.photoBase64 ? { base64: existing.photoBase64, url: `data:image/jpeg;base64,${existing.photoBase64}` } : existing?.photoPath ? { path: existing.photoPath, url: existing.photoUrl ?? "" } : null);
   const [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(!existing);
   const file = useRef<HTMLInputElement>(null);
@@ -122,8 +135,21 @@ function DeviationForm({ projectId, round, item, existing, people, disabled, bef
     setBusy(true);
     try {
       await beforeSave();
-      const saved = await save({ data: { projectId, roundId: round.id, itemId: item.id, description, action, responsible, dueDate: dueDate || null, photo: photo ? (photo.path ? { path: photo.path } : { base64: photo.base64 ?? "" }) : null } });
-      onSaved(saved); setDirty(false); toast.success("Avvikelsen är sparad");
+      const payload = { projectId, roundId: round.id, itemId: item.id, description, action, responsible, dueDate: dueDate || null, photo: photo ? (photo.path ? { path: photo.path } : { base64: photo.base64 ?? "" }) : null };
+      // Utan täckning sparas avvikelsen i telefonen och skickas efter ronden.
+      const keep = async (): Promise<LocalDeviation> => {
+        if (!scope) throw new Error("Du saknar täckning. Avvikelsen kunde inte sparas.");
+        const waiting = { ...payload, changedAt: new Date().toISOString() };
+        await putQueuedDeviation(scope, waiting);
+        return localDeviation(waiting, item.label);
+      };
+      let saved: LocalDeviation;
+      if (round.id === LOCAL_ROUND || isOffline()) saved = await keep();
+      else {
+        try { saved = await save({ data: payload }); if (scope) void dropQueuedDeviation(scope, projectId, item.id).catch(() => {}); }
+        catch (e) { if (!isNetworkError(e)) throw e; saved = await keep(); }
+      }
+      onSaved(saved); setDirty(false); toast.success(saved.id.startsWith("local-") ? "Avvikelsen är sparad i telefonen och skickas när du har täckning" : "Avvikelsen är sparad");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Avvikelsen kunde inte sparas"); } finally { setBusy(false); }
   }
   const off = disabled || busy;
@@ -150,21 +176,25 @@ function NameChips({ names, label, disabled, onPick }: { names: string[]; label:
   return <div className="mt-1.5 flex flex-wrap gap-1.5" aria-label={label}>{names.slice(0, 4).map((n) => <button key={n} type="button" className="max-w-full truncate rounded-full border border-border bg-card px-2.5 py-1 text-xs text-foreground hover:bg-muted" onClick={() => onPick(n)}>{n}</button>)}</div>;
 }
 
-function RoundEditor({ projectId, round, deviations, open, suggest, writable }: {
-  projectId: string; round: SafetyRound; deviations: SafetyDeviation[]; open: SafetyDeviation[]; suggest: Suggest; writable: boolean;
+function RoundEditor({ projectId, round, initial, queued, offline, deviations, open, suggest, writable }: {
+  projectId: string; round: SafetyRound; initial: RoundState | undefined; queued: QueuedDeviation[]; offline: boolean; deviations: SafetyDeviation[]; open: SafetyDeviation[]; suggest: Suggest; writable: boolean;
 }) {
   const qc = useQueryClient();
   const { save, sign, removeDraft: remove } = useApi();
-  const [items, setItems] = useState<RoundItem[]>(round.items);
-  const [date, setDate] = useState(round.date);
-  const [responsibleName, setResponsible] = useState(round.responsibleName);
-  const [repName, setRep] = useState(round.repName);
-  const [participants, setParticipants] = useState<Participant[]>(round.participants);
-  const [note, setNote] = useState(round.note);
-  const [devs, setDevs] = useState<SafetyDeviation[]>(deviations);
-  const [saveState, setSaveState] = useState<"saved" | "pending" | "saving" | "error">("saved");
+  const scope = useContext(ScopeContext);
+  // initial = det som fylldes i utan täckning och ännu inte har skickats.
+  const from = initial ?? round;
+  const [items, setItems] = useState<RoundItem[]>(from.items);
+  const [date, setDate] = useState(from.date);
+  const [responsibleName, setResponsible] = useState(from.responsibleName);
+  const [repName, setRep] = useState(from.repName);
+  const [participants, setParticipants] = useState<Participant[]>(from.participants);
+  const [note, setNote] = useState(from.note);
+  const [devs, setDevs] = useState<LocalDeviation[]>(() => [...deviations.filter((d) => !queued.some((q) => q.itemId === d.itemId)), ...queued.map((q) => localDeviation(q, from.items.find((i) => i.id === q.itemId)?.label ?? ""))]);
+  const [saveState, setSaveState] = useState<"saved" | "pending" | "saving" | "error" | "offline">(initial ? "offline" : "saved");
+  const offlineRef = useRef(Boolean(initial));
   const [newLabel, setNewLabel] = useState("");
-  const [signName, setSignName] = useState(round.responsibleName);
+  const [signName, setSignName] = useState(from.responsibleName);
   const [approved, setApproved] = useState(false);
   const [repConfirmed, setRepConfirmed] = useState(false);
   const [signing, setSigning] = useState(false);
@@ -177,10 +207,22 @@ function RoundEditor({ projectId, round, deviations, open, suggest, writable }: 
 
   async function flush() {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
-    if (saving.current) await saving.current;
-    setSaveState("saving");
+    if (saving.current) await saving.current.catch(() => {});
     const s = latest.current;
-    const run = save({ data: { projectId, roundId: round.id, ...s } }).then(() => setSaveState("saved")).catch((e) => { setSaveState("error"); throw e; });
+    // Utan täckning sparas checklistan i telefonen och skickas när täckningen är tillbaka.
+    const keep = async () => {
+      if (!scope) throw new Error("Du saknar täckning. Ronden kunde inte sparas.");
+      await putRoundDraft(scope, { projectId, roundId: round.id, state: s, changedAt: new Date().toISOString() });
+      offlineRef.current = true; setSaveState("offline");
+    };
+    if (round.id === LOCAL_ROUND || (scope && isOffline())) {
+      try { await keep(); } catch (e) { setSaveState("error"); throw e; }
+      return;
+    }
+    setSaveState("saving");
+    const run = save({ data: { projectId, roundId: round.id, ...s } })
+      .then(async () => { if (scope && offlineRef.current) await dropRoundDraft(scope, projectId).catch(() => {}); offlineRef.current = false; setSaveState("saved"); })
+      .catch(async (e) => { if (isNetworkError(e)) { try { await keep(); return; } catch { /* visas som fel nedan */ } } setSaveState("error"); throw e; });
     saving.current = run.finally(() => { saving.current = null; });
     await run;
   }
@@ -190,11 +232,12 @@ function RoundEditor({ projectId, round, deviations, open, suggest, writable }: 
     timer.current = setTimeout(() => { void flush().catch((e) => toast.error(e instanceof Error ? e.message : "Ronden kunde inte sparas")); }, 900);
   }
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => onOfflineSynced((ids) => { if (ids.includes(projectId) && offlineRef.current && !timer.current) { offlineRef.current = false; setSaveState("saved"); } }), [projectId]);
   const set = <T,>(fn: (v: T) => void) => (v: T) => { fn(v); touch(); };
 
   function setStatus(id: string, status: ItemStatus) {
     setItems((list) => list.map((i) => (i.id === id ? { ...i, status } : i)));
-    if (status !== "deviation") setDevs((d) => d.filter((x) => x.itemId !== id));
+    if (status !== "deviation") { setDevs((d) => d.filter((x) => x.itemId !== id)); if (scope) void dropQueuedDeviation(scope, projectId, id).catch(() => {}); }
     touch();
   }
   function allOk(category: string) { setItems((list) => list.map((i) => (i.category === category && i.status === "" ? { ...i, status: "ok" } : i))); touch(); }
@@ -225,6 +268,7 @@ function RoundEditor({ projectId, round, deviations, open, suggest, writable }: 
     setSigning(true);
     try {
       await flush();
+      if (offlineRef.current) { toast.error("Du saknar täckning. Godkänn protokollet när ronden har skickats."); return; }
       await sign({ data: { projectId, roundId: round.id, name: signName, approved: true, repConfirmed } });
       await Promise.all([qc.invalidateQueries({ queryKey: ["safety-rounds", projectId] }), qc.invalidateQueries({ queryKey: ["diary", projectId] })]);
       toast.success("Protokollet är godkänt och finns nu även i Entreprenaddagboken");
@@ -232,15 +276,21 @@ function RoundEditor({ projectId, round, deviations, open, suggest, writable }: 
   }
   async function onDelete() {
     if (!(await askConfirm({ title: "Ta bort utkastet?", description: "Checklistan och avvikelserna i den här ronden försvinner. Godkända protokoll påverkas inte.", confirmLabel: "Ta bort utkastet", cancelLabel: "Behåll" }))) return;
-    try { if (timer.current) clearTimeout(timer.current); await remove({ data: { projectId, roundId: round.id } }); await qc.invalidateQueries({ queryKey: ["safety-rounds", projectId] }); }
+    try {
+      if (timer.current) clearTimeout(timer.current);
+      if (round.id !== LOCAL_ROUND) await remove({ data: { projectId, roundId: round.id } });
+      if (scope) await dropRoundWork(scope, projectId).catch(() => {});
+      await qc.invalidateQueries({ queryKey: ["safety-rounds", projectId] });
+    }
     catch (e) { toast.error(e instanceof Error ? e.message : "Utkastet kunde inte tas bort"); }
   }
 
+  const waiting = saveState === "offline" || offline || round.id === LOCAL_ROUND;
   return <div className="mt-4">
     <div className="sticky top-[calc(var(--app-header-offset,0px)_+_var(--round-tabs-offset,2.75rem)_+_var(--app-safe-top,0px))] z-20 -mx-4 border-b border-border bg-background/95 px-4 py-3 backdrop-blur">
       <div className="flex items-center justify-between gap-3 text-sm">
-        <span className="font-semibold">Skyddsrond nr {round.roundNo} · {progress.done} av {progress.total} punkter</span>
-        <span className="shrink-0 text-xs text-muted-foreground" aria-live="polite">{saveState === "saving" ? "Sparar…" : saveState === "pending" ? "Osparat" : saveState === "error" ? "Kunde inte spara" : "Sparat"}</span>
+        <span className="font-semibold">{round.id === LOCAL_ROUND ? "Ny skyddsrond" : `Skyddsrond nr ${round.roundNo}`} · {progress.done} av {progress.total} punkter</span>
+        <span className="shrink-0 text-xs text-muted-foreground" aria-live="polite">{saveState === "saving" ? "Sparar…" : saveState === "pending" ? "Osparat" : saveState === "error" ? "Kunde inte spara" : saveState === "offline" ? "Sparat i telefonen" : "Sparat"}</span>
       </div>
       <Progress value={progress.percent} className="mt-2 h-2" aria-label="Genomgångna punkter" />
       <p className="mt-1.5 text-xs text-muted-foreground"><span className="text-success">{progress.ok} OK</span> · <span className="text-destructive">{progress.deviations} avvikelser</span> · {progress.na} ej aktuella</p>
@@ -297,8 +347,9 @@ function RoundEditor({ projectId, round, deviations, open, suggest, writable }: 
         <div className="mt-4 flex items-start gap-3"><Checkbox id="sign-approve" className="mt-0.5 h-6 w-6 rounded-md" checked={approved} disabled={disabled} onCheckedChange={(v) => setApproved(v === true)} /><Label htmlFor="sign-approve" className="font-normal leading-snug">Jag har gått skyddsronden och godkänner protokollet. Mitt namn, mitt konto och tidpunkten sparas.</Label></div>
         <div className="mt-3 flex items-start gap-3"><Checkbox id="sign-rep" className="mt-0.5 h-6 w-6 rounded-md" checked={repConfirmed} disabled={disabled || !repName.trim()} onCheckedChange={(v) => setRepConfirmed(v === true)} /><Label htmlFor="sign-rep" className="font-normal leading-snug">{repName.trim() ? `Skyddsombudet ${repName.trim()} har deltagit och tagit del av protokollet` : "Skyddsombudet har deltagit (fyll i skyddsombud ovan)"}</Label></div>
       </>}
+      {waiting && <p className="mt-3 text-sm text-muted-foreground">Protokollet kan godkännas när du har täckning och ronden har skickats.</p>}
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Button className="h-11" disabled={disabled || blockers.length > 0 || !approved || signName.trim().length < 2} onClick={() => void onSign()}>{signing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ClipboardCheck className="h-4 w-4" />}Godkänn och skapa protokoll</Button>
+        <Button className="h-11" disabled={disabled || waiting || blockers.length > 0 || !approved || signName.trim().length < 2} onClick={() => void onSign()}>{signing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ClipboardCheck className="h-4 w-4" />}Godkänn och skapa protokoll</Button>
         {writable && <Button variant="ghost" size="sm" className="text-muted-foreground" disabled={signing} onClick={() => void onDelete()}><Trash2 className="h-4 w-4" />Ta bort utkast</Button>}
       </div>
       <p className="mt-3 text-xs text-muted-foreground">Efter godkännandet låses protokollet. Avvikelser kan fortfarande bockas av som åtgärdade.</p>
@@ -306,8 +357,9 @@ function RoundEditor({ projectId, round, deviations, open, suggest, writable }: 
   </div>;
 }
 
-export function SafetyRoundView({ projectId, api }: { projectId: string; api: SafetyRoundApi }) {
-  return <ApiContext.Provider value={api}><SafetyRoundPage id={projectId} /></ApiContext.Provider>;
+export function SafetyRoundView({ projectId, api, offlineScope }: { projectId: string; api: SafetyRoundApi; offlineScope: string | null | undefined }) {
+  useRoundOfflineSync(api, offlineScope);
+  return <ApiContext.Provider value={api}><ScopeContext.Provider value={offlineScope}><SafetyRoundPage id={projectId} /></ScopeContext.Provider></ApiContext.Provider>;
 }
 
 function SafetyRoundPage({ id }: { id: string }) {
@@ -317,7 +369,8 @@ function SafetyRoundPage({ id }: { id: string }) {
   const [page, setPage] = useState(0);
   const [starting, setStarting] = useState(false);
   const pdf = usePdf();
-  const { data, isLoading, error } = useQuery({ queryKey: ["safety-rounds", id, page], queryFn: () => load({ data: { projectId: id, page } }) });
+  const scope = useContext(ScopeContext);
+  const { data, isLoading, error } = useQuery({ queryKey: ["safety-rounds", id, page], networkMode: "always", enabled: scope !== undefined, queryFn: () => loadRoundsOffline(() => load({ data: { projectId: id, page } }), scope ?? null, id, page) });
 
   if (isLoading) return <p className="text-sm text-muted-foreground">Laddar skyddsronden…</p>;
   if (error) return <p role="alert" className="text-sm text-destructive">Skyddsronden kunde inte öppnas. Kontrollera att du har behörighet till ett byggprojekt.</p>;
@@ -347,7 +400,24 @@ function SafetyRoundPage({ id }: { id: string }) {
   async function onStart() {
     setStarting(true);
     try { await start({ data: { projectId: id } }); await qc.invalidateQueries({ queryKey: ["safety-rounds", id] }); }
-    catch (e) { toast.error(e instanceof Error ? e.message : "Skyddsronden kunde inte startas"); } finally { setStarting(false); }
+    catch (e) {
+      // Utan täckning startas ronden i telefonen med den senast hämtade checklistan.
+      if (scope && data?.writable && isNetworkError(e)) {
+        try {
+          await putRoundDraft(scope, { projectId: id, roundId: LOCAL_ROUND, state: localRoundState(data.template, data.suggest, localDate(new Date().toISOString())), changedAt: new Date().toISOString() });
+          await qc.invalidateQueries({ queryKey: ["safety-rounds", id] });
+        } catch { toast.error("Du saknar täckning och ronden kunde inte startas i telefonen."); }
+      } else toast.error(e instanceof Error ? e.message : "Skyddsronden kunde inte startas");
+    } finally { setStarting(false); }
+  }
+  const local = data.local;
+  const localRound: SafetyRound | null = local?.roundId === LOCAL_ROUND ? { id: LOCAL_ROUND, roundNo: 0, date: local.state.date, status: "draft", responsibleName: local.state.responsibleName, repName: local.state.repName, repConfirmed: false, participants: local.state.participants, items: local.state.items, note: local.state.note, signedName: null, signedEmail: null, signedAt: null, updatedAt: local.changedAt } : null;
+  const round = localRound ?? data.draft;
+  const initial = local && round && local.roundId === round.id ? local.state : undefined;
+  async function discardLocal() {
+    if (!scope || !(await askConfirm({ title: "Ta bort det som ligger kvar i telefonen?", description: "Det du fyllde i utan täckning och som inte kunde skickas försvinner. Det som redan är sparat påverkas inte.", confirmLabel: "Ta bort", cancelLabel: "Behåll" }))) return;
+    await dropRoundWork(scope, id).catch(() => {});
+    await qc.invalidateQueries({ queryKey: ["safety-rounds", id] });
   }
 
   return <div className="max-w-3xl pb-8">
@@ -357,8 +427,10 @@ function SafetyRoundPage({ id }: { id: string }) {
       {data.editor && <Button asChild variant="outline" size="sm" className="shrink-0"><Link to="/projects/$id/skyddsrond-installningar" params={{ id }}><Settings className="h-4 w-4" />Inställningar</Link></Button>}
     </header>
     {data.daysLeft != null && <p className="mt-4 border-l-2 border-warning pl-3 text-sm text-muted-foreground">Tillägget eller projektet är avslutat. Protokollen kan laddas ner i {data.daysLeft} dagar till.</p>}
+    {data.offline && <p role="status" className="mt-4 border-l-2 border-warning pl-3 text-sm text-muted-foreground">{OFFLINE_TEXT}</p>}
+    {local?.error && <div role="alert" className="mt-4 border-l-2 border-destructive pl-3 text-sm"><p>Det du fyllde i utan täckning kunde inte skickas: {local.error}</p><Button variant="link" size="sm" className="h-auto p-0" onClick={() => void discardLocal()}>Ta bort det från telefonen</Button></div>}
 
-    {data.draft ? <RoundEditor key={data.draft.id} projectId={id} round={data.draft} deviations={data.draftDeviations} open={data.open} suggest={data.suggest} writable={data.writable} />
+    {round ? <RoundEditor key={round.id} projectId={id} round={round} initial={initial} queued={data.queued} offline={data.offline} deviations={localRound ? [] : data.draftDeviations} open={data.open} suggest={data.suggest} writable={data.writable} />
       : <>
         {data.writable && <div className="mt-5 rounded-lg border border-border bg-card p-5">
           <p className="text-sm text-muted-foreground">{data.template.length} punkter i {groupItems(data.template).length} områden. Bocka av i mobilen medan ni går runt – det sparas medan du går.</p>

@@ -12,8 +12,12 @@ function isRefusedContext(): boolean {
   } catch {
     return true;
   }
-  const host = window.location.hostname;
-  if (host.startsWith("id-preview--") || host.startsWith("preview--")) return true;
+  const host = window.location.hostname.toLowerCase();
+  // Lovables förhandsvisningar (även numrerade utkast) och utvecklingsadressen får aldrig spara sidor.
+  if (/\.(?:lovable\.app|gpt-eng\.com|gptengineer\.run)$/.test(host)) {
+    const label = host.split(".")[0] ?? "";
+    if (/^(?:id-preview|preview)(?:-[a-z0-9]+)?--.+$/.test(label) || /^project--.+-dev$/.test(label)) return true;
+  }
   if (host === "lovableproject.com" || host.endsWith(".lovableproject.com")) return true;
   if (host === "lovableproject-dev.com" || host.endsWith(".lovableproject-dev.com")) return true;
   if (host === "beta.lovable.dev" || host.endsWith(".beta.lovable.dev")) return true;
@@ -48,7 +52,20 @@ export function registerServiceWorker(): void {
   }
 
   const register = () => {
-    navigator.serviceWorker.register(SW_URL, { scope: "/" }).catch(() => {
+    navigator.serviceWorker.register(SW_URL, { scope: "/" }).then(async (registration) => {
+      // Sidan som just visas laddades innan tjänsten tog över; spara den så att den går att öppna utan täckning.
+      try {
+        const cache = await caches.open(`workbox-runtime-${registration.scope}`);
+        if (!(await cache.match(window.location.pathname))) await cache.add(window.location.pathname);
+        // Samma sak för sidans redan hämtade kod- och stilfiler (kommer från webbläsarens egen cache, ingen ny nedladdning).
+        const assets = await caches.open("static-assets");
+        const loaded = performance.getEntriesByType("resource").map((entry) => entry.name)
+          .filter((url) => url.startsWith(window.location.origin) && /\.(?:js|css|woff2)$/.test(new URL(url).pathname));
+        await Promise.allSettled([...new Set(loaded)].map(async (url) => { if (!(await assets.match(url))) await assets.add(url); }));
+      } catch {
+        /* utan betydelse */
+      }
+    }).catch(() => {
       /* silent */
     });
   };

@@ -63,7 +63,7 @@ export const saveDiary=createServerFn({method:'POST'}).middleware([requireSupaba
   const {data:existing,error:readError}=await context.supabase.from('project_diary_entries').select('id,photos,updated_at').eq('project_id',data.projectId).eq('entry_date',data.date).maybeSingle();
   if(readError) throw new Error(readError.message);
   if((existing?.updated_at??null)!==data.expectedUpdatedAt) throw new Error('Rapporten har ändrats av någon annan. Ladda om innan du sparar.');
-  const prior=pathsFrom(existing?.photos);const paths:string[]=[];const uploaded:string[]=[];
+  const prior=pathsFrom(existing?.photos);const paths:string[]=[];const uploaded:string[]=[];let updatedAt:string|null=null;
   const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
   try {
     for(const photo of data.photos) {
@@ -74,11 +74,11 @@ export const saveDiary=createServerFn({method:'POST'}).middleware([requireSupaba
     }
     const summary=await attendance(context,data.projectId,data.date);
     const payload={work:data.work,obstacles:data.obstacles,incidents:data.incidents,instructions:data.instructions,deliveries:data.deliveries,weather:data.weather,photos:paths,attendance:JSON.parse(JSON.stringify(summary.summary)),attendance_people:JSON.parse(JSON.stringify(summary.people)),updated_by:context.userId,updated_at:new Date().toISOString()};
-    const result=existing?await context.supabase.from('project_diary_entries').update(payload).eq('id',existing.id).eq('updated_at',data.expectedUpdatedAt??'').select('id').maybeSingle():await context.supabase.from('project_diary_entries').insert({...payload,project_id:data.projectId,entry_date:data.date,created_by:context.userId}).select('id').single();
-    if(result.error || !result.data) throw new Error('Rapporten kunde inte sparas. Ladda om om någon annan har ändrat den.');
+    const result=existing?await context.supabase.from('project_diary_entries').update(payload).eq('id',existing.id).eq('updated_at',data.expectedUpdatedAt??'').select('id,updated_at').maybeSingle():await context.supabase.from('project_diary_entries').insert({...payload,project_id:data.projectId,entry_date:data.date,created_by:context.userId}).select('id,updated_at').single();
+    if(result.error || !result.data) throw new Error('Rapporten kunde inte sparas. Ladda om om någon annan har ändrat den.');updatedAt=result.data.updated_at;
   } catch(error) {if(uploaded.length) await supabaseAdmin.storage.from(BUCKET).remove(uploaded);throw error;}
   const removed=prior.filter(p=>!paths.includes(p));if(removed.length) await supabaseAdmin.storage.from(BUCKET).remove(removed);
-  return {success:true};
+  return {success:true,updatedAt};
 });
 export const diaryWeather=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>diaryInput.parse(input)).handler(async({data,context})=>{
   const {project,access}=await projectAccess(context,data.projectId);

@@ -55,27 +55,24 @@ export default defineConfig({
         devOptions: { enabled: false },
         filename: "sw.js",
         manifest: false,
+        // Webbläsarens filer ligger i dist/client; med standardmappen pekar listan på /client/… som inte finns,
+        // och då installeras aldrig tjänsten (sidorna gick inte att öppna utan täckning).
+        outDir: "dist/client",
         workbox: {
-          // Bilder förhämtas inte längre vid första besöket (sparar mobildata/bandbredd);
-          // de cachas i stället när de faktiskt visas (se "images" nedan).
-          globPatterns: ["**/*.{js,css,html,ico,woff2}"],
+          // Varken bilder eller appens alla kodfiler (drygt 6 MB) förhämtas vid första besöket (sparar mobildata);
+          // de sparas i stället när de faktiskt används (se "static-assets" och "images" nedan).
+          globPatterns: ["**/*.{css,ico,woff2}"],
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-          navigateFallback: "/",
-          navigateFallbackDenylist: [
-            /^\/api\//,
-            /^\/~oauth/,
-            /^\/auth/,
-            /^\/checkin\//,
-          ],
+          globIgnores: ["**/push-sw.js", "**/sw.js", "**/workbox-*.js"],
+          // Sidorna renderas på servern, så det finns ingen index.html att falla tillbaka på.
+          navigateFallback: null,
           runtimeCaching: [
             {
-              urlPattern: ({ request }) => request.mode === "navigate",
+              // Nätet först: en sparad sida visas bara när nätet inte svarar. Inloggning och API sparas aldrig.
+              urlPattern: ({ request, url }) =>
+                request.mode === "navigate" && !/^\/(?:api\/|~oauth|auth)/.test(url.pathname),
               handler: "NetworkFirst",
-              options: {
-                cacheName: "html-pages",
-                networkTimeoutSeconds: 4,
-                expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 * 7 },
-              },
+              options: { networkTimeoutSeconds: 8 },
             },
             {
               urlPattern: ({ url, sameOrigin }) =>
@@ -83,7 +80,7 @@ export default defineConfig({
               handler: "CacheFirst",
               options: {
                 cacheName: "static-assets",
-                expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 30 },
+                expiration: { maxEntries: 400, maxAgeSeconds: 60 * 60 * 24 * 30 },
               },
             },
             {

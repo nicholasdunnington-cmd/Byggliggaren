@@ -10,6 +10,7 @@ import {
   saveWorkerSafetyDeviation, saveWorkerSafetyRound, signWorkerSafetyRound, startWorkerSafetyRound,
 } from "@/lib/safety-round-worker.functions";
 import logo from "@/assets/logo.webp";
+import { deviceStore, isNetworkError } from "@/lib/offline-store";
 
 export const Route = createFileRoute("/rond/$token")({
   head: () => ({ meta: [
@@ -32,7 +33,12 @@ function WorkerSafetyRound() {
   const resolve = useServerFn(resolveWorkerSafetyDeviation);
   const removeDraft = useServerFn(deleteWorkerSafetyDraft);
   const loadReport = useServerFn(loadWorkerSafetyRoundReport);
-  const { data, isLoading, error } = useQuery({ queryKey: ["worker-safety-access", token], queryFn: () => load({ data: { token, page: 0 } }) });
+  const { data, isLoading, error } = useQuery({ queryKey: ["worker-safety-access", token], networkMode: "always", queryFn: async () => {
+    // Utan täckning öppnas ronden med det senast hämtade beskedet; servern kontrollerar incheckningen igen när något skickas.
+    const key = `rond-access:${token}`;
+    try { const res = await load({ data: { token, page: 0 } }); if (res.rounds) void deviceStore.set(key, res).catch(() => {}); else void deviceStore.delete(key).catch(() => {}); return res; }
+    catch (e) { const cached = isNetworkError(e) ? await deviceStore.get<Awaited<ReturnType<typeof load>>>(key) : null; if (!cached) throw e; return cached; }
+  } });
   const projectId = data?.rounds?.project.id;
 
   const api = useMemo<SafetyRoundApi>(() => ({
@@ -72,7 +78,7 @@ function WorkerSafetyRound() {
         )}
         {data?.rounds && projectId && <>
           <p className="mb-3 text-xs text-muted-foreground">{data.rounds.project.name} · inloggad via incheckning som {data.workerName}</p>
-          <SafetyRoundView projectId={projectId} api={api} />
+          <SafetyRoundView projectId={projectId} api={api} offlineScope={`w:${token}`} />
         </>}
       </div>
     </main>

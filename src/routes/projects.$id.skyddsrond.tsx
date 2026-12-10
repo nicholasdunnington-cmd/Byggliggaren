@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo } from "react";
 import { SafetyRoundView, type SafetyRoundApi } from "@/components/safety-round/SafetyRoundView";
+import { useUserScope } from "@/lib/offline-sync";
 import { deleteSafetyDraft, loadSafetyRoundReport, loadSafetyRounds, resolveSafetyDeviation, saveSafetyDeviation, saveSafetyRound, signSafetyRound, startSafetyRound } from "@/lib/safety-round.functions";
 
 export const Route = createFileRoute("/projects/$id/skyddsrond")({
@@ -26,5 +27,6 @@ function SafetyRoundRoute() {
   const removeDraft = useServerFn(deleteSafetyDraft);
   const loadReport = useServerFn(loadSafetyRoundReport);
   const api = useMemo<SafetyRoundApi>(() => ({ load, start, save, saveDeviation, sign, resolve, removeDraft, loadReport }), [load, start, save, saveDeviation, sign, resolve, removeDraft, loadReport]);
-  return <SafetyRoundView projectId={id} api={api} />;
+  const scope = useUserScope();
+  return <SafetyRoundView projectId={id} api={api} offlineScope={scope} />;
 }

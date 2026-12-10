@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
+import { useOfflineSync } from "@/lib/offline-sync";
 import { RecommendButton } from "@/components/RecommendButton";
 import { PaymentIssueBanner } from "@/components/PaymentIssueBanner";
 import { ReviewPrompt } from "@/components/ReviewPrompt";
@@ -61,6 +62,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [reviewEligible, setReviewEligible] = useState(false);
   const checkReview = useServerFn(getOwnerReviewEligibility);
   const reviewAllowed = useNoticeAllowed(userId, "review");
+  useOfflineSync(userId);
 
   useEffect(() => {
     supabase.auth.getUser().then(async ({ data }) => {

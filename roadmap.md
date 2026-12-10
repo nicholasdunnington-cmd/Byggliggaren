@@ -1,5 +1,13 @@
 # Roadmap
 
+## Arbete utan täckning (2026-12-10)
+- [ ] Entreprenaddagbok: osparad text och bilder sparas löpande i telefonen; Spara utan täckning lägger rapporten i kö och skickar den när täckningen är tillbaka – byggt, prov i inloggat läge pågår
+- [ ] Skyddsrond: checklista, avvikelser med foto och start av ny rond fungerar utan täckning och skickas efteråt; godkännandet kräver täckning – byggt, prov pågår
+- [ ] Skyddsrond för incheckad BAS-U/skyddsombud (utan konto): samma sparande i telefonen – byggt, inte provat
+- [ ] Öppna sidorna helt utan täckning på alla tre sajterna (Nicholas val): inställningen rättad så att sidorna sparas i telefonen; gäller först efter publicering och går bara att prova på den publicerade sajten
+- [ ] iPhone-appen: sparade sidor fungerar troligen inte i appens webbvy; det som skrivs sparas ändå så länge sidan är öppen – behöver provas på riktig iPhone
+- [ ] Skyddsrondens gröna ruta efter godkännande finns kvar fast Nicholas bad om att den tas bort 2026-12-03 – väntar på hans besked
+
 ## Byggliggaren: ny startsida (2026-12-10)
 - [x] Utkast på /startsida-utkast: mörk hero med dämpat byggfoto, butiksmärken (utan länk), 60-sekundersfilmen, handbok, två paket (299 kr + valfritt tillägg 229 kr), trygghet och FAQ
 - [ ] Nicholas granskar utkastet; därefter ersätter det nuvarande startsida

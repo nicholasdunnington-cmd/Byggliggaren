@@ -1,4 +1,5 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { getSiteBrand } from "@/lib/site-brand";
 
 const tabs = [
@@ -42,6 +43,14 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
     if (t.to === "/projects/$id/skyddsrond-installningar") return addonSettings && !isPizza && !isLoggen && (industry ?? "bygg") === "bygg";
     return true;
   });
+  // Dagbok och skyddsrond hämtas i förväg, så att de går att öppna även när täckningen försvinner efter att projektet öppnats.
+  const router = useRouter();
+  const addonPages = (industry ?? "bygg") === "bygg" && !isPizza && !isLoggen;
+  useEffect(() => {
+    if (!addonPages) return;
+    void router.preloadRoute({ to: "/projects/$id/dagbok", params: { id } }).catch(() => {});
+    void router.preloadRoute({ to: "/projects/$id/skyddsrond", params: { id } }).catch(() => {});
+  }, [addonPages, id, router]);
   const visibleTabs = [
     // Schemaläggning finns bara i restaurangboken.se.
     ...(isLoggen ? [{ to: "/projects/$id/schema", label: scheduling ? "Schema" : "Tidrapportering", exact: false } as const] : []),
