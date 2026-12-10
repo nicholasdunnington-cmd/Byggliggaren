@@ -271,7 +271,6 @@ function RoundEditor({ projectId, round, initial, queued, offline, deviations, o
       if (offlineRef.current) { toast.error("Du saknar täckning. Godkänn protokollet när ronden har skickats."); return; }
       await sign({ data: { projectId, roundId: round.id, name: signName, approved: true, repConfirmed } });
       await Promise.all([qc.invalidateQueries({ queryKey: ["safety-rounds", projectId] }), qc.invalidateQueries({ queryKey: ["diary", projectId] })]);
-      toast.success("Protokollet är godkänt och finns nu även i Entreprenaddagboken");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Protokollet kunde inte godkännas"); } finally { setSigning(false); }
   }
   async function onDelete() {
