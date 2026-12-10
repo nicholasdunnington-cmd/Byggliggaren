@@ -73,6 +73,7 @@ import { Route as StampelklockaCafeRouteImport } from './routes/stampelklocka-ca
 import { Route as StampelklockaRestaurangRouteImport } from './routes/stampelklocka-restaurang'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as StartaRestaurangRouteImport } from './routes/starta-restaurang'
+import { Route as StartsidaUtkastRouteImport } from './routes/startsida-utkast'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TestaRouteImport } from './routes/testa'
 import { Route as TidrapporteringRestaurangRouteImport } from './routes/tidrapportering-restaurang'
@@ -515,6 +516,11 @@ const StartRoute = StartRouteImport.update({
 const StartaRestaurangRoute = StartaRestaurangRouteImport.update({
   id: '/starta-restaurang',
   path: '/starta-restaurang',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StartsidaUtkastRoute = StartsidaUtkastRouteImport.update({
+  id: '/startsida-utkast',
+  path: '/startsida-utkast',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -1159,6 +1165,7 @@ export interface FileRoutesByFullPath {
   '/stampelklocka-restaurang': typeof StampelklockaRestaurangRoute
   '/start': typeof StartRoute
   '/starta-restaurang': typeof StartaRestaurangRoute
+  '/startsida-utkast': typeof StartsidaUtkastRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/tidrapportering-restaurang': typeof TidrapporteringRestaurangRoute
@@ -1333,6 +1340,7 @@ export interface FileRoutesByTo {
   '/stampelklocka-restaurang': typeof StampelklockaRestaurangRoute
   '/start': typeof StartRoute
   '/starta-restaurang': typeof StartaRestaurangRoute
+  '/startsida-utkast': typeof StartsidaUtkastRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/tidrapportering-restaurang': typeof TidrapporteringRestaurangRoute
@@ -1508,6 +1516,7 @@ export interface FileRoutesById {
   '/stampelklocka-restaurang': typeof StampelklockaRestaurangRoute
   '/start': typeof StartRoute
   '/starta-restaurang': typeof StartaRestaurangRoute
+  '/startsida-utkast': typeof StartsidaUtkastRoute
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/tidrapportering-restaurang': typeof TidrapporteringRestaurangRoute
@@ -1685,6 +1694,7 @@ export interface FileRouteTypes {
     | '/stampelklocka-restaurang'
     | '/start'
     | '/starta-restaurang'
+    | '/startsida-utkast'
     | '/terms'
     | '/testa'
     | '/tidrapportering-restaurang'
@@ -1859,6 +1869,7 @@ export interface FileRouteTypes {
     | '/stampelklocka-restaurang'
     | '/start'
     | '/starta-restaurang'
+    | '/startsida-utkast'
     | '/terms'
     | '/testa'
     | '/tidrapportering-restaurang'
@@ -2033,6 +2044,7 @@ export interface FileRouteTypes {
     | '/stampelklocka-restaurang'
     | '/start'
     | '/starta-restaurang'
+    | '/startsida-utkast'
     | '/terms'
     | '/testa'
     | '/tidrapportering-restaurang'
@@ -2209,6 +2221,7 @@ export interface RootRouteChildren {
   StampelklockaRestaurangRoute: typeof StampelklockaRestaurangRoute
   StartRoute: typeof StartRoute
   StartaRestaurangRoute: typeof StartaRestaurangRoute
+  StartsidaUtkastRoute: typeof StartsidaUtkastRoute
   TermsRoute: typeof TermsRoute
   TestaRoute: typeof TestaRoute
   TidrapporteringRestaurangRoute: typeof TidrapporteringRestaurangRoute
@@ -2721,6 +2734,13 @@ declare module '@tanstack/react-router' {
       path: '/starta-restaurang'
       fullPath: '/starta-restaurang'
       preLoaderRoute: typeof StartaRestaurangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/startsida-utkast': {
+      id: '/startsida-utkast'
+      path: '/startsida-utkast'
+      fullPath: '/startsida-utkast'
+      preLoaderRoute: typeof StartsidaUtkastRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -3668,6 +3688,7 @@ const rootRouteChildren: RootRouteChildren = {
   StampelklockaRestaurangRoute: StampelklockaRestaurangRoute,
   StartRoute: StartRoute,
   StartaRestaurangRoute: StartaRestaurangRoute,
+  StartsidaUtkastRoute: StartsidaUtkastRoute,
   TermsRoute: TermsRoute,
   TestaRoute: TestaRoute,
   TidrapporteringRestaurangRoute: TidrapporteringRestaurangRoute,

@@ -72,3 +72,7 @@
 # Password sign-in
 
 - Password sign-in is a discreet, construction-only link on the login page for accounts that set a password on `/konto` (needed for App Review, which cannot open email links); it never creates accounts and no password lives in code, so email link and Google stay the main paths.
+
+# Store badges and landing draft
+
+- Apple/Google badges render only through `StoreBadges` (official artwork, unaltered) with links from `app-store-links.ts`; a missing link shows the badge unlinked, because a badge may only point to a live listing. `/startsida-utkast` is a noindex, construction-only draft of the new home page and stays out of sitemap and menus until it replaces `/`.

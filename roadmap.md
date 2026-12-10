@@ -1,5 +1,10 @@
 # Roadmap
 
+## Byggliggaren: ny startsida (2026-12-10)
+- [x] Utkast på /startsida-utkast: mörk hero med dämpat byggfoto, butiksmärken (utan länk), 60-sekundersfilmen, handbok, två paket (299 kr + valfritt tillägg 229 kr), trygghet och FAQ
+- [ ] Nicholas granskar utkastet; därefter ersätter det nuvarande startsida
+- [ ] Länka butiksmärkena när apparna är godkända i App Store och Google Play (väntar på Apple/Google)
+
 ## Byggliggaren: svar till Apple och publicering (2026-12-10)
 - [x] Bytt Apple-/Google-inloggningens webbläsarfönster till helskärm även på iPad.
 - [x] 17 regressionstester godkända; Apple och Google öppnar helskärm i simulerat iPad-test. Publicering startad (slutförd driftsättning ännu inte bekräftad).
