@@ -1,12 +1,18 @@
 # Roadmap
 
+## Stämpelklocka på surfplatta (2026-12-10)
+- [x] Diskret länk och frågetecken under projektets QR-kod (webb och app)
+- [x] Gemensamt incheckningsflöde med helskärm, vaken skärm där webbläsaren tillåter det och återställning för nästa person
+- [x] Två regeltester; inloggat prov av projektlänk, förklaring, helskärm och tomt namnval efter inaktivitet, mobil utan sidledsrullning. Ingen stämpling skapades. Fysisk iPad och skärmlås behöver provas på enheten
+
+
 ## Arbete utan täckning (2026-12-10)
 - [x] Entreprenaddagbok: osparad text och bilder sparas löpande i telefonen; Spara utan täckning lägger rapporten i kö och skickar den när täckningen är tillbaka. Provat inloggat i Exempelbygget med avstängt nät: osparad text kom tillbaka efter omladdning, rapporten skickades och låg kvar på servern (provraden borttagen). Bilder ingick inte i provet
 - [x] Skyddsrond: checklista, avvikelser och start av ny rond fungerar utan täckning och skickas efteråt; godkännandet kräver täckning. Provat med avstängt nät: rond startad, en punkt OK och en avvikelse sparades i telefonen och skickades (provronden borttagen). Foto på avvikelse ingick inte i provet
 - [ ] Skyddsrond för incheckad BAS-U/skyddsombud (utan konto): samma sparande i telefonen är byggt men inte provat (kräver incheckad enhet med rätt roll)
 - [ ] Öppna sidorna helt utan täckning på alla tre sajterna (Nicholas val): felet som gjorde att sidorna aldrig sparades är rättat och kontrollerat i ett provbygge; gäller först efter publicering och kan bara provas på den publicerade sajten. Sidan måste ha öppnats en gång med täckning
 - [ ] iPhone-appen: sparade sidor fungerar troligen inte i appens webbvy; det som skrivs sparas ändå så länge sidan är öppen – behöver provas på riktig iPhone
-- [ ] Skyddsrondens gröna ruta efter godkännande finns kvar fast Nicholas bad om att den tas bort 2026-12-03 – väntar på hans besked
+- [x] Skyddsrondens gröna bekräftelseruta borttagen enligt Nicholas besked
 
 ## Byggliggaren: ny startsida (2026-12-10)
 - [x] Utkast på /startsida-utkast: mörk hero med dämpat byggfoto, butiksmärken (utan länk), 60-sekundersfilmen, handbok, två paket (299 kr + valfritt tillägg 229 kr), trygghet och FAQ

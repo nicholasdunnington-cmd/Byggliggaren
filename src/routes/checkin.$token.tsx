@@ -1,3 +1,5 @@
+import { KioskControls } from "@/components/checkin/KioskControls";
+import { isCheckinKiosk, KIOSK_CONFIRMATION_MS, KIOSK_IDLE_MS } from "@/lib/checkin-kiosk";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -69,6 +71,7 @@ export const Route = createFileRoute("/checkin/$token")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>): { kiosk?: string } => isCheckinKiosk(search["kiosk"]) ? { kiosk: "1" } : {},
   component: Checkin,
 });
 
@@ -150,7 +153,8 @@ const RESTAURANT_SHIFT_TIPS: Partial<Record<Lang, { title: string; points: [stri
 };
 
 function Checkin() {
-  const nativeApp = useAppMode().native;
+  const kiosk = isCheckinKiosk(Route.useSearch().kiosk);
+  const nativeApp = useAppMode().native && !kiosk;
   const callSwitchOffer = useServerFn(getAppWorksiteOffer);
   const callSwitch = useServerFn(switchAppWorksite);
   const [switchAttempt, setSwitchAttempt] = useState<{ key: string; id: string } | null>(null);
@@ -248,13 +252,13 @@ function Checkin() {
   const { data: docsAvailability } = useQuery({
     queryKey: ["checkin-docs-availability", employeeId, token, (myStatus as any)?.type],
     queryFn: () => callDocsAvailability({ data: { token, employeeId } }),
-    enabled: !!employeeId && !!project,
+    enabled: !kiosk && !!employeeId && !!project,
   });
 
   const { data: reviewCheck } = useQuery({
     queryKey: ["checkin-review-eligibility", employeeId],
     queryFn: () => callReview({ data: { token, employeeId, site: getSiteBrand() } }),
-    enabled: !!employeeId && !!project,
+    enabled: !kiosk && !!employeeId && !!project,
 
     staleTime: 60 * 60 * 1000,
     retry: false,
@@ -263,10 +267,10 @@ function Checkin() {
 
   // Remember last user on this device, per project
   useEffect(() => {
-    if (!project) return;
+    if (!project || kiosk) return;
     const stored = window.localStorage.getItem(`checkin-default:${project.id}`);
     if (stored) setEmployeeId(stored);
-  }, [project?.id]);
+  }, [project?.id, kiosk]);
 
   // Self-registration state
   const [regOpen, setRegOpen] = useState(false);
@@ -426,7 +430,7 @@ function Checkin() {
     const ts = new Date().toISOString();
     setBusy(true);
     try {
-      window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
+      if (!kiosk) window.localStorage.setItem(`checkin-default:${project.id}`, employeeId);
     } catch { /* ignore */ }
 
     try {
@@ -472,6 +476,7 @@ function Checkin() {
       if (result === "queued") {
         const pending = getQueueSize();
         alert(fillWorkerText(type === "in" ? w.offlineIn : w.offlineOut, { n: pending }));
+        if (kiosk) setEmployeeId("");
       } else {
         // Servern har bekräftat sparningen – först nu visar vi bocken.
         if (nativeApp && !isPizza && !isLoggen) {
@@ -483,10 +488,10 @@ function Checkin() {
         setDone(type);
         haptic(type);
         // Diskret tips endast vid utcheckning i egen mobil på Byggliggaren – aldrig på gemensam dator.
-        const tip = type === "out" && !nativeApp && !isPizza && !isLoggen && isPersonalPhone();
+        const tip = !kiosk && type === "out" && !nativeApp && !isPizza && !isLoggen && isPersonalPhone();
         setShowTip(tip);
-        setTimeout(() => { setDone(null); setShowTip(false); }, tip || (type === "in" && canDoRound) ? 8000 : 2500);
-        if (type === "in" && !isPizza && !isLoggen) {
+        setTimeout(() => { setDone(null); setShowTip(false); if (kiosk) setEmployeeId(""); }, kiosk ? KIOSK_CONFIRMATION_MS : tip || (type === "in" && canDoRound) ? 8000 : 2500);
+        if (!kiosk && type === "in" && !isPizza && !isLoggen) {
           try {
             const info = await callCompletion({ data: { token, employeeId } });
             if (info.missing.length && !info.pending) setCompletion({ ...info, employeeId });
@@ -499,6 +504,19 @@ function Checkin() {
       setBusy(false);
     }
   }
+
+  useEffect(() => {
+    if (!kiosk || busy || regBusy || pendingPlan) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const restart = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { setEmployeeId(""); setDone(null); setCompletion(null); setRegOpen(false); setIdScanOpen(false); resetReg(); }, KIOSK_IDLE_MS);
+    };
+    restart();
+    window.addEventListener("pointerdown", restart);
+    window.addEventListener("keydown", restart);
+    return () => { clearTimeout(timer); window.removeEventListener("pointerdown", restart); window.removeEventListener("keydown", restart); };
+  }, [kiosk, busy, regBusy, pendingPlan]);
 
   // Appskalet: tryck på "Checka ut" i telefonens notis öppnar sidan och gör utcheckningen direkt.
   const [intentTick, setIntentTick] = useState(0);
@@ -588,7 +606,7 @@ function Checkin() {
           <CheckCircle2 className="h-20 w-20 text-success mx-auto mb-4" strokeWidth={2} />
           <h1 className="text-3xl font-semibold">{t.registered}</h1>
           <p className="text-muted-foreground mt-2">{done === "in" ? t.checkedIn : t.checkedOut}</p>
-          {done === "in" && canDoRound && (
+          {!kiosk && done === "in" && canDoRound && (
             <Button asChild className="mt-8 h-12 w-full max-w-xs gap-2 text-base">
               <Link to="/rond/$token" params={{ token }}><ClipboardCheck className="h-5 w-5" />{w.startRound}</Link>
             </Button>
@@ -620,6 +638,7 @@ function Checkin() {
 
   return (
     <div className={`${isLoggen ? "theme-loggen restaurant-checkin " : ""}checkin-controls min-h-screen flex flex-col bg-background text-foreground`}>
+      {kiosk && <KioskControls />}
       <header className={`${isLoggen ? "restaurant-checkin-header px-4 py-2" : "border-b border-border px-4 py-2"}${isPizza ? "" : ` sticky top-[var(--app-safe-top,0px)] z-30 transition-[translate] duration-200${isLoggen ? "" : " bg-background"}${headerHidden ? " -translate-y-full" : ""}`}`}>
         <div className="mx-auto w-full max-w-md">
         <div className="flex min-h-11 items-center justify-between gap-2">
@@ -729,7 +748,7 @@ function Checkin() {
                   )}
                 </div>
               )}
-              {project?.active && (
+              {!kiosk && project?.active && (
                 nativeApp
                   ? <AppCheckoutReminder token={token} projectId={project.id} projectName={project.name} employeeId={employeeId} lang={lang}
                       checkedIn={myStatus?.type === "in"} checkedInAt={myStatus?.type === "in" ? myStatus.ts : null} />
@@ -899,7 +918,7 @@ function Checkin() {
           </section>
         )}
 
-        <div className="mt-6 flex flex-col items-center gap-2">
+        {!kiosk && <div className="mt-6 flex flex-col items-center gap-2">
           <InstallAppButton variant="ghost" label={w.useApp} className="w-full max-w-[260px] justify-center rounded-md!" />
           {showRound && myStatus?.type === "in" && (
             <Button asChild variant="ghost" className="w-full max-w-[260px] justify-center gap-2 border border-border">
@@ -939,7 +958,8 @@ function Checkin() {
 
 
 
-        <StandaloneCloseButton label={w.closeView} />
+        }
+        {!kiosk && <StandaloneCloseButton label={w.closeView} />}
       </main>
 
       <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 py-4 text-center text-xs text-muted-foreground">
@@ -948,7 +968,7 @@ function Checkin() {
       </footer>
 
       <ReviewPrompt
-        eligible={!!reviewCheck?.eligible && !nativeApp}
+        eligible={!!reviewCheck?.eligible && !nativeApp && !kiosk}
         storageKey={`review-prompt:worker:${employeeId}`}
         laterDays={reviewCheck?.laterDays}
         optoutDays={reviewCheck?.optoutDays}
