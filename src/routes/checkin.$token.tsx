@@ -278,6 +278,7 @@ function Checkin() {
   const [regCompanyId, setRegCompanyId] = useState<string>("");
   const [regNewCompany, setRegNewCompany] = useState("");
   const [regOrgNr, setRegOrgNr] = useState("");
+  const [regCard, setRegCard] = useState("");
   const [regBusy, setRegBusy] = useState(false);
   // Appskalet: uppgifterna kan sparas i telefonens krypterade nyckelförvar och fyllas i på nästa arbetsplats.
   // Restaurangbokens app sparar namn, personnummer och telefon men aldrig arbetsgivare – den hör till varje restaurang.
@@ -308,15 +309,18 @@ function Checkin() {
 
   function resetReg() {
     setRegName(""); setRegPnr(""); setRegPhone(""); setRegRole("");
-    setRegCompanyId(""); setRegNewCompany(""); setRegOrgNr("");
+    setRegCompanyId(""); setRegNewCompany(""); setRegOrgNr(""); setRegCard("");
     setRegFromPhone(false);
   }
+
+  const cardRequired = (project as { card_number_required?: boolean } | undefined)?.card_number_required === true;
 
   async function submitRegistration() {
     if (!project) return;
     if (!regName.trim()) return alert(t.enterName);
     const usingNewCompany = regCompanyId === "__new__" || !regCompanyId;
     if (usingNewCompany && !regNewCompany.trim()) return alert(t.enterCompany);
+    if (cardRequired && !regCard.trim()) return alert(w.enterCardNumber);
     setRegBusy(true);
     try {
       const res = await callRegister({
@@ -329,6 +333,7 @@ function Checkin() {
           companyId: usingNewCompany ? undefined : regCompanyId,
           newCompanyName: usingNewCompany ? regNewCompany.trim() : undefined,
           newCompanyOrgNr: usingNewCompany ? regOrgNr.trim() : undefined,
+          ...(cardRequired ? { cardNumber: regCard.trim() } : {}),
         },
       });
       await qc.invalidateQueries({ queryKey: ["checkin-directory", token] });
@@ -796,6 +801,12 @@ function Checkin() {
                 <label className="block text-sm font-medium mb-1">{t.role}</label>
                 <Input value={regRole} onChange={(e) => setRegRole(e.target.value)} placeholder={t.rolePlaceholder} />
               </div>
+              {cardRequired && (
+                <div>
+                  <label htmlFor="reg-card-number" className="block text-sm font-medium mb-1">{w.cardNumber} *</label>
+                  <Input id="reg-card-number" value={regCard} onChange={(e) => setRegCard(e.target.value)} maxLength={40} autoComplete="off" required />
+                </div>
+              )}
               {profileStore && (
                 <div className="space-y-1.5 rounded-md border border-border bg-muted/40 p-3 text-sm">
                   <label className="flex items-start gap-2">

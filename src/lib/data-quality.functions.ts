@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { z } from 'zod';
 import { personMissing, companyMissing, projectMissing, workerCompletionView, completionDecision } from './data-quality';
 import { fetchAnalyticsRows } from './analytics-pagination';
+import { cardNumberMissing, requiresCardNumber } from './id-card-number';
 
 const workerInput = z.object({ token: z.string().regex(/^[A-Za-z0-9_-]{8,128}$/), employeeId: z.string().uuid() });
 async function resolveWorker(token: string, employeeId: string) {
@@ -47,10 +48,10 @@ export const getProjectQuality = createServerFn({ method: 'POST' }).middleware([
   const sb = context.supabase;
   const { data: allowed, error: permissionError } = await sb.rpc('is_project_attendance_admin', { _user: context.userId, _project: data.projectId });
   if (permissionError || allowed !== true) throw new Error('Endast projektadministratörer har behörighet');
-  const { data: project, error } = await sb.from('projects').select('name,address,city,byggherre,byggherre_org_nr,huvudentreprenor,org_nr,skv_id,site_brand').eq('id', data.projectId).single();
+  const { data: project, error } = await sb.from('projects').select('name,address,city,byggherre,byggherre_org_nr,huvudentreprenor,org_nr,skv_id,site_brand,industry,card_number_required').eq('id', data.projectId).single();
   if (error || project.site_brand !== 'byggliggaren') throw new Error('Projektet är inte tillgängligt');
   const [people, companies, requests, reminders, registry] = await Promise.all([
-    fetchAnalyticsRows<any>((from, to) => sb.from('employees').select('id,name,personal_number,companies!inner(name,project_id)').eq('companies.project_id', data.projectId).order('id').range(from,to)),
+    fetchAnalyticsRows<any>((from, to) => sb.from('employees').select('id,name,personal_number,id_card_number,companies!inner(name,project_id)').eq('companies.project_id', data.projectId).order('id').range(from,to)),
     fetchAnalyticsRows<any>((from, to) => sb.from('companies').select('id,name,org_nr').eq('project_id', data.projectId).order('id').range(from,to)),
     fetchAnalyticsRows<any>((from, to) => sb.from('worker_completion_requests').select('id,employee_id,proposed_name,proposed_identity,created_at').eq('project_id', data.projectId).eq('status','pending').order('id').range(from,to)),
     fetchAnalyticsRows<{ employee_id: string; last_reminded_at: string }>((from, to) => sb.from('worker_completion_reminders').select('employee_id,last_reminded_at').eq('project_id', data.projectId).order('employee_id').range(from,to)),
@@ -58,8 +59,10 @@ export const getProjectQuality = createServerFn({ method: 'POST' }).middleware([
   ]);
   const registryByCompany = new Map(registry.data.map(r => [r.company_id, r]));
   const registryMissing = (id: string) => { const r = registryByCompany.get(id); return !r ? [] : r.status === 'warning' ? r.warnings.map(w => `Företagsregistret: ${w}`) : r.status === 'not_found' ? ['Företagsregistret: org.nr hittades inte'] : []; };
+  // The project's own card-number requirement is an admin remark only; workers are never reminded or blocked for it.
+  const cardRequired = requiresCardNumber(project);
   const reminderByEmployee = new Map(reminders.data.map(r => [r.employee_id, r.last_reminded_at]));
-  return { projectMissing: projectMissing(project), people: people.data.map(p => ({ id: p.id as string, name: p.name as string, company: p.companies.name as string, missing: personMissing(p), lastRemindedAt: reminderByEmployee.get(p.id) ?? null })).filter(p => p.missing.length), companies: companies.data.map(c => ({ id: c.id as string, name: c.name as string, missing: [...companyMissing(c), ...registryMissing(c.id as string)] })).filter(c => c.missing.length), requests: requests.data as { id: string; employee_id: string; proposed_name: string; proposed_identity: string; created_at: string }[] };
+  return { projectMissing: projectMissing(project), people: people.data.map(p => ({ id: p.id as string, name: p.name as string, company: p.companies.name as string, missing: [...personMissing(p), ...cardNumberMissing(cardRequired, p.id_card_number)], lastRemindedAt: reminderByEmployee.get(p.id) ?? null })).filter(p => p.missing.length), companies: companies.data.map(c => ({ id: c.id as string, name: c.name as string, missing: [...companyMissing(c), ...registryMissing(c.id as string)] })).filter(c => c.missing.length), requests: requests.data as { id: string; employee_id: string; proposed_name: string; proposed_identity: string; created_at: string }[] };
 });
 export const reviewWorkerCompletion = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator(z.object({ requestId: z.string().uuid(), approve: z.boolean() })).handler(async ({ data, context }) => {
   const { error } = await context.supabase.rpc('review_worker_completion', { _request: data.requestId, _approve: data.approve });

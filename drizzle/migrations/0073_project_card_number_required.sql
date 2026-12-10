@@ -1,0 +1,2 @@
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS card_number_required boolean NOT NULL DEFAULT false;
+COMMENT ON COLUMN public.projects.card_number_required IS 'Construction projects only: when true, a card number for an access card is required on people added to the project. Off by default.';

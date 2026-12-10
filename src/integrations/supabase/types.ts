@@ -2595,6 +2595,7 @@ export type Database = {
           cancel_reason_at: string | null
           cancel_reason_note: string | null
           capture_location: boolean
+          card_number_required: boolean
           checkout_reminder_enabled: boolean
           checkout_reminder_time: string | null
           city: string
@@ -2653,6 +2654,7 @@ export type Database = {
           cancel_reason_at?: string | null
           cancel_reason_note?: string | null
           capture_location?: boolean
+          card_number_required?: boolean
           checkout_reminder_enabled?: boolean
           checkout_reminder_time?: string | null
           city?: string
@@ -2710,6 +2712,7 @@ export type Database = {
           cancel_reason_at?: string | null
           cancel_reason_note?: string | null
           capture_location?: boolean
+          card_number_required?: boolean
           checkout_reminder_enabled?: boolean
           checkout_reminder_time?: string | null
           city?: string

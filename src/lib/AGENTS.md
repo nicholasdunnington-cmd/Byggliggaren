@@ -15,6 +15,7 @@
 # Optional person card number
 
 - The person card number is a construction-only, optional internal field kept out of Skatteverket exports and the worker register; it copies with people between projects and is never readable by anonymous visitors.
+- A project may require the card number (`projects.card_number_required`, off by default, rule in `requiresCardNumber`): enforced in the team form and server-side in QR self-registration, and listed in the project quality check; existing people are never blocked from check-in and it stays out of worker completion reminders, so the requirement cannot stop attendance.
 
 # Documents add-on trial
 

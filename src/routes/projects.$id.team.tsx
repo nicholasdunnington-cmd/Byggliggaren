@@ -22,7 +22,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MoreVertical, ScanLine } from "lucide-react";
 import { ProjectQualityCheck } from "@/components/ProjectQualityCheck";
 import { AdminPhonebookDialog } from "@/components/AdminPhonebookDialog";
-import { cleanCardNumber, showsCardNumberField } from "@/lib/id-card-number";
+import { CARD_NUMBER_LABEL, cleanCardNumber, showsCardNumberField } from "@/lib/id-card-number";
 import { useServerFn } from "@tanstack/react-start";
 import { checkProjectCompanies } from "@/lib/company-registry.functions";
 import { CompanyRegistryStatus } from "@/components/CompanyRegistryStatus";
@@ -61,6 +61,7 @@ function Team() {
       : getSiteBrand() === "personalloggen" || (project as { site_brand?: string } | undefined)?.site_brand === "personalloggen" ? "personalloggen" : "byggliggaren",
     (project as { industry?: string } | undefined)?.industry,
   );
+  const cardRequired = showCard && (project as { card_number_required?: boolean } | undefined)?.card_number_required === true;
 
 
   const checkRegistry = useServerFn(checkProjectCompanies);
@@ -139,6 +140,7 @@ function Team() {
       ...(showCard ? { id_card_number: cleanCardNumber(f.get("id_card_number")) } : {}),
     };
     if (!payload.name) return toast.error("Namn krävs");
+    if (cardRequired && !payload.id_card_number) return toast.error("Kortnummer krävs i det här projektet");
     setSavingPerson(true);
     const { error } = await supabase.from("employees").insert(payload);
     setSavingPerson(false);
@@ -162,6 +164,7 @@ function Team() {
       ...(showCard ? { id_card_number: cleanCardNumber(f.get("id_card_number")) } : {}),
     };
     if (!payload.name) return toast.error("Namn krävs");
+    if (cardRequired && !payload.id_card_number) return toast.error("Kortnummer krävs i det här projektet");
     const { error } = await supabase.from("employees").update(payload).eq("id", editPerson.id);
     if (error) return toast.error(error.message);
     setEditPerson(null);
@@ -338,7 +341,7 @@ function Team() {
                 <div className="space-y-1.5"><Label>E-post</Label><Input name="email" type="email" /></div>
                 <div className="space-y-1.5"><Label>Roll</Label><Input name="role" placeholder={isLoggen ? "t.ex. Kock eller servitör" : "t.ex. Snickare"} /></div>
                 {showCard && <SafetyRoleChecks />}
-                {showCard && <CardNumberField />}
+                {showCard && <CardNumberField required={cardRequired} />}
                 {isBygg && (
                   <a href="https://id06.se/vara-tjanster/kortkollen/" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>
                 )}
@@ -421,6 +424,7 @@ function Team() {
               key={editPerson.id}
               isLoggen={isLoggen}
               showCard={showCard}
+              cardRequired={cardRequired}
               employee={editPerson}
               companies={companies ?? []}
               onSubmit={saveEditPerson}
@@ -432,12 +436,12 @@ function Team() {
   );
 }
 
-function CardNumberField({ defaultValue = "" }: { defaultValue?: string }) {
+function CardNumberField({ defaultValue = "", required = false }: { defaultValue?: string; required?: boolean }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor="id_card_number">Kortnummer (ID06)</Label>
-      <Input id="id_card_number" name="id_card_number" maxLength={40} inputMode="text" autoComplete="off" placeholder="T.ex. 123456789" defaultValue={defaultValue} />
-      <p className="text-xs text-muted-foreground">Frivillig uppgift för er interna uppföljning av behörighetskort. Ingår inte i personalliggaren.</p>
+      <Label htmlFor="id_card_number">{required ? `${CARD_NUMBER_LABEL} *` : "Kortnummer (ID06)"}</Label>
+      <Input id="id_card_number" name="id_card_number" maxLength={40} inputMode="text" autoComplete="off" placeholder="T.ex. 123456789" defaultValue={defaultValue} required={required} />
+      <p className="text-xs text-muted-foreground">{required ? "Krävs i det här projektet för er interna kontroll av behörighetskort. Ingår inte i personalliggaren." : "Frivillig uppgift för er interna uppföljning av behörighetskort. Ingår inte i personalliggaren."}</p>
     </div>
   );
 }
@@ -473,12 +477,14 @@ function RoleCell({ role }: { role: string | null }) {
 function EditPersonForm({
   isLoggen,
   showCard,
+  cardRequired,
   employee,
   companies,
   onSubmit,
 }: {
   isLoggen: boolean;
   showCard: boolean;
+  cardRequired: boolean;
   employee: EmployeeRow;
   companies: { id: string; name: string }[];
   onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
@@ -503,7 +509,7 @@ function EditPersonForm({
       <div className="space-y-1.5"><Label>E-post</Label><Input name="email" type="email" defaultValue={employee.email ?? ""} /></div>
       <div className="space-y-1.5"><Label>Roll</Label><Input name="role" defaultValue={showCard ? splitRole(employee.role).base : employee.role ?? ""} /></div>
       {showCard && <SafetyRoleChecks defaults={splitRole(employee.role).tags} />}
-      {showCard && <CardNumberField defaultValue={employee.id_card_number ?? ""} />}
+      {showCard && <CardNumberField required={cardRequired} defaultValue={employee.id_card_number ?? ""} />}
       {showCard && <a href="https://id06.se/vara-tjanster/kortkollen/" target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 inline-block">Kontrollera mot ID06 (valfritt)</a>}
       </div>
       <DialogFooter className={isLoggen ? "shrink-0 border-t border-border px-4 py-3" : undefined}><CtaPill type="submit" size="sm" className={isLoggen ? "w-full justify-center" : undefined}>Spara</CtaPill></DialogFooter>

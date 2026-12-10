@@ -1,4 +1,5 @@
 import { safetyRank } from "@/lib/safety-roles";
+import { cleanCardNumber, requiresCardNumber, showsCardNumberField } from "@/lib/id-card-number";
 import { createServerFn } from "@tanstack/react-start";
 import { haversineMeters, type ProjectWithLocation } from "@/lib/location.types";
 
@@ -79,6 +80,8 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
         // Skyddsrond för incheckad BAS-U/skyddsombud: bara byggprojekt med aktivt tillägg.
         safety_round_enabled: (project as any).site_brand === "byggliggaren" && (project as any).documents_addon_active === true && !(project as any).documents_retention_until,
         safety_plan_required: (project as any).site_brand === "byggliggaren" && (project as any).documents_addon_active === true && (project as any).safety_plan_required === true,
+        // Projektets eget krav på kortnummer vid självregistrering; av i grundutförandet.
+        card_number_required: requiresCardNumber(project as any),
       },
       projectId: project.id,
       active: project.active,
@@ -262,6 +265,7 @@ export const selfRegisterEmployee = createServerFn({ method: "POST" })
     companyId?: string;
     newCompanyName?: string;
     newCompanyOrgNr?: string;
+    cardNumber?: string;
   }) => {
     if (!TOKEN_RE.test(data.token)) throw new Error("Ogiltig token");
     const name = (data.name ?? "").trim();
@@ -279,11 +283,15 @@ export const selfRegisterEmployee = createServerFn({ method: "POST" })
       companyId: data.companyId,
       newCompanyName: check(data.newCompanyName, 200),
       newCompanyOrgNr: check(data.newCompanyOrgNr, 50),
+      cardNumber: cleanCardNumber(data.cardNumber),
     };
   })
   .handler(async ({ data }) => {
     const project = await resolveActiveProject(data.token);
     if (!project.active) throw new Error("Projektet är inte aktivt");
+    // Kortnumret sparas bara på byggprojekt och krävs bara när projektet har slagit på kravet.
+    const cardField = showsCardNumberField((project as any).site_brand, (project as any).industry);
+    if (requiresCardNumber(project as any) && !data.cardNumber) throw new Error("Ange kortnummer");
     const supabase = await getAdmin();
 
     let companyId = data.companyId ?? "";
@@ -319,6 +327,7 @@ export const selfRegisterEmployee = createServerFn({ method: "POST" })
         personal_number: data.personalNumber,
         phone: data.phone,
         role: data.role,
+        ...(cardField && data.cardNumber ? { id_card_number: data.cardNumber } : {}),
       })
       .select("id")
       .single();
