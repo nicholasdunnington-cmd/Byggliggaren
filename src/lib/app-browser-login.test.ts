@@ -1,8 +1,25 @@
-import { describe, expect, it } from "vitest";
-import { APP_LOGIN_PENDING_MAX_AGE_MS, APP_LOGIN_TOKEN, appBrowserLoginAvailable, appLoginReturnCode, appLoginReturnUrl, isAppLoginPath, parseAppLoginPending, randomAppLoginToken, sha256Base64Url } from "./app-browser-login";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { APP_LOGIN_PENDING_MAX_AGE_MS, APP_LOGIN_TOKEN, appBrowserLoginAvailable, appLoginReturnCode, appLoginReturnUrl, isAppLoginPath, parseAppLoginPending, randomAppLoginToken, sha256Base64Url, startAppBrowserLogin } from "./app-browser-login";
 import { isProjectOwner } from "@/utils/payments.server";
 
 describe("Google-inloggning i appen via telefonens webbläsare", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it.each(["apple", "google"] as const)("öppnar %s i helskärm även på iPad och behåller återvägens hemlighet", async (provider) => {
+    const nativePromise = vi.fn().mockResolvedValue({});
+    const setItem = vi.fn();
+    vi.stubGlobal("window", {
+      sessionStorage: { setItem },
+      Capacitor: { isNativePlatform: () => true, PluginHeaders: [{ name: "Browser" }], nativePromise },
+    });
+    await startAppBrowserLogin(provider, "https://byggliggaren.com");
+    const verifier: unknown = setItem.mock.calls[0]?.[1];
+    expect(verifier).toEqual(expect.stringMatching(APP_LOGIN_TOKEN));
+    if (typeof verifier !== "string") throw new Error("Missing verifier");
+    expect(nativePromise).toHaveBeenCalledWith("Browser", "open", {
+      url: `https://byggliggaren.com/app-login?provider=${provider}&c=${await sha256Base64Url(verifier)}`,
+      presentationStyle: "fullscreen",
+    });
+  });
   it("undantar endast appens webbläsarinloggning från mätning och cookieruta", () => {
     expect(isAppLoginPath("/app-login")).toBe(true);
     expect(isAppLoginPath("/app-login/")).toBe(true);

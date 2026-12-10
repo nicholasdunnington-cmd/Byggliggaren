@@ -77,7 +77,8 @@ export async function startAppBrowserLogin(provider: AppLoginProvider, origin: s
   if (!browser) throw new Error("Browser saknas");
   const verifier = randomAppLoginToken();
   window.sessionStorage.setItem(VERIFIER_KEY, verifier);
-  await browser.call("open", { url: appLoginStartUrl(origin, provider, await sha256Base64Url(verifier)), presentationStyle: "popover" });
+  // A popover requires an iPad anchor; full-screen works on both iPhone and iPad.
+  await browser.call("open", { url: appLoginStartUrl(origin, provider, await sha256Base64Url(verifier)), presentationStyle: "fullscreen" });
 }
 
 export async function closeAppBrowser(): Promise<void> {

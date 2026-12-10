@@ -1,5 +1,11 @@
 # Roadmap
 
+## Byggliggaren: svar till Apple och publicering (2026-12-10)
+- [x] Bytt Apple-/Google-inloggningens webbläsarfönster till helskärm även på iPad.
+- [x] 17 regressionstester godkända; Apple och Google öppnar helskärm i simulerat iPad-test. Publicering startad (slutförd driftsättning ännu inte bekräftad).
+- [x] Nytt granskningssvar hänvisar till redan inskickad video där ”delete” visas, utan att påstå fysisk iPad-verifiering.
+- [ ] Verifiera Apple-inloggningen på fysisk iPad och fullständig kontoradering med separat testkonto (kräver Nicholas enhet och inskickad video).
+
 ## Byggliggaren: alla språk för arbetaren och länkar som öppnar appen (2026-12-08)
 - [x] Språkbyte: appens inloggning, incheckningssidan, registrering, komplettering av egna uppgifter, påminnelse och arbetsplatsbyte finns på alla 22 språk (tidigare föll allt utom svenska tillbaka på engelska). Provat i mobilvy på polska och arabiska
 - [ ] Ännu bara svenska/engelska: godkännandet av arbetsmiljöplanen; bara svenska: skyddsrond utan konto, telefonbok och dokument för arbetare, webbens installationsruta – väntar på Nicholas besked om de ska med
