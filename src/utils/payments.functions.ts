@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { assertProjectOwner, logStripeProblem, resolveOrCreateCustomer } from "./payments.server";
+import { assertProjectOwner, isProjectOwner, logStripeProblem, resolveOrCreateCustomer } from "./payments.server";
+import { stripeBillingEmail } from "@/lib/receipt-email";
 import { hasWorkshopFreeMonth, workshopTrialEnd } from "@/lib/workshop-free-month";
 import { BUNDLED_ADDON_MARK, canBundleAddon } from "@/lib/addon-bundle";
 import { CONSTRUCTION_ADDON_NAME } from "@/lib/construction-addon";
@@ -659,5 +660,41 @@ export const cancelDocumentsAddon = createServerFn({ method: "POST" })
       return { success: true, cancelAt: update?.documents_addon_period_end ?? null };
     } catch (error) {
       return { error: getStripeErrorMessage(error) };
+    }
+  });
+
+/** För över projektets sparade kvittoadress till kundprofilen hos Stripe, så att även Stripes fakturor ställs dit. Adressen läses ur databasen, aldrig från anropet. */
+export const syncReceiptEmailToStripe = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { projectId: string; environment: StripeEnv }) => {
+    if (!/^[a-zA-Z0-9-]+$/.test(data.projectId)) throw new Error("Invalid projectId");
+    if (data.environment !== "sandbox" && data.environment !== "live") throw new Error("Invalid environment");
+    return data;
+  })
+  .handler(async ({ data, context }): Promise<{ synced: boolean }> => {
+    const { supabase, userId } = context;
+    const { data: project } = await supabase
+      .from("projects")
+      .select("owner_id, stripe_customer_id, receipt_email")
+      .eq("id", data.projectId)
+      .maybeSingle();
+    const customerId = project?.stripe_customer_id;
+    if (!project || !customerId || !isProjectOwner(project.owner_id, userId)) return { synced: false };
+    const { data: profile } = await supabase.from("profiles").select("email").eq("id", userId).maybeSingle();
+    const email = stripeBillingEmail(project.receipt_email, profile?.email);
+    if (!email) return { synced: false };
+    try {
+      await createStripeClient(data.environment).customers.update(customerId, { email });
+      return { synced: true };
+    } catch (error) {
+      await logStripeProblem({
+        userId,
+        projectId: data.projectId,
+        environment: data.environment,
+        source: "syncReceiptEmailToStripe",
+        message: getStripeErrorMessage(error),
+        stack: error instanceof Error ? error.stack ?? null : null,
+      });
+      return { synced: false };
     }
   });

@@ -195,3 +195,7 @@
 
 - Each store app is one entry in browser-safe `app-identity.ts` (name, site, app ID/URL scheme, link hosts); user-agent detection, the browser sign-in return address, app-link certificates and the "managed on the website" texts all derive from it, so a host only ever opens or names its own app and Pizzaregistret (no app) keeps Byggliggaren's defaults.
 - Sign-in mail links are rewritten for the app only on Byggliggaren hosts; Restaurangboken's mails stay untouched until its app is published, so its live sign-in cannot break before the app exists.
+
+# Receipt address and Stripe
+
+- Saving a project's receipt address also updates the owner's Stripe customer email (`syncReceiptEmailToStripe`, address read from the database, owner only, falls back to the login address), so Stripe's own invoices follow the customer's choice; a failed sync never blocks the save.

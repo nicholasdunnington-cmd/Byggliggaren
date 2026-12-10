@@ -13,6 +13,9 @@ import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { ProjectSubscriptionPanel } from "@/components/ProjectSubscriptionPanel";
 import { useAppMode } from "@/lib/app-mode";
 import { appWebManagedText } from "@/lib/app-identity";
+import { useServerFn } from "@tanstack/react-start";
+import { syncReceiptEmailToStripe } from "@/utils/payments.functions";
+import { getStripeEnvironment } from "@/lib/stripe";
 
 export const Route = createFileRoute("/projects/$id/abonnemang")({
   head: () => getSiteBrand() === "personalloggen" ? restaurantPageHead("Abonnemang", "Hantera abonnemang, kvitton och avaktivering för verksamheten.") : ({ meta: [
@@ -51,6 +54,7 @@ function ReceiptEmailSettings({ id, initialOn, initialEmail }: { id: string; ini
   const [saving, setSaving] = useState(false);
   const [loginEmail, setLoginEmail] = useState<string | null>(null);
   const qc = useQueryClient();
+  const syncStripe = useServerFn(syncReceiptEmailToStripe);
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setLoginEmail(data.session?.user.email ?? null));
   }, []);
@@ -69,7 +73,11 @@ function ReceiptEmailSettings({ id, initialOn, initialEmail }: { id: string; ini
     const value = email.trim();
     if (value && (!EMAIL_RE.test(value) || value.length > 254)) { toast.error("Ange en giltig e-postadress"); return; }
     setSaving(true);
-    if (await save({ receipt_email: value || null })) toast.success(value ? `Kvitton skickas till ${value}` : "Kvitton skickas till din inloggningsadress");
+    if (await save({ receipt_email: value || null })) {
+      toast.success(value ? `Kvitton skickas till ${value}` : "Kvitton skickas till din inloggningsadress");
+      // Kvittoadressen är redan sparad; betalningsleverantörens kundprofil följer med i bakgrunden.
+      void syncStripe({ data: { projectId: id, environment: getStripeEnvironment() } }).catch(() => undefined);
+    }
     setSaving(false);
   };
   return (
