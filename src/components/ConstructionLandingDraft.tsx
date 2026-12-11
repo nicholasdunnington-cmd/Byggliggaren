@@ -2,7 +2,6 @@ import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Play } from "lucide-react";
 import { FAQ_ITEMS } from "@/data/landing-faq";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { MarketingCheck } from "@/components/MarketingCheck";
@@ -169,14 +168,14 @@ export function ConstructionLandingDraft() {
             Om <Link to="/elektronisk-personalliggare" className="text-primary underline underline-offset-2">elektronisk personalliggare</Link>,{" "}
             <Link to="/personalliggare-bygg" className="text-primary underline underline-offset-2">personalliggare bygg</Link> och Skatteverkets krav på byggarbetsplatser.
           </p>
-          <Accordion type="single" collapsible className="mt-4">
+          <div className="mt-4 space-y-3">
             {FAQ_ITEMS.map((item) => (
-              <AccordionItem key={item.q} value={item.q} className="border-border">
-                <AccordionTrigger className="py-3 text-left text-sm font-medium hover:no-underline">{item.q}</AccordionTrigger>
-                <AccordionContent forceMount className="text-sm leading-relaxed text-muted-foreground data-[state=closed]:hidden">{item.answer ?? item.a}</AccordionContent>
-              </AccordionItem>
+              <details key={item.q} className="rounded-xl border border-border bg-card p-4">
+                <summary className="cursor-pointer font-semibold">{item.q}</summary>
+                <div className="mt-2 text-base leading-relaxed text-muted-foreground">{item.answer ?? item.a}</div>
+              </details>
             ))}
-          </Accordion>
+          </div>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
             <Link to="/krav" className="text-primary underline underline-offset-4">Vad kräver Skatteverket?</Link>
             <Link to="/behover-jag-personalliggare" className="text-primary underline underline-offset-4">Behöver jag en personalliggare?</Link>

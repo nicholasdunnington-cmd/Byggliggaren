@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { ShieldCheck, Zap, Wallet, FileText, HelpCircle, BookOpen } from "lucide-react";
 
 import { FAQ_ITEMS } from "@/data/landing-faq";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { supabase } from "@/integrations/supabase/client";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
@@ -267,25 +266,21 @@ export function ConstructionLanding() {
               <Link to="/personalliggare-bygg" className="text-primary underline underline-offset-2 hover:opacity-80">personalliggare bygg</Link>{" "}
               och Skatteverkets krav på byggarbetsplatser.
             </p>
-            <Accordion type="single" collapsible className="mt-4">
+            <div className="mt-4 space-y-3">
               {FAQ_ITEMS.map((item) => (
-                <AccordionItem
+                <details
                   key={item.q}
-                  value={item.q}
-                  className="border-border"
+                  className="rounded-xl border border-border bg-card p-4"
                 >
-                  <AccordionTrigger className="text-left text-sm font-medium py-3 hover:no-underline">
+                  <summary className="cursor-pointer font-semibold">
                     {item.q}
-                  </AccordionTrigger>
-                  <AccordionContent
-                    forceMount
-                    className="text-sm text-muted-foreground leading-relaxed data-[state=closed]:hidden"
-                  >
+                  </summary>
+                  <div className="mt-2 text-base text-muted-foreground leading-relaxed">
                     {item.answer ?? item.a}
-                  </AccordionContent>
-                </AccordionItem>
+                  </div>
+                </details>
               ))}
-            </Accordion>
+            </div>
             <SkatteverketSource />
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Byggliggaren: hopfällbara vanliga frågor (2026-12-11)
+- [x] Befintlig startsida och utkast använder samma stängda frågerutor som Restaurangboken.
+- [x] Alla svar börjar dolda; öppna och stänga verifierat på båda sidorna i dator- och mobilbredd.
+
 ## Restaurangboken: utkast, schema i mobilen och lediga pass (2026-12-11)
 - [x] Utkast på /restaurang-utkast: mörk grågrön hero, butiksmärken utan länk, reserverad yta för 60-sekundersfilmen, tre jämställda delar, prisruta och FAQ. Provat i dator- och mobilbredd
 - [x] Schemat i mobilen: dagflikar och passkort med avdelningsfärger, snabbval Lunch/Kväll/Heldag; veckotabellen finns kvar på bredare skärm. Provat inloggat i Restaurangen Test (provpasset borttaget)
