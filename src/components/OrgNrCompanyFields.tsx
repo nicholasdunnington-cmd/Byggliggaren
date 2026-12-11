@@ -23,7 +23,7 @@ type Props = {
 };
 
 /**
- * Org.nr first, then the company name. A valid Swedish org.nr typed by the user fetches the registered name from
+ * Company name first with SCB suggestions, then org.nr populated after selection. A valid Swedish org.nr fetches the registered name from
  * SCB:s företagsregister; the name stays freely editable and prefilled values are never looked up on mount.
  */
 export function OrgNrCompanyFields({
@@ -111,23 +111,6 @@ export function OrgNrCompanyFields({
   return (
     <>
       <div className={wrapperClassName}>
-        <Label htmlFor={orgId} className={labelClassName}>{orgLabel}</Label>
-        <Input
-          id={orgId}
-          name={orgFieldName}
-          value={orgNr}
-          inputMode="numeric"
-          autoComplete="off"
-          placeholder="XXXXXX-XXXX"
-          className={inputClassName}
-          onChange={(e) => { ++seq.current; ++searchSeq.current; setSearchName(""); setShowResults(false); manuallyEdited.current = false; setOrgNr(e.target.value); setTouched(true); }}
-        />
-        {!hideHelp && state.status === "idle" ? <p className="text-[11px] text-muted-foreground">{orgHint}</p> : null}
-        {state.status === "loading" && <p className="text-[11px] text-muted-foreground">Hämtar företagsnamn…</p>}
-        {state.status === "not_found" && <p className="text-[11px] text-muted-foreground">Hittades inte i företagsregistret – skriv in namnet själv.</p>}
-        {state.status === "error" && <p className="text-[11px] text-muted-foreground">Kunde inte hämta namnet just nu – skriv in det själv.</p>}
-      </div>
-      <div className={wrapperClassName}>
         <Label htmlFor={nameId} className={labelClassName}>{nameLabel}{nameRequired ? " *" : ""}</Label>
         <Input
           id={nameId}
@@ -186,6 +169,23 @@ export function OrgNrCompanyFields({
         {state.status === "found" && state.warnings && state.warnings.length > 0 && (
           <p className="text-[11px] text-destructive">Obs! Enligt företagsregistret: {state.warnings.join(" · ")}</p>
         )}
+      </div>
+      <div className={wrapperClassName}>
+        <Label htmlFor={orgId} className={labelClassName}>{orgLabel}</Label>
+        <Input
+          id={orgId}
+          name={orgFieldName}
+          value={orgNr}
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder="XXXXXX-XXXX"
+          className={inputClassName}
+          onChange={(e) => { ++seq.current; ++searchSeq.current; setSearchName(""); setShowResults(false); manuallyEdited.current = false; setOrgNr(e.target.value); setTouched(true); }}
+        />
+        {!hideHelp && state.status === "idle" ? <p className="text-[11px] text-muted-foreground">{orgHint}</p> : null}
+        {state.status === "loading" && <p className="text-[11px] text-muted-foreground">Hämtar företagsnamn…</p>}
+        {state.status === "not_found" && <p className="text-[11px] text-muted-foreground">Hittades inte i företagsregistret – skriv in namnet själv.</p>}
+        {state.status === "error" && <p className="text-[11px] text-muted-foreground">Kunde inte hämta namnet just nu – skriv in det själv.</p>}
       </div>
     </>
   );
