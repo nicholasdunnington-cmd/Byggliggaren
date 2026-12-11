@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { lookupCompanyByOrgNr } from "@/lib/company-registry.functions";
-import { companyNameFromLookup, toPeOrgNr } from "@/lib/company-registry";
+import { lookupCompanyByOrgNr, searchCompaniesByName } from "@/lib/company-registry.functions";
+import { companyNameFromLookup, toPeOrgNr, type CompanySuggestion } from "@/lib/company-registry";
 
 type Props = {
   orgFieldName?: string;
@@ -33,6 +33,13 @@ export function OrgNrCompanyFields({
   orgHint = "Org.nummer och företagsnamn krävs av Skatteverket i personalliggaren – kan kompletteras senare.",
 }: Props) {
   const lookup = useServerFn(lookupCompanyByOrgNr);
+  const search = useServerFn(searchCompaniesByName);
+  const listId = useId();
+  const [searchName, setSearchName] = useState("");
+  const [searchState, setSearchState] = useState<{ status: "idle" | "loading" | "ok" | "error"; companies: CompanySuggestion[] }>({ status: "idle", companies: [] });
+  const [showResults, setShowResults] = useState(false);
+  const [activeResult, setActiveResult] = useState(-1);
+  const searchSeq = useRef(0);
   const [orgNr, setOrgNr] = useState(defaultOrgNr);
   const [name, setName] = useState(defaultName);
   const [touched, setTouched] = useState(false);
@@ -40,6 +47,36 @@ export function OrgNrCompanyFields({
   const autoFilled = useRef<string | null>(null);
   const manuallyEdited = useRef(false);
   const seq = useRef(0);
+
+  useEffect(() => {
+    const my = ++searchSeq.current;
+    const query = searchName.trim();
+    setActiveResult(-1);
+    if (query.length < 2) { setSearchState({ status: "idle", companies: [] }); return; }
+    setSearchState({ status: "loading", companies: [] });
+    const timer = setTimeout(async () => {
+      try {
+        const result = await search({ data: { name: query } });
+        if (my === searchSeq.current) setSearchState({ status: result.status, companies: result.companies });
+      } catch {
+        if (my === searchSeq.current) setSearchState({ status: "error", companies: [] });
+      }
+    }, 650);
+    return () => { clearTimeout(timer); ++searchSeq.current; };
+  }, [searchName, search]);
+
+  function selectCompany(company: CompanySuggestion) {
+    ++seq.current;
+    ++searchSeq.current;
+    setTouched(false);
+    manuallyEdited.current = false;
+    autoFilled.current = company.name;
+    setName(company.name);
+    setOrgNr(company.orgNr);
+    setState({ status: "idle" });
+    setSearchName("");
+    setShowResults(false);
+  }
 
   useEffect(() => {
     if (!touched) return;
@@ -83,7 +120,7 @@ export function OrgNrCompanyFields({
           autoComplete="off"
           placeholder="XXXXXX-XXXX"
           className={inputClassName}
-          onChange={(e) => { ++seq.current; manuallyEdited.current = false; setOrgNr(e.target.value); setTouched(true); }}
+          onChange={(e) => { ++seq.current; ++searchSeq.current; setSearchName(""); setShowResults(false); manuallyEdited.current = false; setOrgNr(e.target.value); setTouched(true); }}
         />
         {!hideHelp && state.status === "idle" ? <p className="text-[11px] text-muted-foreground">{orgHint}</p> : null}
         {state.status === "loading" && <p className="text-[11px] text-muted-foreground">Hämtar företagsnamn…</p>}
@@ -97,9 +134,44 @@ export function OrgNrCompanyFields({
           name={nameFieldName}
           value={name}
           required={nameRequired}
+          maxLength={100}
+          autoComplete="off"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={showResults && searchState.companies.length > 0}
+          aria-controls={listId}
+          aria-activedescendant={showResults && activeResult >= 0 ? `${listId}-${activeResult}` : undefined}
           className={inputClassName}
-          onChange={(e) => { manuallyEdited.current = true; setName(e.target.value); }}
+          onFocus={() => setShowResults(true)}
+          onBlur={() => setShowResults(false)}
+          onChange={(e) => { ++searchSeq.current; manuallyEdited.current = true; setName(e.target.value); setSearchName(e.target.value); setShowResults(true); }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") { setShowResults(false); return; }
+            if (!showResults || !searchState.companies.length) return;
+            if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              e.preventDefault();
+              setActiveResult((current) => e.key === "ArrowDown" ? Math.min(current + 1, searchState.companies.length - 1) : Math.max(current - 1, 0));
+            } else if (e.key === "Enter" && activeResult >= 0) {
+              const company = searchState.companies[activeResult];
+              if (company) { e.preventDefault(); selectCompany(company); }
+            }
+          }}
         />
+        {showResults && searchState.status === "loading" && <p role="status" className="text-[11px] text-muted-foreground">Söker företag…</p>}
+        {showResults && searchState.status === "error" && <p role="status" className="text-[11px] text-muted-foreground">Kunde inte söka just nu – du kan fylla i uppgifterna själv.</p>}
+        {showResults && searchState.status === "ok" && !searchState.companies.length && <p role="status" className="text-[11px] text-muted-foreground">Inga företag hittades – du kan fylla i uppgifterna själv.</p>}
+        {showResults && searchState.companies.length > 0 && (
+          <div id={listId} role="listbox" aria-label="Företagsförslag" className="max-h-60 overflow-y-auto rounded-md border border-border bg-popover p-1 text-popover-foreground">
+            {searchState.companies.map((company, index) => (
+              <Button key={company.orgNr} id={`${listId}-${index}`} type="button" role="option" aria-selected={index === activeResult}
+                variant={index === activeResult ? "secondary" : "ghost"}
+                className="h-auto w-full justify-start whitespace-normal px-2 py-2 text-left text-sm"
+                onMouseDown={(event) => event.preventDefault()} onClick={() => selectCompany(company)}>
+                {company.name}{company.city ? `, ${company.city}` : ""} – {company.orgNr}
+              </Button>
+            ))}
+          </div>
+        )}
         {!hideHelp && suggestion && name === suggestion && (
           <p className="text-[11px] text-muted-foreground">Hämtat från SCB:s företagsregister – du kan ändra namnet.</p>
         )}

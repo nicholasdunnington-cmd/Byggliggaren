@@ -1,5 +1,9 @@
 # Roadmap
 
+## Företagsförslag från SCB (2026-12-11)
+- [x] Namnsökning med valbara företag, ort och organisationsnummer i gemensamma företagsfält, även huvudentreprenör; befintliga manuella uppgifter bevaras tills ett förslag väljs.
+- [x] Verklig SCB-sökning och namnval provat inloggat på webb och mobil, även tangentbordsval; inga projekt skapades i provet.
+
 ## Byggliggaren: hopfällbara vanliga frågor (2026-12-11)
 - [x] Befintlig startsida och utkast använder samma stängda frågerutor som Restaurangboken.
 - [x] Alla svar börjar dolda; öppna och stänga verifierat på båda sidorna i dator- och mobilbredd.

@@ -1,7 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import type { RegistryCheck } from "@/lib/company-registry";
+import type { CompanySuggestion, RegistryCheck } from "@/lib/company-registry";
+
+export const searchCompaniesByName = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ name: z.string().trim().min(2).max(100) }))
+  .handler(async ({ data, context }) => {
+    try {
+      const { searchRegisteredCompanies } = await import("@/lib/company-registry.server");
+      return { status: "ok" as const, companies: await searchRegisteredCompanies(data.name, context.userId) };
+    } catch (error) {
+      console.error("company name search failed", error);
+      return { status: "error" as const, companies: [] as CompanySuggestion[] };
+    }
+  });
 
 /**
  * Automatic registry check of the project's companies (F-skatt, activity, Bolagsverket status) via SCB:s

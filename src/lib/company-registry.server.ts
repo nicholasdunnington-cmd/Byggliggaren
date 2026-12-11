@@ -1,4 +1,4 @@
-import { interpretRegistry, toPeOrgNr, REGISTRY_MAX_AGE_MS } from "@/lib/company-registry";
+import { companySuggestions, interpretRegistry, toPeOrgNr, REGISTRY_MAX_AGE_MS, type CompanySuggestion } from "@/lib/company-registry";
 
 const BASE = "https://apiafr.scb.se/v1";
 const MAX_PER_CALL = 25;
@@ -65,6 +65,33 @@ export async function refreshRegistryChecks(projectId: string, companies: Compan
 }
 
 const nameCache = new Map<string, { at: number; value: { name: string | null; warnings: string[] } }>();
+
+const searchCache = new Map<string, { at: number; value: CompanySuggestion[] }>();
+const searchRequests = new Map<string, number>();
+
+export async function searchRegisteredCompanies(name: string, userId: string) {
+  const query = name.trim();
+  const cacheKey = query.toLocaleLowerCase("sv-SE");
+  const now = Date.now();
+  const hit = searchCache.get(cacheKey);
+  if (hit && now - hit.at < 10 * 60 * 1000) return hit.value;
+  if (now - (searchRequests.get(userId) ?? 0) < 600) throw new Error("Sökningen går för snabbt");
+  if (searchRequests.size > 1000) searchRequests.clear();
+  searchRequests.set(userId, now);
+  const key = process.env["SCB_AFR_API_KEY"];
+  if (!key) throw new Error("SCB-nyckel saknas");
+  const response = await fetch(`${BASE}/juridiskaenheter/namn/${encodeURIComponent(query)}?limit=50`, {
+    headers: { "X-API-Key": key, Accept: "application/json" },
+    redirect: "manual",
+    signal: AbortSignal.timeout(10000),
+  });
+  if (response.status === 404) return [];
+  if (!response.ok) throw new Error(`SCB ${response.status}`);
+  const value = companySuggestions(await response.json());
+  if (searchCache.size > 500) searchCache.clear();
+  searchCache.set(cacheKey, { at: now, value });
+  return value;
+}
 
 /** Registered name and remarks for one org.nr, cached briefly so typing in a form never floods SCB. */
 export async function lookupRegisteredCompany(pe: string) {

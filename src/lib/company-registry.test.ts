@@ -1,6 +1,26 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { companyNameFromLookup, interpretRegistry, registrySummary, toPeOrgNr } from "./company-registry";
+import { companyNameFromLookup, companySuggestions, interpretRegistry, registrySummary, toPeOrgNr } from "./company-registry";
+
+describe("SCB company name suggestions", () => {
+  it("returns the selected company identity with its city and formatted organisation number", () => {
+    assert.deepEqual(companySuggestions({ jes: [{ namn: "Bygg AB", orgNr: "5595731869", postAdress: { postOrt: "Borås" } }] }), [
+      { name: "Bygg AB", city: "Borås", orgNr: "559573-1869" },
+    ]);
+  });
+  it("accepts SCB's prefixed identifier and removes duplicates", () => {
+    assert.deepEqual(companySuggestions({ jes: [{ namn: "Bygg AB", peOrgNr: "165595731869" }, { namn: "Bygg AB", orgNr: "5595731869" }] }), [
+      { name: "Bygg AB", city: "", orgNr: "559573-1869" },
+    ]);
+  });
+  it("never suggests a sole trader's personal number or invalid organisation number", () => {
+    assert.deepEqual(companySuggestions({ jes: [{ namn: "Firma", peOrgNr: "199001010017" }, { namn: "Fel", orgNr: "5595731868" }] }), []);
+  });
+  it("safely handles missing responses", () => {
+    assert.deepEqual(companySuggestions(null), []);
+    assert.deepEqual(companySuggestions({ jes: [null, { namn: "" }] }), []);
+  });
+});
 
 describe("editable company name autofill", () => {
   const lookup = { currentName: "J", registeredName: "Exempelbygg AB", autoFilledName: null, replaceSavedName: true, manuallyEdited: false };

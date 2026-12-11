@@ -16,6 +16,29 @@ export type RegistryCheck = {
 /** Checks older than this are refreshed automatically when the project's companies are viewed. */
 export const REGISTRY_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
+export type CompanySuggestion = { name: string; city: string; orgNr: string };
+
+/** Project suggestions contain company identifiers only, never sole-trader personal numbers. */
+export function companySuggestions(input: unknown): CompanySuggestion[] {
+  if (!input || typeof input !== "object" || !("jes" in input) || !Array.isArray(input.jes)) return [];
+  const seen = new Set<string>();
+  const results: CompanySuggestion[] = [];
+  for (const row of input.jes) {
+    if (!row || typeof row !== "object") continue;
+    const raw = typeof row.orgNr === "string" ? row.orgNr : typeof row.peOrgNr === "string" ? row.peOrgNr : "";
+    const pe = toPeOrgNr(raw);
+    const name = typeof row.namn === "string" ? row.namn.trim() : "";
+    if (!pe?.startsWith("16") || !name || seen.has(pe)) continue;
+    const address = row.postAdress;
+    const city = address && typeof address === "object" && typeof address.postOrt === "string" ? address.postOrt.trim() : "";
+    const ten = pe.slice(-10);
+    results.push({ name, city, orgNr: `${ten.slice(0, 6)}-${ten.slice(6)}` });
+    seen.add(pe);
+    if (results.length === 15) break;
+  }
+  return results;
+}
+
 /** Only a user-edited org.nr may replace a saved name; a manual name edit always wins over a pending lookup. */
 export function companyNameFromLookup({ currentName, registeredName, autoFilledName, replaceSavedName, manuallyEdited }: {
   currentName: string;
