@@ -75,4 +75,4 @@
 
 # Store badges and landing draft
 
-- Apple/Google badges render only through `StoreBadges` (official artwork, unaltered) with links from `app-store-links.ts`; a missing link shows the badge unlinked, because a badge may only point to a live listing. `/startsida-utkast` is a noindex, construction-only draft of the new home page and stays out of sitemap and menus until it replaces `/`.
+- Apple/Google badges render only through `StoreBadges` (official artwork, unaltered) with links from `app-store-links.ts`; a missing link shows the badge unlinked, because a badge may only point to a live listing. `/startsida-utkast` is a noindex, construction-only draft of the new home page and stays out of sitemap and menus until it replaces `/`. `/restaurang-utkast` is the same kind of draft for Restaurangboken (restaurant hosts only, own store links, sage checks, a reserved film area driven by one `FILM_URL` constant) so the film and store links can be added without touching layout.

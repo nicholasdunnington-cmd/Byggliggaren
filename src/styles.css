@@ -284,7 +284,24 @@ html.app-native .app-form-view[data-site="personalloggen"] {
   --loggen-banner: oklch(0.163 0.009 274);
   --loggen-banner-foreground: oklch(0.99 0 0);
   --restaurant-menu-shadow: 0 16px 48px oklch(0.18 0.01 250 / 0.16);
+  --landing-hero: #20281F;
+  --landing-hero-foreground: #F7F5EF;
+  --landing-hero-muted: #C7CDC0;
+  --dept-matsal: #4F6D8F;
+  --dept-kok: #6B7A3A;
+  --dept-bar: #B7791F;
+  --dept-disk: #5A5F66;
+  --dept-ovrigt: #8A8F85;
 }
+/* Restaurangbokens schema: varje avdelning har sin färg, på chefens schema och i Mina pass. */
+.shift-card { --dept: var(--dept-ovrigt); border: 1px solid color-mix(in oklab, var(--dept) 28%, var(--border)); border-left: 4px solid var(--dept); background: color-mix(in oklab, var(--dept) 9%, var(--card)); }
+.shift-card[data-dept="matsal"], .shift-dot[data-dept="matsal"] { --dept: var(--dept-matsal); }
+.shift-card[data-dept="kok"], .shift-dot[data-dept="kok"] { --dept: var(--dept-kok); }
+.shift-card[data-dept="bar"], .shift-dot[data-dept="bar"] { --dept: var(--dept-bar); }
+.shift-card[data-dept="disk"], .shift-dot[data-dept="disk"] { --dept: var(--dept-disk); }
+.shift-card[data-draft="true"] { border-top-style: dashed; border-right-style: dashed; border-bottom-style: dashed; background: var(--card); }
+.shift-card[data-open="true"] { background: color-mix(in oklab, var(--brand-accent) 38%, var(--card)); }
+.shift-dot { --dept: var(--dept-ovrigt); display: inline-block; width: 0.625rem; height: 0.625rem; border-radius: 9999px; background: var(--dept); }
 @utility bg-loggen-banner { background-color: var(--loggen-banner); }
 @utility text-loggen-banner-foreground { color: var(--loggen-banner-foreground); }
 @utility border-loggen-banner-foreground\/20 { border-color: color-mix(in oklab, var(--loggen-banner-foreground) 20%, transparent); }

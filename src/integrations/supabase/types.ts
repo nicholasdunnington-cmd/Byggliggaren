@@ -3816,6 +3816,7 @@ export type Database = {
           from_employee_id: string
           id: string
           note: string | null
+          open_by_manager: boolean
           project_id: string
           shift_id: string
           status: string
@@ -3830,6 +3831,7 @@ export type Database = {
           from_employee_id: string
           id?: string
           note?: string | null
+          open_by_manager?: boolean
           project_id: string
           shift_id: string
           status?: string
@@ -3843,6 +3845,7 @@ export type Database = {
           from_employee_id?: string
           id?: string
           note?: string | null
+          open_by_manager?: boolean
           project_id?: string
           shift_id?: string
           status?: string
@@ -4544,6 +4547,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      close_open_shift: { Args: { _swap_id: string }; Returns: undefined }
       confirm_attendance_review: {
         Args: {
           _expected_events: Json
@@ -4663,6 +4667,8 @@ export type Database = {
           start_time: string
           swap_from: string
           swap_id: string
+          swap_note: string
+          swap_open: boolean
           swap_status: string
           swap_target: string
           swap_to: string
@@ -4741,6 +4747,10 @@ export type Database = {
       }
       offer_shift_swap: {
         Args: { _note: string; _shift_id: string; _target: string }
+        Returns: string
+      }
+      open_shift_for_cover: {
+        Args: { _note: string; _shift_id: string }
         Returns: string
       }
       outreach_tick: { Args: Record<PropertyKey, never>; Returns: undefined }

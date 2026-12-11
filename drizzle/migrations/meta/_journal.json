@@ -519,6 +519,13 @@
       "when": 1796934780755,
       "tag": "0073_project_card_number_required",
       "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1796969984032,
+      "tag": "0074_open_shifts_for_cover",
+      "breakpoints": true
     }
   ]
 }

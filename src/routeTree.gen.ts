@@ -64,6 +64,7 @@ import { Route as PersonalplaneringRestaurangRouteImport } from './routes/person
 import { Route as PrisRouteImport } from './routes/pris'
 import { Route as ProjektRouteImport } from './routes/projekt'
 import { Route as RaderaKontoRouteImport } from './routes/radera-konto'
+import { Route as RestaurangUtkastRouteImport } from './routes/restaurang-utkast'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SchemalaggningRestaurangRouteImport } from './routes/schemalaggning-restaurang'
 import { Route as SchemamallRestaurangRouteImport } from './routes/schemamall-restaurang'
@@ -470,6 +471,11 @@ const ProjektRoute = ProjektRouteImport.update({
 const RaderaKontoRoute = RaderaKontoRouteImport.update({
   id: '/radera-konto',
   path: '/radera-konto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RestaurangUtkastRoute = RestaurangUtkastRouteImport.update({
+  id: '/restaurang-utkast',
+  path: '/restaurang-utkast',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -1156,6 +1162,7 @@ export interface FileRoutesByFullPath {
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/radera-konto': typeof RaderaKontoRoute
+  '/restaurang-utkast': typeof RestaurangUtkastRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/schemamall-restaurang': typeof SchemamallRestaurangRoute
@@ -1331,6 +1338,7 @@ export interface FileRoutesByTo {
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/radera-konto': typeof RaderaKontoRoute
+  '/restaurang-utkast': typeof RestaurangUtkastRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/schemamall-restaurang': typeof SchemamallRestaurangRoute
@@ -1507,6 +1515,7 @@ export interface FileRoutesById {
   '/pris': typeof PrisRoute
   '/projekt': typeof ProjektRoute
   '/radera-konto': typeof RaderaKontoRoute
+  '/restaurang-utkast': typeof RestaurangUtkastRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/schemalaggning-restaurang': typeof SchemalaggningRestaurangRoute
   '/schemamall-restaurang': typeof SchemamallRestaurangRoute
@@ -1685,6 +1694,7 @@ export interface FileRouteTypes {
     | '/pris'
     | '/projekt'
     | '/radera-konto'
+    | '/restaurang-utkast'
     | '/robots.txt'
     | '/schemalaggning-restaurang'
     | '/schemamall-restaurang'
@@ -1860,6 +1870,7 @@ export interface FileRouteTypes {
     | '/pris'
     | '/projekt'
     | '/radera-konto'
+    | '/restaurang-utkast'
     | '/robots.txt'
     | '/schemalaggning-restaurang'
     | '/schemamall-restaurang'
@@ -2035,6 +2046,7 @@ export interface FileRouteTypes {
     | '/pris'
     | '/projekt'
     | '/radera-konto'
+    | '/restaurang-utkast'
     | '/robots.txt'
     | '/schemalaggning-restaurang'
     | '/schemamall-restaurang'
@@ -2212,6 +2224,7 @@ export interface RootRouteChildren {
   PrisRoute: typeof PrisRoute
   ProjektRoute: typeof ProjektRoute
   RaderaKontoRoute: typeof RaderaKontoRoute
+  RestaurangUtkastRoute: typeof RestaurangUtkastRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SchemalaggningRestaurangRoute: typeof SchemalaggningRestaurangRoute
   SchemamallRestaurangRoute: typeof SchemamallRestaurangRoute
@@ -2671,6 +2684,13 @@ declare module '@tanstack/react-router' {
       path: '/radera-konto'
       fullPath: '/radera-konto'
       preLoaderRoute: typeof RaderaKontoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/restaurang-utkast': {
+      id: '/restaurang-utkast'
+      path: '/restaurang-utkast'
+      fullPath: '/restaurang-utkast'
+      preLoaderRoute: typeof RestaurangUtkastRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -3679,6 +3699,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrisRoute: PrisRoute,
   ProjektRoute: ProjektRoute,
   RaderaKontoRoute: RaderaKontoRoute,
+  RestaurangUtkastRoute: RestaurangUtkastRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SchemalaggningRestaurangRoute: SchemalaggningRestaurangRoute,
   SchemamallRestaurangRoute: SchemamallRestaurangRoute,

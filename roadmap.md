@@ -1,5 +1,14 @@
 # Roadmap
 
+## Restaurangboken: utkast, schema i mobilen och lediga pass (2026-12-11)
+- [x] Utkast på /restaurang-utkast: mörk grågrön hero, butiksmärken utan länk, reserverad yta för 60-sekundersfilmen, tre jämställda delar, prisruta och FAQ. Provat i dator- och mobilbredd
+- [x] Schemat i mobilen: dagflikar och passkort med avdelningsfärger, snabbval Lunch/Kväll/Heldag; veckotabellen finns kvar på bredare skärm. Provat inloggat i Restaurangen Test (provpasset borttaget)
+- [x] Lediga pass: chefen lägger ut och tar tillbaka ett publicerat pass; provat inloggat som chef. Att en anställd tar passet och notiserna är byggda men inte provade (testverksamheten har ingen anställd med inloggning)
+- [ ] Lägg in filmen när den är klar (väntar på filmen från Nicholas ikväll)
+- [ ] Länka butiksmärkena när Restaurangbokens appar är godkända (väntar på Apple/Google)
+- [ ] Nicholas granskar utkastet; därefter ersätter det nuvarande startsida
+- [ ] Mina pass finns bara på svenska – väntar på besked om sidan ska översättas till alla 22 språk
+
 ## Stämpelklocka på surfplatta (2026-12-10)
 - [x] Diskret länk och frågetecken under projektets QR-kod (webb och app)
 - [x] Gemensamt incheckningsflöde med helskärm, vaken skärm där webbläsaren tillåter det och återställning för nästa person

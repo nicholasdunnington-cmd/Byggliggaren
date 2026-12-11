@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FormDialogContent } from "@/components/FormDialogContent";
-import { ChevronLeft, ChevronRight, Plus, Trash2, Copy, Send } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Trash2, Copy, Send, Megaphone, Undo2 } from "lucide-react";
+import { DEPARTMENTS, SHIFT_PRESETS, canOpenForCover, departmentKey, initialDayIndex, shiftHours } from "@/lib/restaurant-shifts";
 import { toast } from "sonner";
 import { computeHours, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
 import { getAttendanceReport } from "@/lib/attendance.functions";
@@ -38,8 +39,6 @@ type Shift = {
   published: boolean;
   selfcheck?: boolean;
 };
-
-const DEPARTMENTS = ["Matsal", "Kök", "Bar", "Disk"];
 
 type Emp = { id: string; name: string; company_name: string };
 
@@ -102,11 +101,9 @@ async function fetchWorked(projectId: string, from: string, to: string) {
 const fmtTime = (t: string) => t.slice(0, 5);
 const fmtH = (n: number) => n.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-function shiftHours(s: Shift): number {
-  const [sh, sm] = s.start_time.split(":").map(Number);
-  const [eh, em] = s.end_time.split(":").map(Number);
-  return Math.max(0, (eh * 60 + em - (sh * 60 + sm)) / 60);
-}
+type Swap = { id: string; shift_id: string; status: string; open_by_manager: boolean; from_employee_id: string; to_employee_id: string | null; note: string | null; shifts: { shift_date: string; start_time: string; end_time: string } | null };
+
+const DAY_LONG = ["Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag", "Söndag"];
 
 function SchedulePage() {
   const { id } = useParams({ from: "/projects/$id/schema" });
@@ -124,6 +121,7 @@ function SchedulePage() {
   const [selected, setSelected] = useState<Shift | null>(null);
   const [form, setForm] = useState({ employee_id: "", shift_date: "", start_time: "08:00", end_time: "16:00", note: "", department: "Matsal", selfcheck: false });
   const [saving, setSaving] = useState(false);
+  const [dayIndex, setDayIndex] = useState<number | null>(null);
 
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => {
     const d = new Date(weekStart);
@@ -151,11 +149,16 @@ function SchedulePage() {
   const { data: swaps } = useQuery({
     queryKey: ["swaps", id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("shift_swaps").select("*, shifts(shift_date, start_time, end_time)").eq("project_id", id).eq("status", "accepted").order("created_at");
+      const { data, error } = await supabase.from("shift_swaps").select("*, shifts(shift_date, start_time, end_time)").eq("project_id", id).in("status", ["offered", "accepted"]).order("created_at");
       if (error) throw error;
-      return data ?? [];
+      return (data ?? []) as Swap[];
     },
   });
+  const pendingSwaps = (swaps ?? []).filter((sw) => sw.status === "accepted");
+  // Pass som chefen har lagt ut och som ingen har tagit än.
+  const openSwaps = (swaps ?? []).filter((sw) => sw.status === "offered" && sw.open_by_manager && (sw.shifts?.shift_date ?? "") >= todayStr);
+  const swapByShift = new Map((swaps ?? []).map((sw) => [sw.shift_id, sw]));
+  const activeDay = dayIndex ?? initialDayIndex(days.map(ymd), todayStr);
   const { data: approvals } = useQuery({
     queryKey: ["approvals", id, from],
     queryFn: async () => {
@@ -216,6 +219,22 @@ function SchedulePage() {
     const { error } = await supabase.rpc("decide_shift_swap", { _swap_id: swapId, _approve: approve });
     if (error) return toast.error(error.message);
     toast.success(approve ? "Bytet är godkänt och schemat uppdaterat" : "Bytet är avböjt");
+    refresh();
+  }
+
+  async function openForCover(shift: Shift) {
+    const { error } = await supabase.rpc("open_shift_for_cover", { _shift_id: shift.id, _note: "" });
+    if (error) return toast.error(error.message);
+    toast.success("Passet är utlagt som ledigt – personalen ser det under Mina pass");
+    setSelected(null);
+    refresh();
+  }
+
+  async function closeOpenShift(swapId: string) {
+    const { error } = await supabase.rpc("close_open_shift", { _swap_id: swapId });
+    if (error) return toast.error(error.message);
+    toast.success("Passet är inte längre utlagt");
+    setSelected(null);
     refresh();
   }
 
@@ -357,10 +376,23 @@ function SchedulePage() {
         </div>
       )}
 
-      {scheduling && (swaps ?? []).length > 0 && (
+      {scheduling && openSwaps.length > 0 && (
+        <div className="space-y-2 rounded-xl border border-border bg-card p-4">
+          <h3 className="text-sm font-semibold">Lediga pass</h3>
+          <p className="text-xs text-muted-foreground">Personalen ser passen under Mina pass. Den som tar passet får det direkt.</p>
+          {openSwaps.map((sw) => (
+            <div key={sw.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 text-sm">
+              <span className="min-w-0">{sw.shifts?.shift_date} {sw.shifts ? `${fmtTime(sw.shifts.start_time)}–${fmtTime(sw.shifts.end_time)}` : ""} · {empName(sw.from_employee_id)}</span>
+              <Button size="sm" variant="outline" onClick={() => closeOpenShift(sw.id)}>Ta tillbaka</Button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {scheduling && pendingSwaps.length > 0 && (
         <div className="space-y-2 rounded-xl border border-border bg-card p-4">
           <h3 className="text-sm font-semibold">Passbyten att godkänna</h3>
-          {(swaps ?? []).map((sw: any) => (
+          {pendingSwaps.map((sw) => (
             <div key={sw.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
               <span>{empName(sw.from_employee_id)} → {empName(sw.to_employee_id)} · {sw.shifts?.shift_date} {sw.shifts ? `${fmtTime(sw.shifts.start_time)}–${fmtTime(sw.shifts.end_time)}` : ""}{sw.note ? ` · ”${sw.note}”` : ""}</span>
               <span className="flex gap-2">
@@ -377,7 +409,54 @@ function SchedulePage() {
       ) : emps.length === 0 ? (
         <p className="text-sm text-muted-foreground">Lägg till personer under Personal först – sedan kan du schemalägga dem här.</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <>
+        <div className="space-y-3 md:hidden">
+          <div className="grid grid-cols-7 gap-1" role="tablist" aria-label="Veckans dagar">
+            {days.map((d, i) => {
+              const count = (shifts ?? []).filter((s) => s.shift_date === ymd(d)).length;
+              const active = i === activeDay;
+              return (
+                <button key={ymd(d)} type="button" role="tab" aria-selected={active} aria-label={`${DAY_LONG[i]} ${d.getDate()}/${d.getMonth() + 1}, ${count} pass`} onClick={() => setDayIndex(i)}
+                  className={`flex min-h-14 flex-col items-center justify-center rounded-lg border text-xs ${active ? "border-primary bg-primary text-primary-foreground" : ymd(d) === todayStr ? "border-primary/60 bg-card" : "border-border bg-card"}`}>
+                  <span className="font-semibold">{DAY_NAMES[i]}</span>
+                  <span className="tabular-nums">{d.getDate()}</span>
+                  <span className={`mt-0.5 text-[10px] tabular-nums ${active ? "" : "text-muted-foreground"}`}>{count > 0 ? `${count} pass` : "–"}</span>
+                </button>
+              );
+            })}
+          </div>
+          {(() => {
+            const day = days[activeDay] ?? days[0];
+            const dayShifts = (shifts ?? []).filter((s) => s.shift_date === ymd(day));
+            return (
+              <div className="space-y-2">
+                <h3 className="text-sm font-semibold">{DAY_LONG[activeDay]} {day.getDate()}/{day.getMonth() + 1}</h3>
+                {dayShifts.length === 0 && <p className="text-sm text-muted-foreground">Inga pass den här dagen.</p>}
+                {dayShifts.map((s) => {
+                  const sw = swapByShift.get(s.id);
+                  const isOpen = sw?.status === "offered" && sw.open_by_manager;
+                  return (
+                    <button key={s.id} type="button" onClick={() => setSelected(s)} data-dept={departmentKey(s.department)} data-draft={!s.published} data-open={isOpen}
+                      className="shift-card grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-3 py-3 text-left">
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold">{empName(s.employee_id)}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{s.department}{s.selfcheck ? " · egenkontroll" : ""}{s.note ? ` · ${s.note}` : ""}</span>
+                        {(isOpen || !s.published || sw?.status === "accepted") && (
+                          <span className="mt-1 block text-xs font-semibold">{isOpen ? "Ledigt pass – söker ersättare" : sw?.status === "accepted" ? "Passbyte väntar på godkännande" : "Utkast"}</span>
+                        )}
+                      </span>
+                      <span className="shrink-0 text-right text-sm font-semibold tabular-nums">{fmtTime(s.start_time)}–{fmtTime(s.end_time)}</span>
+                    </button>
+                  );
+                })}
+                <Button variant="outline" className="w-full" onClick={() => { setForm((f) => ({ ...f, shift_date: ymd(day) })); setAddOpen(true); }}>
+                  <Plus className="h-4 w-4 mr-1.5" /> Lägg till pass {DAY_LONG[activeDay].toLowerCase()}
+                </Button>
+              </div>
+            );
+          })()}
+        </div>
+        <div className="hidden overflow-x-auto rounded-xl border border-border bg-card md:block">
           <table className="w-full text-sm min-w-[760px]">
             <thead>
               <tr className="border-b border-border bg-secondary/60 text-left">
@@ -401,17 +480,22 @@ function SchedulePage() {
                     return (
                       <td key={ymd(d)} className={`px-2 py-2 align-top ${ymd(d) === todayStr ? "bg-primary/5" : ""}`}>
                         <div className="space-y-1">
-                          {cell.map((s) => (
+                          {cell.map((s) => {
+                            const sw = swapByShift.get(s.id);
+                            const isOpen = sw?.status === "offered" && sw.open_by_manager;
+                            return (
                             <button
                               key={s.id}
                               onClick={() => setSelected(s)}
-                              className={`block w-full rounded-md px-2 py-1 text-left text-xs font-medium text-foreground hover:bg-primary/20 ${s.published ? "bg-primary/10" : "border border-dashed border-primary/50 bg-background"}`}
+                              data-dept={departmentKey(s.department)} data-draft={!s.published} data-open={isOpen}
+                              className="shift-card block w-full rounded-md px-2 py-1 text-left text-xs font-medium text-foreground hover:opacity-80"
                               title={s.note ?? undefined}
                             >
                               {fmtTime(s.start_time)}–{fmtTime(s.end_time)}
-                              <span className="block text-[10px] font-normal text-muted-foreground">{s.department}{s.selfcheck ? " · egenkontroll" : ""}{s.published ? "" : " · utkast"}</span>
+                              <span className="block text-[10px] font-normal text-muted-foreground">{s.department}{s.selfcheck ? " · egenkontroll" : ""}{s.published ? "" : " · utkast"}{isOpen ? " · ledigt" : ""}</span>
                             </button>
-                          ))}
+                            );
+                          })}
                           <button
                             onClick={() => { setForm((f) => ({ ...f, employee_id: emp.id, shift_date: ymd(d) })); setAddOpen(true); }}
                             className="block w-full rounded-md border border-dashed border-border px-2 py-1 text-xs text-muted-foreground hover:text-foreground hover:border-foreground/30"
@@ -428,6 +512,11 @@ function SchedulePage() {
             </tbody>
           </table>
         </div>
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          {DEPARTMENTS.map((d) => <span key={d} className="inline-flex items-center gap-1.5"><span className="shift-dot" data-dept={departmentKey(d)} aria-hidden="true" />{d}</span>)}
+          <span>Streckad ram = utkast</span>
+        </p>
+        </>
       ))}
 
       {emps.length > 0 && (
@@ -499,6 +588,17 @@ function SchedulePage() {
               <Label htmlFor="shift-date">Datum</Label>
               <Input id="shift-date" type="date" value={form.shift_date} onChange={(e) => setForm((f) => ({ ...f, shift_date: e.target.value }))} required />
             </div>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Snabbval av tider">
+              {SHIFT_PRESETS.map((p) => {
+                const on = form.start_time === p.start && form.end_time === p.end;
+                return (
+                  <button key={p.label} type="button" aria-pressed={on} onClick={() => setForm((f) => ({ ...f, start_time: p.start, end_time: p.end }))}
+                    className={`rounded-full border px-3 py-1.5 text-xs font-semibold ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background"}`}>
+                    {p.label} <span className="font-normal tabular-nums">{p.start}–{p.end}</span>
+                  </button>
+                );
+              })}
+            </div>
             <div className="grid grid-cols-2 gap-2.5">
               <div className="space-y-1">
                 <Label htmlFor="shift-start">Start</Label>
@@ -536,7 +636,7 @@ function SchedulePage() {
           {selected && (
             <div className="space-y-3 text-sm">
               <p className="font-medium">{fmtTime(selected.start_time)}–{fmtTime(selected.end_time)} · {selected.shift_date}</p>
-              <p className="text-muted-foreground">{(employees ?? []).find((e) => e.id === selected.employee_id)?.name ?? ""}</p>
+              <p className="text-muted-foreground">{(employees ?? []).find((e) => e.id === selected.employee_id)?.name ?? ""} · {selected.department}</p>
               {selected.note && <p className="text-muted-foreground">{selected.note}</p>}
               {selfcheckOn && (
                 <label className="flex items-center gap-2">
@@ -544,6 +644,22 @@ function SchedulePage() {
                   Ansvarar för egenkontrollen
                 </label>
               )}
+              {(() => {
+                const sw = swapByShift.get(selected.id);
+                if (sw?.status === "offered" && sw.open_by_manager) return (
+                  <div className="space-y-2">
+                    <p className="text-xs text-muted-foreground">Passet är utlagt som ledigt. Den första som tar det får passet.</p>
+                    <Button variant="outline" className="w-full" onClick={() => closeOpenShift(sw.id)}><Undo2 className="h-4 w-4 mr-1.5" /> Ta tillbaka utlysningen</Button>
+                  </div>
+                );
+                if (!canOpenForCover(selected, todayStr, !!sw)) return selected.published ? null : <p className="text-xs text-muted-foreground">Publicera veckan först om passet ska läggas ut som ledigt.</p>;
+                return (
+                  <div className="space-y-2">
+                    <Button variant="outline" className="w-full" onClick={() => openForCover(selected)}><Megaphone className="h-4 w-4 mr-1.5" /> Lägg ut som ledigt pass</Button>
+                    <p className="text-xs text-muted-foreground">Vid sjukdom eller förhinder: kollegorna får en notis och den första som tar passet får det.</p>
+                  </div>
+                );
+              })()}
               <Button variant="destructive" className="w-full" onClick={() => deleteShift(selected)}>
                 <Trash2 className="h-4 w-4 mr-1.5" /> Ta bort passet
               </Button>
