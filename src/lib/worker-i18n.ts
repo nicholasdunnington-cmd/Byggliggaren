@@ -21,6 +21,8 @@ export type WorkerDict = {
   close: string; fullName: string; identityLabel: string; identityHint: string; couldNotSave: string;
   reminderNewTab: string; reminderBrowser: string; reminderNotSaved: string;
   switchTitle: string; switchBody: string; switchConfirm: string; safetyPlanError: string; closeView: string; moreOptions: string; useApp: string;
+  /** Verksamhetens val av incheckningssätt: visas i stället för knapparna där stämpling inte görs. */
+  stampOnTablet: string; stampOnPhone: string;
 };
 
 const sv: WorkerDict = {
@@ -64,6 +66,7 @@ const sv: WorkerDict = {
   switchConfirm: "Byt arbetsplats",
   safetyPlanError: "Kunde inte kontrollera arbetsmiljöplanen. Anslut till internet och försök igen.",
   closeView: "Stäng vy",
+  stampOnTablet: "Här checkar du in och ut på den gemensamma stämpelklockan på plats.", stampOnPhone: "Här checkar du in och ut i din egen mobil – skanna QR-koden eller öppna appen.",
   moreOptions: "Fler val",
   useApp: "Använd app",
 };
@@ -109,6 +112,7 @@ const no: WorkerDict = {
   switchConfirm: "Bytt arbeidsplass",
   safetyPlanError: "Kunne ikke kontrollere HMS-planen. Koble til internett og prøv igjen.",
   closeView: "Lukk visning",
+  stampOnTablet: "Her sjekker du inn og ut på den felles stemplingsklokken på stedet.", stampOnPhone: "Her sjekker du inn og ut på din egen mobil – skann QR-koden eller åpne appen.",
   moreOptions: "Flere valg",
   useApp: "Bruk appen",
 };
@@ -154,6 +158,7 @@ const da: WorkerDict = {
   switchConfirm: "Skift arbejdsplads",
   safetyPlanError: "Kunne ikke kontrollere arbejdsmiljøplanen. Opret forbindelse til internettet, og prøv igen.",
   closeView: "Luk visning",
+  stampOnTablet: "Her tjekker du ind og ud på det fælles stempelur på stedet.", stampOnPhone: "Her tjekker du ind og ud på din egen mobil – scan QR-koden, eller åbn appen.",
   moreOptions: "Flere valg",
   useApp: "Brug appen",
 };
@@ -199,6 +204,7 @@ const en: WorkerDict = {
   switchConfirm: "Switch workplace",
   safetyPlanError: "Could not check the site safety plan. Connect to the internet and try again.",
   closeView: "Close view",
+  stampOnTablet: "Here you check in and out on the shared tablet at the workplace.", stampOnPhone: "Here you check in and out on your own phone – scan the QR code or open the app.",
   moreOptions: "More options",
   useApp: "Use the app",
 };
@@ -244,6 +250,7 @@ const de: WorkerDict = {
   switchConfirm: "Baustelle wechseln",
   safetyPlanError: "Der Arbeitsschutzplan konnte nicht geprüft werden. Stellen Sie eine Internetverbindung her und versuchen Sie es erneut.",
   closeView: "Ansicht schließen",
+  stampOnTablet: "Hier stempelst du am gemeinsamen Tablet vor Ort ein und aus.", stampOnPhone: "Hier stempelst du mit deinem eigenen Handy ein und aus – QR-Code scannen oder App öffnen.",
   moreOptions: "Weitere Optionen",
   useApp: "App verwenden",
 };
@@ -289,6 +296,7 @@ const fr: WorkerDict = {
   switchConfirm: "Changer de chantier",
   safetyPlanError: "Impossible de vérifier le plan de sécurité. Connectez-vous à internet et réessayez.",
   closeView: "Fermer la vue",
+  stampOnTablet: "Ici, le pointage se fait sur la tablette commune sur place.", stampOnPhone: "Ici, le pointage se fait sur votre propre téléphone – scannez le QR code ou ouvrez l'application.",
   moreOptions: "Plus d'options",
   useApp: "Utiliser l'application",
 };
@@ -334,6 +342,7 @@ const es: WorkerDict = {
   switchConfirm: "Cambiar de obra",
   safetyPlanError: "No se pudo comprobar el plan de seguridad. Conéctate a internet e inténtalo de nuevo.",
   closeView: "Cerrar vista",
+  stampOnTablet: "Aquí se ficha en la tableta común del lugar de trabajo.", stampOnPhone: "Aquí se ficha con tu propio móvil: escanea el código QR o abre la app.",
   moreOptions: "Más opciones",
   useApp: "Usar la app",
 };
@@ -379,6 +388,7 @@ const pt: WorkerDict = {
   switchConfirm: "Mudar de obra",
   safetyPlanError: "Não foi possível verificar o plano de segurança. Ligue-se à internet e tente novamente.",
   closeView: "Fechar vista",
+  stampOnTablet: "Aqui o registo é feito no tablet partilhado no local.", stampOnPhone: "Aqui o registo é feito no seu próprio telemóvel – leia o código QR ou abra a app.",
   moreOptions: "Mais opções",
   useApp: "Usar a app",
 };
@@ -424,6 +434,7 @@ const it: WorkerDict = {
   switchConfirm: "Cambia cantiere",
   safetyPlanError: "Impossibile verificare il piano di sicurezza. Connettiti a internet e riprova.",
   closeView: "Chiudi vista",
+  stampOnTablet: "Qui si timbra sul tablet comune sul posto.", stampOnPhone: "Qui si timbra con il proprio telefono: scansiona il codice QR o apri l'app.",
   moreOptions: "Altre opzioni",
   useApp: "Usa l'app",
 };
@@ -469,6 +480,7 @@ const pl: WorkerDict = {
   switchConfirm: "Zmień miejsce pracy",
   safetyPlanError: "Nie udało się sprawdzić planu BHP. Połącz się z internetem i spróbuj ponownie.",
   closeView: "Zamknij widok",
+  stampOnTablet: "Tutaj odbijasz się na wspólnym tablecie na miejscu.", stampOnPhone: "Tutaj odbijasz się na własnym telefonie – zeskanuj kod QR lub otwórz aplikację.",
   moreOptions: "Więcej opcji",
   useApp: "Użyj aplikacji",
 };
@@ -514,6 +526,7 @@ const ru: WorkerDict = {
   switchConfirm: "Сменить объект",
   safetyPlanError: "Не удалось проверить план охраны труда. Подключитесь к интернету и попробуйте снова.",
   closeView: "Закрыть",
+  stampOnTablet: "Здесь отмечаются на общем планшете на месте.", stampOnPhone: "Здесь отмечаются со своего телефона – отсканируйте QR-код или откройте приложение.",
   moreOptions: "Другие действия",
   useApp: "Использовать приложение",
 };
@@ -559,6 +572,7 @@ const uk: WorkerDict = {
   switchConfirm: "Змінити об'єкт",
   safetyPlanError: "Не вдалося перевірити план охорони праці. Підключіться до інтернету та спробуйте ще раз.",
   closeView: "Закрити",
+  stampOnTablet: "Тут відмічаються на спільному планшеті на місці.", stampOnPhone: "Тут відмічаються зі свого телефона – відскануйте QR-код або відкрийте застосунок.",
   moreOptions: "Інші дії",
   useApp: "Використати застосунок",
 };
@@ -604,6 +618,7 @@ const be: WorkerDict = {
   switchConfirm: "Змяніць аб'ект",
   safetyPlanError: "Не ўдалося праверыць план аховы працы. Падключыцеся да інтэрнэту і паспрабуйце зноў.",
   closeView: "Закрыць",
+  stampOnTablet: "Тут адзначаюцца на агульным планшэце на месцы.", stampOnPhone: "Тут адзначаюцца са свайго тэлефона – адсканіруйце QR-код або адкрыйце праграму.",
   moreOptions: "Іншыя дзеянні",
   useApp: "Выкарыстаць праграму",
 };
@@ -649,6 +664,7 @@ const hu: WorkerDict = {
   switchConfirm: "Munkahely váltása",
   safetyPlanError: "Nem sikerült ellenőrizni a munkavédelmi tervet. Csatlakozzon az internethez, és próbálja újra.",
   closeView: "Nézet bezárása",
+  stampOnTablet: "Itt a helyszíni közös táblagépen lehet be- és kijelentkezni.", stampOnPhone: "Itt a saját telefonodon lehet be- és kijelentkezni – olvasd be a QR-kódot, vagy nyisd meg az alkalmazást.",
   moreOptions: "További lehetőségek",
   useApp: "Alkalmazás használata",
 };
@@ -694,6 +710,7 @@ const el: WorkerDict = {
   switchConfirm: "Αλλαγή χώρου εργασίας",
   safetyPlanError: "Δεν ήταν δυνατός ο έλεγχος του σχεδίου ασφάλειας. Συνδεθείτε στο διαδίκτυο και δοκιμάστε ξανά.",
   closeView: "Κλείσιμο προβολής",
+  stampOnTablet: "Εδώ η δήλωση παρουσίας γίνεται στο κοινό tablet του χώρου.", stampOnPhone: "Εδώ η δήλωση παρουσίας γίνεται από το κινητό σας – σκανάρετε το QR ή ανοίξτε την εφαρμογή.",
   moreOptions: "Περισσότερες επιλογές",
   useApp: "Χρήση της εφαρμογής",
 };
@@ -739,6 +756,7 @@ const et: WorkerDict = {
   switchConfirm: "Vaheta töökohta",
   safetyPlanError: "Töökeskkonna plaani ei saanud kontrollida. Loo internetiühendus ja proovi uuesti.",
   closeView: "Sulge vaade",
+  stampOnTablet: "Siin registreeritakse tulek ja lahkumine kohapealses ühises tahvelarvutis.", stampOnPhone: "Siin registreeritakse tulek ja lahkumine oma telefonis – skanni QR-kood või ava rakendus.",
   moreOptions: "Rohkem valikuid",
   useApp: "Kasuta rakendust",
 };
@@ -784,6 +802,7 @@ const lv: WorkerDict = {
   switchConfirm: "Mainīt darba vietu",
   safetyPlanError: "Neizdevās pārbaudīt darba drošības plānu. Izveidojiet savienojumu ar internetu un mēģiniet vēlreiz.",
   closeView: "Aizvērt skatu",
+  stampOnTablet: "Šeit ierašanos un aiziešanu reģistrē kopīgajā planšetdatorā uz vietas.", stampOnPhone: "Šeit ierašanos un aiziešanu reģistrē savā tālrunī – noskenē QR kodu vai atver lietotni.",
   moreOptions: "Vairāk iespēju",
   useApp: "Lietot lietotni",
 };
@@ -829,6 +848,7 @@ const lt: WorkerDict = {
   switchConfirm: "Keisti darbo vietą",
   safetyPlanError: "Nepavyko patikrinti darbų saugos plano. Prisijunkite prie interneto ir bandykite dar kartą.",
   closeView: "Uždaryti rodinį",
+  stampOnTablet: "Čia atvykimas ir išvykimas registruojami bendroje planšetėje vietoje.", stampOnPhone: "Čia atvykimas ir išvykimas registruojami savo telefone – nuskaityk QR kodą arba atidaryk programėlę.",
   moreOptions: "Daugiau parinkčių",
   useApp: "Naudoti programėlę",
 };
@@ -874,6 +894,7 @@ const hr: WorkerDict = {
   switchConfirm: "Promijeni radno mjesto",
   safetyPlanError: "Plan zaštite na radu nije se mogao provjeriti. Povežite se na internet i pokušajte ponovno.",
   closeView: "Zatvori prikaz",
+  stampOnTablet: "Ovdje se prijava i odjava obavljaju na zajedničkom tabletu na licu mjesta.", stampOnPhone: "Ovdje se prijava i odjava obavljaju na vlastitom mobitelu – skeniraj QR kod ili otvori aplikaciju.",
   moreOptions: "Više mogućnosti",
   useApp: "Koristi aplikaciju",
 };
@@ -919,6 +940,7 @@ const bs: WorkerDict = {
   switchConfirm: "Promijeni radno mjesto",
   safetyPlanError: "Plan zaštite na radu nije se mogao provjeriti. Povežite se na internet i pokušajte ponovo.",
   closeView: "Zatvori prikaz",
+  stampOnTablet: "Ovdje se prijava i odjava obavljaju na zajedničkom tabletu na licu mjesta.", stampOnPhone: "Ovdje se prijava i odjava obavljaju na vlastitom telefonu – skeniraj QR kod ili otvori aplikaciju.",
   moreOptions: "Više opcija",
   useApp: "Koristi aplikaciju",
 };
@@ -964,6 +986,7 @@ const ar: WorkerDict = {
   switchConfirm: "تغيير موقع العمل",
   safetyPlanError: "تعذر التحقق من خطة السلامة. اتصل بالإنترنت وحاول مرة أخرى.",
   closeView: "إغلاق العرض",
+  stampOnTablet: "هنا يتم تسجيل الحضور والانصراف على الجهاز اللوحي المشترك في مكان العمل.", stampOnPhone: "هنا يتم تسجيل الحضور والانصراف من هاتفك – امسح رمز QR أو افتح التطبيق.",
   moreOptions: "خيارات أخرى",
   useApp: "استخدام التطبيق",
 };
@@ -1009,6 +1032,7 @@ const tr: WorkerDict = {
   switchConfirm: "İş yerini değiştir",
   safetyPlanError: "İş güvenliği planı kontrol edilemedi. İnternete bağlanıp tekrar deneyin.",
   closeView: "Görünümü kapat",
+  stampOnTablet: "Burada giriş ve çıkış, iş yerindeki ortak tabletten yapılır.", stampOnPhone: "Burada giriş ve çıkış kendi telefonunuzdan yapılır – QR kodu tarayın veya uygulamayı açın.",
   moreOptions: "Diğer seçenekler",
   useApp: "Uygulamayı kullan",
 };

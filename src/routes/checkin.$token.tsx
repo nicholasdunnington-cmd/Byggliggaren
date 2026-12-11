@@ -1,5 +1,7 @@
 import { KioskControls } from "@/components/checkin/KioskControls";
 import { isCheckinKiosk, KIOSK_CONFIRMATION_MS, KIOSK_IDLE_MS } from "@/lib/checkin-kiosk";
+import { checkinBlock, KIOSK_KEY_RE } from "@/lib/checkin-method";
+import { getPosition, readLocation, type Pos } from "@/lib/checkin-position";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -71,55 +73,19 @@ export const Route = createFileRoute("/checkin/$token")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  validateSearch: (search: Record<string, unknown>): { kiosk?: string } => isCheckinKiosk(search["kiosk"]) ? { kiosk: "1" } : {},
+  validateSearch: (search: Record<string, unknown>): { kiosk?: string; k?: string } => {
+    if (!isCheckinKiosk(search["kiosk"])) return {};
+    // k = verksamhetens nyckel i stämpelklockans länk; sparas på surfplattan och tas sedan bort ur adressen.
+    const k = search["k"];
+    return typeof k === "string" && KIOSK_KEY_RE.test(k) ? { kiosk: "1", k } : { kiosk: "1" };
+  },
   component: Checkin,
 });
 
 
-type Pos = { lat: number; lng: number; accuracy: number };
-
-// Cache the last known position so the check-in button never has to wait for GPS.
-let cachedPos: { pos: Pos; at: number } | null = null;
-
-function getPosition(timeout: number, maximumAge: number): Promise<Pos | null> {
-  return new Promise((resolve) => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      resolve(null);
-      return;
-    }
-    let settled = false;
-    const finish = (p: Pos | null) => {
-      if (settled) return;
-      settled = true;
-      resolve(p);
-    };
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const p = {
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          accuracy: pos.coords.accuracy,
-        };
-        cachedPos = { pos: p, at: Date.now() };
-        finish(p);
-      },
-      () => finish(null),
-      { enableHighAccuracy: false, timeout, maximumAge },
-    );
-    // Hard cap so a hanging GPS request never blocks the UI.
-    setTimeout(() => finish(null), timeout + 200);
-  });
-}
-
 // Warm up the position in the background (no UI blocking).
 function primeLocation() {
   void getPosition(15000, 60000);
-}
-
-// Fast read used at the moment of check-in: prefer a fresh cached fix.
-async function readLocation(): Promise<Pos | null> {
-  if (cachedPos && Date.now() - cachedPos.at < 5 * 60 * 1000) return cachedPos.pos;
-  return getPosition(2500, 5 * 60 * 1000);
 }
 
 async function locationPermission(): Promise<PermissionState | null> {
@@ -153,13 +119,30 @@ const RESTAURANT_SHIFT_TIPS: Partial<Record<Lang, { title: string; points: [stri
 };
 
 function Checkin() {
-  const kiosk = isCheckinKiosk(Route.useSearch().kiosk);
+  const search = Route.useSearch();
+  const kiosk = isCheckinKiosk(search.kiosk);
+  const navigate = Route.useNavigate();
   const nativeApp = useAppMode().native && !kiosk;
   const callSwitchOffer = useServerFn(getAppWorksiteOffer);
   const callSwitch = useServerFn(switchAppWorksite);
   const [switchAttempt, setSwitchAttempt] = useState<{ key: string; id: string } | null>(null);
   const { token } = useParams({ from: "/checkin/$token" });
   const qc = useQueryClient();
+
+  // Stämpelklockans nyckel: undefined = inte läst än, null = ingen nyckel på den här enheten.
+  const [kioskKey, setKioskKey] = useState<string | null | undefined>(kiosk ? undefined : null);
+  useEffect(() => {
+    if (!kiosk) { setKioskKey(null); return; }
+    const fromLink = search.k;
+    try {
+      if (fromLink) window.localStorage.setItem(`kiosk-key:${token}`, fromLink);
+      setKioskKey(window.localStorage.getItem(`kiosk-key:${token}`));
+      if (fromLink) void navigate({ to: ".", search: { kiosk: "1" }, replace: true });
+    } catch {
+      // Utan lagring ligger nyckeln kvar i adressen, så att surfplattan fortfarande känns igen.
+      setKioskKey(fromLink ?? null);
+    }
+  }, [kiosk, search.k, token, navigate]);
 
   const [lang, setLang] = useState<Lang>("sv");
   useEffect(() => { setLang(detectLang()); }, []);
@@ -198,11 +181,14 @@ function Checkin() {
   const [pendingPlan, setPendingPlan] = useState<{ employeeId: string; filename: string; version: string } | null>(null);
 
   const { data: directory, isLoading, isError } = useQuery({
-    queryKey: ["checkin-directory", token],
-    queryFn: () => callDirectory({ data: { token } }),
+    queryKey: ["checkin-directory", token, kioskKey ?? ""],
+    queryFn: () => callDirectory({ data: { token, ...(kioskKey ? { kioskKey } : {}) } }),
     retry: 1,
+    enabled: kioskKey !== undefined,
   });
   const project = directory?.project;
+  // Verksamhetens val: surfplatta, egen mobil eller båda. Servern gör samma kontroll vid sparandet.
+  const block = project ? checkinBlock(project.checkin_method, { kiosk, paired: project.kiosk_paired }) : null;
   const employees = directory?.employees ?? [];
   const companies = directory?.companies ?? [];
 
@@ -380,7 +366,7 @@ function Checkin() {
   }, [project?.capture_location, t.locationDenied]);
 
   async function act(type: "in" | "out") {
-    if (!employeeId || !project || busy) return;
+    if (!employeeId || !project || busy || block) return;
     if (type === "in" && project.safety_plan_required) {
       setBusy(true);
       try {
@@ -439,9 +425,11 @@ function Checkin() {
         location = await readLocation();
         setLocationNote(location ? "" : t.locationDenied);
       }
+      const stampSource = kiosk ? { kiosk: true, ...(kioskKey ? { kioskKey } : {}) } : {};
       const payload = {
         token, employeeId, type, ts,
         lat: location?.lat, lng: location?.lng, accuracy: location?.accuracy,
+        ...stampSource,
       };
       const previous = nativeApp && !isPizza && !isLoggen ? readAppWorksite() : null;
       let switched = false;
@@ -470,6 +458,7 @@ function Checkin() {
           lat: location?.lat,
           lng: location?.lng,
           accuracy: location?.accuracy,
+          ...stampSource,
         },
       );
       void qc.invalidateQueries({ queryKey: ["checkin-my-status", employeeId, token] });
@@ -554,7 +543,7 @@ function Checkin() {
     </Select>
   );
 
-  if (isLoading) {
+  if (isLoading || kioskKey === undefined) {
     return <div className="min-h-screen flex items-center justify-center text-muted-foreground">{t.loading}</div>;
   }
   if (isError || !project) {
@@ -864,7 +853,11 @@ function Checkin() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-4 pt-2">
+        {block ? (
+          <p role="status" className="mt-2 rounded-md border border-border bg-muted/40 px-4 py-4 text-center text-sm font-medium leading-snug">
+            {block === "tablet_only" ? w.stampOnTablet : w.stampOnPhone}
+          </p>
+        ) : <div className="grid grid-cols-1 gap-4 pt-2">
           <Button variant="ghost"
             type="button"
             disabled={!employeeId || busy}
@@ -883,7 +876,7 @@ function Checkin() {
             <LogOut className="h-7 w-7" strokeWidth={isLoggen ? 2.5 : 3} />
             {t.checkOut}
           </Button>
-        </div>
+        </div>}
 
         {isLoggen ? (() => {
           const tips = RESTAURANT_SHIFT_TIPS[lang];

@@ -526,6 +526,13 @@
       "when": 1796969984032,
       "tag": "0074_open_shifts_for_cover",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1797013954852,
+      "tag": "0075_project_checkin_method",
+      "breakpoints": true
     }
   ]
 }

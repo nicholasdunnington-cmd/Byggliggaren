@@ -1,4 +1,5 @@
 import { SKATTEVERKET_LINKS } from "@/lib/skatteverket-links";
+import { projectCheckinMethod } from "@/lib/checkin-method";
 import { hasWorkshopFreeMonth } from "@/lib/workshop-free-month";
 import { OrgNrCompanyFields } from "@/components/OrgNrCompanyFields";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
@@ -222,11 +223,11 @@ function Dashboard() {
             <CheckinQr value={checkinUrl} size={220} withLogo={isPizza || projectHasLogoQr(project.created_at)} brand={isLoggen ? "personalloggen" : isPizza ? "pizza" : "byggliggaren"} />
           </div>
           <a href={checkinUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline mt-3 break-all text-center">{checkinUrl}</a>
-          {isConstruction && <div className="mt-2 flex items-center justify-center gap-1">
-            <Button asChild variant="link" size="sm" className="h-auto px-0 py-1 text-xs font-normal text-muted-foreground"><Link to="/checkin/$token" params={{ token: project.qr_token }} search={{ kiosk: "1" }} target="_blank" rel="noopener noreferrer">Öppna som stämpelklocka</Link></Button>
+          {(isConstruction || (isLoggen && projectCheckinMethod(project) !== "mobile")) && <div className="mt-2 flex items-center justify-center gap-1">
+            <Button asChild variant="link" size="sm" className="h-auto px-0 py-1 text-xs font-normal text-muted-foreground"><Link to="/checkin/$token" params={{ token: project.qr_token }} search={isLoggen ? { kiosk: "1", k: project.kiosk_key } : { kiosk: "1" }} target="_blank" rel="noopener noreferrer">Öppna som stämpelklocka</Link></Button>
             <Popover open={kioskHelp} onOpenChange={setKioskHelp}>
               <PopoverTrigger asChild><Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground" aria-label="Om stämpelklocka på surfplatta" onMouseEnter={() => setKioskHelp(true)}><CircleHelp className="h-3.5 w-3.5" /></Button></PopoverTrigger>
-              <PopoverContent className="text-xs" onMouseLeave={() => setKioskHelp(false)}>För en gemensam iPad eller surfplatta på arbetsplatsen där personalen kan checka in och ut.</PopoverContent>
+              <PopoverContent className="text-xs" onMouseLeave={() => setKioskHelp(false)}>{isLoggen ? "För en gemensam iPad eller surfplatta där personalen checkar in och ut. Öppna länken på surfplattan medan du är inloggad, så blir den verksamhetens stämpelklocka." : "För en gemensam iPad eller surfplatta på arbetsplatsen där personalen kan checka in och ut."}</PopoverContent>
             </Popover>
           </div>}
           <Link to="/projects/$id/print" params={{ id }} className="mt-4 w-full">

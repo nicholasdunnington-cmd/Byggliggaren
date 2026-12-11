@@ -2596,6 +2596,7 @@ export type Database = {
           cancel_reason_note: string | null
           capture_location: boolean
           card_number_required: boolean
+          checkin_method: string
           checkout_reminder_enabled: boolean
           checkout_reminder_time: string | null
           city: string
@@ -2615,6 +2616,7 @@ export type Database = {
           huvudentreprenor: string
           id: string
           industry: string
+          kiosk_key: string
           location_radius_meters: number
           monthly_receipt_email: boolean
           name: string
@@ -2655,6 +2657,7 @@ export type Database = {
           cancel_reason_note?: string | null
           capture_location?: boolean
           card_number_required?: boolean
+          checkin_method?: string
           checkout_reminder_enabled?: boolean
           checkout_reminder_time?: string | null
           city?: string
@@ -2674,6 +2677,7 @@ export type Database = {
           huvudentreprenor?: string
           id?: string
           industry?: string
+          kiosk_key?: string
           location_radius_meters?: number
           monthly_receipt_email?: boolean
           name: string
@@ -2713,6 +2717,7 @@ export type Database = {
           cancel_reason_note?: string | null
           capture_location?: boolean
           card_number_required?: boolean
+          checkin_method?: string
           checkout_reminder_enabled?: boolean
           checkout_reminder_time?: string | null
           city?: string
@@ -2732,6 +2737,7 @@ export type Database = {
           huvudentreprenor?: string
           id?: string
           industry?: string
+          kiosk_key?: string
           location_radius_meters?: number
           monthly_receipt_email?: boolean
           name?: string

@@ -2,6 +2,7 @@ import { safetyRank } from "@/lib/safety-roles";
 import { cleanCardNumber, requiresCardNumber, showsCardNumberField } from "@/lib/id-card-number";
 import { createServerFn } from "@tanstack/react-start";
 import { haversineMeters, type ProjectWithLocation } from "@/lib/location.types";
+import { checkinBlock, KIOSK_KEY_RE, projectCheckinMethod } from "@/lib/checkin-method";
 
 const TOKEN_RE = /^[A-Za-z0-9_-]{8,128}$/;
 const UUID_RE = /^[a-f0-9-]{36}$/;
@@ -41,9 +42,10 @@ async function resolveOwnerContact(ownerId: string | null | undefined) {
 
 
 export const getCheckinDirectory = createServerFn({ method: "POST" })
-  .inputValidator((data: { token: string }) => {
+  .inputValidator((data: { token: string; kioskKey?: string }) => {
     if (!TOKEN_RE.test(data.token)) throw new Error("Ogiltig token");
-    return data;
+    const kioskKey = typeof data.kioskKey === "string" && KIOSK_KEY_RE.test(data.kioskKey) ? data.kioskKey : undefined;
+    return { token: data.token, kioskKey };
   })
   .handler(async ({ data }) => {
     const project = await resolveActiveProject(data.token);
@@ -82,6 +84,9 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
         safety_plan_required: (project as any).site_brand === "byggliggaren" && (project as any).documents_addon_active === true && (project as any).safety_plan_required === true,
         // Projektets eget krav på kortnummer vid självregistrering; av i grundutförandet.
         card_number_required: requiresCardNumber(project as any),
+        // Restaurangboken: surfplatta, egen mobil eller båda. Nyckeln lämnar aldrig servern.
+        checkin_method: projectCheckinMethod(project as any),
+        kiosk_paired: !!data.kioskKey && data.kioskKey === (project as any).kiosk_key,
       },
       projectId: project.id,
       active: project.active,
@@ -157,6 +162,8 @@ export const recordCheckIn = createServerFn({ method: "POST" })
     lat?: number;
     lng?: number;
     accuracy?: number;
+    kiosk?: boolean;
+    kioskKey?: string;
   }) => {
     if (!TOKEN_RE.test(data.token)) throw new Error("Ogiltig token");
     if (!UUID_RE.test(data.employeeId)) throw new Error("Ogiltigt id");
@@ -185,11 +192,21 @@ export const recordCheckIn = createServerFn({ method: "POST" })
       lat,
       lng,
       accuracy,
+      kiosk: data.kiosk === true,
+      kioskKey: typeof data.kioskKey === "string" && KIOSK_KEY_RE.test(data.kioskKey) ? data.kioskKey : undefined,
     };
   })
   .handler(async ({ data }) => {
     const project = await resolveActiveProject(data.token);
     if (!project.active) throw new Error("Projektet är inte aktivt");
+
+    // Verksamhetens val av incheckningssätt gäller här, inte bara i knapparna.
+    const block = checkinBlock(projectCheckinMethod(project as any), {
+      kiosk: data.kiosk,
+      paired: !!data.kioskKey && data.kioskKey === (project as any).kiosk_key,
+    });
+    if (block === "tablet_only") throw new Error("Här checkar ni in och ut på den gemensamma stämpelklockan på plats. / Check in and out on the shared tablet at the workplace.");
+    if (block === "phone_only") throw new Error("Här checkar ni in och ut i den egna mobilen. / Check in and out on your own phone.");
 
     // Platsbegränsning: stoppa in-/utcheckning för långt från arbetsplatsen.
     const enforce = (project as any).enforce_location === true;

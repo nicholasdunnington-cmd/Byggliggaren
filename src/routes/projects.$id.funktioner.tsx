@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchProject } from "@/lib/queries";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { RestaurantFeaturePicker } from "@/components/personalloggen/RestaurantFeaturePicker";
+import { CheckinMethodPicker } from "@/components/personalloggen/CheckinMethodPicker";
 
 export const Route = createFileRoute("/projects/$id/funktioner")({
   head: () => restaurantPageHead("Funktioner", "Välj vilka funktioner verksamheten använder i Restaurangboken – schema, OB, telefonbok och platskontroll."),
@@ -17,12 +18,15 @@ function FeaturesPage() {
     return <p className="text-sm text-muted-foreground">Funktionsvalet finns i Restaurangboken.</p>;
   }
   return (
-    <div className="max-w-3xl space-y-3">
+    <div className="max-w-3xl space-y-6">
+      <div className="space-y-3">
       <div>
         <h2 className="text-lg font-semibold">Funktioner</h2>
         <p className="mt-1 text-sm text-muted-foreground">Anpassa Restaurangboken efter hur ni arbetar. Klicka på en ruta för att slå på eller av – valet gäller det här verksamhetsstället och kan ändras när som helst.</p>
       </div>
       <RestaurantFeaturePicker projectId={id} project={project as never} />
+      </div>
+      <CheckinMethodPicker projectId={id} project={project} />
     </div>
   );
 }

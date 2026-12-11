@@ -14,6 +14,9 @@ export type QueuedCheckin = {
   lat?: number;
   lng?: number;
   accuracy?: number;
+  /** Gemensam stämpelklocka: följer med så att en köad stämpling räknas som surfplattans. */
+  kiosk?: boolean;
+  kioskKey?: string;
 };
 
 type Sender = (payload: {
@@ -24,6 +27,8 @@ type Sender = (payload: {
   lat?: number;
   lng?: number;
   accuracy?: number;
+  kiosk?: boolean;
+  kioskKey?: string;
 }) => Promise<unknown>;
 
 function isBrowser(): boolean {
@@ -100,6 +105,8 @@ export async function flushQueue(send: Sender): Promise<{ sent: number; remainin
           lat: item.lat,
           lng: item.lng,
           accuracy: item.accuracy,
+          kiosk: item.kiosk,
+          kioskKey: item.kioskKey,
         });
         // On success, drop this item and persist immediately.
         queue = readQueue().filter((q) => q.id !== item.id);
@@ -145,6 +152,8 @@ export async function sendOrQueueCheckin(
       lat: item.lat,
       lng: item.lng,
       accuracy: item.accuracy,
+      kiosk: item.kiosk,
+      kioskKey: item.kioskKey,
     });
     return "sent";
   } catch (err) {

@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { getSiteBrand } from "@/lib/site-brand";
 import { ChevronLeft, ChevronRight, Repeat } from "lucide-react";
 import { departmentKey, shiftHours } from "@/lib/restaurant-shifts";
+import { MyStampCard } from "@/components/personalloggen/MyStampCard";
 
 export const Route = createFileRoute("/mina-pass")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
@@ -92,6 +93,7 @@ function MyShiftsPage() {
           <h1 className="text-xl font-semibold">Mina pass</h1>
           <p className="text-sm text-muted-foreground">Dina publicerade pass de kommande två veckorna.</p>
         </div>
+        <MyStampCard />
         <div className="flex items-center gap-2">
           <Button variant="outline" size="sm" onClick={() => move(-1)} aria-label="Föregående vecka"><ChevronLeft className="h-4 w-4" /></Button>
           <span className="text-sm font-medium">{week.toLocaleDateString("sv-SE", { day: "numeric", month: "short" })} – {end.toLocaleDateString("sv-SE", { day: "numeric", month: "short" })}</span>

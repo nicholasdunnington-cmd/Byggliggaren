@@ -210,3 +210,8 @@
 
 - Department colours, quick shift times and the open-shift rule live in browser-safe `restaurant-shifts.ts` (tested), shared by the manager's Schema page and Mina pass; colours are CSS tokens on `.shift-card[data-dept]`, and phones get a day-by-day card view while the week table stays for wider screens, so both read the same shifts.
 - An open shift is a `shift_swaps` row flagged `open_by_manager`, created and withdrawn only through member-checked RPCs; taking it reassigns the shift at once (overlap-checked), while colleague-to-colleague swaps still need manager approval, and the original holder cannot cancel a manager's posting. Notifications come from one trigger on `shift_swaps`, so every path notifies the same way.
+
+# Restaurant check-in method
+
+- The per-site choice (`projects.checkin_method`, rules in browser-safe `checkin-method.ts`, tested) is enforced in `recordCheckIn`, not only by hiding buttons; a tablet counts as the shared clock only with the project's `kiosk_key`, handed over once in the owner's kiosk link and kept on that device, so the kiosk address alone cannot bypass a tablet-only choice. Other brands always resolve to both ways.
+- Mina pass stamps through the same `recordCheckIn` path as the QR page (position helpers shared in `checkin-position.ts`), so location and attendance rules live in one place.
