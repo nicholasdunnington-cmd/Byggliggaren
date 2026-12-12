@@ -26,3 +26,10 @@ export function restaurantReceiptState(invoice: { status?: string | null; amount
 export function restaurantTrialIsActive(subscription: { status: string; trial_end?: number | null }, now: number) {
   return subscription.status === "trialing" && Number(subscription.trial_end ?? 0) > now;
 }
+/** Preserve the creation trial at web checkout; never grant another month.
+ * Legacy businesses retain their original checkout offer. Stripe needs 48h lead time. */
+export function restaurantCheckoutTrialEnd(now: number, storedEnd: string | null | undefined, futureStart: number | null) {
+  if (!storedEnd) return restaurantTrialEnd(now, futureStart);
+  const end = Math.floor(Date.parse(storedEnd) / 1000);
+  return Number.isFinite(end) && end > now + 48 * 60 * 60 ? end : undefined;
+}

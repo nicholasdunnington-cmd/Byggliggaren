@@ -47,14 +47,16 @@ export function appForScheme(scheme: string): AppIdentity | null {
 export function appWebManagedText(brand: string | null | undefined): string {
   const app = appFor(brand);
   return app.key === "personalloggen"
-    ? `Aktivering och abonnemang hanteras via webbplatsen ${app.site}. När verksamheten är aktiverad syns den automatiskt här i appen.`
+    ? `Nya verksamheter får automatiskt en provmånad. Fortsatt användning och abonnemang hanteras på ${app.site}. Ingen betalning görs i appen.`
     : `Aktivering och abonnemang hanteras via webbplatsen ${app.site}. När projektet är aktiverat syns det automatiskt här i appen.`;
 }
 
 /** Kort besked överst i något som inte är aktiverat: vad som väntar och var det görs, utan pris eller köpknapp. */
 export function appNotActivatedText(brand: string | null | undefined): string {
   const app = appFor(brand);
-  return `Incheckningen öppnar när ${app.unit} aktiverats på ${app.site}.`;
+  return app.key === "personalloggen"
+    ? `Verksamheten är inte aktiv. Fortsatt användning hanteras på ${app.site}.`
+    : `Incheckningen öppnar när ${app.unit} aktiverats på ${app.site}.`;
 }
 
 /**

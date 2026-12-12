@@ -6,7 +6,7 @@ import { stripeBillingEmail } from "@/lib/receipt-email";
 import { hasWorkshopFreeMonth, workshopTrialEnd } from "@/lib/workshop-free-month";
 import { BUNDLED_ADDON_MARK, canBundleAddon } from "@/lib/addon-bundle";
 import { CONSTRUCTION_ADDON_NAME } from "@/lib/construction-addon";
-import { assertRestaurantPrice, RESTAURANT_PRICE_KEY, RESTAURANT_MONTHLY_GROSS_ORE, restaurantTrialEnd, restaurantTrialIsActive } from "@/lib/restaurant-payment-rules";
+import { assertRestaurantPrice, RESTAURANT_PRICE_KEY, RESTAURANT_MONTHLY_GROSS_ORE, restaurantCheckoutTrialEnd, restaurantTrialIsActive } from "@/lib/restaurant-payment-rules";
 
 function assertSafeReturnUrl(raw: unknown): string {
   if (typeof raw !== "string" || raw.length > 2048) throw new Error("Invalid returnUrl");
@@ -58,10 +58,12 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
     try {
       const stripe = createStripeClient(data.environment);
 
+      await assertProjectOwner(supabase, userId, data.projectId);
+
       // Verify ownership via RLS
       const { data: project, error: projErr } = await supabase
         .from("projects")
-        .select("id, name, start_date, site_brand, parent_project_id, industry, documents_addon_active, documents_addon_subscription_id")
+        .select("id, name, start_date, site_brand, parent_project_id, industry, documents_addon_active, documents_addon_subscription_id, restaurant_trial_end")
         .eq("id", data.projectId)
         .maybeSingle();
       if (projErr || !project) throw new Error("Project not found");
@@ -178,7 +180,8 @@ export const createProjectCheckoutSession = createServerFn({ method: "POST" })
       } else if (isPizzaProject || isLoggenProject) {
         // Pizzaregistret och restaurangboken.se: första månaden (30 dagar från start) är alltid gratis.
         // Kortet sparas nu och månadspriset debiteras först när perioden tar slut.
-        subscriptionData.trial_end = isLoggenProject ? restaurantTrialEnd(now, startTs) : activationPaidUntil;
+        const trialEnd = isLoggenProject ? restaurantCheckoutTrialEnd(now, project.restaurant_trial_end, startTs) : activationPaidUntil;
+        if (trialEnd !== undefined) subscriptionData.trial_end = trialEnd;
         subscriptionData.metadata[isPizzaProject ? "pizzaFreeMonth" : "loggenFreeMonth"] = "1";
       } else if (hasFutureStart) {
         // Aktivering ska debiteras i dag. För projekt som startar senare tas

@@ -2632,6 +2632,7 @@ export type Database = {
           phonebook_enabled: boolean
           qr_token: string
           receipt_email: string | null
+          restaurant_trial_end: string | null
           safety_plan_required: boolean
           scheduling_enabled: boolean
           selfcheck_enabled: boolean
@@ -2693,6 +2694,7 @@ export type Database = {
           phonebook_enabled?: boolean
           qr_token?: string
           receipt_email?: string | null
+          restaurant_trial_end?: string | null
           safety_plan_required?: boolean
           scheduling_enabled?: boolean
           selfcheck_enabled?: boolean
@@ -2753,6 +2755,7 @@ export type Database = {
           phonebook_enabled?: boolean
           qr_token?: string
           receipt_email?: string | null
+          restaurant_trial_end?: string | null
           safety_plan_required?: boolean
           scheduling_enabled?: boolean
           selfcheck_enabled?: boolean

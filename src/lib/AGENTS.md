@@ -215,3 +215,5 @@
 
 - The per-site choice (`projects.checkin_method`, rules in browser-safe `checkin-method.ts`, tested) is enforced in `recordCheckIn`, not only by hiding buttons; a tablet counts as the shared clock only with the project's `kiosk_key`, handed over once in the owner's kiosk link and kept on that device, so the kiosk address alone cannot bypass a tablet-only choice. Other brands always resolve to both ways.
 - Mina pass stamps through the same `recordCheckIn` path as the QR page (position helpers shared in `checkin-position.ts`), so location and attendance rules live in one place.
+
+- Restaurant creation trials are assigned and locked by the projects insert guard for 30 days; web checkout reuses their immutable deadline, never grants a second month, and native views expose no checkout controls. Legacy and other-brand periods stay unchanged.

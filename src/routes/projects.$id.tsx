@@ -211,7 +211,7 @@ function ProjectLayout() {
 
   // Auto-open checkout when navigated with ?activate=1
   useEffect(() => {
-    if (search.activate === "1" && project && !project.active) {
+    if (search.activate === "1" && project && (!project.active || (project.site_brand === "personalloggen" && !!project.restaurant_trial_end && !project.stripe_subscription_id))) {
       if (project.parent_project_id) {
         navigate({ to: "/projects/$id", params: { id: project.parent_project_id }, search: { activate: "1" }, replace: true });
         return;
@@ -382,7 +382,7 @@ function ProjectLayout() {
           )}
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          {!nativeApp && project?.active && !project.cancel_at_period_end && !parentId && (
+          {!nativeApp && project?.active && !project.cancel_at_period_end && !parentId && (!project.restaurant_trial_end || !!project.stripe_subscription_id) && (
             <Button
               variant="ghost"
               size="icon"
@@ -393,7 +393,7 @@ function ProjectLayout() {
               <PowerOff className="h-4 w-4" />
             </Button>
           )}
-          {!nativeApp && project?.active && !parentId && (
+          {!nativeApp && project?.active && !parentId && (!project.restaurant_trial_end || !!project.stripe_customer_id) && (
             <Button
               variant="ghost"
               size="icon"
@@ -480,10 +480,10 @@ function ProjectLayout() {
         return (
           <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2">
             <p className="text-sm text-muted-foreground line-clamp-2">
-              <span className="font-medium text-foreground">Projektet är inte aktiverat.</span>{" "}
-              {label ? `Aktivera nu – incheckning och betald period börjar ${label}.` : "Incheckning öppnar när projektet är aktiverat."}
+              <span className="font-medium text-foreground">{project.restaurant_trial_end ? "Verksamheten är inte aktiv." : "Projektet är inte aktiverat."}</span>{" "}
+              {project.restaurant_trial_end ? "Förläng för fortsatt incheckning. Historiken finns kvar." : label ? `Aktivera nu – incheckning och betald period börjar ${label}.` : "Incheckning öppnar när projektet är aktiverat."}
             </p>
-            <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="shrink-0">Aktivera</CtaPill>
+            <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="shrink-0">{project.restaurant_trial_end ? "Förläng verksamheten" : "Aktivera"}</CtaPill>
           </div>
         );
       })()}
@@ -504,6 +504,13 @@ function ProjectLayout() {
         const startDateObj = deferredStart ? new Date(startMs) : null;
         const prettyStart = startDateObj ? startDateObj.toLocaleDateString("sv-SE", { day: "numeric", month: "long" }) : "";
         const prettyRenewal = startDateObj ? new Date(startMs + 30 * 86_400_000).toLocaleDateString("sv-SE", { day: "numeric", month: "long" }) : "";
+        if (getSiteBrand() === "personalloggen" && project.restaurant_trial_end) return (
+          <div className="mb-6 rounded-md border border-border bg-surface p-4">
+            <p className="font-medium">Provmånaden är avslutad</p>
+            <p className="mt-1 text-sm text-muted-foreground">Förläng verksamheten för 849 kr/mån exkl. moms. Historiken finns kvar.</p>
+            <CtaPill onClick={() => setCheckoutOpen(true)} size="sm" className="mt-3">Förläng verksamheten</CtaPill>
+          </div>
+        );
         if (deferredStart) return (
         <div className="mb-6 border border-primary/30 bg-primary/5 rounded-md p-4 flex flex-col gap-3">
           <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
@@ -589,7 +596,7 @@ function ProjectLayout() {
       <Dialog open={checkoutOpen && !nativeApp} onOpenChange={setCheckoutOpen}>
         <DialogContent className="max-w-2xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
           <DialogHeader className="px-6 pt-6 shrink-0">
-            <DialogTitle>{getSiteBrand() === "personalloggen" ? "Aktivera verksamhet – första månaden gratis, sedan 849 kr/mån exkl. moms (1 061,25 kr inkl. moms)" : getSiteBrand() === "pizza" ? "Aktivera verksamhet – första månaden gratis, sedan 299 kr/mån exkl. moms" : workshopFree ? "Aktivera verkstad – första månaden gratis, sedan 299 kr/mån exkl. moms (373,75 kr inkl. moms)" : bundle ? `Aktivera projekt med tillägg – ${price.netLabel} (${price.grossLabel})` : "Aktivera projekt – 299 kr/mån exkl. moms (373,75 kr inkl. moms)"}</DialogTitle>
+            <DialogTitle>{getSiteBrand() === "personalloggen" ? project?.restaurant_trial_end ? "Förläng verksamhet – 849 kr/mån exkl. moms (1 061,25 kr inkl. moms)" : "Aktivera verksamhet – första månaden gratis, sedan 849 kr/mån exkl. moms (1 061,25 kr inkl. moms)" : getSiteBrand() === "pizza" ? "Aktivera verksamhet – första månaden gratis, sedan 299 kr/mån exkl. moms" : workshopFree ? "Aktivera verkstad – första månaden gratis, sedan 299 kr/mån exkl. moms (373,75 kr inkl. moms)" : bundle ? `Aktivera projekt med tillägg – ${price.netLabel} (${price.grossLabel})` : "Aktivera projekt – 299 kr/mån exkl. moms (373,75 kr inkl. moms)"}</DialogTitle>
           </DialogHeader>
           <div className="p-4 overflow-y-auto overscroll-contain flex-1">
             {addonSelectable && (

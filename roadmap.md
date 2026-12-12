@@ -1,5 +1,11 @@
 # Roadmap
 
+## Restaurangboken: automatisk provmånad (2026-12-12)
+- [x] Automatisk 30-dagarsperiod vid skapande, låst slutdatum och samma period för extra ställen.
+- [x] Förlängning på webb, inga köpknappar i appen och ingen ny gratisperiod vid förlängning.
+- [x] Verkligt skapande och extra ställe återlästa med 30 dagar; egna ändringar av slutdatum/abonnemang stoppade. Webbens kassa öppnad utan köp, appen utan köpknappar. 16 betalregeltester passerar. Tillfälliga verksamheter borttagna.
+
+
 ## Restaurangboken: renare projektadmin (2026-12-12)
 - [x] Fem flikar med Tid & liggare som samlar timmar, stämplingar och kontrollbesök; verksamhetsuppgifter under Inställningar. Provat inloggat på mobil, dator och i appläge; Byggliggarens flikar oförändrade.
 - [x] Två incheckningskort (egen mobil, gemensam surfplatta) med valet under; startguide i tre steg. Byte av incheckningssätt och själva aktiveringen klickades inte i provet (skulle ändra riktiga verksamheter).

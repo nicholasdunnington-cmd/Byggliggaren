@@ -1,4 +1,4 @@
-import { createFileRoute, useParams } from "@tanstack/react-router";
+import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -39,7 +39,14 @@ function Subscription() {
     <div className="max-w-md space-y-2">
       <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Abonnemang</h2>
       <p className="text-sm">Status: <span className="font-medium">{p.active ? "Aktivt" : "Inaktivt"}</span></p>
-      {!p.active && <p className="text-sm text-muted-foreground">{getSiteBrand() === "byggliggaren" ? "Projektet" : "Verksamheten"} aktiveras från översikten.</p>}
+      {getSiteBrand() === "personalloggen" && p.restaurant_trial_end && !p.stripe_subscription_id && !p.parent_project_id && (
+        <section className="space-y-2 rounded-md border border-border p-3">
+          <p className="text-sm">Provmånaden slutar {new Date(p.restaurant_trial_end).toLocaleDateString("sv-SE")}. Ingen betalning dras automatiskt.</p>
+          <p className="text-xs text-muted-foreground">Fortsätt för 849 kr/mån exkl. moms. Vid mindre än två dygn kvar av provmånaden debiteras första betalningen direkt; annars när provmånaden slutar.</p>
+          <Button asChild size="sm"><Link to="/projects/$id" params={{ id }} search={{ activate: "1" }}>Förläng verksamheten</Link></Button>
+        </section>
+      )}
+      {!p.active && !p.restaurant_trial_end && <p className="text-sm text-muted-foreground">{getSiteBrand() === "byggliggaren" ? "Projektet" : "Verksamheten"} aktiveras från översikten.</p>}
       <ProjectSubscriptionPanel projectId={id} project={p} isPizza={getSiteBrand() !== "byggliggaren"} />
       <ReceiptEmailSettings id={id} initialOn={p.monthly_receipt_email !== false} initialEmail={p.receipt_email ?? ""} />
     </div>

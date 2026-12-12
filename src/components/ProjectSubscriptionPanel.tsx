@@ -11,7 +11,7 @@ import { getSiteBrand } from "@/lib/site-brand";
 import { needsSkvDeregistration } from "@/lib/skv-deregistration";
 import { SkvDeregisterNote } from "@/components/SkvDeregisterNote";
 
-type Project = { active?: boolean | null; stripe_customer_id?: string | null; cancel_at_period_end?: boolean | null; current_period_end?: string | null; industry?: string | null; documents_addon_subscription_id?: string | null; documents_addon_active?: boolean | null };
+type Project = { active?: boolean | null; stripe_customer_id?: string | null; cancel_at_period_end?: boolean | null; current_period_end?: string | null; industry?: string | null; restaurant_trial_end?: string | null; documents_addon_subscription_id?: string | null; documents_addon_active?: boolean | null };
 
 /** Prenumerationshantering och avaktivering – samma logik oavsett var den visas. */
 export function ProjectSubscriptionPanel({ projectId, project, isPizza = false }: { projectId: string; project: Project; isPizza?: boolean }) {
@@ -55,7 +55,7 @@ export function ProjectSubscriptionPanel({ projectId, project, isPizza = false }
 
   return (
     <>
-      {project.active && !project.cancel_at_period_end && (
+      {project.active && !project.cancel_at_period_end && (!project.restaurant_trial_end || !!project.stripe_customer_id) && (
         <div className="mt-1 flex justify-end">
           <button type="button" onClick={() => setCancelOpen(true)} className="text-xs text-muted-foreground underline underline-offset-2 hover:text-destructive transition-colors">
             {isPizza ? "Avaktivera verksamhet" : "Avaktivera projekt"}
@@ -99,8 +99,7 @@ export function ProjectSubscriptionPanel({ projectId, project, isPizza = false }
             </Button>
           ) : (
             <p className="mt-4 rounded-md border border-border bg-muted/40 p-3 text-xs text-muted-foreground text-center">
-              Projektet är aktiverat utan löpande prenumeration – ingen betalning dras automatiskt.
-              Du kan aktivera på nytt när perioden löper ut.
+              {project.restaurant_trial_end ? "Provmånaden startade när verksamheten skapades. Ingen betalning dras automatiskt." : "Projektet är aktiverat utan löpande prenumeration – ingen betalning dras automatiskt. Du kan aktivera på nytt när perioden löper ut."}
             </p>
           )}
           {activeUntilDate && (
@@ -109,7 +108,7 @@ export function ProjectSubscriptionPanel({ projectId, project, isPizza = false }
               {project.stripe_customer_id
                 ? project.cancel_at_period_end
                   ? " – förnyas inte, prenumerationen avslutas då."
-                  : " – förnyas därefter automatiskt med 299 kr/mån exkl. moms (373,75 kr inkl. moms)."
+                  : getSiteBrand() === "personalloggen" ? " – förnyas därefter automatiskt med 849 kr/mån exkl. moms (1 061,25 kr inkl. moms)." : " – förnyas därefter automatiskt med 299 kr/mån exkl. moms (373,75 kr inkl. moms)."
                 : ""}
             </p>
           )}

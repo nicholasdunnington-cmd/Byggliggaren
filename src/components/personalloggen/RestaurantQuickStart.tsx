@@ -12,6 +12,8 @@ type GuideProject = {
   name?: string | null;
   org_nr?: string | null;
   active?: boolean | null;
+  restaurant_trial_end?: string | null;
+  stripe_subscription_id?: string | null;
   parent_project_id?: string | null;
   scheduling_enabled?: boolean | null;
   site_brand?: string | null;
@@ -51,6 +53,8 @@ export function RestaurantQuickStart({ projectId, project, nativeApp, onDismiss 
 
   const active = !!project.active;
   const extraSite = !!project.parent_project_id;
+  const creationTrial = !!project.restaurant_trial_end;
+  const trialDate = project.restaurant_trial_end ? new Date(project.restaurant_trial_end).toLocaleDateString("sv-SE") : null;
   const method = projectCheckinMethod(project);
   const scheduling = restaurantFeatureState(project).scheduling;
   const steps = restaurantGuideSteps({ active, checkinReady });
@@ -76,9 +80,9 @@ export function RestaurantQuickStart({ projectId, project, nativeApp, onDismiss 
           {summary && <p className="mt-0.5 truncate text-sm text-muted-foreground">{summary}</p>}
         </Step>
 
-        <Step n={2} done={active} current={currentKey === "activate"} title={active ? "Verksamheten är aktiverad" : extraSite ? "Aktivering via huvudverksamheten" : nativeApp ? "Aktivera verksamheten" : "Aktivera din gratis första månad"}>
+        <Step n={2} done={active} current={currentKey === "activate"} title={active ? creationTrial && !project.stripe_subscription_id ? "Provmånaden är igång" : "Verksamheten är aktiverad" : creationTrial ? "Provmånaden är avslutad" : extraSite ? "Aktivering via huvudverksamheten" : nativeApp ? "Aktivera verksamheten" : "Aktivera din gratis första månad"}>
           {active ? (
-            <p className="mt-0.5 text-sm text-muted-foreground">Incheckningen är öppen.</p>
+            <p className="mt-0.5 text-sm text-muted-foreground">{creationTrial && !project.stripe_subscription_id ? `Incheckningen är öppen till ${trialDate}. Ingen betalning dras automatiskt. Fortsatt användning hanteras på restaurangboken.se.` : "Incheckningen är öppen."}</p>
           ) : nativeApp ? (
             <p className="mt-1 text-sm text-muted-foreground">{appNotActivatedText("personalloggen")}</p>
           ) : (
@@ -86,11 +90,11 @@ export function RestaurantQuickStart({ projectId, project, nativeApp, onDismiss 
               <p className="mt-1 text-sm text-muted-foreground">
                 {extraSite
                   ? "Stället ingår i huvudverksamhetens abonnemang och aktiveras samtidigt – ingen extra kostnad."
-                  : "Första månaden är gratis, sedan 849 kr/mån exkl. moms. Upp till tre verksamhetsställen ingår. Ingen bindningstid."}
+                  : creationTrial ? "Provmånaden är avslutad. Förläng för 849 kr/mån exkl. moms. Upp till tre verksamhetsställen ingår. Ingen bindningstid." : "Första månaden är gratis, sedan 849 kr/mån exkl. moms. Upp till tre verksamhetsställen ingår. Ingen bindningstid."}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">Aktiveringen öppnar QR-koden och stämpelklockan för personalen.</p>
               <CtaPill to="/projects/$id" params={{ id: projectId }} search={{ activate: "1" }} size="sm" className="mt-3 activate-pulse" leftIcon={<Zap className="h-3.5 w-3.5" />}>
-                {extraSite ? "Aktivera abonnemanget" : "Aktivera gratis"}
+                {creationTrial ? "Förläng verksamheten" : extraSite ? "Aktivera abonnemanget" : "Aktivera gratis"}
               </CtaPill>
             </>
           )}

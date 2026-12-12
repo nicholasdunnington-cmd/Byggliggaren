@@ -533,6 +533,13 @@
       "when": 1797013954852,
       "tag": "0075_project_checkin_method",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1797114192220,
+      "tag": "0076_restaurant_automatic_creation_trial",
+      "breakpoints": true
     }
   ]
 }
