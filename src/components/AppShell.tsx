@@ -129,14 +129,14 @@ export function AppShell({ children, staff = false }: { children: React.ReactNod
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild><Button aria-label="Meny" variant="ghost" size="icon" className="restaurant-menu-trigger h-10 w-10 shrink-0"><Menu /></Button></DropdownMenuTrigger>
               <DropdownMenuContent align="end" sideOffset={12} collisionPadding={16} className="theme-loggen restaurant-nav-menu w-72 max-w-[calc(100vw-32px)] rounded-lg p-2">
-                {email && <p className="truncate px-3 py-3 text-xs text-muted-foreground">{email}</p>}
                 <DropdownMenuItem asChild><Link to="/projekt" className="restaurant-nav-item px-3 py-3 text-base">Verksamheter</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link to="/mina-pass" className="restaurant-nav-item px-3 py-3 text-base">Mina pass</Link></DropdownMenuItem>
-                <DropdownMenuItem asChild><Link to="/kvitton" className="restaurant-nav-item px-3 py-3 text-base">Kvitton</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link to="/konto" className="restaurant-nav-item px-3 py-3 text-base">Mitt konto</Link></DropdownMenuItem>
                 {isAdmin && <DropdownMenuItem asChild><Link to="/admin" className="restaurant-nav-item px-3 py-3 text-base">Admin</Link></DropdownMenuItem>}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => void logout()} className="px-3 py-3 text-base cursor-pointer">Logga ut</DropdownMenuItem>
+                {appMode.ready && !appMode.native && <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => void logout()} className="px-3 py-3 text-base cursor-pointer">Logga ut</DropdownMenuItem>
+                </>}
               </DropdownMenuContent>
             </DropdownMenu>
           ) : <div className="ml-auto flex items-center gap-3 text-sm">

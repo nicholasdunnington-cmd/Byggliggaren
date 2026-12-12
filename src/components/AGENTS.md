@@ -16,3 +16,4 @@
 - Web-only chrome on shared marketing layouts (login link, menu, footer extras) carries `app-web-only`, hidden by CSS under `html.app-native`, because those routes are shared-cached and the shell must never show web navigation or sales links.
 
 - Native restaurant login owns only its compact spacing; body already reserves the top safe inset, so its header must not reserve it twice. Keep expanded forms and accessibility text scrollable, never hide overflow to force a fit.
+- Restaurant AppShell menus omit email and receipts; native sign-out stays on the account page, while the admin shortcut remains role-gated, keeping staff navigation free of billing and accidental logout.
