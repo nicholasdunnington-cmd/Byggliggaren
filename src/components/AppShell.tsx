@@ -33,7 +33,7 @@ function isStandalone() {
   );
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({ children, staff = false }: { children: React.ReactNode; staff?: boolean }) {
   const appMode = useAppMode();
   const [brand] = useState<SiteBrand>(() => getSiteBrand());
   const isPizza = brand === "pizza";
@@ -42,7 +42,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = useLocation({ select: (l) => l.pathname });
   const newProjectPage = useLocation({ select: (l) => (l.search as Record<string, unknown>)["ny"] !== undefined });
   // Appen: tillbakalänk under sidhuvudet, ovanför innehållet, så att loggan aldrig knuffas (Nytt projekt har eget kryss).
-  const back = appMode.native && !newProjectPage ? appBackTarget(pathname, brand) : null;
+  const back = !staff && appMode.native && !newProjectPage ? appBackTarget(pathname, brand) : null;
   const headerHidden = useHideOnScroll();
   const headerRef = useRef<HTMLElement>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -113,7 +113,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className={`${isPizza ? "theme-pizza " : isLoggen ? "theme-loggen " : ""}min-h-screen bg-background text-foreground`} style={{ "--app-header-offset": `${headerHidden ? 0 : headerHeight}px` } as React.CSSProperties}>
       <header ref={headerRef} className={`sticky top-[var(--app-safe-top,0px)] z-40 no-print transition-transform duration-200 motion-reduce:transition-none ${headerHidden ? "-translate-y-full " : ""}${isLoggen ? "bg-loggen-banner text-loggen-banner-foreground" : "border-b border-border bg-card"}`}>
         <div className="mx-auto max-w-5xl px-4 py-3 flex items-center gap-3">
-          <Link to="/projekt" className="flex min-w-0 flex-1 items-center">
+          <Link to={staff ? "/mina-pass" : "/projekt"} className="flex min-w-0 flex-1 items-center">
             {isLoggen ? (
               <RestaurantBrand />
             ) : isPizza ? (
@@ -123,7 +123,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             )}
           </Link>
           {isLoggen && <NotificationBell userId={userId} brand={brand} themeClass="theme-loggen" triggerClassName="restaurant-menu-trigger" />}
-          {isLoggen ? (
+          {isLoggen && staff ? (
+            <Button asChild variant="ghost" size="icon" className="restaurant-menu-trigger h-10 w-10 shrink-0"><Link to="/konto" aria-label="Mitt konto"><UserRound /></Link></Button>
+          ) : isLoggen ? (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild><Button aria-label="Meny" variant="ghost" size="icon" className="restaurant-menu-trigger h-10 w-10 shrink-0"><Menu /></Button></DropdownMenuTrigger>
               <DropdownMenuContent align="end" sideOffset={12} collisionPadding={16} className="theme-loggen restaurant-nav-menu w-72 max-w-[calc(100vw-32px)] rounded-lg p-2">
@@ -180,9 +182,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {back && (back.to === "/projekt"
           ? <Link to="/projekt" className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>
           : <Link to="/projects/$id" params={{ id: back.id }} className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>)}
-        {appMode.ready && !appMode.native && <PaymentIssueBanner />}
+        {!staff && appMode.ready && !appMode.native && <PaymentIssueBanner />}
         {children}
       </main>
+      {!staff && <>
       <UeCheckNotice userId={userId} />
       <ReviewPrompt
         eligible={reviewEligible && reviewAllowed}
@@ -196,6 +199,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {appMode.ready && !appMode.native && <PriceHikeNotice userId={userId} show={canRecommend} />}
       <StaleCheckinNotice userId={userId} />
       <ComplianceNotice userId={userId} />
+      </>}
 
     </div>
   );

@@ -1,5 +1,9 @@
 # Roadmap
 
+## Restaurangboken: personalens fyra boxar (2026-12-12)
+- [ ] Fyra boxar med riktiga uppgifter och tydlig tillbakaväg; återanvänd stämpling och passbyten.
+- [ ] Respektera verksamhetens schema- och stämpelklockinställningar; verifiera inloggat på mobil och dator.
+
 ## Företagsförslag från SCB (2026-12-11)
 - [x] Namnsökning med valbara företag, ort och organisationsnummer i gemensamma företagsfält, även huvudentreprenör; befintliga manuella uppgifter bevaras tills ett förslag väljs.
 - [x] Verklig SCB-sökning och namnval provat inloggat på webb och mobil, även tangentbordsval; inga projekt skapades i provet.

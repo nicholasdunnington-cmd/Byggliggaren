@@ -80,3 +80,5 @@
 # Restaurant staff landing
 
 - After sign-in on Restaurangboken, an account that is listed as staff but manages no business lands on Mina pass (`startsOnMyShifts` in `project-start.ts`, tested) and is never shown the new-business form by itself; owners and admins keep the business list, and the app login screen addresses both groups in all languages.
+
+- Restaurant staff home uses four linked tiles and URL-backed details on Mina pass with a lightweight AppShell; reuse stamp/swap flows and the shared validated attendance pipeline for personal hours, so navigation and totals never fork.
