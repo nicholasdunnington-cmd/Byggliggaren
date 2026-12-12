@@ -1,4 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
+import { getSiteBrand } from "@/lib/site-brand";
+import { startsOnMyShifts } from "@/lib/project-start";
 
 const KEY = "bl-post-login-intent";
 
@@ -30,11 +32,13 @@ export function clearPostLoginIntent() {
  * Vart användaren ska landa efter inloggning. Superadmin landar direkt på
  * besöksstatistiken i admin. Med Fortnox-avsikt går vi direkt till projektets
  * Integrationspartners-flik om ett projekt redan finns, annars till
- * projektlistan där projektet skapas först.
+ * projektlistan där projektet skapas först. Restaurangboken: personal utan
+ * egen verksamhet landar på Mina pass.
  */
 export async function resolvePostLoginTarget(): Promise<
   { to: "/admin/analytics" }
   | { to: "/projekt" }
+  | { to: "/mina-pass" }
   | { to: "/projects/$id/fortnox"; params: { id: string } }
 > {
   // Superadmin → besöksstatistik först.
@@ -49,7 +53,24 @@ export async function resolvePostLoginTarget(): Promise<
     if (role) return { to: "/admin/analytics" };
   }
 
-  if (readPostLoginIntent() !== "fortnox") return { to: "/projekt" };
+  if (readPostLoginIntent() !== "fortnox") {
+    if (user && getSiteBrand() === "personalloggen") {
+      try {
+        // Inbjudningar hämtas först, så att en nyinbjuden chef räknas som ansvarig.
+        await supabase.rpc("claim_project_invites");
+        const [{ data: projects }, { data: staff }] = await Promise.all([
+          supabase.from("projects").select("id").limit(1),
+          supabase.rpc("my_employee_ids"),
+        ]);
+        if (projects && startsOnMyShifts({ brand: "personalloggen", projectCount: projects.length, staffCount: (staff ?? []).length })) {
+          return { to: "/mina-pass" };
+        }
+      } catch {
+        /* vid fel: vanliga startsidan */
+      }
+    }
+    return { to: "/projekt" };
+  }
   const { data } = await supabase
     .from("projects")
     .select("id, created_at")

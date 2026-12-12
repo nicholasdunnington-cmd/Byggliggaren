@@ -71,7 +71,9 @@ describe("två appar: Byggliggaren och Restaurangboken", () => {
 
   it("har Restaurangbokens inloggningstexter på alla språk", () => {
     for (const [lang, dict] of Object.entries(WORKER_DICTS)) {
-      for (const text of [dict.restaurantSiteBody, dict.restaurantManageTitle, dict.restaurantManageBody]) expect(text.length, lang).toBeGreaterThan(5);
+      for (const text of [dict.restaurantSiteBody, dict.restaurantManageBody]) expect(text.length, lang).toBeGreaterThan(5);
+      // Rubriken är "Logga in", som är kort på flera språk (ryska: 5 tecken).
+      expect(dict.restaurantManageTitle.length, lang).toBeGreaterThan(2);
     }
     expect(new Set(Object.values(WORKER_DICTS).map((d) => d.restaurantManageTitle)).size).toBeGreaterThanOrEqual(20);
   });

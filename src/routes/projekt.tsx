@@ -141,15 +141,23 @@ function ProjectsList() {
   useEffect(() => {
     if (!formOpen) setShowMore(false);
   }, [formOpen]);
+  // Restaurangboken: den som är upplagd som personal ska inte mötas av formuläret för ny verksamhet.
+  const { data: staffIds, isLoading: staffLoading } = useQuery({
+    queryKey: ["my-employee-ids"],
+    queryFn: async () => ((await supabase.rpc("my_employee_ids")).data ?? []) as string[],
+    enabled: isLoggen,
+  });
+  const isStaff = isLoggen && (staffIds?.length ?? 0) > 0;
   // Ny användare utan projekt: öppna formuläret direkt, en gång per besök.
   useEffect(() => {
+    if (isLoggen && staffLoading) return;
     if (!appMode.ready || (nativeApp && (appProjectsLoading || (appProjects?.length ?? 0) > 0))) return;
     let alreadyOffered = true;
     try { alreadyOffered = !!window.sessionStorage.getItem(AUTO_OPEN_SESSION_KEY); } catch { /* ignore */ }
-    if (!shouldAutoOpenNewProject({ brand, loaded: !isLoading && !!projects, projectCount: projects?.length ?? 0, alreadyOffered })) return;
+    if (!shouldAutoOpenNewProject({ brand, loaded: !isLoading && !!projects, projectCount: projects?.length ?? 0, alreadyOffered, staff: isStaff })) return;
     try { window.sessionStorage.setItem(AUTO_OPEN_SESSION_KEY, "1"); } catch { /* ignore */ }
     setOpen(true);
-  }, [brand, isLoading, projects, appMode.ready, nativeApp, appProjectsLoading, appProjects]);
+  }, [brand, isLoading, projects, appMode.ready, nativeApp, appProjectsLoading, appProjects, isLoggen, staffLoading, isStaff]);
   // Restaurangboken: upp till tre verksamhetsställen ingår i samma abonnemang.
   const [userId, setUserId] = useState<string | null>(null);
   const [attachTo, setAttachTo] = useState("");
@@ -643,6 +651,11 @@ function ProjectsList() {
         <div className="border border-dashed border-border rounded-md p-12 text-center">
           <p className="text-muted-foreground">{isPizza || isLoggen ? "Inga verksamheter än." : "Inga projekt än."}</p>
           <p className="text-sm text-muted-foreground mt-1">{isPizza || isLoggen ? "Skapa din första verksamhet för att börja – första månaden är gratis." : "Skapa ditt första projekt för att börja."}</p>
+          {isStaff && (
+            <p className="mt-3 text-sm">
+              Jobbar du här? <Link to="/mina-pass" className="font-medium text-primary underline underline-offset-2">Gå till Mina pass</Link>
+            </p>
+          )}
           {brand === "byggliggaren" && (
             <p className="mt-3 text-xs leading-snug text-muted-foreground">
               Väntar du på ett projekt från en kollega? Be dem bjuda in din e-post via Inställningar → Behörigheter. För incheckning använder du projektets QR-kod.

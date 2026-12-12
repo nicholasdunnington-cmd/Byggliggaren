@@ -20,8 +20,18 @@ export function shouldAutoOpenNewProject(input: {
   loaded: boolean;
   projectCount: number;
   alreadyOffered: boolean;
+  /** Restaurangboken: upplagd som personal någonstans. Personal ska inte mötas av ett formulär för ny verksamhet. */
+  staff?: boolean;
 }): boolean {
-  return usesSimpleProjectStart(input.brand) && input.loaded && input.projectCount === 0 && !input.alreadyOffered;
+  return usesSimpleProjectStart(input.brand) && input.loaded && input.projectCount === 0 && !input.alreadyOffered && !input.staff;
+}
+
+/**
+ * Restaurangboken: den som är upplagd som personal men inte hanterar någon verksamhet
+ * landar på Mina pass efter inloggning; ägare och administratörer landar på sina verksamheter.
+ */
+export function startsOnMyShifts(input: { brand: string; projectCount: number; staffCount: number }): boolean {
+  return input.brand === "personalloggen" && input.projectCount === 0 && input.staffCount > 0;
 }
 
 /** Presentation only: never changes project permissions or the checkout flow. */
