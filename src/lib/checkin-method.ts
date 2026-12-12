@@ -2,9 +2,9 @@
 export type CheckinMethod = "both" | "kiosk" | "mobile";
 
 export const CHECKIN_METHODS: { value: CheckinMethod; title: string; text: string }[] = [
-  { value: "both", title: "Surfplatta och egen mobil", text: "Personalen väljer själv: stämpelklockan på plats eller den egna mobilen." },
-  { value: "kiosk", title: "Enbart gemensam surfplatta", text: "All in- och utcheckning sker på stämpelklockan på plats. Egen mobil är låst." },
-  { value: "mobile", title: "Enbart egen mobil", text: "Personalen skannar QR-koden eller checkar in under Mina pass. Ingen surfplatta behövs." },
+  { value: "both", title: "Både mobil och surfplatta", text: "Personalen väljer själv: den egna mobilen eller stämpelklockan på plats." },
+  { value: "kiosk", title: "Enbart gemensam surfplatta", text: "All stämpling sker på plats. Ingen kan checka in från sin mobil." },
+  { value: "mobile", title: "Enbart egen mobil", text: "Personalen skannar QR-skylten eller checkar in under Mina pass. Ingen surfplatta behövs." },
 ];
 
 /** Nyckeln i stämpelklockans länk. */

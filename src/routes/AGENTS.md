@@ -10,7 +10,7 @@
 
 # Restaurant onboarding and feature choice
 
-- Restaurant feature definitions, defaults and guide steps live in browser-safe `restaurant-features.ts`; each toggle maps to an existing per-site project column (location goes through the owner-checked location server function), so the guide, overview and Inställningar → Funktioner share one source and turning a feature off only hides it, never deletes data.
+- Restaurant feature definitions, defaults and guide steps live in browser-safe `restaurant-features.ts`; each toggle maps to an existing per-site project column (location goes through the owner-checked location server function), so Inställningar → Funktioner is the single place to change them and turning a feature off only hides it, never deletes data. The start guide is three steps (created, activate, check-in) with activation as the only primary action; feature choice and business details stay out of it so activation is never buried, and the App Store shell shows neutral text instead of price or activation.
 
 # Restaurant user manual
 
@@ -84,3 +84,7 @@
 - Restaurant staff home uses four linked tiles and URL-backed details on Mina pass with a lightweight AppShell; reuse stamp/swap flows and the shared validated attendance pipeline for personal hours, so navigation and totals never fork.
 
 - App browser hand-off uses AppLoadingMark while working, just like other route loading states, so it never invents a second restaurant loading identity.
+
+# Restaurant project admin structure
+
+- Restaurangboken's project tabs are Översikt, Schema, Personal, Tid & liggare (hours, stamps, control visit as sub-tabs) and Egenkontroll, with business details, features, checkout rules, access and subscription only under Inställningar; each thing has one home, so the overview shows only presence and the two check-in ways (own phone, shared tablet) with the allowed-method choice. Other brands keep their tabs, and the details form is the shared `ProjectDetailsCard`, never a restaurant copy.

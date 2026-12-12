@@ -7,7 +7,7 @@ import { CHECKIN_METHODS, projectCheckinMethod, type CheckinMethod } from "@/lib
 
 const ICONS: Record<CheckinMethod, typeof Tablet> = { both: TabletSmartphone, kiosk: Tablet, mobile: Smartphone };
 
-/** Inställningar → Funktioner: chefen väljer om personalen checkar in på surfplatta, i egen mobil eller båda. */
+/** Översikten, under de två incheckningskorten: chefen väljer om personalen checkar in på surfplatta, i egen mobil eller båda. */
 export function CheckinMethodPicker({ projectId, project }: { projectId: string; project: { site_brand?: string | null; checkin_method?: string | null } }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState<CheckinMethod | null>(null);
@@ -31,10 +31,10 @@ export function CheckinMethodPicker({ projectId, project }: { projectId: string;
   return (
     <section className="space-y-2" aria-labelledby="checkin-method-title">
       <div>
-        <h3 id="checkin-method-title" className="text-base font-semibold">Så checkar personalen in</h3>
-        <p className="mt-1 text-sm text-muted-foreground">Välj om in- och utcheckning sker på en gemensam surfplatta, i den egna mobilen eller båda.</p>
+        <h3 id="checkin-method-title" className="text-sm font-semibold">Vad ska vara tillåtet?</h3>
+        <p className="mt-0.5 text-xs text-muted-foreground">Valet gäller direkt för all personal.</p>
       </div>
-      <div role="radiogroup" aria-labelledby="checkin-method-title" className="grid gap-2">
+      <div role="radiogroup" aria-labelledby="checkin-method-title" className="grid gap-2 lg:grid-cols-3">
         {CHECKIN_METHODS.map((m) => {
           const on = m.value === current;
           const Icon = ICONS[m.value];
@@ -46,7 +46,7 @@ export function CheckinMethodPicker({ projectId, project }: { projectId: string;
               aria-checked={on}
               disabled={busy !== null}
               onClick={() => choose(m.value)}
-              className={"grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md border p-3 text-left transition-colors disabled:opacity-70 " + (on ? "border-primary bg-primary/5" : "border-border bg-background hover:bg-muted/50")}
+              className={"grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-md border p-3 text-left lg:items-start transition-colors disabled:opacity-70 " + (on ? "border-primary bg-primary/5" : "border-border bg-background hover:bg-muted/50")}
             >
               <span className={"flex h-8 w-8 shrink-0 items-center justify-center rounded-full " + (on ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground")}>
                 {busy === m.value ? <Loader2 className="h-4 w-4 animate-spin" /> : <Icon className="h-4 w-4" aria-hidden="true" />}
@@ -62,7 +62,6 @@ export function CheckinMethodPicker({ projectId, project }: { projectId: string;
           );
         })}
       </div>
-      {current !== "mobile" && <p className="text-xs text-muted-foreground">Stämpelklockan öppnar du på surfplattan från Översikt, under QR-koden, medan du är inloggad.</p>}
     </section>
   );
 }

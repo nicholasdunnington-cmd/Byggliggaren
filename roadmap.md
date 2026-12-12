@@ -1,12 +1,17 @@
 # Roadmap
 
+## Restaurangboken: renare projektadmin (2026-12-12)
+- [x] Fem flikar med Tid & liggare som samlar timmar, stämplingar och kontrollbesök; verksamhetsuppgifter under Inställningar. Provat inloggat på mobil, dator och i appläge; Byggliggarens flikar oförändrade.
+- [x] Två incheckningskort (egen mobil, gemensam surfplatta) med valet under; startguide i tre steg. Byte av incheckningssätt och själva aktiveringen klickades inte i provet (skulle ändra riktiga verksamheter).
+- [ ] Restaurangbokens handbok (PDF) beskriver de gamla flikarna – behöver uppdateras med nya skärmbilder.
+
 ## Restaurangboken: första appsidan och laddning (2026-12-12)
 - [x] Kompakt sidhuvud utan dubbelt avstånd till statusraden; första sidan provad utan skroll på 390×844 och 375×667 med simulerad statusrad, samt dator.
 - [x] Gemensam laddningsdesign vid Apple/Google-handoff och mejllänk; handoff-vyn provad i mobilwebbläsare, 17 inloggningstester godkända. Fysisk telefon och verklig inloggning ej provade.
 
 ## Restaurangboken: personalens fyra boxar (2026-12-12)
-- [ ] Fyra boxar med riktiga uppgifter och tydlig tillbakaväg; återanvänd stämpling och passbyten.
-- [ ] Respektera verksamhetens schema- och stämpelklockinställningar; verifiera inloggat på mobil och dator.
+- [x] Fyra boxar med riktiga uppgifter och tydlig tillbakaväg; återanvänd stämpling och passbyten.
+- [x] Respektera verksamhetens schema- och stämpelklockinställningar; verifierat inloggat på mobil och dator.
 
 ## Företagsförslag från SCB (2026-12-11)
 - [x] Namnsökning med valbara företag, ort och organisationsnummer i gemensamma företagsfält, även huvudentreprenör; befintliga manuella uppgifter bevaras tills ett förslag väljs.

@@ -1,5 +1,5 @@
 // Restaurangboken: funktioner som kunden själv slår på eller av per verksamhetsställe.
-// Webbläsarsäker – används av kom igång-guiden, översikten och Inställningar → Funktioner.
+// Webbläsarsäker – används av kom igång-guiden och Inställningar → Funktioner.
 
 export type RestaurantFeatureKey = "scheduling" | "payroll" | "selfcheck" | "phonebook" | "location";
 
@@ -66,24 +66,17 @@ export function restaurantFeatureState(p: FeatureRow | null | undefined): Record
   };
 }
 
-export type GuideStepKey = "details" | "features" | "activate" | "staff" | "qr" | "schedule";
+export type GuideStepKey = "created" | "activate" | "checkin";
 
-/** Stegen i kom igång-guiden. Schemasteget visas bara när schemat är påslaget. */
-export function restaurantGuideSteps(s: {
-  details: boolean;
-  featuresChosen: boolean;
-  active: boolean;
-  staff: number;
-  qrPrinted: boolean;
-  scheduling: boolean;
-  shifts: number;
-}): { key: GuideStepKey; done: boolean }[] {
+/**
+ * Kom igång-guiden har tre steg: verksamheten finns redan, sedan aktivering och sist incheckningen
+ * (utskriven QR-skylt, öppnad stämpelklocka eller en första incheckning). Funktionsval och uppgifter
+ * ligger under Inställningar, så att aktiveringen inte drunknar bland andra val.
+ */
+export function restaurantGuideSteps(s: { active: boolean; checkinReady: boolean }): { key: GuideStepKey; done: boolean }[] {
   return [
-    { key: "details", done: s.details },
-    { key: "features", done: s.featuresChosen },
+    { key: "created", done: true },
     { key: "activate", done: s.active },
-    { key: "staff", done: s.staff > 0 },
-    { key: "qr", done: s.qrPrinted },
-    ...(s.scheduling ? [{ key: "schedule" as const, done: s.shifts > 0 }] : []),
+    { key: "checkin", done: s.checkinReady },
   ];
 }

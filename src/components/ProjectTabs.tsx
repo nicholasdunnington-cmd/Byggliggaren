@@ -15,6 +15,8 @@ const tabs = [
 
 // Sällan använda inställningar samlas under en flik; alla adresser finns kvar.
 const settingsTabs = [
+  // Restaurangboken: verksamhetens uppgifter ligger under Inställningar i stället för på översikten.
+  { to: "/projects/$id/uppgifter", label: "Verksamhet", exact: false },
   { to: "/projects/$id/funktioner", label: "Funktioner", exact: false },
   { to: "/projects/$id/autologout", label: "Stämpelklocka", exact: false },
   { to: "/projects/$id/integrationer", label: "Integrationer", exact: false },
@@ -22,7 +24,15 @@ const settingsTabs = [
   { to: "/projects/$id/skyddsrond-installningar", label: "Skyddsrond", exact: false },
   { to: "/projects/$id/abonnemang", label: "Abonnemang", exact: false },
 ] as const;
-const settingsPaths = ["/funktioner", "/autologout", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris", "/abonnemang", "/skyddsrond-installningar"];
+const settingsPaths = ["/uppgifter", "/funktioner", "/autologout", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris", "/abonnemang", "/skyddsrond-installningar"];
+
+// Restaurangboken: stämplingar, timmar och kontrollbesök samlas under en flik.
+const timeTabs = [
+  { to: "/projects/$id/timmar", label: "Arbetade timmar" },
+  { to: "/projects/$id/history", label: "Stämplingar" },
+  { to: "/projects/$id/inspection", label: "Kontrollbesök" },
+] as const;
+const timePaths = ["/timmar", "/history", "/inspection"];
 
 const activeClass = "border-primary text-foreground";
 const inactiveClass = "border-transparent text-muted-foreground hover:text-foreground";
@@ -38,7 +48,7 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
   const visibleSettings = settingsTabs.filter((t) => {
     if (t.to === "/projects/$id/integrationer") return !isPizza && !isLoggen;
     // Funktionsvalet finns bara i restaurangboken.se.
-    if (t.to === "/projects/$id/funktioner") return isLoggen;
+    if (t.to === "/projects/$id/funktioner" || t.to === "/projects/$id/uppgifter") return isLoggen;
     // Skyddsronden ingår i byggtillägget och finns bara för byggprojekt på Byggliggaren.
     if (t.to === "/projects/$id/skyddsrond-installningar") return addonSettings && !isPizza && !isLoggen && (industry ?? "bygg") === "bygg";
     return true;
@@ -51,20 +61,27 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
     void router.preloadRoute({ to: "/projects/$id/dagbok", params: { id } }).catch(() => {});
     void router.preloadRoute({ to: "/projects/$id/skyddsrond", params: { id } }).catch(() => {});
   }, [addonPages, id, router]);
-  const visibleTabs = [
-    // Schemaläggning finns bara i restaurangboken.se.
-    ...(isLoggen ? [{ to: "/projects/$id/schema", label: scheduling ? "Schema" : "Tidrapportering", exact: false } as const] : []),
-    ...tabs.filter((t) => t.to !== "/projects/$id/dokument" || ((industry ?? "bygg") === "bygg" && !isPizza && !isLoggen)),
-    // Egenkontroll för livsmedel finns bara i restaurangboken.se och kan stängas av per verksamhetsställe.
-    ...(isLoggen && selfcheck ? [{ to: "/projects/$id/egenkontroll", label: "Egenkontroll", exact: false } as const] : []),
-  ];
+  const inTime = isLoggen && timePaths.some((p) => pathname.endsWith(p));
+  const visibleTabs: readonly { to: (typeof tabs)[number]["to"] | "/projects/$id/schema" | "/projects/$id/egenkontroll"; label: string; exact: boolean }[] = isLoggen
+    ? [
+        // Restaurangboken: fem flikar efter hur en restaurang arbetar. På plats visas på översikten.
+        { to: "/projects/$id", label: "Översikt", exact: true },
+        { to: "/projects/$id/schema", label: scheduling ? "Schema" : "Tidrapportering", exact: false },
+        { to: "/projects/$id/team", label: "Personal", exact: false },
+        { to: "/projects/$id/timmar", label: "Tid & liggare", exact: false },
+        // Egenkontroll för livsmedel kan stängas av per verksamhetsställe.
+        ...(selfcheck ? [{ to: "/projects/$id/egenkontroll", label: "Egenkontroll", exact: false } as const] : []),
+      ]
+    : tabs.filter((t) => t.to !== "/projects/$id/dokument" || ((industry ?? "bygg") === "bygg" && !isPizza));
 
   return (
     <>
     <nav aria-label="Projektmeny" className="sticky top-[calc(var(--app-header-offset,0px)_+_var(--app-safe-top,0px))] z-30 transition-[top] duration-200 motion-reduce:transition-none border-y border-border bg-muted no-print -mx-4 px-4 mb-6 overflow-x-auto">
       <div className="flex gap-1 min-w-max">
         {visibleTabs.map((t) => {
-          const forceActive = t.to === "/projects/$id/dokument" && (pathname.endsWith("/dagbok") || pathname.endsWith("/skyddsrond"));
+          const forceActive = (t.to === "/projects/$id/dokument" && (pathname.endsWith("/dagbok") || pathname.endsWith("/skyddsrond")))
+            || (t.to === "/projects/$id/timmar" && inTime)
+            || (isLoggen && t.to === "/projects/$id" && pathname.endsWith("/live"));
           return (
             <Link
               key={t.to}
@@ -75,12 +92,12 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
               inactiveProps={{ className: forceActive ? activeClass : inactiveClass }}
               className="px-3 py-2.5 text-sm font-medium border-b-2 transition-colors"
             >
-              {isLoggen && t.to === "/projects/$id/team" ? "Personal" : t.label}
+              {t.label}
             </Link>
           );
         })}
         <Link
-          to={isLoggen ? "/projects/$id/funktioner" : "/projects/$id/autologout"}
+          to={isLoggen ? "/projects/$id/uppgifter" : "/projects/$id/autologout"}
           params={{ id }}
           className={`px-3 py-2.5 text-sm font-medium border-b-2 transition-colors ${inSettings ? activeClass : inactiveClass}`}
         >
@@ -93,6 +110,15 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
         <Link to="/projects/$id/dokument" params={{ id }} activeProps={{ className: activeClass }} inactiveProps={{ className: inactiveClass }} className="border-b-2 py-2 text-sm">Arbetsmiljö & dokument</Link>
         <Link to="/projects/$id/dagbok" params={{ id }} activeProps={{ className: activeClass }} inactiveProps={{ className: inactiveClass }} className="border-b-2 py-2 text-sm">Entreprenaddagbok</Link>
         <Link to="/projects/$id/skyddsrond" params={{ id }} activeProps={{ className: activeClass }} inactiveProps={{ className: inactiveClass }} className="border-b-2 py-2 text-sm">Skyddsrond</Link>
+      </nav>
+    )}
+    {inTime && (
+      <nav aria-label="Tid och personalliggare" className="no-print -mt-3 mb-6 overflow-x-auto">
+        <div className="flex gap-1 min-w-max border-b border-border/60">
+          {timeTabs.map((t) => (
+            <Link key={t.to} to={t.to} params={{ id }} activeProps={{ className: activeClass }} inactiveProps={{ className: inactiveClass }} className="border-b-2 px-3 py-2 text-xs font-medium transition-colors">{t.label}</Link>
+          ))}
+        </div>
       </nav>
     )}
     {inSettings && (
@@ -109,7 +135,7 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
                 inactiveProps={{ className: forceActive ? activeClass : inactiveClass }}
                 className="border-b-2 px-3 py-2 text-xs font-medium transition-colors"
               >
-                {t.label}
+                {isLoggen && t.to === "/projects/$id/autologout" ? "Utcheckning & plats" : t.label}
               </Link>
             );
           })}

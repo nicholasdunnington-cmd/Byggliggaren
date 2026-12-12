@@ -2,8 +2,6 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { restaurantFeatureState, restaurantGuideSteps } from "./restaurant-features";
 
-const base = { details: true, featuresChosen: false, active: false, staff: 0, qrPrinted: false, scheduling: true, shifts: 0 };
-
 describe("Restaurangboken – valbara funktioner", () => {
   it("a new business starts with schedule, payroll and self-check on, phonebook and location off", () => {
     assert.deepEqual(restaurantFeatureState({}), { scheduling: true, payroll: true, selfcheck: true, phonebook: false, location: false });
@@ -20,16 +18,13 @@ describe("Restaurangboken – valbara funktioner", () => {
 });
 
 describe("Restaurangboken – kom igång-guiden", () => {
-  it("has six steps when the schedule is on", () => {
-    assert.deepEqual(restaurantGuideSteps(base).map((s) => s.key), ["details", "features", "activate", "staff", "qr", "schedule"]);
+  it("has three steps and the business itself is already done", () => {
+    const steps = restaurantGuideSteps({ active: false, checkinReady: false });
+    assert.deepEqual(steps.map((s) => s.key), ["created", "activate", "checkin"]);
+    assert.deepEqual(steps.map((s) => s.done), [true, false, false]);
   });
-  it("drops the schedule step when the customer turns the schedule off", () => {
-    assert.equal(restaurantGuideSteps({ ...base, scheduling: false }).some((s) => s.key === "schedule"), false);
-  });
-  it("marks staff and schedule done once someone is added and a shift exists", () => {
-    const steps = restaurantGuideSteps({ ...base, staff: 1, shifts: 2, active: true });
-    assert.equal(steps.find((s) => s.key === "staff")?.done, true);
-    assert.equal(steps.find((s) => s.key === "schedule")?.done, true);
-    assert.equal(steps.find((s) => s.key === "activate")?.done, true);
+  it("activation and check-in are ticked independently", () => {
+    assert.deepEqual(restaurantGuideSteps({ active: true, checkinReady: false }).map((s) => s.done), [true, true, false]);
+    assert.deepEqual(restaurantGuideSteps({ active: true, checkinReady: true }).map((s) => s.done), [true, true, true]);
   });
 });
