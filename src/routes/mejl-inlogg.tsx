@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { LoaderCircle } from "lucide-react";
+import { AppLoadingMark } from "@/components/AppLoadingMark";
 import { supabase } from "@/integrations/supabase/client";
 import { readAppMode } from "@/lib/app-mode";
 import { mailLoginVerifyUrl, parseMailLogin } from "@/lib/app-links";
@@ -49,7 +49,7 @@ function MailLoginPage() {
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-background px-6 text-center text-foreground">
-      <img src={logo} alt="Byggliggaren" className="h-10 w-auto rounded-md object-contain" />
+      {failed && <img src={logo} alt="Byggliggaren" className="h-10 w-auto rounded-md object-contain" />}
       {failed ? (
         <>
           <h1 className="text-lg font-semibold">Länken fungerar inte längre</h1>
@@ -61,10 +61,7 @@ function MailLoginPage() {
           </a>
         </>
       ) : (
-        <>
-          <LoaderCircle className="h-7 w-7 animate-spin text-primary" aria-hidden="true" />
-          <h1 className="text-base font-medium">Loggar in…</h1>
-        </>
+        <AppLoadingMark label="Loggar in…" />
       )}
     </main>
   );

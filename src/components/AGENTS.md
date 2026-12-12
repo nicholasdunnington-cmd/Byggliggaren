@@ -14,3 +14,5 @@
 - `AppLoginScreen` serves both store apps: Restaurangboken gets its own logo, theme and wording without construction terms through the `brand` prop, never a second screen; app form views take the site's colours from `data-site` on `FormDialogContent`, because dialogs render outside the page theme and would otherwise show Byggliggaren's colours.
 
 - Web-only chrome on shared marketing layouts (login link, menu, footer extras) carries `app-web-only`, hidden by CSS under `html.app-native`, because those routes are shared-cached and the shell must never show web navigation or sales links.
+
+- Native restaurant login owns only its compact spacing; body already reserves the top safe inset, so its header must not reserve it twice. Keep expanded forms and accessibility text scrollable, never hide overflow to force a fit.

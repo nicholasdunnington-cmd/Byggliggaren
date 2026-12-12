@@ -45,7 +45,7 @@ export function AppLoginScreen({
   const restaurant = brand === "personalloggen";
   const providerButton = "h-12 w-full rounded-lg text-base font-medium active:scale-[0.98] transition-transform";
   return (
-    <div className={`${restaurant ? "theme-loggen " : ""}flex min-h-dvh flex-col bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${restaurant ? "" : "pt-[max(1.25rem,env(safe-area-inset-top))] "}text-foreground`}>
+    <div data-site={brand} className={`app-login-screen ${restaurant ? "theme-loggen " : ""}flex min-h-dvh flex-col bg-background px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] ${restaurant ? "" : "pt-[max(1.25rem,env(safe-area-inset-top))] "}text-foreground`}>
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col">
         <header className={restaurant ? "-mx-5 flex items-center justify-between gap-3 bg-loggen-banner px-5 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] text-loggen-banner-foreground" : "flex items-center justify-between gap-3"}>
           {restaurant ? <span className="flex min-w-0 flex-1 items-center"><RestaurantBrand /></span> : <img src={logo} alt="Byggliggaren" className="h-9 w-auto rounded-md object-contain" />}
