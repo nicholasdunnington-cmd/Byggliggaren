@@ -1,5 +1,5 @@
-import film from "@/assets/restaurangboken-introduktion-60s-v3.mp4.asset.json";
-import poster from "@/assets/restaurangboken-film-poster-v3.jpg.asset.json";
+import film from "@/assets/restaurangboken-introduktion-60s-v4.mp4.asset.json";
+import poster from "@/assets/restaurangboken-film-poster-v4.jpg.asset.json";
 import captions from "@/assets/restaurangboken-svenska.vtt.asset.json";
 
 export function RestaurantIntroFilm() {
