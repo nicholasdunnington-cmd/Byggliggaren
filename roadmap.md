@@ -1,5 +1,13 @@
 # Roadmap
 
+## Restaurangboken: presentationsfilm (2026-12-13)
+- [x] Slutreplik med uttryckliga svenska bokstavsnamn ”punkt ess e” skapad; slutbild görs för lansering med Google Play klart enligt Nicholas.
+- [ ] Första rösten underkänd av Nicholas: mer naturlig svenska och rätt uttal av Restaurangboken/personalliggare; nytt kort prov före slutklipp. Nicholas godkänner annan rösttjänst för naturlig svenska; manlig ElevenLabs-röst också välkommen om bättre. [Klart] Kortprov jämförda, Nicholas ändrar slutval till ”restaurangboken röstprov svenska” (Gemini Sulafat), som ersätter manliga ElevenLabs.
+- [x] Verkliga appvyer med fiktiva uppgifter och skrollning inspelade utan kundändringar; slutröst Gemini Sulafat enligt Nicholas slutval.
+- [ ] Klipp och kontrollera en 60-sekundersfilm i Restaurangbokens färger; slutbild med mobil, logga och butiksmärken.
+- [ ] Lägg filmen på befintlig sida och utkast; marknadsföringspublicering väntar på bekräftad butikstillgänglighet.
+
+
 ## Restaurangboken: automatisk provmånad (2026-12-12)
 - [x] Automatisk 30-dagarsperiod vid skapande, låst slutdatum och samma period för extra ställen.
 - [x] Förlängning på webb, inga köpknappar i appen och ingen ny gratisperiod vid förlängning.
