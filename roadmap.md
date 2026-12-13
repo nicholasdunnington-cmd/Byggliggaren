@@ -1,7 +1,7 @@
 # Roadmap
 
 ## Restaurangboken: presentationsfilm (2026-12-13)
-- [ ] Byt öppningen till AI-skapad nordisk restaurangsekvens utan administrationsrubrik; behåll röst och resten av filmen, kontrollera och ersätt film på båda sidorna.
+- [x] Öppningen ersatt med AI-skapad nordisk restaurangsekvens utan text; resten av filmen behålls. 60 sekunder och identiskt ljudspår verifierade, ny version på startsida och utkast.
 - [x] Slutreplik med uttryckliga svenska bokstavsnamn ”punkt ess e” skapad; slutbild görs för lansering med Google Play klart enligt Nicholas.
 - [x] Första rösten underkänd av Nicholas: mer naturlig svenska och rätt uttal av Restaurangboken/personalliggare; nytt kort prov före slutklipp. Nicholas godkänner annan rösttjänst för naturlig svenska; manlig ElevenLabs-röst också välkommen om bättre. [Klart] Kortprov jämförda, Nicholas ändrar slutval till ”restaurangboken röstprov svenska” (Gemini Sulafat), som ersätter manliga ElevenLabs.
 - [x] Verkliga appvyer med fiktiva uppgifter och skrollning inspelade utan kundändringar; slutröst Gemini Sulafat enligt Nicholas slutval.
