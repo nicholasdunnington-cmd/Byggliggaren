@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Restaurangboken: presentationsfilm (2026-12-13)
+- [x] Dubbla mobilvyer vid sekund 6–12 ersatta med en ren skärmbild. Version 5 provad på startsida och utkast i mobil/dator; 60 sekunder och identiskt ljud verifierade, övriga sekvenser behållna.
 - [x] Öppningen kortad till fem sekunder i normal hastighet enligt Nicholas, därefter appbild innan befintliga funktionssekvenser. 60 sekunder och identiskt ljud verifierade; ny version på startsida och utkast.
 - [x] Öppningen ersatt med AI-skapad nordisk restaurangsekvens utan text; resten av filmen behålls. 60 sekunder och identiskt ljudspår verifierade, ny version på startsida och utkast.
 - [x] Slutreplik med uttryckliga svenska bokstavsnamn ”punkt ess e” skapad; slutbild görs för lansering med Google Play klart enligt Nicholas.
