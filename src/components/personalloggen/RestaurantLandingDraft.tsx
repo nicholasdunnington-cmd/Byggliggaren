@@ -9,10 +9,7 @@ import { StoreBadges } from "@/components/StoreBadges";
 import { RESTAURANGBOKEN_STORE_LINKS } from "@/lib/app-store-links";
 import { RESTAURANT_MANUAL_PATH } from "@/lib/restaurant-manual";
 import heroImage from "@/assets/restaurangboken-stampling-bar-liggande.jpg.asset.json";
-import filmPoster from "@/assets/restaurangboken-incheckning-app.webp.asset.json";
-
-/** Filmen läggs in här när den är klar: adress till mp4-filen. Tills dess visas en reserverad yta. */
-const FILM_URL: string | null = null;
+import { RestaurantIntroFilm } from "./RestaurantIntroFilm";
 
 const linkClass = "text-primary underline underline-offset-4";
 // Bockarna har samma grågröna färg som startknappen, inte sajtens gula accent.
@@ -111,30 +108,15 @@ export function RestaurantLandingDraft() {
           </div>
         </section>
 
-        <section id="film" className="scroll-mt-20 border-b border-border bg-surface" aria-labelledby="film-title">
+        <div className="border-b border-border bg-surface">
           <div className="mx-auto max-w-4xl px-4 py-10 sm:py-14">
-            <h2 id="film-title" className="text-2xl tracking-tight">Så kommer du igång – på 60 sekunder</h2>
-            <p className="mt-2 text-muted-foreground">Från verksamhet och QR-skylt till schema, stämpling och egenkontroll.</p>
-            {FILM_URL ? (
-              <video controls playsInline preload="none" poster={filmPoster.url} width={1920} height={1080} className="mt-6 aspect-video w-full rounded-xl border border-border bg-landing-hero shadow-lg">
-                <source src={FILM_URL} type="video/mp4" />
-              </video>
-            ) : (
-              <div className="relative mt-6 grid aspect-video w-full place-items-center overflow-hidden rounded-xl border border-border bg-landing-hero text-landing-hero-foreground shadow-lg">
-                <img src={filmPoster.url} alt="" width={1600} height={900} loading="lazy" className="absolute inset-0 size-full object-cover opacity-30" />
-                <div className="relative px-6 text-center">
-                  <span className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-landing-hero-foreground/50"><Play className="h-7 w-7" aria-hidden="true" /></span>
-                  <p className="mt-4 text-lg font-semibold">Filmen läggs in här</p>
-                  <p className="mt-1 text-sm text-landing-hero-muted">60 sekunder om hur du kommer igång</p>
-                </div>
-              </div>
-            )}
+            <RestaurantIntroFilm />
             <a href={RESTAURANT_MANUAL_PATH} target="_blank" rel="noopener" className={"mt-5 inline-flex items-center gap-2 text-sm font-semibold " + linkClass}>
               <BookOpen className="h-4 w-4" aria-hidden="true" />
               Läs användarhandboken (PDF)
             </a>
           </div>
-        </section>
+        </div>
 
         <section className="mx-auto max-w-5xl px-4 py-10 sm:py-14" aria-labelledby="parts-title">
           <h2 id="parts-title" className="text-2xl tracking-tight">Tre delar i samma system</h2>

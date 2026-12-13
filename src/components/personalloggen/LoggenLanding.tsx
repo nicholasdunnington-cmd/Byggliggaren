@@ -8,6 +8,7 @@ import { StickyMobileCta } from "@/components/StickyMobileCta";
 import heroAsset from "@/assets/restaurangboken-incheckning-app.webp.asset.json";
 import { LoggenBuyerGuide } from "@/components/personalloggen/LoggenBuyerGuide";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
+import { RestaurantIntroFilm } from "./RestaurantIntroFilm";
 import { trackRestaurantCta } from "@/lib/restaurant-cta-tracking";
 
 const STEPS = [
@@ -113,6 +114,8 @@ export function LoggenLanding() {
             </section>
           </div>
         </div>
+
+        <RestaurantIntroFilm />
 
         <section id="sa-fungerar-det" className="scroll-mt-20 space-y-4">
           <h2 className="text-xl md:text-2xl font-semibold">Så fungerar det – tre steg</h2>

@@ -1,10 +1,8 @@
-type RestaurantIntroFilmProps = {
-  src: string;
-  poster: string;
-  captions: string;
-};
+import film from "@/assets/restaurangboken-introduktion-60s.mp4.asset.json";
+import poster from "@/assets/restaurangboken-film-poster.jpg.asset.json";
+import captions from "@/assets/restaurangboken-svenska.vtt.asset.json";
 
-export function RestaurantIntroFilm({ src, poster, captions }: RestaurantIntroFilmProps) {
+export function RestaurantIntroFilm() {
   return (
     <section id="film" className="scroll-mt-20 space-y-3" aria-labelledby="restaurant-film-title">
       <h2 id="restaurant-film-title" className="text-2xl tracking-tight">Restaurangboken på 60 sekunder</h2>
@@ -16,14 +14,14 @@ export function RestaurantIntroFilm({ src, poster, captions }: RestaurantIntroFi
         controls
         playsInline
         preload="none"
-        poster={poster}
+        poster={poster.url}
         width={1920}
         height={1080}
         className="aspect-video w-full rounded-xl border border-border bg-landing-hero shadow-lg"
       >
-        <source src={src} type="video/mp4" />
-        <track kind="captions" src={captions} srcLang="sv" label="Svenska" />
-        Din webbläsare kan inte spela filmen. <a href={src}>Öppna filmen</a>.
+        <source src={film.url} type="video/mp4" />
+        <track kind="captions" src={captions.url} srcLang="sv" label="Svenska" />
+        Din webbläsare kan inte spela filmen. <a href={film.url}>Öppna filmen</a>.
       </video>
     </section>
   );

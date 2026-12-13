@@ -2,10 +2,10 @@
 
 ## Restaurangboken: presentationsfilm (2026-12-13)
 - [x] Slutreplik med uttryckliga svenska bokstavsnamn ”punkt ess e” skapad; slutbild görs för lansering med Google Play klart enligt Nicholas.
-- [ ] Första rösten underkänd av Nicholas: mer naturlig svenska och rätt uttal av Restaurangboken/personalliggare; nytt kort prov före slutklipp. Nicholas godkänner annan rösttjänst för naturlig svenska; manlig ElevenLabs-röst också välkommen om bättre. [Klart] Kortprov jämförda, Nicholas ändrar slutval till ”restaurangboken röstprov svenska” (Gemini Sulafat), som ersätter manliga ElevenLabs.
+- [x] Första rösten underkänd av Nicholas: mer naturlig svenska och rätt uttal av Restaurangboken/personalliggare; nytt kort prov före slutklipp. Nicholas godkänner annan rösttjänst för naturlig svenska; manlig ElevenLabs-röst också välkommen om bättre. [Klart] Kortprov jämförda, Nicholas ändrar slutval till ”restaurangboken röstprov svenska” (Gemini Sulafat), som ersätter manliga ElevenLabs.
 - [x] Verkliga appvyer med fiktiva uppgifter och skrollning inspelade utan kundändringar; slutröst Gemini Sulafat enligt Nicholas slutval.
-- [ ] Klipp och kontrollera en 60-sekundersfilm i Restaurangbokens färger; slutbild med mobil, logga och butiksmärken.
-- [ ] Lägg filmen på befintlig sida och utkast; marknadsföringspublicering väntar på bekräftad butikstillgänglighet.
+- [x] 60.000 sekunder, 1920×1080 med vald svensk röst och korrekt slutreplik; samtliga scener och slutbild visuellt granskade.
+- [x] Filmen finns på befintlig startsida och utkast; uppspelning, 60 sekunders längd och slutbild provade i 390/1280 px. Marknadsföringspublicering förutsätter att Google Play är klart enligt Nicholas.
 
 
 ## Restaurangboken: automatisk provmånad (2026-12-12)
@@ -39,7 +39,7 @@
 - [x] Utkast på /restaurang-utkast: mörk grågrön hero, butiksmärken utan länk, reserverad yta för 60-sekundersfilmen, tre jämställda delar, prisruta och FAQ. Provat i dator- och mobilbredd
 - [x] Schemat i mobilen: dagflikar och passkort med avdelningsfärger, snabbval Lunch/Kväll/Heldag; veckotabellen finns kvar på bredare skärm. Provat inloggat i Restaurangen Test (provpasset borttaget)
 - [x] Lediga pass: chefen lägger ut och tar tillbaka ett publicerat pass; provat inloggat som chef. Att en anställd tar passet och notiserna är byggda men inte provade (testverksamheten har ingen anställd med inloggning)
-- [ ] Lägg in filmen när den är klar (väntar på filmen från Nicholas ikväll)
+- [x] Presentationsfilmen inlagd på utkast och befintlig startsida (2026-12-13).
 - [ ] Länka butiksmärkena när Restaurangbokens appar är godkända (väntar på Apple/Google)
 - [ ] Nicholas granskar utkastet; därefter ersätter det nuvarande startsida
 - [ ] Mina pass finns bara på svenska – väntar på besked om sidan ska översättas till alla 22 språk
