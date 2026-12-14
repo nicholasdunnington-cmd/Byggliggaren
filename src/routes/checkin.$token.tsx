@@ -32,6 +32,8 @@ import { fillWorkerText, workerDict } from "@/lib/worker-i18n";
 import { idScanDict } from "@/lib/id-scan-i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { InstallAppButton } from "@/components/InstallAppButton";
+import { StoreAppLink } from "@/components/StoreAppLink";
+import { BYGGLIGGAREN_STORE_LINKS, RESTAURANGBOKEN_STORE_LINKS } from "@/lib/app-store-links";
 import { RecommendButton } from "@/components/RecommendButton";
 import { ReviewPrompt } from "@/components/ReviewPrompt";
 import { getWorkerDocumentsAvailability } from "@/lib/documents-access.functions";
@@ -912,7 +914,9 @@ function Checkin() {
         )}
 
         {!kiosk && <div className="mt-6 flex flex-col items-center gap-2">
-          <InstallAppButton variant="ghost" label={w.useApp} className="w-full max-w-[260px] justify-center rounded-md!" />
+          {isPizza
+            ? <InstallAppButton variant="ghost" label={w.useApp} className="w-full max-w-[260px] justify-center rounded-md!" />
+            : <StoreAppLink links={isLoggen ? RESTAURANGBOKEN_STORE_LINKS : BYGGLIGGAREN_STORE_LINKS} label={w.useApp} className="w-full max-w-[260px] justify-center gap-2 rounded-md!" />}
           {showRound && myStatus?.type === "in" && (
             <Button asChild variant="ghost" className="w-full max-w-[260px] justify-center gap-2 border border-border">
               <Link to="/rond/$token" params={{ token }}><ClipboardCheck className="h-4 w-4" />{w.startRound}</Link>

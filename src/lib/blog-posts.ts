@@ -261,7 +261,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Personalliggare för livsmedelsgrossist" },
       { type: "p", text: "För grossistverksamhet är ett tydligt arbetsställe och en fungerande rutin för lagerpersonalen viktiga utgångspunkter. Vår sida om [personalliggare för livsmedelsgrossist](/personalliggare-for/livsmedelsgrossist) visar hur QR-incheckning kan användas i vardagen. Skatteverkets regler gäller livsmedels- och tobaksgrossister, men innebär inte att alla lager och all grossisthandel automatiskt omfattas. Bedöm verksamhetens inriktning och vilka personer som ska dokumenteras innan ni inför rutinen. Har företaget flera arbetsställen behöver ni planera hur rätt liggare hålls tillgänglig på varje plats.", sourceTopic: "wholesale" },
       { type: "h2", text: "Så använder ni appen under en vanlig arbetsdag" },
-      { type: "p", text: "Börja med att skapa ett konto och lägga upp projektet eller arbetsstället med rätt bransch. Skriv ut dess QR-kod och sätt den där personalen passerar. Varje person skannar koden och registrerar sig enligt anvisningarna när arbetet börjar. När passet avslutas skannas koden igen för utcheckning. Ansvarig följer närvaron och kontrollerar att liggaren stämmer med verkligheten. Arbetarna behöver inte ladda ner en app från App Store eller Google Play för QR-incheckningen; den öppnas i mobilens webbläsare. Den som vill kan lägga Byggliggaren på hemskärmen som en installerbar webbapp." },
+      { type: "p", text: "Börja med att skapa ett konto och lägga upp projektet eller arbetsstället med rätt bransch. Skriv ut dess QR-kod och sätt den där personalen passerar. Varje person skannar koden och registrerar sig enligt anvisningarna när arbetet börjar. När passet avslutas skannas koden igen för utcheckning. Ansvarig följer närvaron och kontrollerar att liggaren stämmer med verkligheten. Arbetarna behöver inte ladda ner en app från App Store eller Google Play för QR-incheckningen; den öppnas i mobilens webbläsare. Den som vill kan hämta Byggliggaren i App Store." },
       { type: "h2", text: "Det här bör du kontrollera innan du väljer" },
       { type: "p", text: "Prova hela arbetsflödet, inte bara första incheckningen. Kan en ny person registreras på rätt företag och arbetsplats? Kan personalen checka ut lika enkelt? Kan ansvarig visa både aktuell närvaro och tidigare registreringar? Fungerar rutinen med de telefoner och den uppkoppling ni har på plats? Bestäm också vem som hanterar missade registreringar och hur ni säkerställer att uppgifterna bevaras enligt reglerna. En personalliggare behöver föras korrekt varje arbetsdag; den blir inte korrekt enbart för att tjänsten finns installerad. Se [funktionerna i Byggliggaren](/funktion) och prova rutinen innan ni börjar använda den i verksamheten." },
       { type: "h2", text: "Vad kostar Byggliggarens personalliggare-app?" },
@@ -269,7 +269,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
     ],
     faq: [
       { q: "Vilka branscher täcker Byggliggarens personalliggare-app?", a: "Bygg och anläggning, restaurang, café och bar, frisör och skönhetsvård, fordonsservice, tvätteri samt livsmedelsgrossist. Vilka verksamheter och personer som måste dokumenteras beror på respektive branschs regler och undantag." },
-      { q: "Måste personalen ladda ner en app för att checka in?", a: "Nej. Med Byggliggaren öppnar QR-koden incheckningen i mobilens webbläsare. Tjänsten kan även läggas på hemskärmen som en installerbar webbapp." },
+      { q: "Måste personalen ladda ner en app för att checka in?", a: "Nej. Med Byggliggaren öppnar QR-koden incheckningen i mobilens webbläsare. Tjänsten finns även som app i App Store." },
       { q: "Är elektronisk personalliggare ett krav i alla branscher?", a: "Nej. I byggbranschen ska personalliggaren vara elektronisk. I de andra berörda branscherna kan den föras manuellt eller elektroniskt enligt Skatteverkets regler." },
       { q: "Är ett bokningssystem samma sak som en personalliggare?", a: "Nej. Kundbokningar eller planerade pass ersätter inte dokumentationen av vilka personer som faktiskt arbetar och när arbetspassen börjar och slutar." },
       { q: "Vad kostar Byggliggarens app?", a: "299 kr per månad och aktivt projekt exklusive moms. App och webb samt obegränsat antal personer och företag ingår, utan bindningstid." },
@@ -738,7 +738,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
     ],
     faq: [
       { q: "Uppfyller en QR-baserad personalliggare Skatteverkets krav?", a: "Ja. Skatteverket godkänner inte enskilda leverantörer eller tekniker, men ställer krav på vad en personalliggare ska innehålla. En QR-baserad liggare uppfyller kraven när namn, personnummer, arbetsgivare och tider registreras och kan visas upp vid kontroll." },
-      { q: "Behöver personalen ladda ner en app?", a: "Nej. QR-koden öppnar en webbsida som fungerar direkt i mobilen. Den som vill kan lägga till Byggliggaren på hemskärmen som PWA." },
+      { q: "Behöver personalen ladda ner en app?", a: "Nej. QR-koden öppnar en webbsida som fungerar direkt i mobilen. Den som vill kan hämta Byggliggaren i App Store." },
       { q: "Fungerar QR-incheckning utan mobiltäckning?", a: "Byggliggaren har offline-stöd och synkar när mobilen får täckning igen." },
     ],
   },
@@ -891,17 +891,17 @@ const EDITORIAL_POSTS: BlogPost[] = [
     content: [
       { type: "p", text: "Ska du välja app eller webblösning för personalliggaren? Frågan dyker upp ofta – och sanningen är att båda har sina styrkor. Med rätt digital [personalliggare för byggarbetsplatser](/personalliggare-bygg) får du båda i samma paket." },
       { type: "h2", text: "Fördelar med app" },
-      { type: "p", text: "Snabb åtkomst från hemskärmen, offline-stöd, push-notiser och en upplevelse anpassad för mobilen. Byggliggaren är en PWA – installeras utan appbutik och funkar direkt på iPhone och Android." },
+      { type: "p", text: "Snabb åtkomst från hemskärmen, offline-stöd, push-notiser och en upplevelse anpassad för mobilen. Byggliggaren finns som app i App Store och fungerar direkt i webbläsaren på alla mobiler." },
       { type: "h2", text: "Fördelar med webblösning" },
       { type: "p", text: "Ingen installation krävs för personalen som checkar in – bara skanna QR-koden och kör igång. För administration i mobil, dator eller läsplatta funkar samma webblösning." },
       { type: "h2", text: "Så gör Byggliggaren – båda ingår" },
-      { type: "p", text: "Med Byggliggaren får du både app (PWA) och webblösning för [299 kr per projekt och månad](/pris). Byggherren administrerar i webben eller appen, hantverkarna checkar in via QR-kod på webben eller lägger till som app. Läs mer om [lagkraven för personalliggare](/krav) som båda uppfyller." },
+      { type: "p", text: "Med Byggliggaren får du både app och webblösning för [299 kr per projekt och månad](/pris). Byggherren administrerar i webben eller appen, hantverkarna checkar in via QR-kod på webben eller lägger till som app. Läs mer om [lagkraven för personalliggare](/krav) som båda uppfyller." },
       { type: "h2", text: "När är app viktigast?" },
       { type: "p", text: "När du vill ha snabb inloggning på flera projekt eller sköta administration direkt från bygget. När personalen ska checka in räcker webben via QR. Se även [så fungerar Byggliggaren steg för steg](/funktion)." },
     ],
     faq: [
-      { q: "Ska personalen ha en app?", a: "Nej, det räcker att skanna QR-koden. De som vill kan lägga till Byggliggaren på hemskärmen." },
-      { q: "Behöver byggherren installera en app?", a: "Nej, allt fungerar i webben. Men med PWA-appen får du snabbare åtkomst." },
+      { q: "Ska personalen ha en app?", a: "Nej, det räcker att skanna QR-koden. De som vill kan hämta Byggliggaren i App Store." },
+      { q: "Behöver byggherren installera en app?", a: "Nej, allt fungerar i webben. Men med appen från App Store får du snabbare åtkomst." },
       { q: "Kostar app och webb extra?", a: "Nej. Byggliggarens 299 kr/månad per projekt inkluderar både app och webb." },
     ],
   },
@@ -933,7 +933,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       { type: "h2", text: "Varför en smidig app sparar mer än du tror" },
       {
         type: "p",
-        text: "Tiden är den dyraste resursen på ett bygge. Varje minut som personalen står och väntar vid en grind, letar efter ett passerkort eller fyller i ett papper är en minut som inte skapar värde. En modern app för personalliggare tar bort friktionen. Med Byggliggaren checkar hantverkare in på under fem sekunder med mobilens kamera och en QR-kod. Ingen app-installation krävs, men den som vill kan självklart lägga till Byggliggaren på hemskärmen och använda den som en PWA-app. Oavsett väg är upplevelsen densamma: snabb, tydlig och på 22 språk.",
+        text: "Tiden är den dyraste resursen på ett bygge. Varje minut som personalen står och väntar vid en grind, letar efter ett passerkort eller fyller i ett papper är en minut som inte skapar värde. En modern app för personalliggare tar bort friktionen. Med Byggliggaren checkar hantverkare in på under fem sekunder med mobilens kamera och en QR-kod. Ingen app-installation krävs, men den som vill kan självklart hämta Byggliggaren i App Store. Oavsett väg är upplevelsen densamma: snabb, tydlig och på 22 språk.",
       },
       { type: "h2", text: "Från pappersblock till QR-kod på under fem sekunder" },
       {
@@ -973,7 +973,7 @@ const EDITORIAL_POSTS: BlogPost[] = [
       },
       {
         q: "Behöver personalen ladda ner en app för att checka in?",
-        a: "Nej. Byggliggaren fungerar direkt i webbläsaren via QR-kod. Personalen kan också välja att lägga till Byggliggaren på hemskärmen som en PWA-app för ännu snabbare åtkomst.",
+        a: "Nej. Byggliggaren fungerar direkt i webbläsaren via QR-kod. Personalen kan också välja att hämta Byggliggaren i App Store för ännu snabbare åtkomst.",
       },
       {
         q: "Fungerar personalliggaren utan ID06?",

@@ -30,7 +30,7 @@ const FAQ = [
   },
   {
     q: "Behöver personalen ladda ner en app?",
-    a: "Nej. Incheckningen sker direkt i mobilens webbläsare när QR-koden vid entrén skannas. Den som vill kan lägga till appen på hemskärmen, men det är inget krav.",
+    a: "Nej. Incheckningen sker direkt i mobilens webbläsare när QR-koden vid entrén skannas. Den som vill kan hämta appen i App Store, men det är inget krav.",
   },
 ];
 

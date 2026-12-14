@@ -1,3 +1,4 @@
+import { getSiteBrand } from "@/lib/site-brand";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
@@ -46,7 +47,8 @@ export function CookieConsent() {
       role="dialog"
       aria-labelledby="cookie-title"
       aria-describedby="cookie-text"
-      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-sm rounded-lg border border-border bg-card p-3 text-card-foreground shadow-lg sm:inset-x-auto sm:left-4 sm:bottom-4"
+      // Restaurangboken: rutan får sajtens egna färger i stället för Byggliggarens blå.
+      className={`${getSiteBrand() === "personalloggen" ? "theme-loggen " : ""}fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-sm rounded-lg border border-border bg-card p-3 text-card-foreground shadow-lg sm:inset-x-auto sm:left-4 sm:bottom-4`}
     >
       <p id="cookie-text" className="text-xs leading-snug text-muted-foreground">
         <span id="cookie-title" className="font-semibold text-card-foreground">Cookies. </span>
