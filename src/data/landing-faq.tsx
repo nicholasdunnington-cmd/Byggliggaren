@@ -222,7 +222,7 @@ export const FAQ_GROUPS: FaqGroup[] = [
       },
       {
         q: "Behöver jag installera en app eller köpa hårdvara?",
-        a: "Nej. Byggliggaren fungerar direkt i webbläsaren och kan installeras som app om du vill – appen ingår i priset. Du behöver ingen terminal, inga kort och ingen annan hårdvara. Skriv ut QR-koden och kom igång.",
+        a: "Nej. Byggliggaren fungerar direkt i webbläsaren och finns som app i App Store om du vill – appen ingår i priset. Du behöver ingen terminal, inga kort och ingen annan hårdvara. Skriv ut QR-koden och kom igång.",
       },
       {
         q: "Stödjer personalliggaren flera språk?",

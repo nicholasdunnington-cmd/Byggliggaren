@@ -24,7 +24,7 @@ const FAQ = [
   },
   {
     q: "Behöver jag installera ett system eller köpa hårdvara?",
-    a: "Nej. Systemet körs i molnet. Arbetarna checkar in med mobilen via en QR-kod, och administrationen sköts i webbläsaren eller i den installerbara appen.",
+    a: "Nej. Systemet körs i molnet. Arbetarna checkar in med mobilen via en QR-kod, och administrationen sköts i webbläsaren eller i appen.",
   },
 ];
 

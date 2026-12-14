@@ -95,7 +95,7 @@ ID06 är ett separat system för identifikation och behörighet på byggarbetspl
 Elektronisk personalliggare krävs över 4 prisbasbelopp i byggkostnad. Den ska vara igång från start, uppdateras i realtid, vara åtkomlig på plats vid kontroll, och sparas i 2 år.
 
 ### Behöver jag installera en app?
-Nej. Byggliggaren är en webbaserad tjänst. Både administratörer och hantverkare använder en webbläsare — ingen App Store, ingen Google Play, ingen installation.
+Nej. Byggliggaren fungerar direkt i webbläsaren för både administratörer och hantverkare, utan installation. Den som vill kan hämta appen i App Store – den ingår i priset.
 
 ## Sidor
 

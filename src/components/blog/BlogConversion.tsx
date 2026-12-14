@@ -14,7 +14,7 @@ export function BlogPriceCompare() {
       <h2 className="text-base font-semibold text-foreground">Vad ingår hos Byggliggaren?</h2>
       <p className="mt-2 text-sm text-muted-foreground">299 kr/mån per aktivt projekt exkl. moms. Ingen bindningstid eller uppstartsavgift.</p>
       <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-        {["QR-incheckning i mobilen", "Webb och installerbar app", "Obegränsat antal personer och företag", "Historik och rapporter"].map((text) => (
+        {["QR-incheckning i mobilen", "Webb och app i App Store", "Obegränsat antal personer och företag", "Historik och rapporter"].map((text) => (
           <li key={text} className="flex items-start gap-2"><MarketingCheck /><span>{text}</span></li>
         ))}
       </ul>
