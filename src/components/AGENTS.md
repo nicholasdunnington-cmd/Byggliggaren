@@ -20,3 +20,5 @@
 - Restaurant marketing pages share RestaurantIntroFilm with CDN asset pointers and preload="none", so the same introduction plays on the landing and draft without downloading video before playback.
 
 - App Store availability is shown through `StoreBadges` with links from `app-store-links.ts` in the shared marketing footers (hidden in the shell via `app-web-only`); marketing menus carry no web-app install entry, so the store app is the single app message.
+
+- Landing heroes use one `<img>` that is a block under the text below `lg` and an absolutely placed right-hand panel from `lg`, so the check-in photo is fetched once and the store badge row stays in the first mobile screen above the fixed signup bar.

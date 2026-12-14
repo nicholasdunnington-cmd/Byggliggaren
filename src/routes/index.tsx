@@ -7,7 +7,7 @@ import { loggenHead } from "@/lib/personalloggen-landing-head";
 import { getSiteBrand, readPreviewSite } from "@/lib/site-brand";
 import { FAQ_ITEMS } from "@/data/landing-faq";
 import { aggregateRatingJsonLd, reviewsJsonLd } from "@/data/google-reviews";
-import landingHero from "@/assets/landing-hero-bygge.webp.asset.json";
+import landingHero from "@/assets/byggliggaren-qr-incheckning-film.webp.asset.json";
 import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json";
 import heroPersonalliggareUtanKrangelAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
 

@@ -8,7 +8,7 @@ import { StickyMobileCta } from "@/components/StickyMobileCta";
 import { StoreBadges } from "@/components/StoreBadges";
 import { RESTAURANGBOKEN_STORE_LINKS } from "@/lib/app-store-links";
 import { RESTAURANT_MANUAL_PATH } from "@/lib/restaurant-manual";
-import heroImage from "@/assets/restaurangboken-stampling-bar-liggande.jpg.asset.json";
+import heroImage from "@/assets/restaurangboken-stampling-surfplatta.webp.asset.json";
 import { RestaurantIntroFilm } from "./RestaurantIntroFilm";
 
 const linkClass = "text-primary underline underline-offset-4";
@@ -71,17 +71,8 @@ export function RestaurantLandingDraft() {
       <LoggenHeader />
       <main>
         <section className="relative isolate -mt-6 overflow-hidden bg-landing-hero text-landing-hero-foreground" aria-labelledby="landing-title">
-          <img
-            src={heroImage.url}
-            alt=""
-            width={1600}
-            height={900}
-            fetchPriority="high"
-            className="absolute inset-0 -z-20 size-full object-cover object-right opacity-25 sm:opacity-40"
-          />
-          <div className="absolute inset-0 -z-10 bg-linear-to-r from-landing-hero via-landing-hero via-60% to-landing-hero/35" aria-hidden="true" />
-          <div className="mx-auto max-w-5xl px-4 py-12 sm:py-20">
-            <div className="max-w-2xl">
+          <div className="mx-auto max-w-5xl px-4 py-7 sm:py-14 lg:py-20">
+            <div className="max-w-2xl lg:max-w-136">
               <h1 id="landing-title" className="text-3xl leading-tight tracking-tight sm:text-5xl [text-wrap:balance]">
                 Schema, personalliggare och egenkontroll för restaurang
               </h1>
@@ -89,23 +80,31 @@ export function RestaurantLandingDraft() {
               <p className="mt-5 max-w-xl text-base leading-relaxed text-landing-hero-muted sm:text-lg">
                 Ett system för veckans schema, in- och utstämpling och kökets egenkontroll. Allt sköts i mobilen – ingen extra hårdvara.
               </p>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
                 <Link to="/login" className="hidden items-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 md:inline-flex">
                   Prova gratis i 30 dagar
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <button type="button" onClick={showFilm} className="inline-flex items-center gap-2 rounded-full border border-landing-hero-foreground/40 px-5 py-3 text-base font-semibold transition-colors hover:bg-landing-hero-foreground/10">
+                <button type="button" onClick={showFilm} className="inline-flex items-center gap-2 rounded-full border border-landing-hero-foreground/40 px-4 py-3 text-sm font-semibold transition-colors hover:bg-landing-hero-foreground/10 sm:px-5 sm:text-base">
                   <Play className="h-4 w-4" aria-hidden="true" />
                   Se filmen (60 sek)
                 </button>
+                <StoreBadges links={RESTAURANGBOKEN_STORE_LINKS} showGooglePlay={false} />
               </div>
               <p className="mt-3 text-sm text-landing-hero-muted">Därefter 849 kr/mån per verksamhet, exkl. moms. Ingen bindningstid.</p>
-              <div className="mt-8 border-t border-landing-hero-foreground/15 pt-6">
-                <StoreBadges links={RESTAURANGBOKEN_STORE_LINKS} showGooglePlay={false} />
-                <p className="mt-3 text-sm text-landing-hero-muted">App för iPhone och Android, eller direkt i webbläsaren. Allt ingår i priset.</p>
-              </div>
+              <p className="mt-1 text-sm text-landing-hero-muted">App för iPhone och Android, eller direkt i webbläsaren. Allt ingår i priset.</p>
             </div>
           </div>
+          {/* Samma bild i mobil (under texten) och på dator (till höger), så den bara hämtas en gång. */}
+          <img
+            src={heroImage.url}
+            alt="Personal stämplar in på restaurangens surfplatta"
+            width={1600}
+            height={900}
+            fetchPriority="high"
+            className="block aspect-video w-full object-cover lg:absolute lg:inset-y-0 lg:right-0 lg:-z-20 lg:aspect-auto lg:h-full lg:w-[54%] lg:object-[30%_50%]"
+          />
+          <div className="absolute inset-y-0 right-0 -z-10 hidden w-[54%] bg-linear-to-r from-landing-hero via-landing-hero/45 via-30% to-transparent lg:block" aria-hidden="true" />
         </section>
 
         <div className="border-b border-border bg-surface">

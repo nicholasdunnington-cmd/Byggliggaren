@@ -7,7 +7,7 @@ import { MarketingFooter } from "@/components/MarketingFooter";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { StoreBadges } from "@/components/StoreBadges";
-import heroImage from "@/assets/landing-hero-bygge.webp.asset.json";
+import heroImage from "@/assets/byggliggaren-qr-incheckning-film.webp.asset.json";
 import filmPoster from "@/assets/kom-igang-film-poster.webp.asset.json";
 import film from "@/assets/byggliggaren-kom-igang-60s.mp4.asset.json";
 import fortnoxLogoSmall from "@/assets/fortnox-logo-small.webp";
@@ -54,17 +54,8 @@ export function ConstructionLandingDraft() {
       <MarketingHeader />
       <main className="flex-1">
         <section className="relative isolate overflow-hidden bg-landing-hero text-landing-hero-foreground" aria-labelledby="landing-title">
-          <img
-            src={heroImage.url}
-            alt=""
-            width={1600}
-            height={708}
-            fetchPriority="high"
-            className="absolute inset-0 -z-20 size-full object-cover object-[70%_30%] opacity-45"
-          />
-          <div className="absolute inset-0 -z-10 bg-linear-to-r from-landing-hero via-landing-hero/85 to-landing-hero/25" aria-hidden="true" />
-          <div className="mx-auto max-w-6xl px-5 py-12 sm:py-20">
-            <div className="max-w-2xl">
+          <div className="mx-auto max-w-6xl px-5 py-7 sm:py-14 lg:py-20">
+            <div className="max-w-2xl lg:max-w-136 xl:max-w-2xl">
               <h1 id="landing-title" className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl [text-wrap:balance]">
                 Elektronisk personalliggare för bygg
               </h1>
@@ -72,27 +63,35 @@ export function ConstructionLandingDraft() {
               <p className="mt-5 max-w-xl text-base leading-relaxed text-landing-hero-muted sm:text-lg">
                 Personalen checkar in med QR-kod och sin egen mobil. Inga kortläsare och ingen bindningstid – för egna medarbetare och underentreprenörer.
               </p>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
                 <Link to="/login" className="inline-flex items-center gap-2 rounded-full bg-brand-accent px-6 py-3 text-base font-semibold text-brand-accent-foreground shadow-sm transition-opacity hover:opacity-90">
                   Skapa projekt – 299 kr/mån
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <button type="button" onClick={playFilm} className="inline-flex items-center gap-2 rounded-full border border-landing-hero-foreground/40 px-5 py-3 text-base font-semibold transition-colors hover:bg-landing-hero-foreground/10">
+                <button type="button" onClick={playFilm} className="inline-flex items-center gap-2 rounded-full border border-landing-hero-foreground/40 px-4 py-3 text-sm font-semibold transition-colors hover:bg-landing-hero-foreground/10 sm:px-5 sm:text-base">
                   <Play className="h-4 w-4" aria-hidden="true" />
                   Se filmen (60 sek)
                 </button>
+                <StoreBadges showGooglePlay={false} />
               </div>
               <p className="mt-3 text-sm text-landing-hero-muted">Per projekt, exkl. moms.</p>
-              <div className="mt-8 border-t border-landing-hero-foreground/15 pt-6">
-                <StoreBadges showGooglePlay={false} />
-                <p className="mt-3 text-sm text-landing-hero-muted">App för iPhone och Android, eller direkt i webbläsaren. Allt ingår i priset.</p>
-              </div>
+              <p className="mt-1 text-sm text-landing-hero-muted">App för iPhone och Android, eller direkt i webbläsaren. Allt ingår i priset.</p>
               <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" aria-label={`Google Rating ${AVERAGE_RATING.toString().replace(".", ",")}`} className="mt-5 inline-flex items-center gap-2 text-sm hover:opacity-80">
                 <span className="text-lg leading-none text-brand-accent" aria-hidden="true">★★★★★</span>
                 <span className="font-semibold">Google Rating</span>
               </a>
             </div>
           </div>
+          {/* Samma bild i mobil (under texten) och på dator (till höger), så den bara hämtas en gång. */}
+          <img
+            src={heroImage.url}
+            alt="Byggare checkar in genom att skanna QR-skylten med mobilen"
+            width={1460}
+            height={864}
+            fetchPriority="high"
+            className="block aspect-video w-full object-cover lg:absolute lg:inset-y-0 lg:right-0 lg:-z-20 lg:aspect-auto lg:h-full lg:w-1/2 lg:object-[43%_50%]"
+          />
+          <div className="absolute inset-y-0 right-0 -z-10 hidden w-1/2 bg-linear-to-r from-landing-hero via-landing-hero/30 via-20% to-transparent to-55% lg:block" aria-hidden="true" />
         </section>
 
         <section className="border-b border-border bg-surface" aria-labelledby="film-title">
