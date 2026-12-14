@@ -403,8 +403,8 @@ function LoginPage() {
               ))}
             </ul>}
 
-            {!constructionSignup && <div className="mt-4 flex flex-col items-center gap-1">
-              {isPizza ? <SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /> : isLoggen ? <SwedishCityTicker prefix="Vi är aktiva på caféer och restauranger i" /> : <SwedishCityTicker />}
+            {!constructionSignup && !isLoggen && <div className="mt-4 flex flex-col items-center gap-1">
+              {isPizza ? <SwedishCityTicker prefix="Vi är aktiva på pizzerior i" /> : <SwedishCityTicker />}
             </div>}
           </div>
         )}

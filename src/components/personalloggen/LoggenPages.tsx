@@ -243,7 +243,7 @@ export function LoggenOmOss() {
 
         <section className="grid md:grid-cols-2 gap-8">
           <div>
-            <h2 className="text-xl md:text-2xl font-semibold">Varför vi byggde restaurangboken.se</h2>
+            <h2 className="text-xl md:text-2xl font-semibold">Varför vi byggde Restaurangboken</h2>
             <p className="mt-3 text-muted-foreground leading-relaxed">
               Caféer och restauranger behöver en personalliggare för att följa lagen, men de flesta behöver också
               schema och tidrapportering. Vi såg ett behov av en enda enkel tjänst som går att starta direkt, som
