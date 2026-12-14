@@ -1,3 +1,4 @@
+import { OutreachMedia } from "./_outreach-media";
 import * as React from "react";
 import { Button, Section, Text } from "@react-email/components";
 
@@ -66,6 +67,7 @@ const FordonsserviceOutreach = ({ ctaUrl = TRACKED_URL }: FordonsserviceOutreach
       </strong>
       . App och webblösning ingår båda i priset.
     </Text>
+    <OutreachMedia brand="byggliggaren" />
     <Section style={{ margin: "0 0 24px" }}>
       <Button style={styles.button} href={ctaUrl}>
         Läs mer om personalliggare för fordonsservice

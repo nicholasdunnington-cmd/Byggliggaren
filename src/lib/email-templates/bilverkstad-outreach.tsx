@@ -1,3 +1,4 @@
+import { OutreachMedia } from "./_outreach-media";
 import * as React from "react";
 import { Button, Section, Text } from "@react-email/components";
 
@@ -29,6 +30,7 @@ const BilverkstadOutreach = ({ ctaUrl = TRACKED_URL }: BilverkstadOutreachProps)
     <Text style={styles.text}>
       Vill ni testa? Med koden TESTA20 får ni 20 % rabatt första månaden.
     </Text>
+    <OutreachMedia brand="byggliggaren" />
     <Section style={{ margin: "0 0 24px" }}>
       <Button style={styles.button} href={ctaUrl}>
         Läs mer om personalliggare för verkstäder

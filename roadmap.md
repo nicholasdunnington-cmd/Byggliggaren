@@ -1,5 +1,9 @@
 # Roadmap
 
+## Outreach: App Store och YouTube (2026-12-14)
+- [x] Uppdatera förberedda första-mejl, uppföljningar, manuella utskick och medie-/partnermejl med respektive app och film, utan att ändra priser eller erbjudanden.
+- [x] 119 tester godkända; sex mejlförhandsvisningar och Restaurangbokens partnerutkast kontrollerade inloggat i superadmin. Inga mejl skickade; ändringen behöver publiceras för skarpa utskick.
+
 ## Nya startsidor live (2026-12-14)
 - [x] Ersätt Byggliggarens och Restaurangbokens startsidor med godkända utkast; Pizzaregistret lämnas orört.
 - [x] Dölj Google Play-märket och webbappens installationsnotis på båda startsidorna.

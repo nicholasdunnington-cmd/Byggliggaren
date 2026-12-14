@@ -1,3 +1,4 @@
+import { outreachMediaLines } from "./outreach-media";
 import { SENDER_LEGAL_LINE } from "./sender-identity";
 /** Browser-safe helpers för redovisningsbyråer som partners (multiplikatorer) till Byggliggaren och Restaurangboken. */
 export const ACCOUNTING_SCB_CODES = {
@@ -34,6 +35,7 @@ export function accountingEmail(r: { name: string; sni?: string | null }) {
       "",
       "Min fråga: ser ni ett behov av den här typen av tjänst hos era kunder? Jag tar gärna emot era synpunkter, och om det är intressant kan vi prata om hur ni enkelt kan tipsa kunder vidare.",
       "",
+      ...outreachMediaLines("byggliggaren"), ...outreachMediaLines("restaurangboken"),
       "Vänliga hälsningar,",
       "Nicholas",
       "Byggliggaren och Restaurangboken",

@@ -1,3 +1,4 @@
+import { outreachMediaLines } from "./outreach-media";
 /** Browser-safe helpers for tilldelade offentliga byggupphandlingar (TED) – Byggliggaren. */
 import { SENDER_LEGAL_LINE } from "./sender-identity";
 import { ADDON_MAIL_LINE, ADDON_MAIL_LINE_SHORT } from "./construction-addon";
@@ -71,6 +72,7 @@ export function tenderEmail(r: MailRow) {
       "",
       ADDON_MAIL_LINE,
       "",
+      ...outreachMediaLines("byggliggaren"),
       "Vänliga hälsningar,",
       "Nicholas",
       "Byggliggaren",
@@ -98,6 +100,8 @@ export function tenderFollowupEmail(r: MailRow, sent: string) {
       "Det kostar 299 kr/mån exkl. moms per projekt, utan bindningstid.",
       "",
       ADDON_MAIL_LINE_SHORT,
+      "",
+      ...outreachMediaLines("byggliggaren"),
     ].join("\n"),
   };
 }

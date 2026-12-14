@@ -1,3 +1,4 @@
+import { OutreachMedia } from "./_outreach-media";
 import * as React from "react";
 import { Section, Text } from "@react-email/components";
 
@@ -52,6 +53,7 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
       Ser du något behov bland era kunder, och kan vi vara ett enklare
       alternativ för några av dem?
     </Text>
+    <OutreachMedia brand="byggliggaren" />
     <Section>
       <Text style={signature}>
         Bästa hälsningar,

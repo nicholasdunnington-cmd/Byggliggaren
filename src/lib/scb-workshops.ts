@@ -1,3 +1,4 @@
+import { outreachMediaLines } from "./outreach-media";
 /** Browser-safe helpers for new vehicle workshops from SCB (Byggliggaren leads). */
 import { SENDER_LEGAL_LINE } from "./sender-identity";
 import { niceCase } from "./scb-restaurants";
@@ -45,6 +46,7 @@ export function workshopWelcomeEmail(r: MailRow) {
       "",
       "Lycka till med starten!",
       "",
+      ...outreachMediaLines("byggliggaren"),
       "Vänliga hälsningar,",
       "Nicholas",
       "Byggliggaren",

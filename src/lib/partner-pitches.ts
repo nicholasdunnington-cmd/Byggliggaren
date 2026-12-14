@@ -1,3 +1,4 @@
+import { outreachMediaLines } from "./outreach-media";
 /** Private admin outreach only; proposals do not imply an existing integration. */
 export const TRIVEC_PITCH = {
   to: "alexander.bergin@trivec.se",
@@ -16,6 +17,7 @@ Några möjliga fördelar:
 
 Är ni intresserade av att utforska detta? Vad är i så fall nästa steg för ett kort samtal om partnerupplägg, tekniska möjligheter och eventuella integrationskostnader? Jag tar gärna del av relevant API-dokumentation och information om testmiljö.
 
+${outreachMediaLines("restaurangboken").join("\n")}
 Vänliga hälsningar
 Nicholas
 Restaurangboken

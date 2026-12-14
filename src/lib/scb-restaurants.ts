@@ -1,3 +1,4 @@
+import { outreachMediaLines, outreachMediaLinkLabel } from "./outreach-media";
 import { SENDER_LEGAL_LINE } from "./sender-identity";
 /** Browser-safe helpers for the SCB restaurant register (Restaurangboken leads). */
 export const SCB_SNI_CODES = {
@@ -143,6 +144,7 @@ export function scbWelcomeEmail(r: MailRow) {
       "",
       "Stort lycka till med öppningen!",
       "",
+      ...outreachMediaLines("restaurangboken"),
       "Vänliga hälsningar,",
       "Nicholas",
       "Restaurangboken.se",
@@ -175,6 +177,7 @@ export function scbFollowupEmail(r: MailRow) {
       "",
       "Hör gärna av er om ni vill bolla något!",
       "",
+      ...outreachMediaLines("restaurangboken"),
       "Vänliga hälsningar,",
       "Nicholas",
       "Restaurangboken.se",
@@ -192,7 +195,7 @@ export const MAIL_FONT = `${MAIL_FONT_BASE};color:#222222`;
 /** HTML-version för urklipp: en rad per div (samma form som Gmail själv skriver), startlänken blir en kort klickbar rad. */
 export function mailHtml(body: string, linkText = "Öppna er förberedda personalliggare") {
   const lines = body.replace(/\r\n?/g, "\n").split("\n").map((line) => {
-    if (/^https:\/\/\S+$/.test(line)) return `<div style="${MAIL_FONT}"><a href="${escHtml(line)}" style="color:#1a5fb4">${escHtml(linkText)}</a></div>`;
+    if (/^https:\/\/\S+$/.test(line)) return `<div style="${MAIL_FONT}"><a href="${escHtml(line)}" style="color:#1a5fb4">${escHtml(outreachMediaLinkLabel(line) ?? linkText)}</a></div>`;
     return `<div style="${MAIL_FONT}">${line ? escHtml(line) : "<br>"}</div>`;
   });
   return `<div style="${MAIL_FONT}">${lines.join("")}</div>`;
@@ -236,6 +239,7 @@ export function scbHelpEmail(r: MailRow, stage: StuckStage) {
       "Säg till så lägger jag gärna upp personalliggaren åt er, det tar bara några minuter. Schemat och egenkontrollen för livsmedel ingår i samma tjänst. Länken fungerar fortfarande:",
       scbStartUrl(r.invite_token),
       "",
+      ...outreachMediaLines("restaurangboken"),
       "Vänliga hälsningar,",
       "Nicholas",
       "Restaurangboken.se",

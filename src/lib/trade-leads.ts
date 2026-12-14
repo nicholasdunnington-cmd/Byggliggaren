@@ -1,3 +1,4 @@
+import { outreachMediaLines } from "./outreach-media";
 /** Browser-safe helpers for tak-, fasad-, mark- och installationsentreprenörer (Byggliggaren). */
 import { SENDER_LEGAL_LINE } from "./sender-identity";
 import { ADDON_MAIL_LINE } from "./construction-addon";
@@ -59,6 +60,7 @@ export function tradeEmail(r: MailRow) {
       "",
       ADDON_MAIL_LINE,
       "",
+      ...outreachMediaLines("byggliggaren"),
       "Vänliga hälsningar,",
       "Nicholas",
       "Byggliggaren",

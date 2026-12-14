@@ -217,3 +217,5 @@
 - Mina pass stamps through the same `recordCheckIn` path as the QR page (position helpers shared in `checkin-position.ts`), so location and attendance rules live in one place.
 
 - Restaurant creation trials are assigned and locked by the projects insert guard for 30 days; web checkout reuses their immutable deadline, never grants a second month, and native views expose no checkout controls. Legacy and other-brand periods stay unchanged.
+
+- Prepared outreach uses browser-safe `outreach-media.ts` for brand-specific App Store and YouTube links; plain-text builders and React Email share these links, while HTML renderers label them separately from project-start links to preserve correct destinations. Receipts and sign-in templates do not inherit this marketing block.

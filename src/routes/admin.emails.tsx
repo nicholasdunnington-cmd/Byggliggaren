@@ -1,3 +1,4 @@
+import { outreachMediaLines, outreachMediaLinkLabel } from "@/lib/outreach-media";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQuery } from "@tanstack/react-query";
 import { adminListEmailActivity, adminScheduledEmailQueue } from "@/lib/admin-emails.functions";
@@ -264,6 +265,7 @@ Liggaren arkiveras i två år och kan exporteras vid kontroll.
 
 Har ni frågor? Svara på det här mejlet så hör jag av mig.
 
+${outreachMediaLines("byggliggaren").join("\n")}
 Vänliga hälsningar
 Nicholas – Byggliggaren
 byggliggaren.com
@@ -287,6 +289,7 @@ Priset är 299 kr per månad och projekt exkl. moms, utan bindningstid. Det tar 
 
 Vill ni veta mer? Svara gärna på det här mejlet med en tid som passar för ett kort samtal på 15 minuter, så ringer jag upp.
 
+${outreachMediaLines("byggliggaren").join("\n")}
 Vänliga hälsningar
 Nicholas
 Byggliggaren – byggliggaren.com
@@ -338,6 +341,8 @@ function renderManualEmailHtml(body: string): string {
       /https:\/\/byggliggaren\.com\/\?[^ \t]+/g,
       `<a href="${linkUrl}" style="color:#1d4ed8;text-decoration:underline;">byggliggaren.com</a>`,
     );
+    const mediaLabel = outreachMediaLinkLabel(line);
+    if (mediaLabel) text = `<a href="${escapeHtml(line)}" style="color:#1d4ed8;text-decoration:underline;">${escapeHtml(mediaLabel)}</a>`;
     paragraphs.push(
       `<p style="${MAIL_FONT};margin:0 0 16px;">${text}</p>`,
     );

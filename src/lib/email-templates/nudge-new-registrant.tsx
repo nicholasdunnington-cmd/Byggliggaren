@@ -1,3 +1,4 @@
+import { OutreachMedia } from "./_outreach-media";
 import * as React from "react";
 import { Button, Section, Text } from "@react-email/components";
 
@@ -31,6 +32,7 @@ const NudgeNewRegistrant = ({ ctaUrl = TRACKED_URL }: NudgeNewRegistrantProps) =
       Är det inte dags att utmana er nuvarande personalliggare? Skapa ert första projekt och testa
       själva.
     </Text>
+    <OutreachMedia brand="byggliggaren" />
     <Section style={{ margin: "0 0 24px" }}>
       <Button style={styles.button} href={ctaUrl}>
         Kom igång på Byggliggaren.com

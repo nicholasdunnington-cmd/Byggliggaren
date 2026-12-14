@@ -1,3 +1,4 @@
+import { outreachMediaLines } from "./outreach-media";
 /** Browser-safe helpers for KA/byggledare/projektledare leads (Byggliggaren). */
 import { SENDER_LEGAL_LINE, greetingFirstName } from "./sender-identity";
 import { ADDON_MAIL_LINE } from "./construction-addon";
@@ -62,6 +63,7 @@ export function pmPartnerEmail(r: MailRow) {
       "",
       "Hör gärna av er om ni vill ha ett upplägg för flera projekt.",
       "",
+      ...outreachMediaLines("byggliggaren"),
       "Vänliga hälsningar,",
       "Nicholas",
       "Byggliggaren",

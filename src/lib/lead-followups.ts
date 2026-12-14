@@ -1,3 +1,4 @@
+import { outreachMediaLines, outreachMediaLinkLabel } from "./outreach-media";
 /** Browser-safe: gemensam leadsök och uppföljning över alla leadslistor i superadmin. */
 import { SENDER_LEGAL_LINE, greetingFirstName } from "./sender-identity";
 import { MAIL_FONT_BASE, mailtoHref, niceCase, orgNrLabel, scbFollowupEmail, scbWelcomeEmail } from "./scb-restaurants";
@@ -150,6 +151,7 @@ export function followupEmail(item: LeadItem): Mail {
         "I samma tjänst ingår schemat och en digital egenkontroll för livsmedel: dagens kontrollpunkter och temperaturer för kyl och frys signeras i mobilen och kan visas upp när kommunens livsmedelsinspektör kommer.", "",
         "Här kommer ni igång:", SIGNUP_URL, "",
         "Första månaden är gratis och upp till tre verksamhetsställen ingår. Hör gärna av er om ni har frågor!", "",
+        ...outreachMediaLines("restaurangboken"),
         "Vänliga hälsningar,", "Nicholas", "Restaurangboken.se", "info@restaurangboken.se", SENDER_LEGAL_LINE, "",
         "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\".",
       ].join("\n"),
@@ -162,6 +164,7 @@ export function followupEmail(item: LeadItem): Mail {
         "Sidan jag förberedde med era uppgifter finns kvar:", workshopStartUrl(r.invite_token), "",
         "Första månaden är kostnadsfri, därefter 299 kr/mån exkl. moms utan bindningstid.", "",
         "Hör gärna av er om ni har frågor!", "",
+        ...outreachMediaLines("byggliggaren"),
         ...BYGG_SIGN,
       ].join("\n"),
     };
@@ -175,6 +178,7 @@ export function followupEmail(item: LeadItem): Mail {
           "Byggherren lägger upp projektet och bjuder in er som administratör, så ser ni vilka som är incheckade inför era platsbesök.", "",
           "Kort sammanfattning för byggherren:", PM_SIGNUP_URL, "",
           "Ett kort svar räcker, så vet jag om jag ska höra av mig igen.", "",
+          ...outreachMediaLines("byggliggaren"),
           ...BYGG_SIGN,
         ].join("\n"),
       };
@@ -185,6 +189,7 @@ export function followupEmail(item: LeadItem): Mail {
         "Hej igen!", "",
         `Jag hörde av mig ${sent} med en fråga till er på ${String(r.name ?? "").trim()}: ser ni ett behov av digital personalliggare hos era kunder inom bygg, restaurang, café eller fordonsservice?`, "",
         "Ett kort svar räcker, även ett nej hjälper mig att förstå behovet.", "",
+        ...outreachMediaLines("byggliggaren"), ...outreachMediaLines("restaurangboken"),
         "Vänliga hälsningar,", "Nicholas", "Byggliggaren och Restaurangboken", "info@byggliggaren.com", SENDER_LEGAL_LINE, "",
         "Vill ni inte ha fler mejl från mig? Svara bara \"nej tack\" så stryker jag er direkt.",
       ].join("\n"),
@@ -204,6 +209,7 @@ export function followupEmail(item: LeadItem): Mail {
           "Så fungerar det för er bransch:", tradeLandingUrl(r.sni), "",
           "Det kostar 299 kr/mån exkl. moms per projekt, utan bindningstid.", "",
           ADDON_MAIL_LINE_SHORT, "",
+          ...outreachMediaLines("byggliggaren"),
           ...BYGG_SIGN,
         ].join("\n"),
       };
@@ -223,7 +229,7 @@ export function followupWithOriginal(item: LeadItem): Mail & { followup: string;
 }
 
 const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const linkText = (url: string) => (/[?&]t=/.test(url) ? "Öppna sidan jag förberett åt er" : url.replace(/^https?:\/\//, "").replace(/\?.*$/, ""));
+const linkText = (url: string) => outreachMediaLinkLabel(url) ?? (/[?&]t=/.test(url) ? "Öppna sidan jag förberett åt er" : url.replace(/^https?:\/\//, "").replace(/\?.*$/, ""));
 /** Varje rad får typsnitt och färg inline – Outlook visar annars Times New Roman när texten klistrats in. */
 const htmlLines = (text: string, color = "#222222") => {
   const st = `${MAIL_FONT_BASE};color:${color}`;

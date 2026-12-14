@@ -1,3 +1,4 @@
+import { outreachMediaLines } from "./outreach-media";
 import { SENDER_LEGAL_LINE } from "./sender-identity";
 import { mailtoHref } from "./scb-restaurants";
 // Webbläsarsäkra hjälpare för restaurangleads från Google Maps (via Apify).
@@ -171,6 +172,7 @@ export function leadEmailDraft(lead: { name: string }) {
     "",
     "Vill ni inte få fler mejl från oss räcker det att svara \"nej tack\".",
     "",
+    ...outreachMediaLines("restaurangboken"),
     "Vänliga hälsningar,",
     "Nicholas",
     "Restaurangboken.se",

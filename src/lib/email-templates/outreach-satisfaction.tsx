@@ -1,3 +1,4 @@
+import { OutreachMedia } from "./_outreach-media";
 import * as React from "react";
 import { Button, Section, Text } from "@react-email/components";
 
@@ -33,6 +34,7 @@ const OutreachSatisfaction = ({ ctaUrl = TRACKED_URL }: OutreachSatisfactionProp
       </a>{" "}
       och utmana er nuvarande lösning.
     </Text>
+    <OutreachMedia brand="byggliggaren" />
     <Section style={{ margin: "0 0 24px" }}>
       <Button style={styles.button} href={ctaUrl}>
         Besök Byggliggaren.com

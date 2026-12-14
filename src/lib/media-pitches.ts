@@ -1,3 +1,4 @@
+import { outreachMediaLines } from "./outreach-media";
 /**
  * Färdiga mejl till branschmedia (länk- och PR-arbete), öppnas i adminens egen e-postapp.
  * Sakliga uppgifter enbart: beloppsgränsen och byggherrens skyldigheter enligt Skatteverket.
@@ -16,7 +17,8 @@ export type MediaPitch = {
   body: string;
 };
 
-const SIGNATURE = `Vänliga hälsningar
+const SIGNATURE = `${outreachMediaLines("byggliggaren").join("\n")}
+Vänliga hälsningar
 Nicholas
 Byggliggaren – byggliggaren.com`;
 

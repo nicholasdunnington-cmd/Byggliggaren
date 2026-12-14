@@ -1,3 +1,4 @@
+import { outreachMediaLines } from "./outreach-media";
 /** Browser-safe helpers for building-permit leads (Admin → Bygglov). */
 import { SENDER_LEGAL_LINE } from "./sender-identity";
 import { niceCase } from "./scb-restaurants";
@@ -231,6 +232,7 @@ export function permitEmail(r: PermitMailRow) {
       "",
       ADDON_MAIL_LINE,
       "",
+      ...outreachMediaLines("byggliggaren"),
       "Vänliga hälsningar,",
       "Nicholas",
       "Byggliggaren",
@@ -253,6 +255,7 @@ export function permitFollowUpEmail(r: PermitMailRow) {
       "Kom ihåg att anmäla byggarbetsplatsen till Skatteverket och ha personalliggaren på plats innan första arbetsdagen. Projektet ligger kvar förberett hos oss:",
       permitStartUrl(r.invite_token),
       "",
+      ...outreachMediaLines("byggliggaren"),
       "Vänliga hälsningar,",
       "Nicholas, Byggliggaren",
       SENDER_LEGAL_LINE,
