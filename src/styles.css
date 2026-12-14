@@ -473,67 +473,70 @@ html.app-native body::before {
 html.app-native .min-h-screen {
   min-height: calc(100vh - var(--app-safe-top));
 }
-/* The native restaurant login shares the app header's single safe-area inset.
+/* Both native logins share the app header's single safe-area inset.
    Compact spacing fits the initial screen; expanded forms/large text remain scrollable. */
-html.app-native .app-login-screen[data-site="personalloggen"] {
+html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) {
   min-height: calc(100dvh - var(--app-safe-top));
-  padding-bottom: max(0.75rem, var(--app-safe-bottom));
+  padding-bottom: max(0.75rem, var(--app-safe-bottom, 0px));
 }
-html.app-native .app-login-screen[data-site="personalloggen"] header {
+html.app-native .app-login-screen[data-site="byggliggaren"] {
+  padding-top: 0;
+}
+html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) header {
   padding-top: 0.75rem;
   padding-bottom: 0.75rem;
 }
-html.app-native .app-login-screen[data-site="personalloggen"] section {
+html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) section {
   margin-top: 1.25rem;
 }
-html.app-native .app-login-screen[data-site="personalloggen"] section + section {
+html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) section + section {
   padding-top: 1rem;
 }
-html.app-native .app-login-screen[data-site="personalloggen"] footer {
+html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) footer {
   padding-top: 1rem;
 }
 @media (max-height: 740px) {
-  html.app-native .app-login-screen[data-site="personalloggen"] section {
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) section {
     margin-top: 0.5rem;
   }
-  html.app-native .app-login-screen[data-site="personalloggen"] section + section {
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) section + section {
     padding-top: 0.5rem;
   }
-  html.app-native .app-login-screen[data-site="personalloggen"] section > .mt-4 {
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) section > .mt-4 {
     margin-top: 0.5rem;
   }
-  html.app-native .app-login-screen[data-site="personalloggen"] section > p {
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) section > p {
     font-size: 0.8125rem;
     line-height: 1.125rem;
   }
-  html.app-native .app-login-screen[data-site="personalloggen"] section > :is(h1, h2) {
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) section > :is(h1, h2) {
     font-size: 1.125rem;
     line-height: 1.5rem;
   }
-  html.app-native .app-login-screen[data-site="personalloggen"] section > button,
-  html.app-native .app-login-screen[data-site="personalloggen"] section > div > button,
-  html.app-native .app-login-screen[data-site="personalloggen"] input,
-  html.app-native .app-login-screen[data-site="personalloggen"] form > button {
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) section > button,
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) section > div > button,
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) input,
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) form > button {
     height: 2.75rem !important;
   }
-  html.app-native .app-login-screen[data-site="personalloggen"] .space-y-3 > :not(:last-child) {
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) .space-y-3 > :not(:last-child) {
     margin-block-end: 0.25rem;
   }
-  html.app-native .app-login-screen[data-site="personalloggen"] .space-y-2 > :not(:last-child) {
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) .space-y-2 > :not(:last-child) {
     margin-block-end: 0.25rem;
   }
-  html.app-native .app-login-screen[data-site="personalloggen"] header {
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) header {
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
   }
-  html.app-native .app-login-screen[data-site="personalloggen"] section > div > .relative {
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) section > div > .relative {
     padding-top: 0;
     padding-bottom: 0;
   }
-  html.app-native .app-login-screen[data-site="personalloggen"] p.text-center {
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) p.text-center {
     margin-top: 0.5rem;
   }
-  html.app-native .app-login-screen[data-site="personalloggen"] footer {
+  html.app-native .app-login-screen:is([data-site="personalloggen"], [data-site="byggliggaren"]) footer {
     padding-top: 0.5rem;
   }
 }
