@@ -1,7 +1,7 @@
 import { outreachMediaLines, outreachMediaLinkLabel } from "./outreach-media";
 /** Browser-safe: gemensam leadsök och uppföljning över alla leadslistor i superadmin. */
 import { SENDER_LEGAL_LINE, greetingFirstName } from "./sender-identity";
-import { MAIL_FONT_BASE, mailtoHref, niceCase, orgNrLabel, scbFollowupEmail, scbWelcomeEmail } from "./scb-restaurants";
+import { MAIL_FONT_BASE, mailtoHref, niceCase, orgNrLabel, scbExistingEmail, scbExistingFollowupEmail, scbFollowupEmail, scbWelcomeEmail } from "./scb-restaurants";
 import { workshopStartUrl, workshopWelcomeEmail } from "./scb-workshops";
 import { permitEmail, permitFollowUpEmail } from "./permit-leads";
 import { PM_SIGNUP_URL, pmPartnerEmail } from "./pm-leads";
@@ -17,12 +17,21 @@ export const LEAD_FOLLOWUP_DAYS = 7;
 type SourceDef = {
   label: string; brand: "Byggliggaren" | "Restaurangboken" | "Båda"; table: string; idCol: string; path: string;
   contactedCol: string; followupCol: string | null; searchCols: string[]; blockCols: string[]; stage?: string; select: string;
+  /** Kolumnvärden som avgränsar listan när två listor delar tabell. */
+  match?: Record<string, boolean>;
 };
 export const LEAD_SOURCES = {
   restaurang: {
     label: "Nya restauranger (SCB)", brand: "Restaurangboken", table: "scb_establishments", idCol: "cfar_nr", path: "/admin/nya-restauranger",
     contactedCol: "contacted_at", followupCol: "followup_sent_at", searchCols: ["name", "company_name", "email", "city", "pe_org_nr"], blockCols: ["email_blocked", "ad_blocked"],
-    select: "cfar_nr,name,company_name,pe_org_nr,email,phone,city,status,contacted_at,followup_sent_at,invite_token,email_blocked,ad_blocked",
+    select: "cfar_nr,name,company_name,pe_org_nr,email,phone,city,status,contacted_at,followup_sent_at,invite_token,email_blocked,ad_blocked,is_baseline",
+    match: { is_baseline: false },
+  },
+  restaurang_befintlig: {
+    label: "Befintliga restauranger (SCB)", brand: "Restaurangboken", table: "scb_establishments", idCol: "cfar_nr", path: "/admin/nya-restauranger",
+    contactedCol: "contacted_at", followupCol: "followup_sent_at", searchCols: ["name", "company_name", "email", "city", "pe_org_nr"], blockCols: ["email_blocked", "ad_blocked"],
+    select: "cfar_nr,name,company_name,pe_org_nr,email,phone,city,status,contacted_at,followup_sent_at,invite_token,email_blocked,ad_blocked,is_baseline",
+    match: { is_baseline: true },
   },
   restaurang_maps: {
     label: "Restaurangleads (Google Maps)", brand: "Restaurangboken", table: "restaurant_leads", idCol: "id", path: "/admin/leads",
@@ -67,6 +76,8 @@ export const LEAD_SOURCES = {
 } satisfies Record<string, SourceDef>;
 export type LeadSource = keyof typeof LEAD_SOURCES;
 export const LEAD_SOURCE_KEYS = Object.keys(LEAD_SOURCES) as LeadSource[];
+/** Listans avgränsning inom en delad tabell; tom för listor med egen tabell. */
+export const sourceMatch = (source: LeadSource): Record<string, boolean> => (LEAD_SOURCES[source] as SourceDef).match ?? {};
 /** Listor med ett känt ursprungsmejl; företagssöken skickades via mejlmallar och följs upp där. */
 /** Listor där ett föreslaget lead kan tas bort med krysset (kolumnen dismissed_at); företagssöken har egen radering. */
 export type DismissableLeadSource = Exclude<LeadSource, "foretag">;
@@ -124,6 +135,7 @@ export function originalEmail(item: LeadItem): Mail {
   const r = item.raw;
   switch (item.source) {
     case "restaurang": return scbWelcomeEmail(r as any);
+    case "restaurang_befintlig": return scbExistingEmail(r as any);
     case "restaurang_maps": return leadEmailDraft({ name: r.name ?? "" });
     case "verkstad": return workshopWelcomeEmail(r as any);
     case "bygglov": return permitEmail(r as any);
@@ -141,6 +153,7 @@ export function followupEmail(item: LeadItem): Mail {
   const sent = when(item.contactedAt);
   switch (item.source) {
     case "restaurang": return scbFollowupEmail(r as any);
+    case "restaurang_befintlig": return scbExistingFollowupEmail(r as any);
     case "bygglov": return permitFollowUpEmail(r as any);
     case "restaurang_maps": return {
       subject: `Personalliggare och egenkontroll för ${item.name} – en kort uppföljning`,

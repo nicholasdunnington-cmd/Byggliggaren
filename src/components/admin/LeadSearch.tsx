@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { DismissLeadButton } from "@/components/admin/DismissLeadButton";
 import {
-  LEAD_SOURCE_KEYS, LEAD_SOURCES, followupHtml, followupMailto, followupWithOriginal, isDismissable,
+  LEAD_SOURCE_KEYS, LEAD_SOURCES, sourceMatch, followupHtml, followupMailto, followupWithOriginal, isDismissable,
   isLeadFollowupDue, leadSearchFilter, statusLabel, swedishDate, toLeadItem, type LeadItem, type LeadSource,
 } from "@/lib/lead-followups";
 
@@ -45,6 +45,7 @@ export function LeadSearch({ onSent, scheduledFollowups }: { onSent: () => void;
         let query = db.from(d.table).select(d.select).or(filter);
         if ("stage" in d && d.stage) query = query.eq("stage", d.stage);
         if (isDismissable(k)) query = query.is("dismissed_at", null);
+        for (const [col, value] of Object.entries(sourceMatch(k))) query = query.eq(col, value);
         const { data, error } = await query.limit(SEARCH_LIMIT);
         if (error) { console.error(d.table, error); return { source: k, items: [] as LeadItem[] }; }
         return { source: k, items: (data ?? []).map((r: any) => toLeadItem(k, r)) };

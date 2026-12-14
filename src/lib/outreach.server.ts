@@ -3,7 +3,7 @@ import { tagLeadLinks } from "./warm-leads";
 import { buildMimeMessage } from "./mime-message";
 import {
   OUTREACH_MAX_ATTEMPTS, OUTREACH_RUN_LIMIT, SENDER_LABELS, contactedPatch, firstMailSkipReason, followupPatch,
-  followupSkipReason, isOutreachSource, isSendableEmail, isWithinSendWindow, senderKeyFor,
+  followupSkipReason, isOutreachSource, isRedDay, isSendableEmail, isWithinSendWindow, senderKeyFor, stockholmDate,
   type OutreachMailType, type OutreachSource, type SenderKey,
 } from "./outreach-schedule";
 import { leadIdentityNames, sharedAddressConflict } from "./company-name-match";
@@ -66,6 +66,8 @@ type QueueRow = { id: string; source: string; lead_id: string; attempts: number;
 export async function processOutreachDue(now = new Date()) {
   const result = { sent: 0, firstSent: 0, followupsSent: 0, skipped: 0, failed: 0, deferred: 0, note: "" };
   if (!isWithinSendWindow(now)) { result.note = "utanför 07–16"; return result; }
+  // Röda dagar och stora aftnar går inga säljmejl, även om något råkat planeras då; de väntar till nästa sänddag.
+  if (isRedDay(stockholmDate(now))) { result.note = "röd dag"; return result; }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const db = supabaseAdmin as any;
   const queue = () => db.from("outreach_queue");

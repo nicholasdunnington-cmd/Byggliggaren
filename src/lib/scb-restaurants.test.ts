@@ -99,3 +99,30 @@ it("restaurangmejlen lyfter egenkontrollen som en del av tjänsten", () => {
     assert.match(m.body, /livsmedelsinspektör/);
   }
 });
+
+import { scbExistingEmail as _existing, scbExistingFollowupEmail as _existingFollowup } from "./scb-restaurants";
+import { originalEmail as _originalEmail, followupEmail as _followup2, toLeadItem as _item2 } from "./lead-followups";
+describe("mejl till befintliga restauranger", () => {
+  const row = { name: "KROGEN VID ÅN", company_name: "Krogen AB", city: "UPPSALA", invite_token: "0123456789abcdef0123456789abcdef" };
+  it("gratulerar inte till en nystart och lovar inget godkännande", () => {
+    for (const m of [_existing(row), _existingFollowup(row)]) {
+      assert.doesNotMatch(`${m.subject}\n${m.body}`, /grattis|nystart|öppning|uppstart|godkänd/i);
+      assert.match(m.body, /Krogen Vid Ån/);
+    }
+    assert.match(_existing(row).body, /möter Skatteverkets krav/);
+  });
+  it("har personlig länk, filmen, appen, 30 dagar gratis och nej tack-rad", () => {
+    for (const m of [_existing(row), _existingFollowup(row)]) {
+      assert.ok(m.body.includes("https://restaurangboken.se/start?t=0123456789abcdef0123456789abcdef"));
+      assert.ok(m.body.includes("https://youtu.be/nBSXC58DqVU"));
+      assert.ok(m.body.includes("apps.apple.com/se/app/restaurangboken/id6845194628"));
+      assert.match(m.body, /testa fritt i 30 dagar/);
+      assert.match(m.body, /nej tack/);
+    }
+  });
+  it("listan använder sina egna mejl för första mejl och uppföljning", () => {
+    const item = _item2("restaurang_befintlig", { ...row, cfar_nr: 1, status: "kontaktad", contacted_at: "2026-12-01T08:00:00Z" });
+    assert.equal(_originalEmail(item).subject, _existing(row).subject);
+    assert.equal(_followup2(item).subject, _existingFollowup(row).subject);
+  });
+});

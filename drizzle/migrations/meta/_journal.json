@@ -540,6 +540,13 @@
       "when": 1797114192220,
       "tag": "0076_restaurant_automatic_creation_trial",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1797286702138,
+      "tag": "0077_outreach_red_days_and_all_restaurants",
+      "breakpoints": true
     }
   ]
 }

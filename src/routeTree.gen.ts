@@ -168,6 +168,7 @@ import { Route as ApiPublicHooksBokioQuarterReminderRouteImport } from './routes
 import { Route as ApiPublicHooksExpireProjectsRouteImport } from './routes/api/public/hooks/expire-projects'
 import { Route as ApiPublicHooksIndexnowRouteImport } from './routes/api/public/hooks/indexnow'
 import { Route as ApiPublicHooksOutreachSendRouteImport } from './routes/api/public/hooks/outreach-send'
+import { Route as ApiPublicHooksScbRestaurantContactsRouteImport } from './routes/api/public/hooks/scb-restaurant-contacts'
 import { Route as ApiPublicHooksScbRestaurantsRouteImport } from './routes/api/public/hooks/scb-restaurants'
 import { Route as ApiPublicHooksSendActivationRemindersRouteImport } from './routes/api/public/hooks/send-activation-reminders'
 import { Route as ApiPublicHooksSendProjectActivationRemindersRouteImport } from './routes/api/public/hooks/send-project-activation-reminders'
@@ -1013,6 +1014,12 @@ const ApiPublicHooksOutreachSendRoute =
     path: '/api/public/hooks/outreach-send',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksScbRestaurantContactsRoute =
+  ApiPublicHooksScbRestaurantContactsRouteImport.update({
+    id: '/api/public/hooks/scb-restaurant-contacts',
+    path: '/api/public/hooks/scb-restaurant-contacts',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksScbRestaurantsRoute =
   ApiPublicHooksScbRestaurantsRouteImport.update({
     id: '/api/public/hooks/scb-restaurants',
@@ -1272,6 +1279,7 @@ export interface FileRoutesByFullPath {
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/outreach-send': typeof ApiPublicHooksOutreachSendRoute
+  '/api/public/hooks/scb-restaurant-contacts': typeof ApiPublicHooksScbRestaurantContactsRoute
   '/api/public/hooks/scb-restaurants': typeof ApiPublicHooksScbRestaurantsRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
@@ -1448,6 +1456,7 @@ export interface FileRoutesByTo {
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/outreach-send': typeof ApiPublicHooksOutreachSendRoute
+  '/api/public/hooks/scb-restaurant-contacts': typeof ApiPublicHooksScbRestaurantContactsRoute
   '/api/public/hooks/scb-restaurants': typeof ApiPublicHooksScbRestaurantsRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
@@ -1627,6 +1636,7 @@ export interface FileRoutesById {
   '/api/public/hooks/expire-projects': typeof ApiPublicHooksExpireProjectsRoute
   '/api/public/hooks/indexnow': typeof ApiPublicHooksIndexnowRoute
   '/api/public/hooks/outreach-send': typeof ApiPublicHooksOutreachSendRoute
+  '/api/public/hooks/scb-restaurant-contacts': typeof ApiPublicHooksScbRestaurantContactsRoute
   '/api/public/hooks/scb-restaurants': typeof ApiPublicHooksScbRestaurantsRoute
   '/api/public/hooks/send-activation-reminders': typeof ApiPublicHooksSendActivationRemindersRoute
   '/api/public/hooks/send-project-activation-reminders': typeof ApiPublicHooksSendProjectActivationRemindersRoute
@@ -1807,6 +1817,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/outreach-send'
+    | '/api/public/hooks/scb-restaurant-contacts'
     | '/api/public/hooks/scb-restaurants'
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
@@ -1983,6 +1994,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/outreach-send'
+    | '/api/public/hooks/scb-restaurant-contacts'
     | '/api/public/hooks/scb-restaurants'
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
@@ -2161,6 +2173,7 @@ export interface FileRouteTypes {
     | '/api/public/hooks/expire-projects'
     | '/api/public/hooks/indexnow'
     | '/api/public/hooks/outreach-send'
+    | '/api/public/hooks/scb-restaurant-contacts'
     | '/api/public/hooks/scb-restaurants'
     | '/api/public/hooks/send-activation-reminders'
     | '/api/public/hooks/send-project-activation-reminders'
@@ -2292,6 +2305,7 @@ export interface RootRouteChildren {
   ApiPublicHooksExpireProjectsRoute: typeof ApiPublicHooksExpireProjectsRoute
   ApiPublicHooksIndexnowRoute: typeof ApiPublicHooksIndexnowRoute
   ApiPublicHooksOutreachSendRoute: typeof ApiPublicHooksOutreachSendRoute
+  ApiPublicHooksScbRestaurantContactsRoute: typeof ApiPublicHooksScbRestaurantContactsRoute
   ApiPublicHooksScbRestaurantsRoute: typeof ApiPublicHooksScbRestaurantsRoute
   ApiPublicHooksSendActivationRemindersRoute: typeof ApiPublicHooksSendActivationRemindersRoute
   ApiPublicHooksSendProjectActivationRemindersRoute: typeof ApiPublicHooksSendProjectActivationRemindersRoute
@@ -3426,6 +3440,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksOutreachSendRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/scb-restaurant-contacts': {
+      id: '/api/public/hooks/scb-restaurant-contacts'
+      path: '/api/public/hooks/scb-restaurant-contacts'
+      fullPath: '/api/public/hooks/scb-restaurant-contacts'
+      preLoaderRoute: typeof ApiPublicHooksScbRestaurantContactsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/scb-restaurants': {
       id: '/api/public/hooks/scb-restaurants'
       path: '/api/public/hooks/scb-restaurants'
@@ -3784,6 +3805,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicHooksExpireProjectsRoute: ApiPublicHooksExpireProjectsRoute,
   ApiPublicHooksIndexnowRoute: ApiPublicHooksIndexnowRoute,
   ApiPublicHooksOutreachSendRoute: ApiPublicHooksOutreachSendRoute,
+  ApiPublicHooksScbRestaurantContactsRoute:
+    ApiPublicHooksScbRestaurantContactsRoute,
   ApiPublicHooksScbRestaurantsRoute: ApiPublicHooksScbRestaurantsRoute,
   ApiPublicHooksSendActivationRemindersRoute:
     ApiPublicHooksSendActivationRemindersRoute,

@@ -677,3 +677,9 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Sex regeltester godkända; GitHub-körning 48422767848 grön, signerad AAB/APK version 1.0.0/kod 1, verkligt paket och restaurangkonfiguration verifierade
 - [ ] Telefonprov, butiksbilder, datasäkerhet och inskick i Play Console (kräver Nicholas Androidtelefon och Console-åtkomst)
 - [ ] Verifierade restaurang-applänkar (kräver Googles appsigneringscertifikat efter uppladdning)
+
+## Utskick: befintliga restauranger, röda dagar och sex veckor (2026-12-14)
+- [x] Spärr för röda dagar och stora aftnar vid planering, sändning och uppföljning; planerade mejl på julafton och juldagen flyttade
+- [x] Planering upp till sex veckor framåt
+- [x] Egen lista och eget mejl för befintliga restauranger med uppföljning; bakgrundshämtning av kontaktuppgifter med start/paus
+- [ ] Nicholas: publicera, starta hämtningen på Nya restauranger och planera listan när e-postadresserna finns

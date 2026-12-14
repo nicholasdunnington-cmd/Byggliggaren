@@ -1,9 +1,14 @@
-import { aeToRow, isOldStart, needsGoogleLookup, pickEmail, scbSearchTerm, SCB_SNI_CODES, type ScbAe } from "@/lib/scb-restaurants";
+import { aeToRow, isOldStart, isValidEmail, needsGoogleLookup, pickEmail, scbSearchTerm, SCB_SNI_CODES, type ScbAe } from "@/lib/scb-restaurants";
 
 import { anyCompanyNameMatches } from "@/lib/company-name-match";
 
 const BASE = "https://apiafr.scb.se/v1";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** SCB:s svarskod följer med felet, så att en hämtning kan skilja ett saknat ställe från ett tillfälligt stopp. */
+export class ScbHttpError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
 
 export async function scbGet(path: string): Promise<any> {
   const key = process.env["SCB_AFR_API_KEY"];
@@ -14,7 +19,7 @@ export async function scbGet(path: string): Promise<any> {
       await sleep((Number(res.headers.get("retry-after")) || 2) * 1000);
       continue;
     }
-    if (!res.ok) throw new Error(`SCB svarade ${res.status} för ${path.split("?")[0]}`);
+    if (!res.ok) throw new ScbHttpError(`SCB svarade ${res.status} för ${path.split("?")[0]}`, res.status);
     await sleep(250); // max 5 anrop/sekund
     return res.json();
   }
@@ -221,4 +226,42 @@ export async function importFinishedGoogleLookups() {
     found += n;
   }
   return { found };
+}
+
+
+const BASELINE_BATCH = 80;
+/**
+ * Hämtar e-post och telefon för nästa omgång befintliga restauranger (SCB:s startlista). Körs av schemat tills alla är klara.
+ * Spärrade och redan hanterade ställen hämtas aldrig. Ett ställe som SCB inte längre känner till markeras som klart, så att kön inte fastnar.
+ */
+export async function enrichBaselineBatch(limit = BASELINE_BATCH): Promise<{ fetched: number; withEmail: number; stopped: string | null }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const db = supabaseAdmin as any;
+  const { data, error } = await db.from("scb_establishments").select("cfar_nr")
+    .eq("is_baseline", true).is("enriched_at", null).eq("status", "ny").is("dismissed_at", null).eq("ad_blocked", false).eq("email_blocked", false)
+    .order("cfar_nr", { ascending: true }).limit(limit);
+  if (error) throw new Error(error.message);
+  const t = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim() : null);
+  const result = { fetched: 0, withEmail: 0, stopped: null as string | null };
+  for (const r of data ?? []) {
+    let patch: Record<string, unknown>;
+    try {
+      const ae = await scbGet(`/arbetsstallen/${r.cfar_nr}/full`);
+      const found = t(ae?.epost)?.toLowerCase() ?? null;
+      const email = found && isValidEmail(found) ? found : null;
+      patch = { phone: t(ae?.tel), email, start_date: t(ae?.startDat)?.slice(0, 10) ?? null, email_source: email ? "scb" : null };
+      if (email) result.withEmail++;
+    } catch (e) {
+      // Bara ett tydligt "finns inte" hoppas över; allt annat (anropsgräns, driftstopp) avbryter omgången och försöks igen.
+      if (!(e instanceof ScbHttpError) || e.status < 400 || e.status >= 500 || e.status === 429) {
+        result.stopped = e instanceof Error ? e.message : "Okänt fel";
+        break;
+      }
+      patch = {};
+    }
+    const upd = await db.from("scb_establishments").update({ ...patch, enriched_at: new Date().toISOString() }).eq("cfar_nr", r.cfar_nr).is("enriched_at", null);
+    if (upd.error) { result.stopped = upd.error.message; break; }
+    result.fetched++;
+  }
+  return result;
 }

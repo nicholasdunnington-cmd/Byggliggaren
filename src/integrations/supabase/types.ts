@@ -4811,6 +4811,15 @@ export type Database = {
         Args: { _approve: boolean; _request: string }
         Returns: undefined
       }
+      scb_contacts_running: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      scb_contacts_set: { Args: { _on: boolean }; Returns: boolean }
+      scb_contacts_tick: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       scb_invite_open: {
         Args: { _token: string }
         Returns: {
@@ -4835,6 +4844,7 @@ export type Database = {
           send_day: string
         }[]
       }
+      swedish_red_day: { Args: { _d: string }; Returns: boolean }
       tender_invite_open: {
         Args: { _token: string }
         Returns: {

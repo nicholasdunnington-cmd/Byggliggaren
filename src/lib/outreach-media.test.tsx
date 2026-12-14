@@ -28,7 +28,7 @@ describe("outreach links stay brand-specific on every sending path", () => {
     it(`${source}: first mail, follow-up, mail app and HTML use the right destinations`, () => {
       const item = toLeadItem(source, raw);
       const brands: OutreachBrand[] = source === "redovisning" ? ["byggliggaren", "restaurangboken"]
-        : source === "restaurang" || source === "restaurang_maps" ? ["restaurangboken"] : ["byggliggaren"];
+        : source === "restaurang" || source === "restaurang_befintlig" || source === "restaurang_maps" ? ["restaurangboken"] : ["byggliggaren"];
       for (const mail of [originalEmail(item), followupEmail(item)]) {
         verifyDestinations(mail.body, brands);
         const href = mailtoHref(item.email, mail);

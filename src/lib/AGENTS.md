@@ -46,6 +46,12 @@
 
 - Weekly pg_cron hook fetches all active SCB AFR workplaces (SNI codes in `SCB_SNI_CODES`) and inserts only unseen CFAR numbers; the first run, and the first run after a code is added, is a baseline for that code so only later additions show as new in superadmin; rows whose SCB start date is older than the age limit become ej_intressant on enrichment, since they are re-registrations, not new venues. Contact details are fetched per row on demand to respect SCB's 5 calls/second limit.
 
+# Outreach calendar and existing restaurants
+
+- Red days and the three big eves block outreach in three places (planning in `outreach-schedule.ts`, the send run, and the database claim/follow-up functions via `swedish_red_day`), so a mail planned before the rule existed still cannot leave on such a day; both calendars must list the same days.
+- Lead lists sharing a table declare `match` in `LEAD_SOURCES` (new vs. existing restaurants split on `is_baseline`); every read of a list applies `sourceMatch`, and planning skips addresses that already got a first mail from a sibling list, so a venue never receives the other list's mail and chains sharing one address get one mail.
+- Contact details for existing restaurants are fetched by an admin-armed, self-unscheduling job through the ticketed hook, since ~31k SCB rows cannot be fetched in one request or a browser session; blocked rows are never fetched.
+
 # SCB workshop leads
 
 - New vehicle workshops (SNI 2025 codes 95311–95313, 95320) live in their own admin-only `scb_workshops` table, separate from the restaurant register, and invite via Byggliggaren's `/verkstad-start?t=` (construction brand only) so Restaurangboken and pizza flows are untouched; the prefill opens "Nytt projekt" with fordonsservice preselected.

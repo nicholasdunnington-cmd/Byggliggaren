@@ -1,6 +1,7 @@
 /** Browser-safe: regler för schemalagda första-mejl ur leadslistorna (urval, tider och status). */
 import { isPrivatePersonOrgNr } from "./sender-identity";
-import { LEAD_SOURCES, isLeadFollowupDue, statusLabel, toLeadItem, type LeadSource } from "./lead-followups";
+import { LEAD_SOURCES, isLeadFollowupDue, sourceMatch, statusLabel, toLeadItem, type LeadSource } from "./lead-followups";
+import { swedishCalendar } from "./restaurant-ob";
 import { followUpDate } from "./permit-leads";
 
 /** Företagssöken saknar färdigt första-mejl och skickas via sina mejlmallar. */
@@ -21,7 +22,8 @@ export const outreachDailyLimit = (type: OutreachMailType) => type === "uppfoljn
 /** Per kontroll (var femte minut). Håller sig med marginal under e-postleverantörens tak på 25 mejl per fem minuter. */
 export const OUTREACH_RUN_LIMIT = 8;
 export const OUTREACH_MAX_ATTEMPTS = 3;
-export const OUTREACH_PLAN_DAYS_AHEAD = 14;
+/** Planering går att lägga upp till sex veckor framåt. */
+export const OUTREACH_PLAN_DAYS_AHEAD = 42;
 
 /** Vilket avsändarkonto en lista använder: restauranglistorna är signerade Restaurangboken, övriga Byggliggaren. */
 export type SenderKey = "byggliggaren" | "restaurangboken";
@@ -43,13 +45,18 @@ export function applyFirstMailFilter<Q extends { eq: any; is: any; not: any }>(q
   let out: any = q.eq("status", "ny").is(d.contactedCol, null).is("dismissed_at", null).not("email", "is", null);
   for (const c of d.blockCols) out = out.eq(c, false);
   if ("stage" in d && d.stage) out = out.eq("stage", d.stage);
+  for (const [col, value] of Object.entries(sourceMatch(source))) out = out.eq(col, value);
   return out;
 }
+
+/** Två listor kan dela tabell (nya och befintliga restauranger); raden måste höra till den lista mejlet skrevs för. */
+const wrongList = (source: OutreachSource, raw: Raw) => Object.entries(sourceMatch(source)).some(([col, value]) => (raw[col] === true) !== value);
 
 /** Kontrolleras igen precis före sändning, så att ett lead som hanterats för hand under tiden aldrig får mejlet. Null = skicka. */
 export function firstMailSkipReason(source: OutreachSource, raw: Raw | null | undefined): string | null {
   const d = LEAD_SOURCES[source];
   if (!raw) return "Leadet finns inte kvar i listan";
+  if (wrongList(source, raw)) return "Hör till en annan lista";
   if (raw.dismissed_at) return "Borttaget ur listan";
   if (raw[d.contactedCol]) return "Redan kontaktad";
   if (raw.status !== "ny") return `Status ändrad till ${statusLabel(raw.status) || "okänd"}`;
@@ -73,6 +80,7 @@ export function contactedPatch(source: OutreachSource, now: Date): Raw {
 export function followupSkipReason(source: OutreachSource, raw: Raw | null | undefined, now = new Date()): string | null {
   const d = LEAD_SOURCES[source];
   if (!raw) return "Leadet finns inte kvar i listan";
+  if (wrongList(source, raw)) return "Hör till en annan lista";
   if (raw.dismissed_at) return "Borttaget ur listan";
   if (!d.followupCol) return "Listan har ingen uppföljning";
   if (raw.status !== "kontaktad") return `Status ändrad till ${statusLabel(raw.status) || "okänd"}`;
@@ -121,10 +129,15 @@ export const isIsoDate = (v: unknown): v is string => typeof v === "string" && /
 export function addDays(date: string, days: number) {
   return new Date(Date.parse(`${date}T12:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
 }
-/** Förvald sänddag: i morgon, eller måndag om i morgon är lördag eller söndag. */
+/** Röda dagar samt midsommar-, jul- och nyårsafton: då går inga säljmejl, oavsett vad som planerats. */
+export function isRedDay(date: string) {
+  const cal = swedishCalendar(Number(date.slice(0, 4)));
+  return cal.holidays.has(date) || cal.eves.has(date);
+}
+/** Förvald sänddag: nästa helgfria vardag. */
 export function nextSendDate(now = new Date()) {
   let d = addDays(stockholmDate(now), 1);
-  while ([0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay())) d = addDays(d, 1);
+  while ([0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay()) || isRedDay(d)) d = addDays(d, 1);
   return d;
 }
 
@@ -142,6 +155,7 @@ export const isWeekend = (date: string) => [0, 6].includes(new Date(`${date}T12:
 export type PlanDay = { date: string; start: Date; end: Date; room: number };
 /**
  * Sänddagarna för en planering: den valda dagen och därefter kommande vardagar, så långt fram som går att planera.
+ * Röda dagar hoppas alltid över, även om en sådan dag valts som första sänddag.
  * Dagar som redan är fulla hoppas över, så det som inte ryms en dag går vidare till nästa vardag.
  */
 export function planDays(startDate: string, max: number, pendingByDate: Partial<Record<string, number>>, now = new Date()): PlanDay[] {
@@ -149,7 +163,7 @@ export function planDays(startDate: string, max: number, pendingByDate: Partial<
   const out: PlanDay[] = [];
   const last = addDays(stockholmDate(now), OUTREACH_PLAN_DAYS_AHEAD);
   for (let d = startDate; d <= last; d = addDays(d, 1)) {
-    if (d !== startDate && isWeekend(d)) continue;
+    if (isRedDay(d) || (d !== startDate && isWeekend(d))) continue;
     const w = sendWindow(d, now);
     const room = max - (pendingByDate[d] ?? 0);
     if (w && room > 0) out.push({ date: d, start: w.start, end: w.end, room });

@@ -117,3 +117,37 @@ export const lookupScbContacts = createServerFn({ method: "POST" })
     const google = await startGoogleLookup(latest.id, { enrichRun: false });
     return { ...e, google, alreadyRunning: false };
   });
+
+/** Läget för listan med befintliga restauranger: hur många som finns, är hämtade och går att mejla, samt om hämtningen pågår. */
+export const getScbExistingStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context as any;
+    await assertAdmin(supabase, userId);
+    const base = () => supabase.from("scb_establishments").select("cfar_nr", { count: "exact", head: true }).eq("is_baseline", true);
+    const [total, todo, withEmail, ready, contacted, running] = await Promise.all([
+      base(),
+      base().is("enriched_at", null).eq("status", "ny").is("dismissed_at", null).eq("ad_blocked", false).eq("email_blocked", false),
+      base().not("email", "is", null),
+      base().not("email", "is", null).eq("status", "ny").is("contacted_at", null).is("dismissed_at", null).eq("ad_blocked", false).eq("email_blocked", false),
+      base().not("contacted_at", "is", null),
+      supabase.rpc("scb_contacts_running"),
+    ]);
+    for (const r of [total, todo, withEmail, ready, contacted, running]) if (r.error) throw new Error(r.error.message);
+    return {
+      total: total.count ?? 0, todo: todo.count ?? 0, withEmail: withEmail.count ?? 0, ready: ready.count ?? 0, contacted: contacted.count ?? 0,
+      running: running.data === true,
+    };
+  });
+
+/** Slår på eller av bakgrundshämtningen av kontaktuppgifter; databasen kontrollerar själv att anroparen är superadmin. */
+export const setScbExistingFetch = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { on: boolean }) => ({ on: d?.on === true }))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context as any;
+    await assertAdmin(supabase, userId);
+    const { error } = await supabase.rpc("scb_contacts_set", { _on: data.on });
+    if (error) throw new Error(error.message);
+    return { running: data.on };
+  });

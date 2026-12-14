@@ -16,9 +16,9 @@ import { WarmLeads } from "@/components/admin/WarmLeads";
 import { OutreachReplyStatus } from "@/components/admin/OutreachReplyStatus";
 import { LEAD_SOURCES, followupWithOriginal, originalEmail, toLeadItem } from "@/lib/lead-followups";
 import {
-  MAIL_TYPE_LABELS, OUTREACH_DAILY_DEFAULT, OUTREACH_DAILY_MAX, OUTREACH_END_HOUR, OUTREACH_FOLLOWUP_DAILY_MAX,
+  MAIL_TYPE_LABELS, OUTREACH_DAILY_DEFAULT, OUTREACH_DAILY_MAX, OUTREACH_END_HOUR, OUTREACH_FOLLOWUP_DAILY_MAX, OUTREACH_PLAN_DAYS_AHEAD,
   OUTREACH_SOURCE_KEYS, OUTREACH_START_HOUR, QUEUE_STATUS_LABELS, SENDER_LABELS,
-  applyFirstMailFilter, clampDailyMax, fillDays, isOutreachSource, nextSendDate, planDays, senderKeyFor, stockholmDate,
+  addDays, applyFirstMailFilter, clampDailyMax, fillDays, isOutreachSource, nextSendDate, planDays, senderKeyFor, stockholmDate,
   type OutreachMailType, type OutreachSource, type QueueStatus, type SenderKey,
 } from "@/lib/outreach-schedule";
 import { getOutreachSenders, planOutreach, sendOutreachTestMail } from "@/lib/outreach.functions";
@@ -308,7 +308,7 @@ function OutreachPage() {
               <div className="flex flex-wrap items-end gap-3">
                 <label className="text-sm">
                   <span className="mb-1 block text-muted-foreground">Sänddag</span>
-                  <Input type="date" className="w-44" min={today} value={date} onChange={(e) => setDate(e.target.value)} />
+                  <Input type="date" className="w-44" min={today} max={addDays(today, OUTREACH_PLAN_DAYS_AHEAD)} value={date} onChange={(e) => setDate(e.target.value)} />
                 </label>
                 <label className="text-sm">
                   <span className="mb-1 block text-muted-foreground">Högst antal mejl per dag</span>
@@ -319,11 +319,11 @@ function OutreachPage() {
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Högst {OUTREACH_DAILY_MAX} förstamejl per dag. Överskottet går till kommande vardagar, upp till två veckor framåt, och listorna turas om.
+                Högst {OUTREACH_DAILY_MAX} förstamejl per dag. Överskottet går till kommande vardagar, upp till sex veckor framåt, och listorna turas om. Röda dagar samt midsommar-, jul- och nyårsafton hoppas alltid över.
               </p>
               {preview.length > 1 && <p className="text-sm" data-testid="outreach-preview">Fördelas på {preview.length} dagar: {daysText(preview)}.</p>}
               {picked.size > 0 && willPlan < pickedTotal && (
-                <p className="text-sm text-muted-foreground">{pickedTotal - willPlan} leads ryms inte inom två veckor och ligger kvar i listorna till nästa gång du planerar.</p>
+                <p className="text-sm text-muted-foreground">{pickedTotal - willPlan} leads ryms inte inom sex veckor och ligger kvar i listorna till nästa gång du planerar.</p>
               )}
             </CardContent>
           </Card>

@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
-  OUTREACH_RUN_LIMIT, contactedPatch, fillDays, firstMailSkipReason, followupPatch, followupSkipReason, interleave, isWeekend, planDays, isWithinSendWindow, nextSendDate, outreachDailyLimit, sendWindow, spreadSlots,
+  OUTREACH_RUN_LIMIT, contactedPatch, fillDays, firstMailSkipReason, followupPatch, followupSkipReason, interleave, isRedDay, isWeekend, planDays, OUTREACH_PLAN_DAYS_AHEAD, applyFirstMailFilter, isWithinSendWindow, nextSendDate, outreachDailyLimit, sendWindow, spreadSlots,
   stockholmTimeToUtc, senderKeyFor,
 } from "./outreach-schedule";
 import { buildMimeMessage, dotStuff, encodeDisplayName, encodeHeaderWord } from "./mime-message";
@@ -118,6 +118,54 @@ describe("schemalagda utskick", () => {
     assert.equal(senderKeyFor("restaurang_maps"), "restaurangboken");
     assert.equal(senderKeyFor("entreprenor"), "byggliggaren");
     assert.equal(senderKeyFor("redovisning"), "byggliggaren");
+  });
+});
+
+describe("röda dagar och sex veckors planering", () => {
+  it("helgdagar samt midsommar-, jul- och nyårsafton är spärrade, vanliga vardagar är det inte", () => {
+    for (const d of ["2026-12-24", "2026-12-25", "2026-12-26", "2026-12-31", "2027-01-01", "2027-01-06", "2027-03-26", "2027-03-29", "2027-05-06", "2027-06-25"]) assert.equal(isRedDay(d), true, d);
+    for (const d of ["2026-12-23", "2026-12-28", "2027-01-04", "2027-01-05"]) assert.equal(isRedDay(d), false, d);
+  });
+  it("mejl som inte ryms före jul går till första helgfria vardagen efteråt", () => {
+    const now = new Date("2026-12-21T19:00:00Z"); // måndag kväll
+    const placed = fillDays(Array.from({ length: 900 }, (_, i) => i), planDays("2026-12-22", 400, {}, now));
+    const count = (d: string) => placed.filter((p) => p.date === d).length;
+    assert.equal(count("2026-12-22"), 400);
+    assert.equal(count("2026-12-23"), 400);
+    assert.equal(count("2026-12-24") + count("2026-12-25") + count("2026-12-26") + count("2026-12-27"), 0);
+    assert.equal(count("2026-12-28"), 100);
+    assert.equal(placed.some((p) => isRedDay(p.date)), false);
+  });
+  it("en röd dag vald som sänddag flyttas fram, och förvald sänddag hoppar över röda dagar", () => {
+    const now = new Date("2026-12-22T19:00:00Z");
+    assert.equal(planDays("2026-12-24", 400, {}, now)[0]?.date, "2026-12-28");
+    assert.equal(nextSendDate(new Date("2026-12-23T10:00:00Z")), "2026-12-28");
+    assert.equal(nextSendDate(new Date("2026-12-30T10:00:00Z")), "2027-01-04");
+  });
+  it("planeringen räcker sex veckor framåt och aldrig längre", () => {
+    assert.equal(OUTREACH_PLAN_DAYS_AHEAD, 42);
+    const now = new Date("2026-12-14T19:00:00Z");
+    const days = planDays("2026-12-15", 100, {}, now);
+    assert.equal(days.at(-1)?.date, "2027-01-25");
+    assert.equal(days.length, 25); // 30 vardagar minus julafton, juldagen, nyårsafton, nyårsdagen och trettondagen
+    assert.equal(sendWindow("2027-01-26", now), null);
+    assert.equal(fillDays(Array.from({ length: 5000 }), days).length, 2500);
+  });
+  it("nya och befintliga restauranger delar register men aldrig mottagare", () => {
+    const calls = (source: "restaurang" | "restaurang_befintlig") => {
+      const seen: unknown[][] = [];
+      const q: any = { eq: (...a: unknown[]) => (seen.push(a), q), is: () => q, not: () => q };
+      applyFirstMailFilter(q, source);
+      return seen;
+    };
+    assert.deepEqual(calls("restaurang").find((c) => c[0] === "is_baseline"), ["is_baseline", false]);
+    assert.deepEqual(calls("restaurang_befintlig").find((c) => c[0] === "is_baseline"), ["is_baseline", true]);
+    const row = { status: "ny", email: "info@exempel.se", contacted_at: null, dismissed_at: null, email_blocked: false, ad_blocked: false, pe_org_nr: "165560000000" };
+    assert.equal(firstMailSkipReason("restaurang_befintlig", { ...row, is_baseline: true }), null);
+    assert.equal(firstMailSkipReason("restaurang_befintlig", { ...row, is_baseline: false }), "Hör till en annan lista");
+    assert.equal(firstMailSkipReason("restaurang", { ...row, is_baseline: true }), "Hör till en annan lista");
+    assert.equal(firstMailSkipReason("restaurang", { ...row, is_baseline: false }), null);
+    assert.equal(senderKeyFor("restaurang_befintlig"), "restaurangboken");
   });
 });
 

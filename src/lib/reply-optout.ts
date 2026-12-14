@@ -3,7 +3,7 @@ import type { OutreachSource } from "./outreach-schedule";
 
 /** Statusen varje lista redan använder för den som inte vill bli kontaktad; uppföljningen visar bara "kontaktad". */
 export const DECLINED_STATUS: Record<OutreachSource, string> = {
-  restaurang: "ej_intressant", verkstad: "ej_intressant", bygglov: "ej_intressant", restaurang_maps: "avregistrerad",
+  restaurang: "ej_intressant", restaurang_befintlig: "ej_intressant", verkstad: "ej_intressant", bygglov: "ej_intressant", restaurang_maps: "avregistrerad",
   konsult: "nej_tack", redovisning: "nej_tack", entreprenor: "nej_tack", upphandling: "nej_tack",
 };
 

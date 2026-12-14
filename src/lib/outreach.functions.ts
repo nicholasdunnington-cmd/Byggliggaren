@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { LEAD_SOURCES, toLeadItem } from "./lead-followups";
 import {
-  SENDER_LABELS, applyFirstMailFilter, clampDailyMax, fillDays, firstMailSkipReason, interleave, isIsoDate, isOutreachSource,
+  OUTREACH_SOURCE_KEYS, SENDER_LABELS, applyFirstMailFilter, clampDailyMax, fillDays, firstMailSkipReason, interleave, isIsoDate, isOutreachSource,
   planDays, sendWindow, senderKeyFor, type OutreachSource, type SenderKey,
 } from "./outreach-schedule";
 
@@ -75,6 +75,13 @@ export const planOutreach = createServerFn({ method: "POST" })
     const perList: { source: OutreachSource; lead_id: string; lead_name: string; to_email: string }[][] = [];
     for (const source of data.sources) {
       const def = LEAD_SOURCES[source];
+      // En kedja har ofta samma adress på flera ställen: adressen får bara ett första mejl från listorna som delar tabell.
+      const siblings = OUTREACH_SOURCE_KEYS.filter((k) => LEAD_SOURCES[k].table === def.table);
+      if (siblings.length > 1) {
+        const sent = await fetchAll((from, to) => supabase.from("outreach_queue").select("to_email")
+          .eq("mail_type", "forsta").eq("status", "skickad").in("source", siblings).order("id", { ascending: true }).range(from, to), 100000);
+        for (const r of sent) takenEmails.add(String(r.to_email).toLowerCase());
+      }
       const select = `${def.select},dismissed_at${"stage" in def ? ",stage" : ""}`;
       // Hämtar lite extra så att leads som redan ligger i kön inte äter upp utrymmet.
       const rows = await fetchAll((from, to) => applyFirstMailFilter(supabase.from(def.table).select(select), source)
@@ -94,11 +101,16 @@ export const planOutreach = createServerFn({ method: "POST" })
     const placed = fillDays(interleave(perList, room), days);
     if (!placed.length) return { ok: true as const, planned: 0, days: [] as { date: string; count: number }[] };
     const rows = placed.map((p) => ({ ...p.item, send_date: p.date, scheduled_at: p.at.toISOString() }));
-    const { data: planned, error } = await supabase.rpc("plan_outreach_rows", { _rows: rows });
-    if (error) throw new Error(error.message);
+    // Sex veckors planering kan bli tusentals rader; de sparas i omgångar.
+    let planned = 0;
+    for (let i = 0; i < rows.length; i += 2000) {
+      const { data: n, error } = await supabase.rpc("plan_outreach_rows", { _rows: rows.slice(i, i + 2000) });
+      if (error) throw new Error(error.message);
+      planned += Number(n) || 0;
+    }
     const perDay = new Map<string, number>();
     for (const p of placed) perDay.set(p.date, (perDay.get(p.date) ?? 0) + 1);
-    return { ok: true as const, planned: Number(planned) || 0, days: [...perDay].map(([date, count]) => ({ date, count })) };
+    return { ok: true as const, planned, days: [...perDay].map(([date, count]) => ({ date, count })) };
   });
 
 /** Läser nya svar i avsändarkontonas inkorgar och stryker dem som svarat nej tack eller vars mejl studsat. Körs när uppföljningen öppnas. */

@@ -188,6 +188,65 @@ export function scbFollowupEmail(r: MailRow) {
   };
 }
 
+const RB_SIGN = ["Vänliga hälsningar,", "Nicholas", "Restaurangboken.se", "info@restaurangboken.se", SENDER_LEGAL_LINE];
+const RB_PARTS = [
+  "– Personalliggare: personalen stämplar in och ut med en QR-kod i mobilen eller på en surfplatta på plats. Liggaren möter Skatteverkets krav och finns redo att visa upp vid ett kontrollbesök.",
+  "– Schema: ni lägger passen, publicerar dem i personalens mobil och låter dem byta pass med varandra. Kvälls- och helgtimmar räknas ut automatiskt och underlaget kan exporteras till lönen.",
+  "– Egenkontroll för livsmedel: dagens kontrollpunkter och temperaturer för kyl och frys signeras i mobilen, avvikelser sparas och allt går att visa upp när kommunens livsmedelsinspektör kommer.",
+];
+
+/** Första mejlet till restauranger som redan är i drift (SCB:s startlista) – ingen gratulation till en nystart. */
+export function scbExistingEmail(r: MailRow) {
+  const n = placeName(r);
+  const city = cityName(r);
+  return {
+    subject: `Schema, stämpelklocka och egenkontroll för ${n}`,
+    body: [
+      "Hej!",
+      "",
+      `Jag heter Nicholas och driver Restaurangboken.se, en svensk tjänst för restauranger, kaféer och barer. Jag hör av mig till er på ${n}${city ? ` i ${city}` : ""} för att kort berätta vad vi hjälper till med:`,
+      "",
+      ...RB_PARTS,
+      "",
+      "Ni väljer själva vilka delar ni vill använda, och personalen behöver ingen egen utrustning utöver mobilen.",
+      "",
+      "Jag har förberett en sida där ert namn och er adress redan är ifyllda:",
+      scbStartUrl(r.invite_token),
+      "",
+      "Ni kan testa fritt i 30 dagar, utan kort och utan bindningstid.",
+      "",
+      ...outreachMediaLines("restaurangboken"),
+      ...RB_SIGN,
+      "",
+      "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\" så stryker jag er direkt.",
+    ].join("\n"),
+  };
+}
+
+export function scbExistingFollowupEmail(r: MailRow) {
+  const n = placeName(r);
+  return {
+    subject: `Hann ni kika på Restaurangboken för ${n}?`,
+    body: [
+      "Hej igen!",
+      "",
+      `Jag hörde av mig för en tid sedan om Restaurangboken för ${n}. Hann ni titta på det?`,
+      "",
+      "Kort om vad som ingår: personalliggare med stämpling via QR-kod, schema som personalen ser i mobilen och digital egenkontroll för livsmedel. Ni väljer själva vilka delar ni använder.",
+      "",
+      "Sidan med ert namn och er adress ifyllda finns kvar:",
+      scbStartUrl(r.invite_token),
+      "",
+      "Ni kan testa fritt i 30 dagar, utan kort och utan bindningstid. Hör gärna av er om ni har frågor!",
+      "",
+      ...outreachMediaLines("restaurangboken"),
+      ...RB_SIGN,
+      "",
+      "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\".",
+    ].join("\n"),
+  };
+}
+
 const escHtml = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 /** Outlook visar HTML utan angivet typsnitt i Times New Roman, så varje rad får typsnittet inline (det följer med när texten klistras in). */
 export const MAIL_FONT_BASE = "font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;font-weight:normal";
