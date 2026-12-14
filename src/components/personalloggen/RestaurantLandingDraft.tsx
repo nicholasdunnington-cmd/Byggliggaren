@@ -71,17 +71,17 @@ export function RestaurantLandingDraft() {
       <LoggenHeader />
       <main>
         <section className="relative isolate -mt-6 overflow-hidden bg-landing-hero text-landing-hero-foreground" aria-labelledby="landing-title">
-          <div className="mx-auto max-w-5xl px-4 py-7 sm:py-14 lg:py-20">
+          <div className="mx-auto max-w-5xl px-4 py-5 sm:py-14 lg:py-20">
             <div className="max-w-2xl lg:max-w-136">
               <h1 id="landing-title" className="text-3xl leading-tight tracking-tight sm:text-5xl [text-wrap:balance]">
                 Schema, personalliggare och egenkontroll för restaurang
               </h1>
               <p className="mt-2 text-xl font-medium text-landing-hero-muted sm:text-2xl">Fast pris. Inga licenser per anställd.</p>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-landing-hero-muted sm:text-lg">
+              <p className="mt-3 max-w-xl text-base leading-relaxed text-landing-hero-muted sm:mt-5 sm:text-lg">
                 Ett system för veckans schema, in- och utstämpling och kökets egenkontroll. Allt sköts i mobilen – ingen extra hårdvara.
               </p>
-              <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
-                <Link to="/login" className="hidden items-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground shadow-sm transition-opacity hover:opacity-90 md:inline-flex">
+              <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
+                <Link to="/login" className="inline-flex items-center gap-2 rounded-full bg-restaurant-start px-6 py-3 text-base font-semibold text-restaurant-start-foreground shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-restaurant-start">
                   Prova gratis i 30 dagar
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>

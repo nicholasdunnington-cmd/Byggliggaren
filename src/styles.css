@@ -49,6 +49,8 @@
   --color-landing-hero: var(--landing-hero);
   --color-landing-hero-foreground: var(--landing-hero-foreground);
   --color-landing-hero-muted: var(--landing-hero-muted);
+  --color-restaurant-start: var(--restaurant-start);
+  --color-restaurant-start-foreground: var(--restaurant-start-foreground);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
 }
 
@@ -301,6 +303,8 @@ html.app-native .app-form-view[data-site="personalloggen"] {
   --landing-hero: #20281F;
   --landing-hero-foreground: #F7F5EF;
   --landing-hero-muted: #C7CDC0;
+  --restaurant-start: #15803D;
+  --restaurant-start-foreground: #FFFFFF;
   --dept-matsal: #4F6D8F;
   --dept-kok: #6B7A3A;
   --dept-bar: #B7791F;
