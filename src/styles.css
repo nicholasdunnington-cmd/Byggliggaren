@@ -309,8 +309,6 @@ html.app-native .app-form-view[data-site="personalloggen"] {
 .brand-signup-bar.restaurant-signup-bar {
   background: color-mix(in oklab, var(--ring) 16%, var(--background));
   border-color: color-mix(in oklab, var(--ring) 32%, var(--border));
-  --primary: var(--brand-accent);
-  --primary-foreground: var(--brand-accent-foreground);
   padding-top: 0.5rem;
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }

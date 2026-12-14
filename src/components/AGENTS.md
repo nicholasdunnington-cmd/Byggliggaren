@@ -18,3 +18,5 @@
 - Both native login brands share compact spacing; body reserves the top safe inset once, so neither login reserves it again. Keep expanded forms and accessibility text scrollable, never hide overflow to force a fit.
 - Restaurant AppShell menus omit email and receipts; native sign-out stays on the account page, while the admin shortcut remains role-gated, keeping staff navigation free of billing and accidental logout.
 - Restaurant marketing pages share RestaurantIntroFilm with CDN asset pointers and preload="none", so the same introduction plays on the landing and draft without downloading video before playback.
+
+- App Store availability is shown through `StoreBadges` with links from `app-store-links.ts` in the shared marketing footers (hidden in the shell via `app-web-only`); marketing menus carry no web-app install entry, so the store app is the single app message.

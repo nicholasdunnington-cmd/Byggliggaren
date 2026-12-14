@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { StickyMobileCta } from "@/components/StickyMobileCta";
+import { StoreBadges } from "@/components/StoreBadges";
 import { openCookieSettings } from "@/lib/consent";
 
 // Länkrader: varje länk hålls hel på en rad, punktavgränsare läggs in med CSS
@@ -23,7 +24,10 @@ export function MarketingFooter() {
         "Den smidiga personalliggaren – i webbläsare eller app"
       </blockquote>
       <div className="text-[11px] text-muted-foreground mb-1">
-        App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren
+        Appen finns i App Store och ingår i priset · fungerar även direkt i webbläsaren
+      </div>
+      <div className="app-web-only my-3 flex justify-center">
+        <StoreBadges showGooglePlay={false} />
       </div>
 
       <div>Valverick AB · 559573-1869 · Stockholm, Sverige</div>

@@ -9,7 +9,9 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CheckinQr } from "@/components/CheckinQr";
-import funktionSteps from "@/assets/funktion-steps.webp";
+import filmPoster from "@/assets/kom-igang-film-poster.webp.asset.json";
+import film from "@/assets/byggliggaren-kom-igang-60s.mp4.asset.json";
+import { StoreBadges } from "@/components/StoreBadges";
 import logo from "@/assets/logo.webp";
 
 export const Route = createFileRoute("/funktion")({
@@ -101,19 +103,27 @@ function FunktionPage() {
           Så fungerar Byggliggaren
         </h1>
         <p className="mt-3 text-base md:text-lg leading-relaxed text-muted-foreground max-w-xl">
-          Fyra enkla steg. Ingen installation, ingen krånglig onboarding — du är igång på fem minuter.
+          Se filmen på 60 sekunder: från projekt och QR-skylt till incheckning och underlag vid kontroll.
         </p>
 
-        <div className="mt-10">
-          <img
-            src={funktionSteps}
-            alt="Så fungerar Byggliggaren i fyra steg: skapa projektet, skriv ut QR-koden, checka in med mobilen, följ närvaro och exportera."
-            className="w-full h-auto rounded-xl"
-            loading="lazy"
-            decoding="async"
-            width={1280}
-            height={640}
-          />
+        <div className="mt-8 max-w-4xl">
+          <video
+            aria-label="Film: kom igång med Byggliggaren på 60 sekunder"
+            controls
+            playsInline
+            preload="none"
+            poster={filmPoster.url}
+            width={1920}
+            height={1080}
+            className="aspect-video w-full rounded-xl border border-border bg-landing-hero shadow-lg"
+          >
+            <source src={film.url} type="video/mp4" />
+            Din webbläsare kan inte spela filmen. <a href={film.url}>Öppna filmen</a>.
+          </video>
+          <div className="app-web-only mt-5 flex flex-wrap items-center gap-3">
+            <StoreBadges showGooglePlay={false} />
+            <span className="text-sm text-muted-foreground">Appen finns i App Store – eller använd Byggliggaren direkt i webbläsaren.</span>
+          </div>
         </div>
 
         <section className="mt-16">
