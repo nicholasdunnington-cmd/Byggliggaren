@@ -209,7 +209,7 @@ function PrisPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 md:items-start">
             {/* Vänster: rubrik, intro, bild */}
             <div className="min-w-0">
-              <h1 className="text-2xl md:text-4xl font-semibold tracking-tight leading-tight">
+              <h1 className="text-3xl md:text-4xl font-semibold tracking-tight leading-tight">
                 Pris och paketering
               </h1>
               <p className="mt-4 text-base md:text-lg leading-relaxed text-muted-foreground">
@@ -409,7 +409,7 @@ function PrisPage() {
             <div className="mt-4 flex flex-wrap items-center gap-4">
               <Link
                 to="/login"
-                className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90"
+                className="inline-flex items-center gap-2 cta-start bg-primary text-primary-foreground px-5 py-3 rounded-full font-semibold hover:bg-primary/90"
               >
                 Starta ett projekt
                 <ArrowRight className="h-4 w-4" />

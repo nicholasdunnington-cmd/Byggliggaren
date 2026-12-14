@@ -6,7 +6,8 @@ import { RESTAURANT_TOPICS, RESTAURANT_TOPIC_FAQ, type RestaurantTopic, type Res
 import { trackRestaurantCta } from "@/lib/restaurant-cta-tracking";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
-import { InstallAppButton } from "@/components/InstallAppButton";
+import { StoreBadges } from "@/components/StoreBadges";
+import { RESTAURANGBOKEN_STORE_LINKS } from "@/lib/app-store-links";
 
 export function restaurantTopicHead(topic: RestaurantTopic) {
   const page = RESTAURANT_TOPICS[topic];
@@ -51,7 +52,7 @@ export function RestaurantTopicPage({ topic }: { topic: RestaurantTopic }) {
         <Button asChild variant="outline" size="lg"><Link to="/pris" onClick={() => trackRestaurantCta("pricing", `${topic}_top`)}>Se pris och vad som ingår</Link></Button>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">849 kr/mån exkl. moms per verksamhet · Obegränsat antal anställda · Ingen extra hårdvara · Ingen bindningstid</p>
-      {topic === "app" ? <div className="mt-4"><InstallAppButton variant="outline" label="Installera appen – gratis" /></div> : null}
+      {topic === "app" ? <div className="mt-4"><StoreBadges links={RESTAURANGBOKEN_STORE_LINKS} showGooglePlay={false} /></div> : null}
       {topic === "template" ? <div className="mt-4"><Button asChild size="lg" variant="secondary"><a href="/downloads/schemamall-restaurang.xlsx" download>Ladda ner schemamallen (Excel)</a></Button></div> : null}
       <article className="mt-10 space-y-9">
         {sections.map((section) => <section key={section.heading}>

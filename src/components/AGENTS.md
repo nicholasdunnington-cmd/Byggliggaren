@@ -22,3 +22,5 @@
 - App Store availability is shown through `StoreBadges` with links from `app-store-links.ts` in the shared marketing footers (hidden in the shell via `app-web-only`); marketing menus carry no web-app install entry, so the store app is the single app message.
 
 - Landing heroes use one `<img>` that is a block under the text below `lg` and an absolutely placed right-hand panel from `lg`, so the check-in photo is fetched once and the store badge row stays in the first mobile screen above the fixed signup bar.
+
+- `InstallAppPrompt` renders only on pizza domains, because Byggliggaren and Restaurangboken have store apps and must never show the save-to-home-screen prompt. Start buttons on Byggliggaren's public pages carry `cta-start`; the orange comes from `--cta-color`, set in `styles.css` only where `MarketingHeader` is on the page, so signed-in views and other brands keep their primary colour. `MarketingFooter` already includes the mobile signup bar, so pages never add a second one.

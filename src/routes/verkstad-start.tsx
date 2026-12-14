@@ -95,7 +95,7 @@ function WorkshopStart() {
               {POINTS.map((p) => <li key={p} className="flex items-start gap-2"><MarketingCheck />{p}</li>)}
             </ul>
             {signedIn ? (
-              <Button asChild size="lg" className="mt-6 w-full"><Link to="/projekt">Skapa arbetsstället <ArrowRight /></Link></Button>
+              <Button asChild size="lg" className="cta-start mt-6 w-full"><Link to="/projekt">Skapa arbetsstället <ArrowRight /></Link></Button>
             ) : (
               <div className="mt-6"><QuickStartSignup brand="byggliggaren" defaultEmail={row?.email ?? ""} /></div>
             )}

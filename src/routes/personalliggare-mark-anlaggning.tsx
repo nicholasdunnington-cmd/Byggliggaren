@@ -141,7 +141,7 @@ function PersonalliggareMarkPage() {
               Skapa projekt, skriv ut QR-koden, klart. 299 kr/mån per aktivt projekt.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-4">
-              <Link to="/login" className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90">
+              <Link to="/login" className="inline-flex items-center gap-2 cta-start bg-primary text-primary-foreground px-5 py-3 rounded-full font-semibold hover:bg-primary/90">
                 Starta ett projekt
                 <ArrowRight className="h-4 w-4" />
               </Link>

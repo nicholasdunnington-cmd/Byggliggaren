@@ -126,7 +126,7 @@ export function LoggenPris() {
         <div className="mx-auto max-w-6xl px-4 py-8 md:py-14 space-y-10 md:space-y-16">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 md:items-start">
             <div className="min-w-0">
-              <h1 className="text-2xl md:text-4xl font-semibold leading-tight">Pris och paketering</h1>
+              <h1 className="text-3xl md:text-4xl font-semibold leading-tight">Pris och paketering</h1>
               <p className="mt-4 text-base md:text-lg leading-relaxed text-muted-foreground">
                 Ett paket, ett pris. Schemaläggning, personalliggare och egenkontroll för livsmedel
                 ingår för 849 kr/mån exkl. moms. Upp till tre verksamhetsställen, obegränsat antal

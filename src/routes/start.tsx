@@ -66,7 +66,7 @@ function StartPage() {
           <p className="text-center text-sm text-muted-foreground">Hämtar er verksamhet…</p>
         ) : prefill ? (
           <>
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight">
+            <h1 className="text-3xl font-semibold tracking-tight leading-tight">
               Välkommen, {prefill.name}{prefill.city ? ` i ${prefill.city}` : ""}!
             </h1>
             <p className="mt-3 text-muted-foreground">
@@ -98,7 +98,7 @@ function StartPage() {
           </>
         ) : (
           <>
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight">Kom igång med Restaurangboken</h1>
+            <h1 className="text-3xl font-semibold tracking-tight leading-tight">Kom igång med Restaurangboken</h1>
             <p className="mt-3 text-muted-foreground">
               {t ? "Vi hittade inte den förberedda verksamheten för länken. Ni kan ändå starta direkt – det tar under en minut att fylla i namn och adress." : "Starta er personalliggare direkt – det tar under en minut."}
             </p>

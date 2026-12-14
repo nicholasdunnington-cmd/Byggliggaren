@@ -66,7 +66,6 @@ function isLovablePreview() {
 
 export function InstallAppPrompt() {
   const onCheckin = useRouterState({ select: (s) => s.location.pathname.startsWith("/checkin") });
-  const onNewLanding = useRouterState({ select: (s) => ["/", "/startsida-utkast", "/restaurang-utkast"].includes(s.location.pathname) });
   const [visible, setVisible] = useState(false);
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [showTip, setShowTip] = useState<"ios" | "android" | null>(null);
@@ -174,8 +173,9 @@ export function InstallAppPrompt() {
     window.open(getSiteBrand() === "personalloggen" ? "https://restaurangboken.se" : getSiteBrand() === "pizza" ? "https://pizzaregistret.se" : "https://byggliggaren.com", "_blank", "noopener,noreferrer");
   }
 
+  // Byggliggaren och Restaurangboken har appar i App Store: där visas aldrig rutan om att spara webbappen.
   // Incheckningen ska vara ostörd: ingen uppmaning ovanpå stämplingen.
-  if (!visible || cookieOpen || onCheckin || (onNewLanding && getSiteBrand() !== "pizza")) return null;
+  if (!visible || cookieOpen || onCheckin || getSiteBrand() !== "pizza") return null;
 
   return (
     <div data-install-app-prompt className="no-print fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-xl border border-border bg-card shadow-lg">

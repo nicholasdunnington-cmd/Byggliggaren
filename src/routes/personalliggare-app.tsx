@@ -4,6 +4,7 @@ import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
+import { StoreBadges } from "@/components/StoreBadges";
 import { CtaPill } from "@/components/CtaPill";
 import { BlogPriceCompare, BlogShowcase, BlogTrustRow } from "@/components/blog/BlogConversion";
 
@@ -50,7 +51,7 @@ export const Route = createFileRoute("/personalliggare-app")({
               name: "Finns Byggliggaren som personalliggare-app?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Ja. Byggliggaren fungerar både som installerbar app (PWA) och direkt online i mobilens webbläsare. Arbetarna kan checka in via QR-kod utan att ladda ner något från App Store eller Google Play.",
+                text: "Ja. Byggliggaren finns som app i App Store och fungerar även direkt online i mobilens webbläsare. Arbetarna kan checka in via QR-kod utan att ladda ner något.",
               },
             },
             {
@@ -93,8 +94,8 @@ function PersonalliggareAppPage() {
           <p className="mt-4 text-lg text-muted-foreground">
             En personalliggare app ska vara snabb för personalen och enkel för arbetsledaren.
             Med Byggliggaren skannar arbetarna QR-koden med mobilkameran och checkar in direkt i
-            webbläsaren — utan nedladdning eller lösenord. Arbetsledaren kan spara Byggliggaren
-            som en appikon på hemskärmen och följa vilka som är på plats i realtid. Så fungerar
+            webbläsaren — utan nedladdning eller lösenord. Arbetsledaren kan hämta Byggliggaren
+            i App Store och följa vilka som är på plats i realtid. Så fungerar
             en elektronisk personalliggare app för byggföretag, hantverkare och entreprenörer.
           </p>
 
@@ -104,6 +105,7 @@ function PersonalliggareAppPage() {
               Läs om funktionerna →
             </Link>
           </div>
+          <div className="app-web-only mt-5"><StoreBadges showGooglePlay={false} /></div>
 
           <section className="mt-10 grid sm:grid-cols-3 gap-4">
             <Card icon={<QrCode className="h-5 w-5" />} title="QR-incheckning i mobilen">
@@ -112,8 +114,8 @@ function PersonalliggareAppPage() {
             <Card icon={<Globe className="h-5 w-5" />} title="Personalliggare online">
               Kör allt i webbläsaren. Samma inlogg funkar på mobil, surfplatta och dator.
             </Card>
-            <Card icon={<Zap className="h-5 w-5" />} title="Installerbar app (PWA)">
-              Vill du ha en ikon på hemskärmen? "Lägg till på hemskärm" — då blir det en app.
+            <Card icon={<Zap className="h-5 w-5" />} title="App i App Store">
+              Hämta Byggliggaren i App Store och ha projekten ett tryck bort. Appen ingår i priset.
             </Card>
           </section>
 
@@ -193,8 +195,8 @@ function PersonalliggareAppPage() {
             följa vilka företag som är på plats och ta fram underlag inför ett kontrollbesök.
           </p>
           <p className="mt-3 text-muted-foreground">
-            Appen är en installerbar webbapp. Det betyder att den kan läggas på hemskärmen och öppnas
-            som en vanlig app, samtidigt som uppdateringar kommer automatiskt. Arbetare behöver inte
+            Appen finns i App Store och innehåller samma tjänst som webben, så ändringar syns direkt
+            på båda ställen. Arbetare behöver inte
             installera något alls för att checka in: mobilens kamera och en vanlig webbläsare räcker.
             Registreringen skickas säkert till projektets personalliggare och blir direkt synlig för
             behöriga projektansvariga.
@@ -210,7 +212,7 @@ function PersonalliggareAppPage() {
               Skapa ditt första projekt på fem minuter. Betala bara för aktiva projekt.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-4">
-              <Link to="/login" className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90">
+              <Link to="/login" className="inline-flex items-center gap-2 cta-start bg-primary text-primary-foreground px-5 py-3 rounded-full font-semibold hover:bg-primary/90">
                 Starta ett projekt
                 <ArrowRight className="h-4 w-4" />
               </Link>

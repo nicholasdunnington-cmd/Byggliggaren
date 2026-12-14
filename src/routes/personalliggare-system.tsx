@@ -176,7 +176,7 @@ function Page() {
             <h2 className="text-xl font-semibold">Kom igång med ditt personalliggare system</h2>
             <p className="mt-2 text-muted-foreground">299 kr/mån per projekt exkl. moms – ingen bindningstid och igång på några minuter.</p>
             <div className="mt-4">
-              <Link to="/login" className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-5 py-3 rounded-md font-semibold hover:bg-primary/90">
+              <Link to="/login" className="inline-flex items-center gap-2 cta-start bg-primary text-primary-foreground px-5 py-3 rounded-full font-semibold hover:bg-primary/90">
                 Starta ett projekt <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

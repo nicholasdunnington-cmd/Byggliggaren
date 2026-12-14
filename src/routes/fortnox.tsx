@@ -130,7 +130,7 @@ function FortnoxLandingPage() {
               </ul>
 
               <div className="mt-6 md:mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
-                <Button asChild size="lg" className="activate-pulse-self h-auto max-w-full whitespace-normal py-3 text-center">
+                <Button asChild size="lg" className="cta-start activate-pulse-self h-auto max-w-full whitespace-normal py-3 text-center">
 
                   <Link to="/login" search={{ next: "fortnox" as const }}>
                     Skapa konto & koppla Fortnox
@@ -223,7 +223,7 @@ function FortnoxLandingPage() {
               per aktivt projekt, exkl. moms – ingen bindningstid.
             </p>
             <div className="mt-4 flex flex-wrap items-center gap-4">
-              <Button asChild size="lg" className="activate-pulse-self h-auto max-w-full whitespace-normal py-3 text-center">
+              <Button asChild size="lg" className="cta-start activate-pulse-self h-auto max-w-full whitespace-normal py-3 text-center">
                 <Link to="/login" search={{ next: "fortnox" as const }}>
                   Skapa konto & koppla Fortnox
                   <ArrowRight className="ml-2 h-4 w-4" />

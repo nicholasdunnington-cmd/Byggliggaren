@@ -60,7 +60,7 @@ Restaurangboken hjälper med steg 8 och 9: personalliggare med QR-instämpling, 
 - [Egenkontroll för restaurang](https://restaurangboken.se/egenkontroll-restaurang): Digital egenkontroll för livsmedel – temperaturlogg, rutiner, avvikelser med åtgärd och rapport vid inspektion. Ingår i priset.
 - [OB i restaurang](https://restaurangboken.se/ob-restaurang): OB-tider och OB-tillägg per timme enligt Gröna riksavtalet 2025–2027, med räkneexempel.
 - [Gratis schemamall för restaurang](https://restaurangboken.se/schemamall-restaurang): Excelmall som räknar timmar, kvälls- och helgtimmar.
-- [Personalliggare-app för restaurang](https://restaurangboken.se/personalliggare-app-restaurang): QR-incheckning utan nedladdning; ägaren sparar appen på hemskärmen. Appen ingår i priset.
+- [Personalliggare-app för restaurang](https://restaurangboken.se/personalliggare-app-restaurang): QR-incheckning utan nedladdning; ägaren hämtar appen i App Store. Appen ingår i priset.
 - [Funktioner](https://restaurangboken.se/funktion): Allt som ingår.
 - [Pris](https://restaurangboken.se/pris): 849 kr/mån för upp till tre verksamhetsställen, första månaden gratis.
 - [Om oss](https://restaurangboken.se/om-oss): Valverick AB.

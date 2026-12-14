@@ -26,7 +26,7 @@ export function MarketingHeader({
   const logoTarget = isStandalone ? "/login" : "/";
   const hidden = useHideOnScroll();
   return (
-    <header className={`sticky top-0 z-30 border-b border-border bg-card transition-[translate] duration-200 ${hidden ? "-translate-y-full" : ""}`}>
+    <header data-marketing-header className={`sticky top-0 z-30 border-b border-border bg-card transition-[translate] duration-200 ${hidden ? "-translate-y-full" : ""}`}>
       <div className={`mx-auto ${maxWidth} px-4 h-14 flex items-center justify-between gap-3`}>
         <Link to={logoTarget} className="flex items-center shrink-0">
           <img src={logo} alt="Byggliggaren" width={320} height={104} decoding="async" className="h-7 sm:h-8 w-auto" />

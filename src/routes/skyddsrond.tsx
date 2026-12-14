@@ -2,7 +2,6 @@ import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { MarketingHeader } from '@/components/MarketingHeader';
 import { MarketingFooter } from '@/components/MarketingFooter';
 import { MarketingCheck } from '@/components/MarketingCheck';
-import { StickyMobileCta } from '@/components/StickyMobileCta';
 import { QuickStartSignup } from '@/components/QuickStartSignup';
 import { getSiteBrand } from '@/lib/site-brand';
 import { CONSTRUCTION_ADDON_NAME, CONSTRUCTION_ADDON_NET } from '@/lib/construction-addon';
@@ -31,4 +30,4 @@ function SafetyRoundMarketing(){return <div className="property-company-page min
   <section className="border-y border-border bg-muted"><div className="mx-auto max-w-6xl px-5 py-9"><h2 className="text-2xl font-semibold">Vad ingår i checklistan?</h2><p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">Grundchecklistan utgår från de områden där olyckor på byggarbetsplatser är vanligast.</p><ul className="mt-6 grid gap-x-8 gap-y-5 sm:grid-cols-2">{areas.map(group=><li key={group.category}><h3 className="font-semibold">{group.category}</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">{group.items.map(i=>i.label).join(' · ')}</p></li>)}</ul></div></section>
   <section className="mx-auto max-w-6xl px-5 py-9"><h2 className="text-2xl font-semibold">Vilka regler gäller för skyddsrond?</h2><p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">{SAFETY_ROUND_LEGAL_TEXT}</p><p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">{SAFETY_ROUND_DISCLAIMER}</p></section>
   <section className="border-t border-border"><div className="mx-auto max-w-6xl px-5 py-9"><h2 className="text-2xl font-semibold">Vad kostar digital skyddsrond?</h2><p className="mt-3 max-w-3xl leading-relaxed">Skyddsronden ingår i det valfria tillägget {CONSTRUCTION_ADDON_NAME}, <strong>{CONSTRUCTION_ADDON_NET} kr/mån per projekt exkl. moms</strong>, tillsammans med arbetsmiljöplan, dokument och entreprenaddagbok. Personalliggaren kostar separat 299 kr/mån exkl. moms.</p><div className="mt-6 hidden max-w-xl md:block"><QuickStartSignup brand="byggliggaren" compact/></div><p className="mt-5 text-sm"><Link to="/entreprenaddagbok" className="text-primary underline underline-offset-2">Digital entreprenaddagbok</Link> · <Link to="/personalliggare-bygg" className="text-primary underline underline-offset-2">Personalliggare för bygg</Link> · <Link to="/funktion" className="text-primary underline underline-offset-2">Så fungerar Byggliggaren</Link></p></div></section>
-  </main><MarketingFooter/><StickyMobileCta/></div>;}
+  </main><MarketingFooter/></div>;}

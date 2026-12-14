@@ -99,7 +99,7 @@ function FunktionPage() {
     <div className="min-h-screen flex flex-col bg-background">
       <MarketingHeader />
       <main className="flex-1 mx-auto max-w-6xl w-full px-4 py-10 md:py-14">
-        <h1 className="text-2xl md:text-4xl font-semibold tracking-tight">
+        <h1 className="text-3xl md:text-4xl font-semibold tracking-tight">
           Så fungerar Byggliggaren
         </h1>
         <p className="mt-3 text-base md:text-lg leading-relaxed text-muted-foreground max-w-xl">

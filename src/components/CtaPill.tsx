@@ -62,7 +62,7 @@ export const CtaPill = React.forwardRef<HTMLElement, Props>(function CtaPill(
         block && "w-full",
         isOutline
           ? "bg-transparent text-foreground border-2 border-border hover:bg-muted hover:border-muted-foreground/30"
-          : "bg-primary text-primary-foreground hover:bg-primary/90",
+          : "cta-start bg-primary text-primary-foreground hover:bg-primary/90",
         s.pad,
         s.text,
         s.gap,
