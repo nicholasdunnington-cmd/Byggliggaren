@@ -3,7 +3,7 @@
 ## Nya startsidor live (2026-12-14)
 - [x] Ersätt Byggliggarens och Restaurangbokens startsidor med godkända utkast; Pizzaregistret lämnas orört.
 - [x] Dölj Google Play-märket och webbappens installationsnotis på båda startsidorna.
-- [ ] Kontrollera mobil/dator, publicera och pinga de två startsidorna med IndexNow.
+- [x] Mobil/dator provade; publicering beställd och IndexNow accepterar båda startsidorna (HTTP 200). Slutförd driftsättning är inte bekräftad.
 
 ## Restaurangboken: presentationsfilm (2026-12-13)
 - [x] Dubbla mobilvyer vid sekund 6–12 ersatta med en ren skärmbild. Version 5 provad på startsida och utkast i mobil/dator; 60 sekunder och identiskt ljud verifierade, övriga sekvenser behållna.
