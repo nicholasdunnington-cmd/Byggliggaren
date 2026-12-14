@@ -103,7 +103,7 @@ c.showPage()
 header("Om guiden"); kicker("Innan du börjar"); h1("Om guiden")
 lead("Den här guiden beskriver hur du använder Byggliggaren för att skapa och aktivera projekt, registrera företag och personer, skanna ID-kort och pass, checka in och ut med QR-kod, hålla uppgifterna kompletta, följa närvaron, exportera liggaren och visa den vid Skatteverkets kontroll.")
 h2("Grunderna")
-para("Byggliggaren fungerar i webbläsaren på dator, mobil och surfplatta – ingen app behöver installeras, men du kan spara genvägen på hemskärmen eller installera appen. Projektuppgifter som organisationsnummer, byggherre, huvudentreprenör och byggarbetsplatsens ID från Skatteverket samt personnummer på arbetarna ska finnas i liggaren. Saknade uppgifter stoppar aldrig in- eller utcheckning – i stället påminns arbetaren, och du som projektägare ser allt som saknas i Kvalitetskontrollen.",gap=8)
+para("Byggliggaren fungerar i webbläsaren på dator, mobil och surfplatta – ingen app behöver installeras, men du kan hämta appen i App Store. Projektuppgifter som organisationsnummer, byggherre, huvudentreprenör och byggarbetsplatsens ID från Skatteverket samt personnummer på arbetarna ska finnas i liggaren. Saknade uppgifter stoppar aldrig in- eller utcheckning – i stället påminns arbetaren, och du som projektägare ser allt som saknas i Kvalitetskontrollen.",gap=8)
 h2("Snabbstart")
 steps([("Skapa kontot","Gå till byggliggaren.com och skapa ett konto med e-post eller Google."),
        ("Skapa projektet","Fyll i projektnamn, adress, start- och slutdatum. Kom igång-guiden visar sedan nästa steg."),

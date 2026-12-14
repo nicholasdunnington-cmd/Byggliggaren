@@ -146,7 +146,7 @@ export function RestaurantLandingDraft() {
               <p className="mt-3 flex flex-wrap items-baseline gap-x-2"><span className="text-4xl font-semibold">849 kr</span><span className="text-muted-foreground">/mån, exkl. moms</span></p>
               <p className="mt-2 text-sm font-semibold text-primary">Första månaden gratis – därefter debiteras månadspriset</p>
               <p className="mt-1 text-sm text-muted-foreground">Obegränsat antal anställda · Webb och app ingår</p>
-              <Link to="/login" className="mt-5 hidden items-center gap-2 rounded-lg bg-primary px-6 py-3 text-base font-semibold text-primary-foreground hover:opacity-90 md:inline-flex">
+              <Link to="/login" className="mt-5 hidden items-center gap-2 rounded-full bg-primary px-6 py-3 text-base font-semibold text-primary-foreground hover:opacity-90 md:inline-flex">
                 Prova gratis i 30 dagar <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
               <p className="mt-4"><Link to="/pris" className={"text-sm font-semibold " + linkClass}>Se priset och allt som ingår</Link></p>

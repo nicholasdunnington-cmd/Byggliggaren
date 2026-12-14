@@ -48,8 +48,8 @@ export function RestaurantTopicPage({ topic }: { topic: RestaurantTopic }) {
       <h1 className="mt-5 text-3xl font-semibold leading-tight md:text-4xl">{page.heading}</h1>
       <p className="mt-5 text-lg leading-relaxed text-muted-foreground">{page.intro}</p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Button asChild size="lg"><Link to="/login" onClick={() => trackRestaurantCta("signup", `${topic}_top`)}>Prova gratis i 30 dagar <ArrowRight /></Link></Button>
-        <Button asChild variant="outline" size="lg"><Link to="/pris" onClick={() => trackRestaurantCta("pricing", `${topic}_top`)}>Se pris och vad som ingår</Link></Button>
+        <Button asChild size="lg" className="rounded-full"><Link to="/login" onClick={() => trackRestaurantCta("signup", `${topic}_top`)}>Prova gratis i 30 dagar <ArrowRight /></Link></Button>
+        <Button asChild variant="outline" size="lg" className="rounded-full"><Link to="/pris" onClick={() => trackRestaurantCta("pricing", `${topic}_top`)}>Se pris och vad som ingår</Link></Button>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">849 kr/mån exkl. moms per verksamhet · Obegränsat antal anställda · Ingen extra hårdvara · Ingen bindningstid</p>
       {topic === "app" ? <div className="mt-4"><StoreBadges links={RESTAURANGBOKEN_STORE_LINKS} showGooglePlay={false} /></div> : null}
@@ -74,7 +74,7 @@ export function RestaurantTopicPage({ topic }: { topic: RestaurantTopic }) {
         <h2 className="text-xl font-semibold">Prova Restaurangboken gratis i 30 dagar</h2>
         <p className="mt-2 leading-relaxed text-muted-foreground">Schemaläggning, stämpelklocka, tidrapportering och digital personalliggare i samma tjänst. Därefter 849 kr/mån exkl. moms per verksamhet, med obegränsat antal anställda och utan bindningstid.</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Button asChild size="lg"><Link to="/login" onClick={() => trackRestaurantCta("signup", `${topic}_bottom`)}>Prova gratis i 30 dagar <ArrowRight /></Link></Button>
+          <Button asChild size="lg" className="rounded-full"><Link to="/login" onClick={() => trackRestaurantCta("signup", `${topic}_bottom`)}>Prova gratis i 30 dagar <ArrowRight /></Link></Button>
           <Button asChild variant="outline" size="lg"><Link to="/kontakt" onClick={() => trackRestaurantCta("contact", `${topic}_bottom`)}>Kontakta oss</Link></Button>
         </div>
       </section>

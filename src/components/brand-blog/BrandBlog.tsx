@@ -27,7 +27,7 @@ const CFG: Record<BrandSite, { origin: string; name: string; theme: string; list
     listTitle: "Blogg om schema & stämpelklocka | Restaurangboken",
     listDesc: "Guider om schemaläggning, stämpelklocka, tidrapportering och personalliggare för restauranger, caféer och barer.",
     intro: "Guider om schemaläggning, stämpelklocka, tidrapportering och personalliggare för restaurang och café.",
-    cta: "Testa Restaurangboken – första månaden gratis",
+    cta: "Prova gratis i 30 dagar",
   },
 };
 

@@ -118,8 +118,8 @@ function StartRestaurantGuide() {
             <li key={t} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />{t}</li>)}
         </ul>
         <div className="mt-5 flex flex-wrap gap-3">
-          <Button asChild size="lg"><Link to="/login">Testa gratis i en månad <ArrowRight /></Link></Button>
-          <Button asChild variant="outline" size="lg"><Link to="/personalliggare-restaurang">Läs om personalliggare</Link></Button>
+          <Button asChild size="lg" className="rounded-full"><Link to="/login">Prova gratis i 30 dagar <ArrowRight /></Link></Button>
+          <Button asChild variant="outline" size="lg" className="rounded-full"><Link to="/personalliggare-restaurang">Läs om personalliggare</Link></Button>
         </div>
       </section>
 

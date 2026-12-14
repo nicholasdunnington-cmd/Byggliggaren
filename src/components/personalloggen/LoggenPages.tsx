@@ -9,11 +9,11 @@ import { CtaPill } from "@/components/CtaPill";
 import { RESTAURANT_MANUAL_PATH } from "@/lib/restaurant-manual";
 import heroAsset from "@/assets/restaurangboken-hero-app.jpg.asset.json";
 
-function Cta({ children = "Kom igång" }: { children?: React.ReactNode }) {
+function Cta({ children = "Prova gratis i 30 dagar" }: { children?: React.ReactNode }) {
   return (
     <Link
       to="/login"
-      className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-6 py-3 text-base font-semibold hover:opacity-90"
+      className="inline-flex items-center justify-center gap-2 rounded-full bg-primary text-primary-foreground px-6 py-3 text-base font-semibold hover:opacity-90"
     >
       {children} <ArrowRight className="h-5 w-5" />
     </Link>
@@ -43,7 +43,7 @@ export function LoggenFunktion() {
       <main className="mx-auto max-w-5xl px-4 space-y-10">
         <section className="pt-4">
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-[1.15]">
-            Så fungerar restaurangboken.se
+            Så fungerar Restaurangboken
           </h1>
           <p className="mt-3 text-base md:text-lg text-muted-foreground max-w-2xl">
             Fyra enkla steg – sedan håller schemat, tiderna och personalliggaren ihop av sig själva.
@@ -227,7 +227,7 @@ export function LoggenOmOss() {
             stämpelklockan och personalliggaren på ett ställe, så att du slipper hålla ihop tre olika system.
             Personalen ser sitt schema i mobilen, stämplar in med QR-kod och hamnar automatiskt i personalliggaren.
           </p>
-          <div className="mt-6"><Cta>Starta din verksamhet</Cta></div>
+          <div className="mt-6"><Cta /></div>
         </section>
 
         <section>
@@ -275,7 +275,7 @@ export function LoggenOmOss() {
               info@restaurangboken.se
             </a>
           </div>
-          <div className="mt-6"><Cta>Kom igång nu</Cta></div>
+          <div className="mt-6"><Cta /></div>
         </section>
       </main>
       <LoggenFooter />

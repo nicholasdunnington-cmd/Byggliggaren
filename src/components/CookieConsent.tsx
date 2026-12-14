@@ -66,7 +66,7 @@ export function CookieConsent() {
         .
       </p>
       <div className="mt-2 flex gap-2">
-        <Button size="sm" className="h-7 px-3 text-xs" onClick={() => choose("granted")}>Godkänn</Button>
+        <Button size="sm" className="cta-start h-7 px-3 text-xs" onClick={() => choose("granted")}>Godkänn</Button>
         <Button size="sm" variant="outline" className="h-7 px-3 text-xs" onClick={() => choose("denied")}>Neka</Button>
       </div>
     </div>
