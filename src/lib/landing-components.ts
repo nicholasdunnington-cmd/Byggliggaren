@@ -4,9 +4,9 @@ import type { SiteBrand } from "@/lib/site-brand";
 // Preload the selected component during the loader so SSR and hydration render
 // the existing complete page without a new loading screen.
 export const LANDING_COMPONENTS = {
-  byggliggaren: preloadableLazy(() => import("@/components/ConstructionLanding").then((m) => ({ default: m.ConstructionLanding }))),
+  byggliggaren: preloadableLazy(() => import("@/components/ConstructionLandingDraft").then((m) => ({ default: m.ConstructionLandingDraft }))),
   pizza: preloadableLazy(() => import("@/components/pizza/PizzaLanding").then((m) => ({ default: m.PizzaLanding }))),
-  personalloggen: preloadableLazy(() => import("@/components/personalloggen/LoggenLanding").then((m) => ({ default: m.LoggenLanding }))),
+  personalloggen: preloadableLazy(() => import("@/components/personalloggen/RestaurantLandingDraft").then((m) => ({ default: m.RestaurantLandingDraft }))),
 };
 
 export async function preloadLanding(brand: SiteBrand) {

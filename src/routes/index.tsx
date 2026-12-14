@@ -7,13 +7,10 @@ import { loggenHead } from "@/lib/personalloggen-landing-head";
 import { getSiteBrand, readPreviewSite } from "@/lib/site-brand";
 import { FAQ_ITEMS } from "@/data/landing-faq";
 import { aggregateRatingJsonLd, reviewsJsonLd } from "@/data/google-reviews";
-import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
-import heroQrCheckin720 from "@/assets/hero-qr-checkin-720.webp";
+import landingHero from "@/assets/landing-hero-bygge.webp.asset.json";
 import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json";
 import heroPersonalliggareUtanKrangelAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
 
-const HERO_SRCSET = `${heroQrCheckin720} 720w, ${heroQrCheckin} 1179w`;
-const HERO_SIZES = "(min-width: 1152px) 552px, (min-width: 768px) 46vw, 100vw";
 const heroAppWebblasare = heroAppWebblasareAsset.url;
 const heroPersonalliggareUtanKrangel = heroPersonalliggareUtanKrangelAsset.url;
 
@@ -50,9 +47,7 @@ export const Route = createFileRoute("/")({
       {
         rel: "preload",
         as: "image",
-        href: heroQrCheckin720,
-        imageSrcSet: HERO_SRCSET,
-        imageSizes: HERO_SIZES,
+        href: landingHero.url,
         fetchPriority: "high",
       },
       { rel: "preconnect", href: "https://www.googletagmanager.com" },

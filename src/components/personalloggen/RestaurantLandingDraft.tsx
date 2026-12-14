@@ -101,7 +101,7 @@ export function RestaurantLandingDraft() {
               </div>
               <p className="mt-3 text-sm text-landing-hero-muted">Därefter 849 kr/mån per verksamhet, exkl. moms. Ingen bindningstid.</p>
               <div className="mt-8 border-t border-landing-hero-foreground/15 pt-6">
-                <StoreBadges links={RESTAURANGBOKEN_STORE_LINKS} />
+                <StoreBadges links={RESTAURANGBOKEN_STORE_LINKS} showGooglePlay={false} />
                 <p className="mt-3 text-sm text-landing-hero-muted">App för iPhone och Android, eller direkt i webbläsaren. Allt ingår i priset.</p>
               </div>
             </div>

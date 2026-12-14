@@ -66,6 +66,7 @@ function isLovablePreview() {
 
 export function InstallAppPrompt() {
   const onCheckin = useRouterState({ select: (s) => s.location.pathname.startsWith("/checkin") });
+  const onNewLanding = useRouterState({ select: (s) => ["/", "/startsida-utkast", "/restaurang-utkast"].includes(s.location.pathname) });
   const [visible, setVisible] = useState(false);
   const [deferred, setDeferred] = useState<BIPEvent | null>(null);
   const [showTip, setShowTip] = useState<"ios" | "android" | null>(null);
@@ -174,7 +175,7 @@ export function InstallAppPrompt() {
   }
 
   // Incheckningen ska vara ostörd: ingen uppmaning ovanpå stämplingen.
-  if (!visible || cookieOpen || onCheckin) return null;
+  if (!visible || cookieOpen || onCheckin || (onNewLanding && getSiteBrand() !== "pizza")) return null;
 
   return (
     <div data-install-app-prompt className="no-print fixed inset-x-3 bottom-3 z-50 mx-auto max-w-md rounded-xl border border-border bg-card shadow-lg">

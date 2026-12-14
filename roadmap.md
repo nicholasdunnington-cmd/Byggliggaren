@@ -1,5 +1,10 @@
 # Roadmap
 
+## Nya startsidor live (2026-12-14)
+- [x] Ersätt Byggliggarens och Restaurangbokens startsidor med godkända utkast; Pizzaregistret lämnas orört.
+- [x] Dölj Google Play-märket och webbappens installationsnotis på båda startsidorna.
+- [ ] Kontrollera mobil/dator, publicera och pinga de två startsidorna med IndexNow.
+
 ## Restaurangboken: presentationsfilm (2026-12-13)
 - [x] Dubbla mobilvyer vid sekund 6–12 ersatta med en ren skärmbild. Version 5 provad på startsida och utkast i mobil/dator; 60 sekunder och identiskt ljud verifierade, övriga sekvenser behållna.
 - [x] Öppningen kortad till fem sekunder i normal hastighet enligt Nicholas, därefter appbild innan befintliga funktionssekvenser. 60 sekunder och identiskt ljud verifierade; ny version på startsida och utkast.
@@ -44,7 +49,7 @@
 - [x] Lediga pass: chefen lägger ut och tar tillbaka ett publicerat pass; provat inloggat som chef. Att en anställd tar passet och notiserna är byggda men inte provade (testverksamheten har ingen anställd med inloggning)
 - [x] Presentationsfilmen inlagd på utkast och befintlig startsida (2026-12-13).
 - [ ] Länka butiksmärkena när Restaurangbokens appar är godkända (väntar på Apple/Google)
-- [ ] Nicholas granskar utkastet; därefter ersätter det nuvarande startsida
+- [x] Nicholas godkänner utkastet som ny startsida (2026-12-14).
 - [ ] Mina pass finns bara på svenska – väntar på besked om sidan ska översättas till alla 22 språk
 
 ## Stämpelklocka på surfplatta (2026-12-10)
@@ -63,7 +68,7 @@
 
 ## Byggliggaren: ny startsida (2026-12-10)
 - [x] Utkast på /startsida-utkast: mörk hero med dämpat byggfoto, butiksmärken (utan länk), 60-sekundersfilmen, handbok, två paket (299 kr + valfritt tillägg 229 kr), trygghet och FAQ
-- [ ] Nicholas granskar utkastet; därefter ersätter det nuvarande startsida
+- [x] Nicholas godkänner utkastet som ny startsida (2026-12-14).
 - [ ] Länka butiksmärkena när apparna är godkända i App Store och Google Play (väntar på Apple/Google)
 
 ## Byggliggaren: svar till Apple och publicering (2026-12-10)

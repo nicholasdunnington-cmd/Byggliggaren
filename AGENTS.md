@@ -58,7 +58,7 @@
 - Auto-blog reads/writes and hooks stay site-scoped. Construction editorial policy gates keywords, generation, manual publishing and public reads; a database guard protects old deployments and AI review detects unlisted competitors.
 - Restaurant editorial guides are static brand-scoped content merged into the existing blog and sitemap; dedicated restaurant topic routes reject other production brands to preserve vertical isolation.
 
-- Landing metadata, FAQ data and shared brand headers/footers stay independent of landing UI modules; preload only the hostname-selected landing component in the route loader so SSR preserves full content without loading other brands.
+- Landing metadata/FAQ/headers stay separate; landing-components.ts preloads the host-selected approved design for full SSR. Pizza is unchanged; construction/restaurant homepages hide Google Play badges and install prompts.
 - Lazy UI uses React.lazy with shared preloading, not lazyRouteComponent which conditionally calls React.use.
 - Pizza 404 guide links load only on the not-found view, keeping full editorial article data out of the shared startup graph.
 - Acquisition pages reuse brand-aware QuickStartSignup and StickyMobileCta; browser login shares a compact layout with scoped themes and existing callbacks, preserving brand isolation and installed-app flows.

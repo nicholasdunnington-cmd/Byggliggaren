@@ -84,7 +84,7 @@ export function ConstructionLandingDraft() {
               </div>
               <p className="mt-3 text-sm text-landing-hero-muted">Per projekt, exkl. moms.</p>
               <div className="mt-8 border-t border-landing-hero-foreground/15 pt-6">
-                <StoreBadges />
+                <StoreBadges showGooglePlay={false} />
                 <p className="mt-3 text-sm text-landing-hero-muted">App för iPhone och Android, eller direkt i webbläsaren. Allt ingår i priset.</p>
               </div>
               <a href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener noreferrer" aria-label={`Google Rating ${AVERAGE_RATING.toString().replace(".", ",")}`} className="mt-5 inline-flex items-center gap-2 text-sm hover:opacity-80">

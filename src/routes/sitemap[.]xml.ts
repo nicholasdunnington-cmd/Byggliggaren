@@ -33,7 +33,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           // restaurangboken.se har en egen sitemap – inga Byggliggaren- eller pizzasidor.
           const loggenXml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://restaurangboken.se/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://restaurangboken.se/</loc><lastmod>2026-12-14</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://restaurangboken.se/funktion</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/pris</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://restaurangboken.se/starta-restaurang</loc><lastmod>2026-11-16</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
@@ -76,7 +76,7 @@ ${PIZZA_ARTICLES.map((a) => `  <url><loc>https://pizzaregistret.se${a.path}</loc
         // pages omit lastmod so crawlers don't see the same generated date on
         // every URL.
         const entries: SitemapEntry[] = [
-          { path: "/", changefreq: "weekly", priority: "1.0" },
+          { path: "/", changefreq: "weekly", priority: "1.0", lastmod: "2026-12-14" },
           { path: "/behover-jag-personalliggare", changefreq: "weekly", priority: "0.9" },
           { path: "/blogg", changefreq: "weekly", priority: "0.8" },
           { path: "/elektronisk-personalliggare", changefreq: "monthly", priority: "0.9", lastmod: "2026-12-01" },
