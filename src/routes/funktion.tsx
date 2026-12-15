@@ -1,3 +1,4 @@
+import { videoHeadScripts } from "@/lib/video-seo";
 import { trackEvent } from "@/lib/tracker";
 import { canTrack } from "@/lib/consent";
 import { useEffect as usePizzaEffect, useState as usePizzaState } from "react";
@@ -37,6 +38,7 @@ export const Route = createFileRoute("/funktion")({
     ],
     links: [{ rel: "canonical", href: "https://byggliggaren.com/funktion" }],
     scripts: [
+      ...videoHeadScripts("byggliggaren", "/funktion"),
       {
         type: "application/ld+json",
         children: JSON.stringify({

@@ -1,3 +1,4 @@
+import { videoHeadScripts } from "@/lib/video-seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Suspense, useEffect, useState } from "react";
 import { AppLoadingMark } from "@/components/AppLoadingMark";
@@ -54,6 +55,7 @@ export const Route = createFileRoute("/")({
     ],
 
     scripts: [
+      ...videoHeadScripts("byggliggaren", "/"),
       {
         type: "application/ld+json",
         children: JSON.stringify({

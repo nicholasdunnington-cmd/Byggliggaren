@@ -231,3 +231,7 @@
 # Visitor film flags
 
 - Film flags use consent-allowed `onPlaying` events in existing players, persisted in the existing visitor event history and mirrored to native analytics; `startedFilmSites` requires matching site/target, so clicks and historic guesses never count as playback.
+
+# Video search metadata
+
+- `video-seo.ts` derives VideoObject and sitemap video entries from existing asset pointers and upload timestamps, only for pages with an actual player; keep brand origins separate and never infer Google indexation from valid markup.

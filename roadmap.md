@@ -1,5 +1,10 @@
 # Roadmap
 
+## Google: filmer (2026-12-15)
+- [x] VideoObject och videositemap på befintliga filmsidor; brandavskilt och med verkliga filuppladdningsdatum.
+- [x] Webbläsarkontroll: metadata i SSR och sidhuvud, spelarnas filadresser, videositemap (bygg 2/restaurang 1/pizza 0), filmer och miniatyrbilder tillgängliga (200/206).
+- [ ] Publicering krävs; Google avgör indexering, filmsida som huvudinnehåll kan behövas.
+
 ## Karta för projektadress (2026-12-15)
 - [x] Gemensam ljusgrå karta med justerbar nål i uppgifter och radie i platskontroll; pizza orörd.
 - [x] Tre regeltester godkända; verklig kartladdning, nålflytt och ny adress provade i dator/mobil och båda appvyerna. Radie, adressuppslagning och sparanrop kontrollerade med simulerade projektuppgifter och spärrat sparande; ingen kunddata ändrad. Fysisk iPhone/Android återstår.

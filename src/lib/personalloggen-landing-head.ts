@@ -1,3 +1,4 @@
+import { videoHeadScripts } from "@/lib/video-seo";
 import { LOGGEN_FAQ } from "@/data/personalloggen-landing-faq";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
 
@@ -21,6 +22,7 @@ export const loggenHead = {
   ],
   links: [{ rel: "canonical", href: LOGGEN_URL }],
   scripts: [
+    ...videoHeadScripts("personalloggen", "/"),
     {
       type: "application/ld+json",
       children: JSON.stringify({
