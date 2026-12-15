@@ -102,11 +102,11 @@ export function AppLoginScreen({
           ) : (
             <div className="mt-4 space-y-3">
               {/* Apples regler: svart knapp på ljus bakgrund, samma storlek som övriga, loggan läggs till när Apples originalfil finns. */}
-              {showApple && <Button type="button" onClick={onApple} disabled={loading} className={`${providerButton} bg-black text-white hover:bg-black/85`}>
+              {showApple && <Button type="button" onClick={onApple} disabled={loading} className={`${providerButton} text-[20.64px] bg-black text-white hover:bg-black/85`}>
                 {w.apple}
               </Button>}
               {showGoogle && (
-                <Button type="button" variant="outline" onClick={onGoogle} disabled={loading} className={`${providerButton} gap-3 bg-background`}>
+                <Button type="button" variant="outline" onClick={onGoogle} disabled={loading} className={`${providerButton} text-[20.64px] gap-3 bg-background`}>
                   <GoogleMark />
                   {w.google}
                 </Button>

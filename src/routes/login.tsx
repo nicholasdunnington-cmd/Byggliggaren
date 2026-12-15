@@ -559,7 +559,7 @@ function LoginControls({
             type="button"
             onClick={onGoogle}
             disabled={loading}
-            className={primaryGoogle ? "w-full h-12 gap-3 rounded-lg font-semibold active:scale-[0.98] transition-all" : "w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-semibold text-sm hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"}
+            className={primaryGoogle ? "w-full h-12 gap-3 rounded-lg text-[20.64px] font-medium active:scale-[0.98] transition-all" : "w-full flex items-center justify-center gap-3 bg-background border border-border h-12 rounded-lg text-foreground font-medium text-[20.64px] hover:bg-muted active:scale-[0.98] transition-all shadow-sm disabled:opacity-60"}
           >
             <GoogleIcon />
             {primaryGoogle ? documentLabel(t.google) : t.google}
@@ -570,7 +570,7 @@ function LoginControls({
               type="button"
               onClick={onApple}
               disabled={loading}
-              className="w-full h-12 gap-2 rounded-lg bg-apple-button text-apple-button-foreground hover:bg-apple-button/85 text-[20.64px] font-normal active:scale-[0.98] transition-all"
+              className="w-full h-12 gap-2 rounded-lg bg-apple-button text-apple-button-foreground hover:bg-apple-button/85 text-[20.64px] font-medium active:scale-[0.98] transition-all"
             >
               <img src={appleWhite.url} alt="" className="h-12 w-auto shrink-0 dark:hidden" />
               <img src={appleBlack.url} alt="" className="hidden h-12 w-auto shrink-0 dark:block" />
