@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { CalendarClock, Loader2, Square, Search } from "lucide-react";
+import { Loader2, Square, Search } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getScbExistingStatus, setScbExistingFetch } from "@/lib/scb-restaurants.functions";
@@ -75,9 +74,6 @@ export function ExistingRestaurantsCard() {
           <Button variant="outline" disabled={busy || !running} onClick={() => void onToggle(false)}>
             {busy && running ? <Loader2 className="animate-spin" /> : <Square />} Stoppa hämtningen
           </Button>
-          <Button asChild variant="outline">
-            <Link to="/admin/utskick" search={{ tab: "forsta" }}><CalendarClock /> Planera utskick</Link>
-          </Button>
           <span className="text-muted-foreground">
             {running ? "Hämtar i bakgrunden, ungefär 2 400 ställen i timmen. Du kan stänga sidan."
               : status && status.todo === 0 ? "Alla kontaktuppgifter är hämtade."
@@ -85,11 +81,11 @@ export function ExistingRestaurantsCard() {
           </span>
         </div>
         <p className="text-muted-foreground">
-          Du kan planera utskick med de adresser som redan hämtats, även medan hämtningen pågår.
+          Du kan mejla de adresser som redan hämtats i listan nedanför, även medan hämtningen pågår.
           När du stoppar startas inga fler omgångar. En redan startad omgång kan bli klar; hämtade uppgifter finns kvar.
         </p>
         <details className="rounded-md border border-border p-3">
-          <summary className="cursor-pointer font-medium">Visa mejlet som skickas</summary>
+          <summary className="cursor-pointer font-medium">Visa mejlet som öppnas i din e-postapp</summary>
           <p className="mt-3 font-medium">{mail.subject}</p>
           <pre className="mt-2 whitespace-pre-wrap font-sans text-sm text-muted-foreground [overflow-wrap:anywhere]">{mail.body}</pre>
         </details>

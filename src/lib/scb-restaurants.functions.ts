@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { isOldStart, isValidEmail, SCB_STATUSES, type ScbStatus } from "@/lib/scb-restaurants";
+import { applyExistingListFilter, EXISTING_PAGE_SIZE, EXISTING_VIEWS, isOldStart, isValidEmail, SCB_STATUSES, type ExistingView, type ScbStatus } from "@/lib/scb-restaurants";
+import { leadSearchFilter } from "@/lib/lead-followups";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -150,4 +151,25 @@ export const setScbExistingFetch = createServerFn({ method: "POST" })
     const { error } = await supabase.rpc("scb_contacts_set", { _on: data.on });
     if (error) throw new Error(error.message);
     return { running: data.on };
+  });
+
+/** En sida ur listan över befintliga restauranger som mejlas för hand; sökning och urval görs i databasen eftersom listan är stor. */
+export const listScbExisting = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { view: ExistingView; q?: string; page?: number }) => ({
+    view: EXISTING_VIEWS.includes(d?.view) ? d.view : ("ej_mejlade" as ExistingView),
+    q: String(d?.q ?? "").slice(0, 80),
+    page: Math.min(2000, Math.max(0, Math.floor(Number(d?.page) || 0))),
+  }))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context as any;
+    await assertAdmin(supabase, userId);
+    let query = applyExistingListFilter(supabase.from("scb_establishments").select(FIELDS, { count: "exact" }), data.view);
+    const search = leadSearchFilter("restaurang_befintlig", data.q);
+    if (search) query = query.or(search);
+    query = data.view === "ej_mejlade" ? query.order("cfar_nr") : query.order("contacted_at", { ascending: false }).order("cfar_nr");
+    const from = data.page * EXISTING_PAGE_SIZE;
+    const { data: rows, count, error } = await query.range(from, from + EXISTING_PAGE_SIZE - 1);
+    if (error) throw new Error(error.message);
+    return { rows: rows ?? [], total: count ?? 0, page: data.page, pageSize: EXISTING_PAGE_SIZE };
   });

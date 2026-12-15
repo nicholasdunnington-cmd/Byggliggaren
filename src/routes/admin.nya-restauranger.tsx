@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DismissLeadButton } from "@/components/admin/DismissLeadButton";
 import { ExistingRestaurantsCard } from "@/components/admin/ExistingRestaurantsCard";
+import { ExistingRestaurantsList } from "@/components/admin/ExistingRestaurantsList";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -175,6 +176,7 @@ function ScbPage() {
       </Card>
 
       <ExistingRestaurantsCard />
+      <ExistingRestaurantsList />
 
       <Card>
         <CardHeader>

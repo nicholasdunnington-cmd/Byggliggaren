@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { aeToRow, formatOrgNr, orgNrLabel, isFollowupDue, mailtoHref, needsGoogleLookup, scbWelcomeEmail } from "./scb-restaurants";
+import { applyExistingListFilter, aeToRow, formatOrgNr, orgNrLabel, isFollowupDue, mailtoHref, needsGoogleLookup, scbWelcomeEmail } from "./scb-restaurants";
 
 describe("SCB restaurant mapping", () => {
   it("skips workplaces that are no longer active", () => {
@@ -124,5 +124,35 @@ describe("mejl till befintliga restauranger", () => {
     const item = _item2("restaurang_befintlig", { ...row, cfar_nr: 1, status: "kontaktad", contacted_at: "2026-12-01T08:00:00Z" });
     assert.equal(_originalEmail(item).subject, _existing(row).subject);
     assert.equal(_followup2(item).subject, _existingFollowup(row).subject);
+  });
+});
+
+describe("befintliga restauranger som mejlas för hand", () => {
+  const record = () => {
+    const calls: string[] = [];
+    const q: any = new Proxy({}, { get: (_t, op: string) => (...args: unknown[]) => { calls.push(`${op}:${args.join(",")}`); return q; } });
+    return { q, calls };
+  };
+  const now = new Date("2026-12-15T09:00:00Z");
+  it("visar aldrig spärrade, borttagna, adresslösa ställen eller enskilda firmor, oavsett vy", () => {
+    for (const view of ["ej_mejlade", "uppfoljning", "mejlade"] as const) {
+      const { q, calls } = record();
+      applyExistingListFilter(q, view, now);
+      for (const must of ["eq:is_baseline,true", "is:dismissed_at,", "eq:ad_blocked,false", "eq:email_blocked,false", "not:email,is,",
+        "or:pe_org_nr.is.null,and(pe_org_nr.not.like.19*,pe_org_nr.not.like.20*)"]) assert.ok(calls.includes(must), `${view}: ${must}`);
+    }
+  });
+  it("Ej mejlade är nya ställen utan första mejl", () => {
+    const { q, calls } = record();
+    applyExistingListFilter(q, "ej_mejlade", now);
+    assert.ok(calls.includes("eq:status,ny"));
+    assert.ok(calls.includes("is:contacted_at,"));
+  });
+  it("uppföljning visas först sju dagar efter första mejlet och bara tills den är skickad", () => {
+    const { q, calls } = record();
+    applyExistingListFilter(q, "uppfoljning", now);
+    assert.ok(calls.includes("eq:status,kontaktad"));
+    assert.ok(calls.includes("is:followup_sent_at,"));
+    assert.ok(calls.includes("lte:contacted_at,2026-12-08T09:00:00.000Z"));
   });
 });

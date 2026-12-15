@@ -686,4 +686,5 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Spärr för röda dagar och stora aftnar vid planering, sändning och uppföljning; planerade mejl på julafton och juldagen flyttade
 - [x] Planering upp till sex veckor framåt
 - [x] Egen lista och eget mejl för befintliga restauranger med uppföljning; bakgrundshämtning av kontaktuppgifter med start/paus
-- [ ] Nicholas: publicera, starta hämtningen på Nya restauranger och planera listan när e-postadresserna finns
+- [x] Befintliga restauranger mejlas för hand från e-postappen i en egen lista (Mejl 1, uppföljning, kopiera), som nya restauranger; inga automatiska restauranguppföljningar
+- [ ] Nicholas: publicera, så att listan Mejla befintliga restauranger finns på den skarpa sidan

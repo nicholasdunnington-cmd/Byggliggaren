@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -264,7 +264,7 @@ function OutreachPage() {
                     {busy === `test-${k}` ? <Loader2 className="animate-spin" /> : <Send />} Skicka testmejl till mig själv
                   </Button>
                 </>
-              ) : <span className="text-muted-foreground">Inget e-postkonto inlagt än, så listorna för {SENDER_LABELS[k]} kan inte schemaläggas.</span>}
+              ) : <span className="text-muted-foreground">Mejlas för hand från din egen e-postapp, direkt i respektive lista.</span>}
             </div>
           ))}
         </CardContent>
@@ -297,10 +297,11 @@ function OutreachPage() {
                       <label htmlFor={`src-${k}`} className="min-w-0 text-sm">
                         <span className="font-medium">{LEAD_SOURCES[k].label}</span>
                         <span className="block truncate text-xs text-muted-foreground">
-                          Avsändare {SENDER_LABELS[senderKeyFor(k)]}{pendingBySource[k] ? ` · ${pendingBySource[k]} redan planerade` : ""}
+                          {ready ? `Avsändare ${SENDER_LABELS[senderKeyFor(k)]}` : "Mejlas för hand i listan"}{pendingBySource[k] ? ` · ${pendingBySource[k]} redan planerade` : ""}
                         </span>
                       </label>
-                      <span className="shrink-0 text-sm tabular-nums">{counts[k] === undefined ? "…" : `${n} st`}</span>
+                      {ready ? <span className="shrink-0 text-sm tabular-nums">{counts[k] === undefined ? "…" : `${n} st`}</span>
+                        : <Link to={LEAD_SOURCES[k].path} className="shrink-0 text-sm text-primary underline underline-offset-2">Öppna listan</Link>}
                     </li>
                   );
                 })}

@@ -52,6 +52,8 @@
 - Lead lists sharing a table declare `match` in `LEAD_SOURCES` (new vs. existing restaurants split on `is_baseline`); every read of a list applies `sourceMatch`, and planning skips addresses that already got a first mail from a sibling list, so a venue never receives the other list's mail and chains sharing one address get one mail.
 - Contact details for existing restaurants are fetched by an admin-armed, self-unscheduling job through the ticketed hook, since ~31k SCB rows cannot be fetched in one request or a browser session; blocked rows are never fetched.
 
+- Restaurant lists (SCB new/existing, Google Maps) are mailed by hand from the admin's own mail app; the follow-up trigger skips those sources so they never occupy the automatic queue or its daily quota, and the existing-restaurant list is paged and filtered in the database via `applyExistingListFilter` (tested) because it is far larger than one response.
+
 # SCB workshop leads
 
 - New vehicle workshops (SNI 2025 codes 95311–95313, 95320) live in their own admin-only `scb_workshops` table, separate from the restaurant register, and invite via Byggliggaren's `/verkstad-start?t=` (construction brand only) so Restaurangboken and pizza flows are untouched; the prefill opens "Nytt projekt" with fordonsservice preselected.

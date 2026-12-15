@@ -309,6 +309,28 @@ export function isFollowupDue(r: { contacted_at: string | null; followup_sent_at
   return now.getTime() - new Date(r.contacted_at).getTime() >= FOLLOWUP_AFTER_DAYS * 86400000;
 }
 
+/** Vyerna i listan över befintliga restauranger som mejlas för hand. */
+export const EXISTING_VIEWS = ["ej_mejlade", "uppfoljning", "mejlade"] as const;
+export type ExistingView = (typeof EXISTING_VIEWS)[number];
+export const EXISTING_VIEW_LABELS: Record<ExistingView, string> = { ej_mejlade: "Ej mejlade", uppfoljning: "Dags för uppföljning", mejlade: "Mejlade" };
+export const EXISTING_PAGE_SIZE = 50;
+
+/**
+ * Urvalet för listan över befintliga restauranger: bara ställen med e-post som får mejlas (ingen reklam- eller
+ * e-postspärr, inte borttagna, inga enskilda firmor), uppdelat per vy. Samma regler som knapparna i listan följer.
+ */
+export function applyExistingListFilter<Q extends { eq: any; is: any; not: any; or: any; lte: any }>(q: Q, view: ExistingView, now = new Date()): Q {
+  let out: any = q.eq("is_baseline", true).is("dismissed_at", null).eq("ad_blocked", false).eq("email_blocked", false).not("email", "is", null)
+    // Personnummer (enskild firma) börjar på 19 eller 20 i SCB:s tolvsiffriga nummer; de kräver samtycke och mejlas inte.
+    .or("pe_org_nr.is.null,and(pe_org_nr.not.like.19*,pe_org_nr.not.like.20*)");
+  if (view === "ej_mejlade") out = out.eq("status", "ny").is("contacted_at", null);
+  else if (view === "uppfoljning") {
+    out = out.eq("status", "kontaktad").not("contacted_at", "is", null).is("followup_sent_at", null)
+      .lte("contacted_at", new Date(now.getTime() - FOLLOWUP_AFTER_DAYS * 86400000).toISOString());
+  } else out = out.not("contacted_at", "is", null);
+  return out;
+}
+
 /** Söksträng för Google/Google Maps: namn + gatuadress + ort. */
 export function scbSearchTerm(r: { name: string | null; company_name: string | null; street: string | null; city: string | null }) {
   return [r.name || r.company_name, r.street, r.city].filter(Boolean).join(", ");
