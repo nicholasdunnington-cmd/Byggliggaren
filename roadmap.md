@@ -1,5 +1,9 @@
 # Roadmap
 
+## Restaurangoutreach: kortare mejl och stopp (2026-12-15)
+- [x] Korta mejlet till befintliga restauranger utan personlig presentation; behåll funktioner, provmånad, förifylld länk, App Store och film.
+- [x] Tydlig separat stoppknapp via befintlig pausfunktion och väg till utskick; 64 tester och inloggad mobil-/datorkontroll godkända. Ingen riktig hämtning startades/stoppades och inga mejl skickades i kontrollen. Behöver publiceras.
+
 ## Outreach: App Store och YouTube (2026-12-14)
 - [x] Uppdatera förberedda första-mejl, uppföljningar, manuella utskick och medie-/partnermejl med respektive app och film, utan att ändra priser eller erbjudanden.
 - [x] 119 tester godkända; sex mejlförhandsvisningar och Restaurangbokens partnerutkast kontrollerade inloggat i superadmin. Inga mejl skickade; ändringen behöver publiceras för skarpa utskick.

@@ -190,30 +190,27 @@ export function scbFollowupEmail(r: MailRow) {
 
 const RB_SIGN = ["Vänliga hälsningar,", "Nicholas", "Restaurangboken.se", "info@restaurangboken.se", SENDER_LEGAL_LINE];
 const RB_PARTS = [
-  "– Personalliggare: personalen stämplar in och ut med en QR-kod i mobilen eller på en surfplatta på plats. Liggaren möter Skatteverkets krav och finns redo att visa upp vid ett kontrollbesök.",
-  "– Schema: ni lägger passen, publicerar dem i personalens mobil och låter dem byta pass med varandra. Kvälls- och helgtimmar räknas ut automatiskt och underlaget kan exporteras till lönen.",
-  "– Egenkontroll för livsmedel: dagens kontrollpunkter och temperaturer för kyl och frys signeras i mobilen, avvikelser sparas och allt går att visa upp när kommunens livsmedelsinspektör kommer.",
+  "– Personalliggare som möter Skatteverkets krav, med stämpling i mobilen eller på en gemensam surfplatta.",
+  "– Schema i personalens mobil, passbyten och underlag för OB-timmar.",
+  "– Egenkontroll för livsmedel med temperaturer, kontrollpunkter och avvikelser.",
 ];
 
 /** Första mejlet till restauranger som redan är i drift (SCB:s startlista) – ingen gratulation till en nystart. */
 export function scbExistingEmail(r: MailRow) {
   const n = placeName(r);
-  const city = cityName(r);
   return {
     subject: `Schema, stämpelklocka och egenkontroll för ${n}`,
     body: [
       "Hej!",
       "",
-      `Jag heter Nicholas och driver Restaurangboken.se, en svensk tjänst för restauranger, kaféer och barer. Jag hör av mig till er på ${n}${city ? ` i ${city}` : ""} för att kort berätta vad vi hjälper till med:`,
+      `Med Restaurangboken samlar ni på ${n} personal och rutiner på ett ställe:`,
       "",
       ...RB_PARTS,
       "",
-      "Ni väljer själva vilka delar ni vill använda, och personalen behöver ingen egen utrustning utöver mobilen.",
+      "Ni väljer själva vilka delar ni använder. Ni kan testa fritt i 30 dagar, utan kort och utan bindningstid.",
       "",
-      "Jag har förberett en sida där ert namn och er adress redan är ifyllda:",
+      "Kom igång med ert namn och er adress redan ifyllda:",
       scbStartUrl(r.invite_token),
-      "",
-      "Ni kan testa fritt i 30 dagar, utan kort och utan bindningstid.",
       "",
       ...outreachMediaLines("restaurangboken"),
       ...RB_SIGN,

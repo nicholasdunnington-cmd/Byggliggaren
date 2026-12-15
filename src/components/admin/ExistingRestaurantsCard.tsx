@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { CalendarClock, Loader2, Pause, Search } from "lucide-react";
+import { CalendarClock, Loader2, Square, Search } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getScbExistingStatus, setScbExistingFetch } from "@/lib/scb-restaurants.functions";
@@ -32,8 +32,9 @@ export function ExistingRestaurantsCard() {
   async function onToggle(on: boolean) {
     setBusy(true);
     try {
-      await toggle({ data: { on } });
-      toast.success(on ? "Hämtningen är igång och fortsätter i bakgrunden tills alla ställen är klara." : "Hämtningen är pausad. Det som redan hämtats ligger kvar.");
+      const result = await toggle({ data: { on } });
+      setStatus((previous) => previous ? { ...previous, running: result.running } : previous);
+      toast.success(on ? "Hämtningen är igång och fortsätter i bakgrunden tills alla ställen är klara." : "Hämtningen är stoppad. Hämtade adresser finns kvar och kan användas för utskick.");
       await reload();
     } catch (e: any) { toast.error(e?.message ?? "Kunde inte ändra hämtningen"); }
     finally { setBusy(false); }
@@ -66,15 +67,14 @@ export function ExistingRestaurantsCard() {
           </dl>
         )}
         <div className="flex flex-wrap items-center gap-3">
-          {running ? (
-            <Button variant="outline" disabled={busy} onClick={() => void onToggle(false)}>
-              {busy ? <Loader2 className="animate-spin" /> : <Pause />} Pausa hämtningen
-            </Button>
-          ) : (
+          {!running && (
             <Button disabled={busy || !status || status.todo === 0} onClick={() => void onToggle(true)}>
               {busy ? <Loader2 className="animate-spin" /> : <Search />} Hämta kontaktuppgifter från SCB
             </Button>
           )}
+          <Button variant="outline" disabled={busy || !running} onClick={() => void onToggle(false)}>
+            {busy && running ? <Loader2 className="animate-spin" /> : <Square />} Stoppa hämtningen
+          </Button>
           <Button asChild variant="outline">
             <Link to="/admin/utskick" search={{ tab: "forsta" }}><CalendarClock /> Planera utskick</Link>
           </Button>
@@ -84,6 +84,10 @@ export function ExistingRestaurantsCard() {
               : status ? `${n(status.contacted)} har fått första mejlet.` : ""}
           </span>
         </div>
+        <p className="text-muted-foreground">
+          Du kan planera utskick med de adresser som redan hämtats, även medan hämtningen pågår.
+          När du stoppar startas inga fler omgångar. En redan startad omgång kan bli klar; hämtade uppgifter finns kvar.
+        </p>
         <details className="rounded-md border border-border p-3">
           <summary className="cursor-pointer font-medium">Visa mejlet som skickas</summary>
           <p className="mt-3 font-medium">{mail.subject}</p>
