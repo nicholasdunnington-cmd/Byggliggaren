@@ -33,6 +33,7 @@ export default defineConfig({
         "@tanstack/history",
         "seroval",
         "h3-v2",
+        "maplibre-gl",
       ],
     },
     resolve: {

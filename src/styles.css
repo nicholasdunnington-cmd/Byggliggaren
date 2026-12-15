@@ -896,3 +896,9 @@ html.app-native .id-scan-dialog .id-scan-camera {
 html.app-native .id-scan-dialog .id-scan-corner { border-color: var(--brand-accent); }
 html.app-native .id-scan-dialog [data-slot="scan-actions"] { margin-top: auto; }
 html.app-native .id-scan-dialog [data-slot="scan-actions"] button { min-height: 3rem; }
+
+/* Shared web/native maps: quiet basemap, brand colour only on pin and zone. */
+.project-address-map { --map-accent: #33485E; }
+.project-address-map[data-map-brand="personalloggen"] { --map-accent: #15803D; }
+.project-map-pin { width: 22px; height: 22px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--map-accent); border: 3px solid white; box-shadow: 0 2px 6px #0003; cursor: grab; }
+.project-address-map .maplibregl-canvas { outline: none; }

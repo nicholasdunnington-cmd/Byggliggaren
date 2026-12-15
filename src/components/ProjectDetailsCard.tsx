@@ -1,4 +1,4 @@
-import { type ReactNode } from "react";
+import { type ReactNode, useState, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil } from "lucide-react";
@@ -14,6 +14,8 @@ import { Dialog, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "
 import { CtaPill } from "@/components/CtaPill";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ProjectAddressMap } from "./ProjectAddressMap";
+import { savedFormPosition, validPosition } from "@/lib/project-map";
 import type { ProjectWithLocation } from "@/lib/location.types";
 
 /**
@@ -30,6 +32,9 @@ export function ProjectDetailsCard({ id, project, open, onOpenChange, className,
   billing?: boolean;
 }) {
   const qc = useQueryClient();
+  const [mapAddress, setMapAddress] = useState(project.address ?? "");
+  const [mapCity, setMapCity] = useState(project.city ?? "");
+  useEffect(() => { if (open) { setMapAddress(project.address ?? ""); setMapCity(project.city ?? ""); } }, [open, project.address, project.city]);
   const setOpen = onOpenChange;
   const hostBrand = getSiteBrand();
   const storedBrand = (project as { site_brand?: string }).site_brand;
@@ -68,6 +73,10 @@ export function ProjectDetailsCard({ id, project, open, onOpenChange, className,
       start_date: (f.get("start_date") as string) || null,
       end_date: (f.get("end_date") as string) || null,
     };
+    if (!isPizza) {
+      const position = savedFormPosition(f, payload.address === project.address && payload.city === project.city, validPosition(project.address_lat, project.address_lng));
+      Object.assign(payload, { address_lat: position?.lat ?? null, address_lng: position?.lng ?? null });
+    }
     if (!payload.name) return toast.error(isConstruction ? "Projektnamn krävs" : "Verksamhetens namn krävs");
     const { error } = await supabase.from("projects").update(payload as any).eq("id", id);
     if (error) return toast.error(error.message);
@@ -128,10 +137,11 @@ export function ProjectDetailsCard({ id, project, open, onOpenChange, className,
               <form onSubmit={onSave} className="flex min-h-0 flex-1 flex-col">
                 <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
                   <Field name="name" label={isPizza ? "Pizzerians namn" : isLoggen ? "Verksamhetens namn" : "Projektnamn"} defaultValue={project.name} required />
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-2 gap-3" onChange={(e) => { const input = e.target as HTMLInputElement; if (input.name === "address") setMapAddress(input.value); if (input.name === "city") setMapCity(input.value); }}>
                     <Field name="address" label="Adress" defaultValue={project.address ?? ""} />
                     <Field name="city" label="Ort" defaultValue={project.city ?? ""} />
                   </div>
+                  {!isPizza && <ProjectAddressMap key={`${mapAddress}|${mapCity}`} projectId={id} address={mapAddress} city={mapCity} initialPosition={mapAddress === (project.address ?? "") && mapCity === (project.city ?? "") ? validPosition(project.address_lat, project.address_lng) : null} brand={isLoggen ? "personalloggen" : "byggliggaren"} formFields />}
                   {isConstruction ? <>
                     <OrgNrCompanyFields orgFieldName="byggherre_org_nr" nameFieldName="byggherre" orgLabel="Byggherrens organisationsnummer" nameLabel="Byggherre (beställare)" defaultOrgNr={project.byggherre_org_nr} defaultName={project.byggherre ?? ""} hideHelp />
                     <div className="border-t border-border pt-3" />

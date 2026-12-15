@@ -1,5 +1,10 @@
 # Roadmap
 
+## Karta för projektadress (2026-12-15)
+- [x] Gemensam ljusgrå karta med justerbar nål i uppgifter och radie i platskontroll; pizza orörd.
+- [x] Tre regeltester godkända; verklig kartladdning, nålflytt och ny adress provade i dator/mobil och båda appvyerna. Radie, adressuppslagning och sparanrop kontrollerade med simulerade projektuppgifter och spärrat sparande; ingen kunddata ändrad. Fysisk iPhone/Android återstår.
+- [ ] Publicering krävs för skarpa sajter och appar.
+
 ## Filmflagga i besöksstatistiken (2026-12-15)
 - [x] Spåra faktisk filmstart på båda sajterna och visa diskret flagga med sajt i besöksdetaljer.
 - [x] Tre regeltester godkända; riktig uppspelning på båda startsidorna och /funktion registreras en gång. Dator/mobilflagga och sajtdetalj provade med simulerade besök utan att spara falsk aktivitet.

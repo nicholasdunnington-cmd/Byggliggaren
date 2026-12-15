@@ -2,29 +2,20 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { ProjectWithLocation } from "@/lib/location.types";
 
+import { z } from "zod";
+import { validPosition } from "./project-map";
+
 const UUID_RE = /^[a-f0-9-]{36}$/;
 
-async function geocodeAddress(query: string): Promise<{ lat: number; lng: number } | null> {
-  if (!query.trim()) return null;
-  try {
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`;
-    const res = await fetch(url, {
-      headers: {
-        "User-Agent": "Byggliggaren/1.0",
-        "Accept-Language": "sv",
-      },
-    });
-    if (!res.ok) return null;
-    const data = (await res.json()) as { lat: string; lon: string }[];
-    if (!data || data.length === 0) return null;
-    const lat = parseFloat(data[0].lat);
-    const lng = parseFloat(data[0].lon);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-    return { lat, lng };
-  } catch {
-    return null;
-  }
-}
+export const resolveProjectAddress = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(z.object({ projectId: z.string().uuid(), address: z.string().trim().min(1).max(300), city: z.string().trim().max(100) }))
+  .handler(async ({ data, context }) => {
+    const { data: project } = await context.supabase.from("projects").select("id,owner_id").eq("id", data.projectId).maybeSingle();
+    if (!project || project.owner_id !== context.userId) throw new Error("Du har inte behörighet att ändra projektet");
+    const { geocodeAddress } = await import("./project-geocode.server");
+    return geocodeAddress([data.address, data.city].filter(Boolean).join(", "));
+  });
 
 export const updateProjectLocationSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -47,14 +38,15 @@ export const updateProjectLocationSettings = createServerFn({ method: "POST" })
     // Verify ownership
     const { data: project, error: fetchErr } = await supabase
       .from("projects")
-      .select("id, address, city, owner_id")
+      .select("id, address, city, owner_id, address_lat, address_lng")
       .eq("id", data.projectId)
       .maybeSingle();
     if (fetchErr) throw new Error(fetchErr.message);
     if (!project || project.owner_id !== userId) throw new Error("Du har inte behörighet att ändra projektet");
 
-    let coords: { lat: number; lng: number } | null = null;
-    if (data.captureLocation) {
+    let coords = validPosition(project.address_lat, project.address_lng);
+    if (data.captureLocation && !coords) {
+      const { geocodeAddress } = await import("./project-geocode.server");
       const query = [project.address, project.city].filter(Boolean).join(", ");
       coords = await geocodeAddress(query);
     }

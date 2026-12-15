@@ -27,3 +27,5 @@
 - Restaurant landing's first start link stays visible at every viewport and uses the scoped restaurant-start tokens, so its stronger contrast does not recolour signed-in views or other public controls.
 
 - `InstallAppPrompt` renders only on pizza domains, because Byggliggaren and Restaurangboken have store apps and must never show the save-to-home-screen prompt. Start buttons on Byggliggaren's public pages carry `cta-start`; the orange comes from `--cta-color`, set in `styles.css` only where `MarketingHeader` is on the page, so signed-in views and other brands keep their primary colour. `MarketingFooter` already includes the mobile signup bar, so pages never add a second one.
+
+- ProjectAddressMap shares one map across web/native; lazy-load MapLibre with its Vite worker and OpenFreeMap attribution, disable map gestures until explicitly enabled, and keep address lookup on explicit clicks rather than autocomplete.

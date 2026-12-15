@@ -14,6 +14,8 @@ import { toast } from "sonner";
 import { fetchProject } from "@/lib/queries";
 import { getSiteBrand } from "@/lib/site-brand";
 import { updateProjectLocationSettings } from "@/lib/project-location.functions";
+import { ProjectAddressMap } from "@/components/ProjectAddressMap";
+import { validPosition } from "@/lib/project-map";
 import type { ProjectWithLocation } from "@/lib/location.types";
 
 export const Route = createFileRoute("/projects/$id/autologout")({
@@ -244,6 +246,7 @@ function LocationCheckCard({
   onSave: (mode: LocationMode, radius: number) => Promise<void>;
 }) {
   const isBygg = getSiteBrand() === "byggliggaren";
+  const qc = useQueryClient();
   const serverMode: LocationMode = project?.enforce_location
     ? "block"
     : project?.capture_location
@@ -307,6 +310,11 @@ function LocationCheckCard({
         </Label>
       </div>
 
+      {project && getSiteBrand() !== "pizza" && <div className="mt-4"><ProjectAddressMap key={`${project.address_lat}|${project.address_lng}|${project.address}|${project.city}`} projectId={project.id} address={project.address ?? ""} city={project.city ?? ""} initialPosition={validPosition(project.address_lat, project.address_lng)} brand={isBygg ? "byggliggaren" : "personalloggen"} {...(mode !== "off" ? { radius } : {})} onSave={async (p) => {
+        const { error } = await supabase.from("projects").update({ address_lat: p.lat, address_lng: p.lng }).eq("id", project.id);
+        if (error) throw error;
+        await qc.invalidateQueries({ queryKey: ["project", project.id] });
+      }} /></div>}
       {mode !== "off" && (
         <div className="mt-5 space-y-4">
           <div role="radiogroup" aria-label="Typ av platskontroll" className="grid gap-2">
