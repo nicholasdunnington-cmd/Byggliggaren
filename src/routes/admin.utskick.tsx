@@ -260,6 +260,7 @@ function OutreachPage() {
               {!senders ? <span className="text-muted-foreground">Kontrollerar…</span> : senders[k] ? (
                 <>
                   <span>{senders[k]}</span>
+                  {k === "restaurangboken" && senders[k] === senders.byggliggaren && <span className="text-muted-foreground">(samma konto som Byggliggaren)</span>}
                   <Button size="sm" variant="outline" disabled={busy === `test-${k}`} onClick={() => void onTest(k)}>
                     {busy === `test-${k}` ? <Loader2 className="animate-spin" /> : <Send />} Skicka testmejl till mig själv
                   </Button>
@@ -336,7 +337,7 @@ function OutreachPage() {
             <CardHeader>
               <CardTitle className="text-base">Automatiskt efter sju dagar</CardTitle>
               <CardDescription>
-                Högst {OUTREACH_FOLLOWUP_DAILY_MAX} uppföljningar per vardag kl. {hours}, med ursprungsmejlet längst ner. Kvoten är helt separat från förstamejlens {OUTREACH_DAILY_MAX}. Nej tack, spärrade och registrerade leads stoppas före sändning. Restauranglistornas tidigare kontakter har inte lagts in automatiskt.
+                Högst {OUTREACH_FOLLOWUP_DAILY_MAX} uppföljningar per vardag kl. {hours}, med ursprungsmejlet längst ner. Kvoten är helt separat från förstamejlens {OUTREACH_DAILY_MAX}. Nej tack, spärrade och registrerade leads stoppas före sändning. Restaurangmejl som du skickat för hand från listan följs upp för hand där; bara de som gått via utskicket här får automatisk uppföljning.
               </CardDescription>
             </CardHeader>
             <CardContent><OutreachReplyStatus onChanged={onRepliesChanged} /></CardContent>

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Restaurangutskick automatiskt via befintligt konto (2026-12-15)
+- [x] Restauranglistorna går att kryssa i och planera i Utskick; skickas via kontot som redan är inlagt, signerade Restaurangboken.
+- [x] Automatisk uppföljning enbart för restaurangmejl som gått via utskicket; handskickade följs upp i listan.
+- [ ] Behöver publiceras innan mejlen faktiskt går iväg.
+
 ## Restaurangoutreach: kortare mejl och stopp (2026-12-15)
 - [x] Korta mejlet till befintliga restauranger utan personlig presentation; behåll funktioner, provmånad, förifylld länk, App Store och film.
 - [x] Tydlig separat stoppknapp via befintlig pausfunktion och väg till utskick; 64 tester och inloggad mobil-/datorkontroll godkända. Ingen riktig hämtning startades/stoppades och inga mejl skickades i kontrollen. Behöver publiceras.

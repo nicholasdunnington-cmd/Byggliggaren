@@ -52,7 +52,7 @@
 - Lead lists sharing a table declare `match` in `LEAD_SOURCES` (new vs. existing restaurants split on `is_baseline`); every read of a list applies `sourceMatch`, and planning skips addresses that already got a first mail from a sibling list, so a venue never receives the other list's mail and chains sharing one address get one mail.
 - Contact details for existing restaurants are fetched by an admin-armed, self-unscheduling job through the ticketed hook, since ~31k SCB rows cannot be fetched in one request or a browser session; blocked rows are never fetched.
 
-- Restaurant lists (SCB new/existing, Google Maps) are mailed by hand from the admin's own mail app; the follow-up trigger skips those sources so they never occupy the automatic queue or its daily quota, and the existing-restaurant list is paged and filtered in the database via `applyExistingListFilter` (tested) because it is far larger than one response.
+- Restaurant lists (SCB new/existing, Google Maps) can be sent by the scheduled queue or by hand from the admin's own mail app; `senderConfig` lends them the construction account when the restaurant brand has none of its own (sessions and inbox scans are keyed by `account`, so a shared account logs in and is read once), and the follow-up trigger plans an automatic follow-up only when the first mail left through the queue, so hand-sent mails are followed up by hand and never double-sent; the existing-restaurant list is paged and filtered in the database via `applyExistingListFilter` (tested) because it is far larger than one response.
 
 # SCB workshop leads
 

@@ -13,16 +13,22 @@ import { SmtpError, openSmtp, type SmtpSession } from "./smtp.server";
  * Schemalagda säljmejl skickas via kundens eget e-postkonto (inte appens kvitto- och
  * inloggningsmejl), så att uppsökande mejl aldrig påverkar leveransen av kundmejlen.
  */
-export type Sender = { key: SenderKey; host: string; port: number; user: string; pass: string; fromName: string };
+/** `account` är kontot som faktiskt loggas in: Restaurangboken lånar Byggliggarens konto när det inte har ett eget. */
+export type Sender = { key: SenderKey; account: SenderKey; host: string; port: number; user: string; pass: string; fromName: string };
 
 /** Läses per anrop: process.env finns inte på modulnivå i den publicerade appen. */
 export function senderConfig(key: SenderKey): Sender | null {
-  const prefix = key === "restaurangboken" ? "OUTREACH_RB_SMTP" : "OUTREACH_SMTP";
-  const user = (process.env[`${prefix}_USER`] ?? "").trim();
-  const pass = process.env[`${prefix}_PASSWORD`] ?? "";
-  if (!isSendableEmail(user) || !pass) return null;
+  const read = (account: SenderKey) => {
+    const prefix = account === "restaurangboken" ? "OUTREACH_RB_SMTP" : "OUTREACH_SMTP";
+    const user = (process.env[`${prefix}_USER`] ?? "").trim();
+    const pass = process.env[`${prefix}_PASSWORD`] ?? "";
+    return isSendableEmail(user) && pass ? { account, user, pass } : null;
+  };
+  // Restauranglistorna går via Byggliggarens konto tills Restaurangboken får ett eget; mejlet är ändå signerat Restaurangboken.
+  const login = read(key) ?? (key === "restaurangboken" ? read("byggliggaren") : null);
+  if (!login) return null;
   return {
-    key, user, pass,
+    key, ...login,
     host: (process.env["OUTREACH_SMTP_HOST"] ?? "").trim() || "send.one.com",
     port: Number(process.env["OUTREACH_SMTP_PORT"]) || 465,
     fromName: `Nicholas, ${SENDER_LABELS[key]}`,
@@ -102,7 +108,7 @@ export async function processOutreachDue(now = new Date()) {
         const def = LEAD_SOURCES[source];
         const senderKey = senderKeyFor(source);
         const sender = senderConfig(senderKey);
-        if (!sender || dead.has(senderKey)) {
+        if (!sender || dead.has(sender.account)) {
           await requeue(sender ? "E-postkontot svarade inte, nytt försök görs" : `Inget e-postkonto är inlagt för ${SENDER_LABELS[senderKey]}`);
           result.deferred++;
           continue;
@@ -132,8 +138,9 @@ export async function processOutreachDue(now = new Date()) {
         if (skip || !mail || !item) { await finish({ status: "hoppad", error: skip }); result.skipped++; continue; }
 
         try {
-          let session = sessions.get(senderKey);
-          if (!session) { session = await openSmtp(sender); sessions.set(senderKey, session); }
+          // En inloggning per konto, även när två avsändare delar konto.
+          let session = sessions.get(sender.account);
+          if (!session) { session = await openSmtp(sender); sessions.set(sender.account, session); }
           await session.send(sender.user, to, mime(sender, to, mail, mailType === "uppfoljning" ? followupHtml(item) : undefined, row.id));
         } catch (e) {
           const err = e instanceof SmtpError ? e : new SmtpError(e instanceof Error ? e.message : "Okänt fel", 0, true);
@@ -143,9 +150,9 @@ export async function processOutreachDue(now = new Date()) {
             // Inloggning, anslutning eller tillfälligt stopp hos leverantören: försök igen senare, och sluta för den här avsändaren.
             await requeue(err.message);
             result.deferred++;
-            dead.add(senderKey);
-            await sessions.get(senderKey)?.close();
-            sessions.delete(senderKey);
+            dead.add(sender.account);
+            await sessions.get(sender.account)?.close();
+            sessions.delete(sender.account);
           } else {
             await finish({ status: "misslyckad", error: err.message });
             result.failed++;

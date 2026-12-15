@@ -108,7 +108,9 @@ export async function scanOutreachReplies(key: SenderKey, now = new Date()): Pro
 
 /** Alla inlagda avsändarkonton. Med minAgeMinutes hoppas konton över som nyss kontrollerats. */
 export async function scanAllOutreachReplies(minAgeMinutes = 0, now = new Date()) {
-  const keys = [...new Set(OUTREACH_SOURCE_KEYS.map(senderKeyFor))].filter((k) => senderConfig(k));
+  const keys = [...new Set(OUTREACH_SOURCE_KEYS.map(senderKeyFor))]
+    // Ett delat konto läses en gång, under den avsändare som äger det.
+    .filter((k) => senderConfig(k)?.account === k);
   const out: Partial<Record<SenderKey, ReplyScan>> = {};
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   for (const k of keys) {

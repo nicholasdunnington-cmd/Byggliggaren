@@ -554,6 +554,13 @@
       "when": 1797325143070,
       "tag": "0078_restaurant_followups_sent_by_hand",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1797328502446,
+      "tag": "0079_restaurant_auto_followup_when_queue_sent",
+      "breakpoints": true
     }
   ]
 }
