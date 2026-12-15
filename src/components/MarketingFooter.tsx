@@ -24,10 +24,10 @@ export function MarketingFooter() {
         "Den smidiga personalliggaren – i webbläsare eller app"
       </blockquote>
       <div className="text-[11px] text-muted-foreground mb-1">
-        Appen finns i App Store och ingår i priset · fungerar även direkt i webbläsaren
+        Appen finns i App Store och Google Play och ingår i priset · fungerar även direkt i webbläsaren
       </div>
       <div className="app-web-only my-3 flex justify-center">
-        <StoreBadges showGooglePlay={false} />
+        <StoreBadges />
       </div>
 
       <div>Valverick AB · 559573-1869 · Stockholm, Sverige</div>

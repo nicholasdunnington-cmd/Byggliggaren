@@ -54,12 +54,12 @@ export function LoggenFooter() {
       <p className="app-web-only text-foreground">
         <span className="italic">Restaurangboken – i webbläsaren eller som app</span>
         <span className="block text-xs text-muted-foreground">
-          Appen finns i App Store och ingår i priset ·{" "}
+          Appen finns i App Store och Google Play och ingår i priset ·{" "}
           <Link to="/personalliggare-app-restaurang" className="underline">Så fungerar appen</Link>
         </span>
       </p>
       <div className="app-web-only">
-        <StoreBadges links={RESTAURANGBOKEN_STORE_LINKS} showGooglePlay={false} />
+        <StoreBadges links={RESTAURANGBOKEN_STORE_LINKS} />
       </div>
       <p className="app-web-only inline-flex items-center gap-2">
         <Mail className="h-4 w-4" /> Kontakt:{" "}

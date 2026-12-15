@@ -74,7 +74,7 @@ export function ConstructionLandingDraft() {
                   <Play className="h-4 w-4" aria-hidden="true" />
                   Se filmen (60 sek)
                 </button>
-                <StoreBadges showGooglePlay={false} />
+                <StoreBadges />
               </div>
               <p className="mt-3 text-sm text-landing-hero-muted">Per projekt, exkl. moms.</p>
               <p className="mt-1 text-sm text-landing-hero-muted">App för iPhone och Android, eller direkt i webbläsaren. Allt ingår i priset.</p>

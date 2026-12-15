@@ -52,7 +52,7 @@ export function RestaurantTopicPage({ topic }: { topic: RestaurantTopic }) {
         <Button asChild variant="outline" size="lg" className="rounded-full"><Link to="/pris" onClick={() => trackRestaurantCta("pricing", `${topic}_top`)}>Se pris och vad som ingår</Link></Button>
       </div>
       <p className="mt-3 text-sm text-muted-foreground">849 kr/mån exkl. moms per verksamhet · Obegränsat antal anställda · Ingen extra hårdvara · Ingen bindningstid</p>
-      {topic === "app" ? <div className="mt-4"><StoreBadges links={RESTAURANGBOKEN_STORE_LINKS} showGooglePlay={false} /></div> : null}
+      {topic === "app" ? <div className="mt-4"><StoreBadges links={RESTAURANGBOKEN_STORE_LINKS} /></div> : null}
       {topic === "template" ? <div className="mt-4"><Button asChild size="lg" variant="secondary"><a href="/downloads/schemamall-restaurang.xlsx" download>Ladda ner schemamallen (Excel)</a></Button></div> : null}
       <article className="mt-10 space-y-9">
         {sections.map((section) => <section key={section.heading}>

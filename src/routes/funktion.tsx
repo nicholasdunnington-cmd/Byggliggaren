@@ -131,8 +131,8 @@ function FunktionPage() {
             Din webbläsare kan inte spela filmen. <a href={film.url}>Öppna filmen</a>.
           </video>
           <div className="app-web-only mt-5 flex flex-wrap items-center gap-3">
-            <StoreBadges showGooglePlay={false} />
-            <span className="text-sm text-muted-foreground">Appen finns i App Store – eller använd Byggliggaren direkt i webbläsaren.</span>
+            <StoreBadges />
+            <span className="text-sm text-muted-foreground">Appen finns i App Store och Google Play – eller använd Byggliggaren direkt i webbläsaren.</span>
           </div>
         </div>
 

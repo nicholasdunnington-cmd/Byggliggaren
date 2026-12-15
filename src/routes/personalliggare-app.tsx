@@ -105,7 +105,7 @@ function PersonalliggareAppPage() {
               Läs om funktionerna →
             </Link>
           </div>
-          <div className="app-web-only mt-5"><StoreBadges showGooglePlay={false} /></div>
+          <div className="app-web-only mt-5"><StoreBadges /></div>
 
           <section className="mt-10 grid sm:grid-cols-3 gap-4">
             <Card icon={<QrCode className="h-5 w-5" />} title="QR-incheckning i mobilen">
