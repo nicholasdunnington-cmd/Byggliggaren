@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { latestOverviewVisitors } from "./visitor-overview";
+import { startedFilmSites, latestOverviewVisitors } from "./visitor-overview";
 
 test("overview shows only the latest 100 visitors without discarding analytics history", () => {
   const visitors = Array.from({ length: 125 }, (_, id) => ({
@@ -12,4 +12,20 @@ test("overview shows only the latest 100 visitors without discarding analytics h
   expect(shown[99].id).toBe(25);
   expect(visitors).toHaveLength(125);
   expect(visitors[0].id).toBe(0);
+});
+
+test("film flag requires playback on the matching site, not a button click", () => {
+  expect(startedFilmSites([
+    { event_name: "click", target: "Se filmen", site: "byggliggaren" },
+    { event_name: "film_started", target: "personalloggen", site: "byggliggaren" },
+    { event_name: "film_started", target: "pizza", site: "pizza" },
+  ])).toEqual([]);
+});
+
+test("film flags preserve each site's playback once even after resuming", () => {
+  expect(startedFilmSites([
+    { event_name: "film_started", target: "byggliggaren", site: "byggliggaren" },
+    { event_name: "film_started", target: "byggliggaren", site: "byggliggaren" },
+    { event_name: "film_started", target: "personalloggen", site: "personalloggen" },
+  ])).toEqual(["Byggliggaren", "Restaurangboken"]);
 });

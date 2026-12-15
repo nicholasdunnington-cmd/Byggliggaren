@@ -1,3 +1,5 @@
+import { trackEvent } from "@/lib/tracker";
+import { canTrack } from "@/lib/consent";
 import { useEffect as usePizzaEffect, useState as usePizzaState } from "react";
 import { getSiteBrand, readPreviewSite } from "@/lib/site-brand";
 import { PizzaFunktion } from "@/components/pizza/PizzaPages";
@@ -108,6 +110,14 @@ function FunktionPage() {
 
         <div className="mt-8 max-w-4xl">
           <video
+              onPlaying={async (event) => {
+                const video = event.currentTarget;
+                if (video.dataset["filmTracked"] || !(await canTrack())) return;
+                if (video.dataset["filmTracked"]) return;
+                video.dataset["filmTracked"] = "1";
+                void trackEvent("film_started", "byggliggaren", { film: "introduction" });
+                window.__lovableEvents?.track?.("project.film_started", { site: "byggliggaren", film: "introduction" });
+              }}
             aria-label="Film: kom igång med Byggliggaren på 60 sekunder"
             controls
             playsInline

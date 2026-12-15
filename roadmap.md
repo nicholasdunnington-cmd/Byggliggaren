@@ -1,5 +1,10 @@
 # Roadmap
 
+## Filmflagga i besöksstatistiken (2026-12-15)
+- [x] Spåra faktisk filmstart på båda sajterna och visa diskret flagga med sajt i besöksdetaljer.
+- [x] Tre regeltester godkända; riktig uppspelning på båda startsidorna och /funktion registreras en gång. Dator/mobilflagga och sajtdetalj provade med simulerade besök utan att spara falsk aktivitet.
+- [ ] Publicering krävs för att samla nya filmstarter på skarpa sajter.
+
 ## Restaurangutskick automatiskt via befintligt konto (2026-12-15)
 - [x] Restauranglistorna går att kryssa i och planera i Utskick; skickas via kontot som redan är inlagt, signerade Restaurangboken.
 - [x] Automatisk uppföljning enbart för restaurangmejl som gått via utskicket; handskickade följs upp i listan.

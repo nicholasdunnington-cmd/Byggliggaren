@@ -358,3 +358,12 @@ export function initClickTracking() {
     void trackEvent("click", label, href ? { href } : undefined);
   }, { capture: true });
 }
+
+
+declare global {
+  interface Window {
+    __lovableEvents?: {
+      track?: (event: string, properties?: Record<string, unknown>) => string | null;
+    };
+  }
+}

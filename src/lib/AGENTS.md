@@ -227,3 +227,7 @@
 - Restaurant creation trials are assigned and locked by the projects insert guard for 30 days; web checkout reuses their immutable deadline, never grants a second month, and native views expose no checkout controls. Legacy and other-brand periods stay unchanged.
 
 - Prepared outreach uses browser-safe `outreach-media.ts` for brand-specific App Store and YouTube links; plain-text builders and React Email share these links, while HTML renderers label them separately from project-start links to preserve correct destinations. Receipts and sign-in templates do not inherit this marketing block.
+
+# Visitor film flags
+
+- Film flags use consent-allowed `onPlaying` events in existing players, persisted in the existing visitor event history and mirrored to native analytics; `startedFilmSites` requires matching site/target, so clicks and historic guesses never count as playback.

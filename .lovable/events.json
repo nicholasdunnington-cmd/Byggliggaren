@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "events": {
+    "project.film_started": {
+      "event_schema_version": 1,
+      "description": "A visitor starts playback of a site's introduction film.",
+      "privacy": {
+        "contains_pii": false,
+        "purpose": "product_analytics"
+      },
+      "properties_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "film": {
+            "enum": [
+              "introduction"
+            ],
+            "type": "string"
+          },
+          "site": {
+            "enum": [
+              "byggliggaren",
+              "personalloggen"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "site",
+          "film"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

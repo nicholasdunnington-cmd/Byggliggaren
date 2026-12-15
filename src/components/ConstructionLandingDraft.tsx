@@ -1,3 +1,5 @@
+import { trackEvent } from "@/lib/tracker";
+import { canTrack } from "@/lib/consent";
 import { useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Play } from "lucide-react";
@@ -99,6 +101,14 @@ export function ConstructionLandingDraft() {
             <h2 id="film-title" className="text-2xl font-semibold tracking-tight">Så kommer du igång – på 60 sekunder</h2>
             <p className="mt-2 text-muted-foreground">Från projekt och QR-skylt till incheckning och underlag vid kontroll.</p>
             <video
+              onPlaying={async (event) => {
+                const video = event.currentTarget;
+                if (video.dataset["filmTracked"] || !(await canTrack())) return;
+                if (video.dataset["filmTracked"]) return;
+                video.dataset["filmTracked"] = "1";
+                void trackEvent("film_started", "byggliggaren", { film: "introduction" });
+                window.__lovableEvents?.track?.("project.film_started", { site: "byggliggaren", film: "introduction" });
+              }}
               ref={videoRef}
               controls
               playsInline

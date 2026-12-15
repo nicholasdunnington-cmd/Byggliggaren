@@ -9,11 +9,11 @@ import { SignupSources } from "@/components/admin/SignupSources";
 import { MonthlyFinance } from "@/components/admin/MonthlyFinance";
 import { industryFromPath, industryLabel, industryShort } from "@/lib/industry";
 import { latestVisitorUser } from "@/lib/visitor-identity";
-import { latestOverviewVisitors } from "@/lib/visitor-overview";
+import { startedFilmSites, latestOverviewVisitors } from "@/lib/visitor-overview";
 import { visitorTime } from "@/lib/visitor-time";
 import { maxScrollByPath, scrollByPath, READ_TO_END_PCT } from "@/lib/visitor-scroll";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, Film } from "lucide-react";
 
 export const Route = createFileRoute("/admin/analytics")({
   head: () => ({ meta: [
@@ -45,6 +45,7 @@ type View = {
 type Evt = {
   path: string;
   event_name: string;
+  site?: string;
   target: string | null;
   session_id: string;
   visitor_id: string;
@@ -151,6 +152,7 @@ type VisitorRow = {
   userKind: "admin" | "active" | "inactive" | null;
   hasProject: boolean;
   scannedQr: boolean;
+  filmSites: string[];
   industry: string | null;
   industryAssumed: boolean;
   couponShown: boolean;
@@ -395,6 +397,7 @@ function AdminAnalytics() {
         scannedQr: visitorEvents.some((e) => e.event_name === "click" && /skanna|scan|qr/i.test(String((e as any).target ?? ""))),
         industry,
         industryAssumed,
+        filmSites: startedFilmSites(visitorEvents),
         couponShown,
         couponClicked,
         region,
@@ -782,6 +785,7 @@ function AdminAnalytics() {
                                 ["Klick", String(v.clicks)],
                                 [v.estimatedTime ? "Tid (äldre data uppskattad)" : "Tid (synlig sida)", `${v.estimatedTime ? "≈ " : ""}${fmtDuration(v.totalSeconds)}`],
                                 ["Återkommande", v.isReturning ? "Ja" : "Nej"],
+                                ["Film", v.filmSites.length ? `Startat film: ${v.filmSites.join(", ")}` : "Ingen registrerad filmstart"],
                                 ["Kupong", v.couponClicked ? "Klickat" : v.couponShown ? "Visad" : "–"],
                               ].map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-muted-foreground">{label}</dt><dd className="mt-0.5 break-words">{value}</dd></div>)}
                               <div className="min-w-0"><dt className="text-muted-foreground">Företag</dt><dd className="mt-0.5 break-words">{v.company ? <a className="text-primary hover:underline" href={`https://www.google.com/search?q=${encodeURIComponent(`${v.company} kontakt e-post`)}`} target="_blank" rel="noreferrer">{v.company}</a> : "–"}</dd></div>
@@ -806,6 +810,7 @@ function AdminAnalytics() {
                               <span className="block truncate text-xs font-medium" title={v.user_id ? profiles[v.user_id]?.email || v.displayName || undefined : undefined}>{v.user_id ? profiles[v.user_id]?.email || v.displayName || "Inloggad" : `Anonym #${v.seq}`}</span>
                               {v.user_id && <span className="block text-[10px] text-muted-foreground">#{v.seq}{v.displayName && profiles[v.user_id]?.email && v.displayName !== profiles[v.user_id]?.email ? ` · ${v.displayName}` : ""}</span>}
                               <span className="mt-0.5 block text-[10px] font-normal tabular-nums text-muted-foreground sm:hidden">{v.clicks} klick · Tid {v.estimatedTime ? "≈ " : ""}{fmtDuration(v.totalSeconds)}</span>
+                              {v.filmSites.length > 0 && <span title={`Startat film: ${v.filmSites.join(", ")}`} className="mt-0.5 flex items-center gap-1 text-[10px] font-normal text-primary"><Film className="h-3 w-3 shrink-0" aria-hidden="true" />Startat film</span>}
                               {v.isReturning && <span className="block text-[10px] font-normal text-muted-foreground sm:hidden">Återkommande</span>}
                             </span>
                             <ChevronDown className="shrink-0 text-muted-foreground" />

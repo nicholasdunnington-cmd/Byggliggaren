@@ -1,3 +1,5 @@
+import { trackEvent } from "@/lib/tracker";
+import { canTrack } from "@/lib/consent";
 import film from "@/assets/restaurangboken-introduktion-60s-v5.mp4.asset.json";
 import poster from "@/assets/restaurangboken-film-poster-v4.jpg.asset.json";
 import captions from "@/assets/restaurangboken-svenska.vtt.asset.json";
@@ -10,6 +12,14 @@ export function RestaurantIntroFilm() {
         Se hur schema, stämpling och egenkontroll förenklar vardagen – och välj vilka delar ni använder.
       </p>
       <video
+              onPlaying={async (event) => {
+                const video = event.currentTarget;
+                if (video.dataset["filmTracked"] || !(await canTrack())) return;
+                if (video.dataset["filmTracked"]) return;
+                video.dataset["filmTracked"] = "1";
+                void trackEvent("film_started", "personalloggen", { film: "introduction" });
+                window.__lovableEvents?.track?.("project.film_started", { site: "personalloggen", film: "introduction" });
+              }}
         aria-label="Presentationsfilm om Restaurangboken"
         controls
         playsInline
