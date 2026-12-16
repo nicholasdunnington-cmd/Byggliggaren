@@ -32,7 +32,7 @@ import { fillWorkerText, workerDict } from "@/lib/worker-i18n";
 import { idScanDict } from "@/lib/id-scan-i18n";
 import { supabase } from "@/integrations/supabase/client";
 import { InstallAppButton } from "@/components/InstallAppButton";
-import { StoreAppLink } from "@/components/StoreAppLink";
+import { StoreBadges } from "@/components/StoreBadges";
 import { BYGGLIGGAREN_STORE_LINKS, RESTAURANGBOKEN_STORE_LINKS } from "@/lib/app-store-links";
 import { RecommendButton } from "@/components/RecommendButton";
 import { ReviewPrompt } from "@/components/ReviewPrompt";
@@ -124,7 +124,8 @@ function Checkin() {
   const search = Route.useSearch();
   const kiosk = isCheckinKiosk(search.kiosk);
   const navigate = Route.useNavigate();
-  const nativeApp = useAppMode().native && !kiosk;
+  const appMode = useAppMode();
+  const nativeApp = appMode.native && !kiosk;
   const callSwitchOffer = useServerFn(getAppWorksiteOffer);
   const callSwitch = useServerFn(switchAppWorksite);
   const [switchAttempt, setSwitchAttempt] = useState<{ key: string; id: string } | null>(null);
@@ -914,9 +915,7 @@ function Checkin() {
         )}
 
         {!kiosk && <div className="mt-6 flex flex-col items-center gap-2">
-          {isPizza
-            ? <InstallAppButton variant="ghost" label={w.useApp} className="w-full max-w-[260px] justify-center rounded-md!" />
-            : <StoreAppLink links={isLoggen ? RESTAURANGBOKEN_STORE_LINKS : BYGGLIGGAREN_STORE_LINKS} label={w.useApp} className="w-full max-w-[260px] justify-center gap-2 rounded-md!" />}
+          {isPizza && <InstallAppButton variant="ghost" label={w.useApp} className="w-full max-w-[260px] justify-center rounded-md!" />}
           {showRound && myStatus?.type === "in" && (
             <Button asChild variant="ghost" className="w-full max-w-[260px] justify-center gap-2 border border-border">
               <Link to="/rond/$token" params={{ token }}><ClipboardCheck className="h-4 w-4" />{w.startRound}</Link>
@@ -957,6 +956,11 @@ function Checkin() {
 
         }
         {!kiosk && <StandaloneCloseButton label={w.closeView} />}
+        {!isPizza && appMode.ready && !appMode.native && (
+          <div className="app-web-only mt-6 flex justify-center" data-testid="checkin-store-badges">
+            <StoreBadges links={isLoggen ? RESTAURANGBOKEN_STORE_LINKS : BYGGLIGGAREN_STORE_LINKS} />
+          </div>
+        )}
       </main>
 
       <footer className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 py-4 text-center text-xs text-muted-foreground">

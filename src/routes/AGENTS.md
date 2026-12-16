@@ -75,6 +75,8 @@
 
 # Store badges and landing draft
 
+- Check-in shows the shared store badge pair at the bottom of the main view on web and home-screen web apps, only after app-mode detection and never in either native shell (including kiosk); keep pizza's existing install action unchanged.
+
 - Apple/Google badges render only through `StoreBadges` (official artwork, unaltered) with links from `app-store-links.ts`; a missing link shows the badge unlinked, because a badge may only point to a live listing. `/startsida-utkast` is a noindex, construction-only draft of the new home page and stays out of sitemap and menus until it replaces `/`. `/restaurang-utkast` is the same kind of draft for Restaurangboken (restaurant hosts only, own store links, sage checks, a reserved film area driven by one `FILM_URL` constant) so the film and store links can be added without touching layout.
 
 # Restaurant staff landing
