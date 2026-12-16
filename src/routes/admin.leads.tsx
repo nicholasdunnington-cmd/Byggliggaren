@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { DismissLeadButton } from "@/components/admin/DismissLeadButton";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -139,6 +139,16 @@ function LeadsPage() {
           Sök fram restauranger med få recensioner på Google Maps – ofta nyöppnade ställen – och kontakta dem om Restaurangboken.
         </p>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Nya restauranger senaste veckan (SCB)</CardTitle>
+          <CardDescription>Se de senaste nytillkomna restaurangerna och öppna deras färdiga mejl. Listan med befintliga restauranger finns kvar på samma sida.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild><Link to="/admin/nya-restauranger" search={{ period: "week" }}><Mail className="h-4 w-4" />Visa och mejla nya restauranger</Link></Button>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

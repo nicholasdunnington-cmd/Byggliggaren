@@ -11,9 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { enrichScbRow, listScbNew, lookupScbContacts, markScbMailed, refreshScbGoogle, runScbSyncNow, saveScbEmail, setScbStatus } from "@/lib/scb-restaurants.functions";
-import { orgNrLabel, isFollowupDue, mailtoHref, scbFollowupEmail, mailHtml, scbSearchTerm, scbWelcomeEmail, scbHelpEmail, stuckStage, STUCK_LABELS, SCB_SNI_CODES, SCB_STATUSES, SCB_STATUS_LABELS, type ScbSni, type ScbStatus } from "@/lib/scb-restaurants";
+import { isRecentScbLead, orgNrLabel, isFollowupDue, mailtoHref, scbFollowupEmail, mailHtml, scbSearchTerm, scbWelcomeEmail, scbHelpEmail, stuckStage, STUCK_LABELS, SCB_SNI_CODES, SCB_STATUSES, SCB_STATUS_LABELS, type ScbSni, type ScbStatus } from "@/lib/scb-restaurants";
 
 export const Route = createFileRoute("/admin/nya-restauranger")({
+  validateSearch: (search: Record<string, unknown>): { period?: string } => ({
+    ...(typeof search["period"] === "string" ? { period: search["period"] } : {}),
+  }),
   head: () => ({ meta: [{ title: "Nya restauranger (SCB) – Admin" }, { name: "robots", content: "noindex" }] }),
   component: ScbPage,
 });
@@ -31,6 +34,9 @@ function isoWeek(date: Date) {
 }
 
 function ScbPage() {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const period = search.period === "all" ? "all" : "week";
   const load = useServerFn(listScbNew);
   const run = useServerFn(runScbSyncNow);
   const enrich = useServerFn(enrichScbRow);
@@ -38,7 +44,7 @@ function ScbPage() {
   const [data, setData] = useState<Data | null>(null);
   const [running, setRunning] = useState(false);
   const [busy, setBusy] = useState<number | null>(null);
-  const [filter, setFilter] = useState<ScbStatus | "alla" | "fastnade">("ny");
+  const [filter, setFilter] = useState<ScbStatus | "alla" | "fastnade">("alla");
   const [q, setQ] = useState("");
 
   const reload = useCallback(async () => {
@@ -107,9 +113,10 @@ function ScbPage() {
   const rows = useMemo(() => {
     const s = q.trim().toLowerCase();
     return (data?.rows ?? []).filter((r: any) =>
+      (period === "all" || isRecentScbLead(r.first_seen_at)) &&
       (filter === "alla" || (filter === "fastnade" ? !!stuckStage(r) : r.status === filter)) &&
       (!s || [r.name, r.company_name, r.city, r.street].some((v) => v?.toLowerCase().includes(s))));
-  }, [data, filter, q]);
+  }, [data, filter, q, period]);
 
   async function syncNow() {
     setRunning(true);
@@ -175,9 +182,6 @@ function ScbPage() {
         </CardContent>
       </Card>
 
-      <ExistingRestaurantsCard />
-      <ExistingRestaurantsList />
-
       <Card>
         <CardHeader>
           <CardTitle>Var kunderna fastnar</CardTitle>
@@ -193,8 +197,17 @@ function ScbPage() {
         </CardContent>
       </Card>
 
-      <Card>
-        <CardContent className="space-y-4 pt-6">
+      <Card data-testid="new-restaurants-list">
+        <CardHeader>
+          <CardTitle>Mejla nya restauranger</CardTitle>
+          <CardDescription>Senaste veckan visar ställen som hittats i SCB under de senaste sju dagarna, inte ett bekräftat öppningsdatum. Mejl 1 och Kopiera fungerar som tidigare.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant={period === "week" ? "default" : "outline"} onClick={() => void navigate({ search: (prev) => ({ ...prev, period: "week" }) })}>Senaste veckan</Button>
+            <Button size="sm" variant={period === "all" ? "default" : "outline"} onClick={() => void navigate({ search: (prev) => ({ ...prev, period: "all" }) })}>Alla nytillkomna</Button>
+            <span className="text-sm text-muted-foreground" aria-live="polite">{data ? `${rows.length} ställen visas` : "Laddar…"}</span>
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             {(["alla", ...SCB_STATUSES] as const).map((s) => (
               <Button key={s} size="sm" variant={filter === s ? "default" : "outline"} onClick={() => setFilter(s)}>
@@ -209,7 +222,7 @@ function ScbPage() {
           </div>
           {rows.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              {data?.total ? "Inga nytillkomna ställen att visa ännu." : "Klicka på Hämta nu för att spara en första startlista."}
+              {!data ? "Laddar…" : period === "week" ? "Inga nya ställen matchar urvalet senaste veckan. Välj Alla nytillkomna för äldre träffar." : data.total ? "Inga nytillkomna ställen matchar urvalet." : "Klicka på Hämta nu för att spara en första startlista."}
             </p>
           ) : (
             <ul className="divide-y">
@@ -294,6 +307,9 @@ function ScbPage() {
           )}
         </CardContent>
       </Card>
+
+      <ExistingRestaurantsCard />
+      <ExistingRestaurantsList />
     </div>
   );
 }

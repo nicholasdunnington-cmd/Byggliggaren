@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { applyExistingListFilter, aeToRow, formatOrgNr, orgNrLabel, isFollowupDue, mailtoHref, needsGoogleLookup, scbWelcomeEmail } from "./scb-restaurants";
+import { isRecentScbLead, applyExistingListFilter, aeToRow, formatOrgNr, orgNrLabel, isFollowupDue, mailtoHref, needsGoogleLookup, scbWelcomeEmail } from "./scb-restaurants";
 
 describe("SCB restaurant mapping", () => {
   it("skips workplaces that are no longer active", () => {
@@ -154,5 +154,19 @@ describe("befintliga restauranger som mejlas för hand", () => {
     assert.ok(calls.includes("eq:status,kontaktad"));
     assert.ok(calls.includes("is:followup_sent_at,"));
     assert.ok(calls.includes("lte:contacted_at,2026-12-08T09:00:00.000Z"));
+  });
+});
+
+
+describe("nya restauranger senaste veckan", () => {
+  const now = new Date("2026-12-16T06:30:00Z");
+  it("visar ställen hittade under de senaste sju dagarna inklusive gränsen", () => {
+    assert.equal(isRecentScbLead("2026-12-09T06:30:00Z", now), true);
+    assert.equal(isRecentScbLead("2026-12-16T06:30:00Z", now), true);
+  });
+  it("döljer äldre, framtida och ogiltiga datum", () => {
+    for (const value of ["2026-12-09T06:29:59Z", "2026-12-16T06:30:01Z", "fel datum"]) {
+      assert.equal(isRecentScbLead(value, now), false);
+    }
   });
 });

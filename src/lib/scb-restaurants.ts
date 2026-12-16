@@ -10,6 +10,13 @@ export const SCB_SNI_CODES = {
 } as const;
 export type ScbSni = keyof typeof SCB_SNI_CODES;
 
+/** Newly discovered SCB workplaces during the last seven days; not a verified opening date. */
+export function isRecentScbLead(firstSeenAt: string, now = new Date()): boolean {
+  const seen = Date.parse(firstSeenAt);
+  const end = now.getTime();
+  return Number.isFinite(seen) && seen >= end - 7 * 86400000 && seen <= end;
+}
+
 export const SCB_STATUSES = ["ny", "kontaktad", "registrerad", "ej_intressant"] as const;
 export type ScbStatus = (typeof SCB_STATUSES)[number];
 export const SCB_STATUS_LABELS: Record<ScbStatus, string> = {

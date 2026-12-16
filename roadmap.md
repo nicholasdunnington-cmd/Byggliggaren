@@ -708,3 +708,8 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Egen lista och eget mejl för befintliga restauranger med uppföljning; bakgrundshämtning av kontaktuppgifter med start/paus
 - [x] Befintliga restauranger mejlas för hand från e-postappen i en egen lista (Mejl 1, uppföljning, kopiera), som nya restauranger; inga automatiska restauranguppföljningar
 - [ ] Nicholas: publicera, så att listan Mejla befintliga restauranger finns på den skarpa sidan
+
+## Restaurangleads: nya senaste veckan (2026-12-16)
+- [x] Tydlig ingång från Restaurangleads och nya SCB-ställen ovanför befintliga restauranger
+- [x] Senaste sju dagarna som standard, med val att visa alla nytillkomna och bevarade mejlknappar
+- [x] 24 regeltester och inloggad webbläsarkontroll: 3 ställen senaste veckan med aktiva mejlknappar, 396 totalt, befintliga kvar; inga mejl skickade
