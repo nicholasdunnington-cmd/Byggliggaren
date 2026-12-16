@@ -1,5 +1,12 @@
 # Roadmap
 
+## Skatteverkets API för personalliggare (2026-12-16)
+- [x] Testnycklarna sparade som hemligheter (SKV_TEST_OAUTH_CLIENT_ID/SECRET, SKV_TEST_APIGW_CLIENT_ID/SECRET).
+- [x] Provat från arbetsmiljön (inte från appen): inloggning hos sysorgoauth2.test.skatteverket.se med Expisofts offentliga testcertifikat Bolag A gav åtkomst, och en påhittad liggare till api.test.skatteverket.se/kontroll/personalliggare/v1/personalliggare gav 201 med kvittens. Bara inloggningen kräver certifikat; själva inskicket går med vanliga anrop. Fältnamn enligt tjänstebeskrivningen fungerade (arbetsplats.naringsidkare utan å/ä/ö).
+- [ ] Hinder: inloggningen kräver organisationscertifikat (mTLS), som appens server inte kan visa upp. Databastillägget http stöds inte i Lovable Cloud och nya edge-funktioner får inte skapas. Lösning måste väljas innan adminsidan byggs. Ingen databasändring är gjord.
+- [ ] Ej byggt: intern testsida i superadmin, omvandling av verkliga stämplingar till Skatteverkets format, överföringslogg.
+- [ ] Inför drift: Valverick behöver egen organisationslegitimation (serverlegitimation) från Expisoft och avtal med Skatteverket. Skicka aldrig verkliga personuppgifter till testmiljön.
+
 ## Google: filmer (2026-12-15)
 - [x] VideoObject och videositemap på befintliga filmsidor; brandavskilt och med verkliga filuppladdningsdatum.
 - [x] Webbläsarkontroll: metadata i SSR och sidhuvud, spelarnas filadresser, videositemap (bygg 2/restaurang 1/pizza 0), filmer och miniatyrbilder tillgängliga (200/206).
