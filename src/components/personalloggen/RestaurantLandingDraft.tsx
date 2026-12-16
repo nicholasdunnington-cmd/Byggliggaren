@@ -89,6 +89,8 @@ export function RestaurantLandingDraft() {
                   <Play className="h-4 w-4" aria-hidden="true" />
                   Se filmen (60 sek)
                 </button>
+              </div>
+              <div className="mt-2">
                 <StoreBadges links={RESTAURANGBOKEN_STORE_LINKS} />
               </div>
               <p className="mt-3 text-sm text-landing-hero-muted">Därefter 849 kr/mån per verksamhet, exkl. moms. Ingen bindningstid.</p>
