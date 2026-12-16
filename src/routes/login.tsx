@@ -72,9 +72,9 @@ function loggenDict(t: LoginDict, lang: Lang): LoginDict {
       subtitle: "Saknar du konto? Använd samma knappar nedan – du registreras automatiskt. Första månaden gratis, därefter 849 kr/månad (exkl. moms) för upp till tre verksamhetsställen.",
       bullets: ["Schema, tid och personalliggare i samma tjänst", "Obegränsat antal anställda", "Första månaden gratis – därefter 849 kr/mån (exkl. moms)", "Ingen bindningstid"],
       perProjectMonth: "/mån per verksamhet",
-      loginSectionTitle: "Registrera & administrera verksamhet",
+      loginSectionTitle: workerDict(lang).restaurantManageTitle,
       checkinSectionTitle: "Checka in / ut på jobbet",
-      loginSectionSubtitle: "För verksamhetsansvarig – registrera dig & logga in för att hantera verksamheten.",
+      loginSectionSubtitle: workerDict(lang).restaurantManageBody,
       checkinSectionSubtitle: "För anställda – skanna QR-koden på incheckningsskylten för in- och utcheckning.",
       scanHint: "För anställda: skanna QR-koden på incheckningsskylten",
     };
@@ -85,8 +85,8 @@ function loggenDict(t: LoginDict, lang: Lang): LoginDict {
     subtitle: "No account? Use the same buttons below – you are registered automatically. First month free, then 849 SEK/month (excl. VAT) for up to three locations.",
     bullets: ["Schedule, time and staff register in one service", "Unlimited employees", "First month free – then 849 SEK/month (excl. VAT)", "No lock-in period"],
     perProjectMonth: "/month per business",
-    loginSectionTitle: "Register & manage your business",
-    loginSectionSubtitle: "For managers – register & sign in to manage your café or restaurant.",
+    loginSectionTitle: workerDict(lang).restaurantManageTitle,
+    loginSectionSubtitle: workerDict(lang).restaurantManageBody,
     checkinSectionTitle: "Check in / out at work",
     checkinSectionSubtitle: "For staff – scan the QR code on the check-in sign to check in and out.",
     scanHint: "For staff: scan the QR code on the check-in sign",
@@ -380,7 +380,7 @@ function LoginPage() {
           <div className="max-w-md mx-auto text-center">
             <h1 className="text-[1.35rem] md:text-3xl font-bold tracking-tight leading-[1.15]">
               <span className="inline-block">
-                {constructionSignup ? (lang === "sv" ? `Kom igång med ${brandName}` : lang === "en" ? `Get started with ${brandName}` : t.loginSectionTitle) : t.loginSectionTitle}
+                {constructionSignup && isPizza ? (lang === "sv" ? `Kom igång med ${brandName}` : lang === "en" ? `Get started with ${brandName}` : t.loginSectionTitle) : t.loginSectionTitle}
               </span>
             </h1>
 
@@ -432,7 +432,7 @@ function LoginPage() {
               <div>
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <p className="text-sm text-muted-foreground">
-                    {isConstruction ? t.loginSectionSubtitle : lang === "sv" ? "Nytt eller befintligt konto – samma inloggning." : lang === "en" ? "New or existing account – sign in below." : t.loginSectionSubtitle}
+                    {isConstruction || isLoggen ? t.loginSectionSubtitle : lang === "sv" ? "Nytt eller befintligt konto – samma inloggning." : lang === "en" ? "New or existing account – sign in below." : t.loginSectionSubtitle}
                   </p>
                   <LanguageSelect lang={lang} setLang={setLang} />
                 </div>
