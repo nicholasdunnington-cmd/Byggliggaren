@@ -66,7 +66,7 @@ export function ConstructionLandingDraft() {
                 Personalen checkar in med QR-kod och sin egen mobil. Inga kortläsare och ingen bindningstid – för egna medarbetare och underentreprenörer.
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
-                <Link to="/login" className="inline-flex items-center gap-2 rounded-full bg-brand-accent px-6 py-3 text-base font-semibold text-brand-accent-foreground shadow-sm transition-opacity hover:opacity-90">
+                <Link to="/login" data-start-cta className="inline-flex items-center gap-2 rounded-full bg-brand-accent px-6 py-3 text-base font-semibold text-brand-accent-foreground shadow-sm transition-opacity hover:opacity-90">
                   Skapa projekt – 299 kr/mån
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>

@@ -81,7 +81,7 @@ export function RestaurantLandingDraft() {
                 Ett system för veckans schema, in- och utstämpling och kökets egenkontroll. Allt sköts i mobilen – ingen extra hårdvara.
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
-                <Link to="/login" className="inline-flex items-center gap-2 rounded-full bg-restaurant-start px-6 py-3 text-base font-semibold text-restaurant-start-foreground shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-restaurant-start">
+                <Link to="/login" data-start-cta className="inline-flex items-center gap-2 rounded-full bg-restaurant-start px-6 py-3 text-base font-semibold text-restaurant-start-foreground shadow-sm transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-restaurant-start">
                   Prova gratis i 30 dagar
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>

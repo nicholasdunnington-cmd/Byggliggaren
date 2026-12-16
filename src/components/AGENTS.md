@@ -30,3 +30,5 @@
 - `InstallAppPrompt` renders only on pizza domains, because Byggliggaren and Restaurangboken have store apps and must never show the save-to-home-screen prompt. Start buttons on Byggliggaren's public pages carry `cta-start`; the orange comes from `--cta-color`, set in `styles.css` only where `MarketingHeader` is on the page, so signed-in views and other brands keep their primary colour. `MarketingFooter` already includes the mobile signup bar, so pages never add a second one.
 
 - ProjectAddressMap shares one map across web/native; lazy-load MapLibre with its Vite worker and OpenFreeMap attribution, disable map gestures until explicitly enabled, and keep address lookup on explicit clicks rather than autocomplete.
+
+- `StickyMobileCta` stays hidden on Byggliggaren and Restaurangboken until the page's top start button (`data-start-cta`, or a scroll distance where none is marked) has left the screen, so two start buttons never show at once; pizza shows it immediately as before.
