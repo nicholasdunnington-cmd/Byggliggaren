@@ -25,6 +25,40 @@ describe("nej tack-svar", () => {
     assert.equal(declineMatch("SV: Personalliggare", "Hej! Låter intressant, ring mig gärna i morgon.\nTack!"), null);
     assert.equal(declineMatch("SV: Personalliggare", "Vad kostar det för tre projekt?"), null);
   });
+  for (const reply of [
+    "Hej, inget i vår verksamhet kräver de tjänster ni erbjuder.",
+    "Vi har inget behov av detta, tack ändå.",
+    "Det finns inga behov av era tjänster hos oss.",
+    "Vi saknar behov av den här lösningen.",
+    "Vi behöver inte era tjänster.",
+    "Era tjänster behövs inte i vår verksamhet. Det är inget för oss.",
+    "Det är inte aktuellt för oss.",
+    "Ej relevant för vår verksamhet.",
+    "Det här är inget för oss.",
+    "Vi avböjer erbjudandet.",
+    "Vi vill avstå, tack.",
+    "Vi använder redan ett system och vill inte byta.",
+    "Vi har redan en lösning och behöver inte något nytt.",
+    "Fel bransch för oss, vi behöver inte det här.",
+    "Vi har inga anställda och behöver inte tjänsten.",
+  ]) {
+    it(`stoppar ett indirekt avböjande: ${reply}`, () => {
+      assert.ok(declineMatch("SV: Personalliggare", reply));
+      assert.ok(declineMatch("Re: Personalliggare", reply.toUpperCase()));
+    });
+  }
+  for (const reply of [
+    "Vi har redan ett system. Kan ni integrera med det?",
+    "Vi använder redan en lösning men vill veta mer om er.",
+    "Vi har inga anställda just nu. Vad kostar det när vi öppnar?",
+    "Är detta rätt eller fel bransch för er tjänst?",
+    "Vi avstår inte från erbjudandet, ring oss gärna.",
+    "Tack! Vi behöver hjälp med schema.",
+  ]) {
+    it(`stoppar inte intresse eller bakgrundsuppgifter: ${reply}`, () => {
+      assert.equal(declineMatch("SV: Personalliggare", reply), null);
+    });
+  }
   it("uppmaningen att svara nej tack i vårt eget citerade mejl räknas aldrig", () => {
     for (const source of OUTREACH_SOURCE_KEYS) {
       const mail = originalEmail(toLeadItem(source, { name: "Exempel AB", company_name: "Exempel AB", email: "info@exempel.se", city: "Umeå", fastighet: "Exempel 1:2", kommun: "Umeå", title: "Nybyggnad", buyer: "Umeå kommun" }));
@@ -37,6 +71,11 @@ describe("nej tack-svar", () => {
   });
   it("bara svarets egen text läses", () => {
     assert.equal(ownReplyText("Hej!\n> gammalt\nMvh\n-----Original Message-----\nFrån: x"), "Hej!\nMvh");
+  });
+  it("nya avböjanden i ett citerat eller vidarebefordrat mejl spärrar inte avsändaren", () => {
+    const old = "Inget i vår verksamhet kräver de tjänster ni erbjuder.";
+    assert.equal(declineMatch("SV: Personalliggare", quoted("Kan ni visa hur det fungerar?", old)), null);
+    assert.equal(declineMatch("VB: Personalliggare", `Se svar nedan.\n-----Vidarebefordrat meddelande-----\n${old}`), null);
   });
   it("frånvaromeddelanden, studsar och egna mejl läses inte", () => {
     const base = { self: "info@byggliggaren.eu", from: "anna@exempel.se", subject: "SV: Personalliggare" };

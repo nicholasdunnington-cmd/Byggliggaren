@@ -49,6 +49,13 @@ const DECLINE = new RegExp([
   String.raw`\bta\s+bort\s+(mig|oss|min|vår|våran|denna|den\s+här)\b[^.\n]{0,40}`, String.raw`\bstryk\s+(mig|oss)\b`,
   String.raw`\bsluta\s+(mejla|maila|skicka|kontakta)\w*`, String.raw`\binga\s+(fler|mer)\s+(mejl|mail|utskick|tips)\b`,
   String.raw`\bvill\s+(inte|ej)\s+(ha|få)\s+(fler|mer|några|era|dina)\s+(mejl|mail|utskick|tips)\b`, String.raw`\bvill\s+(inte|ej)\s+bli\s+kontaktad\w*`,
+  String.raw`\b(har|finns|ser)\s+(vi\s+)?(inget|inga)\s+behov\b`, String.raw`\bsaknar\s+(vi\s+)?behov\b`,
+  String.raw`\b(behöver|behövs)\s+(vi\s+)?(inte|ej)\s+(era|er|dina|din|någon|några|denna|den\s+här)\s+(tjänst\w*|system\w*|hjälp|lösning\w*)`,
+  String.raw`\b(inget|ingenting)\s+i\s+vår\s+verksamhet\s+(kräver|behöver)\b`,
+  String.raw`\b(inte|ej)\s+(aktuellt|relevant)\b`, String.raw`\b(inget|ingenting)\s+för\s+oss\b`,
+  String.raw`\b(vi\s+(avböjer|avstår)|vill\s+(vi\s+)?(avböja|avstå))(?=\s|[,.!?;:]|$)(?!\s+(inte|ej)\b)`,
+  String.raw`\b(vi\s+)?(har|använder)\s+redan\b[^.\n?]{0,100}\b(behöver\s+(vi\s+)?inte|vill\s+(vi\s+)?inte\s+byta)\b`,
+  String.raw`\b(fel\s+bransch|inga\s+anställda)\b[^.\n?]{0,100}\b(inget\s+behov|behöver\s+(vi\s+)?inte)\b`,
   String.raw`\bunsubscribe\b`, String.raw`\bno,?\s+thanks?\b`, String.raw`\bnot\s+interested\b`, String.raw`\bremove\s+(me|us)\b`,
 ].join("|"), "i");
 

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Outreach: indirekta avböjanden (2026-12-17)
+- [x] Bredda igenkänning av svar om saknat behov och att tjänsten inte är aktuell; behåll skydd för citerade mejl och intresserade svar.
+- [x] 68 tester godkända för avböjanden, intresserade svar, citerade mejl, studsar och utskicksregler; build OK. Ingen riktig inkorgskörning eller mejlsändning gjord.
+- [ ] Publicering krävs för skarpa utskick; äldre redan lästa svar och vidarebefordrade avböjanden har inte ombehandlats.
+
 ## Skatteverkets API för personalliggare (2026-12-16)
 - [x] Testnycklarna sparade som hemligheter (SKV_TEST_OAUTH_CLIENT_ID/SECRET, SKV_TEST_APIGW_CLIENT_ID/SECRET).
 - [x] Provat från arbetsmiljön (inte från appen): inloggning hos sysorgoauth2.test.skatteverket.se med Expisofts offentliga testcertifikat Bolag A gav åtkomst, och en påhittad liggare till api.test.skatteverket.se/kontroll/personalliggare/v1/personalliggare gav 201 med kvittens. Bara inloggningen kräver certifikat; själva inskicket går med vanliga anrop. Fältnamn enligt tjänstebeskrivningen fungerade (arbetsplats.naringsidkare utan å/ä/ö).
