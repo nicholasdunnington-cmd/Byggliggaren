@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Button, Heading, Section, Text } from "@react-email/components";
+import { Heading, Text } from "@react-email/components";
 
 import { BRAND, styles } from "./_brand";
 import { BrandLayout } from "./_layout";
+import { ActionButton, SpecTable } from "./_parts";
 import type { TemplateEntry } from "./registry";
 
 interface MonthlyReceiptProps {
@@ -19,17 +20,19 @@ const MonthlyReceipt = ({ projectName, receiptNumber, amountLabel, periodLabel, 
   return (
     <BrandLayout preview="Månadens kvitto från Byggliggaren">
       <Heading style={styles.h1}>Månadens kvitto</Heading>
-      <span style={styles.accentBar} />
       <Text style={styles.text}>
         Här är kvittot för månadens förnyelse{projectName ? ` av projektet ${projectName}` : ""}.
-        {receiptNumber ? ` Kvittonummer ${receiptNumber}.` : ""}
-        {amountLabel ? ` Belopp ${amountLabel} inkl. moms.` : ""}
-        {periodLabel ? ` Period ${periodLabel}.` : ""}
-        {attached ? " Kvittot finns bifogat som PDF i det här mejlet." : ""}
+        {attached ? " Kvittot finns även bifogat som PDF i det här mejlet." : ""}
       </Text>
-      <Section style={{ margin: "0 0 20px" }}>
-        <Button href={url} style={styles.button}>Ladda ner kvitto (PDF)</Button>
-      </Section>
+      <SpecTable
+        rows={[
+          ["Projekt", projectName],
+          ["Kvittonummer", receiptNumber],
+          ["Period", periodLabel],
+        ]}
+        total={amountLabel ? ["Betalt inkl. moms", amountLabel] : null}
+      />
+      <ActionButton href={url}>Ladda ner kvitto (PDF)</ActionButton>
       <Text style={styles.smallNote}>
         Vill du inte få kvittot via mejl varje månad? Stäng av det i projektet under
         Inställningar → Abonnemang. Kvittona finns alltid kvar under Kvitton när du är inloggad.

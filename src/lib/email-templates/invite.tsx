@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Button, Heading, Link, Text } from "@react-email/components";
+import { Heading, Link, Text } from "@react-email/components";
 
 import { styles } from "./_brand";
 import { BrandLayout } from "./_layout";
+import { ActionButton } from "./_parts";
 
 interface InviteEmailProps {
   siteName: string;
@@ -24,11 +25,9 @@ export const InviteEmail = ({
       </Link>
       . Klicka nedan för att acceptera inbjudan och skapa ditt konto.
     </Text>
-    <Button style={styles.button} href={confirmationUrl}>
-      Acceptera inbjudan
-    </Button>
+    <ActionButton href={confirmationUrl}>Acceptera inbjudan</ActionButton>
     <Text style={styles.smallNote}>
-      Väntade du inte den här inbjudan? Du kan ignorera mejlet.
+      Väntade du inte inbjudan kan du bortse från mejlet.
     </Text>
   </BrandLayout>
 );

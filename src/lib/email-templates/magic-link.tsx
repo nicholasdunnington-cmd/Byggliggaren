@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Button, Heading, Text } from "@react-email/components";
+import { Heading, Text } from "@react-email/components";
 
 import { styles } from "./_brand";
 import { BrandLayout } from "./_layout";
+import { ActionButton } from "./_parts";
 
 interface MagicLinkEmailProps {
   siteName: string;
@@ -14,20 +15,16 @@ export const MagicLinkEmail = ({
   confirmationUrl,
 }: MagicLinkEmailProps) => (
   <BrandLayout preview={`Din inloggningslänk för ${siteName}`}>
-    <span style={styles.accentBar} />
     <Heading style={styles.h1}>
-      <span style={styles.highlight}>Logga in</span> på {siteName}
+      Logga in på {siteName}
     </Heading>
     <Text style={styles.text}>
-      Tryck på knappen nedan så är du inne. Enkelt, snabbt och säkert —
-      precis som personalliggaren ska vara.
+      Klicka på knappen för att logga in. Du behöver inget lösenord.
     </Text>
-    <Button style={styles.button} href={confirmationUrl}>
-      Logga in
-    </Button>
+    <ActionButton href={confirmationUrl}>Logga in</ActionButton>
     <Text style={styles.validity}>Länken gäller i 60 minuter och kan bara användas en gång.</Text>
     <Text style={styles.smallNote}>
-      Begärde du inte den här länken? Ignorera mejlet så händer ingenting.
+      Begärde du inte länken kan du bortse från mejlet.
     </Text>
   </BrandLayout>
 );

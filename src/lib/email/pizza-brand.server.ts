@@ -60,8 +60,16 @@ export function pizzaBrandEmail<T extends { from?: string; subject?: string; htm
       .replace(/font-size:26px;font-weight:800;color:#0f172a;letter-spacing:-0.02em/g, "font-size:22px;font-weight:600;color:#1f2a24;letter-spacing:0")
       .replace(/font-weight:700;border-radius:999px;padding:14px 28px;letter-spacing:0.01em/g, "font-weight:600;border-radius:6px;padding:12px 24px;letter-spacing:0")
       .replace(/-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, Inter, Helvetica, Arial, sans-serif/g, "Helvetica, Arial, sans-serif")
-      .replace(/Den smidiga personalliggaren – i webbläsare eller app\./g, "Personalliggaren för pizzerior")
-      .replace(/App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren\./g, "Valverick AB · Stockholm");
+      .replace(/Den smidiga personalliggaren – i webbläsare eller app\.?/g, "Personalliggaren för pizzerior")
+      .replace(/App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren\./g, "Valverick AB · Stockholm")
+      // Byggliggarens nyare gemensamma mall (ram, logga 200 px, orange linje, marinblå knapp) får här
+      // samma lugna utseende som ovan: egen loggstorlek, ingen orange linje och varumärkets egna färger.
+      .replace(/border-bottom:3px solid #f59332;/g, "")
+      .replace(/(<img alt="[^"]*") height="77"( src="[^"]*" style="[^"]*?)width:200px;height:77px;max-width:100%(") width="200"/g, '$1 height="72"$2width:72px;height:72px$3 width="72"')
+      .replace(/font-size:24px;font-weight:700;color:#0f172a;line-height:32px/g, "font-size:22px;font-weight:600;color:#1f2a24;line-height:30px")
+      .replace(/background-color:#0f172a;color:#ffffff;font-size:16px;font-weight:600;border-radius:8px/g, "background-color:#1f4a36;color:#ffffff;font-size:16px;font-weight:600;border-radius:6px")
+      .replace(/color:#0f172a;text-decoration-line:none;text-decoration:underline/g, "color:#1f4a36;text-decoration-line:none;text-decoration:underline")
+      .replace(/-apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Helvetica, Arial, sans-serif/g, "Helvetica, Arial, sans-serif");
   const fromAddr = p.from?.match(/<([^>]+)>/)?.[1] ?? p.from ?? "";
   return {
     ...p,

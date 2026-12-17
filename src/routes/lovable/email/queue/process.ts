@@ -3,6 +3,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
 import { isPizzaRecipient, pizzaBrandEmail } from '@/lib/email/pizza-brand.server'
 import { isLoggenRecipient, loggenBrandEmail } from '@/lib/email/loggen-brand.server'
+// Byggliggarens egna mejl skickas från en noreply-adress; svar ska ändå nå supporten.
+import { CONTACT_EMAIL } from '@/lib/email-templates/_brand'
 
 const MAX_RETRIES = 5
 const DEFAULT_BATCH_SIZE = 10
@@ -228,7 +230,7 @@ export const Route = createFileRoute("/lovable/email/queue/process")({
                 ? loggenBrandEmail({ from: payload.from, subject: payload.subject, html: payload.html, text: payload.text })
                 : (await isPizzaRecipient(supabase, to, payload.html, payload.label))
                 ? pizzaBrandEmail({ from: payload.from, subject: payload.subject, html: payload.html, text: payload.text })
-                : { from: payload.from, subject: payload.subject, html: payload.html, text: payload.text, reply_to: undefined as string | undefined }
+                : { from: payload.from, subject: payload.subject, html: payload.html, text: payload.text, reply_to: CONTACT_EMAIL as string | undefined }
               await sendLovableEmail(
                 {
                   run_id: payload.run_id,

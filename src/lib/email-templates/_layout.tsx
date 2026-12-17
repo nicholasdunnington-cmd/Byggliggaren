@@ -1,92 +1,53 @@
 import * as React from "react";
-import {
-  Body,
-  Container,
-  Head,
-  Html,
-  Img,
-  Preview,
-  Section,
-  Text,
-} from "@react-email/components";
+import { Body, Container, Head, Html, Img, Link, Preview, Section, Text } from "@react-email/components";
 
-import { BRAND, styles } from "./_brand";
+import { BRAND, COMPANY_LINE, CONTACT_EMAIL, styles } from "./_brand";
 
 interface BrandLayoutProps {
   preview: string;
   children: React.ReactNode;
+  /** Personal letters: no logo header and no frame, only the shared footer. */
   hideHeader?: boolean;
   /** Optional override for the footer site link (e.g. a tracked outreach URL). */
   footerHref?: string;
   /** Optional override for the base font stack (e.g. a plain Arial mail look). */
   fontFamily?: string;
-  /** Set false to render the footer without bold accents. */
+  /** Kept for existing callers; the footer is always discreet now. */
   footerBold?: boolean;
 }
 
-export const BrandLayout = ({
-  preview,
-  children,
-  hideHeader = false,
-  footerHref = BRAND.siteUrl,
-  fontFamily,
-  footerBold = true,
-}: BrandLayoutProps) => (
-  <Html lang="sv" dir="ltr">
-    <Head />
-    <Preview>{preview}</Preview>
-    <Body style={fontFamily ? { ...styles.main, fontFamily } : styles.main}>
-      <Container style={styles.container}>
-        {!hideHeader && (
-          <Section style={styles.header}>
-            <table cellPadding={0} cellSpacing={0} border={0} style={{ borderCollapse: "collapse" }}>
-              <tr>
-                <td style={{ verticalAlign: "middle", paddingRight: "12px" }}>
-                  <Img src={BRAND.logoUrl} alt="Byggliggaren" style={styles.logo} />
-                </td>
-                <td style={{ verticalAlign: "middle" }}>
-                  <span style={{
-                    fontSize: "20px",
-                    fontWeight: 800,
-                    color: BRAND.primary,
-                    letterSpacing: "-0.01em",
-                  }}>
-                    Byggliggaren
-                  </span>
-                </td>
-              </tr>
-            </table>
+/** The one layout every Byggliggaren mail shares: white, logo, orange rule, discreet company footer. */
+export const BrandLayout = ({ preview, children, hideHeader = false, footerHref = BRAND.siteUrl, fontFamily }: BrandLayoutProps) => {
+  const font = fontFamily ? { fontFamily } : {};
+  return (
+    <Html lang="sv" dir="ltr">
+      <Head>
+        <meta name="color-scheme" content="light dark" />
+        <meta name="supported-color-schemes" content="light dark" />
+        <style>{`@media (prefers-color-scheme: dark) { .mail-white { background-color: #ffffff !important; } }`}</style>
+      </Head>
+      <Preview>{preview}</Preview>
+      <Body className="mail-white" style={{ ...styles.main, ...font }}>
+        <Container className="mail-white" style={hideHeader ? styles.letter : styles.container}>
+          {!hideHeader && (
+            <Section className="mail-white" style={styles.header}>
+              <Img src={BRAND.logoUrl} alt="Byggliggaren" width="200" height="77" style={styles.logo} />
+            </Section>
+          )}
+          <Section style={hideHeader ? styles.letterBody : styles.body}>{children}</Section>
+          <Section style={hideHeader ? styles.letterFooter : styles.footer}>
+            <Text style={{ ...styles.footerText, ...font }}>Den smidiga personalliggaren – i webbläsare eller app</Text>
+            <Text style={{ ...styles.footerText, ...font, margin: 0 }}>
+              <Link href={footerHref} style={styles.footerLink}>byggliggaren.com</Link>
+              {" · "}
+              <Link href={`mailto:${CONTACT_EMAIL}`} style={styles.footerLink}>{CONTACT_EMAIL}</Link>
+            </Text>
+            <Text style={{ ...styles.footerCompany, ...font }}>{COMPANY_LINE}</Text>
           </Section>
-        )}
-        <Section style={styles.body}>{children}</Section>
-        <Section style={styles.footer}>
-          <Text
-            style={
-              footerBold
-                ? styles.footerTagline
-                : { ...styles.footerTagline, fontWeight: 400, fontFamily }
-            }
-          >
-            Den smidiga personalliggaren – i webbläsare eller app.
-          </Text>
-          <Text style={{ ...styles.footerText, fontFamily }}>
-            App ingår kostnadsfritt i priset · fungerar direkt i webbläsaren.
-            <br />
-            <a
-              href={footerHref}
-              style={{
-                color: BRAND.primary,
-                fontWeight: footerBold ? 600 : 400,
-                fontFamily,
-              }}
-            >
-              byggliggaren.com
-            </a>
-          </Text>
-        </Section>
-      </Container>
-    </Body>
-  </Html>
-);
+        </Container>
+      </Body>
+    </Html>
+  );
+};
 
 export default BrandLayout;

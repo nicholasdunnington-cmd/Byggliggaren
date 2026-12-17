@@ -1,19 +1,9 @@
 import React from "react";
-import {
-  Body,
-  Button,
-  Container,
-  Head,
-  Heading,
-  Hr,
-  Html,
-  Link,
-  Preview,
-  Section,
-  Text,
-} from "@react-email/components";
+import { Heading, Text } from "@react-email/components";
 import type { TemplateEntry } from "./registry";
 import { BRAND, styles } from "./_brand";
+import { BrandLayout } from "./_layout";
+import { ActionButton } from "./_parts";
 
 interface EndDateReminderProps {
   firstName?: string;
@@ -38,12 +28,7 @@ const EndDateReminder = ({
     : `Slutdatumet för ${projectLabel} närmar sig (om ${daysLeft} dagar)`;
 
   return (
-    <Html lang="sv" dir="ltr">
-      <Head />
-      <Preview>{previewText}</Preview>
-      <Body style={styles.main}>
-        <Container style={styles.container}>
-          <Section style={styles.body}>
+    <BrandLayout preview={previewText}>
             <Heading style={styles.h1}>
               {expired
                 ? `Slutdatumet har passerats för ${projectLabel}`
@@ -69,22 +54,19 @@ const EndDateReminder = ({
             </Text>
             <Text style={styles.text}>
               Ska projektet fortlöpa behöver du antingen ändra slutdatumet till
-              ett senare datum eller aktivera projektet igen — det tar bara
+              ett senare datum eller aktivera projektet igen – det tar bara
               någon minut. Då är QR-koden och in-/utcheckningar aktiva direkt.
             </Text>
-            <Section style={{ margin: "8px 0 24px" }}>
-              <Button style={styles.button} href={manageUrl}>
+            <ActionButton href={manageUrl}>
                 {expired ? "Aktivera projektet igen" : "Ändra slutdatum eller aktivera"}
-              </Button>
-            </Section>
-            <Hr style={{ border: "none", borderTop: `1px solid ${BRAND.border}`, margin: "24px 0" }} />
+            </ActionButton>
             <Text style={styles.smallNote}>
               Är projektet färdigt behöver du inte göra något. All data sparas
               enligt Skatteverkets arkiveringsregel i 2 år, så du kan alltid
               exportera personalliggaren vid en eventuell tillsyn.
             </Text>
             <Text style={styles.smallNote}>
-              Har du frågor är det bara att svara på det här mejlet — vi finns
+              Har du frågor är det bara att svara på det här mejlet – vi finns
               här för att hjälpa till.
             </Text>
             <Text style={{ ...styles.smallNote, marginTop: "16px" }}>
@@ -92,18 +74,7 @@ const EndDateReminder = ({
               <br />
               Byggliggaren-teamet
             </Text>
-          </Section>
-          <Section style={styles.footer}>
-            <Text style={styles.footerText}>
-              Byggliggaren · Personalliggare för byggprojekt ·{" "}
-              <Link href={BRAND.siteUrl} style={{ color: BRAND.subtle }}>
-                byggliggaren.com
-              </Link>
-            </Text>
-          </Section>
-        </Container>
-      </Body>
-    </Html>
+    </BrandLayout>
   );
 };
 

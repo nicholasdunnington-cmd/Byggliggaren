@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Button, Heading, Link, Text } from "@react-email/components";
+import { Heading, Link, Text } from "@react-email/components";
 
 import { styles } from "./_brand";
 import { BrandLayout } from "./_layout";
+import { ActionButton } from "./_parts";
 
 interface SignupEmailProps {
   siteName: string;
@@ -17,24 +18,20 @@ export const SignupEmail = ({
   confirmationUrl,
 }: SignupEmailProps) => (
   <BrandLayout preview={`Bekräfta din e-postadress för ${siteName}`}>
-    <span style={styles.accentBar} />
     <Heading style={styles.h1}>
-      <span style={styles.highlight}>Bekräfta</span> din e-post
+      Bekräfta din e-postadress
     </Heading>
     <Text style={styles.text}>
-      Välkommen till <strong>{siteName}</strong> — den smidiga personalliggaren
-      för bygget. Bekräfta att{" "}
+      Välkommen till <strong>{siteName}</strong>. Bekräfta att{" "}
       <Link href={`mailto:${recipient}`} style={styles.link}>
         {recipient}
       </Link>{" "}
-      tillhör dig så är du igång.
+      är din e-postadress, så är kontot klart att använda.
     </Text>
-    <Button style={styles.button} href={confirmationUrl}>
-      Bekräfta e-post
-    </Button>
+    <ActionButton href={confirmationUrl}>Bekräfta e-post</ActionButton>
     <Text style={styles.validity}>Länken gäller i 24 timmar.</Text>
     <Text style={styles.smallNote}>
-      Skapade du inte ett konto? Då kan du strunta i det här mejlet.
+      Har du inte skapat något konto kan du bortse från mejlet.
     </Text>
   </BrandLayout>
 );

@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Button, Heading, Text } from "@react-email/components";
+import { Heading, Text } from "@react-email/components";
 
 import { BRAND, styles } from "./_brand";
 import { BrandLayout } from "./_layout";
+import { ActionButton } from "./_parts";
 import type { TemplateEntry } from "./registry";
 
 interface PaymentFailedFinalProps {
@@ -23,9 +24,8 @@ const PaymentFailedFinalEmail = ({
 
   return (
     <BrandLayout preview={`Sista påminnelsen – betalningen för ${projectLabel}`}>
-      <span style={styles.accentBar} />
       <Heading style={styles.h1}>
-        Sista <span style={styles.highlight}>påminnelsen</span>
+        Sista påminnelsen
       </Heading>
       <Text style={styles.text}>{greeting}</Text>
       <Text style={styles.text}>
@@ -39,9 +39,7 @@ const PaymentFailedFinalEmail = ({
         filen till Skatteverket. Vid en senare återaktivering gäller det
         ordinarie månadspriset som står på hemsidan.
       </Text>
-      <Button style={styles.button} href={updateUrl}>
-        Uppdatera kortuppgifter
-      </Button>
+      <ActionButton href={updateUrl}>Uppdatera kortuppgifter</ActionButton>
       <Text style={styles.smallNote}>
         Har du redan bytt kort kan du bortse från det här mejlet. Frågor? Svara
         bara på mejlet – vi hjälper dig.

@@ -1,9 +1,10 @@
 # Roadmap
 
 ## Gemensam mejlmall (2026-12-17)
-- [x] Skapa separat förhandsvisning med ren vit layout och diskreta företagsuppgifter längst ner; befintliga mallar och utskick orörda.
-- [x] HTML och textversion renderade; webbläsarkontroll i dator/mobil visar logga, knapp, reservlänk och diskret företagsrad utan horisontell skroll. Build OK.
-- [ ] Flytta befintliga Byggliggaren-mejl först efter Nicholas godkännande. Reply-to och verkliga Gmail/Apple Mail/Outlook-kontroller återstår vid införandet.
+- [x] Byggliggarens mejl delar en mall: vit, inramad, logga med orange linje, marinblå knapp med reservlänk, sidfot med Valverick AB och org.nr. Kvitton har specifikation med totalsumma, påminnelser numrerade steg; personliga brev behåller brevformen med ny sidfot.
+- [x] Pizzaregistrets och Restaurangbokens egna mejl är oförändrade (jämförda tecken för tecken); delade mejl till dem får deras logga och färger. Svar på Byggliggarens mejl går till info@byggliggaren.com.
+- [x] 20 testmejl skickade till Nicholas; mallarna kontrollerade i dator- och mobilstorlek i webbläsare, 10 tester godkända.
+- [ ] Nicholas granskar i Gmail, Apple Mail och Outlook (ej provat här) och publicerar när utseendet är godkänt.
 
 ## Outreach: indirekta avböjanden (2026-12-17)
 - [x] Bredda igenkänning av svar om saknat behov och att tjänsten inte är aktuell; behåll skydd för citerade mejl och intresserade svar.

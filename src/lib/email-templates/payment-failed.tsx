@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Button, Heading, Text } from "@react-email/components";
+import { Heading, Text } from "@react-email/components";
 
 import { BRAND, styles } from "./_brand";
 import { BrandLayout } from "./_layout";
+import { ActionButton } from "./_parts";
 import type { TemplateEntry } from "./registry";
 
 interface PaymentFailedProps {
@@ -23,9 +24,8 @@ const PaymentFailedEmail = ({
 
   return (
     <BrandLayout preview={`Kortbetalningen för ${projectLabel} gick inte igenom`}>
-      <span style={styles.accentBar} />
       <Heading style={styles.h1}>
-        Betalningen <span style={styles.highlight}>gick inte igenom</span>
+        Betalningen gick inte igenom
       </Heading>
       <Text style={styles.text}>{greeting}</Text>
       <Text style={styles.text}>
@@ -38,9 +38,7 @@ const PaymentFailedEmail = ({
         Uppdatera kortuppgifterna så dras beloppet automatiskt och projektet
         fortsätter som vanligt.
       </Text>
-      <Button style={styles.button} href={updateUrl}>
-        Uppdatera kortuppgifter
-      </Button>
+      <ActionButton href={updateUrl}>Uppdatera kortuppgifter</ActionButton>
       <Text style={styles.smallNote}>
         Har du redan bytt kort kan du bortse från det här mejlet. Frågor? Svara
         bara på mejlet – vi hjälper dig.

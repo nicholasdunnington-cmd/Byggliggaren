@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Button, Section, Text } from "@react-email/components";
+import { Text } from "@react-email/components";
 
 import { BRAND, styles } from "./_brand";
 import { BrandLayout } from "./_layout";
+import { ActionButton } from "./_parts";
 import type { TemplateEntry } from "./registry";
 
 interface DocumentShareProps {
@@ -30,11 +31,7 @@ const DocumentShare = ({
       Länken visar {documentCount} dokument som de såg ut när delningen skapades. Länken är
       endast läsbar{expiresLabel ? ` och giltig till och med ${expiresLabel}` : ""}.
     </Text>
-    <Section style={{ margin: "0 0 24px" }}>
-      <Button style={styles.button} href={shareUrl}>
-        Öppna dokumenten
-      </Button>
-    </Section>
+    <ActionButton href={shareUrl}>Öppna dokumenten</ActionButton>
     <Text style={styles.smallNote}>
       Länken ger ingen åtkomst till projektets administration och kan inte användas för att ladda
       upp eller ändra dokument.

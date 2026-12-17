@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Button, Heading, Text } from "@react-email/components";
+import { Heading, Text } from "@react-email/components";
 
 import { styles } from "./_brand";
 import { BrandLayout } from "./_layout";
+import { ActionButton } from "./_parts";
 
 interface RecoveryEmailProps {
   siteName: string;
@@ -20,11 +21,9 @@ export const RecoveryEmail = ({
       <strong>{siteName}</strong>. Klicka på knappen nedan för att välja ett nytt
       lösenord.
     </Text>
-    <Button style={styles.button} href={confirmationUrl}>
-      Återställ lösenord
-    </Button>
+    <ActionButton href={confirmationUrl}>Återställ lösenord</ActionButton>
     <Text style={styles.smallNote}>
-      Begärde du inte detta? Du kan ignorera mejlet — ditt lösenord ändras inte.
+      Begärde du inte detta kan du bortse från mejlet. Ditt lösenord ändras inte.
     </Text>
   </BrandLayout>
 );

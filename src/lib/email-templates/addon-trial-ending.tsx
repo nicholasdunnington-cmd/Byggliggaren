@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Button, Heading, Section, Text } from "@react-email/components";
+import { Heading, Text } from "@react-email/components";
 
 import { BRAND, styles } from "./_brand";
 import { BrandLayout } from "./_layout";
+import { ActionButton } from "./_parts";
 import type { TemplateEntry } from "./registry";
 import { addonBillingLabel } from "../construction-addon";
 
@@ -18,7 +19,6 @@ const AddonTrialEnding = ({ projectName, chargeDate, manageUrl, grossOre }: Addo
   return (
     <BrandLayout preview="Din gratis provperiod för Arbetsmiljö & Entreprenaddagbok tar snart slut">
       <Heading style={styles.h1}>Provperioden tar snart slut</Heading>
-      <span style={styles.accentBar} />
       <Text style={styles.text}>
         Den gratis provperioden för tillägget Arbetsmiljö &amp; Entreprenaddagbok
         {projectName ? ` i projektet ${projectName}` : ""} tar slut
@@ -33,9 +33,7 @@ const AddonTrialEnding = ({ projectName, chargeDate, manageUrl, grossOre }: Addo
         Tillägget är ett eget abonnemang. Personalliggaren för projektet fortsätter som vanligt oavsett vad
         du väljer.
       </Text>
-      <Section style={{ margin: "0 0 20px" }}>
-        <Button href={url} style={styles.button}>Hantera tillägget</Button>
-      </Section>
+      <ActionButton href={url}>Hantera tillägget</ActionButton>
       <Text style={styles.smallNote}>
         Har du frågor är det bara att svara på det här mejlet.
       </Text>

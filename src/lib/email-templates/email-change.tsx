@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Button, Heading, Link, Text } from "@react-email/components";
+import { Heading, Link, Text } from "@react-email/components";
 
 import { styles } from "./_brand";
 import { BrandLayout } from "./_layout";
+import { ActionButton } from "./_parts";
 
 interface EmailChangeEmailProps {
   siteName: string;
@@ -32,9 +33,7 @@ export const EmailChangeEmail = ({
       </Link>
       .
     </Text>
-    <Button style={styles.button} href={confirmationUrl}>
-      Bekräfta ändring
-    </Button>
+    <ActionButton href={confirmationUrl}>Bekräfta ändring</ActionButton>
     <Text style={styles.smallNote}>
       Begärde du inte det här? Säkra ditt konto direkt genom att byta lösenord.
     </Text>

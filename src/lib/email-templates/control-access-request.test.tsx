@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@react-email/components";
 import { template } from "./control-access-request";
+import { COMPANY_LINE } from "./_brand";
 
 describe("control visit email", () => {
   it("has a Swedish subject and carries the unlock link but nothing from the ledger", async () => {
@@ -9,6 +10,7 @@ describe("control visit email", () => {
     const html = await render(<template.component {...data} />, { plainText: true });
     expect(html).toContain("https://byggliggaren.com/k/abc?c=def");
     expect(html).toContain("2 timmar");
-    expect(html).not.toMatch(/\d{6,8}-\d{4}/);
+    // The footer carries the company's own organisation number; no personal identity number may appear.
+    expect(html.replace(COMPANY_LINE, "")).not.toMatch(/\d{6,8}-\d{4}/);
   });
 });

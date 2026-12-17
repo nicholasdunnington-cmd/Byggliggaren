@@ -1,9 +1,10 @@
 import { OutreachMedia } from "./_outreach-media";
 import * as React from "react";
-import { Button, Section, Text } from "@react-email/components";
+import { Text } from "@react-email/components";
 
 import { BRAND, styles } from "./_brand";
 import { BrandLayout } from "./_layout";
+import { ActionButton } from "./_parts";
 import type { TemplateEntry } from "./registry";
 
 interface RecommendationProps {
@@ -28,11 +29,7 @@ const Recommendation = ({
       ingen bindningstid.
     </Text>
     <OutreachMedia brand="byggliggaren" />
-    <Section style={{ margin: "0 0 24px" }}>
-      <Button style={styles.button} href={ctaUrl}>
-        Läs mer på Byggliggaren.com
-      </Button>
-    </Section>
+    <ActionButton href={ctaUrl}>Läs mer på Byggliggaren.com</ActionButton>
     <Text style={styles.smallNote}>
       Du får detta mail eftersom {senderName} valde att rekommendera Byggliggaren till dig.
     </Text>

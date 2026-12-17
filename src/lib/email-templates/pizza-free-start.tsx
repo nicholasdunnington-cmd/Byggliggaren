@@ -1,8 +1,8 @@
 import * as React from "react";
 import { Button, Heading, Section, Text } from "@react-email/components";
 
-import { BRAND, styles } from "./_brand";
-import { BrandLayout } from "./_layout";
+import { BRAND, legacyStyles as styles } from "./_brand";
+import { LegacyBrandLayout as BrandLayout } from "./_layout-legacy";
 import type { TemplateEntry } from "./registry";
 
 interface Props {
