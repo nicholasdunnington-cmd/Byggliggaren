@@ -27,6 +27,7 @@ import { template as addonTrialEndingTemplate } from './addon-trial-ending'
 import { template as errorAlertTemplate } from './error-alert'
 import { template as safetyRoundReminderTemplate } from './safety-round-reminder'
 import { template as controlAccessRequestTemplate } from './control-access-request'
+import { template as layoutPreviewTemplate } from './_layout-preview'
 
 
 
@@ -46,6 +47,7 @@ export interface TemplateEntry {
  * Import and register new templates here after creating them in this directory.
  */
 export const TEMPLATES: Record<string, TemplateEntry> = {
+  'layout-preview': layoutPreviewTemplate,
   'project-start-reminder': projectStartReminder,
   'project-start-day-reminder': projectStartDayReminder,
   'restaurant-shift-published': restaurantShiftPublished,
