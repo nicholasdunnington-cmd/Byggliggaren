@@ -18,19 +18,19 @@ const heroPersonalliggareUtanKrangel = heroPersonalliggareUtanKrangelAsset.url;
 export const Route = createFileRoute("/")({
   head: ({ loaderData }) => loaderData?.brand === "personalloggen" ? loggenHead : loaderData?.brand === "pizza" ? pizzaHead : ({
     meta: [
-      { title: "Personalliggare för bygg med QR-kod – 299 kr/mån | Byggliggaren" },
+      { title: "Elektronisk personalliggare för bygg – 299 kr/mån | Byggliggaren" },
       {
         name: "description",
         content:
-          "Personalliggare för bygg med QR-incheckning, 299 kr/mån exkl. moms. Digital entreprenaddagbok, skyddsrond och arbetsmiljö som valfritt tillägg: 229 kr/mån exkl. moms.",
+          "Elektronisk personalliggare för bygg med QR-incheckning, 299 kr/mån exkl. moms. Digital entreprenaddagbok, skyddsrond och arbetsmiljö som valfritt tillägg: 229 kr/mån exkl. moms.",
       },
 
-      { property: "og:title", content: "Personalliggare för bygg med QR-kod – 299 kr/mån | Byggliggaren" },
-      { name: "twitter:title", content: "Personalliggare för bygg med QR-kod – 299 kr/mån | Byggliggaren" },
+      { property: "og:title", content: "Elektronisk personalliggare för bygg – 299 kr/mån | Byggliggaren" },
+      { name: "twitter:title", content: "Elektronisk personalliggare för bygg – 299 kr/mån | Byggliggaren" },
       {
         property: "og:description",
         content:
-          "Personalliggare för bygg med QR-incheckning, 299 kr/mån exkl. moms. Digital entreprenaddagbok, skyddsrond och arbetsmiljö som valfritt tillägg: 229 kr/mån exkl. moms.",
+          "Elektronisk personalliggare för bygg med QR-incheckning, 299 kr/mån exkl. moms. Digital entreprenaddagbok, skyddsrond och arbetsmiljö som valfritt tillägg: 229 kr/mån exkl. moms.",
       },
 
       { property: "og:type", content: "website" },
