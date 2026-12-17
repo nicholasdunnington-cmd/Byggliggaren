@@ -55,8 +55,8 @@ describe("Byggliggarens gemensamma mejlmall", () => {
     }
   });
 
-  it("pizza- och restaurangmejlens egna mallar behåller sitt tidigare utseende", async () => {
-    for (const name of ["pizza-free-start", "pizza-payment-receipt", "loggen-free-start", "loggen-payment-receipt"]) {
+  it("pizzamejlens egna mallar behåller sitt tidigare utseende", async () => {
+    for (const name of ["pizza-free-start", "pizza-payment-receipt"]) {
       const html = await render(el(name));
       assert.doesNotMatch(html, /border-radius:12px|559573-1869/);
       assert.match(html, /border-radius:999px/);

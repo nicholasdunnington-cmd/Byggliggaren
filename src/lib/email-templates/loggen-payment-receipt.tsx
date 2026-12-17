@@ -1,8 +1,8 @@
 import * as React from "react";
-import { Button, Heading, Section, Text } from "@react-email/components";
+import { Heading, Text } from "@react-email/components";
 
-import { BRAND, legacyStyles as styles } from "./_brand";
-import { LegacyBrandLayout as BrandLayout } from "./_layout-legacy";
+import { RESTAURANT_ORIGIN } from "@/lib/email/restaurant-email-logo";
+import { RestaurantButton, RestaurantLayout, RestaurantSpec, rs } from "./_restaurant";
 import type { TemplateEntry } from "./registry";
 
 interface Props {
@@ -14,30 +14,26 @@ interface Props {
   receiptUrl?: string;
 }
 
-const row: React.CSSProperties = { fontSize: "15px", color: BRAND.foreground, lineHeight: 1.6, margin: "0 0 6px" };
-
 const LoggenPaymentReceipt = ({ projectName, netLabel, vatLabel, amountLabel, periodLabel, receiptUrl }: Props) => (
-  <BrandLayout preview="Kvitto på din betalning">
-    <Heading style={styles.h1}>Tack för din betalning</Heading>
-    <Text style={styles.text}>
+  <RestaurantLayout preview="Kvitto på din betalning">
+    <Heading style={rs.h1}>Tack för din betalning</Heading>
+    <Text style={rs.text}>
       Vi har tagit emot betalningen för {projectName ?? "din verksamhet"}. Kvittot finns som PDF nedan.
     </Text>
-    <Section style={{ margin: "0 0 24px" }}>
-      {projectName && <Text style={row}>Verksamhet: {projectName}</Text>}
-      {netLabel && <Text style={row}>Belopp exkl. moms: {netLabel}</Text>}
-      {vatLabel && <Text style={row}>Moms (25 %): {vatLabel}</Text>}
-      {amountLabel && <Text style={row}>Totalt betalt: {amountLabel}</Text>}
-      {periodLabel && <Text style={row}>Period: {periodLabel}</Text>}
-    </Section>
-    <Section style={{ margin: "0 0 20px" }}>
-      <Button href={receiptUrl || `${BRAND.siteUrl}/kvitton`} style={styles.button}>
-        Hämta kvitto (PDF)
-      </Button>
-    </Section>
-    <Text style={styles.smallNote}>
+    <RestaurantSpec
+      rows={[
+        ["Verksamhet", projectName],
+        ["Period", periodLabel],
+        ["Belopp exkl. moms", netLabel],
+        ["Moms (25 %)", vatLabel],
+      ]}
+      total={amountLabel ? ["Totalt betalt", amountLabel] : null}
+    />
+    <RestaurantButton href={receiptUrl || `${RESTAURANT_ORIGIN}/kvitton`}>Hämta kvitto (PDF)</RestaurantButton>
+    <Text style={rs.note}>
       Kvittot finns också under Kvitton när du är inloggad. Frågor? Svara på det här mejlet.
     </Text>
-  </BrandLayout>
+  </RestaurantLayout>
 );
 
 export const template = {

@@ -1,19 +1,27 @@
-import { Body, Container, Head, Html, Preview, Text, Link } from "@react-email/components";
+import * as React from "react";
+import { Heading, Text } from "@react-email/components";
+
+import { RESTAURANT_ORIGIN } from "@/lib/email/restaurant-email-logo";
+import { RestaurantButton, RestaurantLayout, RestaurantSpec, rs } from "./_restaurant";
 import type { TemplateEntry } from "./registry";
 
 interface Props { employeeName?: string; projectName?: string; date?: string; start?: string; end?: string; }
+
 const Email = ({ employeeName, projectName, date, start, end }: Props) => (
-  <Html lang="sv"><Head /><Preview>Ditt arbetspass har publicerats</Preview>
-    <Body style={{ backgroundColor: "#ffffff", fontFamily: "Arial, sans-serif", color: "#343D31", fontWeight: 400 }}>
-      <Container style={{ padding: "28px 24px", maxWidth: "560px" }}>
-        <Text style={{ fontSize: "22px", fontWeight: 400 }}>Restaurangboken</Text>
-        <Text>Hej{employeeName ? ` ${employeeName}` : ""}!</Text>
-        <Text>Ett arbetspass för dig har publicerats{projectName ? ` på ${projectName}` : ""}.</Text>
-        <Text>{date} · {start}–{end}</Text>
-        <Text><Link href="https://restaurangboken.se/mina-pass" style={{ color: "#677663" }}>Se dina pass i Restaurangboken</Link></Text>
-      </Container>
-    </Body>
-  </Html>
+  <RestaurantLayout preview="Ditt arbetspass har publicerats">
+    <Heading style={rs.h1}>Ditt arbetspass har publicerats</Heading>
+    <Text style={rs.text}>
+      Hej{employeeName ? ` ${employeeName}` : ""}! Ett arbetspass för dig har publicerats{projectName ? ` på ${projectName}` : ""}.
+    </Text>
+    <RestaurantSpec
+      rows={[
+        ["Arbetsplats", projectName],
+        ["Datum", date],
+        ["Tid", start && end ? `${start}–${end}` : start],
+      ]}
+    />
+    <RestaurantButton href={`${RESTAURANT_ORIGIN}/mina-pass`}>Se dina pass</RestaurantButton>
+  </RestaurantLayout>
 );
 
 export const template = {

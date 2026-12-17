@@ -1,8 +1,8 @@
 import * as React from "react";
-import { Button, Heading, Section, Text } from "@react-email/components";
+import { Heading, Text } from "@react-email/components";
 
-import { BRAND, legacyStyles as styles } from "./_brand";
-import { LegacyBrandLayout as BrandLayout } from "./_layout-legacy";
+import { RESTAURANT_ORIGIN } from "@/lib/email/restaurant-email-logo";
+import { RestaurantButton, RestaurantLayout, RestaurantSpec, RestaurantSteps, rs } from "./_restaurant";
 import type { TemplateEntry } from "./registry";
 
 interface Props {
@@ -11,32 +11,36 @@ interface Props {
   priceLabel?: string;
 }
 
-const row: React.CSSProperties = { fontSize: "15px", color: BRAND.foreground, lineHeight: 1.6, margin: "0 0 6px" };
-
 const LoggenFreeStart = ({ projectName, freeUntilLabel, priceLabel }: Props) => (
-  <BrandLayout preview="Din gratismånad har börjat">
-    <Heading style={styles.h1}>Din gratismånad har börjat</Heading>
-    <Text style={styles.text}>
+  <RestaurantLayout preview="Din gratismånad har börjat">
+    <Heading style={rs.h1}>Din gratismånad har börjat</Heading>
+    <Text style={rs.text}>
       {projectName ? `${projectName} är nu aktiverad` : "Din verksamhet är nu aktiverad"} och
       schema, tiduppföljning och personalliggare är klara att användas. Första månaden är gratis –
       inget har dragits från ditt kort.
     </Text>
-    <Section style={{ margin: "0 0 24px" }}>
-      {projectName && <Text style={row}>Verksamhet: {projectName}</Text>}
-      <Text style={row}>Betalt i dag: 0 kr</Text>
-      {freeUntilLabel && <Text style={row}>Gratis till och med: {freeUntilLabel}</Text>}
-      {priceLabel && <Text style={row}>Därefter: {priceLabel}</Text>}
-    </Section>
-    <Section style={{ margin: "0 0 20px" }}>
-      <Button href={`${BRAND.siteUrl}/projekt`} style={styles.button}>
-        Gå till verksamheten
-      </Button>
-    </Section>
-    <Text style={styles.smallNote}>
+    <RestaurantSpec
+      rows={[
+        ["Verksamhet", projectName],
+        ["Gratis till och med", freeUntilLabel],
+        ["Därefter", priceLabel],
+      ]}
+      total={["Betalt i dag", "0 kr"]}
+    />
+    <Text style={rs.h2}>Kom igång i tre steg</Text>
+    <RestaurantSteps
+      items={[
+        "Lägg till din personal.",
+        "Lägg upp schemat – personalen ser sina pass under Mina pass.",
+        "Välj hur personalen checkar in: egen mobil, gemensam surfplatta eller båda.",
+      ]}
+    />
+    <RestaurantButton href={`${RESTAURANT_ORIGIN}/projekt`}>Gå till verksamheten</RestaurantButton>
+    <Text style={rs.note}>
       Vill du inte fortsätta kan du avsluta när som helst före {freeUntilLabel ?? "gratisperiodens slut"} utan
       att något dras. Du får ett kvitto via mejl vid varje betalning.
     </Text>
-  </BrandLayout>
+  </RestaurantLayout>
 );
 
 export const template = {

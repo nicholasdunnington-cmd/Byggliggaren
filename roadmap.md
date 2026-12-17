@@ -1,5 +1,10 @@
 # Roadmap
 
+## Restaurangbokens mejlmall (2026-12-17)
+- [x] Restaurangbokens egna mejl (inloggning, registrering, inbjudan, lösenord, e-postbyte, kod, gratismånad, kvitto, publicerat pass) delar en mall med samma upplägg som Byggliggarens: ram, logga på mörk platta, grön linje, mörkgrön knapp med reservlänk, specifikation med totalsumma, sidfot med Valverick AB och org.nr. Delade mejl till restaurangkunder får samma färger.
+- [x] 16 tester godkända; mejlen kontrollerade i dator- och mobilstorlek i webbläsare; 11 testmejl skickade till Nicholas.
+- [ ] Nicholas granskar i Gmail, Apple Mail och Outlook (ej provat här) och publicerar.
+
 ## Gemensam mejlmall (2026-12-17)
 - [x] Byggliggarens mejl delar en mall: vit, inramad, logga med orange linje, marinblå knapp med reservlänk, sidfot med Valverick AB och org.nr. Kvitton har specifikation med totalsumma, påminnelser numrerade steg; personliga brev behåller brevformen med ny sidfot.
 - [x] Pizzaregistrets och Restaurangbokens egna mejl är oförändrade (jämförda tecken för tecken); delade mejl till dem får deras logga och färger. Svar på Byggliggarens mejl går till info@byggliggaren.com.
