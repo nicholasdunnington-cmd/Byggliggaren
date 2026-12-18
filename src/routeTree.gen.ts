@@ -27,6 +27,7 @@ import { Route as FastighetsbolagRouteImport } from './routes/fastighetsbolag'
 import { Route as FortnoxRouteImport } from './routes/fortnox'
 import { Route as FunktionRouteImport } from './routes/funktion'
 import { Route as GdprRouteImport } from './routes/gdpr'
+import { Route as HantverkaravtaletUtkastRouteImport } from './routes/hantverkaravtalet-utkast'
 import { Route as JamforRouteImport } from './routes/jamfor'
 import { Route as KontaktRouteImport } from './routes/kontakt'
 import { Route as KontoRouteImport } from './routes/konto'
@@ -279,6 +280,11 @@ const FunktionRoute = FunktionRouteImport.update({
 const GdprRoute = GdprRouteImport.update({
   id: '/gdpr',
   path: '/gdpr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HantverkaravtaletUtkastRoute = HantverkaravtaletUtkastRouteImport.update({
+  id: '/hantverkaravtalet-utkast',
+  path: '/hantverkaravtalet-utkast',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JamforRoute = JamforRouteImport.update({
@@ -1138,6 +1144,7 @@ export interface FileRoutesByFullPath {
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
+  '/hantverkaravtalet-utkast': typeof HantverkaravtaletUtkastRoute
   '/jamfor': typeof JamforRoute
   '/kontakt': typeof KontaktRoute
   '/konto': typeof KontoRoute
@@ -1316,6 +1323,7 @@ export interface FileRoutesByTo {
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
+  '/hantverkaravtalet-utkast': typeof HantverkaravtaletUtkastRoute
   '/jamfor': typeof JamforRoute
   '/kontakt': typeof KontaktRoute
   '/konto': typeof KontoRoute
@@ -1495,6 +1503,7 @@ export interface FileRoutesById {
   '/fortnox': typeof FortnoxRoute
   '/funktion': typeof FunktionRoute
   '/gdpr': typeof GdprRoute
+  '/hantverkaravtalet-utkast': typeof HantverkaravtaletUtkastRoute
   '/jamfor': typeof JamforRoute
   '/kontakt': typeof KontaktRoute
   '/konto': typeof KontoRoute
@@ -1676,6 +1685,7 @@ export interface FileRouteTypes {
     | '/fortnox'
     | '/funktion'
     | '/gdpr'
+    | '/hantverkaravtalet-utkast'
     | '/jamfor'
     | '/kontakt'
     | '/konto'
@@ -1854,6 +1864,7 @@ export interface FileRouteTypes {
     | '/fortnox'
     | '/funktion'
     | '/gdpr'
+    | '/hantverkaravtalet-utkast'
     | '/jamfor'
     | '/kontakt'
     | '/konto'
@@ -2032,6 +2043,7 @@ export interface FileRouteTypes {
     | '/fortnox'
     | '/funktion'
     | '/gdpr'
+    | '/hantverkaravtalet-utkast'
     | '/jamfor'
     | '/kontakt'
     | '/konto'
@@ -2212,6 +2224,7 @@ export interface RootRouteChildren {
   FortnoxRoute: typeof FortnoxRoute
   FunktionRoute: typeof FunktionRoute
   GdprRoute: typeof GdprRoute
+  HantverkaravtaletUtkastRoute: typeof HantverkaravtaletUtkastRoute
   JamforRoute: typeof JamforRoute
   KontaktRoute: typeof KontaktRoute
   KontoRoute: typeof KontoRoute
@@ -2451,6 +2464,13 @@ declare module '@tanstack/react-router' {
       path: '/gdpr'
       fullPath: '/gdpr'
       preLoaderRoute: typeof GdprRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hantverkaravtalet-utkast': {
+      id: '/hantverkaravtalet-utkast'
+      path: '/hantverkaravtalet-utkast'
+      fullPath: '/hantverkaravtalet-utkast'
+      preLoaderRoute: typeof HantverkaravtaletUtkastRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/jamfor': {
@@ -3704,6 +3724,7 @@ const rootRouteChildren: RootRouteChildren = {
   FortnoxRoute: FortnoxRoute,
   FunktionRoute: FunktionRoute,
   GdprRoute: GdprRoute,
+  HantverkaravtaletUtkastRoute: HantverkaravtaletUtkastRoute,
   JamforRoute: JamforRoute,
   KontaktRoute: KontaktRoute,
   KontoRoute: KontoRoute,

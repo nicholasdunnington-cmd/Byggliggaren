@@ -1,5 +1,11 @@
 # Roadmap
 
+## Hantverkaravtalet: framsida och appexempel (2026-12-18)
+- [x] Separat noindex-utkast på /hantverkaravtalet-utkast med egen grafit/gul profil, avtal/ÄTA/SMS/ROT, 289 kr/mån exkl. moms och planerad provperiod.
+- [x] Klickbart exempel i fyra steg utan sparande, riktiga SMS eller personuppgifter. Befintliga startsidor och betalningar lämnas orörda.
+- [x] Framsida och FAQ provade på dator; samtliga fyra exempelsteg, ändrad arbetsbeskrivning, tillbaka/stäng och mobilbredd utan sidledsskroll provade i webbläsaren. Build OK.
+- [ ] Skarp lansering väntar på godkänd framsida, SMS-konto, granskade avtalsvillkor och anslutna tjänster; abonnemang och riktig app ingår inte i detta utkast.
+
 ## Restaurangbokens mejlmall (2026-12-17)
 - [x] Restaurangbokens egna mejl (inloggning, registrering, inbjudan, lösenord, e-postbyte, kod, gratismånad, kvitto, publicerat pass) delar en mall med samma upplägg som Byggliggarens: ram, logga på mörk platta, grön linje, mörkgrön knapp med reservlänk, specifikation med totalsumma, sidfot med Valverick AB och org.nr. Delade mejl till restaurangkunder får samma färger.
 - [x] 16 tester godkända; mejlen kontrollerade i dator- och mobilstorlek i webbläsare; 11 testmejl skickade till Nicholas.
