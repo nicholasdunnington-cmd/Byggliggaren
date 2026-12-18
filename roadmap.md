@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Entreprenadkoll: uppdaterat utkast (2026-12-18)
+- [x] Restaurangbokens lugna uppställning med egna färger: kompakt överdel, rundade knappar, tre funktionskort, pris till vänster och samlade frågor. Mobil, dator och klickbart exempel kontrollerade.
 - [x] Namn och profil, 329 kr/mån exkl. moms per person; avtal med fast/löpande pris, SMS-länk, utläggsfoton, ROT och fakturaunderlag till bokföringsprogram.
 - [x] Dator och mobil utan sidledsskroll samt fyra exempelsteg provade; fast/löpande pris, SMS-länk, ROT för två personer, inköpsunderlag och FAQ kontrollerade. Även gamla utkastslänken visar Entreprenadkoll.
 - [ ] Skarp domänkoppling och lansering: kräver anslutning av entreprenadkoll.se, godkända villkor och riktiga tjänstekopplingar.
