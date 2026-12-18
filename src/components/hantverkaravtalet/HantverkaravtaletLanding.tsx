@@ -10,23 +10,23 @@ const features = [
 ];
 
 function Wordmark() {
-  return <span className="ha-wordmark">hantverkaravtalet<span className="text-primary">.</span><span className="ha-wordmark-sub">AVTAL. TILLÄGG. KLARTECKEN.</span></span>;
+  return <span className="ha-wordmark"><svg className="ha-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 7h12v24h22v10H7V7Z" fill="currentColor" /><path d="m23 19 7 7L43 9" stroke="var(--primary)" strokeWidth="7" strokeLinejoin="miter" /><path d="M10 14h5M10 21h5M10 28h5" stroke="var(--ha-ink)" strokeWidth="2" /></svg><span>hantverkaravtalet<span className="text-primary">.</span><span className="ha-wordmark-sub">DITT JOBB. KUNDENS KLARTECKEN.</span></span></span>;
 }
 
 function JobPreview({ onOpen }: { onOpen: () => void }) {
   return <div className="ha-preview-wrap">
-    <div className="ha-phone">
+    <div className="ha-theme ha-phone">
       <div className="ha-phone-top"><span>09:41</span><span className="tracking-[.16em]">••• ▰</span></div>
       <div className="ha-phone-heading"><span className="ha-phone-brand">hantverkaravtalet<span className="text-primary">.</span></span><span className="ha-avatar">JL</span></div>
       <p className="ha-eyebrow mt-7">DITT ARBETSVERKTYG</p>
       <h2 className="mt-1 text-[28px] font-semibold tracking-tight">Mina jobb</h2>
-      <button onClick={onOpen} className="ha-primary mt-5 w-full"><Plus size={18} /> Nytt avtal</button>
-      <div className="ha-job mt-6"><div className="flex justify-between gap-2"><span className="ha-status"><Check size={12} /> Godkänt</span><span className="text-xs text-muted-foreground">AVTAL #024</span></div><h3 className="mt-4 text-lg font-semibold">Badrum i Nacka</h3><p className="mt-1 text-sm text-muted-foreground">Anna Andersson · Renovering</p><div className="ha-job-total"><span>Avtal + 1 tillägg</span><strong>68 500 kr</strong></div><button className="ha-job-link" onClick={onOpen}>Öppna jobbet <ChevronRight size={17} /></button></div>
-      <div className="ha-job mt-3"><div className="flex justify-between gap-2"><span className="ha-status ha-status-pending">Inväntar svar</span><span className="text-xs text-muted-foreground">AVTAL #025</span></div><h3 className="mt-4 font-semibold">Altan i Älta</h3><p className="mt-1 text-sm text-muted-foreground">Erik Nilsson · Snickeri</p></div>
+      <button onClick={onOpen} className="ha-primary mt-5 w-full"><Mic size={18} /> Prata in ett nytt jobb</button>
+      <div className="ha-job mt-6"><span className="ha-status"><Check size={12} /> Godkänt via SMS · 08:14</span><h3 className="mt-4 text-lg font-semibold">Badrum i Nacka</h3><p className="mt-1 text-sm text-muted-foreground">Renovering · Arbete och material</p><div className="ha-job-total"><span>Avtal + 1 tillägg</span><strong>68 500 kr</strong></div><button className="ha-job-link" onClick={onOpen}>Öppna jobbet <ChevronRight size={17} /></button></div>
+      <div className="ha-job mt-3"><span className="ha-status ha-status-pending">Inväntar kundens svar</span><h3 className="mt-4 font-semibold">Altan i Älta</h3><p className="mt-1 text-sm text-muted-foreground">Tillägg: trappa mot trädgården</p></div>
       <div className="ha-phone-nav"><span className="text-foreground"><Hammer size={18} />Mina jobb</span><span><FileText size={18} />Underlag</span><span><Smartphone size={18} />Mitt konto</span></div>
       <div className="ha-home-indicator" />
     </div>
-    <div className="ha-sms-note"><span className="ha-sms-icon"><MessageSquare size={20} /></span><div><p className="font-semibold text-sm">Ett SMS. Ett klartecken.</p><p className="mt-1 text-xs text-muted-foreground">Kunden svarar. Du kan fortsätta.</p></div><CheckCheck size={19} className="text-success" /></div>
+    <div className="ha-theme ha-sms-note"><span className="ha-sms-icon"><MessageSquare size={20} /></span><div><p className="font-semibold text-sm">”JA 024-1”</p><p className="mt-1 text-xs text-muted-foreground">Tillägget godkänt · 09:42</p></div><CheckCheck size={19} className="text-success" /></div>
     <span className="ha-preview-caption">EXEMPEL PÅ DEN KOMMANDE APPEN</span>
   </div>;
 }
@@ -54,9 +54,11 @@ export function HantverkaravtaletLanding() {
   const openDemo = () => { setDemoKey(key => key + 1); setDemoOpen(true); };
   return <div className="ha-theme ha-landing">
     <div className="ha-draft-strip">FÖRHANDSVISNING <span>En ny tjänst från Valverick · inte lanserad ännu</span></div>
+    <div className="ha-top">
     <header className="ha-header"><a href="#top" aria-label="Hantverkaravtalet, överst på sidan"><Wordmark /></a><nav aria-label="Sidans innehåll"><a href="#sa-funkar-det">Så funkar det</a><a href="#pris">Pris</a><a href="#fragor">Vanliga frågor</a></nav><button className="ha-header-cta" onClick={openDemo}>Se appen <ArrowUpRight size={16} /></button></header>
-    <main id="top">
-      <section className="ha-hero"><div className="ha-hero-copy"><p className="ha-eyebrow"><span className="ha-small-line" /> FÖR DIG SOM GÖR JOBBET</p><h1>Gör jobbet.<br />Ha det <span>på papper.</span></h1><p className="ha-lead">Avtal och extrajobb ska inte stanna vid ett handslag. Samla det i mobilen och få kundens klartecken via SMS.</p><div className="ha-hero-actions"><button className="ha-primary" onClick={openDemo}>Testa ett exempel <ArrowRight size={19} /></button><a className="ha-text-link" href="#sa-funkar-det">Så fungerar det <ChevronRight size={17} /></a></div><p className="ha-hero-price"><strong>289 kr/mån</strong> exkl. moms <span>·</span> Planerad provperiod: 30 dagar</p><div className="ha-hero-checks"><span><Check size={15} /> Grundavtal & ÄTA</span><span><Check size={15} /> SMS, inte BankID</span><span><Check size={15} /> Underlag för ROT</span></div></div><JobPreview onOpen={openDemo} /></section>
+    <div id="top">
+      <section className="ha-hero"><div className="ha-hero-copy"><p className="ha-eyebrow"><span className="ha-small-line" /> FRÅN FÖRSTA JOBBET TILL SISTA TILLÄGGET</p><h1>Gör jobbet.<br />Få betalt.<br /><span>Utan tjafs.</span></h1><p className="ha-lead">En extra golvbrunn. Några meter till. Skriv upp det direkt och få kundens klartecken via SMS – innan du fortsätter.</p><div className="ha-hero-actions"><button className="ha-primary" onClick={openDemo}>Testa ett exempel <ArrowRight size={19} /></button><a className="ha-text-link" href="#sa-funkar-det">Så fungerar det <ChevronRight size={17} /></a></div><p className="ha-hero-price"><strong>289 kr/mån</strong> exkl. moms <span>·</span> Planerad provperiod: 30 dagar</p><div className="ha-hero-checks"><span><Check size={15} /> Grundavtal & ÄTA</span><span><Check size={15} /> Klartecken via SMS</span><span><Check size={15} /> Underlag för ROT</span></div></div><JobPreview onOpen={openDemo} /></section>
+    </div></div><main>
       <div className="ha-trade-bar"><p>FÖR DEN LILLA HANTVERKSFIRMAN</p><div><span>Snickeri</span><span>El & VVS</span><span>Måleri</span><span>Renovering</span></div></div>
       <section id="sa-funkar-det" className="ha-section"><div className="ha-section-heading"><p className="ha-eyebrow">FRÅN HANDSLAG TILL UNDERLAG</p><h2>Mindre att komma ihåg.<br />Mer att komma överens om.</h2><p>Du gör jobbet i appen. Kunden behöver bara sin telefon.</p></div><div className="ha-features">{features.map(({ icon: Icon, number, title, text }) => <article key={number}><div className="ha-feature-top"><Icon size={25} strokeWidth={1.6} /><span>{number}</span></div><h3>{title}</h3><p>{text}</p></article>)}</div></section>
       <section className="ha-customer-section"><div><p className="ha-eyebrow">ENKELT ÄVEN FÖR KUNDEN</p><h2>Inget nytt konto.<br />Ingen app att lära sig.</h2><p>Kunden får ett SMS, läser omfattning, pris och villkor och svarar för att godkänna. Behövs ROT-uppgifter fylls de i via en separat länk.</p><button className="ha-text-link" onClick={openDemo}>Se hela flödet <ArrowRight size={18} /></button></div><div className="ha-customer-card"><span className="ha-eyebrow">EXEMPEL · TILLÄGG #024-1</span><div className="ha-customer-title"><span className="ha-doc-icon"><Plus size={23} /></span><div><h3>En extra vägg i badrummet</h3><p>Badrum i Nacka</p></div></div><div className="ha-customer-total"><span>Arbete och material inkl. moms</span><strong>3 500 kr</strong></div><div className="ha-customer-reply"><MessageSquare size={18} /><span>Kundens svar: <strong>JA 024-1</strong></span><CheckCheck size={18} /></div><p className="text-xs text-muted-foreground mt-4">Sparas tillsammans med rätt tillägg och tidpunkten för svaret.</p></div></section>

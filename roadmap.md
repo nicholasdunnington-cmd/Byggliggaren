@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Hantverkaravtalet: framsida och appexempel (2026-12-18)
+- [x] Första sidan uppdaterad med mörkt verktygsstål, snickargult, egen vinkelhakssymbol och SMS-status i mobilen. Dator, mobil utan sidledsskroll och alla fyra exempelsteg kontrollerade; build OK.
 - [x] Separat noindex-utkast på /hantverkaravtalet-utkast med egen grafit/gul profil, avtal/ÄTA/SMS/ROT, 289 kr/mån exkl. moms och planerad provperiod.
 - [x] Klickbart exempel i fyra steg utan sparande, riktiga SMS eller personuppgifter. Befintliga startsidor och betalningar lämnas orörda.
 - [x] Framsida och FAQ provade på dator; samtliga fyra exempelsteg, ändrad arbetsbeskrivning, tillbaka/stäng och mobilbredd utan sidledsskroll provade i webbläsaren. Build OK.
