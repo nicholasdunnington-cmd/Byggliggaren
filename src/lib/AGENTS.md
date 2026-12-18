@@ -235,3 +235,7 @@
 # Video search metadata
 
 - `video-seo.ts` derives VideoObject and sitemap video entries from existing asset pointers and upload timestamps, only for pages with an actual player; keep brand origins separate and never infer Google indexation from valid markup.
+
+# Ledger retention
+
+- Ended projects are deleted whole by the daily `expire-projects` hook once the retention in browser-safe `ledger-retention.ts` (tested) has passed, counted in calendar years from the latest stamp, end date or creation; active projects are never touched, each run is capped, and receipts stay, so the legal two-year minimum and bookkeeping are never cut short. Terms, privacy policy and llms.txt state the same period.

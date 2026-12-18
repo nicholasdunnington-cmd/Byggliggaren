@@ -6,6 +6,7 @@ import { createStripeClient, type StripeEnv } from "@/lib/stripe.server";
 import { scheduleDocumentsCancellation, scheduleProjectCancellation } from "@/lib/project-cancellation.server";
 import type { Database } from "@/integrations/supabase/types";
 import { documentRetentionUntil } from "@/lib/document-retention";
+import { isDueForLedgerPurge, ledgerPurgeCreatedBefore, LEDGER_PURGE_MAX_PER_RUN } from "@/lib/ledger-retention";
 
 let _sb: ReturnType<typeof createClient<Database>> | null = null;
 function sb() {
@@ -279,6 +280,34 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
           if (purgeSafetyError) throw new Error(purgeSafetyError.message);
         }
 
+        // 5) Gallring: avslutade projekt vars spartid för personalliggaren har gått
+        // raderas helt, med alla stämplingar och personuppgifter. Kvitton ligger kvar.
+        const { data: purgeCandidates, error: ledgerPurgeError } = await sb().from("projects")
+          .select("id, active, created_at, end_date")
+          .eq("active", false)
+          .lt("created_at", ledgerPurgeCreatedBefore(Date.now()))
+          .order("created_at", { ascending: true })
+          .limit(200);
+        if (ledgerPurgeError) throw new Error(ledgerPurgeError.message);
+        const ledgerPurgedIds: string[] = [];
+        for (const p of purgeCandidates ?? []) {
+          if (ledgerPurgedIds.length >= LEDGER_PURGE_MAX_PER_RUN) break;
+          const { data: lastStamp, error: stampError } = await sb().from("check_ins")
+            .select("ts").eq("project_id", p.id).order("ts", { ascending: false }).limit(1).maybeSingle();
+          if (stampError) throw new Error(stampError.message);
+          if (!isDueForLedgerPurge(p, lastStamp?.ts ?? null, Date.now())) continue;
+          // Växlingsloggen mellan arbetsplatser saknar kaskad och skulle annars stoppa raderingen.
+          const { error: switchError } = await sb().from("app_worksite_switches")
+            .delete().or(`source_project.eq.${p.id},target_project.eq.${p.id}`);
+          if (switchError) { console.error("expire-projects ledger purge failed", p.id, switchError.message); continue; }
+          // Kontrollera på nytt att projektet fortfarande är avslutat i samma radering.
+          const { data: removed, error: removeError } = await sb().from("projects")
+            .delete().eq("id", p.id).eq("active", false).select("id");
+          if (removeError) { console.error("expire-projects ledger purge failed", p.id, removeError.message); continue; }
+          if (removed?.length) ledgerPurgedIds.push(p.id);
+        }
+        if (ledgerPurgedIds.length) console.log("expire-projects ledger purge", ledgerPurgedIds);
+
         return new Response(
           JSON.stringify({
             scheduledCancel: toCancel.length,
@@ -289,6 +318,7 @@ export const Route = createFileRoute("/api/public/hooks/expire-projects")({
             deactivatedIds: deactivated,
             retentionStarted,
             documentsPurged,
+            ledgerPurged: ledgerPurgedIds.length,
           }),
           { headers: { "Content-Type": "application/json" } },
         );

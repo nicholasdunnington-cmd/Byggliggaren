@@ -153,12 +153,48 @@ function TermsPage() {
           Kunden kan välja att aktivera en telefonbok för ett projekt. När telefonboken är aktiverad godkänner den som registrerar sig på projektet att namn, uppgift/roll och mobilnummer visas för övriga personer som är registrerade på samma projekt. Uppgifterna delas inte utanför projektet. Kunden ansvarar för att informera personalen och kan stänga av telefonboken när som helst.
         </p>
 
-        <h2 className="mt-8 text-xl font-semibold">Personuppgifter</h2>
+        <h2 id="personuppgiftsbitradesavtal" className="mt-8 text-xl font-semibold scroll-mt-24">Personuppgifter och personuppgiftsbiträdesavtal</h2>
         <p className="mt-2 text-muted-foreground">
-          Kunden ansvarar för att behandling av personuppgifter sker i enlighet med gällande dataskyddslagstiftning.
+          Det här avsnittet är personuppgiftsbiträdesavtalet mellan kunden och Valverick AB enligt artikel 28 i dataskyddsförordningen (GDPR). Det gäller från det att kunden godkänner användarvillkoren och så länge Valverick AB behandlar personuppgifter för kundens räkning. Något separat undertecknande behövs inte.
+        </p>
+        <h3 className="mt-5 font-semibold">Roller</h3>
+        <p className="mt-2 text-muted-foreground">
+          Kunden är personuppgiftsansvarig för de uppgifter som kunden och personerna på arbetsplatsen registrerar i tjänsten. Valverick AB är personuppgiftsbiträde och behandlar uppgifterna för kundens räkning. För uppgifter om kundens eget konto och betalning är Valverick AB personuppgiftsansvarig, vilket beskrivs i integritetspolicyn.
+        </p>
+        <h3 className="mt-5 font-semibold">Vad som behandlas och varför</h3>
+        <p className="mt-2 text-muted-foreground">
+          Uppgifterna behandlas för att tillhandahålla tjänsten: föra personalliggaren, visa närvaro, skapa exporter och rapporter samt de tilläggsfunktioner kunden har valt. Behandlingen rör personer som arbetar på arbetsplatsen och kundens kontaktpersoner. Uppgifterna är namn, personnummer, samordningsnummer eller annat identitetsnummer, företagstillhörighet, tidpunkter för in- och utcheckning, kontaktuppgifter och övriga uppgifter som kunden själv väljer att registrera.
+        </p>
+        <h3 className="mt-5 font-semibold">Instruktioner och sekretess</h3>
+        <p className="mt-2 text-muted-foreground">
+          Valverick AB behandlar uppgifterna endast enligt kundens instruktioner. Instruktionerna utgörs av dessa villkor och av de val kunden gör i tjänsten. Om vi anser att en instruktion strider mot dataskyddsreglerna meddelar vi kunden. De personer hos oss som har åtkomst till uppgifterna omfattas av tystnadsplikt och har bara den åtkomst som arbetet kräver.
+        </p>
+        <h3 className="mt-5 font-semibold">Säkerhet</h3>
+        <p className="mt-2 text-muted-foreground">
+          Vi vidtar tekniska och organisatoriska åtgärder för att skydda uppgifterna. Dit hör krypterad överföring, behörighetsstyrning så att bara behöriga i respektive projekt kommer åt uppgifterna, daglig säkerhetskopiering av databasen och löpande uppföljning av fel och säkerhet. Databasen med personalliggarens uppgifter lagras inom EU.
+        </p>
+        <h3 className="mt-5 font-semibold">Underbiträden</h3>
+        <p className="mt-2 text-muted-foreground">
+          Kunden godkänner att Valverick AB anlitar underbiträden för drift och lagring, e-post- och SMS-utskick samt betalning. Underbiträden binds av avtal med motsvarande skyldigheter som i detta avsnitt, och Valverick AB ansvarar för dem gentemot kunden. En aktuell förteckning lämnas på begäran. Innan ett nytt underbiträde börjar behandla kundens uppgifter informerar vi om det, och kunden kan då invända eller avsluta tjänsten.
         </p>
         <p className="mt-2 text-muted-foreground">
-          Valverick AB behandlar personuppgifter endast i den omfattning som krävs för att tillhandahålla tjänsten.
+          Om uppgifter behandlas utanför EU/EES sker det endast med stöd av de skyddsåtgärder som GDPR kräver, till exempel EU-kommissionens standardavtalsklausuler.
+        </p>
+        <h3 className="mt-5 font-semibold">Hjälp till kunden</h3>
+        <p className="mt-2 text-muted-foreground">
+          Kunden kan själv visa, rätta och exportera uppgifter i tjänsten. Därutöver hjälper vi kunden i rimlig omfattning att besvara en begäran från en registrerad person och att uppfylla kundens skyldigheter kring säkerhet, konsekvensbedömning och kontakt med tillsynsmyndigheten.
+        </p>
+        <h3 className="mt-5 font-semibold">Personuppgiftsincidenter</h3>
+        <p className="mt-2 text-muted-foreground">
+          Om vi upptäcker en personuppgiftsincident som rör kundens uppgifter underrättar vi kunden utan onödigt dröjsmål. Underrättelsen beskriver vad som har hänt, vilka uppgifter som berörs och vilka åtgärder vi har vidtagit, så att kunden kan fullgöra sin anmälningsskyldighet.
+        </p>
+        <h3 className="mt-5 font-semibold">Insyn och granskning</h3>
+        <p className="mt-2 text-muted-foreground">
+          På begäran lämnar vi den information som behövs för att visa att skyldigheterna i detta avsnitt uppfylls. Kunden har rätt att granska behandlingen efter rimlig förvarning, under sekretess och på ett sätt som inte äventyrar andra kunders uppgifter. Kunden står för sina egna kostnader för granskningen.
+        </p>
+        <h3 className="mt-5 font-semibold">När tjänsten avslutas</h3>
+        <p className="mt-2 text-muted-foreground">
+          Kunden kan exportera sina uppgifter under avtalstiden. Efter avslut finns personalliggarens uppgifter kvar under den tid som lagen kräver att de sparas, så att de kan visas vid en kontroll. Ett avslutat projekt raderas automatiskt, med alla stämplingar och personuppgifter, när tre hela kalenderår har gått efter det år då projektet senast användes. Kunden kan själv ta bort ett avslutat projekt tidigare och ansvarar då för att lagens krav på lagringstid är uppfyllda. Filer och uppgifter i tillägg raderas 30 dagar efter att projektet eller tillägget har avslutats. Säkerhetskopior skrivs över löpande.
         </p>
 
 

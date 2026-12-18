@@ -83,7 +83,7 @@ Ja. Byggliggaren är helt webbaserad. Arbetarna skannar en QR-kod på arbetsplat
 Ja. Byggliggaren har en färdig integration mot **Fortnox** — ett av Sveriges vanligaste system för bokföring, fakturering och lön. Du ansluter ditt Fortnox-konto med BankID och kan sedan föra över underlag (arbetade timmar och närvaro) från personalliggaren utan manuell inmatning. Integrationen ingår i priset 299 kr/mån per aktivt projekt. Använder du ett annat redovisningssystem exporterar du underlaget till CSV, PDF eller SKV-XML. Läs mer: https://byggliggaren.com/fortnox
 
 ### Går personalliggare och GDPR ihop?
-Ja. Personalliggaren har laglig grund i Skatteförfarandelagen — du har rätt och skyldighet att samla in namn, personnummer och tider. Uppgifterna ska skyddas och raderas efter två år. Byggliggaren följer GDPR och raderar data automatiskt efter lagringstiden.
+Ja. Personalliggaren har laglig grund i Skatteförfarandelagen — du har rätt och skyldighet att samla in namn, personnummer och tider. Uppgifterna ska skyddas och sparas i två år efter att byggverksamheten avslutats. Byggliggaren följer GDPR, personuppgiftsbiträdesavtalet ingår i användarvillkoren och avslutade projekt raderas automatiskt när tre hela kalenderår har gått efter det år då projektet senast användes.
 
 ### Behöver privatpersoner som bygger eget hus personalliggare?
 Normalt inte när arbetet utförs på en privatbostad och ägaren som är byggherre är en fysisk person. Personalliggare kan däremot behövas om fastigheten eller byggnationen hör till näringsverksamhet, om det är en näringsfastighet eller om ett dödsbo är byggherre.

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { PizzaHeader, PizzaFooter } from "@/components/pizza/PizzaLanding";
@@ -55,7 +55,8 @@ function GdprPage() {
         <p className="mt-2 text-muted-foreground">
           Valverick AB är personuppgiftsansvarig för de uppgifter som behandlas i samband med ditt konto. Vid varje
           byggprojekt är beställaren av personalliggaren personuppgiftsansvarig för registrerade in- och utcheckningar;
-          Byggliggaren är personuppgiftsbiträde.
+          Byggliggaren är personuppgiftsbiträde. Personuppgiftsbiträdesavtalet ingår i{" "}
+          <Link to="/terms" hash="personuppgiftsbitradesavtal" className="underline underline-offset-2">användarvillkoren</Link>.
         </p>
         <h2 className="mt-8 text-xl font-semibold">Vilka uppgifter behandlas</h2>
         <p className="mt-2 text-muted-foreground">
@@ -86,7 +87,10 @@ function GdprPage() {
           Uppgifter i personalliggaren sparas under den tid som krävs enligt tillämpliga regler och
           normalt minst två år efter utgången av det kalenderår då verksamheten avslutades. Konto- och
           betalningsunderlag sparas så länge de behövs för avtalet, bokföringen eller rättsliga krav.
-          När uppgifter inte längre behövs raderas eller anonymiseras de enligt våra gallringsrutiner.
+          Filer och uppgifter i tillägg raderas automatiskt 30 dagar efter att projektet eller tillägget har
+          avslutats. Ett avslutat projekt raderas automatiskt, med alla stämplingar och personuppgifter, när tre
+          hela kalenderår har gått efter det år då projektet senast användes. Den ansvariga kunden kan ta bort
+          ett avslutat projekt tidigare.
         </p>
         <h2 className="mt-8 text-xl font-semibold">Delning och personuppgiftsbiträden</h2>
         <p className="mt-2 text-muted-foreground">

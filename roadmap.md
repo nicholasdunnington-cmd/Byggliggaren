@@ -1,5 +1,11 @@
 # Roadmap
 
+## Biträdesavtal och gallring (2026-12-18)
+- [x] Personuppgiftsbiträdesavtal inskrivet i användarvillkoren (ny version 2026-12-18) och länkat från integritetspolicyn.
+- [x] Automatisk radering: avslutade projekt raderas helt i den befintliga dagliga körningen när tre hela kalenderår gått efter året då de senast användes (Nicholas val). Aktiva projekt rörs aldrig, högst 25 per körning, kvitton ligger kvar. 6 tester godkända; ingen skarp radering har körts, den äldsta stämplingen är från 2026 så inget kan raderas före 2030.
+- [x] Villkor, integritetspolicy och AI-info beskriver samma regel.
+- [ ] Öppet: förteckning över underleverantörer som hanterar uppgifter behöver sammanställas; pågående verksamheter (restauranger) gallras inte löpande; säkerhetskopian täcker databasen i cirka 14 dagar men inte uppladdade filer.
+
 ## Restaurangbokens appmejl dagen efter start (2026-12-18)
 - [x] Nytt mejl i Restaurangbokens utformning med länkar till App Store och Google Play; går automatiskt på förmiddagen dagen efter att en verksamhet skapats, högst ett per mottagare, i den befintliga dagliga påminnelsekörningen (inget nytt schemalagt jobb).
 - [x] 12 tester godkända; mejlet granskat i dator- och mobilstorlek i webbläsare. Skickat för hand till Bristos ägare med kopia till Nicholas och antecknat i mejlloggen.
