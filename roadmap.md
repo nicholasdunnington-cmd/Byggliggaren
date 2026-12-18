@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Entreprenadkoll: uppdaterat utkast (2026-12-18)
+- [x] Ombyggd direkt efter Restaurangbokens uppställning: fotografisk överdel, tre sakliga kort med röda bockar, priskort till vänster, fördelar till höger och samlade FAQ. Egna färger, avtal/ÄTA/fakturaunderlag och klickbart exempel behållna. Mobil/dator och exempelstegen kontrollerade.
 - [x] Restaurangbokens lugna uppställning med egna färger: kompakt överdel, rundade knappar, tre funktionskort, pris till vänster och samlade frågor. Mobil, dator och klickbart exempel kontrollerade.
 - [x] Namn och profil, 329 kr/mån exkl. moms per person; avtal med fast/löpande pris, SMS-länk, utläggsfoton, ROT och fakturaunderlag till bokföringsprogram.
 - [x] Dator och mobil utan sidledsskroll samt fyra exempelsteg provade; fast/löpande pris, SMS-länk, ROT för två personer, inköpsunderlag och FAQ kontrollerade. Även gamla utkastslänken visar Entreprenadkoll.

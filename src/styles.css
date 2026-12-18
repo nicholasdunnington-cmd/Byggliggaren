@@ -16,6 +16,12 @@
   --muted-foreground: oklch(0.49 0.015 260);
   --border: oklch(0.875 0.013 85);
   --success: oklch(0.43 0.10 155);
+  --surface: oklch(0.95 0.011 85);
+  --landing-hero: oklch(0.213 0.007 265);
+  --landing-hero-foreground: oklch(0.964 0.007 89);
+  --landing-hero-muted: oklch(0.84 0.007 265);
+  --brand-accent: var(--primary);
+  --brand-accent-foreground: var(--primary-foreground);
   --ha-ink: oklch(0.213 0.007 265);
   --ha-paper: oklch(0.964 0.007 89);
   --ha-soft: oklch(0.929 0.013 256);
@@ -24,91 +30,29 @@
   color: var(--foreground);
   background: var(--background);
 }
+
 .ha-landing { font-family: var(--font-sans); }
 .ha-landing button, .ha-demo button { cursor: pointer; }
-.ha-landing a:focus-visible, .ha-landing button:focus-visible, .ha-demo button:focus-visible, .ha-demo input:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
-.ha-draft-strip { background: var(--ha-ink); color: var(--ha-paper); text-align: center; padding: 9px 20px; font-size: 10px; letter-spacing: .13em; font-weight: 700; }
-.ha-draft-strip span { font-weight: 400; letter-spacing: .02em; margin-left: 14px; opacity: .75; }
-.ha-header { max-width: 1060px; margin: auto; display: flex; align-items: center; justify-content: space-between; padding: 22px 24px; gap: 24px; border-bottom: 1px solid var(--border); }
-.ha-wordmark { display: inline-flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; letter-spacing: -.9px; line-height: 1.1; }
-.ha-wordmark-sub { display: block; font-size: 8px; letter-spacing: .19em; font-weight: 500; margin-top: 8px; }
-.ha-header nav { display: flex; gap: 30px; font-size: 13px; font-weight: 500; }
-.ha-header-cta { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); padding: 12px 18px; border-radius: 999px; font-size: 12px; font-weight: 600; }
-.ha-hero { max-width: 1060px; margin: auto; display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; padding: 56px 24px 60px; }
-.ha-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .14em; line-height: 1.6; }
-.ha-small-line { display: inline-block; width: 22px; height: 2px; vertical-align: middle; margin-right: 9px; background: var(--primary); }
-.ha-hero h1 { font-size: clamp(38px, 4vw, 52px); line-height: 1.15; letter-spacing: -.035em; font-weight: 650; margin: 20px 0; }
-.ha-hero h1 span { color: var(--primary); }
-.ha-lead { color: var(--muted-foreground); font-size: 18px; line-height: 1.7; max-width: 500px; }
-.ha-hero-actions { display: flex; align-items: center; gap: 25px; margin-top: 30px; flex-wrap: wrap; }
-.ha-primary, .ha-secondary { display: inline-flex; justify-content: center; align-items: center; gap: 12px; min-height: 48px; border-radius: 999px; padding: 14px 22px; font-size: 13px; font-weight: 700; transition: filter .15s; }
+.ha-landing a:focus-visible, .ha-landing button:focus-visible, .ha-landing summary:focus-visible, .ha-demo button:focus-visible, .ha-demo input:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
+.ha-draft-strip { background: var(--ha-ink); color: var(--ha-paper); text-align: center; padding: 8px 16px; font-size: 10px; letter-spacing: .08em; }
+.ha-draft-strip span { margin-left: 10px; letter-spacing: normal; opacity: .8; }
+.ha-header { max-width: 1024px; margin: auto; display: flex; align-items: center; justify-content: space-between; padding: 20px 16px; gap: 24px; }
+.ha-wordmark { display: inline-flex; align-items: center; gap: 9px; font-size: 22px; font-weight: 800; letter-spacing: -.9px; line-height: 1.1; }
+.ha-mark { width: 36px; height: 36px; flex-shrink: 0; }
+.ha-wordmark-sub { display: block; font-size: 8px; letter-spacing: .14em; font-weight: 500; margin-top: 7px; color: var(--muted-foreground); }
+.ha-header nav { display: flex; gap: 24px; font-size: 14px; }
+.ha-header-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; border: 1px solid var(--border); padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.ha-primary, .ha-secondary { display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-height: 48px; border-radius: 999px; padding: 12px 24px; font-size: 16px; font-weight: 600; }
 .ha-primary { background: var(--primary); color: var(--primary-foreground); }
-.ha-primary:hover { filter: brightness(.95); }
+.ha-primary:hover { opacity: .9; }
 .ha-secondary { border: 1px solid var(--border); }
-.ha-text-link { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; min-height: 44px; }
-.ha-hero-price { font-size: 12px; color: var(--muted-foreground); margin-top: 19px; }
-.ha-hero-price strong { color: var(--foreground); }.ha-hero-price span { margin: 0 7px; }
-.ha-hero-checks { display: flex; flex-wrap: wrap; gap: 17px; margin-top: 24px; font-size: 12px; }.ha-hero-checks span { display: flex; align-items: center; gap: 5px; }
-.ha-preview-wrap { position: relative; padding: 0 25px 37px; display: flex; flex-direction: column; align-items: center; }
-.ha-preview-wrap::before { content: none; }
-.ha-phone { width: 310px; position: relative; border: 7px solid var(--ha-ink); border-radius: 38px; background: var(--background); padding: 12px 18px 10px; box-shadow: var(--ha-shadow); }
-.ha-phone-top { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; padding: 0 5px 22px; }
-.ha-phone-heading { display: flex; align-items: center; justify-content: space-between; gap: 6px; }.ha-phone-brand { font-size: 13px; letter-spacing: -.6px; font-weight: 800; }
-.ha-avatar { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--ha-soft); font-size: 9px; font-weight: 700; }
-.ha-job { background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 15px; }
-.ha-status { display: inline-flex; align-items: center; gap: 4px; background: var(--ha-green-surface); color: var(--success); font-size: 9px; font-weight: 600; padding: 4px 7px; border-radius: 4px; }.ha-status-pending { background: var(--muted); color: var(--muted-foreground); }
-.ha-job-total { display: flex; justify-content: space-between; font-size: 11px; padding: 17px 0; margin-top: 10px; border-bottom: 1px solid var(--border); }.ha-job-total strong { font-size: 15px; }
-.ha-job-link { width: 100%; display: flex; justify-content: space-between; align-items: center; padding-top: 13px; font-size: 11px; font-weight: 600; }
-.ha-phone-nav { display: flex; justify-content: space-around; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 8px; color: var(--muted-foreground); }.ha-phone-nav span { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.ha-home-indicator { width: 90px; height: 4px; background: var(--ha-ink); margin: 17px auto 0; border-radius: 4px; }
-.ha-sms-note { position: absolute; left: 0; bottom: 90px; display: flex; align-items: center; gap: 12px; padding: 16px 20px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); box-shadow: var(--ha-shadow); }.ha-sms-icon { width: 38px; height: 38px; display: grid; place-items: center; background: var(--muted); border-radius: 8px; }
-.ha-preview-caption { margin-top: 22px; font-size: 8px; letter-spacing: .15em; color: var(--muted-foreground); }
-.ha-trade-bar { border-block: 1px solid var(--border); display: flex; justify-content: center; align-items: center; gap: 70px; padding: 24px; }.ha-trade-bar p { font-size: 9px; letter-spacing: .12em; color: var(--muted-foreground); }.ha-trade-bar div { display: flex; gap: 45px; font-size: 14px; font-weight: 600; }
-.ha-section { max-width: 1060px; margin: auto; padding: 52px 24px; scroll-margin-top: 30px; }.ha-section-heading { text-align: left; }.ha-section h2, .ha-customer-section h2 { font-size: clamp(26px, 3vw, 34px); font-weight: 600; letter-spacing: -.025em; line-height: 1.2; margin: 14px 0; }.ha-section-heading > p:last-child { font-size: 15px; color: var(--muted-foreground); margin-top: 20px; }
-.ha-features { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-top: 28px; }
-.ha-features article { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }.ha-feature-top { display: flex; align-items: center; justify-content: space-between; color: var(--primary); }.ha-feature-top span { font-size: 12px; color: var(--muted-foreground); }.ha-features h3 { font-size: 18px; letter-spacing: -.015em; font-weight: 600; margin: 20px 0 12px; max-width: 240px; }.ha-features p { font-size: 14px; line-height: 1.8; color: var(--muted-foreground); }
-.ha-customer-section { max-width: 1012px; margin: auto; background: var(--muted); border-radius: 12px; padding: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }.ha-customer-section > div > p:not(.ha-eyebrow) { color: var(--muted-foreground); font-size: 15px; line-height: 1.8; margin: 22px 0; }.ha-customer-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 28px; box-shadow: var(--ha-shadow); }.ha-customer-title { display: flex; align-items: center; gap: 14px; margin-top: 27px; }.ha-doc-icon { padding: 10px; border-radius: 6px; background: var(--muted); }.ha-customer-title h3 { font-size: 16px; font-weight: 650; }.ha-customer-title p { color: var(--muted-foreground); font-size: 12px; margin-top: 5px; }.ha-customer-total { border-block: 1px solid var(--border); padding: 20px 0; margin: 24px 0; }.ha-customer-total span { display: block; font-size: 11px; color: var(--muted-foreground); }.ha-customer-total strong { display: block; font-size: 30px; letter-spacing: -.04em; margin-top: 8px; }.ha-customer-reply { display: flex; align-items: center; gap: 10px; color: var(--success); font-size: 12px; }.ha-customer-reply > svg:last-child { margin-left: auto; }
-.ha-pricing { display: grid; grid-template-columns: 1fr 1.4fr; align-items: start; gap: 40px; }
-.ha-pricing > div:first-child { grid-column: 2; grid-row: 1; }
-.ha-pricing .ha-price-card { grid-column: 1; grid-row: 1; }.ha-pricing > div > p:not(.ha-eyebrow) { font-size: 15px; line-height: 1.8; color: var(--muted-foreground); max-width: 410px; }.ha-pricing .ha-pricing-note { margin-top: 24px; font-size: 12px; }.ha-price-card { border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 28px; }.ha-price { display: flex; gap: 15px; align-items: center; margin-top: 22px; }.ha-price strong { font-size: 48px; line-height: 1; font-weight: 650; letter-spacing: -.07em; }.ha-price > span { font-size: 13px; line-height: 1.7; }.ha-price small { color: var(--muted-foreground); }.ha-price-rule { height: 1px; background: var(--border); margin: 30px 0 22px; }.ha-price-feature { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; margin-top: 15px; }.ha-price-feature svg { flex-shrink: 0; color: var(--success); }
-.ha-faq { display: block; max-width: 900px; }
-.ha-faq-list { margin-top: 24px; }
-.ha-faq-list > div { border: 1px solid var(--border); background: var(--card); border-radius: 12px; padding: 0 20px; margin-bottom: 12px; }.ha-faq-list { min-width: 0; }
-.ha-bottom { background: var(--ha-ink); color: var(--ha-paper); text-align: center; padding: 70px 20px; }.ha-bottom .ha-eyebrow { color: var(--primary); }.ha-bottom h2 { font-size: clamp(31px, 4vw, 48px); line-height: 1.15; letter-spacing: -.045em; font-weight: 650; margin: 22px 0 30px; }
-.ha-footer { max-width: 1060px; margin: auto; padding: 38px 40px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }.ha-footer p { font-size: 11px; line-height: 1.8; }.ha-footer p span { color: var(--muted-foreground); }.ha-footer > .ha-eyebrow { font-size: 8px; color: var(--muted-foreground); }
+.ha-cover-link { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; border: 1px solid color-mix(in oklab, var(--landing-hero-foreground) 40%, transparent); border-radius: 999px; padding: 12px 20px; font-size: 14px; font-weight: 600; }
+.ha-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .12em; line-height: 1.6; }
+.ha-footer { max-width: 1024px; margin: auto; padding: 36px 16px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.ha-footer p { font-size: 12px; line-height: 1.8; }.ha-footer p span, .ha-footer > .ha-eyebrow { color: var(--muted-foreground); }
+@media (max-width: 767px) { .ha-header nav { display: none; } .ha-header { gap: 10px; } .ha-header .ha-wordmark { font-size: 18px; gap: 6px; } .ha-mark { width: 28px; height: 28px; } .ha-wordmark-sub { font-size: 6px; letter-spacing: .09em; } .ha-header-cta { font-size: 12px; padding: 10px 12px; gap: 4px; } .ha-footer { flex-wrap: wrap; } .ha-footer > .ha-eyebrow { width: 100%; } .ha-demo-spec { padding: 15px; gap: 15px 10px; } .ha-draft-strip { font-size: 8px; } }
 .ha-price-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ha-demo [data-slot="dialog-close"] { color: var(--foreground); }.ha-field { display: grid; gap: 8px; font-size: 13px; font-weight: 600; }.ha-field input { border: 1px solid var(--border); border-radius: 6px; background: var(--card); padding: 13px; width: 100%; }.ha-demo-tip { background: var(--muted); padding: 15px; border-radius: 7px; font-size: 13px; line-height: 1.6; display: flex; gap: 12px; }.ha-demo-tip svg { flex-shrink: 0; }.ha-demo-spec { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; font-size: 12px; border: 1px solid var(--border); padding: 20px; border-radius: 7px; }.ha-demo-spec > span { color: var(--muted-foreground); }.ha-demo-spec strong { text-align: right; font-weight: 600; }.ha-sms-bubble { background: var(--muted); border-radius: 16px 16px 16px 3px; padding: 22px; font-size: 14px; line-height: 1.7; }.ha-demo-summary { text-align: center; padding: 23px; background: var(--muted); border-radius: 7px; }.ha-demo-summary svg { margin: 0 auto 12px; }.ha-demo-summary h3 { margin-bottom: 8px; }
-@media (max-width: 900px) {
-  .ha-header { padding: 24px; }.ha-header nav { gap: 18px; }.ha-hero { padding: 55px 28px; gap: 30px; }.ha-hero h1 { font-size: 44px; }.ha-sms-note { left: -12px; padding: 12px; }.ha-trade-bar { gap: 30px; }.ha-trade-bar div { gap: 25px; }.ha-customer-section { margin: 0 24px; padding: 35px; gap: 35px; }.ha-pricing { gap: 45px; }.ha-faq { gap: 35px; }
-}
-@media (max-width: 640px) {
-  .ha-draft-strip { font-size: 8px; padding: 8px 10px; }.ha-draft-strip span { margin-left: 6px; font-size: 8px; }.ha-header { padding: 21px 20px; gap: 10px; }.ha-wordmark { font-size: 20px; }.ha-wordmark-sub { font-size: 7px; }.ha-header nav { display: none; }.ha-header-cta { padding: 10px; font-size: 11px; gap: 5px; }.ha-hero { grid-template-columns: 1fr; padding: 45px 24px 35px; gap: 45px; }.ha-hero h1 { font-size: 36px; margin: 18px 0; }.ha-lead { font-size: 16px; line-height: 1.7; }.ha-hero-actions { gap: 17px; margin-top: 25px; }.ha-primary { padding: 14px 17px; }.ha-hero-price { line-height: 1.8; font-size: 11px; }.ha-hero-checks { gap: 12px; font-size: 10px; margin-top: 25px; }.ha-preview-wrap { padding: 0 0 20px; }.ha-phone { width: 290px; }.ha-sms-note { left: -5px; bottom: 80px; gap: 9px; }.ha-trade-bar { flex-direction: column; gap: 15px; padding: 25px 16px; }.ha-trade-bar div { font-size: 12px; gap: 24px; }.ha-section { padding: 60px 24px; }.ha-section-heading { text-align: left; }.ha-features { grid-template-columns: 1fr; gap: 28px; margin-top: 35px; }.ha-features h3 { max-width: none; margin-top: 18px; }.ha-customer-section { grid-template-columns: 1fr; margin: 0 16px; padding: 32px 22px; gap: 30px; }.ha-customer-card { padding: 22px; }.ha-pricing { grid-template-columns: 1fr; gap: 26px; }.ha-pricing > div:first-child, .ha-pricing .ha-price-card { grid-column: auto; grid-row: auto; }.ha-price-card { padding: 28px; }.ha-faq { grid-template-columns: 1fr; gap: 12px; }.ha-bottom { padding: 55px 24px; }.ha-footer { padding: 30px 24px; flex-wrap: wrap; }.ha-footer > .ha-eyebrow { width: 100%; }.ha-demo-spec { padding: 15px; gap: 15px 10px; }
-}
-
-/* Entreprenadkoll's dark working-tool cover; nested previews keep light tokens. */
-.ha-top { --foreground: var(--ha-paper); --muted-foreground: oklch(0.81 0.015 256); --border: oklch(0.37 0.025 260); background: var(--ha-ink); color: var(--foreground); }
-.ha-top .ha-header { border-bottom-color: var(--border); }
-.ha-mark { width: 40px; height: 40px; flex-shrink: 0; }
-.ha-wordmark-sub { color: var(--muted-foreground); }
-.ha-top .ha-hero h1 span { color: var(--ha-paper); }
-.ha-top .ha-hero-checks svg { color: var(--primary); }
-.ha-top .ha-preview-caption { color: var(--muted-foreground); }
-.ha-top .ha-hero { padding-top: 58px; padding-bottom: 70px; }
-.ha-top .ha-hero h1 { font-weight: 650; letter-spacing: -.035em; text-wrap: balance; }
-.ha-top .ha-phone { transform: none; }
-.ha-top .ha-sms-note { border-left: 4px solid var(--primary); border-radius: 4px; }
-.ha-top .ha-header-cta { border-color: var(--border); }
-.ha-top .ha-header-cta:hover { color: var(--primary); }
-@media (max-width: 640px) {
-  .ha-mark { width: 29px; height: 29px; }
-  .ha-header .ha-wordmark { font-size: 17px; gap: 7px; }
-  .ha-header .ha-wordmark-sub { font-size: 6px; letter-spacing: .11em; }
-  .ha-top .ha-hero { padding: 38px 24px 45px; }
-  .ha-top .ha-hero h1 { font-size: 36px; }
-  .ha-top .ha-phone { transform: none; }
-  .ha-top .ha-preview-wrap::before { inset: 20px 8px 60px; transform: none; }
-  .ha-top .ha-sms-note { left: 0; }
-}
 
 @theme inline {
   --breakpoint-xs: 22.5rem;
