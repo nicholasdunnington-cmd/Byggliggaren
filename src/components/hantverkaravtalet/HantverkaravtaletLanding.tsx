@@ -1,6 +1,9 @@
-import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, FileText, Mic } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, ArrowUpRight, Check, FileText, Mic, Menu, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import heroImage from "@/assets/entreprenadkoll-hantverkare.jpg.asset.json";
 
@@ -17,6 +20,72 @@ const trust = [
 
 function Wordmark() {
   return <span className="ha-wordmark"><svg className="ha-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 7h12v24h22v10H7V7Z" fill="currentColor" /><path d="m23 19 7 7L43 9" stroke="var(--primary)" strokeWidth="7" strokeLinejoin="miter" /><path d="M10 14h5M10 21h5M10 28h5" stroke="var(--ha-ink)" strokeWidth="2" /></svg><span>entreprenadkoll<span className="text-primary">.</span><span className="ha-wordmark-sub">DITT JOBB. KUNDENS KLARTECKEN.</span></span></span>;
+}
+
+
+const sectionLinks = [
+  { href: "#sa-funkar-det", label: "Så fungerar det" },
+  { href: "#pris", label: "Pris" },
+  { href: "#fragor", label: "Vanliga frågor" },
+];
+
+function DraftHeader({ openDemo }: { openDemo: () => void }) {
+  const hidden = useHideOnScroll();
+  const [menuOpen, setMenuOpen] = useState(false);
+  return <header className={`ha-header sticky top-0 z-30 mb-6 transition-[translate] duration-200 motion-reduce:transition-none ${hidden && !menuOpen ? "-translate-y-full" : ""}`}>
+    <div className="mx-auto flex min-h-16 max-w-5xl items-center justify-between gap-3 px-4 py-3">
+      <a href="#top" aria-label="Entreprenadkoll – startsida" className="flex min-w-0 flex-1 items-center"><Wordmark /></a>
+      <nav aria-label="Huvudmeny" className="flex shrink-0 items-center gap-2 text-sm md:gap-4 md:text-base">
+        <button onClick={openDemo} className="inline-flex min-h-11 items-center gap-1.5 font-semibold">Se exempel <ArrowUpRight className="h-4 w-4" /></button>
+        <DropdownMenu modal={false} open={menuOpen} onOpenChange={setMenuOpen}>
+          <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Meny" className="ha-menu-trigger h-10 w-10">{menuOpen ? <X /> : <Menu />}</Button></DropdownMenuTrigger>
+          <DropdownMenuContent align="end" sideOffset={12} collisionPadding={16} className="ha-theme ha-nav-menu w-72 max-w-[calc(100vw-32px)] rounded-lg p-2">
+            {sectionLinks.map(item => <DropdownMenuItem key={item.href} asChild><a href={item.href} className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-4 text-base">{item.label}<ArrowUpRight className="ml-auto text-muted-foreground" /></a></DropdownMenuItem>)}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </nav>
+    </div>
+  </header>;
+}
+
+function DraftMobileBar({ openDemo }: { openDemo: () => void }) {
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const start = document.querySelector<HTMLElement>("[data-ek-start-cta]");
+      setRevealed(!!start && start.getBoundingClientRect().bottom < 56);
+    };
+    const onScroll = () => { if (!frame) frame = window.requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+  return <aside aria-label="Prova Entreprenadkoll" data-revealed={revealed} className={`ha-mobile-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-4 pt-2.5 transition-[translate,visibility] duration-300 motion-reduce:transition-none md:hidden ${revealed ? "visible translate-y-0" : "invisible translate-y-full"}`}>
+    <div className="mb-2 space-y-0.5 text-xs">
+      <p className="font-semibold">Planerat: första månaden gratis</p>
+      <p className="text-muted-foreground">Sedan 329 kr/mån per person · exkl. moms</p>
+    </div>
+    <button className="ha-primary w-full" onClick={openDemo}>Testa ett exempel <ArrowRight size={18} /></button>
+  </aside>;
+}
+
+function DraftFooter() {
+  return <footer className="ha-footer mx-auto mt-12 max-w-5xl space-y-2 border-t border-border px-4 pt-6 text-sm text-muted-foreground">
+    <p className="italic text-foreground">Entreprenadkoll – avtal, ÄTA och fakturaunderlag i mobilen</p>
+    <p className="text-xs">App och webb planeras. Detta är en förhandsvisning, inte en lanserad tjänst.</p>
+    <p>Valverick AB · 559573-1869 · Stockholm, Sverige</p>
+    <nav aria-label="Sidfot" className="flex flex-wrap gap-x-4 gap-y-2 pt-2 text-foreground">
+      {sectionLinks.map(item => <a key={item.href} href={item.href} className="underline">{item.label}</a>)}
+    </nav>
+    <p className="pt-2">Besök även <a href="https://restaurangboken.se" className="underline text-foreground">Restaurangboken</a> och <a href="https://byggliggaren.com" className="underline text-foreground">Byggliggaren</a>.</p>
+  </footer>;
 }
 
 function Demo({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -42,9 +111,9 @@ export function HantverkaravtaletLanding() {
   const [demoKey, setDemoKey] = useState(0);
   const openDemo = () => { setDemoKey(key => key + 1); setDemoOpen(true); };
   return <div className="ha-theme ha-landing min-h-screen bg-background text-foreground">
-    <div className="ha-draft-strip">FÖRHANDSVISNING <span>En ny tjänst från Valverick · inte lanserad ännu</span></div>
-    <header className="ha-header"><a href="#top" aria-label="Entreprenadkoll, överst på sidan"><Wordmark /></a><nav aria-label="Sidans innehåll"><a href="#sa-funkar-det">Så fungerar det</a><a href="#pris">Pris</a><a href="#fragor">Vanliga frågor</a></nav><button className="ha-header-cta" onClick={openDemo}>Se exemplet <ArrowUpRight size={16} /></button></header>
+    <DraftHeader openDemo={openDemo} />
     <main id="top">
+      <p className="mx-auto mb-3 max-w-5xl px-4 text-xs text-muted-foreground">Förhandsvisning · En ny tjänst från Valverick · Inte lanserad ännu</p>
       <section className="ha-cover relative isolate overflow-hidden bg-landing-hero text-landing-hero-foreground" aria-labelledby="ek-title">
         <div className="mx-auto max-w-5xl px-4 py-5 sm:py-14 lg:py-20">
           <div className="max-w-2xl lg:max-w-136">
@@ -52,7 +121,7 @@ export function HantverkaravtaletLanding() {
             <p className="mt-2 text-xl font-medium text-landing-hero-muted sm:text-2xl">Ditt jobb. Kundens klartecken. Svart på vitt.</p>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-landing-hero-muted sm:mt-5 sm:text-lg">Kom överens om jobbet, få klartecken på tilläggen och samla det du ska fakturera. Du arbetar i mobilen. Kunden behöver bara en SMS-länk.</p>
             <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
-              <button className="ha-primary" onClick={openDemo}>Testa ett exempel <ArrowRight size={18} /></button>
+              <button data-ek-start-cta className="ha-primary" onClick={openDemo}>Testa ett exempel <ArrowRight size={18} /></button>
               <a href="#sa-funkar-det" className="ha-cover-link">Så fungerar det <ArrowRight size={16} /></a>
             </div>
             <p className="mt-3 text-sm text-landing-hero-muted">329 kr/mån per person, exkl. moms. Planerad gratis provperiod: 30 dagar.</p>
@@ -99,7 +168,8 @@ export function HantverkaravtaletLanding() {
       </section>
       <section className="border-y border-border bg-surface"><div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-5 px-4 py-10 sm:flex-row sm:items-center"><div><h2 className="text-2xl tracking-tight">Nästa extrajobb? Skriv upp det direkt.</h2><p className="mt-2 text-muted-foreground">Se hur avtal, kundens klartecken och fakturaunderlag hänger ihop.</p></div><button className="ha-primary shrink-0" onClick={openDemo}>Se hela flödet <ArrowRight size={18} /></button></div></section>
     </main>
-    <footer className="ha-footer"><Wordmark /><p>En del av Valverick AB<br /><span>Org.nr 559573-1869 · Stockholm</span></p><span className="ha-eyebrow">FÖRHANDSVISNING · INTE LANSERAD</span></footer>
+    <DraftFooter />
+    <DraftMobileBar openDemo={openDemo} />
     <Demo key={demoKey} open={demoOpen} onOpenChange={setDemoOpen} />
   </div>;
 }
