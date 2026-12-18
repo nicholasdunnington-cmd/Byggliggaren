@@ -27,6 +27,7 @@ import { template as addonTrialEndingTemplate } from './addon-trial-ending'
 import { template as errorAlertTemplate } from './error-alert'
 import { template as safetyRoundReminderTemplate } from './safety-round-reminder'
 import { template as controlAccessRequestTemplate } from './control-access-request'
+import { template as restaurantAppReminderTemplate } from './restaurant-app-reminder'
 
 
 
@@ -74,4 +75,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'pizza-payment-receipt': pizzaPaymentReceiptTemplate,
   'loggen-free-start': loggenFreeStartTemplate,
   'loggen-payment-receipt': loggenPaymentReceiptTemplate,
+  'restaurant-app-reminder': restaurantAppReminderTemplate,
 }

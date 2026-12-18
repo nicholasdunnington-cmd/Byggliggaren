@@ -19,6 +19,7 @@ const own = () => [
   el("loggen-free-start"),
   el("loggen-payment-receipt"),
   el("restaurant-shift-published"),
+  el("restaurant-app-reminder"),
 ];
 
 describe("Restaurangbokens gemensamma mejlmall", () => {
@@ -64,5 +65,12 @@ describe("Restaurangbokens gemensamma mejlmall", () => {
     assert.match(branded, /border-bottom:3px solid #788873/);
     assert.match(branded, /background-color:#343D31;color:#ffffff;font-size:16px/);
     assert.doesNotMatch(branded, /#0f172a|#334155|#e2e8f0|#f59332/i);
+  });
+
+  it("appmejlet länkar till Restaurangbokens app i App Store och Google Play, även i textversionen", async () => {
+    const text = await render(el("restaurant-app-reminder"), { plainText: true });
+    assert.ok(text.includes("https://apps.apple.com/se/app/restaurangboken/id6845194628"));
+    assert.ok(text.includes("https://play.google.com/store/apps/details?id=se.restaurangboken.app"));
+    assert.doesNotMatch(text, /com\.byggliggaren\.app|byggliggaren-personalliggare/);
   });
 });

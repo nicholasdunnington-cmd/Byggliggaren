@@ -9,3 +9,7 @@
 # Shared mail layout and other brands
 
 - Byggliggaren mails share `BrandLayout`/`styles` with `ActionButton`, `SpecTable` and `Steps` (`email-templates/_parts.tsx`); Restaurangboken's own templates share `RestaurantLayout`/`rs` in `_restaurant.tsx`, which reuses the same parts through their `theme` prop, and only Pizzaregistret's own templates stay on `LegacyBrandLayout`/`legacyStyles`. Shared mails sent to those brands are recoloured by exact-string rules in `pizza-brand.server.ts`/`loggen-brand.server.ts`, so a change to the shared markup or style values must update those rules and the layout tests or the other brands inherit Byggliggaren's look; Restaurangboken's theme values must differ from Byggliggaren's so the recolouring leaves its own mails untouched (tested).
+
+# Restaurant app reminder
+
+- The day-after app mail for new Restaurangboken businesses runs inside the existing daily `send-project-activation-reminders` hook (rule in browser-safe `restaurant-app-reminder.ts`, tested) and deduplicates per recipient through `email_send_log`, so no extra scheduled job is needed and nobody gets it twice.

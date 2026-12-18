@@ -4,6 +4,7 @@ import { render } from "@react-email/components";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { TEMPLATES } from "@/lib/email-templates/registry";
+import { sendRestaurantAppReminders } from "@/lib/restaurant-app-reminder.server";
 
 const SITE_NAME = "Byggliggaren";
 const SENDER_DOMAIN = "notify.byggliggaren.com";
@@ -58,6 +59,15 @@ export const Route = createFileRoute("/api/public/hooks/send-project-activation-
         const denied = await authorizeScheduledHook(request, "send-project-activation-reminders");
         if (denied) return denied;
         const now = new Date();
+        // Restaurangbokens appmejl dagen efter start delar den här dagliga körningen; ett fel där
+        // får aldrig stoppa aktiveringspåminnelserna.
+        let appReminders: { checked: number; queued: number } | { error: string };
+        try {
+          appReminders = await sendRestaurantAppReminders(now);
+        } catch (err) {
+          console.error("restaurant app reminders failed", err);
+          appReminders = { error: "failed" };
+        }
         const target = new Date(now.getTime() - REMIND_HOURS * 60 * 60 * 1000);
         const windowStart = new Date(target.getTime() - WINDOW_HALF_HOURS * 60 * 60 * 1000);
         const windowEnd = new Date(target.getTime() + WINDOW_HALF_HOURS * 60 * 60 * 1000);
@@ -207,6 +217,7 @@ export const Route = createFileRoute("/api/public/hooks/send-project-activation-
         return Response.json({
           checked: projects.length,
           results,
+          appReminders,
           window: { start: windowStart.toISOString(), end: windowEnd.toISOString() },
         });
       },

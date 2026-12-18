@@ -1,5 +1,10 @@
 # Roadmap
 
+## Restaurangbokens appmejl dagen efter start (2026-12-18)
+- [x] Nytt mejl i Restaurangbokens utformning med länkar till App Store och Google Play; går automatiskt på förmiddagen dagen efter att en verksamhet skapats, högst ett per mottagare, i den befintliga dagliga påminnelsekörningen (inget nytt schemalagt jobb).
+- [x] 12 tester godkända; mejlet granskat i dator- och mobilstorlek i webbläsare. Skickat för hand till Bristos ägare med kopia till Nicholas och antecknat i mejlloggen.
+- [ ] Publicering krävs innan det automatiska utskicket börjar gälla; själva dagliga körningen är inte provad skarpt.
+
 ## Hantverkaravtalet: framsida och appexempel (2026-12-18)
 - [x] Första sidan uppdaterad med mörkt verktygsstål, snickargult, egen vinkelhakssymbol och SMS-status i mobilen. Dator, mobil utan sidledsskroll och alla fyra exempelsteg kontrollerade; build OK.
 - [x] Separat noindex-utkast på /hantverkaravtalet-utkast med egen grafit/gul profil, avtal/ÄTA/SMS/ROT, 289 kr/mån exkl. moms och planerad provperiod.
