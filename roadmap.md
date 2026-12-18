@@ -1,5 +1,10 @@
 # Roadmap
 
+## Entreprenadkoll: uppdaterat utkast (2026-12-18)
+- [x] Namn och profil, 329 kr/mån exkl. moms per person; avtal med fast/löpande pris, SMS-länk, utläggsfoton, ROT och fakturaunderlag till bokföringsprogram.
+- [x] Dator och mobil utan sidledsskroll samt fyra exempelsteg provade; fast/löpande pris, SMS-länk, ROT för två personer, inköpsunderlag och FAQ kontrollerade. Även gamla utkastslänken visar Entreprenadkoll.
+- [ ] Skarp domänkoppling och lansering: kräver anslutning av entreprenadkoll.se, godkända villkor och riktiga tjänstekopplingar.
+
 ## Biträdesavtal och gallring (2026-12-18)
 - [x] Personuppgiftsbiträdesavtal inskrivet i användarvillkoren (ny version 2026-12-18) och länkat från integritetspolicyn.
 - [x] Automatisk radering: avslutade projekt raderas helt i den befintliga dagliga körningen när tre hela kalenderår gått efter året då de senast användes (Nicholas val). Aktiva projekt rörs aldrig, högst 25 per körning, kvitton ligger kvar. 6 tester godkända; ingen skarp radering har körts, den äldsta stämplingen är från 2026 så inget kan raderas före 2030.
