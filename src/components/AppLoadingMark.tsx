@@ -1,4 +1,4 @@
-import byggLoadingLogo from "@/assets/byggliggaren-loading-logo.png.asset.json";
+import byggLoadingLogo from "@/assets/byggliggaren-loading-logo-transparent.png.asset.json";
 import pizzaLoadingLogo from "@/assets/pizza-loading-logo.png";
 import loggenLoadingLogo from "@/assets/personalloggen-loading-logo.png.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
@@ -23,7 +23,7 @@ export function AppLoadingMark({ label = "Laddar…" }: { label?: string }) {
         alt=""
         width={72}
         height={72}
-        className="h-[72px] w-[72px] rounded-[16px] object-contain"
+        className={`h-[72px] w-[72px] object-contain ${getSiteBrand() === "pizza" ? "rounded-[16px]" : ""}`}
       />
       {/* Diskret snurrande ring: en färgad kvart-båge (primary) mot en
           neutral bana. Färgerna hämtas från sitens design­token­er så att

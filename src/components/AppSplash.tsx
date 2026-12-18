@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { readAppMode } from "@/lib/app-mode";
-import byggLoadingLogo from "@/assets/byggliggaren-loading-logo.png.asset.json";
+import byggLoadingLogo from "@/assets/byggliggaren-loading-logo-transparent.png.asset.json";
 import pizzaLoadingLogo from "@/assets/pizza-loading-logo.png";
 import loggenLoadingLogo from "@/assets/personalloggen-loading-logo.png.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
@@ -73,8 +73,10 @@ export function AppSplash() {
         style={{
           width: 96,
           height: 96,
-          borderRadius: 22,
-          boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)",
+          // Byggliggaren: loggan direkt på appens bakgrund, utan vit ruta eller skugga. Pizza behåller sin ikonruta.
+          ...(getSiteBrand() === "pizza"
+            ? { borderRadius: 22, boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)" }
+            : {}),
         }}
       />
       <span
