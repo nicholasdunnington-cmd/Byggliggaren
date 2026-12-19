@@ -1,5 +1,11 @@
 # Roadmap
 
+## Entreprenadkoll: gul EK-identitet och kort säljande framsida (2026-12-19)
+- [x] Logga och fullbleed appikon från Nicholas bild; egna gula/grafit/varmvita färger, isolerade från övriga sajter.
+- [x] Samma liststruktur, Logga in och meny, tre korta nyttor, filmplats, butiksmärken under knapparna, kompakt pris och handbok/tre frågor.
+- [x] Dator och 393×665 mobil kontrollerade: meny, kommande-inloggning/blogg, fyra exempelsteg med löpande pris, FAQ, favicon, film/handboksplatser och bottenlistens visning/döljning. Ingen sidledsskroll eller sidkrasch; lokal Cloudflare trace ger förväntat 404.
+- [ ] Film, riktig PDF-handbok, blogg, inloggning, appar och butikslänkar inväntar produktutveckling/lansering; här endast tydligt markerade platser, inga kopplingar till andra varumärken.
+
 ## Entreprenadkoll: uppdaterat utkast (2026-12-18)
 - [x] Sidhuvud med meny, sidfot och skrollstyrd mobilbottenlist efter Restaurangboken, med egna färger och exempelknapp tills lansering. Mobil/dator: meny, prisnavigering, exempelknapp, sidfot och bottenlistens visning/döljning kontrollerade.
 - [x] Ombyggd direkt efter Restaurangbokens uppställning: fotografisk överdel, tre sakliga kort med röda bockar, priskort till vänster, fördelar till höger och samlade FAQ. Egna färger, avtal/ÄTA/fakturaunderlag och klickbart exempel behållna. Mobil/dator och exempelstegen kontrollerade.

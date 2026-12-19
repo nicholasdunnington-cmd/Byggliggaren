@@ -14,8 +14,8 @@
   --popover-foreground: var(--foreground);
   --accent: var(--muted);
   --accent-foreground: var(--foreground);
-  --primary: oklch(0.541 0.197 25);
-  --primary-foreground: oklch(1 0 0);
+  --primary: oklch(0.847 0.173 87);
+  --primary-foreground: oklch(0.213 0.007 265);
   --muted: oklch(0.95 0.011 85);
   --muted-foreground: oklch(0.49 0.015 260);
   --border: oklch(0.875 0.013 85);
@@ -39,13 +39,13 @@
 .ha-landing button, .ha-demo button { cursor: pointer; }
 .ha-landing a:focus-visible, .ha-landing button:focus-visible, .ha-landing summary:focus-visible, .ha-demo button:focus-visible, .ha-demo input:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
 .ha-header { background: var(--ha-ink); color: var(--ha-paper); }
-.ha-header .ha-wordmark-sub { color: var(--landing-hero-muted); }
+.ha-wordmark { display: block; width: 290px; max-width: 100%; height: auto; }
+.ha-header .ha-wordmark { filter: brightness(0) invert(1); }
 .ha-menu-trigger:hover { background: var(--primary); color: var(--primary-foreground); }
 .ha-mobile-bar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-.ha-landing section[id], .ha-landing main[id] { scroll-margin-top: 90px; }
-.ha-wordmark { display: inline-flex; align-items: center; gap: 9px; font-size: 22px; font-weight: 800; letter-spacing: -.9px; line-height: 1.1; }
-.ha-mark { width: 36px; height: 36px; flex-shrink: 0; }
-.ha-wordmark-sub { display: block; font-size: 8px; letter-spacing: .14em; font-weight: 500; margin-top: 7px; color: var(--muted-foreground); }
+.ha-landing section[id], .ha-landing main[id], .ha-landing div[id] { scroll-margin-top: 90px; }
+.ha-film-shade { background: color-mix(in oklab, var(--ha-ink) 70%, transparent); }
+.ha-film-play, .ha-step { background: var(--primary); color: var(--primary-foreground); }
 .ha-primary, .ha-secondary { display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-height: 48px; border-radius: 999px; padding: 12px 24px; font-size: 16px; font-weight: 600; }
 .ha-primary { background: var(--primary); color: var(--primary-foreground); }
 .ha-primary:hover { opacity: .9; }
@@ -54,9 +54,7 @@
 .ha-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .12em; line-height: 1.6; }
 .ha-footer { padding-bottom: 28px; }
 @media (max-width: 767px) {
-  .ha-header .ha-wordmark { font-size: 18px; gap: 6px; }
-  .ha-header .ha-mark { width: 28px; height: 28px; }
-  .ha-header .ha-wordmark-sub { font-size: 6px; letter-spacing: .09em; }
+  .ha-header .ha-wordmark { width: 210px; }
   .ha-footer { padding-bottom: 150px; }
   .ha-demo-spec { padding: 15px; gap: 15px 10px; }
 }
