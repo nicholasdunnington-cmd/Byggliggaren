@@ -13,3 +13,7 @@
 # Restaurant app reminder
 
 - The day-after app mail for new Restaurangboken businesses runs inside the existing daily `send-project-activation-reminders` hook (rule in browser-safe `restaurant-app-reminder.ts`, tested) and deduplicates per recipient through `email_send_log`, so no extra scheduled job is needed and nobody gets it twice.
+
+# Restaurant staff welcome
+
+- The welcome mail to new Restaurangboken staff is sent through the shared send route with only the employee id; the route resolves recipient and content from the stored employee, requires project membership and sends at most once per employee (`email_send_log` message id), so the form can never mail an arbitrary address or repeat itself. SMS is deliberately not part of it yet.

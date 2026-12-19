@@ -3,7 +3,7 @@ import { render } from '@react-email/components'
 import { createClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
 import { TEMPLATES } from '@/lib/email-templates/registry'
-import { canNotifyRestaurantShift } from '@/lib/restaurant-settings'
+import { canNotifyRestaurantShift, canWelcomeRestaurantStaff, RESTAURANT_STAFF_WELCOME_TEMPLATE } from '@/lib/restaurant-settings'
 import { canSendStartReminder, startReminderKey, startReminderKind } from '@/lib/project-start-reminder'
 
 // Configuration baked in at scaffold time
@@ -158,6 +158,31 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
         }
 
         if (templateName === 'restaurant-shift-published') effectiveRecipient = recipientEmail
+
+        // A staff welcome goes once to the address stored on the employee, never to a
+        // caller-chosen address, and only from someone who manages that restaurant.
+        if (templateName === RESTAURANT_STAFF_WELCOME_TEMPLATE) {
+          if (!user) return Response.json({ error: 'Forbidden' }, { status: 403 })
+          const employeeId = templateData.employeeId
+          if (typeof employeeId !== 'string' || !/^[0-9a-f-]{36}$/i.test(employeeId)) return Response.json({ error: 'employeeId required' }, { status: 400 })
+          const { data: employee } = await supabase.from('employees').select('id, name, email, companies(project_id, projects(name, site_brand))').eq('id', employeeId).maybeSingle()
+          const company = employee?.companies as { project_id?: string; projects?: { name?: string; site_brand?: string } | null } | null | undefined
+          if (!employee || !company?.project_id) return Response.json({ error: 'Forbidden' }, { status: 403 })
+          const { data: allowed, error: permissionError } = await supabase.rpc('is_project_member', { _user: user.id, _project: company.project_id })
+          if (permissionError) return Response.json({ error: 'Forbidden' }, { status: 403 })
+          const email = (employee.email ?? '').trim().toLowerCase()
+          if (!email) return Response.json({ success: false, reason: 'missing_employee_email' })
+          if (!canWelcomeRestaurantStaff(company.projects, Boolean(allowed), email)) return Response.json({ error: 'Forbidden' }, { status: 403 })
+          idempotencyKey = `${RESTAURANT_STAFF_WELCOME_TEMPLATE}-${employee.id}`
+          messageId = idempotencyKey
+          delaySeconds = 0
+          const { data: earlier, error: earlierError } = await supabase.from('email_send_log').select('id').eq('message_id', messageId).limit(1)
+          if (earlierError) return Response.json({ error: 'Send history lookup failed' }, { status: 500 })
+          if (earlier?.length) return Response.json({ success: false, reason: 'already_sent' })
+          recipientEmail = email
+          effectiveRecipient = email
+          templateData = { firstName: employee.name?.trim().split(/\s+/)[0], projectName: company.projects?.name, email }
+        }
 
         if (!effectiveRecipient) {
           return Response.json(

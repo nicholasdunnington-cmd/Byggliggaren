@@ -20,6 +20,7 @@ const own = () => [
   el("loggen-payment-receipt"),
   el("restaurant-shift-published"),
   el("restaurant-app-reminder"),
+  el("restaurant-staff-welcome"),
 ];
 
 describe("Restaurangbokens gemensamma mejlmall", () => {
@@ -72,5 +73,17 @@ describe("Restaurangbokens gemensamma mejlmall", () => {
     assert.ok(text.includes("https://apps.apple.com/se/app/restaurangboken/id6845194628"));
     assert.ok(text.includes("https://play.google.com/store/apps/details?id=se.restaurangboken.app"));
     assert.doesNotMatch(text, /com\.byggliggaren\.app|byggliggaren-personalliggare/);
+  });
+
+  it("välkomstmejlet till ny personal nämner arbetsplatsen, inloggningsadressen och båda butikerna, även i textversionen", async () => {
+    const t = TEMPLATES["restaurant-staff-welcome"]!;
+    const element = React.createElement(t.component, { firstName: "Alex", projectName: "Café Linnea", email: "alex@example.se" });
+    for (const out of [await render(element), await render(element, { plainText: true })]) {
+      assert.ok(out.includes("Café Linnea"));
+      assert.ok(out.includes("alex@example.se"));
+      assert.ok(out.includes("apps.apple.com/se/app/restaurangboken"));
+      assert.ok(out.includes("play.google.com/store/apps/details?id=se.restaurangboken.app"));
+      assert.ok(out.includes("restaurangboken.se/mina-pass"));
+    }
   });
 });

@@ -1,6 +1,6 @@
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { askConfirm } from "@/components/ConfirmHost";
-import { restaurantCompanyId, restaurantPageHead } from "@/lib/restaurant-settings";
+import { RESTAURANT_STAFF_WELCOME_TEMPLATE, restaurantCompanyId, restaurantPageHead, shouldOfferStaffWelcome } from "@/lib/restaurant-settings";
 import { useFormViewport } from "@/hooks/use-form-viewport";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery } from "@tanstack/react-query";
@@ -124,6 +124,24 @@ function Team() {
     refetchCompanies();
   }
 
+  /** Välkomstmejl med applänkar till ny restaurangpersonal. Mottagare och innehåll bestäms på servern; högst ett per person. */
+  async function sendStaffWelcome(employeeId: string, email: string) {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) return;
+      const response = await fetch("/lovable/email/transactional/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
+        body: JSON.stringify({ templateName: RESTAURANT_STAFF_WELCOME_TEMPLATE, templateData: { employeeId } }),
+      });
+      const sent = await response.json();
+      if (response.ok && sent.success) toast.success(`Välkomstmejl med länk till appen skickas till ${email}`);
+      else if (sent.reason !== "already_sent") toast.warning("Personen är sparad, men välkomstmejlet kunde inte skickas. Kontrollera e-postadressen.");
+    } catch {
+      toast.warning("Personen är sparad, men välkomstmejlet kunde inte skickas.");
+    }
+  }
+
   async function addPerson(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -142,9 +160,10 @@ function Team() {
     if (!payload.name) return toast.error("Namn krävs");
     if (cardRequired && !payload.id_card_number) return toast.error("Kortnummer krävs i det här projektet");
     setSavingPerson(true);
-    const { error } = await supabase.from("employees").insert(payload);
+    const { data: created, error } = await supabase.from("employees").insert(payload).select("id").single();
     setSavingPerson(false);
     if (error) return toast.error(error.message);
+    if (isLoggen && f.get("send_welcome") === "on" && shouldOfferStaffWelcome("", payload.email)) void sendStaffWelcome(created.id, payload.email);
     setPersonOpen(false);
     setCompanyId("");
     refetchEmployees();
@@ -167,6 +186,7 @@ function Team() {
     if (cardRequired && !payload.id_card_number) return toast.error("Kortnummer krävs i det här projektet");
     const { error } = await supabase.from("employees").update(payload).eq("id", editPerson.id);
     if (error) return toast.error(error.message);
+    if (isLoggen && shouldOfferStaffWelcome(editPerson.email, payload.email)) void sendStaffWelcome(editPerson.id, payload.email);
     setEditPerson(null);
     refetchEmployees();
   }
@@ -339,6 +359,15 @@ function Team() {
                 <div className="space-y-1.5"><Label>Personnummer</Label><Input key={`p${prefill.key}`} name="personal_number" defaultValue={prefill.personalNumber} /></div>
                 <div className="space-y-1.5"><Label>Telefon</Label><Input name="phone" type="tel" /></div>
                 <div className="space-y-1.5"><Label>E-post</Label><Input name="email" type="email" /></div>
+                {isLoggen && (
+                  <label className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 text-sm">
+                    <input type="checkbox" name="send_welcome" defaultChecked className="mt-0.5 h-5 w-5 shrink-0 accent-primary" />
+                    <span>
+                      Skicka välkomstmejl med länk till appen
+                      <span className="block text-xs text-muted-foreground">Går till e-postadressen ovan. Personen loggar in med samma adress och ser sina pass.</span>
+                    </span>
+                  </label>
+                )}
                 <div className="space-y-1.5"><Label>Roll</Label><Input name="role" placeholder={isLoggen ? "t.ex. Kock eller servitör" : "t.ex. Snickare"} /></div>
                 {showCard && <SafetyRoleChecks />}
                 {showCard && <CardNumberField required={cardRequired} />}
