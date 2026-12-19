@@ -12,7 +12,7 @@ export const Route = createFileRoute("/entreprenadkoll-utkast")({
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
-    links: [{ rel: "icon", type: "image/png", href: "/entreprenadkoll-favicon.png" }],
+    links: [{ rel: "icon", type: "image/svg+xml", href: "/entreprenadkoll-favicon.svg" }],
   }),
   component: HantverkaravtaletLanding,
 });

@@ -35,6 +35,7 @@ import { Route as KontoRouteImport } from './routes/konto'
 import { Route as KravRouteImport } from './routes/krav'
 import { Route as KvittonRouteImport } from './routes/kvitton'
 import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
+import { Route as LoggaInRouteImport } from './routes/logga-in'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MejlInloggRouteImport } from './routes/mejl-inlogg'
 import { Route as MinaPassRouteImport } from './routes/mina-pass'
@@ -85,6 +86,7 @@ import { Route as UpphandlingStartRouteImport } from './routes/upphandling-start
 import { Route as VerkstadStartRouteImport } from './routes/verkstad-start'
 import { Route as DotwellKnownAppleAppSiteAssociationRouteImport } from './routes/[.]well-known.apple-app-site-association'
 import { Route as DotwellKnownAssetlinksDotjsonRouteImport } from './routes/[.]well-known.assetlinks[.]json'
+import { Route as ATokenRouteImport } from './routes/a.$token'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminBetalningarRouteImport } from './routes/admin.betalningar'
@@ -118,6 +120,8 @@ import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe
 import { Route as GenvagTillRouteImport } from './routes/genvag.$till'
 import { Route as GuiderSlugRouteImport } from './routes/guider.$slug'
 import { Route as JamforelseSlugRouteImport } from './routes/jamforelse.$slug'
+import { Route as JobbIndexRouteImport } from './routes/jobb.index'
+import { Route as JobbIdRouteImport } from './routes/jobb.$id'
 import { Route as KIdRouteImport } from './routes/k.$id'
 import { Route as KontrollTokenRouteImport } from './routes/kontroll.$token'
 import { Route as KontrollbesokTokenRouteImport } from './routes/kontrollbesok.$token'
@@ -321,6 +325,11 @@ const KvittonRoute = KvittonRouteImport.update({
 const LlmsDottxtRoute = LlmsDottxtRouteImport.update({
   id: '/llms.txt',
   path: '/llms.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoggaInRoute = LoggaInRouteImport.update({
+  id: '/logga-in',
+  path: '/logga-in',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -586,6 +595,11 @@ const DotwellKnownAssetlinksDotjsonRoute =
     path: '/.well-known/assetlinks.json',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ATokenRoute = ATokenRouteImport.update({
+  id: '/a/$token',
+  path: '/a/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -749,6 +763,16 @@ const GuiderSlugRoute = GuiderSlugRouteImport.update({
 const JamforelseSlugRoute = JamforelseSlugRouteImport.update({
   id: '/jamforelse/$slug',
   path: '/jamforelse/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobbIndexRoute = JobbIndexRouteImport.update({
+  id: '/jobb/',
+  path: '/jobb/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobbIdRoute = JobbIdRouteImport.update({
+  id: '/jobb/$id',
+  path: '/jobb/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KIdRoute = KIdRouteImport.update({
@@ -1158,6 +1182,7 @@ export interface FileRoutesByFullPath {
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/logga-in': typeof LoggaInRoute
   '/login': typeof LoginRoute
   '/mejl-inlogg': typeof MejlInloggRoute
   '/mina-pass': typeof MinaPassRoute
@@ -1208,6 +1233,7 @@ export interface FileRoutesByFullPath {
   '/verkstad-start': typeof VerkstadStartRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
+  '/a/$token': typeof ATokenRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
@@ -1240,6 +1266,7 @@ export interface FileRoutesByFullPath {
   '/genvag/$till': typeof GenvagTillRoute
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
+  '/jobb/$id': typeof JobbIdRoute
   '/k/$id': typeof KIdRoute
   '/kontroll/$token': typeof KontrollTokenRoute
   '/kontrollbesok/$token': typeof KontrollbesokTokenRoute
@@ -1252,6 +1279,7 @@ export interface FileRoutesByFullPath {
   '/skv/$id': typeof SkvIdRoute
   '/telefonbok/$token': typeof TelefonbokTokenRoute
   '/admin/': typeof AdminIndexRoute
+  '/jobb/': typeof JobbIndexRoute
   '/personalliggare-for/': typeof PersonalliggareForIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
@@ -1338,6 +1366,7 @@ export interface FileRoutesByTo {
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/logga-in': typeof LoggaInRoute
   '/login': typeof LoginRoute
   '/mejl-inlogg': typeof MejlInloggRoute
   '/mina-pass': typeof MinaPassRoute
@@ -1388,6 +1417,7 @@ export interface FileRoutesByTo {
   '/verkstad-start': typeof VerkstadStartRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
+  '/a/$token': typeof ATokenRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
@@ -1420,6 +1450,7 @@ export interface FileRoutesByTo {
   '/genvag/$till': typeof GenvagTillRoute
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
+  '/jobb/$id': typeof JobbIdRoute
   '/k/$id': typeof KIdRoute
   '/kontroll/$token': typeof KontrollTokenRoute
   '/kontrollbesok/$token': typeof KontrollbesokTokenRoute
@@ -1431,6 +1462,7 @@ export interface FileRoutesByTo {
   '/skv/$id': typeof SkvIdRoute
   '/telefonbok/$token': typeof TelefonbokTokenRoute
   '/admin': typeof AdminIndexRoute
+  '/jobb': typeof JobbIndexRoute
   '/personalliggare-for': typeof PersonalliggareForIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
@@ -1519,6 +1551,7 @@ export interface FileRoutesById {
   '/krav': typeof KravRoute
   '/kvitton': typeof KvittonRoute
   '/llms.txt': typeof LlmsDottxtRoute
+  '/logga-in': typeof LoggaInRoute
   '/login': typeof LoginRoute
   '/mejl-inlogg': typeof MejlInloggRoute
   '/mina-pass': typeof MinaPassRoute
@@ -1569,6 +1602,7 @@ export interface FileRoutesById {
   '/verkstad-start': typeof VerkstadStartRoute
   '/.well-known/apple-app-site-association': typeof DotwellKnownAppleAppSiteAssociationRoute
   '/.well-known/assetlinks.json': typeof DotwellKnownAssetlinksDotjsonRoute
+  '/a/$token': typeof ATokenRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/betalningar': typeof AdminBetalningarRoute
   '/admin/bokforing': typeof AdminBokforingRoute
@@ -1601,6 +1635,7 @@ export interface FileRoutesById {
   '/genvag/$till': typeof GenvagTillRoute
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
+  '/jobb/$id': typeof JobbIdRoute
   '/k/$id': typeof KIdRoute
   '/kontroll/$token': typeof KontrollTokenRoute
   '/kontrollbesok/$token': typeof KontrollbesokTokenRoute
@@ -1613,6 +1648,7 @@ export interface FileRoutesById {
   '/skv/$id': typeof SkvIdRoute
   '/telefonbok/$token': typeof TelefonbokTokenRoute
   '/admin/': typeof AdminIndexRoute
+  '/jobb/': typeof JobbIndexRoute
   '/personalliggare-for/': typeof PersonalliggareForIndexRoute
   '/api/public/facts.json': typeof ApiPublicFactsDotjsonRoute
   '/api/public/recommend': typeof ApiPublicRecommendRoute
@@ -1702,6 +1738,7 @@ export interface FileRouteTypes {
     | '/krav'
     | '/kvitton'
     | '/llms.txt'
+    | '/logga-in'
     | '/login'
     | '/mejl-inlogg'
     | '/mina-pass'
@@ -1752,6 +1789,7 @@ export interface FileRouteTypes {
     | '/verkstad-start'
     | '/.well-known/apple-app-site-association'
     | '/.well-known/assetlinks.json'
+    | '/a/$token'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
@@ -1784,6 +1822,7 @@ export interface FileRouteTypes {
     | '/genvag/$till'
     | '/guider/$slug'
     | '/jamforelse/$slug'
+    | '/jobb/$id'
     | '/k/$id'
     | '/kontroll/$token'
     | '/kontrollbesok/$token'
@@ -1796,6 +1835,7 @@ export interface FileRouteTypes {
     | '/skv/$id'
     | '/telefonbok/$token'
     | '/admin/'
+    | '/jobb/'
     | '/personalliggare-for/'
     | '/api/public/facts.json'
     | '/api/public/recommend'
@@ -1882,6 +1922,7 @@ export interface FileRouteTypes {
     | '/krav'
     | '/kvitton'
     | '/llms.txt'
+    | '/logga-in'
     | '/login'
     | '/mejl-inlogg'
     | '/mina-pass'
@@ -1932,6 +1973,7 @@ export interface FileRouteTypes {
     | '/verkstad-start'
     | '/.well-known/apple-app-site-association'
     | '/.well-known/assetlinks.json'
+    | '/a/$token'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
@@ -1964,6 +2006,7 @@ export interface FileRouteTypes {
     | '/genvag/$till'
     | '/guider/$slug'
     | '/jamforelse/$slug'
+    | '/jobb/$id'
     | '/k/$id'
     | '/kontroll/$token'
     | '/kontrollbesok/$token'
@@ -1975,6 +2018,7 @@ export interface FileRouteTypes {
     | '/skv/$id'
     | '/telefonbok/$token'
     | '/admin'
+    | '/jobb'
     | '/personalliggare-for'
     | '/api/public/facts.json'
     | '/api/public/recommend'
@@ -2062,6 +2106,7 @@ export interface FileRouteTypes {
     | '/krav'
     | '/kvitton'
     | '/llms.txt'
+    | '/logga-in'
     | '/login'
     | '/mejl-inlogg'
     | '/mina-pass'
@@ -2112,6 +2157,7 @@ export interface FileRouteTypes {
     | '/verkstad-start'
     | '/.well-known/apple-app-site-association'
     | '/.well-known/assetlinks.json'
+    | '/a/$token'
     | '/admin/analytics'
     | '/admin/betalningar'
     | '/admin/bokforing'
@@ -2144,6 +2190,7 @@ export interface FileRouteTypes {
     | '/genvag/$till'
     | '/guider/$slug'
     | '/jamforelse/$slug'
+    | '/jobb/$id'
     | '/k/$id'
     | '/kontroll/$token'
     | '/kontrollbesok/$token'
@@ -2156,6 +2203,7 @@ export interface FileRouteTypes {
     | '/skv/$id'
     | '/telefonbok/$token'
     | '/admin/'
+    | '/jobb/'
     | '/personalliggare-for/'
     | '/api/public/facts.json'
     | '/api/public/recommend'
@@ -2244,6 +2292,7 @@ export interface RootRouteChildren {
   KravRoute: typeof KravRoute
   KvittonRoute: typeof KvittonRoute
   LlmsDottxtRoute: typeof LlmsDottxtRoute
+  LoggaInRoute: typeof LoggaInRoute
   LoginRoute: typeof LoginRoute
   MejlInloggRoute: typeof MejlInloggRoute
   MinaPassRoute: typeof MinaPassRoute
@@ -2294,6 +2343,7 @@ export interface RootRouteChildren {
   VerkstadStartRoute: typeof VerkstadStartRoute
   DotwellKnownAppleAppSiteAssociationRoute: typeof DotwellKnownAppleAppSiteAssociationRoute
   DotwellKnownAssetlinksDotjsonRoute: typeof DotwellKnownAssetlinksDotjsonRoute
+  ATokenRoute: typeof ATokenRoute
   AppProjectsIdRoute: typeof AppProjectsIdRoute
   BloggSlugRoute: typeof BloggSlugRoute
   CheckinTokenRoute: typeof CheckinTokenRoute
@@ -2303,6 +2353,7 @@ export interface RootRouteChildren {
   GenvagTillRoute: typeof GenvagTillRoute
   GuiderSlugRoute: typeof GuiderSlugRoute
   JamforelseSlugRoute: typeof JamforelseSlugRoute
+  JobbIdRoute: typeof JobbIdRoute
   KIdRoute: typeof KIdRoute
   KontrollTokenRoute: typeof KontrollTokenRoute
   KontrollbesokTokenRoute: typeof KontrollbesokTokenRoute
@@ -2314,6 +2365,7 @@ export interface RootRouteChildren {
   RondTokenRoute: typeof RondTokenRoute
   SkvIdRoute: typeof SkvIdRoute
   TelefonbokTokenRoute: typeof TelefonbokTokenRoute
+  JobbIndexRoute: typeof JobbIndexRoute
   PersonalliggareForIndexRoute: typeof PersonalliggareForIndexRoute
   ApiPublicFactsDotjsonRoute: typeof ApiPublicFactsDotjsonRoute
   ApiPublicRecommendRoute: typeof ApiPublicRecommendRoute
@@ -2533,6 +2585,13 @@ declare module '@tanstack/react-router' {
       path: '/llms.txt'
       fullPath: '/llms.txt'
       preLoaderRoute: typeof LlmsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/logga-in': {
+      id: '/logga-in'
+      path: '/logga-in'
+      fullPath: '/logga-in'
+      preLoaderRoute: typeof LoggaInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -2885,6 +2944,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotwellKnownAssetlinksDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/a/$token': {
+      id: '/a/$token'
+      path: '/a/$token'
+      fullPath: '/a/$token'
+      preLoaderRoute: typeof ATokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/': {
       id: '/admin/'
       path: '/'
@@ -3114,6 +3180,20 @@ declare module '@tanstack/react-router' {
       path: '/jamforelse/$slug'
       fullPath: '/jamforelse/$slug'
       preLoaderRoute: typeof JamforelseSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobb/': {
+      id: '/jobb/'
+      path: '/jobb'
+      fullPath: '/jobb/'
+      preLoaderRoute: typeof JobbIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobb/$id': {
+      id: '/jobb/$id'
+      path: '/jobb/$id'
+      fullPath: '/jobb/$id'
+      preLoaderRoute: typeof JobbIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/k/$id': {
@@ -3752,6 +3832,7 @@ const rootRouteChildren: RootRouteChildren = {
   KravRoute: KravRoute,
   KvittonRoute: KvittonRoute,
   LlmsDottxtRoute: LlmsDottxtRoute,
+  LoggaInRoute: LoggaInRoute,
   LoginRoute: LoginRoute,
   MejlInloggRoute: MejlInloggRoute,
   MinaPassRoute: MinaPassRoute,
@@ -3803,6 +3884,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotwellKnownAppleAppSiteAssociationRoute:
     DotwellKnownAppleAppSiteAssociationRoute,
   DotwellKnownAssetlinksDotjsonRoute: DotwellKnownAssetlinksDotjsonRoute,
+  ATokenRoute: ATokenRoute,
   AppProjectsIdRoute: AppProjectsIdRoute,
   BloggSlugRoute: BloggSlugRoute,
   CheckinTokenRoute: CheckinTokenRoute,
@@ -3812,6 +3894,7 @@ const rootRouteChildren: RootRouteChildren = {
   GenvagTillRoute: GenvagTillRoute,
   GuiderSlugRoute: GuiderSlugRoute,
   JamforelseSlugRoute: JamforelseSlugRoute,
+  JobbIdRoute: JobbIdRoute,
   KIdRoute: KIdRoute,
   KontrollTokenRoute: KontrollTokenRoute,
   KontrollbesokTokenRoute: KontrollbesokTokenRoute,
@@ -3824,6 +3907,7 @@ const rootRouteChildren: RootRouteChildren = {
   RondTokenRoute: RondTokenRoute,
   SkvIdRoute: SkvIdRoute,
   TelefonbokTokenRoute: TelefonbokTokenRoute,
+  JobbIndexRoute: JobbIndexRoute,
   PersonalliggareForIndexRoute: PersonalliggareForIndexRoute,
   ApiPublicFactsDotjsonRoute: ApiPublicFactsDotjsonRoute,
   ApiPublicRecommendRoute: ApiPublicRecommendRoute,

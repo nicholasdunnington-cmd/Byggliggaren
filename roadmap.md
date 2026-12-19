@@ -773,3 +773,17 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Tydlig ingång från Restaurangleads och nya SCB-ställen ovanför befintliga restauranger
 - [x] Senaste sju dagarna som standard, med val att visa alla nytillkomna och bevarade mejlknappar
 - [x] 24 regeltester och inloggad webbläsarkontroll: 3 ställen senaste veckan med aktiva mejlknappar, 396 totalt, befintliga kvar; inga mejl skickade
+
+## Entreprenadkoll: inloggat läge och app (2026-12-19)
+- [x] Helgul logga och appikon med svart EK, ritad som skarp vektorgrafik (webb, flikikon och appens ikonfil)
+- [x] Inloggning (Google och mejllänk), Mina jobb, nytt jobb med fast pris eller löpande räkning
+- [x] Skicka avtal och tillägg till kund: telefonens egen sms-app öppnas med kundens personliga länk
+- [x] Kundens sida utan konto: läsa, godkänna och lämna ROT-uppgifter (en eller två personer)
+- [x] Fakturaunderlag: godkända belopp, totala timmar och material, kvittofoton, dela underlaget
+- [x] Appens grundfiler (namn, ikon, reservsidor) i mobile-entreprenadkoll
+- [ ] Automatiskt SMS från gemensamt nummer och svar JA (väntar på 46elks-konto och nyckel från Nicholas)
+- [ ] Abonnemang 329 kr/mån per person med 30 dagars prov på webben
+- [ ] Appbygge till TestFlight och Google Play (kräver appens ID se.entreprenadkoll.app hos Apple och app i Play Console) samt Google/Apple-inloggning inne i appen
+- [ ] Inloggningsmejl i Entreprenadkolls utformning (går i dag ut i Byggliggarens)
+- [ ] Underlag som PDF och koppling till Fortnox/Bokio, röstinmatning, utkast utan täckning
+- [ ] Juristgranskning av avtalsvillkor och ROT-text; villkor och integritetstext för Entreprenadkoll

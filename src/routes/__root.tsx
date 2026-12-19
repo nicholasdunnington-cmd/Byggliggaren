@@ -31,6 +31,7 @@ import { CookieConsent } from "@/components/CookieConsent";
 
 import { getSiteBrand } from "@/lib/site-brand";
 import { entreprenadkollHead, getIsEntreprenadkollSite } from "@/lib/entreprenadkoll-site";
+import { isEntreprenadkollPath } from "@/lib/entreprenadkoll-host";
 import appCss from "../styles.css?url";
 
 // Install before React renders: a split module graph can crash before effects run.
@@ -148,7 +149,8 @@ const PIZZA_ROOT_DESC = "Personalliggare för pizzeria, pizzerior och pizza – 
 const LOGGEN_ROOT_DESC = "Schemaläggning, tiduppföljning och personalliggare för caféer och restauranger. Första månaden gratis, sedan 849 kr/mån. Möter Skatteverkets krav.";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  loader: () => ({ brand: getSiteBrand(), isEntreprenadkoll: getIsEntreprenadkollSite() }),
+  // Entreprenadkolls egna sidor avgör utseendet även i förhandsvisningen, där domänen inte kan göra det.
+  loader: ({ location }) => ({ brand: getSiteBrand(), isEntreprenadkoll: getIsEntreprenadkollSite() || isEntreprenadkollPath(location.pathname) }),
   head: ({ loaderData }) => loaderData?.isEntreprenadkoll ? {
     meta: [
       { charSet: "utf-8" },

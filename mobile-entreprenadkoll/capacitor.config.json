@@ -1,0 +1,31 @@
+{
+  "appId": "se.entreprenadkoll.app",
+  "appName": "Entreprenadkoll",
+  "webDir": "www",
+  "appendUserAgent": "EntreprenadkollApp/1",
+  "server": {
+    "url": "https://entreprenadkoll.se/logga-in",
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": [
+      "entreprenadkoll.se",
+      "oauth.lovable.app",
+      "appleid.apple.com"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#17191c"
+  },
+  "android": {
+    "backgroundColor": "#17191c"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 400,
+      "launchAutoHide": true,
+      "backgroundColor": "#ffc400",
+      "showSpinner": false
+    }
+  }
+}

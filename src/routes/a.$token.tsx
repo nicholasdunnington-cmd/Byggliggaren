@@ -1,0 +1,133 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, type FormEvent } from "react";
+import { Check, Lock } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { EkLogo } from "@/components/entreprenadkoll/EkShell";
+import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
+import { normalizePnr, priceLine } from "@/lib/ek-jobs";
+
+export const Route = createFileRoute("/a/$token")({
+  ssr: false,
+  head: () => ekHead("Läs och godkänn", "Läs vad din hantverkare har skickat och lämna ditt klartecken."),
+  beforeLoad: () => requireEntreprenadkollPage(),
+  component: CustomerPage,
+});
+
+type View = { kind: "avtal" | "tillagg"; firm_name: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean };
+
+function toView(value: unknown): View | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  if (typeof v["description"] !== "string" || typeof v["status"] !== "string") return null;
+  const num = (x: unknown) => typeof x === "number" ? x : null;
+  const str = (x: unknown) => typeof x === "string" ? x : "";
+  return { kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true };
+}
+
+function CustomerPage() {
+  const { token } = Route.useParams();
+  const qc = useQueryClient();
+  const key = ["ek-public", token];
+  const { data: view, isLoading, isError } = useQuery({
+    queryKey: key,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("ek_public_view", { _token: token });
+      if (error) throw error;
+      return toView(data);
+    },
+  });
+  const approve = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.rpc("ek_public_approve", { _token: token });
+      if (error) throw error;
+      return toView(data);
+    },
+    onSuccess: data => qc.setQueryData(key, data),
+  });
+
+  return <div className="ha-theme ek-app min-h-screen bg-background text-foreground">
+    <header className="ha-header"><div className="mx-auto flex min-h-16 max-w-xl items-center px-4 py-3"><EkLogo /></div></header>
+    <main className="mx-auto max-w-xl px-4 pb-16 pt-6">
+      {isLoading && <p className="text-sm text-muted-foreground">Hämtar…</p>}
+      {(isError || (!isLoading && !view)) && <div className="ek-card"><h1 className="text-xl font-semibold">Länken gäller inte</h1><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Den här länken finns inte längre eller har ändrats. Be din hantverkare skicka en ny.</p></div>}
+      {view && <>
+        <p className="text-sm text-muted-foreground">{view.firm_name || "Din hantverkare"} har skickat {view.kind === "avtal" ? "ett avtal" : "ett tillägg"}{view.customer_name ? ` till ${view.customer_name}` : ""}.</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{view.kind === "avtal" ? "Avtal om arbete" : "Tillägg till jobbet"}</h1>
+        <div className="ek-card mt-5 space-y-4">
+          {view.address && <div><h2 className="text-xs font-semibold text-muted-foreground">Adress</h2><p className="mt-1">{view.address}</p></div>}
+          {view.job_description && <div><h2 className="text-xs font-semibold text-muted-foreground">Gäller jobbet</h2><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{view.job_description}</p></div>}
+          <div><h2 className="text-xs font-semibold text-muted-foreground">{view.kind === "avtal" ? "Det här ska göras" : "Det här tillkommer"}</h2><p className="mt-1 whitespace-pre-wrap leading-relaxed">{view.description}</p></div>
+          <div className="border-t border-border pt-4"><h2 className="text-xs font-semibold text-muted-foreground">Pris</h2><p className="mt-1 font-semibold">{priceLine(view)}</p></div>
+        </div>
+        {view.status === "skickat"
+          ? <div className="mt-5">
+              <button className="ha-primary w-full" disabled={approve.isPending} onClick={() => approve.mutate()}>{approve.isPending ? "Sparar…" : view.kind === "avtal" ? "Godkänn avtalet" : "Godkänn tillägget"}</button>
+              {approve.isError && <p role="alert" className="mt-3 text-sm font-semibold text-destructive">Det gick inte att spara. Försök igen.</p>}
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">När du godkänner sparas texten ovan tillsammans med tidpunkten. Stämmer något inte? Hör av dig till {view.firm_name || "hantverkaren"} innan du godkänner.</p>
+            </div>
+          : <div role="status" className="mt-5 flex gap-3 rounded-xl p-4" style={{ background: "var(--ha-green-surface)" }}>
+              <Check size={22} className="shrink-0 text-success" />
+              <div><p className="font-semibold">Godkänt{view.approved_at ? ` ${ekDateTime(view.approved_at)}` : ""}</p><p className="mt-1 text-sm text-muted-foreground">{view.firm_name || "Hantverkaren"} ser ditt klartecken direkt.</p></div>
+            </div>}
+        {view.kind === "avtal" && view.status !== "skickat" && <RotForm token={token} saved={view.rot_saved} onSaved={() => { void qc.invalidateQueries({ queryKey: key }); }} />}
+      </>}
+    </main>
+  </div>;
+}
+
+function RotForm({ token, saved, onSaved }: { token: string; saved: boolean; onSaved: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [housing, setHousing] = useState<"villa" | "brf">("villa");
+  const [property, setProperty] = useState("");
+  const [brfOrg, setBrfOrg] = useState("");
+  const [apartment, setApartment] = useState("");
+  const [pnr1, setPnr1] = useState("");
+  const [two, setTwo] = useState(false);
+  const [pnr2, setPnr2] = useState("");
+  const [share, setShare] = useState("50");
+  const [error, setError] = useState<string | null>(null);
+  const save = useMutation({
+    mutationFn: async (input: { pnr1: string; pnr2: string; share1: number }) => {
+      const { data, error: failure } = await supabase.rpc("ek_public_rot", { _token: token, _housing: housing, _property: housing === "villa" ? property.trim() : "", _brf_org_nr: housing === "brf" ? brfOrg.trim() : "", _apartment: housing === "brf" ? apartment.trim() : "", _pnr1: input.pnr1, _pnr2: input.pnr2, _share1: input.share1 });
+      if (failure || data !== true) throw failure ?? new Error("not saved");
+    },
+    onSuccess: () => { setOpen(false); onSaved(); },
+    onError: () => setError("Uppgifterna kunde inte sparas. Försök igen."),
+  });
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    const first = normalizePnr(pnr1);
+    const second = two ? normalizePnr(pnr2) : "";
+    const share1 = Math.round(Number(share));
+    if (!first || second === null) { setError("Skriv personnummer med tolv siffror, ÅÅÅÅMMDD-NNNN."); return; }
+    if (two && !(share1 >= 1 && share1 <= 99)) { setError("Ange hur stor del den första personen tar, 1–99 procent."); return; }
+    if (housing === "villa" ? !property.trim() : !brfOrg.trim() || !apartment.trim()) { setError(housing === "villa" ? "Fyll i fastighetsbeteckningen." : "Fyll i föreningens organisationsnummer och lägenhetsnummer."); return; }
+    setError(null);
+    save.mutate({ pnr1: first, pnr2: second ?? "", share1: two ? share1 : 100 });
+  }
+  return <section className="ek-card mt-5" aria-labelledby="rot-title">
+    <h2 id="rot-title" className="text-lg font-semibold">ROT-avdrag</h2>
+    {saved && !open
+      ? <><p className="mt-2 flex gap-2 text-sm"><Check size={18} className="shrink-0 text-success" /> Dina ROT-uppgifter är sparade.</p><button className="ek-link" onClick={() => setOpen(true)}>Ändra uppgifterna</button></>
+      : !open
+        ? <><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Vill du använda ROT-avdrag? Lämna uppgifterna här, så får hantverkaren med dem i underlaget. Det är frivilligt.</p><button className="ha-secondary mt-3" onClick={() => setOpen(true)}>Lämna ROT-uppgifter</button></>
+        : <form onSubmit={submit} className="mt-3 space-y-4">
+            <div className="ha-price-choice" role="group" aria-label="Bostadstyp">
+              <button type="button" className={housing === "villa" ? "ha-primary" : "ha-secondary"} aria-pressed={housing === "villa"} onClick={() => setHousing("villa")}>Villa / hus</button>
+              <button type="button" className={housing === "brf" ? "ha-primary" : "ha-secondary"} aria-pressed={housing === "brf"} onClick={() => setHousing("brf")}>Bostadsrätt</button>
+            </div>
+            {housing === "villa"
+              ? <label className="ek-field">Fastighetsbeteckning<input maxLength={120} value={property} onChange={e => setProperty(e.target.value)} placeholder="Nacka Sicklaön 1:24" /></label>
+              : <><label className="ek-field">Föreningens organisationsnummer<input maxLength={20} inputMode="numeric" value={brfOrg} onChange={e => setBrfOrg(e.target.value)} placeholder="769600-0000" /></label>
+                  <label className="ek-field">Lägenhetsnummer<input maxLength={20} value={apartment} onChange={e => setApartment(e.target.value)} placeholder="1101" /></label></>}
+            <label className="ek-field">Personnummer<input inputMode="numeric" autoComplete="off" value={pnr1} onChange={e => setPnr1(e.target.value)} placeholder="ÅÅÅÅMMDD-NNNN" /></label>
+            <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" className="size-5" checked={two} onChange={e => setTwo(e.target.checked)} /> Dela avdraget med en person till</label>
+            {two && <><label className="ek-field">Den andra personens personnummer<input inputMode="numeric" autoComplete="off" value={pnr2} onChange={e => setPnr2(e.target.value)} placeholder="ÅÅÅÅMMDD-NNNN" /></label>
+              <label className="ek-field">Din andel, procent<input inputMode="numeric" value={share} onChange={e => setShare(e.target.value)} /></label></>}
+            {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+            <button type="submit" className="ha-primary w-full" disabled={save.isPending}>{save.isPending ? "Sparar…" : "Spara ROT-uppgifter"}</button>
+            <p className="flex gap-2 text-xs leading-relaxed text-muted-foreground"><Lock size={14} className="mt-0.5 shrink-0" /> Uppgifterna skickas krypterat och visas bara för din hantverkare. ROT förutsätter att Skatteverkets villkor är uppfyllda.</p>
+          </form>}
+  </section>;
+}

@@ -31,6 +31,8 @@
   --ha-soft: oklch(0.929 0.013 256);
   --ha-green-surface: oklch(0.955 0.026 155);
   --ha-shadow: 0 28px 65px oklch(0.25 0.025 70 / .12);
+  --input: var(--border);
+  --ring: var(--foreground);
   color: var(--foreground);
   background: var(--background);
 }
@@ -39,8 +41,6 @@
 .ha-landing button, .ha-demo button { cursor: pointer; }
 .ha-landing a:focus-visible, .ha-landing button:focus-visible, .ha-landing summary:focus-visible, .ha-demo button:focus-visible, .ha-demo input:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
 .ha-header { background: var(--ha-ink); color: var(--ha-paper); }
-.ha-wordmark { display: block; width: 290px; max-width: 100%; height: auto; }
-.ha-header .ha-wordmark { filter: brightness(0) invert(1); }
 .ha-menu-trigger:hover { background: var(--primary); color: var(--primary-foreground); }
 .ha-mobile-bar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 .ha-landing section[id], .ha-landing main[id], .ha-landing div[id] { scroll-margin-top: 90px; }
@@ -53,8 +53,19 @@
 .ha-cover-link { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; border: 1px solid color-mix(in oklab, var(--landing-hero-foreground) 40%, transparent); border-radius: 999px; padding: 12px 20px; font-size: 14px; font-weight: 600; }
 .ha-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .12em; line-height: 1.6; }
 .ha-footer { padding-bottom: 28px; }
+.ek-logo { display: block; height: 38px; width: auto; max-width: 100%; }
+.ek-app button, .ek-app a { -webkit-tap-highlight-color: transparent; }
+.ek-app button:disabled { opacity: .55; }
+.ek-app a:focus-visible, .ek-app button:focus-visible, .ek-app input:focus-visible, .ek-app textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.ek-card { border: 1px solid var(--border); border-radius: 14px; background: var(--card); padding: 16px; }
+.ek-field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+.ek-field input, .ek-field textarea { border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 12px 13px; width: 100%; font-size: 16px; font-weight: 400; }
+.ek-chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--muted); color: var(--foreground); }
+.ek-chip[data-status="skickat"] { background: var(--primary); color: var(--primary-foreground); }
+.ek-chip[data-status="godkant"], .ek-chip[data-status="klart"] { background: var(--ha-green-surface); color: var(--success); }
+.ek-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 767px) {
-  .ha-header .ha-wordmark { width: 210px; }
+  .ek-logo { height: 34px; }
   .ha-footer { padding-bottom: 150px; }
   .ha-demo-spec { padding: 15px; gap: 15px 10px; }
 }

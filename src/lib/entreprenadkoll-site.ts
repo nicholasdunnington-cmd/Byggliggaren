@@ -23,6 +23,7 @@ export const entreprenadkollHead = {
   ],
   links: [
     { rel: "canonical", href: "https://entreprenadkoll.se/" },
-    { rel: "icon", type: "image/png", href: "/entreprenadkoll-favicon.png" },
+    { rel: "icon", type: "image/svg+xml", href: "/entreprenadkoll-favicon.svg" },
+    { rel: "apple-touch-icon", href: "/entreprenadkoll-favicon.png" },
   ],
 };

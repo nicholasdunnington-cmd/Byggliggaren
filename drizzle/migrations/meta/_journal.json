@@ -561,6 +561,20 @@
       "when": 1797328502446,
       "tag": "0079_restaurant_auto_followup_when_queue_sent",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1797681433929,
+      "tag": "0080_entreprenadkoll_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1797681905266,
+      "tag": "0081_entreprenadkoll_token_fix",
+      "breakpoints": true
     }
   ]
 }

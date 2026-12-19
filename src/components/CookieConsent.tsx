@@ -11,11 +11,12 @@ import {
 import { readAppMode } from "@/lib/app-mode";
 import { isHandoffPath } from "@/lib/app-links";
 import { useRouterState } from "@tanstack/react-router";
+import { isEntreprenadkollWorkPath } from "@/lib/entreprenadkoll-host";
 
 export function CookieConsent() {
   const [open, setOpen] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const handoff = isHandoffPath(pathname) || pathname.startsWith("/checkin");
+  const handoff = isHandoffPath(pathname) || pathname.startsWith("/checkin") || isEntreprenadkollWorkPath(pathname);
 
   useEffect(() => {
     if (window.location.pathname.startsWith("/checkin")) return;

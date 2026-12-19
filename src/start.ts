@@ -65,7 +65,7 @@ const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
 // Publika marknadssidor ser likadana ut för alla besökare (inloggning sker i
 // webbläsaren), så de får cachas vid kanten i 5 min och serveras direkt
 // medan en ny version hämtas i bakgrunden. Privata delar cachas aldrig.
-const PRIVATE_PREFIXES = ["/api", "/admin", "/projekt", "/projects", "/checkin", "/dokument", "/login", "/kontroll", "/skv", "/kvitton", "/telefonbok", "/email", "/unsubscribe", "/lovable", "/_serverFn"];
+const PRIVATE_PREFIXES = ["/api", "/admin", "/projekt", "/projects", "/checkin", "/dokument", "/login", "/kontroll", "/skv", "/kvitton", "/telefonbok", "/email", "/unsubscribe", "/lovable", "/_serverFn", "/jobb", "/a", "/logga-in"];
 const edgeCacheMiddleware = createMiddleware().server(async ({ next, request }) => {
   const result = await next();
   try {

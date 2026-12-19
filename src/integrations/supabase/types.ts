@@ -1464,6 +1464,181 @@ export type Database = {
           },
         ]
       }
+      ek_changes: {
+        Row: {
+          approved_at: string | null
+          approved_snapshot: Json | null
+          created_at: string
+          description: string
+          fixed_price: number | null
+          hourly_rate: number | null
+          id: string
+          job_id: string
+          owner_id: string
+          price_model: string
+          sent_at: string | null
+          status: string
+          token: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_snapshot?: Json | null
+          created_at?: string
+          description: string
+          fixed_price?: number | null
+          hourly_rate?: number | null
+          id?: string
+          job_id: string
+          owner_id?: string
+          price_model?: string
+          sent_at?: string | null
+          status?: string
+          token?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_snapshot?: Json | null
+          created_at?: string
+          description?: string
+          fixed_price?: number | null
+          hourly_rate?: number | null
+          id?: string
+          job_id?: string
+          owner_id?: string
+          price_model?: string
+          sent_at?: string | null
+          status?: string
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ek_changes_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "ek_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ek_jobs: {
+        Row: {
+          address: string
+          approved_at: string | null
+          approved_snapshot: Json | null
+          created_at: string
+          customer_name: string
+          customer_phone: string
+          description: string
+          firm_name: string
+          fixed_price: number | null
+          hourly_rate: number | null
+          id: string
+          material_total: number | null
+          owner_id: string
+          price_model: string
+          receipt_paths: string[]
+          sent_at: string | null
+          status: string
+          token: string
+          total_hours: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          approved_at?: string | null
+          approved_snapshot?: Json | null
+          created_at?: string
+          customer_name: string
+          customer_phone?: string
+          description: string
+          firm_name?: string
+          fixed_price?: number | null
+          hourly_rate?: number | null
+          id?: string
+          material_total?: number | null
+          owner_id?: string
+          price_model?: string
+          receipt_paths?: string[]
+          sent_at?: string | null
+          status?: string
+          token?: string
+          total_hours?: number | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          approved_at?: string | null
+          approved_snapshot?: Json | null
+          created_at?: string
+          customer_name?: string
+          customer_phone?: string
+          description?: string
+          firm_name?: string
+          fixed_price?: number | null
+          hourly_rate?: number | null
+          id?: string
+          material_total?: number | null
+          owner_id?: string
+          price_model?: string
+          receipt_paths?: string[]
+          sent_at?: string | null
+          status?: string
+          token?: string
+          total_hours?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ek_rot: {
+        Row: {
+          apartment_no: string
+          brf_org_nr: string
+          housing_type: string
+          job_id: string
+          person1_pnr: string
+          person2_pnr: string | null
+          property_designation: string
+          share1: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          apartment_no?: string
+          brf_org_nr?: string
+          housing_type: string
+          job_id: string
+          person1_pnr: string
+          person2_pnr?: string | null
+          property_designation?: string
+          share1?: number
+          updated_at?: string
+        }
+        Update: {
+          apartment_no?: string
+          brf_org_nr?: string
+          housing_type?: string
+          job_id?: string
+          person1_pnr?: string
+          person2_pnr?: string | null
+          property_designation?: string
+          share1?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ek_rot_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "ek_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_send_log: {
         Row: {
           created_at: string
@@ -4639,6 +4814,21 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      ek_public_approve: { Args: { _token: string }; Returns: Json }
+      ek_public_rot: {
+        Args: {
+          _apartment: string
+          _brf_org_nr: string
+          _housing: string
+          _pnr1: string
+          _pnr2: string
+          _property: string
+          _share1: number
+          _token: string
+        }
+        Returns: boolean
+      }
+      ek_public_view: { Args: { _token: string }; Returns: Json }
       email_queue_dispatch: {
         Args: Record<PropertyKey, never>
         Returns: undefined

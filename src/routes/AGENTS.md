@@ -92,3 +92,7 @@
 - Restaurangboken's project tabs are Översikt, Schema, Personal, Tid & liggare (hours, stamps, control visit as sub-tabs) and Egenkontroll, with business details, features, checkout rules, access and subscription only under Inställningar; each thing has one home, so the overview shows only presence and the two check-in ways (own phone, shared tablet) with the allowed-method choice. Other brands keep their tabs, and the details form is the shared `ProjectDetailsCard`, never a restaurant copy.
 
 - Restaurant leads link to the existing SCB new-workplace page, whose default URL-backed period is the last seven days of first_seen_at; keep new lead mail actions above the separate existing-restaurant lists so outreach sources and message builders remain unchanged.
+
+# Entreprenadkoll
+
+- Entreprenadkoll is a separate product on the shared backend: its own `ek_*` tables, routes (`/logga-in`, `/jobb`, `/a/$token`) and `ha-theme`, opened only on its own domain or preview hosts (`entreprenadkoll-host.ts`), so the three personnel-ledger brands never see or serve it. A customer's approval is written only by the token RPCs and approved content is locked by a database trigger, because the approval is the evidence the product sells.

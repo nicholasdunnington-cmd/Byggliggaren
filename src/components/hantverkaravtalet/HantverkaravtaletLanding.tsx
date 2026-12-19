@@ -6,8 +6,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { StoreBadges } from "@/components/StoreBadges";
-import logo from "@/assets/entreprenadkoll-logo.png.asset.json";
-import appIcon from "@/assets/entreprenadkoll-appikon.png.asset.json";
+import { Link } from "@tanstack/react-router";
+import { EkLogo } from "@/components/entreprenadkoll/EkShell";
 import heroImage from "@/assets/entreprenadkoll-hantverkare.jpg.asset.json";
 
 const features = [
@@ -16,11 +16,7 @@ const features = [
   { title: "Få med det du ska fakturera", text: "Samla timmar, material, kvittofoton och ROT-uppgifter. Ta underlaget vidare till bokföraren eller ditt bokföringsprogram.", detail: "Faktureringen sker i ditt vanliga program." },
 ];
 const storeLinks = { appStore: null, googlePlay: null };
-type ComingPage = "Inloggning" | "Blogg" | "Användarvillkor" | "Integritet";
-
-function Wordmark() {
-  return <img src={logo.url} alt="Entreprenadkoll.se" width={690} height={87} className="ha-wordmark" />;
-}
+type ComingPage = "Blogg" | "Användarvillkor" | "Integritet";
 
 const sectionLinks = [
   { href: "#sa-funkar-det", label: "Funktion" },
@@ -34,9 +30,9 @@ function DraftHeader({ onComing }: { onComing: (page: ComingPage) => void }) {
   const [menuOpen, setMenuOpen] = useState(false);
   return <header className={`ha-header sticky top-0 z-30 transition-[translate] duration-200 motion-reduce:transition-none ${hidden && !menuOpen ? "-translate-y-full" : ""}`}>
     <div className="mx-auto flex min-h-16 max-w-5xl items-center justify-between gap-3 px-4 py-3">
-      <a href="#top" aria-label="Entreprenadkoll – startsida" className="flex min-w-0 flex-1 items-center"><Wordmark /></a>
+      <a href="#top" aria-label="Entreprenadkoll – startsida" className="flex min-w-0 flex-1 items-center"><EkLogo /></a>
       <nav aria-label="Huvudmeny" className="flex shrink-0 items-center gap-2 text-sm md:gap-4 md:text-base">
-        <button onClick={() => onComing("Inloggning")} className="inline-flex min-h-11 items-center gap-1.5 font-semibold">Logga in <LogIn className="hidden h-4 w-4 sm:block" /></button>
+        <Link to="/logga-in" className="inline-flex min-h-11 items-center gap-1.5 font-semibold">Logga in <LogIn className="hidden h-4 w-4 sm:block" /></Link>
         <DropdownMenu modal={false} open={menuOpen} onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Meny" className="ha-menu-trigger h-10 w-10">{menuOpen ? <X /> : <Menu />}</Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end" sideOffset={12} collisionPadding={16} className="ha-theme ha-nav-menu w-72 max-w-[calc(100vw-32px)] rounded-lg p-2">
@@ -87,7 +83,7 @@ function DraftFooter({ onComing }: { onComing: (page: ComingPage) => void }) {
       <button onClick={() => onComing("Integritet")} className="underline underline-offset-4">Integritet</button>
       <button onClick={() => onComing("Användarvillkor")} className="underline underline-offset-4">Användarvillkor</button>
     </nav>
-    <p className="text-xs">Förhandsvisning. App, inloggning och tjänstekopplingar är ännu inte lanserade.</p>
+    <p className="text-xs">Förhandsvisning. Appen i App Store och Google Play, abonnemang och tjänstekopplingar är ännu inte lanserade.</p>
   </footer>;
 }
 
@@ -163,7 +159,7 @@ export function HantverkaravtaletLanding() {
             <p className="mt-3 text-sm text-muted-foreground">30 dagar gratis vid lansering. Ingen bindningstid.<br />Personlig licens. Abonnemanget hanteras på webben.</p>
           </div>
           <div className="flex items-center gap-5 rounded-xl border border-border bg-card p-5">
-            <img src={appIcon.url} alt="Entreprenadkolls appikon: svart EK på gul bakgrund" width={1024} height={1024} loading="lazy" className="size-20 shrink-0 rounded-2xl" />
+            <img src="/entreprenadkoll-appikon.svg" alt="Entreprenadkolls appikon: svart EK på gul bakgrund" width={1024} height={1024} loading="lazy" className="size-20 shrink-0 rounded-2xl" />
             <div className="min-w-0"><h3 className="text-lg font-semibold">Jobbet i fickan.</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">För dig som gör jobbet själv eller driver en liten firma.</p><button onClick={openDemo} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">Se hela flödet <ArrowRight size={16} /></button></div>
           </div>
         </div>
@@ -188,7 +184,7 @@ export function HantverkaravtaletLanding() {
     <Dialog open={comingPage !== null} onOpenChange={open => { if (!open) setComingPage(null); }}>
       <DialogContent className="ha-theme max-w-md">
         <DialogTitle>{comingPage} kommer vid lansering</DialogTitle>
-        <DialogDescription>Detta är en förhandsvisning av Entreprenadkoll. {comingPage === "Inloggning" ? "Inloggning och abonnemang är inte öppna ännu. Du kan prova exemplet utan konto." : "Den här delen är under förberedelse och är ännu inte publicerad."}</DialogDescription>
+        <DialogDescription>Detta är en förhandsvisning av Entreprenadkoll. Den här delen är under förberedelse och är ännu inte publicerad.</DialogDescription>
         <button onClick={() => setComingPage(null)} className="ha-primary mt-2">Tillbaka till utkastet</button>
       </DialogContent>
     </Dialog>
