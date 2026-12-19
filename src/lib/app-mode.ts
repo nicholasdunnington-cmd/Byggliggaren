@@ -8,8 +8,8 @@ import { appNotActivatedText, appWebManagedText } from "./app-identity";
  */
 export type AppMode = { installed: boolean; native: boolean };
 
-/** Båda apparna (Byggliggaren och Restaurangboken) märker sig i webbläsarnamnet. */
-export const NATIVE_APP_UA = /(?:Byggliggaren|Restaurangboken)App\//;
+/** Alla tre apparna (Byggliggaren, Restaurangboken och Entreprenadkoll) märker sig i webbläsarnamnet. */
+export const NATIVE_APP_UA = /(?:Byggliggaren|Restaurangboken|Entreprenadkoll)App\//;
 const PREVIEW_KEY = "app-preview";
 
 export function detectAppMode(env: {

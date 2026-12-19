@@ -1,5 +1,13 @@
 # Roadmap
 
+## Entreprenadkoll: abonnemang, gemensam inloggning, superadmin och appbygge (2026-12-19)
+- [x] Abonnemang: 30 dagars provperiod, 329 kr/mån exkl. moms per person på webben; appen visar varken pris eller köp. Provat i mobilstorlek med testkonto: provperiod, låsning efter provperiod (även direkt mot databasen), testköp 411,25 kr inkl. moms, aktivt abonnemang, hantera abonnemang. Testköpet är avslutat och testkontot borttaget.
+- [x] Inloggning som övriga sajter: Google, Apple, mejllänk och lösenord; i appen via telefonens webbläsare och tillbaka. Knapparna kontrollerade i webbläsare; själva inloggningen hos Google/Apple på entreprenadkoll.se är inte provad.
+- [x] Superadmin: sidan Entreprenadkoll i den gemensamma superadminen (konton, provperiod, abonnemang, antal jobb och klartecken), länk i kontomenyn för superadmin. Sidan öppnad som Nicholas.
+- [x] Appbygge: byggflöden för Android (startar av sig självt) och iPhone (startas för hand). 9 byggregler godkända; själva byggena körs hos GitHub och är inte körda härifrån.
+- [ ] Väntar på Nicholas: lägga in entreprenadkoll.se hos Apple för Apple-inloggningen, skapa appen se.entreprenadkoll.app hos Apple och i Google Play, publicera webbplatsen.
+- [ ] Ej byggt: eget kvittomejl och betalnotis för Entreprenadkoll (kvitton hämtas under Hantera abonnemang), inloggningsmejl i egen utformning, SMS-utskick (avvaktas).
+
 ## Entreprenadkoll: egen domän (2026-12-19)
 - [x] Egen startsida och metadata på entreprenadkoll.se och www, utan att ändra övriga sajters varumärkesval. Fortsatt tydlig förhandsvisning/noindex inför produktlanseringen.
 - [x] Två regeltester godkända; webbläsaren visar Entreprenadkolls startsida, rätt titel, meny och kommande-inloggning på båda egna värdarna. Byggliggaren, Restaurangboken och Pizzaregistret behåller sina startsidor.

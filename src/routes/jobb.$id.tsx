@@ -53,7 +53,8 @@ function JobPage() {
     refetchInterval: query => { const d = query.state.data; return d && (d.job.status === "skickat" || d.changes.some(c => c.status === "skickat")) ? 15000 : false; },
   });
   const refresh = async () => { await Promise.all([qc.invalidateQueries({ queryKey: key }), qc.invalidateQueries({ queryKey: ["ek-jobs"] })]); };
-  const fail = () => toast.error("Det gick inte att spara. Försök igen.");
+  // Databasens besked om avslutad provperiod visas som det är; övriga fel får ett allmänt besked.
+  const fail = (error?: { message?: string }) => toast.error(error?.message?.startsWith("Provperioden") ? error.message : "Det gick inte att spara. Försök igen.");
 
   const updateJob = useMutation({
     mutationFn: async (patch: Partial<EkJobValues> & { status?: string; total_hours?: number | null; material_total?: number | null; receipt_paths?: string[] }) => {

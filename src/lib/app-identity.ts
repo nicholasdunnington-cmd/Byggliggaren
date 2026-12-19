@@ -2,7 +2,7 @@
  * Browser-safe: de appar som finns i App Store/Google Play. Varje app är ett skal runt sin egen webbplats,
  * så namn, adress och appens ID hålls ihop här. Pizzaregistret har ingen app.
  */
-export type AppKey = "byggliggaren" | "personalloggen";
+export type AppKey = "byggliggaren" | "personalloggen" | "entreprenadkoll";
 export type AppIdentity = {
   key: AppKey;
   /** Namnet under ikonen och i texter. */
@@ -23,11 +23,12 @@ export const APPLE_TEAM_ID = "9ANKGNBZ86";
 export const APPS: Record<AppKey, AppIdentity> = {
   byggliggaren: { key: "byggliggaren", name: "Byggliggaren", site: "byggliggaren.com", appId: "com.byggliggaren.app", hosts: ["byggliggaren.com", "www.byggliggaren.com"], unit: "projektet" },
   personalloggen: { key: "personalloggen", name: "Restaurangboken", site: "restaurangboken.se", appId: "se.restaurangboken.app", hosts: ["restaurangboken.se", "www.restaurangboken.se"], unit: "verksamheten" },
+  entreprenadkoll: { key: "entreprenadkoll", name: "Entreprenadkoll", site: "entreprenadkoll.se", appId: "se.entreprenadkoll.app", hosts: ["entreprenadkoll.se", "www.entreprenadkoll.se"], unit: "jobbet" },
 };
 
 /** Appen som hör till en sajt. Sajter utan egen app (pizza) får Byggliggarens uppgifter, precis som förut. */
 export function appFor(brand: string | null | undefined): AppIdentity {
-  return brand === "personalloggen" ? APPS.personalloggen : APPS.byggliggaren;
+  return brand === "personalloggen" ? APPS.personalloggen : brand === "entreprenadkoll" ? APPS.entreprenadkoll : APPS.byggliggaren;
 }
 
 const cleanHost = (host: string) => host.trim().toLowerCase().replace(/:\d+$/, "");
@@ -63,7 +64,7 @@ export function appNotActivatedText(brand: string | null | undefined): string {
  * Apple godkänner bara inloggning från adresser som lagts in hos Apple (Return URLs). Både Byggliggaren och
  * Restaurangboken är godkända under Valverick; Pizzaregistret har aldrig Apple-inloggning.
  */
-const APPLE_SIGN_IN_READY: Record<AppKey, boolean> = { byggliggaren: true, personalloggen: true };
+const APPLE_SIGN_IN_READY: Record<AppKey, boolean> = { byggliggaren: true, personalloggen: true, entreprenadkoll: true };
 
 /** Om "Fortsätt med Apple" ska visas på sajten. Pizzaregistret har aldrig Apple-inloggning. */
 export function appleSignInReady(brand: string | null | undefined): boolean {

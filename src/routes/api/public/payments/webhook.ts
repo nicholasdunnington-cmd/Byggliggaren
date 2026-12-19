@@ -9,6 +9,8 @@ import type { Database } from "@/integrations/supabase/types";
 import { documentRetentionUntil } from "@/lib/document-retention";
 import { BUNDLE_ENDING_STATUS, addonShareOfInvoice, bundledAddonItem, isBundledSubscription } from "@/lib/addon-bundle";
 import { CONSTRUCTION_ADDON_NAME } from "@/lib/construction-addon";
+import { isEkSubscription } from "@/lib/ek-billing";
+import { applyEkSubscription } from "@/lib/ek-billing.server";
 
 let _supabase: ReturnType<typeof createClient<Database>> | null = null;
 function getSupabase() {
@@ -856,6 +858,13 @@ async function handleTrialWillEnd(subscription: any) {
 
 async function handleWebhook(req: Request, env: StripeEnv) {
   const event = await verifyWebhook(req, env);
+  // Entreprenadkolls personliga abonnemang hör till ett konto, inte ett projekt, och har sin egen hantering.
+  if (isEkSubscription(event.data.object)) {
+    if (event.type.startsWith("customer.subscription.") && event.type !== "customer.subscription.trial_will_end") {
+      await applyEkSubscription(event.data.object, env);
+    }
+    return;
+  }
   switch (event.type) {
     case "customer.subscription.created":
     case "customer.subscription.updated":

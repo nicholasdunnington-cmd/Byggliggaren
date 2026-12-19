@@ -95,6 +95,7 @@ import { Route as AdminBusinessRouteImport } from './routes/admin.business'
 import { Route as AdminBygglovRouteImport } from './routes/admin.bygglov'
 import { Route as AdminEmailTemplatesRouteImport } from './routes/admin.email-templates'
 import { Route as AdminEmailsRouteImport } from './routes/admin.emails'
+import { Route as AdminEntreprenadkollRouteImport } from './routes/admin.entreprenadkoll'
 import { Route as AdminEntreprenorerRouteImport } from './routes/admin.entreprenorer'
 import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
 import { Route as AdminKonverteringRouteImport } from './routes/admin.konvertering'
@@ -122,6 +123,7 @@ import { Route as GuiderSlugRouteImport } from './routes/guider.$slug'
 import { Route as JamforelseSlugRouteImport } from './routes/jamforelse.$slug'
 import { Route as JobbIndexRouteImport } from './routes/jobb.index'
 import { Route as JobbIdRouteImport } from './routes/jobb.$id'
+import { Route as JobbAbonnemangRouteImport } from './routes/jobb.abonnemang'
 import { Route as KIdRouteImport } from './routes/k.$id'
 import { Route as KontrollTokenRouteImport } from './routes/kontroll.$token'
 import { Route as KontrollbesokTokenRouteImport } from './routes/kontrollbesok.$token'
@@ -640,6 +642,11 @@ const AdminEmailsRoute = AdminEmailsRouteImport.update({
   path: '/emails',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminEntreprenadkollRoute = AdminEntreprenadkollRouteImport.update({
+  id: '/entreprenadkoll',
+  path: '/entreprenadkoll',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminEntreprenorerRoute = AdminEntreprenorerRouteImport.update({
   id: '/entreprenorer',
   path: '/entreprenorer',
@@ -773,6 +780,11 @@ const JobbIndexRoute = JobbIndexRouteImport.update({
 const JobbIdRoute = JobbIdRouteImport.update({
   id: '/jobb/$id',
   path: '/jobb/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JobbAbonnemangRoute = JobbAbonnemangRouteImport.update({
+  id: '/jobb/abonnemang',
+  path: '/jobb/abonnemang',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KIdRoute = KIdRouteImport.update({
@@ -1241,6 +1253,7 @@ export interface FileRoutesByFullPath {
   '/admin/bygglov': typeof AdminBygglovRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
+  '/admin/entreprenadkoll': typeof AdminEntreprenadkollRoute
   '/admin/entreprenorer': typeof AdminEntreprenorerRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/konvertering': typeof AdminKonverteringRoute
@@ -1267,6 +1280,7 @@ export interface FileRoutesByFullPath {
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
   '/jobb/$id': typeof JobbIdRoute
+  '/jobb/abonnemang': typeof JobbAbonnemangRoute
   '/k/$id': typeof KIdRoute
   '/kontroll/$token': typeof KontrollTokenRoute
   '/kontrollbesok/$token': typeof KontrollbesokTokenRoute
@@ -1425,6 +1439,7 @@ export interface FileRoutesByTo {
   '/admin/bygglov': typeof AdminBygglovRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
+  '/admin/entreprenadkoll': typeof AdminEntreprenadkollRoute
   '/admin/entreprenorer': typeof AdminEntreprenorerRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/konvertering': typeof AdminKonverteringRoute
@@ -1451,6 +1466,7 @@ export interface FileRoutesByTo {
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
   '/jobb/$id': typeof JobbIdRoute
+  '/jobb/abonnemang': typeof JobbAbonnemangRoute
   '/k/$id': typeof KIdRoute
   '/kontroll/$token': typeof KontrollTokenRoute
   '/kontrollbesok/$token': typeof KontrollbesokTokenRoute
@@ -1610,6 +1626,7 @@ export interface FileRoutesById {
   '/admin/bygglov': typeof AdminBygglovRoute
   '/admin/email-templates': typeof AdminEmailTemplatesRoute
   '/admin/emails': typeof AdminEmailsRoute
+  '/admin/entreprenadkoll': typeof AdminEntreprenadkollRoute
   '/admin/entreprenorer': typeof AdminEntreprenorerRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/konvertering': typeof AdminKonverteringRoute
@@ -1636,6 +1653,7 @@ export interface FileRoutesById {
   '/guider/$slug': typeof GuiderSlugRoute
   '/jamforelse/$slug': typeof JamforelseSlugRoute
   '/jobb/$id': typeof JobbIdRoute
+  '/jobb/abonnemang': typeof JobbAbonnemangRoute
   '/k/$id': typeof KIdRoute
   '/kontroll/$token': typeof KontrollTokenRoute
   '/kontrollbesok/$token': typeof KontrollbesokTokenRoute
@@ -1797,6 +1815,7 @@ export interface FileRouteTypes {
     | '/admin/bygglov'
     | '/admin/email-templates'
     | '/admin/emails'
+    | '/admin/entreprenadkoll'
     | '/admin/entreprenorer'
     | '/admin/errors'
     | '/admin/konvertering'
@@ -1823,6 +1842,7 @@ export interface FileRouteTypes {
     | '/guider/$slug'
     | '/jamforelse/$slug'
     | '/jobb/$id'
+    | '/jobb/abonnemang'
     | '/k/$id'
     | '/kontroll/$token'
     | '/kontrollbesok/$token'
@@ -1981,6 +2001,7 @@ export interface FileRouteTypes {
     | '/admin/bygglov'
     | '/admin/email-templates'
     | '/admin/emails'
+    | '/admin/entreprenadkoll'
     | '/admin/entreprenorer'
     | '/admin/errors'
     | '/admin/konvertering'
@@ -2007,6 +2028,7 @@ export interface FileRouteTypes {
     | '/guider/$slug'
     | '/jamforelse/$slug'
     | '/jobb/$id'
+    | '/jobb/abonnemang'
     | '/k/$id'
     | '/kontroll/$token'
     | '/kontrollbesok/$token'
@@ -2165,6 +2187,7 @@ export interface FileRouteTypes {
     | '/admin/bygglov'
     | '/admin/email-templates'
     | '/admin/emails'
+    | '/admin/entreprenadkoll'
     | '/admin/entreprenorer'
     | '/admin/errors'
     | '/admin/konvertering'
@@ -2191,6 +2214,7 @@ export interface FileRouteTypes {
     | '/guider/$slug'
     | '/jamforelse/$slug'
     | '/jobb/$id'
+    | '/jobb/abonnemang'
     | '/k/$id'
     | '/kontroll/$token'
     | '/kontrollbesok/$token'
@@ -2354,6 +2378,7 @@ export interface RootRouteChildren {
   GuiderSlugRoute: typeof GuiderSlugRoute
   JamforelseSlugRoute: typeof JamforelseSlugRoute
   JobbIdRoute: typeof JobbIdRoute
+  JobbAbonnemangRoute: typeof JobbAbonnemangRoute
   KIdRoute: typeof KIdRoute
   KontrollTokenRoute: typeof KontrollTokenRoute
   KontrollbesokTokenRoute: typeof KontrollbesokTokenRoute
@@ -3007,6 +3032,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminEmailsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/entreprenadkoll': {
+      id: '/admin/entreprenadkoll'
+      path: '/entreprenadkoll'
+      fullPath: '/admin/entreprenadkoll'
+      preLoaderRoute: typeof AdminEntreprenadkollRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/entreprenorer': {
       id: '/admin/entreprenorer'
       path: '/entreprenorer'
@@ -3194,6 +3226,13 @@ declare module '@tanstack/react-router' {
       path: '/jobb/$id'
       fullPath: '/jobb/$id'
       preLoaderRoute: typeof JobbIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/jobb/abonnemang': {
+      id: '/jobb/abonnemang'
+      path: '/jobb/abonnemang'
+      fullPath: '/jobb/abonnemang'
+      preLoaderRoute: typeof JobbAbonnemangRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/k/$id': {
@@ -3697,6 +3736,7 @@ interface AdminRouteChildren {
   AdminBygglovRoute: typeof AdminBygglovRoute
   AdminEmailTemplatesRoute: typeof AdminEmailTemplatesRoute
   AdminEmailsRoute: typeof AdminEmailsRoute
+  AdminEntreprenadkollRoute: typeof AdminEntreprenadkollRoute
   AdminEntreprenorerRoute: typeof AdminEntreprenorerRoute
   AdminErrorsRoute: typeof AdminErrorsRoute
   AdminKonverteringRoute: typeof AdminKonverteringRoute
@@ -3724,6 +3764,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminBygglovRoute: AdminBygglovRoute,
   AdminEmailTemplatesRoute: AdminEmailTemplatesRoute,
   AdminEmailsRoute: AdminEmailsRoute,
+  AdminEntreprenadkollRoute: AdminEntreprenadkollRoute,
   AdminEntreprenorerRoute: AdminEntreprenorerRoute,
   AdminErrorsRoute: AdminErrorsRoute,
   AdminKonverteringRoute: AdminKonverteringRoute,
@@ -3895,6 +3936,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuiderSlugRoute: GuiderSlugRoute,
   JamforelseSlugRoute: JamforelseSlugRoute,
   JobbIdRoute: JobbIdRoute,
+  JobbAbonnemangRoute: JobbAbonnemangRoute,
   KIdRoute: KIdRoute,
   KontrollTokenRoute: KontrollTokenRoute,
   KontrollbesokTokenRoute: KontrollbesokTokenRoute,

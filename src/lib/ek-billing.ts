@@ -1,0 +1,72 @@
+/** Browser-safe: Entreprenadkoll's personal licence — price, trial and what a person may do. */
+export const EK_PRICE_KEY = "entreprenadkoll_person_monthly";
+export const EK_MONTHLY_NET_ORE = 32900;
+/** 329 kr + 25 % moms. */
+export const EK_MONTHLY_GROSS_ORE = 41125;
+export const EK_TRIAL_DAYS = 30;
+export const EK_PRODUCT_MARK = "entreprenadkoll";
+const PAYING = ["active", "trialing", "past_due"];
+
+export type EkAccount = {
+  trial_ends_at: string;
+  subscription_status: string;
+  current_period_end: string | null;
+  cancel_at_period_end: boolean;
+};
+export type EkAccess =
+  | { state: "subscribed"; cancels: boolean; until: string | null; pastDue: boolean }
+  | { state: "trial"; daysLeft: number; until: string }
+  | { state: "ended" };
+
+/** Same rule as the database: an active subscription, else the trial, else read-only. */
+export function ekAccess(account: EkAccount, now: number): EkAccess {
+  if (PAYING.includes(account.subscription_status)) {
+    return { state: "subscribed", cancels: account.cancel_at_period_end, until: account.current_period_end, pastDue: account.subscription_status === "past_due" };
+  }
+  const end = Date.parse(account.trial_ends_at);
+  if (Number.isFinite(end) && end > now) return { state: "trial", daysLeft: Math.max(1, Math.ceil((end - now) / 86_400_000)), until: account.trial_ends_at };
+  return { state: "ended" };
+}
+
+export const ekHasSubscription = (status: string) => PAYING.includes(status);
+
+/** The rest of the free month carries into the subscription; Stripe needs 48 h lead time, otherwise the first charge is now. */
+export function ekCheckoutTrialEnd(nowSeconds: number, trialEndsAt: string | null | undefined): number | undefined {
+  const end = Math.floor(Date.parse(trialEndsAt ?? "") / 1000);
+  return Number.isFinite(end) && end > nowSeconds + 48 * 60 * 60 ? end : undefined;
+}
+
+export function assertEkPrice(price: { active: boolean; currency: string; unit_amount: number | null; recurring: { interval: string; interval_count: number } | null }) {
+  if (!price.active || price.currency !== "sek" || price.unit_amount !== EK_MONTHLY_NET_ORE || price.recurring?.interval !== "month" || price.recurring.interval_count !== 1) {
+    throw new Error("Entreprenadkolls pris måste vara 329 kr exkl. moms per månad.");
+  }
+}
+
+/** Checkout and the customer portal may only return to Entreprenadkoll's own pages. */
+export function ekReturnUrl(raw: unknown): string {
+  if (typeof raw !== "string" || raw.length > 500) throw new Error("Invalid returnUrl");
+  let url: URL;
+  try { url = new URL(raw); } catch { throw new Error("Invalid returnUrl"); }
+  const host = url.hostname.toLowerCase();
+  const ok = (url.protocol === "https:" && (host === "entreprenadkoll.se" || host === "www.entreprenadkoll.se" || /^id-preview--[a-z0-9-]+\.lovable\.app$/.test(host)))
+    || (url.protocol === "http:" && host === "localhost");
+  if (!ok || !url.pathname.startsWith("/jobb")) throw new Error("Invalid returnUrl");
+  return url.toString();
+}
+
+/** What a Stripe subscription means for the account row. */
+export function ekSubscriptionFields(subscription: { id: string; status: string; customer?: unknown; cancel_at_period_end?: boolean | null; current_period_end?: number | null; items?: { data?: Array<{ current_period_end?: number | null }> } | null }) {
+  const periodEnd = subscription.items?.data?.[0]?.current_period_end ?? subscription.current_period_end ?? null;
+  const customer = typeof subscription.customer === "string" ? subscription.customer : (subscription.customer as { id?: string } | null)?.id ?? null;
+  return {
+    subscription_status: subscription.status,
+    stripe_subscription_id: subscription.id,
+    stripe_customer_id: customer,
+    current_period_end: periodEnd ? new Date(periodEnd * 1000).toISOString() : null,
+    cancel_at_period_end: subscription.cancel_at_period_end === true,
+  };
+}
+
+export function isEkSubscription(object: { metadata?: Record<string, unknown> | null } | null | undefined): boolean {
+  return object?.metadata?.["product"] === EK_PRODUCT_MARK;
+}

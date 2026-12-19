@@ -96,3 +96,7 @@
 # Entreprenadkoll
 
 - Entreprenadkoll is a separate product on the shared backend: its own `ek_*` tables, routes (`/logga-in`, `/jobb`, `/a/$token`) and `ha-theme`, opened only on its own domain or preview hosts (`entreprenadkoll-host.ts`), so the three personnel-ledger brands never see or serve it. A customer's approval is written only by the token RPCs and approved content is locked by a database trigger, because the approval is the evidence the product sells.
+
+# Entreprenadkoll licence
+
+- The licence is per person (`ek_accounts`, created by `ek_ensure_account`), not per project: the trial/subscription rule lives in browser-safe `ek-billing.ts` and is enforced again by database triggers on new jobs, changes and sending, so the app shell can stay free of price and purchase UI; Stripe events carrying `metadata.product = entreprenadkoll` are handled before the project webhook paths and only the server writes subscription fields.

@@ -11,6 +11,7 @@ import logo from "@/assets/logo.webp";
 import { getSiteBrand } from "@/lib/site-brand";
 import { appFor } from "@/lib/app-identity";
 import { RestaurantBrand } from "@/components/personalloggen/RestaurantBrand";
+import { getIsEntreprenadkollSite } from "@/lib/entreprenadkoll-site";
 
 /**
  * Öppnas av appen i telefonens egen webbläsare: loggar in med Google eller Apple och lämnar sedan över till appen.
@@ -18,7 +19,7 @@ import { RestaurantBrand } from "@/components/personalloggen/RestaurantBrand";
  * Sidan gör ingenting för den som öppnar den utan att komma från appen.
  */
 export const Route = createFileRoute("/app-login")({
-  loader: () => ({ brand: getSiteBrand() }),
+  loader: () => ({ brand: getIsEntreprenadkollSite() ? "entreprenadkoll" : getSiteBrand() }),
   head: ({ loaderData }) => ({ meta: [
     { title: `Logga in i appen – ${appFor(loaderData?.brand).name}` },
     { name: "description", content: `Inloggning för appen ${appFor(loaderData?.brand).name}.` },
@@ -105,7 +106,7 @@ function AppLoginPage() {
 
   return (
     <main className={`${restaurant ? "theme-loggen " : ""}flex min-h-dvh flex-col items-center justify-center bg-background px-6 text-center text-foreground`}>
-      {step.kind !== "working" && (restaurant ? <span className="rounded-lg bg-loggen-banner px-4 py-3"><RestaurantBrand /></span> : <img src={logo} alt="Byggliggaren" className="h-10 w-auto rounded-md object-contain" />)}
+      {step.kind !== "working" && (restaurant ? <span className="rounded-lg bg-loggen-banner px-4 py-3"><RestaurantBrand /></span> : app.key === "entreprenadkoll" ? <img src="/entreprenadkoll-logo.svg" alt="Entreprenadkoll.se" width={220} height={40} className="h-10 w-auto rounded-md" /> : <img src={logo} alt="Byggliggaren" className="h-10 w-auto rounded-md object-contain" />)}
       {step.kind === "working" && <AppLoadingMark label="Öppnar inloggningen…" />}
       {step.kind === "done" && (
         <div className="mt-8 w-full max-w-sm">

@@ -8,6 +8,7 @@ import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
 import { EkJobForm, type EkJobValues } from "@/components/entreprenadkoll/EkJobForm";
 import { ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
 import { formatKr } from "@/lib/ek-jobs";
+import { useEkAccess } from "@/components/entreprenadkoll/EkAccount";
 
 export const Route = createFileRoute("/jobb/")({
   ssr: false,
@@ -26,6 +27,8 @@ function JobsPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
+  // Efter provperioden utan abonnemang går jobben att läsa men inte att lägga till; databasen har samma regel.
+  const locked = useEkAccess()?.state === "ended";
   const { data: jobs, isLoading, isError, refetch } = useQuery({
     queryKey: ["ek-jobs"],
     queryFn: async () => {
@@ -50,7 +53,7 @@ function JobsPage() {
       await qc.invalidateQueries({ queryKey: ["ek-jobs"] });
       void navigate({ to: "/jobb/$id", params: { id } });
     },
-    onError: () => toast.error("Jobbet kunde inte sparas. Försök igen."),
+    onError: (error: { message?: string }) => toast.error(error.message?.startsWith("Provperioden") ? error.message : "Jobbet kunde inte sparas. Försök igen."),
   });
 
   if (creating) {
@@ -68,14 +71,14 @@ function JobsPage() {
   return <EkShell>
     <div className="flex items-center justify-between gap-3">
       <h1 className="text-2xl font-semibold tracking-tight">Mina jobb</h1>
-      <button className="ha-primary" onClick={() => setCreating(true)}><Plus size={18} /> Nytt jobb</button>
+      <button className="ha-primary" disabled={locked} onClick={() => setCreating(true)}><Plus size={18} /> Nytt jobb</button>
     </div>
     {isLoading && <p className="mt-6 text-sm text-muted-foreground">Hämtar dina jobb…</p>}
     {isError && <div className="ek-card mt-6"><p className="text-sm">Jobben kunde inte hämtas.</p><button className="ek-link" onClick={() => { void refetch(); }}>Försök igen</button></div>}
     {jobs && jobs.length === 0 && <div className="ek-card mt-6 text-center">
       <h2 className="text-lg font-semibold">Inga jobb än</h2>
       <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">Lägg upp ditt första jobb: kund, vad som ska göras och pris. Sedan skickar du det till kunden för klartecken.</p>
-      <button className="ha-primary mt-4" onClick={() => setCreating(true)}><Plus size={18} /> Nytt jobb</button>
+      <button className="ha-primary mt-4" disabled={locked} onClick={() => setCreating(true)}><Plus size={18} /> Nytt jobb</button>
     </div>}
     {[{ title: "Pågående", rows: open }, { title: "Klara för fakturering", rows: done }].map(group => group.rows.length > 0 && <section key={group.title} className="mt-6" aria-label={group.title}>
       <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{group.title}</h2>
