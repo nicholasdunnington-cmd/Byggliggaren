@@ -9,8 +9,8 @@ import type { Database } from "@/integrations/supabase/types";
 import { documentRetentionUntil } from "@/lib/document-retention";
 import { BUNDLE_ENDING_STATUS, addonShareOfInvoice, bundledAddonItem, isBundledSubscription } from "@/lib/addon-bundle";
 import { CONSTRUCTION_ADDON_NAME } from "@/lib/construction-addon";
-import { isEkSubscription } from "@/lib/ek-billing";
-import { applyEkSubscription } from "@/lib/ek-billing.server";
+import { ekInvoiceSubscription, isEkSubscription } from "@/lib/ek-billing";
+import { applyEkSubscription, notifyEkFirstPayment, notifyEkSubscriptionStarted } from "@/lib/ek-billing.server";
 
 let _supabase: ReturnType<typeof createClient<Database>> | null = null;
 function getSupabase() {
@@ -862,7 +862,13 @@ async function handleWebhook(req: Request, env: StripeEnv) {
   if (isEkSubscription(event.data.object)) {
     if (event.type.startsWith("customer.subscription.") && event.type !== "customer.subscription.trial_will_end") {
       await applyEkSubscription(event.data.object, env);
+      if (event.type === "customer.subscription.created") await notifyEkSubscriptionStarted(event.data.object, env);
     }
+    return;
+  }
+  // Dess fakturor bär abonnemangets märke, inte ett eget, och hör aldrig till ett projekt.
+  if (event.type.startsWith("invoice.") && ekInvoiceSubscription(event.data.object as any)) {
+    if (event.type === "invoice.paid" || event.type === "invoice.payment_succeeded") await notifyEkFirstPayment(event.data.object, env);
     return;
   }
   switch (event.type) {

@@ -17,3 +17,9 @@
 # Restaurant staff welcome
 
 - The welcome mail to new Restaurangboken staff is sent through the shared send route with only the employee id; the route resolves recipient and content from the stored employee, requires project membership and sends at most once per employee (`email_send_log` message id), so the form can never mail an arbitrary address or repeat itself. SMS is deliberately not part of it yet.
+
+# Entreprenadkoll mail
+
+- Entreprenadkoll's sign-in mails use their own templates (`entreprenadkoll-auth.tsx`, layout `_entreprenadkoll.tsx`), chosen in the auth webhook when the link returns to its pages, and carry the sender name `Entreprenadkoll`; the queue skips other brands' recolouring for that sender name, so a person who is also a restaurant or pizza customer still gets the yellow mail.
+- Payment notices to the admin for Entreprenadkoll come from the Stripe webhook's account branch (subscription created while the free month runs = started, first positive paid invoice = paid), since its subscriptions belong to a person and never reach the project invoice handler.
+

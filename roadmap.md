@@ -6,7 +6,8 @@
 - [x] Superadmin: sidan Entreprenadkoll i den gemensamma superadminen (konton, provperiod, abonnemang, antal jobb och klartecken), länk i kontomenyn för superadmin. Sidan öppnad som Nicholas.
 - [x] Appbygge: byggflöden för Android (startar av sig självt) och iPhone (startas för hand). 9 byggregler godkända; själva byggena körs hos GitHub och är inte körda härifrån.
 - [ ] Väntar på Nicholas: lägga in entreprenadkoll.se hos Apple för Apple-inloggningen, skapa appen se.entreprenadkoll.app hos Apple och i Google Play, publicera webbplatsen.
-- [ ] Ej byggt: eget kvittomejl och betalnotis för Entreprenadkoll (kvitton hämtas under Hantera abonnemang), inloggningsmejl i egen utformning, SMS-utskick (avvaktas).
+- [x] Inloggningsmejlen (alla sex) går i Entreprenadkolls gula utformning och Nicholas får notis vid tecknat abonnemang (provperiod pågår) och vid första betalning. Tester godkända, åtta testmejl skickade; själva flödet via inloggning och betalning på entreprenadkoll.se är inte provat och kräver publicering.
+- [ ] Ej byggt: eget kvittomejl för Entreprenadkoll (kvitton hämtas under Hantera abonnemang), egen svarsadress (svar går till info@byggliggaren.com), SMS-utskick (avvaktas).
 
 ## Entreprenadkoll: egen domän (2026-12-19)
 - [x] Egen startsida och metadata på entreprenadkoll.se och www, utan att ändra övriga sajters varumärkesval. Fortsatt tydlig förhandsvisning/noindex inför produktlanseringen.

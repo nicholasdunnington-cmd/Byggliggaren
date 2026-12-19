@@ -70,3 +70,11 @@ export function ekSubscriptionFields(subscription: { id: string; status: string;
 export function isEkSubscription(object: { metadata?: Record<string, unknown> | null } | null | undefined): boolean {
   return object?.metadata?.["product"] === EK_PRODUCT_MARK;
 }
+
+/** An invoice carries the mark of the subscription it bills, not its own. */
+export function ekInvoiceSubscription(invoice: { parent?: { subscription_details?: { metadata?: Record<string, unknown> | null; subscription?: unknown } | null } | null; subscription_details?: { metadata?: Record<string, unknown> | null } | null; subscription?: unknown } | null | undefined): string | null {
+  const details = invoice?.parent?.subscription_details ?? invoice?.subscription_details;
+  if (!isEkSubscription(details)) return null;
+  const id = invoice?.parent?.subscription_details?.subscription ?? invoice?.subscription;
+  return typeof id === "string" && id.startsWith("sub_") ? id : null;
+}

@@ -9,3 +9,6 @@ test("gratisstart räknas inte som betalning", () => expect(shouldNotifyFirstPay
 test("förnyelse ger inte ny aktiveringsnotis", () => expect(shouldNotifyFirstPayment(106125, 1)).toBe(false));
 test("gratisstart har ett separat ämne", () => expect(adminNotificationSubject("project_free_started", "pizza")).toBe("Pizzaregistret – Verksamhet aktiverad – gratismånad"));
 test("båda betalhändelserna använder samma nyckel", () => expect(paidActivationKey("live", "sub_123")).toBe("admin-paid-activation-live-sub_123"));
+test("Entreprenadkoll står i ämnesraden vid betalning", () => expect(adminNotificationSubject("subscription_paid", "entreprenadkoll")).toBe("Entreprenadkoll – Abonnemang tecknat och betalt"));
+test("Entreprenadkolls provperiod kallas inte betalning", () => expect(adminNotificationSubject("subscription_started", "entreprenadkoll")).toBe("Entreprenadkoll – Abonnemang tecknat – provperioden pågår"));
+test("Entreprenadkolls registrering namnger sajten", () => expect(adminNotificationSubject("signup", "entreprenadkoll")).toBe("Entreprenadkoll – Ny registrering"));

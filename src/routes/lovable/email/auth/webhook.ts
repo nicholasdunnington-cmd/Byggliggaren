@@ -15,6 +15,8 @@ import {
   RESTAURANT_AUTH_TEMPLATES,
   isRestaurantAuthUrl,
 } from '@/lib/email-templates/restaurant-auth'
+import { EK_AUTH_SUBJECTS, EK_AUTH_TEMPLATES } from '@/lib/email-templates/entreprenadkoll-auth'
+import { EK_MAIL_FROM_NAME, isEntreprenadkollAuthUrl } from '@/lib/email/entreprenadkoll-mail'
 import { mailLoginLink } from '@/lib/app-links'
 
 const EMAIL_SUBJECTS: Record<string, string> = {
@@ -130,7 +132,11 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
 
         // Inloggningar som startade på Restaurangboken får egna, sakliga mejl med rätt logga.
         const isRestaurant = isRestaurantAuthUrl(payload.data.url) || isRestaurantAuthUrl(payload.data.redirect_to)
-        const EmailTemplate = (isRestaurant ? RESTAURANT_AUTH_TEMPLATES[emailType] : undefined) ?? EMAIL_TEMPLATES[emailType]
+        // Entreprenadkoll likaså: egen gul mall och eget avsändarnamn, så att inget annat varumärke syns.
+        const isEk = isEntreprenadkollAuthUrl(payload.data.url) || isEntreprenadkollAuthUrl(payload.data.redirect_to)
+        const brandTemplates = isEk ? EK_AUTH_TEMPLATES : isRestaurant ? RESTAURANT_AUTH_TEMPLATES : undefined
+        const brandSubjects = isEk ? EK_AUTH_SUBJECTS : isRestaurant ? RESTAURANT_AUTH_SUBJECTS : undefined
+        const EmailTemplate = brandTemplates?.[emailType] ?? EMAIL_TEMPLATES[emailType]
         if (!EmailTemplate) {
           console.error('Unknown email type', { emailType, run_id })
           return Response.json(
@@ -146,7 +152,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           recipient: payload.data.email,
           // Byggliggarens inloggningsmejl länkar till den egna adressen så att telefonen kan öppna appen;
           // i webbläsaren leder länken vidare till samma inloggning som förut. Övriga sajter och mejltyper är orörda.
-          confirmationUrl: isRestaurant ? payload.data.url : mailLoginLink(payload.data.url),
+          confirmationUrl: isRestaurant || isEk ? payload.data.url : mailLoginLink(payload.data.url),
           token: payload.data.token,
           email: payload.data.email,
           oldEmail: payload.data.old_email,
@@ -187,9 +193,9 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
             run_id,
             message_id: messageId,
             to: payload.data.email,
-            from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+            from: `${isEk ? EK_MAIL_FROM_NAME : SITE_NAME} <noreply@${FROM_DOMAIN}>`,
             sender_domain: SENDER_DOMAIN,
-            subject: (isRestaurant ? RESTAURANT_AUTH_SUBJECTS[emailType] : undefined) || EMAIL_SUBJECTS[emailType] || 'Meddelande',
+            subject: brandSubjects?.[emailType] || EMAIL_SUBJECTS[emailType] || 'Meddelande',
             html,
             text,
             purpose: 'transactional',
@@ -234,6 +240,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
               idempotencyKey: `admin-signup-v2-${payload.data.email}`,
               templateData: {
                 event: 'signup',
+                ...(isEk ? { siteBrand: 'entreprenadkoll' } : {}),
                 userEmail: payload.data.email,
                 createdAt: new Date().toISOString(),
               },
