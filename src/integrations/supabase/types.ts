@@ -1464,6 +1464,46 @@ export type Database = {
           },
         ]
       }
+      ek_accounts: {
+        Row: {
+          cancel_at_period_end: boolean
+          created_at: string
+          current_period_end: string | null
+          stripe_customer_id: string | null
+          stripe_env: string | null
+          stripe_subscription_id: string | null
+          subscription_status: string
+          trial_ends_at: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          stripe_customer_id?: string | null
+          stripe_env?: string | null
+          stripe_subscription_id?: string | null
+          subscription_status?: string
+          trial_ends_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          stripe_customer_id?: string | null
+          stripe_env?: string | null
+          stripe_subscription_id?: string | null
+          subscription_status?: string
+          trial_ends_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ek_changes: {
         Row: {
           approved_at: string | null
@@ -4814,6 +4854,46 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      ek_admin_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          approved_changes: number
+          approved_jobs: number
+          cancel_at_period_end: boolean
+          changes: number
+          created_at: string
+          current_period_end: string
+          email: string
+          jobs: number
+          last_activity: string
+          stripe_env: string
+          subscription_status: string
+          trial_ends_at: string
+          user_id: string
+        }[]
+      }
+      ek_ensure_account: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cancel_at_period_end: boolean
+          created_at: string
+          current_period_end: string | null
+          stripe_customer_id: string | null
+          stripe_env: string | null
+          stripe_subscription_id: string | null
+          subscription_status: string
+          trial_ends_at: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ek_accounts"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      ek_has_access: { Args: { _uid: string }; Returns: boolean }
       ek_public_approve: { Args: { _token: string }; Returns: Json }
       ek_public_rot: {
         Args: {
