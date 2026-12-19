@@ -9,6 +9,8 @@ export const LANDING_COMPONENTS = {
   personalloggen: preloadableLazy(() => import("@/components/personalloggen/RestaurantLandingDraft").then((m) => ({ default: m.RestaurantLandingDraft }))),
 };
 
+export const ENTREPRENADKOLL_LANDING = preloadableLazy(() => import("@/components/hantverkaravtalet/HantverkaravtaletLanding").then((m) => ({ default: m.HantverkaravtaletLanding })));
+
 export async function preloadLanding(brand: SiteBrand) {
   await LANDING_COMPONENTS[brand].preload?.();
 }

@@ -2,7 +2,8 @@ import { videoHeadScripts } from "@/lib/video-seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { Suspense, useEffect, useState } from "react";
 import { AppLoadingMark } from "@/components/AppLoadingMark";
-import { LANDING_COMPONENTS, preloadLanding } from "@/lib/landing-components";
+import { ENTREPRENADKOLL_LANDING, LANDING_COMPONENTS, preloadLanding } from "@/lib/landing-components";
+import { entreprenadkollHead, getIsEntreprenadkollSite } from "@/lib/entreprenadkoll-site";
 import { pizzaHead } from "@/lib/pizza-landing-head";
 import { loggenHead } from "@/lib/personalloggen-landing-head";
 import { getSiteBrand, readPreviewSite } from "@/lib/site-brand";
@@ -16,7 +17,7 @@ const heroAppWebblasare = heroAppWebblasareAsset.url;
 const heroPersonalliggareUtanKrangel = heroPersonalliggareUtanKrangelAsset.url;
 
 export const Route = createFileRoute("/")({
-  head: ({ loaderData }) => loaderData?.brand === "personalloggen" ? loggenHead : loaderData?.brand === "pizza" ? pizzaHead : ({
+  head: ({ loaderData }) => loaderData?.isEntreprenadkoll ? entreprenadkollHead : loaderData?.brand === "personalloggen" ? loggenHead : loaderData?.brand === "pizza" ? pizzaHead : ({
     meta: [
       { title: "Elektronisk personalliggare för bygg – 299 kr/mån | Byggliggaren" },
       {
@@ -154,20 +155,22 @@ export const Route = createFileRoute("/")({
   }),
   loader: async () => {
     const brand = getSiteBrand();
-    await preloadLanding(brand);
-    return { brand };
+    const isEntreprenadkoll = getIsEntreprenadkollSite();
+    if (isEntreprenadkoll) await ENTREPRENADKOLL_LANDING.preload?.();
+    else await preloadLanding(brand);
+    return { brand, isEntreprenadkoll };
   },
   component: HomeSwitch,
 });
 
 function HomeSwitch() {
-  const { brand } = Route.useLoaderData();
+  const { brand, isEntreprenadkoll } = Route.useLoaderData();
   const [previewSite, setPreviewSite] = useState<string | null>(null);
   useEffect(() => {
     setPreviewSite(readPreviewSite());
   }, []);
   const effective = previewSite ?? brand;
-  const Landing = LANDING_COMPONENTS[effective === "personalloggen" ? "personalloggen" : effective === "pizza" ? "pizza" : "byggliggaren"];
+  const Landing = isEntreprenadkoll ? ENTREPRENADKOLL_LANDING : LANDING_COMPONENTS[effective === "personalloggen" ? "personalloggen" : effective === "pizza" ? "pizza" : "byggliggaren"];
   return <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-background"><AppLoadingMark /></div>}><Landing /></Suspense>;
 }
 

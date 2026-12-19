@@ -30,6 +30,7 @@ import { trackLoginConversion, trackSignupConversion, loadGoogleTag } from "@/li
 import { CookieConsent } from "@/components/CookieConsent";
 
 import { getSiteBrand } from "@/lib/site-brand";
+import { entreprenadkollHead, getIsEntreprenadkollSite } from "@/lib/entreprenadkoll-site";
 import appCss from "../styles.css?url";
 
 // Install before React renders: a split module graph can crash before effects run.
@@ -147,8 +148,15 @@ const PIZZA_ROOT_DESC = "Personalliggare för pizzeria, pizzerior och pizza – 
 const LOGGEN_ROOT_DESC = "Schemaläggning, tiduppföljning och personalliggare för caféer och restauranger. Första månaden gratis, sedan 849 kr/mån. Möter Skatteverkets krav.";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  loader: () => ({ brand: getSiteBrand() }),
-  head: ({ loaderData }) => ({
+  loader: () => ({ brand: getSiteBrand(), isEntreprenadkoll: getIsEntreprenadkollSite() }),
+  head: ({ loaderData }) => loaderData?.isEntreprenadkoll ? {
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      ...entreprenadkollHead.meta,
+    ],
+    links: [{ rel: "stylesheet", href: appCss }, ...entreprenadkollHead.links],
+  } : ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -299,6 +307,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { isEntreprenadkoll } = Route.useLoaderData();
   const router = useRouter();
 
   // Appskalet: luft för statusraden och app-känsla. Vanliga webbläsare påverkas inte.
@@ -412,11 +421,11 @@ function RootComponent() {
       <AppLinkListener />
       <Toaster />
       <ConfirmHost />
-      <InstallAppPrompt />
-      <CouponNotice />
+      {!isEntreprenadkoll && <InstallAppPrompt />}
+      {!isEntreprenadkoll && <CouponNotice />}
       <CookieConsent />
 
-      <AppSplash />
+      {!isEntreprenadkoll && <AppSplash />}
     </QueryClientProvider>
   );
 }

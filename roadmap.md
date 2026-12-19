@@ -1,5 +1,10 @@
 # Roadmap
 
+## Entreprenadkoll: egen domän (2026-12-19)
+- [x] Egen startsida och metadata på entreprenadkoll.se och www, utan att ändra övriga sajters varumärkesval. Fortsatt tydlig förhandsvisning/noindex inför produktlanseringen.
+- [x] Två regeltester godkända; webbläsaren visar Entreprenadkolls startsida, rätt titel, meny och kommande-inloggning på båda egna värdarna. Byggliggaren, Restaurangboken och Pizzaregistret behåller sina startsidor.
+- [ ] Publicering krävs innan huvuddomänen visar nya startsidan; www inväntar extern DNS-verifiering hos Loopia.
+
 ## Entreprenadkoll: gul EK-identitet och kort säljande framsida (2026-12-19)
 - [x] Logga och fullbleed appikon från Nicholas bild; egna gula/grafit/varmvita färger, isolerade från övriga sajter.
 - [x] Samma liststruktur, Logga in och meny, tre korta nyttor, filmplats, butiksmärken under knapparna, kompakt pris och handbok/tre frågor.
