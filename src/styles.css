@@ -54,12 +54,17 @@
 .ha-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .12em; line-height: 1.6; }
 .ha-footer { padding-bottom: 28px; }
 .ek-logo { display: block; height: 38px; width: auto; max-width: 100%; }
-.ek-login-pending, .ek-native-login {
+.ek-login-pending, .ek-native-login, .ek-auth-loading {
   --ek-launch: oklch(0.849795 0.173865 86.5517);
   background: var(--ek-launch);
   color: var(--ha-ink);
 }
 .ek-login-pending { min-height: 100dvh; }
+.ek-auth-loading-mark {
+  display: flex; flex-direction: column; align-items: center; gap: 28px;
+  transform: translateY(-5dvh); color: var(--ha-ink);
+}
+.ek-auth-loading-mark img { width: clamp(150px, 26dvh, 192px); height: auto; }
 .ek-native-login {
   --primary: var(--ha-ink);
   --primary-foreground: var(--ek-launch);

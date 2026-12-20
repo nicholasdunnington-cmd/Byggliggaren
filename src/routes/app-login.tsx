@@ -105,9 +105,9 @@ function AppLoginPage() {
   }, [start, finish]);
 
   return (
-    <main className={`${restaurant ? "theme-loggen " : ""}flex min-h-dvh flex-col items-center justify-center bg-background px-6 text-center text-foreground`}>
+    <main className={`${restaurant ? "theme-loggen " : ""}${app.key === "entreprenadkoll" && step.kind === "working" ? "ha-theme ek-auth-loading " : ""}flex min-h-dvh flex-col items-center justify-center bg-background px-6 text-center text-foreground`}>
       {step.kind !== "working" && (restaurant ? <span className="rounded-lg bg-loggen-banner px-4 py-3"><RestaurantBrand /></span> : app.key === "entreprenadkoll" ? <img src="/entreprenadkoll-logo.svg" alt="Entreprenadkoll.se" width={220} height={40} className="h-10 w-auto rounded-md" /> : <img src={logo} alt="Byggliggaren" className="h-10 w-auto rounded-md object-contain" />)}
-      {step.kind === "working" && <AppLoadingMark label="Öppnar inloggningen…" />}
+      {step.kind === "working" && <AppLoadingMark brand={brand} label="Öppnar inloggningen…" />}
       {step.kind === "done" && (
         <div className="mt-8 w-full max-w-sm">
           <h1 className="text-xl font-semibold tracking-tight">Du är inloggad</h1>

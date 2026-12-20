@@ -1,5 +1,10 @@
 # Roadmap
 
+## Entreprenadkoll: laddbild vid Apple och Google (2026-12-20)
+- [x] Samma helgula laddningssida med svart EK och tunn ring för båda inloggningssätten, utan synlig text eller vit platta.
+- [x] Mobilwebbläsare: båda laddningsvägarna provade utan skroll med simulerad väntan på inloggning; övriga sajters laddningsmärken behållna.
+- [ ] Publicering och kontroll på fysisk iPhone krävs; riktig Google-/Apple-inloggning inte genomförd i provet.
+
 ## Entreprenadkoll: helgul appinloggning (2026-12-20)
 - [x] Stor EK-symbol, knappar direkt på gul bakgrund och första vyn utan skroll; webbinloggningen behåller sin utformning.
 - [x] Egen gul laddningsbild med EK-symbol, samma grundfärg på iOS/Android och laddningsbild i båda EK-byggflödena, även mörkt telefonläge.
