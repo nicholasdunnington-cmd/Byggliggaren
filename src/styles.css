@@ -100,7 +100,7 @@ html.app-native .ek-native-login .ek-login-main { padding-bottom: max(24px, env(
 .ek-app button:disabled { opacity: .55; }
 .ek-app a:focus-visible, .ek-app button:focus-visible, .ek-app input:focus-visible, .ek-app textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .ek-card { border: 1px solid var(--border); border-radius: 14px; background: var(--card); padding: 16px; }
-.ek-with-bottom-nav { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+.ek-app > main.ek-with-bottom-nav { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 .ek-with-bottom-nav :is(button, a, input, textarea) { scroll-margin-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 html:has(.ek-bottom-nav) { scroll-padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
 .ek-bottom-nav {
@@ -142,6 +142,10 @@ button.ek-nav-item { width: 100%; }
 .ek-job-wizard .ek-field input { height: 48px; padding-block: 10px; }
 .ek-customer-row, .ek-housing-row, .ek-price-row, .ek-time-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .ek-customer-row .ek-field, .ek-housing-row .ek-field, .ek-price-row .ek-field, .ek-time-row .ek-field { min-width: 0; }
+.ek-contact-tabs { display: flex; gap: 4px; margin-top: -10px; margin-bottom: -10px; }
+.ek-contact-tabs button { min-height: 44px; padding-inline: 4px; font-size: 12px; color: var(--muted-foreground); }
+.ek-contact-tabs button[aria-pressed="true"] { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
+.ek-contact-field input { min-width: 0; }
 .ek-time-fields { display: grid; gap: 6px; }
 .ek-time-fields[hidden] { display: none; }
 .ek-field input[type="date"] { min-width: 0; height: 48px; appearance: none; text-align: left; color: var(--foreground); }
@@ -171,6 +175,7 @@ button.ek-nav-item { width: 100%; }
   .ek-app:has(.ek-job-wizard) > main > h1 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ek-job-wizard { min-height: calc(100dvh - 89px - var(--app-safe-top, 0px)); gap: 10px; }
   .ek-job-wizard .ek-form-block { gap: 12px; }
+  .ek-job-wizard .ek-rot-fields { padding-top: 10px; }
   .ek-job-wizard .ek-job-actions { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
   .ek-job-wizard .ek-housing-note, .ek-job-wizard .ek-rot-fields .ek-field > span, .ek-job-wizard .ek-time-note { display: none; }
   .ek-job-steps { gap: 4px; }

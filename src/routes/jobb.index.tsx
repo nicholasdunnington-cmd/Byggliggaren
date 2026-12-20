@@ -6,7 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
 import { EkJobForm, type EkJobValues } from "@/components/entreprenadkoll/EkJobForm";
 import { ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
-import { customerUrl, ekDefaultTab, ekJobTab, formatKr, jobMatchesTab, smsLink, smsText, type EkJobTab } from "@/lib/ek-jobs";
+import { customerUrl, ekDefaultTab, ekJobTab, formatKr, jobMatchesTab, type EkJobTab } from "@/lib/ek-jobs";
+import { customerDelivery, type EkDelivery } from "@/lib/ek-delivery";
 import { useAppMode } from "@/lib/app-mode";
 import { ekJobsQuery } from "@/components/entreprenadkoll/ek-jobs-query";
 import { useEkAccess, useEkAccount } from "@/components/entreprenadkoll/EkAccount";
@@ -42,7 +43,7 @@ function JobsPage() {
   const tab = search.tab ? ekJobTab(search.tab) : ekDefaultTab(jobs ?? []);
   const account = useEkAccount();
   const create = useMutation({
-    mutationFn: async (input: { values: EkJobValues; rate: number | null; send: boolean }) => {
+    mutationFn: async (input: { values: EkJobValues; rate: number | null; send: boolean; channel: EkDelivery }) => {
       const { data, error } = await supabase.from("ek_jobs").insert(input.values).select("id, token").single();
       if (error) throw error;
       // Firman och timpriset följer med till nästa jobb; ett misslyckat sparande här får aldrig stoppa jobbet.
@@ -56,10 +57,9 @@ function JobsPage() {
     onSuccess: async ({ id, token, sent, input }) => {
       void navigate({ to: "/jobb/$id", params: { id } });
       if (sent) {
-        const text = smsText({ kind: "avtal", firmName: input.values.firm_name, customerName: input.values.customer_name, url: customerUrl(window.location.origin, token) });
-        // Samma väg som på jobbets sida: telefonens sms-app öppnas, utan mobilnummer kopieras meddelandet.
-        if (input.values.customer_phone) window.location.href = smsLink(input.values.customer_phone, text);
-        else { try { await navigator.clipboard.writeText(text); toast.success("Meddelandet är kopierat. Klistra in det till kunden."); } catch { toast.error("Kunde inte kopiera. Kopiera kundens länk från jobbet."); } }
+        const delivery = customerDelivery(input.values, { kind: "avtal", firmName: input.values.firm_name, customerName: input.values.customer_name, address: input.values.address, url: customerUrl(window.location.origin, token) }, input.channel);
+        if (delivery.href) window.location.href = delivery.href;
+        else { try { await navigator.clipboard.writeText(delivery.text); toast.success("Meddelandet är kopierat. Klistra in det till kunden."); } catch { toast.error("Kunde inte kopiera. Kopiera kundens länk från jobbet."); } }
       } else if (input.send) toast.error("Jobbet är sparat som utkast men kunde inte skickas. Försök igen från jobbet.");
       await Promise.all([qc.invalidateQueries({ queryKey: ["ek-jobs"] }), qc.invalidateQueries({ queryKey: ["ek-account"] })]);
     },
@@ -75,7 +75,7 @@ function JobsPage() {
       <h1 className="mb-2 text-2xl font-semibold tracking-tight">Nytt jobb</h1>
       {account.isLoading || isLoading
         ? <p className="text-sm text-muted-foreground">Hämtar dina uppgifter…</p>
-        : <EkJobForm stepped initial={{ firm_name: firm, firm_org_nr: account.data?.firm_org_nr ?? "", firm_logo_data: account.data?.firm_logo_data ?? "" }} defaultRate={account.data?.default_hourly_rate ?? last?.hourly_rate ?? null} submitLabel="Spara jobbet" busy={create.isPending} onSubmit={(values, used) => create.mutate({ values, rate: used.rate, send: used.send })} onCancel={() => setCreating(false)} />}
+        : <EkJobForm stepped initial={{ firm_name: firm, firm_org_nr: account.data?.firm_org_nr ?? "", firm_logo_data: account.data?.firm_logo_data ?? "" }} defaultRate={account.data?.default_hourly_rate ?? last?.hourly_rate ?? null} submitLabel="Spara jobbet" busy={create.isPending} onSubmit={(values, used) => create.mutate({ values, rate: used.rate, send: used.send, channel: used.channel })} onCancel={() => setCreating(false)} />}
     </EkShell>;
   }
 

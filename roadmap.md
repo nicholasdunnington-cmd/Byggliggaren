@@ -1,5 +1,12 @@
 # Roadmap
 
+## Entreprenadkoll: kundens e-post (2026-12-20)
+- [x] Frivillig e-post sparas privat på jobbet; kontaktfält växlar mellan mobil och e-post utan att radera uppgifter.
+- [x] Offert och tillägg öppnar eget mejlprogram med mottagare, ämne och kundlänk. Val mellan SMS och e-post när båda finns; kopiering utan kontaktuppgifter.
+- [x] 40 regeltester godkända. Webbläsarprov 1280×1800, 393×665 och 320×568: frivillig e-post, val mellan SMS/mejl, utkast, redigering, direkt sändning, omsändning och tillägg. Rätt mottagare, ämne och kundlänk kontrollerade; grundstegen ryms utan sidskroll. Sparanrop simulerades, inga riktiga jobb eller mejl skickades.
+- [x] Appens detaljsida reserverar nu plats ovanför nedersta menyn; redigering går att nå även när utskicksval visas.
+- [ ] Publicering och öppnande av mejlprogram på riktig telefon återstår.
+
 ## Entreprenadkoll: offert-PDF och logotyp (2026-12-20)
 - [x] Förhandsvisa och ladda ner offert-PDF före sändning, på sparade jobb och via kundlänken. Samma avtalstext, tydlig moms och materialpåslag.
 - [x] Valfri PNG/JPG/WebP-logotyp, komprimerad till PNG, sparad per konto och kopierad/låst på varje avtal; inga nya uppgifter läggs på gamla avtal.

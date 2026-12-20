@@ -1591,6 +1591,7 @@ export type Database = {
           brf_name: string
           brf_org_nr: string
           created_at: string
+          customer_email: string
           customer_name: string
           customer_phone: string
           description: string
@@ -1626,6 +1627,7 @@ export type Database = {
           brf_name?: string
           brf_org_nr?: string
           created_at?: string
+          customer_email?: string
           customer_name: string
           customer_phone?: string
           description: string
@@ -1660,6 +1662,7 @@ export type Database = {
           brf_name?: string
           brf_org_nr?: string
           created_at?: string
+          customer_email?: string
           customer_name?: string
           customer_phone?: string
           description?: string

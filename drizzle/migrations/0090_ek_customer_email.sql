@@ -1,0 +1,1 @@
+ALTER TABLE public.ek_jobs ADD COLUMN customer_email text NOT NULL DEFAULT '' CHECK (char_length(customer_email) <= 254);

@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Camera, Check, Copy, MessageSquare, Pencil, Plus, Share2, Trash2, X } from "lucide-react";
+import { Camera, Check, Copy, Mail, MessageSquare, Pencil, Plus, Share2, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
@@ -9,7 +9,10 @@ import { EkJobForm, EkPriceFields, priceValues, type EkJobValues, type EkPriceVa
 import { EkQuotePreview } from "@/components/entreprenadkoll/EkQuotePreview";
 import type { EkQuote } from "@/lib/ek-quote-pdf";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
-import { EK_DEFAULT_MARKUP, customerUrl, formatKr, housingLines, invoiceBasis, isApproved, maskPnr, priceLine, smsLink, smsText, timeLine, withJobTerms, type EkPriceModel } from "@/lib/ek-jobs";
+import { EK_DEFAULT_MARKUP, customerUrl, formatKr, housingLines, invoiceBasis, isApproved, maskPnr, priceLine, timeLine, withJobTerms, type EkPriceModel } from "@/lib/ek-jobs";
+
+import { customerDelivery, deliveryChannel, deliveryLabel, deliveryNote, type EkDelivery } from "@/lib/ek-delivery";
+import { EkDeliveryChoice } from "@/components/entreprenadkoll/EkDeliveryChoice";
 
 function JobQuoteButtons({ quote }: { quote: EkQuote }) {
   const [open, setOpen] = useState<"quote" | "terms" | null>(null);
@@ -32,7 +35,7 @@ export const Route = createFileRoute("/jobb/$id")({
 });
 
 const MAX_RECEIPTS = 12;
-const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths";
+const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, customer_email, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths";
 const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, created_at";
 
 async function copyText(text: string, done: string) {
@@ -45,6 +48,7 @@ function JobPage() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const key = ["ek-job", id];
+  const [preferred, setPreferred] = useState<EkDelivery>("sms");
   const [editing, setEditing] = useState(false);
   const [addingChange, setAddingChange] = useState(false);
   const { data, isLoading, isError, refetch } = useQuery({
@@ -104,13 +108,15 @@ function JobPage() {
       onSubmit={values => updateJob.mutate({ ...values, status: "utkast" }, { onSuccess: () => setEditing(false) })} onCancel={() => setEditing(false)} />
   </EkShell>;
 
-  const message = (kind: "avtal" | "tillagg", token: string) => smsText({ kind, firmName: job.firm_name, customerName: job.customer_name, url: customerUrl(window.location.origin, token) });
-  /** Öppnar telefonens egen sms-app med länken ifylld; utan mobilnummer kopieras texten i stället. */
-  const openSms = (kind: "avtal" | "tillagg", token: string) => {
-    if (job.customer_phone) window.location.href = smsLink(job.customer_phone, message(kind, token));
-    else void copyText(message(kind, token), "Meddelandet är kopierat. Klistra in det till kunden.");
+  const channel = deliveryChannel(job, preferred);
+  const openMessage = (kind: "avtal" | "tillagg", token: string) => {
+    const delivery = customerDelivery(job, { kind, firmName: job.firm_name, customerName: job.customer_name, address: job.address, url: customerUrl(window.location.origin, token) }, channel);
+    if (delivery.href) window.location.href = delivery.href;
+    else void copyText(delivery.text, "Meddelandet är kopierat. Klistra in det till kunden.");
   };
-  const sendLabel = job.customer_phone ? "Skicka till kund via SMS" : "Kopiera meddelande till kund";
+  const sendLabel = deliveryLabel(channel);
+  const SendIcon = channel === "email" ? Mail : channel === "sms" ? MessageSquare : Copy;
+
 
   return <EkShell back hideBottomNav={addingChange}>
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
@@ -121,19 +127,20 @@ function JobPage() {
     <section className="ek-card mt-4" aria-labelledby="ek-agreement">
       <h2 id="ek-agreement" className="text-xs font-semibold text-muted-foreground">Avtalet</h2>
       <JobQuoteButtons quote={housing} />
+      {(job.status === "utkast" || job.status === "skickat" || changes.some(change => change.status === "utkast" || change.status === "skickat")) && <div className="mt-3"><EkDeliveryChoice contact={job} value={channel} onChange={setPreferred} /></div>}
       {housingLines(housing).length > 0 && <div className="mt-2 text-sm">{housingLines(housing).map(line => <p key={line}>{line}</p>)}</div>}
       <p className="mt-2 whitespace-pre-wrap leading-relaxed">{job.description}</p>
       {timeLine(job) && <p className="mt-2 text-sm text-muted-foreground">{timeLine(job)}</p>}
       <p className="mt-3 border-t border-border pt-3 text-sm font-semibold">{priceLine(job)}</p>
       {job.status === "utkast" && <div className="mt-4 space-y-2">
-        <button className="ha-primary w-full" disabled={updateJob.isPending} onClick={() => updateJob.mutate({ status: "skickat" }, { onSuccess: () => openSms("avtal", job.token) })}><MessageSquare size={18} /> {sendLabel}</button>
-        <p className="text-xs text-muted-foreground">{job.customer_phone ? "SMS:et öppnas i din telefon med kundens länk ifylld. Du trycker själv på skicka." : "Inget mobilnummer är ifyllt. Meddelandet med kundens länk kopieras."}</p>
+        <button className="ha-primary w-full" disabled={updateJob.isPending} onClick={() => updateJob.mutate({ status: "skickat" }, { onSuccess: () => openMessage("avtal", job.token) })}><SendIcon size={18} /> {sendLabel}</button>
+        <p className="text-xs text-muted-foreground">{deliveryNote(channel)}</p>
         <div className="flex flex-wrap gap-x-5"><button className="ek-link" onClick={() => setEditing(true)}><Pencil size={15} /> Ändra</button><button className="ek-link" onClick={() => { if (window.confirm("Ta bort jobbet?")) removeJob.mutate(); }}><Trash2 size={15} /> Ta bort</button></div>
       </div>}
       {job.status === "skickat" && <div className="mt-4 space-y-2">
         <p role="status" className="rounded-lg bg-muted p-3 text-sm">Skickat {ekDateTime(job.sent_at)}. Väntar på kundens klartecken.</p>
         <div className="flex flex-wrap gap-x-5">
-          <button className="ek-link" onClick={() => openSms("avtal", job.token)}><MessageSquare size={15} /> Skicka igen</button>
+          <button className="ek-link" onClick={() => openMessage("avtal", job.token)}><SendIcon size={15} /> Skicka igen</button>
           <button className="ek-link" onClick={() => { void copyText(customerUrl(window.location.origin, job.token), "Kundens länk är kopierad."); }}><Copy size={15} /> Kopiera länk</button>
           <button className="ek-link" onClick={() => setEditing(true)}><Pencil size={15} /> Ändra</button>
           <button className="ek-link" onClick={() => { if (window.confirm("Ta bort jobbet? Kundens länk slutar gälla.")) removeJob.mutate(); }}><Trash2 size={15} /> Ta bort</button>
@@ -154,13 +161,13 @@ function JobPage() {
         <p className="mt-2 whitespace-pre-wrap leading-relaxed">{change.description}</p>
         <p className="mt-3 border-t border-border pt-3 text-sm font-semibold">{priceLine(withJobTerms(change, job))}</p>
         {change.status === "utkast" && <div className="mt-3 space-y-1">
-          <button className="ha-primary w-full" disabled={updateChange.isPending} onClick={() => updateChange.mutate({ changeId: change.id, status: "skickat" }, { onSuccess: () => openSms("tillagg", change.token) })}><MessageSquare size={18} /> {sendLabel}</button>
+          <button className="ha-primary w-full" disabled={updateChange.isPending} onClick={() => updateChange.mutate({ changeId: change.id, status: "skickat" }, { onSuccess: () => openMessage("tillagg", change.token) })}><SendIcon size={18} /> {sendLabel}</button>
           <button className="ek-link" onClick={() => { if (window.confirm("Ta bort tillägget?")) removeChange.mutate(change.id); }}><Trash2 size={15} /> Ta bort</button>
         </div>}
         {change.status === "skickat" && <div className="mt-3">
           <p role="status" className="rounded-lg bg-muted p-3 text-sm">Skickat {ekDateTime(change.sent_at)}. Väntar på kundens klartecken.</p>
           <div className="flex flex-wrap gap-x-5">
-            <button className="ek-link" onClick={() => openSms("tillagg", change.token)}><MessageSquare size={15} /> Skicka igen</button>
+            <button className="ek-link" onClick={() => openMessage("tillagg", change.token)}><SendIcon size={15} /> Skicka igen</button>
             <button className="ek-link" onClick={() => { void copyText(customerUrl(window.location.origin, change.token), "Kundens länk är kopierad."); }}><Copy size={15} /> Kopiera länk</button>
             <button className="ek-link" onClick={() => { if (window.confirm("Ta bort tillägget? Kundens länk slutar gälla.")) removeChange.mutate(change.id); }}><Trash2 size={15} /> Ta bort</button>
           </div>

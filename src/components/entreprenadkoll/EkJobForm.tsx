@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Calculator, ChevronLeft, Check, Copy, MessageSquare } from "lucide-react";
+import { Calculator, ChevronLeft, Check, Copy, Mail, MessageSquare } from "lucide-react";
 import { searchCompaniesByName } from "@/lib/company-registry.functions";
 import type { CompanySuggestion } from "@/lib/company-registry";
 import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_MAX_MARKUP, afterRot, companyOrgNr, ekStepComplete, estimatePrice, exVat, formatKr, housingLines, housingValues, priceLine, timeLine, timeframeValid, type EkHousing, type EkPriceModel } from "@/lib/ek-jobs";
@@ -9,8 +9,11 @@ import { EkAddressField } from "@/components/entreprenadkoll/EkAddressField";
 import { EkBrfField } from "@/components/entreprenadkoll/EkBrfField";
 import { EkQuoteLogo, EkQuotePreview } from "@/components/entreprenadkoll/EkQuotePreview";
 
+import { deliveryChannel, deliveryLabel, deliveryNote, validCustomerEmail, type EkDelivery } from "@/lib/ek-delivery";
+import { EkDeliveryChoice } from "@/components/entreprenadkoll/EkDeliveryChoice";
+
 export type EkPriceValues = { description: string; price_model: EkPriceModel; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null };
-export type EkJobValues = EkPriceValues & EkHousing & { firm_name: string; firm_org_nr: string; firm_logo_data: string; terms_version: string; customer_name: string; customer_phone: string; address: string; start_date: string | null; end_date: string | null };
+export type EkJobValues = EkPriceValues & EkHousing & { firm_name: string; firm_org_nr: string; firm_logo_data: string; terms_version: string; customer_name: string; customer_phone: string; customer_email: string; address: string; start_date: string | null; end_date: string | null };
 /** `price` is the labour part of a fixed price and `material` its material part; `markup` is the percentage on material for running account. */
 type PriceState = { description: string; price_model: EkPriceModel; price: string; material: string; markup: string; rate: string };
 
@@ -140,7 +143,7 @@ function FirmFields({ name, orgNr, onChange }: { name: string; orgNr: string; on
   </section>;
 }
 
-export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, onSubmit, onCancel, stepped = false }: { initial?: Partial<EkJobValues>; defaultRate?: number | null; voiceRef?: string; submitLabel: string; busy: boolean; onSubmit: (values: EkJobValues, used: { rate: number | null; send: boolean }) => void; onCancel: () => void; stepped?: boolean }) {
+export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, onSubmit, onCancel, stepped = false }: { initial?: Partial<EkJobValues>; defaultRate?: number | null; voiceRef?: string; submitLabel: string; busy: boolean; onSubmit: (values: EkJobValues, used: { rate: number | null; send: boolean; channel: EkDelivery }) => void; onCancel: () => void; stepped?: boolean }) {
   const [step, setStep] = useState(1);
   const [calculating, setCalculating] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -151,6 +154,10 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
   const [termsOpen, setTermsOpen] = useState(false);
   const [name, setName] = useState(initial?.customer_name ?? "");
   const [phone, setPhone] = useState(initial?.customer_phone ?? "");
+  const [email, setEmail] = useState(initial?.customer_email ?? "");
+  const [contactField, setContactField] = useState<"sms" | "email">(() => initial?.customer_email && !initial.customer_phone ? "email" : "sms");
+  const [preferred, setPreferred] = useState<EkDelivery>("sms");
+  const channel = deliveryChannel({ customer_phone: phone, customer_email: email }, preferred);
   const [address, setAddress] = useState(initial?.address ?? "");
   const [housing, setHousing] = useState<EkHousing>({ housing_type: initial?.housing_type ?? "villa", property_designation: initial?.property_designation ?? "", apartment_no: initial?.apartment_no ?? "", brf_org_nr: initial?.brf_org_nr ?? "", brf_name: initial?.brf_name ?? "" });
   const [dates, setDates] = useState({ start: initial?.start_date ?? "", end: initial?.end_date ?? "" });
@@ -162,12 +169,13 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
   function check(): { values: EkJobValues } | { step: number; error: string } {
     const priced = priceValues(price);
     if (!name.trim()) return { step: 1, error: "Fyll i kundens namn innan du går vidare." };
+    if (!validCustomerEmail(email)) return { step: 1, error: "Kontrollera kundens e-postadress, eller lämna den tom." };
     if (!price.description.trim()) return { step: 2, error: "Beskriv vad som ska göras innan du går vidare." };
     if (!timeframeValid(dates.start, dates.end)) return { step: 2, error: "Klart senast kan inte vara före dagen då arbetet påbörjas." };
     if (!priced) return { step: 3, error: price.price_model === "lopande" && toInt(price.rate) != null ? "Välj påslag på material, 0–100 procent, innan du går vidare." : "Fyll i priset med siffror innan du går vidare." };
     const orgNr = companyOrgNr(firm.orgNr);
     if (firm.orgNr.trim() && !orgNr) return { step: 3, error: "Organisationsnumret är inte ett bolagsnummer. Har du enskild firma lämnar du fältet tomt." };
-    return { values: { ...priced, ...housingValues(housing), firm_name: firm.name.trim(), firm_org_nr: orgNr, firm_logo_data: logo, terms_version: initial?.terms_version ?? "hf17", customer_name: name.trim(), customer_phone: phone.trim(), address: address.trim(), start_date: dates.start || null, end_date: dates.end || null } };
+    return { values: { ...priced, ...housingValues(housing), firm_name: firm.name.trim(), firm_org_nr: orgNr, firm_logo_data: logo, terms_version: initial?.terms_version ?? "hf17", customer_name: name.trim(), customer_phone: phone.trim(), customer_email: email.trim(), address: address.trim(), start_date: dates.start || null, end_date: dates.end || null } };
   }
   function move(next: number) {
     // Granskningen visar det färdiga avtalet, så den öppnas först när inget saknas.
@@ -180,7 +188,7 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
     const result = check();
     if ("error" in result) { if (stepped) setStep(result.step); setError(result.error); return; }
     setError(null);
-    onSubmit(result.values, { rate: toInt(price.rate), send });
+    onSubmit(result.values, { rate: toInt(price.rate), send, channel });
   }
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -206,7 +214,13 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
       <section hidden={stepped && step !== 1} className="ek-card ek-form-block" aria-label="Kund">
         <div className={stepped ? "ek-customer-row" : "contents"}>
         <label className="ek-field">Kundens namn<input required maxLength={120} autoComplete="off" value={name} onChange={e => setName(e.target.value)} placeholder="Anna Andersson" /></label>
-        <label className="ek-field">Mobilnummer<input type="tel" inputMode="tel" maxLength={30} autoComplete="off" value={phone} onChange={e => setPhone(e.target.value)} placeholder="070-123 45 67" /></label>
+        <div className="ek-field ek-contact-field">
+          <div className="ek-contact-tabs" role="group" aria-label="Kundens kontaktuppgifter">
+            <button type="button" aria-pressed={contactField === "sms"} onClick={() => setContactField("sms")}>Mobil{phone.trim() ? " ✓" : ""}</button>
+            <button type="button" aria-pressed={contactField === "email"} onClick={() => setContactField("email")}>E-post{email.trim() ? " ✓" : ""}</button>
+          </div>
+          {contactField === "sms" ? <input aria-label="Mobilnummer" type="tel" inputMode="tel" maxLength={30} autoComplete="off" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Frivilligt" /> : <input aria-label="Kundens e-post" type="email" inputMode="email" maxLength={254} autoComplete="off" value={email} onChange={e => setEmail(e.target.value)} placeholder="Frivilligt" />}
+        </div>
         </div>
         <EkAddressField value={address} onChange={setAddress} />
         <div className={stepped ? "ek-rot-fields" : "contents"}>
@@ -235,7 +249,7 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
         <div className="ek-quote-tools"><button type="button" className="ha-secondary" aria-label="Visa offert som PDF" onClick={() => setPdfOpen(true)}>Offert (PDF)</button>{preview.terms_version === "hf17" && <button type="button" className="ha-secondary" aria-label="Visa branschvillkor (PDF)" onClick={() => setTermsOpen(true)}>Villkor (PDF)</button>}<EkQuoteLogo value={logo} onChange={setLogo} compact /></div>
         <div className="ek-review-row">
           <div className="ek-review-head"><h3>Kund</h3><button type="button" className="ek-link" aria-label="Ändra kund" onClick={() => move(1)}>Ändra</button></div>
-          <p className="font-semibold">{preview.customer_name}{preview.customer_phone && <span className="font-normal text-muted-foreground"> · {preview.customer_phone}</span>}</p>
+          <p className="truncate font-semibold" title={`${preview.customer_name} · ${channel === "email" ? preview.customer_email : preview.customer_phone}`}>{preview.customer_name}{(channel === "email" ? preview.customer_email : preview.customer_phone) && <span className="font-normal text-muted-foreground"> · {channel === "email" ? preview.customer_email : preview.customer_phone}</span>}</p>
           {preview.address && <p className="text-sm">{preview.address}</p>}
           {housingLines(preview).map(line => <p key={line} className="text-sm text-muted-foreground">{line}</p>)}
         </div>
@@ -249,7 +263,8 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
           <p className="text-sm font-semibold leading-relaxed">{preview.price_model === "lopande" ? `Löpande räkning: ${formatKr(preview.hourly_rate ?? 0)}/timme inkl. moms. Material enligt kvitto${preview.material_markup_pct ? ` + ${preview.material_markup_pct} % påslag` : ", utan påslag"}.` : priceLine(preview)}</p>
           <p className="truncate text-xs text-muted-foreground">Från {preview.firm_name || "din firma (inget namn ifyllt)"}{preview.firm_name && preview.firm_org_nr ? ` · ${preview.firm_org_nr}` : ""}</p>
         </div>
-        <p className="ek-review-note text-xs text-muted-foreground">{preview.customer_phone ? "SMS:et öppnas i din telefon med kundens länk ifylld. Du trycker själv på skicka." : "Inget mobilnummer är ifyllt. Meddelandet med kundens länk kopieras, så att du kan klistra in det."}</p>
+        <EkDeliveryChoice contact={preview} value={channel} onChange={setPreferred} />
+        <p className="ek-review-note text-xs text-muted-foreground">{deliveryNote(channel)}</p>
       </section>}
       {stepped && step === 3 && !calculating && <>
         <FirmFields name={firm.name} orgNr={firm.orgNr} onChange={patch => setFirm(prev => ({ ...prev, ...patch }))} />
@@ -262,7 +277,7 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
       {stepped && step === 4
         ? <button type="button" className="ha-secondary" disabled={busy} onClick={() => finish(false)}>Spara utkast</button>
         : <button type="button" className="ha-secondary" disabled={busy} onClick={() => stepped && step > 1 ? move(step - 1) : onCancel()}>{stepped && step > 1 ? <><ChevronLeft size={16} /> Tillbaka</> : "Avbryt"}</button>}
-      <button type="submit" className="ha-primary flex-1" disabled={busy}>{busy ? "Sparar…" : !stepped ? submitLabel : step === 1 ? "Nästa: Jobbet" : step === 2 ? "Nästa: Pris" : step === 3 ? "Granska" : preview?.customer_phone ? <><MessageSquare size={18} /> Skicka till kund</> : <><Copy size={18} /> Kopiera kundlänk</>}</button>
+      <button type="submit" className="ha-primary flex-1" disabled={busy}>{busy ? "Sparar…" : !stepped ? submitLabel : step === 1 ? "Nästa: Jobbet" : step === 2 ? "Nästa: Pris" : step === 3 ? "Granska" : <>{channel === "email" ? <Mail size={18} /> : channel === "sms" ? <MessageSquare size={18} /> : <Copy size={18} />}{deliveryLabel(channel)}</>}</button>
     </div>
   </form>;
 }
