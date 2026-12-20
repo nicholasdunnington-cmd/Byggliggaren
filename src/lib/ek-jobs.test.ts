@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EK_VOICE_MAX_SECONDS, afterRot, companyOrgNr, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, priceLine, smsLink, smsText } from "./ek-jobs";
+import { EK_VOICE_MAX_SECONDS, afterRot, companyOrgNr, ekStepComplete, housingValues, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, priceLine, smsLink, smsText } from "./ek-jobs";
 import { entreprenadkollPagesAllowed, isEntreprenadkollPath, isEntreprenadkollWorkPath } from "./entreprenadkoll-host";
 
 const fast = (price: number, status: string) => ({ description: "x", price_model: "fast", fixed_price: price, hourly_rate: null, status });
@@ -84,6 +84,18 @@ describe("Entreprenadkolls appmeny", () => {
 });
 
 describe("Entreprenadkolls nya jobb", () => {
+  it("markerar inte överhoppade tomma steg som ifyllda", () => {
+    for (const step of [1, 2, 3]) expect(ekStepComplete(step, { name: " ", description: "", priced: false })).toBe(false);
+    expect(ekStepComplete(1, { name: "Anna", description: "", priced: false })).toBe(true);
+    expect(ekStepComplete(2, { name: "", description: "Måla", priced: false })).toBe(true);
+    expect(ekStepComplete(3, { name: "", description: "Måla", priced: true })).toBe(true);
+  });
+  it("sparar fastighetsbeteckning för hus och enbart lägenhetsuppgifter för lägenhet", () => {
+    const input = { housing_type: "villa" as const, property_designation: " Nacka Sicklaön 1:24 ", apartment_no: " 1101 ", brf_org_nr: " 769600-0000 " };
+    expect(housingValues(input)).toEqual({ housing_type: "villa", property_designation: "Nacka Sicklaön 1:24", apartment_no: "", brf_org_nr: "" });
+    expect(housingValues({ ...input, housing_type: "lagenhet" })).toEqual({ housing_type: "lagenhet", property_designation: "", apartment_no: "1101", brf_org_nr: "769600-0000" });
+    expect(housingValues({ housing_type: "lagenhet", property_designation: "", apartment_no: "", brf_org_nr: "" }).apartment_no).toBe("");
+  });
   it("sparar bara bolagsnummer, aldrig ett personnummer för enskild firma", () => {
     expect(companyOrgNr("5595731869")).toBe("559573-1869");
     expect(companyOrgNr("559573-1869")).toBe("559573-1869");

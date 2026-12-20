@@ -1,5 +1,11 @@
 # Roadmap
 
+## Entreprenadkoll: friare steg och bostadsuppgifter (2026-12-20)
+- [x] Alla tre steg är klickbara utan förhandskrav, med slutkontroll och färdigmarkering efter ifyllda uppgifter.
+- [x] Frivillig fastighetsbeteckning respektive lägenhetsnummer/förening, sparande/redigering, avtalsvisning, godkännandesnapshot och förifyllt ROT-formulär; kundens personnummerflöde oförändrat.
+- [x] 19 regeltester och webbläsarprov av fria steg, slutkontroll, bevarade uppgifter, kalkyl, hus/lägenhet, redigering och kundlänk godkända. Simulerade sparanrop utan ändrad kunddata; 320/393/430/1280 px provade. Appens nederlista döljs vid redigering och tillägg så sparknappar kan nås.
+- [ ] Automatisk fastighetsbeteckning väntar på Valvericks konto och beställda API-behörighet hos Lantmäteriet; Nicholas har inget konto ännu.
+
 ## Entreprenadkoll: tre steg i Nytt jobb (2026-12-20)
 - [x] Kund → Jobb → Pris med framsteg, tillbaka och bevarade uppgifter. Firma i sista steget, samma sparande och delade prisfält.
 - [x] Tre steg, tillbaka med bevarade uppgifter/kalkyl, fast/löpande pris, tomma fält och avbryt provade i 320×568, 393×665, 430×932 och 1280×1800. Korrekt sparanrop fångat utan verklig skrivning; 17 befintliga regeltester godkända.

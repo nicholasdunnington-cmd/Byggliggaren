@@ -2,6 +2,17 @@
 import { toPeOrgNr } from "@/lib/company-registry";
 
 export type EkPriceModel = "fast" | "lopande";
+export type EkHousing = { housing_type: "villa" | "lagenhet"; property_designation: string; apartment_no: string; brf_org_nr: string };
+
+/** Only the chosen dwelling's details belong in the agreement; switching in the form retains both drafts. */
+export function housingValues(input: EkHousing): EkHousing {
+  return { housing_type: input.housing_type, property_designation: input.housing_type === "villa" ? input.property_designation.trim() : "", apartment_no: input.housing_type === "lagenhet" ? input.apartment_no.trim() : "", brf_org_nr: input.housing_type === "lagenhet" ? input.brf_org_nr.trim() : "" };
+}
+
+/** Progress reflects filled-in information, never just visiting or skipping a step. */
+export function ekStepComplete(step: number, input: { name: string; description: string; priced: boolean }): boolean {
+  return step === 1 ? !!input.name.trim() : step === 2 ? !!input.description.trim() : step === 3 && input.priced;
+}
 export type EkStatus = "utkast" | "skickat" | "godkant" | "klart";
 
 export type EkJobTab = "ongoing" | "waiting" | "done";

@@ -5,7 +5,7 @@ import { Check, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { EkLogo } from "@/components/entreprenadkoll/EkShell";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
-import { normalizePnr, priceLine } from "@/lib/ek-jobs";
+import { normalizePnr, priceLine, type EkHousing } from "@/lib/ek-jobs";
 
 export const Route = createFileRoute("/a/$token")({
   ssr: false,
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/a/$token")({
   component: CustomerPage,
 });
 
-type View = { kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean };
+type View = EkHousing & { kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean };
 
 function toView(value: unknown): View | null {
   if (!value || typeof value !== "object") return null;
@@ -22,7 +22,7 @@ function toView(value: unknown): View | null {
   if (typeof v["description"] !== "string" || typeof v["status"] !== "string") return null;
   const num = (x: unknown) => typeof x === "number" ? x : null;
   const str = (x: unknown) => typeof x === "string" ? x : "";
-  return { kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true };
+  return { housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true };
 }
 
 function CustomerPage() {
@@ -56,6 +56,7 @@ function CustomerPage() {
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{view.kind === "avtal" ? "Avtal om arbete" : "Tillägg till jobbet"}</h1>
         <div className="ek-card mt-5 space-y-4">
           {view.address && <div><h2 className="text-xs font-semibold text-muted-foreground">Adress</h2><p className="mt-1">{view.address}</p></div>}
+          {view.housing_type === "villa" ? view.property_designation && <div><h2 className="text-xs font-semibold text-muted-foreground">Fastighetsbeteckning</h2><p className="mt-1">{view.property_designation}</p></div> : <>{view.apartment_no && <div><h2 className="text-xs font-semibold text-muted-foreground">Lägenhetsnummer</h2><p className="mt-1">{view.apartment_no}</p></div>}{view.brf_org_nr && <div><h2 className="text-xs font-semibold text-muted-foreground">Föreningens organisationsnummer</h2><p className="mt-1">{view.brf_org_nr}</p></div>}</>}
           {view.job_description && <div><h2 className="text-xs font-semibold text-muted-foreground">Gäller jobbet</h2><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{view.job_description}</p></div>}
           <div><h2 className="text-xs font-semibold text-muted-foreground">{view.kind === "avtal" ? "Det här ska göras" : "Det här tillkommer"}</h2><p className="mt-1 whitespace-pre-wrap leading-relaxed">{view.description}</p></div>
           <div className="border-t border-border pt-4"><h2 className="text-xs font-semibold text-muted-foreground">Pris</h2><p className="mt-1 font-semibold">{priceLine(view)}</p></div>
@@ -70,18 +71,18 @@ function CustomerPage() {
               <Check size={22} className="shrink-0 text-success" />
               <div><p className="font-semibold">Godkänt{view.approved_at ? ` ${ekDateTime(view.approved_at)}` : ""}</p><p className="mt-1 text-sm text-muted-foreground">{view.firm_name || "Hantverkaren"} ser ditt klartecken direkt.</p></div>
             </div>}
-        {view.kind === "avtal" && view.status !== "skickat" && <RotForm token={token} saved={view.rot_saved} onSaved={() => { void qc.invalidateQueries({ queryKey: key }); }} />}
+        {view.kind === "avtal" && view.status !== "skickat" && <RotForm token={token} saved={view.rot_saved} initial={view} onSaved={() => { void qc.invalidateQueries({ queryKey: key }); }} />}
       </>}
     </main>
   </div>;
 }
 
-function RotForm({ token, saved, onSaved }: { token: string; saved: boolean; onSaved: () => void }) {
+function RotForm({ token, saved, initial, onSaved }: { token: string; saved: boolean; initial: EkHousing; onSaved: () => void }) {
   const [open, setOpen] = useState(false);
-  const [housing, setHousing] = useState<"villa" | "brf">("villa");
-  const [property, setProperty] = useState("");
-  const [brfOrg, setBrfOrg] = useState("");
-  const [apartment, setApartment] = useState("");
+  const [housing, setHousing] = useState<"villa" | "brf">(initial.housing_type === "lagenhet" ? "brf" : "villa");
+  const [property, setProperty] = useState(initial.property_designation);
+  const [brfOrg, setBrfOrg] = useState(initial.brf_org_nr);
+  const [apartment, setApartment] = useState(initial.apartment_no);
   const [pnr1, setPnr1] = useState("");
   const [two, setTwo] = useState(false);
   const [pnr2, setPnr2] = useState("");

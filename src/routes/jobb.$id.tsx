@@ -21,7 +21,7 @@ export const Route = createFileRoute("/jobb/$id")({
 });
 
 const MAX_RECEIPTS = 12;
-const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, customer_name, customer_phone, address, description, price_model, fixed_price, hourly_rate, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths";
+const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, customer_name, customer_phone, address, housing_type, property_designation, apartment_no, brf_org_nr, description, price_model, fixed_price, hourly_rate, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths";
 const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, status, token, sent_at, approved_at, created_at";
 
 async function copyText(text: string, done: string) {
@@ -86,9 +86,9 @@ function JobPage() {
   if (!data) return <EkShell back><div className="ek-card"><h1 className="text-xl font-semibold">Jobbet finns inte</h1><p className="mt-2 text-sm text-muted-foreground">Det kan ha tagits bort.</p></div></EkShell>;
   const { job, changes, rot } = data;
 
-  if (editing) return <EkShell back>
+  if (editing) return <EkShell back hideBottomNav hideAccountNotice>
     <h1 className="mb-5 text-2xl font-semibold tracking-tight">Ändra jobbet</h1>
-    <EkJobForm initial={{ ...job, price_model: job.price_model as EkPriceModel }} voiceRef={job.id} submitLabel="Spara" busy={updateJob.isPending}
+    <EkJobForm initial={{ ...job, housing_type: job.housing_type === "lagenhet" ? "lagenhet" : "villa", price_model: job.price_model as EkPriceModel }} voiceRef={job.id} submitLabel="Spara" busy={updateJob.isPending}
       onSubmit={values => updateJob.mutate({ ...values, status: "utkast" }, { onSuccess: () => setEditing(false) })} onCancel={() => setEditing(false)} />
   </EkShell>;
 
@@ -100,7 +100,7 @@ function JobPage() {
   };
   const sendLabel = job.customer_phone ? "Skicka till kund via SMS" : "Kopiera meddelande till kund";
 
-  return <EkShell back>
+  return <EkShell back hideBottomNav={addingChange}>
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
       <div className="min-w-0"><h1 className="truncate text-2xl font-semibold tracking-tight">{job.customer_name}</h1>{job.address && <p className="truncate text-sm text-muted-foreground">{job.address}</p>}</div>
       <EkStatusChip status={job.status} />
@@ -108,6 +108,7 @@ function JobPage() {
 
     <section className="ek-card mt-4" aria-labelledby="ek-agreement">
       <h2 id="ek-agreement" className="text-xs font-semibold text-muted-foreground">Avtalet</h2>
+      {job.housing_type === "villa" ? job.property_designation && <p className="mt-2 text-sm">Fastighetsbeteckning: {job.property_designation}</p> : <div className="mt-2 text-sm">{job.apartment_no && <p>Lägenhetsnummer: {job.apartment_no}</p>}{job.brf_org_nr && <p>Föreningens org.nr: {job.brf_org_nr}</p>}</div>}
       <p className="mt-2 whitespace-pre-wrap leading-relaxed">{job.description}</p>
       <p className="mt-3 border-t border-border pt-3 text-sm font-semibold">{priceLine(job)}</p>
       {job.status === "utkast" && <div className="mt-4 space-y-2">
@@ -175,7 +176,7 @@ function ChangeForm({ defaultRate, defaultModel, busy, onSubmit, onCancel }: { d
   </form>;
 }
 
-type JobRow = { id: string; owner_id: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[] };
+type JobRow = { id: string; owner_id: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[] };
 type ChangeRow = { id: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; status: string; approved_at: string | null };
 type RotRow = { housing_type: string; property_designation: string; brf_org_nr: string; apartment_no: string; person1_pnr: string; person2_pnr: string | null; share1: number } | null;
 
@@ -226,6 +227,7 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
 
   const lines = [
     `Fakturaunderlag – ${job.customer_name}${job.address ? `, ${job.address}` : ""}`,
+    ...(job.housing_type === "villa" ? (job.property_designation ? [`Fastighetsbeteckning: ${job.property_designation}`] : []) : [...(job.apartment_no ? [`Lägenhetsnummer: ${job.apartment_no}`] : []), ...(job.brf_org_nr ? [`Föreningens org.nr: ${job.brf_org_nr}`] : [])]),
     "",
     ...[{ label: "Avtal", item: job }, ...changes.map((change, index) => ({ label: `Tillägg ${index + 1}`, item: change }))].filter(row => isApproved(row.item.status))
       .map(row => `${row.label} (godkänt ${ekDateTime(row.item.approved_at)}): ${row.item.description}\n${priceLine({ ...row.item, hourly_rate: row.item.hourly_rate ?? job.hourly_rate })}`),

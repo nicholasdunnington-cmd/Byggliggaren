@@ -1576,8 +1576,10 @@ export type Database = {
       ek_jobs: {
         Row: {
           address: string
+          apartment_no: string
           approved_at: string | null
           approved_snapshot: Json | null
+          brf_org_nr: string
           created_at: string
           customer_name: string
           customer_phone: string
@@ -1586,10 +1588,12 @@ export type Database = {
           firm_org_nr: string
           fixed_price: number | null
           hourly_rate: number | null
+          housing_type: string
           id: string
           material_total: number | null
           owner_id: string
           price_model: string
+          property_designation: string
           receipt_paths: string[]
           sent_at: string | null
           status: string
@@ -1600,8 +1604,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address?: string
+          apartment_no?: string
           approved_at?: string | null
           approved_snapshot?: Json | null
+          brf_org_nr?: string
           created_at?: string
           customer_name: string
           customer_phone?: string
@@ -1610,10 +1616,12 @@ export type Database = {
           firm_org_nr?: string
           fixed_price?: number | null
           hourly_rate?: number | null
+          housing_type?: string
           id?: string
           material_total?: number | null
           owner_id?: string
           price_model?: string
+          property_designation?: string
           receipt_paths?: string[]
           sent_at?: string | null
           status?: string
@@ -1623,8 +1631,10 @@ export type Database = {
         }
         Update: {
           address?: string
+          apartment_no?: string
           approved_at?: string | null
           approved_snapshot?: Json | null
+          brf_org_nr?: string
           created_at?: string
           customer_name?: string
           customer_phone?: string
@@ -1633,10 +1643,12 @@ export type Database = {
           firm_org_nr?: string
           fixed_price?: number | null
           hourly_rate?: number | null
+          housing_type?: string
           id?: string
           material_total?: number | null
           owner_id?: string
           price_model?: string
+          property_designation?: string
           receipt_paths?: string[]
           sent_at?: string | null
           status?: string
