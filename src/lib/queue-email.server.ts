@@ -3,6 +3,7 @@ import { render } from "@react-email/components";
 import { createClient } from "@supabase/supabase-js";
 
 import { TEMPLATES } from "@/lib/email-templates/registry";
+import { adminNotificationFrom } from "@/lib/admin-notification-rules";
 
 const SITE_NAME = "Byggliggaren";
 const SENDER_DOMAIN = "notify.byggliggaren.com";
@@ -94,7 +95,7 @@ export async function queueTemplateEmail(input: QueueEmailInput): Promise<void> 
       payload: {
         message_id: messageId,
         to: recipientEmail,
-        from: template.from || `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+        from: input.templateName === "admin-notification" ? adminNotificationFrom((data as { siteBrand?: string }).siteBrand) : template.from || `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
         sender_domain: SENDER_DOMAIN,
         subject,
         html,

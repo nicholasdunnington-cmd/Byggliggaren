@@ -3,6 +3,8 @@ import { Heading, Section, Text } from "@react-email/components";
 
 import { styles } from "./_brand";
 import { BrandLayout } from "./_layout";
+import { RestaurantLayout, rs } from "./_restaurant";
+import { EkMailLayout, es } from "./_entreprenadkoll";
 import type { TemplateEntry } from "./registry";
 import { ADMIN_NOTIFICATION_EMAIL, adminNotificationSubject, type AdminEvent, type NotificationBrand } from "../admin-notification-rules";
 
@@ -39,9 +41,9 @@ const AdminNotification = ({
   amountLabel,
   createdAt,
 }: AdminNotificationProps) => {
-  return (
-    <BrandLayout preview={adminNotificationSubject(event, siteBrand)} hideHeader fontFamily="Arial, sans-serif" footerBold={false}>
-      <Heading style={{ ...styles.h1, fontFamily: "Arial, sans-serif", fontWeight: 400 }}>{adminNotificationSubject(event, siteBrand)}</Heading>
+  const subject = adminNotificationSubject(event, siteBrand);
+  const details = (
+    <>
       <Section style={{ margin: "0 0 24px" }}>
         {userName && <Text style={row}>Namn: {userName}</Text>}
         {userEmail && <Text style={row}>E-post: {userEmail}</Text>}
@@ -51,10 +53,20 @@ const AdminNotification = ({
         {amountLabel && <Text style={row}>Belopp: {amountLabel}</Text>}
         {createdAt && <Text style={row}>Tidpunkt: {createdAt}</Text>}
       </Section>
-
-      <Text style={styles.smallNote}>
-        Automatisk notifiering till administratör.
-      </Text>
+      <Text style={styles.smallNote}>Automatisk notifiering till administratör.</Text>
+    </>
+  );
+  // Each notice wears the look of the site where it happened, so the inbox shows at a glance which one it concerns.
+  if (siteBrand === "entreprenadkoll") {
+    return <EkMailLayout preview={subject}><Heading style={es.h1}>{subject}</Heading>{details}</EkMailLayout>;
+  }
+  if (siteBrand === "personalloggen") {
+    return <RestaurantLayout preview={subject}><Heading style={rs.h1}>{subject}</Heading>{details}</RestaurantLayout>;
+  }
+  return (
+    <BrandLayout preview={subject} hideHeader fontFamily="Arial, sans-serif" footerBold={false}>
+      <Heading style={{ ...styles.h1, fontFamily: "Arial, sans-serif", fontWeight: 400 }}>{subject}</Heading>
+      {details}
     </BrandLayout>
   );
 };

@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { adminNotificationFrom } from '@/lib/admin-notification-rules'
 import { render } from '@react-email/components'
 import { createClient } from '@supabase/supabase-js'
 import { createFileRoute } from '@tanstack/react-router'
@@ -372,7 +373,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
         const payload = {
             message_id: messageId,
             to: effectiveRecipient,
-            from: template.from || `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+            from: templateName === 'admin-notification' ? adminNotificationFrom(templateData?.siteBrand) : template.from || `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
             sender_domain: SENDER_DOMAIN,
             subject: resolvedSubject,
             html,

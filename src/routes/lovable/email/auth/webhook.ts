@@ -18,6 +18,8 @@ import {
 import { EK_AUTH_SUBJECTS, EK_AUTH_TEMPLATES } from '@/lib/email-templates/entreprenadkoll-auth'
 import { EK_MAIL_FROM_NAME, isEntreprenadkollAuthUrl } from '@/lib/email/entreprenadkoll-mail'
 import { mailLoginLink } from '@/lib/app-links'
+import { isReservedTestEmail } from '@/lib/test-email'
+import { notificationBrandFromUrls } from '@/lib/admin-notification-rules'
 
 const EMAIL_SUBJECTS: Record<string, string> = {
   signup: 'Bekräfta din e-postadress',
@@ -130,6 +132,13 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
           run_id,
         })
 
+        // Reserved test domains (example.com etc.) cannot receive mail and come from automated scanners:
+        // no sign-in mail and no notice to the admin.
+        if (isReservedTestEmail(payload.data.email)) {
+          console.log('Skipped auth email to reserved test address', { emailType, run_id })
+          return Response.json({ success: true, skipped: 'reserved_test_address' })
+        }
+
         // Inloggningar som startade på Restaurangboken får egna, sakliga mejl med rätt logga.
         const isRestaurant = isRestaurantAuthUrl(payload.data.url) || isRestaurantAuthUrl(payload.data.redirect_to)
         // Entreprenadkoll likaså: egen gul mall och eget avsändarnamn, så att inget annat varumärke syns.
@@ -240,7 +249,7 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
               idempotencyKey: `admin-signup-v2-${payload.data.email}`,
               templateData: {
                 event: 'signup',
-                ...(isEk ? { siteBrand: 'entreprenadkoll' } : {}),
+                siteBrand: isEk ? 'entreprenadkoll' : notificationBrandFromUrls([payload.data.url, payload.data.redirect_to]),
                 userEmail: payload.data.email,
                 createdAt: new Date().toISOString(),
               },

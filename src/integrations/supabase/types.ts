@@ -5023,6 +5023,7 @@ export type Database = {
         Args: { _project: string; _user: string }
         Returns: boolean
       }
+      is_reserved_test_email: { Args: { _email: string }; Returns: boolean }
       issue_control_access_pin: {
         Args: { _actor: string; _hash: string; _request: string }
         Returns: boolean

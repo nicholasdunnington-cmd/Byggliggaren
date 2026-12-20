@@ -322,6 +322,7 @@ function ProjectsList() {
       idempotencyKey: `admin-project-created-${data.id}`,
       templateData: {
         event: "project_created",
+        siteBrand: brand,
         userEmail: user.email,
         userName: user.user_metadata?.full_name || user.user_metadata?.name || "",
         projectName: payload.name,
