@@ -1,4 +1,4 @@
-import { housingLines, priceLine, timeLine, type EkHousing, type EkPriced } from "./ek-jobs";
+import { formatKr, housingLines, materialLine, priceLine, timeLine, type EkHousing, type EkPriced } from "./ek-jobs";
 
 import termsAsset from "@/assets/hantverkarformularet-17.pdf.asset.json";
 export const EK_TERMS_URL = termsAsset.url;
@@ -41,7 +41,7 @@ export function quoteSections(q: EkQuote): Section[] {
 
 export type EkPdfSection = Section;
 /** Photos are added last, one per page, already converted to JPEG by the caller. */
-export type EkPdfDoc = { title: string; subtitle: string; logo?: string; sections: Section[]; photos?: { jpeg: Uint8Array; caption: string }[] };
+export type EkPdfDoc = { title: string; subtitle: string; logo?: string; sections: Section[]; quote?: EkQuote; photos?: { jpeg: Uint8Array; caption: string }[] };
 
 /** The shared look of Entreprenadkoll's documents: optional logo, title, ruled sections and a page footer. */
 export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
@@ -52,34 +52,84 @@ export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
   const ink = rgb(0.09, 0.1, 0.11), muted = rgb(0.38, 0.4, 0.42);
   let page = doc.addPage([595.28, 841.89]), y = 790;
   const safe = (s: string) => Array.from(s).map(c => { if (c === "\n") return c; try { regular.encodeText(c); return c; } catch { return "?"; } }).join("");
-  const write = (s: string, size = 10, strong = false) => {
+  const write = (s: string, size = 10, strong = false, x = 48, width = 499) => {
     const font = strong ? bold : regular;
     for (const paragraph of safe(s).split("\n")) {
       let line = "";
       const draw = () => {
         if (y < 65) { page = doc.addPage([595.28, 841.89]); y = 790; }
-        page.drawText(line, { x: 48, y, size, font, color: ink }); y -= size + 6; line = "";
+        page.drawText(line, { x, y, size, font, color: ink }); y -= size + 6; line = "";
       };
       for (const word of paragraph.split(" ")) {
-        if (line && font.widthOfTextAtSize(`${line} ${word}`, size) > 499) draw();
-        for (const char of `${line ? " " : ""}${word}`) { if (font.widthOfTextAtSize(line + char, size) > 499) draw(); line += char; }
+        if (line && font.widthOfTextAtSize(`${line} ${word}`, size) > width) draw();
+        for (const char of `${line ? " " : ""}${word}`) { if (font.widthOfTextAtSize(line + char, size) > width) draw(); line += char; }
       }
       draw();
     }
   };
-  if (input.logo) {
+  const quote = input.quote;
+  const rule = (position: number, heavy = false) => page.drawLine({ start: { x: 48, y: position }, end: { x: 547, y: position }, thickness: heavy ? 1 : 0.5, color: heavy ? ink : rgb(0.82, 0.83, 0.84) });
+  if (quote) {
+    if (input.logo) {
+      const logo = await doc.embedPng(input.logo);
+      const scale = Math.min(165 / logo.width, 46 / logo.height);
+      page.drawImage(logo, { x: 48, y: 798 - logo.height * scale, width: logo.width * scale, height: logo.height * scale });
+    } else {
+      y = 784; write(quote.firm_name || "Din hantverkare", 16, true, 48, 260);
+    }
+    const title = safe(input.title.toUpperCase());
+    const titleSize = input.title === "Offert" ? 22 : 15;
+    page.drawText(title, { x: 547 - bold.widthOfTextAtSize(title, titleSize), y: 784, size: titleSize, font: bold, color: ink });
+    y = 748;
+    if (usesHf17(quote)) write("Upprättad med utgångspunkt i Hantverkarformuläret 17", 9);
+    rule(y - 2, true); y -= 26;
+  } else if (input.logo) {
     const logo = await doc.embedPng(input.logo);
     const scale = Math.min(180 / logo.width, 65 / logo.height);
     const h = logo.height * scale;
     page.drawImage(logo, { x: 48, y: y - h, width: logo.width * scale, height: h }); y -= h + 24;
   }
-  write(input.title, 23, true); y -= 4;
-  write(input.subtitle, 10);
-  y -= 18;
+  if (!quote) {
+    write(input.title, 23, true); y -= 4;
+    write(input.subtitle, 10);
+    y -= 18;
+  }
   for (const section of input.sections) {
     if (y < 105) { page = doc.addPage([595.28, 841.89]); y = 790; }
-    page.drawLine({ start: { x: 48, y: y + 16 }, end: { x: 547, y: y + 16 }, thickness: 0.6, color: rgb(0.82, 0.83, 0.84) });
-    write(section.title, 11.5, true); y -= 3; write(section.text); y -= 14;
+    if (!quote || section.title !== "A. Parter") rule(y + 16);
+    write(section.title, 11.5, true); y -= 3;
+    if (quote && section.title === "A. Parter") {
+      const start = y;
+      write("FRÅN", 8, true, 48, 235);
+      write(quote.firm_name || "Din hantverkare", 10, true, 48, 235);
+      if (quote.firm_org_nr) write(`Org.nr ${quote.firm_org_nr}`, 10, false, 48, 235);
+      const leftEnd = y; y = start;
+      write("TILL", 8, true, 312, 235);
+      write(quote.customer_name || "-", 10, true, 312, 235);
+      y = Math.min(leftEnd, y);
+    } else if (quote && section.title === "D. Pris") {
+      const row = (label: string, value: string, strong = false) => {
+        const start = y;
+        write(label, 10, strong, 48, 285);
+        const leftEnd = y; y = start;
+        write(value, 10, strong, 380, 167);
+        y = Math.min(leftEnd, y);
+      };
+      if (quote.price_model === "fast" && quote.fixed_price != null) {
+        const material = quote.material_price ?? 0;
+        if (material > 0) {
+          row("Arbete inkl. moms", formatKr(quote.fixed_price - material));
+          row("Material inkl. moms", formatKr(material));
+          rule(y + 5); y -= 7;
+        }
+        row("Fast pris inkl. moms", formatKr(quote.fixed_price), true);
+      } else if (quote.price_model === "lopande") {
+        row("Timpris inkl. moms", quote.hourly_rate != null ? `${formatKr(quote.hourly_rate)}/timme` : "Enligt avtalet", true);
+        y -= 3; write(materialLine(quote.material_markup_pct));
+      } else write(priceLine(quote));
+      y -= 3; write("Priset anges utan eventuellt ROT-avdrag.", 9);
+    } else write(section.text);
+    y -= 14;
   }
   for (const photo of input.photos ?? []) {
     const image = await doc.embedJpg(photo.jpeg);
@@ -99,5 +149,6 @@ export function buildEkQuotePdf(q: EkQuote): Promise<Blob> {
     subtitle: [q.firm_name || "Din hantverkare", usesHf17(q) ? "Upprättad med utgångspunkt i Hantverkarformuläret 17" : ""].filter(Boolean).join(" · "),
     ...(q.firm_logo_data ? { logo: q.firm_logo_data } : {}),
     sections: quoteSections(q),
+    quote: q,
   });
 }

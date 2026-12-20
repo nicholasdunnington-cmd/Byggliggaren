@@ -1,5 +1,10 @@
 # Roadmap
 
+## Entreprenadkoll: seriös offertutformning (2026-12-20)
+- [x] Svartvitt affärshuvud, tvåspaltiga parter och tydlig prisspecifikation utan nya villkor eller ändrat fakturaunderlag.
+- [x] Förhandsvisning och nedladdning provade vid 393×665 och 1280×1800 med fast och löpande pris; testdata, inga jobb sparade. Nio PDF-tester godkända inklusive långa beskrivningar; fakturaunderlag behåller sin layout.
+- [ ] Publicering och fysisk telefon återstår.
+
 ## Entreprenadkoll: kundens e-post (2026-12-20)
 - [x] Frivillig e-post sparas privat på jobbet; kontaktfält växlar mellan mobil och e-post utan att radera uppgifter.
 - [x] Offert och tillägg öppnar eget mejlprogram med mottagare, ämne och kundlänk. Val mellan SMS och e-post när båda finns; kopiering utan kontaktuppgifter.
