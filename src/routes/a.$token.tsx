@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { EkLogo } from "@/components/entreprenadkoll/EkShell";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
 import { normalizePnr, priceLine, timeLine, type EkHousing } from "@/lib/ek-jobs";
+import { EkQuotePreview } from "@/components/entreprenadkoll/EkQuotePreview";
 
 export const Route = createFileRoute("/a/$token")({
   ssr: false,
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/a/$token")({
   component: CustomerPage,
 });
 
-type View = EkHousing & { start_date: string | null; end_date: string | null; kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean };
+type View = EkHousing & { firm_logo_data: string; terms_version: string; start_date: string | null; end_date: string | null; kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean };
 
 function toView(value: unknown): View | null {
   if (!value || typeof value !== "object") return null;
@@ -22,10 +23,12 @@ function toView(value: unknown): View | null {
   if (typeof v["description"] !== "string" || typeof v["status"] !== "string") return null;
   const num = (x: unknown) => typeof x === "number" ? x : null;
   const str = (x: unknown) => typeof x === "string" ? x : "";
-  return { housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), brf_name: str(v["brf_name"]), start_date: str(v["start_date"]) || null, end_date: str(v["end_date"]) || null, kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), material_price: num(v["material_price"]), material_markup_pct: num(v["material_markup_pct"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true };
+  return { firm_logo_data: str(v["firm_logo_data"]), terms_version: str(v["terms_version"]), housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), brf_name: str(v["brf_name"]), start_date: str(v["start_date"]) || null, end_date: str(v["end_date"]) || null, kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), material_price: num(v["material_price"]), material_markup_pct: num(v["material_markup_pct"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true };
 }
 
 function CustomerPage() {
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
   const { token } = Route.useParams();
   const qc = useQueryClient();
   const key = ["ek-public", token];
@@ -52,8 +55,12 @@ function CustomerPage() {
       {isLoading && <p className="text-sm text-muted-foreground">Hämtar…</p>}
       {(isError || (!isLoading && !view)) && <div className="ek-card"><h1 className="text-xl font-semibold">Länken gäller inte</h1><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Den här länken finns inte längre eller har ändrats. Be din hantverkare skicka en ny.</p></div>}
       {view && <>
+        {view.firm_logo_data && <img src={view.firm_logo_data} alt={`${view.firm_name || "Hantverkarens"} logotyp`} className="mb-4 max-h-20 max-w-full object-contain" />}
         <p className="text-sm text-muted-foreground">{view.firm_name || "Din hantverkare"}{view.firm_name && view.firm_org_nr ? ` (org.nr ${view.firm_org_nr})` : ""} har skickat {view.kind === "avtal" ? "ett avtal" : "ett tillägg"}{view.customer_name ? ` till ${view.customer_name}` : ""}.</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{view.kind === "avtal" ? "Avtal om arbete" : "Tillägg till jobbet"}</h1>
+        <button type="button" className="ek-link mt-2" onClick={() => setPdfOpen(true)}>Visa offert som PDF</button>
+        {pdfOpen && <EkQuotePreview quote={view} open={pdfOpen} onOpenChange={setPdfOpen} />}
+        {view.terms_version === "hf17" && <><button type="button" className="ek-link ml-3 mt-2" onClick={() => setTermsOpen(true)}>Visa branschvillkor (PDF)</button>{termsOpen && <EkQuotePreview quote={view} open={termsOpen} onOpenChange={setTermsOpen} terms />}</>}
         <div className="ek-card mt-5 space-y-4">
           {view.address && <div><h2 className="text-xs font-semibold text-muted-foreground">Adress</h2><p className="mt-1">{view.address}</p></div>}
           {view.housing_type === "villa" ? view.property_designation && <div><h2 className="text-xs font-semibold text-muted-foreground">Fastighetsbeteckning</h2><p className="mt-1">{view.property_designation}</p></div> : <>{view.apartment_no && <div><h2 className="text-xs font-semibold text-muted-foreground">Lägenhetsnummer</h2><p className="mt-1">{view.apartment_no}</p></div>}{(view.brf_name || view.brf_org_nr) && <div><h2 className="text-xs font-semibold text-muted-foreground">{view.brf_name ? "Bostadsrättsförening" : "Föreningens organisationsnummer"}</h2><p className="mt-1">{view.brf_name}{view.brf_name && view.brf_org_nr ? ` (org.nr ${view.brf_org_nr})` : view.brf_org_nr}</p></div>}</>}

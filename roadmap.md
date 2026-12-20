@@ -1,5 +1,12 @@
 # Roadmap
 
+## Entreprenadkoll: offert-PDF och logotyp (2026-12-20)
+- [x] Förhandsvisa och ladda ner offert-PDF före sändning, på sparade jobb och via kundlänken. Samma avtalstext, tydlig moms och materialpåslag.
+- [x] Valfri PNG/JPG/WebP-logotyp, komprimerad till PNG, sparad per konto och kopierad/låst på varje avtal; inga nya uppgifter läggs på gamla avtal.
+- [x] Hantverkarformuläret 17 i oförändrat original från Villaägarna (Konsumentverkets download nekade 403), fyra sidor med allmänna bestämmelser. Separat PDF före sändning och hos kunden, uttryckligen inte ifylld avtalsmall. Version sparas med nya jobb och kundgodkännande.
+- [x] 34 regeltester; browserprov 1280×1800, 393×665 och 320×568: offert, logotyp, villkor, kundlänk och simulerat sparande, ingen kunddata skriven. Nedladdade offert- och villkors-PDF verifierade, offert visuellt granskad; felaktigt radbrytningstecken och mobilradbrytning rättade. Grundgranskningen ryms utan sidskroll.
+- [ ] Publicering och riktig telefon/delning återstår; juridisk granskning av hur standardbestämmelserna används i det digitala avtalet återstår.
+
 ## Entreprenadkoll: meny med tre knappar, Granska, tidsram och förening (2026-12-20)
 - [x] Appens nedermeny: Mina jobb, Nytt jobb i mitten och Konto (abonnemang, logga ut). Flikarna Avtal, Pågående och Fakturera överst i Mina jobb; utkast ligger under Avtal och listan öppnas där det finns något att göra.
 - [x] Nytt jobb har fyra steg. Granska visar kund, bostad, jobb, tidsram, pris och firma med Ändra per del; Skicka till kund sparar, markerar som skickat och öppnar sms, Spara utkast sparar utan att skicka.

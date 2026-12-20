@@ -1470,6 +1470,7 @@ export type Database = {
           created_at: string
           current_period_end: string | null
           default_hourly_rate: number | null
+          firm_logo_data: string
           firm_name: string
           firm_org_nr: string
           stripe_customer_id: string | null
@@ -1486,6 +1487,7 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           default_hourly_rate?: number | null
+          firm_logo_data?: string
           firm_name?: string
           firm_org_nr?: string
           stripe_customer_id?: string | null
@@ -1501,6 +1503,7 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           default_hourly_rate?: number | null
+          firm_logo_data?: string
           firm_name?: string
           firm_org_nr?: string
           stripe_customer_id?: string | null
@@ -1592,6 +1595,7 @@ export type Database = {
           customer_phone: string
           description: string
           end_date: string | null
+          firm_logo_data: string
           firm_name: string
           firm_org_nr: string
           fixed_price: number | null
@@ -1608,6 +1612,7 @@ export type Database = {
           sent_at: string | null
           start_date: string | null
           status: string
+          terms_version: string
           token: string
           total_hours: number | null
           updated_at: string
@@ -1625,6 +1630,7 @@ export type Database = {
           customer_phone?: string
           description: string
           end_date?: string | null
+          firm_logo_data?: string
           firm_name?: string
           firm_org_nr?: string
           fixed_price?: number | null
@@ -1641,6 +1647,7 @@ export type Database = {
           sent_at?: string | null
           start_date?: string | null
           status?: string
+          terms_version?: string
           token?: string
           total_hours?: number | null
           updated_at?: string
@@ -1657,6 +1664,7 @@ export type Database = {
           customer_phone?: string
           description?: string
           end_date?: string | null
+          firm_logo_data?: string
           firm_name?: string
           firm_org_nr?: string
           fixed_price?: number | null
@@ -1673,6 +1681,7 @@ export type Database = {
           sent_at?: string | null
           start_date?: string | null
           status?: string
+          terms_version?: string
           token?: string
           total_hours?: number | null
           updated_at?: string
@@ -4946,6 +4955,7 @@ export type Database = {
           created_at: string
           current_period_end: string | null
           default_hourly_rate: number | null
+          firm_logo_data: string
           firm_name: string
           firm_org_nr: string
           stripe_customer_id: string | null

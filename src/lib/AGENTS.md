@@ -249,3 +249,7 @@
 
 - The cooperative's org.nr is found by name through SCB's prefix-only name search (`ek-brf.ts`, tested): the typed name is tried behind the usual opening words in one rate-limited batch and only legal form 53 is kept, because no open source maps an address to a cooperative; the field always accepts a hand-typed number.
 
+
+# Entreprenadkoll quote documents
+
+- Quote previews and customer PDFs share `ek-quote-pdf.ts`; logo and terms version are job snapshots protected by the existing sent/approved guard, while the account only prefills future jobs. The unmodified official terms remain a separate document, never a fabricated or silently filled standard contract.

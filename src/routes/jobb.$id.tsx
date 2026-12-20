@@ -6,8 +6,19 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
 import { EkJobForm, EkPriceFields, priceValues, type EkJobValues, type EkPriceValues } from "@/components/entreprenadkoll/EkJobForm";
+import { EkQuotePreview } from "@/components/entreprenadkoll/EkQuotePreview";
+import type { EkQuote } from "@/lib/ek-quote-pdf";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
 import { EK_DEFAULT_MARKUP, customerUrl, formatKr, housingLines, invoiceBasis, isApproved, maskPnr, priceLine, smsLink, smsText, timeLine, withJobTerms, type EkPriceModel } from "@/lib/ek-jobs";
+
+function JobQuoteButtons({ quote }: { quote: EkQuote }) {
+  const [open, setOpen] = useState<"quote" | "terms" | null>(null);
+  return <div className="flex flex-wrap gap-x-3">
+    <button type="button" className="ek-link" onClick={() => setOpen("quote")}>Visa offert som PDF</button>
+    {quote.terms_version === "hf17" && <button type="button" className="ek-link" onClick={() => setOpen("terms")}>Visa branschvillkor (PDF)</button>}
+    {open && <EkQuotePreview quote={quote} open onOpenChange={value => { if (!value) setOpen(null); }} terms={open === "terms"} />}
+  </div>;
+}
 
 export const Route = createFileRoute("/jobb/$id")({
   ssr: false,
@@ -21,7 +32,7 @@ export const Route = createFileRoute("/jobb/$id")({
 });
 
 const MAX_RECEIPTS = 12;
-const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, customer_name, customer_phone, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths";
+const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths";
 const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, created_at";
 
 async function copyText(text: string, done: string) {
@@ -109,6 +120,7 @@ function JobPage() {
 
     <section className="ek-card mt-4" aria-labelledby="ek-agreement">
       <h2 id="ek-agreement" className="text-xs font-semibold text-muted-foreground">Avtalet</h2>
+      <JobQuoteButtons quote={housing} />
       {housingLines(housing).length > 0 && <div className="mt-2 text-sm">{housingLines(housing).map(line => <p key={line}>{line}</p>)}</div>}
       <p className="mt-2 whitespace-pre-wrap leading-relaxed">{job.description}</p>
       {timeLine(job) && <p className="mt-2 text-sm text-muted-foreground">{timeLine(job)}</p>}

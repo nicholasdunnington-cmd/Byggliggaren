@@ -7,9 +7,10 @@ import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_MAX_MARKUP, afterRot, companyO
 import { EkVoiceButton } from "@/components/entreprenadkoll/EkVoiceButton";
 import { EkAddressField } from "@/components/entreprenadkoll/EkAddressField";
 import { EkBrfField } from "@/components/entreprenadkoll/EkBrfField";
+import { EkQuoteLogo, EkQuotePreview } from "@/components/entreprenadkoll/EkQuotePreview";
 
 export type EkPriceValues = { description: string; price_model: EkPriceModel; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null };
-export type EkJobValues = EkPriceValues & EkHousing & { firm_name: string; firm_org_nr: string; customer_name: string; customer_phone: string; address: string; start_date: string | null; end_date: string | null };
+export type EkJobValues = EkPriceValues & EkHousing & { firm_name: string; firm_org_nr: string; firm_logo_data: string; terms_version: string; customer_name: string; customer_phone: string; address: string; start_date: string | null; end_date: string | null };
 /** `price` is the labour part of a fixed price and `material` its material part; `markup` is the percentage on material for running account. */
 type PriceState = { description: string; price_model: EkPriceModel; price: string; material: string; markup: string; rate: string };
 
@@ -145,6 +146,9 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (stepped) heading.current?.focus({ preventScroll: true }); }, [step, stepped]);
   const [firm, setFirm] = useState({ name: initial?.firm_name ?? "", orgNr: initial?.firm_org_nr ?? "" });
+  const [logo, setLogo] = useState(initial?.firm_logo_data ?? "");
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
   const [name, setName] = useState(initial?.customer_name ?? "");
   const [phone, setPhone] = useState(initial?.customer_phone ?? "");
   const [address, setAddress] = useState(initial?.address ?? "");
@@ -163,7 +167,7 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
     if (!priced) return { step: 3, error: price.price_model === "lopande" && toInt(price.rate) != null ? "Välj påslag på material, 0–100 procent, innan du går vidare." : "Fyll i priset med siffror innan du går vidare." };
     const orgNr = companyOrgNr(firm.orgNr);
     if (firm.orgNr.trim() && !orgNr) return { step: 3, error: "Organisationsnumret är inte ett bolagsnummer. Har du enskild firma lämnar du fältet tomt." };
-    return { values: { ...priced, ...housingValues(housing), firm_name: firm.name.trim(), firm_org_nr: orgNr, customer_name: name.trim(), customer_phone: phone.trim(), address: address.trim(), start_date: dates.start || null, end_date: dates.end || null } };
+    return { values: { ...priced, ...housingValues(housing), firm_name: firm.name.trim(), firm_org_nr: orgNr, firm_logo_data: logo, terms_version: initial?.terms_version ?? "hf17", customer_name: name.trim(), customer_phone: phone.trim(), address: address.trim(), start_date: dates.start || null, end_date: dates.end || null } };
   }
   function move(next: number) {
     // Granskningen visar det färdiga avtalet, så den öppnas först när inget saknas.
@@ -198,6 +202,7 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
     </>}
     <div className="ek-job-content">
       {!stepped && <FirmFields name={firm.name} orgNr={firm.orgNr} onChange={patch => setFirm(prev => ({ ...prev, ...patch }))} />}
+      {!stepped && <EkQuoteLogo value={logo} onChange={setLogo} />}
       <section hidden={stepped && step !== 1} className="ek-card ek-form-block" aria-label="Kund">
         <div className={stepped ? "ek-customer-row" : "contents"}>
         <label className="ek-field">Kundens namn<input required maxLength={120} autoComplete="off" value={name} onChange={e => setName(e.target.value)} placeholder="Anna Andersson" /></label>
@@ -227,6 +232,7 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
         </div>
       </section>
       {preview && <section className="ek-review" aria-label="Granska innan du skickar">
+        <div className="ek-quote-tools"><button type="button" className="ha-secondary" aria-label="Visa offert som PDF" onClick={() => setPdfOpen(true)}>Offert (PDF)</button>{preview.terms_version === "hf17" && <button type="button" className="ha-secondary" aria-label="Visa branschvillkor (PDF)" onClick={() => setTermsOpen(true)}>Villkor (PDF)</button>}<EkQuoteLogo value={logo} onChange={setLogo} compact /></div>
         <div className="ek-review-row">
           <div className="ek-review-head"><h3>Kund</h3><button type="button" className="ek-link" aria-label="Ändra kund" onClick={() => move(1)}>Ändra</button></div>
           <p className="font-semibold">{preview.customer_name}{preview.customer_phone && <span className="font-normal text-muted-foreground"> · {preview.customer_phone}</span>}</p>
@@ -240,7 +246,7 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
         </div>
         <div className="ek-review-row">
           <div className="ek-review-head"><h3>Pris</h3><button type="button" className="ek-link" aria-label="Ändra pris" onClick={() => move(3)}>Ändra</button></div>
-          <p className="text-sm font-semibold leading-relaxed">{priceLine(preview)}</p>
+          <p className="text-sm font-semibold leading-relaxed">{preview.price_model === "lopande" ? `Löpande räkning: ${formatKr(preview.hourly_rate ?? 0)}/timme inkl. moms. Material enligt kvitto${preview.material_markup_pct ? ` + ${preview.material_markup_pct} % påslag` : ", utan påslag"}.` : priceLine(preview)}</p>
           <p className="truncate text-xs text-muted-foreground">Från {preview.firm_name || "din firma (inget namn ifyllt)"}{preview.firm_name && preview.firm_org_nr ? ` · ${preview.firm_org_nr}` : ""}</p>
         </div>
         <p className="ek-review-note text-xs text-muted-foreground">{preview.customer_phone ? "SMS:et öppnas i din telefon med kundens länk ifylld. Du trycker själv på skicka." : "Inget mobilnummer är ifyllt. Meddelandet med kundens länk kopieras, så att du kan klistra in det."}</p>
@@ -249,6 +255,8 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
         <FirmFields name={firm.name} orgNr={firm.orgNr} onChange={patch => setFirm(prev => ({ ...prev, ...patch }))} />
       </>}
     </div>
+    {preview && pdfOpen && <EkQuotePreview quote={preview} open={pdfOpen} onOpenChange={setPdfOpen} />}
+    {preview && termsOpen && <EkQuotePreview quote={preview} open={termsOpen} onOpenChange={setTermsOpen} terms />}
     {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
     <div className={stepped ? "ek-job-actions" : "flex gap-3 pt-1"}>
       {stepped && step === 4
