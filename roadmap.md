@@ -1,5 +1,13 @@
 # Roadmap
 
+## Entreprenadkoll: meny med tre knappar, Granska, tidsram och förening (2026-12-20)
+- [x] Appens nedermeny: Mina jobb, Nytt jobb i mitten och Konto (abonnemang, logga ut). Flikarna Avtal, Pågående och Fakturera överst i Mina jobb; utkast ligger under Avtal och listan öppnas där det finns något att göra.
+- [x] Nytt jobb har fyra steg. Granska visar kund, bostad, jobb, tidsram, pris och firma med Ändra per del; Skicka till kund sparar, markerar som skickat och öppnar sms, Spara utkast sparar utan att skicka.
+- [x] Frivillig tidsram (påbörjas, klart senast) i steget Jobb, på jobbet, i kundens avtal och i godkännandet. Slutdag före startdag stoppas.
+- [x] Lägenhet: föreningens namn söks i SCB:s företagsregister, valet fyller i org.nr och namnet visas i kursiv vid fältet; föreningar på jobbets ort visas först. Org.nr kan fortfarande skrivas för hand.
+- [x] 41 regeltester godkända. Webbläsarprov i 393×665, 320×568 och 1280×1800 utan sidskroll: meny och flikar, verklig föreningssökning, tidsram, spärr före Granska, ändra och tillbaka, utkast och skicka med simulerade sparanrop, jobbets sida och kundens sida. Inga jobb sparades.
+- [ ] Ej byggt: förening direkt från adressen (ingen öppen källa kopplar adress till förening; möjlig väg är ett eget register över SCB:s cirka 34 000 föreningar matchat på postadress, med ofullständig täckning). Avtalstexten är inte omskriven efter Hantverkarformuläret 17. Publicering och fysisk telefon återstår; att sms-appen öppnas är inte provat.
+
 ## Entreprenadkoll: material och materialpåslag (2026-12-20)
 - [x] Prisfliken: fast pris delas i arbete och material (påslag inbakat), löpande räkning får påslag 0/10/12/15 % eller eget med 12 % förvalt; belopp inkl. moms mot kund och exkl. moms som stöd för hantverkaren. Avtalstexten anger påslaget och vad det avser, och det sparas med kundens godkännande.
 - [x] Fakturaunderlaget räknar påslaget på materialets inköpskostnad och visar arbete, material och påslag var för sig; äldre avtal behåller sin ordalydelse.

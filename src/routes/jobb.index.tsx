@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
 import { EkJobForm, type EkJobValues } from "@/components/entreprenadkoll/EkJobForm";
 import { ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
-import { ekJobTab, formatKr, jobMatchesTab } from "@/lib/ek-jobs";
+import { customerUrl, ekDefaultTab, ekJobTab, formatKr, jobMatchesTab, smsLink, smsText, type EkJobTab } from "@/lib/ek-jobs";
 import { useAppMode } from "@/lib/app-mode";
 import { ekJobsQuery } from "@/components/entreprenadkoll/ek-jobs-query";
 import { useEkAccess, useEkAccount } from "@/components/entreprenadkoll/EkAccount";
@@ -34,25 +34,34 @@ function JobsPage() {
   const search = Route.useSearch();
   const app = useAppMode();
   const creating = search.new === true;
-  const tab = ekJobTab(search.tab);
   const setCreating = (value: boolean) => { void navigate({ to: "/jobb", search: value ? { ...search, new: true } : { tab: search.tab ?? "ongoing" } }); };
   // Efter provperioden utan abonnemang går jobben att läsa men inte att lägga till; databasen har samma regel.
   const locked = useEkAccess()?.state === "ended";
   const { data: jobs, isLoading, isError, refetch } = useQuery(ekJobsQuery);
+  // Utan valt läge öppnas listan där det finns något att göra.
+  const tab = search.tab ? ekJobTab(search.tab) : ekDefaultTab(jobs ?? []);
   const account = useEkAccount();
   const create = useMutation({
-    mutationFn: async (input: { values: EkJobValues; rate: number | null }) => {
-      const { data, error } = await supabase.from("ek_jobs").insert(input.values).select("id").single();
+    mutationFn: async (input: { values: EkJobValues; rate: number | null; send: boolean }) => {
+      const { data, error } = await supabase.from("ek_jobs").insert(input.values).select("id, token").single();
       if (error) throw error;
       // Firman och timpriset följer med till nästa jobb; ett misslyckat sparande här får aldrig stoppa jobbet.
       if (account.data) {
         await supabase.from("ek_accounts").update({ firm_name: input.values.firm_name, firm_org_nr: input.values.firm_org_nr, ...(input.rate != null ? { default_hourly_rate: input.rate } : {}) }).eq("user_id", account.data.user_id);
       }
-      return data.id;
+      // Jobbet sparas alltid först som utkast; går det inte att skicka finns det kvar att skicka från jobbets sida.
+      const sent = input.send && !(await supabase.from("ek_jobs").update({ status: "skickat" }).eq("id", data.id)).error;
+      return { id: data.id, token: data.token, sent, input };
     },
-    onSuccess: async id => {
-      await Promise.all([qc.invalidateQueries({ queryKey: ["ek-jobs"] }), qc.invalidateQueries({ queryKey: ["ek-account"] })]);
+    onSuccess: async ({ id, token, sent, input }) => {
       void navigate({ to: "/jobb/$id", params: { id } });
+      if (sent) {
+        const text = smsText({ kind: "avtal", firmName: input.values.firm_name, customerName: input.values.customer_name, url: customerUrl(window.location.origin, token) });
+        // Samma väg som på jobbets sida: telefonens sms-app öppnas, utan mobilnummer kopieras meddelandet.
+        if (input.values.customer_phone) window.location.href = smsLink(input.values.customer_phone, text);
+        else { try { await navigator.clipboard.writeText(text); toast.success("Meddelandet är kopierat. Klistra in det till kunden."); } catch { toast.error("Kunde inte kopiera. Kopiera kundens länk från jobbet."); } }
+      } else if (input.send) toast.error("Jobbet är sparat som utkast men kunde inte skickas. Försök igen från jobbet.");
+      await Promise.all([qc.invalidateQueries({ queryKey: ["ek-jobs"] }), qc.invalidateQueries({ queryKey: ["ek-account"] })]);
     },
     onError: (error: { message?: string }) => toast.error(error.message?.startsWith("Provperioden") ? error.message : "Jobbet kunde inte sparas. Försök igen."),
   });
@@ -66,21 +75,27 @@ function JobsPage() {
       <h1 className="mb-2 text-2xl font-semibold tracking-tight">Nytt jobb</h1>
       {account.isLoading || isLoading
         ? <p className="text-sm text-muted-foreground">Hämtar dina uppgifter…</p>
-        : <EkJobForm stepped initial={{ firm_name: firm, firm_org_nr: account.data?.firm_org_nr ?? "" }} defaultRate={account.data?.default_hourly_rate ?? last?.hourly_rate ?? null} submitLabel="Spara jobbet" busy={create.isPending} onSubmit={(values, used) => create.mutate({ values, rate: used.rate })} onCancel={() => setCreating(false)} />}
+        : <EkJobForm stepped initial={{ firm_name: firm, firm_org_nr: account.data?.firm_org_nr ?? "" }} defaultRate={account.data?.default_hourly_rate ?? last?.hourly_rate ?? null} submitLabel="Spara jobbet" busy={create.isPending} onSubmit={(values, used) => create.mutate({ values, rate: used.rate, send: used.send })} onCancel={() => setCreating(false)} />}
     </EkShell>;
   }
 
   const open = (jobs ?? []).filter(job => job.status !== "klart");
   const done = (jobs ?? []).filter(job => job.status === "klart");
-  const titles = { ongoing: "Pågående jobb", waiting: "Väntar på svar", done: "Klara för fakturering" };
+  const titles = { ongoing: "Pågående jobb", waiting: "Väntar på kundens svar", done: "Klara för fakturering" };
+  const tabs: { id: EkJobTab; label: string }[] = [{ id: "waiting", label: "Avtal" }, { id: "ongoing", label: "Pågående" }, { id: "done", label: "Fakturera" }];
+  const waitingCount = (jobs ?? []).filter(job => jobMatchesTab(job, "waiting")).length;
+  // Utkast hör till avtalen: de är ännu inte skickade till kunden.
   const groups = app.native
-    ? [{ title: titles[tab], rows: (jobs ?? []).filter(job => jobMatchesTab(job, tab)) }, ...(tab === "ongoing" ? [{ title: "Utkast", rows: (jobs ?? []).filter(job => job.status === "utkast") }] : [])]
+    ? [{ title: titles[tab], rows: (jobs ?? []).filter(job => jobMatchesTab(job, tab)) }, ...(tab === "waiting" ? [{ title: "Utkast, inte skickade", rows: (jobs ?? []).filter(job => job.status === "utkast" && !job.changeWaiting) }] : [])]
     : [{ title: "Pågående", rows: open }, { title: "Klara för fakturering", rows: done }];
   return <EkShell>
     <div className="flex items-center justify-between gap-3">
-      <h1 className="text-2xl font-semibold tracking-tight">{app.native ? titles[tab] : "Mina jobb"}</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Mina jobb</h1>
       {!app.native && <button className="ha-primary" disabled={locked} onClick={() => setCreating(true)}><Plus size={18} /> Nytt jobb</button>}
     </div>
+    {app.native && jobs && jobs.length > 0 && <nav className="ek-tabs mt-4" aria-label="Visa jobb">
+      {tabs.map(item => <Link key={item.id} to="/jobb" search={{ tab: item.id }} aria-current={tab === item.id ? "page" : undefined}>{item.label}{item.id === "waiting" && waitingCount > 0 && <span className="ek-tab-count" aria-label={`${waitingCount} väntar på kundens svar`}>{waitingCount > 99 ? "99+" : waitingCount}</span>}</Link>)}
+    </nav>}
     {isLoading && <p className="mt-6 text-sm text-muted-foreground">Hämtar dina jobb…</p>}
     {isError && <div className="ek-card mt-6"><p className="text-sm">Jobben kunde inte hämtas.</p><button className="ek-link" onClick={() => { void refetch(); }}>Försök igen</button></div>}
     {jobs && jobs.length === 0 && <div className="ek-card mt-6 text-center">
@@ -88,9 +103,9 @@ function JobsPage() {
       <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">Lägg upp ditt första jobb: kund, vad som ska göras och pris. Sedan skickar du det till kunden för klartecken.</p>
       <button className="ha-primary mt-4" disabled={locked} onClick={() => setCreating(true)}><Plus size={18} /> Nytt jobb</button>
     </div>}
-    {app.native && jobs && jobs.length > 0 && groups.every(group => group.rows.length === 0) && <p className="ek-card mt-6 text-sm text-muted-foreground">{tab === "waiting" ? "Inga jobb eller tillägg väntar på kundens svar." : tab === "done" ? "Inga jobb är klara för fakturering än." : "Inga godkända jobb än. Skickade avtal finns under Väntar svar."}</p>}
+    {app.native && jobs && jobs.length > 0 && groups.every(group => group.rows.length === 0) && <p className="ek-card mt-6 text-sm text-muted-foreground">{tab === "waiting" ? "Inga utkast, och inget väntar på kundens svar." : tab === "done" ? "Inga jobb är klara för fakturering än. Markera ett pågående jobb som klart när arbetet är utfört." : "Inga godkända jobb än. Skickade avtal finns under Avtal."}</p>}
     {groups.map(group => group.rows.length > 0 && <section key={group.title} className="mt-6" aria-label={group.title}>
-      {(!app.native || group.title === "Utkast") && <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{group.title}</h2>}
+      {(!app.native || tab === "waiting") && <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{group.title}</h2>}
       <ul className="space-y-2">{group.rows.map(job => <li key={job.id}>
         <Link to="/jobb/$id" params={{ id: job.id }} className="ek-card grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
           <div className="min-w-0">

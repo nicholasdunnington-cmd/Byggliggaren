@@ -1,14 +1,15 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Calculator, ChevronLeft, Check } from "lucide-react";
+import { Calculator, ChevronLeft, Check, Copy, MessageSquare } from "lucide-react";
 import { searchCompaniesByName } from "@/lib/company-registry.functions";
 import type { CompanySuggestion } from "@/lib/company-registry";
-import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_MAX_MARKUP, afterRot, companyOrgNr, ekStepComplete, estimatePrice, exVat, formatKr, housingValues, type EkHousing, type EkPriceModel } from "@/lib/ek-jobs";
+import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_MAX_MARKUP, afterRot, companyOrgNr, ekStepComplete, estimatePrice, exVat, formatKr, housingLines, housingValues, priceLine, timeLine, timeframeValid, type EkHousing, type EkPriceModel } from "@/lib/ek-jobs";
 import { EkVoiceButton } from "@/components/entreprenadkoll/EkVoiceButton";
 import { EkAddressField } from "@/components/entreprenadkoll/EkAddressField";
+import { EkBrfField } from "@/components/entreprenadkoll/EkBrfField";
 
 export type EkPriceValues = { description: string; price_model: EkPriceModel; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null };
-export type EkJobValues = EkPriceValues & EkHousing & { firm_name: string; firm_org_nr: string; customer_name: string; customer_phone: string; address: string };
+export type EkJobValues = EkPriceValues & EkHousing & { firm_name: string; firm_org_nr: string; customer_name: string; customer_phone: string; address: string; start_date: string | null; end_date: string | null };
 /** `price` is the labour part of a fixed price and `material` its material part; `markup` is the percentage on material for running account. */
 type PriceState = { description: string; price_model: EkPriceModel; price: string; material: string; markup: string; rate: string };
 
@@ -138,47 +139,61 @@ function FirmFields({ name, orgNr, onChange }: { name: string; orgNr: string; on
   </section>;
 }
 
-export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, onSubmit, onCancel, stepped = false }: { initial?: Partial<EkJobValues>; defaultRate?: number | null; voiceRef?: string; submitLabel: string; busy: boolean; onSubmit: (values: EkJobValues, used: { rate: number | null }) => void; onCancel: () => void; stepped?: boolean }) {
+export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, onSubmit, onCancel, stepped = false }: { initial?: Partial<EkJobValues>; defaultRate?: number | null; voiceRef?: string; submitLabel: string; busy: boolean; onSubmit: (values: EkJobValues, used: { rate: number | null; send: boolean }) => void; onCancel: () => void; stepped?: boolean }) {
   const [step, setStep] = useState(1);
   const [calculating, setCalculating] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (stepped) heading.current?.focus({ preventScroll: true }); }, [step, stepped]);
-  function move(next: number) {
-    setError(null); setStep(next);
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }
   const [firm, setFirm] = useState({ name: initial?.firm_name ?? "", orgNr: initial?.firm_org_nr ?? "" });
   const [name, setName] = useState(initial?.customer_name ?? "");
   const [phone, setPhone] = useState(initial?.customer_phone ?? "");
   const [address, setAddress] = useState(initial?.address ?? "");
-  const [housing, setHousing] = useState<EkHousing>({ housing_type: initial?.housing_type ?? "villa", property_designation: initial?.property_designation ?? "", apartment_no: initial?.apartment_no ?? "", brf_org_nr: initial?.brf_org_nr ?? "" });
+  const [housing, setHousing] = useState<EkHousing>({ housing_type: initial?.housing_type ?? "villa", property_designation: initial?.property_designation ?? "", apartment_no: initial?.apartment_no ?? "", brf_org_nr: initial?.brf_org_nr ?? "", brf_name: initial?.brf_name ?? "" });
+  const [dates, setDates] = useState({ start: initial?.start_date ?? "", end: initial?.end_date ?? "" });
   const [draftRef] = useState(() => voiceRef ?? crypto.randomUUID());
   const startRate = initial?.hourly_rate ?? defaultRate ?? null;
   const [price, setPrice] = useState<PriceState>({ description: initial?.description ?? "", price_model: initial?.price_model ?? "fast", price: initial?.fixed_price != null ? String(initial.fixed_price - (initial.material_price ?? 0)) : "", material: initial?.material_price ? String(initial.material_price) : "", markup: String(initial?.material_markup_pct ?? (initial?.price_model === "lopande" ? 0 : EK_DEFAULT_MARKUP)), rate: startRate != null ? String(startRate) : "" });
   const [error, setError] = useState<string | null>(null);
+  /** Everything the agreement needs, or the step that lacks something and what to say about it. */
+  function check(): { values: EkJobValues } | { step: number; error: string } {
+    const priced = priceValues(price);
+    if (!name.trim()) return { step: 1, error: "Fyll i kundens namn innan du går vidare." };
+    if (!price.description.trim()) return { step: 2, error: "Beskriv vad som ska göras innan du går vidare." };
+    if (!timeframeValid(dates.start, dates.end)) return { step: 2, error: "Klart senast kan inte vara före dagen då arbetet påbörjas." };
+    if (!priced) return { step: 3, error: price.price_model === "lopande" && toInt(price.rate) != null ? "Välj påslag på material, 0–100 procent, innan du går vidare." : "Fyll i priset med siffror innan du går vidare." };
+    const orgNr = companyOrgNr(firm.orgNr);
+    if (firm.orgNr.trim() && !orgNr) return { step: 3, error: "Organisationsnumret är inte ett bolagsnummer. Har du enskild firma lämnar du fältet tomt." };
+    return { values: { ...priced, ...housingValues(housing), firm_name: firm.name.trim(), firm_org_nr: orgNr, customer_name: name.trim(), customer_phone: phone.trim(), address: address.trim(), start_date: dates.start || null, end_date: dates.end || null } };
+  }
+  function move(next: number) {
+    // Granskningen visar det färdiga avtalet, så den öppnas först när inget saknas.
+    const result = stepped && next === 4 ? check() : null;
+    const missing = result && "error" in result ? result : null;
+    setError(missing?.error ?? null); setStep(missing?.step ?? next);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  function finish(send: boolean) {
+    const result = check();
+    if ("error" in result) { if (stepped) setStep(result.step); setError(result.error); return; }
+    setError(null);
+    onSubmit(result.values, { rate: toInt(price.rate), send });
+  }
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (stepped && step < 3) {
-      move(step + 1); return;
-    }
-    const priced = priceValues(price);
-    if (!name.trim()) { if (stepped) move(1); setError("Fyll i kundens namn innan du sparar jobbet."); return; }
-    if (!price.description.trim()) { if (stepped) move(2); setError("Beskriv vad som ska göras innan du sparar jobbet."); return; }
-    if (!priced) { setError(price.price_model === "lopande" && toInt(price.rate) != null ? "Välj påslag på material, 0–100 procent, innan du sparar jobbet." : "Fyll i priset med siffror innan du sparar jobbet."); return; }
-    const orgNr = companyOrgNr(firm.orgNr);
-    if (firm.orgNr.trim() && !orgNr) { setError("Organisationsnumret är inte ett bolagsnummer. Har du enskild firma lämnar du fältet tomt."); return; }
-    setError(null);
-    onSubmit({ ...priced, ...housingValues(housing), firm_name: firm.name.trim(), firm_org_nr: orgNr, customer_name: name.trim(), customer_phone: phone.trim(), address: address.trim() }, { rate: toInt(price.rate) });
+    if (stepped && step < 4) move(step + 1);
+    else finish(stepped);
   }
+  const reviewed = stepped && step === 4 ? check() : null;
+  const preview = reviewed && "values" in reviewed ? reviewed.values : null;
   return <form onSubmit={submit} onChange={() => setError(null)} noValidate={stepped} className={stepped ? "ek-job-wizard" : "space-y-3"}>
     {stepped && <>
       <nav aria-label="Steg i nytt jobb" className="ek-job-steps">
-        {["Kund", "Jobb", "Pris"].map((label, index) => <button type="button" key={label} disabled={busy} aria-current={index + 1 === step ? "step" : undefined} onClick={() => move(index + 1)}>
+        {["Kund", "Jobb", "Pris", "Granska"].map((label, index) => <button type="button" key={label} disabled={busy} aria-current={index + 1 === step ? "step" : undefined} onClick={() => move(index + 1)}>
           <span>{ekStepComplete(index + 1, { name, description: price.description, priced: priceValues(price) != null }) ? <Check size={14} aria-label="Ifyllt" /> : index + 1}</span>{label}
         </button>)}
       </nav>
       <div className="sr-only">
-        <h2 ref={heading} tabIndex={-1}>{step === 1 ? "Vem är kunden?" : step === 2 ? "Vad ska göras?" : "Vad kostar jobbet?"}</h2>
+        <h2 ref={heading} tabIndex={-1}>{step === 1 ? "Vem är kunden?" : step === 2 ? "Vad ska göras?" : step === 3 ? "Vad kostar jobbet?" : "Granska och skicka"}</h2>
       </div>
     </>}
     <div className="ek-job-content">
@@ -197,21 +212,49 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
         </div>
         {housing.housing_type === "villa" ? <label className="ek-field">Fastighetsbeteckning<input maxLength={120} autoComplete="off" value={housing.property_designation} onChange={e => setHousing(prev => ({ ...prev, property_designation: e.target.value }))} placeholder="Nacka Sicklaön 1:24" /><span className="text-xs font-normal text-muted-foreground">{stepped ? "För ROT i hus. Kan kompletteras senare." : "Frivilligt. Fyll i själv tills adressuppslaget är anslutet."}</span></label>
           : <div className={stepped ? "ek-housing-row" : "contents"}><label className="ek-field">Lägenhetsnummer<input maxLength={30} autoComplete="off" value={housing.apartment_no} onChange={e => setHousing(prev => ({ ...prev, apartment_no: e.target.value }))} placeholder="T.ex. 1101" />{!stepped && <span className="text-xs font-normal text-muted-foreground">Frivilligt. Ange föreningens nummer om det skiljer sig från adressens.</span>}</label>
-            <label className="ek-field">{stepped ? "Brf-org.nr" : "Föreningens organisationsnummer"}<input aria-label="Föreningens organisationsnummer" maxLength={20} inputMode="numeric" autoComplete="off" value={housing.brf_org_nr} onChange={e => setHousing(prev => ({ ...prev, brf_org_nr: e.target.value }))} placeholder="769600-0000" />{!stepped && <span className="text-xs font-normal text-muted-foreground">Frivilligt, för bostadsrätt. Lämna tomt för annan lägenhet.</span>}</label>
-            {stepped && <p className="ek-housing-note text-xs text-muted-foreground">Bostadsrätt: komplettera för ROT vid behov.</p>}</div>}
+            <EkBrfField orgNr={housing.brf_org_nr} name={housing.brf_name} near={address} wide={stepped} onChange={patch => setHousing(prev => ({ ...prev, ...patch }))} />
+            {stepped && <p className="ek-housing-note text-xs text-muted-foreground">Skriv föreningens namn, så fylls org.nr i.</p>}</div>}
         </div>
       </section>
-      <section hidden={stepped && step === 1} className="ek-card ek-form-block" aria-label="Jobb och pris">
+      <section hidden={stepped && (step === 1 || step === 4)} className="ek-card ek-form-block" aria-label="Jobb och pris">
         <EkPriceFields values={price} onChange={patch => setPrice(prev => ({ ...prev, ...patch }))} descriptionLabel="Vad ska göras?" voiceRef={draftRef} part={!stepped ? "all" : step === 2 ? "description" : "price"} onCalculatorOpenChange={setCalculating} />
+        <div hidden={stepped && step !== 2} className="ek-time-fields" role="group" aria-label="Tidsram, frivilligt">
+          <div className="ek-time-row">
+            <label className="ek-field">Påbörjas<input type="date" value={dates.start} onChange={e => setDates(prev => ({ ...prev, start: e.target.value }))} /></label>
+            <label className="ek-field">Klart senast<input type="date" min={dates.start || undefined} value={dates.end} onChange={e => setDates(prev => ({ ...prev, end: e.target.value }))} /></label>
+          </div>
+          <p className="ek-time-note text-xs text-muted-foreground">Tidsramen är frivillig. Lämna tomt om ni inte har bestämt dagar.</p>
+        </div>
       </section>
+      {preview && <section className="ek-review" aria-label="Granska innan du skickar">
+        <div className="ek-review-row">
+          <div className="ek-review-head"><h3>Kund</h3><button type="button" className="ek-link" aria-label="Ändra kund" onClick={() => move(1)}>Ändra</button></div>
+          <p className="font-semibold">{preview.customer_name}{preview.customer_phone && <span className="font-normal text-muted-foreground"> · {preview.customer_phone}</span>}</p>
+          {preview.address && <p className="text-sm">{preview.address}</p>}
+          {housingLines(preview).map(line => <p key={line} className="text-sm text-muted-foreground">{line}</p>)}
+        </div>
+        <div className="ek-review-row">
+          <div className="ek-review-head"><h3>Det här ska göras</h3><button type="button" className="ek-link" aria-label="Ändra jobbet" onClick={() => move(2)}>Ändra</button></div>
+          <p className="ek-review-text" tabIndex={0}>{preview.description}</p>
+          {timeLine(preview) && <p className="mt-1 text-sm text-muted-foreground">{timeLine(preview)}</p>}
+        </div>
+        <div className="ek-review-row">
+          <div className="ek-review-head"><h3>Pris</h3><button type="button" className="ek-link" aria-label="Ändra pris" onClick={() => move(3)}>Ändra</button></div>
+          <p className="text-sm font-semibold leading-relaxed">{priceLine(preview)}</p>
+          <p className="truncate text-xs text-muted-foreground">Från {preview.firm_name || "din firma (inget namn ifyllt)"}{preview.firm_name && preview.firm_org_nr ? ` · ${preview.firm_org_nr}` : ""}</p>
+        </div>
+        <p className="ek-review-note text-xs text-muted-foreground">{preview.customer_phone ? "SMS:et öppnas i din telefon med kundens länk ifylld. Du trycker själv på skicka." : "Inget mobilnummer är ifyllt. Meddelandet med kundens länk kopieras, så att du kan klistra in det."}</p>
+      </section>}
       {stepped && step === 3 && !calculating && <>
         <FirmFields name={firm.name} orgNr={firm.orgNr} onChange={patch => setFirm(prev => ({ ...prev, ...patch }))} />
       </>}
     </div>
     {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
     <div className={stepped ? "ek-job-actions" : "flex gap-3 pt-1"}>
-      <button type="button" className="ha-secondary" disabled={busy} onClick={() => stepped && step > 1 ? move(step - 1) : onCancel()}>{stepped && step > 1 ? <><ChevronLeft size={16} /> Tillbaka</> : "Avbryt"}</button>
-      <button type="submit" className="ha-primary flex-1" disabled={busy}>{busy ? "Sparar…" : stepped && step < 3 ? (step === 1 ? "Nästa: Jobbet" : "Nästa: Pris") : submitLabel}</button>
+      {stepped && step === 4
+        ? <button type="button" className="ha-secondary" disabled={busy} onClick={() => finish(false)}>Spara utkast</button>
+        : <button type="button" className="ha-secondary" disabled={busy} onClick={() => stepped && step > 1 ? move(step - 1) : onCancel()}>{stepped && step > 1 ? <><ChevronLeft size={16} /> Tillbaka</> : "Avbryt"}</button>}
+      <button type="submit" className="ha-primary flex-1" disabled={busy}>{busy ? "Sparar…" : !stepped ? submitLabel : step === 1 ? "Nästa: Jobbet" : step === 2 ? "Nästa: Pris" : step === 3 ? "Granska" : preview?.customer_phone ? <><MessageSquare size={18} /> Skicka till kund</> : <><Copy size={18} /> Kopiera kundlänk</>}</button>
     </div>
   </form>;
 }

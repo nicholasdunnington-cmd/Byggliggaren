@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_VOICE_MAX_SECONDS, exVat, withJobTerms, afterRot, companyOrgNr, ekStepComplete, housingValues, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, priceLine, smsLink, smsText } from "./ek-jobs";
+import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_VOICE_MAX_SECONDS, exVat, withJobTerms, afterRot, companyOrgNr, ekStepComplete, housingValues, housingLines, timeLine, timeframeValid, ekDefaultTab, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, priceLine, smsLink, smsText } from "./ek-jobs";
 import { entreprenadkollPagesAllowed, isEntreprenadkollPath, isEntreprenadkollWorkPath } from "./entreprenadkoll-host";
 
 const fast = (price: number, status: string) => ({ description: "x", price_model: "fast", fixed_price: price, hourly_rate: null, status });
@@ -91,10 +91,10 @@ describe("Entreprenadkolls nya jobb", () => {
     expect(ekStepComplete(3, { name: "", description: "Måla", priced: true })).toBe(true);
   });
   it("sparar fastighetsbeteckning för hus och enbart lägenhetsuppgifter för lägenhet", () => {
-    const input = { housing_type: "villa" as const, property_designation: " Nacka Sicklaön 1:24 ", apartment_no: " 1101 ", brf_org_nr: " 769600-0000 " };
-    expect(housingValues(input)).toEqual({ housing_type: "villa", property_designation: "Nacka Sicklaön 1:24", apartment_no: "", brf_org_nr: "" });
-    expect(housingValues({ ...input, housing_type: "lagenhet" })).toEqual({ housing_type: "lagenhet", property_designation: "", apartment_no: "1101", brf_org_nr: "769600-0000" });
-    expect(housingValues({ housing_type: "lagenhet", property_designation: "", apartment_no: "", brf_org_nr: "" }).apartment_no).toBe("");
+    const input = { housing_type: "villa" as const, property_designation: " Nacka Sicklaön 1:24 ", apartment_no: " 1101 ", brf_org_nr: " 769600-0000 ", brf_name: " Brf Valfisken 2 " };
+    expect(housingValues(input)).toEqual({ housing_type: "villa", property_designation: "Nacka Sicklaön 1:24", apartment_no: "", brf_org_nr: "", brf_name: "" });
+    expect(housingValues({ ...input, housing_type: "lagenhet" })).toEqual({ housing_type: "lagenhet", property_designation: "", apartment_no: "1101", brf_org_nr: "769600-0000", brf_name: "Brf Valfisken 2" });
+    expect(housingValues({ housing_type: "lagenhet", property_designation: "", apartment_no: "", brf_org_nr: "", brf_name: "" }).apartment_no).toBe("");
   });
   it("sparar bara bolagsnummer, aldrig ett personnummer för enskild firma", () => {
     expect(companyOrgNr("5595731869")).toBe("559573-1869");
@@ -162,5 +162,39 @@ describe("Entreprenadkolls material och materialpåslag", () => {
   it("räknar om pris inkl. moms till exkl. moms", () => {
     expect(exVat(680)).toBe(544);
     expect(exVat(20000)).toBe(16000);
+  });
+});
+
+describe("Entreprenadkolls tidsram, förening och jobblista", () => {
+  it("tidsramen är frivillig och nämner bara ifyllda dagar", () => {
+    expect(timeLine({ start_date: null, end_date: null })).toBe("");
+    expect(timeLine({})).toBe("");
+    expect(timeLine({ start_date: "2027-01-12", end_date: null })).toBe("Arbetet påbörjas 12 jan. 2027.");
+    expect(timeLine({ start_date: null, end_date: "2027-01-23" })).toBe("Arbetet ska vara klart senast 23 jan. 2027.");
+    expect(timeLine({ start_date: "2027-01-12", end_date: "2027-01-23" })).toBe("Arbetet påbörjas 12 jan. 2027 och ska vara klart senast 23 jan. 2027.");
+    expect(timeLine({ start_date: "i morgon", end_date: "" })).toBe("");
+  });
+  it("klart senast får inte ligga före starten", () => {
+    expect(timeframeValid("2027-01-12", "2027-01-11")).toBe(false);
+    expect(timeframeValid("2027-01-12", "2027-01-12")).toBe(true);
+    expect(timeframeValid("", "2027-01-12")).toBe(true);
+    expect(timeframeValid("2027-01-12", null)).toBe(true);
+  });
+  it("avtalet visar föreningens namn med org.nr, eller det som finns", () => {
+    const flat = { housing_type: "lagenhet" as const, property_designation: "", apartment_no: "1101", brf_org_nr: "769600-0000", brf_name: "Brf Valfisken 2" };
+    expect(housingLines(flat)).toEqual(["Lägenhetsnummer: 1101", "Förening: Brf Valfisken 2 (org.nr 769600-0000)"]);
+    expect(housingLines({ ...flat, brf_org_nr: "" })).toEqual(["Lägenhetsnummer: 1101", "Förening: Brf Valfisken 2"]);
+    expect(housingLines({ ...flat, apartment_no: "", brf_name: "" })).toEqual(["Föreningens org.nr: 769600-0000"]);
+    expect(housingLines({ housing_type: "villa", property_designation: "Nacka Sicklaön 1:24" })).toEqual(["Fastighetsbeteckning: Nacka Sicklaön 1:24"]);
+    expect(housingLines({ housing_type: "villa" })).toEqual([]);
+  });
+  it("jobblistan öppnas där det finns något att göra", () => {
+    const job = (status: string, changeWaiting = false) => ({ status, changeWaiting });
+    expect(ekDefaultTab([])).toBe("ongoing");
+    expect(ekDefaultTab([job("utkast")])).toBe("waiting");
+    expect(ekDefaultTab([job("skickat"), job("klart")])).toBe("waiting");
+    expect(ekDefaultTab([job("skickat"), job("godkant")])).toBe("ongoing");
+    expect(ekDefaultTab([job("klart")])).toBe("done");
+    expect(ekDefaultTab([job("klart", true)])).toBe("waiting");
   });
 });

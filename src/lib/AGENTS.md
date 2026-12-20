@@ -244,3 +244,8 @@
 
 - Voice input goes through the Lovable AI Gateway SDK in `ek-voice.server.ts` (speech to text, then a tidy-up that falls back to the spoken words); the caps live in browser-safe `ek-jobs.ts` and are counted per job/draft and per day in `ek_voice_uses` before the AI call, so a shared AI cost cannot run away. Neither sound nor text is stored.
 - The firm's org.nr is kept only when it is a company number (`companyOrgNr`, plus a database check on `ek_accounts` and `ek_jobs`), because a sole trader's number is a personal identity number the service does not need; the firm and last hourly rate live on `ek_accounts` so the next job is prefilled on any device.
+
+# Entreprenadkoll housing cooperative lookup
+
+- The cooperative's org.nr is found by name through SCB's prefix-only name search (`ek-brf.ts`, tested): the typed name is tried behind the usual opening words in one rate-limited batch and only legal form 53 is kept, because no open source maps an address to a cooperative; the field always accepts a hand-typed number.
+

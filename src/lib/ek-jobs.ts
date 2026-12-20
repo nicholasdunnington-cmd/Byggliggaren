@@ -2,12 +2,40 @@
 import { toPeOrgNr } from "@/lib/company-registry";
 
 export type EkPriceModel = "fast" | "lopande";
-export type EkHousing = { housing_type: "villa" | "lagenhet"; property_designation: string; apartment_no: string; brf_org_nr: string };
+export type EkHousing = { housing_type: "villa" | "lagenhet"; property_designation: string; apartment_no: string; brf_org_nr: string; brf_name: string };
 
 /** Only the chosen dwelling's details belong in the agreement; switching in the form retains both drafts. */
 export function housingValues(input: EkHousing): EkHousing {
-  return { housing_type: input.housing_type, property_designation: input.housing_type === "villa" ? input.property_designation.trim() : "", apartment_no: input.housing_type === "lagenhet" ? input.apartment_no.trim() : "", brf_org_nr: input.housing_type === "lagenhet" ? input.brf_org_nr.trim() : "" };
+  return { housing_type: input.housing_type, property_designation: input.housing_type === "villa" ? input.property_designation.trim() : "", apartment_no: input.housing_type === "lagenhet" ? input.apartment_no.trim() : "", brf_org_nr: input.housing_type === "lagenhet" ? input.brf_org_nr.trim() : "", brf_name: input.housing_type === "lagenhet" ? input.brf_name.trim() : "" };
 }
+
+/** The dwelling details as the agreement states them; nothing for what is not filled in. */
+export function housingLines(input: Pick<EkHousing, "housing_type"> & Partial<EkHousing>): string[] {
+  if (input.housing_type === "villa") return input.property_designation ? [`Fastighetsbeteckning: ${input.property_designation}`] : [];
+  const org = input.brf_org_nr ?? ""; const name = input.brf_name ?? "";
+  return [
+    ...(input.apartment_no ? [`Lägenhetsnummer: ${input.apartment_no}`] : []),
+    ...(name && org ? [`Förening: ${name} (org.nr ${org})`] : name ? [`Förening: ${name}`] : org ? [`Föreningens org.nr: ${org}`] : []),
+  ];
+}
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** "12 jan. 2027" from a stored date; empty for anything that is not a date. */
+export function ekDate(iso: string | null | undefined): string {
+  if (!iso || !ISO_DATE.test(iso)) return "";
+  const date = new Date(`${iso}T12:00:00Z`);
+  return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(date);
+}
+
+/** When the work is done is optional: the agreement only mentions the dates that are filled in. */
+export function timeLine(input: { start_date?: string | null; end_date?: string | null }): string {
+  const start = ekDate(input.start_date); const end = ekDate(input.end_date);
+  if (start && end) return `Arbetet påbörjas ${start} och ska vara klart senast ${end}.`;
+  return start ? `Arbetet påbörjas ${start}.` : end ? `Arbetet ska vara klart senast ${end}.` : "";
+}
+
+/** A finish date before the start date is a typo, never an agreement. */
+export const timeframeValid = (start: string | null | undefined, end: string | null | undefined) => !start || !end || end >= start;
 
 /** Progress reflects filled-in information, never just visiting or skipping a step. */
 export function ekStepComplete(step: number, input: { name: string; description: string; priced: boolean }): boolean {
@@ -25,6 +53,13 @@ export function jobMatchesTab(job: { status: string; changeWaiting: boolean }, t
   if (tab === "waiting") return job.status === "skickat" || job.changeWaiting;
   if (tab === "done") return job.status === "klart";
   return job.status === "godkant";
+}
+
+/** Opens the list where there is something to do: approved jobs first, otherwise drafts and what awaits the customer. */
+export function ekDefaultTab(jobs: { status: string; changeWaiting: boolean }[]): EkJobTab {
+  if (jobs.some(job => job.status === "godkant")) return "ongoing";
+  if (jobs.some(job => job.status === "utkast" || jobMatchesTab(job, "waiting"))) return "waiting";
+  return jobs.some(job => job.status === "klart") ? "done" : "ongoing";
 }
 
 /** `material_price` is the material part of a fixed price; `material_markup_pct` the agreed markup on purchases for running account. */

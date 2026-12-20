@@ -1585,11 +1585,13 @@ export type Database = {
           apartment_no: string
           approved_at: string | null
           approved_snapshot: Json | null
+          brf_name: string
           brf_org_nr: string
           created_at: string
           customer_name: string
           customer_phone: string
           description: string
+          end_date: string | null
           firm_name: string
           firm_org_nr: string
           fixed_price: number | null
@@ -1604,6 +1606,7 @@ export type Database = {
           property_designation: string
           receipt_paths: string[]
           sent_at: string | null
+          start_date: string | null
           status: string
           token: string
           total_hours: number | null
@@ -1615,11 +1618,13 @@ export type Database = {
           apartment_no?: string
           approved_at?: string | null
           approved_snapshot?: Json | null
+          brf_name?: string
           brf_org_nr?: string
           created_at?: string
           customer_name: string
           customer_phone?: string
           description: string
+          end_date?: string | null
           firm_name?: string
           firm_org_nr?: string
           fixed_price?: number | null
@@ -1634,6 +1639,7 @@ export type Database = {
           property_designation?: string
           receipt_paths?: string[]
           sent_at?: string | null
+          start_date?: string | null
           status?: string
           token?: string
           total_hours?: number | null
@@ -1644,11 +1650,13 @@ export type Database = {
           apartment_no?: string
           approved_at?: string | null
           approved_snapshot?: Json | null
+          brf_name?: string
           brf_org_nr?: string
           created_at?: string
           customer_name?: string
           customer_phone?: string
           description?: string
+          end_date?: string | null
           firm_name?: string
           firm_org_nr?: string
           fixed_price?: number | null
@@ -1663,6 +1671,7 @@ export type Database = {
           property_designation?: string
           receipt_paths?: string[]
           sent_at?: string | null
+          start_date?: string | null
           status?: string
           token?: string
           total_hours?: number | null
