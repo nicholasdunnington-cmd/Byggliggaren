@@ -123,7 +123,9 @@ html:has(.ek-bottom-nav) { scroll-padding-bottom: calc(120px + env(safe-area-ins
 .ek-field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 .ek-field input, .ek-field textarea { border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 12px 13px; width: 100%; font-size: 16px; font-weight: 400; }
 .ek-field textarea { field-sizing: content; min-height: 5.6em; }
-.ek-job-wizard { display: flex; flex-direction: column; gap: 16px; min-height: calc(100dvh - 180px - env(safe-area-inset-top)); }
+.ek-app:has(.ek-job-wizard) { min-height: calc(100dvh - var(--app-safe-top, 0px)); }
+.ek-app:has(.ek-job-wizard) > main { padding-top: 12px; padding-bottom: 0; }
+.ek-job-wizard { display: flex; flex-direction: column; gap: 16px; min-height: calc(100dvh - 126px - var(--app-safe-top, 0px)); }
 .ek-job-wizard [hidden], .ek-price-section[hidden] { display: none; }
 .ek-price-section, .ek-job-content { display: grid; gap: 14px; }
 .ek-job-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -131,18 +133,24 @@ html:has(.ek-bottom-nav) { scroll-padding-bottom: calc(120px + env(safe-area-ins
 .ek-job-steps button[aria-current="step"] { border-color: var(--primary); color: var(--foreground); }
 .ek-job-steps button span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--muted); }
 .ek-job-steps button[aria-current="step"] span { background: var(--primary); color: var(--primary-foreground); }
-.ek-job-heading p { font-size: 12px; color: var(--muted-foreground); margin-bottom: 4px; }
-.ek-job-heading h2 { font-size: 22px; font-weight: 600; letter-spacing: -.025em; outline: none; }
-.ek-job-wizard .ek-card { padding: 16px; }
+.ek-job-wizard .ek-card { padding: 0; border: 0; background: transparent; }
+.ek-job-wizard .ek-field input { height: 48px; padding-block: 10px; }
+.ek-customer-row, .ek-housing-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ek-customer-row .ek-field, .ek-housing-row .ek-field { min-width: 0; }
+.ek-rot-fields { display: grid; gap: 12px; border-top: 1px solid var(--border); padding-top: 14px; margin-top: 2px; }
+.ek-housing-note { grid-column: 1 / -1; margin-top: -8px; }
 .ek-job-wizard .ek-mic { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
 .ek-job-wizard .ek-mic[data-state="recording"] { background: var(--foreground); color: var(--card); border-color: var(--foreground); }
-.ek-job-wizard textarea { min-height: 150px; }
-.ek-job-summary { padding: 12px 4px; border-bottom: 1px solid var(--border); font-size: 13px; }
-.ek-job-summary > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-.ek-job-summary p { color: var(--muted-foreground); overflow-wrap: anywhere; }
-.ek-job-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ek-job-wizard textarea { field-sizing: fixed; height: clamp(150px, 32dvh, 280px); resize: vertical; }
 .ek-job-actions { position: sticky; bottom: 0; display: flex; gap: 10px; margin-top: auto; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--background); z-index: 10; }
 .ek-job-actions .ha-primary, .ek-job-actions .ha-secondary { min-height: 48px; padding-inline: 14px; font-size: 14px; }
+@media (max-width: 360px) and (max-height: 600px) {
+  .ek-app:has(.ek-job-wizard) > main > h1 { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ek-job-wizard { min-height: calc(100dvh - 89px - var(--app-safe-top, 0px)); gap: 10px; }
+  .ek-job-wizard .ek-form-block { gap: 12px; }
+  .ek-job-wizard .ek-job-actions { padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
+  .ek-job-wizard .ek-housing-note, .ek-job-wizard .ek-rot-fields .ek-field > span { display: none; }
+}
 .ek-form-block { display: grid; gap: 14px; }
 .ek-firm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-inline: 4px; }
 .ek-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: var(--muted); }

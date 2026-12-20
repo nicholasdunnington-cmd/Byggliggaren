@@ -14,7 +14,7 @@ const toNum = (value: string) => { const n = Number(value.replace(/\s/g, "").rep
 const toInt = (value: string) => { const n = toNum(value); return n == null ? null : Math.round(n); };
 
 /** What is to be done and what it costs: shared by the agreement and every addition. */
-export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef, part = "all" }: { values: PriceState; onChange: (patch: Partial<PriceState>) => void; descriptionLabel: string; voiceRef?: string; part?: "all" | "description" | "price" }) {
+export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef, part = "all", onCalculatorOpenChange }: { values: PriceState; onChange: (patch: Partial<PriceState>) => void; descriptionLabel: string; voiceRef?: string; part?: "all" | "description" | "price"; onCalculatorOpenChange?: (open: boolean) => void }) {
   const descriptionId = useId();
   const [voiceLeft, setVoiceLeft] = useState<number | null>(null);
   const [calcOpen, setCalcOpen] = useState(false);
@@ -40,15 +40,15 @@ export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef, pa
     </div>
     </div>
     <div hidden={part === "description"} className="ek-price-section">
-    <div className="ek-seg" role="group" aria-label="Prisform">
+    {calcOpen && part === "price" ? <button type="button" className="ek-link" onClick={() => { setCalcOpen(false); onCalculatorOpenChange?.(false); }}><ChevronLeft size={16} /> Till prisval</button> : <div className="ek-seg" role="group" aria-label="Prisform">
       <button type="button" aria-pressed={values.price_model === "fast"} onClick={() => onChange({ price_model: "fast" })}>Fast pris</button>
       <button type="button" aria-pressed={values.price_model === "lopande"} onClick={() => onChange({ price_model: "lopande" })}>Löpande räkning</button>
-    </div>
+    </div>}
     {values.price_model === "fast"
       ? <>
         <label className="ek-field">Fast pris, kr inkl. moms<input required inputMode="numeric" value={values.price} onChange={e => onChange({ price: e.target.value })} placeholder="45 000" /></label>
         {!calcOpen
-          ? <button type="button" className="ek-link -my-2" onClick={() => setCalcOpen(true)}><Calculator size={16} /> Räkna ut från timmar</button>
+          ? <button type="button" className="ek-link -my-2" onClick={() => { setCalcOpen(true); onCalculatorOpenChange?.(true); }}><Calculator size={16} /> Räkna ut från timmar</button>
           : <div className="ek-calc" role="group" aria-label="Räkna ut priset">
             <div className="ek-calc-grid">
               <label className="ek-field">Timmar<input inputMode="decimal" value={hours} onChange={e => calc({ hours: e.target.value })} placeholder="25" /></label>
@@ -56,7 +56,7 @@ export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef, pa
               <label className="ek-field">Material<input inputMode="numeric" value={material} onChange={e => calc({ material: e.target.value })} placeholder="0" /></label>
             </div>
             <p className="text-sm leading-relaxed text-muted-foreground" role="status">{estimate
-              ? <>Arbete {formatKr(estimate.labour)}{estimate.material > 0 ? ` + material ${formatKr(estimate.material)}` : ""} = <strong className="text-foreground">{formatKr(estimate.total)}</strong>. Med ROT-avdrag betalar kunden ungefär {formatKr(afterRot(estimate))}, om kunden har utrymme kvar.</>
+              ? part === "price" ? <>Efter ROT cirka <strong className="text-foreground">{formatKr(afterRot(estimate))}</strong>, om kunden har utrymme kvar.</> : <>Arbete {formatKr(estimate.labour)}{estimate.material > 0 ? ` + material ${formatKr(estimate.material)}` : ""} = <strong className="text-foreground">{formatKr(estimate.total)}</strong>. Med ROT-avdrag betalar kunden ungefär {formatKr(afterRot(estimate))}, om kunden har utrymme kvar.</>
               : "Fyll i timmar och timpris inkl. moms, så räknas det fasta priset ut."}</p>
           </div>}
       </>
@@ -111,6 +111,7 @@ function FirmFields({ name, orgNr, onChange }: { name: string; orgNr: string; on
 
 export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, onSubmit, onCancel, stepped = false }: { initial?: Partial<EkJobValues>; defaultRate?: number | null; voiceRef?: string; submitLabel: string; busy: boolean; onSubmit: (values: EkJobValues, used: { rate: number | null }) => void; onCancel: () => void; stepped?: boolean }) {
   const [step, setStep] = useState(1);
+  const [calculating, setCalculating] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (stepped) heading.current?.focus({ preventScroll: true }); }, [step, stepped]);
   function move(next: number) {
@@ -147,38 +148,35 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
           <span>{ekStepComplete(index + 1, { name, description: price.description, priced: priceValues(price) != null }) ? <Check size={14} aria-label="Ifyllt" /> : index + 1}</span>{label}
         </button>)}
       </nav>
-      <div className="ek-job-heading">
-        <p>Steg {step} av 3</p>
+      <div className="sr-only">
         <h2 ref={heading} tabIndex={-1}>{step === 1 ? "Vem är kunden?" : step === 2 ? "Vad ska göras?" : "Vad kostar jobbet?"}</h2>
-        <p className="mt-2">Du kan byta steg fritt och komplettera innan du sparar.</p>
       </div>
     </>}
     <div className="ek-job-content">
       {!stepped && <FirmFields name={firm.name} orgNr={firm.orgNr} onChange={patch => setFirm(prev => ({ ...prev, ...patch }))} />}
       <section hidden={stepped && step !== 1} className="ek-card ek-form-block" aria-label="Kund">
+        <div className={stepped ? "ek-customer-row" : "contents"}>
         <label className="ek-field">Kundens namn<input required maxLength={120} autoComplete="off" value={name} onChange={e => setName(e.target.value)} placeholder="Anna Andersson" /></label>
         <label className="ek-field">Mobilnummer<input type="tel" inputMode="tel" maxLength={30} autoComplete="off" value={phone} onChange={e => setPhone(e.target.value)} placeholder="070-123 45 67" /></label>
+        </div>
         <label className="ek-field">Adress där jobbet görs<input maxLength={200} autoComplete="off" value={address} onChange={e => setAddress(e.target.value)} placeholder="Storgatan 1, Nacka" /></label>
+        <div className={stepped ? "ek-rot-fields" : "contents"}>
+        {stepped && <h3 className="text-sm font-semibold">Underlag för ROT-avdrag</h3>}
         <div className="ek-seg" role="group" aria-label="Bostadstyp">
           <button type="button" aria-pressed={housing.housing_type === "villa"} onClick={() => setHousing(prev => ({ ...prev, housing_type: "villa" }))}>Hus / fastighet</button>
           <button type="button" aria-pressed={housing.housing_type === "lagenhet"} onClick={() => setHousing(prev => ({ ...prev, housing_type: "lagenhet" }))}>Lägenhet</button>
         </div>
-        {housing.housing_type === "villa" ? <label className="ek-field">Fastighetsbeteckning<input maxLength={120} autoComplete="off" value={housing.property_designation} onChange={e => setHousing(prev => ({ ...prev, property_designation: e.target.value }))} placeholder="Nacka Sicklaön 1:24" /><span className="text-xs font-normal text-muted-foreground">Frivilligt. Fyll i själv tills adressuppslaget är anslutet.</span></label>
-          : <><label className="ek-field">Lägenhetsnummer<input maxLength={30} autoComplete="off" value={housing.apartment_no} onChange={e => setHousing(prev => ({ ...prev, apartment_no: e.target.value }))} placeholder="T.ex. 1101" /><span className="text-xs font-normal text-muted-foreground">Frivilligt. Ange föreningens nummer om det skiljer sig från adressens.</span></label>
-            <label className="ek-field">Föreningens organisationsnummer<input maxLength={20} inputMode="numeric" autoComplete="off" value={housing.brf_org_nr} onChange={e => setHousing(prev => ({ ...prev, brf_org_nr: e.target.value }))} placeholder="769600-0000" /><span className="text-xs font-normal text-muted-foreground">Frivilligt, för bostadsrätt. Lämna tomt för annan lägenhet.</span></label></>}
+        {housing.housing_type === "villa" ? <label className="ek-field">Fastighetsbeteckning<input maxLength={120} autoComplete="off" value={housing.property_designation} onChange={e => setHousing(prev => ({ ...prev, property_designation: e.target.value }))} placeholder="Nacka Sicklaön 1:24" /><span className="text-xs font-normal text-muted-foreground">{stepped ? "För ROT i hus. Kan kompletteras senare." : "Frivilligt. Fyll i själv tills adressuppslaget är anslutet."}</span></label>
+          : <div className={stepped ? "ek-housing-row" : "contents"}><label className="ek-field">Lägenhetsnummer<input maxLength={30} autoComplete="off" value={housing.apartment_no} onChange={e => setHousing(prev => ({ ...prev, apartment_no: e.target.value }))} placeholder="T.ex. 1101" />{!stepped && <span className="text-xs font-normal text-muted-foreground">Frivilligt. Ange föreningens nummer om det skiljer sig från adressens.</span>}</label>
+            <label className="ek-field">{stepped ? "Brf-org.nr" : "Föreningens organisationsnummer"}<input aria-label="Föreningens organisationsnummer" maxLength={20} inputMode="numeric" autoComplete="off" value={housing.brf_org_nr} onChange={e => setHousing(prev => ({ ...prev, brf_org_nr: e.target.value }))} placeholder="769600-0000" />{!stepped && <span className="text-xs font-normal text-muted-foreground">Frivilligt, för bostadsrätt. Lämna tomt för annan lägenhet.</span>}</label>
+            {stepped && <p className="ek-housing-note text-xs text-muted-foreground">Bostadsrätt: komplettera för ROT vid behov.</p>}</div>}
+        </div>
       </section>
       <section hidden={stepped && step === 1} className="ek-card ek-form-block" aria-label="Jobb och pris">
-        <EkPriceFields values={price} onChange={patch => setPrice(prev => ({ ...prev, ...patch }))} descriptionLabel="Vad ska göras?" voiceRef={draftRef} part={!stepped ? "all" : step === 2 ? "description" : "price"} />
+        <EkPriceFields values={price} onChange={patch => setPrice(prev => ({ ...prev, ...patch }))} descriptionLabel="Vad ska göras?" voiceRef={draftRef} part={!stepped ? "all" : step === 2 ? "description" : "price"} onCalculatorOpenChange={setCalculating} />
       </section>
-      {stepped && step === 3 && <>
-        <section className="ek-job-summary" aria-label="Sammanfattning">
-          <div><strong>{name || "Kund inte ifylld"}</strong><button type="button" className="ek-link" onClick={() => move(1)}>Ändra kund</button></div>
-          {phone && <p>{phone}</p>}{address && <p>{address}</p>}
-          {housing.housing_type === "villa" ? housing.property_designation && <p>Fastighet: {housing.property_designation}</p> : <>{housing.apartment_no && <p>Lägenhet: {housing.apartment_no}</p>}{housing.brf_org_nr && <p>Förening: {housing.brf_org_nr}</p>}</>}
-          <div><p className="ek-job-description">{price.description || "Jobbet inte beskrivet"}</p><button type="button" className="ek-link" onClick={() => move(2)}>Ändra jobb</button></div>
-        </section>
+      {stepped && step === 3 && !calculating && <>
         <FirmFields name={firm.name} orgNr={firm.orgNr} onChange={patch => setFirm(prev => ({ ...prev, ...patch }))} />
-        <p className="text-xs text-muted-foreground">Spara först. Därefter kan du granska avtalet och skicka länken till kunden.</p>
       </>}
     </div>
     {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Entreprenadkoll: luftiga mobilsteg med ROT (2026-12-20)
+- [x] Renare topp, synliga bostadsuppgifter för ROT och prissteg utan dubbel sammanfattning; fria steg och sparande behållna. Kalkylen får en fokuserad vy med samma beräkning.
+- [x] Grundvyer, kalkyl, långa texter, hus/lägenhet, prisval, första jobbets firma, slutkontroll och avbryt provade utan kundändringar. 320×568, 375×667, 393×665, 430×932 och 1280×1800 utan sidskroll; alla synliga fält och knappar nås. Simulerade sparanrop bevarar bostadsuppgifter och pris; 19 regeltester godkända.
+- [ ] Publicering och fysisk telefon med tangentbord återstår; automatisk fastighetsbeteckning väntar fortsatt på Lantmäteriets åtkomst.
+
 ## Entreprenadkoll: friare steg och bostadsuppgifter (2026-12-20)
 - [x] Alla tre steg är klickbara utan förhandskrav, med slutkontroll och färdigmarkering efter ifyllda uppgifter.
 - [x] Frivillig fastighetsbeteckning respektive lägenhetsnummer/förening, sparande/redigering, avtalsvisning, godkännandesnapshot och förifyllt ROT-formulär; kundens personnummerflöde oförändrat.
