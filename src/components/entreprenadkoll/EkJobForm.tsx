@@ -5,6 +5,7 @@ import { searchCompaniesByName } from "@/lib/company-registry.functions";
 import type { CompanySuggestion } from "@/lib/company-registry";
 import { afterRot, companyOrgNr, ekStepComplete, estimatePrice, formatKr, housingValues, type EkHousing, type EkPriceModel } from "@/lib/ek-jobs";
 import { EkVoiceButton } from "@/components/entreprenadkoll/EkVoiceButton";
+import { EkAddressField } from "@/components/entreprenadkoll/EkAddressField";
 
 export type EkPriceValues = { description: string; price_model: EkPriceModel; fixed_price: number | null; hourly_rate: number | null };
 export type EkJobValues = EkPriceValues & EkHousing & { firm_name: string; firm_org_nr: string; customer_name: string; customer_phone: string; address: string };
@@ -159,7 +160,7 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
         <label className="ek-field">Kundens namn<input required maxLength={120} autoComplete="off" value={name} onChange={e => setName(e.target.value)} placeholder="Anna Andersson" /></label>
         <label className="ek-field">Mobilnummer<input type="tel" inputMode="tel" maxLength={30} autoComplete="off" value={phone} onChange={e => setPhone(e.target.value)} placeholder="070-123 45 67" /></label>
         </div>
-        <label className="ek-field">Adress där jobbet görs<input maxLength={200} autoComplete="off" value={address} onChange={e => setAddress(e.target.value)} placeholder="Storgatan 1, Nacka" /></label>
+        <EkAddressField value={address} onChange={setAddress} />
         <div className={stepped ? "ek-rot-fields" : "contents"}>
         {stepped && <h3 className="text-sm font-semibold">Underlag för ROT-avdrag</h3>}
         <div className="ek-seg" role="group" aria-label="Bostadstyp">

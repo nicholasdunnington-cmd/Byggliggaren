@@ -1,0 +1,62 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { searchEkAddresses } from "@/lib/ek-address.functions";
+
+export function EkAddressField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const id = useId();
+  const search = useServerFn(searchEkAddresses);
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const list = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    setQuery("");
+    if (!open || value.trim().length < 3) return;
+    const timer = window.setTimeout(() => setQuery(value.trim()), 800);
+    return () => window.clearTimeout(timer);
+  }, [value, open]);
+  const result = useQuery({
+    queryKey: ["ek-address-suggestions", query],
+    queryFn: () => search({ data: { query } }),
+    enabled: open && query.length >= 3 && query === value.trim(),
+    staleTime: 5 * 60_000, gcTime: 5 * 60_000, retry: false, refetchOnWindowFocus: false,
+  });
+  const current = query === value.trim();
+  const hits = current ? result.data?.suggestions ?? [] : [];
+  const visible = open && value.trim().length >= 3;
+  useEffect(() => {
+    const container = list.current;
+    const option = container?.children.item(active) as HTMLElement | null;
+    if (!container || !option) return;
+    if (option.offsetTop < container.scrollTop) container.scrollTop = option.offsetTop;
+    else if (option.offsetTop + option.offsetHeight > container.scrollTop + container.clientHeight) container.scrollTop = option.offsetTop + option.offsetHeight - container.clientHeight;
+  }, [active]);
+  const select = (address: string) => { onChange(address); setOpen(false); setActive(-1); };
+  return <div className="ek-field relative">
+    <label htmlFor={id}>Adress där jobbet görs</label>
+    <input id={id} role="combobox" aria-autocomplete="list" aria-expanded={visible} aria-controls={visible ? `${id}-list` : undefined} aria-activedescendant={active >= 0 && hits[active] ? `${id}-option-${active}` : undefined}
+      maxLength={200} autoComplete="off" value={value} placeholder="Storgatan 1, Nacka"
+      onChange={e => { onChange(e.target.value); setOpen(true); setActive(-1); }}
+      onFocus={() => { setOpen(true); setActive(-1); }} onBlur={() => { setOpen(false); setActive(-1); }}
+      onKeyDown={e => {
+        if (e.key === "Escape") { e.preventDefault(); setOpen(false); setActive(-1); }
+        else if (visible && hits.length && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
+          e.preventDefault(); setActive(previous => e.key === "ArrowDown" ? (previous + 1) % hits.length : (previous <= 0 ? hits.length - 1 : previous - 1));
+        } else if (visible && e.key === "Enter") {
+          e.preventDefault(); const hit = hits[active]; if (hit) select(hit.address); else setOpen(false);
+        }
+      }} />
+    {visible && <div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-lg">
+      <ul ref={list} id={`${id}-list`} role="listbox" aria-label="Adressförslag" className="relative max-h-[200px] overflow-y-auto">
+        {hits.map((hit, index) => <li key={hit.address} id={`${id}-option-${index}`} role="option" aria-selected={active === index}
+          className={`cursor-pointer px-3 py-2 text-sm font-normal ${active === index ? "bg-muted" : ""}`}
+          onPointerDown={e => e.preventDefault()} onClick={() => select(hit.address)} onPointerMove={() => setActive(index)}>
+          <span className="block font-semibold">{hit.street}</span><span className="block text-xs text-muted-foreground">{hit.locality}</span>
+        </li>)}
+      </ul>
+      {!hits.length && <p role="status" className="px-3 py-3 text-xs font-normal text-muted-foreground">{!current || result.isFetching ? "Söker adresser…" : result.isError || result.data?.status === "unavailable" ? "Adressökningen är inte tillgänglig. Du kan skriva adressen själv." : "Inga adressförslag. Lägg till ort eller skriv adressen själv."}</p>}
+      <p className="border-t border-border px-3 py-1.5 text-[10px] font-normal text-muted-foreground">Photon · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" onPointerDown={e => e.preventDefault()} className="underline">OpenStreetMap</a></p>
+    </div>}
+  </div>;
+}

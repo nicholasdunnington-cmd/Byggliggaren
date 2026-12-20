@@ -1,5 +1,10 @@
 # Roadmap
 
+## Entreprenadkoll: adressförslag (2026-12-20)
+- [x] Svenska adressförslag från Photon/OpenStreetMap i det delade formuläret för nya och redigerade jobb, manuell adress alltid möjlig; ROT-fälten lämnas oförändrade. Sök efter tre tecken, väntan och kortvarig cache i webbläsaren; endast adressökningen skickas till tjänsten.
+- [x] Verkligt inloggat adressuppslag, val med tryck/tangentbord, bevarat värde mellan steg, korta/snabba ändringar, Escape och misslyckat sökanrop provade utan att spara jobb. 320×568, 393×665 och 1280×1800 utan växande sida; 24 adress- och jobbtester godkända.
+- [ ] Publicering och fysisk telefon återstår; automatisk fastighetsbeteckning väntar på Lantmäteriet.
+
 ## Entreprenadkoll: luftiga mobilsteg med ROT (2026-12-20)
 - [x] Renare topp, synliga bostadsuppgifter för ROT och prissteg utan dubbel sammanfattning; fria steg och sparande behållna. Kalkylen får en fokuserad vy med samma beräkning.
 - [x] Grundvyer, kalkyl, långa texter, hus/lägenhet, prisval, första jobbets firma, slutkontroll och avbryt provade utan kundändringar. 320×568, 375×667, 393×665, 430×932 och 1280×1800 utan sidskroll; alla synliga fält och knappar nås. Simulerade sparanrop bevarar bostadsuppgifter och pris; 19 regeltester godkända.
