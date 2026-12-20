@@ -2,6 +2,18 @@
 export type EkPriceModel = "fast" | "lopande";
 export type EkStatus = "utkast" | "skickat" | "godkant" | "klart";
 
+export type EkJobTab = "ongoing" | "waiting" | "done";
+export function ekJobTab(value: unknown): EkJobTab {
+  return value === "waiting" || value === "done" ? value : "ongoing";
+}
+
+/** Waiting changes remain visible even when the original agreement is approved or completed. */
+export function jobMatchesTab(job: { status: string; changeWaiting: boolean }, tab: EkJobTab): boolean {
+  if (tab === "waiting") return job.status === "skickat" || job.changeWaiting;
+  if (tab === "done") return job.status === "klart";
+  return job.status === "godkant";
+}
+
 export type EkPriced = { price_model: string; fixed_price: number | null; hourly_rate: number | null };
 export type EkItem = EkPriced & { description: string; status: string };
 

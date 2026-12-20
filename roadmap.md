@@ -1,5 +1,10 @@
 # Roadmap
 
+## Entreprenadkoll: appens bottenmeny (2026-12-20)
+- [x] Frostad bottenmeny med Pågående, Väntar svar, Nytt jobb och Klara, endast i appvyn. Utkast finns kvar under Pågående; konto i toppen.
+- [x] Fyra menyval, väntande tillägg, nytt jobb/avbryt, bevarat menyval vid omladdning och oförändrad webb provade med simulerade jobb i 320×568, 393×665 och 430×932. 14 regeltester godkända. Menyn döljs under nytt-jobb-formuläret så knappar inte täcks.
+- [ ] Publicering och kontroll på fysisk telefon återstår.
+
 ## Entreprenadkoll: laddbild vid Apple och Google (2026-12-20)
 - [x] Samma helgula laddningssida med svart EK och tunn ring för båda inloggningssätten, utan synlig text eller vit platta.
 - [x] Mobilwebbläsare: båda laddningsvägarna provade utan skroll med simulerad väntan på inloggning; övriga sajters laddningsmärken behållna.

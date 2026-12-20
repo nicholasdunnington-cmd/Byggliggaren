@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { customerUrl, invoiceBasis, normalizePnr, priceLine, smsLink, smsText } from "./ek-jobs";
+import { ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, priceLine, smsLink, smsText } from "./ek-jobs";
 import { entreprenadkollPagesAllowed, isEntreprenadkollPath, isEntreprenadkollWorkPath } from "./entreprenadkoll-host";
 
 const fast = (price: number, status: string) => ({ description: "x", price_model: "fast", fixed_price: price, hourly_rate: null, status });
@@ -58,5 +58,27 @@ describe("Entreprenadkolls sidor hålls skilda från övriga sajter", () => {
   it("känner igen sina egna adresser", () => {
     for (const path of ["/jobb", "/jobb/123", "/logga-in", "/a/abc"]) expect(isEntreprenadkollPath(path)).toBe(true);
     for (const path of ["/", "/projekt", "/login", "/admin", "/jobbet"]) expect(isEntreprenadkollPath(path)).toBe(false);
+  });
+});
+
+
+describe("Entreprenadkolls appmeny", () => {
+  it("visar bara godkända jobb som pågående, utkast hanteras separat", () => {
+    expect(["utkast", "skickat", "godkant", "klart"].filter(status => jobMatchesTab({ status, changeWaiting: false }, "ongoing"))).toEqual(["godkant"]);
+  });
+  it("visar väntande avtal och tillägg även på godkända eller klara jobb", () => {
+    expect(jobMatchesTab({ status: "skickat", changeWaiting: false }, "waiting")).toBe(true);
+    expect(jobMatchesTab({ status: "godkant", changeWaiting: true }, "waiting")).toBe(true);
+    expect(jobMatchesTab({ status: "klart", changeWaiting: true }, "waiting")).toBe(true);
+    expect(jobMatchesTab({ status: "utkast", changeWaiting: false }, "waiting")).toBe(false);
+    expect(jobMatchesTab({ status: "godkant", changeWaiting: false }, "waiting")).toBe(false);
+  });
+  it("visar bara färdigmarkerade jobb under Klara", () => {
+    expect(["utkast", "skickat", "godkant", "klart"].filter(status => jobMatchesTab({ status, changeWaiting: false }, "done"))).toEqual(["klart"]);
+  });
+  it("okända menyval återgår till pågående", () => {
+    expect(ekJobTab("waiting")).toBe("waiting");
+    expect(ekJobTab("done")).toBe("done");
+    expect(ekJobTab("unknown")).toBe("ongoing");
   });
 });
