@@ -3,16 +3,19 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { buildEkQuotePdf, EK_TERMS_URL, type EkQuote } from "@/lib/ek-quote-pdf";
 import { deliverFile } from "@/lib/app-share";
 
-/** Render every PDF page as an image instead of an iframe, including on iPhone. */
-export function EkQuotePreview({ quote, open, onOpenChange, terms = false }: { quote: EkQuote; open: boolean; onOpenChange: (open: boolean) => void; terms?: boolean }) {
+/** Render every PDF page as an image instead of an iframe, including on iPhone; the file is ready before the download tap. */
+export function EkPdfDialog({ build, title, description, filename, pageLabel, open, onOpenChange }: { build: () => Promise<Blob>; title: string; description: string; filename: string; pageLabel: string; open: boolean; onOpenChange: (open: boolean) => void }) {
   const [result, setResult] = useState<{ blob: Blob; pages: string[] } | null>(null);
   const [error, setError] = useState(false);
+  // Only opening the dialog builds the document; a new function identity while it is open must not start over.
+  const latest = useRef(build);
+  latest.current = build;
   useEffect(() => {
     if (!open) return;
     let active = true;
     setResult(null); setError(false);
     void (async () => {
-      const blob = terms ? await fetch(EK_TERMS_URL).then(response => { if (!response.ok) throw new Error("Villkoren kunde inte hämtas"); return response.blob(); }) : await buildEkQuotePdf(quote);
+      const blob = await latest.current();
       const pdfjs = await import("pdfjs-dist");
       const worker = await import("pdfjs-dist/build/pdf.worker.min.mjs?url");
       pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
@@ -32,19 +35,27 @@ export function EkQuotePreview({ quote, open, onOpenChange, terms = false }: { q
       } finally { await pdf.destroy(); }
     })().catch(() => { if (active) setError(true); });
     return () => { active = false; };
-  }, [open, quote, terms]);
+  }, [open]);
   return <Dialog open={open} onOpenChange={onOpenChange}>
     <DialogContent className="ha-theme ek-app max-w-3xl max-h-[94dvh] flex flex-col overflow-hidden">
-      <DialogTitle>{terms ? "Hantverkarformuläret 17" : "Förhandsvisa offert"}</DialogTitle>
-      <DialogDescription>{terms ? "Oförändrat original med avtalsmall och allmänna bestämmelser. Avtalsmallen är inte ifylld." : "Det här är PDF:en kunden kan öppna via sin länk."}</DialogDescription>
-      <div className="overflow-y-auto min-h-0" aria-label="Offertens PDF-sidor">
+      <DialogTitle>{title}</DialogTitle>
+      <DialogDescription>{description}</DialogDescription>
+      <div className="overflow-y-auto min-h-0" aria-label={`${pageLabel}: PDF-sidor`}>
         {!result && !error && <p role="status">Förbereder PDF…</p>}
         {error && <p role="alert">PDF:en kunde inte visas. Stäng och försök igen.</p>}
-        {result?.pages.map((src, i) => <img key={i} src={src} alt={`${terms ? "Branschvillkor" : "Offert"}, sida ${i + 1} av ${result.pages.length}`} className="w-full mb-3 border border-border" />)}
+        {result?.pages.map((src, i) => <img key={i} src={src} alt={`${pageLabel}, sida ${i + 1} av ${result.pages.length}`} className="w-full mb-3 border border-border" />)}
       </div>
-      {result && <button type="button" className="ha-primary" onClick={() => { void deliverFile(result.blob, terms ? "hantverkarformularet-17.pdf" : "offert.pdf").catch(() => setError(true)); }}>Ladda ner PDF</button>}
+      {result && <button type="button" className="ha-primary" onClick={() => { void deliverFile(result.blob, filename).catch(() => setError(true)); }}>Ladda ner PDF</button>}
     </DialogContent>
   </Dialog>;
+}
+
+export function EkQuotePreview({ quote, open, onOpenChange, terms = false }: { quote: EkQuote; open: boolean; onOpenChange: (open: boolean) => void; terms?: boolean }) {
+  return <EkPdfDialog open={open} onOpenChange={onOpenChange}
+    build={() => terms ? fetch(EK_TERMS_URL).then(response => { if (!response.ok) throw new Error("Villkoren kunde inte hämtas"); return response.blob(); }) : buildEkQuotePdf(quote)}
+    title={terms ? "Hantverkarformuläret 17" : "Förhandsvisa offert"}
+    description={terms ? "Oförändrat original med avtalsmall och allmänna bestämmelser. Avtalsmallen är inte ifylld." : "Det här är PDF:en kunden kan öppna via sin länk."}
+    filename={terms ? "hantverkarformularet-17.pdf" : "offert.pdf"} pageLabel={terms ? "Branschvillkor" : "Offert"} />;
 }
 
 /** A small, metadata-free PNG is persisted with the agreement, not a device-only preview. */

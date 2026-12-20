@@ -254,3 +254,8 @@
 
 - Quote previews and customer PDFs share `ek-quote-pdf.ts`; logo and terms version are job snapshots protected by the existing sent/approved guard, while the account only prefills future jobs. The unmodified official terms remain a separate document, never a fabricated or silently filled standard contract.
 - The quote PDF follows the lettered headings of Hantverkarformuläret 17 and leaves out headings without saved information; change and payment terms come from `quoteTerms` (form defaults, only for `hf17` agreements, also shown on the customer page) so the PDF never states more than the customer approves.
+
+# Entreprenadkoll approval notice and invoice basis
+
+- The owner's approval mail is requested by the customer page through a public server function that takes only the link code; `ek-approval-notice.server.ts` reads recipient and content from the stored item, requires a fresh approval and claims the item in `ek_approval_notices` first, so a link holder can never choose a recipient or cause a second mail.
+- The invoice-basis PDF (`ek-basis-pdf.ts`) shares `renderEkPdf` with the quote and lists only approved items; personal identity numbers are masked unless the craftsman ticks them in, and receipt photos are re-encoded to JPEG in the browser because phones save formats the PDF library cannot embed.

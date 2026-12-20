@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { EkLogo } from "@/components/entreprenadkoll/EkShell";
@@ -8,6 +8,8 @@ import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprena
 import { normalizePnr, priceLine, timeLine, type EkHousing } from "@/lib/ek-jobs";
 import { EkQuotePreview } from "@/components/entreprenadkoll/EkQuotePreview";
 import { quoteTerms } from "@/lib/ek-quote-pdf";
+import { notifyEkApproval } from "@/lib/ek-approval-notice.functions";
+import { useServerFn } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/a/$token")({
   ssr: false,
@@ -41,13 +43,21 @@ function CustomerPage() {
       return toView(data);
     },
   });
+  const notify = useServerFn(notifyEkApproval);
+  // Sant bara i det besök där kunden själv godkände: då visas ROT-frågan direkt, i blickfånget.
+  const [justApproved, setJustApproved] = useState(false);
   const approve = useMutation({
     mutationFn: async () => {
       const { data, error } = await supabase.rpc("ek_public_approve", { _token: token });
       if (error) throw error;
       return toView(data);
     },
-    onSuccess: data => qc.setQueryData(key, data),
+    onSuccess: data => {
+      qc.setQueryData(key, data);
+      setJustApproved(true);
+      // Hantverkaren får ett mejl om klartecknet; kundens godkännande gäller även om mejlet inte går iväg.
+      void notify({ data: { token } }).catch(() => undefined);
+    },
   });
 
   return <div className="ha-theme ek-app min-h-screen bg-background text-foreground">
@@ -76,19 +86,26 @@ function CustomerPage() {
               <button className="ha-primary w-full" disabled={approve.isPending} onClick={() => approve.mutate()}>{approve.isPending ? "Sparar…" : view.kind === "avtal" ? "Godkänn avtalet" : "Godkänn tillägget"}</button>
               {approve.isError && <p role="alert" className="mt-3 text-sm font-semibold text-destructive">Det gick inte att spara. Försök igen.</p>}
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">När du godkänner sparas texten ovan tillsammans med tidpunkten. Stämmer något inte? Hör av dig till {view.firm_name || "hantverkaren"} innan du godkänner.</p>
+              {view.kind === "avtal" && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Vill du använda ROT-avdrag lämnar du personnummer här på sidan direkt efter godkännandet.</p>}
             </div>
           : <div role="status" className="mt-5 flex gap-3 rounded-xl p-4" style={{ background: "var(--ha-green-surface)" }}>
               <Check size={22} className="shrink-0 text-success" />
               <div><p className="font-semibold">Godkänt{view.approved_at ? ` ${ekDateTime(view.approved_at)}` : ""}</p><p className="mt-1 text-sm text-muted-foreground">{view.firm_name || "Hantverkaren"} ser ditt klartecken direkt.</p></div>
             </div>}
-        {view.kind === "avtal" && view.status !== "skickat" && <RotForm token={token} saved={view.rot_saved} initial={view} onSaved={() => { void qc.invalidateQueries({ queryKey: key }); }} />}
+        {view.kind === "avtal" && view.status !== "skickat" && <RotForm token={token} saved={view.rot_saved} initial={view} focus={justApproved} onSaved={() => { void qc.invalidateQueries({ queryKey: key }); }} />}
       </>}
     </main>
   </div>;
 }
 
-function RotForm({ token, saved, initial, onSaved }: { token: string; saved: boolean; initial: EkHousing; onSaved: () => void }) {
-  const [open, setOpen] = useState(false);
+function RotForm({ token, saved, initial, focus, onSaved }: { token: string; saved: boolean; initial: EkHousing; focus: boolean; onSaved: () => void }) {
+  // Utan sparade uppgifter är formuläret öppet från början, så att ROT inte blir något kunden måste leta efter.
+  const [open, setOpen] = useState(!saved);
+  const known = initial.housing_type === "villa" ? !!initial.property_designation.trim() : !!initial.brf_org_nr.trim() && !!initial.apartment_no.trim();
+  // Bostadsuppgifter som hantverkaren redan fyllt i visas som en rad; kunden ändrar dem bara om något är fel.
+  const [editHousing, setEditHousing] = useState(!known);
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => { if (focus && typeof section.current?.scrollIntoView === "function") section.current.scrollIntoView({ behavior: "smooth", block: "start" }); }, [focus]);
   const [housing, setHousing] = useState<"villa" | "brf">(initial.housing_type === "lagenhet" ? "brf" : "villa");
   const [property, setProperty] = useState(initial.property_designation);
   const [brfOrg, setBrfOrg] = useState(initial.brf_org_nr);
@@ -113,31 +130,34 @@ function RotForm({ token, saved, initial, onSaved }: { token: string; saved: boo
     const share1 = Math.round(Number(share));
     if (!first || second === null) { setError("Skriv personnummer med tolv siffror, ÅÅÅÅMMDD-NNNN."); return; }
     if (two && !(share1 >= 1 && share1 <= 99)) { setError("Ange hur stor del den första personen tar, 1–99 procent."); return; }
-    if (housing === "villa" ? !property.trim() : !brfOrg.trim() || !apartment.trim()) { setError(housing === "villa" ? "Fyll i fastighetsbeteckningen." : "Fyll i föreningens organisationsnummer och lägenhetsnummer."); return; }
+    if (housing === "villa" ? !property.trim() : !brfOrg.trim() || !apartment.trim()) { setEditHousing(true); setError(housing === "villa" ? "Fyll i fastighetsbeteckningen." : "Fyll i föreningens organisationsnummer och lägenhetsnummer."); return; }
     setError(null);
     save.mutate({ pnr1: first, pnr2: second ?? "", share1: two ? share1 : 100 });
   }
-  return <section className="ek-card mt-5" aria-labelledby="rot-title">
+  return <section ref={section} className="ek-card mt-5 scroll-mt-4" aria-labelledby="rot-title">
     <h2 id="rot-title" className="text-lg font-semibold">ROT-avdrag</h2>
     {saved && !open
       ? <><p className="mt-2 flex gap-2 text-sm"><Check size={18} className="shrink-0 text-success" /> Dina ROT-uppgifter är sparade.</p><button className="ek-link" onClick={() => setOpen(true)}>Ändra uppgifterna</button></>
       : !open
         ? <><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Vill du använda ROT-avdrag? Lämna uppgifterna här, så får hantverkaren med dem i underlaget. Det är frivilligt.</p><button className="ha-secondary mt-3" onClick={() => setOpen(true)}>Lämna ROT-uppgifter</button></>
         : <form onSubmit={submit} className="mt-3 space-y-4">
-            <div className="ha-price-choice" role="group" aria-label="Bostadstyp">
+            <p className="text-sm leading-relaxed text-muted-foreground">Vill du använda ROT-avdrag? Fyll i personnummer, så får hantverkaren med det i underlaget. Det är frivilligt.</p>
+            {!editHousing && <p className="text-sm">{housing === "villa" ? `Fastighetsbeteckning: ${property}` : `Bostadsrätt: föreningens org.nr ${brfOrg}, lägenhet ${apartment}`} <button type="button" className="ek-link" onClick={() => setEditHousing(true)}>Ändra</button></p>}
+            {editHousing && <><div className="ha-price-choice" role="group" aria-label="Bostadstyp">
               <button type="button" className={housing === "villa" ? "ha-primary" : "ha-secondary"} aria-pressed={housing === "villa"} onClick={() => setHousing("villa")}>Villa / hus</button>
               <button type="button" className={housing === "brf" ? "ha-primary" : "ha-secondary"} aria-pressed={housing === "brf"} onClick={() => setHousing("brf")}>Bostadsrätt</button>
             </div>
             {housing === "villa"
               ? <label className="ek-field">Fastighetsbeteckning<input maxLength={120} value={property} onChange={e => setProperty(e.target.value)} placeholder="Nacka Sicklaön 1:24" /></label>
               : <><label className="ek-field">Föreningens organisationsnummer<input maxLength={20} inputMode="numeric" value={brfOrg} onChange={e => setBrfOrg(e.target.value)} placeholder="769600-0000" /></label>
-                  <label className="ek-field">Lägenhetsnummer<input maxLength={20} value={apartment} onChange={e => setApartment(e.target.value)} placeholder="1101" /></label></>}
+                  <label className="ek-field">Lägenhetsnummer<input maxLength={20} value={apartment} onChange={e => setApartment(e.target.value)} placeholder="1101" /></label></>}</>}
             <label className="ek-field">Personnummer<input inputMode="numeric" autoComplete="off" value={pnr1} onChange={e => setPnr1(e.target.value)} placeholder="ÅÅÅÅMMDD-NNNN" /></label>
             <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" className="size-5" checked={two} onChange={e => setTwo(e.target.checked)} /> Dela avdraget med en person till</label>
             {two && <><label className="ek-field">Den andra personens personnummer<input inputMode="numeric" autoComplete="off" value={pnr2} onChange={e => setPnr2(e.target.value)} placeholder="ÅÅÅÅMMDD-NNNN" /></label>
               <label className="ek-field">Din andel, procent<input inputMode="numeric" value={share} onChange={e => setShare(e.target.value)} /></label></>}
             {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
             <button type="submit" className="ha-primary w-full" disabled={save.isPending}>{save.isPending ? "Sparar…" : "Spara ROT-uppgifter"}</button>
+            {!saved && <button type="button" className="ek-link" onClick={() => setOpen(false)}>Jag ska inte använda ROT</button>}
             <p className="flex gap-2 text-xs leading-relaxed text-muted-foreground"><Lock size={14} className="mt-0.5 shrink-0" /> Uppgifterna skickas krypterat och visas bara för din hantverkare. ROT förutsätter att Skatteverkets villkor är uppfyllda.</p>
           </form>}
   </section>;

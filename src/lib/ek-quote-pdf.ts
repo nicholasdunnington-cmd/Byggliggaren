@@ -39,7 +39,12 @@ export function quoteSections(q: EkQuote): Section[] {
   ];
 }
 
-export async function buildEkQuotePdf(q: EkQuote): Promise<Blob> {
+export type EkPdfSection = Section;
+/** Photos are added last, one per page, already converted to JPEG by the caller. */
+export type EkPdfDoc = { title: string; subtitle: string; logo?: string; sections: Section[]; photos?: { jpeg: Uint8Array; caption: string }[] };
+
+/** The shared look of Entreprenadkoll's documents: optional logo, title, ruled sections and a page footer. */
+export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
   const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
   const doc = await PDFDocument.create();
   const regular = await doc.embedFont(StandardFonts.Helvetica);
@@ -62,21 +67,37 @@ export async function buildEkQuotePdf(q: EkQuote): Promise<Blob> {
       draw();
     }
   };
-  if (q.firm_logo_data) {
-    const logo = await doc.embedPng(q.firm_logo_data);
+  if (input.logo) {
+    const logo = await doc.embedPng(input.logo);
     const scale = Math.min(180 / logo.width, 65 / logo.height);
     const h = logo.height * scale;
     page.drawImage(logo, { x: 48, y: y - h, width: logo.width * scale, height: h }); y -= h + 24;
   }
-  write(q.kind === "tillagg" ? "Tillägg till offert" : "Offert", 23, true); y -= 4;
-  write([q.firm_name || "Din hantverkare", usesHf17(q) ? "Upprättad med utgångspunkt i Hantverkarformuläret 17" : ""].filter(Boolean).join(" · "), 10);
+  write(input.title, 23, true); y -= 4;
+  write(input.subtitle, 10);
   y -= 18;
-  for (const section of quoteSections(q)) {
+  for (const section of input.sections) {
     if (y < 105) { page = doc.addPage([595.28, 841.89]); y = 790; }
     page.drawLine({ start: { x: 48, y: y + 16 }, end: { x: 547, y: y + 16 }, thickness: 0.6, color: rgb(0.82, 0.83, 0.84) });
     write(section.title, 11.5, true); y -= 3; write(section.text); y -= 14;
   }
+  for (const photo of input.photos ?? []) {
+    const image = await doc.embedJpg(photo.jpeg);
+    page = doc.addPage([595.28, 841.89]);
+    page.drawText(safe(photo.caption), { x: 48, y: 790, size: 11.5, font: bold, color: ink });
+    const scale = Math.min(499 / image.width, 700 / image.height);
+    page.drawImage(image, { x: 48, y: 770 - image.height * scale, width: image.width * scale, height: image.height * scale });
+  }
   for (const [index, p] of doc.getPages().entries()) p.drawText(`Entreprenadkoll · ${index + 1} / ${doc.getPageCount()}`, { x: 48, y: 35, size: 8, font: regular, color: muted });
-  doc.setTitle(q.kind === "tillagg" ? "Tillägg till offert" : "Offert");
+  doc.setTitle(input.title);
   return new Blob([await doc.save() as BlobPart], { type: "application/pdf" });
+}
+
+export function buildEkQuotePdf(q: EkQuote): Promise<Blob> {
+  return renderEkPdf({
+    title: q.kind === "tillagg" ? "Tillägg till offert" : "Offert",
+    subtitle: [q.firm_name || "Din hantverkare", usesHf17(q) ? "Upprättad med utgångspunkt i Hantverkarformuläret 17" : ""].filter(Boolean).join(" · "),
+    ...(q.firm_logo_data ? { logo: q.firm_logo_data } : {}),
+    sections: quoteSections(q),
+  });
 }

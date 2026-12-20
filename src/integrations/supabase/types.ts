@@ -1516,6 +1516,22 @@ export type Database = {
         }
         Relationships: []
       }
+      ek_approval_notices: {
+        Row: {
+          created_at: string
+          item_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          item_id: string
+        }
+        Update: {
+          created_at?: string
+          item_id?: string
+        }
+        Relationships: []
+      }
       ek_changes: {
         Row: {
           approved_at: string | null

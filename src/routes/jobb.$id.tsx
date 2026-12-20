@@ -1,12 +1,13 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Camera, Check, Copy, Mail, MessageSquare, Pencil, Plus, Share2, Trash2, X } from "lucide-react";
+import { Camera, Check, Copy, FileText, Mail, MessageSquare, Pencil, Plus, Share2, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
 import { EkJobForm, EkPriceFields, priceValues, type EkJobValues, type EkPriceValues } from "@/components/entreprenadkoll/EkJobForm";
-import { EkQuotePreview } from "@/components/entreprenadkoll/EkQuotePreview";
+import { EkPdfDialog, EkQuotePreview } from "@/components/entreprenadkoll/EkQuotePreview";
+import { buildEkBasisPdf, type EkBasisRot } from "@/lib/ek-basis-pdf";
 import type { EkQuote } from "@/lib/ek-quote-pdf";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
 import { EK_DEFAULT_MARKUP, customerUrl, formatKr, housingLines, invoiceBasis, isApproved, maskPnr, priceLine, timeLine, withJobTerms, type EkPriceModel } from "@/lib/ek-jobs";
@@ -51,6 +52,7 @@ function JobPage() {
   const [preferred, setPreferred] = useState<EkDelivery>("sms");
   const [editing, setEditing] = useState(false);
   const [addingChange, setAddingChange] = useState(false);
+  const openMessageRef = useRef<((kind: "avtal" | "tillagg", token: string) => void) | null>(null);
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: key,
     queryFn: async () => {
@@ -84,8 +86,20 @@ function JobPage() {
     onError: fail,
   });
   const addChange = useMutation({
-    mutationFn: async (values: EkPriceValues) => { const { error } = await supabase.from("ek_changes").insert({ ...values, job_id: id }); if (error) throw error; },
-    onSuccess: async () => { setAddingChange(false); await refresh(); }, onError: fail,
+    // Tillägget sparas alltid först som utkast; går det inte att skicka finns det kvar att skicka från listan.
+    mutationFn: async (input: { values: EkPriceValues; send: boolean }) => {
+      const { data: created, error } = await supabase.from("ek_changes").insert({ ...input.values, job_id: id }).select("id, token").single();
+      if (error) throw error;
+      const sent = input.send && !(await supabase.from("ek_changes").update({ status: "skickat" }).eq("id", created.id)).error;
+      return { token: created.token, sent, wanted: input.send };
+    },
+    onSuccess: async result => {
+      setAddingChange(false);
+      await refresh();
+      if (result.sent) openMessageRef.current?.("tillagg", result.token);
+      else if (result.wanted) toast.error("Tillägget är sparat som utkast men kunde inte skickas. Försök igen från listan.");
+    },
+    onError: fail,
   });
   const updateChange = useMutation({
     mutationFn: async (input: { changeId: string; status: string }) => { const { error } = await supabase.from("ek_changes").update({ status: input.status }).eq("id", input.changeId); if (error) throw error; },
@@ -114,6 +128,7 @@ function JobPage() {
     if (delivery.href) window.location.href = delivery.href;
     else void copyText(delivery.text, "Meddelandet är kopierat. Klistra in det till kunden.");
   };
+  openMessageRef.current = openMessage;
   const sendLabel = deliveryLabel(channel);
   const SendIcon = channel === "email" ? Mail : channel === "sms" ? MessageSquare : Copy;
 
@@ -152,10 +167,10 @@ function JobPage() {
     {job.status !== "utkast" && <section className="mt-6" aria-labelledby="ek-changes">
       <div className="flex items-center justify-between gap-3">
         <h2 id="ek-changes" className="text-lg font-semibold">Tillägg</h2>
-        {!addingChange && <button className="ha-secondary" onClick={() => setAddingChange(true)}><Plus size={18} /> Nytt tillägg</button>}
+        {!addingChange && <button className={isApproved(job.status) ? "ha-primary" : "ha-secondary"} onClick={() => setAddingChange(true)}><Plus size={18} /> Nytt tillägg</button>}
       </div>
-      {addingChange && <ChangeForm defaultRate={job.hourly_rate} defaultMarkup={job.material_markup_pct ?? (job.price_model === "lopande" ? 0 : EK_DEFAULT_MARKUP)} defaultModel={job.price_model as EkPriceModel} busy={addChange.isPending} onSubmit={values => addChange.mutate(values)} onCancel={() => setAddingChange(false)} />}
-      {changes.length === 0 && !addingChange && <p className="mt-2 text-sm text-muted-foreground">Blir det mer jobb än ni tänkt? Lägg till det här och få kundens klartecken innan du börjar.</p>}
+      {addingChange && <ChangeForm defaultRate={job.hourly_rate} defaultMarkup={job.material_markup_pct ?? (job.price_model === "lopande" ? 0 : EK_DEFAULT_MARKUP)} defaultModel={job.price_model as EkPriceModel} busy={addChange.isPending} sendLabel={sendLabel} onSubmit={(values, send) => addChange.mutate({ values, send })} onCancel={() => setAddingChange(false)} />}
+      {changes.length === 0 && !addingChange && <p className="mt-2 text-sm text-muted-foreground">Blir det mer jobb än ni tänkt? Tala in eller skriv vad som tillkommer, skicka direkt och få kundens klartecken innan du börjar.</p>}
       <ul className="mt-3 space-y-2">{changes.map((change, index) => <li key={change.id} className="ek-card">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3"><h3 className="text-xs font-semibold text-muted-foreground">Tillägg {index + 1}</h3><EkStatusChip status={change.status} /></div>
         <p className="mt-2 whitespace-pre-wrap leading-relaxed">{change.description}</p>
@@ -180,26 +195,45 @@ function JobPage() {
   </EkShell>;
 }
 
-function ChangeForm({ defaultRate, defaultMarkup, defaultModel, busy, onSubmit, onCancel }: { defaultRate: number | null; defaultMarkup: number; defaultModel: EkPriceModel; busy: boolean; onSubmit: (values: EkPriceValues) => void; onCancel: () => void }) {
+function ChangeForm({ defaultRate, defaultMarkup, defaultModel, busy, sendLabel, onSubmit, onCancel }: { defaultRate: number | null; defaultMarkup: number; defaultModel: EkPriceModel; busy: boolean; sendLabel: string; onSubmit: (values: EkPriceValues, send: boolean) => void; onCancel: () => void }) {
   const [values, setValues] = useState({ description: "", price_model: defaultModel, price: "", material: "", markup: String(defaultMarkup), rate: defaultRate != null ? String(defaultRate) : "" });
   const [error, setError] = useState<string | null>(null);
   const [voiceRef] = useState(() => crypto.randomUUID());
-  function submit(e: FormEvent) {
-    e.preventDefault();
+  function save(send: boolean) {
     const priced = priceValues(values);
     if (!priced) { setError("Fyll i vad som tillkommer och priset med siffror."); return; }
-    setError(null); onSubmit(priced);
+    setError(null); onSubmit(priced, send);
   }
+  function submit(e: FormEvent) { e.preventDefault(); save(true); }
   return <form onSubmit={submit} className="ek-card mt-3 space-y-4">
     <EkPriceFields values={values} onChange={patch => setValues(prev => ({ ...prev, ...patch }))} descriptionLabel="Vad tillkommer?" voiceRef={voiceRef} />
     {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
-    <div className="flex gap-3"><button type="button" className="ha-secondary" onClick={onCancel}>Avbryt</button><button type="submit" className="ha-primary flex-1" disabled={busy}>{busy ? "Sparar…" : "Spara tillägget"}</button></div>
+    <div className="flex gap-3"><button type="button" className="ha-secondary" onClick={onCancel}>Avbryt</button><button type="submit" className="ha-primary flex-1" disabled={busy}>{busy ? "Sparar…" : sendLabel}</button></div>
+    <button type="button" className="ek-link" disabled={busy} onClick={() => save(false)}>Spara som utkast</button>
   </form>;
 }
 
-type JobRow = { id: string; owner_id: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; brf_name: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[] };
+type JobRow = { id: string; owner_id: string; firm_name: string; firm_org_nr: string; firm_logo_data: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; brf_name: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[] };
 type ChangeRow = { id: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null };
-type RotRow = { housing_type: string; property_designation: string; brf_org_nr: string; apartment_no: string; person1_pnr: string; person2_pnr: string | null; share1: number } | null;
+type RotRow = EkBasisRot;
+
+/** A receipt photo as a modest JPEG for the PDF, whatever format the phone saved; null when the browser cannot read it. */
+async function receiptJpeg(url: string): Promise<Uint8Array | null> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    const bitmap = await createImageBitmap(await response.blob());
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale)); canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    context.fillStyle = "#ffffff"; context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height); bitmap.close();
+    const jpeg = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", 0.8));
+    return jpeg ? new Uint8Array(await jpeg.arrayBuffer()) : null;
+  } catch { return null; }
+}
 
 const parseNumber = (value: string) => { const n = Number(value.replace(/\s/g, "").replace(",", ".")); return value.trim() !== "" && Number.isFinite(n) && n >= 0 ? n : null; };
 
@@ -209,6 +243,8 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
   const [material, setMaterial] = useState(job.material_total != null ? String(job.material_total) : "");
   const [uploading, setUploading] = useState(false);
   const [showRot, setShowRot] = useState(false);
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const [pdfPnr, setPdfPnr] = useState(true);
   const file = useRef<HTMLInputElement>(null);
   const basis = invoiceBasis(job, changes, parseNumber(hours), parseNumber(material));
   const dirty = (parseNumber(hours) ?? null) !== (job.total_hours ?? null) || (parseNumber(material) != null ? Math.round(parseNumber(material) ?? 0) : null) !== (job.material_total ?? null);
@@ -264,6 +300,14 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
     await copyText(text, "Underlaget är kopierat.");
   }
 
+  async function buildPdf() {
+    // Länkarna till fotona hämtas på nytt, så att PDF:en går att skapa även när sidan har stått öppen länge.
+    const signed = job.receipt_paths.length > 0 ? (await supabase.storage.from("ek-receipts").createSignedUrls(job.receipt_paths, 600)).data ?? [] : [];
+    const jpegs: Uint8Array[] = [];
+    for (const item of signed) { const jpeg = item.signedUrl ? await receiptJpeg(item.signedUrl) : null; if (jpeg) jpegs.push(jpeg); }
+    return buildEkBasisPdf({ job: { ...job, housing_type: job.housing_type === "lagenhet" ? "lagenhet" : "villa" }, changes, basis, hours: parseNumber(hours), rot, showPnr: pdfPnr, receiptCount: job.receipt_paths.length, when: ekDateTime }, jpegs);
+  }
+
   return <section className="mt-6" aria-labelledby="ek-basis">
     <h2 id="ek-basis" className="text-lg font-semibold">Fakturaunderlag</h2>
     <div className="ek-card mt-3 space-y-4">
@@ -308,7 +352,10 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
     </div>
 
     <div className="mt-4 space-y-2">
-      <button className="ha-secondary w-full" onClick={() => { void share(); }}><Share2 size={18} /> Dela underlaget</button>
+      <button className="ha-secondary w-full" onClick={() => setPdfOpen(true)}><FileText size={18} /> Fakturaunderlag som PDF</button>
+      {rot && <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" className="size-5" checked={pdfPnr} onChange={e => setPdfPnr(e.target.checked)} /> Ta med personnummer för ROT i PDF:en</label>}
+      {pdfOpen && <EkPdfDialog open onOpenChange={setPdfOpen} build={buildPdf} title="Fakturaunderlag" description="Godkänt avtal och tillägg, timmar, material, ROT-uppgifter och kvittofoton. Fakturan gör du i ditt bokföringsprogram." filename="fakturaunderlag.pdf" pageLabel="Fakturaunderlag" />}
+      <button className="ek-link" onClick={() => { void share(); }}><Share2 size={15} /> Dela som text</button>
       {job.status === "godkant"
         ? <button className="ha-primary w-full" disabled={busy} onClick={() => save({ status: "klart" })}><Check size={18} /> Jobbet är klart för fakturering</button>
         : <button className="ek-link" disabled={busy} onClick={() => save({ status: "godkant" })}>Jobbet pågår fortfarande</button>}

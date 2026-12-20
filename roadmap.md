@@ -862,3 +862,11 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [ ] Inloggningsmejl i Entreprenadkolls utformning (går i dag ut i Byggliggarens)
 - [ ] Underlag som PDF och koppling till Fortnox/Bokio, röstinmatning, utkast utan täckning
 - [ ] Juristgranskning av avtalsvillkor och ROT-text; villkor och integritetstext för Entreprenadkoll
+
+## Entreprenadkoll: enklare flöde (2026-12-20)
+- [x] Mejl till hantverkaren när kunden godkänner avtal eller tillägg, högst ett per godkännande
+- [x] Tillägg sparas och skickas till kunden i ett tryck, med talinläsning; utkast går fortfarande att spara
+- [x] Kunden får ROT-frågan öppen direkt efter godkännandet, med kända bostadsuppgifter förifyllda
+- [x] Fakturaunderlag som PDF med godkända avtal och tillägg, timmar, material, ROT-uppgifter och kvittofoton
+- [x] Regeltester och webbläsarprov i mobil- och datorstorlek utan riktiga jobb
+- [ ] Nicholas: publicera och prova ett riktigt godkännande, så att mejlet till hantverkaren ses komma fram
