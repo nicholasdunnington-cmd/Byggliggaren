@@ -1,5 +1,11 @@
 # Roadmap
 
+## Entreprenadkoll: material och materialpåslag (2026-12-20)
+- [x] Prisfliken: fast pris delas i arbete och material (påslag inbakat), löpande räkning får påslag 0/10/12/15 % eller eget med 12 % förvalt; belopp inkl. moms mot kund och exkl. moms som stöd för hantverkaren. Avtalstexten anger påslaget och vad det avser, och det sparas med kundens godkännande.
+- [x] Fakturaunderlaget räknar påslaget på materialets inköpskostnad och visar arbete, material och påslag var för sig; äldre avtal behåller sin ordalydelse.
+- [x] 32 regeltester godkända. Webbläsarprov i 320×568, 393×665 och 1280×1800 utan sidskroll: fast pris, kalkyl, löpande med 12 %, eget påslag, tomt eget påslag stoppas, simulerade sparanrop med rätt värden och kundens sida med påslagstexten. Inga jobb sparades.
+- [ ] Ej byggt: materialbudget (ungefärlig eller bindande), materialrader med kvitto per inköp, sparat eget standardpåslag per firma. Avtalsformuleringen bör granskas juridiskt. Publicering och fysisk telefon återstår.
+
 ## Entreprenadkoll: adressförslag (2026-12-20)
 - [x] Svenska adressförslag från Photon/OpenStreetMap i det delade formuläret för nya och redigerade jobb, manuell adress alltid möjlig; ROT-fälten lämnas oförändrade. Sök efter tre tecken, väntan och kortvarig cache i webbläsaren; endast adressökningen skickas till tjänsten.
 - [x] Verkligt inloggat adressuppslag, val med tryck/tangentbord, bevarat värde mellan steg, korta/snabba ändringar, Escape och misslyckat sökanrop provade utan att spara jobb. 320×568, 393×665 och 1280×1800 utan växande sida; 24 adress- och jobbtester godkända.
