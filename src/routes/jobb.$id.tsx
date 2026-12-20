@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
 import { EkJobForm, EkPriceFields, priceValues, type EkJobValues, type EkPriceValues } from "@/components/entreprenadkoll/EkJobForm";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
-import { customerUrl, formatKr, invoiceBasis, isApproved, maskPnr, priceLine, smsLink, smsText, type EkPriceModel } from "@/lib/ek-jobs";
+import { EK_DEFAULT_MARKUP, customerUrl, formatKr, invoiceBasis, isApproved, maskPnr, priceLine, smsLink, smsText, withJobTerms, type EkPriceModel } from "@/lib/ek-jobs";
 
 export const Route = createFileRoute("/jobb/$id")({
   ssr: false,
@@ -21,8 +21,8 @@ export const Route = createFileRoute("/jobb/$id")({
 });
 
 const MAX_RECEIPTS = 12;
-const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, customer_name, customer_phone, address, housing_type, property_designation, apartment_no, brf_org_nr, description, price_model, fixed_price, hourly_rate, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths";
-const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, status, token, sent_at, approved_at, created_at";
+const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, customer_name, customer_phone, address, housing_type, property_designation, apartment_no, brf_org_nr, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths";
+const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, created_at";
 
 async function copyText(text: string, done: string) {
   try { await navigator.clipboard.writeText(text); toast.success(done); }
@@ -133,12 +133,12 @@ function JobPage() {
         <h2 id="ek-changes" className="text-lg font-semibold">Tillägg</h2>
         {!addingChange && <button className="ha-secondary" onClick={() => setAddingChange(true)}><Plus size={18} /> Nytt tillägg</button>}
       </div>
-      {addingChange && <ChangeForm defaultRate={job.hourly_rate} defaultModel={job.price_model as EkPriceModel} busy={addChange.isPending} onSubmit={values => addChange.mutate(values)} onCancel={() => setAddingChange(false)} />}
+      {addingChange && <ChangeForm defaultRate={job.hourly_rate} defaultMarkup={job.material_markup_pct ?? (job.price_model === "lopande" ? 0 : EK_DEFAULT_MARKUP)} defaultModel={job.price_model as EkPriceModel} busy={addChange.isPending} onSubmit={values => addChange.mutate(values)} onCancel={() => setAddingChange(false)} />}
       {changes.length === 0 && !addingChange && <p className="mt-2 text-sm text-muted-foreground">Blir det mer jobb än ni tänkt? Lägg till det här och få kundens klartecken innan du börjar.</p>}
       <ul className="mt-3 space-y-2">{changes.map((change, index) => <li key={change.id} className="ek-card">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3"><h3 className="text-xs font-semibold text-muted-foreground">Tillägg {index + 1}</h3><EkStatusChip status={change.status} /></div>
         <p className="mt-2 whitespace-pre-wrap leading-relaxed">{change.description}</p>
-        <p className="mt-3 border-t border-border pt-3 text-sm font-semibold">{priceLine({ ...change, hourly_rate: change.hourly_rate ?? job.hourly_rate })}</p>
+        <p className="mt-3 border-t border-border pt-3 text-sm font-semibold">{priceLine(withJobTerms(change, job))}</p>
         {change.status === "utkast" && <div className="mt-3 space-y-1">
           <button className="ha-primary w-full" disabled={updateChange.isPending} onClick={() => updateChange.mutate({ changeId: change.id, status: "skickat" }, { onSuccess: () => openSms("tillagg", change.token) })}><MessageSquare size={18} /> {sendLabel}</button>
           <button className="ek-link" onClick={() => { if (window.confirm("Ta bort tillägget?")) removeChange.mutate(change.id); }}><Trash2 size={15} /> Ta bort</button>
@@ -159,8 +159,8 @@ function JobPage() {
   </EkShell>;
 }
 
-function ChangeForm({ defaultRate, defaultModel, busy, onSubmit, onCancel }: { defaultRate: number | null; defaultModel: EkPriceModel; busy: boolean; onSubmit: (values: EkPriceValues) => void; onCancel: () => void }) {
-  const [values, setValues] = useState({ description: "", price_model: defaultModel, price: "", rate: defaultRate != null ? String(defaultRate) : "" });
+function ChangeForm({ defaultRate, defaultMarkup, defaultModel, busy, onSubmit, onCancel }: { defaultRate: number | null; defaultMarkup: number; defaultModel: EkPriceModel; busy: boolean; onSubmit: (values: EkPriceValues) => void; onCancel: () => void }) {
+  const [values, setValues] = useState({ description: "", price_model: defaultModel, price: "", material: "", markup: String(defaultMarkup), rate: defaultRate != null ? String(defaultRate) : "" });
   const [error, setError] = useState<string | null>(null);
   const [voiceRef] = useState(() => crypto.randomUUID());
   function submit(e: FormEvent) {
@@ -176,8 +176,8 @@ function ChangeForm({ defaultRate, defaultModel, busy, onSubmit, onCancel }: { d
   </form>;
 }
 
-type JobRow = { id: string; owner_id: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[] };
-type ChangeRow = { id: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; status: string; approved_at: string | null };
+type JobRow = { id: string; owner_id: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[] };
+type ChangeRow = { id: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null };
 type RotRow = { housing_type: string; property_designation: string; brf_org_nr: string; apartment_no: string; person1_pnr: string; person2_pnr: string | null; share1: number } | null;
 
 const parseNumber = (value: string) => { const n = Number(value.replace(/\s/g, "").replace(",", ".")); return value.trim() !== "" && Number.isFinite(n) && n >= 0 ? n : null; };
@@ -230,11 +230,11 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
     ...(job.housing_type === "villa" ? (job.property_designation ? [`Fastighetsbeteckning: ${job.property_designation}`] : []) : [...(job.apartment_no ? [`Lägenhetsnummer: ${job.apartment_no}`] : []), ...(job.brf_org_nr ? [`Föreningens org.nr: ${job.brf_org_nr}`] : [])]),
     "",
     ...[{ label: "Avtal", item: job }, ...changes.map((change, index) => ({ label: `Tillägg ${index + 1}`, item: change }))].filter(row => isApproved(row.item.status))
-      .map(row => `${row.label} (godkänt ${ekDateTime(row.item.approved_at)}): ${row.item.description}\n${priceLine({ ...row.item, hourly_rate: row.item.hourly_rate ?? job.hourly_rate })}`),
+      .map(row => `${row.label} (godkänt ${ekDateTime(row.item.approved_at)}): ${row.item.description}\n${priceLine(withJobTerms(row.item, job))}`),
     "",
-    ...(basis.hasRunning ? [`Arbetade timmar: ${hours || "ej ifyllt"}${basis.labour != null && basis.hourlyRate != null ? ` × ${formatKr(basis.hourlyRate)} = ${formatKr(basis.labour)}` : ""}`, `Material enligt inköpsunderlag: ${formatKr(basis.material)} (${job.receipt_paths.length} foton)`] : []),
-    ...(basis.fixedTotal > 0 ? [`Fasta priser: ${formatKr(basis.fixedTotal)}`] : []),
-    basis.total != null ? `Summa inkl. moms: ${formatKr(basis.total)}` : "Summa: fyll i arbetade timmar",
+    ...(basis.hasRunning ? [`Arbetade timmar: ${hours || "ej ifyllt"}${basis.labour != null && basis.hourlyRate != null ? ` × ${formatKr(basis.hourlyRate)} = ${formatKr(basis.labour)}` : ""}`, `Material enligt inköpsunderlag: ${formatKr(basis.material)} (${job.receipt_paths.length} foton)`, ...(basis.materialMarkup == null ? ["Materialpåslag: olika påslag är godkända, räkna påslaget per del"] : basis.markupPct ? [`Materialpåslag ${basis.markupPct} %: ${formatKr(basis.materialMarkup)}`] : [])] : []),
+    ...(basis.fixedTotal > 0 ? [`Fasta priser: ${formatKr(basis.fixedTotal)}${basis.fixedMaterial > 0 ? ` (varav arbete ${formatKr(basis.fixedTotal - basis.fixedMaterial)} och material ${formatKr(basis.fixedMaterial)})` : ""}`] : []),
+    basis.total != null ? `Summa inkl. moms: ${formatKr(basis.total)}` : basis.labour == null ? "Summa: fyll i arbetade timmar" : "Summa: räkna materialpåslaget per del",
     ...(rot ? ["", "ROT-uppgifter finns sparade i Entreprenadkoll."] : []),
   ];
   const text = lines.join("\n");
@@ -249,7 +249,7 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
       {basis.hasRunning && <>
         <div className="grid grid-cols-2 gap-3">
           <label className="ek-field">Arbetade timmar<input inputMode="decimal" value={hours} onChange={e => setHours(e.target.value)} placeholder="14" /></label>
-          <label className="ek-field">Material, kr inkl. moms<input inputMode="numeric" value={material} onChange={e => setMaterial(e.target.value)} placeholder="3 450" /></label>
+          <label className="ek-field">Material enligt kvitto, kr inkl. moms<input inputMode="numeric" value={material} onChange={e => setMaterial(e.target.value)} placeholder="3 450" /></label>
         </div>
         {dirty && <button className="ha-secondary w-full" disabled={busy} onClick={() => { const m = parseNumber(material); save({ total_hours: parseNumber(hours), material_total: m != null ? Math.round(m) : null }); }}>Spara timmar och material</button>}
       </>}
@@ -263,12 +263,14 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
         <label htmlFor="ek-receipt-file" className="ha-secondary mt-2 w-full cursor-pointer"><Camera size={18} /> {uploading ? "Laddar upp…" : "Lägg till foto"}</label>
       </div>
       <dl className="space-y-2 border-t border-border pt-4 text-sm">
-        {basis.fixedTotal > 0 && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Godkända fasta priser</dt><dd className="font-semibold">{formatKr(basis.fixedTotal)}</dd></div>}
+        {basis.fixedTotal > 0 && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Godkända fasta priser{basis.fixedMaterial > 0 ? `, varav material ${formatKr(basis.fixedMaterial)}` : ""}</dt><dd className="font-semibold">{formatKr(basis.fixedTotal)}</dd></div>}
         {basis.hasRunning && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Arbete{basis.hourlyRate != null ? `, ${formatKr(basis.hourlyRate)}/timme` : ""}</dt><dd className="font-semibold">{basis.labour != null ? formatKr(basis.labour) : "Fyll i timmar"}</dd></div>}
-        {basis.hasRunning && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Material</dt><dd className="font-semibold">{formatKr(basis.material)}</dd></div>}
+        {basis.hasRunning && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Material enligt kvitto</dt><dd className="font-semibold">{formatKr(basis.material)}</dd></div>}
+        {basis.hasRunning && basis.materialMarkup == null && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Materialpåslag</dt><dd className="font-semibold">Olika påslag godkända</dd></div>}
+        {basis.hasRunning && basis.materialMarkup != null && !!basis.markupPct && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Materialpåslag {basis.markupPct} %</dt><dd className="font-semibold">{formatKr(basis.materialMarkup)}</dd></div>}
         <div className="flex justify-between gap-3 border-t border-border pt-2 text-base"><dt className="font-semibold">Summa inkl. moms</dt><dd className="font-semibold">{basis.total != null ? formatKr(basis.total) : "–"}</dd></div>
       </dl>
-      <p className="text-xs text-muted-foreground">Bara det kunden har godkänt räknas med. Fakturan gör du i ditt bokföringsprogram.</p>
+      <p className="text-xs text-muted-foreground">Bara det kunden har godkänt räknas med. ROT gäller bara arbetet, aldrig material eller påslag. Fakturan gör du i ditt bokföringsprogram.</p>
     </div>
 
     <div className="ek-card mt-3">

@@ -1523,6 +1523,8 @@ export type Database = {
           hourly_rate: number | null
           id: string
           job_id: string
+          material_markup_pct: number | null
+          material_price: number | null
           owner_id: string
           price_model: string
           sent_at: string | null
@@ -1540,6 +1542,8 @@ export type Database = {
           hourly_rate?: number | null
           id?: string
           job_id: string
+          material_markup_pct?: number | null
+          material_price?: number | null
           owner_id?: string
           price_model?: string
           sent_at?: string | null
@@ -1556,6 +1560,8 @@ export type Database = {
           hourly_rate?: number | null
           id?: string
           job_id?: string
+          material_markup_pct?: number | null
+          material_price?: number | null
           owner_id?: string
           price_model?: string
           sent_at?: string | null
@@ -1590,6 +1596,8 @@ export type Database = {
           hourly_rate: number | null
           housing_type: string
           id: string
+          material_markup_pct: number | null
+          material_price: number | null
           material_total: number | null
           owner_id: string
           price_model: string
@@ -1618,6 +1626,8 @@ export type Database = {
           hourly_rate?: number | null
           housing_type?: string
           id?: string
+          material_markup_pct?: number | null
+          material_price?: number | null
           material_total?: number | null
           owner_id?: string
           price_model?: string
@@ -1645,6 +1655,8 @@ export type Database = {
           hourly_rate?: number | null
           housing_type?: string
           id?: string
+          material_markup_pct?: number | null
+          material_price?: number | null
           material_total?: number | null
           owner_id?: string
           price_model?: string

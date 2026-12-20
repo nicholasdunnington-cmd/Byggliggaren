@@ -14,7 +14,7 @@ export const Route = createFileRoute("/a/$token")({
   component: CustomerPage,
 });
 
-type View = EkHousing & { kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean };
+type View = EkHousing & { kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean };
 
 function toView(value: unknown): View | null {
   if (!value || typeof value !== "object") return null;
@@ -22,7 +22,7 @@ function toView(value: unknown): View | null {
   if (typeof v["description"] !== "string" || typeof v["status"] !== "string") return null;
   const num = (x: unknown) => typeof x === "number" ? x : null;
   const str = (x: unknown) => typeof x === "string" ? x : "";
-  return { housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true };
+  return { housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), material_price: num(v["material_price"]), material_markup_pct: num(v["material_markup_pct"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true };
 }
 
 function CustomerPage() {

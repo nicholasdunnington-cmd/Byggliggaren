@@ -3,13 +3,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { Calculator, ChevronLeft, Check } from "lucide-react";
 import { searchCompaniesByName } from "@/lib/company-registry.functions";
 import type { CompanySuggestion } from "@/lib/company-registry";
-import { afterRot, companyOrgNr, ekStepComplete, estimatePrice, formatKr, housingValues, type EkHousing, type EkPriceModel } from "@/lib/ek-jobs";
+import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_MAX_MARKUP, afterRot, companyOrgNr, ekStepComplete, estimatePrice, exVat, formatKr, housingValues, type EkHousing, type EkPriceModel } from "@/lib/ek-jobs";
 import { EkVoiceButton } from "@/components/entreprenadkoll/EkVoiceButton";
 import { EkAddressField } from "@/components/entreprenadkoll/EkAddressField";
 
-export type EkPriceValues = { description: string; price_model: EkPriceModel; fixed_price: number | null; hourly_rate: number | null };
+export type EkPriceValues = { description: string; price_model: EkPriceModel; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null };
 export type EkJobValues = EkPriceValues & EkHousing & { firm_name: string; firm_org_nr: string; customer_name: string; customer_phone: string; address: string };
-type PriceState = { description: string; price_model: EkPriceModel; price: string; rate: string };
+/** `price` is the labour part of a fixed price and `material` its material part; `markup` is the percentage on material for running account. */
+type PriceState = { description: string; price_model: EkPriceModel; price: string; material: string; markup: string; rate: string };
 
 const toNum = (value: string) => { const n = Number(value.replace(/\s/g, "").replace(",", ".")); return value.trim() !== "" && Number.isFinite(n) && n >= 0 ? n : null; };
 const toInt = (value: string) => { const n = toNum(value); return n == null ? null : Math.round(n); };
@@ -20,14 +21,15 @@ export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef, pa
   const [voiceLeft, setVoiceLeft] = useState<number | null>(null);
   const [calcOpen, setCalcOpen] = useState(false);
   const [hours, setHours] = useState("");
-  const [material, setMaterial] = useState("");
-  const estimate = calcOpen ? estimatePrice({ hours: toNum(hours), rate: toInt(values.rate), material: toInt(material) }) : null;
-  // Kalkylen fyller i det fasta priset medan man skriver; priset går fortfarande att ändra för hand.
-  function calc(next: { hours?: string; rate?: string; material?: string }) {
+  const [customMarkup, setCustomMarkup] = useState(() => !EK_MARKUP_CHOICES.some(choice => String(choice) === values.markup));
+  const labour = toInt(values.price);
+  const fixed = labour != null ? { labour, total: labour + (toInt(values.material) ?? 0) } : null;
+  const rate = toInt(values.rate);
+  // Kalkylen fyller i arbetskostnaden medan man skriver; beloppet går fortfarande att ändra för hand.
+  function calc(next: { hours?: string; rate?: string }) {
     if (next.hours != null) setHours(next.hours);
-    if (next.material != null) setMaterial(next.material);
-    const result = estimatePrice({ hours: toNum(next.hours ?? hours), rate: toInt(next.rate ?? values.rate), material: toInt(next.material ?? material) });
-    onChange({ ...(next.rate != null ? { rate: next.rate } : {}), ...(result ? { price: String(result.total) } : {}) });
+    const result = estimatePrice({ hours: toNum(next.hours ?? hours), rate: toInt(next.rate ?? values.rate), material: null });
+    onChange({ ...(next.rate != null ? { rate: next.rate } : {}), ...(result ? { price: String(result.labour) } : {}) });
   }
   return <>
     <div hidden={part === "price"}>
@@ -47,29 +49,55 @@ export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef, pa
     </div>}
     {values.price_model === "fast"
       ? <>
-        <label className="ek-field">Fast pris, kr inkl. moms<input required inputMode="numeric" value={values.price} onChange={e => onChange({ price: e.target.value })} placeholder="45 000" /></label>
-        {!calcOpen
-          ? <button type="button" className="ek-link -my-2" onClick={() => { setCalcOpen(true); onCalculatorOpenChange?.(true); }}><Calculator size={16} /> Räkna ut från timmar</button>
-          : <div className="ek-calc" role="group" aria-label="Räkna ut priset">
-            <div className="ek-calc-grid">
-              <label className="ek-field">Timmar<input inputMode="decimal" value={hours} onChange={e => calc({ hours: e.target.value })} placeholder="25" /></label>
-              <label className="ek-field">Timpris<input inputMode="numeric" value={values.rate} onChange={e => calc({ rate: e.target.value })} placeholder="680" /></label>
-              <label className="ek-field">Material<input inputMode="numeric" value={material} onChange={e => calc({ material: e.target.value })} placeholder="0" /></label>
-            </div>
-            <p className="text-sm leading-relaxed text-muted-foreground" role="status">{estimate
-              ? part === "price" ? <>Efter ROT cirka <strong className="text-foreground">{formatKr(afterRot(estimate))}</strong>, om kunden har utrymme kvar.</> : <>Arbete {formatKr(estimate.labour)}{estimate.material > 0 ? ` + material ${formatKr(estimate.material)}` : ""} = <strong className="text-foreground">{formatKr(estimate.total)}</strong>. Med ROT-avdrag betalar kunden ungefär {formatKr(afterRot(estimate))}, om kunden har utrymme kvar.</>
-              : "Fyll i timmar och timpris inkl. moms, så räknas det fasta priset ut."}</p>
-          </div>}
+        <div className="ek-price-row">
+          <label className="ek-field">Arbete, kr inkl. moms<input required inputMode="numeric" value={values.price} onChange={e => onChange({ price: e.target.value })} placeholder="35 000" /></label>
+          <label className="ek-field">Material, kr inkl. moms<input inputMode="numeric" value={values.material} onChange={e => onChange({ material: e.target.value })} placeholder="10 000" /></label>
+        </div>
+        {calcOpen && <div className="ek-calc" role="group" aria-label="Räkna ut arbetet">
+          <div className="ek-calc-grid">
+            <label className="ek-field">Timmar<input inputMode="decimal" value={hours} onChange={e => calc({ hours: e.target.value })} placeholder="25" /></label>
+            <label className="ek-field">Timpris inkl. moms<input inputMode="numeric" value={values.rate} onChange={e => calc({ rate: e.target.value })} placeholder="680" /></label>
+          </div>
+        </div>}
+        <p className="text-sm leading-relaxed text-muted-foreground" role="status">{fixed
+          ? <>Fast pris <strong className="text-foreground">{formatKr(fixed.total)}</strong> inkl. moms ({formatKr(exVat(fixed.total))} exkl. moms). Efter ROT cirka {formatKr(afterRot(fixed))}, om kunden har utrymme kvar.</>
+          : calcOpen ? "Fyll i timmar och timpris, så räknas arbetet ut." : "Kunden ser summan och hur den fördelas. ROT gäller bara arbetet."}</p>
+        {!calcOpen && <button type="button" className="ek-link -my-2" onClick={() => { setCalcOpen(true); onCalculatorOpenChange?.(true); }}><Calculator size={16} /> Räkna ut arbetet från timmar</button>}
       </>
-      : <label className="ek-field">Timpris, kr inkl. moms<input required inputMode="numeric" value={values.rate} onChange={e => onChange({ rate: e.target.value })} placeholder="680" /><span className="text-xs font-normal text-muted-foreground">Material debiteras till självkostnad enligt inköpsunderlag.</span></label>}
+      : <>
+        <label className="ek-field">Timpris, kr inkl. moms<input required inputMode="numeric" value={values.rate} onChange={e => onChange({ rate: e.target.value })} placeholder="680" />{rate != null && rate > 0 && <span className="text-xs font-normal text-muted-foreground">Motsvarar {formatKr(exVat(rate))} exkl. moms.</span>}</label>
+        <div className="ek-field" role="group" aria-label="Påslag på material">
+          <span>Påslag på material</span>
+          <div className="ek-markup">
+            {EK_MARKUP_CHOICES.map(choice => <button type="button" key={choice} aria-pressed={!customMarkup && values.markup === String(choice)} onClick={() => { setCustomMarkup(false); onChange({ markup: String(choice) }); }}>{choice} %</button>)}
+            {customMarkup
+              ? <input autoFocus inputMode="numeric" maxLength={3} aria-label="Eget påslag i procent" value={values.markup} onChange={e => onChange({ markup: e.target.value.replace(/\D/g, "") })} placeholder="%" />
+              : <button type="button" aria-pressed={false} onClick={() => { setCustomMarkup(true); onChange({ markup: "" }); }}>Eget</button>}
+          </div>
+          <span className="text-xs font-normal text-muted-foreground">{markupPct(values.markup) === 0 ? "Kunden betalar materialet till inköpspris enligt kvitto." : "Kunden betalar inköpspris enligt kvitto plus påslaget. Det står i avtalet som kunden godkänner."}</span>
+        </div>
+      </>}
     </div>
   </>;
 }
 
+/** A whole percentage within the allowed span, or null while the field is empty or out of range. */
+function markupPct(value: string): number | null {
+  const pct = toInt(value);
+  return pct != null && pct <= EK_MAX_MARKUP ? pct : null;
+}
+
 export function priceValues(v: PriceState): EkPriceValues | null {
-  const fixed = toInt(v.price); const rate = toInt(v.rate);
-  if (!v.description.trim() || (v.price_model === "fast" ? fixed == null : rate == null)) return null;
-  return { description: v.description.trim(), price_model: v.price_model, fixed_price: v.price_model === "fast" ? fixed : null, hourly_rate: v.price_model === "lopande" ? rate : null };
+  const description = v.description.trim();
+  if (!description) return null;
+  if (v.price_model === "fast") {
+    const labour = toInt(v.price); const material = toInt(v.material) ?? 0;
+    if (labour == null || (v.material.trim() !== "" && toInt(v.material) == null)) return null;
+    return { description, price_model: "fast", fixed_price: labour + material, hourly_rate: null, material_price: material > 0 ? material : null, material_markup_pct: null };
+  }
+  const rate = toInt(v.rate); const markup = markupPct(v.markup);
+  if (rate == null || markup == null) return null;
+  return { description, price_model: "lopande", fixed_price: null, hourly_rate: rate, material_price: null, material_markup_pct: markup };
 }
 
 /** The craftsman's own firm: one line once it is saved, otherwise a name search that fills in the company number. */
@@ -126,7 +154,7 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
   const [housing, setHousing] = useState<EkHousing>({ housing_type: initial?.housing_type ?? "villa", property_designation: initial?.property_designation ?? "", apartment_no: initial?.apartment_no ?? "", brf_org_nr: initial?.brf_org_nr ?? "" });
   const [draftRef] = useState(() => voiceRef ?? crypto.randomUUID());
   const startRate = initial?.hourly_rate ?? defaultRate ?? null;
-  const [price, setPrice] = useState<PriceState>({ description: initial?.description ?? "", price_model: initial?.price_model ?? "fast", price: initial?.fixed_price != null ? String(initial.fixed_price) : "", rate: startRate != null ? String(startRate) : "" });
+  const [price, setPrice] = useState<PriceState>({ description: initial?.description ?? "", price_model: initial?.price_model ?? "fast", price: initial?.fixed_price != null ? String(initial.fixed_price - (initial.material_price ?? 0)) : "", material: initial?.material_price ? String(initial.material_price) : "", markup: String(initial?.material_markup_pct ?? (initial?.price_model === "lopande" ? 0 : EK_DEFAULT_MARKUP)), rate: startRate != null ? String(startRate) : "" });
   const [error, setError] = useState<string | null>(null);
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -136,7 +164,7 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
     const priced = priceValues(price);
     if (!name.trim()) { if (stepped) move(1); setError("Fyll i kundens namn innan du sparar jobbet."); return; }
     if (!price.description.trim()) { if (stepped) move(2); setError("Beskriv vad som ska göras innan du sparar jobbet."); return; }
-    if (!priced) { setError("Fyll i priset med siffror innan du sparar jobbet."); return; }
+    if (!priced) { setError(price.price_model === "lopande" && toInt(price.rate) != null ? "Välj påslag på material, 0–100 procent, innan du sparar jobbet." : "Fyll i priset med siffror innan du sparar jobbet."); return; }
     const orgNr = companyOrgNr(firm.orgNr);
     if (firm.orgNr.trim() && !orgNr) { setError("Organisationsnumret är inte ett bolagsnummer. Har du enskild firma lämnar du fältet tomt."); return; }
     setError(null);

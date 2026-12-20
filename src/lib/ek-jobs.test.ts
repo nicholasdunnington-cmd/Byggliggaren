@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EK_VOICE_MAX_SECONDS, afterRot, companyOrgNr, ekStepComplete, housingValues, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, priceLine, smsLink, smsText } from "./ek-jobs";
+import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_VOICE_MAX_SECONDS, exVat, withJobTerms, afterRot, companyOrgNr, ekStepComplete, housingValues, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, priceLine, smsLink, smsText } from "./ek-jobs";
 import { entreprenadkollPagesAllowed, isEntreprenadkollPath, isEntreprenadkollWorkPath } from "./entreprenadkoll-host";
 
 const fast = (price: number, status: string) => ({ description: "x", price_model: "fast", fixed_price: price, hourly_rate: null, status });
@@ -117,5 +117,50 @@ describe("Entreprenadkolls nya jobb", () => {
     expect(voiceUsesLeft(0, 29)).toBe(1);
     expect(voiceUsesLeft(0, 30)).toBe(0);
     expect(EK_VOICE_MAX_SECONDS).toBe(60);
+  });
+});
+
+describe("Entreprenadkolls material och materialpåslag", () => {
+  it("erbjuder 0, 10, 12 och 15 procent med 12 procent förvalt", () => {
+    expect([...EK_MARKUP_CHOICES]).toEqual([0, 10, 12, 15]);
+    expect(EK_DEFAULT_MARKUP).toBe(12);
+  });
+  it("skriver påslaget och vad det avser i avtalet vid löpande räkning", () => {
+    const line = priceLine({ ...running(680, "utkast"), material_markup_pct: 12 });
+    expect(line).toContain("680 kr/timme inkl. moms");
+    expect(line).toContain("redovisad inköpskostnad inkl. moms med ett materialpåslag om 12 %");
+    expect(line).toContain("inköp, beställning, hantering, transporter och administration");
+    expect(priceLine({ ...running(680, "utkast"), material_markup_pct: 0 })).toContain("utan påslag");
+  });
+  it("ändrar inte ordalydelsen i avtal som godkändes innan påslaget fanns", () => {
+    expect(priceLine(running(680, "godkant"))).toBe("Löpande räkning: 680 kr/timme inkl. moms. Material till självkostnad enligt inköpsunderlag.");
+  });
+  it("fast pris visar arbete och material var för sig, utan något påslag", () => {
+    const line = priceLine({ ...fast(20000, "utkast"), material_price: 3000 });
+    expect(line).toBe("Fast pris: 20 000 kr inkl. moms, varav arbete 17 000 kr och material 3 000 kr");
+    expect(line).not.toContain("%");
+  });
+  it("lägger det avtalade påslaget på materialets inköpskostnad i underlaget", () => {
+    const basis = invoiceBasis({ ...running(680, "klart"), material_markup_pct: 12 }, [], 14, 3450);
+    expect(basis.material).toBe(3450);
+    expect(basis.materialMarkup).toBe(414);
+    expect(basis.total).toBe(9520 + 3450 + 414);
+  });
+  it("ett tillägg utan eget påslag följer avtalets, och olika påslag summeras inte", () => {
+    const job = { ...running(680, "godkant"), material_markup_pct: 12 };
+    expect(withJobTerms(running(null, "godkant"), job)).toMatchObject({ hourly_rate: 680, material_markup_pct: 12 });
+    expect(invoiceBasis(job, [running(null, "godkant")], 10, 1000).materialMarkup).toBe(120);
+    const mixed = invoiceBasis(job, [{ ...running(680, "godkant"), material_markup_pct: 15 }], 10, 1000);
+    expect(mixed.materialMarkup).toBeNull();
+    expect(mixed.total).toBeNull();
+  });
+  it("håller materialet i fasta priser utanför arbetet som ROT räknas på", () => {
+    const basis = invoiceBasis({ ...fast(20000, "godkant"), material_price: 3000 }, [], null, null);
+    expect(basis.fixedMaterial).toBe(3000);
+    expect(afterRot({ labour: basis.fixedTotal - basis.fixedMaterial, total: basis.fixedTotal })).toBe(14900);
+  });
+  it("räknar om pris inkl. moms till exkl. moms", () => {
+    expect(exVat(680)).toBe(544);
+    expect(exVat(20000)).toBe(16000);
   });
 });

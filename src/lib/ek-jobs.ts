@@ -27,14 +27,40 @@ export function jobMatchesTab(job: { status: string; changeWaiting: boolean }, t
   return job.status === "godkant";
 }
 
-export type EkPriced = { price_model: string; fixed_price: number | null; hourly_rate: number | null };
+/** `material_price` is the material part of a fixed price; `material_markup_pct` the agreed markup on purchases for running account. */
+export type EkPriced = { price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price?: number | null; material_markup_pct?: number | null };
 export type EkItem = EkPriced & { description: string; status: string };
 
 export const formatKr = (amount: number) => `${new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 0 }).format(Math.round(amount)).replace(/\u00a0|\u202f/g, " ")} kr`;
 
+/** Markup choices offered for material on running account; the craftsman may also type another percentage. */
+export const EK_MARKUP_CHOICES = [0, 10, 12, 15] as const;
+export const EK_DEFAULT_MARKUP = 12;
+export const EK_MAX_MARKUP = 100;
+
+/** Customers always see prices including VAT; the craftsman also sees the amount excluding 25 % VAT. */
+export const exVat = (amount: number) => Math.round(amount / 1.25);
+
+/**
+ * The material term the customer approves. Agreements from before the markup existed (null) keep their wording.
+ * The markup is stated on the purchase cost including VAT, which gives the same amount as markup plus VAT on the net cost.
+ */
+export function materialLine(markupPct: number | null | undefined): string {
+  if (markupPct == null) return "Material till självkostnad enligt inköpsunderlag.";
+  if (markupPct === 0) return "Material debiteras enligt redovisad inköpskostnad inkl. moms, utan påslag.";
+  return `Material debiteras enligt redovisad inköpskostnad inkl. moms med ett materialpåslag om ${markupPct} %. Påslaget avser inköp, beställning, hantering, transporter och administration.`;
+}
+
 export function priceLine(item: EkPriced): string {
-  if (item.price_model === "lopande") return `Löpande räkning: ${item.hourly_rate != null ? `${formatKr(item.hourly_rate)}/timme` : "timpris enligt avtalet"} inkl. moms. Material till självkostnad enligt inköpsunderlag.`;
-  return item.fixed_price != null ? `Fast pris: ${formatKr(item.fixed_price)} inkl. moms` : "Fast pris";
+  if (item.price_model === "lopande") return `Löpande räkning: ${item.hourly_rate != null ? `${formatKr(item.hourly_rate)}/timme` : "timpris enligt avtalet"} inkl. moms. ${materialLine(item.material_markup_pct)}`;
+  if (item.fixed_price == null) return "Fast pris";
+  const material = item.material_price ?? 0;
+  return `Fast pris: ${formatKr(item.fixed_price)} inkl. moms${material > 0 ? `, varav arbete ${formatKr(item.fixed_price - material)} och material ${formatKr(material)}` : ""}`;
+}
+
+/** An addition on running account without terms of its own follows the agreement's hourly rate and material markup. */
+export function withJobTerms<T extends EkPriced>(change: T, job: EkPriced): T {
+  return { ...change, hourly_rate: change.hourly_rate ?? job.hourly_rate, material_markup_pct: change.material_markup_pct ?? job.material_markup_pct ?? null };
 }
 
 export const STATUS_LABEL: Record<EkStatus, string> = {
@@ -68,11 +94,17 @@ export type EkBasis = {
   /** One shared hourly rate, or null when approved items have different rates. */
   hourlyRate: number | null;
   labour: number | null;
+  /** Purchase cost of material on running account, including VAT. */
   material: number;
+  /** One shared markup, or null when approved items have different markups. */
+  markupPct: number | null;
+  materialMarkup: number | null;
+  /** Material part of the approved fixed prices: never part of the ROT basis. */
+  fixedMaterial: number;
   total: number | null;
 };
 
-/** Invoice basis: approved fixed prices plus, for running account, total hours × rate and material at cost. */
+/** Invoice basis: approved fixed prices plus, for running account, total hours × rate and material at cost with the agreed markup. */
 export function invoiceBasis(job: EkItem, changes: EkItem[], totalHours: number | null, materialTotal: number | null): EkBasis {
   const approved = [job, ...changes].filter(item => isApproved(item.status));
   const fixedTotal = approved.filter(i => i.price_model === "fast").reduce((sum, i) => sum + (i.fixed_price ?? 0), 0);
@@ -82,8 +114,12 @@ export function invoiceBasis(job: EkItem, changes: EkItem[], totalHours: number 
   const hasRunning = running.length > 0;
   const labour = hasRunning && hourlyRate != null && totalHours != null ? Math.round(totalHours * hourlyRate) : null;
   const material = hasRunning ? materialTotal ?? 0 : 0;
-  const total = hasRunning ? (labour != null ? fixedTotal + labour + material : null) : fixedTotal;
-  return { approved, fixedTotal, hasRunning, hourlyRate, labour, material, total };
+  const markups = [...new Set(running.map(i => i.material_markup_pct ?? job.material_markup_pct ?? 0))];
+  const markupPct = markups.length === 1 ? markups[0] ?? 0 : null;
+  const materialMarkup = markupPct != null ? Math.round(material * markupPct / 100) : material === 0 ? 0 : null;
+  const fixedMaterial = approved.filter(i => i.price_model === "fast").reduce((sum, i) => sum + (i.material_price ?? 0), 0);
+  const total = hasRunning ? (labour != null && materialMarkup != null ? fixedTotal + labour + material + materialMarkup : null) : fixedTotal;
+  return { approved, fixedTotal, hasRunning, hourlyRate, labour, material, markupPct, materialMarkup, fixedMaterial, total };
 }
 
 /** Swedish personal identity number as ÅÅÅÅMMDD-NNNN, or null when it cannot be one. */
