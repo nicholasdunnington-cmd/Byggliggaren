@@ -582,6 +582,13 @@
       "when": 1797682475094,
       "tag": "0082_entreprenadkoll_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "7",
+      "when": 1797767479992,
+      "tag": "0083_entreprenadkoll_firm_and_voice",
+      "breakpoints": true
     }
   ]
 }

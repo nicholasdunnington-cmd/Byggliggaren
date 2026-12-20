@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, priceLine, smsLink, smsText } from "./ek-jobs";
+import { EK_VOICE_MAX_SECONDS, afterRot, companyOrgNr, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, priceLine, smsLink, smsText } from "./ek-jobs";
 import { entreprenadkollPagesAllowed, isEntreprenadkollPath, isEntreprenadkollWorkPath } from "./entreprenadkoll-host";
 
 const fast = (price: number, status: string) => ({ description: "x", price_model: "fast", fixed_price: price, hourly_rate: null, status });
@@ -80,5 +80,30 @@ describe("Entreprenadkolls appmeny", () => {
     expect(ekJobTab("waiting")).toBe("waiting");
     expect(ekJobTab("done")).toBe("done");
     expect(ekJobTab("unknown")).toBe("ongoing");
+  });
+});
+
+describe("Entreprenadkolls nya jobb", () => {
+  it("sparar bara bolagsnummer, aldrig ett personnummer för enskild firma", () => {
+    expect(companyOrgNr("5595731869")).toBe("559573-1869");
+    expect(companyOrgNr("559573-1869")).toBe("559573-1869");
+    expect(companyOrgNr("121212-1212")).toBe("");
+    expect(companyOrgNr("19121212-1212")).toBe("");
+    expect(companyOrgNr("")).toBe("");
+  });
+  it("räknar fast pris från timmar, timpris och material", () => {
+    expect(estimatePrice({ hours: 25, rate: 680, material: 3000 })).toEqual({ labour: 17000, material: 3000, total: 20000 });
+    expect(estimatePrice({ hours: 25, rate: 680, material: null })?.total).toBe(17000);
+    expect(estimatePrice({ hours: null, rate: 680, material: 3000 })).toBeNull();
+    expect(afterRot({ labour: 17000, total: 20000 })).toBe(14900);
+    expect(afterRot({ labour: 400000, total: 400000 })).toBe(350000);
+  });
+  it("tillåter högst tre röstinläsningar per jobb och trettio per dag", () => {
+    expect(voiceUsesLeft(0, 0)).toBe(3);
+    expect(voiceUsesLeft(2, 5)).toBe(1);
+    expect(voiceUsesLeft(3, 5)).toBe(0);
+    expect(voiceUsesLeft(0, 29)).toBe(1);
+    expect(voiceUsesLeft(0, 30)).toBe(0);
+    expect(EK_VOICE_MAX_SECONDS).toBe(60);
   });
 });

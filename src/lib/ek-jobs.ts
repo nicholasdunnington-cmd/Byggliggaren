@@ -1,4 +1,6 @@
 /** Browser-safe rules for Entreprenadkoll: prices, statuses, the customer SMS and the invoice basis. */
+import { toPeOrgNr } from "@/lib/company-registry";
+
 export type EkPriceModel = "fast" | "lopande";
 export type EkStatus = "utkast" | "skickat" | "godkant" | "klart";
 
@@ -84,3 +86,38 @@ export function normalizePnr(input: string): string | null {
 }
 
 export const maskPnr = (pnr: string) => `${pnr.slice(0, 8)}-••••`;
+
+/**
+ * The firm's organisation number, kept only when it is a company number. A sole trader's number is their
+ * personal identity number, which the service does not need and therefore never stores or shows.
+ */
+export function companyOrgNr(input: string | null | undefined): string {
+  const pe = toPeOrgNr(input);
+  if (!pe?.startsWith("16")) return "";
+  const ten = pe.slice(-10);
+  const formatted = `${ten.slice(0, 6)}-${ten.slice(6)}`;
+  return /^\d{2}[2-9]\d{3}-\d{4}$/.test(formatted) ? formatted : "";
+}
+
+/** Fixed price from estimated hours × hourly rate plus material; null until hours and rate are given. */
+export function estimatePrice(input: { hours: number | null; rate: number | null; material: number | null }): { labour: number; material: number; total: number } | null {
+  if (input.hours == null || input.rate == null || input.hours <= 0 || input.rate <= 0) return null;
+  const labour = Math.round(input.hours * input.rate);
+  const material = Math.max(0, Math.round(input.material ?? 0));
+  return { labour, material, total: labour + material };
+}
+
+/** Preliminary only: the customer's own room for the deduction decides, so this is shown to the craftsman as a hint. */
+export const ROT_SHARE = 0.3;
+export const ROT_MAX_PER_PERSON = 50_000;
+export function afterRot(estimate: { labour: number; total: number }): number {
+  return estimate.total - Math.min(Math.round(estimate.labour * ROT_SHARE), ROT_MAX_PER_PERSON);
+}
+
+/** Voice input caps: per job (or unsaved draft) and per person and day, plus the longest recording. */
+export const EK_VOICE_PER_JOB = 3;
+export const EK_VOICE_PER_DAY = 30;
+export const EK_VOICE_MAX_SECONDS = 60;
+export function voiceUsesLeft(usedOnJob: number, usedToday: number): number {
+  return Math.max(0, Math.min(EK_VOICE_PER_JOB - usedOnJob, EK_VOICE_PER_DAY - usedToday));
+}

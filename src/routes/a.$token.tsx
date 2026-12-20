@@ -14,7 +14,7 @@ export const Route = createFileRoute("/a/$token")({
   component: CustomerPage,
 });
 
-type View = { kind: "avtal" | "tillagg"; firm_name: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean };
+type View = { kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean };
 
 function toView(value: unknown): View | null {
   if (!value || typeof value !== "object") return null;
@@ -22,7 +22,7 @@ function toView(value: unknown): View | null {
   if (typeof v["description"] !== "string" || typeof v["status"] !== "string") return null;
   const num = (x: unknown) => typeof x === "number" ? x : null;
   const str = (x: unknown) => typeof x === "string" ? x : "";
-  return { kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true };
+  return { kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true };
 }
 
 function CustomerPage() {
@@ -52,7 +52,7 @@ function CustomerPage() {
       {isLoading && <p className="text-sm text-muted-foreground">Hämtar…</p>}
       {(isError || (!isLoading && !view)) && <div className="ek-card"><h1 className="text-xl font-semibold">Länken gäller inte</h1><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Den här länken finns inte längre eller har ändrats. Be din hantverkare skicka en ny.</p></div>}
       {view && <>
-        <p className="text-sm text-muted-foreground">{view.firm_name || "Din hantverkare"} har skickat {view.kind === "avtal" ? "ett avtal" : "ett tillägg"}{view.customer_name ? ` till ${view.customer_name}` : ""}.</p>
+        <p className="text-sm text-muted-foreground">{view.firm_name || "Din hantverkare"}{view.firm_name && view.firm_org_nr ? ` (org.nr ${view.firm_org_nr})` : ""} har skickat {view.kind === "avtal" ? "ett avtal" : "ett tillägg"}{view.customer_name ? ` till ${view.customer_name}` : ""}.</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{view.kind === "avtal" ? "Avtal om arbete" : "Tillägg till jobbet"}</h1>
         <div className="ek-card mt-5 space-y-4">
           {view.address && <div><h2 className="text-xs font-semibold text-muted-foreground">Adress</h2><p className="mt-1">{view.address}</p></div>}

@@ -71,6 +71,7 @@ jobs:
           add() { /usr/libexec/PlistBuddy -c "Delete :$1" "$PLIST" 2>/dev/null || true; /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$PLIST"; }
           add NSCameraUsageDescription "Kameran används för att fotografera kvitton och andra underlag till ett jobb."
           add NSPhotoLibraryUsageDescription "Bilder väljs när ett kvitto eller annat underlag läggs till ett jobb."
+          add NSMicrophoneUsageDescription "Mikrofonen används när du talar in vad som ska göras i ett jobb."
           # Namnet under ikonen på hemskärmen. Namnet i App Store sätts i App Store Connect.
           add CFBundleDisplayName "Entreprenadkoll"
           # Appens egen adress: telefonens webbläsare lämnar tillbaka inloggningen till appen här.

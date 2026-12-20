@@ -1469,6 +1469,9 @@ export type Database = {
           cancel_at_period_end: boolean
           created_at: string
           current_period_end: string | null
+          default_hourly_rate: number | null
+          firm_name: string
+          firm_org_nr: string
           stripe_customer_id: string | null
           stripe_env: string | null
           stripe_subscription_id: string | null
@@ -1482,6 +1485,9 @@ export type Database = {
           cancel_at_period_end?: boolean
           created_at?: string
           current_period_end?: string | null
+          default_hourly_rate?: number | null
+          firm_name?: string
+          firm_org_nr?: string
           stripe_customer_id?: string | null
           stripe_env?: string | null
           stripe_subscription_id?: string | null
@@ -1494,6 +1500,9 @@ export type Database = {
           cancel_at_period_end?: boolean
           created_at?: string
           current_period_end?: string | null
+          default_hourly_rate?: number | null
+          firm_name?: string
+          firm_org_nr?: string
           stripe_customer_id?: string | null
           stripe_env?: string | null
           stripe_subscription_id?: string | null
@@ -1574,6 +1583,7 @@ export type Database = {
           customer_phone: string
           description: string
           firm_name: string
+          firm_org_nr: string
           fixed_price: number | null
           hourly_rate: number | null
           id: string
@@ -1597,6 +1607,7 @@ export type Database = {
           customer_phone?: string
           description: string
           firm_name?: string
+          firm_org_nr?: string
           fixed_price?: number | null
           hourly_rate?: number | null
           id?: string
@@ -1619,6 +1630,7 @@ export type Database = {
           customer_phone?: string
           description?: string
           firm_name?: string
+          firm_org_nr?: string
           fixed_price?: number | null
           hourly_rate?: number | null
           id?: string
@@ -1678,6 +1690,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      ek_voice_uses: {
+        Row: {
+          created_at: string
+          id: string
+          ref: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          ref: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ref?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       email_send_log: {
         Row: {
@@ -4878,6 +4912,9 @@ export type Database = {
           cancel_at_period_end: boolean
           created_at: string
           current_period_end: string | null
+          default_hourly_rate: number | null
+          firm_name: string
+          firm_org_nr: string
           stripe_customer_id: string | null
           stripe_env: string | null
           stripe_subscription_id: string | null

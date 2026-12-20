@@ -9,6 +9,7 @@ it('uses the Entreprenadkoll package and only its own hosts', () => {
   assert.ok(xml.includes('android:scheme="se.entreprenadkoll.app" android:host="login"'));
   assert.ok(!/byggliggaren|restaurangboken|pizzaregistret|personalloggen/.test(xml));
   assert.equal(configureEntreprenadkollManifest(xml), xml);
+  assert.equal(xml.match(/android.permission.RECORD_AUDIO/g)?.length, 1);
 });
 it('keeps Byggliggaren unchanged', () => {
   const before = configureManifest(source);
@@ -16,6 +17,7 @@ it('keeps Byggliggaren unchanged', () => {
   assert.equal(configureManifest(source), before);
   assert.ok(before.includes('com.byggliggaren.app'));
   assert.ok(!before.includes('entreprenadkoll'));
+  assert.ok(!before.includes('RECORD_AUDIO'));
 });
 it('matches the separate shell identity and live website', () => {
   const config = JSON.parse(readFileSync(new URL('../../mobile-entreprenadkoll/capacitor.config.json', import.meta.url), 'utf8'));

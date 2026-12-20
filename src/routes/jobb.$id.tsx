@@ -21,7 +21,7 @@ export const Route = createFileRoute("/jobb/$id")({
 });
 
 const MAX_RECEIPTS = 12;
-const JOB_COLUMNS = "id, owner_id, firm_name, customer_name, customer_phone, address, description, price_model, fixed_price, hourly_rate, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths";
+const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, customer_name, customer_phone, address, description, price_model, fixed_price, hourly_rate, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths";
 const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, status, token, sent_at, approved_at, created_at";
 
 async function copyText(text: string, done: string) {
@@ -88,7 +88,7 @@ function JobPage() {
 
   if (editing) return <EkShell back>
     <h1 className="mb-5 text-2xl font-semibold tracking-tight">Ändra jobbet</h1>
-    <EkJobForm initial={{ ...job, price_model: job.price_model as EkPriceModel }} submitLabel="Spara" busy={updateJob.isPending}
+    <EkJobForm initial={{ ...job, price_model: job.price_model as EkPriceModel }} voiceRef={job.id} submitLabel="Spara" busy={updateJob.isPending}
       onSubmit={values => updateJob.mutate({ ...values, status: "utkast" }, { onSuccess: () => setEditing(false) })} onCancel={() => setEditing(false)} />
   </EkShell>;
 
@@ -161,6 +161,7 @@ function JobPage() {
 function ChangeForm({ defaultRate, defaultModel, busy, onSubmit, onCancel }: { defaultRate: number | null; defaultModel: EkPriceModel; busy: boolean; onSubmit: (values: EkPriceValues) => void; onCancel: () => void }) {
   const [values, setValues] = useState({ description: "", price_model: defaultModel, price: "", rate: defaultRate != null ? String(defaultRate) : "" });
   const [error, setError] = useState<string | null>(null);
+  const [voiceRef] = useState(() => crypto.randomUUID());
   function submit(e: FormEvent) {
     e.preventDefault();
     const priced = priceValues(values);
@@ -168,7 +169,7 @@ function ChangeForm({ defaultRate, defaultModel, busy, onSubmit, onCancel }: { d
     setError(null); onSubmit(priced);
   }
   return <form onSubmit={submit} className="ek-card mt-3 space-y-4">
-    <EkPriceFields values={values} onChange={patch => setValues(prev => ({ ...prev, ...patch }))} descriptionLabel="Vad tillkommer?" />
+    <EkPriceFields values={values} onChange={patch => setValues(prev => ({ ...prev, ...patch }))} descriptionLabel="Vad tillkommer?" voiceRef={voiceRef} />
     {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
     <div className="flex gap-3"><button type="button" className="ha-secondary" onClick={onCancel}>Avbryt</button><button type="submit" className="ha-primary flex-1" disabled={busy}>{busy ? "Sparar…" : "Spara tillägget"}</button></div>
   </form>;

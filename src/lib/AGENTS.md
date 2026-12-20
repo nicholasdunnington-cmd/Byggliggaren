@@ -239,3 +239,8 @@
 # Ledger retention
 
 - Ended projects are deleted whole by the daily `expire-projects` hook once the retention in browser-safe `ledger-retention.ts` (tested) has passed, counted in calendar years from the latest stamp, end date or creation; active projects are never touched, each run is capped, and receipts stay, so the legal two-year minimum and bookkeeping are never cut short. Terms, privacy policy and llms.txt state the same period.
+
+# Entreprenadkoll new job
+
+- Voice input goes through the Lovable AI Gateway SDK in `ek-voice.server.ts` (speech to text, then a tidy-up that falls back to the spoken words); the caps live in browser-safe `ek-jobs.ts` and are counted per job/draft and per day in `ek_voice_uses` before the AI call, so a shared AI cost cannot run away. Neither sound nor text is stored.
+- The firm's org.nr is kept only when it is a company number (`companyOrgNr`, plus a database check on `ek_accounts` and `ek_jobs`), because a sole trader's number is a personal identity number the service does not need; the firm and last hourly rate live on `ek_accounts` so the next job is prefilled on any device.

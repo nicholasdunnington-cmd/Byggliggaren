@@ -9,7 +9,7 @@ import { ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages"
 import { ekJobTab, formatKr, jobMatchesTab } from "@/lib/ek-jobs";
 import { useAppMode } from "@/lib/app-mode";
 import { ekJobsQuery } from "@/components/entreprenadkoll/ek-jobs-query";
-import { useEkAccess } from "@/components/entreprenadkoll/EkAccount";
+import { useEkAccess, useEkAccount } from "@/components/entreprenadkoll/EkAccount";
 
 export const Route = createFileRoute("/jobb/")({
   ssr: false,
@@ -39,27 +39,34 @@ function JobsPage() {
   // Efter provperioden utan abonnemang går jobben att läsa men inte att lägga till; databasen har samma regel.
   const locked = useEkAccess()?.state === "ended";
   const { data: jobs, isLoading, isError, refetch } = useQuery(ekJobsQuery);
+  const account = useEkAccount();
   const create = useMutation({
-    mutationFn: async (values: EkJobValues) => {
-      const { data, error } = await supabase.from("ek_jobs").insert(values).select("id").single();
+    mutationFn: async (input: { values: EkJobValues; rate: number | null }) => {
+      const { data, error } = await supabase.from("ek_jobs").insert(input.values).select("id").single();
       if (error) throw error;
-      try { window.localStorage.setItem(FIRM_KEY, values.firm_name); } catch { /* sparas bara som bekvämlighet */ }
+      // Firman och timpriset följer med till nästa jobb; ett misslyckat sparande här får aldrig stoppa jobbet.
+      if (account.data) {
+        await supabase.from("ek_accounts").update({ firm_name: input.values.firm_name, firm_org_nr: input.values.firm_org_nr, ...(input.rate != null ? { default_hourly_rate: input.rate } : {}) }).eq("user_id", account.data.user_id);
+      }
       return data.id;
     },
     onSuccess: async id => {
-      await qc.invalidateQueries({ queryKey: ["ek-jobs"] });
+      await Promise.all([qc.invalidateQueries({ queryKey: ["ek-jobs"] }), qc.invalidateQueries({ queryKey: ["ek-account"] })]);
       void navigate({ to: "/jobb/$id", params: { id } });
     },
     onError: (error: { message?: string }) => toast.error(error.message?.startsWith("Provperioden") ? error.message : "Jobbet kunde inte sparas. Försök igen."),
   });
 
   if (creating && !locked) {
-    let firm = jobs?.[0]?.firm_name ?? "";
-    try { firm = window.localStorage.getItem(FIRM_KEY) ?? firm; } catch { /* ingen sparad firma */ }
+    const last = jobs?.[0];
+    let firm = account.data?.firm_name || "";
+    // Firmanamn som sparats i telefonen innan kontot kunde minnas det.
+    if (!firm) { try { firm = window.localStorage.getItem(FIRM_KEY) ?? last?.firm_name ?? ""; } catch { firm = last?.firm_name ?? ""; } }
     return <EkShell hideBottomNav>
-      <h1 className="text-2xl font-semibold tracking-tight">Nytt jobb</h1>
-      <p className="mb-5 mt-1 text-sm text-muted-foreground">Skriv vad ni kommit överens om. Du skickar det till kunden i nästa steg.</p>
-      <EkJobForm initial={{ firm_name: firm }} submitLabel="Spara jobbet" busy={create.isPending} onSubmit={values => create.mutate(values)} onCancel={() => setCreating(false)} />
+      <h1 className="mb-4 text-2xl font-semibold tracking-tight">Nytt jobb</h1>
+      {account.isLoading || isLoading
+        ? <p className="text-sm text-muted-foreground">Hämtar dina uppgifter…</p>
+        : <EkJobForm initial={{ firm_name: firm, firm_org_nr: account.data?.firm_org_nr ?? "" }} defaultRate={account.data?.default_hourly_rate ?? last?.hourly_rate ?? null} submitLabel="Spara jobbet" busy={create.isPending} onSubmit={(values, used) => create.mutate({ values, rate: used.rate })} onCancel={() => setCreating(false)} />}
     </EkShell>;
   }
 

@@ -8,7 +8,12 @@ export function configureEntreprenadkollManifest(source) {
   return configureManifest(source)
     .replaceAll('com.byggliggaren.app', 'se.entreprenadkoll.app')
     .replaceAll('byggliggaren.com', 'entreprenadkoll.se')
-    .replace('<!-- Byggliggaren links -->', '<!-- Entreprenadkoll links -->');
+    .replace('<!-- Byggliggaren links -->', '<!-- Entreprenadkoll links -->')
+    // Mikrofonen behövs för att tala in vad som ska göras i ett jobb.
+    .replace('</manifest>', `    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+</manifest>`);
 }
 
 export async function prepareEntreprenadkollAndroid(root, code, name) {
