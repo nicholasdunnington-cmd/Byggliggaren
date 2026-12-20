@@ -1,5 +1,11 @@
 # Roadmap
 
+## Entreprenadkoll: tre steg i Nytt jobb (2026-12-20)
+- [x] Kund → Jobb → Pris med framsteg, tillbaka och bevarade uppgifter. Firma i sista steget, samma sparande och delade prisfält.
+- [x] Tre steg, tillbaka med bevarade uppgifter/kalkyl, fast/löpande pris, tomma fält och avbryt provade i 320×568, 393×665, 430×932 och 1280×1800. Korrekt sparanrop fångat utan verklig skrivning; 17 befintliga regeltester godkända.
+- [ ] Publicering och fysisk telefon återstår.
+
+
 ## Entreprenadkoll: appens bottenmeny (2026-12-20)
 - [x] Frostad bottenmeny med Pågående, Väntar svar, Nytt jobb och Klara, endast i appvyn. Utkast finns kvar under Pågående; konto i toppen.
 - [x] Fyra menyval, väntande tillägg, nytt jobb/avbryt, bevarat menyval vid omladdning och oförändrad webb provade med simulerade jobb i 320×568, 393×665 och 430×932. 14 regeltester godkända. Menyn döljs under nytt-jobb-formuläret så knappar inte täcks.

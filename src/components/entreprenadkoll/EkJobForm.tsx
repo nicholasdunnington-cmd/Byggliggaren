@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Calculator } from "lucide-react";
+import { Calculator, ChevronLeft, Check } from "lucide-react";
 import { searchCompaniesByName } from "@/lib/company-registry.functions";
 import type { CompanySuggestion } from "@/lib/company-registry";
 import { afterRot, companyOrgNr, estimatePrice, formatKr, type EkPriceModel } from "@/lib/ek-jobs";
@@ -14,7 +14,7 @@ const toNum = (value: string) => { const n = Number(value.replace(/\s/g, "").rep
 const toInt = (value: string) => { const n = toNum(value); return n == null ? null : Math.round(n); };
 
 /** What is to be done and what it costs: shared by the agreement and every addition. */
-export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef }: { values: PriceState; onChange: (patch: Partial<PriceState>) => void; descriptionLabel: string; voiceRef?: string }) {
+export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef, part = "all" }: { values: PriceState; onChange: (patch: Partial<PriceState>) => void; descriptionLabel: string; voiceRef?: string; part?: "all" | "description" | "price" }) {
   const descriptionId = useId();
   const [voiceLeft, setVoiceLeft] = useState<number | null>(null);
   const [calcOpen, setCalcOpen] = useState(false);
@@ -29,6 +29,7 @@ export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef }: 
     onChange({ ...(next.rate != null ? { rate: next.rate } : {}), ...(result ? { price: String(result.total) } : {}) });
   }
   return <>
+    <div hidden={part === "price"}>
     <div className="ek-field">
       <div className="flex items-center justify-between gap-3">
         <label htmlFor={descriptionId}>{descriptionLabel}</label>
@@ -37,6 +38,8 @@ export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef }: 
       <textarea id={descriptionId} required rows={3} maxLength={4000} value={values.description} onChange={e => onChange({ description: e.target.value })} placeholder="T.ex. Rivning och nytt tätskikt i badrum, 6 kvm" />
       {voiceLeft != null && <span className="text-xs font-normal text-muted-foreground" role="status">Läs igenom texten innan du sparar. {voiceLeft === 0 ? "Inga fler inläsningar för det här jobbet." : `${voiceLeft} ${voiceLeft === 1 ? "inläsning" : "inläsningar"} kvar för det här jobbet.`}</span>}
     </div>
+    </div>
+    <div hidden={part === "description"} className="ek-price-section">
     <div className="ek-seg" role="group" aria-label="Prisform">
       <button type="button" aria-pressed={values.price_model === "fast"} onClick={() => onChange({ price_model: "fast" })}>Fast pris</button>
       <button type="button" aria-pressed={values.price_model === "lopande"} onClick={() => onChange({ price_model: "lopande" })}>Löpande räkning</button>
@@ -58,6 +61,7 @@ export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef }: 
           </div>}
       </>
       : <label className="ek-field">Timpris, kr inkl. moms<input required inputMode="numeric" value={values.rate} onChange={e => onChange({ rate: e.target.value })} placeholder="680" /><span className="text-xs font-normal text-muted-foreground">Material debiteras till självkostnad enligt inköpsunderlag.</span></label>}
+    </div>
   </>;
 }
 
@@ -105,7 +109,14 @@ function FirmFields({ name, orgNr, onChange }: { name: string; orgNr: string; on
   </section>;
 }
 
-export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, onSubmit, onCancel }: { initial?: Partial<EkJobValues>; defaultRate?: number | null; voiceRef?: string; submitLabel: string; busy: boolean; onSubmit: (values: EkJobValues, used: { rate: number | null }) => void; onCancel: () => void }) {
+export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, onSubmit, onCancel, stepped = false }: { initial?: Partial<EkJobValues>; defaultRate?: number | null; voiceRef?: string; submitLabel: string; busy: boolean; onSubmit: (values: EkJobValues, used: { rate: number | null }) => void; onCancel: () => void; stepped?: boolean }) {
+  const [step, setStep] = useState(1);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (stepped) heading.current?.focus({ preventScroll: true }); }, [step, stepped]);
+  function move(next: number) {
+    setError(null); setStep(next);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
   const [firm, setFirm] = useState({ name: initial?.firm_name ?? "", orgNr: initial?.firm_org_nr ?? "" });
   const [name, setName] = useState(initial?.customer_name ?? "");
   const [phone, setPhone] = useState(initial?.customer_phone ?? "");
@@ -116,6 +127,11 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
   const [error, setError] = useState<string | null>(null);
   function submit(e: FormEvent) {
     e.preventDefault();
+    if (stepped && step < 3) {
+      if (step === 1 && !name.trim()) { setError("Fyll i kundens namn för att fortsätta."); return; }
+      if (step === 2 && !price.description.trim()) { setError("Beskriv vad som ska göras, eller tala in det."); return; }
+      move(step + 1); return;
+    }
     const priced = priceValues(price);
     if (!name.trim() || !priced) { setError("Fyll i kundens namn, vad som ska göras och priset med siffror."); return; }
     const orgNr = companyOrgNr(firm.orgNr);
@@ -123,20 +139,42 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
     setError(null);
     onSubmit({ ...priced, firm_name: firm.name.trim(), firm_org_nr: orgNr, customer_name: name.trim(), customer_phone: phone.trim(), address: address.trim() }, { rate: toInt(price.rate) });
   }
-  return <form onSubmit={submit} className="space-y-3">
-    <FirmFields name={firm.name} orgNr={firm.orgNr} onChange={patch => setFirm(prev => ({ ...prev, ...patch }))} />
-    <section className="ek-card ek-form-block" aria-label="Kund">
-      <label className="ek-field">Kundens namn<input required maxLength={120} autoComplete="off" value={name} onChange={e => setName(e.target.value)} placeholder="Anna Andersson" /></label>
-      <label className="ek-field">Mobilnummer<input type="tel" inputMode="tel" maxLength={30} autoComplete="off" value={phone} onChange={e => setPhone(e.target.value)} placeholder="070-123 45 67" /></label>
-      <label className="ek-field">Adress där jobbet görs<input maxLength={200} autoComplete="off" value={address} onChange={e => setAddress(e.target.value)} placeholder="Storgatan 1, Nacka" /></label>
-    </section>
-    <section className="ek-card ek-form-block" aria-label="Jobb och pris">
-      <EkPriceFields values={price} onChange={patch => setPrice(prev => ({ ...prev, ...patch }))} descriptionLabel="Vad ska göras?" voiceRef={draftRef} />
-    </section>
+  return <form onSubmit={submit} onChange={() => setError(null)} noValidate={stepped} className={stepped ? "ek-job-wizard" : "space-y-3"}>
+    {stepped && <>
+      <nav aria-label="Steg i nytt jobb" className="ek-job-steps">
+        {["Kund", "Jobb", "Pris"].map((label, index) => <button type="button" key={label} disabled={index + 1 >= step} aria-current={index + 1 === step ? "step" : undefined} onClick={() => move(index + 1)}>
+          <span>{index + 1 < step ? <Check size={14} /> : index + 1}</span>{label}
+        </button>)}
+      </nav>
+      <div className="ek-job-heading">
+        <p>Steg {step} av 3</p>
+        <h2 ref={heading} tabIndex={-1}>{step === 1 ? "Vem är kunden?" : step === 2 ? "Vad ska göras?" : "Vad kostar jobbet?"}</h2>
+      </div>
+    </>}
+    <div className="ek-job-content">
+      {!stepped && <FirmFields name={firm.name} orgNr={firm.orgNr} onChange={patch => setFirm(prev => ({ ...prev, ...patch }))} />}
+      <section hidden={stepped && step !== 1} className="ek-card ek-form-block" aria-label="Kund">
+        <label className="ek-field">Kundens namn<input required maxLength={120} autoComplete="off" value={name} onChange={e => setName(e.target.value)} placeholder="Anna Andersson" /></label>
+        <label className="ek-field">Mobilnummer<input type="tel" inputMode="tel" maxLength={30} autoComplete="off" value={phone} onChange={e => setPhone(e.target.value)} placeholder="070-123 45 67" /></label>
+        <label className="ek-field">Adress där jobbet görs<input maxLength={200} autoComplete="off" value={address} onChange={e => setAddress(e.target.value)} placeholder="Storgatan 1, Nacka" /></label>
+      </section>
+      <section hidden={stepped && step === 1} className="ek-card ek-form-block" aria-label="Jobb och pris">
+        <EkPriceFields values={price} onChange={patch => setPrice(prev => ({ ...prev, ...patch }))} descriptionLabel="Vad ska göras?" voiceRef={draftRef} part={!stepped ? "all" : step === 2 ? "description" : "price"} />
+      </section>
+      {stepped && step === 3 && <>
+        <section className="ek-job-summary" aria-label="Sammanfattning">
+          <div><strong>{name}</strong><button type="button" className="ek-link" onClick={() => move(1)}>Ändra kund</button></div>
+          {phone && <p>{phone}</p>}{address && <p>{address}</p>}
+          <div><p className="ek-job-description">{price.description}</p><button type="button" className="ek-link" onClick={() => move(2)}>Ändra jobb</button></div>
+        </section>
+        <FirmFields name={firm.name} orgNr={firm.orgNr} onChange={patch => setFirm(prev => ({ ...prev, ...patch }))} />
+        <p className="text-xs text-muted-foreground">Spara först. Därefter kan du granska avtalet och skicka länken till kunden.</p>
+      </>}
+    </div>
     {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
-    <div className="flex gap-3 pt-1">
-      <button type="button" className="ha-secondary" onClick={onCancel}>Avbryt</button>
-      <button type="submit" className="ha-primary flex-1" disabled={busy}>{busy ? "Sparar…" : submitLabel}</button>
+    <div className={stepped ? "ek-job-actions" : "flex gap-3 pt-1"}>
+      <button type="button" className="ha-secondary" disabled={busy} onClick={() => stepped && step > 1 ? move(step - 1) : onCancel()}>{stepped && step > 1 ? <><ChevronLeft size={16} /> Tillbaka</> : "Avbryt"}</button>
+      <button type="submit" className="ha-primary flex-1" disabled={busy}>{busy ? "Sparar…" : stepped && step < 3 ? (step === 1 ? "Nästa: Jobbet" : "Nästa: Pris") : submitLabel}</button>
     </div>
   </form>;
 }

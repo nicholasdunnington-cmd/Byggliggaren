@@ -62,11 +62,11 @@ function JobsPage() {
     let firm = account.data?.firm_name || "";
     // Firmanamn som sparats i telefonen innan kontot kunde minnas det.
     if (!firm) { try { firm = window.localStorage.getItem(FIRM_KEY) ?? last?.firm_name ?? ""; } catch { firm = last?.firm_name ?? ""; } }
-    return <EkShell hideBottomNav>
+    return <EkShell hideBottomNav hideAccountNotice>
       <h1 className="mb-4 text-2xl font-semibold tracking-tight">Nytt jobb</h1>
       {account.isLoading || isLoading
         ? <p className="text-sm text-muted-foreground">Hämtar dina uppgifter…</p>
-        : <EkJobForm initial={{ firm_name: firm, firm_org_nr: account.data?.firm_org_nr ?? "" }} defaultRate={account.data?.default_hourly_rate ?? last?.hourly_rate ?? null} submitLabel="Spara jobbet" busy={create.isPending} onSubmit={(values, used) => create.mutate({ values, rate: used.rate })} onCancel={() => setCreating(false)} />}
+        : <EkJobForm stepped initial={{ firm_name: firm, firm_org_nr: account.data?.firm_org_nr ?? "" }} defaultRate={account.data?.default_hourly_rate ?? last?.hourly_rate ?? null} submitLabel="Spara jobbet" busy={create.isPending} onSubmit={(values, used) => create.mutate({ values, rate: used.rate })} onCancel={() => setCreating(false)} />}
     </EkShell>;
   }
 

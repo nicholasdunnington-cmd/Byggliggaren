@@ -123,6 +123,26 @@ html:has(.ek-bottom-nav) { scroll-padding-bottom: calc(120px + env(safe-area-ins
 .ek-field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
 .ek-field input, .ek-field textarea { border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 12px 13px; width: 100%; font-size: 16px; font-weight: 400; }
 .ek-field textarea { field-sizing: content; min-height: 5.6em; }
+.ek-job-wizard { display: flex; flex-direction: column; gap: 16px; min-height: calc(100dvh - 180px - env(safe-area-inset-top)); }
+.ek-job-wizard [hidden], .ek-price-section[hidden] { display: none; }
+.ek-price-section, .ek-job-content { display: grid; gap: 14px; }
+.ek-job-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ek-job-steps button { display: flex; align-items: center; gap: 8px; min-height: 44px; border-bottom: 3px solid var(--border); font-size: 13px; font-weight: 600; color: var(--muted-foreground); text-align: left; }
+.ek-job-steps button[aria-current="step"] { border-color: var(--primary); color: var(--foreground); }
+.ek-job-steps button span { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--muted); }
+.ek-job-steps button[aria-current="step"] span { background: var(--primary); color: var(--primary-foreground); }
+.ek-job-heading p { font-size: 12px; color: var(--muted-foreground); margin-bottom: 4px; }
+.ek-job-heading h2 { font-size: 22px; font-weight: 600; letter-spacing: -.025em; outline: none; }
+.ek-job-wizard .ek-card { padding: 16px; }
+.ek-job-wizard .ek-mic { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.ek-job-wizard .ek-mic[data-state="recording"] { background: var(--foreground); color: var(--card); border-color: var(--foreground); }
+.ek-job-wizard textarea { min-height: 150px; }
+.ek-job-summary { padding: 12px 4px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.ek-job-summary > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.ek-job-summary p { color: var(--muted-foreground); overflow-wrap: anywhere; }
+.ek-job-description { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ek-job-actions { position: sticky; bottom: 0; display: flex; gap: 10px; margin-top: auto; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--background); z-index: 10; }
+.ek-job-actions .ha-primary, .ek-job-actions .ha-secondary { min-height: 48px; padding-inline: 14px; font-size: 14px; }
 .ek-form-block { display: grid; gap: 14px; }
 .ek-firm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-inline: 4px; }
 .ek-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: var(--muted); }
