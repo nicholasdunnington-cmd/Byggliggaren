@@ -1,14 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { buildEkQuotePdf, quoteSections, type EkQuote } from "./ek-quote-pdf";
+import { buildEkQuotePdf, quoteSections, quoteTerms, type EkQuote } from "./ek-quote-pdf";
 
 const quote: EkQuote = { firm_name: "Bergs Bygg AB", firm_org_nr: "556123-4567", customer_name: "Anna", address: "Storgatan 1", description: "Byte av kök", price_model: "lopande", hourly_rate: 680, fixed_price: null, material_markup_pct: 12 };
 describe("offertens PDF", () => {
-  it("återger avtalets timpris och materialpåslag utan extra villkor", () => {
+  it("återger avtalets timpris och materialpåslag under formulärets rubriker", () => {
     const sections = quoteSections(quote);
-    expect(sections.find(s => s.title === "Pris och material")?.text).toContain("680 kr/timme inkl. moms");
-    expect(sections.find(s => s.title === "Pris och material")?.text).toContain("12 %");
-    expect(sections.some(s => s.title === "Tidsram")).toBe(false);
-    expect(quoteSections({ ...quote, end_date: "2027-01-12" }).find(s => s.title === "Tidsram")?.text).toContain("12 jan. 2027");
+    const price = sections.find(s => s.title === "D. Pris")?.text;
+    expect(price).toContain("680 kr/timme inkl. moms");
+    expect(price).toContain("12 %");
+    expect(sections.find(s => s.title === "A. Parter")?.text).toContain("Bergs Bygg AB, org.nr 556123-4567");
+    expect(sections.find(s => s.title === "B. Omfattning")?.text).toContain("Storgatan 1");
+    expect(sections.some(s => s.title === "F. Tider")).toBe(false);
+    expect(quoteSections({ ...quote, end_date: "2027-01-12" }).find(s => s.title === "F. Tider")?.text).toContain("12 jan. 2027");
+  });
+  it("visar ROT-underlaget bara när bostadens uppgifter finns", () => {
+    expect(quoteSections(quote).some(s => s.title === "E. ROT-avdrag")).toBe(false);
+    const rot = quoteSections({ ...quote, housing_type: "villa", property_designation: "Älta 63:14" }).find(s => s.title === "E. ROT-avdrag")?.text;
+    expect(rot).toContain("Fastighetsbeteckning: Älta 63:14");
+    expect(rot).toContain("aldrig på material");
   });
   it("skapar en riktig PDF även med långa beskrivningar", async () => {
     const { PDFDocument } = await import("pdf-lib");
@@ -17,8 +26,14 @@ describe("offertens PDF", () => {
     expect(blob.type).toBe("application/pdf");
     expect(pdf.getPageCount()).toBeGreaterThan(1);
   });
-  it("lägger inte till branschvillkor på äldre avtal", () => {
-    expect(quoteSections(quote).some(s => s.title === "Tillhörande branschvillkor")).toBe(false);
-    expect(quoteSections({ ...quote, terms_version: "hf17" }).find(s => s.title === "Tillhörande branschvillkor")?.text).toContain("Hantverkarformuläret 17");
+  it("ger bara avtal med Hantverkarformuläret 17 betalnings- och ändringsvillkor", () => {
+    const titles = (q: EkQuote) => quoteSections(q).map(s => s.title);
+    expect(titles(quote)).toEqual(["A. Parter", "B. Omfattning", "D. Pris"]);
+    const hf17 = { ...quote, terms_version: "hf17" };
+    expect(titles(hf17)).toEqual(["A. Parter", "B. Omfattning", "D. Pris", "G. Ändringar och tilläggsarbeten", "H. Betalning", "Allmänna bestämmelser"]);
+    expect(quoteTerms(hf17).find(s => s.title === "H. Betalning")?.text).toContain("inom en månad");
+    expect(quoteTerms(hf17)[0]?.text).toContain("samma timpris");
+    expect(quoteTerms({ ...hf17, price_model: "fast" })[0]?.text).not.toContain("timpris");
+    expect(quoteTerms({ ...hf17, kind: "tillagg" })).toEqual([]);
   });
 });

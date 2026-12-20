@@ -5,14 +5,37 @@ export const EK_TERMS_URL = termsAsset.url;
 
 export type EkQuote = EkPriced & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; terms_version?: string; customer_name: string; customer_phone?: string; address: string; description: string; start_date?: string | null; end_date?: string | null; kind?: string };
 
-/** The same saved terms feed the owner's preview and the customer's PDF. No extra contractual terms are invented. */
-export function quoteSections(q: EkQuote): { title: string; text: string }[] {
+type Section = { title: string; text: string };
+const usesHf17 = (q: Pick<EkQuote, "terms_version">) => q.terms_version === "hf17";
+
+/**
+ * What applies to changes and payment. Only agreements made with Hantverkarformuläret 17 carry these, in the form's own
+ * default wording, so older agreements never gain terms afterwards. An addition follows its agreement.
+ */
+export function quoteTerms(q: Pick<EkQuote, "terms_version" | "kind" | "price_model">): Section[] {
+  if (!usesHf17(q) || q.kind === "tillagg") return [];
   return [
-    { title: "Kund och arbetsplats", text: [q.customer_name, q.address, ...housingLines({ ...q, housing_type: q.housing_type === "lagenhet" ? "lagenhet" : "villa" })].filter(Boolean).join("\n") },
-    { title: q.kind === "tillagg" ? "Det här tillkommer" : "Det här ska göras", text: q.description },
-    ...(timeLine(q) ? [{ title: "Tidsram", text: timeLine(q) }] : []),
-    { title: "Pris och material", text: priceLine(q) },
-    ...(q.terms_version === "hf17" ? [{ title: "Tillhörande branschvillkor", text: "Allmänna bestämmelser till Hantverkarformuläret 17. Originaldokumentet finns separat via kundlänken. Originalets avtalsmall är inte ifylld; uppgifterna om detta jobb står i denna offert." }] : []),
+    { title: "G. Ändringar och tilläggsarbeten", text: `Ändringar och tilläggsarbeten avtalas skriftligen som tillägg till denna offert innan de utförs, med omfattning, pris och eventuell påverkan på tiden.${q.price_model === "lopande" ? " På löpande räkning debiteras de enligt samma timpris och materialvillkor som under D, om inget annat anges i tillägget." : ""}` },
+    { title: "H. Betalning", text: "Om inget annat har avtalats gäller följande:\n- De arbeten som anges i fakturan ska vara utförda när fakturering sker.\n- Fakturan ska betalas inom en månad efter att beställaren mottagit den.\n- Om betalningen inte sker i rätt tid betalar beställaren dröjsmålsränta enligt räntelagen." },
+  ];
+}
+
+/**
+ * The quote follows the headings of Hantverkarformuläret 17 (A parties, B scope, D price, E ROT, F times, G changes, H payment).
+ * Every line comes from the saved job; headings without information are left out and the official terms stay a separate document.
+ */
+export function quoteSections(q: EkQuote): Section[] {
+  const addition = q.kind === "tillagg";
+  const housing = housingLines({ ...q, housing_type: q.housing_type === "lagenhet" ? "lagenhet" : "villa" });
+  const firm = [q.firm_name || "Din hantverkare", q.firm_org_nr ? `org.nr ${q.firm_org_nr}` : ""].filter(Boolean).join(", ");
+  return [
+    { title: "A. Parter", text: [`Beställare: ${q.customer_name || "-"}`, `Hantverkare: ${firm}`].join("\n") },
+    { title: "B. Omfattning", text: [q.address ? `Adress där arbetet utförs: ${q.address}` : "", addition ? "Det här tillkommer:" : "Det här ska göras:", q.description].filter(Boolean).join("\n") },
+    { title: "D. Pris", text: `${priceLine(q)}${/[.!?]$/.test(priceLine(q)) ? "" : "."}\nPriset anges utan eventuellt ROT-avdrag.` },
+    ...(housing.length && !addition ? [{ title: "E. ROT-avdrag", text: ["Uppgifter för eventuellt ROT-avdrag:", ...housing, "ROT-avdrag räknas bara på arbetet, aldrig på material."].join("\n") }] : []),
+    ...(timeLine(q) ? [{ title: "F. Tider", text: timeLine(q) }] : []),
+    ...quoteTerms(q),
+    ...(usesHf17(q) ? [{ title: "Allmänna bestämmelser", text: "För arbetet gäller de allmänna bestämmelserna till Hantverkarformuläret 17. De följer med som separat villkorsbilaga (PDF) via kundlänken." }] : []),
   ];
 }
 
@@ -24,7 +47,7 @@ export async function buildEkQuotePdf(q: EkQuote): Promise<Blob> {
   const ink = rgb(0.09, 0.1, 0.11), muted = rgb(0.38, 0.4, 0.42);
   let page = doc.addPage([595.28, 841.89]), y = 790;
   const safe = (s: string) => Array.from(s).map(c => { if (c === "\n") return c; try { regular.encodeText(c); return c; } catch { return "?"; } }).join("");
-  const write = (s: string, size = 11, strong = false) => {
+  const write = (s: string, size = 10, strong = false) => {
     const font = strong ? bold : regular;
     for (const paragraph of safe(s).split("\n")) {
       let line = "";
@@ -45,15 +68,15 @@ export async function buildEkQuotePdf(q: EkQuote): Promise<Blob> {
     const h = logo.height * scale;
     page.drawImage(logo, { x: 48, y: y - h, width: logo.width * scale, height: h }); y -= h + 24;
   }
-  write(q.kind === "tillagg" ? "Tillägg till offert" : "Offert / uppdragsbekräftelse", 23, true); y -= 12;
-  write(q.firm_name || "Din hantverkare", 13, true);
-  if (q.firm_org_nr) write(`Organisationsnummer: ${q.firm_org_nr}`, 10);
-  y -= 22;
+  write(q.kind === "tillagg" ? "Tillägg till offert" : "Offert", 23, true); y -= 4;
+  write([q.firm_name || "Din hantverkare", usesHf17(q) ? "Upprättad med utgångspunkt i Hantverkarformuläret 17" : ""].filter(Boolean).join(" · "), 10);
+  y -= 18;
   for (const section of quoteSections(q)) {
-    if (y < 130) { page = doc.addPage([595.28, 841.89]); y = 790; }
-    write(section.title, 12, true); y -= 3; write(section.text); y -= 20;
+    if (y < 105) { page = doc.addPage([595.28, 841.89]); y = 790; }
+    page.drawLine({ start: { x: 48, y: y + 16 }, end: { x: 547, y: y + 16 }, thickness: 0.6, color: rgb(0.82, 0.83, 0.84) });
+    write(section.title, 11.5, true); y -= 3; write(section.text); y -= 14;
   }
   for (const [index, p] of doc.getPages().entries()) p.drawText(`Entreprenadkoll · ${index + 1} / ${doc.getPageCount()}`, { x: 48, y: 35, size: 8, font: regular, color: muted });
-  doc.setTitle("Offert / uppdragsbekräftelse");
+  doc.setTitle(q.kind === "tillagg" ? "Tillägg till offert" : "Offert");
   return new Blob([await doc.save() as BlobPart], { type: "application/pdf" });
 }

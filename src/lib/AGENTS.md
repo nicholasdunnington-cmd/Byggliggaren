@@ -253,3 +253,4 @@
 # Entreprenadkoll quote documents
 
 - Quote previews and customer PDFs share `ek-quote-pdf.ts`; logo and terms version are job snapshots protected by the existing sent/approved guard, while the account only prefills future jobs. The unmodified official terms remain a separate document, never a fabricated or silently filled standard contract.
+- The quote PDF follows the lettered headings of Hantverkarformuläret 17 and leaves out headings without saved information; change and payment terms come from `quoteTerms` (form defaults, only for `hf17` agreements, also shown on the customer page) so the PDF never states more than the customer approves.

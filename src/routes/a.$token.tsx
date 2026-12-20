@@ -7,6 +7,7 @@ import { EkLogo } from "@/components/entreprenadkoll/EkShell";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
 import { normalizePnr, priceLine, timeLine, type EkHousing } from "@/lib/ek-jobs";
 import { EkQuotePreview } from "@/components/entreprenadkoll/EkQuotePreview";
+import { quoteTerms } from "@/lib/ek-quote-pdf";
 
 export const Route = createFileRoute("/a/$token")({
   ssr: false,
@@ -68,6 +69,7 @@ function CustomerPage() {
           <div><h2 className="text-xs font-semibold text-muted-foreground">{view.kind === "avtal" ? "Det här ska göras" : "Det här tillkommer"}</h2><p className="mt-1 whitespace-pre-wrap leading-relaxed">{view.description}</p></div>
           {timeLine(view) && <div><h2 className="text-xs font-semibold text-muted-foreground">Tidsram</h2><p className="mt-1">{timeLine(view)}</p></div>}
           <div className="border-t border-border pt-4"><h2 className="text-xs font-semibold text-muted-foreground">Pris</h2><p className="mt-1 font-semibold">{priceLine(view)}</p></div>
+          {quoteTerms(view).map(term => <div key={term.title}><h2 className="text-xs font-semibold text-muted-foreground">{term.title.replace(/^[A-Z]\. /, "")}</h2><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{term.text}</p></div>)}
         </div>
         {view.status === "skickat"
           ? <div className="mt-5">
