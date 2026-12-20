@@ -52,6 +52,8 @@ jobs:
         run: |
           cp mobile-entreprenadkoll/capacitor.config.json mobile/capacitor.config.json
           cp mobile-entreprenadkoll/assets/icon-only.png mobile/assets/icon-only.png
+          cp mobile-entreprenadkoll/assets/splash.png mobile/assets/splash.png
+          cp mobile-entreprenadkoll/assets/splash.png mobile/assets/splash-dark.png
           cp mobile-entreprenadkoll/www/*.html mobile/www/
           grep -q '"appId": "se.entreprenadkoll.app"' mobile/capacitor.config.json
       - name: Installera appens delar

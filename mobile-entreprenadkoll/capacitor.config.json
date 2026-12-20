@@ -15,10 +15,10 @@
   },
   "ios": {
     "contentInset": "never",
-    "backgroundColor": "#17191c"
+    "backgroundColor": "#ffc400"
   },
   "android": {
-    "backgroundColor": "#17191c"
+    "backgroundColor": "#ffc400"
   },
   "plugins": {
     "SplashScreen": {

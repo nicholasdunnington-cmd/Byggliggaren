@@ -1,5 +1,11 @@
 # Roadmap
 
+## Entreprenadkoll: helgul appinloggning (2026-12-20)
+- [x] Stor EK-symbol, knappar direkt på gul bakgrund och första vyn utan skroll; webbinloggningen behåller sin utformning.
+- [x] Egen gul laddningsbild med EK-symbol, samma grundfärg på iOS/Android och laddningsbild i båda EK-byggflödena, även mörkt telefonläge.
+- [x] 393×665, 375×667, 320×568 och dator provade i webbläsare, även med simulerad statusrad; ingen skroll i grundvyn, utökat lösenordsformulär åtkomligt. Tre Android-regeltester godkända och laddningsbildens storlek/färg verifierade.
+- [ ] Fysisk telefon och övergång från laddningsbild till inloggning: kräver publicering och nytt TestFlight-/Android-bygge, inte startade i denna ändring.
+
 ## Entreprenadkoll: abonnemang, gemensam inloggning, superadmin och appbygge (2026-12-19)
 - [x] Abonnemang: 30 dagars provperiod, 329 kr/mån exkl. moms per person på webben; appen visar varken pris eller köp. Provat i mobilstorlek med testkonto: provperiod, låsning efter provperiod (även direkt mot databasen), testköp 411,25 kr inkl. moms, aktivt abonnemang, hantera abonnemang. Testköpet är avslutat och testkontot borttaget.
 - [x] Inloggning som övriga sajter: Google, Apple, mejllänk och lösenord; i appen via telefonens webbläsare och tillbaka. Knapparna kontrollerade i webbläsare; själva inloggningen hos Google/Apple på entreprenadkoll.se är inte provad.

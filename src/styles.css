@@ -54,6 +54,43 @@
 .ha-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .12em; line-height: 1.6; }
 .ha-footer { padding-bottom: 28px; }
 .ek-logo { display: block; height: 38px; width: auto; max-width: 100%; }
+.ek-login-pending, .ek-native-login {
+  --ek-launch: oklch(0.849795 0.173865 86.5517);
+  background: var(--ek-launch);
+  color: var(--ha-ink);
+}
+.ek-login-pending { min-height: 100dvh; }
+.ek-native-login {
+  --primary: var(--ha-ink);
+  --primary-foreground: var(--ek-launch);
+  --muted-foreground: var(--ha-ink);
+  --border: color-mix(in oklab, var(--ha-ink) 25%, transparent);
+}
+.ek-login-page { min-height: 100dvh; display: flex; flex-direction: column; }
+.ek-login-main {
+  width: 100%; max-width: 420px; margin-inline: auto; flex: 1;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 24px 28px max(24px, env(safe-area-inset-bottom));
+}
+.ek-login-brand { text-align: center; margin-bottom: clamp(28px, 6dvh, 56px); }
+.ek-login-symbol { width: clamp(150px, 26dvh, 220px); height: auto; margin: 0 auto -12px; }
+.ek-login-name { font-size: clamp(27px, 7.5vw, 34px); font-weight: 750; letter-spacing: -.045em; line-height: 1.2; }
+.ek-login-tagline { margin-top: 10px; font-size: 15px; line-height: 1.5; }
+.ek-login-google { background: var(--card); color: var(--ha-ink); }
+.ek-login-google:hover { background: var(--ha-paper); }
+.ek-login-actions > button { height: 52px; border-radius: 12px; }
+.ek-login-actions > p > button { min-height: 44px; font-size: 14px; }
+.ek-login-actions input { background: var(--card); color: var(--ha-ink); }
+.ek-login-note { margin-top: 22px; text-align: center; font-size: 12px; line-height: 1.5; }
+html.app-native:has(.ek-native-login) body::before { background: var(--ek-launch, oklch(0.849795 0.173865 86.5517)); }
+html.app-native .ek-native-login .ek-login-page { min-height: calc(100dvh - var(--app-safe-top)); }
+html.app-native .ek-native-login .ek-login-main { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
+@media (max-height: 650px) {
+  .ek-login-brand { margin-bottom: 20px; }
+  .ek-login-symbol { width: 140px; }
+  .ek-login-main { padding-top: 16px; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .ek-login-note { margin-top: 12px; }
+}
 .ek-app button, .ek-app a { -webkit-tap-highlight-color: transparent; }
 .ek-app button:disabled { opacity: .55; }
 .ek-app a:focus-visible, .ek-app button:focus-visible, .ek-app input:focus-visible, .ek-app textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }

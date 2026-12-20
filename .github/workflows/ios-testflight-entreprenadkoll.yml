@@ -37,6 +37,8 @@ jobs:
         run: |
           cp ../mobile-entreprenadkoll/capacitor.config.json capacitor.config.json
           cp ../mobile-entreprenadkoll/assets/icon-only.png assets/icon-only.png
+          cp ../mobile-entreprenadkoll/assets/splash.png assets/splash.png
+          cp ../mobile-entreprenadkoll/assets/splash.png assets/splash-dark.png
           cp ../mobile-entreprenadkoll/www/*.html www/
           grep -q '"appId": "se.entreprenadkoll.app"' capacitor.config.json
       - name: Välj Apples nyaste byggverktyg

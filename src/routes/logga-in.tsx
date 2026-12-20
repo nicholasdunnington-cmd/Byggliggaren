@@ -15,7 +15,10 @@ import appleWhite from "@/assets/apple-login-white.svg.asset.json";
 export const Route = createFileRoute("/logga-in")({
   // Sessionen finns bara i webbläsaren, som på övriga inloggade sidor.
   ssr: false,
-  head: () => ekHead("Logga in", "Logga in i Entreprenadkoll för att skapa jobb, skicka avtal och tillägg och samla fakturaunderlag."),
+  head: () => {
+    const head = ekHead("Logga in", "Logga in i Entreprenadkoll för att skapa jobb, skicka avtal och tillägg och samla fakturaunderlag.");
+    return { ...head, meta: head.meta.map(meta => meta.name === "theme-color" ? { ...meta, content: "#ffc400" } : meta) };
+  },
   beforeLoad: () => requireEntreprenadkollPage(),
   component: EkLoginPage,
 });
@@ -76,13 +79,20 @@ function EkLoginPage() {
     setSent(true);
   }
 
-  return <div className="ha-theme ek-app"><div className="flex min-h-dvh flex-col bg-landing-hero text-landing-hero-foreground">
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-5 py-6">
-      <Link to="/" aria-label="Entreprenadkoll – startsida" className="mb-6 self-start"><EkLogo /></Link>
-      <h1 className="text-2xl font-semibold tracking-tight">Logga in</h1>
-      <p className="mt-2 text-sm leading-relaxed text-landing-hero-muted">Saknar du konto? Använd samma knappar – du registreras automatiskt och får 30 dagar att prova.</p>
-      <div className="mt-5 space-y-3 rounded-2xl bg-background p-5 text-foreground">
-        <button type="button" className={`${PROVIDER_BUTTON} bg-primary text-primary-foreground`} disabled={busy} onClick={() => { void onProvider("google"); }}><GoogleIcon /> Fortsätt med Google</button>
+  // Wait for the shell detection on this client-only route; never paint the web form inside the app first.
+  if (!app.ready) return <div className="ha-theme ek-login-pending" aria-busy="true" aria-label="Öppnar Entreprenadkoll" />;
+
+  return <div className={`ha-theme ek-app ${app.native ? "ek-native-login" : ""}`}><div className={app.native ? "ek-login-page" : "flex min-h-dvh flex-col bg-landing-hero text-landing-hero-foreground"}>
+    <main className={app.native ? "ek-login-main" : "mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-5 py-6"}>
+      {app.native ? <div className="ek-login-brand">
+        <img src="/entreprenadkoll-favicon.svg" alt="" width={1024} height={1024} fetchPriority="high" className="ek-login-symbol" />
+        <p className="ek-login-name">Entreprenadkoll</p>
+        <p className="ek-login-tagline">Ditt jobb. Kundens klartecken.</p>
+      </div> : <Link to="/" aria-label="Entreprenadkoll – startsida" className="mb-6 self-start"><EkLogo /></Link>}
+      <h1 className={app.native ? "sr-only" : "text-2xl font-semibold tracking-tight"}>Logga in</h1>
+      {!app.native && <p className="mt-2 text-sm leading-relaxed text-landing-hero-muted">Saknar du konto? Använd samma knappar – du registreras automatiskt och får 30 dagar att prova.</p>}
+      <div className={app.native ? "ek-login-actions space-y-3" : "mt-5 space-y-3 rounded-2xl bg-background p-5 text-foreground"}>
+        <button type="button" className={`${PROVIDER_BUTTON} ${app.native ? "ek-login-google" : "bg-primary text-primary-foreground"}`} disabled={busy} onClick={() => { void onProvider("google"); }}><GoogleIcon /> Fortsätt med Google</button>
         {appleSignInReady("entreprenadkoll") && <button type="button" className={`${PROVIDER_BUTTON} gap-2 bg-apple-button text-apple-button-foreground`} disabled={busy} onClick={() => { void onProvider("apple"); }}><img src={appleWhite.url} alt="" className="h-12 w-auto shrink-0" /> Fortsätt med Apple</button>}
         {/* Mejllänken öppnas i telefonens webbläsare, inte i appen, så appen visar bara vägarna som leder tillbaka dit. */}
         {!app.native && <>
@@ -96,6 +106,7 @@ function EkLoginPage() {
         </>}
         {!sent && <PasswordLogin lang="sv" defaultEmail={email} onSignedIn={openJobs} />}
       </div>
+      {app.native && <p className="ek-login-note">Samma inloggning för nya och befintliga konton.</p>}
     </main>
   </div></div>;
 }
