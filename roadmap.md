@@ -1,10 +1,10 @@
 # Roadmap
 
 ## Entreprenadkoll: Apples demokonto (2026-12-21)
-- [x] Vald granskningsadress: apple-review@entreprenadkoll.se. Kontrollerad i kontoregistret: kontot finns inte ännu; inga exempeljobb har lagts in.
-- [ ] Nicholas registrerar adressen via Entreprenadkolls inloggningssida och sätter lösenord privat under Konto. Lösenord ska aldrig visas i chatten eller sparas i projektfiler.
-- [ ] När kontot finns: lägg in två tydligt fiktiva jobb enbart på det kontot, ett med offert och ÄTA och ett med ROT och fakturaunderlag. Inga verkliga köparuppgifter, utskick eller betalningar.
-- [ ] Kontrollera granskarens inloggning och båda jobbflödena när kontot och säker lösenordshantering finns. Inget App Store-inskick är beställt.
+- [x] Granskningskontot apple-review@entreprenadkoll.se skapat via Auths admin-API, bekräftat och utan superadminroll. Lösenord insamlat genom säker ruta med kopiering till Apple; inget lösenord i chatten eller projektfilerna.
+- [x] Två tydligt fiktiva jobb på enbart demokontot: godkänd köksoffert med väntande ÄTA samt klart badrumsjobb med ROT och fakturaunderlag. ROT-numret 00000000-0000 är en uppenbart ogiltig platshållare, aldrig ett verkligt personnummer. Inga utskick eller betalningar gjorda.
+- [x] Verklig lösenordsinloggning och jobblista provade i mobilwebbläsare; köksoffertens PDF, väntande ÄTA, ROT-visning och badrummets fakturaunderlags-PDF öppnade. Kontots ägarskap, godkännandesnapshots, ROT och avsaknad av adminroll återlästa.
+- [ ] Nicholas klistrar in adress och lösenord i App Store Connect och provar på fysisk telefon. Demokontots vanliga provperiod slutar 2027-01-20 och behöver förlängas om granskningen sker därefter. Inget App Store-inskick är beställt eller gjort.
 
 ## Entreprenadkoll: integritet och användarvillkor (2026-12-21)
 - [x] Egna texter om personuppgifter, avtalsroller och sammanlagt ansvarstak på senaste 12 månadernas betalda avgifter, med undantag för tvingande lag.
