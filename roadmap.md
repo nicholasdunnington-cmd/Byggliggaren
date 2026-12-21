@@ -1,5 +1,10 @@
 # Roadmap
 
+## Entreprenadkoll: tydlig raderingsväg och statistik (2026-12-21)
+- [x] Offentligt avsnitt #radera-konto med mejlbegäran, identitetskontroll, självbetjäning, raderade uppgifter och undantag. IP-statistik och publikt Photon-uppslag förtydligade utan ändrad funktion.
+- [x] Avsnitt, mejllänk, platsstatistik och Photon-text provade i webbläsare vid 393×665 och 1280×1800; build OK.
+- [ ] Publicering väntar på beställning; fasta lagringstider för egen statistik, felloggar och säkerhetskopior behöver fastställas innan fullständiga tidslöften kan lämnas.
+
 ## Entreprenadkoll: egen blogg (2026-12-21)
 - [x] Funktion borttagen ur Entreprenadkolls meny och sidfot; /funktion svarar 301 till startsidan på båda egna domänerna.
 - [x] Egen blogg med tre källbelagda startartiklar om avtal, tillägg och fakturaunderlag/ROT; inga konkurrenter. Officiella externa källor, inga originalbilagor.
