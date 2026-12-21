@@ -154,7 +154,6 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
   const [name, setName] = useState(initial?.customer_name ?? "");
   const [phone, setPhone] = useState(initial?.customer_phone ?? "");
   const [email, setEmail] = useState(initial?.customer_email ?? "");
-  const [contactField, setContactField] = useState<"sms" | "email">(() => initial?.customer_email && !initial.customer_phone ? "email" : "sms");
   const [preferred, setPreferred] = useState<EkDelivery>("sms");
   const channel = deliveryChannel({ customer_phone: phone, customer_email: email }, preferred);
   const [address, setAddress] = useState(initial?.address ?? "");
@@ -210,17 +209,13 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
     <div className="ek-job-content">
       {!stepped && <FirmFields name={firm.name} orgNr={firm.orgNr} onChange={patch => setFirm(prev => ({ ...prev, ...patch }))} />}
       {!stepped && <EkQuoteLogo value={logo} onChange={setLogo} />}
-      <section hidden={stepped && step !== 1} className="ek-card ek-form-block" aria-label="Kund">
-        <div className={stepped ? "ek-customer-row" : "contents"}>
+      <section hidden={stepped && step !== 1} className="ek-card ek-form-block ek-customer-block" aria-label="Kund">
         <label className="ek-field">Kundens namn<input required maxLength={120} autoComplete="off" value={name} onChange={e => setName(e.target.value)} placeholder="Anna Andersson" /></label>
-        <div className="ek-field ek-contact-field">
-          <div className="ek-contact-tabs" role="group" aria-label="Kundens kontaktuppgifter">
-            <button type="button" aria-pressed={contactField === "sms"} onClick={() => setContactField("sms")}>Mobil{phone.trim() ? " ✓" : ""}</button>
-            <button type="button" aria-pressed={contactField === "email"} onClick={() => setContactField("email")}>E-post{email.trim() ? " ✓" : ""}</button>
-          </div>
-          {contactField === "sms" ? <input aria-label="Mobilnummer" type="tel" inputMode="tel" maxLength={30} autoComplete="off" value={phone} onChange={e => setPhone(e.target.value)} placeholder="Frivilligt" /> : <input aria-label="Kundens e-post" type="email" inputMode="email" maxLength={254} autoComplete="off" value={email} onChange={e => setEmail(e.target.value)} placeholder="Frivilligt" />}
+        <div className="ek-customer-row">
+          <label className="ek-field">Mobilnummer<input type="tel" inputMode="tel" maxLength={30} autoComplete="off" value={phone} onChange={e => setPhone(e.target.value)} placeholder="070…" /></label>
+          <label className="ek-field">E-postadress<input type="email" inputMode="email" maxLength={254} autoComplete="off" value={email} onChange={e => setEmail(e.target.value)} placeholder="kund@…" /></label>
         </div>
-        </div>
+        <p className="text-xs text-muted-foreground">Mobil eller e-post räcker. Utan båda kan du kopiera kundlänken.</p>
         <EkAddressField value={address} onChange={setAddress} />
         <div className={stepped ? "ek-rot-fields" : "contents"}>
         {stepped && <h3 className="text-sm font-semibold">Underlag för ROT-avdrag</h3>}

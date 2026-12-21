@@ -1,5 +1,11 @@
 # Roadmap
 
+## Entreprenadkoll: adressökning och kontaktfält
+- [x] Mobil och e-post visas samtidigt; ett räcker, båda tillåts och kopiering utan kontakt behålls.
+- [x] Photon har identifierande avsändare, 10 sekunders tidsgräns och ett begränsat återförsök vid tillfälliga fel. Misslyckade svar cachas inte som lyckade; Försök igen bevarar adressen. Ingen ny leverantör.
+- [x] 15 regeltester godkända. Verkliga Photon-förslag och adressval, simulerat fel och verkligt återförsök, SMS/mejl/båda/kopiering samt 320/393/1280 px provade utan att spara jobb. Build OK.
+- [ ] Publicering och fysisk telefon återstår; ursprungsfelet på den skarpa versionen är inte fastställt.
+
 ## Entreprenadkoll: tydlig raderingsväg och statistik (2026-12-21)
 - [x] Offentligt avsnitt #radera-konto med mejlbegäran, identitetskontroll, självbetjäning, raderade uppgifter och undantag. IP-statistik och publikt Photon-uppslag förtydligade utan ändrad funktion.
 - [x] Avsnitt, mejllänk, platsstatistik och Photon-text provade i webbläsare vid 393×665 och 1280×1800; build OK.

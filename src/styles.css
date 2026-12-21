@@ -142,10 +142,6 @@ button.ek-nav-item { width: 100%; }
 .ek-job-wizard .ek-field input { height: 48px; padding-block: 10px; }
 .ek-customer-row, .ek-housing-row, .ek-price-row, .ek-time-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .ek-customer-row .ek-field, .ek-housing-row .ek-field, .ek-price-row .ek-field, .ek-time-row .ek-field { min-width: 0; }
-.ek-contact-tabs { display: flex; gap: 4px; margin-top: -10px; margin-bottom: -10px; }
-.ek-contact-tabs button { min-height: 44px; padding-inline: 4px; font-size: 12px; color: var(--muted-foreground); }
-.ek-contact-tabs button[aria-pressed="true"] { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
-.ek-contact-field input { min-width: 0; }
 .ek-time-fields { display: grid; gap: 6px; }
 .ek-time-fields[hidden] { display: none; }
 .ek-field input[type="date"] { min-width: 0; height: 48px; appearance: none; text-align: left; color: var(--foreground); }
@@ -185,6 +181,11 @@ button.ek-nav-item { width: 100%; }
   .ek-review-row p { line-height: 1.35; }
 }
 .ek-form-block { display: grid; gap: 14px; }
+@media (max-width: 640px) and (max-height: 740px) {
+  .ek-app:has(.ek-job-wizard .ek-customer-block:not([hidden])) > main > h1 { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ek-job-wizard .ek-customer-block { gap: 8px; }
+  .ek-job-wizard .ek-customer-block .ek-rot-fields { gap: 8px; padding-top: 8px; }
+}
 .ek-firm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-inline: 4px; }
 .ek-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: var(--muted); }
 .ek-seg button { min-height: 44px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); }

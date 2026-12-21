@@ -20,7 +20,8 @@ export function EkAddressField({ value, onChange }: { value: string; onChange: (
     queryKey: ["ek-address-suggestions", query],
     queryFn: () => search({ data: { query } }),
     enabled: open && query.length >= 3 && query === value.trim(),
-    staleTime: 5 * 60_000, gcTime: 5 * 60_000, retry: false, refetchOnWindowFocus: false,
+    staleTime: q => q.state.data?.status === "ok" ? 5 * 60_000 : 0,
+    gcTime: 5 * 60_000, retry: false, refetchOnWindowFocus: false,
   });
   const current = query === value.trim();
   const hits = current ? result.data?.suggestions ?? [] : [];
@@ -56,6 +57,7 @@ export function EkAddressField({ value, onChange }: { value: string; onChange: (
         </li>)}
       </ul>
       {!hits.length && <p role="status" className="px-3 py-3 text-xs font-normal text-muted-foreground">{!current || result.isFetching ? "Söker adresser…" : result.isError || result.data?.status === "unavailable" ? "Adressökningen är inte tillgänglig. Du kan skriva adressen själv." : "Inga adressförslag. Lägg till ort eller skriv adressen själv."}</p>}
+      {current && !result.isFetching && (result.isError || result.data?.status === "unavailable") && <button type="button" className="min-h-11 px-3 text-sm underline" onPointerDown={e => e.preventDefault()} onClick={() => { void result.refetch(); }}>Försök igen</button>}
       <p className="border-t border-border px-3 py-1.5 text-[10px] font-normal text-muted-foreground">Photon · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" onPointerDown={e => e.preventDefault()} className="underline">OpenStreetMap</a></p>
     </div>}
   </div>;
