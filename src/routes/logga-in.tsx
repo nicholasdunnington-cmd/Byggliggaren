@@ -107,6 +107,7 @@ function EkLoginPage() {
         {!sent && <PasswordLogin lang="sv" defaultEmail={email} onSignedIn={openJobs} />}
       </div>
       {app.native && <p className="ek-login-note">Samma inloggning för nya och befintliga konton.</p>}
+      <p className="mt-3 text-center text-xs leading-relaxed">Genom att skapa konto accepterar du <Link to="/terms" search={{ site: "entreprenadkoll" }} className="underline underline-offset-2">användarvillkoren</Link>. Läs vår <Link to="/gdpr" search={{ site: "entreprenadkoll" }} className="underline underline-offset-2">integritetspolicy</Link>.</p>
     </main>
   </div></div>;
 }

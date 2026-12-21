@@ -80,8 +80,8 @@ function DraftFooter({ onComing }: { onComing: (page: ComingPage) => void }) {
     <nav aria-label="Sidfot" className="flex flex-wrap items-center gap-x-5 gap-y-3 text-foreground">
       <a href="#sa-funkar-det" className="underline underline-offset-4">Funktion</a>
       <a href="#handbok" className="inline-flex items-center gap-1.5 underline underline-offset-4"><BookOpen size={14} /> Handbok</a>
-      <button onClick={() => onComing("Integritet")} className="underline underline-offset-4">Integritet</button>
-      <button onClick={() => onComing("Användarvillkor")} className="underline underline-offset-4">Användarvillkor</button>
+      <Link to="/gdpr" search={{ site: "entreprenadkoll" }} className="underline underline-offset-4">Integritetspolicy</Link>
+      <Link to="/terms" search={{ site: "entreprenadkoll" }} className="underline underline-offset-4">Användarvillkor</Link>
     </nav>
     <p className="text-xs">Förhandsvisning. Appen i App Store och Google Play, abonnemang och tjänstekopplingar är ännu inte lanserade.</p>
   </footer>;

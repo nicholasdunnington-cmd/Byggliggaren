@@ -1,6 +1,10 @@
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
-import { isEntreprenadkollHost } from "./entreprenadkoll-host";
+import { isEntreprenadkollHost, isEntreprenadkollLegalHost } from "./entreprenadkoll-host";
+
+export const getIsEntreprenadkollLegalSite = createIsomorphicFn()
+  .server((site?: string) => isEntreprenadkollLegalHost(getRequestHeader("x-forwarded-host") || getRequestHeader("host"), site))
+  .client((site?: string) => isEntreprenadkollLegalHost(window.location.hostname, site));
 
 export const getIsEntreprenadkollSite = createIsomorphicFn()
   .server(() => isEntreprenadkollHost(getRequestHeader("x-forwarded-host") || getRequestHeader("host")))

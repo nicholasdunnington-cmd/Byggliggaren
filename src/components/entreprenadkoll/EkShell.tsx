@@ -41,6 +41,8 @@ function EkAccountMenu({ children, side }: { children: ReactNode; side: "top" | 
     {children}
     <DropdownMenuContent side={side} align="end" sideOffset={side === "top" ? 16 : 10} className="ha-theme w-56 rounded-lg p-2">
       <DropdownMenuItem asChild className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-3 text-base"><Link to="/jobb/abonnemang"><CreditCard size={18} /> Abonnemang</Link></DropdownMenuItem>
+      <DropdownMenuItem asChild className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-3 text-base"><Link to="/gdpr" search={{ site: "entreprenadkoll" }}>Integritetspolicy</Link></DropdownMenuItem>
+      <DropdownMenuItem asChild className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-3 text-base"><Link to="/terms" search={{ site: "entreprenadkoll" }}>Användarvillkor</Link></DropdownMenuItem>
       {isAdmin && <DropdownMenuItem asChild className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-3 text-base"><Link to="/admin/entreprenadkoll"><ShieldCheck size={18} /> Superadmin</Link></DropdownMenuItem>}
       <DropdownMenuItem onSelect={() => { void signOut(); }} className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-3 text-base"><LogOut size={18} /> Logga ut</DropdownMenuItem>
     </DropdownMenuContent>

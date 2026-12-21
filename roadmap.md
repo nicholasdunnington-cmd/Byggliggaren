@@ -1,5 +1,12 @@
 # Roadmap
 
+## Entreprenadkoll: integritet och användarvillkor (2026-12-21)
+- [x] Egna texter om personuppgifter, avtalsroller och sammanlagt ansvarstak på senaste 12 månadernas betalda avgifter, med undantag för tvingande lag.
+- [x] Länkar från inloggning, Konto och sidfot; egen appvy med EK-logga och stängknapp; andra varumärken oförändrade.
+- [x] Webbläsarprov: inloggning, båda juridiska sidor och stäng/återgång vid 320×568, 393×665 och 1280×1800; sidfot på webben och Konto med simulerade uppgifter. Byggliggarens originalsidor provade. Fem regeltester för domänval och isolering godkända.
+- [ ] Juridisk granskning och publicering återstår.
+
+
 ## Entreprenadkoll: seriös offertutformning (2026-12-20)
 - [x] Svartvitt affärshuvud, tvåspaltiga parter och tydlig prisspecifikation utan nya villkor eller ändrat fakturaunderlag.
 - [x] Förhandsvisning och nedladdning provade vid 393×665 och 1280×1800 med fast och löpande pris; testdata, inga jobb sparade. Nio PDF-tester godkända inklusive långa beskrivningar; fakturaunderlag behåller sin layout.

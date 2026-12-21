@@ -30,7 +30,7 @@ import { trackLoginConversion, trackSignupConversion, loadGoogleTag } from "@/li
 import { CookieConsent } from "@/components/CookieConsent";
 
 import { getSiteBrand } from "@/lib/site-brand";
-import { entreprenadkollHead, getIsEntreprenadkollSite } from "@/lib/entreprenadkoll-site";
+import { entreprenadkollHead, getIsEntreprenadkollSite, getIsEntreprenadkollLegalSite } from "@/lib/entreprenadkoll-site";
 import { isEntreprenadkollPath } from "@/lib/entreprenadkoll-host";
 import appCss from "../styles.css?url";
 
@@ -150,7 +150,7 @@ const LOGGEN_ROOT_DESC = "Schemaläggning, tiduppföljning och personalliggare f
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Entreprenadkolls egna sidor avgör utseendet även i förhandsvisningen, där domänen inte kan göra det.
-  loader: ({ location }) => ({ brand: getSiteBrand(), isEntreprenadkoll: getIsEntreprenadkollSite() || isEntreprenadkollPath(location.pathname) }),
+  loader: ({ location }) => ({ brand: getSiteBrand(), isEntreprenadkoll: getIsEntreprenadkollSite() || isEntreprenadkollPath(location.pathname) || ((location.pathname === "/gdpr" || location.pathname === "/terms") && getIsEntreprenadkollLegalSite(new URLSearchParams(location.searchStr).get("site") ?? undefined)) }),
   head: ({ loaderData }) => loaderData?.isEntreprenadkoll ? {
     meta: [
       { charSet: "utf-8" },

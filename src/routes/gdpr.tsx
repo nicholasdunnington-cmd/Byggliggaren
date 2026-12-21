@@ -7,10 +7,14 @@ import { BrandedLegal } from "@/components/pizza/BrandedLegal";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useAppMode } from "@/lib/app-mode";
 import { AppLegalBar } from "@/components/AppLegalBar";
+import { EkLegalPage, ekLegalHead } from "@/components/entreprenadkoll/EkLegalPage";
+import { getIsEntreprenadkollLegalSite } from "@/lib/entreprenadkoll-site";
 
 export const Route = createFileRoute("/gdpr")({
-  loader: () => ({ brand: getSiteBrand() }),
-  head: ({ loaderData }) => brandHead(loaderData?.brand === "pizza", loaderData?.brand === "personalloggen", {
+  validateSearch: (search: Record<string, unknown>): { site?: string } => typeof search["site"] === "string" ? { site: search["site"] } : {},
+  loaderDeps: ({ search }) => ({ site: search.site }),
+  loader: ({ deps }) => ({ brand: getSiteBrand(), ek: getIsEntreprenadkollLegalSite(deps.site) }),
+  head: ({ loaderData }) => loaderData?.ek ? ekLegalHead("privacy") : brandHead(loaderData?.brand === "pizza", loaderData?.brand === "personalloggen", {
     meta: [
       { title: "GDPR & Integritetspolicy | Byggliggaren" },
       { name: "description", content: "Så hanterar Byggliggaren personuppgifter i enlighet med GDPR." },
@@ -35,10 +39,11 @@ function brandHead<T extends { meta: any[]; links?: any[] }>(pizza: boolean, log
 }
 
 function GdprPage() {
-  const { brand } = Route.useLoaderData();
+  const { brand, ek } = Route.useLoaderData();
   const pizza = brand === "pizza";
   const loggen = brand === "personalloggen";
   const app = useAppMode();
+  if (ek) return <EkLegalPage kind="privacy" />;
   return (
     <div className={pizza ? "theme-pizza min-h-screen flex flex-col bg-background text-foreground" : loggen ? "theme-loggen min-h-screen flex flex-col bg-background text-foreground" : "min-h-screen flex flex-col bg-background"}>
       {/* Appskalet: egen vy med logga och kryss i stället för webbens meny (styrs av CSS). */}
