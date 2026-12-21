@@ -18,6 +18,9 @@ import { getSiteBrand } from "@/lib/site-brand";
 import { BrandBlogPost, BrandBlogNotFound, brandBlogPostHead } from "@/components/brand-blog/BrandBlog";
 import { RESTAURANT_GUIDES } from "@/lib/restaurant-guides";
 import { blogKeywordParagraph, removedPostTarget } from "@/lib/blog-keyword-links";
+import { getIsEntreprenadkollLegalSite } from "@/lib/entreprenadkoll-site";
+import { getEkBlogPost, ekBlogHead } from "@/lib/entreprenadkoll-blog";
+import { EkBlogArticle, EkBlogNotFound } from "@/components/entreprenadkoll/EkBlog";
 
 // Parse inline markdown-style links [label](href) inside paragraph text.
 function renderInlineLinks(text: string) {
@@ -43,8 +46,15 @@ function renderInlineLinks(text: string) {
 }
 
 export const Route = createFileRoute("/blogg_/$slug")({
-  loader: async ({ params }) => {
+  validateSearch: (search: Record<string, unknown>): { site?: string } => typeof search["site"] === "string" ? { site: search["site"] } : {},
+  loaderDeps: ({ search }) => ({ site: search.site }),
+  loader: async ({ params, deps }) => {
     const brand = getSiteBrand();
+    if (getIsEntreprenadkollLegalSite(deps.site)) {
+      const ekPost = getEkBlogPost(params.slug);
+      if (!ekPost) throw notFound();
+      return { post: undefined, ekPost, brand };
+    }
     if (brand !== "byggliggaren") {
       const guide = brand === "personalloggen" ? RESTAURANT_GUIDES.find((post) => post.slug === params.slug) : undefined;
       const post = guide ?? await getAutoPost({ data: { slug: params.slug, site: brand } });
@@ -52,7 +62,7 @@ export const Route = createFileRoute("/blogg_/$slug")({
       if (guide && typeof window === "undefined") {
         import("@/lib/indexnow-auto.server").then((m) => m.maybePingFreshPosts("personalloggen")).catch(() => {});
       }
-      return { post, brand };
+      return { post, brand, ekPost: undefined };
     }
     const post = getPost(params.slug) ?? (await getAutoPost({ data: { slug: params.slug, site: "byggliggaren" } }));
     // Missing or removed Byggliggaren posts redirect to the page covering the same topic.
@@ -64,11 +74,12 @@ export const Route = createFileRoute("/blogg_/$slug")({
         .then((m) => m.maybePingFreshPosts())
         .catch(() => {});
     }
-    return { post, brand };
+    return { post, brand, ekPost: undefined };
   },
   head: ({ loaderData }) => {
+    if (loaderData?.ekPost) return ekBlogHead(loaderData.ekPost);
     const post = loaderData?.post;
-    if (!post) return {};
+    if (!post) return { meta: [{ title: "Inlägget hittades inte" }, { name: "robots", content: "noindex, nofollow" }] };
     if (loaderData.brand !== "byggliggaren") return brandBlogPostHead(loaderData.brand, post);
     const url = `https://byggliggaren.com/blogg/${post.slug}`;
     const ogImage = post.ogImage
@@ -143,6 +154,8 @@ export const Route = createFileRoute("/blogg_/$slug")({
 
   component: BlogPostPage,
   notFoundComponent: () => {
+    const { site } = Route.useSearch();
+    if (getIsEntreprenadkollLegalSite(site)) return <EkBlogNotFound />;
     const brand = getSiteBrand();
     if (brand !== "byggliggaren") return <BrandBlogNotFound site={brand} />;
     return (
@@ -169,7 +182,9 @@ export const Route = createFileRoute("/blogg_/$slug")({
 });
 
 function BlogPostPage() {
-  const { post, brand } = Route.useLoaderData();
+  const { post, brand, ekPost } = Route.useLoaderData();
+  if (ekPost) return <EkBlogArticle post={ekPost} />;
+  if (!post) return <EkBlogNotFound />;
   if (brand !== "byggliggaren") return <BrandBlogPost site={brand} post={post} />;
   return <ByggBlogPost post={post} />;
 }

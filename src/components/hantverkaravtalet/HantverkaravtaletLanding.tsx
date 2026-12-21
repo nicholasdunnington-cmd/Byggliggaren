@@ -20,25 +20,24 @@ const storeLinks = { appStore: null, googlePlay: null };
 type ComingPage = "Blogg" | "Användarvillkor" | "Integritet";
 
 const sectionLinks = [
-  { href: "#sa-funkar-det", label: "Funktion" },
   { href: "#pris", label: "Pris" },
   { href: "#handbok", label: "Handbok" },
   { href: "#appen", label: "Installera app" },
 ];
 
-function DraftHeader({ onComing }: { onComing: (page: ComingPage) => void }) {
+export function EkMarketingHeader() {
   const hidden = useHideOnScroll();
   const [menuOpen, setMenuOpen] = useState(false);
   return <header className={`ha-header sticky top-0 z-30 transition-[translate] duration-200 motion-reduce:transition-none ${hidden && !menuOpen ? "-translate-y-full" : ""}`}>
     <div className="mx-auto flex min-h-16 max-w-5xl items-center justify-between gap-3 px-4 py-3">
-      <a href="#top" aria-label="Entreprenadkoll – startsida" className="flex min-w-0 flex-1 items-center"><EkLogo /></a>
+      <Link to="/" aria-label="Entreprenadkoll – startsida" className="flex min-w-0 flex-1 items-center"><EkLogo /></Link>
       <nav aria-label="Huvudmeny" className="flex shrink-0 items-center gap-2 text-sm md:gap-4 md:text-base">
         <Link to="/logga-in" className="inline-flex min-h-11 items-center gap-1.5 font-semibold">Logga in <LogIn className="hidden h-4 w-4 sm:block" /></Link>
         <DropdownMenu modal={false} open={menuOpen} onOpenChange={setMenuOpen}>
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Meny" className="ha-menu-trigger h-10 w-10">{menuOpen ? <X /> : <Menu />}</Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end" sideOffset={12} collisionPadding={16} className="ha-theme ha-nav-menu w-72 max-w-[calc(100vw-32px)] rounded-lg p-2">
-            {sectionLinks.map(item => <DropdownMenuItem key={item.href} asChild><a href={item.href} className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-4 text-base">{item.label}<ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground" /></a></DropdownMenuItem>)}
-            <DropdownMenuItem onSelect={() => onComing("Blogg")} className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-4 text-base">Blogg <span className="ml-auto text-xs text-muted-foreground">Kommer</span></DropdownMenuItem>
+            {sectionLinks.map(item => <DropdownMenuItem key={item.href} asChild><Link to="/" hash={item.href.slice(1)} className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-4 text-base">{item.label}<ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground" /></Link></DropdownMenuItem>)}
+            <DropdownMenuItem asChild><Link to="/blogg" search={{ site: "entreprenadkoll" }} className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-4 text-base">Blogg <ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground" /></Link></DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </nav>
@@ -79,7 +78,7 @@ function DraftFooter({ onComing }: { onComing: (page: ComingPage) => void }) {
     <p className="italic text-foreground">Entreprenadkoll – ditt jobb, kundens klartecken.</p>
     <p>Valverick AB · 559573-1869 · Stockholm, Sverige</p>
     <nav aria-label="Sidfot" className="flex flex-wrap items-center gap-x-5 gap-y-3 text-foreground">
-      <a href="#sa-funkar-det" className="underline underline-offset-4">Funktion</a>
+      <Link to="/blogg" search={{ site: "entreprenadkoll" }} className="underline underline-offset-4">Blogg</Link>
       <a href="#handbok" className="inline-flex items-center gap-1.5 underline underline-offset-4"><BookOpen size={14} /> Handbok</a>
       <Link to="/gdpr" search={{ site: "entreprenadkoll" }} className="underline underline-offset-4">Integritetspolicy</Link>
       <Link to="/terms" search={{ site: "entreprenadkoll" }} className="underline underline-offset-4">Användarvillkor</Link>
@@ -113,7 +112,7 @@ export function HantverkaravtaletLanding() {
   const [comingPage, setComingPage] = useState<ComingPage | null>(null);
   const openDemo = () => { setDemoKey(key => key + 1); setDemoOpen(true); };
   return <div className="ha-theme ha-landing min-h-screen bg-background text-foreground">
-    <DraftHeader onComing={setComingPage} />
+    <EkMarketingHeader />
     <main id="top">
       <section className="ha-cover bg-landing-hero text-landing-hero-foreground" aria-labelledby="ek-title">
         <div className="mx-auto grid max-w-5xl items-center gap-8 px-4 py-7 sm:py-12 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-16">

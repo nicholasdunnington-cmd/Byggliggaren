@@ -1,5 +1,10 @@
 # Roadmap
 
+## Entreprenadkoll: egen blogg (2026-12-21)
+- [x] Funktion borttagen ur Entreprenadkolls meny och sidfot; /funktion svarar 301 till startsidan på båda egna domänerna.
+- [x] Egen blogg med tre källbelagda startartiklar om avtal, tillägg och fakturaunderlag/ROT; inga konkurrenter. Officiella externa källor, inga originalbilagor.
+- [x] Egna metadata, interna länkar och sitemap. Elva regeltester godkända; verklig navigering, tre artiklar, meny, saknad artikel och omdirigering provade vid 393×665 och 1280×1800. SSR och sitemap provade på båda Entreprenadkoll-domänerna samt isolering på de tre andra varumärkena.
+
 ## Entreprenadkoll: extern källa för Hantverkarformuläret 17 (2026-12-21)
 - [x] Original-PDF ersatt på Granska, jobbsidan och kundlänken med Konsumentverkets publikationssida; offerten hänvisar dit med klickbar länk, utan att lova en bilaga. Assetreferensen borttagen; gamla sparade avtal och godkännanden orörda.
 - [x] Tio PDF-regeltester godkända. Kundlänk och jobbsida provade vid 393×665 och 1280×1800; Granska vid 393×665. Offert nedladdad och visuellt kontrollerad. Fiktiva uppgifter och simulerade anrop; inga jobb sparade.

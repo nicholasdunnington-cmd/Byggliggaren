@@ -7,7 +7,8 @@ import { PizzaFunktion } from "@/components/pizza/PizzaPages";
 import { pizzaFunktionHead } from "@/lib/pizza-pages-head";
 import { LoggenFunktion } from "@/components/personalloggen/LoggenPages";
 import { loggenFunktionHead } from "@/lib/personalloggen-pages-head";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { getIsEntreprenadkollLegalSite } from "@/lib/entreprenadkoll-site";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -18,6 +19,10 @@ import { StoreBadges } from "@/components/StoreBadges";
 import logo from "@/assets/logo.webp";
 
 export const Route = createFileRoute("/funktion")({
+  validateSearch: (search: Record<string, unknown>): { site?: string } => typeof search["site"] === "string" ? { site: search["site"] } : {},
+  beforeLoad: ({ search }) => {
+    if (getIsEntreprenadkollLegalSite(search.site)) throw redirect({ to: "/", statusCode: 301 });
+  },
   head: ({ loaderData }) => loaderData?.brand === "personalloggen" ? loggenFunktionHead : loaderData?.brand === "pizza" ? pizzaFunktionHead : ({
     meta: [
       { title: "Så fungerar Byggliggaren – 4 enkla steg | Personalliggare" },

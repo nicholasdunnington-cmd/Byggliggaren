@@ -6,10 +6,16 @@ import { listAutoPosts } from "@/lib/auto-blog.functions";
 import { getSiteBrand } from "@/lib/site-brand";
 import { BrandBlogList, brandBlogListHead } from "@/components/brand-blog/BrandBlog";
 import { RESTAURANT_GUIDES } from "@/lib/restaurant-guides";
+import { getIsEntreprenadkollLegalSite } from "@/lib/entreprenadkoll-site";
+import { EK_BLOG_POSTS, ekBlogHead } from "@/lib/entreprenadkoll-blog";
+import { EkBlogList, EkBlogNotFound } from "@/components/entreprenadkoll/EkBlog";
 
 export const Route = createFileRoute("/blogg")({
-  loader: async () => {
+  validateSearch: (search: Record<string, unknown>): { site?: string } => typeof search["site"] === "string" ? { site: search["site"] } : {},
+  loaderDeps: ({ search }) => ({ site: search.site }),
+  loader: async ({ deps }) => {
     const brand = getSiteBrand();
+    if (getIsEntreprenadkollLegalSite(deps.site)) return { posts: [...EK_BLOG_POSTS], brand, isEk: true };
     if (brand !== "byggliggaren") {
       if (brand === "personalloggen" && typeof window === "undefined") {
         import("@/lib/indexnow-auto.server").then((m) => m.maybePingFreshPosts("personalloggen")).catch(() => {});
@@ -19,7 +25,7 @@ export const Route = createFileRoute("/blogg")({
       const posts = [...guides, ...auto.filter((post) => !guides.some((guide) => guide.slug === post.slug))]
         .map((p) => ({ slug: p.slug, title: p.title, date: p.date, excerpt: p.excerpt }))
         .sort((a, b) => b.date.localeCompare(a.date));
-      return { posts, brand };
+      return { posts, brand, isEk: false };
     }
     if (typeof window === "undefined") {
       import("@/lib/indexnow-auto.server")
@@ -30,9 +36,9 @@ export const Route = createFileRoute("/blogg")({
     const posts = [...BLOG_POSTS, ...auto]
       .map((p) => ({ slug: p.slug, title: p.title, date: p.date, excerpt: p.excerpt }))
       .sort((a, b) => b.date.localeCompare(a.date));
-    return { posts, brand };
+    return { posts, brand, isEk: false };
   },
-  head: ({ loaderData }) => loaderData && loaderData.brand !== "byggliggaren" ? brandBlogListHead(loaderData.brand, loaderData.posts) : ({
+  head: ({ loaderData }) => loaderData?.isEk ? ekBlogHead() : loaderData && loaderData.brand !== "byggliggaren" ? brandBlogListHead(loaderData.brand, loaderData.posts) : ({
     meta: [
       { title: "Blogg | Byggliggaren" },
       { name: "description", content: "Artiklar och nyheter om elektronisk personalliggare, Skatteverkets krav och byggbranschen." },
@@ -64,10 +70,13 @@ export const Route = createFileRoute("/blogg")({
   }),
 
   component: BloggPage,
+  notFoundComponent: EkBlogNotFound,
+  errorComponent: () => <main className="mx-auto max-w-3xl px-4 py-12"><h1 className="text-2xl font-semibold">Bloggen kunde inte laddas</h1><p className="mt-4">Försök att ladda om sidan.</p></main>,
 });
 
 function BloggPage() {
-  const { posts, brand } = Route.useLoaderData();
+  const { posts, brand, isEk } = Route.useLoaderData();
+  if (isEk) return <EkBlogList />;
   if (brand !== "byggliggaren") return <BrandBlogList site={brand} posts={posts} />;
   return (
     <div className="min-h-screen flex flex-col bg-background">
