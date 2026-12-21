@@ -10,7 +10,7 @@ import { EkPdfDialog, EkQuotePreview, EkTermsLink } from "@/components/entrepren
 import { buildEkBasisPdf, type EkBasisRot } from "@/lib/ek-basis-pdf";
 import type { EkQuote } from "@/lib/ek-quote-pdf";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
-import { EK_DEFAULT_MARKUP, customerUrl, formatKr, housingLines, invoiceBasis, isApproved, maskPnr, priceDetail, priceHeadline, priceLine, timeLine, withJobTerms, type EkPriceModel } from "@/lib/ek-jobs";
+import { EK_DEFAULT_MARKUP, customerUrl, formatKr, housingLines, invoiceBasis, isApproved, maskPnr, priceDetail, priceHeadline, priceLine, rotLabel, timeLine, withJobTerms, type EkPriceModel } from "@/lib/ek-jobs";
 
 import { customerDelivery, deliveryChannel, deliveryLabel, deliveryNote, type EkDelivery } from "@/lib/ek-delivery";
 import { EkDeliveryChoice } from "@/components/entreprenadkoll/EkDeliveryChoice";
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/jobb/$id")({
 });
 
 const MAX_RECEIPTS = 12;
-const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, customer_email, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths";
+const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, customer_email, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, rot_eligible, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths";
 const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, created_at";
 
 async function copyText(text: string, done: string) {
@@ -146,7 +146,7 @@ function JobPage() {
       <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{priceHeadline(job)}</p>
       <p className="text-sm leading-relaxed text-muted-foreground">{priceDetail(job)}</p>
       <p className="mt-3 whitespace-pre-wrap border-t border-border pt-3 leading-relaxed">{job.description}</p>
-      {(housingLines(housing).length > 0 || timeLine(job)) && <div className="mt-2 text-sm text-muted-foreground">{housingLines(housing).map(line => <p key={line}>{line}</p>)}{timeLine(job) && <p>{timeLine(job)}</p>}</div>}
+      {(housingLines(housing).length > 0 || timeLine(job) || rotLabel(job.rot_eligible)) && <div className="mt-2 text-sm text-muted-foreground">{rotLabel(job.rot_eligible) && <p>{rotLabel(job.rot_eligible)}</p>}{housingLines(housing).map(line => <p key={line}>{line}</p>)}{timeLine(job) && <p>{timeLine(job)}</p>}</div>}
       {job.status === "skickat" && <p role="status" className="mt-4 rounded-lg bg-muted p-3 text-sm">Skickat {ekDateTime(job.sent_at)}. Väntar på kundens klartecken.</p>}
       {isApproved(job.status) && <p role="status" className="mt-4 flex gap-2 rounded-lg p-3 text-sm font-semibold" style={{ background: "var(--ha-green-surface)" }}><Check size={18} className="shrink-0 text-success" /> Kundens klartecken {ekDateTime(job.approved_at)}</p>}
       {(pending || changes.some(change => change.status === "utkast" || change.status === "skickat")) && <div className="mt-4 empty:hidden"><EkDeliveryChoice contact={job} value={channel} onChange={setPreferred} /></div>}
@@ -207,7 +207,7 @@ function ChangeForm({ defaultRate, defaultMarkup, defaultModel, busy, sendLabel,
   </form>;
 }
 
-type JobRow = { id: string; owner_id: string; firm_name: string; firm_org_nr: string; firm_logo_data: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; brf_name: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[] };
+type JobRow = { id: string; owner_id: string; firm_name: string; firm_org_nr: string; firm_logo_data: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; brf_name: string; rot_eligible: boolean | null; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[] };
 type ChangeRow = { id: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null };
 type RotRow = EkBasisRot;
 
@@ -334,7 +334,7 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
 
     <div className="ek-card mt-3">
       <h3 className="text-sm font-semibold">ROT-uppgifter</h3>
-      {rot ? <>
+      {job.rot_eligible === false ? <p className="mt-2 text-sm text-muted-foreground">Jobbet är angett utan ROT-avdrag i avtalet.</p> : rot ? <>
         <dl className="mt-2 space-y-1 text-sm">
           {rot.housing_type === "villa" ? <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Fastighetsbeteckning</dt><dd>{rot.property_designation}</dd></div>
             : <><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Föreningens org.nr</dt><dd>{rot.brf_org_nr}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Lägenhetsnummer</dt><dd>{rot.apartment_no}</dd></div></>}

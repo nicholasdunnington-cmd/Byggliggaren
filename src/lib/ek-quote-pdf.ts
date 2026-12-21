@@ -1,8 +1,8 @@
-import { formatKr, housingLines, materialLine, priceLine, timeLine, type EkHousing, type EkPriced } from "./ek-jobs";
+import { formatKr, housingLines, materialLine, priceLine, rotNotice, rotPriceNote, timeLine, type EkHousing, type EkPriced } from "./ek-jobs";
 
 export const EK_TERMS_SOURCE_URL = "https://publikationer.konsumentverket.se/produkter-och-tjanster/boende-och-hantverkstjanster/bo-2017-03-hantverkarformularet-17";
 
-export type EkQuote = EkPriced & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; terms_version?: string; customer_name: string; customer_phone?: string; address: string; description: string; start_date?: string | null; end_date?: string | null; kind?: string };
+export type EkQuote = EkPriced & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; terms_version?: string; customer_name: string; customer_phone?: string; address: string; description: string; start_date?: string | null; end_date?: string | null; kind?: string; rot_eligible?: boolean | null };
 
 type Section = { title: string; text: string };
 const usesHf17 = (q: Pick<EkQuote, "terms_version">) => q.terms_version === "hf17";
@@ -27,11 +27,15 @@ export function quoteSections(q: EkQuote): Section[] {
   const addition = q.kind === "tillagg";
   const housing = housingLines({ ...q, housing_type: q.housing_type === "lagenhet" ? "lagenhet" : "villa" });
   const firm = [q.firm_name || "Din hantverkare", q.firm_org_nr ? `org.nr ${q.firm_org_nr}` : ""].filter(Boolean).join(", ");
+  const note = rotPriceNote(q.rot_eligible);
+  // Agreements from before the ROT choice keep their wording; with the choice, section E always states it, with the reservation.
+  const [stated, ...reservations] = rotNotice(q.rot_eligible);
+  const rot = stated ? [stated, ...(q.rot_eligible ? housing : []), ...reservations] : housing.length ? ["Uppgifter för eventuellt ROT-avdrag:", ...housing, "ROT-avdrag räknas bara på arbetet, aldrig på material."] : [];
   return [
     { title: "A. Parter", text: [`Beställare: ${q.customer_name || "-"}`, `Hantverkare: ${firm}`].join("\n") },
     { title: "B. Omfattning", text: [q.address ? `Adress där arbetet utförs: ${q.address}` : "", addition ? "Det här tillkommer:" : "Det här ska göras:", q.description].filter(Boolean).join("\n") },
-    { title: "D. Pris", text: `${priceLine(q)}${/[.!?]$/.test(priceLine(q)) ? "" : "."}\nPriset anges utan eventuellt ROT-avdrag.` },
-    ...(housing.length && !addition ? [{ title: "E. ROT-avdrag", text: ["Uppgifter för eventuellt ROT-avdrag:", ...housing, "ROT-avdrag räknas bara på arbetet, aldrig på material."].join("\n") }] : []),
+    { title: "D. Pris", text: `${priceLine(q)}${/[.!?]$/.test(priceLine(q)) ? "" : "."}${note ? `\n${note}` : ""}` },
+    ...(rot.length && !addition ? [{ title: "E. ROT-avdrag", text: rot.join("\n") }] : []),
     ...(timeLine(q) ? [{ title: "F. Tider", text: timeLine(q) }] : []),
     ...quoteTerms(q),
     ...(usesHf17(q) ? [{ title: "Allmänna bestämmelser", text: `För arbetet gäller de allmänna bestämmelserna till Hantverkarformuläret 17. Läs originalet på Konsumentverkets webbplats. Ingen original-PDF bifogas av Entreprenadkoll.\n${EK_TERMS_SOURCE_URL}` }] : []),
@@ -133,7 +137,8 @@ export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
         row("Timpris inkl. moms", quote.hourly_rate != null ? `${formatKr(quote.hourly_rate)}/timme` : "Enligt avtalet", true);
         y -= 3; write(materialLine(quote.material_markup_pct));
       } else write(priceLine(quote));
-      y -= 3; write("Priset anges utan eventuellt ROT-avdrag.", 9);
+      const note = rotPriceNote(quote.rot_eligible);
+      if (note) { y -= 3; write(note, 9); }
     } else write(section.text);
     y -= 14;
   }

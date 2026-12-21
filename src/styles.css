@@ -188,6 +188,7 @@ button.ek-nav-item { width: 100%; }
 }
 .ek-firm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-inline: 4px; }
 .ek-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border-radius: 12px; background: var(--muted); }
+.ek-seg-3 { grid-template-columns: minmax(0, .7fr) minmax(0, 1fr) minmax(0, 1.2fr); }
 .ek-seg button { min-height: 44px; border-radius: 9px; font-size: 14px; font-weight: 600; color: var(--muted-foreground); }
 .ek-seg button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
 .ek-mic { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding-inline: 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); font-size: 14px; font-weight: 600; white-space: nowrap; }

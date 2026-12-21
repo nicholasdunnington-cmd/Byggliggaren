@@ -40,6 +40,7 @@ describe("fakturaunderlagets PDF", () => {
     expect(text(doc(), "ROT-avdrag")).not.toContain("1234");
     expect(text(doc({ showPnr: true }), "ROT-avdrag")).toContain("19800101-1234");
     expect(text(doc({ rot: null }), "ROT-avdrag")).toBe("Kunden har inte lämnat några ROT-uppgifter.");
+    expect(text(doc({ job: { ...job, rot_eligible: false } }), "ROT-avdrag")).toBe("Jobbet är angett utan ROT-avdrag i avtalet.");
   });
 
   it("blir en PDF", async () => {

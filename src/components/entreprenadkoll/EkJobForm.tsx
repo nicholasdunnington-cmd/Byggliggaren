@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Calculator, ChevronLeft, Check, Copy, Mail, MessageSquare } from "lucide-react";
 import { searchCompaniesByName } from "@/lib/company-registry.functions";
 import type { CompanySuggestion } from "@/lib/company-registry";
-import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_MAX_MARKUP, afterRot, companyOrgNr, ekStepComplete, estimatePrice, exVat, formatKr, housingLines, housingValues, priceLine, timeLine, timeframeValid, type EkHousing, type EkPriceModel } from "@/lib/ek-jobs";
+import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_MAX_MARKUP, afterRot, companyOrgNr, ekStepComplete, estimatePrice, exVat, formatKr, housingLines, rotLabel, housingValues, priceLine, timeLine, timeframeValid, type EkHousing, type EkPriceModel } from "@/lib/ek-jobs";
 import { EkVoiceButton } from "@/components/entreprenadkoll/EkVoiceButton";
 import { EkAddressField } from "@/components/entreprenadkoll/EkAddressField";
 import { EkBrfField } from "@/components/entreprenadkoll/EkBrfField";
@@ -13,7 +13,7 @@ import { deliveryChannel, deliveryLabel, deliveryNote, validCustomerEmail, type 
 import { EkDeliveryChoice } from "@/components/entreprenadkoll/EkDeliveryChoice";
 
 export type EkPriceValues = { description: string; price_model: EkPriceModel; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null };
-export type EkJobValues = EkPriceValues & EkHousing & { firm_name: string; firm_org_nr: string; firm_logo_data: string; terms_version: string; customer_name: string; customer_phone: string; customer_email: string; address: string; start_date: string | null; end_date: string | null };
+export type EkJobValues = EkPriceValues & EkHousing & { firm_name: string; firm_org_nr: string; firm_logo_data: string; terms_version: string; customer_name: string; customer_phone: string; customer_email: string; address: string; start_date: string | null; end_date: string | null; rot_eligible: boolean | null };
 /** `price` is the labour part of a fixed price and `material` its material part; `markup` is the percentage on material for running account. */
 type PriceState = { description: string; price_model: EkPriceModel; price: string; material: string; markup: string; rate: string };
 
@@ -158,6 +158,8 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
   const channel = deliveryChannel({ customer_phone: phone, customer_email: email }, preferred);
   const [address, setAddress] = useState(initial?.address ?? "");
   const [housing, setHousing] = useState<EkHousing>({ housing_type: initial?.housing_type ?? "villa", property_designation: initial?.property_designation ?? "", apartment_no: initial?.apartment_no ?? "", brf_org_nr: initial?.brf_org_nr ?? "", brf_name: initial?.brf_name ?? "" });
+  // Jobb från före ROT-valet saknar svar; hantverkaren väljer när jobbet sparas på nytt.
+  const [rot, setRot] = useState<boolean | null>(initial?.rot_eligible ?? null);
   const [dates, setDates] = useState({ start: initial?.start_date ?? "", end: initial?.end_date ?? "" });
   const [draftRef] = useState(() => voiceRef ?? crypto.randomUUID());
   const startRate = initial?.hourly_rate ?? defaultRate ?? null;
@@ -168,12 +170,13 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
     const priced = priceValues(price);
     if (!name.trim()) return { step: 1, error: "Fyll i kundens namn innan du går vidare." };
     if (!validCustomerEmail(email)) return { step: 1, error: "Kontrollera kundens e-postadress, eller lämna den tom." };
+    if (rot == null) return { step: 1, error: "Välj om jobbet ger rätt till ROT-avdrag, Ja eller Nej." };
     if (!price.description.trim()) return { step: 2, error: "Beskriv vad som ska göras innan du går vidare." };
     if (!timeframeValid(dates.start, dates.end)) return { step: 2, error: "Klart senast kan inte vara före dagen då arbetet påbörjas." };
     if (!priced) return { step: 3, error: price.price_model === "lopande" && toInt(price.rate) != null ? "Välj påslag på material, 0–100 procent, innan du går vidare." : "Fyll i priset med siffror innan du går vidare." };
     const orgNr = companyOrgNr(firm.orgNr);
     if (firm.orgNr.trim() && !orgNr) return { step: 3, error: "Organisationsnumret är inte ett bolagsnummer. Har du enskild firma lämnar du fältet tomt." };
-    return { values: { ...priced, ...housingValues(housing), firm_name: firm.name.trim(), firm_org_nr: orgNr, firm_logo_data: logo, terms_version: initial?.terms_version ?? "hf17", customer_name: name.trim(), customer_phone: phone.trim(), customer_email: email.trim(), address: address.trim(), start_date: dates.start || null, end_date: dates.end || null } };
+    return { values: { ...priced, ...housingValues(rot ? housing : { ...housing, property_designation: "", apartment_no: "", brf_org_nr: "", brf_name: "" }), rot_eligible: rot, firm_name: firm.name.trim(), firm_org_nr: orgNr, firm_logo_data: logo, terms_version: initial?.terms_version ?? "hf17", customer_name: name.trim(), customer_phone: phone.trim(), customer_email: email.trim(), address: address.trim(), start_date: dates.start || null, end_date: dates.end || null } };
   }
   function move(next: number) {
     // Granskningen visar det färdiga avtalet, så den öppnas först när inget saknas.
@@ -218,15 +221,18 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
         <p className="text-xs text-muted-foreground">Mobil eller e-post räcker. Utan båda kan du kopiera kundlänken.</p>
         <EkAddressField value={address} onChange={setAddress} />
         <div className={stepped ? "ek-rot-fields" : "contents"}>
-        {stepped && <h3 className="text-sm font-semibold">Underlag för ROT-avdrag</h3>}
-        <div className="ek-seg" role="group" aria-label="Bostadstyp">
-          <button type="button" aria-pressed={housing.housing_type === "villa"} onClick={() => setHousing(prev => ({ ...prev, housing_type: "villa" }))}>Hus / fastighet</button>
-          <button type="button" aria-pressed={housing.housing_type === "lagenhet"} onClick={() => setHousing(prev => ({ ...prev, housing_type: "lagenhet" }))}>Lägenhet</button>
+        <h3 className="text-sm font-semibold">Ger jobbet ROT-avdrag?</h3>
+        <div className="ek-seg ek-seg-3" role="group" aria-label="ROT-avdrag">
+          <button type="button" aria-pressed={rot === false} onClick={() => { setRot(false); setError(null); }}>Nej</button>
+          <button type="button" aria-pressed={rot === true && housing.housing_type === "villa"} onClick={() => { setRot(true); setError(null); setHousing(prev => ({ ...prev, housing_type: "villa" })); }}>Ja, hus</button>
+          <button type="button" aria-pressed={rot === true && housing.housing_type === "lagenhet"} onClick={() => { setRot(true); setError(null); setHousing(prev => ({ ...prev, housing_type: "lagenhet" })); }}>Ja, lägenhet</button>
         </div>
+        {rot === false && <p className="text-xs text-muted-foreground">Offerten anger att arbetet inte ger rätt till ROT-avdrag, och kunden får ingen fråga om personnummer.</p>}
+        {rot && <>
         {housing.housing_type === "villa" ? <label className="ek-field">Fastighetsbeteckning<input maxLength={120} autoComplete="off" value={housing.property_designation} onChange={e => setHousing(prev => ({ ...prev, property_designation: e.target.value }))} placeholder="Nacka Sicklaön 1:24" /><span className="text-xs font-normal text-muted-foreground">{stepped ? "För ROT i hus. Kan kompletteras senare." : "Frivilligt. Fyll i själv tills adressuppslaget är anslutet."}</span></label>
           : <div className={stepped ? "ek-housing-row" : "contents"}><label className="ek-field">Lägenhetsnummer<input maxLength={30} autoComplete="off" value={housing.apartment_no} onChange={e => setHousing(prev => ({ ...prev, apartment_no: e.target.value }))} placeholder="T.ex. 1101" />{!stepped && <span className="text-xs font-normal text-muted-foreground">Frivilligt. Ange föreningens nummer om det skiljer sig från adressens.</span>}</label>
             <EkBrfField orgNr={housing.brf_org_nr} name={housing.brf_name} near={address} wide={stepped} onChange={patch => setHousing(prev => ({ ...prev, ...patch }))} />
-            {stepped && <p className="ek-housing-note text-xs text-muted-foreground">Skriv föreningens namn, så fylls org.nr i.</p>}</div>}
+            {stepped && <p className="ek-housing-note text-xs text-muted-foreground">Skriv föreningens namn, så fylls org.nr i.</p>}</div>}</>}
         </div>
       </section>
       <section hidden={stepped && (step === 1 || step === 4)} className="ek-card ek-form-block" aria-label="Jobb och pris">
@@ -246,7 +252,7 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
           <div className="ek-review-head"><h3>Kund</h3><button type="button" className="ek-link" aria-label="Ändra kund" onClick={() => move(1)}>Ändra</button></div>
           <p className="truncate font-semibold" title={`${preview.customer_name} · ${channel === "email" ? preview.customer_email : preview.customer_phone}`}>{preview.customer_name}{(channel === "email" ? preview.customer_email : preview.customer_phone) && <span className="font-normal text-muted-foreground"> · {channel === "email" ? preview.customer_email : preview.customer_phone}</span>}</p>
           {preview.address && <p className="text-sm">{preview.address}</p>}
-          {housingLines(preview).map(line => <p key={line} className="text-sm text-muted-foreground">{line}</p>)}
+          <p className="truncate text-sm text-muted-foreground">{[rotLabel(preview.rot_eligible), ...housingLines(preview)].filter(Boolean).join(" · ")}</p>
         </div>
         <div className="ek-review-row">
           <div className="ek-review-head"><h3>Det här ska göras</h3><button type="button" className="ek-link" aria-label="Ändra jobbet" onClick={() => move(2)}>Ändra</button></div>

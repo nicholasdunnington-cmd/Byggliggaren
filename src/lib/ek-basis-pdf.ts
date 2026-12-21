@@ -4,7 +4,7 @@ import { renderEkPdf, type EkPdfSection } from "./ek-quote-pdf";
 
 export type EkBasisRot = { housing_type: string; property_designation: string; brf_org_nr: string; apartment_no: string; person1_pnr: string; person2_pnr: string | null; share1: number } | null;
 export type EkBasisDoc = {
-  job: EkItem & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; customer_name: string; address: string; approved_at: string | null };
+  job: EkItem & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; customer_name: string; address: string; approved_at: string | null; rot_eligible?: boolean | null };
   changes: (EkItem & { approved_at: string | null })[];
   basis: EkBasis;
   hours: number | null;
@@ -47,7 +47,7 @@ export function basisSections(doc: EkBasisDoc): EkPdfSection[] {
     { title: "Godkänt av kunden", text: approved.map(row => `${row.label}, godkänt ${doc.when(row.item.approved_at)}\n${row.item.description}\n${priceLine(withJobTerms(row.item, job))}`).join("\n\n") || "Inget är godkänt ännu." },
     ...(work.length ? [{ title: "Utfört arbete och material", text: work.join("\n") }] : []),
     { title: "Summa", text: sum.join("\n") },
-    { title: "ROT-avdrag", text: rot ? [
+    { title: "ROT-avdrag", text: job.rot_eligible === false ? "Jobbet är angett utan ROT-avdrag i avtalet." : rot ? [
       rot.housing_type === "villa" ? `Fastighetsbeteckning: ${rot.property_designation}` : `Bostadsrätt: föreningens org.nr ${rot.brf_org_nr}, lägenhetsnummer ${rot.apartment_no}`,
       `Person 1${rot.person2_pnr ? `, ${rot.share1} %` : ""}: ${pnr(rot.person1_pnr)}`,
       ...(rot.person2_pnr ? [`Person 2, ${100 - rot.share1} %: ${pnr(rot.person2_pnr)}`] : []),

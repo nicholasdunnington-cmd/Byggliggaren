@@ -1626,6 +1626,7 @@ export type Database = {
           price_model: string
           property_designation: string
           receipt_paths: string[]
+          rot_eligible: boolean | null
           sent_at: string | null
           start_date: string | null
           status: string
@@ -1662,6 +1663,7 @@ export type Database = {
           price_model?: string
           property_designation?: string
           receipt_paths?: string[]
+          rot_eligible?: boolean | null
           sent_at?: string | null
           start_date?: string | null
           status?: string
@@ -1697,6 +1699,7 @@ export type Database = {
           price_model?: string
           property_designation?: string
           receipt_paths?: string[]
+          rot_eligible?: boolean | null
           sent_at?: string | null
           start_date?: string | null
           status?: string

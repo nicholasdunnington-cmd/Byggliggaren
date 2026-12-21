@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Check, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { EkLogo, EkWebFooter } from "@/components/entreprenadkoll/EkShell";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
-import { normalizePnr, priceLine, timeLine, type EkHousing } from "@/lib/ek-jobs";
+import { formatPnrInput, normalizePnr, pnrLooksWrong, priceLine, rotNotice, rotPriceNote, timeLine, type EkHousing } from "@/lib/ek-jobs";
 import { EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
 import { quoteTerms } from "@/lib/ek-quote-pdf";
 import { notifyEkApproval } from "@/lib/ek-approval-notice.functions";
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/a/$token")({
   component: CustomerPage,
 });
 
-type View = EkHousing & { firm_logo_data: string; terms_version: string; start_date: string | null; end_date: string | null; kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean };
+type View = EkHousing & { firm_logo_data: string; terms_version: string; start_date: string | null; end_date: string | null; kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean; rot_eligible: boolean | null };
 
 function toView(value: unknown): View | null {
   if (!value || typeof value !== "object") return null;
@@ -26,7 +26,7 @@ function toView(value: unknown): View | null {
   if (typeof v["description"] !== "string" || typeof v["status"] !== "string") return null;
   const num = (x: unknown) => typeof x === "number" ? x : null;
   const str = (x: unknown) => typeof x === "string" ? x : "";
-  return { firm_logo_data: str(v["firm_logo_data"]), terms_version: str(v["terms_version"]), housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), brf_name: str(v["brf_name"]), start_date: str(v["start_date"]) || null, end_date: str(v["end_date"]) || null, kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), material_price: num(v["material_price"]), material_markup_pct: num(v["material_markup_pct"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true };
+  return { firm_logo_data: str(v["firm_logo_data"]), terms_version: str(v["terms_version"]), housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), brf_name: str(v["brf_name"]), start_date: str(v["start_date"]) || null, end_date: str(v["end_date"]) || null, kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), material_price: num(v["material_price"]), material_markup_pct: num(v["material_markup_pct"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true, rot_eligible: typeof v["rot_eligible"] === "boolean" ? v["rot_eligible"] : null };
 }
 
 function CustomerPage() {
@@ -77,7 +77,8 @@ function CustomerPage() {
           {view.job_description && <div><h2 className="text-xs font-semibold text-muted-foreground">Gäller jobbet</h2><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{view.job_description}</p></div>}
           <div><h2 className="text-xs font-semibold text-muted-foreground">{view.kind === "avtal" ? "Det här ska göras" : "Det här tillkommer"}</h2><p className="mt-1 whitespace-pre-wrap leading-relaxed">{view.description}</p></div>
           {timeLine(view) && <div><h2 className="text-xs font-semibold text-muted-foreground">Tidsram</h2><p className="mt-1">{timeLine(view)}</p></div>}
-          <div className="border-t border-border pt-4"><h2 className="text-xs font-semibold text-muted-foreground">Pris</h2><p className="mt-1 font-semibold">{priceLine(view)}</p></div>
+          <div className="border-t border-border pt-4"><h2 className="text-xs font-semibold text-muted-foreground">Pris</h2><p className="mt-1 font-semibold">{priceLine(view)}</p>{rotPriceNote(view.rot_eligible) && <p className="mt-1 text-sm text-muted-foreground">{rotPriceNote(view.rot_eligible)}</p>}</div>
+          {view.kind === "avtal" && rotNotice(view.rot_eligible).length > 0 && <div><h2 className="text-xs font-semibold text-muted-foreground">ROT-avdrag</h2>{rotNotice(view.rot_eligible).map(line => <p key={line} className="mt-1 text-sm leading-relaxed">{line}</p>)}</div>}
           {quoteTerms(view).map(term => <div key={term.title}><h2 className="text-xs font-semibold text-muted-foreground">{term.title.replace(/^[A-Z]\. /, "")}</h2><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{term.text}</p></div>)}
         </div>
         {view.status === "skickat"
@@ -85,13 +86,13 @@ function CustomerPage() {
               <button className="ha-primary w-full" disabled={approve.isPending} onClick={() => approve.mutate()}>{approve.isPending ? "Sparar…" : view.kind === "avtal" ? "Godkänn avtalet" : "Godkänn tillägget"}</button>
               {approve.isError && <p role="alert" className="mt-3 text-sm font-semibold text-destructive">Det gick inte att spara. Försök igen.</p>}
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">När du godkänner sparas texten ovan tillsammans med tidpunkten. Stämmer något inte? Hör av dig till {view.firm_name || "hantverkaren"} innan du godkänner.</p>
-              {view.kind === "avtal" && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Vill du använda ROT-avdrag lämnar du personnummer här på sidan direkt efter godkännandet.</p>}
+              {view.kind === "avtal" && view.rot_eligible !== false && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Vill du använda ROT-avdrag lämnar du personnummer här på sidan direkt efter godkännandet.</p>}
             </div>
           : <div role="status" className="mt-5 flex gap-3 rounded-xl p-4" style={{ background: "var(--ha-green-surface)" }}>
               <Check size={22} className="shrink-0 text-success" />
               <div><p className="font-semibold">Godkänt{view.approved_at ? ` ${ekDateTime(view.approved_at)}` : ""}</p><p className="mt-1 text-sm text-muted-foreground">{view.firm_name || "Hantverkaren"} ser ditt klartecken direkt.</p></div>
             </div>}
-        {view.kind === "avtal" && view.status !== "skickat" && <RotForm token={token} saved={view.rot_saved} initial={view} focus={justApproved} onSaved={() => { void qc.invalidateQueries({ queryKey: key }); }} />}
+        {view.kind === "avtal" && view.status !== "skickat" && view.rot_eligible !== false && <RotForm token={token} saved={view.rot_saved} initial={view} focus={justApproved} onSaved={() => { void qc.invalidateQueries({ queryKey: key }); }} />}
       </>}
     </main>
     <EkWebFooter className="max-w-xl" />
@@ -128,7 +129,7 @@ function RotForm({ token, saved, initial, focus, onSaved }: { token: string; sav
     const first = normalizePnr(pnr1);
     const second = two ? normalizePnr(pnr2) : "";
     const share1 = Math.round(Number(share));
-    if (!first || second === null) { setError("Skriv personnummer med tolv siffror, ÅÅÅÅMMDD-NNNN."); return; }
+    if (!first || second === null) { setError("Kontrollera personnumret. Skriv siffrorna i ÅÅÅÅMMDD-NNNN, bindestrecket läggs till av sig självt."); return; }
     if (two && !(share1 >= 1 && share1 <= 99)) { setError("Ange hur stor del den första personen tar, 1–99 procent."); return; }
     if (housing === "villa" ? !property.trim() : !brfOrg.trim() || !apartment.trim()) { setEditHousing(true); setError(housing === "villa" ? "Fyll i fastighetsbeteckningen." : "Fyll i föreningens organisationsnummer och lägenhetsnummer."); return; }
     setError(null);
@@ -151,9 +152,9 @@ function RotForm({ token, saved, initial, focus, onSaved }: { token: string; sav
               ? <label className="ek-field">Fastighetsbeteckning<input maxLength={120} value={property} onChange={e => setProperty(e.target.value)} placeholder="Nacka Sicklaön 1:24" /></label>
               : <><label className="ek-field">Föreningens organisationsnummer<input maxLength={20} inputMode="numeric" value={brfOrg} onChange={e => setBrfOrg(e.target.value)} placeholder="769600-0000" /></label>
                   <label className="ek-field">Lägenhetsnummer<input maxLength={20} value={apartment} onChange={e => setApartment(e.target.value)} placeholder="1101" /></label></>}</>}
-            <label className="ek-field">Personnummer<input inputMode="numeric" autoComplete="off" value={pnr1} onChange={e => setPnr1(e.target.value)} placeholder="ÅÅÅÅMMDD-NNNN" /></label>
+            <PnrField label="Personnummer" value={pnr1} onChange={value => { setPnr1(value); setError(null); }} />
             <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" className="size-5" checked={two} onChange={e => setTwo(e.target.checked)} /> Dela avdraget med en person till</label>
-            {two && <><label className="ek-field">Den andra personens personnummer<input inputMode="numeric" autoComplete="off" value={pnr2} onChange={e => setPnr2(e.target.value)} placeholder="ÅÅÅÅMMDD-NNNN" /></label>
+            {two && <><PnrField label="Den andra personens personnummer" value={pnr2} onChange={value => { setPnr2(value); setError(null); }} />
               <label className="ek-field">Din andel, procent<input inputMode="numeric" value={share} onChange={e => setShare(e.target.value)} /></label></>}
             {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
             <button type="submit" className="ha-primary w-full" disabled={save.isPending}>{save.isPending ? "Sparar…" : "Spara ROT-uppgifter"}</button>
@@ -161,4 +162,17 @@ function RotForm({ token, saved, initial, focus, onSaved }: { token: string; sav
             <p className="flex gap-2 text-xs leading-relaxed text-muted-foreground"><Lock size={14} className="mt-0.5 shrink-0" /> Uppgifterna skickas krypterat och visas bara för din hantverkare. ROT förutsätter att Skatteverkets villkor är uppfyllda.</p>
           </form>}
   </section>;
+}
+
+/** Sifferfält där bindestrecket läggs till av sig självt; varnar direkt när datum eller kontrollsiffra inte stämmer. */
+function PnrField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const wrong = pnrLooksWrong(value);
+  const hint = useId();
+  return <div>
+    <label className="ek-field">{label}
+      <input inputMode="numeric" autoComplete="off" maxLength={13} aria-invalid={wrong} aria-describedby={wrong ? hint : undefined} value={value} placeholder="ÅÅÅÅMMDD-NNNN"
+        onChange={e => onChange(formatPnrInput(e.target.value))} onBlur={() => { const ok = normalizePnr(value); if (ok) onChange(ok); }} />
+    </label>
+    {wrong && <p id={hint} role="alert" className="mt-1 text-xs font-semibold text-destructive">Personnumret stämmer inte. Kontrollera siffrorna.</p>}
+  </div>;
 }

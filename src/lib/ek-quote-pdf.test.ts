@@ -19,6 +19,13 @@ describe("offertens PDF", () => {
     expect(rot).toContain("Fastighetsbeteckning: Älta 63:14");
     expect(rot).toContain("aldrig på material");
   });
+  it("anger tydligt om jobbet ger ROT, med förbehållet om Skatteverkets beslut", () => {
+    const section = (rot_eligible: boolean) => quoteSections({ ...quote, rot_eligible }).find(s => s.title === "E. ROT-avdrag")?.text ?? "";
+    expect(section(true)).toContain("kan ge rätt till ROT-avdrag");
+    expect(section(true)).toContain("ska beställaren betala motsvarande belopp till hantverkaren");
+    expect(section(false)).toContain("inte ger rätt till ROT-avdrag");
+    expect(section(false)).not.toContain("Skatteverket");
+  });
   it("skapar en riktig PDF även med långa beskrivningar", async () => {
     const { PDFDocument } = await import("pdf-lib");
     const blob = await buildEkQuotePdf({ ...quote, description: "Arbetet omfattar montering och målning. ".repeat(200) });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_VOICE_MAX_SECONDS, exVat, withJobTerms, afterRot, companyOrgNr, ekStepComplete, housingValues, housingLines, timeLine, timeframeValid, ekDefaultTab, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, priceLine, priceHeadline, priceDetail, ekShortTime, jobActivity, smsLink, smsText } from "./ek-jobs";
+import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_VOICE_MAX_SECONDS, exVat, withJobTerms, afterRot, companyOrgNr, ekStepComplete, housingValues, housingLines, timeLine, timeframeValid, ekDefaultTab, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, formatPnrInput, pnrLooksWrong, rotNotice, rotPriceNote, priceLine, priceHeadline, priceDetail, ekShortTime, jobActivity, smsLink, smsText } from "./ek-jobs";
 import { entreprenadkollPagesAllowed, isEntreprenadkollPath, isEntreprenadkollWorkPath } from "./entreprenadkoll-host";
 
 const fast = (price: number, status: string) => ({ description: "x", price_model: "fast", fixed_price: price, hourly_rate: null, status });
@@ -38,11 +38,36 @@ describe("Entreprenadkolls kundlänk och SMS", () => {
     expect(priceLine(fast(65000, "utkast"))).toBe("Fast pris: 65 000 kr inkl. moms");
     expect(priceLine(running(680, "utkast"))).toContain("680 kr/timme inkl. moms");
   });
-  it("godtar bara fullständiga personnummer", () => {
-    expect(normalizePnr("19800101-1234")).toBe("19800101-1234");
-    expect(normalizePnr("198001011234")).toBe("19800101-1234");
-    expect(normalizePnr("800101-1234")).toBeNull();
-    expect(normalizePnr("19801301-1234")).toBeNull();
+  const now = new Date("2026-12-21T12:00:00Z");
+  it("godtar personnummer med tio eller tolv siffror, med eller utan bindestreck", () => {
+    expect(normalizePnr("19811218-9876", now)).toBe("19811218-9876");
+    expect(normalizePnr("198112189876", now)).toBe("19811218-9876");
+    expect(normalizePnr("811218-9876", now)).toBe("19811218-9876");
+    expect(normalizePnr("8112189876", now)).toBe("19811218-9876");
+  });
+  it("stoppar fel kontrollsiffra, datum som inte finns och för få siffror", () => {
+    expect(normalizePnr("19811218-9875", now)).toBeNull();
+    expect(normalizePnr("19811318-9876", now)).toBeNull();
+    expect(normalizePnr("19810231-9876", now)).toBeNull();
+    expect(normalizePnr("1981121898", now)).toBeNull();
+  });
+  it("lägger till bindestrecket medan kunden skriver siffror", () => {
+    expect(formatPnrInput("19811218")).toBe("19811218");
+    expect(formatPnrInput("198112189")).toBe("19811218-9");
+    expect(formatPnrInput("198112189876123")).toBe("19811218-9876");
+    expect(formatPnrInput("8112189876")).toBe("811218-9876");
+  });
+  it("varnar först när numret är färdigskrivet", () => {
+    expect(pnrLooksWrong("19811218-98", now)).toBe(false);
+    expect(pnrLooksWrong("19811218-9875", now)).toBe(true);
+    expect(pnrLooksWrong("19811218-9876", now)).toBe(false);
+  });
+  it("skriver förbehållet om Skatteverket bara när jobbet ger ROT", () => {
+    expect(rotNotice(true).join(" ")).toContain("Om Skatteverket helt eller delvis inte betalar ut beloppet ska beställaren betala motsvarande belopp till hantverkaren.");
+    expect(rotNotice(false).join(" ")).toContain("inte ger rätt till ROT-avdrag");
+    expect(rotNotice(null)).toEqual([]);
+    expect(rotPriceNote(false)).toBe("");
+    expect(rotPriceNote(null)).toBe("Priset anges utan eventuellt ROT-avdrag.");
   });
 });
 

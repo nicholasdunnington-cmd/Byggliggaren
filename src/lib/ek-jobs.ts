@@ -192,15 +192,74 @@ export function invoiceBasis(job: EkItem, changes: EkItem[], totalHours: number 
   return { approved, fixedTotal, hasRunning, hourlyRate, labour, material, markupPct, materialMarkup, fixedMaterial, total };
 }
 
-/** Swedish personal identity number as ÅÅÅÅMMDD-NNNN, or null when it cannot be one. */
-export function normalizePnr(input: string): string | null {
-  const digits = input.replace(/\D/g, "");
-  if (digits.length !== 12) return null;
-  const month = Number(digits.slice(4, 6));
-  const day = Number(digits.slice(6, 8));
-  if (!/^(19|20)/.test(digits) || month < 1 || month > 12 || day < 1 || day > 31) return null;
-  return `${digits.slice(0, 8)}-${digits.slice(8)}`;
+function pnrChecksumOk(ten: string): boolean {
+  let sum = 0;
+  for (let i = 0; i < 10; i++) {
+    let n = Number(ten[i]) * (i % 2 === 0 ? 2 : 1);
+    if (n > 9) n -= 9;
+    sum += n;
+  }
+  return sum % 10 === 0;
 }
+
+/**
+ * Swedish personal identity number as ÅÅÅÅMMDD-NNNN, or null when it cannot be one. Ten or twelve digits are accepted,
+ * with or without a hyphen; the date must exist (coordination numbers add 60 to the day) and the check digit must match.
+ * A ten-digit number gets the century that makes the person an adult, since ROT is only for adults.
+ */
+export function normalizePnr(input: string, now: Date = new Date()): string | null {
+  const digits = input.replace(/\D/g, "");
+  let full: string;
+  if (digits.length === 12) full = digits;
+  else if (digits.length === 10) {
+    const yy = Number(digits.slice(0, 2));
+    let year = 2000 + yy;
+    if (now.getFullYear() - year < 18) year -= 100;
+    if (input.includes("+")) year -= 100;
+    full = `${year}${digits.slice(2)}`;
+  } else return null;
+  const year = Number(full.slice(0, 4));
+  const month = Number(full.slice(4, 6));
+  const rawDay = Number(full.slice(6, 8));
+  const day = rawDay > 60 ? rawDay - 60 : rawDay;
+  if (year < 1900 || year > now.getFullYear() || month < 1 || month > 12 || day < 1) return null;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  if (!pnrChecksumOk(full.slice(2))) return null;
+  return `${full.slice(0, 8)}-${full.slice(8)}`;
+}
+
+/** Digits only while typing; the hyphen is added by the field, since a phone's number pad has no hyphen key. */
+export function formatPnrInput(raw: string): string {
+  const all = raw.replace(/\D/g, "");
+  const long = /^(19|20)/.test(all);
+  const digits = all.slice(0, long ? 12 : 10);
+  const cut = long ? 8 : 6;
+  return digits.length > cut ? `${digits.slice(0, cut)}-${digits.slice(cut)}` : digits;
+}
+
+/** True once enough digits are typed to judge the number, so a warning never shows while the customer is still typing. */
+export function pnrLooksWrong(value: string, now: Date = new Date()): boolean {
+  const digits = value.replace(/\D/g, "");
+  const complete = /^(19|20)/.test(digits) ? digits.length === 12 : digits.length === 10;
+  return complete && normalizePnr(value, now) === null;
+}
+
+/**
+ * Whether the work can give ROT is the craftsman's statement per job: true, false, or null for agreements made before
+ * the choice existed, which keep their original wording.
+ */
+export type EkRotChoice = boolean | null | undefined;
+export const ROT_DISCLAIMER = "ROT-avdraget är preliminärt. Det förutsätter att beställaren uppfyller Skatteverkets villkor och har utrymme kvar för avdraget. Skatteverket beslutar om utbetalningen. Om Skatteverket helt eller delvis inte betalar ut beloppet ska beställaren betala motsvarande belopp till hantverkaren.";
+/** What the quote says about ROT besides the dwelling details; nothing for agreements without the choice. */
+export function rotNotice(rot: EkRotChoice): string[] {
+  if (rot === true) return ["Hantverkaren har angett att arbetet kan ge rätt till ROT-avdrag.", "ROT-avdrag räknas bara på arbetskostnaden, aldrig på material.", ROT_DISCLAIMER];
+  if (rot === false) return ["Hantverkaren har angett att arbetet inte ger rätt till ROT-avdrag. Priset betalas i sin helhet av beställaren."];
+  return [];
+}
+/** The line under the price; left out when the job is stated to be without ROT, since section E says so. */
+export const rotPriceNote = (rot: EkRotChoice) => rot === false ? "" : rot === true ? "Priset anges före eventuellt ROT-avdrag." : "Priset anges utan eventuellt ROT-avdrag.";
+export const rotLabel = (rot: EkRotChoice) => rot == null ? "" : `ROT-avdrag: ${rot ? "Ja" : "Nej"}`;
 
 export const maskPnr = (pnr: string) => `${pnr.slice(0, 8)}-••••`;
 
