@@ -11,6 +11,7 @@ import { industryFromPath, industryLabel, industryShort } from "@/lib/industry";
 import { latestVisitorUser } from "@/lib/visitor-identity";
 import { startedFilmSites, latestOverviewVisitors } from "@/lib/visitor-overview";
 import { visitorTime } from "@/lib/visitor-time";
+import { isEntreprenadkollPath } from "@/lib/entreprenadkoll-host";
 import { maxScrollByPath, scrollByPath, READ_TO_END_PCT } from "@/lib/visitor-scroll";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronUp, Film } from "lucide-react";
@@ -249,7 +250,7 @@ function AdminAnalytics() {
     const m = new Map<string, Set<string>>();
     for (const v of allViews) {
       const site = (v as { site?: string }).site;
-      const k = site === "pizza" ? "Pizzaregistret" : site === "personalloggen" ? "Restaurangboken" : "Byggliggaren";
+      const k = site === "entreprenadkoll" || isEntreprenadkollPath(v.path.split(/[?#]/)[0] ?? v.path) ? "Entreprenadkoll" : site === "pizza" ? "Pizzaregistret" : site === "personalloggen" ? "Restaurangboken" : "Byggliggaren";
       if (!m.has(v.visitor_id)) m.set(v.visitor_id, new Set());
       m.get(v.visitor_id)?.add(k);
     }
@@ -819,7 +820,7 @@ function AdminAnalytics() {
                       </td>
                       {selected !== v.visitor_id && <>
                         <td className="px-2 py-2.5 text-xs">
-                          {[...(visitorSites.get(v.visitor_id) ?? new Set(["Byggliggaren"]))].map((n) => <span key={n} title={n} aria-label={n} className={`mb-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-xs font-semibold ${n === "Byggliggaren" ? "bg-primary/10 text-primary" : n === "Restaurangboken" ? "bg-foreground text-background" : "bg-success/15 text-success"}`}>{n.charAt(0)}</span>)}
+                          {[...(visitorSites.get(v.visitor_id) ?? new Set(["Byggliggaren"]))].map((n) => <span key={n} title={n} aria-label={n} style={n === "Entreprenadkoll" ? { backgroundColor: "var(--primary)", color: "var(--primary-foreground)" } : undefined} className={`mb-1 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-xs font-semibold ${n === "Entreprenadkoll" ? "ha-theme" : n === "Byggliggaren" ? "bg-primary/10 text-primary" : n === "Restaurangboken" ? "bg-foreground text-background" : "bg-success/15 text-success"}`}>{n === "Entreprenadkoll" ? "EK" : n.charAt(0)}</span>)}
                         </td>
                         <td className="px-2 py-2.5 text-xs text-muted-foreground" title={new Date(v.lastSeen).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm" })}>
                           <span className="block tabular-nums">{new Date(v.lastSeen).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm", day: "2-digit", month: "2-digit" })}</span>
