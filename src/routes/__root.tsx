@@ -30,7 +30,7 @@ import { trackLoginConversion, trackSignupConversion, loadGoogleTag } from "@/li
 import { CookieConsent } from "@/components/CookieConsent";
 
 import { getSiteBrand } from "@/lib/site-brand";
-import { entreprenadkollHead, getIsEntreprenadkollSite, getIsEntreprenadkollLegalSite } from "@/lib/entreprenadkoll-site";
+import { entreprenadkollRootHead, getIsEntreprenadkollSite, getIsEntreprenadkollLegalSite } from "@/lib/entreprenadkoll-site";
 import { isEntreprenadkollPath } from "@/lib/entreprenadkoll-host";
 import appCss from "../styles.css?url";
 
@@ -155,9 +155,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      ...entreprenadkollHead.meta,
+      ...entreprenadkollRootHead.meta,
     ],
-    links: [{ rel: "stylesheet", href: appCss }, ...entreprenadkollHead.links],
+    links: [{ rel: "stylesheet", href: appCss }, ...entreprenadkollRootHead.links],
   } : ({
     meta: [
       { charSet: "utf-8" },

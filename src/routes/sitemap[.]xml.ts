@@ -4,6 +4,8 @@ import type {} from "@tanstack/react-start";
 import { BLOG_POSTS } from "@/lib/blog-posts";
 import { RESTAURANT_GUIDES } from "@/lib/restaurant-guides";
 import { PIZZA_ARTICLES } from "@/lib/pizza-articles";
+import { isEntreprenadkollHost } from "@/lib/entreprenadkoll-host";
+import { ekSitemapXml } from "@/lib/entreprenadkoll-seo";
 
 const BASE_URL = "https://byggliggaren.com";
 
@@ -30,6 +32,12 @@ export const Route = createFileRoute("/sitemap.xml")({
     handlers: {
       GET: async ({ request }) => {
         const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || "";
+        if (isEntreprenadkollHost(host)) {
+          // entreprenadkoll.se har en egen sitemap – inga sidor från övriga sajter.
+          return new Response(ekSitemapXml(), {
+            headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600", Vary: "Host" },
+          });
+        }
         if (/restaurangboken\.se/i.test(host)) {
           // restaurangboken.se har en egen sitemap – inga Byggliggaren- eller pizzasidor.
           const loggenXml = `<?xml version="1.0" encoding="UTF-8"?>
