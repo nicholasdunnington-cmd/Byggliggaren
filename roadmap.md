@@ -1,5 +1,11 @@
 # Roadmap
 
+## Entreprenadkoll: Apples demokonto (2026-12-21)
+- [x] Vald granskningsadress: apple-review@entreprenadkoll.se. Kontrollerad i kontoregistret: kontot finns inte ännu; inga exempeljobb har lagts in.
+- [ ] Nicholas registrerar adressen via Entreprenadkolls inloggningssida och sätter lösenord privat under Konto. Lösenord ska aldrig visas i chatten eller sparas i projektfiler.
+- [ ] När kontot finns: lägg in två tydligt fiktiva jobb enbart på det kontot, ett med offert och ÄTA och ett med ROT och fakturaunderlag. Inga verkliga köparuppgifter, utskick eller betalningar.
+- [ ] Kontrollera granskarens inloggning och båda jobbflödena när kontot och säker lösenordshantering finns. Inget App Store-inskick är beställt.
+
 ## Entreprenadkoll: integritet och användarvillkor (2026-12-21)
 - [x] Egna texter om personuppgifter, avtalsroller och sammanlagt ansvarstak på senaste 12 månadernas betalda avgifter, med undantag för tvingande lag.
 - [x] Länkar från inloggning, Konto och sidfot; egen appvy med EK-logga och stängknapp; andra varumärken oförändrade.
