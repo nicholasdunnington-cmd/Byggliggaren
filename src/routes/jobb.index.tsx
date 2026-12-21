@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
 import { EkJobForm, type EkJobValues } from "@/components/entreprenadkoll/EkJobForm";
 import { ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
-import { customerUrl, ekDefaultTab, ekJobTab, formatKr, jobMatchesTab, type EkJobTab } from "@/lib/ek-jobs";
+import { customerUrl, ekDefaultTab, ekJobTab, jobActivity, jobMatchesTab, priceHeadline, type EkJobTab } from "@/lib/ek-jobs";
 import { customerDelivery, type EkDelivery } from "@/lib/ek-delivery";
 import { useAppMode } from "@/lib/app-mode";
 import { ekJobsQuery } from "@/components/entreprenadkoll/ek-jobs-query";
@@ -83,10 +83,12 @@ function JobsPage() {
   const done = (jobs ?? []).filter(job => job.status === "klart");
   const titles = { ongoing: "Pågående jobb", waiting: "Väntar på kundens svar", done: "Klara för fakturering" };
   const tabs: { id: EkJobTab; label: string }[] = [{ id: "waiting", label: "Avtal" }, { id: "ongoing", label: "Pågående" }, { id: "done", label: "Fakturera" }];
-  const waitingCount = (jobs ?? []).filter(job => jobMatchesTab(job, "waiting")).length;
+  const isDraft = (job: { status: string; changeWaiting: boolean }) => job.status === "utkast" && !job.changeWaiting;
+  // Fliken visar hur många jobb den innehåller; utkasten räknas till avtalen.
+  const tabCount = (id: EkJobTab) => (jobs ?? []).filter(job => jobMatchesTab(job, id) || (id === "waiting" && isDraft(job))).length;
   // Utkast hör till avtalen: de är ännu inte skickade till kunden.
   const groups = app.native
-    ? [{ title: titles[tab], rows: (jobs ?? []).filter(job => jobMatchesTab(job, tab)) }, ...(tab === "waiting" ? [{ title: "Utkast, inte skickade", rows: (jobs ?? []).filter(job => job.status === "utkast" && !job.changeWaiting) }] : [])]
+    ? [{ title: titles[tab], rows: (jobs ?? []).filter(job => jobMatchesTab(job, tab)) }, ...(tab === "waiting" ? [{ title: "Utkast, inte skickade", rows: (jobs ?? []).filter(isDraft) }] : [])]
     : [{ title: "Pågående", rows: open }, { title: "Klara för fakturering", rows: done }];
   return <EkShell>
     <div className="flex items-center justify-between gap-3">
@@ -94,7 +96,7 @@ function JobsPage() {
       {!app.native && <button className="ha-primary" disabled={locked} onClick={() => setCreating(true)}><Plus size={18} /> Nytt jobb</button>}
     </div>
     {app.native && jobs && jobs.length > 0 && <nav className="ek-tabs mt-4" aria-label="Visa jobb">
-      {tabs.map(item => <Link key={item.id} to="/jobb" search={{ tab: item.id }} aria-current={tab === item.id ? "page" : undefined}>{item.label}{item.id === "waiting" && waitingCount > 0 && <span className="ek-tab-count" aria-label={`${waitingCount} väntar på kundens svar`}>{waitingCount > 99 ? "99+" : waitingCount}</span>}</Link>)}
+      {tabs.map(item => { const count = tabCount(item.id); return <Link key={item.id} to="/jobb" search={{ tab: item.id }} aria-current={tab === item.id ? "page" : undefined}>{item.label}{count > 0 && <span className="ek-tab-count" aria-label={`${count} jobb`}>{count > 99 ? "99+" : count}</span>}</Link>; })}
     </nav>}
     {isLoading && <p className="mt-6 text-sm text-muted-foreground">Hämtar dina jobb…</p>}
     {isError && <div className="ek-card mt-6"><p className="text-sm">Jobben kunde inte hämtas.</p><button className="ek-link" onClick={() => { void refetch(); }}>Försök igen</button></div>}
@@ -107,13 +109,16 @@ function JobsPage() {
     {groups.map(group => group.rows.length > 0 && <section key={group.title} className="mt-6" aria-label={group.title}>
       {(!app.native || tab === "waiting") && <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{group.title}</h2>}
       <ul className="space-y-2">{group.rows.map(job => <li key={job.id}>
-        <Link to="/jobb/$id" params={{ id: job.id }} className="ek-card grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-          <div className="min-w-0">
+        <Link to="/jobb/$id" params={{ id: job.id }} className="ek-card ek-job-card">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
             <p className="truncate font-semibold">{job.customer_name}</p>
-            <p className="truncate text-sm text-muted-foreground">{job.description}</p>
-            <p className="mt-2 flex flex-wrap items-center gap-2"><EkStatusChip status={job.status} />{job.changeWaiting && <span className="ek-chip" data-status="skickat">Tillägg väntar</span>}<span className="text-xs text-muted-foreground">{job.price_model === "fast" ? (job.fixed_price != null ? formatKr(job.fixed_price) : "") : "Löpande räkning"}</span></p>
+            <p className="text-sm font-semibold tabular-nums">{priceHeadline(job)}</p>
           </div>
-          <ChevronRight size={20} className="shrink-0 text-muted-foreground" />
+          <p className="flex min-w-0 gap-1 text-sm text-muted-foreground"><span className="truncate">{job.description}</span>{job.address && <span className="max-w-[55%] shrink-0 truncate">· {job.address.split(",")[0]}</span>}</p>
+          <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+            <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><EkStatusChip status={job.status} />{job.changeWaiting && <span className="ek-chip" data-status="skickat">Tillägg väntar</span>}<span className="text-xs text-muted-foreground">{jobActivity(job)}</span></p>
+            <ChevronRight size={18} className="shrink-0 text-muted-foreground" />
+          </div>
         </Link>
       </li>)}</ul>
     </section>)}

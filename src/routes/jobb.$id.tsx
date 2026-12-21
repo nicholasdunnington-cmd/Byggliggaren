@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Camera, Check, Copy, FileText, Mail, MessageSquare, Pencil, Plus, Share2, Trash2, X } from "lucide-react";
+import { Camera, Check, ChevronRight, Copy, FileText, Mail, MessageSquare, Plus, Share2, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
@@ -10,18 +10,19 @@ import { EkPdfDialog, EkQuotePreview, EkTermsLink } from "@/components/entrepren
 import { buildEkBasisPdf, type EkBasisRot } from "@/lib/ek-basis-pdf";
 import type { EkQuote } from "@/lib/ek-quote-pdf";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
-import { EK_DEFAULT_MARKUP, customerUrl, formatKr, housingLines, invoiceBasis, isApproved, maskPnr, priceLine, timeLine, withJobTerms, type EkPriceModel } from "@/lib/ek-jobs";
+import { EK_DEFAULT_MARKUP, customerUrl, formatKr, housingLines, invoiceBasis, isApproved, maskPnr, priceDetail, priceHeadline, priceLine, timeLine, withJobTerms, type EkPriceModel } from "@/lib/ek-jobs";
 
 import { customerDelivery, deliveryChannel, deliveryLabel, deliveryNote, type EkDelivery } from "@/lib/ek-delivery";
 import { EkDeliveryChoice } from "@/components/entreprenadkoll/EkDeliveryChoice";
 
-function JobQuoteButtons({ quote }: { quote: EkQuote }) {
+/** Opens the customer's quote as a PDF, as one row in the job's list of choices. */
+function JobQuoteRow({ quote }: { quote: EkQuote }) {
   const [open, setOpen] = useState(false);
-  return <div className="flex flex-wrap gap-x-3">
-    <button type="button" className="ek-link" onClick={() => setOpen(true)}>Visa offert som PDF</button>
-    {quote.terms_version === "hf17" && <EkTermsLink />}
+  return <>
+    <li><button type="button" className="ek-row" onClick={() => setOpen(true)}>Visa offert som PDF <ChevronRight size={18} className="shrink-0 text-muted-foreground" /></button></li>
+    {quote.terms_version === "hf17" && <li><EkTermsLink className="ek-row" /></li>}
     {open && <EkQuotePreview quote={quote} open onOpenChange={setOpen} />}
-  </div>;
+  </>;
 }
 
 export const Route = createFileRoute("/jobb/$id")({
@@ -133,6 +134,7 @@ function JobPage() {
   const SendIcon = channel === "email" ? Mail : channel === "sms" ? MessageSquare : Copy;
 
 
+  const pending = job.status === "utkast" || job.status === "skickat";
   return <EkShell back hideBottomNav={addingChange}>
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
       <div className="min-w-0"><h1 className="truncate text-2xl font-semibold tracking-tight">{job.customer_name}</h1>{job.address && <p className="truncate text-sm text-muted-foreground">{job.address}</p>}</div>
@@ -141,54 +143,46 @@ function JobPage() {
 
     <section className="ek-card mt-4" aria-labelledby="ek-agreement">
       <h2 id="ek-agreement" className="text-xs font-semibold text-muted-foreground">Avtalet</h2>
-      <JobQuoteButtons quote={housing} />
-      {(job.status === "utkast" || job.status === "skickat" || changes.some(change => change.status === "utkast" || change.status === "skickat")) && <div className="mt-3"><EkDeliveryChoice contact={job} value={channel} onChange={setPreferred} /></div>}
-      {housingLines(housing).length > 0 && <div className="mt-2 text-sm">{housingLines(housing).map(line => <p key={line}>{line}</p>)}</div>}
-      <p className="mt-2 whitespace-pre-wrap leading-relaxed">{job.description}</p>
-      {timeLine(job) && <p className="mt-2 text-sm text-muted-foreground">{timeLine(job)}</p>}
-      <p className="mt-3 border-t border-border pt-3 text-sm font-semibold">{priceLine(job)}</p>
-      {job.status === "utkast" && <div className="mt-4 space-y-2">
+      <p className="mt-1 text-2xl font-semibold tracking-tight tabular-nums">{priceHeadline(job)}</p>
+      <p className="text-sm leading-relaxed text-muted-foreground">{priceDetail(job)}</p>
+      <p className="mt-3 whitespace-pre-wrap border-t border-border pt-3 leading-relaxed">{job.description}</p>
+      {(housingLines(housing).length > 0 || timeLine(job)) && <div className="mt-2 text-sm text-muted-foreground">{housingLines(housing).map(line => <p key={line}>{line}</p>)}{timeLine(job) && <p>{timeLine(job)}</p>}</div>}
+      {job.status === "skickat" && <p role="status" className="mt-4 rounded-lg bg-muted p-3 text-sm">Skickat {ekDateTime(job.sent_at)}. Väntar på kundens klartecken.</p>}
+      {isApproved(job.status) && <p role="status" className="mt-4 flex gap-2 rounded-lg p-3 text-sm font-semibold" style={{ background: "var(--ha-green-surface)" }}><Check size={18} className="shrink-0 text-success" /> Kundens klartecken {ekDateTime(job.approved_at)}</p>}
+      {(pending || changes.some(change => change.status === "utkast" || change.status === "skickat")) && <div className="mt-4 empty:hidden"><EkDeliveryChoice contact={job} value={channel} onChange={setPreferred} /></div>}
+      {job.status === "utkast" && <div className="mt-3 space-y-2">
         <button className="ha-primary w-full" disabled={updateJob.isPending} onClick={() => updateJob.mutate({ status: "skickat" }, { onSuccess: () => openMessage("avtal", job.token) })}><SendIcon size={18} /> {sendLabel}</button>
         <p className="text-xs text-muted-foreground">{deliveryNote(channel)}</p>
-        <div className="flex flex-wrap gap-x-5"><button className="ek-link" onClick={() => setEditing(true)}><Pencil size={15} /> Ändra</button><button className="ek-link" onClick={() => { if (window.confirm("Ta bort jobbet?")) removeJob.mutate(); }}><Trash2 size={15} /> Ta bort</button></div>
       </div>}
-      {job.status === "skickat" && <div className="mt-4 space-y-2">
-        <p role="status" className="rounded-lg bg-muted p-3 text-sm">Skickat {ekDateTime(job.sent_at)}. Väntar på kundens klartecken.</p>
-        <div className="flex flex-wrap gap-x-5">
-          <button className="ek-link" onClick={() => openMessage("avtal", job.token)}><SendIcon size={15} /> Skicka igen</button>
-          <button className="ek-link" onClick={() => { void copyText(customerUrl(window.location.origin, job.token), "Kundens länk är kopierad."); }}><Copy size={15} /> Kopiera länk</button>
-          <button className="ek-link" onClick={() => setEditing(true)}><Pencil size={15} /> Ändra</button>
-          <button className="ek-link" onClick={() => { if (window.confirm("Ta bort jobbet? Kundens länk slutar gälla.")) removeJob.mutate(); }}><Trash2 size={15} /> Ta bort</button>
-        </div>
-      </div>}
-      {isApproved(job.status) && <p role="status" className="mt-4 flex gap-2 rounded-lg p-3 text-sm font-semibold" style={{ background: "var(--ha-green-surface)" }}><Check size={18} className="shrink-0 text-success" /> Kundens klartecken {ekDateTime(job.approved_at)}</p>}
+      {job.status === "skickat" && <button className="ha-secondary mt-3 w-full" onClick={() => openMessage("avtal", job.token)}>Skicka igen</button>}
     </section>
 
-    {job.status !== "utkast" && <section className="mt-6" aria-labelledby="ek-changes">
+    <ul className="ek-rows mt-3" aria-label="Mer för jobbet">
+      <JobQuoteRow quote={housing} />
+      {job.status === "skickat" && <li><button className="ek-row" onClick={() => { void copyText(customerUrl(window.location.origin, job.token), "Kundens länk är kopierad."); }}>Kopiera länk</button></li>}
+      {pending && <li><button className="ek-row" onClick={() => setEditing(true)}>Ändra <ChevronRight size={18} className="shrink-0 text-muted-foreground" /></button></li>}
+      {pending && <li><button className="ek-row text-destructive" onClick={() => { if (window.confirm(job.status === "skickat" ? "Ta bort jobbet? Kundens länk slutar gälla." : "Ta bort jobbet?")) removeJob.mutate(); }}>Ta bort</button></li>}
+    </ul>
+
+    {job.status !== "utkast" && <section className="mt-7" aria-labelledby="ek-changes">
       <div className="flex items-center justify-between gap-3">
         <h2 id="ek-changes" className="text-lg font-semibold">Tillägg</h2>
         {!addingChange && <button className={isApproved(job.status) ? "ha-primary" : "ha-secondary"} onClick={() => setAddingChange(true)}><Plus size={18} /> Nytt tillägg</button>}
       </div>
       {addingChange && <ChangeForm defaultRate={job.hourly_rate} defaultMarkup={job.material_markup_pct ?? (job.price_model === "lopande" ? 0 : EK_DEFAULT_MARKUP)} defaultModel={job.price_model as EkPriceModel} busy={addChange.isPending} sendLabel={sendLabel} onSubmit={(values, send) => addChange.mutate({ values, send })} onCancel={() => setAddingChange(false)} />}
       {changes.length === 0 && !addingChange && <p className="mt-2 text-sm text-muted-foreground">Blir det mer jobb än ni tänkt? Tala in eller skriv vad som tillkommer, skicka direkt och få kundens klartecken innan du börjar.</p>}
-      <ul className="mt-3 space-y-2">{changes.map((change, index) => <li key={change.id} className="ek-card">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3"><h3 className="text-xs font-semibold text-muted-foreground">Tillägg {index + 1}</h3><EkStatusChip status={change.status} /></div>
-        <p className="mt-2 whitespace-pre-wrap leading-relaxed">{change.description}</p>
-        <p className="mt-3 border-t border-border pt-3 text-sm font-semibold">{priceLine(withJobTerms(change, job))}</p>
-        {change.status === "utkast" && <div className="mt-3 space-y-1">
-          <button className="ha-primary w-full" disabled={updateChange.isPending} onClick={() => updateChange.mutate({ changeId: change.id, status: "skickat" }, { onSuccess: () => openMessage("tillagg", change.token) })}><SendIcon size={18} /> {sendLabel}</button>
-          <button className="ek-link" onClick={() => { if (window.confirm("Ta bort tillägget?")) removeChange.mutate(change.id); }}><Trash2 size={15} /> Ta bort</button>
+      <ul className="mt-3 space-y-2">{changes.map((change, index) => { const terms = withJobTerms(change, job); return <li key={change.id} className="ek-card">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3"><h3 className="font-semibold">Tillägg {index + 1}</h3><p className="text-sm font-semibold tabular-nums">{priceHeadline(terms)}</p></div>
+        <p className="mt-1 whitespace-pre-wrap leading-relaxed">{change.description}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{priceDetail(terms)}</p>
+        <p role="status" className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1"><EkStatusChip status={change.status} /><span className="text-xs text-muted-foreground">{change.status === "skickat" ? `Skickat ${ekDateTime(change.sent_at)}` : change.status === "godkant" ? `Kundens klartecken ${ekDateTime(change.approved_at)}` : "Inte skickat"}</span></p>
+        {change.status === "utkast" && <button className="ha-primary mt-3 w-full" disabled={updateChange.isPending} onClick={() => updateChange.mutate({ changeId: change.id, status: "skickat" }, { onSuccess: () => openMessage("tillagg", change.token) })}><SendIcon size={18} /> {sendLabel}</button>}
+        {change.status !== "godkant" && <div className="ek-actions">
+          {change.status === "skickat" && <button onClick={() => openMessage("tillagg", change.token)}>Skicka igen</button>}
+          {change.status === "skickat" && <button onClick={() => { void copyText(customerUrl(window.location.origin, change.token), "Kundens länk är kopierad."); }}>Kopiera länk</button>}
+          <button className="text-destructive" onClick={() => { if (window.confirm(change.status === "skickat" ? "Ta bort tillägget? Kundens länk slutar gälla." : "Ta bort tillägget?")) removeChange.mutate(change.id); }}>Ta bort</button>
         </div>}
-        {change.status === "skickat" && <div className="mt-3">
-          <p role="status" className="rounded-lg bg-muted p-3 text-sm">Skickat {ekDateTime(change.sent_at)}. Väntar på kundens klartecken.</p>
-          <div className="flex flex-wrap gap-x-5">
-            <button className="ek-link" onClick={() => openMessage("tillagg", change.token)}><SendIcon size={15} /> Skicka igen</button>
-            <button className="ek-link" onClick={() => { void copyText(customerUrl(window.location.origin, change.token), "Kundens länk är kopierad."); }}><Copy size={15} /> Kopiera länk</button>
-            <button className="ek-link" onClick={() => { if (window.confirm("Ta bort tillägget? Kundens länk slutar gälla.")) removeChange.mutate(change.id); }}><Trash2 size={15} /> Ta bort</button>
-          </div>
-        </div>}
-        {change.status === "godkant" && <p role="status" className="mt-3 flex gap-2 text-sm font-semibold"><Check size={18} className="shrink-0 text-success" /> Kundens klartecken {ekDateTime(change.approved_at)}</p>}
-      </li>)}</ul>
+      </li>; })}</ul>
     </section>}
 
     {isApproved(job.status) && <Basis job={job} changes={changes} rot={rot} busy={updateJob.isPending} save={patch => updateJob.mutate(patch)} />}

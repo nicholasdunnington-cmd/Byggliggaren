@@ -93,6 +93,41 @@ export function priceLine(item: EkPriced): string {
   return `Fast pris: ${formatKr(item.fixed_price)} inkl. moms${material > 0 ? `, varav arbete ${formatKr(item.fixed_price - material)} och material ${formatKr(material)}` : ""}`;
 }
 
+/** The headline amount on a job or an addition: the fixed price, or the price model when the sum is not known in advance. */
+export function priceHeadline(item: EkPriced): string {
+  if (item.price_model === "lopande") return "Löpande räkning";
+  return item.fixed_price != null ? formatKr(item.fixed_price) : "Fast pris";
+}
+
+/** What the headline leaves out: VAT, the labour and material split, or the hourly rate and material term. */
+export function priceDetail(item: EkPriced): string {
+  if (item.price_model === "lopande") return `${item.hourly_rate != null ? `${formatKr(item.hourly_rate)}/timme` : "Timpris enligt avtalet"} inkl. moms. ${materialLine(item.material_markup_pct)}`;
+  const material = item.material_price ?? 0;
+  return `Fast pris inkl. moms${material > 0 && item.fixed_price != null ? `, varav arbete ${formatKr(item.fixed_price - material)} och material ${formatKr(material)}` : ""}`;
+}
+
+const STOCKHOLM = "Europe/Stockholm";
+/** Short Swedish time for lists: "idag kl. 19:56" the same day, otherwise "21 dec. kl. 19:40", with the year when it differs. */
+export function ekShortTime(iso: string | null | undefined, now: Date = new Date()): string {
+  if (!iso) return "";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const day = (d: Date) => new Intl.DateTimeFormat("sv-SE", { timeZone: STOCKHOLM, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  const time = new Intl.DateTimeFormat("sv-SE", { timeZone: STOCKHOLM, hour: "2-digit", minute: "2-digit" }).format(date);
+  if (day(date) === day(now)) return `idag kl. ${time}`;
+  const sameYear = day(date).slice(0, 4) === day(now).slice(0, 4);
+  const label = new Intl.DateTimeFormat("sv-SE", { timeZone: STOCKHOLM, day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) }).format(date);
+  return `${label} kl. ${time}`;
+}
+
+/** The latest thing that happened to a job, for the list: saved, sent or approved, and when. */
+export function jobActivity(job: { status: string; sent_at?: string | null; approved_at?: string | null; updated_at?: string | null; created_at?: string | null }, now: Date = new Date()): string {
+  const line = (label: string, iso: string | null | undefined) => { const when = ekShortTime(iso, now); return when ? `${label} ${when}` : ""; };
+  if (job.status === "skickat") return line("Skickat", job.sent_at);
+  if (isApproved(job.status)) return line("Godkänt", job.approved_at);
+  return line("Sparat", job.updated_at ?? job.created_at);
+}
+
 /** An addition on running account without terms of its own follows the agreement's hourly rate and material markup. */
 export function withJobTerms<T extends EkPriced>(change: T, job: EkPriced): T {
   return { ...change, hourly_rate: change.hourly_rate ?? job.hourly_rate, material_markup_pct: change.material_markup_pct ?? job.material_markup_pct ?? null };

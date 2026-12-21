@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_VOICE_MAX_SECONDS, exVat, withJobTerms, afterRot, companyOrgNr, ekStepComplete, housingValues, housingLines, timeLine, timeframeValid, ekDefaultTab, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, priceLine, smsLink, smsText } from "./ek-jobs";
+import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_VOICE_MAX_SECONDS, exVat, withJobTerms, afterRot, companyOrgNr, ekStepComplete, housingValues, housingLines, timeLine, timeframeValid, ekDefaultTab, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, priceLine, priceHeadline, priceDetail, ekShortTime, jobActivity, smsLink, smsText } from "./ek-jobs";
 import { entreprenadkollPagesAllowed, isEntreprenadkollPath, isEntreprenadkollWorkPath } from "./entreprenadkoll-host";
 
 const fast = (price: number, status: string) => ({ description: "x", price_model: "fast", fixed_price: price, hourly_rate: null, status });
@@ -196,5 +196,18 @@ describe("Entreprenadkolls tidsram, förening och jobblista", () => {
     expect(ekDefaultTab([job("skickat"), job("godkant")])).toBe("ongoing");
     expect(ekDefaultTab([job("klart")])).toBe("done");
     expect(ekDefaultTab([job("klart", true)])).toBe("waiting");
+  });
+  it("jobbkortet visar belopp och när jobbet sparades, skickades eller godkändes", () => {
+    const now = new Date("2026-12-21T19:00:00Z");
+    expect(priceHeadline({ price_model: "fast", fixed_price: 65000, hourly_rate: null })).toBe("65 000 kr");
+    expect(priceHeadline({ price_model: "lopande", fixed_price: null, hourly_rate: 750 })).toBe("Löpande räkning");
+    expect(priceDetail({ price_model: "fast", fixed_price: 65000, hourly_rate: null, material_price: 15000 })).toBe("Fast pris inkl. moms, varav arbete 50 000 kr och material 15 000 kr");
+    expect(ekShortTime("2026-12-21T18:56:00Z", now)).toBe("idag kl. 19:56");
+    expect(ekShortTime("2026-12-20T18:40:00Z", now)).toBe("20 dec. kl. 19:40");
+    expect(ekShortTime("2025-12-20T18:40:00Z", now)).toBe("20 dec. 2025 kl. 19:40");
+    expect(jobActivity({ status: "skickat", sent_at: "2026-12-20T18:40:00Z" }, now)).toBe("Skickat 20 dec. kl. 19:40");
+    expect(jobActivity({ status: "utkast", updated_at: "2026-12-21T18:56:00Z" }, now)).toBe("Sparat idag kl. 19:56");
+    expect(jobActivity({ status: "klart", approved_at: "2026-12-19T09:05:00Z" }, now)).toBe("Godkänt 19 dec. kl. 10:05");
+    expect(jobActivity({ status: "skickat", sent_at: null }, now)).toBe("");
   });
 });

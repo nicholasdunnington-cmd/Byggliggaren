@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ekAccess, type EkAccess } from "@/lib/ek-billing";
 
@@ -22,7 +23,7 @@ export function useEkAccess(): EkAccess | null {
 }
 
 /** One line while the free month runs, a clear notice when it is over. No price here, so it can show in the app too. */
-export function EkAccountNotice() {
+export function EkAccountNotice({ quiet = false }: { quiet?: boolean }) {
   const access = useEkAccess();
   if (access?.state === "demo") {
     return <div role="status" className="ek-card mb-4 text-sm"><strong>Testkonto – permanent aktivt</strong><span className="mt-1 block text-muted-foreground">Alla funktioner är tillgängliga utan betalning eller slutdatum.</span></div>;
@@ -33,7 +34,9 @@ export function EkAccountNotice() {
       : null;
   }
   if (access.state === "trial") {
-    return <Link to="/jobb/abonnemang" className="mb-3 inline-flex min-h-11 items-center text-sm text-muted-foreground underline-offset-4 hover:underline">Provperiod: {access.daysLeft} {access.daysLeft === 1 ? "dag" : "dagar"} kvar</Link>;
+    // Inne på ett jobb får jobbet stå för sig självt; dagarna som är kvar syns i jobblistan och under Abonnemang.
+    if (quiet) return null;
+    return <Link to="/jobb/abonnemang" className="ek-pill mb-4"><span className="min-w-0 truncate">{access.daysLeft} {access.daysLeft === 1 ? "dag" : "dagar"} kvar av provperioden</span><ChevronRight size={18} className="shrink-0" /></Link>;
   }
   return <Link to="/jobb/abonnemang" role="status" className="ek-card mb-4 block">
     <strong className="block">Provperioden är slut</strong>
