@@ -6,7 +6,7 @@ export const ekJobsQuery = queryOptions({
   queryKey: ["ek-jobs"],
   queryFn: async () => {
     const [jobsResult, pending] = await Promise.all([
-      supabase.from("ek_jobs").select("id, firm_name, customer_name, address, description, price_model, fixed_price, hourly_rate, status, created_at, updated_at, sent_at, approved_at").order("created_at", { ascending: false }).order("id").limit(300),
+      supabase.from("ek_jobs").select("id, firm_name, customer_name, address, description, price_model, fixed_price, hourly_rate, status, created_at, updated_at, sent_at, approved_at, invoiced_at, paid_at").order("created_at", { ascending: false }).order("id").limit(300),
       supabase.from("ek_changes").select("job_id").eq("status", "skickat").limit(500),
     ]);
     if (jobsResult.error) throw jobsResult.error;

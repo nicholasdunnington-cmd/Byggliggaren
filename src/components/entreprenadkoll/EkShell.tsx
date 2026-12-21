@@ -16,8 +16,8 @@ export function EkLogo({ className = "" }: { className?: string }) {
   return <img src="/entreprenadkoll-logo.svg" alt="Entreprenadkoll.se" width={1100} height={200} className={`ek-logo ${className}`} />;
 }
 
-export function EkStatusChip({ status }: { status: string }) {
-  return <span className="ek-chip" data-status={status}>{statusLabel(status)}</span>;
+export function EkStatusChip({ status, label }: { status: string; label?: string }) {
+  return <span className="ek-chip" data-status={status}>{label ?? statusLabel(status)}</span>;
 }
 
 /** Discreet web footer with terms, privacy policy and contact email. */

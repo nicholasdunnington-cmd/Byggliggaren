@@ -10,10 +10,11 @@ import { EkPdfDialog, EkQuotePreview, EkTermsLink } from "@/components/entrepren
 import { buildEkBasisPdf, type EkBasisRot } from "@/lib/ek-basis-pdf";
 import type { EkQuote } from "@/lib/ek-quote-pdf";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
-import { EK_DEFAULT_MARKUP, customerUrl, formatKr, housingLines, invoiceBasis, isApproved, maskPnr, priceDetail, priceHeadline, priceLine, rotLabel, timeLine, withJobTerms, type EkPriceModel } from "@/lib/ek-jobs";
+import { EK_DEFAULT_MARKUP, customerUrl, formatKr, housingLines, invoiceBasis, isApproved, jobChip, maskPnr, priceDetail, priceHeadline, priceLine, rotLabel, timeLine, withJobTerms, type EkPriceModel } from "@/lib/ek-jobs";
 
 import { customerDelivery, deliveryChannel, deliveryLabel, deliveryNote, type EkDelivery } from "@/lib/ek-delivery";
 import { EkDeliveryChoice } from "@/components/entreprenadkoll/EkDeliveryChoice";
+import { EkPhotos, removeEkPhotos } from "@/components/entreprenadkoll/EkPhotos";
 
 /** Opens the customer's quote as a PDF, as one row in the job's list of choices. */
 function JobQuoteRow({ quote }: { quote: EkQuote }) {
@@ -37,8 +38,8 @@ export const Route = createFileRoute("/jobb/$id")({
 });
 
 const MAX_RECEIPTS = 12;
-const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, customer_email, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, rot_eligible, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths";
-const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, created_at";
+const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, customer_email, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, rot_eligible, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths, photo_paths, invoiced_at, paid_at";
+const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, created_at, photo_paths";
 
 async function copyText(text: string, done: string) {
   try { await navigator.clipboard.writeText(text); toast.success(done); }
@@ -75,21 +76,27 @@ function JobPage() {
   const fail = (error?: { message?: string }) => toast.error(error?.message?.startsWith("Provperioden") ? error.message : "Det gick inte att spara. Försök igen.");
 
   const updateJob = useMutation({
-    mutationFn: async (patch: Partial<EkJobValues> & { status?: string; total_hours?: number | null; material_total?: number | null; receipt_paths?: string[] }) => {
+    mutationFn: async (patch: Partial<EkJobValues> & { status?: string; total_hours?: number | null; material_total?: number | null; receipt_paths?: string[]; photo_paths?: string[]; invoiced_at?: string | null; paid_at?: string | null }) => {
       const { error } = await supabase.from("ek_jobs").update(patch).eq("id", id);
       if (error) throw error;
     },
     onSuccess: refresh, onError: fail,
   });
   const removeJob = useMutation({
-    mutationFn: async () => { const { error } = await supabase.from("ek_jobs").delete().eq("id", id); if (error) throw error; },
+    mutationFn: async () => {
+      // Jobbets foton tas bort ur lagringen tillsammans med jobbet.
+      const files = data ? [...data.job.receipt_paths, ...data.job.photo_paths, ...data.changes.flatMap(change => change.photo_paths)] : [];
+      const { error } = await supabase.from("ek_jobs").delete().eq("id", id);
+      if (error) throw error;
+      await removeEkPhotos(files);
+    },
     onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["ek-jobs"] }); void navigate({ to: "/jobb", replace: true }); },
     onError: fail,
   });
   const addChange = useMutation({
     // Tillägget sparas alltid först som utkast; går det inte att skicka finns det kvar att skicka från listan.
-    mutationFn: async (input: { values: EkPriceValues; send: boolean }) => {
-      const { data: created, error } = await supabase.from("ek_changes").insert({ ...input.values, job_id: id }).select("id, token").single();
+    mutationFn: async (input: { values: EkPriceValues; send: boolean; photos: string[] }) => {
+      const { data: created, error } = await supabase.from("ek_changes").insert({ ...input.values, job_id: id, photo_paths: input.photos }).select("id, token").single();
       if (error) throw error;
       const sent = input.send && !(await supabase.from("ek_changes").update({ status: "skickat" }).eq("id", created.id)).error;
       return { token: created.token, sent, wanted: input.send };
@@ -107,7 +114,11 @@ function JobPage() {
     onSuccess: refresh, onError: fail,
   });
   const removeChange = useMutation({
-    mutationFn: async (changeId: string) => { const { error } = await supabase.from("ek_changes").delete().eq("id", changeId); if (error) throw error; },
+    mutationFn: async (change: { id: string; photo_paths: string[] }) => {
+      const { error } = await supabase.from("ek_changes").delete().eq("id", change.id);
+      if (error) throw error;
+      await removeEkPhotos(change.photo_paths);
+    },
     onSuccess: refresh, onError: fail,
   });
 
@@ -138,7 +149,7 @@ function JobPage() {
   return <EkShell back hideBottomNav={addingChange}>
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
       <div className="min-w-0"><h1 className="truncate text-2xl font-semibold tracking-tight">{job.customer_name}</h1>{job.address && <p className="truncate text-sm text-muted-foreground">{job.address}</p>}</div>
-      <EkStatusChip status={job.status} />
+      <EkStatusChip {...jobChip(job)} />
     </div>
 
     <section className="ek-card mt-4" aria-labelledby="ek-agreement">
@@ -169,45 +180,61 @@ function JobPage() {
         <h2 id="ek-changes" className="text-lg font-semibold">Tillägg</h2>
         {!addingChange && <button className={isApproved(job.status) ? "ha-primary" : "ha-secondary"} onClick={() => setAddingChange(true)}><Plus size={18} /> Nytt tillägg</button>}
       </div>
-      {addingChange && <ChangeForm defaultRate={job.hourly_rate} defaultMarkup={job.material_markup_pct ?? (job.price_model === "lopande" ? 0 : EK_DEFAULT_MARKUP)} defaultModel={job.price_model as EkPriceModel} busy={addChange.isPending} sendLabel={sendLabel} onSubmit={(values, send) => addChange.mutate({ values, send })} onCancel={() => setAddingChange(false)} />}
+      {addingChange && <ChangeForm defaultRate={job.hourly_rate} defaultMarkup={job.material_markup_pct ?? (job.price_model === "lopande" ? 0 : EK_DEFAULT_MARKUP)} defaultModel={job.price_model as EkPriceModel} ownerId={job.owner_id} jobId={job.id} busy={addChange.isPending} sendLabel={sendLabel} onSubmit={(values, send, photos) => addChange.mutate({ values, send, photos })} onCancel={() => setAddingChange(false)} />}
       {changes.length === 0 && !addingChange && <p className="mt-2 text-sm text-muted-foreground">Blir det mer jobb än ni tänkt? Tala in eller skriv vad som tillkommer, skicka direkt och få kundens klartecken innan du börjar.</p>}
       <ul className="mt-3 space-y-2">{changes.map((change, index) => { const terms = withJobTerms(change, job); return <li key={change.id} className="ek-card">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3"><h3 className="font-semibold">Tillägg {index + 1}</h3><p className="text-sm font-semibold tabular-nums">{priceHeadline(terms)}</p></div>
         <p className="mt-1 whitespace-pre-wrap leading-relaxed">{change.description}</p>
         <p className="mt-1 text-sm text-muted-foreground">{priceDetail(terms)}</p>
+        {change.photo_paths.length > 0 && <EkPhotos ownerId={job.owner_id} jobId={job.id} kind="ata" paths={change.photo_paths} name={`Foto på tillägg ${index + 1}`} />}
         <p role="status" className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1"><EkStatusChip status={change.status} /><span className="text-xs text-muted-foreground">{change.status === "skickat" ? `Skickat ${ekDateTime(change.sent_at)}` : change.status === "godkant" ? `Kundens klartecken ${ekDateTime(change.approved_at)}` : "Inte skickat"}</span></p>
         {change.status === "utkast" && <button className="ha-primary mt-3 w-full" disabled={updateChange.isPending} onClick={() => updateChange.mutate({ changeId: change.id, status: "skickat" }, { onSuccess: () => openMessage("tillagg", change.token) })}><SendIcon size={18} /> {sendLabel}</button>}
         {change.status !== "godkant" && <div className="ek-actions">
           {change.status === "skickat" && <button onClick={() => openMessage("tillagg", change.token)}>Skicka igen</button>}
           {change.status === "skickat" && <button onClick={() => { void copyText(customerUrl(window.location.origin, change.token), "Kundens länk är kopierad."); }}>Kopiera länk</button>}
-          <button className="text-destructive" onClick={() => { if (window.confirm(change.status === "skickat" ? "Ta bort tillägget? Kundens länk slutar gälla." : "Ta bort tillägget?")) removeChange.mutate(change.id); }}>Ta bort</button>
+          <button className="text-destructive" onClick={() => { if (window.confirm(change.status === "skickat" ? "Ta bort tillägget? Kundens länk slutar gälla." : "Ta bort tillägget?")) removeChange.mutate(change); }}>Ta bort</button>
         </div>}
       </li>; })}</ul>
+    </section>}
+
+    {isApproved(job.status) && <section className="mt-7" aria-labelledby="ek-job-photos">
+      <h2 id="ek-job-photos" className="text-lg font-semibold">Foton från jobbet</h2>
+      <div className="ek-card mt-3">
+        <p className="text-sm leading-relaxed text-muted-foreground">Ta bilder före, under och efter arbetet, som stöd om något ifrågasätts senare. Bara du ser dem.</p>
+        <EkPhotos ownerId={job.owner_id} jobId={job.id} kind="jobb" paths={job.photo_paths} name="Foto från jobbet" busy={updateJob.isPending} onChange={paths => updateJob.mutate({ photo_paths: paths })} />
+      </div>
     </section>}
 
     {isApproved(job.status) && <Basis job={job} changes={changes} rot={rot} busy={updateJob.isPending} save={patch => updateJob.mutate(patch)} />}
   </EkShell>;
 }
 
-function ChangeForm({ defaultRate, defaultMarkup, defaultModel, busy, sendLabel, onSubmit, onCancel }: { defaultRate: number | null; defaultMarkup: number; defaultModel: EkPriceModel; busy: boolean; sendLabel: string; onSubmit: (values: EkPriceValues, send: boolean) => void; onCancel: () => void }) {
+function ChangeForm({ ownerId, jobId, defaultRate, defaultMarkup, defaultModel, busy, sendLabel, onSubmit, onCancel }: { ownerId: string; jobId: string; defaultRate: number | null; defaultMarkup: number; defaultModel: EkPriceModel; busy: boolean; sendLabel: string; onSubmit: (values: EkPriceValues, send: boolean, photos: string[]) => void; onCancel: () => void }) {
+  // Fotona laddas upp direkt och följer med tillägget när det sparas; avbryts tillägget tas de bort igen.
+  const [photos, setPhotos] = useState<string[]>([]);
   const [values, setValues] = useState({ description: "", price_model: defaultModel, price: "", material: "", markup: String(defaultMarkup), rate: defaultRate != null ? String(defaultRate) : "" });
   const [error, setError] = useState<string | null>(null);
   const [voiceRef] = useState(() => crypto.randomUUID());
   function save(send: boolean) {
     const priced = priceValues(values);
     if (!priced) { setError("Fyll i vad som tillkommer och priset med siffror."); return; }
-    setError(null); onSubmit(priced, send);
+    setError(null); onSubmit(priced, send, photos);
   }
   function submit(e: FormEvent) { e.preventDefault(); save(true); }
   return <form onSubmit={submit} className="ek-card mt-3 space-y-4">
     <EkPriceFields values={values} onChange={patch => setValues(prev => ({ ...prev, ...patch }))} descriptionLabel="Vad tillkommer?" voiceRef={voiceRef} />
+    <div>
+      <p className="text-sm font-semibold">Foton till kunden</p>
+      <p className="text-xs text-muted-foreground">Visa vad det gäller, till exempel skadan du hittat. Kunden ser bilderna i länken.</p>
+      <EkPhotos ownerId={ownerId} jobId={jobId} kind="ata" paths={photos} name="Foto på tillägget" onChange={setPhotos} />
+    </div>
     {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
-    <div className="flex gap-3"><button type="button" className="ha-secondary" onClick={onCancel}>Avbryt</button><button type="submit" className="ha-primary flex-1" disabled={busy}>{busy ? "Sparar…" : sendLabel}</button></div>
+    <div className="flex gap-3"><button type="button" className="ha-secondary" onClick={() => { void removeEkPhotos(photos); onCancel(); }}>Avbryt</button><button type="submit" className="ha-primary flex-1" disabled={busy}>{busy ? "Sparar…" : sendLabel}</button></div>
     <button type="button" className="ek-link" disabled={busy} onClick={() => save(false)}>Spara som utkast</button>
   </form>;
 }
 
-type JobRow = { id: string; owner_id: string; firm_name: string; firm_org_nr: string; firm_logo_data: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; brf_name: string; rot_eligible: boolean | null; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[] };
+type JobRow = { id: string; owner_id: string; firm_name: string; firm_org_nr: string; firm_logo_data: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; brf_name: string; rot_eligible: boolean | null; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[]; invoiced_at: string | null; paid_at: string | null };
 type ChangeRow = { id: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null };
 type RotRow = EkBasisRot;
 
@@ -232,7 +259,7 @@ async function receiptJpeg(url: string): Promise<Uint8Array | null> {
 const parseNumber = (value: string) => { const n = Number(value.replace(/\s/g, "").replace(",", ".")); return value.trim() !== "" && Number.isFinite(n) && n >= 0 ? n : null; };
 
 /** Fakturaunderlag: det kunden godkänt, totala timmar och material, kvittofoton och ROT-uppgifter. */
-function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: ChangeRow[]; rot: RotRow; busy: boolean; save: (patch: { status?: string; total_hours?: number | null; material_total?: number | null; receipt_paths?: string[] }) => void }) {
+function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: ChangeRow[]; rot: RotRow; busy: boolean; save: (patch: { status?: string; total_hours?: number | null; material_total?: number | null; receipt_paths?: string[]; invoiced_at?: string | null; paid_at?: string | null }) => void }) {
   const [hours, setHours] = useState(job.total_hours != null ? String(job.total_hours).replace(".", ",") : "");
   const [material, setMaterial] = useState(job.material_total != null ? String(job.material_total) : "");
   const [uploading, setUploading] = useState(false);
@@ -352,7 +379,12 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
       <button className="ek-link" onClick={() => { void share(); }}><Share2 size={15} /> Dela som text</button>
       {job.status === "godkant"
         ? <button className="ha-primary w-full" disabled={busy} onClick={() => save({ status: "klart" })}><Check size={18} /> Jobbet är klart för fakturering</button>
-        : <button className="ek-link" disabled={busy} onClick={() => save({ status: "godkant" })}>Jobbet pågår fortfarande</button>}
+        : <div className="ek-card" role="group" aria-label="Fakturering">
+            <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" className="size-5" checked={!!job.invoiced_at} disabled={busy} onChange={e => save(e.target.checked ? { invoiced_at: new Date().toISOString() } : { invoiced_at: null, paid_at: null })} /> Fakturerat{job.invoiced_at && <span className="font-normal text-muted-foreground">{ekDateTime(job.invoiced_at)}</span>}</label>
+            <label className="flex min-h-11 items-center gap-3 border-t border-border text-sm font-semibold"><input type="checkbox" className="size-5" checked={!!job.paid_at} disabled={busy} onChange={e => { const now = new Date().toISOString(); save(e.target.checked ? { paid_at: now, ...(job.invoiced_at ? {} : { invoiced_at: now }) } : { paid_at: null }); }} /> Betalt{job.paid_at && <span className="font-normal text-muted-foreground">{ekDateTime(job.paid_at)}</span>}</label>
+            <p className="mt-1 text-xs text-muted-foreground">Dina egna markeringar. Fakturan och betalningen sköter du i ditt bokföringsprogram.</p>
+          </div>}
+      {job.status === "klart" && !job.invoiced_at && <button className="ek-link" disabled={busy} onClick={() => save({ status: "godkant" })}>Jobbet pågår fortfarande</button>}
     </div>
   </section>;
 }

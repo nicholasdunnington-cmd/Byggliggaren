@@ -1545,6 +1545,7 @@ export type Database = {
           material_markup_pct: number | null
           material_price: number | null
           owner_id: string
+          photo_paths: string[]
           price_model: string
           sent_at: string | null
           status: string
@@ -1564,6 +1565,7 @@ export type Database = {
           material_markup_pct?: number | null
           material_price?: number | null
           owner_id?: string
+          photo_paths?: string[]
           price_model?: string
           sent_at?: string | null
           status?: string
@@ -1582,6 +1584,7 @@ export type Database = {
           material_markup_pct?: number | null
           material_price?: number | null
           owner_id?: string
+          photo_paths?: string[]
           price_model?: string
           sent_at?: string | null
           status?: string
@@ -1619,10 +1622,13 @@ export type Database = {
           hourly_rate: number | null
           housing_type: string
           id: string
+          invoiced_at: string | null
           material_markup_pct: number | null
           material_price: number | null
           material_total: number | null
           owner_id: string
+          paid_at: string | null
+          photo_paths: string[]
           price_model: string
           property_designation: string
           receipt_paths: string[]
@@ -1656,10 +1662,13 @@ export type Database = {
           hourly_rate?: number | null
           housing_type?: string
           id?: string
+          invoiced_at?: string | null
           material_markup_pct?: number | null
           material_price?: number | null
           material_total?: number | null
           owner_id?: string
+          paid_at?: string | null
+          photo_paths?: string[]
           price_model?: string
           property_designation?: string
           receipt_paths?: string[]
@@ -1692,10 +1701,13 @@ export type Database = {
           hourly_rate?: number | null
           housing_type?: string
           id?: string
+          invoiced_at?: string | null
           material_markup_pct?: number | null
           material_price?: number | null
           material_total?: number | null
           owner_id?: string
+          paid_at?: string | null
+          photo_paths?: string[]
           price_model?: string
           property_designation?: string
           receipt_paths?: string[]

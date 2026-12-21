@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
 import { EkJobForm, type EkJobValues } from "@/components/entreprenadkoll/EkJobForm";
 import { ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
-import { customerUrl, ekDefaultTab, ekJobTab, jobActivity, jobMatchesTab, priceHeadline, type EkJobTab } from "@/lib/ek-jobs";
+import { customerUrl, ekDefaultTab, ekJobTab, invoiceStage, jobActivity, jobChip, jobMatchesTab, priceHeadline, type EkJobTab } from "@/lib/ek-jobs";
 import { customerDelivery, type EkDelivery } from "@/lib/ek-delivery";
 import { useAppMode } from "@/lib/app-mode";
 import { ekJobsQuery } from "@/components/entreprenadkoll/ek-jobs-query";
@@ -80,16 +80,19 @@ function JobsPage() {
   }
 
   const open = (jobs ?? []).filter(job => job.status !== "klart");
-  const done = (jobs ?? []).filter(job => job.status === "klart");
+  // Klara jobb delas upp efter hur långt faktureringen kommit.
+  const staged = (stage: "fakturera" | "fakturerat" | "betalt") => (jobs ?? []).filter(job => invoiceStage(job) === stage);
+  const doneGroups = [{ title: "Att fakturera", rows: staged("fakturera") }, { title: "Fakturerat, väntar på betalning", rows: staged("fakturerat") }, { title: "Betalt", rows: staged("betalt") }];
   const titles = { ongoing: "Pågående jobb", waiting: "Väntar på kundens svar", done: "Klara för fakturering" };
   const tabs: { id: EkJobTab; label: string }[] = [{ id: "waiting", label: "Avtal" }, { id: "ongoing", label: "Pågående" }, { id: "done", label: "Fakturera" }];
   const isDraft = (job: { status: string; changeWaiting: boolean }) => job.status === "utkast" && !job.changeWaiting;
   // Fliken visar hur många jobb den innehåller; utkasten räknas till avtalen.
-  const tabCount = (id: EkJobTab) => (jobs ?? []).filter(job => jobMatchesTab(job, id) || (id === "waiting" && isDraft(job))).length;
+  // Betalda jobb är avslutade och räknas inte med.
+  const tabCount = (id: EkJobTab) => (jobs ?? []).filter(job => (jobMatchesTab(job, id) && invoiceStage(job) !== "betalt") || (id === "waiting" && isDraft(job))).length;
   // Utkast hör till avtalen: de är ännu inte skickade till kunden.
   const groups = app.native
-    ? [{ title: titles[tab], rows: (jobs ?? []).filter(job => jobMatchesTab(job, tab)) }, ...(tab === "waiting" ? [{ title: "Utkast, inte skickade", rows: (jobs ?? []).filter(isDraft) }] : [])]
-    : [{ title: "Pågående", rows: open }, { title: "Klara för fakturering", rows: done }];
+    ? tab === "done" ? doneGroups : [{ title: titles[tab], rows: (jobs ?? []).filter(job => jobMatchesTab(job, tab)) }, ...(tab === "waiting" ? [{ title: "Utkast, inte skickade", rows: (jobs ?? []).filter(isDraft) }] : [])]
+    : [{ title: "Pågående", rows: open }, ...doneGroups];
   return <EkShell>
     <div className="flex items-center justify-between gap-3">
       <h1 className="text-2xl font-semibold tracking-tight">Mina jobb</h1>
@@ -107,7 +110,7 @@ function JobsPage() {
     </div>}
     {app.native && jobs && jobs.length > 0 && groups.every(group => group.rows.length === 0) && <p className="ek-card mt-6 text-sm text-muted-foreground">{tab === "waiting" ? "Inga utkast, och inget väntar på kundens svar." : tab === "done" ? "Inga jobb är klara för fakturering än. Markera ett pågående jobb som klart när arbetet är utfört." : "Inga godkända jobb än. Skickade avtal finns under Avtal."}</p>}
     {groups.map(group => group.rows.length > 0 && <section key={group.title} className="mt-6" aria-label={group.title}>
-      {(!app.native || tab === "waiting") && <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{group.title}</h2>}
+      {(!app.native || tab !== "ongoing") && <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{group.title}</h2>}
       <ul className="space-y-2">{group.rows.map(job => <li key={job.id}>
         <Link to="/jobb/$id" params={{ id: job.id }} className="ek-card ek-job-card">
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
@@ -116,7 +119,7 @@ function JobsPage() {
           </div>
           <p className="flex min-w-0 gap-1 text-sm text-muted-foreground"><span className="truncate">{job.description}</span>{job.address && <span className="max-w-[55%] shrink-0 truncate">· {job.address.split(",")[0]}</span>}</p>
           <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-            <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><EkStatusChip status={job.status} />{job.changeWaiting && <span className="ek-chip" data-status="skickat">Tillägg väntar</span>}<span className="text-xs text-muted-foreground">{jobActivity(job)}</span></p>
+            <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1"><EkStatusChip {...jobChip(job)} />{job.changeWaiting && <span className="ek-chip" data-status="skickat">Tillägg väntar</span>}<span className="text-xs text-muted-foreground">{jobActivity(job)}</span></p>
             <ChevronRight size={18} className="shrink-0 text-muted-foreground" />
           </div>
         </Link>

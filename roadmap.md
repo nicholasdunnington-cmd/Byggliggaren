@@ -910,3 +910,8 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Fakturaunderlag som PDF med godkända avtal och tillägg, timmar, material, ROT-uppgifter och kvittofoton
 - [x] Regeltester och webbläsarprov i mobil- och datorstorlek utan riktiga jobb
 - [ ] Nicholas: publicera och prova ett riktigt godkännande, så att mejlet till hantverkaren ses komma fram
+
+## Entreprenadkoll: foton och fakturastatus (2026-12-21)
+- [x] Foton på tillägg som kunden ser i länken, foton från jobbet, förminskade före uppladdning
+- [x] Bockar Fakturerat och Betalt på klara jobb, uppdelad lista under Fakturera
+- [ ] Nicholas: bestäm om foton ska rensas automatiskt en viss tid efter att jobbet är betalt (i dag sparas de tills jobbet eller kontot tas bort)

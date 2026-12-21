@@ -74,8 +74,13 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       }
     }
 
-    const { data: ekJobRows } = await supabaseAdmin.from("ek_jobs").select("receipt_paths").eq("owner_id", userId);
-    const receiptPaths = (ekJobRows ?? []).flatMap((row) => (Array.isArray(row.receipt_paths) ? row.receipt_paths : [])).filter((p): p is string => typeof p === "string" && p.length > 0);
+    // Kvittofoton, foton från jobben och foton på tillägg ligger i samma lagring och tas bort tillsammans.
+    const [{ data: ekJobRows }, { data: ekChangeRows }] = await Promise.all([
+      supabaseAdmin.from("ek_jobs").select("receipt_paths, photo_paths").eq("owner_id", userId),
+      supabaseAdmin.from("ek_changes").select("photo_paths").eq("owner_id", userId),
+    ]);
+    const receiptPaths = [...(ekJobRows ?? []).flatMap((row) => [...(Array.isArray(row.receipt_paths) ? row.receipt_paths : []), ...(Array.isArray(row.photo_paths) ? row.photo_paths : [])]), ...(ekChangeRows ?? []).flatMap((row) => (Array.isArray(row.photo_paths) ? row.photo_paths : []))]
+      .filter((p): p is string => typeof p === "string" && p.startsWith(`${userId}/`));
 
     if (plan.deleteAuthUser) {
       const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);

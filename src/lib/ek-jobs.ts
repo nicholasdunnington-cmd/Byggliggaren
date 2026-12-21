@@ -121,8 +121,11 @@ export function ekShortTime(iso: string | null | undefined, now: Date = new Date
 }
 
 /** The latest thing that happened to a job, for the list: saved, sent or approved, and when. */
-export function jobActivity(job: { status: string; sent_at?: string | null; approved_at?: string | null; updated_at?: string | null; created_at?: string | null }, now: Date = new Date()): string {
+export function jobActivity(job: { status: string; sent_at?: string | null; approved_at?: string | null; updated_at?: string | null; created_at?: string | null; invoiced_at?: string | null; paid_at?: string | null }, now: Date = new Date()): string {
   const line = (label: string, iso: string | null | undefined) => { const when = ekShortTime(iso, now); return when ? `${label} ${when}` : ""; };
+  const stage = invoiceStage(job);
+  if (stage === "betalt") return line("Betalt", job.paid_at);
+  if (stage === "fakturerat") return line("Fakturerat", job.invoiced_at);
   if (job.status === "skickat") return line("Skickat", job.sent_at);
   if (isApproved(job.status)) return line("Godkänt", job.approved_at);
   return line("Sparat", job.updated_at ?? job.created_at);
@@ -140,6 +143,20 @@ export const STATUS_LABEL: Record<EkStatus, string> = {
   klart: "Klart för fakturering",
 };
 export const statusLabel = (status: string) => STATUS_LABEL[status as EkStatus] ?? status;
+
+/** Where a finished job stands: still to invoice, invoiced and awaiting payment, or paid. Null until the job is finished. */
+export type EkInvoiceStage = "fakturera" | "fakturerat" | "betalt";
+export function invoiceStage(job: { status: string; invoiced_at?: string | null; paid_at?: string | null }): EkInvoiceStage | null {
+  if (job.status !== "klart") return null;
+  return job.paid_at ? "betalt" : job.invoiced_at ? "fakturerat" : "fakturera";
+}
+/** The badge for a job: the invoicing marks take over once the job is invoiced. */
+export function jobChip(job: { status: string; invoiced_at?: string | null; paid_at?: string | null }): { status: string; label: string } {
+  const stage = invoiceStage(job);
+  if (stage === "betalt") return { status: "betalt", label: "Betalt" };
+  if (stage === "fakturerat") return { status: "fakturerat", label: "Fakturerat" };
+  return { status: job.status, label: statusLabel(job.status) };
+}
 
 /** Only what the customer has approved counts. */
 export const isApproved = (status: string) => status === "godkant" || status === "klart";

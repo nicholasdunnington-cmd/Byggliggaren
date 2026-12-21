@@ -9,6 +9,7 @@ import { formatPnrInput, normalizePnr, pnrLooksWrong, priceLine, rotNotice, rotP
 import { EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
 import { quoteTerms } from "@/lib/ek-quote-pdf";
 import { notifyEkApproval } from "@/lib/ek-approval-notice.functions";
+import { getEkChangePhotos } from "@/lib/ek-photos.functions";
 import { useServerFn } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/a/$token")({
@@ -43,6 +44,9 @@ function CustomerPage() {
     },
   });
   const notify = useServerFn(notifyEkApproval);
+  const loadPhotos = useServerFn(getEkChangePhotos);
+  // Foton hör bara till tillägg; länkarna är kortlivade och hämtas därför för varje besök.
+  const { data: photos } = useQuery({ queryKey: ["ek-public-photos", token], enabled: view?.kind === "tillagg", staleTime: 30 * 60 * 1000, queryFn: async () => (await loadPhotos({ data: { token } })).urls });
   // Sant bara i det besök där kunden själv godkände: då visas ROT-frågan direkt, i blickfånget.
   const [justApproved, setJustApproved] = useState(false);
   const approve = useMutation({
@@ -75,7 +79,8 @@ function CustomerPage() {
           {view.address && <div><h2 className="text-xs font-semibold text-muted-foreground">Adress</h2><p className="mt-1">{view.address}</p></div>}
           {view.housing_type === "villa" ? view.property_designation && <div><h2 className="text-xs font-semibold text-muted-foreground">Fastighetsbeteckning</h2><p className="mt-1">{view.property_designation}</p></div> : <>{view.apartment_no && <div><h2 className="text-xs font-semibold text-muted-foreground">Lägenhetsnummer</h2><p className="mt-1">{view.apartment_no}</p></div>}{(view.brf_name || view.brf_org_nr) && <div><h2 className="text-xs font-semibold text-muted-foreground">{view.brf_name ? "Bostadsrättsförening" : "Föreningens organisationsnummer"}</h2><p className="mt-1">{view.brf_name}{view.brf_name && view.brf_org_nr ? ` (org.nr ${view.brf_org_nr})` : view.brf_org_nr}</p></div>}</>}
           {view.job_description && <div><h2 className="text-xs font-semibold text-muted-foreground">Gäller jobbet</h2><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{view.job_description}</p></div>}
-          <div><h2 className="text-xs font-semibold text-muted-foreground">{view.kind === "avtal" ? "Det här ska göras" : "Det här tillkommer"}</h2><p className="mt-1 whitespace-pre-wrap leading-relaxed">{view.description}</p></div>
+          <div><h2 className="text-xs font-semibold text-muted-foreground">{view.kind === "avtal" ? "Det här ska göras" : "Det här tillkommer"}</h2><p className="mt-1 whitespace-pre-wrap leading-relaxed">{view.description}</p>
+            {photos && photos.length > 0 && <ul className="mt-3 grid grid-cols-2 gap-2" aria-label="Foton från hantverkaren">{photos.map((url, index) => <li key={url}><a href={url} target="_blank" rel="noreferrer"><img src={url} alt={`Foto ${index + 1} från hantverkaren`} loading="lazy" className="aspect-square w-full rounded-lg border border-border object-cover" /></a></li>)}</ul>}</div>
           {timeLine(view) && <div><h2 className="text-xs font-semibold text-muted-foreground">Tidsram</h2><p className="mt-1">{timeLine(view)}</p></div>}
           <div className="border-t border-border pt-4"><h2 className="text-xs font-semibold text-muted-foreground">Pris</h2><p className="mt-1 font-semibold">{priceLine(view)}</p>{rotPriceNote(view.rot_eligible) && <p className="mt-1 text-sm text-muted-foreground">{rotPriceNote(view.rot_eligible)}</p>}</div>
           {view.kind === "avtal" && rotNotice(view.rot_eligible).length > 0 && <div><h2 className="text-xs font-semibold text-muted-foreground">ROT-avdrag</h2>{rotNotice(view.rot_eligible).map(line => <p key={line} className="mt-1 text-sm leading-relaxed">{line}</p>)}</div>}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_VOICE_MAX_SECONDS, exVat, withJobTerms, afterRot, companyOrgNr, ekStepComplete, housingValues, housingLines, timeLine, timeframeValid, ekDefaultTab, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, formatPnrInput, pnrLooksWrong, rotNotice, rotPriceNote, priceLine, priceHeadline, priceDetail, ekShortTime, jobActivity, smsLink, smsText } from "./ek-jobs";
+import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_VOICE_MAX_SECONDS, exVat, withJobTerms, afterRot, companyOrgNr, ekStepComplete, housingValues, housingLines, timeLine, timeframeValid, ekDefaultTab, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, formatPnrInput, pnrLooksWrong, rotNotice, rotPriceNote, priceLine, priceHeadline, priceDetail, ekShortTime, jobActivity, smsLink, smsText, invoiceStage, jobChip } from "./ek-jobs";
+import { ownPhotoPaths } from "./ek-photos";
 import { entreprenadkollPagesAllowed, isEntreprenadkollPath, isEntreprenadkollWorkPath } from "./entreprenadkoll-host";
 
 const fast = (price: number, status: string) => ({ description: "x", price_model: "fast", fixed_price: price, hourly_rate: null, status });
@@ -234,5 +235,34 @@ describe("Entreprenadkolls tidsram, förening och jobblista", () => {
     expect(jobActivity({ status: "utkast", updated_at: "2026-12-21T18:56:00Z" }, now)).toBe("Sparat idag kl. 19:56");
     expect(jobActivity({ status: "klart", approved_at: "2026-12-19T09:05:00Z" }, now)).toBe("Godkänt 19 dec. kl. 10:05");
     expect(jobActivity({ status: "skickat", sent_at: null }, now)).toBe("");
+  });
+});
+
+describe("Entreprenadkolls markering Fakturerat och Betalt", () => {
+  const at = "2026-12-20T10:00:00Z";
+  it("gäller bara jobb som är klara för fakturering", () => {
+    expect(invoiceStage({ status: "godkant", invoiced_at: at, paid_at: at })).toBeNull();
+    expect(invoiceStage({ status: "klart" })).toBe("fakturera");
+    expect(invoiceStage({ status: "klart", invoiced_at: at })).toBe("fakturerat");
+    expect(invoiceStage({ status: "klart", invoiced_at: at, paid_at: at })).toBe("betalt");
+  });
+  it("visar Fakturerat och Betalt på jobbet och i listan", () => {
+    expect(jobChip({ status: "klart" }).label).toBe("Klart för fakturering");
+    expect(jobChip({ status: "klart", invoiced_at: at }).label).toBe("Fakturerat");
+    expect(jobChip({ status: "klart", invoiced_at: at, paid_at: at })).toEqual({ status: "betalt", label: "Betalt" });
+    expect(jobActivity({ status: "klart", approved_at: at, invoiced_at: at, paid_at: "2026-12-21T09:30:00Z" }, new Date("2026-12-22T12:00:00Z"))).toMatch(/^Betalt 21 dec/);
+  });
+});
+
+describe("Entreprenadkolls foton", () => {
+  const folder = "owner-1/job-1/ata/";
+  it("visar bara filer i jobbets egen mapp för kunden", () => {
+    expect(ownPhotoPaths([`${folder}a1.jpg`, "owner-2/job-9/ata/b.jpg", `${folder}../../x.jpg`, "owner-1/job-1/jobb/c.jpg", 7], "owner-1", "job-1", "ata")).toEqual([`${folder}a1.jpg`]);
+    expect(ownPhotoPaths(null, "owner-1", "job-1", "ata")).toEqual([]);
+  });
+  it("högst fyra foton per tillägg och tolv per jobb", () => {
+    const many = (kind: string) => Array.from({ length: 20 }, (_, i) => `owner-1/job-1/${kind}/p${i}.jpg`);
+    expect(ownPhotoPaths(many("ata"), "owner-1", "job-1", "ata")).toHaveLength(4);
+    expect(ownPhotoPaths(many("jobb"), "owner-1", "job-1", "jobb")).toHaveLength(12);
   });
 });
