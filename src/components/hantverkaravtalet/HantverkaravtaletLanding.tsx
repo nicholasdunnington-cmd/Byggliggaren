@@ -8,6 +8,7 @@ import { MarketingCheck } from "@/components/MarketingCheck";
 import { StoreBadges } from "@/components/StoreBadges";
 import { Link } from "@tanstack/react-router";
 import { EkLogo } from "@/components/entreprenadkoll/EkShell";
+import { EK_CONTACT_EMAIL } from "@/lib/entreprenadkoll-pages";
 import heroImage from "@/assets/entreprenadkoll-hantverkare.jpg.asset.json";
 
 const features = [
@@ -82,6 +83,7 @@ function DraftFooter({ onComing }: { onComing: (page: ComingPage) => void }) {
       <a href="#handbok" className="inline-flex items-center gap-1.5 underline underline-offset-4"><BookOpen size={14} /> Handbok</a>
       <Link to="/gdpr" search={{ site: "entreprenadkoll" }} className="underline underline-offset-4">Integritetspolicy</Link>
       <Link to="/terms" search={{ site: "entreprenadkoll" }} className="underline underline-offset-4">Användarvillkor</Link>
+      <a href={`mailto:${EK_CONTACT_EMAIL}`} className="underline underline-offset-4">{EK_CONTACT_EMAIL}</a>
     </nav>
     <p className="text-xs">Förhandsvisning. Appen i App Store och Google Play, abonnemang och tjänstekopplingar är ännu inte lanserade.</p>
   </footer>;

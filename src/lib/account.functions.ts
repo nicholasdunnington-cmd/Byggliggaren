@@ -1,21 +1,27 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { ACCOUNT_DELETE_WORD, accountDeleteConfirmed, accountDeletionBlock, accountDeletionBlockMessage } from "@/lib/account-deletion";
+import { ACCOUNT_DELETE_WORD, accountDeleteConfirmed, accountDeletionBlock, accountDeletionBlockMessage, ekSubscriptionToCancel } from "@/lib/account-deletion";
 
 async function loadAccountFacts(userId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const [owned, role, shared] = await Promise.all([
+  const [owned, role, shared, ekAccount, ekJobs] = await Promise.all([
     supabaseAdmin.from("projects").select("id,name").eq("owner_id", userId).order("created_at", { ascending: true }),
     supabaseAdmin.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle(),
     supabaseAdmin.from("project_members").select("id", { count: "exact", head: true }).eq("user_id", userId),
+    supabaseAdmin.from("ek_accounts").select("stripe_subscription_id,stripe_env,subscription_status").eq("user_id", userId).maybeSingle(),
+    supabaseAdmin.from("ek_jobs").select("id", { count: "exact", head: true }).eq("owner_id", userId),
   ]);
-  if (owned.error || role.error || shared.error) throw new Error("Kontot kunde inte kontrolleras. Försök igen om en stund.");
+  if (owned.error || role.error || shared.error || ekAccount.error || ekJobs.error) {
+    throw new Error("Kontot kunde inte kontrolleras. Försök igen om en stund.");
+  }
   return {
     supabaseAdmin,
     ownedProjects: (owned.data ?? []).map((p) => ({ id: p.id, name: p.name })),
     isAdmin: !!role.data,
     sharedProjects: shared.count ?? 0,
+    ekAccount: ekAccount.data,
+    ekJobCount: ekJobs.count ?? 0,
   };
 }
 
@@ -26,6 +32,8 @@ export const getMyAccountStatus = createServerFn({ method: "GET" })
     return {
       ownedProjects: facts.ownedProjects,
       sharedProjects: facts.sharedProjects,
+      ekJobCount: facts.ekJobCount,
+      hasActiveEkSubscription: Boolean(ekSubscriptionToCancel(facts.ekAccount)),
       block: accountDeletionBlock({ ownedProjects: facts.ownedProjects.length, isAdmin: facts.isAdmin }),
     };
   });
@@ -45,10 +53,30 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     if (block) throw new Error(accountDeletionBlockMessage(block));
 
     const { supabaseAdmin } = facts;
+    const subToCancel = ekSubscriptionToCancel(facts.ekAccount);
+    if (subToCancel) {
+      const { createStripeClient } = await import("@/lib/stripe.server");
+      try {
+        await createStripeClient(subToCancel.environment).subscriptions.cancel(subToCancel.id);
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (!/no such subscription|already canceled|resource_missing/i.test(msg)) {
+          console.error("deleteMyAccount cancel ek subscription", msg);
+          throw new Error("Abonnemanget kunde inte avslutas. Försök igen om en stund.");
+        }
+      }
+    }
+
+    const { data: ekJobRows } = await supabaseAdmin.from("ek_jobs").select("receipt_paths").eq("owner_id", userId);
+    const receiptPaths = (ekJobRows ?? []).flatMap((row) => (Array.isArray(row.receipt_paths) ? row.receipt_paths : [])).filter((p): p is string => typeof p === "string" && p.length > 0);
+
     const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
     if (error) {
       console.error("deleteMyAccount", error.message);
       throw new Error("Kontot kunde inte raderas. Försök igen om en stund.");
+    }
+    for (let i = 0; i < receiptPaths.length; i += 100) {
+      await supabaseAdmin.storage.from("ek-receipts").remove(receiptPaths.slice(i, i + 100)).catch(() => undefined);
     }
     // Bara kontots egna spår tas bort. Stämplingar, personer, företag och signerade
     // protokoll hör till projekten och rörs aldrig.
@@ -57,6 +85,9 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       supabaseAdmin.from("project_members").delete().eq("user_id", userId),
       supabaseAdmin.from("user_notifications").delete().eq("user_id", userId),
       supabaseAdmin.from("notice_events").delete().eq("user_id", userId),
+      supabaseAdmin.from("ek_jobs").delete().eq("owner_id", userId),
+      supabaseAdmin.from("ek_voice_uses").delete().eq("user_id", userId),
+      supabaseAdmin.from("ek_accounts").delete().eq("user_id", userId),
     ]);
     return { ok: true };
   });

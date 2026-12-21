@@ -24,3 +24,14 @@ export function accountDeletionBlockMessage(block: Exclude<AccountDeletionBlock,
     ? "Kontot äger projekt med personalliggare som måste sparas. Kontot kan därför inte raderas ännu."
     : "Ett administratörskonto för tjänsten kan inte raderas här.";
 }
+
+/** Aktivt Entreprenadkoll-abonnemang ska avslutas innan kontot tas bort så att inga fler dragningar sker. */
+export function ekSubscriptionToCancel(account: {
+  stripe_subscription_id: string | null;
+  stripe_env: string | null;
+  subscription_status: string;
+} | null | undefined): { id: string; environment: "sandbox" | "live" } | null {
+  if (!account?.stripe_subscription_id) return null;
+  if (!["active", "trialing", "past_due"].includes(account.subscription_status)) return null;
+  return { id: account.stripe_subscription_id, environment: account.stripe_env === "sandbox" ? "sandbox" : "live" };
+}

@@ -4,7 +4,7 @@ import { Mail } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
-import { EkLogo } from "@/components/entreprenadkoll/EkShell";
+import { EkLogo, EkWebFooter } from "@/components/entreprenadkoll/EkShell";
 import { PasswordLogin } from "@/components/PasswordLogin";
 import { ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
 import { useAppMode } from "@/lib/app-mode";
@@ -109,6 +109,7 @@ function EkLoginPage() {
       {app.native && <p className="ek-login-note">Samma inloggning för nya och befintliga konton.</p>}
       <p className="mt-3 text-center text-xs leading-relaxed">Genom att skapa konto accepterar du <Link to="/terms" search={{ site: "entreprenadkoll" }} className="underline underline-offset-2">användarvillkoren</Link>. Läs vår <Link to="/gdpr" search={{ site: "entreprenadkoll" }} className="underline underline-offset-2">integritetspolicy</Link>.</p>
     </main>
+    {!app.native && <EkWebFooter dark />}
   </div></div>;
 }
 

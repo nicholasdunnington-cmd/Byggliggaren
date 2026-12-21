@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Check, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { EkLogo } from "@/components/entreprenadkoll/EkShell";
+import { EkLogo, EkWebFooter } from "@/components/entreprenadkoll/EkShell";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
 import { normalizePnr, priceLine, timeLine, type EkHousing } from "@/lib/ek-jobs";
 import { EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
@@ -59,9 +59,9 @@ function CustomerPage() {
     },
   });
 
-  return <div className="ha-theme ek-app min-h-screen bg-background text-foreground">
+  return <div className="ha-theme ek-app flex min-h-screen flex-col bg-background text-foreground">
     <header className="ha-header"><div className="mx-auto flex min-h-16 max-w-xl items-center px-4 py-3"><EkLogo /></div></header>
-    <main className="mx-auto max-w-xl px-4 pb-16 pt-6">
+    <main className="mx-auto w-full max-w-xl flex-1 px-4 pb-16 pt-6">
       {isLoading && <p className="text-sm text-muted-foreground">Hämtar…</p>}
       {(isError || (!isLoading && !view)) && <div className="ek-card"><h1 className="text-xl font-semibold">Länken gäller inte</h1><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Den här länken finns inte längre eller har ändrats. Be din hantverkare skicka en ny.</p></div>}
       {view && <>
@@ -94,6 +94,7 @@ function CustomerPage() {
         {view.kind === "avtal" && view.status !== "skickat" && <RotForm token={token} saved={view.rot_saved} initial={view} focus={justApproved} onSaved={() => { void qc.invalidateQueries({ queryKey: key }); }} />}
       </>}
     </main>
+    <EkWebFooter className="max-w-xl" />
   </div>;
 }
 

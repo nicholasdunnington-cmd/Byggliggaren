@@ -1,13 +1,17 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { EkShell } from "@/components/entreprenadkoll/EkShell";
 import { useEkAccount } from "@/components/entreprenadkoll/EkAccount";
-import { ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { EK_CONTACT_EMAIL, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
+import { ACCOUNT_DELETE_WORD, accountDeleteConfirmed } from "@/lib/account-deletion";
+import { deleteMyAccount, getMyAccountStatus } from "@/lib/account.functions";
 import { ekAccess, ekCheckoutTrialEnd } from "@/lib/ek-billing";
 import { createEkCheckout, createEkPortal, syncEkSubscription } from "@/lib/ek-billing.functions";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
@@ -93,5 +97,83 @@ function SubscriptionPage() {
                 <button className="ha-primary mt-4 w-full" onClick={() => setPaying(true)}>Starta abonnemang</button>
               </section>}
     </>}
+    <EkDeleteAccountSection />
   </EkShell>;
+}
+
+function EkDeleteAccountSection() {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const fetchStatus = useServerFn(getMyAccountStatus);
+  const remove = useServerFn(deleteMyAccount);
+  const [email, setEmail] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState("");
+  const { data, isLoading, isError } = useQuery({ queryKey: ["account-status"], queryFn: () => fetchStatus() });
+
+  useEffect(() => {
+    void supabase.auth.getUser().then(({ data: u }) => setEmail(u.user?.email ?? null));
+  }, []);
+
+  const mutation = useMutation({
+    mutationFn: () => remove({ data: { confirm: typed } }),
+    onSuccess: async () => {
+      await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+      qc.clear();
+      toast.success("Kontot är raderat.");
+      void navigate({ to: "/logga-in", replace: true });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return <section id="radera-konto" className="ek-card mt-8 scroll-mt-24" aria-labelledby="ek-delete-title">
+    <h2 id="ek-delete-title" className="text-lg font-semibold">Ta bort konto</h2>
+    {email && <p className="mt-1 break-all text-xs text-muted-foreground">Inloggad som {email}</p>}
+    {isLoading ? (
+      <p className="mt-3 text-sm text-muted-foreground">Kontrollerar kontot…</p>
+    ) : isError || !data ? (
+      <p role="alert" className="mt-3 text-sm text-destructive">Kontot kunde inte kontrolleras. Ladda om sidan och försök igen.</p>
+    ) : data.block === "owns_projects" ? (
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+        Kontot äger även projekt med personalliggare i en annan av Valverick AB:s tjänster som måste sparas enligt lag och kan därför inte raderas automatiskt här. Skriv till{" "}
+        <a className="underline underline-offset-2" href={`mailto:${EK_CONTACT_EMAIL}?subject=Ta%20bort%20konto`}>{EK_CONTACT_EMAIL}</a> så hjälper vi dig.
+      </p>
+    ) : data.block === "admin" ? (
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Det här är ett administratörskonto för tjänsten och kan inte raderas här.</p>
+    ) : (
+      <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">
+        <p>
+          Din inloggning, dina företagsuppgifter och alla dina jobb i Entreprenadkoll ({data.ekJobCount === 1 ? "1 jobb" : `${data.ekJobCount} jobb`}), inklusive avtal, tillägg, kvittofoton och ROT-uppgifter, tas bort permanent. Åtgärden går inte att ångra.
+        </p>
+        {data.hasActiveEkSubscription && (
+          <p>Ditt aktiva abonnemang avslutas direkt i samband med raderingen så att inga fler betalningar dras.</p>
+        )}
+        <button type="button" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-destructive/40 px-4 py-2 text-sm font-semibold text-destructive transition-colors hover:bg-destructive/10" onClick={() => setOpen(true)}>
+          Ta bort mitt konto
+        </button>
+      </div>
+    )}
+
+    <Dialog open={open} onOpenChange={(next) => { if (!mutation.isPending) { setOpen(next); if (!next) setTyped(""); } }}>
+      <DialogContent className="ha-theme max-w-md">
+        <DialogHeader>
+          <DialogTitle>Ta bort kontot permanent?</DialogTitle>
+          <DialogDescription>
+            Kontot {email ? <span className="font-medium text-foreground break-all">{email}</span> : null} och alla dina jobb i Entreprenadkoll raderas och du loggas ut. Åtgärden går inte att ångra.
+          </DialogDescription>
+        </DialogHeader>
+        <label className="ek-field">
+          Skriv {ACCOUNT_DELETE_WORD} för att bekräfta
+          <input id="ek-account-delete-confirm" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={ACCOUNT_DELETE_WORD} autoComplete="off" autoCapitalize="characters" />
+        </label>
+        <DialogFooter className="gap-2 sm:gap-2">
+          <button type="button" className="ha-secondary" onClick={() => { setOpen(false); setTyped(""); }} disabled={mutation.isPending}>Avbryt</button>
+          <button type="button" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-destructive px-4 py-2 text-sm font-semibold text-destructive-foreground disabled:opacity-50" onClick={() => mutation.mutate()} disabled={!accountDeleteConfirmed(typed) || mutation.isPending}>
+            {mutation.isPending && <Loader2 size={16} className="animate-spin" />}
+            Radera kontot
+          </button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </section>;
 }

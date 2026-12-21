@@ -1,6 +1,8 @@
 import { notFound } from "@tanstack/react-router";
 import { entreprenadkollPagesAllowed } from "./entreprenadkoll-host";
 
+export const EK_CONTACT_EMAIL = "info@entreprenadkoll.se";
+
 /** Entreprenadkoll's pages render in the browser only; other brands' domains answer "not found". */
 export function requireEntreprenadkollPage() {
   if (!entreprenadkollPagesAllowed(window.location.hostname)) throw notFound();
