@@ -1,9 +1,9 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { EmbeddedCheckout, EmbeddedCheckoutProvider } from "@stripe/react-stripe-js";
-import { Loader2 } from "lucide-react";
+import { ChevronRight, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { EkShell } from "@/components/entreprenadkoll/EkShell";
@@ -98,6 +98,10 @@ function SubscriptionPage() {
                 <button className="ha-primary mt-4 w-full" onClick={() => setPaying(true)}>Starta abonnemang</button>
               </section>}
     </>}
+    <nav aria-label="Villkor och integritet" className="ek-rows mt-6">
+      <Link to="/gdpr" search={{ site: "entreprenadkoll" }} className="ek-row"><span>Integritetspolicy</span><ChevronRight size={18} aria-hidden="true" /></Link>
+      <Link to="/terms" search={{ site: "entreprenadkoll" }} className="ek-row"><span>Användarvillkor</span><ChevronRight size={18} aria-hidden="true" /></Link>
+    </nav>
     <EkDeleteAccountSection />
   </EkShell>;
 }
