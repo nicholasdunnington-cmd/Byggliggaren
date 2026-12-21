@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { EkLogo } from "@/components/entreprenadkoll/EkShell";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
 import { normalizePnr, priceLine, timeLine, type EkHousing } from "@/lib/ek-jobs";
-import { EkQuotePreview } from "@/components/entreprenadkoll/EkQuotePreview";
+import { EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
 import { quoteTerms } from "@/lib/ek-quote-pdf";
 import { notifyEkApproval } from "@/lib/ek-approval-notice.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -31,7 +31,6 @@ function toView(value: unknown): View | null {
 
 function CustomerPage() {
   const [pdfOpen, setPdfOpen] = useState(false);
-  const [termsOpen, setTermsOpen] = useState(false);
   const { token } = Route.useParams();
   const qc = useQueryClient();
   const key = ["ek-public", token];
@@ -71,7 +70,7 @@ function CustomerPage() {
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{view.kind === "avtal" ? "Avtal om arbete" : "Tillägg till jobbet"}</h1>
         <button type="button" className="ek-link mt-2" onClick={() => setPdfOpen(true)}>Visa offert som PDF</button>
         {pdfOpen && <EkQuotePreview quote={view} open={pdfOpen} onOpenChange={setPdfOpen} />}
-        {view.terms_version === "hf17" && <><button type="button" className="ek-link ml-3 mt-2" onClick={() => setTermsOpen(true)}>Visa branschvillkor (PDF)</button>{termsOpen && <EkQuotePreview quote={view} open={termsOpen} onOpenChange={setTermsOpen} terms />}</>}
+        {view.terms_version === "hf17" && <div className="mt-2"><EkTermsLink /></div>}
         <div className="ek-card mt-5 space-y-4">
           {view.address && <div><h2 className="text-xs font-semibold text-muted-foreground">Adress</h2><p className="mt-1">{view.address}</p></div>}
           {view.housing_type === "villa" ? view.property_designation && <div><h2 className="text-xs font-semibold text-muted-foreground">Fastighetsbeteckning</h2><p className="mt-1">{view.property_designation}</p></div> : <>{view.apartment_no && <div><h2 className="text-xs font-semibold text-muted-foreground">Lägenhetsnummer</h2><p className="mt-1">{view.apartment_no}</p></div>}{(view.brf_name || view.brf_org_nr) && <div><h2 className="text-xs font-semibold text-muted-foreground">{view.brf_name ? "Bostadsrättsförening" : "Föreningens organisationsnummer"}</h2><p className="mt-1">{view.brf_name}{view.brf_name && view.brf_org_nr ? ` (org.nr ${view.brf_org_nr})` : view.brf_org_nr}</p></div>}</>}

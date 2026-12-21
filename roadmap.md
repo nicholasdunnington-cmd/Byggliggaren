@@ -1,5 +1,10 @@
 # Roadmap
 
+## Entreprenadkoll: extern källa för Hantverkarformuläret 17 (2026-12-21)
+- [x] Original-PDF ersatt på Granska, jobbsidan och kundlänken med Konsumentverkets publikationssida; offerten hänvisar dit med klickbar länk, utan att lova en bilaga. Assetreferensen borttagen; gamla sparade avtal och godkännanden orörda.
+- [x] Tio PDF-regeltester godkända. Kundlänk och jobbsida provade vid 393×665 och 1280×1800; Granska vid 393×665. Offert nedladdad och visuellt kontrollerad. Fiktiva uppgifter och simulerade anrop; inga jobb sparade.
+- [ ] Publicering och öppnande av den externa sidan på fysisk iPhone återstår; inget inskick till Apple är gjort.
+
 ## Entreprenadkoll: Apples demokonto (2026-12-21)
 - [x] Granskningskontot apple-review@entreprenadkoll.se skapat via Auths admin-API, bekräftat och utan superadminroll. Lösenord insamlat genom säker ruta med kopiering till Apple; inget lösenord i chatten eller projektfilerna.
 - [x] Två tydligt fiktiva jobb på enbart demokontot: godkänd köksoffert med väntande ÄTA samt klart badrumsjobb med ROT och fakturaunderlag. ROT-numret 00000000-0000 är en uppenbart ogiltig platshållare, aldrig ett verkligt personnummer. Inga utskick eller betalningar gjorda.
@@ -28,7 +33,7 @@
 ## Entreprenadkoll: offert-PDF och logotyp (2026-12-20)
 - [x] Förhandsvisa och ladda ner offert-PDF före sändning, på sparade jobb och via kundlänken. Samma avtalstext, tydlig moms och materialpåslag.
 - [x] Valfri PNG/JPG/WebP-logotyp, komprimerad till PNG, sparad per konto och kopierad/låst på varje avtal; inga nya uppgifter läggs på gamla avtal.
-- [x] Hantverkarformuläret 17 i oförändrat original från Villaägarna (Konsumentverkets download nekade 403), fyra sidor med allmänna bestämmelser. Separat PDF före sändning och hos kunden, uttryckligen inte ifylld avtalsmall. Version sparas med nya jobb och kundgodkännande.
+- [x] Tidigare originalbilaga ersatt 2026-12-21 med enbart extern länk till Konsumentverkets publikationssida (se aktuell uppgift överst). Version sparas fortsatt med jobb och kundgodkännande.
 - [x] 34 regeltester; browserprov 1280×1800, 393×665 och 320×568: offert, logotyp, villkor, kundlänk och simulerat sparande, ingen kunddata skriven. Nedladdade offert- och villkors-PDF verifierade, offert visuellt granskad; felaktigt radbrytningstecken och mobilradbrytning rättade. Grundgranskningen ryms utan sidskroll.
 - [ ] Publicering och riktig telefon/delning återstår; juridisk granskning av hur standardbestämmelserna används i det digitala avtalet återstår.
 

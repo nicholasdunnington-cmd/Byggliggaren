@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
 import { EkJobForm, EkPriceFields, priceValues, type EkJobValues, type EkPriceValues } from "@/components/entreprenadkoll/EkJobForm";
-import { EkPdfDialog, EkQuotePreview } from "@/components/entreprenadkoll/EkQuotePreview";
+import { EkPdfDialog, EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
 import { buildEkBasisPdf, type EkBasisRot } from "@/lib/ek-basis-pdf";
 import type { EkQuote } from "@/lib/ek-quote-pdf";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
@@ -16,11 +16,11 @@ import { customerDelivery, deliveryChannel, deliveryLabel, deliveryNote, type Ek
 import { EkDeliveryChoice } from "@/components/entreprenadkoll/EkDeliveryChoice";
 
 function JobQuoteButtons({ quote }: { quote: EkQuote }) {
-  const [open, setOpen] = useState<"quote" | "terms" | null>(null);
+  const [open, setOpen] = useState(false);
   return <div className="flex flex-wrap gap-x-3">
-    <button type="button" className="ek-link" onClick={() => setOpen("quote")}>Visa offert som PDF</button>
-    {quote.terms_version === "hf17" && <button type="button" className="ek-link" onClick={() => setOpen("terms")}>Visa branschvillkor (PDF)</button>}
-    {open && <EkQuotePreview quote={quote} open onOpenChange={value => { if (!value) setOpen(null); }} terms={open === "terms"} />}
+    <button type="button" className="ek-link" onClick={() => setOpen(true)}>Visa offert som PDF</button>
+    {quote.terms_version === "hf17" && <EkTermsLink />}
+    {open && <EkQuotePreview quote={quote} open onOpenChange={setOpen} />}
   </div>;
 }
 

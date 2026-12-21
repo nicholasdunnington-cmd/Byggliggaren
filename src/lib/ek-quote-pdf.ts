@@ -1,7 +1,6 @@
 import { formatKr, housingLines, materialLine, priceLine, timeLine, type EkHousing, type EkPriced } from "./ek-jobs";
 
-import termsAsset from "@/assets/hantverkarformularet-17.pdf.asset.json";
-export const EK_TERMS_URL = termsAsset.url;
+export const EK_TERMS_SOURCE_URL = "https://publikationer.konsumentverket.se/produkter-och-tjanster/boende-och-hantverkstjanster/bo-2017-03-hantverkarformularet-17";
 
 export type EkQuote = EkPriced & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; terms_version?: string; customer_name: string; customer_phone?: string; address: string; description: string; start_date?: string | null; end_date?: string | null; kind?: string };
 
@@ -35,7 +34,7 @@ export function quoteSections(q: EkQuote): Section[] {
     ...(housing.length && !addition ? [{ title: "E. ROT-avdrag", text: ["Uppgifter för eventuellt ROT-avdrag:", ...housing, "ROT-avdrag räknas bara på arbetet, aldrig på material."].join("\n") }] : []),
     ...(timeLine(q) ? [{ title: "F. Tider", text: timeLine(q) }] : []),
     ...quoteTerms(q),
-    ...(usesHf17(q) ? [{ title: "Allmänna bestämmelser", text: "För arbetet gäller de allmänna bestämmelserna till Hantverkarformuläret 17. De följer med som separat villkorsbilaga (PDF) via kundlänken." }] : []),
+    ...(usesHf17(q) ? [{ title: "Allmänna bestämmelser", text: `För arbetet gäller de allmänna bestämmelserna till Hantverkarformuläret 17. Läs originalet på Konsumentverkets webbplats. Ingen original-PDF bifogas av Entreprenadkoll.\n${EK_TERMS_SOURCE_URL}` }] : []),
   ];
 }
 
@@ -45,7 +44,7 @@ export type EkPdfDoc = { title: string; subtitle: string; logo?: string; section
 
 /** The shared look of Entreprenadkoll's documents: optional logo, title, ruled sections and a page footer. */
 export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
-  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
+  const { PDFDocument, PDFName, PDFString, StandardFonts, rgb } = await import("pdf-lib");
   const doc = await PDFDocument.create();
   const regular = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -58,7 +57,14 @@ export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
       let line = "";
       const draw = () => {
         if (y < 65) { page = doc.addPage([595.28, 841.89]); y = 790; }
-        page.drawText(line, { x, y, size, font, color: ink }); y -= size + 6; line = "";
+        page.drawText(line, { x, y, size, font, color: ink });
+        if (paragraph === EK_TERMS_SOURCE_URL && line) {
+          const link = doc.context.register(doc.context.obj({ Type: "Annot", Subtype: "Link", Rect: [x, y - 2, x + font.widthOfTextAtSize(line, size), y + size], Border: [0, 0, 0], A: { Type: "Action", S: "URI", URI: PDFString.of(EK_TERMS_SOURCE_URL) } }));
+          const annotations = page.node.Annots() ?? doc.context.obj([]);
+          annotations.push(link);
+          page.node.set(PDFName.of("Annots"), annotations);
+        }
+        y -= size + 6; line = "";
       };
       for (const word of paragraph.split(" ")) {
         if (line && font.widthOfTextAtSize(`${line} ${word}`, size) > width) draw();

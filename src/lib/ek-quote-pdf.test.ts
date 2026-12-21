@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildEkQuotePdf, quoteSections, quoteTerms, type EkQuote } from "./ek-quote-pdf";
+import { buildEkQuotePdf, EK_TERMS_SOURCE_URL, quoteSections, quoteTerms, type EkQuote } from "./ek-quote-pdf";
 
 const quote: EkQuote = { firm_name: "Bergs Bygg AB", firm_org_nr: "556123-4567", customer_name: "Anna", address: "Storgatan 1", description: "Byte av kök", price_model: "lopande", hourly_rate: 680, fixed_price: null, material_markup_pct: 12 };
 describe("offertens PDF", () => {
@@ -35,5 +35,20 @@ describe("offertens PDF", () => {
     expect(quoteTerms(hf17)[0]?.text).toContain("samma timpris");
     expect(quoteTerms({ ...hf17, price_model: "fast" })[0]?.text).not.toContain("timpris");
     expect(quoteTerms({ ...hf17, kind: "tillagg" })).toEqual([]);
+  });
+  it("länkar till Konsumentverket utan att bifoga originalet", async () => {
+    const { PDFDocument, PDFDict, PDFName, PDFString } = await import("pdf-lib");
+    const blob = await buildEkQuotePdf({ ...quote, terms_version: "hf17" });
+    const pdf = await PDFDocument.load(await blob.arrayBuffer());
+    const destinations: string[] = [];
+    for (const page of pdf.getPages()) {
+      for (const annotation of page.node.Annots()?.asArray() ?? []) {
+        const action = pdf.context.lookup(annotation, PDFDict).lookup(PDFName.of("A"), PDFDict);
+        destinations.push(action.lookup(PDFName.of("URI"), PDFString).decodeText());
+      }
+    }
+    expect(destinations.length).toBeGreaterThan(0);
+    expect(destinations.every(url => url === EK_TERMS_SOURCE_URL)).toBe(true);
+    expect(pdf.catalog.has(PDFName.of("Names"))).toBe(false);
   });
 });

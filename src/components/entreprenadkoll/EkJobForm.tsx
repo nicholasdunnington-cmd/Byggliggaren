@@ -7,7 +7,7 @@ import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_MAX_MARKUP, afterRot, companyO
 import { EkVoiceButton } from "@/components/entreprenadkoll/EkVoiceButton";
 import { EkAddressField } from "@/components/entreprenadkoll/EkAddressField";
 import { EkBrfField } from "@/components/entreprenadkoll/EkBrfField";
-import { EkQuoteLogo, EkQuotePreview } from "@/components/entreprenadkoll/EkQuotePreview";
+import { EkQuoteLogo, EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
 
 import { deliveryChannel, deliveryLabel, deliveryNote, validCustomerEmail, type EkDelivery } from "@/lib/ek-delivery";
 import { EkDeliveryChoice } from "@/components/entreprenadkoll/EkDeliveryChoice";
@@ -151,7 +151,6 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
   const [firm, setFirm] = useState({ name: initial?.firm_name ?? "", orgNr: initial?.firm_org_nr ?? "" });
   const [logo, setLogo] = useState(initial?.firm_logo_data ?? "");
   const [pdfOpen, setPdfOpen] = useState(false);
-  const [termsOpen, setTermsOpen] = useState(false);
   const [name, setName] = useState(initial?.customer_name ?? "");
   const [phone, setPhone] = useState(initial?.customer_phone ?? "");
   const [email, setEmail] = useState(initial?.customer_email ?? "");
@@ -246,7 +245,8 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
         </div>
       </section>
       {preview && <section className="ek-review" aria-label="Granska innan du skickar">
-        <div className="ek-quote-tools"><button type="button" className="ha-secondary" aria-label="Visa offert som PDF" onClick={() => setPdfOpen(true)}>Offert (PDF)</button>{preview.terms_version === "hf17" && <button type="button" className="ha-secondary" aria-label="Visa branschvillkor (PDF)" onClick={() => setTermsOpen(true)}>Villkor (PDF)</button>}<EkQuoteLogo value={logo} onChange={setLogo} compact /></div>
+        <div className="ek-quote-tools"><button type="button" className="ha-secondary" aria-label="Visa offert som PDF" onClick={() => setPdfOpen(true)}>Offert (PDF)</button><EkQuoteLogo value={logo} onChange={setLogo} compact /></div>
+        {preview.terms_version === "hf17" && <EkTermsLink />}
         <div className="ek-review-row">
           <div className="ek-review-head"><h3>Kund</h3><button type="button" className="ek-link" aria-label="Ändra kund" onClick={() => move(1)}>Ändra</button></div>
           <p className="truncate font-semibold" title={`${preview.customer_name} · ${channel === "email" ? preview.customer_email : preview.customer_phone}`}>{preview.customer_name}{(channel === "email" ? preview.customer_email : preview.customer_phone) && <span className="font-normal text-muted-foreground"> · {channel === "email" ? preview.customer_email : preview.customer_phone}</span>}</p>
@@ -271,7 +271,6 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
       </>}
     </div>
     {preview && pdfOpen && <EkQuotePreview quote={preview} open={pdfOpen} onOpenChange={setPdfOpen} />}
-    {preview && termsOpen && <EkQuotePreview quote={preview} open={termsOpen} onOpenChange={setTermsOpen} terms />}
     {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
     <div className={stepped ? "ek-job-actions" : "flex gap-3 pt-1"}>
       {stepped && step === 4

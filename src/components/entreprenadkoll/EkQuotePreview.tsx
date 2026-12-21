@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { buildEkQuotePdf, EK_TERMS_URL, type EkQuote } from "@/lib/ek-quote-pdf";
+import { buildEkQuotePdf, EK_TERMS_SOURCE_URL, type EkQuote } from "@/lib/ek-quote-pdf";
 import { deliverFile } from "@/lib/app-share";
 
 /** Render every PDF page as an image instead of an iframe, including on iPhone; the file is ready before the download tap. */
@@ -50,12 +50,16 @@ export function EkPdfDialog({ build, title, description, filename, pageLabel, op
   </Dialog>;
 }
 
-export function EkQuotePreview({ quote, open, onOpenChange, terms = false }: { quote: EkQuote; open: boolean; onOpenChange: (open: boolean) => void; terms?: boolean }) {
+export function EkTermsLink({ className = "ek-link" }: { className?: string }) {
+  return <a className={className} href={EK_TERMS_SOURCE_URL} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Hantverkarformuläret 17 hos Konsumentverket ↗</a>;
+}
+
+export function EkQuotePreview({ quote, open, onOpenChange }: { quote: EkQuote; open: boolean; onOpenChange: (open: boolean) => void }) {
   return <EkPdfDialog open={open} onOpenChange={onOpenChange}
-    build={() => terms ? fetch(EK_TERMS_URL).then(response => { if (!response.ok) throw new Error("Villkoren kunde inte hämtas"); return response.blob(); }) : buildEkQuotePdf(quote)}
-    title={terms ? "Hantverkarformuläret 17" : "Förhandsvisa offert"}
-    description={terms ? "Oförändrat original med avtalsmall och allmänna bestämmelser. Avtalsmallen är inte ifylld." : "Det här är PDF:en kunden kan öppna via sin länk."}
-    filename={terms ? "hantverkarformularet-17.pdf" : "offert.pdf"} pageLabel={terms ? "Branschvillkor" : "Offert"} />;
+    build={() => buildEkQuotePdf(quote)}
+    title="Förhandsvisa offert"
+    description="Det här är PDF:en kunden kan öppna via sin länk."
+    filename="offert.pdf" pageLabel="Offert" />;
 }
 
 /** A small, metadata-free PNG is persisted with the agreement, not a device-only preview. */
