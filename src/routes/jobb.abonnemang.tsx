@@ -78,13 +78,14 @@ function SubscriptionPage() {
     {isError && <div className="ek-card mt-6"><p className="text-sm">Kontot kunde inte hämtas.</p><button className="ek-link" onClick={() => { void refetch(); }}>Försök igen</button></div>}
     {access && account && <>
       <section className="ek-card mt-5" aria-label="Status">
+        {access.state === "demo" && <><h2 className="text-lg font-semibold">Testkonto – permanent aktivt</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Alla funktioner är tillgängliga utan betalning eller slutdatum.</p></>}
         {access.state === "trial" && <><h2 className="text-lg font-semibold">Provperiod – {access.daysLeft} {access.daysLeft === 1 ? "dag" : "dagar"} kvar</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Du provar gratis till och med {day(access.until)}. Allt du lägger in finns kvar när du börjar abonnera.</p></>}
         {access.state === "ended" && <><h2 className="text-lg font-semibold">Provperioden är slut</h2><p className="mt-1 text-sm leading-relaxed text-muted-foreground">Dina jobb finns kvar att läsa och kunden kan fortfarande ge klartecken. Nya jobb, tillägg och utskick kräver abonnemang.</p></>}
         {access.state === "subscribed" && <><h2 className="text-lg font-semibold">{access.cancels ? "Abonnemanget är uppsagt" : "Abonnemanget är aktivt"}</h2>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{access.pastDue ? "Senaste betalningen gick inte igenom. Uppdatera kortet så fortsätter allt som vanligt." : access.cancels ? `Du kan använda Entreprenadkoll till och med ${day(access.until)}.` : account.subscription_status === "trialing" ? `Provperioden pågår. Första betalningen dras ${day(access.until)}.` : `Nästa betalning dras ${day(access.until)}.`}</p></>}
       </section>
 
-      {app.native
+      {access.state === "demo" ? null : app.native
         ? <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Abonnemanget hanteras på webbplatsen entreprenadkoll.se. Ingen betalning görs i appen.</p>
         : access.state === "subscribed"
           ? <div className="mt-4"><button className="ha-secondary w-full" disabled={busy} onClick={() => { void openPortal(); }}>Hantera abonnemang</button><p className="mt-2 text-xs leading-relaxed text-muted-foreground">Byt kort, hämta kvitton eller säg upp. Uppsägning gäller från periodens slut.</p></div>

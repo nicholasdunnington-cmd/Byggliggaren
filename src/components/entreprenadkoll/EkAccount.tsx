@@ -24,6 +24,9 @@ export function useEkAccess(): EkAccess | null {
 /** One line while the free month runs, a clear notice when it is over. No price here, so it can show in the app too. */
 export function EkAccountNotice() {
   const access = useEkAccess();
+  if (access?.state === "demo") {
+    return <div role="status" className="ek-card mb-4 text-sm"><strong>Testkonto – permanent aktivt</strong><span className="mt-1 block text-muted-foreground">Alla funktioner är tillgängliga utan betalning eller slutdatum.</span></div>;
+  }
   if (!access || access.state === "subscribed") {
     return access?.state === "subscribed" && access.pastDue
       ? <Link to="/jobb/abonnemang" className="ek-card mb-4 block text-sm"><strong>Senaste betalningen gick inte igenom.</strong> Uppdatera kortet under Abonnemang.</Link>

@@ -5,6 +5,12 @@ const now = Date.parse("2027-01-10T12:00:00Z");
 const base = { trial_ends_at: "2027-01-20T12:00:00Z", subscription_status: "none", current_period_end: null, cancel_at_period_end: false };
 
 describe("Entreprenadkoll licence", () => {
+  it("keeps the server-granted test account active permanently without payment", () => {
+    const demo = { ...base, trial_ends_at: "infinity" };
+    expect(ekAccess(demo, now)).toEqual({ state: "demo" });
+    expect(ekAccess(demo, Date.parse("2127-01-20T00:00:00Z"))).toEqual({ state: "demo" });
+    expect(ekAccess({ ...base, trial_ends_at: "2026-12-01T00:00:00Z" }, now)).toEqual({ state: "ended" });
+  });
   it("costs 329 kr excluding VAT per person and month", () => {
     expect(EK_MONTHLY_NET_ORE).toBe(32900);
     expect(EK_MONTHLY_GROSS_ORE).toBe(Math.round(32900 * 1.25));

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { EK_MONTHLY_GROSS_ORE, EK_PRICE_KEY, EK_PRODUCT_MARK, assertEkPrice, ekCheckoutTrialEnd, ekHasSubscription, ekReturnUrl, isEkSubscription } from "./ek-billing";
+import { EK_MONTHLY_GROSS_ORE, EK_PRICE_KEY, EK_PRODUCT_MARK, assertEkPrice, ekAccess, ekCheckoutTrialEnd, ekHasSubscription, ekReturnUrl, isEkSubscription } from "./ek-billing";
 
 const input = z.object({ returnUrl: z.string().transform(ekReturnUrl), environment: z.enum(["sandbox", "live"]) });
 
@@ -16,6 +16,7 @@ export const createEkCheckout = createServerFn({ method: "POST" })
     try {
       const { data: account, error } = await context.supabase.rpc("ek_ensure_account");
       if (error || !account) throw new Error("Kontot kunde inte läsas.");
+      if (ekAccess(account, Date.now()).state === "demo") return { error: "Testkontot är permanent aktivt och behöver inget abonnemang." };
       if (ekHasSubscription(account.subscription_status)) return { error: "Du har redan ett abonnemang." };
       const stripe = createStripeClient(data.environment);
       const { data: profile } = await supabaseAdmin.from("profiles").select("email").eq("id", context.userId).maybeSingle();

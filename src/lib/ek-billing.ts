@@ -14,12 +14,15 @@ export type EkAccount = {
   cancel_at_period_end: boolean;
 };
 export type EkAccess =
+  | { state: "demo" }
   | { state: "subscribed"; cancels: boolean; until: string | null; pastDue: boolean }
   | { state: "trial"; daysLeft: number; until: string }
   | { state: "ended" };
 
 /** Same rule as the database: an active subscription, else the trial, else read-only. */
 export function ekAccess(account: EkAccount, now: number): EkAccess {
+  // Only a server-managed, unbounded account period grants permanent demo access.
+  if (account.trial_ends_at === "infinity") return { state: "demo" };
   if (PAYING.includes(account.subscription_status)) {
     return { state: "subscribed", cancels: account.cancel_at_period_end, until: account.current_period_end, pastDue: account.subscription_status === "past_due" };
   }
