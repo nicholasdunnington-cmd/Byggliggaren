@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { ACCOUNT_DELETE_WORD, accountDeleteConfirmed, accountDeletionBlock, accountDeletionBlockMessage, ekSubscriptionToCancel } from "@/lib/account-deletion";
+import { ACCOUNT_DELETE_WORD, accountDeleteConfirmed, accountDeletionBlock, accountDeletionBlockMessage, accountDeletionPlan, ekSubscriptionToCancel } from "@/lib/account-deletion";
 
 async function loadAccountFacts(userId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -42,15 +42,22 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z
-      .object({ confirm: z.string().max(40).refine(accountDeleteConfirmed, `Skriv ${ACCOUNT_DELETE_WORD} för att bekräfta`) })
+      .object({
+        confirm: z.string().max(40).refine(accountDeleteConfirmed, `Skriv ${ACCOUNT_DELETE_WORD} för att bekräfta`),
+        scope: z.enum(["all", "entreprenadkoll"]).default("all"),
+      })
       .parse(d),
   )
-  .handler(async ({ context }) => {
+  .handler(async ({ context, data }) => {
     const { userId } = context;
     // Kontrolleras alltid på nytt här – sidans besked räcker inte.
     const facts = await loadAccountFacts(userId);
-    const block = accountDeletionBlock({ ownedProjects: facts.ownedProjects.length, isAdmin: facts.isAdmin });
-    if (block) throw new Error(accountDeletionBlockMessage(block));
+    const plan = accountDeletionPlan({
+      ownedProjects: facts.ownedProjects.length,
+      isAdmin: facts.isAdmin,
+      scope: data.scope,
+    });
+    if (plan.block) throw new Error(accountDeletionBlockMessage(plan.block));
 
     const { supabaseAdmin } = facts;
     const subToCancel = ekSubscriptionToCancel(facts.ekAccount);
@@ -70,24 +77,31 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     const { data: ekJobRows } = await supabaseAdmin.from("ek_jobs").select("receipt_paths").eq("owner_id", userId);
     const receiptPaths = (ekJobRows ?? []).flatMap((row) => (Array.isArray(row.receipt_paths) ? row.receipt_paths : [])).filter((p): p is string => typeof p === "string" && p.length > 0);
 
-    const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
-    if (error) {
-      console.error("deleteMyAccount", error.message);
-      throw new Error("Kontot kunde inte raderas. Försök igen om en stund.");
+    if (plan.deleteAuthUser) {
+      const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
+      if (error) {
+        console.error("deleteMyAccount", error.message);
+        throw new Error("Kontot kunde inte raderas. Försök igen om en stund.");
+      }
     }
     for (let i = 0; i < receiptPaths.length; i += 100) {
       await supabaseAdmin.storage.from("ek-receipts").remove(receiptPaths.slice(i, i + 100)).catch(() => undefined);
     }
     // Bara kontots egna spår tas bort. Stämplingar, personer, företag och signerade
     // protokoll hör till projekten och rörs aldrig.
-    await Promise.all([
-      supabaseAdmin.from("profiles").delete().eq("id", userId),
-      supabaseAdmin.from("project_members").delete().eq("user_id", userId),
-      supabaseAdmin.from("user_notifications").delete().eq("user_id", userId),
-      supabaseAdmin.from("notice_events").delete().eq("user_id", userId),
+    const deletes: PromiseLike<unknown>[] = [
       supabaseAdmin.from("ek_jobs").delete().eq("owner_id", userId),
       supabaseAdmin.from("ek_voice_uses").delete().eq("user_id", userId),
       supabaseAdmin.from("ek_accounts").delete().eq("user_id", userId),
-    ]);
-    return { ok: true };
+    ];
+    if (plan.deleteAuthUser) {
+      deletes.push(
+        supabaseAdmin.from("profiles").delete().eq("id", userId),
+        supabaseAdmin.from("project_members").delete().eq("user_id", userId),
+        supabaseAdmin.from("user_notifications").delete().eq("user_id", userId),
+        supabaseAdmin.from("notice_events").delete().eq("user_id", userId),
+      );
+    }
+    await Promise.all(deletes);
+    return { ok: true, deletedAuthUser: plan.deleteAuthUser };
   });

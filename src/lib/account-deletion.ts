@@ -4,6 +4,7 @@ export const ACCOUNT_DELETE_WORD = "RADERA";
 export const PASSWORD_MIN_LENGTH = 10;
 
 export type AccountDeletionBlock = "owns_projects" | "admin" | null;
+export type AccountDeletionScope = "all" | "entreprenadkoll";
 
 /**
  * Ett konto som äger projekt får aldrig raderas: stämplingar och uppgifter som
@@ -13,6 +14,23 @@ export function accountDeletionBlock(input: { ownedProjects: number; isAdmin: bo
   if (input.ownedProjects > 0) return "owns_projects";
   if (input.isAdmin) return "admin";
   return null;
+}
+
+/**
+ * På Entreprenadkoll gäller inte spärren för projekt med personalliggare:
+ * användaren kan alltid ta bort sitt Entreprenadkoll-konto. Själva inloggningen
+ * tas bara bort när kontot inte äger projekt i de andra tjänsterna och inte är admin.
+ */
+export function accountDeletionPlan(input: {
+  ownedProjects: number;
+  isAdmin: boolean;
+  scope: AccountDeletionScope;
+}): { block: AccountDeletionBlock; deleteAuthUser: boolean } {
+  if (input.scope === "entreprenadkoll") {
+    return { block: null, deleteAuthUser: input.ownedProjects === 0 && !input.isAdmin };
+  }
+  const block = accountDeletionBlock(input);
+  return { block, deleteAuthUser: block === null };
 }
 
 export function accountDeleteConfirmed(typed: string): boolean {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountDeleteConfirmed, accountDeletionBlock, ekSubscriptionToCancel } from "./account-deletion";
+import { accountDeleteConfirmed, accountDeletionBlock, accountDeletionPlan, ekSubscriptionToCancel } from "./account-deletion";
 
 describe("radera eget konto", () => {
   it("stoppar konton som äger projekt, så att stämplingar aldrig raderas", () => {
@@ -27,5 +27,24 @@ describe("radera eget konto", () => {
     expect(ekSubscriptionToCancel({ stripe_subscription_id: "sub_2", stripe_env: "sandbox", subscription_status: "trialing" })).toEqual({ id: "sub_2", environment: "sandbox" });
     expect(ekSubscriptionToCancel({ stripe_subscription_id: "sub_3", stripe_env: "live", subscription_status: "canceled" })).toBeNull();
     expect(ekSubscriptionToCancel({ stripe_subscription_id: null, stripe_env: null, subscription_status: "none" })).toBeNull();
+  });
+
+  it("blockerar aldrig Entreprenadkoll på grund av projekt i andra tjänster, men behåller inloggningen om andra projekt finns", () => {
+    expect(accountDeletionPlan({ ownedProjects: 2, isAdmin: false, scope: "entreprenadkoll" })).toEqual({
+      block: null,
+      deleteAuthUser: false,
+    });
+    expect(accountDeletionPlan({ ownedProjects: 0, isAdmin: false, scope: "entreprenadkoll" })).toEqual({
+      block: null,
+      deleteAuthUser: true,
+    });
+    expect(accountDeletionPlan({ ownedProjects: 0, isAdmin: true, scope: "entreprenadkoll" })).toEqual({
+      block: null,
+      deleteAuthUser: false,
+    });
+    expect(accountDeletionPlan({ ownedProjects: 1, isAdmin: false, scope: "all" })).toEqual({
+      block: "owns_projects",
+      deleteAuthUser: false,
+    });
   });
 });

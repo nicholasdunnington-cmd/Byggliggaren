@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { EkShell } from "@/components/entreprenadkoll/EkShell";
 import { useEkAccount } from "@/components/entreprenadkoll/EkAccount";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { EK_CONTACT_EMAIL, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
+import { ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
 import { ACCOUNT_DELETE_WORD, accountDeleteConfirmed } from "@/lib/account-deletion";
 import { deleteMyAccount, getMyAccountStatus } from "@/lib/account.functions";
 import { ekAccess, ekCheckoutTrialEnd } from "@/lib/ek-billing";
@@ -116,7 +116,7 @@ function EkDeleteAccountSection() {
   }, []);
 
   const mutation = useMutation({
-    mutationFn: () => remove({ data: { confirm: typed } }),
+    mutationFn: () => remove({ data: { confirm: typed, scope: "entreprenadkoll" } }),
     onSuccess: async () => {
       await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
       qc.clear();
@@ -133,13 +133,6 @@ function EkDeleteAccountSection() {
       <p className="mt-3 text-sm text-muted-foreground">Kontrollerar kontot…</p>
     ) : isError || !data ? (
       <p role="alert" className="mt-3 text-sm text-destructive">Kontot kunde inte kontrolleras. Ladda om sidan och försök igen.</p>
-    ) : data.block === "owns_projects" ? (
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-        Kontot äger även projekt med personalliggare i en annan av Valverick AB:s tjänster som måste sparas enligt lag och kan därför inte raderas automatiskt här. Skriv till{" "}
-        <a className="underline underline-offset-2" href={`mailto:${EK_CONTACT_EMAIL}?subject=Ta%20bort%20konto`}>{EK_CONTACT_EMAIL}</a> så hjälper vi dig.
-      </p>
-    ) : data.block === "admin" ? (
-      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Det här är ett administratörskonto för tjänsten och kan inte raderas här.</p>
     ) : (
       <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted-foreground">
         <p>
