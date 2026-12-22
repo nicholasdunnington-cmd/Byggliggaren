@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { basisLabour, basisSections, buildEkBasisPdf, type EkBasisDoc } from "./ek-basis-pdf";
+import { basisLabour, basisSections, rotSubcontractorLine, buildEkBasisPdf, type EkBasisDoc } from "./ek-basis-pdf";
 import { invoiceBasis } from "./ek-jobs";
 
 const job = { firm_name: "Bergs Bygg AB", firm_org_nr: "556123-4567", customer_name: "Anna Berg", address: "Storgatan 1", housing_type: "villa" as const, property_designation: "Nacka Sicklaön 1:24", description: "Byte av kök", price_model: "lopande", fixed_price: null, hourly_rate: 680, material_markup_pct: 12, status: "godkant", approved_at: "2026-12-20T10:00:00Z" };
@@ -47,5 +47,21 @@ describe("fakturaunderlagets PDF", () => {
     const blob = await buildEkBasisPdf(doc({ showPnr: true }), []);
     expect(blob.type).toBe("application/pdf");
     expect(blob.size).toBeGreaterThan(1000);
+  });
+});
+
+describe("uppgift om underentreprenör och bemanning inför ROT", () => {
+  it("tar med ett uttryckligt Ja i ROT-underlaget", () => {
+    expect(text(doc({ job: { ...job, rot_subcontractor_used: true } }), "Uppgift inför ROT-ansökan")).toContain("anlitat: Ja.");
+  });
+  it("tar med ett uttryckligt Nej i ROT-underlaget", () => {
+    expect(text(doc({ job: { ...job, rot_subcontractor_used: false } }), "Uppgift inför ROT-ansökan")).toContain("anlitat: Nej.");
+  });
+  it("räknar aldrig obesvarade gamla eller nya jobb som Nej", () => {
+    expect(rotSubcontractorLine(null)).toContain("ej angivet");
+    expect(rotSubcontractorLine(undefined)).toContain("ej angivet");
+  });
+  it("tar inte med ROT-ansökningsuppgiften på jobb utan ROT", () => {
+    expect(basisSections(doc({ job: { ...job, rot_eligible: false, rot_subcontractor_used: true } })).some(s => s.title === "Uppgift inför ROT-ansökan")).toBe(false);
   });
 });

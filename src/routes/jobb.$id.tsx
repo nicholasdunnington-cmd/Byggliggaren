@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
 import { EkJobForm, EkPriceFields, priceValues, type EkJobValues, type EkPriceValues } from "@/components/entreprenadkoll/EkJobForm";
 import { EkPdfDialog, EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
-import { buildEkBasisPdf, type EkBasisRot } from "@/lib/ek-basis-pdf";
+import { buildEkBasisPdf, rotSubcontractorLine, type EkBasisRot } from "@/lib/ek-basis-pdf";
 import { termsSummary, type EkQuote } from "@/lib/ek-quote-pdf";
 import { rememberEkTerms, useEkAccount } from "@/components/entreprenadkoll/EkAccount";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
@@ -39,7 +39,7 @@ export const Route = createFileRoute("/jobb/$id")({
 });
 
 const MAX_RECEIPTS = 12;
-const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, customer_email, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, rot_eligible, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths, photo_paths, invoiced_at, paid_at, payment_days, oral_change_limit, extra_terms";
+const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, customer_email, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, rot_eligible, rot_subcontractor_used, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths, photo_paths, invoiced_at, paid_at, payment_days, oral_change_limit, extra_terms";
 const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, created_at, photo_paths";
 
 async function copyText(text: string, done: string) {
@@ -78,7 +78,7 @@ function JobPage() {
   const fail = (error?: { message?: string }) => toast.error(error?.message?.startsWith("Provperioden") ? error.message : "Det gick inte att spara. Försök igen.");
 
   const updateJob = useMutation({
-    mutationFn: async (patch: Partial<EkJobValues> & { status?: string; total_hours?: number | null; material_total?: number | null; receipt_paths?: string[]; photo_paths?: string[]; invoiced_at?: string | null; paid_at?: string | null }) => {
+    mutationFn: async (patch: Partial<EkJobValues> & { status?: string; total_hours?: number | null; material_total?: number | null; receipt_paths?: string[]; photo_paths?: string[]; invoiced_at?: string | null; paid_at?: string | null; rot_subcontractor_used?: boolean | null }) => {
       const { error } = await supabase.from("ek_jobs").update(patch).eq("id", id);
       if (error) throw error;
     },
@@ -237,7 +237,7 @@ function ChangeForm({ ownerId, jobId, defaultRate, defaultMarkup, defaultModel, 
   </form>;
 }
 
-type JobRow = { id: string; owner_id: string; firm_name: string; firm_org_nr: string; firm_logo_data: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; brf_name: string; rot_eligible: boolean | null; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[]; invoiced_at: string | null; paid_at: string | null };
+type JobRow = { id: string; owner_id: string; firm_name: string; firm_org_nr: string; firm_logo_data: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; brf_name: string; rot_eligible: boolean | null; rot_subcontractor_used: boolean | null; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[]; invoiced_at: string | null; paid_at: string | null };
 type ChangeRow = { id: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null };
 type RotRow = EkBasisRot;
 
@@ -262,7 +262,7 @@ async function receiptJpeg(url: string): Promise<Uint8Array | null> {
 const parseNumber = (value: string) => { const n = Number(value.replace(/\s/g, "").replace(",", ".")); return value.trim() !== "" && Number.isFinite(n) && n >= 0 ? n : null; };
 
 /** Fakturaunderlag: det kunden godkänt, totala timmar och material, kvittofoton och ROT-uppgifter. */
-function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: ChangeRow[]; rot: RotRow; busy: boolean; save: (patch: { status?: string; total_hours?: number | null; material_total?: number | null; receipt_paths?: string[]; invoiced_at?: string | null; paid_at?: string | null }) => void }) {
+function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: ChangeRow[]; rot: RotRow; busy: boolean; save: (patch: { status?: string; total_hours?: number | null; material_total?: number | null; receipt_paths?: string[]; invoiced_at?: string | null; paid_at?: string | null; rot_subcontractor_used?: boolean | null }) => void }) {
   const [hours, setHours] = useState(job.total_hours != null ? String(job.total_hours).replace(".", ",") : "");
   const [material, setMaterial] = useState(job.material_total != null ? String(job.material_total) : "");
   const [uploading, setUploading] = useState(false);
@@ -316,6 +316,7 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
     ...(basis.hasRunning ? [`Arbetade timmar: ${hours || "ej ifyllt"}${basis.labour != null && basis.hourlyRate != null ? ` × ${formatKr(basis.hourlyRate)} = ${formatKr(basis.labour)}` : ""}`, `Material enligt inköpsunderlag: ${formatKr(basis.material)} (${job.receipt_paths.length} foton)`, ...(basis.materialMarkup == null ? ["Materialpåslag: olika påslag är godkända, räkna påslaget per del"] : basis.markupPct ? [`Materialpåslag ${basis.markupPct} %: ${formatKr(basis.materialMarkup)}`] : [])] : []),
     ...(basis.fixedTotal > 0 ? [`Fasta priser: ${formatKr(basis.fixedTotal)}${basis.fixedMaterial > 0 ? ` (varav arbete ${formatKr(basis.fixedTotal - basis.fixedMaterial)} och material ${formatKr(basis.fixedMaterial)})` : ""}`] : []),
     basis.total != null ? `Summa inkl. moms: ${formatKr(basis.total)}` : basis.labour == null ? "Summa: fyll i arbetade timmar" : "Summa: räkna materialpåslaget per del",
+    ...(job.rot_eligible !== false ? ["", rotSubcontractorLine(job.rot_subcontractor_used)] : []),
     ...(rot ? ["", "ROT-uppgifter finns sparade i Entreprenadkoll."] : []),
   ];
   const text = lines.join("\n");
@@ -373,6 +374,14 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
         </dl>
         <button className="ek-link" onClick={() => setShowRot(v => !v)}>{showRot ? "Dölj personnummer" : "Visa personnummer"}</button>
       </> : <p className="mt-2 text-sm text-muted-foreground">Kunden har inte lämnat några ROT-uppgifter. Det görs via samma länk som avtalet.</p>}
+      {job.rot_eligible !== false && <fieldset className="mt-3 border-t border-border pt-3">
+        <legend className="text-sm font-semibold">Har underentreprenör eller bemanningsföretag anlitats?</legend>
+        <div className="mt-2 flex gap-6" role="group" aria-label="Underentreprenör eller bemanningsföretag">
+          {[true, false].map(value => <label key={String(value)} className="flex min-h-11 items-center gap-2 text-sm"><input type="radio" name={`ek-subcontractor-${job.id}`} className="size-5" checked={job.rot_subcontractor_used === value} disabled={busy} onChange={() => save({ rot_subcontractor_used: value })} />{value ? "Ja" : "Nej"}</label>)}
+        </div>
+        <p className="mt-1 text-xs text-muted-foreground">Följer med i underlaget. Uppgiften behövs vid ROT-ansökan från 1 januari 2027. Ansökan och intygandet gör du hos Skatteverket.</p>
+        {job.rot_subcontractor_used == null && <p className="mt-1 text-xs text-muted-foreground">Inte besvarat ännu – välj Ja eller Nej.</p>}
+      </fieldset>}
     </div>
 
     <div className="mt-4 space-y-2">

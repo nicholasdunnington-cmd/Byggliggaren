@@ -72,7 +72,7 @@ export function EkShell({ children, back, hideAccountNotice, hideBottomNav }: { 
     </header>
     <main className={`mx-auto w-full max-w-2xl flex-1 px-4 pt-4 ${bottomNav ? "ek-with-bottom-nav pb-24" : "pb-12"}`}>
       {back && <Link to="/jobb" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-muted-foreground"><ChevronLeft size={18} /> Mina jobb</Link>}
-      {!hideAccountNotice && <EkAccountNotice quiet={back === true} />}
+      {!hideAccountNotice && <EkAccountNotice />}
       {children}
     </main>
     {!app.native && <EkWebFooter />}

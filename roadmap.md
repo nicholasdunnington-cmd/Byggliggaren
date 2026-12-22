@@ -915,3 +915,9 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Foton på tillägg som kunden ser i länken, foton från jobbet, förminskade före uppladdning
 - [x] Bockar Fakturerat och Betalt på klara jobb, uppdelad lista under Fakturera
 - [ ] Nicholas: bestäm om foton ska rensas automatiskt en viss tid efter att jobbet är betalt (i dag sparas de tills jobbet eller kontot tas bort)
+
+## Entreprenadkoll: kompakt jobblista och ROT 2027
+- [x] Flytta provperiodsdagarna från jobblistan till Abonnemang, behåll viktiga varningar.
+- [x] Spara Ja/Nej för underentreprenör eller bemanning på ROT-underlaget och ta med i PDF/text.
+- [x] Regeltester och mobil-/datorprov, inklusive sparande och återläsning.
+- [ ] Publicering och kontroll på fysisk telefon väntar på Nicholas.

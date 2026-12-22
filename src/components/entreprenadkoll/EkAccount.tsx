@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { ekAccess, type EkAccess } from "@/lib/ek-billing";
 
@@ -27,8 +26,8 @@ export function useEkAccess(): EkAccess | null {
   return data ? ekAccess(data, Date.now()) : null;
 }
 
-/** One line while the free month runs, a clear notice when it is over. No price here, so it can show in the app too. */
-export function EkAccountNotice({ quiet = false }: { quiet?: boolean }) {
+/** Keep demo identification and access/payment warnings visible; remaining trial days belong on Subscription. */
+export function EkAccountNotice() {
   const access = useEkAccess();
   if (access?.state === "demo") {
     return <div role="status" className="ek-card mb-4 text-sm"><strong>Testkonto – permanent aktivt</strong><span className="mt-1 block text-muted-foreground">Alla funktioner är tillgängliga utan betalning eller slutdatum.</span></div>;
@@ -38,11 +37,9 @@ export function EkAccountNotice({ quiet = false }: { quiet?: boolean }) {
       ? <Link to="/jobb/abonnemang" className="ek-card mb-4 block text-sm"><strong>Senaste betalningen gick inte igenom.</strong> Uppdatera kortet under Abonnemang.</Link>
       : null;
   }
-  if (access.state === "trial") {
-    // Inne på ett jobb får jobbet stå för sig självt; dagarna som är kvar syns i jobblistan och under Abonnemang.
-    if (quiet) return null;
-    return <Link to="/jobb/abonnemang" className="ek-pill mb-4"><span className="min-w-0 truncate">{access.daysLeft} {access.daysLeft === 1 ? "dag" : "dagar"} kvar av provperioden</span><ChevronRight size={18} className="shrink-0" /></Link>;
-  }
+  // Remaining trial days live under Account → Subscription, never above the jobs.
+  if (access.state === "trial") return null;
+
   return <Link to="/jobb/abonnemang" role="status" className="ek-card mb-4 block">
     <strong className="block">Provperioden är slut</strong>
     <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">Dina jobb finns kvar att läsa och kunden kan fortfarande ge klartecken. Nya jobb, tillägg och utskick kräver abonnemang.</span>

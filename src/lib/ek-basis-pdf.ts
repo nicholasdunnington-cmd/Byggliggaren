@@ -4,7 +4,7 @@ import { renderEkPdf, type EkPdfSection } from "./ek-quote-pdf";
 
 export type EkBasisRot = { housing_type: string; property_designation: string; brf_org_nr: string; apartment_no: string; person1_pnr: string; person2_pnr: string | null; share1: number } | null;
 export type EkBasisDoc = {
-  job: EkItem & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; customer_name: string; address: string; approved_at: string | null; rot_eligible?: boolean | null; payment_days?: number | null };
+  job: EkItem & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; customer_name: string; address: string; approved_at: string | null; rot_eligible?: boolean | null; payment_days?: number | null; rot_subcontractor_used?: boolean | null };
   changes: (EkItem & { approved_at: string | null })[];
   basis: EkBasis;
   hours: number | null;
@@ -17,6 +17,11 @@ export type EkBasisDoc = {
   /** Formats an approval time for reading; given by the caller so the rules stay free of time-zone handling. */
   when: (iso: string | null) => string;
 };
+
+/** An unanswered question must never be presented as No. Includes staffing as well as subcontractors. */
+export function rotSubcontractorLine(value: boolean | null | undefined): string {
+  return `Underentreprenör eller bemanningsföretag anlitat: ${value === true ? "Ja" : value === false ? "Nej" : "ej angivet"}.`;
+}
 
 /** Labour including VAT, the only part ROT can apply to; null until the hours on running account are filled in. */
 export function basisLabour(basis: EkBasis): number | null {
@@ -54,8 +59,10 @@ export function basisSections(doc: EkBasisDoc): EkPdfSection[] {
       ...(rot.person2_pnr ? [`Person 2, ${100 - rot.share1} %: ${pnr(rot.person2_pnr)}`] : []),
       "ROT räknas bara på arbetet, aldrig på material eller påslag.",
     ].join("\n") : "Kunden har inte lämnat några ROT-uppgifter." },
+    ...(job.rot_eligible !== false ? [{ title: "Uppgift inför ROT-ansökan", text: rotSubcontractorLine(job.rot_subcontractor_used) }] : []),
     ...(doc.receiptCount > 0 || doc.receiptsMissing ? [{ title: "Kvitton och inköpsunderlag", text: [
-      ...(doc.receiptCount > 0 ? [`${doc.receiptCount} ${doc.receiptCount === 1 ? "foto följer" : "foton följer"} på nästa sida.`] : []),
+      ...(job.rot_eligible !== false ? [{ title: "Uppgift inför ROT-ansökan", text: rotSubcontractorLine(job.rot_subcontractor_used) }] : []),
+    ...(doc.receiptCount > 0 ? [`${doc.receiptCount} ${doc.receiptCount === 1 ? "foto följer" : "foton följer"} på nästa sida.`] : []),
       ...(doc.receiptsMissing ? [`${doc.receiptsMissing} ${doc.receiptsMissing === 1 ? "foto kunde" : "foton kunde"} inte läggas in här och finns kvar i Entreprenadkoll.`] : []),
     ].join("\n") }] : []),
   ];
