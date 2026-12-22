@@ -13,6 +13,7 @@ import { deliveryChannel, deliveryLabel, deliveryNote, validCustomerEmail, type 
 import { EkDeliveryChoice } from "@/components/entreprenadkoll/EkDeliveryChoice";
 import { EkTermsRow } from "@/components/entreprenadkoll/EkTermsRow";
 import { EK_DEFAULT_PAYMENT_DAYS, type EkJobTerms } from "@/lib/ek-quote-pdf";
+import { hourlyEstimate } from "@/lib/ek-hourly-estimate";
 
 export type EkPriceValues = { description: string; price_model: EkPriceModel; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null };
 export type EkJobValues = EkPriceValues & EkHousing & EkJobTerms & { firm_name: string; firm_org_nr: string; firm_logo_data: string; terms_version: string; customer_name: string; customer_phone: string; customer_email: string; address: string; start_date: string | null; end_date: string | null; rot_eligible: boolean | null };
@@ -28,15 +29,17 @@ export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef, pa
   const [voiceLeft, setVoiceLeft] = useState<number | null>(null);
   const [calcOpen, setCalcOpen] = useState(false);
   const [hours, setHours] = useState("");
+  const manualLabour = useRef(values.price.trim() !== "");
   const [customMarkup, setCustomMarkup] = useState(() => !EK_MARKUP_CHOICES.some(choice => String(choice) === values.markup));
   const labour = toInt(values.price);
   const fixed = labour != null ? { labour, total: labour + (toInt(values.material) ?? 0) } : null;
   const rate = toInt(values.rate);
+  const hourly = hourlyEstimate(labour, toNum(hours), rate);
   // Kalkylen fyller i arbetskostnaden medan man skriver; beloppet går fortfarande att ändra för hand.
   function calc(next: { hours?: string; rate?: string }) {
     if (next.hours != null) setHours(next.hours);
     const result = estimatePrice({ hours: toNum(next.hours ?? hours), rate: toInt(next.rate ?? values.rate), material: null });
-    onChange({ ...(next.rate != null ? { rate: next.rate } : {}), ...(result ? { price: String(result.labour) } : {}) });
+    onChange({ ...(next.rate != null ? { rate: next.rate } : {}), ...(!manualLabour.current && result ? { price: String(result.labour) } : {}) });
   }
   return <>
     <div hidden={part === "price"}>
@@ -57,7 +60,7 @@ export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef, pa
     {values.price_model === "fast"
       ? <>
         <div className="ek-price-row">
-          <label className="ek-field">Arbete, kr inkl. moms<input required inputMode="numeric" value={values.price} onChange={e => onChange({ price: e.target.value })} placeholder="35 000" /></label>
+          <label className="ek-field">Arbete, kr inkl. moms<input required inputMode="numeric" value={values.price} onChange={e => { manualLabour.current = e.target.value.trim() !== ""; onChange({ price: e.target.value }); }} placeholder="35 000" /></label>
           <label className="ek-field">Material, kr inkl. moms<input inputMode="numeric" value={values.material} onChange={e => onChange({ material: e.target.value })} placeholder="10 000" /></label>
         </div>
         {calcOpen && <div className="ek-calc" role="group" aria-label="Räkna ut arbetet">
@@ -65,6 +68,10 @@ export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef, pa
             <label className="ek-field">Timmar<input inputMode="decimal" value={hours} onChange={e => calc({ hours: e.target.value })} placeholder="25" /></label>
             <label className="ek-field">Timpris inkl. moms<input inputMode="numeric" value={values.rate} onChange={e => calc({ rate: e.target.value })} placeholder="680" /></label>
           </div>
+          {hourly && <p className="text-xs leading-snug text-muted-foreground" role="status">
+            Motsvarar cirka <strong className="text-foreground">{formatKr(hourly.exclusive)}/tim exkl. moms</strong> ({formatKr(hourly.inclusive)} inkl.). Bara för din kalkyl.
+            {hourly.usualTotal != null && hourly.usualTotal !== labour && <span className="block">Ditt vanliga timpris ger {formatKr(hourly.usualTotal)} inkl. moms.{hourly.belowUsual ? " Obs: mer än 20 % under ditt vanliga timpris." : ""}</span>}
+          </p>}
         </div>}
         <p className="text-sm leading-relaxed text-muted-foreground" role="status">{fixed
           ? <>Fast pris <strong className="text-foreground">{formatKr(fixed.total)}</strong> inkl. moms ({formatKr(exVat(fixed.total))} exkl. moms). Efter ROT cirka {formatKr(afterRot(fixed))}, om kunden har utrymme kvar.</>
