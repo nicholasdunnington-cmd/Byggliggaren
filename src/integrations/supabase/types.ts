@@ -1470,9 +1470,11 @@ export type Database = {
           created_at: string
           current_period_end: string | null
           default_hourly_rate: number | null
+          default_payment_days: number | null
           firm_logo_data: string
           firm_name: string
           firm_org_nr: string
+          saved_extra_terms: string
           stripe_customer_id: string | null
           stripe_env: string | null
           stripe_subscription_id: string | null
@@ -1487,9 +1489,11 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           default_hourly_rate?: number | null
+          default_payment_days?: number | null
           firm_logo_data?: string
           firm_name?: string
           firm_org_nr?: string
+          saved_extra_terms?: string
           stripe_customer_id?: string | null
           stripe_env?: string | null
           stripe_subscription_id?: string | null
@@ -1503,9 +1507,11 @@ export type Database = {
           created_at?: string
           current_period_end?: string | null
           default_hourly_rate?: number | null
+          default_payment_days?: number | null
           firm_logo_data?: string
           firm_name?: string
           firm_org_nr?: string
+          saved_extra_terms?: string
           stripe_customer_id?: string | null
           stripe_env?: string | null
           stripe_subscription_id?: string | null
@@ -1615,6 +1621,7 @@ export type Database = {
           customer_phone: string
           description: string
           end_date: string | null
+          extra_terms: string
           firm_logo_data: string
           firm_name: string
           firm_org_nr: string
@@ -1626,8 +1633,10 @@ export type Database = {
           material_markup_pct: number | null
           material_price: number | null
           material_total: number | null
+          oral_change_limit: number | null
           owner_id: string
           paid_at: string | null
+          payment_days: number | null
           photo_paths: string[]
           price_model: string
           property_designation: string
@@ -1655,6 +1664,7 @@ export type Database = {
           customer_phone?: string
           description: string
           end_date?: string | null
+          extra_terms?: string
           firm_logo_data?: string
           firm_name?: string
           firm_org_nr?: string
@@ -1666,8 +1676,10 @@ export type Database = {
           material_markup_pct?: number | null
           material_price?: number | null
           material_total?: number | null
+          oral_change_limit?: number | null
           owner_id?: string
           paid_at?: string | null
+          payment_days?: number | null
           photo_paths?: string[]
           price_model?: string
           property_designation?: string
@@ -1694,6 +1706,7 @@ export type Database = {
           customer_phone?: string
           description?: string
           end_date?: string | null
+          extra_terms?: string
           firm_logo_data?: string
           firm_name?: string
           firm_org_nr?: string
@@ -1705,8 +1718,10 @@ export type Database = {
           material_markup_pct?: number | null
           material_price?: number | null
           material_total?: number | null
+          oral_change_limit?: number | null
           owner_id?: string
           paid_at?: string | null
+          payment_days?: number | null
           photo_paths?: string[]
           price_model?: string
           property_designation?: string
@@ -4989,9 +5004,11 @@ export type Database = {
           created_at: string
           current_period_end: string | null
           default_hourly_rate: number | null
+          default_payment_days: number | null
           firm_logo_data: string
           firm_name: string
           firm_org_nr: string
+          saved_extra_terms: string
           stripe_customer_id: string | null
           stripe_env: string | null
           stripe_subscription_id: string | null

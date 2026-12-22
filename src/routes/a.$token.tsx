@@ -7,7 +7,7 @@ import { EkLogo, EkWebFooter } from "@/components/entreprenadkoll/EkShell";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
 import { formatPnrInput, normalizePnr, pnrLooksWrong, priceLine, rotNotice, rotPriceNote, timeLine, type EkHousing } from "@/lib/ek-jobs";
 import { EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
-import { quoteTerms } from "@/lib/ek-quote-pdf";
+import { quoteTerms, type EkJobTerms } from "@/lib/ek-quote-pdf";
 import { notifyEkApproval } from "@/lib/ek-approval-notice.functions";
 import { getEkChangePhotos } from "@/lib/ek-photos.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/a/$token")({
   component: CustomerPage,
 });
 
-type View = EkHousing & { firm_logo_data: string; terms_version: string; start_date: string | null; end_date: string | null; kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean; rot_eligible: boolean | null };
+type View = EkHousing & { firm_logo_data: string; terms_version: string; start_date: string | null; end_date: string | null; kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean; rot_eligible: boolean | null } & EkJobTerms;
 
 function toView(value: unknown): View | null {
   if (!value || typeof value !== "object") return null;
@@ -27,7 +27,7 @@ function toView(value: unknown): View | null {
   if (typeof v["description"] !== "string" || typeof v["status"] !== "string") return null;
   const num = (x: unknown) => typeof x === "number" ? x : null;
   const str = (x: unknown) => typeof x === "string" ? x : "";
-  return { firm_logo_data: str(v["firm_logo_data"]), terms_version: str(v["terms_version"]), housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), brf_name: str(v["brf_name"]), start_date: str(v["start_date"]) || null, end_date: str(v["end_date"]) || null, kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), material_price: num(v["material_price"]), material_markup_pct: num(v["material_markup_pct"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true, rot_eligible: typeof v["rot_eligible"] === "boolean" ? v["rot_eligible"] : null };
+  return { firm_logo_data: str(v["firm_logo_data"]), terms_version: str(v["terms_version"]), housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), brf_name: str(v["brf_name"]), start_date: str(v["start_date"]) || null, end_date: str(v["end_date"]) || null, kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), material_price: num(v["material_price"]), material_markup_pct: num(v["material_markup_pct"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true, rot_eligible: typeof v["rot_eligible"] === "boolean" ? v["rot_eligible"] : null, payment_days: num(v["payment_days"]), oral_change_limit: num(v["oral_change_limit"]), extra_terms: str(v["extra_terms"]) };
 }
 
 function CustomerPage() {

@@ -2,7 +2,24 @@ import { formatKr, housingLines, materialLine, priceLine, rotNotice, rotPriceNot
 
 export const EK_TERMS_SOURCE_URL = "https://publikationer.konsumentverket.se/produkter-och-tjanster/boende-och-hantverkstjanster/bo-2017-03-hantverkarformularet-17";
 
-export type EkQuote = EkPriced & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; terms_version?: string; customer_name: string; customer_phone?: string; address: string; description: string; start_date?: string | null; end_date?: string | null; kind?: string; rot_eligible?: boolean | null };
+export type EkQuote = EkPriced & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; terms_version?: string; customer_name: string; customer_phone?: string; address: string; description: string; start_date?: string | null; end_date?: string | null; kind?: string; rot_eligible?: boolean | null } & Partial<EkJobTerms>;
+
+/** Terms the craftsman sets per job. Null or empty means the form's own default wording, as on agreements from before the choice. */
+export type EkJobTerms = { payment_days: number | null; oral_change_limit: number | null; extra_terms: string };
+export const EK_PAYMENT_DAYS = [10, 14, 20, 30] as const;
+/** The form's default of one month, until the craftsman has chosen something else. */
+export const EK_DEFAULT_PAYMENT_DAYS = 30;
+export const EK_MAX_ORAL_LIMIT = 99999;
+export const EK_MAX_EXTRA_TERMS = 1500;
+
+/** One line for the craftsman: what the customer will be asked to approve besides scope and price. */
+export function termsSummary(q: Partial<EkJobTerms>): string {
+  return [
+    `Betalning ${q.payment_days ? `${q.payment_days} dagar` : "en månad"}`,
+    q.oral_change_limit ? `småtillägg muntligt upp till ${formatKr(q.oral_change_limit)}` : "tillägg skriftligen",
+    ...(q.extra_terms?.trim() ? ["egna villkor"] : []),
+  ].join(" · ");
+}
 
 type Section = { title: string; text: string };
 const usesHf17 = (q: Pick<EkQuote, "terms_version">) => q.terms_version === "hf17";
@@ -11,11 +28,12 @@ const usesHf17 = (q: Pick<EkQuote, "terms_version">) => q.terms_version === "hf1
  * What applies to changes and payment. Only agreements made with Hantverkarformuläret 17 carry these, in the form's own
  * default wording, so older agreements never gain terms afterwards. An addition follows its agreement.
  */
-export function quoteTerms(q: Pick<EkQuote, "terms_version" | "kind" | "price_model">): Section[] {
+export function quoteTerms(q: Pick<EkQuote, "terms_version" | "kind" | "price_model"> & Partial<EkJobTerms>): Section[] {
   if (!usesHf17(q) || q.kind === "tillagg") return [];
   return [
-    { title: "G. Ändringar och tilläggsarbeten", text: `Ändringar och tilläggsarbeten avtalas skriftligen som tillägg till denna offert innan de utförs, med omfattning, pris och eventuell påverkan på tiden.${q.price_model === "lopande" ? " På löpande räkning debiteras de enligt samma timpris och materialvillkor som under D, om inget annat anges i tillägget." : ""}` },
-    { title: "H. Betalning", text: "Om inget annat har avtalats gäller följande:\n- De arbeten som anges i fakturan ska vara utförda när fakturering sker.\n- Fakturan ska betalas inom en månad efter att beställaren mottagit den.\n- Om betalningen inte sker i rätt tid betalar beställaren dröjsmålsränta enligt räntelagen." },
+    { title: "G. Ändringar och tilläggsarbeten", text: `Ändringar och tilläggsarbeten avtalas skriftligen som tillägg till denna offert innan de utförs, med omfattning, pris och eventuell påverkan på tiden.${q.oral_change_limit ? ` Mindre ändringar och tilläggsarbeten upp till sammanlagt ${formatKr(q.oral_change_limit)} inkl. moms för hela uppdraget får i stället avtalas muntligen.` : ""}${q.price_model === "lopande" ? " På löpande räkning debiteras de enligt samma timpris och materialvillkor som under D, om inget annat anges i tillägget." : ""}` },
+    { title: "H. Betalning", text: `${q.payment_days ? "För betalningen gäller följande:" : "Om inget annat har avtalats gäller följande:"}\n- De arbeten som anges i fakturan ska vara utförda när fakturering sker.\n- Fakturan ska betalas inom ${q.payment_days ? `${q.payment_days} dagar` : "en månad"} efter att beställaren mottagit den.\n- Om betalningen inte sker i rätt tid betalar beställaren dröjsmålsränta enligt räntelagen.` },
+    ...(q.extra_terms?.trim() ? [{ title: "Övriga villkor", text: q.extra_terms.trim() }] : []),
   ];
 }
 

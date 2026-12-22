@@ -8,7 +8,8 @@ import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
 import { EkJobForm, EkPriceFields, priceValues, type EkJobValues, type EkPriceValues } from "@/components/entreprenadkoll/EkJobForm";
 import { EkPdfDialog, EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
 import { buildEkBasisPdf, type EkBasisRot } from "@/lib/ek-basis-pdf";
-import type { EkQuote } from "@/lib/ek-quote-pdf";
+import { termsSummary, type EkQuote } from "@/lib/ek-quote-pdf";
+import { rememberEkTerms, useEkAccount } from "@/components/entreprenadkoll/EkAccount";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
 import { EK_DEFAULT_MARKUP, customerUrl, formatKr, housingLines, invoiceBasis, isApproved, jobChip, maskPnr, priceDetail, priceHeadline, priceLine, rotLabel, timeLine, withJobTerms, type EkPriceModel } from "@/lib/ek-jobs";
 
@@ -38,7 +39,7 @@ export const Route = createFileRoute("/jobb/$id")({
 });
 
 const MAX_RECEIPTS = 12;
-const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, customer_email, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, rot_eligible, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths, photo_paths, invoiced_at, paid_at";
+const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, customer_email, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, rot_eligible, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths, photo_paths, invoiced_at, paid_at, payment_days, oral_change_limit, extra_terms";
 const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, created_at, photo_paths";
 
 async function copyText(text: string, done: string) {
@@ -54,6 +55,7 @@ function JobPage() {
   const [preferred, setPreferred] = useState<EkDelivery>("sms");
   const [editing, setEditing] = useState(false);
   const [addingChange, setAddingChange] = useState(false);
+  const account = useEkAccount();
   const openMessageRef = useRef<((kind: "avtal" | "tillagg", token: string) => void) | null>(null);
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: key,
@@ -130,8 +132,8 @@ function JobPage() {
 
   if (editing) return <EkShell back hideBottomNav hideAccountNotice>
     <h1 className="mb-5 text-2xl font-semibold tracking-tight">Ändra jobbet</h1>
-    <EkJobForm initial={{ ...job, housing_type: job.housing_type === "lagenhet" ? "lagenhet" : "villa", price_model: job.price_model as EkPriceModel }} voiceRef={job.id} submitLabel="Spara" busy={updateJob.isPending}
-      onSubmit={values => updateJob.mutate({ ...values, status: "utkast" }, { onSuccess: () => setEditing(false) })} onCancel={() => setEditing(false)} />
+    <EkJobForm initial={{ ...job, housing_type: job.housing_type === "lagenhet" ? "lagenhet" : "villa", price_model: job.price_model as EkPriceModel }} voiceRef={job.id} savedTerms={account.data?.saved_extra_terms ?? ""} submitLabel="Spara" busy={updateJob.isPending}
+      onSubmit={values => updateJob.mutate({ ...values, status: "utkast" }, { onSuccess: () => { setEditing(false); void rememberEkTerms(job.owner_id, values).then(() => qc.invalidateQueries({ queryKey: ["ek-account"] })); } })} onCancel={() => setEditing(false)} />
   </EkShell>;
 
   const channel = deliveryChannel(job, preferred);
@@ -158,6 +160,7 @@ function JobPage() {
       <p className="text-sm leading-relaxed text-muted-foreground">{priceDetail(job)}</p>
       <p className="mt-3 whitespace-pre-wrap border-t border-border pt-3 leading-relaxed">{job.description}</p>
       {(housingLines(housing).length > 0 || timeLine(job) || rotLabel(job.rot_eligible)) && <div className="mt-2 text-sm text-muted-foreground">{rotLabel(job.rot_eligible) && <p>{rotLabel(job.rot_eligible)}</p>}{housingLines(housing).map(line => <p key={line}>{line}</p>)}{timeLine(job) && <p>{timeLine(job)}</p>}</div>}
+      {job.payment_days != null && <p className="mt-2 text-sm text-muted-foreground">{termsSummary(job)}</p>}
       {job.status === "skickat" && <p role="status" className="mt-4 rounded-lg bg-muted p-3 text-sm">Skickat {ekDateTime(job.sent_at)}. Väntar på kundens klartecken.</p>}
       {isApproved(job.status) && <p role="status" className="mt-4 flex gap-2 rounded-lg p-3 text-sm font-semibold" style={{ background: "var(--ha-green-surface)" }}><Check size={18} className="shrink-0 text-success" /> Kundens klartecken {ekDateTime(job.approved_at)}</p>}
       {(pending || changes.some(change => change.status === "utkast" || change.status === "skickat")) && <div className="mt-4 empty:hidden"><EkDeliveryChoice contact={job} value={channel} onChange={setPreferred} /></div>}

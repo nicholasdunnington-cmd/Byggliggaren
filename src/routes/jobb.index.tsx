@@ -10,7 +10,7 @@ import { customerUrl, ekDefaultTab, ekJobTab, invoiceStage, jobActivity, jobChip
 import { customerDelivery, type EkDelivery } from "@/lib/ek-delivery";
 import { useAppMode } from "@/lib/app-mode";
 import { ekJobsQuery } from "@/components/entreprenadkoll/ek-jobs-query";
-import { useEkAccess, useEkAccount } from "@/components/entreprenadkoll/EkAccount";
+import { rememberEkTerms, useEkAccess, useEkAccount } from "@/components/entreprenadkoll/EkAccount";
 
 export const Route = createFileRoute("/jobb/")({
   ssr: false,
@@ -49,6 +49,7 @@ function JobsPage() {
       // Firman och timpriset följer med till nästa jobb; ett misslyckat sparande här får aldrig stoppa jobbet.
       if (account.data) {
         await supabase.from("ek_accounts").update({ firm_name: input.values.firm_name, firm_org_nr: input.values.firm_org_nr, firm_logo_data: input.values.firm_logo_data, ...(input.rate != null ? { default_hourly_rate: input.rate } : {}) }).eq("user_id", account.data.user_id);
+        await rememberEkTerms(account.data.user_id, input.values);
       }
       // Jobbet sparas alltid först som utkast; går det inte att skicka finns det kvar att skicka från jobbets sida.
       const sent = input.send && !(await supabase.from("ek_jobs").update({ status: "skickat" }).eq("id", data.id)).error;
@@ -75,7 +76,7 @@ function JobsPage() {
       <h1 className="mb-2 text-2xl font-semibold tracking-tight">Nytt jobb</h1>
       {account.isLoading || isLoading
         ? <p className="text-sm text-muted-foreground">Hämtar dina uppgifter…</p>
-        : <EkJobForm stepped initial={{ firm_name: firm, firm_org_nr: account.data?.firm_org_nr ?? "", firm_logo_data: account.data?.firm_logo_data ?? "" }} defaultRate={account.data?.default_hourly_rate ?? last?.hourly_rate ?? null} submitLabel="Spara jobbet" busy={create.isPending} onSubmit={(values, used) => create.mutate({ values, rate: used.rate, send: used.send, channel: used.channel })} onCancel={() => setCreating(false)} />}
+        : <EkJobForm stepped initial={{ firm_name: firm, firm_org_nr: account.data?.firm_org_nr ?? "", firm_logo_data: account.data?.firm_logo_data ?? "", ...(account.data?.default_payment_days ? { payment_days: account.data.default_payment_days } : {}) }} savedTerms={account.data?.saved_extra_terms ?? ""} defaultRate={account.data?.default_hourly_rate ?? last?.hourly_rate ?? null} submitLabel="Spara jobbet" busy={create.isPending} onSubmit={(values, used) => create.mutate({ values, rate: used.rate, send: used.send, channel: used.channel })} onCancel={() => setCreating(false)} />}
     </EkShell>;
   }
 

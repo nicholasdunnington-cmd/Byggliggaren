@@ -197,6 +197,7 @@ button.ek-nav-item { width: 100%; }
 .ek-calc { display: grid; gap: 10px; border-radius: 12px; background: var(--muted); padding: 12px; }
 .ek-calc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ek-markup { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.ek-markup.ek-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .ek-markup button { min-height: 48px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); font-size: 14px; font-weight: 600; }
 .ek-markup button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
 .ek-field .ek-markup input { height: 48px; padding: 10px 4px; text-align: center; }

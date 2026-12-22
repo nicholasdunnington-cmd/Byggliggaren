@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildEkQuotePdf, EK_TERMS_SOURCE_URL, quoteSections, quoteTerms, type EkQuote } from "./ek-quote-pdf";
+import { buildEkQuotePdf, EK_TERMS_SOURCE_URL, quoteSections, quoteTerms, termsSummary, type EkQuote } from "./ek-quote-pdf";
 
 const quote: EkQuote = { firm_name: "Bergs Bygg AB", firm_org_nr: "556123-4567", customer_name: "Anna", address: "Storgatan 1", description: "Byte av kök", price_model: "lopande", hourly_rate: 680, fixed_price: null, material_markup_pct: 12 };
 describe("offertens PDF", () => {
@@ -42,6 +42,25 @@ describe("offertens PDF", () => {
     expect(quoteTerms(hf17)[0]?.text).toContain("samma timpris");
     expect(quoteTerms({ ...hf17, price_model: "fast" })[0]?.text).not.toContain("timpris");
     expect(quoteTerms({ ...hf17, kind: "tillagg" })).toEqual([]);
+  });
+  it("skriver ut hantverkarens egna villkor och lämnar äldre avtal orörda", () => {
+    const hf17 = { ...quote, terms_version: "hf17" };
+    const text = (q: EkQuote, title: string) => quoteTerms(q).find(s => s.title === title)?.text ?? "";
+    expect(text({ ...hf17, payment_days: 10 }, "H. Betalning")).toContain("inom 10 dagar efter att beställaren mottagit den");
+    expect(text({ ...hf17, payment_days: null }, "H. Betalning")).toContain("inom en månad");
+    // Utan beloppsgräns gäller alltid skriftligt; med gräns anges beloppet kunden godkänner.
+    expect(text(hf17, "G. Ändringar och tilläggsarbeten")).not.toContain("muntligen");
+    const limited = text({ ...hf17, oral_change_limit: 2000 }, "G. Ändringar och tilläggsarbeten");
+    expect(limited).toContain("avtalas skriftligen");
+    expect(limited).toContain("upp till sammanlagt 2 000 kr inkl. moms");
+    expect(limited).toContain("avtalas muntligen");
+    expect(text({ ...hf17, extra_terms: "  Beställaren står för el.  " }, "Övriga villkor")).toBe("Beställaren står för el.");
+    expect(quoteTerms({ ...hf17, extra_terms: "   " }).some(s => s.title === "Övriga villkor")).toBe(false);
+    // Egna villkor hamnar före hänvisningen till de allmänna bestämmelserna, och aldrig på ett tillägg.
+    expect(quoteSections({ ...hf17, extra_terms: "Beställaren står för el." }).map(s => s.title).slice(-2)).toEqual(["Övriga villkor", "Allmänna bestämmelser"]);
+    expect(quoteTerms({ ...hf17, kind: "tillagg", payment_days: 10, extra_terms: "x" })).toEqual([]);
+    expect(termsSummary({ payment_days: 14, oral_change_limit: null, extra_terms: "" })).toBe("Betalning 14 dagar · tillägg skriftligen");
+    expect(termsSummary({ payment_days: 10, oral_change_limit: 1500, extra_terms: "x" })).toBe("Betalning 10 dagar · småtillägg muntligt upp till 1 500 kr · egna villkor");
   });
   it("länkar till Konsumentverket utan att bifoga originalet", async () => {
     const { PDFDocument, PDFDict, PDFName, PDFString } = await import("pdf-lib");

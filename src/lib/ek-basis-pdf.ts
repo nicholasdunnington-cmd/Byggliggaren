@@ -4,7 +4,7 @@ import { renderEkPdf, type EkPdfSection } from "./ek-quote-pdf";
 
 export type EkBasisRot = { housing_type: string; property_designation: string; brf_org_nr: string; apartment_no: string; person1_pnr: string; person2_pnr: string | null; share1: number } | null;
 export type EkBasisDoc = {
-  job: EkItem & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; customer_name: string; address: string; approved_at: string | null; rot_eligible?: boolean | null };
+  job: EkItem & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; customer_name: string; address: string; approved_at: string | null; rot_eligible?: boolean | null; payment_days?: number | null };
   changes: (EkItem & { approved_at: string | null })[];
   basis: EkBasis;
   hours: number | null;
@@ -40,6 +40,7 @@ export function basisSections(doc: EkBasisDoc): EkPdfSection[] {
     ...(labour != null ? [`Arbete totalt: ${formatKr(labour)}`] : []),
     basis.total != null ? `Summa inkl. moms: ${formatKr(basis.total)}` : basis.labour == null ? "Summa: arbetade timmar är inte ifyllda" : "Summa: räkna materialpåslaget per del",
     "Alla belopp är inklusive moms.",
+    ...(job.payment_days ? [`Betalningsvillkor enligt avtalet: ${job.payment_days} dagar.`] : []),
   ];
   const pnr = (value: string) => doc.showPnr ? value : maskPnr(value);
   return [

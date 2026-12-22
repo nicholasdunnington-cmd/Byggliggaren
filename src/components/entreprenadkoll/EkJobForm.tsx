@@ -7,13 +7,15 @@ import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_MAX_MARKUP, afterRot, companyO
 import { EkVoiceButton } from "@/components/entreprenadkoll/EkVoiceButton";
 import { EkAddressField } from "@/components/entreprenadkoll/EkAddressField";
 import { EkBrfField } from "@/components/entreprenadkoll/EkBrfField";
-import { EkQuoteLogo, EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
+import { EkQuoteLogo, EkQuotePreview } from "@/components/entreprenadkoll/EkQuotePreview";
 
 import { deliveryChannel, deliveryLabel, deliveryNote, validCustomerEmail, type EkDelivery } from "@/lib/ek-delivery";
 import { EkDeliveryChoice } from "@/components/entreprenadkoll/EkDeliveryChoice";
+import { EkTermsRow } from "@/components/entreprenadkoll/EkTermsRow";
+import { EK_DEFAULT_PAYMENT_DAYS, type EkJobTerms } from "@/lib/ek-quote-pdf";
 
 export type EkPriceValues = { description: string; price_model: EkPriceModel; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null };
-export type EkJobValues = EkPriceValues & EkHousing & { firm_name: string; firm_org_nr: string; firm_logo_data: string; terms_version: string; customer_name: string; customer_phone: string; customer_email: string; address: string; start_date: string | null; end_date: string | null; rot_eligible: boolean | null };
+export type EkJobValues = EkPriceValues & EkHousing & EkJobTerms & { firm_name: string; firm_org_nr: string; firm_logo_data: string; terms_version: string; customer_name: string; customer_phone: string; customer_email: string; address: string; start_date: string | null; end_date: string | null; rot_eligible: boolean | null };
 /** `price` is the labour part of a fixed price and `material` its material part; `markup` is the percentage on material for running account. */
 type PriceState = { description: string; price_model: EkPriceModel; price: string; material: string; markup: string; rate: string };
 
@@ -143,7 +145,7 @@ function FirmFields({ name, orgNr, onChange }: { name: string; orgNr: string; on
   </section>;
 }
 
-export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, onSubmit, onCancel, stepped = false }: { initial?: Partial<EkJobValues>; defaultRate?: number | null; voiceRef?: string; submitLabel: string; busy: boolean; onSubmit: (values: EkJobValues, used: { rate: number | null; send: boolean; channel: EkDelivery }) => void; onCancel: () => void; stepped?: boolean }) {
+export function EkJobForm({ initial, defaultRate, savedTerms, voiceRef, submitLabel, busy, onSubmit, onCancel, stepped = false }: { initial?: Partial<EkJobValues>; defaultRate?: number | null; savedTerms?: string; voiceRef?: string; submitLabel: string; busy: boolean; onSubmit: (values: EkJobValues, used: { rate: number | null; send: boolean; channel: EkDelivery }) => void; onCancel: () => void; stepped?: boolean }) {
   const [step, setStep] = useState(1);
   const [calculating, setCalculating] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -164,6 +166,9 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
   const [draftRef] = useState(() => voiceRef ?? crypto.randomUUID());
   const startRate = initial?.hourly_rate ?? defaultRate ?? null;
   const [price, setPrice] = useState<PriceState>({ description: initial?.description ?? "", price_model: initial?.price_model ?? "fast", price: initial?.fixed_price != null ? String(initial.fixed_price - (initial.material_price ?? 0)) : "", material: initial?.material_price ? String(initial.material_price) : "", markup: String(initial?.material_markup_pct ?? (initial?.price_model === "lopande" ? 0 : EK_DEFAULT_MARKUP)), rate: startRate != null ? String(startRate) : "" });
+  // Betalningsvillkoret utgår från det hantverkaren valde senast; beloppsgräns och egna villkor är tomma tills de fylls i.
+  const [terms, setTerms] = useState<EkJobTerms>({ payment_days: initial?.payment_days ?? EK_DEFAULT_PAYMENT_DAYS, oral_change_limit: initial?.oral_change_limit ?? null, extra_terms: initial?.extra_terms ?? "" });
+  const termsRow = <EkTermsRow standardTerms={(initial?.terms_version ?? "hf17") === "hf17"} value={terms} saved={savedTerms ?? ""} onChange={patch => setTerms(prev => ({ ...prev, ...patch }))} />;
   const [error, setError] = useState<string | null>(null);
   /** Everything the agreement needs, or the step that lacks something and what to say about it. */
   function check(): { values: EkJobValues } | { step: number; error: string } {
@@ -176,7 +181,7 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
     if (!priced) return { step: 3, error: price.price_model === "lopande" && toInt(price.rate) != null ? "Välj påslag på material, 0–100 procent, innan du går vidare." : "Fyll i priset med siffror innan du går vidare." };
     const orgNr = companyOrgNr(firm.orgNr);
     if (firm.orgNr.trim() && !orgNr) return { step: 3, error: "Organisationsnumret är inte ett bolagsnummer. Har du enskild firma lämnar du fältet tomt." };
-    return { values: { ...priced, ...housingValues(rot ? housing : { ...housing, property_designation: "", apartment_no: "", brf_org_nr: "", brf_name: "" }), rot_eligible: rot, firm_name: firm.name.trim(), firm_org_nr: orgNr, firm_logo_data: logo, terms_version: initial?.terms_version ?? "hf17", customer_name: name.trim(), customer_phone: phone.trim(), customer_email: email.trim(), address: address.trim(), start_date: dates.start || null, end_date: dates.end || null } };
+    return { values: { ...priced, ...terms, extra_terms: terms.extra_terms.trim(), ...housingValues(rot ? housing : { ...housing, property_designation: "", apartment_no: "", brf_org_nr: "", brf_name: "" }), rot_eligible: rot, firm_name: firm.name.trim(), firm_org_nr: orgNr, firm_logo_data: logo, terms_version: initial?.terms_version ?? "hf17", customer_name: name.trim(), customer_phone: phone.trim(), customer_email: email.trim(), address: address.trim(), start_date: dates.start || null, end_date: dates.end || null } };
   }
   function move(next: number) {
     // Granskningen visar det färdiga avtalet, så den öppnas först när inget saknas.
@@ -247,7 +252,6 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
       </section>
       {preview && <section className="ek-review" aria-label="Granska innan du skickar">
         <div className="ek-quote-tools"><button type="button" className="ha-secondary" aria-label="Visa offert som PDF" onClick={() => setPdfOpen(true)}>Offert (PDF)</button><EkQuoteLogo value={logo} onChange={setLogo} compact /></div>
-        {preview.terms_version === "hf17" && <EkTermsLink />}
         <div className="ek-review-row">
           <div className="ek-review-head"><h3>Kund</h3><button type="button" className="ek-link" aria-label="Ändra kund" onClick={() => move(1)}>Ändra</button></div>
           <p className="truncate font-semibold" title={`${preview.customer_name} · ${channel === "email" ? preview.customer_email : preview.customer_phone}`}>{preview.customer_name}{(channel === "email" ? preview.customer_email : preview.customer_phone) && <span className="font-normal text-muted-foreground"> · {channel === "email" ? preview.customer_email : preview.customer_phone}</span>}</p>
@@ -264,9 +268,11 @@ export function EkJobForm({ initial, defaultRate, voiceRef, submitLabel, busy, o
           <p className="text-sm font-semibold leading-relaxed">{preview.price_model === "lopande" ? `Löpande räkning: ${formatKr(preview.hourly_rate ?? 0)}/timme inkl. moms. Material enligt kvitto${preview.material_markup_pct ? ` + ${preview.material_markup_pct} % påslag` : ", utan påslag"}.` : priceLine(preview)}</p>
           <p className="truncate text-xs text-muted-foreground">Från {preview.firm_name || "din firma (inget namn ifyllt)"}{preview.firm_name && preview.firm_org_nr ? ` · ${preview.firm_org_nr}` : ""}</p>
         </div>
+        {termsRow}
         <EkDeliveryChoice contact={preview} value={channel} onChange={setPreferred} />
         <p className="ek-review-note text-xs text-muted-foreground">{deliveryNote(channel)}</p>
       </section>}
+      {!stepped && <section className="ek-card" aria-label="Villkor">{termsRow}</section>}
       {stepped && step === 3 && !calculating && <>
         <FirmFields name={firm.name} orgNr={firm.orgNr} onChange={patch => setFirm(prev => ({ ...prev, ...patch }))} />
       </>}
