@@ -16,6 +16,6 @@ export const RESTAURANGBOKEN_STORE_LINKS: StoreLinks = {
 
 /** Separate from referral rewards: all users may leave an honest review. */
 export const ENTREPRENADKOLL_REVIEW_LINKS: StoreLinks = {
-  appStore: null,
+  appStore: "https://apps.apple.com/se/app/id6849663364?action=write-review",
   googlePlay: "https://play.google.com/store/apps/details?id=se.entreprenadkoll.app",
 };

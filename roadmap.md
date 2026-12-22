@@ -932,5 +932,5 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 ## Entreprenadkoll: tipssida och betyg
 - [x] Popup ersatt av /jobb/tipsa från gula tummen; tillbakalänk, inbjudan och belöningsregler behållna.
 - [x] Separat Google Play-betygsknapp till Entreprenadkolls paket; App Store-knapp inaktiv tills rätt butikslänk finns. Inga belöningar för betyg.
-- [ ] App Store-länk eller numeriskt Apple-ID väntar på Nicholas; öppnande i fysisk telefon och butikernas liveåtkomst är inte verifierade.
+- [x] App Store-betygsknappen kopplad till Apple-ID 6849663364 (appen finns i svenska App Store enligt Apples uppslag). Öppnande i fysisk telefon inte provat.
 - [x] Mobil/dator, inga popupdialoger, formulär, omladdning, tillbaka och Google Play-mål provade. 21 befintliga belönings-/inbjudningstester godkända; build OK. Inga betyg eller inbjudningar skickade.
