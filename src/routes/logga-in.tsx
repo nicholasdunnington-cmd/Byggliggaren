@@ -11,10 +11,15 @@ import { useAppMode } from "@/lib/app-mode";
 import { appBrowserLoginAvailable, startAppBrowserLogin } from "@/lib/app-browser-login";
 import { appleSignInReady } from "@/lib/app-identity";
 import appleWhite from "@/assets/apple-login-white.svg.asset.json";
+import { useServerFn } from "@tanstack/react-start";
+import { claimEkReferral } from "@/lib/ek-referrals.functions";
 
 export const Route = createFileRoute("/logga-in")({
   // Sessionen finns bara i webbläsaren, som på övriga inloggade sidor.
   ssr: false,
+  validateSearch: (search: Record<string, unknown>): { ref?: string } => ({
+    ...(typeof search["ref"] === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(search["ref"]) ? { ref: search["ref"] } : {}),
+  }),
   head: () => {
     const head = ekHead("Logga in", "Logga in i Entreprenadkoll för att skapa jobb, skicka avtal och tillägg och samla fakturaunderlag.");
     return { ...head, meta: head.meta.map(meta => meta.name === "theme-color" ? { ...meta, content: "#ffc400" } : meta) };
@@ -34,18 +39,27 @@ function EkLoginPage() {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [claimError, setClaimError] = useState(false);
+  const { ref } = Route.useSearch();
+  const claimReferral = useServerFn(claimEkReferral);
 
   const openJobs = useCallback(async () => {
     const { data } = await supabase.auth.getSession();
-    if (data.session) void navigate({ to: "/jobb", replace: true });
+    if (data.session) {
+      if (ref) {
+        try { await claimReferral({ data: { token: ref } }); }
+        catch { setClaimError(true); return false; }
+      }
+      void navigate({ to: "/jobb", replace: true });
+    }
     return Boolean(data.session);
-  }, [navigate]);
+  }, [navigate, ref, claimReferral]);
 
   useEffect(() => {
     void openJobs();
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => { if (session) void navigate({ to: "/jobb", replace: true }); });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => { if (session) window.setTimeout(() => { void openJobs(); }, 0); });
     return () => subscription.unsubscribe();
-  }, [navigate, openJobs]);
+  }, [openJobs]);
 
   // Samma inloggning som övriga sajter: i appen går Google och Apple via telefonens egen webbläsare och tillbaka till appen.
   async function onProvider(provider: Provider) {
@@ -59,7 +73,7 @@ function EkLoginPage() {
     }
     const release = window.setTimeout(() => setBusy(false), 20000);
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/logga-in` });
+      const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: `${window.location.origin}/logga-in${ref ? `?ref=${encodeURIComponent(ref)}` : ""}` });
       if (result.error) { window.clearTimeout(release); failed(); return; }
       if (result.redirected) return;
       if (await openJobs()) window.clearTimeout(release);
@@ -73,7 +87,7 @@ function EkLoginPage() {
     e.preventDefault();
     if (!email.trim()) return;
     setBusy(true);
-    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: `${window.location.origin}/logga-in` } });
+    const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { emailRedirectTo: `${window.location.origin}/logga-in${ref ? `?ref=${encodeURIComponent(ref)}` : ""}` } });
     setBusy(false);
     if (error) { toast.error("Kunde inte skicka inloggningslänken. Försök igen."); return; }
     setSent(true);
@@ -90,6 +104,8 @@ function EkLoginPage() {
         <p className="ek-login-tagline">Ditt jobb. Kundens klartecken.</p>
       </div> : <Link to="/" aria-label="Entreprenadkoll – startsida" className="mb-6 self-start"><EkLogo /></Link>}
       <h1 className={app.native ? "sr-only" : "text-2xl font-semibold tracking-tight"}>Logga in</h1>
+      {ref && <p className="mt-3 text-sm">Du har blivit tipsad om Entreprenadkoll. Skapa konto och prova tjänsten i 30 dagar.</p>}
+      {claimError && <div role="alert" className="mt-3 text-sm"><p>Tipset kunde inte kopplas till kontot. Försök igen innan du fortsätter.</p><button type="button" className="ek-link" onClick={() => { setClaimError(false); void openJobs(); }}>Försök igen med tipset</button></div>}
       {!app.native && <p className="mt-2 text-sm leading-relaxed text-landing-hero-muted">Saknar du konto? Använd samma knappar – du registreras automatiskt och får 30 dagar att prova.</p>}
       <div className={app.native ? "ek-login-actions space-y-3" : "mt-5 space-y-3 rounded-2xl bg-background p-5 text-foreground"}>
         <button type="button" className={`${PROVIDER_BUTTON} ${app.native ? "ek-login-google" : "bg-primary text-primary-foreground"}`} disabled={busy} onClick={() => { void onProvider("google"); }}><GoogleIcon /> Fortsätt med Google</button>

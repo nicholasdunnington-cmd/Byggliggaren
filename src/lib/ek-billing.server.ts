@@ -15,6 +15,8 @@ export async function applyEkSubscription(subscription: Stripe.Subscription | Re
     && ["active", "trialing", "past_due"].includes(current.subscription_status) && !["active", "trialing", "past_due"].includes(fields.subscription_status)) return;
   const { error } = await supabaseAdmin.from("ek_accounts").upsert({ user_id: userId, ...fields, stripe_env: env, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
   if (error) throw new Error(`Entreprenadkoll account update failed: ${error.message}`);
+  const { applyEkReferralRewards } = await import("./ek-referrals.server");
+  await applyEkReferralRewards(userId);
 }
 
 async function ekPerson(userId: string | undefined): Promise<{ userEmail: string | null; userName: string | null }> {
@@ -52,6 +54,13 @@ export async function notifyEkFirstPayment(invoice: Record<string, any>, env: St
   const earlier = await createStripeClient(env).invoices.list({ subscription: subscriptionId, status: "paid", limit: 100 });
   const previousPaid = earlier.data.filter((i) => i.id !== invoice["id"] && i.amount_paid > 0).length;
   if (!shouldNotifyFirstPayment(paid, previousPaid)) return;
+  // Resolve ownership from the subscription, never a visitor-supplied user id.
+  const subscription = await createStripeClient(env).subscriptions.retrieve(subscriptionId);
+  const referredUserId = subscription.metadata["userId"];
+  if (referredUserId) {
+    const { recordEkReferralPayment } = await import("./ek-referrals.server");
+    await recordEkReferralPayment(invoice, env, previousPaid, referredUserId);
+  }
   const person = await ekPerson(invoice["parent"]?.["subscription_details"]?.["metadata"]?.["userId"] ?? invoice["subscription_details"]?.["metadata"]?.["userId"]);
   const { sendAdminNotification } = await import("./admin-notify.server");
   await sendAdminNotification({

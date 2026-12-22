@@ -10,6 +10,7 @@ import { EK_CONTACT_EMAIL } from "@/lib/entreprenadkoll-pages";
 import { useAppMode } from "@/lib/app-mode";
 import { useEkAccess } from "./EkAccount";
 import { ekJobsQuery } from "./ek-jobs-query";
+import { EkRecommend } from "./EkRecommend";
 
 /** Yellow plate with black mark and name: the same artwork as the app icon. */
 export function EkLogo({ className = "" }: { className?: string }) {
@@ -67,7 +68,10 @@ export function EkShell({ children, back, hideAccountNotice, hideBottomNav }: { 
     <header className="ha-header sticky top-0 z-30">
       <div className="mx-auto flex min-h-16 max-w-2xl items-center justify-between gap-3 px-4 py-3">
         <Link to="/jobb" aria-label="Entreprenadkoll – mina jobb" className="flex min-w-0 items-center"><EkLogo /></Link>
-        {!bottomNav && <EkAccountMenu side="bottom"><DropdownMenuTrigger aria-label="Konto" className="ha-menu-trigger flex size-11 shrink-0 items-center justify-center rounded-full"><User size={20} /></DropdownMenuTrigger></EkAccountMenu>}
+        <div className="flex shrink-0 items-center gap-1">
+          {!bottomNav && <EkAccountMenu side="bottom"><DropdownMenuTrigger aria-label="Konto" className="ha-menu-trigger flex size-11 shrink-0 items-center justify-center rounded-full"><User size={20} /></DropdownMenuTrigger></EkAccountMenu>}
+          <EkRecommend />
+        </div>
       </div>
     </header>
     <main className={`mx-auto w-full max-w-2xl flex-1 px-4 pt-4 ${bottomNav ? "ek-with-bottom-nav pb-24" : "pb-12"}`}>

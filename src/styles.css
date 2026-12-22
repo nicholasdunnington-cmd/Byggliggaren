@@ -41,6 +41,9 @@
 .ha-landing button, .ha-demo button { cursor: pointer; }
 .ha-landing a:focus-visible, .ha-landing button:focus-visible, .ha-landing summary:focus-visible, .ha-demo button:focus-visible, .ha-demo input:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
 .ha-header { background: var(--ha-ink); color: var(--ha-paper); }
+.ek-recommend-trigger { color: var(--primary); }
+.ek-recommend-trigger:hover { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.ek-recommend-trigger:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ha-menu-trigger:hover { background: var(--primary); color: var(--primary-foreground); }
 .ha-mobile-bar { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 .ha-landing section[id], .ha-landing main[id], .ha-landing div[id] { scroll-margin-top: 90px; }

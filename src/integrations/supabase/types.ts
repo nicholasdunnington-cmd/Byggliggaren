@@ -1740,6 +1740,88 @@ export type Database = {
         }
         Relationships: []
       }
+      ek_referral_codes: {
+        Row: {
+          created_at: string
+          reward_lock: string | null
+          reward_locked_at: string | null
+          token: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          reward_lock?: string | null
+          reward_locked_at?: string | null
+          token?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          reward_lock?: string | null
+          reward_locked_at?: string | null
+          token?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ek_referral_codes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "ek_accounts"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      ek_referrals: {
+        Row: {
+          created_at: string
+          id: string
+          paid_at: string | null
+          paid_invoice_id: string | null
+          referred_user_id: string
+          reward_applied_at: string | null
+          reward_until: string | null
+          sender_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          paid_invoice_id?: string | null
+          referred_user_id: string
+          reward_applied_at?: string | null
+          reward_until?: string | null
+          sender_user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          paid_at?: string | null
+          paid_invoice_id?: string | null
+          referred_user_id?: string
+          reward_applied_at?: string | null
+          reward_until?: string | null
+          sender_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ek_referrals_referred_user_id_fkey"
+            columns: ["referred_user_id"]
+            isOneToOne: true
+            referencedRelation: "ek_accounts"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "ek_referrals_sender_user_id_fkey"
+            columns: ["sender_user_id"]
+            isOneToOne: false
+            referencedRelation: "ek_accounts"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       ek_rot: {
         Row: {
           apartment_no: string
@@ -5000,6 +5082,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      ek_claim_referral: { Args: { code: string }; Returns: boolean }
       ek_ensure_account: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -5027,7 +5110,15 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      ek_extend_referral_trial: {
+        Args: { lease: string; ref_id: string; uid: string }
+        Returns: boolean
+      }
       ek_has_access: { Args: { _uid: string }; Returns: boolean }
+      ek_lock_referral_rewards: {
+        Args: { lease: string; uid: string }
+        Returns: boolean
+      }
       ek_public_approve: { Args: { _token: string }; Returns: Json }
       ek_public_rot: {
         Args: {
@@ -5043,6 +5134,7 @@ export type Database = {
         Returns: boolean
       }
       ek_public_view: { Args: { _token: string }; Returns: Json }
+      ek_referral_code: { Args: Record<PropertyKey, never>; Returns: string }
       email_queue_dispatch: {
         Args: Record<PropertyKey, never>
         Returns: undefined

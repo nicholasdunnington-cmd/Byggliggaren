@@ -673,6 +673,20 @@
       "when": 1797916327253,
       "tag": "0095_ek_rot_subcontractor",
       "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1797978796437,
+      "tag": "0096_ek_referrals",
+      "breakpoints": true
+    },
+    {
+      "idx": 97,
+      "version": "7",
+      "when": 1797978911847,
+      "tag": "0097_ek_referral_reward_dates",
+      "breakpoints": true
     }
   ]
 }

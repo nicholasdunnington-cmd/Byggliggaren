@@ -921,3 +921,10 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Spara Ja/Nej för underentreprenör eller bemanning på ROT-underlaget och ta med i PDF/text.
 - [x] Regeltester och mobil-/datorprov, inklusive sparande och återläsning.
 - [ ] Publicering och kontroll på fysisk telefon väntar på Nicholas.
+
+## Entreprenadkoll: tipsa en vän
+- [x] Gul konturtumme längst till höger i sidhuvudet; tipsruta med mobil, mejl, egen text och kopiering. Mottagaruppgifter stannar i formuläret.
+- [x] Personlig länk och autentiserad koppling för nya EK-konton. En tipsare per kund; ingen självvärvning, demokonton eller testbetalningsbelöning. Kontoanknuten läsbehörighet och radering.
+- [x] Första positiva livebetalningen tjänar in en månad automatiskt. Nästa EK-betalning skjuts fram en kalendermånad, alternativt förlängs provperiod utan abonnemang. Uppsagt/försenat abonnemang behåller belöningen väntande. Lås och sparad slutdag skyddar återförsök; inga andra varumärkens betalningar ändras.
+- [x] 21 regeltester godkända, inklusive simulerad förlorad Stripe-respons, dubbla körningar och varumärkesgräns. Mobil/dator/app-liknande vy, riktig tipslänk, SMS/mejls innehåll och utloggad mottagarvy provade utan utskick.
+- [ ] Publicering och fysisk telefon återstår. Ny kundregistrering hela vägen genom Google/Apple samt en riktig betalning med automatisk framflyttning är inte provade.
