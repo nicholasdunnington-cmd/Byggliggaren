@@ -210,7 +210,9 @@ button.ek-nav-item { width: 100%; }
 .ek-suggest button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--muted); font-size: 13px; text-align: left; }
 .ek-chip { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; white-space: nowrap; background: var(--muted); color: var(--foreground); }
 .ek-chip[data-status="skickat"] { background: var(--primary); color: var(--primary-foreground); }
-.ek-chip[data-status="godkant"], .ek-chip[data-status="klart"], .ek-chip[data-status="betalt"] { background: var(--ha-green-surface); color: var(--success); }
+/* Petrol is reserved for status badges so it never competes with the yellow action colour. */
+.ek-chip[data-status="godkant"], .ek-chip[data-status="klart"], .ek-chip[data-status="fakturerat"] { background: #1a5f63; color: #ffffff; }
+.ek-chip[data-status="betalt"] { background: #e2efef; color: #1a5f63; box-shadow: inset 0 0 0 1px #1a5f6340; }
 .ek-job-card { display: block; padding: 12px 14px; }
 .ek-job-card:active { background: var(--muted); }
 .ek-pill { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 12px 8px 16px; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); font-size: 14px; font-weight: 500; }
