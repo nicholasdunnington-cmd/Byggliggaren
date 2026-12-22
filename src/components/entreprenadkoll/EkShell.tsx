@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
-import { ChevronLeft, ClipboardList, CreditCard, LogOut, Plus, ShieldCheck, User } from "lucide-react";
+import { ChevronLeft, ClipboardList, CreditCard, LogOut, Plus, ShieldCheck, ThumbsUp, User } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { EkAccountNotice } from "./EkAccount";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,7 +10,6 @@ import { EK_CONTACT_EMAIL } from "@/lib/entreprenadkoll-pages";
 import { useAppMode } from "@/lib/app-mode";
 import { useEkAccess } from "./EkAccount";
 import { ekJobsQuery } from "./ek-jobs-query";
-import { EkRecommend } from "./EkRecommend";
 
 /** Yellow plate with black mark and name: the same artwork as the app icon. */
 export function EkLogo({ className = "" }: { className?: string }) {
@@ -70,7 +69,7 @@ export function EkShell({ children, back, hideAccountNotice, hideBottomNav }: { 
         <Link to="/jobb" aria-label="Entreprenadkoll – mina jobb" className="flex min-w-0 items-center"><EkLogo /></Link>
         <div className="flex shrink-0 items-center gap-1">
           {!bottomNav && <EkAccountMenu side="bottom"><DropdownMenuTrigger aria-label="Konto" className="ha-menu-trigger flex size-11 shrink-0 items-center justify-center rounded-full"><User size={20} /></DropdownMenuTrigger></EkAccountMenu>}
-          <EkRecommend />
+          <Link to="/jobb/tipsa" aria-label="Tipsa en vän" className="ek-recommend-trigger flex size-11 shrink-0 items-center justify-center rounded-full"><ThumbsUp size={25} strokeWidth={1.8} aria-hidden="true" /></Link>
         </div>
       </div>
     </header>

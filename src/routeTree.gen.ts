@@ -124,6 +124,7 @@ import { Route as JamforelseSlugRouteImport } from './routes/jamforelse.$slug'
 import { Route as JobbIndexRouteImport } from './routes/jobb.index'
 import { Route as JobbIdRouteImport } from './routes/jobb.$id'
 import { Route as JobbAbonnemangRouteImport } from './routes/jobb.abonnemang'
+import { Route as JobbTipsaRouteImport } from './routes/jobb.tipsa'
 import { Route as KIdRouteImport } from './routes/k.$id'
 import { Route as KontrollTokenRouteImport } from './routes/kontroll.$token'
 import { Route as KontrollbesokTokenRouteImport } from './routes/kontrollbesok.$token'
@@ -787,6 +788,11 @@ const JobbAbonnemangRoute = JobbAbonnemangRouteImport.update({
   path: '/jobb/abonnemang',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JobbTipsaRoute = JobbTipsaRouteImport.update({
+  id: '/jobb/tipsa',
+  path: '/jobb/tipsa',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KIdRoute = KIdRouteImport.update({
   id: '/k/$id',
   path: '/k/$id',
@@ -1281,6 +1287,7 @@ export interface FileRoutesByFullPath {
   '/jamforelse/$slug': typeof JamforelseSlugRoute
   '/jobb/$id': typeof JobbIdRoute
   '/jobb/abonnemang': typeof JobbAbonnemangRoute
+  '/jobb/tipsa': typeof JobbTipsaRoute
   '/k/$id': typeof KIdRoute
   '/kontroll/$token': typeof KontrollTokenRoute
   '/kontrollbesok/$token': typeof KontrollbesokTokenRoute
@@ -1467,6 +1474,7 @@ export interface FileRoutesByTo {
   '/jamforelse/$slug': typeof JamforelseSlugRoute
   '/jobb/$id': typeof JobbIdRoute
   '/jobb/abonnemang': typeof JobbAbonnemangRoute
+  '/jobb/tipsa': typeof JobbTipsaRoute
   '/k/$id': typeof KIdRoute
   '/kontroll/$token': typeof KontrollTokenRoute
   '/kontrollbesok/$token': typeof KontrollbesokTokenRoute
@@ -1654,6 +1662,7 @@ export interface FileRoutesById {
   '/jamforelse/$slug': typeof JamforelseSlugRoute
   '/jobb/$id': typeof JobbIdRoute
   '/jobb/abonnemang': typeof JobbAbonnemangRoute
+  '/jobb/tipsa': typeof JobbTipsaRoute
   '/k/$id': typeof KIdRoute
   '/kontroll/$token': typeof KontrollTokenRoute
   '/kontrollbesok/$token': typeof KontrollbesokTokenRoute
@@ -1843,6 +1852,7 @@ export interface FileRouteTypes {
     | '/jamforelse/$slug'
     | '/jobb/$id'
     | '/jobb/abonnemang'
+    | '/jobb/tipsa'
     | '/k/$id'
     | '/kontroll/$token'
     | '/kontrollbesok/$token'
@@ -2029,6 +2039,7 @@ export interface FileRouteTypes {
     | '/jamforelse/$slug'
     | '/jobb/$id'
     | '/jobb/abonnemang'
+    | '/jobb/tipsa'
     | '/k/$id'
     | '/kontroll/$token'
     | '/kontrollbesok/$token'
@@ -2215,6 +2226,7 @@ export interface FileRouteTypes {
     | '/jamforelse/$slug'
     | '/jobb/$id'
     | '/jobb/abonnemang'
+    | '/jobb/tipsa'
     | '/k/$id'
     | '/kontroll/$token'
     | '/kontrollbesok/$token'
@@ -2379,6 +2391,7 @@ export interface RootRouteChildren {
   JamforelseSlugRoute: typeof JamforelseSlugRoute
   JobbIdRoute: typeof JobbIdRoute
   JobbAbonnemangRoute: typeof JobbAbonnemangRoute
+  JobbTipsaRoute: typeof JobbTipsaRoute
   KIdRoute: typeof KIdRoute
   KontrollTokenRoute: typeof KontrollTokenRoute
   KontrollbesokTokenRoute: typeof KontrollbesokTokenRoute
@@ -3235,6 +3248,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JobbAbonnemangRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/jobb/tipsa': {
+      id: '/jobb/tipsa'
+      path: '/jobb/tipsa'
+      fullPath: '/jobb/tipsa'
+      preLoaderRoute: typeof JobbTipsaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/k/$id': {
       id: '/k/$id'
       path: '/k/$id'
@@ -3937,6 +3957,7 @@ const rootRouteChildren: RootRouteChildren = {
   JamforelseSlugRoute: JamforelseSlugRoute,
   JobbIdRoute: JobbIdRoute,
   JobbAbonnemangRoute: JobbAbonnemangRoute,
+  JobbTipsaRoute: JobbTipsaRoute,
   KIdRoute: KIdRoute,
   KontrollTokenRoute: KontrollTokenRoute,
   KontrollbesokTokenRoute: KontrollbesokTokenRoute,

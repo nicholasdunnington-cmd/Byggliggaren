@@ -13,3 +13,9 @@ export const RESTAURANGBOKEN_STORE_LINKS: StoreLinks = {
   appStore: "https://apps.apple.com/se/app/restaurangboken/id6845194628",
   googlePlay: "https://play.google.com/store/apps/details?id=se.restaurangboken.app",
 };
+
+/** Separate from referral rewards: all users may leave an honest review. */
+export const ENTREPRENADKOLL_REVIEW_LINKS: StoreLinks = {
+  appStore: null,
+  googlePlay: "https://play.google.com/store/apps/details?id=se.entreprenadkoll.app",
+};

@@ -928,3 +928,9 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Första positiva livebetalningen tjänar in en månad automatiskt. Nästa EK-betalning skjuts fram en kalendermånad, alternativt förlängs provperiod utan abonnemang. Uppsagt/försenat abonnemang behåller belöningen väntande. Lås och sparad slutdag skyddar återförsök; inga andra varumärkens betalningar ändras.
 - [x] 21 regeltester godkända, inklusive simulerad förlorad Stripe-respons, dubbla körningar och varumärkesgräns. Mobil/dator/app-liknande vy, riktig tipslänk, SMS/mejls innehåll och utloggad mottagarvy provade utan utskick.
 - [ ] Publicering och fysisk telefon återstår. Ny kundregistrering hela vägen genom Google/Apple samt en riktig betalning med automatisk framflyttning är inte provade.
+
+## Entreprenadkoll: tipssida och betyg
+- [x] Popup ersatt av /jobb/tipsa från gula tummen; tillbakalänk, inbjudan och belöningsregler behållna.
+- [x] Separat Google Play-betygsknapp till Entreprenadkolls paket; App Store-knapp inaktiv tills rätt butikslänk finns. Inga belöningar för betyg.
+- [ ] App Store-länk eller numeriskt Apple-ID väntar på Nicholas; öppnande i fysisk telefon och butikernas liveåtkomst är inte verifierade.
+- [x] Mobil/dator, inga popupdialoger, formulär, omladdning, tillbaka och Google Play-mål provade. 21 befintliga belönings-/inbjudningstester godkända; build OK. Inga betyg eller inbjudningar skickade.
