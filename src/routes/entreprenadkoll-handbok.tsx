@@ -3,6 +3,17 @@ import { EkMarketingHeader } from "@/components/hantverkaravtalet/Hantverkaravta
 import { getIsEntreprenadkollLegalSite } from "@/lib/entreprenadkoll-site";
 import manual from "@/lib/ek-manual.json";
 import pdf from "@/assets/entreprenadkoll-handbok.pdf.asset.json";
+import imgMinaJobb from "@/assets/entreprenadkoll-handbok-mina-jobb.webp.asset.json";
+import imgKundRot from "@/assets/entreprenadkoll-handbok-kund-rot.webp.asset.json";
+import imgBeskrivning from "@/assets/entreprenadkoll-handbok-beskrivning.webp.asset.json";
+import imgGranska from "@/assets/entreprenadkoll-handbok-granska.webp.asset.json";
+import imgKundGodkann from "@/assets/entreprenadkoll-handbok-kund-godkann.webp.asset.json";
+import imgTillagg from "@/assets/entreprenadkoll-handbok-tillagg.webp.asset.json";
+import imgGodkantJobb from "@/assets/entreprenadkoll-handbok-godkant-jobb.webp.asset.json";
+import imgFakturera from "@/assets/entreprenadkoll-handbok-fakturera.webp.asset.json";
+
+/** Skärmbilder ur appen med påhittade exempeljobb; nyckeln anges per avsnitt i ek-manual.json. */
+const SHOTS: Record<string, string> = { "mina-jobb": imgMinaJobb.url, "kund-rot": imgKundRot.url, "beskrivning": imgBeskrivning.url, "granska": imgGranska.url, "kund-godkann": imgKundGodkann.url, "tillagg": imgTillagg.url, "godkant-jobb": imgGodkantJobb.url, "fakturera": imgFakturera.url };
 
 const title = "Användarhandbok | Entreprenadkoll";
 const description = "Så använder du Entreprenadkoll: skapa jobb, skicka offerter, få kundens klartecken, samla ROT-uppgifter och ta ut fakturaunderlag.";
@@ -30,6 +41,12 @@ function Handbook() {
       {manual.sections.map(section => <section key={section.id} id={section.id} className="mb-8 scroll-mt-24">
         <h2 className="text-xl font-semibold">{section.title}</h2>
         {section.paragraphs.map(text => <p key={text} className="mt-3 leading-relaxed text-muted-foreground">{text}</p>)}
+        {section.images.length > 0 && <div className="mt-5 flex flex-wrap gap-4">
+          {section.images.map(image => SHOTS[image.key] ? <figure key={image.key} className="w-40 sm:w-52">
+            <img src={SHOTS[image.key]} alt={image.caption} loading="lazy" width={786} height={1704} className="h-auto w-full rounded-xl border border-border" />
+            <figcaption className="mt-2 text-xs leading-snug text-muted-foreground">{image.caption}</figcaption>
+          </figure> : null)}
+        </div>}
       </section>)}
       <a href="mailto:info@entreprenadkoll.se" className="underline underline-offset-4">info@entreprenadkoll.se</a>
     </main>

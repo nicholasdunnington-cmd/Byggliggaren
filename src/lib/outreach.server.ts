@@ -2,7 +2,7 @@ import { LEAD_SOURCES, followupHtml, followupWithOriginal, leadMailHtml, origina
 import { tagLeadLinks } from "./warm-leads";
 import { buildMimeMessage } from "./mime-message";
 import {
-  OUTREACH_MAX_ATTEMPTS, OUTREACH_RUN_LIMIT, SENDER_LABELS, contactedPatch, firstMailSkipReason, followupPatch,
+  OUTREACH_GROUPS, OUTREACH_MAX_ATTEMPTS, OUTREACH_RUN_LIMIT, SENDER_LABELS, contactedPatch, firstMailSkipReason, followupPatch,
   followupSkipReason, isOutreachSource, isRedDay, isSendableEmail, isWithinSendWindow, senderKeyFor, stockholmDate,
   type OutreachMailType, type OutreachSource, type SenderKey,
 } from "./outreach-schedule";
@@ -19,7 +19,8 @@ export type Sender = { key: SenderKey; account: SenderKey; host: string; port: n
 /** Läses per anrop: process.env finns inte på modulnivå i den publicerade appen. */
 export function senderConfig(key: SenderKey): Sender | null {
   const read = (account: SenderKey) => {
-    const prefix = account === "restaurangboken" ? "OUTREACH_RB_SMTP" : "OUTREACH_SMTP";
+    // Entreprenadkoll har ett eget konto på sin egen domän och lånar aldrig något av de andra.
+    const prefix = account === "restaurangboken" ? "OUTREACH_RB_SMTP" : account === "entreprenadkoll" ? "OUTREACH_EK_SMTP" : "OUTREACH_SMTP";
     const user = (process.env[`${prefix}_USER`] ?? "").trim();
     const pass = process.env[`${prefix}_PASSWORD`] ?? "";
     return isSendableEmail(user) && pass ? { account, user, pass } : null;
@@ -55,7 +56,7 @@ export async function sendOutreachTest(key: SenderKey): Promise<{ ok: boolean; t
     session = await openSmtp(sender);
     await session.send(sender.user, sender.user, mime(sender, sender.user, {
       subject: "Testmejl från superadmin – utskicken fungerar",
-      body: ["Hej!", "", "Det här är ett testmejl från Schemalagda utskick i superadmin.", "", "Kom det fram ser avsändare, å ä ö och länkar ut som de ska:", "https://byggliggaren.com/", "", "Inget mejl har gått till något lead."].join("\n"),
+      body: ["Hej!", "", "Det här är ett testmejl från Schemalagda utskick i superadmin.", "", "Kom det fram ser avsändare, å ä ö och länkar ut som de ska:", key === "entreprenadkoll" ? "https://entreprenadkoll.se/" : "https://byggliggaren.com/", "", "Inget mejl har gått till något lead."].join("\n"),
     }));
     return { ok: true, to: sender.user };
   } catch (e) {
@@ -91,10 +92,10 @@ export async function processOutreachDue(now = new Date()) {
   const sessions = new Map<SenderKey, SmtpSession>();
   const dead = new Set<SenderKey>();
   try {
-    for (const mailType of ["forsta", "uppfoljning"] as OutreachMailType[]) {
-      // Funktionen räknar den egna 400/150-kvoten och gör anspråk på raderna i samma transaktion.
+    for (const [group, mailType] of OUTREACH_GROUPS.flatMap((g) => (["forsta", "uppfoljning"] as OutreachMailType[]).map((t) => [g, t] as const))) {
+      // Funktionen räknar gruppens egen dagskvot och gör anspråk på raderna i samma transaktion.
       const { data: claimedRows, error } = await db.rpc("claim_outreach_batch", {
-        _mail_type: mailType, _now: now.toISOString(), _limit: OUTREACH_RUN_LIMIT,
+        _mail_type: mailType, _now: now.toISOString(), _limit: OUTREACH_RUN_LIMIT, _group: group,
       });
       if (error) throw new Error(error.message);
 

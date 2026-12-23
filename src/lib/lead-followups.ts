@@ -10,12 +10,14 @@ import { tradeEmail, tradeLandingUrl, tradeWork } from "./trade-leads";
 import { leadEmailDraft, SIGNUP_URL } from "./restaurant-leads";
 import { tenderEmail, tenderFollowupEmail } from "./tender-awards";
 import { ADDON_MAIL_LINE_SHORT } from "./construction-addon";
+import { CRAFT_LINK_LABELS, craftEmail, craftFollowupEmail } from "./craft-leads";
+import { swedishCalendar } from "./restaurant-ob";
 
 /** Uppföljningen dyker upp så här många dagar efter första mejlet – samma för alla listor. */
 export const LEAD_FOLLOWUP_DAYS = 7;
 
 type SourceDef = {
-  label: string; brand: "Byggliggaren" | "Restaurangboken" | "Båda"; table: string; idCol: string; path: string;
+  label: string; brand: "Byggliggaren" | "Restaurangboken" | "Båda" | "Entreprenadkoll"; table: string; idCol: string; path: string;
   contactedCol: string; followupCol: string | null; searchCols: string[]; blockCols: string[]; stage?: string; select: string;
   /** Kolumnvärden som avgränsar listan när två listor delar tabell. */
   match?: Record<string, boolean>;
@@ -68,6 +70,11 @@ export const LEAD_SOURCES = {
     contactedCol: "contacted_at", followupCol: "followup_sent_at", searchCols: ["name", "title", "buyer", "email", "city", "org_nr"], blockCols: ["email_blocked"],
     select: "id,name,title,buyer,org_nr,email,city,status,contacted_at,followup_sent_at,email_blocked,invite_token",
   },
+  hantverkare: {
+    label: "Små hantverksbolag (Entreprenadkoll)", brand: "Entreprenadkoll", table: "craft_leads", idCol: "id", path: "/admin/hantverkare",
+    contactedCol: "contacted_at", followupCol: "followup_sent_at", searchCols: ["name", "company_name", "email", "city", "org_nr"], blockCols: ["email_blocked"],
+    select: "id,name,company_name,org_nr,email,phone,city,sni,status,contacted_at,followup_sent_at,email_blocked",
+  },
   foretag: {
     label: "Företagssök (Mailaktivitet)", brand: "Byggliggaren", table: "company_leads", idCol: "id", path: "/admin/emails",
     contactedCol: "last_emailed_at", followupCol: null, searchCols: ["company_name", "email", "city"], blockCols: [],
@@ -114,10 +121,24 @@ export function toLeadItem(source: LeadSource, raw: Raw): LeadItem {
   };
 }
 
+/** Hantverkarlistan följs upp sju vardagar efter första mejlet (helger och röda dagar räknas inte); samma regel finns i databasen (add_swedish_workdays). */
+export const CRAFT_FOLLOWUP_WORKDAYS = 7;
+const stockholmDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit" });
+export function addSwedishWorkdays(date: string, n: number) {
+  let d = date;
+  for (let left = n; left > 0;) {
+    d = new Date(Date.parse(`${d}T12:00:00Z`) + 86400000).toISOString().slice(0, 10);
+    const cal = swedishCalendar(Number(d.slice(0, 4)));
+    if (![0, 6].includes(new Date(`${d}T12:00:00Z`).getUTCDay()) && !cal.holidays.has(d) && !cal.eves.has(d)) left--;
+  }
+  return d;
+}
+
 const BLOCKED = (r: Raw) => r.email_blocked === true || r.ad_blocked === true;
 /** Kontaktad minst LEAD_FOLLOWUP_DAYS dagar sedan, har e-post, ingen spärr och ingen uppföljning skickad. */
 export function isLeadFollowupDue(item: LeadItem, now = new Date()) {
   if (!LEAD_SOURCES[item.source].followupCol || item.status !== "kontaktad" || !item.email || !item.contactedAt || item.followupAt || BLOCKED(item.raw)) return false;
+  if (item.source === "hantverkare") return stockholmDay.format(now) >= addSwedishWorkdays(stockholmDay.format(new Date(item.contactedAt)), CRAFT_FOLLOWUP_WORKDAYS);
   return now.getTime() - new Date(item.contactedAt).getTime() >= LEAD_FOLLOWUP_DAYS * 86400000;
 }
 export const followupCutoff = (now = new Date()) => new Date(now.getTime() - LEAD_FOLLOWUP_DAYS * 86400000).toISOString();
@@ -143,6 +164,7 @@ export function originalEmail(item: LeadItem): Mail {
     case "redovisning": return accountingEmail(r as any);
     case "entreprenor": return tradeEmail(r as any);
     case "upphandling": return tenderEmail(r as any);
+    case "hantverkare": return craftEmail(r as any);
     default: return { subject: "", body: "" };
   }
 }
@@ -211,6 +233,7 @@ export function followupEmail(item: LeadItem): Mail {
       const m = tenderFollowupEmail(r as any, sent);
       return { subject: m.subject, body: [m.body, "", ...BYGG_SIGN].join("\n") };
     }
+    case "hantverkare": return craftFollowupEmail(r as any, sent);
     case "entreprenor": {
       const work = tradeWork(r.sni);
       return {
@@ -242,7 +265,7 @@ export function followupWithOriginal(item: LeadItem): Mail & { followup: string;
 }
 
 const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const linkText = (url: string) => outreachMediaLinkLabel(url) ?? (/[?&]t=/.test(url) ? "Öppna sidan jag förberett åt er" : url.replace(/^https?:\/\//, "").replace(/\?.*$/, ""));
+const linkText = (url: string) => outreachMediaLinkLabel(url) ?? CRAFT_LINK_LABELS[url] ?? (/[?&]t=/.test(url) ? "Öppna sidan jag förberett åt er" : url.replace(/^https?:\/\//, "").replace(/\?.*$/, ""));
 /** Varje rad får typsnitt och färg inline – Outlook visar annars Times New Roman när texten klistrats in. */
 const htmlLines = (text: string, color = "#222222") => {
   const st = `${MAIL_FONT_BASE};color:${color}`;

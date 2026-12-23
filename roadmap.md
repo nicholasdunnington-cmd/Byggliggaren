@@ -956,3 +956,11 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Egen handbok på webben och som PDF, länk från startsidan och menyn; butikslänkarna kvar.
 - [x] Handbok, PDF-nedladdning och sitemap kontrollerade i mobil- och datorvy; fem tester godkända.
 - [ ] Pinga sökmotorerna för startsidan och handboken efter publicering; väntar på att den nya versionen ligger ute.
+
+## Entreprenadkoll: handboksbilder och hantverkarutskick (2026-12-23)
+- [x] Skärmbilder ur appen (påhittade exempeljobb) i handboken på webben och i PDF:en
+- [x] Lista över små hantverksbolag ur SCB (1–4 anställda, inga enskilda firmor) med e-post, i superadmin
+- [x] Utskick förberett för eget Entreprenadkoll.eu-konto: högst 100 per vardag, film och 30 dagar gratis utan kort i första mejlet; regeltester gröna, inget mejl skickat
+- [x] Uppföljning sju vardagar efter första mejlet (Nicholas 2026-12-23), aldrig på röda dagar
+- [ ] Nicholas: skapa brevlåda på entreprenadkoll.eu hos One.com och lägg in adress och lösenord
+- [ ] Efter publicering: hämta listan i superadmin, skicka testmejl till dig själv och planera första dagen

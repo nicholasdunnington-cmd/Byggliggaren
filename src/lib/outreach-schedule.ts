@@ -25,10 +25,30 @@ export const OUTREACH_MAX_ATTEMPTS = 3;
 /** Planering går att lägga upp till sex veckor framåt. */
 export const OUTREACH_PLAN_DAYS_AHEAD = 42;
 
-/** Vilket avsändarkonto en lista använder: restauranglistorna är signerade Restaurangboken, övriga Byggliggaren. */
-export type SenderKey = "byggliggaren" | "restaurangboken";
-export const senderKeyFor = (source: OutreachSource): SenderKey => (LEAD_SOURCES[source].brand === "Restaurangboken" ? "restaurangboken" : "byggliggaren");
-export const SENDER_LABELS: Record<SenderKey, string> = { byggliggaren: "Byggliggaren", restaurangboken: "Restaurangboken" };
+/** Vilket avsändarkonto en lista använder: restauranglistorna är signerade Restaurangboken, hantverkarlistan Entreprenadkoll, övriga Byggliggaren. */
+export type SenderKey = "byggliggaren" | "restaurangboken" | "entreprenadkoll";
+export const SENDER_KEYS: SenderKey[] = ["byggliggaren", "restaurangboken", "entreprenadkoll"];
+export const senderKeyFor = (source: OutreachSource): SenderKey => {
+  const brand: string = LEAD_SOURCES[source].brand;
+  return brand === "Restaurangboken" ? "restaurangboken" : brand === "Entreprenadkoll" ? "entreprenadkoll" : "byggliggaren";
+};
+export const SENDER_LABELS: Record<SenderKey, string> = { byggliggaren: "Byggliggaren", restaurangboken: "Restaurangboken", entreprenadkoll: "Entreprenadkoll" };
+
+/**
+ * Entreprenadkolls lista har eget konto och egen dagskvot (100 förstamejl och 100 uppföljningar, bara vardagar),
+ * räknad för sig i databasen (claim_outreach_batch, plan_outreach_followup), så att den aldrig tar plats från de andra listorna.
+ */
+export type OutreachGroup = "ovriga" | "entreprenadkoll";
+export const OUTREACH_GROUPS: OutreachGroup[] = ["ovriga", "entreprenadkoll"];
+export const EK_OUTREACH_DAILY_MAX = 100;
+export const outreachGroupOf = (source: OutreachSource): OutreachGroup => (senderKeyFor(source) === "entreprenadkoll" ? "entreprenadkoll" : "ovriga");
+export const groupDailyMax = (group: OutreachGroup, max: number) => (group === "entreprenadkoll" ? Math.min(max, EK_OUTREACH_DAILY_MAX) : max);
+/** Antal planerade förstamejl per dag inom en grupp. */
+export function pendingByDateFor(rows: { source: string; send_date: string }[], group: OutreachGroup) {
+  const out: Partial<Record<string, number>> = {};
+  for (const r of rows) if (isOutreachSource(r.source) && outreachGroupOf(r.source) === group) out[r.send_date] = (out[r.send_date] ?? 0) + 1;
+  return out;
+}
 
 export type QueueStatus = "planerad" | "skickar" | "skickad" | "misslyckad" | "avbruten" | "hoppad";
 export const QUEUE_STATUS_LABELS: Record<QueueStatus, string> = {
@@ -90,7 +110,7 @@ export function followupSkipReason(source: OutreachSource, raw: Raw | null | und
   if ("stage" in d && d.stage && raw.stage !== d.stage) return "Inte klar för utskick";
   if (!isSendableEmail(raw.email)) return "Saknar giltig e-postadress";
   if (isPrivatePersonOrgNr(raw.org_nr ?? raw.pe_org_nr)) return "Enskild firma – kräver samtycke";
-  if (!isLeadFollowupDue(toLeadItem(source, raw), now)) return "Det har inte gått sju dagar sedan första mejlet";
+  if (!isLeadFollowupDue(toLeadItem(source, raw), now)) return source === "hantverkare" ? "Det har inte gått sju vardagar sedan första mejlet" : "Det har inte gått sju dagar sedan första mejlet";
   return null;
 }
 
@@ -158,12 +178,13 @@ export type PlanDay = { date: string; start: Date; end: Date; room: number };
  * Röda dagar hoppas alltid över, även om en sådan dag valts som första sänddag.
  * Dagar som redan är fulla hoppas över, så det som inte ryms en dag går vidare till nästa vardag.
  */
-export function planDays(startDate: string, max: number, pendingByDate: Partial<Record<string, number>>, now = new Date()): PlanDay[] {
+export function planDays(startDate: string, max: number, pendingByDate: Partial<Record<string, number>>, now = new Date(), weekdaysOnly = false): PlanDay[] {
   if (!isIsoDate(startDate)) return [];
   const out: PlanDay[] = [];
   const last = addDays(stockholmDate(now), OUTREACH_PLAN_DAYS_AHEAD);
   for (let d = startDate; d <= last; d = addDays(d, 1)) {
-    if (isRedDay(d) || (d !== startDate && isWeekend(d))) continue;
+    // Hantverkarlistan går aldrig på helger, inte ens när en helgdag valts som första sänddag.
+    if (isRedDay(d) || ((weekdaysOnly || d !== startDate) && isWeekend(d))) continue;
     const w = sendWindow(d, now);
     const room = max - (pendingByDate[d] ?? 0);
     if (w && room > 0) out.push({ date: d, start: w.start, end: w.end, room });

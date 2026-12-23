@@ -1371,6 +1371,85 @@ export type Database = {
           },
         ]
       }
+      craft_leads: {
+        Row: {
+          cfar_nr: number | null
+          city: string | null
+          company_name: string | null
+          contacted_at: string | null
+          created_at: string
+          dismissed_at: string | null
+          email: string | null
+          email_blocked: boolean
+          employees_class: number | null
+          enriched_at: string | null
+          followup_sent_at: string | null
+          id: string
+          kommun: string | null
+          lan: string | null
+          name: string
+          notes: string | null
+          org_nr: string | null
+          phone: string | null
+          phone_blocked: boolean
+          post_nr: string | null
+          sni: string | null
+          status: string
+          street: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cfar_nr?: number | null
+          city?: string | null
+          company_name?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          dismissed_at?: string | null
+          email?: string | null
+          email_blocked?: boolean
+          employees_class?: number | null
+          enriched_at?: string | null
+          followup_sent_at?: string | null
+          id?: string
+          kommun?: string | null
+          lan?: string | null
+          name: string
+          notes?: string | null
+          org_nr?: string | null
+          phone?: string | null
+          phone_blocked?: boolean
+          post_nr?: string | null
+          sni?: string | null
+          status?: string
+          street?: string | null
+        }
+        Update: {
+          cfar_nr?: number | null
+          city?: string | null
+          company_name?: string | null
+          contacted_at?: string | null
+          created_at?: string
+          dismissed_at?: string | null
+          email?: string | null
+          email_blocked?: boolean
+          employees_class?: number | null
+          enriched_at?: string | null
+          followup_sent_at?: string | null
+          id?: string
+          kommun?: string | null
+          lan?: string | null
+          name?: string
+          notes?: string | null
+          org_nr?: string | null
+          phone?: string | null
+          phone_blocked?: boolean
+          post_nr?: string | null
+          sni?: string | null
+          status?: string
+          street?: string | null
+        }
+        Relationships: []
+      }
       document_share_items: {
         Row: {
           created_at: string
@@ -4941,6 +5020,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      add_swedish_workdays: {
+        Args: { _d: string; _n: number }
+        Returns: string
+      }
       app_switch_worksite: {
         Args: {
           _accuracy?: number
@@ -4957,7 +5040,12 @@ export type Database = {
       }
       cancel_shift_swap: { Args: { _swap_id: string }; Returns: undefined }
       claim_outreach_batch: {
-        Args: { _limit: number; _mail_type: string; _now: string }
+        Args: {
+          _group?: string
+          _limit: number
+          _mail_type: string
+          _now: string
+        }
         Returns: {
           attempts: number
           claimed_at: string | null

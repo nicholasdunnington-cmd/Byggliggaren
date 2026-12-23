@@ -99,6 +99,7 @@ import { Route as AdminEmailsRouteImport } from './routes/admin.emails'
 import { Route as AdminEntreprenadkollRouteImport } from './routes/admin.entreprenadkoll'
 import { Route as AdminEntreprenorerRouteImport } from './routes/admin.entreprenorer'
 import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
+import { Route as AdminHantverkareRouteImport } from './routes/admin.hantverkare'
 import { Route as AdminKonverteringRouteImport } from './routes/admin.konvertering'
 import { Route as AdminLeadsRouteImport } from './routes/admin.leads'
 import { Route as AdminMarknadsforingRouteImport } from './routes/admin.marknadsforing'
@@ -662,6 +663,11 @@ const AdminEntreprenorerRoute = AdminEntreprenorerRouteImport.update({
 const AdminErrorsRoute = AdminErrorsRouteImport.update({
   id: '/errors',
   path: '/errors',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminHantverkareRoute = AdminHantverkareRouteImport.update({
+  id: '/hantverkare',
+  path: '/hantverkare',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminKonverteringRoute = AdminKonverteringRouteImport.update({
@@ -1269,6 +1275,7 @@ export interface FileRoutesByFullPath {
   '/admin/entreprenadkoll': typeof AdminEntreprenadkollRoute
   '/admin/entreprenorer': typeof AdminEntreprenorerRoute
   '/admin/errors': typeof AdminErrorsRoute
+  '/admin/hantverkare': typeof AdminHantverkareRoute
   '/admin/konvertering': typeof AdminKonverteringRoute
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
@@ -1457,6 +1464,7 @@ export interface FileRoutesByTo {
   '/admin/entreprenadkoll': typeof AdminEntreprenadkollRoute
   '/admin/entreprenorer': typeof AdminEntreprenorerRoute
   '/admin/errors': typeof AdminErrorsRoute
+  '/admin/hantverkare': typeof AdminHantverkareRoute
   '/admin/konvertering': typeof AdminKonverteringRoute
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
@@ -1646,6 +1654,7 @@ export interface FileRoutesById {
   '/admin/entreprenadkoll': typeof AdminEntreprenadkollRoute
   '/admin/entreprenorer': typeof AdminEntreprenorerRoute
   '/admin/errors': typeof AdminErrorsRoute
+  '/admin/hantverkare': typeof AdminHantverkareRoute
   '/admin/konvertering': typeof AdminKonverteringRoute
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/marknadsforing': typeof AdminMarknadsforingRoute
@@ -1837,6 +1846,7 @@ export interface FileRouteTypes {
     | '/admin/entreprenadkoll'
     | '/admin/entreprenorer'
     | '/admin/errors'
+    | '/admin/hantverkare'
     | '/admin/konvertering'
     | '/admin/leads'
     | '/admin/marknadsforing'
@@ -2025,6 +2035,7 @@ export interface FileRouteTypes {
     | '/admin/entreprenadkoll'
     | '/admin/entreprenorer'
     | '/admin/errors'
+    | '/admin/hantverkare'
     | '/admin/konvertering'
     | '/admin/leads'
     | '/admin/marknadsforing'
@@ -2213,6 +2224,7 @@ export interface FileRouteTypes {
     | '/admin/entreprenadkoll'
     | '/admin/entreprenorer'
     | '/admin/errors'
+    | '/admin/hantverkare'
     | '/admin/konvertering'
     | '/admin/leads'
     | '/admin/marknadsforing'
@@ -3086,6 +3098,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminErrorsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/hantverkare': {
+      id: '/admin/hantverkare'
+      path: '/hantverkare'
+      fullPath: '/admin/hantverkare'
+      preLoaderRoute: typeof AdminHantverkareRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/konvertering': {
       id: '/admin/konvertering'
       path: '/konvertering'
@@ -3779,6 +3798,7 @@ interface AdminRouteChildren {
   AdminEntreprenadkollRoute: typeof AdminEntreprenadkollRoute
   AdminEntreprenorerRoute: typeof AdminEntreprenorerRoute
   AdminErrorsRoute: typeof AdminErrorsRoute
+  AdminHantverkareRoute: typeof AdminHantverkareRoute
   AdminKonverteringRoute: typeof AdminKonverteringRoute
   AdminLeadsRoute: typeof AdminLeadsRoute
   AdminMarknadsforingRoute: typeof AdminMarknadsforingRoute
@@ -3807,6 +3827,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminEntreprenadkollRoute: AdminEntreprenadkollRoute,
   AdminEntreprenorerRoute: AdminEntreprenorerRoute,
   AdminErrorsRoute: AdminErrorsRoute,
+  AdminHantverkareRoute: AdminHantverkareRoute,
   AdminKonverteringRoute: AdminKonverteringRoute,
   AdminLeadsRoute: AdminLeadsRoute,
   AdminMarknadsforingRoute: AdminMarknadsforingRoute,

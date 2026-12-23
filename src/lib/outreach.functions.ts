@@ -2,15 +2,15 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { LEAD_SOURCES, toLeadItem } from "./lead-followups";
 import {
-  OUTREACH_SOURCE_KEYS, SENDER_LABELS, applyFirstMailFilter, clampDailyMax, fillDays, firstMailSkipReason, interleave, isIsoDate, isOutreachSource,
-  planDays, sendWindow, senderKeyFor, type OutreachSource, type SenderKey,
+  OUTREACH_GROUPS, OUTREACH_SOURCE_KEYS, SENDER_KEYS, SENDER_LABELS, applyFirstMailFilter, clampDailyMax, fillDays, firstMailSkipReason, groupDailyMax, interleave, isIsoDate, isOutreachSource,
+  outreachGroupOf, pendingByDateFor, planDays, sendWindow, senderKeyFor, type OutreachSource, type SenderKey,
 } from "./outreach-schedule";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
   if (error || !data) throw new Error("Forbidden");
 }
-const senderKey = (v: unknown): SenderKey => (v === "restaurangboken" ? "restaurangboken" : "byggliggaren");
+const senderKey = (v: unknown): SenderKey => (SENDER_KEYS.find((k) => k === v) ?? "byggliggaren");
 
 /** Vilka avsändarkonton som är inlagda (adressen visas, lösenordet lämnar aldrig servern). */
 export const getOutreachSenders = createServerFn({ method: "GET" })
@@ -19,7 +19,7 @@ export const getOutreachSenders = createServerFn({ method: "GET" })
     await assertAdmin(context.supabase, context.userId);
     const { senderConfig } = await import("./outreach.server");
     const one = (k: SenderKey) => senderConfig(k)?.user ?? null;
-    return { byggliggaren: one("byggliggaren"), restaurangboken: one("restaurangboken") };
+    return { byggliggaren: one("byggliggaren"), restaurangboken: one("restaurangboken"), entreprenadkoll: one("entreprenadkoll") };
   });
 
 export const sendOutreachTestMail = createServerFn({ method: "POST" })
@@ -66,14 +66,21 @@ export const planOutreach = createServerFn({ method: "POST" })
       .eq("mail_type", "forsta").in("status", ["planerad", "skickar"]).order("id", { ascending: true }).range(from, to), 20000);
     const takenLeads = new Set(pending.map((r: any) => `${r.source}:${r.lead_id}`));
     const takenEmails = new Set(pending.map((r: any) => String(r.to_email).toLowerCase()));
-    const pendingByDate: Partial<Record<string, number>> = {};
-    for (const r of pending) pendingByDate[r.send_date] = (pendingByDate[r.send_date] ?? 0) + 1;
-    const days = planDays(data.date, data.max, pendingByDate);
+    type Planned = { source: OutreachSource; lead_id: string; lead_name: string; to_email: string };
+    const placed: { item: Planned; date: string; at: Date }[] = [];
+    let anyRoom = false;
+    // Entreprenadkolls lista planeras för sig: eget konto, egen kvot och bara vardagar.
+    for (const group of OUTREACH_GROUPS) {
+    const sources = data.sources.filter((s) => outreachGroupOf(s) === group);
+    if (!sources.length) continue;
+    const ek = group === "entreprenadkoll";
+    const days = planDays(data.date, groupDailyMax(group, data.max), pendingByDateFor(pending, group), new Date(), ek);
     const room = days.reduce((n, d) => n + d.room, 0);
-    if (room <= 0) return { ok: false as const, error: `Taket på ${data.max} mejl per dag är redan planerat för alla dagar som går att välja.` };
+    if (room <= 0) continue;
+    anyRoom = true;
 
-    const perList: { source: OutreachSource; lead_id: string; lead_name: string; to_email: string }[][] = [];
-    for (const source of data.sources) {
+    const perList: Planned[][] = [];
+    for (const source of sources) {
       const def = LEAD_SOURCES[source];
       // En kedja har ofta samma adress på flera ställen: adressen får bara ett första mejl från listorna som delar tabell.
       const siblings = OUTREACH_SOURCE_KEYS.filter((k) => LEAD_SOURCES[k].table === def.table);
@@ -98,7 +105,9 @@ export const planOutreach = createServerFn({ method: "POST" })
       perList.push(list);
     }
 
-    const placed = fillDays(interleave(perList, room), days);
+    placed.push(...fillDays(interleave(perList, room), days));
+    }
+    if (!anyRoom) return { ok: false as const, error: "Dagstaket är redan planerat för alla dagar som går att välja." };
     if (!placed.length) return { ok: true as const, planned: 0, days: [] as { date: string; count: number }[] };
     const rows = placed.map((p) => ({ ...p.item, send_date: p.date, scheduled_at: p.at.toISOString() }));
     // Sex veckors planering kan bli tusentals rader; de sparas i omgångar.

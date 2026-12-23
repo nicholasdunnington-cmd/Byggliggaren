@@ -18,7 +18,7 @@ import { LEAD_SOURCES, followupWithOriginal, originalEmail, toLeadItem } from "@
 import {
   MAIL_TYPE_LABELS, OUTREACH_DAILY_DEFAULT, OUTREACH_DAILY_MAX, OUTREACH_END_HOUR, OUTREACH_FOLLOWUP_DAILY_MAX, OUTREACH_PLAN_DAYS_AHEAD,
   OUTREACH_SOURCE_KEYS, OUTREACH_START_HOUR, QUEUE_STATUS_LABELS, SENDER_LABELS,
-  addDays, applyFirstMailFilter, clampDailyMax, fillDays, isOutreachSource, nextSendDate, planDays, senderKeyFor, stockholmDate,
+  EK_OUTREACH_DAILY_MAX, OUTREACH_GROUPS, addDays, applyFirstMailFilter, clampDailyMax, fillDays, groupDailyMax, isOutreachSource, nextSendDate, outreachGroupOf, pendingByDateFor, planDays, senderKeyFor, stockholmDate,
   type OutreachMailType, type OutreachSource, type QueueStatus, type SenderKey,
 } from "@/lib/outreach-schedule";
 import { getOutreachSenders, planOutreach, sendOutreachTestMail } from "@/lib/outreach.functions";
@@ -113,7 +113,7 @@ function OutreachPage() {
     if (q.error) toast.error(q.error.message); else setQueue(q.data ?? []);
   }, []);
   useEffect(() => { void load(); }, [load]);
-  useEffect(() => { fetchSenders().then(setSenders).catch(() => setSenders({ byggliggaren: null, restaurangboken: null })); }, [fetchSenders]);
+  useEffect(() => { fetchSenders().then(setSenders).catch(() => setSenders({ byggliggaren: null, restaurangboken: null, entreprenadkoll: null })); }, [fetchSenders]);
   const onRepliesChanged = useCallback(() => { void load(); }, [load]);
 
   const pendingBySource = useMemo(() => {
@@ -137,12 +137,16 @@ function OutreachPage() {
   const available = (k: OutreachSource) => Math.max(0, (counts[k] ?? 0) - (pendingBySource[k] ?? 0));
   const pickedTotal = [...picked].reduce((n, k) => n + available(k), 0);
   const preview = useMemo(() => {
-    const pendingByDate: Partial<Record<string, number>> = {};
-    for (const r of queue ?? []) if (r.mail_type === "forsta" && (r.status === "planerad" || r.status === "skickar")) pendingByDate[r.send_date] = (pendingByDate[r.send_date] ?? 0) + 1;
+    const pending = (queue ?? []).filter((r) => r.mail_type === "forsta" && (r.status === "planerad" || r.status === "skickar"));
     const perDay = new Map<string, number>();
-    for (const p of fillDays(Array.from({ length: pickedTotal }), planDays(date, clampDailyMax(max), pendingByDate))) perDay.set(p.date, (perDay.get(p.date) ?? 0) + 1);
-    return [...perDay];
-  }, [queue, pickedTotal, date, max]);
+    // Samma uppdelning som vid planeringen: Entreprenadkolls lista har egen kvot och går bara vardagar.
+    for (const group of OUTREACH_GROUPS) {
+      const total = [...picked].filter((k) => outreachGroupOf(k) === group).reduce((n, k) => n + Math.max(0, (counts[k] ?? 0) - (pendingBySource[k] ?? 0)), 0);
+      const days = planDays(date, groupDailyMax(group, clampDailyMax(max)), pendingByDateFor(pending, group), new Date(), group === "entreprenadkoll");
+      for (const p of fillDays(Array.from({ length: total }), days)) perDay.set(p.date, (perDay.get(p.date) ?? 0) + 1);
+    }
+    return [...perDay].sort((a, b) => a[0].localeCompare(b[0]));
+  }, [queue, picked, counts, pendingBySource, date, max]);
   const willPlan = preview.reduce((n, [, c]) => n + c, 0);
   const daysText = (list: [string, number][]) => list.map(([d, c]) => `${dayLabel(d)} (${c})`).join(", ");
 
@@ -265,7 +269,7 @@ function OutreachPage() {
                     {busy === `test-${k}` ? <Loader2 className="animate-spin" /> : <Send />} Skicka testmejl till mig själv
                   </Button>
                 </>
-              ) : <span className="text-muted-foreground">Mejlas för hand från din egen e-postapp, direkt i respektive lista.</span>}
+              ) : <span className="text-muted-foreground">{k === "entreprenadkoll" ? "Inget konto inlagt ännu. Listan kan inte planeras förrän brevlådan på entreprenadkoll.eu är inlagd." : "Mejlas för hand från din egen e-postapp, direkt i respektive lista."}</span>}
             </div>
           ))}
         </CardContent>
@@ -321,7 +325,7 @@ function OutreachPage() {
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Högst {OUTREACH_DAILY_MAX} förstamejl per dag. Överskottet går till kommande vardagar, upp till sex veckor framåt, och listorna turas om. Röda dagar samt midsommar-, jul- och nyårsafton hoppas alltid över.
+                Högst {OUTREACH_DAILY_MAX} förstamejl per dag. Överskottet går till kommande vardagar, upp till sex veckor framåt, och listorna turas om. Röda dagar samt midsommar-, jul- och nyårsafton hoppas alltid över. Små hantverksbolag går från Entreprenadkolls eget konto med egen kvot: högst {EK_OUTREACH_DAILY_MAX} per dag, bara vardagar, och uppföljning sju vardagar senare.
               </p>
               {preview.length > 1 && <p className="text-sm" data-testid="outreach-preview">Fördelas på {preview.length} dagar: {daysText(preview)}.</p>}
               {picked.size > 0 && willPlan < pickedTotal && (

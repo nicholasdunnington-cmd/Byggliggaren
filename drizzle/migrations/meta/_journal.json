@@ -694,6 +694,20 @@
       "when": 1798009596218,
       "tag": "0098_ek_withdrawal_right",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "7",
+      "when": 1798019731868,
+      "tag": "0099_craft_leads_entreprenadkoll_outreach",
+      "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "7",
+      "when": 1798019840392,
+      "tag": "0100_craft_followup_seven_workdays",
+      "breakpoints": true
     }
   ]
 }

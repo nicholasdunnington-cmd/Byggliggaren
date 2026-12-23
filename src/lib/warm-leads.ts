@@ -8,7 +8,7 @@ export const isLeadToken = (v: unknown): v is string => typeof v === "string" &&
 export const WARM_MIN_ACTIVE_MS = 60_000;
 export const WARM_LOOKBACK_DAYS = 45;
 
-const OWN_LINK = /https:\/\/(?:www\.)?(?:byggliggaren\.(?:com|eu)|restaurangboken\.se)(?:\/[^\s"'<>()[\]]*)?/g;
+const OWN_LINK = /https:\/\/(?:www\.)?(?:byggliggaren\.(?:com|eu)|restaurangboken\.se|entreprenadkoll\.se)(?:\/[^\s"'<>()[\]]*)?/g;
 function tagUrl(url: string, ref: string, amp: string) {
   const trail = url.match(/[.,;:!?]+$/)?.[0] ?? "";
   let base = trail ? url.slice(0, -trail.length) : url;

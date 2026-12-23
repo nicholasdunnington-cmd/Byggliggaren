@@ -261,3 +261,7 @@
 
 - The owner's approval mail is requested by the customer page through a public server function that takes only the link code; `ek-approval-notice.server.ts` reads recipient and content from the stored item, requires a fresh approval and claims the item in `ek_approval_notices` first, so a link holder can never choose a recipient or cause a second mail.
 - The invoice-basis PDF (`ek-basis-pdf.ts`) shares `renderEkPdf` with the quote and lists only approved items; personal identity numbers are masked unless the craftsman ticks them in, and receipt photos are re-encoded to JPEG in the browser because phones save formats the PDF library cannot embed.
+
+# Entreprenadkoll craft outreach
+
+- Small craft companies for Entreprenadkoll live in their own admin-only `craft_leads` (SCB legal entities in the smallest employee class, never sole proprietors) and are sent as queue group `entreprenadkoll`: own mailbox secrets with no fallback to another brand's account, own weekday-only daily quota and a workday-based follow-up, enforced in the database claim/follow-up functions as well as in planning, so the list can never borrow another brand's sender or consume the other lists' quotas.

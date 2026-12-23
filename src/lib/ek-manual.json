@@ -1,14 +1,126 @@
 {
-  "updated": "23 december 2026",
-  "sections": [
-    {"id":"kom-igang","title":"1. Kom igång","paragraphs":["Logga in på Entreprenadkoll på webben eller i appen. Du använder samma konto för dina jobb. Under Konto fyller du i företagets uppgifter och kan lägga till din logotyp.","Du kan testa alla funktioner i 30 dagar utan kortuppgifter. Abonnemang och juridiska länkar finns under Konto → Abonnemang."]},
-    {"id":"nytt-jobb","title":"2. Skapa ett nytt jobb","paragraphs":["Välj Nytt jobb. Fyll i kunden, platsen och vad som ska göras. Kundens mobilnummer och e-post visas samtidigt; det räcker att fylla i ett av dem.","Välj fast pris eller löpande räkning och fyll i priser och planerade datum. Med Tala in kan du beskriva arbetet med rösten och få text i beskrivningsfältet. Läs alltid igenom och rätta innan du går vidare."]},
-    {"id":"offert","title":"3. Granska och skicka offerten","paragraphs":["I Granska kontrollerar du omfattning, pris, kunduppgifter och villkor. Under Villkor kan du ändra betalningsdagar, lägga till egna villkor och ange en valfri beloppsgräns för mindre tillägg.","Offerten utgår från branschens standardvillkor. Du ansvarar för att anpassa den till jobbet och kunden, inklusive information om ångerrätt där den gäller. Välj inte brådskande reparation om det inte är en sådan reparation kunden själv har begärt.","Skicka kundlänken från ditt eget SMS- eller mejlprogram. Kunden läser och godkänner via länken utan konto eller app. Ett godkännande sparas med jobbet. Kundlänken är inte BankID; kontrollera att den går till rätt person."]},
-    {"id":"rot","title":"4. Samla ROT-uppgifterna","paragraphs":["Välj Ja eller Nej till ROT för varje jobb. Vid ROT lämnar kunden personnummer och bostadsuppgifter via sin personliga länk. Kontrollera uppgifterna innan du använder fakturaunderlaget.","ROT-avdrag garanteras inte av Entreprenadkoll. Skatteverket avgör rätten till avdrag. I fakturaunderlaget anger du även om underentreprenör har anlitats; ett obesvarat val är inte samma sak som Nej."]},
-    {"id":"tillagg","title":"5. Hantera ändringar och tillägg","paragraphs":["Öppna jobbet och lägg till ändringen eller tillägget (ÄTA). Beskriv vad som tillkommer, ange pris och bifoga vid behov bilder. Kunden kan se tilläggets bilder via sin länk.","Skicka tillägget till kunden för klartecken. Kundens godkännande sparas med tillägget. Håll grundjobbet och tilläggen åtskilda så att det framgår vad ni har kommit överens om."]},
-    {"id":"arbete","title":"6. Samla det utförda arbetet","paragraphs":["Lägg in timmar, materialkostnader, kvitton och bilder på utfört arbete på jobbet. Arbetsbilderna hålls åtskilda från bilderna som skickas med ett tillägg.","Mina jobb har tre flikar: Offerter för utkast och offerter som väntar på kunden, Pågår för det pågående arbetet och Att fakturera för jobb som är klara och deras betalningsstatus."]},
-    {"id":"fakturera","title":"7. Fakturaunderlag och betalning","paragraphs":["Under Att fakturera markerar du ett eller flera jobb och väljer Exportera. En CSV-fil skapas och jobben markeras som Fakturerat. Du kan ångra markeringen direkt efter exporten eller ändra bocken inne på jobbet.","Filen är ett fakturaunderlag, inte en skickad faktura. Importstöd skiljer sig mellan bokföringsprogram och filen är ännu inte verifierad i Fortnox, Bokio eller Spiris. Själva fakturan skapar och skickar du i ditt bokföringsprogram; någon direktkoppling finns inte ännu.","Fakturerade jobb som väntar på betalning visas separat. När betalningen kommit in markerar du Betalt. Betalda jobb samlas per månad så att aktuella jobb inte försvinner bland gamla."]},
-    {"id":"paminnelser","title":"8. Påminnelser och konto","paragraphs":["Telefonens egna påminnelser kan uppmärksamma klara jobb som inte fakturerats och fakturor vars betalningstid har passerat. De kräver att telefonen tillåter notiser och kan stängas av under Konto → Abonnemang. Funktionen är ännu inte verifierad på fysisk telefon.","Under Konto → Abonnemang hittar du också villkor, integritetspolicy och Ta bort konto. Spara de underlag du behöver innan du raderar kontot. Att avsluta abonnemanget är inte samma sak som att radera kontot."]},
-    {"id":"kontakt","title":"9. Behöver du hjälp?","paragraphs":["Kontakta info@entreprenadkoll.se och beskriv vad du försöker göra. Skicka inte personnummer eller kundens privata länk i ett vanligt mejl.","Entreprenadkoll hjälper dig samla jobbet och kommunikationen. Du ansvarar fortfarande för arbetet, avtalet med kunden, faktureringen och att uppgifterna är korrekta."]}
-  ]
+ "updated": "23 december 2026",
+ "sections": [
+  {
+   "id": "kom-igang",
+   "title": "1. Kom igång",
+   "paragraphs": [
+    "Logga in på Entreprenadkoll på webben eller i appen. Du använder samma konto för dina jobb. Under Konto fyller du i företagets uppgifter och kan lägga till din logotyp.",
+    "Du kan testa alla funktioner i 30 dagar utan kortuppgifter. Abonnemang och juridiska länkar finns under Konto → Abonnemang."
+   ],
+   "images": [
+    {
+     "key": "mina-jobb",
+     "caption": "Mina jobb med flikarna Offerter, Pågår och Att fakturera."
+    }
+   ]
+  },
+  {
+   "id": "nytt-jobb",
+   "title": "2. Skapa ett nytt jobb",
+   "paragraphs": [
+    "Välj Nytt jobb. Fyll i kunden, platsen och vad som ska göras. Kundens mobilnummer och e-post visas samtidigt; det räcker att fylla i ett av dem.",
+    "Välj fast pris eller löpande räkning och fyll i priser och planerade datum. Med Tala in kan du beskriva arbetet med rösten och få text i beskrivningsfältet. Läs alltid igenom och rätta innan du går vidare."
+   ],
+   "images": [
+    {
+     "key": "kund-rot",
+     "caption": "Steg 1: kund, adress och ROT-val."
+    },
+    {
+     "key": "beskrivning",
+     "caption": "Steg 2: beskriv jobbet. Skriv själv eller välj Tala in."
+    }
+   ]
+  },
+  {
+   "id": "offert",
+   "title": "3. Granska och skicka offerten",
+   "paragraphs": [
+    "I Granska kontrollerar du omfattning, pris, kunduppgifter och villkor. Under Villkor kan du ändra betalningsdagar, lägga till egna villkor och ange en valfri beloppsgräns för mindre tillägg.",
+    "Offerten utgår från branschens standardvillkor. Du ansvarar för att anpassa den till jobbet och kunden, inklusive information om ångerrätt där den gäller. Välj inte brådskande reparation om det inte är en sådan reparation kunden själv har begärt.",
+    "Skicka kundlänken från ditt eget SMS- eller mejlprogram. Kunden läser och godkänner via länken utan konto eller app. Ett godkännande sparas med jobbet. Kundlänken är inte BankID; kontrollera att den går till rätt person."
+   ],
+   "images": [
+    {
+     "key": "granska",
+     "caption": "Granska innan du skickar. Varje del går att ändra."
+    },
+    {
+     "key": "kund-godkann",
+     "caption": "Så ser kunden avtalet via sin länk."
+    }
+   ]
+  },
+  {
+   "id": "rot",
+   "title": "4. Samla ROT-uppgifterna",
+   "paragraphs": [
+    "Välj Ja eller Nej till ROT för varje jobb. Vid ROT lämnar kunden personnummer och bostadsuppgifter via sin personliga länk. Kontrollera uppgifterna innan du använder fakturaunderlaget.",
+    "ROT-avdrag garanteras inte av Entreprenadkoll. Skatteverket avgör rätten till avdrag. I fakturaunderlaget anger du även om underentreprenör har anlitats; ett obesvarat val är inte samma sak som Nej."
+   ],
+   "images": []
+  },
+  {
+   "id": "tillagg",
+   "title": "5. Hantera ändringar och tillägg",
+   "paragraphs": [
+    "Öppna jobbet och lägg till ändringen eller tillägget (ÄTA). Beskriv vad som tillkommer, ange pris och bifoga vid behov bilder. Kunden kan se tilläggets bilder via sin länk.",
+    "Skicka tillägget till kunden för klartecken. Kundens godkännande sparas med tillägget. Håll grundjobbet och tilläggen åtskilda så att det framgår vad ni har kommit överens om."
+   ],
+   "images": [
+    {
+     "key": "tillagg",
+     "caption": "Ett tillägg med beskrivning, pris och foton till kunden."
+    }
+   ]
+  },
+  {
+   "id": "arbete",
+   "title": "6. Samla det utförda arbetet",
+   "paragraphs": [
+    "Lägg in timmar, materialkostnader, kvitton och bilder på utfört arbete på jobbet. Arbetsbilderna hålls åtskilda från bilderna som skickas med ett tillägg.",
+    "Mina jobb har tre flikar: Offerter för utkast och offerter som väntar på kunden, Pågår för det pågående arbetet och Att fakturera för jobb som är klara och deras betalningsstatus."
+   ],
+   "images": [
+    {
+     "key": "godkant-jobb",
+     "caption": "Ett godkänt jobb med kundens klartecken sparat."
+    }
+   ]
+  },
+  {
+   "id": "fakturera",
+   "title": "7. Fakturaunderlag och betalning",
+   "paragraphs": [
+    "Under Att fakturera markerar du ett eller flera jobb och väljer Exportera. En CSV-fil skapas och jobben markeras som Fakturerat. Du kan ångra markeringen direkt efter exporten eller ändra bocken inne på jobbet.",
+    "Filen är ett fakturaunderlag, inte en skickad faktura. Importstöd skiljer sig mellan bokföringsprogram och filen är ännu inte verifierad i Fortnox, Bokio eller Spiris. Själva fakturan skapar och skickar du i ditt bokföringsprogram; någon direktkoppling finns inte ännu.",
+    "Fakturerade jobb som väntar på betalning visas separat. När betalningen kommit in markerar du Betalt. Betalda jobb samlas per månad så att aktuella jobb inte försvinner bland gamla."
+   ],
+   "images": [
+    {
+     "key": "fakturera",
+     "caption": "Att fakturera: kryssa i jobb och exportera en fil."
+    }
+   ]
+  },
+  {
+   "id": "paminnelser",
+   "title": "8. Påminnelser och konto",
+   "paragraphs": [
+    "Telefonens egna påminnelser kan uppmärksamma klara jobb som inte fakturerats och fakturor vars betalningstid har passerat. De kräver att telefonen tillåter notiser och kan stängas av under Konto → Abonnemang. Funktionen är ännu inte verifierad på fysisk telefon.",
+    "Under Konto → Abonnemang hittar du också villkor, integritetspolicy och Ta bort konto. Spara de underlag du behöver innan du raderar kontot. Att avsluta abonnemanget är inte samma sak som att radera kontot."
+   ],
+   "images": []
+  },
+  {
+   "id": "kontakt",
+   "title": "9. Behöver du hjälp?",
+   "paragraphs": [
+    "Kontakta info@entreprenadkoll.se och beskriv vad du försöker göra. Skicka inte personnummer eller kundens privata länk i ett vanligt mejl.",
+    "Entreprenadkoll hjälper dig samla jobbet och kommunikationen. Du ansvarar fortfarande för arbetet, avtalet med kunden, faktureringen och att uppgifterna är korrekta."
+   ],
+   "images": []
+  }
+ ]
 }
