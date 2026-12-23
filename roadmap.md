@@ -5,10 +5,10 @@
 - [x] Kostnad godkänd; svensk ElevenLabs-röst skapad, 54,44 sekunder.
 - [x] Riktiga appvyer fångade med simulerade exempeluppgifter, inga kundändringar.
 - [x] Åtta sekunders AI-skapad öppningsscen färdig och granskad.
-- [ ] Klippning och kontroll av färdig film pågår.
+- [x] Slutfilm 60 s i 1920×1080 kontrollerad: gula SMS-bubblor, appbilder, gul slutbild och godkänd röst v3.
 - [x] Samtalstonad öppningsröst (v3) godkänd av Nicholas och infogad; resten och tidsplaceringen behålls.
 - [x] Appbilder med enbart fiktiva uppgifter och svenska textremsor förberedda.
-- [ ] Färdig film och spelare på startsidan.
+- [x] Film och svenska textremsor på startsidan; uppspelning och slutbild provade i mobil- och datorvy. Ej publicerad.
 
 ## Entreprenadkoll: fakturaflik, export och påminnelser (2026-12-23)
 - [x] Siffran i bottenmenyn borttagen; flikarna heter Offerter, Pågår, Att fakturera.

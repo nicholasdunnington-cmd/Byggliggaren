@@ -9,6 +9,10 @@ import { Link } from "@tanstack/react-router";
 import { EkLogo } from "@/components/entreprenadkoll/EkShell";
 import { EK_CONTACT_EMAIL } from "@/lib/entreprenadkoll-pages";
 import heroImage from "@/assets/entreprenadkoll-hantverkare.jpg.asset.json";
+import { EkIntroFilm } from "@/components/entreprenadkoll/EkIntroFilm";
+import introFilm from "@/assets/entreprenadkoll-introduktion-60s-v2.mp4.asset.json";
+import introPoster from "@/assets/entreprenadkoll-film-poster-v1.jpg.asset.json";
+import introCaptions from "@/assets/entreprenadkoll-svenska.vtt.asset.json";
 
 const features = [
   { title: "Skicka en tydlig offert", text: "Beskriv jobbet, sätt priset och skicka från ditt eget SMS eller mejl. Kunden godkänner via en länk – utan konto." },
@@ -121,6 +125,7 @@ export function HantverkaravtaletLanding() {
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Link to="/logga-in" data-ek-start-cta className="ha-primary">Prova gratis <ArrowRight size={18} /></Link>
               <button onClick={openDemo} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">Se ett exempel <ArrowRight size={16} /></button>
+              <a href="#film" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">Se filmen (60 s)</a>
             </div>
             <p className="mt-2 text-xs text-landing-hero-muted">30 dagar utan kostnad. Inget kort behövs.</p>
             <div id="appen" className="mt-3"><StoreBadges links={storeLinks} /></div>
@@ -147,6 +152,7 @@ export function HantverkaravtaletLanding() {
           <Link to="/logga-in" className="ha-primary">Prova Entreprenadkoll <ArrowRight size={18} /></Link>
         </div>
       </section>
+      <div className="pt-6"><EkIntroFilm filmUrl={introFilm.url} posterUrl={introPoster.url} captionsUrl={introCaptions.url} /></div>
     </main>
     <DraftFooter />
     <DraftMobileBar />
