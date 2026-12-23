@@ -6,7 +6,7 @@
 - [x] Riktiga appvyer fångade med simulerade exempeluppgifter, inga kundändringar.
 - [x] Åtta sekunders AI-skapad öppningsscen färdig och granskad.
 - [ ] Klippning och kontroll av färdig film pågår.
-- [x] Första meningen omgjord i naturligare takt; resten av rösten och tidsplaceringen behållna.
+- [ ] Första meningen behöver mer liv enligt Nicholas; nytt samtalstonat prov, resten av rösten behålls.
 - [x] Appbilder med enbart fiktiva uppgifter och svenska textremsor förberedda.
 - [ ] Färdig film och spelare på startsidan.
 
