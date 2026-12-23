@@ -84,11 +84,18 @@
 .ek-login-symbol { width: clamp(150px, 26dvh, 220px); height: auto; margin: 0 auto -12px; }
 .ek-login-name { font-size: clamp(27px, 7.5vw, 34px); font-weight: 750; letter-spacing: -.045em; line-height: 1.2; }
 .ek-login-tagline { margin-top: 10px; font-size: 15px; line-height: 1.5; }
-.ek-login-google { background: var(--card); color: var(--ha-ink); }
+.ek-login-google {
+  --ek-google-ink: oklch(0.239 0 0);
+  --ek-google-border: oklch(0.566 0.004 155);
+  background: var(--card); color: var(--ek-google-ink);
+  border: 1px solid var(--ek-google-border);
+}
 .ek-login-google:hover { background: var(--ha-paper); }
 .ek-login-actions > button { height: 52px; border-radius: 12px; }
 .ek-login-actions > p > button { min-height: 44px; font-size: 14px; }
 .ek-login-actions input { background: var(--card); color: var(--ha-ink); }
+.ek-web-login .ek-login-actions .ha-secondary { background: var(--ha-ink); color: var(--ha-paper); border-color: var(--ha-ink); }
+.ek-web-login .ek-login-actions .ha-secondary:hover { opacity: .9; }
 .ek-login-note { margin-top: 22px; text-align: center; font-size: 12px; line-height: 1.5; }
 html.app-native:has(.ek-native-login) body::before { background: var(--ek-launch, oklch(0.849795 0.173865 86.5517)); }
 html.app-native .ek-native-login .ek-login-page { min-height: calc(100dvh - var(--app-safe-top)); }
