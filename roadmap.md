@@ -2,8 +2,13 @@
 
 ## Entreprenadkoll: 60-sekundersfilm (2026-12-23)
 - [x] Godkänt manus och utformning: lugn manlig ElevenLabs-röst, ingen musik, gula SMS-bubblor och gul slutbild.
-- [ ] Öppningsscen, röst och klippning väntar på kostnadsgodkännande.
-- [ ] Appbilder med enbart fiktiva uppgifter, färdig film, textremsor och spelare på startsidan.
+- [x] Kostnad godkänd; svensk ElevenLabs-röst skapad, 54,44 sekunder.
+- [x] Riktiga appvyer fångade med simulerade exempeluppgifter, inga kundändringar.
+- [x] Åtta sekunders AI-skapad öppningsscen färdig och granskad.
+- [ ] Klippning och kontroll av färdig film pågår.
+- [x] Första meningen omgjord i naturligare takt; resten av rösten och tidsplaceringen behållna.
+- [x] Appbilder med enbart fiktiva uppgifter och svenska textremsor förberedda.
+- [ ] Färdig film och spelare på startsidan.
 
 ## Entreprenadkoll: fakturaflik, export och påminnelser (2026-12-23)
 - [x] Siffran i bottenmenyn borttagen; flikarna heter Offerter, Pågår, Att fakturera.

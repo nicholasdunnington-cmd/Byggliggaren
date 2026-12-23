@@ -29,3 +29,12 @@ test("film flags preserve each site's playback once even after resuming", () => 
     { event_name: "film_started", target: "personalloggen", site: "personalloggen" },
   ])).toEqual(["Byggliggaren", "Restaurangboken"]);
 });
+
+test("Entreprenadkoll film flag requires its own playback and is deduplicated", () => {
+  expect(startedFilmSites([
+    { event_name: "click", target: "entreprenadkoll", site: "entreprenadkoll" },
+    { event_name: "film_started", target: "entreprenadkoll", site: "byggliggaren" },
+    { event_name: "film_started", target: "entreprenadkoll", site: "entreprenadkoll" },
+    { event_name: "film_started", target: "entreprenadkoll", site: "entreprenadkoll" },
+  ])).toEqual(["Entreprenadkoll"]);
+});

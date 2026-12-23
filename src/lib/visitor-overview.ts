@@ -12,6 +12,7 @@ export function startedFilmSites(events: readonly { event_name: string; target: 
     if (event.event_name !== "film_started" || event.target !== event.site) continue;
     if (event.site === "byggliggaren") sites.add("Byggliggaren");
     if (event.site === "personalloggen") sites.add("Restaurangboken");
+    if (event.site === "entreprenadkoll") sites.add("Entreprenadkoll");
   }
   return [...sites];
 }

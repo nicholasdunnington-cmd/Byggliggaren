@@ -20,7 +20,8 @@
           "site": {
             "enum": [
               "byggliggaren",
-              "personalloggen"
+              "personalloggen",
+              "entreprenadkoll"
             ],
             "type": "string"
           }

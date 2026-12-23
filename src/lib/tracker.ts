@@ -333,7 +333,9 @@ export async function trackEvent(eventName: string, target?: string, meta?: Reco
     session_id,
     visitor_id,
     platform: getPlatform(),
-    site: /restaurangboken\.se/i.test(window.location.hostname) ? "personalloggen" : /pizz(a|eria)registret\.se/i.test(window.location.hostname) ? "pizza" : "byggliggaren",
+    site: eventName === "film_started" && target === "entreprenadkoll" && (/^(www\.)?entreprenadkoll\.se$/.test(window.location.hostname) || window.location.hostname === "localhost" || /^id-preview--.*\.lovable\.app$/.test(window.location.hostname))
+      ? "entreprenadkoll"
+      : /restaurangboken\.se/i.test(window.location.hostname) ? "personalloggen" : /pizz(a|eria)registret\.se/i.test(window.location.hostname) ? "pizza" : "byggliggaren",
     user_id: page?.userId ?? null,
     }),
   }).catch(() => undefined);
