@@ -953,6 +953,6 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Mobil/dator, inga popupdialoger, formulär, omladdning, tillbaka och Google Play-mål provade. 21 befintliga belönings-/inbjudningstester godkända; build OK. Inga betyg eller inbjudningar skickade.
 
 ## Entreprenadkoll: användarhandbok och SEO (2026-12-23)
-- [ ] Egen handbok på webben och som PDF, länk från startsidan och menyn; butikslänkarna kvar.
-- [ ] Kontrollera handbok, PDF och sitemap i förhandsvisningen.
+- [x] Egen handbok på webben och som PDF, länk från startsidan och menyn; butikslänkarna kvar.
+- [x] Handbok, PDF-nedladdning och sitemap kontrollerade i mobil- och datorvy; fem tester godkända.
 - [ ] Pinga sökmotorerna för startsidan och handboken efter publicering; väntar på att den nya versionen ligger ute.
