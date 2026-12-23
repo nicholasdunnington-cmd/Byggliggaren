@@ -14,13 +14,15 @@ import { SmtpError, openSmtp, type SmtpSession } from "./smtp.server";
  * inloggningsmejl), så att uppsökande mejl aldrig påverkar leveransen av kundmejlen.
  */
 /** `account` är kontot som faktiskt loggas in: Restaurangboken lånar Byggliggarens konto när det inte har ett eget. */
-export type Sender = { key: SenderKey; account: SenderKey; host: string; port: number; user: string; pass: string; fromName: string };
+export type Sender = { key: SenderKey; account: SenderKey; host: string; port: number; imapHost: string; imapPort: number; user: string; pass: string; fromName: string };
 
+const env = (name: string) => (process.env[name] ?? "").trim();
 /** Läses per anrop: process.env finns inte på modulnivå i den publicerade appen. */
+// Entreprenadkoll har ett eget konto på sin egen domän och lånar aldrig något av de andra.
+const accountPrefix = (account: SenderKey) => (account === "restaurangboken" ? "OUTREACH_RB" : account === "entreprenadkoll" ? "OUTREACH_EK" : "OUTREACH");
 export function senderConfig(key: SenderKey): Sender | null {
   const read = (account: SenderKey) => {
-    // Entreprenadkoll har ett eget konto på sin egen domän och lånar aldrig något av de andra.
-    const prefix = account === "restaurangboken" ? "OUTREACH_RB_SMTP" : account === "entreprenadkoll" ? "OUTREACH_EK_SMTP" : "OUTREACH_SMTP";
+    const prefix = `${accountPrefix(account)}_SMTP`;
     const user = (process.env[`${prefix}_USER`] ?? "").trim();
     const pass = process.env[`${prefix}_PASSWORD`] ?? "";
     return isSendableEmail(user) && pass ? { account, user, pass } : null;
@@ -30,8 +32,11 @@ export function senderConfig(key: SenderKey): Sender | null {
   if (!login) return null;
   return {
     key, ...login,
-    host: (process.env["OUTREACH_SMTP_HOST"] ?? "").trim() || "send.one.com",
-    port: Number(process.env["OUTREACH_SMTP_PORT"]) || 465,
+    // Ett konto kan ligga hos en annan e-postleverantör än de övriga: då anges dess egna servrar, annars gäller de gemensamma.
+    host: env(`${accountPrefix(login.account)}_SMTP_HOST`) || env("OUTREACH_SMTP_HOST") || "send.one.com",
+    port: Number(env(`${accountPrefix(login.account)}_SMTP_PORT`)) || Number(env("OUTREACH_SMTP_PORT")) || 465,
+    imapHost: env(`${accountPrefix(login.account)}_IMAP_HOST`) || env("OUTREACH_IMAP_HOST") || "imap.one.com",
+    imapPort: Number(env(`${accountPrefix(login.account)}_IMAP_PORT`)) || Number(env("OUTREACH_IMAP_PORT")) || 993,
     fromName: `Nicholas, ${SENDER_LABELS[key]}`,
   };
 }

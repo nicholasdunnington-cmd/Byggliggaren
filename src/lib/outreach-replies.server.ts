@@ -50,7 +50,7 @@ export async function scanOutreachReplies(key: SenderKey, now = new Date()): Pro
   const db = supabaseAdmin as any;
   let imap: ImapSession | null = null;
   try {
-    imap = await openImap({ host: (process.env["OUTREACH_IMAP_HOST"] ?? "").trim() || "imap.one.com", port: Number(process.env["OUTREACH_IMAP_PORT"]) || 993, user: sender.user, pass: sender.pass });
+    imap = await openImap({ host: sender.imapHost, port: sender.imapPort, user: sender.user, pass: sender.pass });
     const box = await imap.examine("INBOX");
     const { data: state } = await db.from("outreach_inbox_state").select("uid_validity,last_uid,bounce_scan_done").eq("sender", key).maybeSingle();
     // Första gången studsar läses görs en omläsning av de senaste veckorna, så att redan inkomna leveransrapporter också fångas.

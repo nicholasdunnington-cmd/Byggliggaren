@@ -962,5 +962,6 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Lista över små hantverksbolag ur SCB (1–4 anställda, inga enskilda firmor) med e-post, i superadmin
 - [x] Utskick förberett för eget Entreprenadkoll.eu-konto: högst 100 per vardag, film och 30 dagar gratis utan kort i första mejlet; regeltester gröna, inget mejl skickat
 - [x] Uppföljning sju vardagar efter första mejlet (Nicholas 2026-12-23), aldrig på röda dagar
-- [ ] Nicholas: skapa brevlåda på entreprenadkoll.eu hos One.com och lägg in adress och lösenord
+- [ ] Nicholas: välj var brevlådan på entreprenadkoll.eu ska ligga (inte One.coms mejltillägg), lägg sedan in adress, lösenord och ev. servernamn
 - [ ] Efter publicering: hämta listan i superadmin, skicka testmejl till dig själv och planera första dagen
+- [ ] Koppla entreprenadkoll.eu för utskick utan One.coms mejltillägg: välj väg (se chatten) och lägg in DNS-poster
