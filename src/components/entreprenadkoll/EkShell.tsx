@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
 import { ChevronLeft, ClipboardList, CreditCard, LogOut, Plus, ShieldCheck, ThumbsUp, User } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { EkAccountNotice } from "./EkAccount";
 import { supabase } from "@/integrations/supabase/client";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { jobMatchesTab, statusLabel } from "@/lib/ek-jobs";
+import { statusLabel } from "@/lib/ek-jobs";
+import { cancelEkReminders, ekRemindersAvailable, syncEkReminders } from "@/lib/ek-reminders";
 import { EK_CONTACT_EMAIL } from "@/lib/entreprenadkoll-pages";
 import { useAppMode } from "@/lib/app-mode";
 import { useEkAccess } from "./EkAccount";
@@ -46,6 +47,7 @@ function EkAccountMenu({ children, side }: { children: ReactNode; side: "top" | 
     },
   });
   async function signOut() {
+    await cancelEkReminders();
     await supabase.auth.signOut();
     void navigate({ to: "/logga-in", replace: true });
   }
@@ -80,21 +82,27 @@ export function EkShell({ children, back, hideAccountNotice, hideBottomNav }: { 
     </main>
     {!app.native && <EkWebFooter />}
     {bottomNav && <EkBottomNav />}
+    {app.native && <EkReminders />}
   </div>;
+}
+
+/** Keeps the phone's own reminders in step with the jobs: something to invoice, a payment time that runs out. */
+function EkReminders() {
+  const { data: jobs } = useQuery(ekJobsQuery);
+  useEffect(() => { if (jobs && ekRemindersAvailable()) void syncEkReminders(jobs); }, [jobs]);
+  return null;
 }
 
 /** Three choices with the new job in the middle: the job list, a new job, the account. */
 function EkBottomNav() {
   const search = useSearch({ strict: false });
   const pathname = useRouterState({ select: state => state.location.pathname });
-  const { data: jobs } = useQuery(ekJobsQuery);
   const access = useEkAccess();
-  const waiting = jobs?.filter(job => jobMatchesTab(job, "waiting")).length;
   const atList = pathname === "/jobb" || pathname === "/jobb/";
   const creating = search.new === true;
   return <nav className="ek-bottom-nav" aria-label="Meny">
     <Link to="/jobb" className="ek-nav-item" aria-current={atList && !creating ? "page" : undefined}>
-      <span className="ek-nav-icon"><ClipboardList size={22} />{waiting != null && waiting > 0 && <span className="ek-nav-badge" aria-label={`${waiting} väntar på kundens svar`}>{waiting > 99 ? "99+" : waiting}</span>}</span><span>Mina jobb</span>
+      <ClipboardList size={22} /><span>Mina jobb</span>
     </Link>
     {access?.state === "ended" ? <button className="ek-nav-item ek-nav-new" disabled><span className="ek-nav-plus"><Plus size={24} /></span><span>Nytt jobb</span></button> :
       <Link to="/jobb" search={{ new: true }} className="ek-nav-item ek-nav-new" aria-current={atList && creating ? "page" : undefined}><span className="ek-nav-plus"><Plus size={24} /></span><span>Nytt jobb</span></Link>}

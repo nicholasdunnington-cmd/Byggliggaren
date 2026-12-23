@@ -12,7 +12,7 @@ const Email = ({ kind = "avtal", customerName = "", address = "", price = "", jo
   const heading = approvalHeading({ kind, customerName });
   return <EkMailLayout preview={`${heading}${address ? ` – ${address}` : ""}`}>
     <Heading style={s.h1}>{heading}</Heading>
-    <Text style={s.text}>{kind === "avtal" ? "Kundens klartecken är sparat med tidpunkt. Jobbet ligger nu under Pågående." : "Kundens klartecken är sparat med tidpunkt och tillägget räknas med i fakturaunderlaget."}</Text>
+    <Text style={s.text}>{kind === "avtal" ? "Kundens klartecken är sparat med tidpunkt. Jobbet ligger nu under Pågår." : "Kundens klartecken är sparat med tidpunkt och tillägget räknas med i fakturaunderlaget."}</Text>
     <SpecTable theme={s} rows={[["Kund", customerName], ["Adress", address], ["Pris", price]]} />
     <EkMailButton href={jobUrl}>Öppna jobbet</EkMailButton>
   </EkMailLayout>;

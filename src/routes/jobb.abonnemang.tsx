@@ -16,6 +16,8 @@ import { ekAccess, ekCheckoutTrialEnd } from "@/lib/ek-billing";
 import { createEkCheckout, createEkPortal, syncEkSubscription } from "@/lib/ek-billing.functions";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { useAppMode } from "@/lib/app-mode";
+import { cancelEkReminders, ekRemindersAvailable, ekRemindersOff, setEkRemindersOff, syncEkReminders } from "@/lib/ek-reminders";
+import { ekJobsQuery } from "@/components/entreprenadkoll/ek-jobs-query";
 
 export const Route = createFileRoute("/jobb/abonnemang")({
   ssr: false,
@@ -98,6 +100,7 @@ function SubscriptionPage() {
                 <button className="ha-primary mt-4 w-full" onClick={() => setPaying(true)}>Starta abonnemang</button>
               </section>}
     </>}
+    <EkReminderChoice />
     <nav aria-label="Villkor och integritet" className="ek-rows mt-6">
       <Link to="/gdpr" search={{ site: "entreprenadkoll" }} className="ek-row"><span>Integritetspolicy</span><ChevronRight size={18} aria-hidden="true" /></Link>
       <Link to="/terms" search={{ site: "entreprenadkoll" }} className="ek-row"><span>Användarvillkor</span><ChevronRight size={18} aria-hidden="true" /></Link>
@@ -123,6 +126,7 @@ function EkDeleteAccountSection() {
   const mutation = useMutation({
     mutationFn: () => remove({ data: { confirm: typed, scope: "entreprenadkoll" } }),
     onSuccess: async () => {
+      await cancelEkReminders();
       await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
       qc.clear();
       toast.success("Kontot är raderat.");
@@ -173,5 +177,23 @@ function EkDeleteAccountSection() {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  </section>;
+}
+
+/** Only in the app, where the phone itself shows the reminders; the choice is kept on this phone. */
+function EkReminderChoice() {
+  const [state, setState] = useState<"hidden" | "on" | "off">("hidden");
+  const { data: jobs } = useQuery(ekJobsQuery);
+  useEffect(() => { if (ekRemindersAvailable()) setState(ekRemindersOff() ? "off" : "on"); }, []);
+  if (state === "hidden") return null;
+  async function change(on: boolean) {
+    setEkRemindersOff(!on);
+    setState(on ? "on" : "off");
+    if (!on) { await cancelEkReminders(); return; }
+    if ((await syncEkReminders(jobs ?? [])) === "denied") toast.error("Telefonen tillåter inte notiser från appen. Slå på dem i telefonens inställningar.");
+  }
+  return <section className="ek-card mt-6" aria-label="Påminnelser">
+    <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="checkbox" className="size-5" checked={state === "on"} onChange={event => { void change(event.target.checked); }} /> Påminnelser i telefonen</label>
+    <p className="mt-1 text-sm text-muted-foreground">När ett klart jobb har legat ofakturerat i tre dagar och när en fakturas betalningstid har gått ut.</p>
   </section>;
 }

@@ -1,5 +1,11 @@
 # Roadmap
 
+## Entreprenadkoll: fakturaflik, export och påminnelser (2026-12-23)
+- [x] Siffran i bottenmenyn borttagen; flikarna heter Offerter, Pågår, Att fakturera.
+- [x] Kryssrutor och exportfil (CSV) som markerar jobben Fakturerat, med ångra; förfallen-markering; betalda hopfällda per månad. Provat i mobilvy med simulerade jobb.
+- [x] Telefonens egna påminnelser (ofakturerat tre dagar, passerad betalningstid) med avstängning under Abonnemang; reglerna testade.
+- [ ] Påminnelserna och delningsrutan är inte provade på fysisk telefon; inläsning av filen i ett visst bokföringsprogram är inte provad. Direktkoppling till Fortnox/Bokio/Spiris väntar på Entreprenadkolls egna nycklar.
+
 ## Entreprenadkoll: adressökning och kontaktfält
 - [x] Mobil och e-post visas samtidigt; ett räcker, båda tillåts och kopiering utan kontakt behålls.
 - [x] Photon har identifierande avsändare, 10 sekunders tidsgräns och ett begränsat återförsök vid tillfälliga fel. Misslyckade svar cachas inte som lyckade; Försök igen bevarar adressen. Ingen ny leverantör.
