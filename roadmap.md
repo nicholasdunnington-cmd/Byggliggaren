@@ -1,5 +1,10 @@
 # Roadmap
 
+## Entreprenadkoll: 60-sekundersfilm (2026-12-23)
+- [x] Godkänt manus och utformning: lugn manlig ElevenLabs-röst, ingen musik, gula SMS-bubblor och gul slutbild.
+- [ ] Öppningsscen, röst och klippning väntar på kostnadsgodkännande.
+- [ ] Appbilder med enbart fiktiva uppgifter, färdig film, textremsor och spelare på startsidan.
+
 ## Entreprenadkoll: fakturaflik, export och påminnelser (2026-12-23)
 - [x] Siffran i bottenmenyn borttagen; flikarna heter Offerter, Pågår, Att fakturera.
 - [x] Kryssrutor och exportfil (CSV) som markerar jobben Fakturerat, med ångra; förfallen-markering; betalda hopfällda per månad. Provat i mobilvy med simulerade jobb.
