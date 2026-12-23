@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Entreprenadkoll: 60-sekundersfilm (2026-12-23)
+- [ ] Rätta överlappande mobilbilder vid slutövergången och ta bort separat understruken webbadress; kontrollera och ersätt startsidans film.
 - [x] Godkänt manus och utformning: lugn manlig ElevenLabs-röst, ingen musik, gula SMS-bubblor och gul slutbild.
 - [x] Kostnad godkänd; svensk ElevenLabs-röst skapad, 54,44 sekunder.
 - [x] Riktiga appvyer fångade med simulerade exempeluppgifter, inga kundändringar.
