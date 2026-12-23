@@ -10,7 +10,7 @@ import { EkLogo } from "@/components/entreprenadkoll/EkShell";
 import { EK_CONTACT_EMAIL } from "@/lib/entreprenadkoll-pages";
 import heroImage from "@/assets/entreprenadkoll-hantverkare.jpg.asset.json";
 import { EkIntroFilm } from "@/components/entreprenadkoll/EkIntroFilm";
-import introFilm from "@/assets/entreprenadkoll-introduktion-60s-v2.mp4.asset.json";
+import introFilm from "@/assets/entreprenadkoll-introduktion-60s-v3.mp4.asset.json";
 import introPoster from "@/assets/entreprenadkoll-film-poster-v1.jpg.asset.json";
 import introCaptions from "@/assets/entreprenadkoll-svenska.vtt.asset.json";
 
