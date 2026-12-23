@@ -5090,6 +5090,7 @@ export type Database = {
         Args: { _path: string; _ticket: string }
         Returns: boolean
       }
+      craft_org_digits: { Args: { _org: string }; Returns: string }
       decide_shift_swap: {
         Args: { _approve: boolean; _swap_id: string }
         Returns: undefined

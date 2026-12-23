@@ -708,6 +708,13 @@
       "when": 1798019840392,
       "tag": "0100_craft_followup_seven_workdays",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "7",
+      "when": 1798021895361,
+      "tag": "0101_craft_leads_stop_for_registered",
+      "breakpoints": true
     }
   ]
 }

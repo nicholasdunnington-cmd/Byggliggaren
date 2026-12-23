@@ -2,7 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { EK_FILM_URL, EK_TRIAL_URL, craftEmail, craftFollowupEmail, isCraftCompanySizeAllowed } from "./craft-leads";
 import { addSwedishWorkdays, followupHtml, isLeadFollowupDue, leadMailHtml, toLeadItem } from "./lead-followups";
-import { EK_OUTREACH_DAILY_MAX, firstMailSkipReason, followupSkipReason, groupDailyMax, outreachGroupOf, pendingByDateFor, planDays, senderKeyFor } from "./outreach-schedule";
+import { DECLINED_STATUS, declineMatch } from "./reply-optout";
+import { EK_OUTREACH_DAILY_MAX, OUTREACH_SOURCE_KEYS, firstMailSkipReason, followupSkipReason, groupDailyMax, outreachGroupOf, pendingByDateFor, planDays, senderKeyFor } from "./outreach-schedule";
 import { tagLeadLinks } from "./warm-leads";
 
 const raw = { id: "a", name: "Exempel Bygg AB", org_nr: "165560000001", email: "info@example.se", status: "ny", contacted_at: null, dismissed_at: null, email_blocked: false };
@@ -43,6 +44,19 @@ describe("Entreprenadkolls utskick till små hantverksbolag", () => {
     assert.equal(isLeadFollowupDue(toLeadItem("hantverkare", contacted), new Date("2027-01-19T12:00:00Z")), false);
     assert.equal(followupSkipReason("hantverkare", contacted, new Date("2027-01-19T12:00:00Z")), "Det har inte gått sju vardagar sedan första mejlet");
     assert.equal(followupSkipReason("hantverkare", contacted, new Date("2027-01-20T07:00:00Z")), null);
+  });
+  it("svar med nej tack läses i Entreprenadkolls inkorg och stoppar uppföljningen, liksom för övriga listor", () => {
+    // Inkorgsläsningen går igenom alla utskickslistor; hantverkarlistan är en av dem och får listans nej-status.
+    assert.ok(OUTREACH_SOURCE_KEYS.includes("hantverkare"));
+    assert.equal(DECLINED_STATUS.hantverkare, "nej_tack");
+    assert.equal(declineMatch("Sv: Enklare vardag för hantverkare", "Hej,\nvi är inte intresserade.\n\nDen 11 jan 2027 kl. 08:00 skrev Nicholas:\n> Vill ni inte ha fler mejl räcker det att svara nej tack."), "inte intresserade");
+    const declined = { ...raw, status: "nej_tack", contacted_at: "2027-01-11T08:00:00Z", followup_sent_at: null };
+    assert.equal(followupSkipReason("hantverkare", declined, new Date("2027-01-20T07:00:00Z")), "Status ändrad till Nej tack");
+  });
+  it("den som skapat konto får varken första mejlet eller uppföljningen", () => {
+    assert.equal(firstMailSkipReason("hantverkare", { ...raw, status: "registrerad" }), "Status ändrad till Registrerad");
+    const registered = { ...raw, status: "registrerad", contacted_at: "2027-01-11T08:00:00Z", followup_sent_at: null };
+    assert.equal(followupSkipReason("hantverkare", registered, new Date("2027-01-20T07:00:00Z")), "Status ändrad till Registrerad");
   });
   it("eget konto och egen kvot på 100 per vardag som inte tar plats från andra listor", () => {
     assert.equal(senderKeyFor("hantverkare"), "entreprenadkoll");
