@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowUpRight, Check, FileText, Mic, Menu, X, BookOpen, LogIn, Play } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, FileText, Mic, Menu, X, LogIn } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
-import { MarketingCheck } from "@/components/MarketingCheck";
 import { StoreBadges } from "@/components/StoreBadges";
 import { Link } from "@tanstack/react-router";
 import { EkLogo } from "@/components/entreprenadkoll/EkShell";
@@ -12,17 +11,20 @@ import { EK_CONTACT_EMAIL } from "@/lib/entreprenadkoll-pages";
 import heroImage from "@/assets/entreprenadkoll-hantverkare.jpg.asset.json";
 
 const features = [
-  { title: "Kom överens innan du börjar", text: "Skriv ett enkelt avtal med omfattning och pris. Fast pris eller löpande timmar och material – du väljer.", detail: "Grundavtalet följer med hela jobbet." },
-  { title: "Få klartecken på tilläggen", text: "Mer jobb än ni tänkt? Skicka ett tillägg via SMS. Kunden läser och godkänner via en personlig länk, utan konto eller app.", detail: "Överenskommelsen sparas, inte bara samtalet." },
-  { title: "Få med det du ska fakturera", text: "Samla timmar, material, kvittofoton och ROT-uppgifter. Ta underlaget vidare till bokföraren eller ditt bokföringsprogram.", detail: "Faktureringen sker i ditt vanliga program." },
+  { title: "Skicka en tydlig offert", text: "Beskriv jobbet, sätt priset och skicka från ditt eget SMS eller mejl. Kunden godkänner via en länk – utan konto." },
+  { title: "Få klartecken på extra jobb", text: "Lägg till pris och foto på ändringar och tillägg (ÄTA). Kundens godkännande sparas tillsammans med jobbet." },
+  { title: "Samla timmar, material och bilder", text: "Lägg in arbetade timmar, kostnader, kvitton och foton på utfört arbete. Allt på samma jobb." },
+  { title: "Få in kundens ROT-uppgifter", text: "Välj om jobbet ska ha ROT. Kunden lämnar personnummer och bostadsuppgifter via sin personliga länk." },
+  { title: "Håll koll på vad du ska ta betalt för", text: "Ta ut fakturaunderlag och markera fakturerat och betalt. Själva fakturan skickar du från ditt bokföringsprogram." },
 ];
-const storeLinks = { appStore: null, googlePlay: null };
-type ComingPage = "Blogg" | "Användarvillkor" | "Integritet";
-
+const storeLinks = {
+  appStore: "https://apps.apple.com/se/app/id6849663364",
+  googlePlay: "https://play.google.com/store/apps/details?id=se.entreprenadkoll.app",
+};
 const sectionLinks = [
+  { href: "#sa-funkar-det", label: "Så hjälper det dig" },
   { href: "#pris", label: "Pris" },
-  { href: "#handbok", label: "Handbok" },
-  { href: "#appen", label: "Installera app" },
+  { href: "#appen", label: "Hämta appen" },
 ];
 
 export function EkMarketingHeader() {
@@ -45,7 +47,7 @@ export function EkMarketingHeader() {
   </header>;
 }
 
-function DraftMobileBar({ openDemo }: { openDemo: () => void }) {
+function DraftMobileBar() {
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
     let frame = 0;
@@ -66,25 +68,22 @@ function DraftMobileBar({ openDemo }: { openDemo: () => void }) {
   }, []);
   return <aside aria-label="Prova Entreprenadkoll" data-revealed={revealed} className={`ha-mobile-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background px-4 pt-2.5 transition-[translate,visibility] duration-300 motion-reduce:transition-none md:hidden ${revealed ? "visible translate-y-0" : "invisible translate-y-full"}`}>
     <div className="mb-2 space-y-0.5 text-xs">
-      <p className="font-semibold">30 dagar gratis vid lansering</p>
+      <p className="font-semibold">Prova gratis i 30 dagar</p>
       <p className="text-muted-foreground">329 kr/mån per person · exkl. moms</p>
     </div>
-    <button className="ha-primary w-full" onClick={openDemo}>Testa ett exempel <ArrowRight size={18} /></button>
+    <Link to="/logga-in" className="ha-primary w-full">Prova gratis <ArrowRight size={18} /></Link>
   </aside>;
 }
 
-function DraftFooter({ onComing }: { onComing: (page: ComingPage) => void }) {
-  return <footer className="ha-footer mx-auto mt-10 max-w-5xl space-y-3 border-t border-border px-4 pt-6 text-sm text-muted-foreground">
-    <p className="italic text-foreground">Entreprenadkoll – ditt jobb, kundens klartecken.</p>
+function DraftFooter() {
+  return <footer className="ha-footer mx-auto mt-5 max-w-5xl space-y-3 border-t border-border px-4 pt-5 text-sm text-muted-foreground">
     <p>Valverick AB · 559573-1869 · Stockholm, Sverige</p>
     <nav aria-label="Sidfot" className="flex flex-wrap items-center gap-x-5 gap-y-3 text-foreground">
       <Link to="/blogg" search={{ site: "entreprenadkoll" }} className="underline underline-offset-4">Blogg</Link>
-      <a href="#handbok" className="inline-flex items-center gap-1.5 underline underline-offset-4"><BookOpen size={14} /> Handbok</a>
       <Link to="/gdpr" search={{ site: "entreprenadkoll" }} className="underline underline-offset-4">Integritetspolicy</Link>
       <Link to="/terms" search={{ site: "entreprenadkoll" }} className="underline underline-offset-4">Användarvillkor</Link>
       <a href={`mailto:${EK_CONTACT_EMAIL}`} className="underline underline-offset-4">{EK_CONTACT_EMAIL}</a>
     </nav>
-    <p className="text-xs">Förhandsvisning. Appen i App Store och Google Play, abonnemang och tjänstekopplingar är ännu inte lanserade.</p>
   </footer>;
 }
 
@@ -109,85 +108,48 @@ function Demo({ open, onOpenChange }: { open: boolean; onOpenChange: (open: bool
 export function HantverkaravtaletLanding() {
   const [demoOpen, setDemoOpen] = useState(false);
   const [demoKey, setDemoKey] = useState(0);
-  const [comingPage, setComingPage] = useState<ComingPage | null>(null);
   const openDemo = () => { setDemoKey(key => key + 1); setDemoOpen(true); };
   return <div className="ha-theme ha-landing min-h-screen bg-background text-foreground">
     <EkMarketingHeader />
     <main id="top">
       <section className="ha-cover bg-landing-hero text-landing-hero-foreground" aria-labelledby="ek-title">
-        <div className="mx-auto grid max-w-5xl items-center gap-8 px-4 py-7 sm:py-12 lg:grid-cols-[1.15fr_1fr] lg:gap-12 lg:py-16">
+        <div className="mx-auto grid max-w-5xl items-center gap-6 px-4 py-6 sm:py-9 lg:grid-cols-[1.2fr_1fr] lg:gap-10">
           <div className="min-w-0">
-            <p className="ha-eyebrow mb-4 text-primary">FÖR DEN LILLA HANTVERKSFIRMAN · FÖRHANDSVISNING</p>
-            <h1 id="ek-title" className="text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">Ditt jobb.<br />Kundens klartecken.<br />Svart på vitt.</h1>
-            <p className="mt-4 max-w-xl text-base leading-relaxed text-landing-hero-muted sm:text-lg">Avtal, ÄTA och fakturaunderlag i mobilen. Kom överens om jobbet, få tilläggen godkända och samla det du ska ta betalt för.</p>
-            <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-7">
-              <button data-ek-start-cta className="ha-primary" onClick={openDemo}>Testa ett exempel <ArrowRight size={18} /></button>
-              <a href="#film" className="ha-cover-link">Så fungerar det <ArrowRight size={16} /></a>
+            <p className="ha-eyebrow mb-3 text-primary">FÖR DIG SOM DRIVER EN LITEN HANTVERKSFIRMA</p>
+            <h1 id="ek-title" className="text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">Från offert till<br />fakturaunderlag.</h1>
+            <p className="mt-3 max-w-xl text-base leading-relaxed text-landing-hero-muted">Jobbet, priset och kundens godkännande på ett ställe. Även när det blir extra arbete.</p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <Link to="/logga-in" data-ek-start-cta className="ha-primary">Prova gratis <ArrowRight size={18} /></Link>
+              <button onClick={openDemo} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">Se ett exempel <ArrowRight size={16} /></button>
             </div>
-            <div id="appen" className="mt-4">
-              <StoreBadges links={storeLinks} />
-              <p className="mt-2 text-xs text-landing-hero-muted">App för iPhone och Android kommer vid lansering.</p>
-            </div>
+            <p className="mt-2 text-xs text-landing-hero-muted">30 dagar utan kostnad. Inget kort behövs.</p>
+            <div id="appen" className="mt-3"><StoreBadges links={storeLinks} /></div>
           </div>
-          <div id="film" className="min-w-0" aria-labelledby="ek-film-title">
-            <div className="ha-film relative isolate aspect-video overflow-hidden rounded-xl border border-landing-hero-foreground/20">
-              <img src={heroImage.url} alt="Hantverkare ser över jobbet i mobilen" width={1792} height={1008} fetchPriority="high" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-              <div className="ha-film-shade absolute inset-0 -z-10" />
-              <div className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center">
-                <span className="ha-film-play flex size-14 items-center justify-center rounded-full" aria-hidden="true"><Play size={22} /></span>
-                <h2 id="ek-film-title" className="text-lg font-semibold">Så fungerar Entreprenadkoll</h2>
-                <p className="text-sm text-landing-hero-muted">Presentationsfilm kommer</p>
-              </div>
-            </div>
-            <p className="mt-3 text-center text-xs text-landing-hero-muted">Avtal → kundens klartecken → fakturaunderlag</p>
-          </div>
+          <img src={heroImage.url} alt="Hantverkare ser över jobbet i mobilen" width={1792} height={1008} fetchPriority="high" className="hidden aspect-[4/3] w-full rounded-xl object-cover lg:block" />
         </div>
       </section>
-      <section id="sa-funkar-det" className="mx-auto max-w-5xl px-4 py-9 sm:py-12" aria-labelledby="ek-parts">
-        <h2 id="ek-parts" className="text-2xl font-semibold tracking-tight">Mindre att reda ut. Mer tid för jobbet.</h2>
-        <div className="mt-5 grid gap-4 md:grid-cols-3">{features.map((part, index) => <article key={part.title} className="flex flex-col rounded-xl border border-border bg-card p-5">
-          <span className="ha-step mb-4 flex size-8 items-center justify-center rounded-full text-sm font-semibold">{index + 1}</span>
-          <h3 className="text-lg font-semibold">{part.title}</h3>
-          <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{part.text}</p>
-          <p className="mt-5 flex gap-2.5 border-t border-border pt-4 text-sm"><MarketingCheck className="bg-primary text-primary-foreground" /><span>{part.detail}</span></p>
-        </article>)}</div>
+      <section id="sa-funkar-det" className="mx-auto max-w-5xl px-4 py-6 sm:py-8" aria-labelledby="ek-parts">
+        <h2 id="ek-parts" className="text-xl font-semibold tracking-tight sm:text-2xl">Fem saker du får hjälp med.</h2>
+        <ol className="mt-3 divide-y divide-border">
+          {features.map((part, index) => <li key={part.title} className="grid grid-cols-[24px_minmax(0,1fr)] gap-x-3 py-3 sm:grid-cols-[28px_260px_minmax(0,1fr)] sm:gap-x-4 sm:py-4">
+            <span className="pt-0.5 text-sm font-semibold text-muted-foreground" aria-hidden="true">0{index + 1}</span>
+            <h3 className="text-base font-semibold leading-snug">{part.title}</h3>
+            <p className="col-start-2 mt-1 text-sm leading-relaxed text-muted-foreground sm:col-start-3 sm:mt-0">{part.text}</p>
+          </li>)}
+        </ol>
       </section>
       <section id="pris" className="border-y border-border bg-surface" aria-labelledby="ek-price">
-        <div className="mx-auto grid max-w-5xl items-center gap-7 px-4 py-9 sm:py-12 md:grid-cols-2">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:py-6">
           <div>
-            <h2 id="ek-price" className="text-2xl font-semibold tracking-tight">Ett verktyg. Ett pris per person.</h2>
-            <p className="mt-3 flex flex-wrap items-baseline gap-x-2"><span className="text-4xl font-semibold">329 kr</span><span className="text-muted-foreground">/mån, exkl. moms</span></p>
-            <p className="mt-3 text-sm text-muted-foreground">30 dagar gratis vid lansering. Ingen bindningstid.<br />Personlig licens. Abonnemanget hanteras på webben.</p>
+            <h2 id="ek-price" className="text-xl font-semibold">329 kr <span className="text-sm font-normal text-muted-foreground">/mån per person, exkl. moms</span></h2>
+            <p className="mt-1 text-sm text-muted-foreground">30 dagar gratis. Ingen bindningstid.</p>
           </div>
-          <div className="flex items-center gap-5 rounded-xl border border-border bg-card p-5">
-            <img src="/entreprenadkoll-appikon.svg" alt="Entreprenadkolls appikon: svart EK på gul bakgrund" width={1024} height={1024} loading="lazy" className="size-20 shrink-0 rounded-2xl" />
-            <div className="min-w-0"><h3 className="text-lg font-semibold">Jobbet i fickan.</h3><p className="mt-1 text-sm leading-relaxed text-muted-foreground">För dig som gör jobbet själv eller driver en liten firma.</p><button onClick={openDemo} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">Se hela flödet <ArrowRight size={16} /></button></div>
-          </div>
-        </div>
-      </section>
-      <section id="handbok" className="mx-auto max-w-5xl px-4 py-9 sm:py-10" aria-labelledby="ek-manual">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-6">
-          <div className="flex items-center gap-3"><BookOpen size={22} className="shrink-0" /><div><h2 id="ek-manual" className="text-base font-semibold">En kort handbok. Hela flödet.</h2><p className="mt-1 text-sm text-muted-foreground">PDF-handboken kommer vid lansering.</p></div></div>
-          <a href="#fragor" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">Vanliga frågor <ArrowRight size={16} /></a>
-        </div>
-        <div id="fragor" className="mt-5 space-y-2" aria-label="Vanliga frågor">
-          {[
-            ["Behöver kunden en app eller ett konto?", "Nej. Kunden får en personlig SMS-länk för att läsa och godkänna. Avtalsversion och tidpunkt sparas tillsammans. Kunden lämnar ROT-uppgifter på en separat sida, aldrig i ett vanligt SMS."],
-            ["Fungerar det med både fast pris och löpande räkning?", "Ja, båda prisformerna är planerade. Vid löpande räkning summerar du timmar och material och lägger till foton på inköpsunderlag. Ingen stämpelklocka eller avancerad tidrapportering."],
-            ["Skickar Entreprenadkoll fakturan?", "Nej. Du tar fram underlaget här och fakturerar i ditt bokföringsprogram. PDF och kopplingar till exempelvis Fortnox och Bokio är planerade, men ännu inte anslutna. ROT förutsätter att villkoren är uppfyllda."],
-          ].map(([q, a]) => <details key={q} className="rounded-lg border border-border bg-card px-4 py-3"><summary className="cursor-pointer text-sm font-semibold">{q}</summary><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{a}</p></details>)}
+          <Link to="/logga-in" className="ha-primary">Prova Entreprenadkoll <ArrowRight size={18} /></Link>
         </div>
       </section>
     </main>
-    <DraftFooter onComing={setComingPage} />
-    <DraftMobileBar openDemo={openDemo} />
+    <DraftFooter />
+    <DraftMobileBar />
     <Demo key={demoKey} open={demoOpen} onOpenChange={setDemoOpen} />
-    <Dialog open={comingPage !== null} onOpenChange={open => { if (!open) setComingPage(null); }}>
-      <DialogContent className="ha-theme max-w-md">
-        <DialogTitle>{comingPage} kommer vid lansering</DialogTitle>
-        <DialogDescription>Detta är en förhandsvisning av Entreprenadkoll. Den här delen är under förberedelse och är ännu inte publicerad.</DialogDescription>
-        <button onClick={() => setComingPage(null)} className="ha-primary mt-2">Tillbaka till utkastet</button>
-      </DialogContent>
-    </Dialog>
   </div>;
 }
