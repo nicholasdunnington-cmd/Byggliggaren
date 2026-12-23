@@ -174,7 +174,7 @@ export function EkJobForm({ initial, defaultRate, savedTerms, voiceRef, submitLa
   const startRate = initial?.hourly_rate ?? defaultRate ?? null;
   const [price, setPrice] = useState<PriceState>({ description: initial?.description ?? "", price_model: initial?.price_model ?? "fast", price: initial?.fixed_price != null ? String(initial.fixed_price - (initial.material_price ?? 0)) : "", material: initial?.material_price ? String(initial.material_price) : "", markup: String(initial?.material_markup_pct ?? (initial?.price_model === "lopande" ? 0 : EK_DEFAULT_MARKUP)), rate: startRate != null ? String(startRate) : "" });
   // Betalningsvillkoret utgår från det hantverkaren valde senast; beloppsgräns och egna villkor är tomma tills de fylls i.
-  const [terms, setTerms] = useState<EkJobTerms>({ payment_days: initial?.payment_days ?? EK_DEFAULT_PAYMENT_DAYS, oral_change_limit: initial?.oral_change_limit ?? null, extra_terms: initial?.extra_terms ?? "" });
+  const [terms, setTerms] = useState<EkJobTerms>({ payment_days: initial?.payment_days ?? EK_DEFAULT_PAYMENT_DAYS, oral_change_limit: initial?.oral_change_limit ?? null, extra_terms: initial?.extra_terms ?? "", withdrawal: initial?.withdrawal ?? "standard" });
   const termsRow = <EkTermsRow standardTerms={(initial?.terms_version ?? "hf17") === "hf17"} value={terms} saved={savedTerms ?? ""} onChange={patch => setTerms(prev => ({ ...prev, ...patch }))} />;
   const [error, setError] = useState<string | null>(null);
   /** Everything the agreement needs, or the step that lacks something and what to say about it. */

@@ -34,6 +34,10 @@ export function EkTermsRow({ value, onChange, saved = "", standardTerms = false 
           <textarea rows={3} maxLength={EK_MAX_EXTRA_TERMS} value={value.extra_terms} onChange={e => onChange({ extra_terms: e.target.value })} placeholder="T.ex. Beställaren står för el, vatten och tillgång till toalett." />
           <span className="text-xs font-normal text-muted-foreground">Frivilligt. Det du skriver sparas som förslag till nästa jobb.</span>
         </label>
+        <label className="flex min-h-11 items-start gap-3 text-sm">
+          <input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={value.withdrawal === "bradskande"} onChange={e => onChange({ withdrawal: e.target.checked ? "bradskande" : "standard" })} />
+          <span><span className="font-semibold">Brådskande reparation som kunden själv bett om</span><span className="block text-xs text-muted-foreground">Då gäller ingen ångerrätt. Annars får kunden information om 14 dagars ångerrätt och en ångerblankett i offerten.</span></span>
+        </label>
         {suggestion && !value.extra_terms.trim() && <div className="rounded-lg bg-muted p-3 text-sm">
           <p className="font-semibold">Dina sparade villkor</p>
           <p className="mt-1 line-clamp-3 whitespace-pre-wrap text-muted-foreground">{suggestion}</p>

@@ -5,9 +5,9 @@ import { Check, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { EkLogo, EkWebFooter } from "@/components/entreprenadkoll/EkShell";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
-import { formatPnrInput, normalizePnr, pnrLooksWrong, priceLine, rotNotice, rotPriceNote, timeLine, type EkHousing } from "@/lib/ek-jobs";
+import { ekDate, formatPnrInput, normalizePnr, pnrLooksWrong, priceLine, rotNotice, rotPriceNote, timeLine, type EkHousing } from "@/lib/ek-jobs";
 import { EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
-import { quoteTerms, type EkJobTerms } from "@/lib/ek-quote-pdf";
+import { asksEarlyStart, EK_EARLY_START_TEXT, quoteTerms, toWithdrawal, withdrawalLastDay, type EkJobTerms } from "@/lib/ek-quote-pdf";
 import { notifyEkApproval } from "@/lib/ek-approval-notice.functions";
 import { getEkChangePhotos } from "@/lib/ek-photos.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/a/$token")({
   component: CustomerPage,
 });
 
-type View = EkHousing & { firm_logo_data: string; terms_version: string; start_date: string | null; end_date: string | null; kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean; rot_eligible: boolean | null } & EkJobTerms;
+type View = EkHousing & { firm_logo_data: string; terms_version: string; start_date: string | null; end_date: string | null; kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean; rot_eligible: boolean | null; early_start_requested_at: string | null } & EkJobTerms;
 
 function toView(value: unknown): View | null {
   if (!value || typeof value !== "object") return null;
@@ -27,7 +27,7 @@ function toView(value: unknown): View | null {
   if (typeof v["description"] !== "string" || typeof v["status"] !== "string") return null;
   const num = (x: unknown) => typeof x === "number" ? x : null;
   const str = (x: unknown) => typeof x === "string" ? x : "";
-  return { firm_logo_data: str(v["firm_logo_data"]), terms_version: str(v["terms_version"]), housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), brf_name: str(v["brf_name"]), start_date: str(v["start_date"]) || null, end_date: str(v["end_date"]) || null, kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), material_price: num(v["material_price"]), material_markup_pct: num(v["material_markup_pct"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true, rot_eligible: typeof v["rot_eligible"] === "boolean" ? v["rot_eligible"] : null, payment_days: num(v["payment_days"]), oral_change_limit: num(v["oral_change_limit"]), extra_terms: str(v["extra_terms"]) };
+  return { firm_logo_data: str(v["firm_logo_data"]), terms_version: str(v["terms_version"]), housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), brf_name: str(v["brf_name"]), start_date: str(v["start_date"]) || null, end_date: str(v["end_date"]) || null, kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), material_price: num(v["material_price"]), material_markup_pct: num(v["material_markup_pct"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true, rot_eligible: typeof v["rot_eligible"] === "boolean" ? v["rot_eligible"] : null, payment_days: num(v["payment_days"]), oral_change_limit: num(v["oral_change_limit"]), extra_terms: str(v["extra_terms"]), withdrawal: toWithdrawal(v["withdrawal"]), early_start_requested_at: str(v["early_start_requested_at"]) || null };
 }
 
 function CustomerPage() {
@@ -49,9 +49,11 @@ function CustomerPage() {
   const { data: photos } = useQuery({ queryKey: ["ek-public-photos", token], enabled: view?.kind === "tillagg", staleTime: 30 * 60 * 1000, queryFn: async () => (await loadPhotos({ data: { token } })).urls });
   // Sant bara i det besök där kunden själv godkände: då visas ROT-frågan direkt, i blickfånget.
   const [justApproved, setJustApproved] = useState(false);
+  const [earlyStart, setEarlyStart] = useState(false);
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
   const approve = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.rpc("ek_public_approve", { _token: token });
+      const { data, error } = await supabase.rpc("ek_public_approve", { _token: token, _early_start: earlyStart });
       if (error) throw error;
       return toView(data);
     },
@@ -88,6 +90,10 @@ function CustomerPage() {
         </div>
         {view.status === "skickat"
           ? <div className="mt-5">
+              {asksEarlyStart(view, today) && <label className="mb-4 flex items-start gap-3 rounded-xl border border-border bg-card p-3 text-sm leading-relaxed">
+                <input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={earlyStart} onChange={e => setEarlyStart(e.target.checked)} />
+                <span>{EK_EARLY_START_TEXT} <span className="text-muted-foreground">Frivilligt.</span></span>
+              </label>}
               <button className="ha-primary w-full" disabled={approve.isPending} onClick={() => approve.mutate()}>{approve.isPending ? "Sparar…" : view.kind === "avtal" ? "Godkänn avtalet" : "Godkänn tillägget"}</button>
               {approve.isError && <p role="alert" className="mt-3 text-sm font-semibold text-destructive">Det gick inte att spara. Försök igen.</p>}
               <p className="mt-3 text-sm leading-relaxed text-muted-foreground">När du godkänner sparas texten ovan tillsammans med tidpunkten. Stämmer något inte? Hör av dig till {view.firm_name || "hantverkaren"} innan du godkänner.</p>
@@ -95,7 +101,8 @@ function CustomerPage() {
             </div>
           : <div role="status" className="mt-5 flex gap-3 rounded-xl p-4" style={{ background: "var(--ha-green-surface)" }}>
               <Check size={22} className="shrink-0 text-success" />
-              <div><p className="font-semibold">Godkänt{view.approved_at ? ` ${ekDateTime(view.approved_at)}` : ""}</p><p className="mt-1 text-sm text-muted-foreground">{view.firm_name || "Hantverkaren"} ser ditt klartecken direkt.</p></div>
+              <div><p className="font-semibold">Godkänt{view.approved_at ? ` ${ekDateTime(view.approved_at)}` : ""}</p><p className="mt-1 text-sm text-muted-foreground">{view.firm_name || "Hantverkaren"} ser ditt klartecken direkt.</p>
+                {view.kind === "avtal" && view.withdrawal === "standard" && view.approved_at && <p className="mt-1 text-sm text-muted-foreground">{view.early_start_requested_at ? "Du har begärt att arbetet påbörjas innan ångerfristen har gått ut. " : ""}Du kan ångra avtalet till och med {ekDate(withdrawalLastDay(view.approved_at))}; ångerblanketten finns i offerten.</p>}</div>
             </div>}
         {view.kind === "avtal" && view.status !== "skickat" && view.rot_eligible !== false && <RotForm token={token} saved={view.rot_saved} initial={view} focus={justApproved} onSaved={() => { void qc.invalidateQueries({ queryKey: key }); }} />}
       </>}

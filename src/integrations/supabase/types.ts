@@ -1620,6 +1620,7 @@ export type Database = {
           customer_name: string
           customer_phone: string
           description: string
+          early_start_requested_at: string | null
           end_date: string | null
           extra_terms: string
           firm_logo_data: string
@@ -1650,6 +1651,7 @@ export type Database = {
           token: string
           total_hours: number | null
           updated_at: string
+          withdrawal: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1664,6 +1666,7 @@ export type Database = {
           customer_name: string
           customer_phone?: string
           description: string
+          early_start_requested_at?: string | null
           end_date?: string | null
           extra_terms?: string
           firm_logo_data?: string
@@ -1694,6 +1697,7 @@ export type Database = {
           token?: string
           total_hours?: number | null
           updated_at?: string
+          withdrawal?: string | null
         }
         Update: {
           address?: string
@@ -1707,6 +1711,7 @@ export type Database = {
           customer_name?: string
           customer_phone?: string
           description?: string
+          early_start_requested_at?: string | null
           end_date?: string | null
           extra_terms?: string
           firm_logo_data?: string
@@ -1737,6 +1742,7 @@ export type Database = {
           token?: string
           total_hours?: number | null
           updated_at?: string
+          withdrawal?: string | null
         }
         Relationships: []
       }
@@ -5119,7 +5125,10 @@ export type Database = {
         Args: { lease: string; uid: string }
         Returns: boolean
       }
-      ek_public_approve: { Args: { _token: string }; Returns: Json }
+      ek_public_approve: {
+        Args: { _early_start?: boolean; _token: string }
+        Returns: Json
+      }
       ek_public_rot: {
         Args: {
           _apartment: string

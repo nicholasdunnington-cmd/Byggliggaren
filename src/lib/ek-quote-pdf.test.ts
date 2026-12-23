@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildEkQuotePdf, EK_TERMS_SOURCE_URL, quoteSections, quoteTerms, termsSummary, type EkQuote } from "./ek-quote-pdf";
+import { asksEarlyStart, buildEkQuotePdf, EK_TERMS_SOURCE_URL, quoteSections, quoteTerms, termsSummary, withdrawalLastDay, type EkQuote } from "./ek-quote-pdf";
 
 const quote: EkQuote = { firm_name: "Bergs Bygg AB", firm_org_nr: "556123-4567", customer_name: "Anna", address: "Storgatan 1", description: "Byte av kök", price_model: "lopande", hourly_rate: 680, fixed_price: null, material_markup_pct: 12 };
 describe("offertens PDF", () => {
@@ -76,5 +76,41 @@ describe("offertens PDF", () => {
     expect(destinations.length).toBeGreaterThan(0);
     expect(destinations.every(url => url === EK_TERMS_SOURCE_URL)).toBe(true);
     expect(pdf.catalog.has(PDFName.of("Names"))).toBe(false);
+  });
+});
+
+describe("ångerrätt i offerten", () => {
+  const hf17: EkQuote = { ...quote, terms_version: "hf17" };
+  const titles = (q: EkQuote) => quoteTerms(q).map(s => s.title);
+  it("lägger till ångerrätt, ångerblankett och reklamation bara när valet är gjort", () => {
+    expect(titles(hf17)).not.toContain("Ångerrätt");
+    expect(titles({ ...hf17, withdrawal: null })).not.toContain("Ångerrätt");
+    expect(titles({ ...hf17, withdrawal: "standard" }).slice(-3)).toEqual(["Ångerrätt", "Ångerblankett", "Reklamation"]);
+    const text = quoteTerms({ ...hf17, withdrawal: "standard" }).map(s => s.text).join("\n");
+    expect(text).toContain("inom 14 dagar från den dag avtalet godkändes");
+    expect(text).toContain("Till: Bergs Bygg AB, org.nr 556123-4567");
+    expect(text).toContain("tio år");
+    expect(quoteTerms({ ...hf17, kind: "tillagg", withdrawal: "standard" })).toEqual([]);
+  });
+  it("anger att ångerrätt saknas vid brådskande reparation, utan blankett", () => {
+    const urgent = { ...hf17, withdrawal: "bradskande" as const };
+    expect(titles(urgent).slice(-2)).toEqual(["Ångerrätt", "Reklamation"]);
+    expect(quoteTerms(urgent).find(s => s.title === "Ångerrätt")?.text).toContain("finns ingen ångerrätt");
+    expect(termsSummary({ payment_days: 30, withdrawal: "bradskande" })).toBe("Betalning 30 dagar · tillägg skriftligen · brådskande reparation, ingen ångerrätt");
+    expect(termsSummary({ payment_days: 30, withdrawal: "standard" })).toBe("Betalning 30 dagar · tillägg skriftligen");
+  });
+  it("frågar om tidig start bara när arbetet kan börja inom 14 dagar", () => {
+    const today = "2027-01-10";
+    expect(asksEarlyStart({ withdrawal: "standard", start_date: null }, today)).toBe(true);
+    expect(asksEarlyStart({ withdrawal: "standard", start_date: "2027-01-24" }, today)).toBe(true);
+    expect(asksEarlyStart({ withdrawal: "standard", start_date: "2027-01-25" }, today)).toBe(false);
+    expect(asksEarlyStart({ withdrawal: "bradskande", start_date: null }, today)).toBe(false);
+    expect(asksEarlyStart({ withdrawal: null, start_date: null }, today)).toBe(false);
+    expect(asksEarlyStart({ withdrawal: "standard", kind: "tillagg", start_date: null }, today)).toBe(false);
+  });
+  it("räknar ångerfristens sista dag från godkännandedagen i svensk tid", () => {
+    expect(withdrawalLastDay("2027-01-10T09:00:00Z")).toBe("2027-01-24");
+    // 23:30 UTC är redan nästa dag i Sverige.
+    expect(withdrawalLastDay("2027-01-10T23:30:00Z")).toBe("2027-01-25");
   });
 });

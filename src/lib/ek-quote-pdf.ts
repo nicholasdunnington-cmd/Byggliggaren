@@ -5,7 +5,44 @@ export const EK_TERMS_SOURCE_URL = "https://publikationer.konsumentverket.se/pro
 export type EkQuote = EkPriced & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; terms_version?: string; customer_name: string; customer_phone?: string; address: string; description: string; start_date?: string | null; end_date?: string | null; kind?: string; rot_eligible?: boolean | null } & Partial<EkJobTerms>;
 
 /** Terms the craftsman sets per job. Null or empty means the form's own default wording, as on agreements from before the choice. */
-export type EkJobTerms = { payment_days: number | null; oral_change_limit: number | null; extra_terms: string };
+/** Consumer withdrawal terms: the 14-day right with its form, or an urgent repair the customer asked for. Null on agreements from before the choice. */
+export type EkWithdrawal = "standard" | "bradskande" | null;
+export type EkJobTerms = { payment_days: number | null; oral_change_limit: number | null; extra_terms: string; withdrawal: EkWithdrawal };
+export const EK_WITHDRAWAL_DAYS = 14;
+const DISTANCE_ACT = "lagen (2005:59) om distansavtal och avtal utanför affärslokaler";
+export const toWithdrawal = (value: unknown): EkWithdrawal => value === "standard" || value === "bradskande" ? value : null;
+
+const dayOf = (iso: string) => { const [y, m, d] = iso.slice(0, 10).split("-").map(Number); return Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1); };
+/** The last day the customer can withdraw, as YYYY-MM-DD in Swedish time, counted from the day of approval. */
+export function withdrawalLastDay(approvedAt: string): string {
+  const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date(approvedAt));
+  return new Date(dayOf(day) + EK_WITHDRAWAL_DAYS * 86400000).toISOString().slice(0, 10);
+}
+/**
+ * The customer is asked about an early start only when the right of withdrawal applies and the work may begin
+ * within the period: a start date inside it, or no start date at all. `today` is YYYY-MM-DD.
+ */
+export function asksEarlyStart(q: { withdrawal?: EkWithdrawal; kind?: string; start_date?: string | null }, today: string): boolean {
+  if (q.withdrawal !== "standard" || q.kind === "tillagg") return false;
+  return !q.start_date || dayOf(q.start_date) <= dayOf(today) + EK_WITHDRAWAL_DAYS * 86400000;
+}
+export const EK_EARLY_START_TEXT = `Jag vill att arbetet påbörjas innan ångerfristen på ${EK_WITHDRAWAL_DAYS} dagar har gått ut. Jag vet att jag betalar för det arbete som har utförts om jag ångrar mig, och att ångerrätten upphör när arbetet är helt utfört.`;
+
+/** Right of withdrawal, the standard withdrawal form and complaints. Only on agreements where the craftsman's form has set the choice. */
+function consumerTerms(q: { withdrawal?: EkWithdrawal; firm_name?: string; firm_org_nr?: string }): Section[] {
+  if (!q.withdrawal) return [];
+  const firm = [q.firm_name || "hantverkaren", q.firm_org_nr ? `org.nr ${q.firm_org_nr}` : ""].filter(Boolean).join(", ");
+  const complaint = { title: "Reklamation", text: "Fel i arbetet reklameras till hantverkaren inom skälig tid efter att felet märktes eller borde ha märkts. En reklamation inom två månader efter att felet märktes är alltid i rätt tid. Reklamation kan inte göras senare än tre år efter att arbetet avslutades, eller tio år när arbetet gäller mark, byggnader eller andra fasta saker (konsumenttjänstlagen)." };
+  if (q.withdrawal === "bradskande") return [
+    { title: "Ångerrätt", text: `Arbetet är en brådskande reparation eller underhållsåtgärd som beställaren uttryckligen har bett hantverkaren att komma och utföra. För sådant arbete finns ingen ångerrätt enligt ${DISTANCE_ACT}.` },
+    complaint,
+  ];
+  return [
+    { title: "Ångerrätt", text: `Är beställaren konsument och avtalet ingås på distans eller utanför hantverkarens affärslokal har beställaren rätt att ångra avtalet inom ${EK_WITHDRAWAL_DAYS} dagar från den dag avtalet godkändes, enligt ${DISTANCE_ACT}.\n- Den som vill ångra sig meddelar hantverkaren tydligt inom ångerfristen, till exempel med ångerblanketten nedan. Det räcker att meddelandet skickas innan fristen har gått ut.\n- Har beställaren uttryckligen begärt att arbetet ska påbörjas under ångerfristen och sedan ångrar sig, betalar beställaren en proportionell andel av priset för det arbete som har utförts.\n- Ångerrätten upphör när arbetet är helt utfört, om beställaren uttryckligen har samtyckt till att arbetet påbörjas och gått med på att ångerrätten då upphör.` },
+    { title: "Ångerblankett", text: `Fyll i och skicka den här blanketten bara om du vill ångra avtalet.\nTill: ${firm}\nJag/vi meddelar härmed att jag/vi frånträder mitt/vårt avtal om följande tjänst:\nBeställdes den:\nKonsumentens/konsumenternas namn:\nKonsumentens/konsumenternas adress:\nKonsumentens/konsumenternas underskrift (endast för pappersformulär):\nDatum:` },
+    complaint,
+  ];
+}
 export const EK_PAYMENT_DAYS = [10, 14, 20, 30] as const;
 /** The form's default of one month, until the craftsman has chosen something else. */
 export const EK_DEFAULT_PAYMENT_DAYS = 30;
@@ -17,6 +54,7 @@ export function termsSummary(q: Partial<EkJobTerms>): string {
   return [
     `Betalning ${q.payment_days ? `${q.payment_days} dagar` : "en månad"}`,
     q.oral_change_limit ? `småtillägg muntligt upp till ${formatKr(q.oral_change_limit)}` : "tillägg skriftligen",
+    ...(q.withdrawal === "bradskande" ? ["brådskande reparation, ingen ångerrätt"] : []),
     ...(q.extra_terms?.trim() ? ["egna villkor"] : []),
   ].join(" · ");
 }
@@ -28,12 +66,13 @@ const usesHf17 = (q: Pick<EkQuote, "terms_version">) => q.terms_version === "hf1
  * What applies to changes and payment. Only agreements made with Hantverkarformuläret 17 carry these, in the form's own
  * default wording, so older agreements never gain terms afterwards. An addition follows its agreement.
  */
-export function quoteTerms(q: Pick<EkQuote, "terms_version" | "kind" | "price_model"> & Partial<EkJobTerms>): Section[] {
+export function quoteTerms(q: Pick<EkQuote, "terms_version" | "kind" | "price_model"> & Partial<EkJobTerms> & { firm_name?: string; firm_org_nr?: string }): Section[] {
   if (!usesHf17(q) || q.kind === "tillagg") return [];
   return [
     { title: "G. Ändringar och tilläggsarbeten", text: `Ändringar och tilläggsarbeten avtalas skriftligen som tillägg till denna offert innan de utförs, med omfattning, pris och eventuell påverkan på tiden.${q.oral_change_limit ? ` Mindre ändringar och tilläggsarbeten upp till sammanlagt ${formatKr(q.oral_change_limit)} inkl. moms för hela uppdraget får i stället avtalas muntligen.` : ""}${q.price_model === "lopande" ? " På löpande räkning debiteras de enligt samma timpris och materialvillkor som under D, om inget annat anges i tillägget." : ""}` },
     { title: "H. Betalning", text: `${q.payment_days ? "För betalningen gäller följande:" : "Om inget annat har avtalats gäller följande:"}\n- De arbeten som anges i fakturan ska vara utförda när fakturering sker.\n- Fakturan ska betalas inom ${q.payment_days ? `${q.payment_days} dagar` : "en månad"} efter att beställaren mottagit den.\n- Om betalningen inte sker i rätt tid betalar beställaren dröjsmålsränta enligt räntelagen.` },
     ...(q.extra_terms?.trim() ? [{ title: "Övriga villkor", text: q.extra_terms.trim() }] : []),
+    ...consumerTerms(q),
   ];
 }
 
