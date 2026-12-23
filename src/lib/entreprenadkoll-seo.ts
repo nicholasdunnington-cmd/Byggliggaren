@@ -1,7 +1,7 @@
 import { EK_BLOG_POSTS } from "./entreprenadkoll-blog";
 
 /** Search discovery for entreprenadkoll.se only; signed-in work pages and personal customer links stay out of search. */
-export const EK_SITEMAP_PATHS = ["/", "/terms", "/gdpr", "/blogg", ...EK_BLOG_POSTS.map(post => `/blogg/${post.slug}`)];
+export const EK_SITEMAP_PATHS = ["/", "/terms", "/gdpr", "/entreprenadkoll-handbok", "/blogg", ...EK_BLOG_POSTS.map(post => `/blogg/${post.slug}`)];
 
 export const EK_ROBOTS = `User-agent: *
 Allow: /

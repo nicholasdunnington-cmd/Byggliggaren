@@ -42,6 +42,7 @@ export function EkMarketingHeader() {
           <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Meny" className="ha-menu-trigger h-10 w-10">{menuOpen ? <X /> : <Menu />}</Button></DropdownMenuTrigger>
           <DropdownMenuContent align="end" sideOffset={12} collisionPadding={16} className="ha-theme ha-nav-menu w-72 max-w-[calc(100vw-32px)] rounded-lg p-2">
             {sectionLinks.map(item => <DropdownMenuItem key={item.href} asChild><Link to="/" hash={item.href.slice(1)} className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-4 text-base">{item.label}<ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground" /></Link></DropdownMenuItem>)}
+            <DropdownMenuItem asChild><Link to="/entreprenadkoll-handbok" className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-4 text-base">Användarhandbok <ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground" /></Link></DropdownMenuItem>
             <DropdownMenuItem asChild><Link to="/blogg" search={{ site: "entreprenadkoll" }} className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-4 text-base">Blogg <ArrowUpRight className="ml-auto h-4 w-4 text-muted-foreground" /></Link></DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -82,6 +83,7 @@ function DraftFooter() {
   return <footer className="ha-footer mx-auto mt-5 max-w-5xl space-y-3 border-t border-border px-4 pt-5 text-sm text-muted-foreground">
     <p>Valverick AB · 559573-1869 · Stockholm, Sverige</p>
     <nav aria-label="Sidfot" className="flex flex-wrap items-center gap-x-5 gap-y-3 text-foreground">
+      <Link to="/entreprenadkoll-handbok" className="underline underline-offset-4">Användarhandbok</Link>
       <Link to="/blogg" search={{ site: "entreprenadkoll" }} className="underline underline-offset-4">Blogg</Link>
       <Link to="/gdpr" search={{ site: "entreprenadkoll" }} className="underline underline-offset-4">Integritetspolicy</Link>
       <Link to="/terms" search={{ site: "entreprenadkoll" }} className="underline underline-offset-4">Användarvillkor</Link>

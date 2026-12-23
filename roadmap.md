@@ -951,3 +951,8 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Separat Google Play-betygsknapp till Entreprenadkolls paket; App Store-knapp inaktiv tills rätt butikslänk finns. Inga belöningar för betyg.
 - [x] App Store-betygsknappen kopplad till Apple-ID 6849663364 (appen finns i svenska App Store enligt Apples uppslag). Öppnande i fysisk telefon inte provat.
 - [x] Mobil/dator, inga popupdialoger, formulär, omladdning, tillbaka och Google Play-mål provade. 21 befintliga belönings-/inbjudningstester godkända; build OK. Inga betyg eller inbjudningar skickade.
+
+## Entreprenadkoll: användarhandbok och SEO (2026-12-23)
+- [ ] Egen handbok på webben och som PDF, länk från startsidan och menyn; butikslänkarna kvar.
+- [ ] Kontrollera handbok, PDF och sitemap i förhandsvisningen.
+- [ ] Pinga sökmotorerna för startsidan och handboken efter publicering; väntar på att den nya versionen ligger ute.
