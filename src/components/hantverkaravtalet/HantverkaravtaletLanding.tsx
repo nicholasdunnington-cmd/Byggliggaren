@@ -28,7 +28,6 @@ const storeLinks = {
 const sectionLinks = [
   { href: "#sa-funkar-det", label: "Så hjälper det dig" },
   { href: "#pris", label: "Pris" },
-  { href: "#appen", label: "Hämta appen" },
 ];
 
 export function EkMarketingHeader() {
@@ -133,6 +132,7 @@ export function HantverkaravtaletLanding() {
           <img src={heroImage.url} alt="Hantverkare ser över jobbet i mobilen" width={1792} height={1008} fetchPriority="high" className="hidden aspect-[4/3] w-full rounded-xl object-cover lg:block" />
         </div>
       </section>
+      <div className="pt-6"><EkIntroFilm filmUrl={introFilm.url} posterUrl={introPoster.url} captionsUrl={introCaptions.url} /></div>
       <section id="sa-funkar-det" className="mx-auto max-w-5xl px-4 py-6 sm:py-8" aria-labelledby="ek-parts">
         <h2 id="ek-parts" className="text-xl font-semibold tracking-tight sm:text-2xl">Fem saker du får hjälp med.</h2>
         <ol className="mt-3 divide-y divide-border">
@@ -152,7 +152,6 @@ export function HantverkaravtaletLanding() {
           <Link to="/logga-in" className="ha-primary">Prova Entreprenadkoll <ArrowRight size={18} /></Link>
         </div>
       </section>
-      <div className="pt-6"><EkIntroFilm filmUrl={introFilm.url} posterUrl={introPoster.url} captionsUrl={introCaptions.url} /></div>
     </main>
     <DraftFooter />
     <DraftMobileBar />

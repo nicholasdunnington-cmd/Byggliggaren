@@ -13,7 +13,6 @@ export function EkIntroFilm({ filmUrl, posterUrl, captionsUrl }: { filmUrl: stri
   return <section id="film" aria-labelledby="ek-film-title" className="mx-auto max-w-5xl scroll-mt-20 px-4 pb-6 sm:pb-8">
     <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
       <h2 id="ek-film-title" className="text-xl font-semibold tracking-tight sm:text-2xl">En enklare vardag på 60 sekunder.</h2>
-      <span className="text-xs text-muted-foreground">Powered by ElevenLabs</span>
     </div>
     <div className="relative overflow-hidden rounded-xl border border-border bg-landing-hero">
       <video ref={player} aria-label="Presentationsfilm om Entreprenadkoll" controls={started} playsInline preload="none" poster={posterUrl} width={1920} height={1080} className="aspect-video w-full"
