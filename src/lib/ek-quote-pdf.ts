@@ -200,9 +200,11 @@ export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
       };
       if (quote.price_model === "fast" && quote.fixed_price != null) {
         const material = quote.material_price ?? 0;
-        if (material > 0) {
-          row("Arbete inkl. moms", formatKr(quote.fixed_price - material));
-          row("Material inkl. moms", formatKr(material));
+        const other = quote.other_price ?? 0;
+        if (material > 0 || other > 0) {
+          row("Arbete inkl. moms", formatKr(quote.fixed_price - material - other));
+          if (material > 0) row("Material inkl. moms", formatKr(material));
+          if (other > 0) row(`${quote.other_label || "Övrigt"} inkl. moms`, formatKr(other));
           rule(y + 5); y -= 7;
         }
         row("Fast pris inkl. moms", formatKr(quote.fixed_price), true);

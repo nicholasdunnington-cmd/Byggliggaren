@@ -715,6 +715,13 @@
       "when": 1798021895361,
       "tag": "0101_craft_leads_stop_for_registered",
       "breakpoints": true
+    },
+    {
+      "idx": 102,
+      "version": "7",
+      "when": 1798143067872,
+      "tag": "0102_ek_other_cost",
+      "breakpoints": true
     }
   ]
 }

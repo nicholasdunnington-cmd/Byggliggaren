@@ -1,5 +1,12 @@
 # Roadmap
 
+## Entreprenadkoll: pris och PDF-visning (2026-12-24)
+- [x] Tydlig totalsummering och frivillig övrig kostnadsrad med sparande i offert och godkännande.
+- [x] Övriga kostnader utanför ROT i kundvy, PDF och fakturaunderlag/export.
+- [x] PDF inom skärmen med synlig stängknapp; öppna, förstora och stäng provat i webb och simulerad app vid 393/1280 px.
+- [x] 79 regeltester godkända; mobil-/datorkontroller med fiktiva uppgifter utan riktiga jobb eller utskick.
+- [ ] Publicering och kontroll i installerad iPhone-app återstår.
+
 ## Entreprenadkoll: nytt iOS-försök (2026-12-24)
 - [x] GitHub bekräftar att försök 2 avbröts utan tilldelad Mac och utan startade byggsteg.
 - [x] Byt endast Entreprenadkolls iOS-flöde till macos-26, med befintlig signering och mikrofonbehörighet.

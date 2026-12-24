@@ -20,7 +20,7 @@ export const Route = createFileRoute("/a/$token")({
   component: CustomerPage,
 });
 
-type View = EkHousing & { firm_logo_data: string; terms_version: string; start_date: string | null; end_date: string | null; kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean; rot_eligible: boolean | null; early_start_requested_at: string | null } & EkJobTerms;
+type View = EkHousing & { firm_logo_data: string; terms_version: string; start_date: string | null; end_date: string | null; kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; other_price: number | null; other_label: string; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean; rot_eligible: boolean | null; early_start_requested_at: string | null } & EkJobTerms;
 
 function toView(value: unknown): View | null {
   if (!value || typeof value !== "object") return null;
@@ -28,7 +28,7 @@ function toView(value: unknown): View | null {
   if (typeof v["description"] !== "string" || typeof v["status"] !== "string") return null;
   const num = (x: unknown) => typeof x === "number" ? x : null;
   const str = (x: unknown) => typeof x === "string" ? x : "";
-  return { firm_logo_data: str(v["firm_logo_data"]), terms_version: str(v["terms_version"]), housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), brf_name: str(v["brf_name"]), start_date: str(v["start_date"]) || null, end_date: str(v["end_date"]) || null, kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), material_price: num(v["material_price"]), material_markup_pct: num(v["material_markup_pct"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true, rot_eligible: typeof v["rot_eligible"] === "boolean" ? v["rot_eligible"] : null, payment_days: num(v["payment_days"]), oral_change_limit: num(v["oral_change_limit"]), extra_terms: str(v["extra_terms"]), withdrawal: toWithdrawal(v["withdrawal"]), early_start_requested_at: str(v["early_start_requested_at"]) || null };
+  return { firm_logo_data: str(v["firm_logo_data"]), terms_version: str(v["terms_version"]), housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), brf_name: str(v["brf_name"]), start_date: str(v["start_date"]) || null, end_date: str(v["end_date"]) || null, kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), other_price: num(v["other_price"]), other_label: str(v["other_label"]), material_price: num(v["material_price"]), material_markup_pct: num(v["material_markup_pct"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true, rot_eligible: typeof v["rot_eligible"] === "boolean" ? v["rot_eligible"] : null, payment_days: num(v["payment_days"]), oral_change_limit: num(v["oral_change_limit"]), extra_terms: str(v["extra_terms"]), withdrawal: toWithdrawal(v["withdrawal"]), early_start_requested_at: str(v["early_start_requested_at"]) || null };
 }
 
 function CustomerPage() {
@@ -128,10 +128,12 @@ function PriceBlock({ view }: { view: View }) {
   const note = rotPriceNote(view.rot_eligible);
   const fixed = view.price_model === "fast" && view.fixed_price != null ? view.fixed_price : null;
   const material = view.material_price ?? 0;
+  const other = view.other_price ?? 0;
   return <>
     {fixed != null
       ? <dl className="ek-price-spec">
-          {material > 0 && <><div><dt>Arbete inkl. moms</dt><dd>{formatKr(fixed - material)}</dd></div><div><dt>Material inkl. moms</dt><dd>{formatKr(material)}</dd></div></>}
+          {(material > 0 || other > 0) && <><div><dt>Arbete inkl. moms</dt><dd>{formatKr(fixed - material - other)}</dd></div><div><dt>Material inkl. moms</dt><dd>{formatKr(material)}</dd></div></>}
+          {other > 0 && <div><dt>{view.other_label || "Övrigt"} inkl. moms</dt><dd>{formatKr(other)}</dd></div>}
           <div data-total><dt>Fast pris inkl. moms</dt><dd>{formatKr(fixed)}</dd></div>
           {estimate && <><div><dt>Preliminärt ROT-avdrag</dt><dd>− {formatKr(estimate.deduction)}</dd></div>
             <div data-to-pay><dt>Att betala efter ROT-avdrag</dt><dd>{formatKr(estimate.toPay)}</dd></div></>}

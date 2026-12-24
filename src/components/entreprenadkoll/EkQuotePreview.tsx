@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Dialog, DialogPortal, DialogOverlay, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { buildEkQuotePdf, EK_TERMS_SOURCE_URL, type EkQuote } from "@/lib/ek-quote-pdf";
 import { deliverFile } from "@/lib/app-share";
 
@@ -14,7 +15,7 @@ export function EkPdfDialog({ build, title, description, filename, pageLabel, op
   useEffect(() => {
     if (!open) return;
     let active = true;
-    setResult(null); setError(false);
+    setResult(null); setError(false); setZoom(false);
     void (async () => {
       const blob = await latest.current();
       const pdfjs = await import("pdfjs-dist");
@@ -38,7 +39,7 @@ export function EkPdfDialog({ build, title, description, filename, pageLabel, op
     return () => { active = false; };
   }, [open]);
   return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="ha-theme ek-app ek-pdf-screen">
+    <DialogPortal><DialogOverlay /><DialogPrimitive.Content className="ha-theme ek-app ek-pdf-screen">
       <div className="ek-pdf-toolbar">
         <div className="min-w-0"><DialogTitle>{title}</DialogTitle><DialogDescription>{description}</DialogDescription></div>
         <button type="button" className="ha-secondary shrink-0" onClick={() => onOpenChange(false)} aria-label="Stäng offertvisningen">Stäng ✕</button>
@@ -54,7 +55,7 @@ export function EkPdfDialog({ build, title, description, filename, pageLabel, op
         <button type="button" className="ha-secondary" aria-pressed={zoom} onClick={() => setZoom(v => !v)}>{zoom ? "Anpassa sidan" : "Förstora"}</button>
         <button type="button" className="ha-primary" onClick={() => { void deliverFile(result.blob, filename).catch(() => setError(true)); }}>Ladda ner PDF</button>
       </div>}
-    </DialogContent>
+    </DialogPrimitive.Content></DialogPortal>
   </Dialog>;
 }
 

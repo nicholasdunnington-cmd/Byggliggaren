@@ -39,8 +39,8 @@ export const Route = createFileRoute("/jobb/$id")({
 });
 
 const MAX_RECEIPTS = 12;
-const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, customer_email, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, rot_eligible, rot_subcontractor_used, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths, photo_paths, invoiced_at, paid_at, payment_days, oral_change_limit, extra_terms, withdrawal, early_start_requested_at";
-const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, token, sent_at, approved_at, created_at, photo_paths";
+const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, customer_email, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, rot_eligible, rot_subcontractor_used, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, other_price, other_label, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths, photo_paths, invoiced_at, paid_at, payment_days, oral_change_limit, extra_terms, withdrawal, early_start_requested_at";
+const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, material_price, other_price, other_label, material_markup_pct, status, token, sent_at, approved_at, created_at, photo_paths";
 
 async function copyText(text: string, done: string) {
   try { await navigator.clipboard.writeText(text); toast.success(done); }
@@ -239,8 +239,8 @@ function ChangeForm({ ownerId, jobId, defaultRate, defaultMarkup, defaultModel, 
   </form>;
 }
 
-type JobRow = { id: string; owner_id: string; firm_name: string; firm_org_nr: string; firm_logo_data: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; brf_name: string; rot_eligible: boolean | null; rot_subcontractor_used: boolean | null; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[]; invoiced_at: string | null; paid_at: string | null };
-type ChangeRow = { id: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null };
+type JobRow = { id: string; owner_id: string; firm_name: string; firm_org_nr: string; firm_logo_data: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; brf_name: string; rot_eligible: boolean | null; rot_subcontractor_used: boolean | null; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; other_price?: number | null; other_label?: string | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[]; invoiced_at: string | null; paid_at: string | null };
+type ChangeRow = { id: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; other_price?: number | null; other_label?: string | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null };
 type RotRow = EkBasisRot;
 
 /** A receipt photo as a modest JPEG for the PDF, whatever format the phone saved; null when the browser cannot read it. */
@@ -316,7 +316,8 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
       .map(row => `${row.label} (godkänt ${ekDateTime(row.item.approved_at)}): ${row.item.description}\n${priceLine(withJobTerms(row.item, job))}`),
     "",
     ...(basis.hasRunning ? [`Arbetade timmar: ${hours || "ej ifyllt"}${basis.labour != null && basis.hourlyRate != null ? ` × ${formatKr(basis.hourlyRate)} = ${formatKr(basis.labour)}` : ""}`, `Material enligt inköpsunderlag: ${formatKr(basis.material)} (${job.receipt_paths.length} foton)`, ...(basis.materialMarkup == null ? ["Materialpåslag: olika påslag är godkända, räkna påslaget per del"] : basis.markupPct ? [`Materialpåslag ${basis.markupPct} %: ${formatKr(basis.materialMarkup)}`] : [])] : []),
-    ...(basis.fixedTotal > 0 ? [`Fasta priser: ${formatKr(basis.fixedTotal)}${basis.fixedMaterial > 0 ? ` (varav arbete ${formatKr(basis.fixedTotal - basis.fixedMaterial)} och material ${formatKr(basis.fixedMaterial)})` : ""}`] : []),
+    ...(basis.fixedTotal > 0 ? [`Fasta priser: ${formatKr(basis.fixedTotal)}${basis.fixedMaterial > 0 ? ` (varav arbete ${formatKr(basis.fixedTotal - basis.fixedMaterial - basis.fixedOther)} och material ${formatKr(basis.fixedMaterial)})` : ""}`] : []),
+    ...(basis.fixedOther > 0 ? [`Övriga kostnader (ej ROT): ${formatKr(basis.fixedOther)}`] : []),
     basis.total != null ? `Summa inkl. moms: ${formatKr(basis.total)}` : basis.labour == null ? "Summa: fyll i arbetade timmar" : "Summa: räkna materialpåslaget per del",
     ...(job.rot_eligible !== false ? ["", rotSubcontractorLine(job.rot_subcontractor_used)] : []),
     ...(rot ? ["", "ROT-uppgifter finns sparade i Entreprenadkoll."] : []),
@@ -355,6 +356,7 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
         <label htmlFor="ek-receipt-file" className="ha-secondary mt-2 w-full cursor-pointer"><Camera size={18} /> {uploading ? "Laddar upp…" : "Lägg till foto"}</label>
       </div>
       <dl className="space-y-2 border-t border-border pt-4 text-sm">
+        {basis.fixedOther > 0 && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Övriga kostnader (ej ROT)</dt><dd className="font-semibold">{formatKr(basis.fixedOther)}</dd></div>}
         {basis.fixedTotal > 0 && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Godkända fasta priser{basis.fixedMaterial > 0 ? `, varav material ${formatKr(basis.fixedMaterial)}` : ""}</dt><dd className="font-semibold">{formatKr(basis.fixedTotal)}</dd></div>}
         {basis.hasRunning && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Arbete{basis.hourlyRate != null ? `, ${formatKr(basis.hourlyRate)}/timme` : ""}</dt><dd className="font-semibold">{basis.labour != null ? formatKr(basis.labour) : "Fyll i timmar"}</dd></div>}
         {basis.hasRunning && <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Material enligt kvitto</dt><dd className="font-semibold">{formatKr(basis.material)}</dd></div>}

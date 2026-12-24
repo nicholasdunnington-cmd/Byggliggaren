@@ -26,7 +26,7 @@ describe("fil till bokföringsprogrammet", () => {
     const line = csv.split("\r\n")[1] ?? "";
     expect(line.startsWith("'=SUM(A1);")).toBe(true);
     expect(line).toContain("\"Rad; med \"\"citat\"\"\"");
-    expect(line.endsWith(";32000;8000;40000;10000;50000;Ja;14")).toBe(true);
+    expect(line.endsWith(";32000;8000;40000;10000;50000;Ja;14;0")).toBe(true);
   });
   it("standardvillkoret är 30 dagar när jobbet saknar eget", () => {
     expect(exportRow(job({ payment_days: null }), [])?.paymentDays).toBe(30);

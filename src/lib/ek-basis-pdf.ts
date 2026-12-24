@@ -25,7 +25,7 @@ export function rotSubcontractorLine(value: boolean | null | undefined): string 
 
 /** Labour including VAT, the only part ROT can apply to; null until the hours on running account are filled in. */
 export function basisLabour(basis: EkBasis): number | null {
-  const fixedLabour = basis.fixedTotal - basis.fixedMaterial;
+  const fixedLabour = basis.fixedTotal - basis.fixedMaterial - (basis.fixedOther ?? 0);
   return basis.hasRunning ? (basis.labour != null ? fixedLabour + basis.labour : null) : fixedLabour;
 }
 
@@ -41,7 +41,8 @@ export function basisSections(doc: EkBasisDoc): EkPdfSection[] {
     basis.materialMarkup == null ? "Materialpåslag: olika påslag är godkända, räkna påslaget per del" : basis.markupPct ? `Materialpåslag ${basis.markupPct} %: ${formatKr(basis.materialMarkup)}` : "Materialpåslag: inget",
   ] : [];
   const sum = [
-    ...(basis.fixedTotal > 0 ? [`Godkända fasta priser: ${formatKr(basis.fixedTotal)}${basis.fixedMaterial > 0 ? ` (varav arbete ${formatKr(basis.fixedTotal - basis.fixedMaterial)} och material ${formatKr(basis.fixedMaterial)})` : ""}`] : []),
+    ...(basis.fixedTotal > 0 ? [`Godkända fasta priser: ${formatKr(basis.fixedTotal)}${basis.fixedMaterial > 0 ? ` (varav arbete ${formatKr(basis.fixedTotal - basis.fixedMaterial - (basis.fixedOther ?? 0))} och material ${formatKr(basis.fixedMaterial)})` : ""}`] : []),
+    ...((basis.fixedOther ?? 0) > 0 ? [`Övriga kostnader totalt (ej ROT): ${formatKr(basis.fixedOther)}`] : []),
     ...(labour != null ? [`Arbete totalt: ${formatKr(labour)}`] : []),
     basis.total != null ? `Summa inkl. moms: ${formatKr(basis.total)}` : basis.labour == null ? "Summa: arbetade timmar är inte ifyllda" : "Summa: räkna materialpåslaget per del",
     "Alla belopp är inklusive moms.",

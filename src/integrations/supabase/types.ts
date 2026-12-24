@@ -1629,6 +1629,8 @@ export type Database = {
           job_id: string
           material_markup_pct: number | null
           material_price: number | null
+          other_label: string | null
+          other_price: number | null
           owner_id: string
           photo_paths: string[]
           price_model: string
@@ -1649,6 +1651,8 @@ export type Database = {
           job_id: string
           material_markup_pct?: number | null
           material_price?: number | null
+          other_label?: string | null
+          other_price?: number | null
           owner_id?: string
           photo_paths?: string[]
           price_model?: string
@@ -1668,6 +1672,8 @@ export type Database = {
           job_id?: string
           material_markup_pct?: number | null
           material_price?: number | null
+          other_label?: string | null
+          other_price?: number | null
           owner_id?: string
           photo_paths?: string[]
           price_model?: string
@@ -1714,6 +1720,8 @@ export type Database = {
           material_price: number | null
           material_total: number | null
           oral_change_limit: number | null
+          other_label: string | null
+          other_price: number | null
           owner_id: string
           paid_at: string | null
           payment_days: number | null
@@ -1760,6 +1768,8 @@ export type Database = {
           material_price?: number | null
           material_total?: number | null
           oral_change_limit?: number | null
+          other_label?: string | null
+          other_price?: number | null
           owner_id?: string
           paid_at?: string | null
           payment_days?: number | null
@@ -1805,6 +1815,8 @@ export type Database = {
           material_price?: number | null
           material_total?: number | null
           oral_change_limit?: number | null
+          other_label?: string | null
+          other_price?: number | null
           owner_id?: string
           paid_at?: string | null
           payment_days?: number | null

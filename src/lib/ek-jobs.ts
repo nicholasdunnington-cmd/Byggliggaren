@@ -63,7 +63,7 @@ export function ekDefaultTab(jobs: { status: string; changeWaiting: boolean }[])
 }
 
 /** `material_price` is the material part of a fixed price; `material_markup_pct` the agreed markup on purchases for running account. */
-export type EkPriced = { price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price?: number | null; material_markup_pct?: number | null };
+export type EkPriced = { price_model: string; fixed_price: number | null; hourly_rate: number | null; material_price?: number | null; other_price?: number | null; other_label?: string | null; material_markup_pct?: number | null };
 export type EkItem = EkPriced & { description: string; status: string };
 
 export const formatKr = (amount: number) => `${new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 0 }).format(Math.round(amount)).replace(/\u00a0|\u202f/g, " ")} kr`;
@@ -90,7 +90,7 @@ export function priceLine(item: EkPriced): string {
   if (item.price_model === "lopande") return `Löpande räkning: ${item.hourly_rate != null ? `${formatKr(item.hourly_rate)}/timme` : "timpris enligt avtalet"} inkl. moms. ${materialLine(item.material_markup_pct)}`;
   if (item.fixed_price == null) return "Fast pris";
   const material = item.material_price ?? 0;
-  return `Fast pris: ${formatKr(item.fixed_price)} inkl. moms${material > 0 ? `, varav arbete ${formatKr(item.fixed_price - material)} och material ${formatKr(material)}` : ""}`;
+  return `Fast pris: ${formatKr(item.fixed_price)} inkl. moms${(material > 0 || (item.other_price ?? 0) > 0) ? `, varav arbete ${formatKr(item.fixed_price - material - (item.other_price ?? 0))} och material ${formatKr(material)}${(item.other_price ?? 0) > 0 ? `, ${item.other_label || "övrigt"} ${formatKr(item.other_price ?? 0)}` : ""}` : ""}`;
 }
 
 /** The headline amount on a job or an addition: the fixed price, or the price model when the sum is not known in advance. */
@@ -103,7 +103,7 @@ export function priceHeadline(item: EkPriced): string {
 export function priceDetail(item: EkPriced): string {
   if (item.price_model === "lopande") return `${item.hourly_rate != null ? `${formatKr(item.hourly_rate)}/timme` : "Timpris enligt avtalet"} inkl. moms. ${materialLine(item.material_markup_pct)}`;
   const material = item.material_price ?? 0;
-  return `Fast pris inkl. moms${material > 0 && item.fixed_price != null ? `, varav arbete ${formatKr(item.fixed_price - material)} och material ${formatKr(material)}` : ""}`;
+  return `Fast pris inkl. moms${(material > 0 || (item.other_price ?? 0) > 0) && item.fixed_price != null ? `, varav arbete ${formatKr(item.fixed_price - material - (item.other_price ?? 0))} och material ${formatKr(material)}${(item.other_price ?? 0) > 0 ? `, ${item.other_label || "övrigt"} ${formatKr(item.other_price ?? 0)}` : ""}` : ""}`;
 }
 
 const STOCKHOLM = "Europe/Stockholm";
@@ -188,6 +188,8 @@ export type EkBasis = {
   materialMarkup: number | null;
   /** Material part of the approved fixed prices: never part of the ROT basis. */
   fixedMaterial: number;
+  /** Agreed other costs: included in fixedTotal, never labour or ROT. */
+  fixedOther: number;
   total: number | null;
 };
 
@@ -205,8 +207,9 @@ export function invoiceBasis(job: EkItem, changes: EkItem[], totalHours: number 
   const markupPct = markups.length === 1 ? markups[0] ?? 0 : null;
   const materialMarkup = markupPct != null ? Math.round(material * markupPct / 100) : material === 0 ? 0 : null;
   const fixedMaterial = approved.filter(i => i.price_model === "fast").reduce((sum, i) => sum + (i.material_price ?? 0), 0);
+  const fixedOther = approved.filter(i => i.price_model === "fast").reduce((sum, i) => sum + (i.other_price ?? 0), 0);
   const total = hasRunning ? (labour != null && materialMarkup != null ? fixedTotal + labour + material + materialMarkup : null) : fixedTotal;
-  return { approved, fixedTotal, hasRunning, hourlyRate, labour, material, markupPct, materialMarkup, fixedMaterial, total };
+  return { approved, fixedTotal, hasRunning, hourlyRate, labour, material, markupPct, materialMarkup, fixedMaterial, fixedOther, total };
 }
 
 function pnrChecksumOk(ten: string): boolean {
@@ -316,7 +319,7 @@ export type EkRotEstimate = { labour: number; material: number; total: number; d
 export function rotEstimate(item: EkPriced & { rot_eligible?: EkRotChoice; kind?: string }): EkRotEstimate | null {
   if (item.rot_eligible !== true || item.kind === "tillagg" || item.price_model !== "fast" || item.fixed_price == null) return null;
   const material = Math.max(0, item.material_price ?? 0);
-  const labour = item.fixed_price - material;
+  const labour = item.fixed_price - material - (item.other_price ?? 0);
   if (labour <= 0) return null;
   const toPay = afterRot({ labour, total: item.fixed_price });
   return { labour, material, total: item.fixed_price, deduction: item.fixed_price - toPay, toPay };
@@ -326,7 +329,7 @@ export function rotHourlyRate(item: EkPriced & { rot_eligible?: EkRotChoice; kin
   if (item.rot_eligible !== true || item.kind === "tillagg" || item.price_model !== "lopande" || item.hourly_rate == null) return null;
   return Math.round(item.hourly_rate * (1 - ROT_SHARE));
 }
-export const ROT_ESTIMATE_NOTE = `Beräkningen är preliminär: ${Math.round(ROT_SHARE * 100)} % av arbetskostnaden, högst ${formatKr(ROT_MAX_PER_PERSON)} per person och år. Material ger inget avdrag.`;
+export const ROT_ESTIMATE_NOTE = `Beräkningen är preliminär: ${Math.round(ROT_SHARE * 100)} % av arbetskostnaden, högst ${formatKr(ROT_MAX_PER_PERSON)} per person och år. Material och övriga kostnader ger inget avdrag.`;
 
 /** Voice input caps: per job (or unsaved draft) and per person and day, plus the longest recording. */
 export const EK_VOICE_PER_JOB = 3;

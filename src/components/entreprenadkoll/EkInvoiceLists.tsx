@@ -47,8 +47,8 @@ export function EkInvoiceLists({ jobs }: { jobs: EkListJob[] }) {
     gcTime: 0,
     queryFn: async () => {
       const [jobRows, changeRows] = await Promise.all([
-        supabase.from("ek_jobs").select("id, customer_name, address, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status, total_hours, material_total, rot_eligible, payment_days").in("id", ids),
-        supabase.from("ek_changes").select("job_id, description, price_model, fixed_price, hourly_rate, material_price, material_markup_pct, status").in("job_id", ids).order("created_at").limit(1000),
+        supabase.from("ek_jobs").select("id, customer_name, address, description, price_model, fixed_price, hourly_rate, material_price, other_price, other_label, material_markup_pct, status, total_hours, material_total, rot_eligible, payment_days").in("id", ids),
+        supabase.from("ek_changes").select("job_id, description, price_model, fixed_price, hourly_rate, material_price, other_price, other_label, material_markup_pct, status").in("job_id", ids).order("created_at").limit(1000),
       ]);
       if (jobRows.error) throw jobRows.error;
       if (changeRows.error) throw changeRows.error;

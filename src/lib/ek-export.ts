@@ -5,7 +5,7 @@ export const EK_DEFAULT_PAYMENT_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type EkExportJob = EkItem & { id: string; customer_name: string; address: string; total_hours: number | null; material_total: number | null; rot_eligible?: boolean | null; payment_days?: number | null; approved_at?: string | null };
-export type EkExportRow = { customer: string; address: string; description: string; labourExVat: number; materialExVat: number; totalExVat: number; vat: number; total: number; rot: string; paymentDays: number };
+export type EkExportRow = { customer: string; address: string; description: string; labourExVat: number; otherExVat: number; materialExVat: number; totalExVat: number; vat: number; total: number; rot: string; paymentDays: number };
 
 /**
  * One invoice row per job from what the customer approved. Null while the amount is unknown
@@ -17,16 +17,17 @@ export function exportRow(job: EkExportJob, changes: EkItem[]): EkExportRow | nu
   const material = basis.fixedMaterial + basis.material + (basis.materialMarkup ?? 0);
   const totalExVat = exVat(basis.total);
   const materialExVat = exVat(material);
+  const otherExVat = exVat(basis.fixedOther);
   return {
     customer: job.customer_name, address: job.address, description: job.description,
     // Arbete är resten, så att delarna alltid summerar till totalen trots avrundning.
-    labourExVat: totalExVat - materialExVat, materialExVat, totalExVat, vat: basis.total - totalExVat, total: basis.total,
+    labourExVat: totalExVat - materialExVat - otherExVat, otherExVat, materialExVat, totalExVat, vat: basis.total - totalExVat, total: basis.total,
     rot: job.rot_eligible === true ? "Ja" : job.rot_eligible === false ? "Nej" : "",
     paymentDays: job.payment_days ?? EK_DEFAULT_PAYMENT_DAYS,
   };
 }
 
-const HEADER = ["Kund", "Jobbadress", "Beskrivning", "Arbete exkl. moms", "Material exkl. moms", "Summa exkl. moms", "Moms", "Summa inkl. moms", "ROT-avdrag", "Betalningsvillkor (dagar)"];
+const HEADER = ["Kund", "Jobbadress", "Beskrivning", "Arbete exkl. moms", "Material exkl. moms", "Summa exkl. moms", "Moms", "Summa inkl. moms", "ROT-avdrag", "Betalningsvillkor (dagar)", "Övriga kostnader exkl. moms"];
 /** Text that starts like a formula is neutralised, since the file is opened in spreadsheet programs. */
 const cell = (value: string | number) => {
   const text = typeof value === "number" ? String(value) : value.replace(/\r?\n/g, " ").trim().replace(/^([=+\-@])/, "'$1");
@@ -35,7 +36,7 @@ const cell = (value: string | number) => {
 
 /** Semicolon-separated with a byte order mark: opens with å, ä and ö intact in Excel and reads into bookkeeping programs. */
 export function exportCsv(rows: EkExportRow[]): string {
-  const lines = rows.map(r => [r.customer, r.address, r.description, r.labourExVat, r.materialExVat, r.totalExVat, r.vat, r.total, r.rot, r.paymentDays].map(cell).join(";"));
+  const lines = rows.map(r => [r.customer, r.address, r.description, r.labourExVat, r.materialExVat, r.totalExVat, r.vat, r.total, r.rot, r.paymentDays, r.otherExVat].map(cell).join(";"));
   return `\uFEFF${[HEADER.join(";"), ...lines].join("\r\n")}\r\n`;
 }
 
