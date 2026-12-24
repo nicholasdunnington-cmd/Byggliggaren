@@ -56,13 +56,13 @@ function CustomerPage() {
     mutationFn: async () => {
       const { data, error } = await supabase.rpc("ek_public_approve", { _token: token, _early_start: earlyStart });
       if (error) throw error;
+      // Finish both email attempts before this approval request ends; mail failure never undoes the approval.
+      await notify({ data: { token } }).catch(() => undefined);
       return toView(data);
     },
     onSuccess: data => {
       qc.setQueryData(key, data);
       setJustApproved(true);
-      // Hantverkaren får ett mejl om klartecknet; kundens godkännande gäller även om mejlet inte går iväg.
-      void notify({ data: { token } }).catch(() => undefined);
     },
   });
 

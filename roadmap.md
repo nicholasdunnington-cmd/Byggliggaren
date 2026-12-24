@@ -1,5 +1,10 @@
 # Roadmap
 
+## Entreprenadkoll: kundens offertbekräftelse
+- [x] Bekräftelse med offertlänk efter godkännande, från befintligt One.com-konto på Entreprenadkoll.eu; privat sparad mottagare och separat dubblettskydd.
+- [x] 64 regeltester godkända: kundmottagare, avsändardomän, dubbletter, saknad e-post, spärrar och osäker leverans; senaste byggkontroll OK.
+- [ ] Verklig mottagning i Outlook och publicering återstår.
+
 ## Gemensam superadmin (2026-12-24)
 - [x] Neutral enkelradig topp utan Byggliggarens logga, provad även vid 320 px.
 - [x] Entreprenadkoll i sajtval, projekt/betalningsöversikter och varumärkesrisk; Pizzaregistret bort ur sajtval, data orörda.

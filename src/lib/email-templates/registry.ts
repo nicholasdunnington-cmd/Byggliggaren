@@ -29,6 +29,7 @@ import { template as safetyRoundReminderTemplate } from './safety-round-reminder
 import { template as controlAccessRequestTemplate } from './control-access-request'
 import { template as restaurantAppReminderTemplate } from './restaurant-app-reminder'
 import { template as ekJobApprovedTemplate } from './ek-job-approved'
+import { template as ekCustomerQuoteTemplate } from './ek-customer-quote'
 import { template as restaurantStaffWelcomeTemplate } from './restaurant-staff-welcome'
 
 
@@ -80,4 +81,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'restaurant-app-reminder': restaurantAppReminderTemplate,
   'restaurant-staff-welcome': restaurantStaffWelcomeTemplate,
   'ek-job-approved': ekJobApprovedTemplate,
+  'ek-customer-quote': ekCustomerQuoteTemplate,
 }
