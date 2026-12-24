@@ -20,7 +20,7 @@ function toBase64(blob: Blob): Promise<string> {
 export function EkVoiceButton({ voiceRef, onText }: { voiceRef: string; onText: (text: string, left: number) => void }) {
   const describe = useServerFn(ekDescribeBySpeech);
   const [supported, setSupported] = useState(false);
-  const [state, setState] = useState<"idle" | "recording" | "working">("idle");
+  const [state, setState] = useState<"idle" | "starting" | "recording" | "working">("idle");
   const [seconds, setSeconds] = useState(0);
   const recorder = useRef<MediaRecorder | null>(null);
   const timer = useRef<number | null>(null);
@@ -57,15 +57,26 @@ export function EkVoiceButton({ voiceRef, onText }: { voiceRef: string; onText: 
   }
 
   async function start() {
+    if (state !== "idle") return;
+    setState("starting");
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
+      setState("idle");
       toast.error("Mikrofonen kunde inte startas. Tillåt mikrofonen för Entreprenadkoll i telefonens inställningar.");
       return;
     }
     const mimeType = TYPES.find(type => MediaRecorder.isTypeSupported(type));
-    const rec = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 32_000 });
+    let rec: MediaRecorder;
+    try {
+      rec = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: 96_000 });
+    } catch {
+      stream.getTracks().forEach(track => track.stop());
+      setState("idle");
+      toast.error("Telefonen kunde inte starta inspelningen. Försök igen.");
+      return;
+    }
     const chunks: Blob[] = [];
     rec.ondataavailable = event => { if (event.data.size > 0) chunks.push(event.data); };
     rec.onstop = () => {
@@ -74,9 +85,14 @@ export function EkVoiceButton({ voiceRef, onText }: { voiceRef: string; onText: 
       void send(new Blob(chunks, { type: rec.mimeType || mimeType || "audio/mp4" }));
     };
     recorder.current = rec;
-    rec.start();
-    setSeconds(0);
-    setState("recording");
+    rec.onstart = () => { setSeconds(0); setState("recording"); };
+    try { rec.start(); } catch {
+      stream.getTracks().forEach(track => track.stop());
+      recorder.current = null;
+      setState("idle");
+      toast.error("Telefonen kunde inte starta inspelningen. Försök igen.");
+      return;
+    }
     const began = Date.now();
     timer.current = window.setInterval(() => {
       const passed = Math.floor((Date.now() - began) / 1000);
@@ -91,7 +107,7 @@ export function EkVoiceButton({ voiceRef, onText }: { voiceRef: string; onText: 
       <Square size={14} fill="currentColor" /> Klar <span className="tabular-nums" aria-hidden="true">0:{String(seconds).padStart(2, "0")}</span>
     </button>;
   }
-  return <button type="button" className="ek-mic" disabled={state === "working"} onClick={() => { void start(); }}>
-    <Mic size={16} /> {state === "working" ? "Skriver…" : "Tala in"}
+  return <button type="button" className="ek-mic" disabled={state !== "idle"} onClick={() => { void start(); }}>
+    <Mic size={16} /> {state === "starting" ? "Startar mikrofon…" : state === "working" ? "Skriver…" : "Tala in"}
   </button>;
 }

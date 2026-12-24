@@ -1,5 +1,12 @@
 # Roadmap
 
+## Entreprenadkoll: mobilbredd, tidig start och talade siffror
+- [x] Prisfält och ROT-summering inom ramarna vid fokus: 320/393 px, 393×330 med tangentbordshöjd och 1280×1800.
+- [x] Befintlig regel verifierad: rutan döljs efter 14-dagarsgränsen från godkännandet, informationen om ångerrätt behålls. Konsumentverkets vägledning kontrollerad.
+- [x] Högre ljudkvalitet, tydligt vänteläge för mikrofon och sifferinstruktioner; renskrivning som ändrar 15 till sju återgår till transkriptionen. 21 tester godkända.
+- [x] Mobil, dator och mikrofonens startläge (simulerat) kontrollerade; senaste byggkontroll OK.
+- [ ] Publicering och fysisk iPhone-inspelning återstår: ingen riktig inspelning finns här för att verifiera om 15 hörs korrekt.
+
 ## Entreprenadkoll: pris och PDF-visning (2026-12-24)
 - [x] Tydlig totalsummering och frivillig övrig kostnadsrad med sparande i offert och godkännande.
 - [x] Övriga kostnader utanför ROT i kundvy, PDF och fakturaunderlag/export.

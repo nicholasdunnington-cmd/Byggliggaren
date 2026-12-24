@@ -51,7 +51,7 @@ export function EkPriceFields({ values, onChange, descriptionLabel, voiceRef, pa
         {voiceRef && <EkVoiceButton voiceRef={voiceRef} onText={(text, left) => { setVoiceLeft(left); onChange({ description: (values.description.trim() ? `${values.description.trim()}\n` : "") + text }); }} />}
       </div>
       <textarea id={descriptionId} required rows={3} maxLength={4000} value={values.description} onChange={e => onChange({ description: e.target.value })} placeholder="T.ex. Rivning och nytt tätskikt i badrum, 6 kvm" />
-      {voiceLeft != null && <span className="text-xs font-normal text-muted-foreground" role="status">Läs igenom texten innan du sparar. {voiceLeft === 0 ? "Inga fler inläsningar för det här jobbet." : `${voiceLeft} ${voiceLeft === 1 ? "inläsning" : "inläsningar"} kvar för det här jobbet.`}</span>}
+      {voiceLeft != null && <span className="text-xs font-normal text-muted-foreground" role="status">Kontrollera särskilt siffror och mått innan du sparar. {voiceLeft === 0 ? "Inga fler inläsningar för det här jobbet." : `${voiceLeft} ${voiceLeft === 1 ? "inläsning" : "inläsningar"} kvar för det här jobbet.`}</span>}
     </div>
     </div>
     <div hidden={part === "description"} className="ek-price-section">

@@ -113,6 +113,13 @@ describe("ångerrätt i offerten", () => {
     // 23:30 UTC är redan nästa dag i Sverige.
     expect(withdrawalLastDay("2027-01-10T23:30:00Z")).toBe("2027-01-25");
   });
+  it("döljer tidig-start-valet efter fristen men behåller informationen om ångerrätt", () => {
+    const later: EkQuote = { ...quote, terms_version: "hf17", withdrawal: "standard", start_date: "2027-01-25" };
+    expect(asksEarlyStart(later, "2027-01-10")).toBe(false);
+    expect(quoteTerms(later).some(section => section.title === "Ångerrätt")).toBe(true);
+    // Fristen räknas om kunden godkänner senare, inte från offertens utskicksdag.
+    expect(asksEarlyStart(later, "2027-01-11")).toBe(true);
+  });
   it("skriver ut vad kunden betalar efter ROT i prisavsnittet, bara när jobbet ger ROT", () => {
     const fast: EkQuote = { ...quote, price_model: "fast", fixed_price: 45000, hourly_rate: null, material_price: 10000 };
     const price = (q: EkQuote) => quoteSections(q).find(s => s.title === "D. Pris")?.text ?? "";
