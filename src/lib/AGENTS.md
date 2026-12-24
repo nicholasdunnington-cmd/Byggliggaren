@@ -245,7 +245,7 @@
 - Voice input goes through the Lovable AI Gateway SDK in `ek-voice.server.ts` (speech to text, then a tidy-up that falls back to the spoken words); the caps live in browser-safe `ek-jobs.ts` and are counted per job/draft and per day in `ek_voice_uses` before the AI call, so a shared AI cost cannot run away. Neither sound nor text is stored.
 - The firm's org.nr is kept only when it is a company number (`companyOrgNr`, plus a database check on `ek_accounts` and `ek_jobs`), because a sole trader's number is a personal identity number the service does not need; the firm and last hourly rate live on `ek_accounts` so the next job is prefilled on any device.
 
-- Address suggestions ask Photon through the server first and fall back to a direct browser call (`fetchEkAddressesDirect`) for the rest of the visit, because Photon refuses connections from the hosting network (521 on the published site); the privacy page states both routes, so keep them in step.
+- Address suggestions ask Photon straight from the browser first (`fetchEkAddressesDirect`, cancelled when typed past) with the server route only as fallback, because Photon refuses connections from the hosting network (521 on the published site) and the extra hop made every lookup slow; the privacy page states both routes, so keep them in step. A chosen suggestion fills street, postcode and locality, and the list opens under the field (in the page flow on phones, moved above the keyboard via the visual viewport).
 - The customer's amount after ROT (`rotEstimate`, `rotHourlyRate`) is shown only when the job is stated to give ROT and never on an addition, since the yearly ceiling is shared with the agreement; page and PDF read the same helpers.
 
 # Entreprenadkoll housing cooperative lookup

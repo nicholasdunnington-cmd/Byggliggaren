@@ -1,12 +1,19 @@
 import { z } from "zod";
 
-export type EkAddressSuggestion = { address: string; street: string; locality: string };
+/** `address` is what the field is filled with; `place` is the second line of a suggestion (postcode and locality). */
+export type EkAddressSuggestion = { address: string; street: string; locality: string; place: string };
 export const ekAddressSearchInput = z.object({ query: z.string().trim().min(3).max(200) });
 const feature = z.object({ properties: z.object({
   countrycode: z.string(), street: z.string().optional(), name: z.string().optional(),
   housenumber: z.string().optional(), city: z.string().optional(), town: z.string().optional(),
-  village: z.string().optional(), district: z.string().optional(), type: z.string().optional(),
+  village: z.string().optional(), district: z.string().optional(), type: z.string().optional(), postcode: z.string().optional(),
 }) });
+
+/** Swedish postcodes as "138 36"; anything that is not five digits is left out rather than guessed. */
+export function ekPostcode(value: string | undefined): string {
+  const digits = (value ?? "").replace(/\s/g, "");
+  return /^\d{5}$/.test(digits) ? `${digits.slice(0, 3)} ${digits.slice(3)}` : "";
+}
 
 /** Only actual Swedish street/address results; no guessed house or ROT numbers. */
 export function ekAddressSuggestions(payload: unknown): EkAddressSuggestion[] {
@@ -23,10 +30,11 @@ export function ekAddressSuggestions(payload: unknown): EkAddressSuggestion[] {
     const locality = p.city || p.town || p.village || p.district;
     if (!streetName?.trim() || !locality?.trim()) continue;
     const street = [streetName.trim(), p.housenumber?.trim()].filter(Boolean).join(" ");
-    const address = `${street}, ${locality.trim()}`;
+    const place = [ekPostcode(p.postcode), locality.trim()].filter(Boolean).join(" ");
+    const address = `${street}, ${place}`;
     if (address.length > 200 || seen.has(address.toLocaleLowerCase("sv"))) continue;
     seen.add(address.toLocaleLowerCase("sv"));
-    hits.push({ address, street, locality: locality.trim() });
+    hits.push({ address, street, locality: locality.trim(), place });
     if (hits.length === 5) break;
   }
   return hits;
@@ -42,13 +50,20 @@ export function ekAddressUrl(query: string): URL {
 export type EkAddressResult = { status: "ok" | "unavailable"; suggestions: EkAddressSuggestion[] };
 
 /**
- * Asks the provider straight from the browser. Used only when the server route cannot reach it:
- * the provider refuses connections from the hosting network, which made every published lookup fail.
+ * Asks the provider straight from the browser. This is the first route: it is one hop instead of two, and the
+ * provider refuses connections from the hosting network, which made every published lookup wait for a failure first.
+ * `signal` cancels a search the person has already typed past.
  */
-export async function fetchEkAddressesDirect(query: string): Promise<EkAddressResult> {
+export async function fetchEkAddressesDirect(query: string, signal?: AbortSignal): Promise<EkAddressResult> {
+  const stop = new AbortController();
+  const abort = () => stop.abort();
+  const timer = setTimeout(abort, 4000);
+  signal?.addEventListener("abort", abort);
   try {
-    const response = await fetch(ekAddressUrl(query), { headers: { Accept: "application/json" }, referrerPolicy: "no-referrer", credentials: "omit", signal: AbortSignal.timeout(8000) });
+    if (signal?.aborted) return { status: "unavailable", suggestions: [] };
+    const response = await fetch(ekAddressUrl(query), { headers: { Accept: "application/json" }, referrerPolicy: "no-referrer", credentials: "omit", signal: stop.signal });
     if (response.ok) return { status: "ok", suggestions: ekAddressSuggestions(await response.json()) };
   } catch { /* reported as unavailable below; the address can always be typed by hand */ }
+  finally { clearTimeout(timer); signal?.removeEventListener("abort", abort); }
   return { status: "unavailable", suggestions: [] };
 }

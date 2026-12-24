@@ -168,8 +168,9 @@ button.ek-nav-item { width: 100%; }
 .ek-price-spec > [data-total] { border-top: 1px solid var(--border); padding-top: 6px; font-weight: 600; }
 .ek-price-spec > [data-total]:first-child { border-top: 0; padding-top: 0; }
 .ek-price-spec > [data-to-pay] { border-top: 1px solid var(--foreground); padding-top: 8px; font-size: 17px; font-weight: 700; }
-/* Opens above the field: on a phone the keyboard covers whatever sits below the focused field. */
-.ek-address-list { position: absolute; z-index: 30; bottom: 100%; left: 0; right: 0; margin-bottom: 4px; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--card-foreground); box-shadow: 0 8px 28px color-mix(in oklab, var(--ha-ink) 16%, transparent); }
+/* Opens under the field. On phones it takes its own room in the page, so the page can always be moved up above the keyboard. */
+.ek-address-list { position: absolute; z-index: 30; top: 100%; left: 0; right: 0; margin-top: 4px; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--card-foreground); box-shadow: 0 8px 28px color-mix(in oklab, var(--ha-ink) 16%, transparent); }
+@media (max-width: 640px) { .ek-address-list { position: static; margin-top: -2px; } }
 .ek-brf-list-wide { left: calc(-100% - 14px); }
 .ek-review { display: grid; gap: 0; }
 .ek-quote-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 8px; padding-bottom: 8px; }
