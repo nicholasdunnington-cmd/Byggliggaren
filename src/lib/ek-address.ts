@@ -49,6 +49,20 @@ export function ekAddressUrl(query: string): URL {
 
 export type EkAddressResult = { status: "ok" | "unavailable"; suggestions: EkAddressSuggestion[] };
 
+/** Separate controls, one stored address; preserve postcode/locality when the house number changes. */
+export function ekAddressParts(value: string) {
+  const comma = value.indexOf(",");
+  const line = (comma < 0 ? value : value.slice(0, comma)).trim();
+  const place = comma < 0 ? "" : value.slice(comma + 1).trim();
+  const match = /^(.*\S)\s+(\d+[A-Za-z]?(?:\s?[A-Za-z])?)$/.exec(line);
+  return { street: match?.[1] ?? line, number: match?.[2] ?? "", place };
+}
+
+export function ekAddressWithNumber(value: string, number: string): string {
+  const parts = ekAddressParts(value);
+  return [[parts.street, number.trim()].filter(Boolean).join(" "), parts.place].filter(Boolean).join(", ");
+}
+
 /**
  * Asks the provider straight from the browser. This is the first route: it is one hop instead of two, and the
  * provider refuses connections from the hosting network, which made every published lookup wait for a failure first.

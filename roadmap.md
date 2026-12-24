@@ -1,5 +1,12 @@
 # Roadmap
 
+## Entreprenadkoll: kundstegets utformning (2026-12-24)
+- [x] Hela kontaktfält på mobil, diskreta SMS/Mejl-markeringar, vita grupper och tydligare ROT-val.
+- [x] Gata och Nr bredvid varandra med bibehållen hel adress och fokus på saknat nummer.
+- [x] 15 regeltester godkända; mobil 393×665 och dator 1280×1800 provade utan att spara jobb. Gatval, nummerfokus, fullständig adress och Tillbaka bevarar uppgifterna; hela kundsteget syns ovanför bottenknapparna.
+- [ ] Fysisk iPhone/installerad app och publicering återstår.
+
+
 ## Entreprenadkoll: adressval och offertvisning (2026-12-24)
 - [x] Adressval med pekskärm och tangentbord provat; samma tryckhantering används för föreningar.
 - [x] Köpare/säljare högst upp, tydliga punktlistor och helskärmsvisning med Stäng och Förstora.

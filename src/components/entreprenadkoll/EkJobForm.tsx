@@ -225,13 +225,14 @@ export function EkJobForm({ initial, defaultRate, savedTerms, voiceRef, submitLa
       {!stepped && <FirmFields name={firm.name} orgNr={firm.orgNr} onChange={patch => setFirm(prev => ({ ...prev, ...patch }))} />}
       {!stepped && <EkQuoteLogo value={logo} onChange={setLogo} />}
       <section hidden={stepped && step !== 1} className="ek-card ek-form-block ek-customer-block" aria-label="Kund">
-        <label className="ek-field">Kundens namn<input required maxLength={120} autoComplete="off" value={name} onChange={e => setName(e.target.value)} placeholder="Anna Andersson" /></label>
+        <div className="ek-customer-contact"><label className="ek-field">Kundens namn<input aria-invalid={!!error && !name.trim()} aria-describedby={error && !name.trim() ? "ek-customer-name-error" : undefined} required maxLength={120} autoComplete="off" value={name} onChange={e => setName(e.target.value)} placeholder="Anna Andersson" /></label>
+        {error && !name.trim() && <p id="ek-customer-name-error" role="alert" className="text-xs font-semibold text-destructive">{error}</p>}
         <div className="ek-customer-row">
-          <label className="ek-field">Mobilnummer<input type="tel" inputMode="tel" maxLength={30} autoComplete="off" value={phone} onChange={e => setPhone(e.target.value)} placeholder="070…" /></label>
-          <label className="ek-field">E-postadress<input type="email" inputMode="email" maxLength={254} autoComplete="off" value={email} onChange={e => setEmail(e.target.value)} placeholder="kund@…" /></label>
+          <label className="ek-field"><span className="ek-contact-label">Mobilnummer{phone.trim() && <span className="ek-contact-mark">SMS</span>}</span><input type="tel" inputMode="tel" maxLength={30} autoComplete="off" value={phone} onChange={e => setPhone(e.target.value)} placeholder="070-123 45 67" /></label>
+          <label className="ek-field"><span className="ek-contact-label">E-postadress{email.trim() && validCustomerEmail(email) && <span className="ek-contact-mark">Mejl</span>}</span><input type="email" inputMode="email" maxLength={254} autoComplete="off" value={email} onChange={e => setEmail(e.target.value)} placeholder="anna@exempel.se" /></label>
         </div>
-        <p className="text-xs text-muted-foreground">Mobil eller e-post räcker. Utan båda kan du kopiera kundlänken.</p>
-        <EkAddressField value={address} onChange={setAddress} />
+        <p className="text-xs text-muted-foreground">Mobil eller e-post räcker. Annars kopierar du länken.</p>
+        </div><div className="ek-customer-address"><EkAddressField value={address} onChange={setAddress} /></div>
         <div className={stepped ? "ek-rot-fields" : "contents"}>
         <h3 className="text-sm font-semibold">Ger jobbet ROT-avdrag?</h3>
         <div className="ek-seg ek-seg-3" role="group" aria-label="ROT-avdrag">
@@ -239,7 +240,7 @@ export function EkJobForm({ initial, defaultRate, savedTerms, voiceRef, submitLa
           <button type="button" aria-pressed={rot === true && housing.housing_type === "villa"} onClick={() => { setRot(true); setError(null); setHousing(prev => ({ ...prev, housing_type: "villa" })); }}>Ja, hus</button>
           <button type="button" aria-pressed={rot === true && housing.housing_type === "lagenhet"} onClick={() => { setRot(true); setError(null); setHousing(prev => ({ ...prev, housing_type: "lagenhet" })); }}>Ja, lägenhet</button>
         </div>
-        {rot === false && <p className="text-xs text-muted-foreground">Offerten anger att arbetet inte ger rätt till ROT-avdrag, och kunden får ingen fråga om personnummer.</p>}
+        {rot === false && <p className="text-xs text-muted-foreground">Inget ROT-avdrag i offerten. Inga personnummer behövs.</p>}
         {rot && <>
         {housing.housing_type === "villa" ? <label className="ek-field">Fastighetsbeteckning<input maxLength={120} autoComplete="off" value={housing.property_designation} onChange={e => setHousing(prev => ({ ...prev, property_designation: e.target.value }))} placeholder="Nacka Sicklaön 1:24" /><span className="text-xs font-normal text-muted-foreground">{stepped ? "För ROT i hus. Kan kompletteras senare." : "Frivilligt. Fyll i själv tills adressuppslaget är anslutet."}</span></label>
           : <div className={stepped ? "ek-housing-row" : "contents"}><label className="ek-field">Lägenhetsnummer<input maxLength={30} autoComplete="off" value={housing.apartment_no} onChange={e => setHousing(prev => ({ ...prev, apartment_no: e.target.value }))} placeholder="T.ex. 1101" />{!stepped && <span className="text-xs font-normal text-muted-foreground">Frivilligt. Ange föreningens nummer om det skiljer sig från adressens.</span>}</label>
@@ -285,7 +286,7 @@ export function EkJobForm({ initial, defaultRate, savedTerms, voiceRef, submitLa
       </>}
     </div>
     {preview && pdfOpen && <EkQuotePreview quote={preview} open={pdfOpen} onOpenChange={setPdfOpen} />}
-    {error && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
+    {error && !(step === 1 && !name.trim()) && <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>}
     <div className={stepped ? "ek-job-actions" : "flex gap-3 pt-1"}>
       {stepped && step === 4
         ? <button type="button" className="ha-secondary" disabled={busy} onClick={() => finish(false)}>Spara utkast</button>

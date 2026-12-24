@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { ekAddressSearchInput, ekAddressSuggestions, ekPostcode } from "./ek-address";
+import { ekAddressParts, ekAddressWithNumber, ekAddressSearchInput, ekAddressSuggestions, ekPostcode } from "./ek-address";
 
 const address = (properties: Record<string, unknown>) => ({ properties: { countrycode: "SE", street: "Sveavägen", housenumber: "10", city: "Stockholm", ...properties } });
 describe("Adressförslag för Entreprenadkoll", () => {
+  it("kompletterar gatval med husnummer och behåller postnummer och ort", () => {
+    expect(ekAddressWithNumber("Storgatan, 903 26 Umeå", "11 B")).toBe("Storgatan 11 B, 903 26 Umeå");
+  });
+  it("byter nummer utan att dubblera det och kan rensa det", () => {
+    expect(ekAddressParts("Källmossvägen 11, 138 36 Älta")).toEqual({ street: "Källmossvägen", number: "11", place: "138 36 Älta" });
+    expect(ekAddressWithNumber("Källmossvägen 11, 138 36 Älta", "12A")).toBe("Källmossvägen 12A, 138 36 Älta");
+    expect(ekAddressWithNumber("Källmossvägen 11, 138 36 Älta", "")).toBe("Källmossvägen, 138 36 Älta");
+  });
   it("fyller en faktisk gata, nummer och ort utan ROT-uppgifter", () => {
     expect(ekAddressSuggestions({ features: [address({})] })).toEqual([{ address: "Sveavägen 10, Stockholm", street: "Sveavägen 10", locality: "Stockholm", place: "Stockholm" }]);
   });

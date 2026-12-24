@@ -2,11 +2,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { searchEkAddresses } from "@/lib/ek-address.functions";
-import { fetchEkAddressesDirect, type EkAddressResult } from "@/lib/ek-address";
+import { ekAddressParts, ekAddressWithNumber, fetchEkAddressesDirect, type EkAddressResult } from "@/lib/ek-address";
 import { useListAboveKeyboard } from "./ek-suggest-fit";
 
 export function EkAddressField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const id = useId();
+  const numberInput = useRef<HTMLInputElement>(null);
+  const parts = ekAddressParts(value);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const search = useServerFn(searchEkAddresses);
   const [query, setQuery] = useState("");
@@ -45,12 +47,23 @@ export function EkAddressField({ value, onChange }: { value: string; onChange: (
     else if (option.offsetTop + option.offsetHeight > container.scrollTop + container.clientHeight) container.scrollTop = option.offsetTop + option.offsetHeight - container.clientHeight;
   }, [active]);
   useListAboveKeyboard(visible, hits.length, box, panel);
-  const select = (address: string) => { onChange(address); setOpen(false); setActive(-1); };
+  const select = (address: string) => {
+    const selected = ekAddressParts(address);
+    onChange(!selected.number && parts.number ? ekAddressWithNumber(address, parts.number) : address);
+    setOpen(false); setActive(-1);
+    if (!selected.number && !parts.number) numberInput.current?.focus();
+  };
   return <div ref={box} className="ek-field relative">
+    <div className="ek-address-controls"><div className="ek-field">
     <label htmlFor={id}>Adress där jobbet görs</label>
     <input id={id} role="combobox" aria-autocomplete="list" aria-expanded={visible} aria-controls={visible ? `${id}-list` : undefined} aria-activedescendant={active >= 0 && hits[active] ? `${id}-option-${active}` : undefined}
-      maxLength={200} autoComplete="off" value={value} placeholder="Storgatan 1, 131 40 Nacka"
-      onChange={e => { onChange(e.target.value); setOpen(true); setActive(-1); }}
+      maxLength={200} autoComplete="off" value={parts.street} placeholder="Storgatan"
+      onChange={e => {
+        const typed = ekAddressParts(e.target.value);
+        const line = typed.number ? e.target.value : [e.target.value, parts.number].filter(Boolean).join(" ");
+        onChange(typed.place ? line : [line, parts.place].filter(Boolean).join(", "));
+        setOpen(true); setActive(-1);
+      }}
       onFocus={() => { setOpen(true); setActive(-1); }} onBlur={() => { setOpen(false); setActive(-1); }}
       onKeyDown={e => {
         if (e.key === "Escape") { e.preventDefault(); setOpen(false); setActive(-1); }
@@ -60,6 +73,8 @@ export function EkAddressField({ value, onChange }: { value: string; onChange: (
           e.preventDefault(); const hit = hits[active]; if (hit) select(hit.address); else setOpen(false);
         }
       }} />
+    </div><label className="ek-field" htmlFor={`${id}-number`}>Nr<input ref={numberInput} id={`${id}-number`} aria-label="Husnummer" maxLength={12} autoComplete="off" value={parts.number} placeholder="11" onChange={e => onChange(ekAddressWithNumber(value, e.target.value))} /></label></div>
+    {parts.place && <p className="ek-address-place">{value}</p>}
     {visible && <div ref={panel} className="ek-address-list">
       <ul ref={list} id={`${id}-list`} role="listbox" aria-label="Adressförslag" className="relative max-h-[200px] overflow-y-auto">
         {hits.map((hit, index) => <li key={hit.address} id={`${id}-option-${index}`} role="option" aria-selected={active === index}

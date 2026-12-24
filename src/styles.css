@@ -151,6 +151,20 @@ button.ek-nav-item { width: 100%; }
 .ek-job-wizard .ek-field input { height: 48px; padding-block: 10px; }
 .ek-customer-row, .ek-housing-row, .ek-price-row, .ek-time-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .ek-customer-row .ek-field, .ek-housing-row .ek-field, .ek-price-row .ek-field, .ek-time-row .ek-field { min-width: 0; }
+.ek-customer-contact, .ek-customer-address { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+.ek-customer-block { padding: 8px !important; border-radius: 18px; background: color-mix(in oklab, var(--primary) 4%, var(--background)) !important; }
+.ek-contact-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ek-contact-mark { border-radius: 6px; padding: 1px 6px; background: var(--primary); color: var(--primary-foreground); font-size: 10px; line-height: 16px; }
+.ek-address-controls { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 8px; }
+.ek-address-controls .ek-field { min-width: 0; }
+.ek-address-place { color: var(--foreground); font-size: 12px; font-weight: 400; overflow-wrap: anywhere; }
+.ek-customer-block .ek-rot-fields { border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin: 0; background: var(--card); }
+.ek-customer-block .ek-seg { padding: 0; background: transparent; gap: 6px; }
+.ek-customer-block .ek-seg button { background: var(--card); color: var(--foreground); border: 1px solid var(--border); }
+.ek-customer-block .ek-seg button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.ek-job-wizard .ek-job-actions { border-top: 1px solid var(--border); }
+@media (max-width: 640px) { .ek-customer-row { grid-template-columns: minmax(0, 1fr); gap: 6px; } .ek-customer-block .ek-field { gap: 3px; font-size: 12px; } .ek-customer-contact, .ek-customer-address { padding: 6px 8px; gap: 4px; } .ek-job-wizard:has(.ek-customer-block:not([hidden])) { gap: 4px; } .ek-job-wizard .ek-customer-block { padding: 0 !important; gap: 8px; } .ek-customer-block .ek-rot-fields { padding: 8px; } .ek-job-wizard .ek-customer-block .ek-field input { height: 44px; } }
+
 .ek-time-fields { display: grid; gap: 6px; }
 .ek-time-fields[hidden] { display: none; }
 .ek-field input[type="date"] { min-width: 0; height: 48px; appearance: none; text-align: left; color: var(--foreground); }
