@@ -126,9 +126,9 @@ export function priceValues(v: PriceState): EkPriceValues | null {
 }
 
 /** The craftsman's own firm: one line once it is saved, otherwise a name search that fills in the company number. */
-function FirmFields({ name, orgNr, onChange }: { name: string; orgNr: string; onChange: (patch: { name?: string; orgNr?: string }) => void }) {
+export function FirmFields({ name, orgNr, onChange, alwaysOpen = false }: { name: string; orgNr: string; onChange: (patch: { name?: string; orgNr?: string }) => void; alwaysOpen?: boolean }) {
   const search = useServerFn(searchCompaniesByName);
-  const [open, setOpen] = useState(() => !name.trim());
+  const [open, setOpen] = useState(() => alwaysOpen || !name.trim());
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<CompanySuggestion[]>([]);
   const seq = useRef(0);

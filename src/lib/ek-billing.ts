@@ -81,3 +81,25 @@ export function ekInvoiceSubscription(invoice: { parent?: { subscription_details
   const id = invoice?.parent?.subscription_details?.subscription ?? invoice?.subscription;
   return typeof id === "string" && id.startsWith("sub_") ? id : null;
 }
+
+/**
+ * The firm's details as they should stand on our own receipts: name, address and company number.
+ * Null without a firm name, since a receipt addressed to nobody is worse than one addressed to the e-mail.
+ */
+export function ekReceiptDetails(firm: { firm_name?: string | null; firm_org_nr?: string | null; firm_address?: string | null }): { name: string; orgNr: string; address: { line1: string; postal_code?: string; city?: string; country: "SE" } | null } | null {
+  const name = (firm.firm_name ?? "").trim().slice(0, 120);
+  if (!name) return null;
+  const raw = (firm.firm_address ?? "").trim();
+  const comma = raw.indexOf(",");
+  const line1 = (comma < 0 ? raw : raw.slice(0, comma)).trim().slice(0, 200);
+  const place = /^(\d{3})\s?(\d{2})\s+(.+)$/.exec(comma < 0 ? "" : raw.slice(comma + 1).trim());
+  return {
+    name,
+    orgNr: (firm.firm_org_nr ?? "").trim().slice(0, 20),
+    address: line1 ? { line1, ...(place ? { postal_code: `${place[1]} ${place[2]}`, city: (place[3] ?? "").slice(0, 100) } : {}), country: "SE" } : null,
+  };
+}
+
+export const EK_RECEIPT_ORG_FIELD = "Org.nr";
+/** Another service's name on a shared payment customer is left alone; only a name we wrote ourselves is replaced. */
+export const ekMayWriteReceiptName = (customer: { name?: string | null; metadata?: Record<string, string> | null }) => !customer.name?.trim() || customer.metadata?.["ekFirm"] === "1";

@@ -1,6 +1,6 @@
 import type Stripe from "stripe";
 import type { StripeEnv } from "./stripe.server";
-import { ekInvoiceSubscription, ekSubscriptionFields } from "./ek-billing";
+import { EK_RECEIPT_ORG_FIELD, ekInvoiceSubscription, ekMayWriteReceiptName, ekReceiptDetails, ekSubscriptionFields } from "./ek-billing";
 import { ekStartedKey, paidActivationKey, shouldNotifyFirstPayment } from "./admin-notification-rules";
 
 /** Writes a Stripe subscription onto the person's Entreprenadkoll account. Only the server may change these fields. */
@@ -71,4 +71,21 @@ export async function notifyEkFirstPayment(invoice: Record<string, any>, env: St
     amountLabel: `${kronor(paid, invoice["currency"] ?? "sek")} inkl. moms`,
     idempotencyKey: paidActivationKey(env, subscriptionId),
   });
+}
+
+/** Puts the firm's name, address and company number on the payment customer, so that our receipts carry them. */
+export async function applyEkFirmToCustomer(stripe: Stripe, customerId: string, firm: Parameters<typeof ekReceiptDetails>[0]): Promise<boolean> {
+  const details = ekReceiptDetails(firm);
+  if (!details) return false;
+  const customer = await stripe.customers.retrieve(customerId);
+  if (customer.deleted || !ekMayWriteReceiptName(customer)) return false;
+  const others = (customer.invoice_settings?.custom_fields ?? []).filter((field) => field.name !== EK_RECEIPT_ORG_FIELD).slice(0, 3);
+  const fields = details.orgNr ? [...others, { name: EK_RECEIPT_ORG_FIELD, value: details.orgNr }] : others;
+  await stripe.customers.update(customerId, {
+    name: details.name,
+    ...(details.address ? { address: details.address } : {}),
+    invoice_settings: { custom_fields: fields.length ? fields : "" },
+    metadata: { ...customer.metadata, ekFirm: "1" },
+  });
+  return true;
 }

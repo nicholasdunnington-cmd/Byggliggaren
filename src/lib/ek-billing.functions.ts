@@ -22,6 +22,8 @@ export const createEkCheckout = createServerFn({ method: "POST" })
       const { data: profile } = await supabaseAdmin.from("profiles").select("email").eq("id", context.userId).maybeSingle();
       const email = (profile?.email as string | undefined) ?? undefined;
       const customer = await resolveOrCreateCustomer(stripe, { ...(email ? { email } : {}), userId: context.userId });
+      // The receipt should carry the firm from the first payment; a failure here must never stop the checkout.
+      try { const { applyEkFirmToCustomer } = await import("./ek-billing.server"); await applyEkFirmToCustomer(stripe, customer, account); } catch (failure) { console.error("Entreprenadkoll receipt details failed", failure); }
       const prices = await stripe.prices.list({ lookup_keys: [EK_PRICE_KEY] });
       const price = prices.data[0];
       if (!price) throw new Error("Priset hittades inte.");
@@ -84,6 +86,22 @@ export const syncEkSubscription = createServerFn({ method: "POST" })
       return { synced: true };
     } catch (error) {
       console.error("Entreprenadkoll subscription sync failed", error);
+      return { synced: false };
+    }
+  });
+
+/** After the firm's details change: the same name, address and company number on our receipts. */
+export const syncEkReceiptDetails = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<{ synced: boolean }> => {
+    const { createStripeClient } = await import("./stripe.server");
+    const { applyEkFirmToCustomer } = await import("./ek-billing.server");
+    const { data: account } = await context.supabase.from("ek_accounts").select("stripe_customer_id, stripe_env, firm_name, firm_org_nr, firm_address").eq("user_id", context.userId).maybeSingle();
+    if (!account?.stripe_customer_id || (account.stripe_env !== "live" && account.stripe_env !== "sandbox")) return { synced: false };
+    try {
+      return { synced: await applyEkFirmToCustomer(createStripeClient(account.stripe_env), account.stripe_customer_id, account) };
+    } catch (error) {
+      console.error("Entreprenadkoll receipt details failed", error);
       return { synced: false };
     }
   });

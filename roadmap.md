@@ -1016,3 +1016,8 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [ ] Nicholas: välj var brevlådan på entreprenadkoll.eu ska ligga (inte One.coms mejltillägg), lägg sedan in adress, lösenord och ev. servernamn
 - [ ] Efter publicering: hämta listan i superadmin, skicka testmejl till dig själv och planera första dagen
 - [ ] Koppla entreprenadkoll.eu för utskick utan One.coms mejltillägg: välj väg (se chatten) och lägg in DNS-poster
+
+## Entreprenadkoll: företagsuppgifter och aktiva kunder (2026-12-24)
+- [x] Egen sida Företagsuppgifter i kontomenyn; namn, org.nr och adress följer med till våra kvitton (ett namn som en annan tjänst lagt på samma betalkund skrivs inte över)
+- [x] Superadmin: skapat jobb, skickat offert, fått klartecken och filter Alla/Aktiva/Betalande; mobil och dator provade
+- [ ] Efter publicering: kontrollera att ett riktigt kvitto visar firmans uppgifter (inte provat mot betaltjänsten)

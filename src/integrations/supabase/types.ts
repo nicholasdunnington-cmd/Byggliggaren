@@ -5223,8 +5223,10 @@ export type Database = {
           created_at: string
           current_period_end: string
           email: string
+          firm_name: string
           jobs: number
           last_activity: string
+          sent_jobs: number
           stripe_env: string
           subscription_status: string
           trial_ends_at: string

@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
-import { ChevronLeft, ClipboardList, CreditCard, LogOut, Plus, ShieldCheck, ThumbsUp, User } from "lucide-react";
+import { Building2, ChevronLeft, ClipboardList, CreditCard, LogOut, Plus, ShieldCheck, ThumbsUp, User } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { EkAccountNotice } from "./EkAccount";
 import { supabase } from "@/integrations/supabase/client";
@@ -54,6 +54,7 @@ function EkAccountMenu({ children, side }: { children: ReactNode; side: "top" | 
   return <DropdownMenu modal={false}>
     {children}
     <DropdownMenuContent side={side} align="end" sideOffset={side === "top" ? 16 : 10} className="ha-theme w-56 rounded-lg p-2">
+      <DropdownMenuItem asChild className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-3 text-base"><Link to="/jobb/foretag"><Building2 size={18} /> Företagsuppgifter</Link></DropdownMenuItem>
       <DropdownMenuItem asChild className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-3 text-base"><Link to="/jobb/abonnemang"><CreditCard size={18} /> Abonnemang</Link></DropdownMenuItem>
       {isAdmin && <DropdownMenuItem asChild className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-3 text-base"><Link to="/admin/entreprenadkoll"><ShieldCheck size={18} /> Superadmin</Link></DropdownMenuItem>}
       <DropdownMenuItem onSelect={() => { void signOut(); }} className="flex cursor-pointer items-center gap-3 rounded-md px-3 py-3 text-base"><LogOut size={18} /> Logga ut</DropdownMenuItem>
