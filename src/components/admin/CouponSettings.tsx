@@ -118,7 +118,7 @@ export function CouponSettings() {
                 </div>
                  <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-2">
                    <legend className="mb-1 text-xs font-medium text-muted-foreground">Visas på</legend>
-                   {CAMPAIGN_SITES.map((site) => {
+                   {CAMPAIGN_SITES.filter((site) => site.value !== "pizza").map((site) => {
                      const selected = campaignSites(row);
                      const restricted = row.code.trim().toUpperCase() === "SPARA20" && site.value !== "byggliggaren";
                      return (

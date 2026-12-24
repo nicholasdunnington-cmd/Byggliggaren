@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -27,8 +28,8 @@ export function AutoBlogPanel() {
   const [data, setData] = useState<Awaited<ReturnType<typeof load>> | null>(null);
   const [busy, setBusy] = useState(false);
   const [newKw, setNewKw] = useState("");
-  const [site, setSite] = useState<"byggliggaren" | "pizza" | "personalloggen">("byggliggaren");
-  const host = site === "pizza" ? "https://pizzaregistret.se" : site === "personalloggen" ? "https://restaurangboken.se" : "";
+  const [site, setSite] = useState<"byggliggaren" | "personalloggen">("byggliggaren");
+  const host = site === "personalloggen" ? "https://restaurangboken.se" : "";
 
   const refresh = () => load({ data: { site } }).then(setData).catch((e) => toast.error(e?.message ?? "Kunde inte läsa"));
   useEffect(() => {
@@ -45,10 +46,12 @@ export function AutoBlogPanel() {
         <div>
           <h2 className="text-sm font-semibold">Automatisk blogg</h2>
           <div className="mt-2 flex gap-1.5">
-            {([["byggliggaren", "Byggliggaren"], ["pizza", "Pizzaregistret"], ["personalloggen", "Restaurangboken"]] as const).map(([k, l]) => (
+            {([["byggliggaren", "Byggliggaren"], ["personalloggen", "Restaurangboken"]] as const).map(([k, l]) => (
               <button key={k} onClick={() => setSite(k)} className={`rounded-full border px-2.5 py-0.5 text-xs ${site === k ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{l}</button>
             ))}
+            <Link to="/admin/entreprenadkoll" className="rounded-full border border-border px-2.5 py-0.5 text-xs">Entreprenadkoll</Link>
           </div>
+          <p className="mt-1 text-xs text-muted-foreground">Entreprenadkoll har en egen redaktionell blogg, inte automatisk publicering.</p>
           <p className="mt-1 text-xs text-muted-foreground">
             Skriver och publicerar ett nytt inlägg utifrån sökord, alla branscher, och pingar Google och Bing. Körs 07:00.
           </p>

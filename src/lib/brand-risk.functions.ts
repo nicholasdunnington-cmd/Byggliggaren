@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const SITES = ["byggliggaren", "pizzaregistret", "restaurangboken"] as const;
+const SITES = ["byggliggaren", "pizzaregistret", "restaurangboken", "entreprenadkoll"] as const;
 type Site = (typeof SITES)[number];
 const siteOf = (v: unknown): Site => (SITES as readonly string[]).includes(String(v)) ? (v as Site) : "byggliggaren";
 

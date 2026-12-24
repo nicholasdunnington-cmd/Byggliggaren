@@ -16,6 +16,14 @@ import { MANUAL_PAGES } from "./manual-text.server";
 const sev = (site: Parameters<typeof scanText>[0], text: string, rule: string) => scanText(site, text).find((f) => f.rule === rule)?.severity;
 
 describe("brand risk scanner", () => {
+  it("scans Entreprenadkoll with its own price and domains", () => {
+    expect(sev("entreprenadkoll", "329 kr/mån exkl. moms.", "price")).toBeUndefined();
+    expect(sev("entreprenadkoll", "849 kr/mån exkl. moms.", "price")).toBe("yellow");
+    expect(toSitePath("entreprenadkoll", "https://entreprenadkoll.eu/blogg")).toBe("/blogg");
+    expect(toSitePath("entreprenadkoll", "https://entreprenadkoll.info/blogg")).toBe("/blogg");
+    expect(toSitePath("entreprenadkoll", "https://byggliggaren.com/blogg")).toBeNull();
+    expect(scanText("entreprenadkoll", "info@entreprenadkoll.se").filter((f) => f.category === "privacy")).toHaveLength(0);
+  });
   it("flags competitor names red on Byggliggaren", () => {
     expect(sev("byggliggaren", "Ett alternativ till Infobric för små bygg.", "competitor")).toBe("red");
   });

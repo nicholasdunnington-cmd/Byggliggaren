@@ -18,9 +18,9 @@ import { ChevronDown, ChevronUp, Film } from "lucide-react";
 
 export const Route = createFileRoute("/admin/analytics")({
   head: () => ({ meta: [
-    { title: "Statistik och månadsekonomi | Byggliggaren Admin" },
-    { name: "description", content: "Besöksstatistik och bokförda månadsintäkter, kostnader och rörelseresultat för Byggliggaren, Pizzaregistret och Restaurangboken." },
-    { property: "og:title", content: "Statistik och månadsekonomi | Byggliggaren Admin" },
+    { title: "Statistik och månadsekonomi | Superadmin" },
+    { name: "description", content: "Besöksstatistik och bokförda månadsintäkter, kostnader och rörelseresultat för Byggliggaren, Restaurangboken och Entreprenadkoll." },
+    { property: "og:title", content: "Statistik och månadsekonomi | Superadmin" },
     { property: "og:description", content: "Besöksstatistik och bokförd månadsekonomi för de tre sajterna." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
@@ -250,7 +250,7 @@ function AdminAnalytics() {
     const m = new Map<string, Set<string>>();
     for (const v of allViews) {
       const site = (v as { site?: string }).site;
-      const k = site === "entreprenadkoll" || isEntreprenadkollPath(v.path.split(/[?#]/)[0] ?? v.path) ? "Entreprenadkoll" : site === "pizza" ? "Pizzaregistret" : site === "personalloggen" ? "Restaurangboken" : "Byggliggaren";
+      const k = site === "entreprenadkoll" || isEntreprenadkollPath(v.path.split(/[?#]/)[0] ?? v.path) ? "Entreprenadkoll" : site === "personalloggen" ? "Restaurangboken" : "Byggliggaren";
       if (!m.has(v.visitor_id)) m.set(v.visitor_id, new Set());
       m.get(v.visitor_id)?.add(k);
     }

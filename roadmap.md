@@ -1,5 +1,10 @@
 # Roadmap
 
+## Gemensam superadmin (2026-12-24)
+- [x] Neutral enkelradig topp utan Byggliggarens logga, provad även vid 320 px.
+- [x] Entreprenadkoll i sajtval, projekt/betalningsöversikter och varumärkesrisk; Pizzaregistret bort ur sajtval, data orörda.
+- [x] Mobil/dator och Entreprenadkolls kontoöversikt provade som Nicholas; 39 regeltester godkända och build OK.
+
 ## Entreprenadkoll: 60-sekundersfilm (2026-12-23)
 - [x] Slutövergång v3 granskad bildruta för bildruta: inga överlappande telefoner; separat understruken webbadress borttagen. Startsidan ersatt och uppspelning provad i mobil- och datorvy.
 - [x] Godkänt manus och utformning: lugn manlig ElevenLabs-röst, ingen musik, gula SMS-bubblor och gul slutbild.

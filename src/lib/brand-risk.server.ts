@@ -4,7 +4,7 @@ import { ID_SYSTEM_FALSE_CLAIM } from "./construction-editorial-policy";
  * matching data only and are never rendered as public copy.
  */
 import { MANUAL_PAGES } from "./manual-text.server";
-export type RiskSite = "byggliggaren" | "pizzaregistret" | "restaurangboken";
+export type RiskSite = "byggliggaren" | "pizzaregistret" | "restaurangboken" | "entreprenadkoll";
 export type RiskSeverity = "red" | "yellow" | "green";
 export type RiskCategory = "brands" | "id06" | "claims" | "privacy";
 export type RiskFinding = {
@@ -26,6 +26,7 @@ export const RISK_ORIGINS: Record<RiskSite, string> = {
   byggliggaren: "https://byggliggaren.com",
   pizzaregistret: "https://pizzaregistret.se",
   restaurangboken: "https://restaurangboken.se",
+  entreprenadkoll: "https://entreprenadkoll.se",
 };
 
 const L = String.raw`[\p{L}\d]`;
@@ -71,6 +72,7 @@ const PARTNERS: { name: string; re: string; note: string }[] = [
   { name: "Microsoft", re: "microsoft|teams", note: "Plattform." },
 ];
 const SISTER: Record<RiskSite, { name: string; re: string }[]> = {
+  entreprenadkoll: [{ name: "Byggliggaren", re: "byggliggaren" }, { name: "Restaurangboken", re: "restaurangboken" }],
   byggliggaren: [{ name: "Pizzaregistret", re: "pizz(?:eri)?aregistret" }, { name: "Restaurangboken", re: "restaurangboken" }],
   pizzaregistret: [{ name: "Byggliggaren", re: "byggliggaren" }, { name: "Restaurangboken", re: "restaurangboken" }],
   restaurangboken: [{ name: "Byggliggaren", re: "byggliggaren" }, { name: "Pizzaregistret", re: "pizz(?:eri)?aregistret" }],
@@ -80,6 +82,7 @@ const ALLOWED_PRICES: Record<RiskSite, string[]> = {
   byggliggaren: ["299", "373,75", "229", "286,25", "149", "186,25"],
   pizzaregistret: ["299", "373,75"],
   restaurangboken: ["849", "1061,25"],
+  entreprenadkoll: ["329", "411,25"],
 };
 
 const ID = String.raw`id[\s\-]?0?6`;
@@ -104,7 +107,7 @@ export const DISPARAGE_RE = new RegExp(
 type ClaimRule = { rule: string; re: RegExp; severity: RiskSeverity; label: string; advice: string; negatable?: boolean; sites?: RiskSite[]; ownSubject?: boolean };
 const NEGATION_INSIDE = /(?<![\p{L}])(?:inte|ej|inga|ingen|aldrig)(?![\p{L}])/iu;
 const NEGATION_AFTER = /^\s*(?:\p{L}+\s+){0,1}(?:inte|ej|inga|ingen|aldrig)(?![\p{L}])/iu;
-const OWN_SUBJECT = /(?:vi|byggliggaren|pizzaregistret|restaurangboken|appen|skanningen|tjänsten|systemet|vår(?:t|a)?\s+\p{L}+)\s+(?:\p{L}+\s+){0,3}$/iu;
+const OWN_SUBJECT = /(?:vi|byggliggaren|pizzaregistret|restaurangboken|entreprenadkoll|appen|skanningen|tjänsten|systemet|vår(?:t|a)?\s+\p{L}+)\s+(?:\p{L}+\s+){0,3}$/iu;
 const CLAIMS: ClaimRule[] = [
   { rule: "skv-approved", re: /godkän(?:d|t|da|ts)\s+(?:av|hos)\s+skatteverket|skatteverket[\s-]*godkän\w*|skatteverkets\s+godkännande|certifier\w*\s+(?:av|hos)\s+skatteverket|rekommender\w*\s+av\s+skatteverket|auktoriser\w*\s+av\s+skatteverket/giu,
     severity: "red", label: "Påstått godkännande från Skatteverket", advice: "Skatteverket godkänner inga system. Skriv \"möter Skatteverkets krav\".", negatable: true },
@@ -165,7 +168,7 @@ function snippetAt(text: string, index: number, length: number): string {
   return `${start > 0 ? "…" : ""}${text.slice(start, end).trim()}${end < text.length ? "…" : ""}`;
 }
 
-const OWN_EMAIL_DOMAINS = /@(?:[\w-]+\.)*(?:byggliggaren\.(?:com|eu|se)|pizz(?:eri)?aregistret\.se|restaurangboken\.se|personalloggen\.se|example\.\w+|exempel\.se|foretag\.se|domain\.\w+)$/i;
+const OWN_EMAIL_DOMAINS = /@(?:[\w-]+\.)*(?:byggliggaren\.(?:com|eu|se)|pizz(?:eri)?aregistret\.se|restaurangboken\.se|personalloggen\.se|entreprenadkoll\.(?:se|eu|info)|example\.\w+|exempel\.se|foretag\.se|domain\.\w+)$/i;
 const OWN_ORG_NR = new Set(["5595731869"]);
 const PNR_RE = /(?<![\d\p{L}])((?:19|20)?\d{2})(\d{2})(\d{2})[-+ ]?(\d{4})(?![\d])/gu;
 const MASKED_PNR_RE = /(?<!\d)\d{6,8}-?[•*xX]{4}(?![\p{L}\d])/gu;
@@ -301,7 +304,7 @@ export function toSitePath(site: RiskSite, url: string): string | null {
     const u = new URL(url, RISK_ORIGINS[site]);
     const host = u.hostname.replace(/^www\./, "");
     const allowed = new URL(RISK_ORIGINS[site]).hostname;
-    const alias = site === "pizzaregistret" ? ["pizzeriaregistret.se"] : site === "restaurangboken" ? ["personalloggen.se"] : ["byggliggaren.eu"];
+    const alias = site === "entreprenadkoll" ? ["entreprenadkoll.eu", "entreprenadkoll.info"] : site === "pizzaregistret" ? ["pizzeriaregistret.se"] : site === "restaurangboken" ? ["personalloggen.se"] : ["byggliggaren.eu"];
     if (host !== allowed && !alias.includes(host)) return null;
     return `${u.pathname}${u.search}` || "/";
   } catch { return null; }

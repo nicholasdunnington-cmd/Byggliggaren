@@ -8,7 +8,7 @@ import { adminBrandRiskList, adminBrandRiskScan } from "@/lib/brand-risk.functio
 
 const LOVABLE_URL = "https://lovable.dev/projects/ca279a98-57d0-4a6f-8a70-6bae21c10c38";
 const MANUAL_PATH = "/anvandarmanual.pdf";
-type Site = "byggliggaren" | "pizzaregistret" | "restaurangboken";
+type Site = "byggliggaren" | "entreprenadkoll" | "restaurangboken";
 type Severity = "red" | "yellow" | "green";
 type Category = "brands" | "id06" | "claims" | "privacy";
 type Finding = { category: Category; severity: Severity; rule: string; label: string; match: string; snippet: string; advice: string; count: number };
@@ -17,7 +17,7 @@ type Group = Finding & { key: string; paths: string[]; total: number };
 
 const SITES: { id: Site; label: string; domain: string }[] = [
   { id: "byggliggaren", label: "Byggliggaren", domain: "byggliggaren.com" },
-  { id: "pizzaregistret", label: "Pizzaregistret", domain: "pizzaregistret.se" },
+  { id: "entreprenadkoll", label: "Entreprenadkoll", domain: "entreprenadkoll.se" },
   { id: "restaurangboken", label: "Restaurangboken", domain: "restaurangboken.se" },
 ];
 const CATEGORIES: { id: Category; title: string; intro: string }[] = [
@@ -30,7 +30,7 @@ const RANK: Record<Severity, number> = { red: 0, yellow: 1, green: 2 };
 const SEV_LABEL: Record<Severity, string> = { red: "Hög risk", yellow: "Bör granskas", green: "Låg risk" };
 
 export const Route = createFileRoute("/admin/varumarken")({
-  head: () => ({ meta: [{ title: "Varumärkes- och integritetsrisk – Byggliggaren Admin" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Varumärkes- och integritetsrisk – Superadmin" }, { name: "robots", content: "noindex" }] }),
   component: BrandRiskPage,
 });
 
@@ -58,7 +58,7 @@ function buildPrompt(domain: string, groups: Group[]) {
     "",
     ...lines,
     "",
-    "Regler: Byggliggaren nämner aldrig konkurrenter. ID06 förklaras bara sakligt och används aldrig som säljargument – och nämns inte alls på Pizzaregistret eller Restaurangboken. Skriv \"möter Skatteverkets krav\", aldrig \"godkänd av Skatteverket\". Visa inga verkliga personuppgifter eller kunder utan godkännande; använd påhittade exempel och maskerade personnummer. Gäller det användarhandboken: uppdatera PDF:en och skapa om handbokens söktext. Ändra bara berörd text och behåll design och övriga sajter oförändrade.",
+    "Regler: Byggliggaren nämner aldrig konkurrenter. ID06 förklaras bara sakligt och används aldrig som säljargument – och nämns inte alls på Entreprenadkoll eller Restaurangboken. Skriv \"möter Skatteverkets krav\", aldrig \"godkänd av Skatteverket\". Visa inga verkliga personuppgifter eller kunder utan godkännande; använd påhittade exempel och maskerade personnummer. Gäller det användarhandboken: uppdatera PDF:en och skapa om handbokens söktext. Ändra bara berörd text och behåll design och övriga sajter oförändrade.",
   ].join("\n");
 }
 

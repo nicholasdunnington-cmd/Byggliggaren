@@ -1,3 +1,4 @@
+import { EkAccountsOverview } from "@/components/admin/EkAccountsOverview";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -266,6 +267,11 @@ function AdminPayments() {
     const monthly = s.interval === "year" ? s.amount / 12 : s.amount;
     return sum + monthly / 1.25;
   }, 0);
+
+  if (site === "entreprenadkoll") return <div className="space-y-5">
+    <SiteFilter value={site} onChange={setSite} />
+    <EkAccountsOverview />
+  </div>;
 
   return (
     <div className="space-y-6">

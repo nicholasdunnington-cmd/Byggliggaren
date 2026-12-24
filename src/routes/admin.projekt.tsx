@@ -1,3 +1,4 @@
+import { EkAccountsOverview } from "@/components/admin/EkAccountsOverview";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -207,6 +208,11 @@ function AdminProjects() {
     if (grouped[a].length !== grouped[b].length) return grouped[b].length - grouped[a].length;
     return (grouped[a][0].owner?.email ?? "").toLowerCase().localeCompare((grouped[b][0].owner?.email ?? "").toLowerCase());
   });
+
+  if (site === "entreprenadkoll") return <div className="space-y-5">
+    <SiteFilter value={site} onChange={setSite} />
+    <EkAccountsOverview />
+  </div>;
 
   return (
     <div className="space-y-6">

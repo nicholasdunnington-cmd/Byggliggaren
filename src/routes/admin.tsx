@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { ReviewPrompt } from "@/components/ReviewPrompt";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
-import logo from "@/assets/logo.webp";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { Button } from "@/components/ui/button";
 import { Menu, LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator, Filter, Search, Bell, ShieldCheck, Store, CalendarClock } from "lucide-react";
@@ -12,7 +11,7 @@ import { Menu, LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Me
 export const Route = createFileRoute("/admin")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
   ssr: false,
-  head: () => ({ meta: [{ title: "Admin – Byggliggaren" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Superadmin – Valverick" }, { name: "robots", content: "noindex" }] }),
   beforeLoad: async () => {
     const { data: sessionData } = await supabase.auth.getSession();
     if (!sessionData.session) throw redirect({ to: "/login" });
@@ -59,15 +58,14 @@ function AdminLayout() {
   return (
     <div className="min-h-screen bg-background">
       <header className={`sticky top-0 z-40 border-b border-border bg-card transition-transform duration-200 motion-reduce:transition-none ${headerHidden && !menuOpen ? "-translate-y-full" : ""}`}>
-        <div className="mx-auto max-w-6xl px-4 py-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="mx-auto max-w-6xl px-3 py-3 flex flex-wrap items-center gap-x-1 gap-y-2 sm:gap-x-3 sm:px-4">
           <div className="flex shrink-0 items-center gap-2">
             <Link to="/admin" className="flex items-center gap-2">
-              <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
-              <span className="text-xs font-semibold uppercase tracking-wider text-primary border border-primary/30 rounded px-1.5 py-0.5">Admin</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-primary border border-primary/30 rounded px-1.5 py-0.5">Admin</span>
             </Link>
             <Link
               to="/projekt"
-              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground border border-border rounded px-1.5 py-0.5 hover:text-foreground hover:border-primary/40"
+              className="whitespace-nowrap text-[10px] sm:text-xs font-semibold uppercase tracking-wide text-muted-foreground border border-border rounded px-1.5 py-0.5 hover:text-foreground hover:border-primary/40"
             >
               Vanlig användare
             </Link>
@@ -98,13 +96,13 @@ function AdminLayout() {
             <NavItem to="/admin/email-templates" icon={<Mail className="h-4 w-4" />}>Mailmallar</NavItem>
             <NavItem to="/admin/emails" icon={<Send className="h-4 w-4" />}>Mailaktivitet</NavItem>
           </nav>}
-          <div className="order-2 ml-auto flex items-center gap-3 text-sm">
-            <Button variant="outline" size="sm" aria-expanded={menuOpen} aria-controls="superadmin-menu" onClick={() => setMenuOpen((open) => !open)}>
+          <div className="order-2 ml-auto flex shrink-0 items-center gap-1 text-sm sm:gap-3">
+            <Button variant="outline" size="sm" className="px-2 sm:px-3" aria-expanded={menuOpen} aria-controls="superadmin-menu" onClick={() => setMenuOpen((open) => !open)}>
               <Menu className="h-4 w-4" />
               Meny
             </Button>
             {email && <span className="text-muted-foreground hidden sm:inline truncate max-w-[200px]">{email}</span>}
-            <Button variant="ghost" size="sm" onClick={logout} className="text-muted-foreground hover:text-foreground" aria-label="Logga ut">
+            <Button variant="ghost" size="sm" onClick={logout} className="w-7 px-0 sm:w-auto sm:px-3 text-muted-foreground hover:text-foreground" aria-label="Logga ut">
               <LogOut className="h-4 w-4" />
               <span className="hidden sm:inline">Logga ut</span>
             </Button>
