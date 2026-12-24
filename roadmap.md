@@ -3,7 +3,7 @@
 ## Entreprenadkoll: nytt iOS-försök (2026-12-24)
 - [x] GitHub bekräftar att försök 2 avbröts utan tilldelad Mac och utan startade byggsteg.
 - [x] Byt endast Entreprenadkolls iOS-flöde till macos-26, med befintlig signering och mikrofonbehörighet.
-- [ ] Starta och verifiera en ny GitHub-körning med den ändrade inställningen.
+- [x] Ny GitHub-körning nr 4 startad och verifierad: köad med macos-26 (https://github.com/nicholasdunnington-cmd/Byggliggaren/actions/runs/51568796674).
 - [ ] TestFlight-uppladdning väntar på GitHubs körning; mikrofonen behöver sedan provas på fysisk iPhone.
 
 ## Entreprenadkoll: kundstegets utformning (2026-12-24)
