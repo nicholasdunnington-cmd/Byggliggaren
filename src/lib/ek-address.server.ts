@@ -1,9 +1,8 @@
-import { ekAddressSuggestions, type EkAddressSuggestion } from "./ek-address";
+import { ekAddressSuggestions, ekAddressUrl, type EkAddressSuggestion } from "./ek-address";
 
 /** Only Photon receives the query; never use Nominatim for autocomplete. */
 export async function fetchEkAddresses(query: string) {
-  const url = new URL("https://photon.komoot.io/api/");
-  url.search = new URLSearchParams({ q: query, countrycode: "SE", limit: "10" }).toString();
+  const url = ekAddressUrl(query);
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const response = await fetch(url, {

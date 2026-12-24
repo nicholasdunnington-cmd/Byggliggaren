@@ -113,4 +113,11 @@ describe("ångerrätt i offerten", () => {
     // 23:30 UTC är redan nästa dag i Sverige.
     expect(withdrawalLastDay("2027-01-10T23:30:00Z")).toBe("2027-01-25");
   });
+  it("skriver ut vad kunden betalar efter ROT i prisavsnittet, bara när jobbet ger ROT", () => {
+    const fast: EkQuote = { ...quote, price_model: "fast", fixed_price: 45000, hourly_rate: null, material_price: 10000 };
+    const price = (q: EkQuote) => quoteSections(q).find(s => s.title === "D. Pris")?.text ?? "";
+    expect(price({ ...fast, rot_eligible: true })).toContain("Preliminärt ROT-avdrag: 10 500 kr. Att betala efter ROT-avdrag: 34 500 kr.");
+    expect(price({ ...fast, rot_eligible: false })).not.toContain("ROT");
+    expect(price({ ...quote, rot_eligible: true })).toContain("Timpris efter preliminärt ROT-avdrag: 476 kr/timme.");
+  });
 });

@@ -5,7 +5,8 @@ import { Check, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { EkLogo, EkWebFooter } from "@/components/entreprenadkoll/EkShell";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
-import { ekDate, formatPnrInput, normalizePnr, pnrLooksWrong, priceLine, rotNotice, rotPriceNote, timeLine, type EkHousing } from "@/lib/ek-jobs";
+import { ROT_ESTIMATE_NOTE, ekDate, formatKr, formatPnrInput, normalizePnr, pnrLooksWrong, priceLine, rotEstimate, rotHourlyRate, rotNotice, rotPriceNote, timeLine, type EkHousing } from "@/lib/ek-jobs";
+import { EkText } from "@/components/entreprenadkoll/EkText";
 import { EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
 import { asksEarlyStart, EK_EARLY_START_TEXT, quoteTerms, toWithdrawal, withdrawalLastDay, type EkJobTerms } from "@/lib/ek-quote-pdf";
 import { notifyEkApproval } from "@/lib/ek-approval-notice.functions";
@@ -77,22 +78,27 @@ function CustomerPage() {
         <button type="button" className="ek-link mt-2" onClick={() => setPdfOpen(true)}>Visa offert som PDF</button>
         {pdfOpen && <EkQuotePreview quote={view} open={pdfOpen} onOpenChange={setPdfOpen} />}
         {view.terms_version === "hf17" && <div className="mt-2"><EkTermsLink /></div>}
-        <div className="ek-card mt-5 space-y-4">
-          {view.address && <div><h2 className="text-xs font-semibold text-muted-foreground">Adress</h2><p className="mt-1">{view.address}</p></div>}
-          {view.housing_type === "villa" ? view.property_designation && <div><h2 className="text-xs font-semibold text-muted-foreground">Fastighetsbeteckning</h2><p className="mt-1">{view.property_designation}</p></div> : <>{view.apartment_no && <div><h2 className="text-xs font-semibold text-muted-foreground">Lägenhetsnummer</h2><p className="mt-1">{view.apartment_no}</p></div>}{(view.brf_name || view.brf_org_nr) && <div><h2 className="text-xs font-semibold text-muted-foreground">{view.brf_name ? "Bostadsrättsförening" : "Föreningens organisationsnummer"}</h2><p className="mt-1">{view.brf_name}{view.brf_name && view.brf_org_nr ? ` (org.nr ${view.brf_org_nr})` : view.brf_org_nr}</p></div>}</>}
-          {view.job_description && <div><h2 className="text-xs font-semibold text-muted-foreground">Gäller jobbet</h2><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{view.job_description}</p></div>}
-          <div><h2 className="text-xs font-semibold text-muted-foreground">{view.kind === "avtal" ? "Det här ska göras" : "Det här tillkommer"}</h2><p className="mt-1 whitespace-pre-wrap leading-relaxed">{view.description}</p>
-            {photos && photos.length > 0 && <ul className="mt-3 grid grid-cols-2 gap-2" aria-label="Foton från hantverkaren">{photos.map((url, index) => <li key={url}><a href={url} target="_blank" rel="noreferrer"><img src={url} alt={`Foto ${index + 1} från hantverkaren`} loading="lazy" className="aspect-square w-full rounded-lg border border-border object-cover" /></a></li>)}</ul>}</div>
-          {timeLine(view) && <div><h2 className="text-xs font-semibold text-muted-foreground">Tidsram</h2><p className="mt-1">{timeLine(view)}</p></div>}
-          <div className="border-t border-border pt-4"><h2 className="text-xs font-semibold text-muted-foreground">Pris</h2><p className="mt-1 font-semibold">{priceLine(view)}</p>{rotPriceNote(view.rot_eligible) && <p className="mt-1 text-sm text-muted-foreground">{rotPriceNote(view.rot_eligible)}</p>}</div>
-          {view.kind === "avtal" && rotNotice(view.rot_eligible).length > 0 && <div><h2 className="text-xs font-semibold text-muted-foreground">ROT-avdrag</h2>{rotNotice(view.rot_eligible).map(line => <p key={line} className="mt-1 text-sm leading-relaxed">{line}</p>)}</div>}
-          {quoteTerms(view).map(term => <div key={term.title}><h2 className="text-xs font-semibold text-muted-foreground">{term.title.replace(/^[A-Z]\. /, "")}</h2><p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed">{term.text}</p></div>)}
+        <div className="ek-card ek-customer-doc mt-5">
+          {view.address && <section><h2>Adress</h2><p>{view.address}</p></section>}
+          {view.housing_type === "villa" ? view.property_designation && <section><h2>Fastighetsbeteckning</h2><p>{view.property_designation}</p></section> : <>{view.apartment_no && <section><h2>Lägenhetsnummer</h2><p>{view.apartment_no}</p></section>}{(view.brf_name || view.brf_org_nr) && <section><h2>{view.brf_name ? "Bostadsrättsförening" : "Föreningens organisationsnummer"}</h2><p>{view.brf_name}{view.brf_name && view.brf_org_nr ? ` (org.nr ${view.brf_org_nr})` : view.brf_org_nr}</p></section>}</>}
+          {view.job_description && <section><h2>Gäller jobbet</h2><EkText text={view.job_description} className="text-sm text-muted-foreground" /></section>}
+          <section><h2>{view.kind === "avtal" ? "Det här ska göras" : "Det här tillkommer"}</h2><EkText text={view.description} />
+            {photos && photos.length > 0 && <ul className="mt-3 grid grid-cols-2 gap-2" aria-label="Foton från hantverkaren">{photos.map((url, index) => <li key={url}><a href={url} target="_blank" rel="noreferrer"><img src={url} alt={`Foto ${index + 1} från hantverkaren`} loading="lazy" className="aspect-square w-full rounded-lg border border-border object-cover" /></a></li>)}</ul>}</section>
+          {timeLine(view) && <section><h2>Tidsram</h2><p>{timeLine(view)}</p></section>}
+          <section><h2>Pris</h2><PriceBlock view={view} /></section>
+          {view.kind === "avtal" && rotNotice(view.rot_eligible).length > 0 && <section><h2>ROT-avdrag</h2><div className="space-y-2 text-sm leading-relaxed">{rotNotice(view.rot_eligible).map(line => <p key={line}>{line}</p>)}</div></section>}
         </div>
+        {quoteTerms(view).length > 0 && <div className="ek-card ek-customer-doc mt-3" aria-label="Villkor">
+          {quoteTerms(view).map(term => { const title = term.title.replace(/^[A-Z]\. /, ""); return term.title === "Ångerblankett"
+            ? <details key={term.title}><summary>{title}</summary><EkText text={term.text} className="mt-2 text-sm" /></details>
+            : <section key={term.title}><h2>{title}</h2><EkText text={term.text} className="text-sm" /></section>; })}
+        </div>}
         {view.status === "skickat"
           ? <div className="mt-5">
-              {asksEarlyStart(view, today) && <label className="mb-4 flex items-start gap-3 rounded-xl border border-border bg-card p-3 text-sm leading-relaxed">
-                <input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={earlyStart} onChange={e => setEarlyStart(e.target.checked)} />
-                <span>{EK_EARLY_START_TEXT} <span className="text-muted-foreground">Frivilligt.</span></span>
+              {/* Frivilligt och aldrig förkryssat: kunden måste själv begära att arbetet påbörjas under ångerfristen. */}
+              {asksEarlyStart(view, today) && <label className="mb-3 flex items-start gap-2.5 text-xs leading-relaxed text-muted-foreground">
+                <input type="checkbox" className="mt-0.5 size-4 shrink-0" checked={earlyStart} onChange={e => setEarlyStart(e.target.checked)} />
+                <span><span className="font-semibold text-foreground">Tidig start, frivilligt.</span> {EK_EARLY_START_TEXT}</span>
               </label>}
               <button className="ha-primary w-full" disabled={approve.isPending} onClick={() => approve.mutate()}>{approve.isPending ? "Sparar…" : view.kind === "avtal" ? "Godkänn avtalet" : "Godkänn tillägget"}</button>
               {approve.isError && <p role="alert" className="mt-3 text-sm font-semibold text-destructive">Det gick inte att spara. Försök igen.</p>}
@@ -109,6 +115,28 @@ function CustomerPage() {
     </main>
     <EkWebFooter className="max-w-xl" />
   </div>;
+}
+
+/** The price as a small specification: what it costs, and with ROT what is left to pay after the preliminary deduction. */
+function PriceBlock({ view }: { view: View }) {
+  const estimate = rotEstimate(view);
+  const hourly = rotHourlyRate(view);
+  const note = rotPriceNote(view.rot_eligible);
+  const fixed = view.price_model === "fast" && view.fixed_price != null ? view.fixed_price : null;
+  const material = view.material_price ?? 0;
+  return <>
+    {fixed != null
+      ? <dl className="ek-price-spec">
+          {material > 0 && <><div><dt>Arbete inkl. moms</dt><dd>{formatKr(fixed - material)}</dd></div><div><dt>Material inkl. moms</dt><dd>{formatKr(material)}</dd></div></>}
+          <div data-total><dt>Fast pris inkl. moms</dt><dd>{formatKr(fixed)}</dd></div>
+          {estimate && <><div><dt>Preliminärt ROT-avdrag</dt><dd>− {formatKr(estimate.deduction)}</dd></div>
+            <div data-to-pay><dt>Att betala efter ROT-avdrag</dt><dd>{formatKr(estimate.toPay)}</dd></div></>}
+        </dl>
+      : <><p className="font-semibold leading-relaxed">{priceLine(view)}</p>
+          {hourly != null && <dl className="ek-price-spec mt-2"><div data-to-pay><dt>Timpris efter preliminärt ROT-avdrag</dt><dd>{formatKr(hourly)}/timme</dd></div></dl>}</>}
+    {note && <p className="mt-2 text-sm text-muted-foreground">{note}</p>}
+    {(estimate || hourly != null) && <p className="mt-1 text-sm text-muted-foreground">{ROT_ESTIMATE_NOTE}</p>}
+  </>;
 }
 
 function RotForm({ token, saved, initial, focus, onSaved }: { token: string; saved: boolean; initial: EkHousing; focus: boolean; onSaved: () => void }) {

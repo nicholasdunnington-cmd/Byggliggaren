@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { searchEkAddresses } from "@/lib/ek-address.functions";
+import { fetchEkAddressesDirect, type EkAddressResult } from "@/lib/ek-address";
 
 export function EkAddressField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const id = useId();
@@ -10,21 +11,30 @@ export function EkAddressField({ value, onChange }: { value: string; onChange: (
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const list = useRef<HTMLUListElement>(null);
+  // Once the server route has failed to reach the provider, the rest of the visit asks it straight from the browser.
+  const direct = useRef(false);
   useEffect(() => {
-    setQuery("");
-    if (!open || value.trim().length < 3) return;
-    const timer = window.setTimeout(() => setQuery(value.trim()), 800);
+    if (!open || value.trim().length < 3) { setQuery(""); return; }
+    const timer = window.setTimeout(() => setQuery(value.trim()), 300);
     return () => window.clearTimeout(timer);
   }, [value, open]);
   const result = useQuery({
     queryKey: ["ek-address-suggestions", query],
-    queryFn: () => search({ data: { query } }),
-    enabled: open && query.length >= 3 && query === value.trim(),
+    queryFn: async (): Promise<EkAddressResult> => {
+      if (!direct.current) {
+        try { const viaServer = await search({ data: { query } }); if (viaServer.status === "ok") return viaServer; } catch { /* falls through to the browser call */ }
+        direct.current = true;
+      }
+      return fetchEkAddressesDirect(query);
+    },
+    enabled: open && query.length >= 3,
+    // Earlier suggestions stay while the next search runs, so the list does not blink away between keystrokes.
+    placeholderData: keepPreviousData,
     staleTime: q => q.state.data?.status === "ok" ? 5 * 60_000 : 0,
     gcTime: 5 * 60_000, retry: false, refetchOnWindowFocus: false,
   });
-  const current = query === value.trim();
-  const hits = current ? result.data?.suggestions ?? [] : [];
+  const current = query === value.trim() && !result.isPlaceholderData;
+  const hits = query.length >= 3 ? result.data?.suggestions ?? [] : [];
   const visible = open && value.trim().length >= 3;
   useEffect(() => {
     const container = list.current;
@@ -48,7 +58,7 @@ export function EkAddressField({ value, onChange }: { value: string; onChange: (
           e.preventDefault(); const hit = hits[active]; if (hit) select(hit.address); else setOpen(false);
         }
       }} />
-    {visible && <div className="absolute inset-x-0 top-full z-30 mt-1 overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-lg">
+    {visible && <div className="ek-address-list">
       <ul ref={list} id={`${id}-list`} role="listbox" aria-label="Adressförslag" className="relative max-h-[200px] overflow-y-auto">
         {hits.map((hit, index) => <li key={hit.address} id={`${id}-option-${index}`} role="option" aria-selected={active === index}
           className={`cursor-pointer px-3 py-2 text-sm font-normal ${active === index ? "bg-muted" : ""}`}

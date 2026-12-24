@@ -1,4 +1,4 @@
-import { formatKr, housingLines, materialLine, priceLine, rotNotice, rotPriceNote, timeLine, type EkHousing, type EkPriced } from "./ek-jobs";
+import { ROT_ESTIMATE_NOTE, formatKr, housingLines, materialLine, priceLine, rotEstimate, rotHourlyRate, rotNotice, rotPriceNote, timeLine, type EkHousing, type EkPriced } from "./ek-jobs";
 
 export const EK_TERMS_SOURCE_URL = "https://publikationer.konsumentverket.se/produkter-och-tjanster/boende-och-hantverkstjanster/bo-2017-03-hantverkarformularet-17";
 
@@ -76,6 +76,13 @@ export function quoteTerms(q: Pick<EkQuote, "terms_version" | "kind" | "price_mo
   ];
 }
 
+/** The preliminary amounts after ROT, in words; empty unless the job is stated to give ROT. */
+export function rotPriceLines(q: EkPriced & { rot_eligible?: boolean | null; kind?: string }): string[] {
+  const estimate = rotEstimate(q); const hourly = rotHourlyRate(q);
+  if (estimate) return [`Preliminärt ROT-avdrag: ${formatKr(estimate.deduction)}. Att betala efter ROT-avdrag: ${formatKr(estimate.toPay)}.`, ROT_ESTIMATE_NOTE];
+  return hourly != null ? [`Timpris efter preliminärt ROT-avdrag: ${formatKr(hourly)}/timme.`, ROT_ESTIMATE_NOTE] : [];
+}
+
 /**
  * The quote follows the headings of Hantverkarformuläret 17 (A parties, B scope, D price, E ROT, F times, G changes, H payment).
  * Every line comes from the saved job; headings without information are left out and the official terms stay a separate document.
@@ -91,7 +98,7 @@ export function quoteSections(q: EkQuote): Section[] {
   return [
     { title: "A. Parter", text: [`Beställare: ${q.customer_name || "-"}`, `Hantverkare: ${firm}`].join("\n") },
     { title: "B. Omfattning", text: [q.address ? `Adress där arbetet utförs: ${q.address}` : "", addition ? "Det här tillkommer:" : "Det här ska göras:", q.description].filter(Boolean).join("\n") },
-    { title: "D. Pris", text: `${priceLine(q)}${/[.!?]$/.test(priceLine(q)) ? "" : "."}${note ? `\n${note}` : ""}` },
+    { title: "D. Pris", text: [`${priceLine(q)}${/[.!?]$/.test(priceLine(q)) ? "" : "."}`, note, ...rotPriceLines(q)].filter(Boolean).join("\n") },
     ...(rot.length && !addition ? [{ title: "E. ROT-avdrag", text: rot.join("\n") }] : []),
     ...(timeLine(q) ? [{ title: "F. Tider", text: timeLine(q) }] : []),
     ...quoteTerms(q),
@@ -114,24 +121,32 @@ export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
   const safe = (s: string) => Array.from(s).map(c => { if (c === "\n") return c; try { regular.encodeText(c); return c; } catch { return "?"; } }).join("");
   const write = (s: string, size = 10, strong = false, x = 48, width = 499) => {
     const font = strong ? bold : regular;
-    for (const paragraph of safe(s).split("\n")) {
-      let line = "";
+    for (const raw of safe(s).split("\n")) {
+      // A line that starts with "- " is a point: a bullet with the text indented under itself, so long points stay readable.
+      const point = raw.startsWith("- ");
+      const paragraph = point ? raw.slice(2) : raw;
+      const left = point ? x + 12 : x;
+      let line = "", first = true;
       const draw = () => {
         if (y < 65) { page = doc.addPage([595.28, 841.89]); y = 790; }
-        page.drawText(line, { x, y, size, font, color: ink });
+        if (point && first) page.drawText("\u2022", { x: x + 2, y, size, font, color: ink });
+        first = false;
+        page.drawText(line, { x: left, y, size, font, color: ink });
         if (paragraph === EK_TERMS_SOURCE_URL && line) {
-          const link = doc.context.register(doc.context.obj({ Type: "Annot", Subtype: "Link", Rect: [x, y - 2, x + font.widthOfTextAtSize(line, size), y + size], Border: [0, 0, 0], A: { Type: "Action", S: "URI", URI: PDFString.of(EK_TERMS_SOURCE_URL) } }));
+          const link = doc.context.register(doc.context.obj({ Type: "Annot", Subtype: "Link", Rect: [left, y - 2, left + font.widthOfTextAtSize(line, size), y + size], Border: [0, 0, 0], A: { Type: "Action", S: "URI", URI: PDFString.of(EK_TERMS_SOURCE_URL) } }));
           const annotations = page.node.Annots() ?? doc.context.obj([]);
           annotations.push(link);
           page.node.set(PDFName.of("Annots"), annotations);
         }
         y -= size + 6; line = "";
       };
+      const room = point ? width - 12 : width;
       for (const word of paragraph.split(" ")) {
-        if (line && font.widthOfTextAtSize(`${line} ${word}`, size) > width) draw();
-        for (const char of `${line ? " " : ""}${word}`) { if (font.widthOfTextAtSize(line + char, size) > width) draw(); line += char; }
+        if (line && font.widthOfTextAtSize(`${line} ${word}`, size) > room) draw();
+        for (const char of `${line ? " " : ""}${word}`) { if (font.widthOfTextAtSize(line + char, size) > room) draw(); line += char; }
       }
       draw();
+      if (point) y -= 2;
     }
   };
   const quote = input.quote;
@@ -190,12 +205,21 @@ export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
           rule(y + 5); y -= 7;
         }
         row("Fast pris inkl. moms", formatKr(quote.fixed_price), true);
+        const estimate = rotEstimate(quote);
+        if (estimate) {
+          row("Preliminärt ROT-avdrag", `-${formatKr(estimate.deduction)}`);
+          rule(y + 5); y -= 7;
+          row("Att betala efter ROT-avdrag", formatKr(estimate.toPay), true);
+        }
       } else if (quote.price_model === "lopande") {
         row("Timpris inkl. moms", quote.hourly_rate != null ? `${formatKr(quote.hourly_rate)}/timme` : "Enligt avtalet", true);
+        const hourly = rotHourlyRate(quote);
+        if (hourly != null) row("Timpris efter preliminärt ROT-avdrag", `${formatKr(hourly)}/timme`);
         y -= 3; write(materialLine(quote.material_markup_pct));
       } else write(priceLine(quote));
       const note = rotPriceNote(quote.rot_eligible);
       if (note) { y -= 3; write(note, 9); }
+      if (rotEstimate(quote) || rotHourlyRate(quote) != null) write(ROT_ESTIMATE_NOTE, 9);
     } else write(section.text);
     y -= 14;
   }

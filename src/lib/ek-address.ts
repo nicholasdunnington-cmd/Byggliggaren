@@ -31,3 +31,24 @@ export function ekAddressSuggestions(payload: unknown): EkAddressSuggestion[] {
   }
   return hits;
 }
+
+/** The provider's search address for a query; shared by the server call and the browser fallback. */
+export function ekAddressUrl(query: string): URL {
+  const url = new URL("https://photon.komoot.io/api/");
+  url.search = new URLSearchParams({ q: query, countrycode: "SE", limit: "10" }).toString();
+  return url;
+}
+
+export type EkAddressResult = { status: "ok" | "unavailable"; suggestions: EkAddressSuggestion[] };
+
+/**
+ * Asks the provider straight from the browser. Used only when the server route cannot reach it:
+ * the provider refuses connections from the hosting network, which made every published lookup fail.
+ */
+export async function fetchEkAddressesDirect(query: string): Promise<EkAddressResult> {
+  try {
+    const response = await fetch(ekAddressUrl(query), { headers: { Accept: "application/json" }, referrerPolicy: "no-referrer", credentials: "omit", signal: AbortSignal.timeout(8000) });
+    if (response.ok) return { status: "ok", suggestions: ekAddressSuggestions(await response.json()) };
+  } catch { /* reported as unavailable below; the address can always be typed by hand */ }
+  return { status: "unavailable", suggestions: [] };
+}

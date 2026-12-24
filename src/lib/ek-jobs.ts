@@ -307,6 +307,27 @@ export function afterRot(estimate: { labour: number; total: number }): number {
   return estimate.total - Math.min(Math.round(estimate.labour * ROT_SHARE), ROT_MAX_PER_PERSON);
 }
 
+/**
+ * What the customer sees of ROT on a fixed-price agreement: the preliminary deduction on the labour part and what is
+ * left to pay. Null unless the craftsman has stated that the job gives ROT, and never for an addition, because the
+ * yearly ceiling is shared with the agreement and an addition on its own would overstate the deduction.
+ */
+export type EkRotEstimate = { labour: number; material: number; total: number; deduction: number; toPay: number };
+export function rotEstimate(item: EkPriced & { rot_eligible?: EkRotChoice; kind?: string }): EkRotEstimate | null {
+  if (item.rot_eligible !== true || item.kind === "tillagg" || item.price_model !== "fast" || item.fixed_price == null) return null;
+  const material = Math.max(0, item.material_price ?? 0);
+  const labour = item.fixed_price - material;
+  if (labour <= 0) return null;
+  const toPay = afterRot({ labour, total: item.fixed_price });
+  return { labour, material, total: item.fixed_price, deduction: item.fixed_price - toPay, toPay };
+}
+/** On running account the total is unknown, so the customer sees the hourly rate after the preliminary deduction. */
+export function rotHourlyRate(item: EkPriced & { rot_eligible?: EkRotChoice; kind?: string }): number | null {
+  if (item.rot_eligible !== true || item.kind === "tillagg" || item.price_model !== "lopande" || item.hourly_rate == null) return null;
+  return Math.round(item.hourly_rate * (1 - ROT_SHARE));
+}
+export const ROT_ESTIMATE_NOTE = `Beräkningen är preliminär: ${Math.round(ROT_SHARE * 100)} % av arbetskostnaden, högst ${formatKr(ROT_MAX_PER_PERSON)} per person och år. Material ger inget avdrag.`;
+
 /** Voice input caps: per job (or unsaved draft) and per person and day, plus the longest recording. */
 export const EK_VOICE_PER_JOB = 3;
 export const EK_VOICE_PER_DAY = 30;

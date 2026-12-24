@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_VOICE_MAX_SECONDS, exVat, withJobTerms, afterRot, companyOrgNr, ekStepComplete, housingValues, housingLines, timeLine, timeframeValid, ekDefaultTab, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, formatPnrInput, pnrLooksWrong, rotNotice, rotPriceNote, priceLine, priceHeadline, priceDetail, ekShortTime, jobActivity, smsLink, smsText, invoiceStage, jobChip } from "./ek-jobs";
+import { rotEstimate, rotHourlyRate, EK_DEFAULT_MARKUP, EK_MARKUP_CHOICES, EK_VOICE_MAX_SECONDS, exVat, withJobTerms, afterRot, companyOrgNr, ekStepComplete, housingValues, housingLines, timeLine, timeframeValid, ekDefaultTab, estimatePrice, voiceUsesLeft, ekJobTab, jobMatchesTab, customerUrl, invoiceBasis, normalizePnr, formatPnrInput, pnrLooksWrong, rotNotice, rotPriceNote, priceLine, priceHeadline, priceDetail, ekShortTime, jobActivity, smsLink, smsText, invoiceStage, jobChip } from "./ek-jobs";
 import { ownPhotoPaths } from "./ek-photos";
 import { entreprenadkollPagesAllowed, isEntreprenadkollPath, isEntreprenadkollWorkPath } from "./entreprenadkoll-host";
 
@@ -264,5 +264,26 @@ describe("Entreprenadkolls foton", () => {
     const many = (kind: string) => Array.from({ length: 20 }, (_, i) => `owner-1/job-1/${kind}/p${i}.jpg`);
     expect(ownPhotoPaths(many("ata"), "owner-1", "job-1", "ata")).toHaveLength(4);
     expect(ownPhotoPaths(many("jobb"), "owner-1", "job-1", "jobb")).toHaveLength(12);
+  });
+  describe("kundens pris efter ROT", () => {
+    const fast = { price_model: "fast", fixed_price: 45000, hourly_rate: null, material_price: 10000 };
+    it("visar vad kunden betalar efter ROT när jobbet ger ROT: 30 % av arbetet, aldrig på material", () => {
+      expect(rotEstimate({ ...fast, rot_eligible: true })).toEqual({ labour: 35000, material: 10000, total: 45000, deduction: 10500, toPay: 34500 });
+    });
+    it("håller avdraget inom 50 000 kr", () => {
+      expect(rotEstimate({ ...fast, fixed_price: 400000, material_price: 0, rot_eligible: true })?.toPay).toBe(350000);
+    });
+    it("visar inget belopp efter ROT utan ROT, på äldre avtal eller på tillägg", () => {
+      expect(rotEstimate({ ...fast, rot_eligible: false })).toBeNull();
+      expect(rotEstimate({ ...fast, rot_eligible: null })).toBeNull();
+      expect(rotEstimate({ ...fast, rot_eligible: true, kind: "tillagg" })).toBeNull();
+      expect(rotEstimate({ ...fast, material_price: 45000, rot_eligible: true })).toBeNull();
+    });
+    it("visar timpriset efter ROT på löpande räkning", () => {
+      const running = { price_model: "lopande", fixed_price: null, hourly_rate: 680 };
+      expect(rotHourlyRate({ ...running, rot_eligible: true })).toBe(476);
+      expect(rotHourlyRate({ ...running, rot_eligible: false })).toBeNull();
+      expect(rotEstimate({ ...running, rot_eligible: true })).toBeNull();
+    });
   });
 });

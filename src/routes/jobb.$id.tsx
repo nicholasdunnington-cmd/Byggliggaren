@@ -175,6 +175,7 @@ function JobPage() {
     <ul className="ek-rows mt-3" aria-label="Mer för jobbet">
       <JobQuoteRow quote={housing} />
       {job.status === "skickat" && <li><button className="ek-row" onClick={() => { void copyText(customerUrl(window.location.origin, job.token), "Kundens länk är kopierad."); }}>Kopiera länk</button></li>}
+      {job.status === "skickat" && channel === "email" && <li><button className="ek-row" onClick={() => { void copyText(customerDelivery(job, { kind: "avtal", firmName: job.firm_name, customerName: job.customer_name, address: job.address, url: customerUrl(window.location.origin, job.token) }, "email").text, "Mejltexten är kopierad. Klistra in den i ditt mejlprogram."); }}>Kopiera mejltext</button></li>}
       {pending && <li><button className="ek-row" onClick={() => setEditing(true)}>Ändra <ChevronRight size={18} className="shrink-0 text-muted-foreground" /></button></li>}
       {pending && <li><button className="ek-row text-destructive" onClick={() => { if (window.confirm(job.status === "skickat" ? "Ta bort jobbet? Kundens länk slutar gälla." : "Ta bort jobbet?")) removeJob.mutate(); }}>Ta bort</button></li>}
     </ul>
