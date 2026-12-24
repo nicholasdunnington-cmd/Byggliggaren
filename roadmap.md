@@ -4,6 +4,7 @@
 - [x] GitHub bekräftar att försök 2 avbröts utan tilldelad Mac och utan startade byggsteg.
 - [x] Byt endast Entreprenadkolls iOS-flöde till macos-26, med befintlig signering och mikrofonbehörighet.
 - [x] Ny GitHub-körning nr 4 startad och verifierad: köad med macos-26 (https://github.com/nicholasdunnington-cmd/Byggliggaren/actions/runs/51568796674).
+- [ ] Körning nr 4 fick ingen macos-26-maskin (två försök); flödet bytt till macos-26-intel och nytt bygge startat 2026-12-24. Väntar på att GitHub tilldelar en Mac; därefter uppdatera i TestFlight och prova Tala in jobb.
 - [ ] TestFlight-uppladdning väntar på GitHubs körning; mikrofonen behöver sedan provas på fysisk iPhone.
 
 ## Entreprenadkoll: kundstegets utformning (2026-12-24)
