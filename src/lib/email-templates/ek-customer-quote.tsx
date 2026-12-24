@@ -15,7 +15,7 @@ const Email = ({ customerName = "", firmName = "hantverkaren", address = "", app
 
 export const template = {
   component: Email,
-  subject: "Er offert – Entreprenadkoll.eu",
+  subject: "Er offert – Entreprenadkoll",
   displayName: "Entreprenadkoll: kundens godkända offert",
   previewData: { customerName: "Anna Berg", firmName: "Bergs Bygg AB", address: "Storgatan 1", approvedAt: "24 december 2026 kl. 09:30", quoteUrl: "https://entreprenadkoll.eu/a/exempel" },
 } satisfies TemplateEntry;
