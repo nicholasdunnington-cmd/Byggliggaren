@@ -7,6 +7,7 @@ import { deliverFile } from "@/lib/app-share";
 export function EkPdfDialog({ build, title, description, filename, pageLabel, open, onOpenChange }: { build: () => Promise<Blob>; title: string; description: string; filename: string; pageLabel: string; open: boolean; onOpenChange: (open: boolean) => void }) {
   const [result, setResult] = useState<{ blob: Blob; pages: string[] } | null>(null);
   const [error, setError] = useState(false);
+  const [zoom, setZoom] = useState(false);
   // Only opening the dialog builds the document; a new function identity while it is open must not start over.
   const latest = useRef(build);
   latest.current = build;
@@ -37,15 +38,22 @@ export function EkPdfDialog({ build, title, description, filename, pageLabel, op
     return () => { active = false; };
   }, [open]);
   return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="ha-theme ek-app max-w-3xl max-h-[94dvh] flex flex-col overflow-hidden">
-      <DialogTitle>{title}</DialogTitle>
-      <DialogDescription>{description}</DialogDescription>
-      <div className="overflow-y-auto min-h-0" aria-label={`${pageLabel}: PDF-sidor`}>
-        {!result && !error && <p role="status">Förbereder PDF…</p>}
-        {error && <p role="alert">PDF:en kunde inte visas. Stäng och försök igen.</p>}
-        {result?.pages.map((src, i) => <img key={i} src={src} alt={`${pageLabel}, sida ${i + 1} av ${result.pages.length}`} className="w-full mb-3 border border-border" />)}
+    <DialogContent className="ha-theme ek-app ek-pdf-screen">
+      <div className="ek-pdf-toolbar">
+        <div className="min-w-0"><DialogTitle>{title}</DialogTitle><DialogDescription>{description}</DialogDescription></div>
+        <button type="button" className="ha-secondary shrink-0" onClick={() => onOpenChange(false)} aria-label="Stäng offertvisningen">Stäng ✕</button>
       </div>
-      {result && <button type="button" className="ha-primary" onClick={() => { void deliverFile(result.blob, filename).catch(() => setError(true)); }}>Ladda ner PDF</button>}
+      <div className="ek-pdf-pages" aria-label={`${pageLabel}: PDF-sidor`}>
+        {!result && !error && <p role="status" className="p-5">Förbereder PDF…</p>}
+        {error && <p role="alert" className="p-5">PDF:en kunde inte visas. Stäng och försök igen.</p>}
+        <div className={zoom ? "ek-pdf-paper ek-pdf-zoom" : "ek-pdf-paper"}>
+          {result?.pages.map((src, i) => <img key={i} src={src} alt={`${pageLabel}, sida ${i + 1} av ${result.pages.length}`} className="w-full mb-4 border border-border" />)}
+        </div>
+      </div>
+      {result && <div className="ek-pdf-actions">
+        <button type="button" className="ha-secondary" aria-pressed={zoom} onClick={() => setZoom(v => !v)}>{zoom ? "Anpassa sidan" : "Förstora"}</button>
+        <button type="button" className="ha-primary" onClick={() => { void deliverFile(result.blob, filename).catch(() => setError(true)); }}>Ladda ner PDF</button>
+      </div>}
     </DialogContent>
   </Dialog>;
 }

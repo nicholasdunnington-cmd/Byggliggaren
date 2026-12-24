@@ -9,7 +9,7 @@ export function EkText({ text, className = "" }: { text: string; className?: str
   for (const raw of text.split("\n")) {
     const line = raw.trim();
     if (!line) continue;
-    const point = /^[-•]\s+(.*)$/.exec(line)?.[1];
+    const point = /^[-•*]\s+(.*)$/.exec(line)?.[1];
     const last = blocks[blocks.length - 1];
     if (point == null) blocks.push({ text: line });
     else if (last && "points" in last) last.points.push(point);

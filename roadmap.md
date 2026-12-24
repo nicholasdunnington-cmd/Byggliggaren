@@ -1,5 +1,11 @@
 # Roadmap
 
+## Entreprenadkoll: adressval och offertvisning (2026-12-24)
+- [x] Adressval med pekskärm och tangentbord provat; samma tryckhantering används för föreningar.
+- [x] Köpare/säljare högst upp, tydliga punktlistor och helskärmsvisning med Stäng och Förstora.
+- [x] Mobil/dator, stängning, förstoring och PDF-nedladdning provade med fiktiv offert; samtliga PDF-sidor granskade, 67 tester godkända.
+- [ ] Fysisk iPhone och installerad app är inte provade.
+
 ## Entreprenadkoll: kundens offertbekräftelse
 - [x] Bekräftelse med offertlänk efter godkännande, från befintligt One.com-konto på Entreprenadkoll.eu; privat sparad mottagare och separat dubblettskydd.
 - [x] 64 regeltester godkända: kundmottagare, avsändardomän, dubbletter, saknad e-post, spärrar och osäker leverans; senaste byggkontroll OK.

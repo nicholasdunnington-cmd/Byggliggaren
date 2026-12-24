@@ -7,6 +7,7 @@ import { useListAboveKeyboard } from "./ek-suggest-fit";
 
 export function EkAddressField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const id = useId();
+  const touch = useRef<{ x: number; y: number } | null>(null);
   const search = useServerFn(searchEkAddresses);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -63,7 +64,9 @@ export function EkAddressField({ value, onChange }: { value: string; onChange: (
       <ul ref={list} id={`${id}-list`} role="listbox" aria-label="Adressförslag" className="relative max-h-[200px] overflow-y-auto">
         {hits.map((hit, index) => <li key={hit.address} id={`${id}-option-${index}`} role="option" aria-selected={active === index}
           className={`cursor-pointer px-3 py-2 text-sm font-normal ${active === index ? "bg-muted" : ""}`}
-          onPointerDown={e => e.preventDefault()} onClick={() => select(hit.address)} onPointerMove={() => setActive(index)}>
+          onPointerDown={e => { touch.current = { x: e.clientX, y: e.clientY }; e.preventDefault(); }}
+          onPointerUp={e => { const start = touch.current; touch.current = null; if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 10) select(hit.address); }}
+          onPointerCancel={() => { touch.current = null; }} onClick={() => select(hit.address)} onPointerMove={e => { if (e.pointerType === "mouse") setActive(index); }}>
           <span className="block font-semibold">{hit.street}</span><span className="block text-xs text-muted-foreground">{hit.place}</span>
         </li>)}
       </ul>

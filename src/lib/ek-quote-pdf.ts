@@ -96,7 +96,7 @@ export function quoteSections(q: EkQuote): Section[] {
   const [stated, ...reservations] = rotNotice(q.rot_eligible);
   const rot = stated ? [stated, ...(q.rot_eligible ? housing : []), ...reservations] : housing.length ? ["Uppgifter för eventuellt ROT-avdrag:", ...housing, "ROT-avdrag räknas bara på arbetet, aldrig på material."] : [];
   return [
-    { title: "A. Parter", text: [`Beställare: ${q.customer_name || "-"}`, `Hantverkare: ${firm}`].join("\n") },
+    { title: "A. Parter", text: [`Köpare: ${q.customer_name || "-"}`, `Säljare: ${firm}`].join("\n") },
     { title: "B. Omfattning", text: [q.address ? `Adress där arbetet utförs: ${q.address}` : "", addition ? "Det här tillkommer:" : "Det här ska göras:", q.description].filter(Boolean).join("\n") },
     { title: "D. Pris", text: [`${priceLine(q)}${/[.!?]$/.test(priceLine(q)) ? "" : "."}`, note, ...rotPriceLines(q)].filter(Boolean).join("\n") },
     ...(rot.length && !addition ? [{ title: "E. ROT-avdrag", text: rot.join("\n") }] : []),
@@ -123,8 +123,9 @@ export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
     const font = strong ? bold : regular;
     for (const raw of safe(s).split("\n")) {
       // A line that starts with "- " is a point: a bullet with the text indented under itself, so long points stay readable.
-      const point = raw.startsWith("- ");
-      const paragraph = point ? raw.slice(2) : raw;
+      const bullet = /^\s*[-•*]\s+/.exec(raw);
+      const point = !!bullet;
+      const paragraph = bullet ? raw.slice(bullet[0].length) : raw;
       const left = point ? x + 12 : x;
       let line = "", first = true;
       const draw = () => {
@@ -146,7 +147,7 @@ export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
         for (const char of `${line ? " " : ""}${word}`) { if (font.widthOfTextAtSize(line + char, size) > room) draw(); line += char; }
       }
       draw();
-      if (point) y -= 2;
+      y -= point ? 3 : 4;
     }
   };
   const quote = input.quote;
@@ -179,14 +180,14 @@ export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
   for (const section of input.sections) {
     if (y < 105) { page = doc.addPage([595.28, 841.89]); y = 790; }
     if (!quote || section.title !== "A. Parter") rule(y + 16);
-    write(section.title, 11.5, true); y -= 3;
+    write(section.title, 12, true); y -= 6;
     if (quote && section.title === "A. Parter") {
       const start = y;
-      write("FRÅN", 8, true, 48, 235);
+      write("SÄLJARE", 9, true, 48, 235);
       write(quote.firm_name || "Din hantverkare", 10, true, 48, 235);
       if (quote.firm_org_nr) write(`Org.nr ${quote.firm_org_nr}`, 10, false, 48, 235);
       const leftEnd = y; y = start;
-      write("TILL", 8, true, 312, 235);
+      write("KÖPARE", 9, true, 312, 235);
       write(quote.customer_name || "-", 10, true, 312, 235);
       y = Math.min(leftEnd, y);
     } else if (quote && section.title === "D. Pris") {

@@ -78,6 +78,10 @@ function CustomerPage() {
         <button type="button" className="ek-link mt-2" onClick={() => setPdfOpen(true)}>Visa offert som PDF</button>
         {pdfOpen && <EkQuotePreview quote={view} open={pdfOpen} onOpenChange={setPdfOpen} />}
         {view.terms_version === "hf17" && <div className="mt-2"><EkTermsLink /></div>}
+        <dl className="ek-quote-parties" aria-label="Offertens parter">
+          <div><dt>Säljare</dt><dd>{view.firm_name || "Din hantverkare"}</dd>{view.firm_org_nr && <dd className="text-xs font-normal text-muted-foreground">Org.nr {view.firm_org_nr}</dd>}</div>
+          <div><dt>Köpare</dt><dd>{view.customer_name || "Ej angivet"}</dd></div>
+        </dl>
         <div className="ek-card ek-customer-doc mt-5">
           {view.address && <section><h2>Adress</h2><p>{view.address}</p></section>}
           {view.housing_type === "villa" ? view.property_designation && <section><h2>Fastighetsbeteckning</h2><p>{view.property_designation}</p></section> : <>{view.apartment_no && <section><h2>Lägenhetsnummer</h2><p>{view.apartment_no}</p></section>}{(view.brf_name || view.brf_org_nr) && <section><h2>{view.brf_name ? "Bostadsrättsförening" : "Föreningens organisationsnummer"}</h2><p>{view.brf_name}{view.brf_name && view.brf_org_nr ? ` (org.nr ${view.brf_org_nr})` : view.brf_org_nr}</p></section>}</>}
