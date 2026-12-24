@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
-import { EK_MAX_EXTRA_TERMS, EK_PAYMENT_DAYS, termsSummary, type EkJobTerms } from "@/lib/ek-quote-pdf";
+import { EK_MAX_EXTRA_TERMS, EK_MAX_WARRANTY, EK_PAYMENT_DAYS, termsSummary, type EkJobTerms } from "@/lib/ek-quote-pdf";
 
 /**
  * Payment terms, an optional limit for small oral additions and the firm's own terms: one line in the form,
@@ -33,6 +33,14 @@ export function EkTermsRow({ value, onChange, saved = "", standardTerms = false 
         <label className="ek-field">Övriga villkor
           <textarea rows={3} maxLength={EK_MAX_EXTRA_TERMS} value={value.extra_terms} onChange={e => onChange({ extra_terms: e.target.value })} placeholder="T.ex. Beställaren står för el, vatten och tillgång till toalett." />
           <span className="text-xs font-normal text-muted-foreground">Frivilligt. Det du skriver sparas som förslag till nästa jobb.</span>
+        </label>
+        <label className="ek-field">Garanti
+          <input maxLength={EK_MAX_WARRANTY} autoComplete="off" value={value.warranty} onChange={e => onChange({ warranty: e.target.value })} placeholder="T.ex. 2 år på utfört arbete" />
+          <span className="text-xs font-normal text-muted-foreground">Frivilligt. Står i offerten som ditt eget löfte, utöver kundens rätt att reklamera enligt lag.</span>
+        </label>
+        <label className="ek-field">Ansvarsförsäkring
+          <input maxLength={EK_MAX_WARRANTY} autoComplete="off" value={value.insurance} onChange={e => onChange({ insurance: e.target.value })} placeholder="T.ex. Företagsförsäkring, bolag och nummer" />
+          <span className="text-xs font-normal text-muted-foreground">Frivilligt. Garanti och försäkring följer med till nästa jobb.</span>
         </label>
         <label className="flex min-h-11 items-start gap-3 text-sm">
           <input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={value.withdrawal === "bradskande"} onChange={e => onChange({ withdrawal: e.target.checked ? "bradskande" : "standard" })} />

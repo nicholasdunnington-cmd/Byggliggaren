@@ -39,7 +39,7 @@ export const Route = createFileRoute("/jobb/$id")({
 });
 
 const MAX_RECEIPTS = 12;
-const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, customer_email, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, rot_eligible, rot_subcontractor_used, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, other_price, other_label, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths, photo_paths, invoiced_at, paid_at, payment_days, oral_change_limit, extra_terms, withdrawal, early_start_requested_at";
+const JOB_COLUMNS = "id, owner_id, firm_name, firm_org_nr, firm_logo_data, terms_version, customer_name, customer_phone, customer_email, address, housing_type, property_designation, apartment_no, brf_org_nr, brf_name, rot_eligible, rot_subcontractor_used, start_date, end_date, description, price_model, fixed_price, hourly_rate, material_price, other_price, other_label, material_markup_pct, status, token, sent_at, approved_at, total_hours, material_total, receipt_paths, photo_paths, invoiced_at, paid_at, payment_days, oral_change_limit, extra_terms, withdrawal, early_start_requested_at, firm_phone, firm_email, firm_address, firm_contact, warranty, insurance, terms_rev, quote_no";
 const CHANGE_COLUMNS = "id, description, price_model, fixed_price, hourly_rate, material_price, other_price, other_label, material_markup_pct, status, token, sent_at, approved_at, created_at, photo_paths";
 
 async function copyText(text: string, done: string) {

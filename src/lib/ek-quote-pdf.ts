@@ -1,13 +1,42 @@
-import { ROT_ESTIMATE_NOTE, formatKr, housingLines, materialLine, priceLine, rotEstimate, rotHourlyRate, rotNotice, rotPriceNote, timeLine, type EkHousing, type EkPriced } from "./ek-jobs";
+import { ROT_ESTIMATE_NOTE, ekDate, formatKr, housingLines, materialLine, priceLine, rotEstimate, rotHourlyRate, rotNotice, rotPriceNote, timeLine, type EkHousing, type EkPriced } from "./ek-jobs";
 
 export const EK_TERMS_SOURCE_URL = "https://publikationer.konsumentverket.se/produkter-och-tjanster/boende-och-hantverkstjanster/bo-2017-03-hantverkarformularet-17";
 
-export type EkQuote = EkPriced & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; terms_version?: string; customer_name: string; customer_phone?: string; address: string; description: string; start_date?: string | null; end_date?: string | null; kind?: string; rot_eligible?: boolean | null } & Partial<EkJobTerms>;
+export type EkQuote = EkPriced & Partial<EkHousing> & { firm_name: string; firm_org_nr: string; firm_logo_data?: string; terms_version?: string; customer_name: string; customer_phone?: string; address: string; description: string; start_date?: string | null; end_date?: string | null; kind?: string; rot_eligible?: boolean | null; quote_no?: number | null; terms_rev?: number | null; sent_at?: string | null; approved_at?: string | null } & Partial<EkJobTerms> & Partial<EkFirmContact>;
 
 /** Terms the craftsman sets per job. Null or empty means the form's own default wording, as on agreements from before the choice. */
 /** Consumer withdrawal terms: the 14-day right with its form, or an urgent repair the customer asked for. Null on agreements from before the choice. */
 export type EkWithdrawal = "standard" | "bradskande" | null;
-export type EkJobTerms = { payment_days: number | null; oral_change_limit: number | null; extra_terms: string; withdrawal: EkWithdrawal };
+export type EkJobTerms = { payment_days: number | null; oral_change_limit: number | null; extra_terms: string; withdrawal: EkWithdrawal; warranty: string; insurance: string };
+/** How the customer reaches the firm; all optional, saved on the account and copied to each job. */
+export type EkFirmContact = { firm_phone: string; firm_email: string; firm_address: string; firm_contact: string };
+export const EK_MAX_WARRANTY = 300;
+/** Quotes made with this wording or later state how long they are valid, what applies to changed times and the final walkthrough. */
+export const EK_TERMS_REV = 2;
+export const EK_QUOTE_VALID_DAYS = 30;
+const hasRev = (q: { terms_rev?: number | null; terms_version?: string }) => (q.terms_rev ?? 1) >= EK_TERMS_REV && q.terms_version === "hf17";
+const stockholmDay = (iso: string) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date(iso));
+/** "24 dec. 2026 22:13" in Swedish time, with plain spaces so the PDF font can write it. */
+export const ekApprovedTime = (iso: string) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(iso)).replace(/\u00a0|\u202f/g, " ");
+
+/**
+ * Number, date and validity for the top of the quote. The date is the day it was sent, or today for a draft.
+ * Validity is only stated on quotes made with the wording that includes it, and no longer once the customer has approved.
+ */
+export function quoteMetaLines(q: Pick<EkQuote, "quote_no" | "sent_at" | "approved_at" | "terms_rev" | "terms_version" | "kind">, today: string): string[] {
+  const day = q.sent_at ? stockholmDay(q.sent_at) : today;
+  const valid = hasRev(q) && q.kind !== "tillagg" && !q.approved_at ? new Date(dayOf(day) + EK_QUOTE_VALID_DAYS * 86400000).toISOString().slice(0, 10) : "";
+  return [q.quote_no ? `Offertnr ${q.quote_no}` : "", ekDate(day) ? `Datum ${ekDate(day)}` : "", valid ? `Giltig t.o.m. ${ekDate(valid)}` : ""].filter(Boolean);
+}
+/** The firm's contact details as lines under its name; nothing for what is not filled in. */
+export function firmContactLines(q: Partial<EkFirmContact>): string[] {
+  return [q.firm_contact?.trim() ? `Kontakt: ${q.firm_contact.trim()}` : "", q.firm_address?.trim() ?? "", q.firm_phone?.trim() ? `Tel. ${q.firm_phone.trim()}` : "", q.firm_email?.trim() ?? ""].filter(Boolean);
+}
+/** The agreed times, and for newer quotes what applies when they change. */
+export function timeLines(q: Pick<EkQuote, "start_date" | "end_date" | "terms_rev" | "terms_version">): string[] {
+  const line = timeLine(q);
+  return line ? [line, ...(hasRev(q) ? ["Behöver tiderna ändras meddelar hantverkaren beställaren så snart som möjligt. Vid försening gäller konsumenttjänstlagen och de allmänna bestämmelserna."] : [])] : [];
+}
 export const EK_WITHDRAWAL_DAYS = 14;
 const DISTANCE_ACT = "lagen (2005:59) om distansavtal och avtal utanför affärslokaler";
 export const toWithdrawal = (value: unknown): EkWithdrawal => value === "standard" || value === "bradskande" ? value : null;
@@ -56,6 +85,8 @@ export function termsSummary(q: Partial<EkJobTerms>): string {
     q.oral_change_limit ? `småtillägg muntligt upp till ${formatKr(q.oral_change_limit)}` : "tillägg skriftligen",
     ...(q.withdrawal === "bradskande" ? ["brådskande reparation, ingen ångerrätt"] : []),
     ...(q.extra_terms?.trim() ? ["egna villkor"] : []),
+    ...(q.warranty?.trim() ? ["garanti"] : []),
+    ...(q.insurance?.trim() ? ["försäkring"] : []),
   ].join(" · ");
 }
 
@@ -66,13 +97,17 @@ const usesHf17 = (q: Pick<EkQuote, "terms_version">) => q.terms_version === "hf1
  * What applies to changes and payment. Only agreements made with Hantverkarformuläret 17 carry these, in the form's own
  * default wording, so older agreements never gain terms afterwards. An addition follows its agreement.
  */
-export function quoteTerms(q: Pick<EkQuote, "terms_version" | "kind" | "price_model"> & Partial<EkJobTerms> & { firm_name?: string; firm_org_nr?: string }): Section[] {
+export function quoteTerms(q: Pick<EkQuote, "terms_version" | "kind" | "price_model" | "terms_rev"> & Partial<EkJobTerms> & { firm_name?: string; firm_org_nr?: string }): Section[] {
   if (!usesHf17(q) || q.kind === "tillagg") return [];
   return [
     { title: "G. Ändringar och tilläggsarbeten", text: `Ändringar och tilläggsarbeten avtalas skriftligen som tillägg till denna offert innan de utförs, med omfattning, pris och eventuell påverkan på tiden.${q.oral_change_limit ? ` Mindre ändringar och tilläggsarbeten upp till sammanlagt ${formatKr(q.oral_change_limit)} inkl. moms för hela uppdraget får i stället avtalas muntligen.` : ""}${q.price_model === "lopande" ? " På löpande räkning debiteras de enligt samma timpris och materialvillkor som under D, om inget annat anges i tillägget." : ""}` },
     { title: "H. Betalning", text: `${q.payment_days ? "För betalningen gäller följande:" : "Om inget annat har avtalats gäller följande:"}\n- De arbeten som anges i fakturan ska vara utförda när fakturering sker.\n- Fakturan ska betalas inom ${q.payment_days ? `${q.payment_days} dagar` : "en månad"} efter att beställaren mottagit den.\n- Om betalningen inte sker i rätt tid betalar beställaren dröjsmålsränta enligt räntelagen.` },
     ...(q.extra_terms?.trim() ? [{ title: "Övriga villkor", text: q.extra_terms.trim() }] : []),
+    ...(hasRev(q) ? [{ title: "Slutkontroll", text: "När arbetet är klart går hantverkaren och beställaren igenom det tillsammans om någon av dem begär det.\n- Anmärkningar skrivs ned. Fel som hantverkaren ansvarar för åtgärdas inom skälig tid.\n- Genomgången begränsar inte beställarens rätt att reklamera fel som märks senare." }] : []),
+    ...(q.insurance?.trim() ? [{ title: "Ansvarsförsäkring", text: `Hantverkaren har uppgett följande om sin ansvarsförsäkring: ${q.insurance.trim()}` }] : []),
     ...consumerTerms(q),
+    // A guarantee is the craftsman's own promise and is kept apart from the statutory right to complain.
+    ...(q.warranty?.trim() ? [{ title: "Garanti", text: `Utöver rätten att reklamera enligt konsumenttjänstlagen lämnar hantverkaren följande garanti: ${q.warranty.trim()}\nGarantin begränsar inte beställarens rättigheter enligt lag.` }] : []),
   ];
 }
 
@@ -96,11 +131,11 @@ export function quoteSections(q: EkQuote): Section[] {
   const [stated, ...reservations] = rotNotice(q.rot_eligible);
   const rot = stated ? [stated, ...(q.rot_eligible ? housing : []), ...reservations] : housing.length ? ["Uppgifter för eventuellt ROT-avdrag:", ...housing, "ROT-avdrag räknas bara på arbetet, aldrig på material."] : [];
   return [
-    { title: "A. Parter", text: [`Köpare: ${q.customer_name || "-"}`, `Säljare: ${firm}`].join("\n") },
+    { title: "A. Parter", text: [`Köpare: ${q.customer_name || "-"}`, `Säljare: ${firm}`, ...firmContactLines(q)].join("\n") },
     { title: "B. Omfattning", text: [q.address ? `Adress där arbetet utförs: ${q.address}` : "", addition ? "Det här tillkommer:" : "Det här ska göras:", q.description].filter(Boolean).join("\n") },
     { title: "D. Pris", text: [`${priceLine(q)}${/[.!?]$/.test(priceLine(q)) ? "" : "."}`, note, ...rotPriceLines(q)].filter(Boolean).join("\n") },
     ...(rot.length && !addition ? [{ title: "E. ROT-avdrag", text: rot.join("\n") }] : []),
-    ...(timeLine(q) ? [{ title: "F. Tider", text: timeLine(q) }] : []),
+    ...(timeLines(q).length ? [{ title: "F. Tider", text: timeLines(q).join("\n") }] : []),
     ...quoteTerms(q),
     ...(usesHf17(q) ? [{ title: "Allmänna bestämmelser", text: `För arbetet gäller de allmänna bestämmelserna till Hantverkarformuläret 17. Läs originalet på Konsumentverkets webbplats. Ingen original-PDF bifogas av Entreprenadkoll.\n${EK_TERMS_SOURCE_URL}` }] : []),
   ];
@@ -108,7 +143,7 @@ export function quoteSections(q: EkQuote): Section[] {
 
 export type EkPdfSection = Section;
 /** Photos are added last, one per page, already converted to JPEG by the caller. */
-export type EkPdfDoc = { title: string; subtitle: string; logo?: string; sections: Section[]; quote?: EkQuote; photos?: { jpeg: Uint8Array; caption: string }[] };
+export type EkPdfDoc = { title: string; subtitle: string; logo?: string; sections: Section[]; quote?: EkQuote; today?: string; photos?: { jpeg: Uint8Array; caption: string }[] };
 
 /** The shared look of Entreprenadkoll's documents: optional logo, title, ruled sections and a page footer. */
 export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
@@ -163,6 +198,8 @@ export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
     const title = safe(input.title.toUpperCase());
     const titleSize = input.title === "Offert" ? 22 : 15;
     page.drawText(title, { x: 547 - bold.widthOfTextAtSize(title, titleSize), y: 784, size: titleSize, font: bold, color: ink });
+    // Number, date and validity sit right-aligned under the title, above the heavy rule.
+    quoteMetaLines(quote, input.today ?? stockholmDay(new Date().toISOString())).forEach((line, index) => { const text = safe(line); page.drawText(text, { x: 547 - regular.widthOfTextAtSize(text, 9), y: 769 - index * 12, size: 9, font: regular, color: muted }); });
     y = 748;
     if (usesHf17(quote)) write("Upprättad med utgångspunkt i Hantverkarformuläret 17", 9);
     rule(y - 2, true); y -= 26;
@@ -186,6 +223,7 @@ export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
       write("SÄLJARE", 9, true, 48, 235);
       write(quote.firm_name || "Din hantverkare", 10, true, 48, 235);
       if (quote.firm_org_nr) write(`Org.nr ${quote.firm_org_nr}`, 10, false, 48, 235);
+      for (const line of firmContactLines(quote)) write(line, 10, false, 48, 235);
       const leftEnd = y; y = start;
       write("KÖPARE", 9, true, 312, 235);
       write(quote.customer_name || "-", 10, true, 312, 235);
@@ -226,6 +264,27 @@ export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
     } else write(section.text);
     y -= 14;
   }
+  if (quote) {
+    // Approval: the digital approval when it exists, otherwise lines to sign on a printout.
+    if (y < 175) { page = doc.addPage([595.28, 841.89]); y = 790; }
+    rule(y + 16);
+    write("Godkännande", 12, true); y -= 6;
+    const seller = [quote.firm_contact?.trim(), quote.firm_name || "hantverkaren"].filter(Boolean).join(", ");
+    if (quote.approved_at) {
+      write(`Godkänd digitalt av ${quote.customer_name || "beställaren"} ${ekApprovedTime(quote.approved_at)}, via beställarens personliga länk.`);
+      write(`Offerten är lämnad av ${seller}.`);
+    } else {
+      write("Offerten godkänns digitalt via beställarens personliga länk. På en utskrift kan den i stället undertecknas här.", 9);
+      y -= 30;
+      for (const [left, right] of [["Beställarens underskrift", "Hantverkarens underskrift"], ["Namnförtydligande, ort och datum", "Namnförtydligande, ort och datum"]] as const) {
+        page.drawLine({ start: { x: 48, y: y + 12 }, end: { x: 283, y: y + 12 }, thickness: 0.5, color: ink });
+        page.drawLine({ start: { x: 312, y: y + 12 }, end: { x: 547, y: y + 12 }, thickness: 0.5, color: ink });
+        page.drawText(safe(left), { x: 48, y, size: 8, font: regular, color: muted });
+        page.drawText(safe(right), { x: 312, y, size: 8, font: regular, color: muted });
+        y -= 40;
+      }
+    }
+  }
   for (const photo of input.photos ?? []) {
     const image = await doc.embedJpg(photo.jpeg);
     page = doc.addPage([595.28, 841.89]);
@@ -238,8 +297,9 @@ export async function renderEkPdf(input: EkPdfDoc): Promise<Blob> {
   return new Blob([await doc.save() as BlobPart], { type: "application/pdf" });
 }
 
-export function buildEkQuotePdf(q: EkQuote): Promise<Blob> {
+export function buildEkQuotePdf(q: EkQuote, today?: string): Promise<Blob> {
   return renderEkPdf({
+    ...(today ? { today } : {}),
     title: q.kind === "tillagg" ? "Tillägg till offert" : "Offert",
     subtitle: [q.firm_name || "Din hantverkare", usesHf17(q) ? "Upprättad med utgångspunkt i Hantverkarformuläret 17" : ""].filter(Boolean).join(" · "),
     ...(q.firm_logo_data ? { logo: q.firm_logo_data } : {}),

@@ -17,8 +17,8 @@ export function useEkAccount() {
 }
 
 /** The chosen payment terms and the firm's own terms follow to the next job; a failure here must never stop the job itself. */
-export async function rememberEkTerms(userId: string, values: { payment_days: number | null; extra_terms: string }) {
-  await supabase.from("ek_accounts").update({ default_payment_days: values.payment_days, ...(values.extra_terms.trim() ? { saved_extra_terms: values.extra_terms.trim() } : {}) }).eq("user_id", userId);
+export async function rememberEkTerms(userId: string, values: { payment_days: number | null; extra_terms: string; warranty: string; insurance: string }) {
+  await supabase.from("ek_accounts").update({ default_payment_days: values.payment_days, saved_warranty: values.warranty.trim(), saved_insurance: values.insurance.trim(), ...(values.extra_terms.trim() ? { saved_extra_terms: values.extra_terms.trim() } : {}) }).eq("user_id", userId);
 }
 
 export function useEkAccess(): EkAccess | null {

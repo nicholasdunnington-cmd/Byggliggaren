@@ -722,6 +722,13 @@
       "when": 1798143067872,
       "tag": "0102_ek_other_cost",
       "breakpoints": true
+    },
+    {
+      "idx": 103,
+      "version": "7",
+      "when": 1798147085839,
+      "tag": "0103_ek_quote_details",
+      "breakpoints": true
     }
   ]
 }

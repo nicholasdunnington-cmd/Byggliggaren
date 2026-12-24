@@ -8,7 +8,7 @@ import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprena
 import { ROT_ESTIMATE_NOTE, ekDate, formatKr, formatPnrInput, normalizePnr, pnrLooksWrong, priceLine, rotEstimate, rotHourlyRate, rotNotice, rotPriceNote, timeLine, type EkHousing } from "@/lib/ek-jobs";
 import { EkText } from "@/components/entreprenadkoll/EkText";
 import { EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
-import { asksEarlyStart, EK_EARLY_START_TEXT, quoteTerms, toWithdrawal, withdrawalLastDay, type EkJobTerms } from "@/lib/ek-quote-pdf";
+import { asksEarlyStart, EK_EARLY_START_TEXT, firmContactLines, quoteMetaLines, quoteTerms, timeLines, toWithdrawal, withdrawalLastDay, type EkFirmContact, type EkJobTerms } from "@/lib/ek-quote-pdf";
 import { notifyEkApproval } from "@/lib/ek-approval-notice.functions";
 import { getEkChangePhotos } from "@/lib/ek-photos.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/a/$token")({
   component: CustomerPage,
 });
 
-type View = EkHousing & { firm_logo_data: string; terms_version: string; start_date: string | null; end_date: string | null; kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; other_price: number | null; other_label: string; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean; rot_eligible: boolean | null; early_start_requested_at: string | null } & EkJobTerms;
+type View = EkHousing & { firm_logo_data: string; terms_version: string; start_date: string | null; end_date: string | null; kind: "avtal" | "tillagg"; firm_name: string; firm_org_nr: string; customer_name: string; address: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; other_price: number | null; other_label: string; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; job_description: string | null; rot_saved: boolean; rot_eligible: boolean | null; early_start_requested_at: string | null; quote_no: number | null; terms_rev: number | null; sent_at: string | null } & EkJobTerms & EkFirmContact;
 
 function toView(value: unknown): View | null {
   if (!value || typeof value !== "object") return null;
@@ -28,7 +28,7 @@ function toView(value: unknown): View | null {
   if (typeof v["description"] !== "string" || typeof v["status"] !== "string") return null;
   const num = (x: unknown) => typeof x === "number" ? x : null;
   const str = (x: unknown) => typeof x === "string" ? x : "";
-  return { firm_logo_data: str(v["firm_logo_data"]), terms_version: str(v["terms_version"]), housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), brf_name: str(v["brf_name"]), start_date: str(v["start_date"]) || null, end_date: str(v["end_date"]) || null, kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), other_price: num(v["other_price"]), other_label: str(v["other_label"]), material_price: num(v["material_price"]), material_markup_pct: num(v["material_markup_pct"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true, rot_eligible: typeof v["rot_eligible"] === "boolean" ? v["rot_eligible"] : null, payment_days: num(v["payment_days"]), oral_change_limit: num(v["oral_change_limit"]), extra_terms: str(v["extra_terms"]), withdrawal: toWithdrawal(v["withdrawal"]), early_start_requested_at: str(v["early_start_requested_at"]) || null };
+  return { firm_logo_data: str(v["firm_logo_data"]), terms_version: str(v["terms_version"]), housing_type: v["housing_type"] === "lagenhet" ? "lagenhet" : "villa", property_designation: str(v["property_designation"]), apartment_no: str(v["apartment_no"]), brf_org_nr: str(v["brf_org_nr"]), brf_name: str(v["brf_name"]), start_date: str(v["start_date"]) || null, end_date: str(v["end_date"]) || null, kind: v["kind"] === "tillagg" ? "tillagg" : "avtal", firm_name: str(v["firm_name"]), firm_org_nr: str(v["firm_org_nr"]), customer_name: str(v["customer_name"]), address: str(v["address"]), description: v["description"], price_model: str(v["price_model"]), fixed_price: num(v["fixed_price"]), hourly_rate: num(v["hourly_rate"]), other_price: num(v["other_price"]), other_label: str(v["other_label"]), material_price: num(v["material_price"]), material_markup_pct: num(v["material_markup_pct"]), status: v["status"], approved_at: typeof v["approved_at"] === "string" ? v["approved_at"] : null, job_description: typeof v["job_description"] === "string" ? v["job_description"] : null, rot_saved: v["rot_saved"] === true, rot_eligible: typeof v["rot_eligible"] === "boolean" ? v["rot_eligible"] : null, payment_days: num(v["payment_days"]), oral_change_limit: num(v["oral_change_limit"]), extra_terms: str(v["extra_terms"]), withdrawal: toWithdrawal(v["withdrawal"]), early_start_requested_at: str(v["early_start_requested_at"]) || null, quote_no: num(v["quote_no"]), terms_rev: num(v["terms_rev"]), sent_at: str(v["sent_at"]) || null, warranty: str(v["warranty"]), insurance: str(v["insurance"]), firm_phone: str(v["firm_phone"]), firm_email: str(v["firm_email"]), firm_address: str(v["firm_address"]), firm_contact: str(v["firm_contact"]) };
 }
 
 function CustomerPage() {
@@ -75,11 +75,12 @@ function CustomerPage() {
         {view.firm_logo_data && <img src={view.firm_logo_data} alt={`${view.firm_name || "Hantverkarens"} logotyp`} className="mb-4 max-h-20 max-w-full object-contain" />}
         <p className="text-sm text-muted-foreground">{view.firm_name || "Din hantverkare"}{view.firm_name && view.firm_org_nr ? ` (org.nr ${view.firm_org_nr})` : ""} har skickat {view.kind === "avtal" ? "ett avtal" : "ett tillägg"}{view.customer_name ? ` till ${view.customer_name}` : ""}.</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight">{view.kind === "avtal" ? "Avtal om arbete" : "Tillägg till jobbet"}</h1>
+        {quoteMetaLines(view, today).length > 0 && <p className="mt-1 text-sm text-muted-foreground">{quoteMetaLines(view, today).join(" · ")}</p>}
         <button type="button" className="ek-link mt-2" onClick={() => setPdfOpen(true)}>Visa offert som PDF</button>
         {pdfOpen && <EkQuotePreview quote={view} open={pdfOpen} onOpenChange={setPdfOpen} />}
         {view.terms_version === "hf17" && <div className="mt-2"><EkTermsLink /></div>}
         <dl className="ek-quote-parties" aria-label="Offertens parter">
-          <div><dt>Säljare</dt><dd>{view.firm_name || "Din hantverkare"}</dd>{view.firm_org_nr && <dd className="text-xs font-normal text-muted-foreground">Org.nr {view.firm_org_nr}</dd>}</div>
+          <div><dt>Säljare</dt><dd>{view.firm_name || "Din hantverkare"}</dd>{view.firm_org_nr && <dd className="text-xs font-normal text-muted-foreground">Org.nr {view.firm_org_nr}</dd>}{firmContactLines(view).map(line => <dd key={line} className="text-xs font-normal text-muted-foreground">{line}</dd>)}</div>
           <div><dt>Köpare</dt><dd>{view.customer_name || "Ej angivet"}</dd></div>
         </dl>
         <div className="ek-card ek-customer-doc mt-5">
@@ -88,7 +89,7 @@ function CustomerPage() {
           {view.job_description && <section><h2>Gäller jobbet</h2><EkText text={view.job_description} className="text-sm text-muted-foreground" /></section>}
           <section><h2>{view.kind === "avtal" ? "Det här ska göras" : "Det här tillkommer"}</h2><EkText text={view.description} />
             {photos && photos.length > 0 && <ul className="mt-3 grid grid-cols-2 gap-2" aria-label="Foton från hantverkaren">{photos.map((url, index) => <li key={url}><a href={url} target="_blank" rel="noreferrer"><img src={url} alt={`Foto ${index + 1} från hantverkaren`} loading="lazy" className="aspect-square w-full rounded-lg border border-border object-cover" /></a></li>)}</ul>}</section>
-          {timeLine(view) && <section><h2>Tidsram</h2><p>{timeLine(view)}</p></section>}
+          {timeLine(view) && <section><h2>Tidsram</h2>{timeLines(view).map((line, index) => <p key={line} className={index ? "mt-1 text-sm text-muted-foreground" : undefined}>{line}</p>)}</section>}
           <section><h2>Pris</h2><PriceBlock view={view} /></section>
           {view.kind === "avtal" && rotNotice(view.rot_eligible).length > 0 && <section><h2>ROT-avdrag</h2><div className="space-y-2 text-sm leading-relaxed">{rotNotice(view.rot_eligible).map(line => <p key={line}>{line}</p>)}</div></section>}
         </div>

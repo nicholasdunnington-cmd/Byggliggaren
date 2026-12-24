@@ -1550,10 +1550,16 @@ export type Database = {
           current_period_end: string | null
           default_hourly_rate: number | null
           default_payment_days: number | null
+          firm_address: string
+          firm_contact: string
+          firm_email: string
           firm_logo_data: string
           firm_name: string
           firm_org_nr: string
+          firm_phone: string
           saved_extra_terms: string
+          saved_insurance: string
+          saved_warranty: string
           stripe_customer_id: string | null
           stripe_env: string | null
           stripe_subscription_id: string | null
@@ -1569,10 +1575,16 @@ export type Database = {
           current_period_end?: string | null
           default_hourly_rate?: number | null
           default_payment_days?: number | null
+          firm_address?: string
+          firm_contact?: string
+          firm_email?: string
           firm_logo_data?: string
           firm_name?: string
           firm_org_nr?: string
+          firm_phone?: string
           saved_extra_terms?: string
+          saved_insurance?: string
+          saved_warranty?: string
           stripe_customer_id?: string | null
           stripe_env?: string | null
           stripe_subscription_id?: string | null
@@ -1587,10 +1599,16 @@ export type Database = {
           current_period_end?: string | null
           default_hourly_rate?: number | null
           default_payment_days?: number | null
+          firm_address?: string
+          firm_contact?: string
+          firm_email?: string
           firm_logo_data?: string
           firm_name?: string
           firm_org_nr?: string
+          firm_phone?: string
           saved_extra_terms?: string
+          saved_insurance?: string
+          saved_warranty?: string
           stripe_customer_id?: string | null
           stripe_env?: string | null
           stripe_subscription_id?: string | null
@@ -1708,13 +1726,18 @@ export type Database = {
           early_start_requested_at: string | null
           end_date: string | null
           extra_terms: string
+          firm_address: string
+          firm_contact: string
+          firm_email: string
           firm_logo_data: string
           firm_name: string
           firm_org_nr: string
+          firm_phone: string
           fixed_price: number | null
           hourly_rate: number | null
           housing_type: string
           id: string
+          insurance: string
           invoiced_at: string | null
           material_markup_pct: number | null
           material_price: number | null
@@ -1728,16 +1751,19 @@ export type Database = {
           photo_paths: string[]
           price_model: string
           property_designation: string
+          quote_no: number | null
           receipt_paths: string[]
           rot_eligible: boolean | null
           rot_subcontractor_used: boolean | null
           sent_at: string | null
           start_date: string | null
           status: string
+          terms_rev: number
           terms_version: string
           token: string
           total_hours: number | null
           updated_at: string
+          warranty: string
           withdrawal: string | null
         }
         ComputedFields: never
@@ -1756,13 +1782,18 @@ export type Database = {
           early_start_requested_at?: string | null
           end_date?: string | null
           extra_terms?: string
+          firm_address?: string
+          firm_contact?: string
+          firm_email?: string
           firm_logo_data?: string
           firm_name?: string
           firm_org_nr?: string
+          firm_phone?: string
           fixed_price?: number | null
           hourly_rate?: number | null
           housing_type?: string
           id?: string
+          insurance?: string
           invoiced_at?: string | null
           material_markup_pct?: number | null
           material_price?: number | null
@@ -1776,16 +1807,19 @@ export type Database = {
           photo_paths?: string[]
           price_model?: string
           property_designation?: string
+          quote_no?: number | null
           receipt_paths?: string[]
           rot_eligible?: boolean | null
           rot_subcontractor_used?: boolean | null
           sent_at?: string | null
           start_date?: string | null
           status?: string
+          terms_rev?: number
           terms_version?: string
           token?: string
           total_hours?: number | null
           updated_at?: string
+          warranty?: string
           withdrawal?: string | null
         }
         Update: {
@@ -1803,13 +1837,18 @@ export type Database = {
           early_start_requested_at?: string | null
           end_date?: string | null
           extra_terms?: string
+          firm_address?: string
+          firm_contact?: string
+          firm_email?: string
           firm_logo_data?: string
           firm_name?: string
           firm_org_nr?: string
+          firm_phone?: string
           fixed_price?: number | null
           hourly_rate?: number | null
           housing_type?: string
           id?: string
+          insurance?: string
           invoiced_at?: string | null
           material_markup_pct?: number | null
           material_price?: number | null
@@ -1823,16 +1862,19 @@ export type Database = {
           photo_paths?: string[]
           price_model?: string
           property_designation?: string
+          quote_no?: number | null
           receipt_paths?: string[]
           rot_eligible?: boolean | null
           rot_subcontractor_used?: boolean | null
           sent_at?: string | null
           start_date?: string | null
           status?: string
+          terms_rev?: number
           terms_version?: string
           token?: string
           total_hours?: number | null
           updated_at?: string
+          warranty?: string
           withdrawal?: string | null
         }
         Relationships: []
@@ -5198,10 +5240,16 @@ export type Database = {
           current_period_end: string | null
           default_hourly_rate: number | null
           default_payment_days: number | null
+          firm_address: string
+          firm_contact: string
+          firm_email: string
           firm_logo_data: string
           firm_name: string
           firm_org_nr: string
+          firm_phone: string
           saved_extra_terms: string
+          saved_insurance: string
+          saved_warranty: string
           stripe_customer_id: string | null
           stripe_env: string | null
           stripe_subscription_id: string | null

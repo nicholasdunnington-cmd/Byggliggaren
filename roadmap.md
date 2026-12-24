@@ -1,5 +1,12 @@
 # Roadmap
 
+## Entreprenadkoll: komplett offert (2026-12-24)
+- [x] Firmans kontaktuppgifter, offertnummer, datum och 30 dagars giltighet högst upp i offerten och på kundens sida.
+- [x] Frivillig garanti och ansvarsförsäkring under Villkor; korta standardtexter om ändrade tider och slutkontroll, enbart på nya offerter.
+- [x] Underskriftsrader i PDF:en, med digitalt godkännande när det finns. Inget krav på jobbeskrivningens längd.
+- [x] Regeltester godkända; nytt jobb, kontakt- och villkorsrutor, PDF och kundens sida provade i mobilvy med påhittade uppgifter, inget sparat.
+- [ ] Publicering återstår. Texterna om garanti, slutkontroll och försening är inte juridiskt granskade. Betalningsplan med delbetalning och kryss för vad som ingår väntar på beslut.
+
 ## Entreprenadkoll: mobilbredd, tidig start och talade siffror
 - [x] Prisfält och ROT-summering inom ramarna vid fokus: 320/393 px, 393×330 med tangentbordshöjd och 1280×1800.
 - [x] Befintlig regel verifierad: rutan döljs efter 14-dagarsgränsen från godkännandet, informationen om ångerrätt behålls. Konsumentverkets vägledning kontrollerad.

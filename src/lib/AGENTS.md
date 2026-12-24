@@ -258,6 +258,8 @@
 - Quote previews and customer PDFs share `ek-quote-pdf.ts`; logo and terms version are job snapshots protected by the existing sent/approved guard, while the account only prefills future jobs. The unmodified official terms remain a separate document, never a fabricated or silently filled standard contract.
 - The quote PDF follows the lettered headings of Hantverkarformuläret 17 and leaves out headings without saved information; change, payment and the firm's own terms come from `quoteTerms` (form defaults unless the job's own payment days, oral-addition limit or extra terms are set; only for `hf17` agreements, also shown on the customer page) so the PDF never states more than the customer approves. Those three are job snapshots locked by the sent/approved guard; the account only keeps the last payment days and extra terms as a prefill and a suggestion.
 
+- Standard wording added later (validity, changed times, final walkthrough) is gated on the job's `terms_rev`, which the database defaults to 1 and only the current form raises, so quotes made by older app versions or already approved never gain terms; firm contact details, warranty and insurance are job snapshots under the same sent/approved guard, printed only when filled in, and the quote number is set per owner by a database trigger and never by the client.
+
 - Consumer terms (right of withdrawal, withdrawal form, complaints) are printed only when the job's `withdrawal` choice is set, so agreements sent before it never gain terms; the customer's early-start request is written only by the approval RPC and locked with the approval.
 
 # Entreprenadkoll approval notice and invoice basis
