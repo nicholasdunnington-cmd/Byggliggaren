@@ -1,8 +1,9 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { searchEkBrf } from "@/lib/ek-brf.functions";
 import { looksLikeOrgNr } from "@/lib/ek-brf";
+import { useListAboveKeyboard } from "./ek-suggest-fit";
 
 /**
  * One field for the housing cooperative: type its name and pick it to get the organisation number, or type the
@@ -31,8 +32,11 @@ export function EkBrfField({ orgNr, name, near, wide = false, onChange }: { orgN
   const current = query === typed;
   const hits = current ? result.data?.suggestions ?? [] : [];
   const visible = open && typed.length >= 3;
+  const box = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useListAboveKeyboard(visible, hits.length, box, panel);
   const select = (hit: { name: string; orgNr: string }) => { onChange({ brf_org_nr: hit.orgNr, brf_name: hit.name }); setOpen(false); setActive(-1); };
-  return <div className="ek-field relative">
+  return <div ref={box} className="ek-field relative">
     <label htmlFor={id} className="flex min-w-0 items-baseline gap-2">
       <span className="shrink-0">Förening</span>
       {orgNr && name && <em id={`${id}-name`} className="min-w-0 truncate text-xs font-normal text-muted-foreground">{name}</em>}
@@ -53,7 +57,7 @@ export function EkBrfField({ orgNr, name, near, wide = false, onChange }: { orgN
           e.preventDefault(); const hit = hits[active]; if (hit) select(hit); else setOpen(false);
         }
       }} />
-    {visible && <div className={`ek-brf-list ${wide ? "ek-brf-list-wide" : ""}`}>
+    {visible && <div ref={panel} className={`ek-brf-list ${wide ? "ek-brf-list-wide" : ""}`}>
       <ul id={`${id}-list`} role="listbox" aria-label="Föreningar">
         {hits.map((hit, index) => <li key={hit.orgNr} id={`${id}-option-${index}`} role="option" aria-selected={active === index}
           className={`cursor-pointer px-3 py-2 text-sm font-normal ${active === index ? "bg-muted" : ""}`}

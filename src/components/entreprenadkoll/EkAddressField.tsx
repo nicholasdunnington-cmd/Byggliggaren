@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { searchEkAddresses } from "@/lib/ek-address.functions";
 import { fetchEkAddressesDirect, type EkAddressResult } from "@/lib/ek-address";
+import { useListAboveKeyboard } from "./ek-suggest-fit";
 
 export function EkAddressField({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const id = useId();
@@ -42,26 +43,7 @@ export function EkAddressField({ value, onChange }: { value: string; onChange: (
     if (option.offsetTop < container.scrollTop) container.scrollTop = option.offsetTop;
     else if (option.offsetTop + option.offsetHeight > container.scrollTop + container.clientHeight) container.scrollTop = option.offsetTop + option.offsetHeight - container.clientHeight;
   }, [active]);
-  // The list opens under the field. On a phone the keyboard covers that space, so the page is moved up just enough
-  // for the whole list to show above the keyboard, never so far that the field itself leaves the screen.
-  useEffect(() => {
-    if (!visible) return;
-    const viewport = window.visualViewport;
-    const fit = () => {
-      const field = box.current, shown = panel.current;
-      if (!field || !shown) return;
-      const top = viewport?.offsetTop ?? 0;
-      const height = viewport?.height ?? window.innerHeight;
-      const header = document.querySelector(".ha-header")?.getBoundingClientRect().bottom ?? 0;
-      const over = shown.getBoundingClientRect().bottom + 8 - (top + height);
-      const room = field.getBoundingClientRect().top - Math.max(top, header) - 8;
-      const move = Math.min(over, room);
-      if (move > 1) window.scrollBy(0, move);
-    };
-    const frame = window.requestAnimationFrame(fit);
-    viewport?.addEventListener("resize", fit);
-    return () => { window.cancelAnimationFrame(frame); viewport?.removeEventListener("resize", fit); };
-  }, [visible, hits.length]);
+  useListAboveKeyboard(visible, hits.length, box, panel);
   const select = (address: string) => { onChange(address); setOpen(false); setActive(-1); };
   return <div ref={box} className="ek-field relative">
     <label htmlFor={id}>Adress där jobbet görs</label>
