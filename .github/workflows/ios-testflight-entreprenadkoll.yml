@@ -23,8 +23,8 @@ concurrency:
 
 jobs:
   ios:
-    # Separat Apple Silicon-pool: Intel-poolen kunde inte tilldela en maskin i två försök.
-    runs-on: macos-26
+    # macOS 26 på Intel: varken macos-15-intel eller Apple Silicon-poolen (macos-26) tilldelade en maskin inom kötiden.
+    runs-on: macos-26-intel
     timeout-minutes: 45
     defaults:
       run:
