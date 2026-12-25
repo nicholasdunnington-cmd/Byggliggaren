@@ -430,7 +430,7 @@ function SafetyRoundPage({ id }: { id: string }) {
     {data.offline && <p role="status" className="mt-4 border-l-2 border-warning pl-3 text-sm text-muted-foreground">{OFFLINE_TEXT}</p>}
     {local?.error && <div role="alert" className="mt-4 border-l-2 border-destructive pl-3 text-sm"><p>Det du fyllde i utan täckning kunde inte skickas: {local.error}</p><Button variant="link" size="sm" className="h-auto p-0" onClick={() => void discardLocal()}>Ta bort det från telefonen</Button></div>}
 
-    {round ? <RoundEditor key={round.id} projectId={id} round={round} initial={initial} queued={data.queued} offline={data.offline} deviations={localRound ? [] : data.draftDeviations} open={data.open} suggest={data.suggest} writable={data.writable} />
+    {round ? <RoundEditor key={round.id} projectId={id} round={round} initial={initial} queued={data.queued ?? []} offline={data.offline} deviations={localRound ? [] : data.draftDeviations} open={data.open} suggest={data.suggest} writable={data.writable} />
       : <>
         {data.writable && <div className="mt-5 rounded-lg border border-border bg-card p-5">
           <p className="text-sm text-muted-foreground">{data.template.length} punkter i {groupItems(data.template).length} områden. Bocka av i mobilen medan ni går runt – det sparas medan du går.</p>

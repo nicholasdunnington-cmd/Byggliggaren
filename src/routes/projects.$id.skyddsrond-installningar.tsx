@@ -37,7 +37,7 @@ function SafetyRoundSettingsPage() {
   const qc = useQueryClient();
   const load = useServerFn(loadSafetyRounds);
   const save = useServerFn(saveSafetySettings);
-  const { data, isLoading, error } = useQuery({ queryKey: ["safety-rounds", id, 0], queryFn: () => load({ data: { projectId: id, page: 0 } }) });
+  const { data, isLoading, error } = useQuery({ queryKey: ["safety-round-settings", id], queryFn: () => load({ data: { projectId: id, page: 0 } }) });
   const [s, setS] = useState<SafetySettings | null>(null);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -70,7 +70,7 @@ function SafetyRoundSettingsPage() {
     try {
       await save({ data: { projectId: id, ...s! } });
       setDirty(false);
-      await qc.invalidateQueries({ queryKey: ["safety-rounds", id] });
+      await Promise.all([qc.invalidateQueries({ queryKey: ["safety-round-settings", id] }), qc.invalidateQueries({ queryKey: ["safety-rounds", id] })]);
       toast.success(s!.reminderEnabled ? `Påminnelsen går ut ${WEEKDAYS[s!.weekday]?.toLowerCase()}ar kl. ${s!.time}` : "Inställningarna är sparade");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Inställningarna kunde inte sparas"); } finally { setBusy(false); }
   }
