@@ -1,3 +1,4 @@
+import { randomUuid } from "@/lib/random-uuid";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -243,7 +244,7 @@ function RoundEditor({ projectId, round, initial, queued, offline, deviations, o
   function allOk(category: string) { setItems((list) => list.map((i) => (i.category === category && i.status === "" ? { ...i, status: "ok" } : i))); touch(); }
   function addItem() {
     const label = newLabel.trim(); if (label.length < 2) return;
-    setItems((list) => [...list, { id: customItemId(crypto.randomUUID()), category: OTHER_CATEGORY, label, status: "" }]);
+    setItems((list) => [...list, { id: customItemId(randomUuid()), category: OTHER_CATEGORY, label, status: "" }]);
     setNewLabel(""); touch();
   }
   const progress = roundProgress(items);

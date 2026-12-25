@@ -1,3 +1,4 @@
+import { randomUuid } from "@/lib/random-uuid";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Calculator, ChevronLeft, Check, Copy, Mail, MessageSquare } from "lucide-react";
@@ -181,7 +182,7 @@ export function EkJobForm({ initial, defaultRate, savedTerms, voiceRef, submitLa
   // Jobb från före ROT-valet saknar svar; hantverkaren väljer när jobbet sparas på nytt.
   const [rot, setRot] = useState<boolean | null>(initial?.rot_eligible ?? null);
   const [dates, setDates] = useState({ start: initial?.start_date ?? "", end: initial?.end_date ?? "" });
-  const [draftRef] = useState(() => voiceRef ?? crypto.randomUUID());
+  const [draftRef] = useState(() => voiceRef ?? randomUuid());
   const startRate = initial?.hourly_rate ?? defaultRate ?? null;
   const [price, setPrice] = useState<PriceState>({ description: initial?.description ?? "", price_model: initial?.price_model ?? "fast", price: initial?.fixed_price != null ? String(initial.fixed_price - (initial.material_price ?? 0) - (initial.other_price ?? 0)) : "", material: initial?.material_price ? String(initial.material_price) : "", other: initial?.other_price ? String(initial.other_price) : "", otherLabel: initial?.other_label ?? "", markup: String(initial?.material_markup_pct ?? (initial?.price_model === "lopande" ? 0 : EK_DEFAULT_MARKUP)), rate: startRate != null ? String(startRate) : "" });
   // Betalningsvillkoret utgår från det hantverkaren valde senast; beloppsgräns och egna villkor är tomma tills de fylls i.

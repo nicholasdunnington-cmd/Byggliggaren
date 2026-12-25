@@ -1,3 +1,4 @@
+import { randomUuid } from "@/lib/random-uuid";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -219,7 +220,7 @@ function ChangeForm({ ownerId, jobId, defaultRate, defaultMarkup, defaultModel, 
   const [photos, setPhotos] = useState<string[]>([]);
   const [values, setValues] = useState({ description: "", price_model: defaultModel, price: "", material: "", markup: String(defaultMarkup), rate: defaultRate != null ? String(defaultRate) : "" });
   const [error, setError] = useState<string | null>(null);
-  const [voiceRef] = useState(() => crypto.randomUUID());
+  const [voiceRef] = useState(() => randomUuid());
   function save(send: boolean) {
     const priced = priceValues(values);
     if (!priced) { setError("Fyll i vad som tillkommer och priset med siffror."); return; }
@@ -294,7 +295,7 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
     const added: string[] = [];
     for (const item of Array.from(files).slice(0, room)) {
       const ext = (item.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-      const path = `${job.owner_id}/${job.id}/${crypto.randomUUID()}.${ext}`;
+      const path = `${job.owner_id}/${job.id}/${randomUuid()}.${ext}`;
       const { error } = await supabase.storage.from("ek-receipts").upload(path, item, { contentType: item.type || "image/jpeg" });
       if (error) { toast.error("Ett foto kunde inte laddas upp. Högst 8 MB per bild."); continue; }
       added.push(path);

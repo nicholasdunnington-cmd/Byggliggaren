@@ -1,3 +1,4 @@
+import { randomUuid } from "@/lib/random-uuid";
 import { useId, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Camera, X } from "lucide-react";
@@ -52,7 +53,7 @@ export function EkPhotos({ ownerId, jobId, kind, paths, onChange, name, busy = f
     const added: string[] = [];
     for (const item of Array.from(files).slice(0, room)) {
       const photo = await shrinkPhoto(item);
-      const path = `${photoFolder(ownerId, jobId, kind)}${crypto.randomUUID()}.${photo.ext}`;
+      const path = `${photoFolder(ownerId, jobId, kind)}${randomUuid()}.${photo.ext}`;
       const { error } = await supabase.storage.from(EK_PHOTO_BUCKET).upload(path, photo.blob, { contentType: photo.type });
       if (error) { toast.error("Ett foto kunde inte laddas upp. Försök igen."); continue; }
       added.push(path);

@@ -1,3 +1,4 @@
+import { randomUuid } from "@/lib/random-uuid";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -62,7 +63,7 @@ function SafetyRoundSettingsPage() {
   function addItem() {
     const label = newItem.trim(); if (label.length < 2) return;
     if (s!.customItems.length >= MAX_CUSTOM_ITEMS) { toast.error(`Högst ${MAX_CUSTOM_ITEMS} egna punkter`); return; }
-    patch({ customItems: [...s!.customItems, { id: customItemId(crypto.randomUUID()), category: OTHER_CATEGORY, label }] }); setNewItem("");
+    patch({ customItems: [...s!.customItems, { id: customItemId(randomUuid()), category: OTHER_CATEGORY, label }] }); setNewItem("");
   }
   async function onSave() {
     setBusy(true);

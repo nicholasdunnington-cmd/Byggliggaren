@@ -1,3 +1,4 @@
+import { randomUuid } from "@/lib/random-uuid";
 import { supabase } from "@/integrations/supabase/client";
 import { trackPageViewServer } from "@/lib/tracking.functions";
 import { notifyRevisitWithoutProject } from "@/lib/revisit-reminder.functions";
@@ -33,7 +34,7 @@ const VISITOR_KEY = "bl_visitor_id";
 const SESSION_TTL_MS = 30 * 60 * 1000;
 
 function uuid() {
-  return (crypto as any).randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now().toString(36);
+  return randomUuid();
 }
 
 function getVisitorId(): string {

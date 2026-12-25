@@ -1,5 +1,10 @@
 # Roadmap
 
+## Mobilfel: crypto.randomUUID (2026-12-25)
+- [x] Gemensam säker reservlösning i jobbformulär, jobbfoton, skyddsronder, incheckning och besöks-ID:n; sparade uppgifter och behörigheter oförändrade.
+- [x] 64 tester godkända; inloggat jobbformulär och stegväxling utan randomUUID provade i mobil- och datorvy, även efter omladdning. Inga jobb sparade.
+- [ ] Publicering och fysisk iPhone återstår.
+
 ## Entreprenadkoll: komplett offert (2026-12-24)
 - [x] Firmans kontaktuppgifter, offertnummer, datum och 30 dagars giltighet högst upp i offerten och på kundens sida.
 - [x] Frivillig garanti och ansvarsförsäkring under Villkor; korta standardtexter om ändrade tider och slutkontroll, enbart på nya offerter.

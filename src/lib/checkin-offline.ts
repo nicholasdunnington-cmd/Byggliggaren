@@ -1,3 +1,4 @@
+import { randomUuid } from "@/lib/random-uuid";
 // Offline queue for check-in / check-out events.
 // Events are stored in localStorage and flushed when the browser is online.
 // The server function `recordCheckIn` accepts an optional `ts` so queued
@@ -58,7 +59,7 @@ function writeQueue(q: QueuedCheckin[]): void {
 
 function newId(): string {
   try {
-    return crypto.randomUUID();
+    return randomUuid();
   } catch {
     return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   }

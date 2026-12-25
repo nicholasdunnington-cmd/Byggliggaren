@@ -1,3 +1,4 @@
+import { randomUuid } from "@/lib/random-uuid";
 import { KioskControls } from "@/components/checkin/KioskControls";
 import { isCheckinKiosk, KIOSK_CONFIRMATION_MS, KIOSK_IDLE_MS } from "@/lib/checkin-kiosk";
 import { checkinBlock, KIOSK_KEY_RE } from "@/lib/checkin-method";
@@ -442,7 +443,7 @@ function Checkin() {
         const offer = retry ? null : await callSwitchOffer({ data: { sourceToken: previous.token, token, employeeId } });
         if (offer || retry) {
           if (offer && !(await askConfirm({ title: w.switchTitle, description: fillWorkerText(w.switchBody, { from: offer.sourceName, to: offer.targetName }), confirmLabel: w.switchConfirm, cancelLabel: t.cancel }))) return;
-          const operationId = retry?.id ?? crypto.randomUUID();
+          const operationId = retry?.id ?? randomUuid();
           setSwitchAttempt({ key, id: operationId });
           await callSwitch({ data: { sourceToken: previous.token, token, employeeId, operationId, ...(location ? location : {}) } });
           switched = true;
