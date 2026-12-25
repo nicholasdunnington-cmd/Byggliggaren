@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Check, ClipboardPen, Plus, Send } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { EkShell } from "@/components/entreprenadkoll/EkShell";
@@ -97,18 +97,23 @@ function JobsPage() {
   return <EkShell>
     <div className="flex items-center justify-between gap-3">
       <h1 className="text-2xl font-semibold tracking-tight">Mina jobb</h1>
-      {!app.native && <button className="ha-primary" disabled={locked} onClick={() => setCreating(true)}><Plus size={18} /> Nytt jobb</button>}
+      {!app.native && jobs && jobs.length > 0 && <button className="ha-primary" disabled={locked} onClick={() => setCreating(true)}><Plus size={18} /> Nytt jobb</button>}
     </div>
     {app.native && jobs && jobs.length > 0 && <nav className="ek-tabs mt-4" aria-label="Visa jobb">
       {tabs.map(item => { const count = tabCount(item.id); return <Link key={item.id} to="/jobb" search={{ tab: item.id }} aria-current={tab === item.id ? "page" : undefined}>{item.label}{count > 0 && <span className="ek-tab-count" aria-label={`${count} jobb`}>{count > 99 ? "99+" : count}</span>}</Link>; })}
     </nav>}
     {isLoading && <p className="mt-6 text-sm text-muted-foreground">Hämtar dina jobb…</p>}
     {isError && <div className="ek-card mt-6"><p className="text-sm">Jobben kunde inte hämtas.</p><button className="ek-link" onClick={() => { void refetch(); }}>Försök igen</button></div>}
-    {jobs && jobs.length === 0 && <div className="ek-card mt-6 text-center">
-      <h2 className="text-lg font-semibold">Inga jobb än</h2>
-      <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">Lägg upp ditt första jobb: kund, vad som ska göras och pris. Sedan skickar du det till kunden för klartecken.</p>
-      <button className="ha-primary mt-4" disabled={locked} onClick={() => setCreating(true)}><Plus size={18} /> Nytt jobb</button>
-    </div>}
+    {jobs && jobs.length === 0 && <section className="ek-card ek-first-job mt-6" aria-labelledby="ek-first-job-title">
+      <h2 id="ek-first-job-title" className="text-xl font-semibold tracking-tight">Få kundens ja innan du börjar</h2>
+      <ol className="ek-first-job-steps" aria-label="Så kommer du igång">
+        <li><span className="ek-first-job-icon"><ClipboardPen size={20} aria-hidden="true" /></span><span><span className="ek-first-job-number">1.</span> Lägg in jobbet</span></li>
+        <li><span className="ek-first-job-icon"><Send size={20} aria-hidden="true" /></span><span><span className="ek-first-job-number">2.</span> Skicka till kunden</span></li>
+        <li><span className="ek-first-job-icon"><Check size={20} aria-hidden="true" /></span><span><span className="ek-first-job-number">3.</span> Få klartecken</span></li>
+      </ol>
+      <button className="ha-primary" disabled={locked} onClick={() => setCreating(true)}><Plus size={18} aria-hidden="true" /> Skapa första jobbet</button>
+      <p className="mt-3 text-sm text-muted-foreground">Du kan också prata in jobbet.</p>
+    </section>}
     {app.native && jobs && jobs.length > 0 && (tab === "done" ? done.length === 0 : groups.every(group => group.rows.length === 0)) && <p className="ek-card mt-6 text-sm text-muted-foreground">{tab === "waiting" ? "Inga utkast, och inget väntar på kundens svar." : tab === "done" ? "Inga jobb är klara för fakturering än. Markera ett pågående jobb som klart när arbetet är utfört." : "Inga godkända jobb än. Skickade avtal finns under Offerter."}</p>}
     {groups.map(group => group.rows.length > 0 && <section key={group.title} className="mt-6" aria-label={group.title}>
       {(!app.native || tab !== "ongoing") && <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{group.title}</h2>}
