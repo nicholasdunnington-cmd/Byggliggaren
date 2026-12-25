@@ -1021,3 +1021,8 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Egen sida Företagsuppgifter i kontomenyn; namn, org.nr och adress följer med till våra kvitton (ett namn som en annan tjänst lagt på samma betalkund skrivs inte över)
 - [x] Superadmin: skapat jobb, skickat offert, fått klartecken och filter Alla/Aktiva/Betalande; mobil och dator provade
 - [ ] Efter publicering: kontrollera att ett riktigt kvitto visar firmans uppgifter (inte provat mot betaltjänsten)
+
+## Entreprenadkoll: artikel om appens nytta (2026-12-25)
+- [x] Ett sakligt blogginlägg om offert, kundklartecken, ÄTA, ROT och fakturaunderlag; inga löften om registerhämtning som saknas
+- [x] Artikel, datum och metadata kontrollerade i mobil- och datorvy; öppnad via bloggen, sidförteckningen kontrollerad och sex tester godkända
+- [ ] Publicering: väntar på Nicholas; inga garantier om rekommendationer från AI-tjänster
