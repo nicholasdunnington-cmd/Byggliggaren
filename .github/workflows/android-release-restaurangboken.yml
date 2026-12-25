@@ -53,6 +53,7 @@ jobs:
         working-directory: mobile
         run: |
           npx cap add android
+          bash ../scripts/android/prepare-launcher-assets.sh '#0c0d10'
           npx capacitor-assets generate --android --iconBackgroundColor '#0c0d10' --splashBackgroundColor '#0c0d10'
           npx cap sync android
       - name: Behörigheter, länkar och versionsnummer
