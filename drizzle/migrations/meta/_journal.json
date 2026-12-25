@@ -736,6 +736,13 @@
       "when": 1798147851861,
       "tag": "0104_ek_admin_overview_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 105,
+      "version": "7",
+      "when": 1798186117068,
+      "tag": "0105_ek_firm_vat",
+      "breakpoints": true
     }
   ]
 }

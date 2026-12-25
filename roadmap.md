@@ -1026,3 +1026,8 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Ett sakligt blogginlägg om offert, kundklartecken, ÄTA, ROT och fakturaunderlag; inga löften om registerhämtning som saknas
 - [x] Artikel, datum och metadata kontrollerade i mobil- och datorvy; öppnad via bloggen, sidförteckningen kontrollerad och sex tester godkända
 - [ ] Publicering: väntar på Nicholas; inga garantier om rekommendationer från AI-tjänster
+
+## Entreprenadkoll: adressförslag och momsnummer
+- [x] Adressförslag i företagsväljarens stil, utan söktjänstens namn; diskret obligatorisk upphovsrättslänk kvar
+- [x] Frivilligt momsnummer med registerkontroll och kontofält; inga ändringar i befintliga offerter
+- [x] 28 tester godkända; verklig momsuppslagning, sparbegäran utan ändring av riktiga uppgifter och adressval i mobil-/datorvy kontrollerade

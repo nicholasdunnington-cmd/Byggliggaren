@@ -1,0 +1,1 @@
+ALTER TABLE public.ek_accounts ADD COLUMN firm_vat_nr text NOT NULL DEFAULT '' CHECK (firm_vat_nr = '' OR firm_vat_nr ~ '^SE[0-9]{12}$'); GRANT SELECT (firm_vat_nr), UPDATE (firm_vat_nr) ON public.ek_accounts TO authenticated;

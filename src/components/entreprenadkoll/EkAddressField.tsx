@@ -75,19 +75,19 @@ export function EkAddressField({ value, onChange }: { value: string; onChange: (
       }} />
     </div><label className="ek-field" htmlFor={`${id}-number`}>Nr<input ref={numberInput} id={`${id}-number`} aria-label="Husnummer" maxLength={12} autoComplete="off" value={parts.number} placeholder="11" onChange={e => onChange(ekAddressWithNumber(value, e.target.value))} /></label></div>
     {parts.place && <p className="ek-address-place">{value}</p>}
-    {visible && <div ref={panel} className="ek-address-list">
+    {visible && <div ref={panel} className="ek-address-list ek-address-suggestions">
       <ul ref={list} id={`${id}-list`} role="listbox" aria-label="Adressförslag" className="relative max-h-[200px] overflow-y-auto">
         {hits.map((hit, index) => <li key={hit.address} id={`${id}-option-${index}`} role="option" aria-selected={active === index}
-          className={`cursor-pointer px-3 py-2 text-sm font-normal ${active === index ? "bg-muted" : ""}`}
+          className="ek-address-option" data-active={active === index}
           onPointerDown={e => { touch.current = { x: e.clientX, y: e.clientY }; e.preventDefault(); }}
           onPointerUp={e => { const start = touch.current; touch.current = null; if (start && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 10) select(hit.address); }}
           onPointerCancel={() => { touch.current = null; }} onClick={() => select(hit.address)} onPointerMove={e => { if (e.pointerType === "mouse") setActive(index); }}>
-          <span className="block font-semibold">{hit.street}</span><span className="block text-xs text-muted-foreground">{hit.place}</span>
+          <span className="min-w-0 font-semibold">{hit.street}</span><span className="ek-address-locality">{hit.place}</span>
         </li>)}
       </ul>
       {!hits.length && <p role="status" className="px-3 py-3 text-xs font-normal text-muted-foreground">{!current || result.isFetching ? "Söker adresser…" : result.isError || result.data?.status === "unavailable" ? "Adressökningen är inte tillgänglig. Du kan skriva adressen själv." : "Inga adressförslag. Lägg till ort eller skriv adressen själv."}</p>}
       {current && !result.isFetching && (result.isError || result.data?.status === "unavailable") && <button type="button" className="min-h-11 px-3 text-sm underline" onPointerDown={e => e.preventDefault()} onClick={() => { void result.refetch(); }}>Försök igen</button>}
-      <p className="border-t border-border px-3 py-1.5 text-[10px] font-normal text-muted-foreground">Photon · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" onPointerDown={e => e.preventDefault()} className="underline">OpenStreetMap</a></p>
+      <p className="px-3 py-1 text-[10px] font-normal text-muted-foreground">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" onPointerDown={e => e.preventDefault()} className="underline">OpenStreetMap</a></p>
     </div>}
   </div>;
 }

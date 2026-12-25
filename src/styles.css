@@ -211,6 +211,11 @@ button.ek-nav-item { width: 100%; }
 .ek-price-spec > [data-to-pay] { border-top: 1px solid var(--foreground); padding-top: 8px; font-size: 17px; font-weight: 700; }
 /* Opens under the field. On phones it takes its own room in the page, so the page can always be moved up above the keyboard. */
 .ek-address-list { position: absolute; z-index: 30; top: 100%; left: 0; right: 0; margin-top: 4px; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--card-foreground); box-shadow: 0 8px 28px color-mix(in oklab, var(--ha-ink) 16%, transparent); }
+.ek-address-suggestions { border: 0; border-radius: 0; box-shadow: none; }
+.ek-address-suggestions ul { display: grid; gap: 4px; }
+.ek-address-option { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--muted); font-size: 13px; font-weight: 400; cursor: pointer; }
+.ek-address-option[data-active="true"] { background: var(--accent); }
+.ek-address-locality { max-width: 140px; color: var(--muted-foreground); text-align: right; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .ek-address-list { position: static; margin-top: -2px; } }
 .ek-brf-list-wide { left: calc(-100% - 14px); }
 .ek-review { display: grid; gap: 0; }

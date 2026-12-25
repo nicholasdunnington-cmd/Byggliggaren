@@ -1557,6 +1557,7 @@ export type Database = {
           firm_name: string
           firm_org_nr: string
           firm_phone: string
+          firm_vat_nr: string
           saved_extra_terms: string
           saved_insurance: string
           saved_warranty: string
@@ -1582,6 +1583,7 @@ export type Database = {
           firm_name?: string
           firm_org_nr?: string
           firm_phone?: string
+          firm_vat_nr?: string
           saved_extra_terms?: string
           saved_insurance?: string
           saved_warranty?: string
@@ -1606,6 +1608,7 @@ export type Database = {
           firm_name?: string
           firm_org_nr?: string
           firm_phone?: string
+          firm_vat_nr?: string
           saved_extra_terms?: string
           saved_insurance?: string
           saved_warranty?: string
@@ -5249,6 +5252,7 @@ export type Database = {
           firm_name: string
           firm_org_nr: string
           firm_phone: string
+          firm_vat_nr: string
           saved_extra_terms: string
           saved_insurance: string
           saved_warranty: string

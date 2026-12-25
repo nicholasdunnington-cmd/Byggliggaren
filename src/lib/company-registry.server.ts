@@ -64,7 +64,7 @@ export async function refreshRegistryChecks(projectId: string, companies: Compan
   }
 }
 
-const nameCache = new Map<string, { at: number; value: { name: string | null; warnings: string[] } }>();
+const nameCache = new Map<string, { at: number; value: { name: string | null; warnings: string[]; vatStatus: string | null } }>();
 
 const searchCache = new Map<string, { at: number; value: CompanySuggestion[] }>();
 const searchRequests = new Map<string, number>();
@@ -99,7 +99,7 @@ export async function lookupRegisteredCompany(pe: string) {
   if (hit && Date.now() - hit.at < 60 * 60 * 1000) return hit.value;
   const je = await lookup(pe);
   const r = je ? interpretRegistry(je) : null;
-  const value = { name: r?.registered_name ?? null, warnings: r?.warnings ?? [] };
+  const value = { name: r?.registered_name ?? null, warnings: r?.warnings ?? [], vatStatus: r?.vat_status ?? null };
   if (nameCache.size > 500) nameCache.clear();
   nameCache.set(pe, { at: Date.now(), value });
   return value;
