@@ -1,6 +1,7 @@
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { getSiteBrand } from "@/lib/site-brand";
+import { useAppMode } from "@/lib/app-mode";
 
 const tabs = [
   { to: "/projects/$id", label: "Översikt", exact: true },
@@ -39,6 +40,7 @@ const inactiveClass = "border-transparent text-muted-foreground hover:text-foreg
 
 export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false, addonSettings = true }: { id: string; industry?: string | null; scheduling?: boolean; selfcheck?: boolean; /** Appskalet utan tillägget: tilläggets inställningar visas inte. */ addonSettings?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const nativeApp = useAppMode().native;
   const partnerActive = pathname.includes("/fortnox") || pathname.includes("/bokio") || pathname.includes("/spiris");
   // Arbetsmiljö & Dokument är en byggspecifik funktion (arbetsmiljöplan, F-skattebevis m.m.)
   const brand = getSiteBrand();
@@ -74,8 +76,8 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
       ]
     : tabs.filter((t) => t.to !== "/projects/$id/dokument" || ((industry ?? "bygg") === "bygg" && !isPizza));
 
-  // På restaurangens översikt ersätter menyrutorna flikraden; undersidorna behåller den.
-  if (isLoggen && pathname.replace(/\/$/, "") === `/projects/${id}`) return null;
+  // Bara appens restaurangöversikt ersätter flikraden med menyrutor; webben och undersidorna behåller den.
+  if (isLoggen && nativeApp && pathname.replace(/\/$/, "") === `/projects/${id}`) return null;
 
   return (
     <>

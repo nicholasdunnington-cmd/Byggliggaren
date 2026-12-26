@@ -1,9 +1,10 @@
 # Roadmap
 
-## Restaurangboken: blockmeny på Översikt (2026-12-26)
-- [x] Menyrutor först på Översikt i två kolumner på mobil och tre på dator, med befintliga funktioner och verksamhetsväljare.
-- [x] Flikraden kvar på undersidorna men inte på Restaurangbokens Översikt; övriga sajter orörda.
+## Restaurangboken: blockmeny enbart i appen (2026-12-26)
+- [x] Menyrutor först på Översikt enbart i riktiga appen; webben och sparad webbapp behåller tidigare översikt.
+- [x] Flikraden kvar på webben och undersidorna, döljs bara på appens Restaurangöversikt; övriga sajter orörda.
 - [x] Alla sex länkar, återgång från undersidorna, kontrollbesök, avstängda funktioner (simulerade), 320/393 px, appförhandsvisning och dator provade utan kundändringar; Byggliggarens flikrad kontrollerad. 19 befintliga tester godkända och build OK.
+- [x] Webb och sparad webbapp utan blockmeny, app med block och flikar på undersidor provade i 393/1280 px. Build OK.
 - [ ] Publicering och fysisk telefon återstår.
 
 ## Restaurangboken: provmånad och kontakttext (2026-12-26)

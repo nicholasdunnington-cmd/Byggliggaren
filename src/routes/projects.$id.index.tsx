@@ -60,11 +60,11 @@ function Dashboard() {
 
   const checkinUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/checkin/${project.qr_token}`;
 
-  // Restaurangboken: stora genvägar först, därefter dagens läge och incheckningen.
+  // Restaurangboken: appen visar stora genvägar först; webbens översikt behåller dagens läge och incheckningen.
   if (isLoggen) {
     return (
       <div className="space-y-6">
-        <RestaurantOverviewMenu id={id} scheduling={rawProject?.scheduling_enabled !== false} selfcheck={rawProject?.selfcheck_enabled !== false} />
+        {nativeApp && <RestaurantOverviewMenu id={id} scheduling={rawProject?.scheduling_enabled !== false} selfcheck={rawProject?.selfcheck_enabled !== false} />}
         {showRestaurantGuide && <RestaurantQuickStart projectId={id} project={rawProject as never} nativeApp={nativeApp} onDismiss={dismissQuickStart} />}
         <section aria-labelledby="presence-title" className="rounded-md border border-border bg-card p-4 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
