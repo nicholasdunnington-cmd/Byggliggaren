@@ -271,3 +271,7 @@
 
 - Small craft companies for Entreprenadkoll live in their own admin-only `craft_leads` (SCB legal entities in the smallest employee class, never sole proprietors) and are sent as queue group `entreprenadkoll`: own mailbox secrets with no fallback to another brand's account, own weekday-only daily quota and a workday-based follow-up, enforced in the database claim/follow-up functions as well as in planning, so the list can never borrow another brand's sender or consume the other lists' quotas.
 - A craft lead becomes `registrerad` and its planned mails are cancelled by database triggers (on `ek_accounts` and on `craft_leads`) when an Entreprenadkoll account has the same email or organisation number, so every send path stops without per-path code; declines and bounces use the shared inbox scan.
+
+# Account contact details
+
+- Account contact details live on `profiles` (`contact_email`, `contact_phone`, `full_name`) via browser-safe `account-contact.ts`; Entreprenadkoll firm details only fill empty fields in either direction, and Apple relay addresses are filtered there so no page shows them. Pizza keeps its previous contact line.
