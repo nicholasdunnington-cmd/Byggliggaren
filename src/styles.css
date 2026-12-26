@@ -613,6 +613,31 @@ html.app-native .app-form-view[data-site="personalloggen"] {
   --dept-disk: #5A5F66;
   --dept-ovrigt: #8A8F85;
 }
+/* Kompakta undersidor, enbart i Restaurangbokens riktiga app. */
+.restaurant-app-main { padding-top: .5rem; }
+.restaurant-app-context { display: flex; align-items: center; gap: .25rem; min-width: 0; margin-bottom: .5rem; }
+.restaurant-app-context .app-back { flex-shrink: 0; margin-top: 0; margin-bottom: 0; padding-right: .25rem; }
+.restaurant-app-content > :is(.space-y-6, .space-y-8) > :not(:last-child) { margin-block-start: 0; margin-block-end: .75rem; }
+.restaurant-app-content .restaurant-page-heading { margin-bottom: .75rem; gap: .5rem; }
+.restaurant-app-content .restaurant-heading-description { display: none; }
+.restaurant-app-content .restaurant-page-heading h1,
+.restaurant-app-content .restaurant-page-heading h2 { font-size: 1.25rem; line-height: 1.5; }
+.restaurant-schedule-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.restaurant-app-content .restaurant-schedule-heading > div:last-child { display: flex; flex-wrap: nowrap; gap: .375rem; }
+.restaurant-schedule-heading button { min-height: 2.75rem; padding-inline: .625rem; font-size: .875rem; gap: .25rem; }
+.restaurant-schedule-heading button svg { margin-right: 0; width: 1rem; height: 1rem; }
+.restaurant-week-picker { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; gap: .375rem; align-items: center; }
+.restaurant-week-picker > span { text-align: center; }
+.restaurant-week-picker button { min-height: 2.75rem; }
+.restaurant-week-picker > button:last-child:not([aria-label]) { grid-column: 1 / -1; justify-self: center; }
+.restaurant-app-content .restaurant-team-heading { flex-direction: row; align-items: center; justify-content: space-between; }
+.restaurant-app-content .restaurant-team-heading button { min-height: 2.75rem; }
+.restaurant-app-content .restaurant-history-heading { gap: .5rem; }
+.restaurant-app-content .restaurant-history-heading button { min-height: 2.75rem; }
+.restaurant-payroll-page > div:first-child > div:last-child { display: grid; grid-template-columns: 1fr 1fr; width: 100%; min-width: 0; }
+.restaurant-payroll-page > div:first-child > div:last-child > div { grid-column: 1 / -1; }
+.restaurant-payroll-page input { min-width: 0; width: 100%; }
+.restaurant-payroll-page button { min-height: 2.75rem; }
 /* Appens översikt: verksamhetskortet i startsidans mörkgröna. */
 .restaurant-venue-card { background: var(--landing-hero); color: var(--landing-hero-foreground); }
 .restaurant-venue-status { background: color-mix(in oklab, var(--landing-hero-foreground) 14%, transparent); color: var(--landing-hero-foreground); }

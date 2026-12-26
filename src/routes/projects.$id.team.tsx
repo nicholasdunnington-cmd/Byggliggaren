@@ -3,6 +3,7 @@ import { askConfirm } from "@/components/ConfirmHost";
 import { RESTAURANT_STAFF_WELCOME_TEMPLATE, restaurantCompanyId, restaurantPageHead, shouldOfferStaffWelcome } from "@/lib/restaurant-settings";
 import { useFormViewport } from "@/hooks/use-form-viewport";
 import { getSiteBrand } from "@/lib/site-brand";
+import { useAppMode } from "@/lib/app-mode";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { fetchCompanies, fetchEmployees, fetchProject } from "@/lib/queries";
@@ -41,6 +42,7 @@ type CompanyRow = { id: string; name: string; org_nr: string; contact_person: st
 type EmployeeRow = { id: string; name: string; role: string; personal_number: string; phone: string; email: string; company_id: string; id_card_number?: string; companies?: { name: string } };
 
 function Team() {
+  const nativeApp = useAppMode().native;
   const { id } = useParams({ from: "/projects/$id/team" });
   const { data: companies, refetch: refetchCompanies, isLoading: loadingCompanies } = useQuery({
     queryKey: ["companies", id],
@@ -308,7 +310,7 @@ function Team() {
 
       {/* People */}
       <section>
-        <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="restaurant-page-heading restaurant-team-heading mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-base font-semibold flex min-w-0 items-center gap-2">
             <User className="h-4 w-4 shrink-0 text-muted-foreground" />
             <span className="truncate">{isLoggen ? "Personal" : "Personer"}</span>
@@ -328,7 +330,7 @@ function Team() {
             onResult={(r) => { setPrefill((p) => ({ name: r.name, personalNumber: r.personalNumber, key: p.key + 1 })); setPersonOpen(true); }} />
           <Dialog open={personOpen} onOpenChange={(o) => { setPersonOpen(o); if (!o) setPrefill((p) => ({ name: "", personalNumber: "", key: p.key + 1 })); }}>
             <DialogTrigger asChild>
-              <CtaPill size="sm" disabled={isLoggen ? loadingCompanies || !project : !companies?.length} leftIcon={<Plus className="h-3.5 w-3.5" />}>{isLoggen ? "Lägg till personal" : "Lägg till person"}</CtaPill>
+              <CtaPill size="sm" aria-label={isLoggen ? "Lägg till personal" : "Lägg till person"} disabled={isLoggen ? loadingCompanies || !project : !companies?.length} leftIcon={<Plus className="h-3.5 w-3.5" />}>{isLoggen ? nativeApp ? "Lägg till" : "Lägg till personal" : "Lägg till person"}</CtaPill>
             </DialogTrigger>
             <FormDialogContent style={formViewport} className={isLoggen ? "flex h-[min(88dvh,38rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0" : undefined}>
               <DialogHeader className={isLoggen ? "shrink-0 border-b border-border px-4 py-4 pr-12 text-left" : "pr-8"}>

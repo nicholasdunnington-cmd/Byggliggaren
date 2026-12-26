@@ -316,7 +316,7 @@ function ProjectLayout() {
     : null;
 
   return (
-    <AppShell>
+    <AppShell venueName={project?.name ?? "…"}>
       <div className={onPrint ? "no-print" : "contents"}>
       <PaymentTestModeBanner />
 
@@ -324,8 +324,8 @@ function ProjectLayout() {
         <ArrowLeft className="h-3.5 w-3.5" /> Alla projekt
       </Link>}
 
-      {/* Restaurangbokens app visar verksamheten i ett eget kort på översikten, så sidhuvudet upprepas inte där. */}
-      {!(nativeApp && restaurantGuide && onOverview) && <div className="mb-4 flex items-start justify-between gap-3">
+      {/* Appen visar namnet vid tillbakalänken; översikten har sitt verksamhetskort. */}
+      {!(nativeApp && restaurantGuide) && <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
           {projectGroups.length > 1 && !isRestaurant ? (
             <DropdownMenu modal={false}>
@@ -806,7 +806,7 @@ function ProjectLayout() {
 
       </div>
       <ProjectTabs id={id} industry={project?.industry} scheduling={project?.scheduling_enabled !== false} selfcheck={(project as { selfcheck_enabled?: boolean } | undefined)?.selfcheck_enabled !== false} addonSettings={!nativeApp || project?.documents_addon_active === true} />
-      <Outlet />
+      <div className={nativeApp && restaurantGuide ? "restaurant-app-content" : "contents"}><Outlet /></div>
     </AppShell>
   );
 }

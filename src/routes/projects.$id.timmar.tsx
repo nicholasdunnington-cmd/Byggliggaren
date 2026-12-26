@@ -135,11 +135,11 @@ function HoursPage() {
 
   return (
     <div className="space-y-6">
-      <div>
+      <div className="restaurant-page-heading">
         <h2 className="text-xl font-semibold">Arbetade timmar</h2>
-        <p className="text-sm text-muted-foreground">
+        {nativeApp && getSiteBrand() === "personalloggen" ? <details className="text-sm text-muted-foreground"><summary className="cursor-pointer">Så beräknas timmarna</summary><p className="mt-2">Välj period för att se arbetade timmar per person. Beräknas från in- och utstämplingar; pass utan utstämpling räknas inte.</p></details> : <p className="text-sm text-muted-foreground">
           Välj period för att se arbetade timmar per person. Beräknas från in- och utstämplingar; pass utan utstämpling räknas inte.
-        </p>
+        </p>}
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">

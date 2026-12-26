@@ -23,9 +23,9 @@ function FeaturesPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div className="space-y-3">
-      <div>
+      <div className="restaurant-page-heading">
         <h2 className="text-lg font-semibold">Funktioner</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Anpassa Restaurangboken efter hur ni arbetar. Klicka på en ruta för att slå på eller av – valet gäller det här verksamhetsstället och kan ändras när som helst.</p>
+        {native ? <details className="mt-1 text-sm text-muted-foreground"><summary className="cursor-pointer">Om funktionsvalen</summary><p className="mt-2">Anpassa Restaurangboken efter hur ni arbetar. Klicka på en ruta för att slå på eller av – valet gäller det här verksamhetsstället och kan ändras när som helst.</p></details> : <p className="mt-1 text-sm text-muted-foreground">Anpassa Restaurangboken efter hur ni arbetar. Klicka på en ruta för att slå på eller av – valet gäller det här verksamhetsstället och kan ändras när som helst.</p>}
       </div>
       <RestaurantFeaturePicker projectId={id} project={project as never} />
       </div>

@@ -173,10 +173,10 @@ function SelfcheckPage() {
 
   return (
     <section className="max-w-3xl">
-      <div className="flex flex-wrap items-end justify-between gap-2">
+      <div className="restaurant-page-heading flex flex-wrap items-end justify-between gap-2">
         <div>
           <h1 className="text-xl font-semibold">Egenkontroll</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">Temperaturer och rutiner – signerat och klart att visa vid inspektion.</p>
+          <p className="restaurant-heading-description mt-0.5 text-sm text-muted-foreground">Temperaturer och rutiner – signerat och klart att visa vid inspektion.</p>
         </div>
       </div>
       <div role="tablist" aria-label="Egenkontroll" className="mt-4 flex gap-1 border-b border-border">

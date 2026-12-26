@@ -21,6 +21,7 @@ import { computeHours, type CheckInEvent, type EmployeeInfo } from "@/lib/hours"
 import { getAttendanceReport } from "@/lib/attendance.functions";
 import { Link } from "@tanstack/react-router";
 import { RestaurantPayrollPanel } from "@/components/personalloggen/RestaurantPayrollPanel";
+import { useAppMode } from "@/lib/app-mode";
 
 export const Route = createFileRoute("/projects/$id/schema")({
   head: () => restaurantPageHead("Schema och tidrapportering", "Planera arbetspass, publicera schema och godkänn personalens arbetade timmar."),
@@ -108,6 +109,7 @@ const DAY_LONG = ["Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag",
 function SchedulePage() {
   const { id } = useParams({ from: "/projects/$id/schema" });
   const isLoggen = getSiteBrand() === "personalloggen";
+  const nativeApp = useAppMode().native && isLoggen;
   const qc = useQueryClient();
   const publishShift = useServerFn(publishRestaurantShift);
   const getReport = useServerFn(getAttendanceReport);
@@ -346,26 +348,26 @@ function SchedulePage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className={`restaurant-page-heading flex flex-wrap items-center justify-between gap-3${nativeApp ? " restaurant-schedule-heading" : ""}`}>
         <div>
           <h2 className="text-xl font-semibold">{scheduling ? "Schema" : "Tidrapportering"}</h2>
-          <p className="text-sm text-muted-foreground">{scheduling ? "Planera veckans pass." : "Arbetade och godkända timmar."}</p>
+          <p className="restaurant-heading-description text-sm text-muted-foreground">{scheduling ? "Planera veckans pass." : "Arbetade och godkända timmar."}</p>
         </div>
         {scheduling && <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={copyLastWeek}><Copy className="h-4 w-4 mr-1.5" /> Kopiera förra veckan</Button>
-          <Button onClick={() => { setForm((f) => ({ ...f, shift_date: todayStr })); setAddOpen(true); }}>
-            <Plus className="h-4 w-4 mr-1.5" /> Lägg till pass
+          <Button variant="outline" aria-label="Kopiera förra veckan" onClick={copyLastWeek}><Copy className="h-4 w-4 mr-1.5" /> {nativeApp ? "Kopiera" : "Kopiera förra veckan"}</Button>
+          <Button aria-label="Lägg till pass" onClick={() => { setForm((f) => ({ ...f, shift_date: todayStr })); setAddOpen(true); }}>
+            <Plus className="h-4 w-4 mr-1.5" /> {nativeApp ? "Pass" : "Lägg till pass"}
           </Button>
         </div>}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className={`flex flex-wrap items-center gap-3${nativeApp ? " restaurant-week-picker" : ""}`}>
         <Button variant="outline" size="sm" onClick={() => moveWeek(-1)} aria-label="Föregående vecka"><ChevronLeft className="h-4 w-4" /></Button>
         <span className="text-sm font-medium">
-          Vecka {days[0].toLocaleDateString("sv-SE", { day: "numeric", month: "short" })} – {days[6].toLocaleDateString("sv-SE", { day: "numeric", month: "short" })}
+          {!nativeApp && "Vecka "}{days[0].toLocaleDateString("sv-SE", { day: "numeric", ...(nativeApp && days[0].getMonth() === days[6].getMonth() ? {} : { month: "short" as const }) })}{nativeApp ? "–" : " – "}{days[6].toLocaleDateString("sv-SE", { day: "numeric", month: "short" })}
         </span>
         <Button variant="outline" size="sm" onClick={() => moveWeek(1)} aria-label="Nästa vecka"><ChevronRight className="h-4 w-4" /></Button>
-        <Button variant="ghost" size="sm" onClick={() => setWeekStart(mondayOf(new Date()))}>Den här veckan</Button>
+        {(!nativeApp || ymd(weekStart) !== ymd(mondayOf(new Date()))) && <Button variant="ghost" size="sm" onClick={() => setWeekStart(mondayOf(new Date()))}>Den här veckan</Button>}
       </div>
 
       {scheduling && drafts.length > 0 && (
@@ -565,7 +567,7 @@ function SchedulePage() {
         </div>
       )}
 
-      {isLoggen && project?.payroll_enabled !== false && <RestaurantPayrollPanel projectId={id} />}
+      {isLoggen && !nativeApp && project?.payroll_enabled !== false && <RestaurantPayrollPanel projectId={id} />}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <FormDialogContent className="max-w-sm">

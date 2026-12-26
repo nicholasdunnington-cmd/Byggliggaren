@@ -1,5 +1,11 @@
 # Roadmap
 
+## Restaurangboken: kompakta undersidor i appen
+- [x] Gemensam kompakt topp med verksamhetsnamn vid tillbakalänk; kort schema med Kopiera bredvid Pass och veckoväljare.
+- [x] Löneunderlag med OB i eget block under Tid & liggare med befintliga funktioner; webben oförändrad.
+- [x] Åtta appvyer provade i 320/393/1280 px; veckobyte, passformulär, löneunderlagets block/direktlänk/tillbaka och oförändrad webb/sparad webbapp kontrollerade. 38 tester godkända och build OK. Inga kunduppgifter ändrade; export av riktiga lönefiler inte provad.
+- [ ] Publicering och fysisk telefon återstår.
+
 ## Restaurangboken: enhetliga appmenyer (2026-12-26)
 - [x] Appens huvud- och underflikrader ersatta av blockmenyer för Tid & liggare och Inställningar, med tillbakalänk ett steg upp.
 - [x] Neutral verksamhetsstatus utan köp, ingen dubblerad Verksamheter-länk i appens toppmeny; webb och övriga sajter orörda.

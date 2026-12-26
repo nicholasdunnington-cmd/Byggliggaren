@@ -1,5 +1,7 @@
 import { Link, Navigate } from "@tanstack/react-router";
-import { Building2, Settings2, MapPin, ShieldCheck, CircleCheck, Clock3, History, ClipboardCheck, ChevronRight } from "lucide-react";
+import { Building2, Settings2, MapPin, ShieldCheck, CircleCheck, Clock3, History, ClipboardCheck, ChevronRight, FileSpreadsheet } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { fetchProject } from "@/lib/queries";
 import { useAppMode } from "@/lib/app-mode";
 import { getSiteBrand } from "@/lib/site-brand";
 
@@ -7,6 +9,7 @@ const timeItems = [
   { to: "/projects/$id/timmar", label: "Arbetade timmar", description: "Summering och underlag", icon: Clock3 },
   { to: "/projects/$id/history", label: "Stämplingar", description: "In- och utcheckningar", icon: History },
   { to: "/projects/$id/inspection", label: "Kontrollbesök", description: "Personalliggare för kontroll", icon: ClipboardCheck },
+  { to: "/projects/$id/loneunderlag", label: "Löneunderlag med OB", description: "Månadsunderlag och lönefil", icon: FileSpreadsheet },
 ] as const;
 const settingsItems = [
   { to: "/projects/$id/uppgifter", label: "Verksamhet", description: "Namn, adress och företagsuppgifter", icon: Building2 },
@@ -19,10 +22,11 @@ const settingsItems = [
 /** Bara navigationen skiljer sig; formulär, rapporter och behörigheter återanvänds. */
 export function RestaurantSectionMenu({ id, section }: { id: string; section: "time" | "settings" }) {
   const mode = useAppMode();
+  const { data: project } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id), enabled: mode.native && section === "time" && getSiteBrand() === "personalloggen" });
   if (!mode.ready) return <p className="text-sm text-muted-foreground">Laddar…</p>;
   if (!mode.native || getSiteBrand() !== "personalloggen") return <Navigate to={section === "time" ? "/projects/$id/timmar" : "/projects/$id/uppgifter"} params={{ id }} replace />;
   const title = section === "time" ? "Tid & liggare" : "Inställningar";
-  const items = section === "time" ? timeItems : settingsItems;
+  const items = section === "time" ? timeItems.filter(item => item.to !== "/projects/$id/loneunderlag" || project?.payroll_enabled !== false) : settingsItems;
   return <section className="space-y-4">
     <h2 className="text-xl font-semibold">{title}</h2>
     <nav aria-label={title} className="grid grid-cols-2 gap-3 lg:grid-cols-3">

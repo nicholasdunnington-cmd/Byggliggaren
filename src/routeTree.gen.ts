@@ -165,6 +165,7 @@ import { Route as ProjectsIdInstallningarRouteImport } from './routes/projects.$
 import { Route as ProjectsIdIntegrationerRouteImport } from './routes/projects.$id.integrationer'
 import { Route as ProjectsIdKontrollRouteImport } from './routes/projects.$id.kontroll'
 import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
+import { Route as ProjectsIdLoneunderlagRouteImport } from './routes/projects.$id.loneunderlag'
 import { Route as ProjectsIdPrintRouteImport } from './routes/projects.$id.print'
 import { Route as ProjectsIdSchemaRouteImport } from './routes/projects.$id.schema'
 import { Route as ProjectsIdSkyddsrondRouteImport } from './routes/projects.$id.skyddsrond'
@@ -1007,6 +1008,11 @@ const ProjectsIdLiveRoute = ProjectsIdLiveRouteImport.update({
   path: '/live',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdLoneunderlagRoute = ProjectsIdLoneunderlagRouteImport.update({
+  id: '/loneunderlag',
+  path: '/loneunderlag',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdPrintRoute = ProjectsIdPrintRouteImport.update({
   id: '/print',
   path: '/print',
@@ -1358,6 +1364,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/integrationer': typeof ProjectsIdIntegrationerRoute
   '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
+  '/projects/$id/loneunderlag': typeof ProjectsIdLoneunderlagRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/schema': typeof ProjectsIdSchemaRoute
   '/projects/$id/skyddsrond': typeof ProjectsIdSkyddsrondRoute
@@ -1549,6 +1556,7 @@ export interface FileRoutesByTo {
   '/projects/$id/integrationer': typeof ProjectsIdIntegrationerRoute
   '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
+  '/projects/$id/loneunderlag': typeof ProjectsIdLoneunderlagRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/schema': typeof ProjectsIdSchemaRoute
   '/projects/$id/skyddsrond': typeof ProjectsIdSkyddsrondRoute
@@ -1743,6 +1751,7 @@ export interface FileRoutesById {
   '/projects/$id/integrationer': typeof ProjectsIdIntegrationerRoute
   '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
+  '/projects/$id/loneunderlag': typeof ProjectsIdLoneunderlagRoute
   '/projects/$id/print': typeof ProjectsIdPrintRoute
   '/projects/$id/schema': typeof ProjectsIdSchemaRoute
   '/projects/$id/skyddsrond': typeof ProjectsIdSkyddsrondRoute
@@ -1938,6 +1947,7 @@ export interface FileRouteTypes {
     | '/projects/$id/integrationer'
     | '/projects/$id/kontroll'
     | '/projects/$id/live'
+    | '/projects/$id/loneunderlag'
     | '/projects/$id/print'
     | '/projects/$id/schema'
     | '/projects/$id/skyddsrond'
@@ -2129,6 +2139,7 @@ export interface FileRouteTypes {
     | '/projects/$id/integrationer'
     | '/projects/$id/kontroll'
     | '/projects/$id/live'
+    | '/projects/$id/loneunderlag'
     | '/projects/$id/print'
     | '/projects/$id/schema'
     | '/projects/$id/skyddsrond'
@@ -2322,6 +2333,7 @@ export interface FileRouteTypes {
     | '/projects/$id/integrationer'
     | '/projects/$id/kontroll'
     | '/projects/$id/live'
+    | '/projects/$id/loneunderlag'
     | '/projects/$id/print'
     | '/projects/$id/schema'
     | '/projects/$id/skyddsrond'
@@ -3597,6 +3609,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdLiveRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/loneunderlag': {
+      id: '/projects/$id/loneunderlag'
+      path: '/loneunderlag'
+      fullPath: '/projects/$id/loneunderlag'
+      preLoaderRoute: typeof ProjectsIdLoneunderlagRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/print': {
       id: '/projects/$id/print'
       path: '/print'
@@ -3922,6 +3941,7 @@ interface ProjectsIdRouteChildren {
   ProjectsIdIntegrationerRoute: typeof ProjectsIdIntegrationerRoute
   ProjectsIdKontrollRoute: typeof ProjectsIdKontrollRoute
   ProjectsIdLiveRoute: typeof ProjectsIdLiveRoute
+  ProjectsIdLoneunderlagRoute: typeof ProjectsIdLoneunderlagRoute
   ProjectsIdPrintRoute: typeof ProjectsIdPrintRoute
   ProjectsIdSchemaRoute: typeof ProjectsIdSchemaRoute
   ProjectsIdSkyddsrondRoute: typeof ProjectsIdSkyddsrondRoute
@@ -3951,6 +3971,7 @@ const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdIntegrationerRoute: ProjectsIdIntegrationerRoute,
   ProjectsIdKontrollRoute: ProjectsIdKontrollRoute,
   ProjectsIdLiveRoute: ProjectsIdLiveRoute,
+  ProjectsIdLoneunderlagRoute: ProjectsIdLoneunderlagRoute,
   ProjectsIdPrintRoute: ProjectsIdPrintRoute,
   ProjectsIdSchemaRoute: ProjectsIdSchemaRoute,
   ProjectsIdSkyddsrondRoute: ProjectsIdSkyddsrondRoute,

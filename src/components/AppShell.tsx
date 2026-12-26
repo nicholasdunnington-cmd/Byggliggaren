@@ -34,7 +34,7 @@ function isStandalone() {
   );
 }
 
-export function AppShell({ children, staff = false }: { children: React.ReactNode; staff?: boolean }) {
+export function AppShell({ children, staff = false, venueName }: { children: React.ReactNode; staff?: boolean; venueName?: string }) {
   const appMode = useAppMode();
   const [brand] = useState<SiteBrand>(() => getSiteBrand());
   const isPizza = brand === "pizza";
@@ -179,10 +179,12 @@ export function AppShell({ children, staff = false }: { children: React.ReactNod
           </div>}
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">
-        {back && (back.to === "/projekt"
+      <main className={`mx-auto max-w-5xl px-4 py-6${isLoggen && appMode.native && venueName ? " restaurant-app-main" : ""}`}>
+        {back && <div className={isLoggen && venueName ? "restaurant-app-context" : "contents"}>{(back.to === "/projekt"
           ? <Link to="/projekt" className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>
           : <Link to={back.to} params={{ id: back.id }} className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>)}
+          {isLoggen && venueName && <span className="min-w-0 truncate text-xs text-muted-foreground" title={venueName}>· {venueName}</span>}
+        </div>}
         {!staff && appMode.ready && !appMode.native && <PaymentIssueBanner />}
         {!staff && !isPizza && pathname !== "/konto" && <ContactReminder userId={userId} loginEmail={email} />}
         {children}

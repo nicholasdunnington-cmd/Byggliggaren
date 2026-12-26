@@ -35,7 +35,7 @@ async function loadMonth(projectId: string, month: string) {
   return { from, to, checks, shifts: shifts ?? [], emps: emps ?? [], ob: parseObSettings(proj?.ob_settings), scheduling: proj?.scheduling_enabled !== false };
 }
 
-export function RestaurantPayrollPanel({ projectId }: { projectId: string }) {
+export function RestaurantPayrollPanel({ projectId, standalone = false }: { projectId: string; standalone?: boolean }) {
   const qc = useQueryClient();
   const [month, setMonth] = useState(() => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" }).slice(0, 7));
   const { data, isLoading } = useQuery({ queryKey: ["restaurant-payroll", projectId, month], queryFn: () => loadMonth(projectId, month) });
@@ -77,12 +77,11 @@ export function RestaurantPayrollPanel({ projectId }: { projectId: string }) {
   const setRule = (key: ObRuleKey, patch: Partial<ObWindow>) => setOb((o) => (o ? { ...o, [key]: { ...o[key], ...patch } } : o));
 
   return (
-    <section className="space-y-5 border-t border-border py-5">
+    <section className={standalone ? "restaurant-payroll-page space-y-4" : "space-y-5 border-t border-border py-5"}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h3 className="text-base font-semibold">Löneunderlag med OB</h3>
-          <p className="text-sm text-muted-foreground">Stämplad tid delas upp i ordinarie tid, OB vardag, OB helg och nattillägg.</p>
-          <p className="text-xs text-muted-foreground">Översikt = en rad per person. Lönefil = en rad per person och löneart, för inläsning i lönesystem eller till er redovisningsbyrå.</p>
+          {standalone ? <h2 className="text-xl font-semibold">Löneunderlag med OB</h2> : <h3 className="text-base font-semibold">Löneunderlag med OB</h3>}
+          {standalone ? <details className="mt-1 text-sm text-muted-foreground"><summary className="cursor-pointer">Om underlaget och lönefilerna</summary><p className="mt-2">Stämplad tid delas upp i ordinarie tid, OB vardag, OB helg och nattillägg.</p><p className="mt-1">Översikt = en rad per person. Lönefil = en rad per person och löneart, för inläsning i lönesystem eller till er redovisningsbyrå.</p></details> : <><p className="text-sm text-muted-foreground">Stämplad tid delas upp i ordinarie tid, OB vardag, OB helg och nattillägg.</p><p className="text-xs text-muted-foreground">Översikt = en rad per person. Lönefil = en rad per person och löneart, för inläsning i lönesystem eller till er redovisningsbyrå.</p></>}
         </div>
         <div className="flex items-end gap-2">
           <div><Label className="text-xs">Månad</Label><Input type="month" value={month} onChange={(e) => e.target.value && setMonth(e.target.value)} className="h-9" /></div>

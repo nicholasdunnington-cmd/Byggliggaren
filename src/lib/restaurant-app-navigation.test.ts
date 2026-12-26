@@ -11,7 +11,7 @@ describe("Restaurangbokens app – tillbaka ett steg upp", () => {
     }
   });
   it("går från tidsidor till Tid & liggare", () => {
-    for (const path of ["timmar", "history", "inspection"]) {
+    for (const path of ["timmar", "history", "inspection", "loneunderlag"]) {
       expect(appBackTarget(`/projects/abc/${path}`, "personalloggen")).toEqual({ label: "Tid & liggare", to: "/projects/$id/tid", id: "abc" });
     }
   });
