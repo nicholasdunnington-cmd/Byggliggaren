@@ -1,5 +1,11 @@
 # Roadmap
 
+## Restaurangboken: provmånad och kontakttext (2026-12-26)
+- [x] Äldre verksamheter H och U rättade till aktiv provperiod, exakt 30 dagar från skapande; nya verksamheters befintliga automatiska aktivering behålls.
+- [x] Kontaktpåminnelsen förenklad till ”Lägg till en e-postadress så att vi kan kontakta dig”.
+- [x] Mobilappsvy: aktiv provmånad före/efter omladdning och kontaktlänk kontrollerade; 22 regeltester godkända. U återläst aktiv till 8 januari 2027, men inte åtkomlig med kontrollkontot.
+- [ ] Publicering av kontakttexten återstår; fysisk telefon och faktisk paus vid slutdatum inte provade.
+
 ## Mobilfel: crypto.randomUUID (2026-12-25)
 - [x] Gemensam säker reservlösning i jobbformulär, jobbfoton, skyddsronder, incheckning och besöks-ID:n; sparade uppgifter och behörigheter oförändrade.
 - [x] 64 tester godkända; inloggat jobbformulär och stegväxling utan randomUUID provade i mobil- och datorvy, även efter omladdning. Inga jobb sparade.

@@ -10,7 +10,7 @@ import { needsContactEmail, type AccountContact } from "@/lib/account-contact";
 import { accountContactKey, readAccountContact, saveAccountContact } from "@/lib/account-contact-store";
 import { validCustomerEmail } from "@/lib/ek-delivery";
 
-const HIDDEN_NOTE = "Du loggar in med Apple och din e-postadress är dold för oss. Lägg gärna till namn och en e-postadress så att vi kan nå dig.";
+const HIDDEN_NOTE = "Lägg till en e-postadress så att vi kan kontakta dig.";
 
 /** Mitt konto: name, phone and e-mail in one place. Voluntary; empty fields are suggested from details already given elsewhere. */
 export function ContactSection({ userId, loginEmail }: { userId: string; loginEmail: string | null }) {
@@ -73,7 +73,7 @@ export function ContactReminder({ userId, loginEmail }: { userId: string | null;
   if (!hidden || closed || !data || !needsContactEmail(loginEmail, data.shown.contact_email)) return null;
   return (
     <div role="status" className="no-print mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-md border border-border bg-muted px-3 py-2.5 text-sm">
-      <p className="min-w-0">Din e-postadress är dold av Apple. <Link to="/konto" className="font-medium text-primary underline underline-offset-2">Lägg till kontaktuppgifter</Link> så att vi kan nå dig.</p>
+      <p className="min-w-0"><Link to="/konto" className="font-medium text-primary underline underline-offset-2">Lägg till en e-postadress</Link> så att vi kan kontakta dig.</p>
       <button type="button" aria-label="Stäng påminnelsen" className="-m-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:text-foreground" onClick={() => { window.localStorage.setItem(storageKey, "1"); setClosed(true); }}><X className="h-4 w-4" /></button>
     </div>
   );
