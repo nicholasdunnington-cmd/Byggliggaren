@@ -1,5 +1,10 @@
 # Roadmap
 
+## Restaurangboken: renare appöversikt (2026-12-26)
+- [x] QR-/surfplattekort och valet av incheckningssätt ligger under Inställningar → Funktioner enbart i riktiga appen, med snabblänk från Översikt.
+- [x] Tom närvaro visas som en rad. Appens snabblänk, båda korten och ett enda incheckningsval provade vid 393 px; webbens översikt och funktioner oförändrade. 12 befintliga regeltester godkända och build OK.
+- [ ] Publicering och fysisk telefon återstår.
+
 ## Restaurangboken: appens översikt med verksamhetskort (2026-12-26)
 - [x] Mörkgrönt kort Aktuell verksamhet med status och byte vid flera verksamheter, rubriken Arbetsverktyg, kompakt Kom igång-rad tills första stämplingen; enbart i riktiga appen.
 - [x] Provat i appvy 393/320 px: kort, sex verktyg, raden öppnas/stängs, byte av verksamhet, inaktiv verksamhet, undersidor och oförändrad webb. 8 regeltester godkända.

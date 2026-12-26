@@ -58,7 +58,7 @@ function group(rows: Row[]) {
   };
 }
 
-export function PresenceBoard({ projectId }: { projectId: string }) {
+export function PresenceBoard({ projectId, compactEmpty = false }: { projectId: string; compactEmpty?: boolean }) {
   const { data, refetch } = useQuery({ queryKey: ["checkins", projectId], queryFn: () => fetchCheckIns(projectId) });
 
   useEffect(() => {
@@ -77,6 +77,11 @@ export function PresenceBoard({ projectId }: { projectId: string }) {
 
   const rows = (data ?? []) as Row[];
   const g = group(rows);
+
+  if (compactEmpty && !data) return <p className="text-sm text-muted-foreground">Laddar…</p>;
+  if (compactEmpty && g.arrivedToday.length + g.stillIn.length + g.leftToday.length === 0) {
+    return <p className="text-sm text-muted-foreground">Ingen är incheckad just nu.</p>;
+  }
 
   return (
     <div className="space-y-6">

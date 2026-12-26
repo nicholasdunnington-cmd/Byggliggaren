@@ -19,7 +19,7 @@ type CardProject = {
  * Restaurangbokens översikt: de två sätten att checka in visas som jämställda kort – egen mobil (QR-skylt)
  * och gemensam surfplatta (stämpelklocka) – med valet av vad som är tillåtet direkt under.
  */
-export function RestaurantCheckinCards({ projectId, project, checkinUrl, nativeApp }: { projectId: string; project: CardProject; checkinUrl: string; nativeApp: boolean }) {
+export function RestaurantCheckinCards({ projectId, project, checkinUrl, nativeApp, showMethodPicker = true }: { projectId: string; project: CardProject; checkinUrl: string; nativeApp: boolean; showMethodPicker?: boolean }) {
   const method = projectCheckinMethod(project);
   const phone = method !== "kiosk";
   const tablet = method !== "mobile";
@@ -87,7 +87,7 @@ export function RestaurantCheckinCards({ projectId, project, checkinUrl, nativeA
           )}
         </div>
       </div>
-      <CheckinMethodPicker projectId={projectId} project={project} />
+      {showMethodPicker && <CheckinMethodPicker projectId={projectId} project={project} />}
     </section>
   );
 }

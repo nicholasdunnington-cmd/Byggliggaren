@@ -78,9 +78,9 @@ function Dashboard() {
             <h2 id="presence-title" className="text-base font-semibold">På plats just nu</h2>
             <span className="text-xs text-muted-foreground">svensk tid</span>
           </div>
-          <PresenceBoard projectId={id} />
+          <PresenceBoard projectId={id} compactEmpty />
         </section>
-        <RestaurantCheckinCards projectId={id} project={project} checkinUrl={checkinUrl} nativeApp={nativeApp} />
+        <Link to="/projects/$id/funktioner" params={{ id }} hash="incheckning" className="block py-2 text-sm font-medium text-primary underline-offset-4 hover:underline">QR-skylt och stämpelklocka →</Link>
       </div>
     );
   }

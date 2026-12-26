@@ -3,6 +3,9 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchProject } from "@/lib/queries";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { RestaurantFeaturePicker } from "@/components/personalloggen/RestaurantFeaturePicker";
+import { RestaurantCheckinCards } from "@/components/personalloggen/RestaurantCheckinCards";
+import { CheckinMethodPicker } from "@/components/personalloggen/CheckinMethodPicker";
+import { useAppMode } from "@/lib/app-mode";
 
 export const Route = createFileRoute("/projects/$id/funktioner")({
   head: () => restaurantPageHead("Funktioner", "Välj vilka funktioner verksamheten använder i Restaurangboken – schema, OB, telefonbok och platskontroll."),
@@ -11,6 +14,7 @@ export const Route = createFileRoute("/projects/$id/funktioner")({
 
 function FeaturesPage() {
   const { id } = useParams({ from: "/projects/$id/funktioner" });
+  const { native } = useAppMode();
   const { data: project, isLoading } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   if (isLoading || !project) return <p className="text-sm text-muted-foreground">Laddar…</p>;
   if ((project as { site_brand?: string }).site_brand !== "personalloggen") {
@@ -25,7 +29,12 @@ function FeaturesPage() {
       </div>
       <RestaurantFeaturePicker projectId={id} project={project as never} />
       </div>
-      <p className="text-sm text-muted-foreground">Om personalen checkar in i egen mobil, på gemensam surfplatta eller båda väljer du på Översikt.</p>
+      {native ? (
+        <div id="incheckning" className="scroll-mt-28 space-y-6">
+          <CheckinMethodPicker projectId={id} project={project} />
+          <RestaurantCheckinCards projectId={id} project={project} checkinUrl={`${typeof window !== "undefined" ? window.location.origin : ""}/checkin/${project.qr_token}`} nativeApp showMethodPicker={false} />
+        </div>
+      ) : <p className="text-sm text-muted-foreground">Om personalen checkar in i egen mobil, på gemensam surfplatta eller båda väljer du på Översikt.</p>}
     </div>
   );
 }
