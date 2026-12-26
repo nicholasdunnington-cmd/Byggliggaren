@@ -44,7 +44,7 @@ test("mejlutkastet har rätt pris, avregistrering och inga riskformuleringar", (
   const { body } = leadEmailDraft({ name: "Bistro A" });
   assert.match(body, /849 kr\/mån exkl\. moms/);
   assert.match(body, /första månaden är gratis/);
-  assert.match(body, /tre verksamhetsställen/);
+  assert.match(body, /per verksamhetsställe/);
   assert.match(body, /nej tack/);
   assert.match(body, /schemat/);
   assert.match(body, /byta pass/);

@@ -59,7 +59,7 @@ const PARTS = [
 
 const TRUST = [
   { title: "Fast pris, inga licenser per anställd", text: "849 kr i månaden oavsett om ni är tre eller trettiofem. Extrapersonal och säsongsanställda kostar inget extra." },
-  { title: "Upp till tre verksamhetsställen", text: "Restaurang, bar och uteservering kan ligga i samma abonnemang, med egna QR-skyltar och scheman." },
+  { title: "Flera verksamhetsställen", text: "Restaurang, bar och uteservering får var sitt abonnemang i samma inloggning, med egna QR-skyltar och scheman." },
   { title: "Ingen bindningstid", text: "Första månaden är gratis. Därefter betalar ni per månad och avslutar när ni vill." },
 ];
 

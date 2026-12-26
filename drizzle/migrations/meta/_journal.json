@@ -750,6 +750,13 @@
       "when": 1798266452978,
       "tag": "0106_profile_contact_details",
       "breakpoints": true
+    },
+    {
+      "idx": 107,
+      "version": "7",
+      "when": 1798305122024,
+      "tag": "0107_restaurant_one_site_per_subscription",
+      "breakpoints": true
     }
   ]
 }

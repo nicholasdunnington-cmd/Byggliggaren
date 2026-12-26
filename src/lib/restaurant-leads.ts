@@ -165,7 +165,7 @@ export function leadEmailDraft(lead: { name: string }) {
     "",
     "Egenkontrollen för livsmedel ingår också: personalen signerar dagens kontrollpunkter och temperaturer för kyl och frys i mobilen, avvikelser sparas och allt går att visa upp när kommunens livsmedelsinspektör kommer på besök.",
     "",
-    "Allt ingår för 849 kr/mån exkl. moms, första månaden är gratis och upp till tre verksamhetsställen ingår. Ingen bindningstid.",
+    "Allt ingår för 849 kr/mån exkl. moms per verksamhetsställe, och första månaden är gratis. Ingen bindningstid.",
     "",
     "Kom igång på ett par minuter:",
     SIGNUP_URL,

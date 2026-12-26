@@ -50,7 +50,7 @@ export function LoggenLanding() {
               </p>
               <p className="mt-1 text-sm font-semibold text-primary">Första månaden gratis – därefter debiteras månadspriset</p>
               <p className="mt-1 text-sm text-muted-foreground">Exkl. moms · Ingen bindningstid · Webb + app ingår</p>
-              <p className="mt-1 text-sm text-muted-foreground">Upp till tre verksamhetsställen och obegränsat antal anställda ingår.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Priset gäller per verksamhetsställe. Obegränsat antal anställda ingår.</p>
               <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
                 <Link to="/pris" onClick={() => trackRestaurantCta("pricing", "home_price")} className={"text-sm " + linkClass}>Se priset och allt som ingår</Link>
                 <a href={RESTAURANT_MANUAL_PATH} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">

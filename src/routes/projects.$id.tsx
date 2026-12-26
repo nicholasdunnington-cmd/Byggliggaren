@@ -22,6 +22,8 @@ import { PaymentTestModeBanner } from "@/components/PaymentTestModeBanner";
 import { Settings, Loader2, PowerOff, Trash2, MapPin, Plus, ArrowLeft, ChevronDown, UserPlus, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { groupSites, RESTAURANT_SITES_PER_SUBSCRIPTION, siteGroupOf } from "@/lib/restaurant-sites";
+import { canStartRestaurantTrial } from "@/lib/restaurant-features";
+import { RestaurantTrialStart } from "@/components/personalloggen/RestaurantAppOverview";
 import { toast } from "sonner";
 import {
   createBillingPortalSession,
@@ -106,7 +108,8 @@ function ProjectLayout() {
   const projectGroups = groupSites(projects ?? []);
   const siteGroup = siteGroupOf(projects ?? [], id);
   const isRestaurant = (project as { site_brand?: string } | undefined)?.site_brand === "personalloggen";
-  const showSitePicker = isRestaurant && siteGroup.length > 0;
+  // Ett ställe per abonnemang: raden med ställen visas bara för äldre verksamheter som redan har kopplade ställen.
+  const showSitePicker = isRestaurant && siteGroup.length > 1;
   // På översikten ligger aktiveringen som steg 2 i "Kom igång"-guiden, så den stora rutan döljs där.
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const onOverview = pathname.replace(/\/$/, "") === `/projects/${id}`;
@@ -324,7 +327,7 @@ function ProjectLayout() {
       {/* Restaurangbokens app visar verksamheten i ett eget kort på översikten, så sidhuvudet upprepas inte där. */}
       {!(nativeApp && restaurantGuide && onOverview) && <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          {projectGroups.length > 1 ? (
+          {projectGroups.length > 1 && !isRestaurant ? (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger className="flex max-w-full items-center gap-1.5 rounded-md text-left hover:opacity-80" aria-label="Byt projekt">
                 <h1 className="text-2xl font-semibold truncate">{project?.name ?? "…"}</h1>
@@ -471,8 +474,9 @@ function ProjectLayout() {
         </div>
       )}
 
-      {nativeApp && project && !project.active && !parentId && (
-        <AppNotice title="Inte aktiverat" className="mb-3">{appNotActivatedText(getSiteBrand())}</AppNotice>
+      {nativeApp && project && !project.active && !parentId && (canStartRestaurantTrial(project, me?.id)
+        ? <RestaurantTrialStart projectId={id} />
+        : <AppNotice title="Inte aktiverat" className="mb-3">{appNotActivatedText(getSiteBrand())}</AppNotice>
       )}
       {!nativeApp && project && !project.active && !parentId && !waitingForActivation && !activationInGuide && !onOverview && !(onPrint && guideBrand) && (() => {
         const startMs = project.start_date ? new Date(`${project.start_date}T00:00:00Z`).getTime() : NaN;
@@ -546,8 +550,8 @@ function ProjectLayout() {
               {getSiteBrand() === "personalloggen" && (
                 <p className="text-sm text-muted-foreground mt-0.5">
                   {childSites.length > 0
-                    ? `Aktiveringen gäller även ${childSites.map((c) => c.name).join(" och ")} – upp till tre verksamhetsställen ingår i priset.`
-                    : "Upp till tre verksamhetsställen ingår i priset."}
+                    ? `Aktiveringen gäller även ${childSites.map((c) => c.name).join(" och ")} .`
+                    : "Priset gäller per verksamhetsställe."}
                 </p>
               )}
               <p className="text-sm text-muted-foreground mt-0.5">

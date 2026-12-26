@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { restaurantAppGuide, restaurantFeatureState, restaurantGuideSteps, restaurantVenueStatus } from "./restaurant-features";
+import { canStartRestaurantTrial, RESTAURANT_TRIAL_DAYS, restaurantAppGuide, restaurantFeatureState, restaurantGuideSteps, restaurantVenueStatus } from "./restaurant-features";
 
 describe("Restaurangboken – valbara funktioner", () => {
   it("a new business starts with schedule, payroll and self-check on, phonebook and location off", () => {
@@ -43,5 +43,24 @@ describe("appens verksamhetskort och kom igång-rad", () => {
     assert.equal(restaurantAppGuide({ active: true, checkInCount: undefined, checkinReady: false }), null);
     assert.deepEqual(restaurantAppGuide({ active: true, checkInCount: 0, checkinReady: false }), { done: 2, total: 3, next: "checkin" });
     assert.deepEqual(restaurantAppGuide({ active: true, checkInCount: 0, checkinReady: true }), { done: 3, total: 3, next: "first-stamp" });
+  });
+});
+
+describe("Restaurangboken – starta gratis provmånad i appen", () => {
+  const venue = { site_brand: "personalloggen", active: false, restaurant_trial_end: null, stripe_subscription_id: null, parent_project_id: null, owner_id: "u1" };
+  it("the owner can start the trial once for a venue that never ran", () => {
+    assert.equal(canStartRestaurantTrial(venue, "u1"), true);
+    assert.equal(RESTAURANT_TRIAL_DAYS, 30);
+  });
+  it("a used trial, an active venue or a subscription never gives a new free month", () => {
+    assert.equal(canStartRestaurantTrial({ ...venue, restaurant_trial_end: "2026-12-01" }, "u1"), false);
+    assert.equal(canStartRestaurantTrial({ ...venue, active: true }, "u1"), false);
+    assert.equal(canStartRestaurantTrial({ ...venue, stripe_subscription_id: "sub_1" }, "u1"), false);
+  });
+  it("only the owner, and only on Restaurangboken", () => {
+    assert.equal(canStartRestaurantTrial(venue, "u2"), false);
+    assert.equal(canStartRestaurantTrial(venue, null), false);
+    assert.equal(canStartRestaurantTrial({ ...venue, site_brand: "byggliggaren" }, "u1"), false);
+    assert.equal(canStartRestaurantTrial({ ...venue, site_brand: "pizza" }, "u1"), false);
   });
 });

@@ -90,7 +90,7 @@ export function RestaurantQuickStart({ projectId, project, nativeApp, onDismiss 
               <p className="mt-1 text-sm text-muted-foreground">
                 {extraSite
                   ? "Stället ingår i huvudverksamhetens abonnemang och aktiveras samtidigt – ingen extra kostnad."
-                  : creationTrial ? "Provmånaden är avslutad. Förläng för 849 kr/mån exkl. moms. Upp till tre verksamhetsställen ingår. Ingen bindningstid." : "Första månaden är gratis, sedan 849 kr/mån exkl. moms. Upp till tre verksamhetsställen ingår. Ingen bindningstid."}
+                  : creationTrial ? "Provmånaden är avslutad. Förläng för 849 kr/mån exkl. moms. Ingen bindningstid." : "Första månaden är gratis, sedan 849 kr/mån exkl. moms. Ingen bindningstid."}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">Aktiveringen öppnar QR-koden och stämpelklockan för personalen.</p>
               <CtaPill to="/projects/$id" params={{ id: projectId }} search={{ activate: "1" }} size="sm" className="mt-3 activate-pulse" leftIcon={<Zap className="h-3.5 w-3.5" />}>

@@ -94,7 +94,7 @@ export function LoggenFunktion() {
 
         <div className="rounded-xl border border-border bg-card p-6">
           <h2 className="text-xl font-semibold">Kom igång idag</h2>
-          <p className="mt-1 text-muted-foreground">849 kr/mån · upp till tre verksamhetsställen · första månaden gratis · ingen bindningstid</p>
+          <p className="mt-1 text-muted-foreground">849 kr/mån per verksamhetsställe · första månaden gratis · ingen bindningstid</p>
           <div className="mt-4"><Cta /></div>
         </div>
       </main>
@@ -110,10 +110,10 @@ const PRICE_FEATURES = [
 ] as const;
 
 const PRICE_FAQ = [
-  { q: "Vad kostar Restaurangboken?", a: "849 kr per månad exklusive moms (1 061,25 kr inklusive moms) per abonnemang. Upp till tre verksamhetsställen och obegränsat antal anställda ingår." },
+  { q: "Vad kostar Restaurangboken?", a: "849 kr per månad exklusive moms (1 061,25 kr inklusive moms) per verksamhetsställe. Obegränsat antal anställda ingår." },
   { q: "Hur fungerar den första gratis månaden?", a: "De första 30 dagarna är gratis. Därefter debiteras 849 kr/mån exkl. moms. Ingen uppstartsavgift och ingen bindningstid." },
   { q: "Ingår egenkontrollen eller är det ett tillägg?", a: "Egenkontrollen ingår i samma pris som schemat och personalliggaren. Egna kontrollpunkter, signering, avvikelser och PDF-rapport ingår utan extra avgift." },
-  { q: "Har jag flera caféer eller restauranger?", a: "Upp till tre verksamhetsställen ingår i samma abonnemang. Varje ställe får egen personalliggare, eget schema och egen QR-kod. Fler än tre kräver ett nytt abonnemang." },
+  { q: "Har jag flera caféer eller restauranger?", a: "Varje verksamhetsställe har sitt eget abonnemang, med egen personalliggare, eget schema och egen QR-kod. Du ser alla dina ställen i samma inloggning." },
   { q: "Kostar fler anställda eller appen extra?", a: "Nej. Antalet anställda är obegränsat och både appen och webben ingår. Använd de mobiler, surfplattor och datorer ni redan har." },
   { q: "Kan jag välja vilka funktioner vi använder?", a: "Ja. Du väljer aktiva funktioner under Inställningar → Funktioner. Att stänga av exempelvis schemat ändrar inte månadspriset." },
 ];
@@ -129,7 +129,7 @@ export function LoggenPris() {
               <h1 className="text-3xl md:text-4xl font-semibold leading-tight">Pris och paketering</h1>
               <p className="mt-4 text-base md:text-lg leading-relaxed text-muted-foreground">
                 Ett paket, ett pris. Schemaläggning, personalliggare och egenkontroll för livsmedel
-                ingår för 849 kr/mån exkl. moms. Upp till tre verksamhetsställen, obegränsat antal
+                ingår för 849 kr/mån exkl. moms. Priset gäller per verksamhetsställe, med obegränsat antal
                 anställda och ingen bindningstid.
               </p>
               <figure className="mt-6">
@@ -145,7 +145,7 @@ export function LoggenPris() {
               <p className="mt-1 text-sm text-muted-foreground">per abonnemang · exkl. moms (1 061,25 kr inkl. moms)</p>
               <p className="mt-3 text-sm font-semibold text-primary">Första månaden gratis</p>
               <ul className="mt-5 space-y-2">
-                {["Schemaläggning och OB-timmar", "Personalliggare med QR-incheckning", "Egenkontroll för livsmedel med signering och PDF", "Upp till tre verksamhetsställen", "Obegränsat antal anställda", "App och webb ingår", "Tidrapporter och löneunderlag", "Support via e-post"].map(text => (
+                {["Schemaläggning och OB-timmar", "Personalliggare med QR-incheckning", "Egenkontroll för livsmedel med signering och PDF", "Egen personalliggare och QR-kod per verksamhetsställe", "Obegränsat antal anställda", "App och webb ingår", "Tidrapporter och löneunderlag", "Support via e-post"].map(text => (
                   <li key={text} className="flex items-start gap-2 text-sm"><MarketingCheck className="bg-primary text-primary-foreground" /><span>{text}</span></li>
                 ))}
               </ul>
@@ -182,9 +182,9 @@ export function LoggenPris() {
               </div>
             </section>
             <section>
-              <h2 className="text-lg md:text-xl font-semibold">Ett abonnemang, upp till tre ställen</h2>
+              <h2 className="text-lg md:text-xl font-semibold">Ett abonnemang per verksamhetsställe</h2>
               <p className="mt-6 leading-relaxed text-muted-foreground">Varje restaurang eller café får egen personalliggare, eget schema, egenkontroll och egen QR-kod. Du hanterar allt från samma inloggning.</p>
-              <p className="mt-3 leading-relaxed text-muted-foreground">Ställe två och tre ingår i samma abonnemang och följer dess aktivering och avslut. Behöver du fler än tre ställen startar du ett nytt abonnemang.</p>
+              <p className="mt-3 leading-relaxed text-muted-foreground">Har du flera ställen skapar du en verksamhet för varje. Var och en har sitt eget abonnemang och börjar med en gratis provmånad.</p>
               <Link to="/kontakt" className="mt-4 inline-block text-sm font-semibold text-primary hover:underline">Fråga oss om abonnemanget →</Link>
             </section>
           </div>
@@ -237,7 +237,7 @@ export function LoggenOmOss() {
             <Check><strong>Fem sekunder vid disken</strong> – personalen stämplar in med QR-koden i mobilen eller på en iPad i lokalen.</Check>
             <Check><strong>Uppföljning utan räknande</strong> – jämför schemalagd tid med faktiskt arbetad tid per anställd.</Check>
             <Check><strong>Kontroll utan inloggning</strong> – kommer Skatteverket på besök visar du personalliggaren direkt på plats.</Check>
-            <Check><strong>Ett pris, inga överraskningar</strong> – första månaden gratis, därefter 849 kr/mån exkl. moms för upp till tre verksamhetsställen, med obegränsat antal anställda.</Check>
+            <Check><strong>Ett pris, inga överraskningar</strong> – första månaden gratis, därefter 849 kr/mån exkl. moms per verksamhetsställe, med obegränsat antal anställda.</Check>
           </ul>
         </section>
 

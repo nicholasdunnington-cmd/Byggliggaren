@@ -185,7 +185,7 @@ export function followupEmail(item: LeadItem): Mail {
         "Personalen stämplar in och ut med mobilen via en QR-kod, och liggaren finns redo direkt vid en kontroll från Skatteverket.", "",
         "I samma tjänst ingår schemat och en digital egenkontroll för livsmedel: dagens kontrollpunkter och temperaturer för kyl och frys signeras i mobilen och kan visas upp när kommunens livsmedelsinspektör kommer.", "",
         "Här kommer ni igång:", SIGNUP_URL, "",
-        "Första månaden är gratis och upp till tre verksamhetsställen ingår. Hör gärna av er om ni har frågor!", "",
+        "Första månaden är gratis. Hör gärna av er om ni har frågor!", "",
         ...outreachMediaLines("restaurangboken"),
         "Vänliga hälsningar,", "Nicholas", "Restaurangboken.se", "info@restaurangboken.se", SENDER_LEGAL_LINE, "",
         "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\".",

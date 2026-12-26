@@ -1065,3 +1065,9 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Adressförslag i företagsväljarens stil, utan söktjänstens namn; diskret obligatorisk upphovsrättslänk kvar
 - [x] Frivilligt momsnummer med registerkontroll och kontofält; inga ändringar i befintliga offerter
 - [x] 28 tester godkända; verklig momsuppslagning, sparbegäran utan ändring av riktiga uppgifter och adressval i mobil-/datorvy kontrollerade
+
+## Restaurangboken: ett verksamhetsställe per abonnemang (2026-12-26)
+- [x] Ett ställe per abonnemang i formulär, databasregel och alla texter (pris, vanliga frågor, villkor, utskick, AI-fakta)
+- [x] Byte av ställe och nytt ställe enbart via Verksamheter; ingen bytesknapp i appen eller rullista på webben
+- [x] Gratis provmånad kan startas i appen utan pris, kort eller köp
+- [ ] Efter publicering: prova på fysisk telefon; Apples granskning avgör slutligt om upplägget godkänns

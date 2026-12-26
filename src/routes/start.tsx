@@ -153,7 +153,7 @@ function ManualLink() {
 function Offer() {
   const items = [
     "Första månaden helt kostnadsfri – inga kortuppgifter krävs",
-    "Därefter 849 kr/mån exkl. moms för upp till tre verksamhetsställen",
+    "Därefter 849 kr/mån exkl. moms per verksamhetsställe",
     "Ingen bindningstid – ren personalliggare eller med schema och OB-underlag",
   ];
   return (

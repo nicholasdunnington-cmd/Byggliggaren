@@ -5,30 +5,22 @@ import { freeSiteSlots, groupSites, maxExtraSites, siteGroupOf, sitesLabel, subs
 const me = "u1";
 const main = { id: "a", name: "Kafé A", owner_id: me, parent_project_id: null, site_brand: "personalloggen" };
 
-describe("Restaurangboken – tre verksamhetsställen per abonnemang", () => {
-  it("one subscription includes three sites", () => {
-    assert.equal(RESTAURANT_SITES_PER_SUBSCRIPTION, 3);
+describe("Restaurangboken – ett verksamhetsställe per abonnemang", () => {
+  it("one subscription covers one site", () => {
+    assert.equal(RESTAURANT_SITES_PER_SUBSCRIPTION, 1);
   });
-  it("a new subscription can add at most two extra sites in the form", () => {
-    assert.equal(maxExtraSites(null), 2);
-  });
-  it("a subscription with one extra site has room for one more", () => {
-    const rows = [main, { id: "b", name: "B", owner_id: me, parent_project_id: "a", site_brand: "personalloggen" }];
-    assert.equal(freeSiteSlots("a", rows), 1);
+  it("the form never offers extra sites in the same subscription", () => {
+    assert.equal(maxExtraSites(null), 0);
     assert.equal(maxExtraSites({ free: 1 }), 0);
   });
-  it("a full subscription with three sites is not offered", () => {
-    const rows = [main, { id: "b", name: "B", owner_id: me, parent_project_id: "a" }, { id: "c", name: "C", owner_id: me, parent_project_id: "a" }];
+  it("no existing business has room for another site", () => {
+    const rows = [main, { id: "d", name: "Annat kafé", owner_id: me, parent_project_id: null, site_brand: "personalloggen" }];
     assert.equal(freeSiteSlots("a", rows), 0);
     assert.deepEqual(subscriptionsWithFreeSlots(rows, me), []);
   });
-  it("only the user's own main businesses are offered", () => {
-    const rows = [main, { id: "x", name: "Annans", owner_id: "u2", parent_project_id: null, site_brand: "personalloggen" }];
-    assert.deepEqual(subscriptionsWithFreeSlots(rows, me).map((s) => s.id), ["a"]);
-  });
 });
 
-describe("Restaurangboken – ett abonnemang visas som en rad", () => {
+describe("Restaurangboken – äldre kopplade ställen visas under sin huvudverksamhet", () => {
   const rows = [
     main,
     { id: "b", name: "Söder", owner_id: me, parent_project_id: "a", site_brand: "personalloggen" },

@@ -114,7 +114,7 @@ function StartRestaurantGuide() {
       <section className="mt-12 rounded-2xl border border-border bg-card p-6">
         <h2 className="text-xl font-semibold">Personalliggare och schema klart innan första passet</h2>
         <ul className="mt-4 space-y-2 text-muted-foreground">
-          {["Personalen checkar in med QR-kod i mobilen eller på en surfplatta", "Schema, arbetad tid och OB-underlag i samma tjänst", "Möter Skatteverkets krav på elektronisk personalliggare", "849 kr/mån exkl. moms för upp till tre verksamhetsställen, första månaden gratis"].map((t) =>
+          {["Personalen checkar in med QR-kod i mobilen eller på en surfplatta", "Schema, arbetad tid och OB-underlag i samma tjänst", "Möter Skatteverkets krav på elektronisk personalliggare", "849 kr/mån exkl. moms per verksamhetsställe, första månaden gratis"].map((t) =>
             <li key={t} className="flex gap-2"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />{t}</li>)}
         </ul>
         <div className="mt-5 flex flex-wrap gap-3">

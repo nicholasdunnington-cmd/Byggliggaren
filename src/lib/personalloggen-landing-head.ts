@@ -36,7 +36,7 @@ export const loggenHead = {
         keywords: "personalsystem restaurang, personalschema restaurang, tidrapportering restaurang, personalplanering restaurang, stämpelklocka, digital stämpelklocka, stämpelklocka restaurang, stämpelklocka café, stämpelklocka app, schemaläggning, schemaläggning café, schemaläggning restaurang, ob restaurang, tiduppföljning restaurang, personalliggare café, personalliggare restaurang, elektronisk personalliggare",
         areaServed: { "@type": "Country", name: "Sverige" },
         inLanguage: "sv-SE",
-        offers: { "@type": "Offer", price: "849", priceCurrency: "SEK", url: "https://restaurangboken.se/pris", description: "Per månad, exklusive moms. Upp till tre verksamhetsställen ingår. Första månaden gratis." },
+        offers: { "@type": "Offer", price: "849", priceCurrency: "SEK", url: "https://restaurangboken.se/pris", description: "Per månad, exklusive moms. Priset gäller per verksamhetsställe. Första månaden gratis." },
         publisher: {
           "@type": "Organization",
           name: "Valverick AB",

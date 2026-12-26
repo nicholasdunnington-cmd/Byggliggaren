@@ -90,6 +90,20 @@ export function restaurantVenueStatus(p: { active?: boolean | null; restaurant_t
 }
 
 /**
+ * Gratis provmånad kan startas en gång per verksamhet, av ägaren, utan kort eller köp: bara för en
+ * Restaurangboken-verksamhet som aldrig varit igång (ingen tidigare provmånad och inget abonnemang).
+ */
+export function canStartRestaurantTrial(
+  p: { site_brand?: string | null; active?: boolean | null; restaurant_trial_end?: string | null; stripe_subscription_id?: string | null; parent_project_id?: string | null; owner_id?: string | null },
+  userId: string | null | undefined,
+): boolean {
+  return p.site_brand === "personalloggen" && !p.active && !p.restaurant_trial_end && !p.stripe_subscription_id && !p.parent_project_id && !!userId && p.owner_id === userId;
+}
+
+/** Provmånadens längd i dagar; samma som vid automatisk start när verksamheten skapas. */
+export const RESTAURANT_TRIAL_DAYS = 30;
+
+/**
  * Appens kompakta kom igång-rad: visas bara för en aktiv verksamhet som ännu saknar stämplingar.
  * Första stämplingen döljer den på alla enheter; en inaktiv verksamhet får i stället beskedet högst upp.
  */

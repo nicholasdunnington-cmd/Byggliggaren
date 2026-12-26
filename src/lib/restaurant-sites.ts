@@ -1,8 +1,8 @@
-// Restaurangboken: ett abonnemang (849 kr/mån) täcker upp till tre verksamhetsställen.
-// Ställe 2 och 3 kopplas till huvudverksamheten och följer dess aktivering.
-// Databasen upprätthåller samma gräns, så detta är bara för formulär och texter.
+// Restaurangboken: ett abonnemang (849 kr/mån) gäller ett verksamhetsställe (Nicholas 2026-12-26).
+// Nya ställen skapas som egna verksamheter med egen provmånad; databasen vägrar nya kopplade ställen.
+// Grupperingen finns kvar för äldre rader som redan är kopplade till en huvudverksamhet.
 
-export const RESTAURANT_SITES_PER_SUBSCRIPTION = 3;
+export const RESTAURANT_SITES_PER_SUBSCRIPTION = 1;
 
 type SiteRow = { id: string; name: string; owner_id: string | null; parent_project_id?: string | null; site_brand?: string | null };
 
@@ -20,7 +20,7 @@ export function subscriptionsWithFreeSlots(projects: SiteRow[], ownerId: string)
     .filter((p) => p.free > 0);
 }
 
-/** Högsta antal extra ställen i formuläret: två för ett nytt abonnemang, annars det som återstår minus det nya stället. */
+/** Högsta antal extra ställen i formuläret: inga, eftersom varje ställe har eget abonnemang. */
 export function maxExtraSites(attachTo: { free: number } | null): number {
   if (!attachTo) return RESTAURANT_SITES_PER_SUBSCRIPTION - 1;
   return Math.max(0, attachTo.free - 1);

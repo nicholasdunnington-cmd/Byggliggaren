@@ -12,13 +12,13 @@ const INCLUDED_FEATURES = [
   ["Avvikelser mot schemat", "se direkt vem som stämplat tidigare, senare eller utan schema – innan timmarna godkänns."],
   ["Löneunderlag", "exportera ordinarie timmar, OB-timmar och personalmåltider per anställd – ni behåller er egen lönehantering."],
   ["Kontrolläge", "visa liggaren direkt på skärmen och exportera den vid en oanmäld kontroll."],
-  ["Upp till tre verksamhetsställen", "varje ställe får egen personalliggare och QR-kod."],
+  ["Ett abonnemang per verksamhetsställe", "varje ställe får egen personalliggare och QR-kod."],
   ["Obegränsat antal anställda", "samma pris oavsett hur många som jobbar."],
   ["22 språk", "incheckningen fungerar på personalens eget språk."],
   ["App och webb", "båda ingår i priset, ingen särskild hårdvara behövs."],
 ];
 
-const FIT = ["Restauranger", "Caféer och konditorier", "Barer", "Pizzerior", "Nyöppnade verksamheter", "Ägare med flera ställen (upp till tre)"];
+const FIT = ["Restauranger", "Caféer och konditorier", "Barer", "Pizzerior", "Nyöppnade verksamheter", "Ägare med flera ställen"];
 
 /** Vad som ingår och kort köpguide på Restaurangbokens startsida. */
 export function LoggenBuyerGuide() {

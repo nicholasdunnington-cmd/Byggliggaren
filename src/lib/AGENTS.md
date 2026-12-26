@@ -35,8 +35,8 @@
 
 # Restaurant sites per subscription
 
-- Extra restaurant locations link to a main project; database triggers cap them per subscription, block their own checkout state and mirror the main project's activation, so every payment, admin and expiry path stays in sync without per-path code.
-- Lists show one row/card per subscription via `groupSites` (extra sites fold out under the main project; orphans stay visible) and admin counts skip extra sites, so a three-site customer never looks like three projects.
+- One subscription covers one restaurant location (`RESTAURANT_SITES_PER_SUBSCRIPTION`); the database trigger refuses new linked locations, so every new location is its own project with its own trial. `groupSites` and the sync triggers stay only so legacy linked rows keep rendering and mirroring their main project.
+- A never-started restaurant project gets its free month through `startRestaurantTrial` (owner-checked, conditional service-role update, rule in `canStartRestaurantTrial`), because the activation guard trigger blocks signed-in users from setting trial or active state themselves; the app shows it without price or checkout.
 
 # Restaurant OB and payroll
 

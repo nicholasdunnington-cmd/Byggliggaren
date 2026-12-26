@@ -158,7 +158,7 @@ function ProjectsList() {
     try { window.sessionStorage.setItem(AUTO_OPEN_SESSION_KEY, "1"); } catch { /* ignore */ }
     setOpen(true);
   }, [brand, isLoading, projects, appMode.ready, nativeApp, appProjectsLoading, appProjects, isLoggen, staffLoading, isStaff]);
-  // Restaurangboken: upp till tre verksamhetsställen ingår i samma abonnemang.
+  // Restaurangboken: ett verksamhetsställe per abonnemang; koppling till en annan verksamhet erbjuds inte längre.
   const [userId, setUserId] = useState<string | null>(null);
   const [attachTo, setAttachTo] = useState("");
   useEffect(() => {
@@ -386,22 +386,6 @@ function ProjectsList() {
                   ownerEmail={ownerEmail}
                 />
               )}
-              {isLoggen && subscriptionOptions.length > 0 && (
-                <div className="min-w-0 space-y-1">
-                  <Label htmlFor="attach_to" className="text-xs text-muted-foreground">Abonnemang</Label>
-                  <select
-                    id="attach_to"
-                    value={attachTo}
-                    onChange={(e) => setAttachTo(e.target.value)}
-                    className="h-9 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-2 text-base md:text-sm"
-                  >
-                    <option value="">Nytt abonnemang – 849 kr/mån, upp till tre ställen</option>
-                    {subscriptionOptions.map((o) => (
-                      <option key={o.id} value={o.id}>Ingår i {o.name} (plats för {o.free} till)</option>
-                    ))}
-                  </select>
-                </div>
-              )}
               {invite && (
                 <p className="rounded-md bg-primary/10 px-3 py-2 text-xs leading-snug text-foreground">
                   {inviteKey === TENDER_STORAGE_KEY ? "Vi har fyllt i projektet, beställaren och ert företag från upphandlingen. Kontrollera uppgifterna, fyll i datum, godkänn villkoren och klicka på Skapa projekt." : inviteKey === PERMIT_STORAGE_KEY ? "Vi har fyllt i fastigheten och byggherren från bygglovet. Kontrollera uppgifterna, fyll i datum, godkänn villkoren och klicka på Skapa projekt." : `Vi har fyllt i uppgifterna från företagsregistret. Kontrollera uppgifterna, godkänn villkoren och klicka på ${isPizza || isLoggen ? "Skapa verksamhet" : "Skapa projekt"}.`}
@@ -430,7 +414,7 @@ function ProjectsList() {
                     {isLoggen
                       ? attachSel
                         ? `Du kan lägga till ${maxExtras} ställe till i samma abonnemang. Varje ställe får sin egen personalliggare och egen QR-kod.`
-                        : "Har du flera enheter? I priset ingår upp till tre verksamhetsställen. Varje café eller restaurang får sin egen personalliggare och egen QR-kod."
+                        : "Varje café eller restaurang får sin egen personalliggare och egen QR-kod."
                       : <>{isPizza ? "Har du flera pizzerior? Varje restaurang" : "Har du flera verksamhetsställen? Varje lokal"} får sin egen personalliggare och egen QR-kod.</>}
                   </p>
                   {extraSites.map((site, idx) => (
@@ -592,7 +576,7 @@ function ProjectsList() {
               <p className="text-[11px] leading-snug text-muted-foreground">
                 {isLoggen ? (attachSel
                     ? `Stället ingår i abonnemanget för ${attachSel.name} och är aktivt när ${attachSel.name} är aktiv – ingen extra kostnad.`
-                    : "Första månaden är gratis. Verksamheten skapas inaktiv och inget dras förrän du aktiverar den – därefter 30 dagar gratis, sedan 849 kr/mån exkl. moms (1 061,25 kr inkl. moms) för upp till tre verksamhetsställen.")
+                    : "Provmånaden på 30 dagar startar direkt – inget kort behövs och inget dras automatiskt. Därefter 849 kr/mån exkl. moms (1 061,25 kr inkl. moms) per verksamhetsställe om du väljer att fortsätta.")
                   : isPizza ? "Första månaden är gratis! Verksamheten skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms) per pizzeria."
                   : hasWorkshopFreeMonth({ site_brand: brand, industry }) ? "Första månaden är gratis! Verkstaden skapas inaktiv – aktivera den för att börja registrera incheckningar. Inget dras de första 30 dagarna, därefter 299 kr/mån exkl. moms (373,75 kr inkl. moms)."
                   : "Arbetsstället skapas inaktivt. Aktivera för 299 kr/mån exkl. moms (373,75 kr inkl. moms) per verksamhetsställe för att börja registrera incheckningar."}

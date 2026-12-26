@@ -4,7 +4,7 @@ import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { CheckinQr, projectHasLogoQr } from "@/components/CheckinQr";
-import { fetchProject, fetchProjects, fetchCheckIns } from "@/lib/queries";
+import { fetchProject, fetchCheckIns } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CircleHelp, Printer } from "lucide-react";
@@ -51,8 +51,6 @@ function Dashboard() {
     window.dispatchEvent(new Event("byggliggaren:quickstart-dismissed"));
   };
   const nativeApp = useAppMode().native;
-  // Appens verksamhetskort byter mellan användarens verksamheter; samma lista som sidhuvudet redan hämtar.
-  const { data: venues } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects, enabled: isLoggen && nativeApp });
   const showQuickStart = isConstruction && checkIns?.length === 0 && !quickStartDismissed;
   // Restaurangboken: samma princip – guiden visas tills första incheckningen eller tills den döljs.
   const showRestaurantGuide = isLoggen && checkIns?.length === 0 && !quickStartDismissed;
@@ -67,7 +65,7 @@ function Dashboard() {
   if (isLoggen && nativeApp) {
     return (
       <div className="space-y-5">
-        <RestaurantVenueCard id={id} project={rawProject as never} venues={(venues ?? []).map((v) => ({ id: v.id, name: v.name, active: v.active }))} />
+        <RestaurantVenueCard project={rawProject as never} />
         <section aria-labelledby="tools-title">
           <h2 id="tools-title" className="mb-3 text-base font-semibold">Arbetsverktyg</h2>
           <RestaurantOverviewMenu id={id} scheduling={rawProject?.scheduling_enabled !== false} selfcheck={rawProject?.selfcheck_enabled !== false} />
