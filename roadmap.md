@@ -1,5 +1,11 @@
 # Roadmap
 
+## Restaurangboken: blockmeny på Översikt (2026-12-26)
+- [ ] Menyrutor i två kolumner på mobil och tre på dator, med befintliga funktioner och verksamhetsväljare.
+- [ ] Flikraden kvar på undersidorna men inte på Restaurangbokens Översikt; övriga sajter orörda.
+- [ ] Kontrollera navigering, avstängda funktioner, mobil/appvy och dator.
+- [ ] Publicering och fysisk telefon återstår.
+
 ## Restaurangboken: provmånad och kontakttext (2026-12-26)
 - [x] Äldre verksamheter H och U rättade till aktiv provperiod, exakt 30 dagar från skapande; nya verksamheters befintliga automatiska aktivering behålls.
 - [x] Kontaktpåminnelsen förenklad till ”Lägg till en e-postadress så att vi kan kontakta dig”.

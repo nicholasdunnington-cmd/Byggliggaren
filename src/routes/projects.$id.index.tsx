@@ -17,6 +17,7 @@ import { ProjectQuickStart } from "@/components/ProjectQuickStart";
 import { useAppMode } from "@/lib/app-mode";
 import { RestaurantQuickStart } from "@/components/personalloggen/RestaurantQuickStart";
 import { RestaurantCheckinCards } from "@/components/personalloggen/RestaurantCheckinCards";
+import { RestaurantOverviewMenu } from "@/components/personalloggen/RestaurantOverviewMenu";
 
 export const Route = createFileRoute("/projects/$id/")({
   head: () => getSiteBrand() === "byggliggaren" ? { meta: [{ title: "Projektöversikt – Byggliggaren" }, { name: "description", content: "Projektinformation och QR-kod för incheckning på arbetsplatsen." }, { property: "og:title", content: "Projektöversikt – Byggliggaren" }, { property: "og:description", content: "Projektinformation och QR-kod för incheckning på arbetsplatsen." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] } : restaurantPageHead("Översikt", "Vilka som är på plats just nu och hur personalen checkar in – egen mobil eller gemensam surfplatta."),
@@ -59,11 +60,12 @@ function Dashboard() {
 
   const checkinUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/checkin/${project.qr_token}`;
 
-  // Restaurangboken: översikten visar bara dagens läge och incheckningen. Uppgifter, funktioner och abonnemang finns under Inställningar.
+  // Restaurangboken: stora genvägar först, därefter dagens läge och incheckningen.
   if (isLoggen) {
     return (
       <div className="space-y-6">
         {showRestaurantGuide && <RestaurantQuickStart projectId={id} project={rawProject as never} nativeApp={nativeApp} onDismiss={dismissQuickStart} />}
+        <RestaurantOverviewMenu id={id} scheduling={rawProject?.scheduling_enabled !== false} selfcheck={rawProject?.selfcheck_enabled !== false} />
         <section aria-labelledby="presence-title" className="rounded-md border border-border bg-card p-4 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 id="presence-title" className="text-base font-semibold">På plats just nu</h2>

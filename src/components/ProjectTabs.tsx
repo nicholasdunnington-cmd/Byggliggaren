@@ -74,6 +74,9 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
       ]
     : tabs.filter((t) => t.to !== "/projects/$id/dokument" || ((industry ?? "bygg") === "bygg" && !isPizza));
 
+  // På restaurangens översikt ersätter menyrutorna flikraden; undersidorna behåller den.
+  if (isLoggen && pathname.replace(/\/$/, "") === `/projects/${id}`) return null;
+
   return (
     <>
     <nav aria-label="Projektmeny" className="sticky top-[calc(var(--app-header-offset,0px)_+_var(--app-safe-top,0px))] z-30 transition-[top] duration-200 motion-reduce:transition-none border-y border-border bg-muted no-print -mx-4 px-4 mb-6 overflow-x-auto">
