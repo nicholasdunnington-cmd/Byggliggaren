@@ -4,7 +4,7 @@ import { getSiteBrand } from "@/lib/site-brand";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { CheckinQr, projectHasLogoQr } from "@/components/CheckinQr";
-import { fetchProject, fetchCheckIns } from "@/lib/queries";
+import { fetchProject, fetchProjects, fetchCheckIns } from "@/lib/queries";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { CircleHelp, Printer } from "lucide-react";
@@ -18,6 +18,7 @@ import { useAppMode } from "@/lib/app-mode";
 import { RestaurantQuickStart } from "@/components/personalloggen/RestaurantQuickStart";
 import { RestaurantCheckinCards } from "@/components/personalloggen/RestaurantCheckinCards";
 import { RestaurantOverviewMenu } from "@/components/personalloggen/RestaurantOverviewMenu";
+import { RestaurantAppGuide, RestaurantVenueCard } from "@/components/personalloggen/RestaurantAppOverview";
 
 export const Route = createFileRoute("/projects/$id/")({
   head: () => getSiteBrand() === "byggliggaren" ? { meta: [{ title: "Projektöversikt – Byggliggaren" }, { name: "description", content: "Projektinformation och QR-kod för incheckning på arbetsplatsen." }, { property: "og:title", content: "Projektöversikt – Byggliggaren" }, { property: "og:description", content: "Projektinformation och QR-kod för incheckning på arbetsplatsen." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] } : restaurantPageHead("Översikt", "Vilka som är på plats just nu och hur personalen checkar in – egen mobil eller gemensam surfplatta."),
@@ -50,6 +51,8 @@ function Dashboard() {
     window.dispatchEvent(new Event("byggliggaren:quickstart-dismissed"));
   };
   const nativeApp = useAppMode().native;
+  // Appens verksamhetskort byter mellan användarens verksamheter; samma lista som sidhuvudet redan hämtar.
+  const { data: venues } = useQuery({ queryKey: ["projects"], queryFn: fetchProjects, enabled: isLoggen && nativeApp });
   const showQuickStart = isConstruction && checkIns?.length === 0 && !quickStartDismissed;
   // Restaurangboken: samma princip – guiden visas tills första incheckningen eller tills den döljs.
   const showRestaurantGuide = isLoggen && checkIns?.length === 0 && !quickStartDismissed;
@@ -60,11 +63,32 @@ function Dashboard() {
 
   const checkinUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/checkin/${project.qr_token}`;
 
-  // Restaurangboken: appen visar stora genvägar först; webbens översikt behåller dagens läge och incheckningen.
+  // Restaurangbokens app: verksamhetskort, arbetsverktyg och en kompakt kom igång-rad tills första stämplingen finns.
+  if (isLoggen && nativeApp) {
+    return (
+      <div className="space-y-5">
+        <RestaurantVenueCard id={id} project={rawProject as never} venues={(venues ?? []).map((v) => ({ id: v.id, name: v.name, active: v.active }))} />
+        <section aria-labelledby="tools-title">
+          <h2 id="tools-title" className="mb-3 text-base font-semibold">Arbetsverktyg</h2>
+          <RestaurantOverviewMenu id={id} scheduling={rawProject?.scheduling_enabled !== false} selfcheck={rawProject?.selfcheck_enabled !== false} />
+        </section>
+        <RestaurantAppGuide projectId={id} project={rawProject as never} checkInCount={checkIns?.length} />
+        <section aria-labelledby="presence-title" className="rounded-xl border border-border bg-card p-4">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 id="presence-title" className="text-base font-semibold">På plats just nu</h2>
+            <span className="text-xs text-muted-foreground">svensk tid</span>
+          </div>
+          <PresenceBoard projectId={id} />
+        </section>
+        <RestaurantCheckinCards projectId={id} project={project} checkinUrl={checkinUrl} nativeApp={nativeApp} />
+      </div>
+    );
+  }
+
+  // Restaurangbokens webb och sparade webbapp behåller dagens översikt.
   if (isLoggen) {
     return (
       <div className="space-y-6">
-        {nativeApp && <RestaurantOverviewMenu id={id} scheduling={rawProject?.scheduling_enabled !== false} selfcheck={rawProject?.selfcheck_enabled !== false} />}
         {showRestaurantGuide && <RestaurantQuickStart projectId={id} project={rawProject as never} nativeApp={nativeApp} onDismiss={dismissQuickStart} />}
         <section aria-labelledby="presence-title" className="rounded-md border border-border bg-card p-4 sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">

@@ -80,3 +80,21 @@ export function restaurantGuideSteps(s: { active: boolean; checkinReady: boolean
     { key: "checkin", done: s.checkinReady },
   ];
 }
+
+export type VenueStatusKey = "trial" | "active" | "paused" | "inactive";
+
+/** Status i appens verksamhetskort: provmånad utan abonnemang, aktiv, pausad efter provmånad eller aldrig aktiverad. */
+export function restaurantVenueStatus(p: { active?: boolean | null; restaurant_trial_end?: string | null; stripe_subscription_id?: string | null }): VenueStatusKey {
+  if (p.active) return p.restaurant_trial_end && !p.stripe_subscription_id ? "trial" : "active";
+  return p.restaurant_trial_end ? "paused" : "inactive";
+}
+
+/**
+ * Appens kompakta kom igång-rad: visas bara för en aktiv verksamhet som ännu saknar stämplingar.
+ * Första stämplingen döljer den på alla enheter; en inaktiv verksamhet får i stället beskedet högst upp.
+ */
+export function restaurantAppGuide(s: { active: boolean; checkInCount: number | undefined; checkinReady: boolean }): null | { done: number; total: number; next: "checkin" | "first-stamp" } {
+  if (!s.active || s.checkInCount !== 0) return null;
+  const steps = restaurantGuideSteps({ active: true, checkinReady: s.checkinReady });
+  return { done: steps.filter((x) => x.done).length, total: steps.length, next: s.checkinReady ? "first-stamp" : "checkin" };
+}

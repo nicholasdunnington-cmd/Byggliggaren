@@ -1,5 +1,10 @@
 # Roadmap
 
+## Restaurangboken: appens översikt med verksamhetskort (2026-12-26)
+- [x] Mörkgrönt kort Aktuell verksamhet med status och byte vid flera verksamheter, rubriken Arbetsverktyg, kompakt Kom igång-rad tills första stämplingen; enbart i riktiga appen.
+- [x] Provat i appvy 393/320 px: kort, sex verktyg, raden öppnas/stängs, byte av verksamhet, inaktiv verksamhet, undersidor och oförändrad webb. 8 regeltester godkända.
+- [ ] Publicering och fysisk telefon återstår; att raden försvinner efter första stämplingen är bara regeltestat.
+
 ## Restaurangboken: blockmeny enbart i appen (2026-12-26)
 - [x] Menyrutor först på Översikt enbart i riktiga appen; webben och sparad webbapp behåller tidigare översikt.
 - [x] Flikraden kvar på webben och undersidorna, döljs bara på appens Restaurangöversikt; övriga sajter orörda.

@@ -613,6 +613,11 @@ html.app-native .app-form-view[data-site="personalloggen"] {
   --dept-disk: #5A5F66;
   --dept-ovrigt: #8A8F85;
 }
+/* Appens översikt: verksamhetskortet i startsidans mörkgröna. */
+.restaurant-venue-card { background: var(--landing-hero); color: var(--landing-hero-foreground); }
+.restaurant-venue-switch, .restaurant-venue-status { background: color-mix(in oklab, var(--landing-hero-foreground) 14%, transparent); color: var(--landing-hero-foreground); }
+.restaurant-venue-switch:focus-visible { outline: 2px solid var(--landing-hero-foreground); outline-offset: 2px; }
+.restaurant-venue-status[data-status="paused"], .restaurant-venue-status[data-status="inactive"] { background: var(--brand-accent); color: var(--brand-accent-foreground); }
 /* Restaurangbokens schema: varje avdelning har sin färg, på chefens schema och i Mina pass. */
 .shift-card { --dept: var(--dept-ovrigt); border: 1px solid color-mix(in oklab, var(--dept) 28%, var(--border)); border-left: 4px solid var(--dept); background: color-mix(in oklab, var(--dept) 9%, var(--card)); }
 .shift-card[data-dept="matsal"], .shift-dot[data-dept="matsal"] { --dept: var(--dept-matsal); }
