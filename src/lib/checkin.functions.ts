@@ -1,4 +1,5 @@
 import { safetyRank } from "@/lib/safety-roles";
+import { ownerContactLine } from "@/lib/account-contact";
 import { cleanCardNumber, requiresCardNumber, showsCardNumberField } from "@/lib/id-card-number";
 import { createServerFn } from "@tanstack/react-start";
 import { haversineMeters, type ProjectWithLocation } from "@/lib/location.types";
@@ -24,20 +25,24 @@ async function resolveActiveProject(token: string): Promise<ProjectWithLocation>
   return data as unknown as ProjectWithLocation;
 }
 
-async function resolveOwnerContact(ownerId: string | null | undefined) {
-  if (!ownerId) return null;
+async function resolveOwnerContact(project: { owner_id?: string | null; site_brand?: string | null; receipt_email?: string | null }) {
+  if (!project.owner_id) return null;
   const supabase = await getAdmin();
   const { data } = await supabase
     .from("profiles")
-    .select("full_name, email")
-    .eq("id", ownerId)
+    .select("full_name, email, contact_email")
+    .eq("id", project.owner_id)
     .maybeSingle();
   if (!data) return null;
-  const name = (data.full_name || "").trim();
-  const email = (data.email || "").trim();
-  if (!name && !email) return null;
-  if (name && email) return `${name} (${email})`;
-  return name || email;
+  // Pizzaregistret behåller sin tidigare kontaktrad oförändrad.
+  if (project.site_brand === "pizza") {
+    const name = (data.full_name || "").trim();
+    const email = (data.email || "").trim();
+    if (name && email) return `${name} (${email})`;
+    return name || email || null;
+  }
+  // Dolda Apple-adresser visas aldrig för personalen; ägarens egen kontaktadress går före.
+  return ownerContactLine({ fullName: data.full_name, contactEmail: data.contact_email, receiptEmail: project.receipt_email, loginEmail: data.email });
 }
 
 
@@ -61,7 +66,7 @@ export const getCheckinDirectory = createServerFn({ method: "POST" })
         .select("id, name")
         .eq("project_id", project.id)
         .order("name"),
-      project.active ? Promise.resolve(null) : resolveOwnerContact(project.owner_id),
+      project.active ? Promise.resolve(null) : resolveOwnerContact(project as any),
     ]);
     if (e1) throw new Error(e1.message);
     if (e2) throw new Error(e2.message);

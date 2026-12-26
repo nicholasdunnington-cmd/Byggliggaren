@@ -2777,6 +2777,8 @@ export type Database = {
       }
       profiles: {
         Row: {
+          contact_email: string
+          contact_phone: string
           created_at: string
           email: string | null
           full_name: string | null
@@ -2784,12 +2786,16 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          contact_email?: string
+          contact_phone?: string
           created_at?: string
           email?: string | null
           full_name?: string | null
           id: string
         }
         Update: {
+          contact_email?: string
+          contact_phone?: string
           created_at?: string
           email?: string | null
           full_name?: string | null

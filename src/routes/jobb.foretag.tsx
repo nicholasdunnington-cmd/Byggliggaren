@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -14,6 +14,7 @@ import { companyOrgNr } from "@/lib/ek-jobs";
 import { syncEkReceiptDetails } from "@/lib/ek-billing.functions";
 import { lookupEkVat } from "@/lib/ek-vat.functions";
 import { ekNormalizeVat, ekValidVat } from "@/lib/ek-vat";
+import { accountContactKey, fillMissingAccountContact, readAccountContact } from "@/lib/account-contact-store";
 
 export const Route = createFileRoute("/jobb/foretag")({
   ssr: false,
@@ -30,12 +31,15 @@ type Firm = { firm_name: string; firm_org_nr: string; firm_logo_data: string; fi
 
 function FirmPage() {
   const { data: account, isLoading, isError, refetch } = useEkAccount();
+  // Kontaktuppgifter som redan finns på kontot föreslås här, så att de inte behöver skrivas två gånger.
+  const userId = account?.user_id ?? "";
+  const own = useQuery({ queryKey: accountContactKey(userId), queryFn: () => readAccountContact(userId), enabled: !!userId, retry: false });
   return <EkShell back hideAccountNotice>
     <h1 className="text-2xl font-semibold tracking-tight">Företagsuppgifter</h1>
     <p className="mt-1 text-sm leading-relaxed text-muted-foreground">Visas på dina offerter och används på våra kvitton till dig. Ändringar gäller nya jobb.</p>
     {isLoading && <p className="mt-6 text-sm text-muted-foreground">Hämtar dina uppgifter…</p>}
     {isError && <div className="ek-card mt-6"><p className="text-sm">Uppgifterna kunde inte hämtas.</p><button className="ek-link" onClick={() => { void refetch(); }}>Försök igen</button></div>}
-    {account && <FirmForm userId={account.user_id} initial={{ firm_name: account.firm_name ?? "", firm_org_nr: account.firm_org_nr ?? "", firm_logo_data: account.firm_logo_data ?? "", firm_contact: account.firm_contact ?? "", firm_phone: account.firm_phone ?? "", firm_email: account.firm_email ?? "", firm_address: account.firm_address ?? "", firm_vat_nr: account.firm_vat_nr ?? "" }} />}
+    {account && !own.isLoading && <FirmForm userId={account.user_id} initial={{ firm_name: account.firm_name ?? "", firm_org_nr: account.firm_org_nr ?? "", firm_logo_data: account.firm_logo_data ?? "", firm_contact: account.firm_contact || own.data?.saved.full_name || "", firm_phone: account.firm_phone || own.data?.saved.contact_phone || "", firm_email: account.firm_email || own.data?.saved.contact_email || "", firm_address: account.firm_address ?? "", firm_vat_nr: account.firm_vat_nr ?? "" }} />}
   </EkShell>;
 }
 
@@ -70,8 +74,9 @@ function FirmForm({ userId, initial }: { userId: string; initial: Firm }) {
       if (failure) throw failure;
       // Kvittouppgifterna följer med i bakgrunden; sparandet är klart även om betaltjänsten inte svarar.
       await syncReceipt().catch(() => undefined);
+      await fillMissingAccountContact(userId, { full_name: values.firm_contact, contact_email: values.firm_email, contact_phone: values.firm_phone }).catch(() => undefined);
     },
-    onSuccess: async () => { await qc.invalidateQueries({ queryKey: ["ek-account"] }); toast.success("Företagsuppgifterna är sparade."); },
+    onSuccess: async () => { await Promise.all([qc.invalidateQueries({ queryKey: ["ek-account"] }), qc.invalidateQueries({ queryKey: accountContactKey(userId) })]); toast.success("Företagsuppgifterna är sparade."); },
     onError: () => toast.error("Uppgifterna kunde inte sparas. Försök igen."),
   });
   function submit() {

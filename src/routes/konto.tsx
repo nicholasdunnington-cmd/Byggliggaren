@@ -14,6 +14,8 @@ import { deleteMyAccount, getMyAccountStatus } from "@/lib/account.functions";
 import { ACCOUNT_DELETE_WORD, PASSWORD_MIN_LENGTH, accountDeleteConfirmed } from "@/lib/account-deletion";
 import { getSiteBrand } from "@/lib/site-brand";
 import { useAppMode } from "@/lib/app-mode";
+import { ContactSection } from "@/components/ContactDetails";
+import { isHiddenAppleEmail } from "@/lib/account-contact";
 
 export const Route = createFileRoute("/konto")({
   // Sessionen finns bara i webbläsaren.
@@ -45,7 +47,9 @@ function AccountPage() {
   const [construction] = useState(() => getSiteBrand() === "byggliggaren");
   const one = construction ? "projekt" : "verksamhet";
   const many = construction ? "projekt" : "verksamheter";
+  const [pizza] = useState(() => getSiteBrand() === "pizza");
   const [email, setEmail] = useState<string | null>(null);
+  const [userId, setUserId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const fetchStatus = useServerFn(getMyAccountStatus);
@@ -53,7 +57,7 @@ function AccountPage() {
   const { data, isLoading, isError } = useQuery({ queryKey: ["account-status"], queryFn: () => fetchStatus() });
 
   useEffect(() => {
-    void supabase.auth.getUser().then(({ data: u }) => setEmail(u.user?.email ?? null));
+    void supabase.auth.getUser().then(({ data: u }) => { setEmail(u.user?.email ?? null); setUserId(u.user?.id ?? null); });
   }, []);
 
   const mutation = useMutation({
@@ -73,7 +77,9 @@ function AccountPage() {
           <UserRound className="h-6 w-6 text-muted-foreground" />
           Mitt konto
         </h1>
-        <p className="mb-8 text-sm text-muted-foreground break-all">{email ? `Inloggad som ${email}` : "\u00a0"}</p>
+        <p className="mb-8 text-sm text-muted-foreground break-all">{email ? (!pizza && isHiddenAppleEmail(email) ? "Inloggad med Apple (dold e-postadress)" : `Inloggad som ${email}`) : "\u00a0"}</p>
+
+        {!pizza && userId && <ContactSection userId={userId} loginEmail={email} />}
 
         {nativeApp && (
           <section className="mb-8 border-t border-border pt-6">

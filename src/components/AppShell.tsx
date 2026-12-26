@@ -14,6 +14,7 @@ import { PriceHikeNotice } from "@/components/PriceHikeNotice";
 import { StaleCheckinNotice } from "@/components/StaleCheckinNotice";
 import { ComplianceNotice } from "@/components/ComplianceNotice";
 import { UeCheckNotice } from "@/components/UeCheckNotice";
+import { ContactReminder } from "@/components/ContactDetails";
 import { NotificationBell } from "@/components/NotificationBell";
 import { useNoticeAllowed } from "@/lib/use-notice-plan";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
@@ -183,6 +184,7 @@ export function AppShell({ children, staff = false }: { children: React.ReactNod
           ? <Link to="/projekt" className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>
           : <Link to="/projects/$id" params={{ id: back.id }} className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>)}
         {!staff && appMode.ready && !appMode.native && <PaymentIssueBanner />}
+        {!staff && !isPizza && pathname !== "/konto" && <ContactReminder userId={userId} loginEmail={email} />}
         {children}
       </main>
       {!staff && <>

@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { needsContactEmail } from "@/lib/account-contact";
 import { supabase } from "@/integrations/supabase/client";
 import { ekAccess, type EkAccess } from "@/lib/ek-billing";
 
@@ -44,4 +46,13 @@ export function EkAccountNotice() {
     <strong className="block">Provperioden är slut</strong>
     <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">Dina jobb finns kvar att läsa och kunden kan fortfarande ge klartecken. Nya jobb, tillägg och utskick kräver abonnemang.</span>
   </Link>;
+}
+
+/** A hidden Apple address tells the customer nothing: point once to Företagsuppgifter, where the firm's own address is saved. */
+export function EkContactReminder() {
+  const { data: account } = useEkAccount();
+  const [loginEmail, setLoginEmail] = useState<string | null>(null);
+  useEffect(() => { void supabase.auth.getSession().then(({ data }) => setLoginEmail(data.session?.user.email ?? null)); }, []);
+  if (!account || !needsContactEmail(loginEmail, account.firm_email)) return null;
+  return <Link to="/jobb/foretag" className="ek-card mb-4 block text-sm"><strong>Din e-postadress är dold av Apple.</strong> Lägg till firmans e-post under Företagsuppgifter, så syns den på dina offerter.</Link>;
 }

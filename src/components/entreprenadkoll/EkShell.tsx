@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { Link, useNavigate, useRouterState, useSearch } from "@tanstack/react-router";
 import { Building2, ChevronLeft, ClipboardList, CreditCard, LogOut, Plus, ShieldCheck, ThumbsUp, User } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { EkAccountNotice } from "./EkAccount";
+import { EkAccountNotice, EkContactReminder } from "./EkAccount";
 import { supabase } from "@/integrations/supabase/client";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { statusLabel } from "@/lib/ek-jobs";
@@ -79,6 +79,7 @@ export function EkShell({ children, back, hideAccountNotice, hideBottomNav }: { 
     <main className={`mx-auto w-full max-w-2xl flex-1 px-4 pt-4 ${bottomNav ? "ek-with-bottom-nav pb-24" : "pb-12"}`}>
       {back && <Link to="/jobb" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-muted-foreground"><ChevronLeft size={18} /> Mina jobb</Link>}
       {!hideAccountNotice && <EkAccountNotice />}
+      {!hideAccountNotice && <EkContactReminder />}
       {children}
     </main>
     {!app.native && <EkWebFooter />}

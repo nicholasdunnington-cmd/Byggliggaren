@@ -743,6 +743,13 @@
       "when": 1798186117068,
       "tag": "0105_ek_firm_vat",
       "breakpoints": true
+    },
+    {
+      "idx": 106,
+      "version": "7",
+      "when": 1798266452978,
+      "tag": "0106_profile_contact_details",
+      "breakpoints": true
     }
   ]
 }
