@@ -76,8 +76,8 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
       ]
     : tabs.filter((t) => t.to !== "/projects/$id/dokument" || ((industry ?? "bygg") === "bygg" && !isPizza));
 
-  // Bara appens restaurangöversikt ersätter flikraden med menyrutor; webben och undersidorna behåller den.
-  if (isLoggen && nativeApp && pathname.replace(/\/$/, "") === `/projects/${id}`) return null;
+  // Restaurangbokens app använder blockmenyer hela vägen; webben behåller flikarna.
+  if (isLoggen && nativeApp) return null;
 
   return (
     <>

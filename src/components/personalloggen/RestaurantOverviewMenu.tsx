@@ -6,9 +6,9 @@ export function RestaurantOverviewMenu({ id, scheduling, selfcheck }: { id: stri
   const items = [
     { to: "/projects/$id/schema", label: scheduling ? "Schema" : "Tidrapportering", description: scheduling ? "Pass och lediga pass" : "Arbetad tid och godkännande", icon: CalendarDays },
     { to: "/projects/$id/team", label: "Personal", description: "Medarbetare och roller", icon: Users },
-    { to: "/projects/$id/timmar", label: "Tid & liggare", description: "Timmar, stämplingar och kontroll", icon: Clock3 },
+    { to: "/projects/$id/tid", label: "Tid & liggare", description: "Timmar, stämplingar och kontroll", icon: Clock3 },
     ...(selfcheck ? [{ to: "/projects/$id/egenkontroll", label: "Egenkontroll", description: "Dagliga rutiner", icon: ClipboardCheck } as const] : []),
-    { to: "/projects/$id/uppgifter", label: "Inställningar", description: "Verksamhet och funktioner", icon: Settings2 },
+    { to: "/projects/$id/installningar", label: "Inställningar", description: "Verksamhet och funktioner", icon: Settings2 },
     { to: "/projekt", label: "Verksamheter", description: "Alla dina restauranger", icon: Store },
   ] as const;
 

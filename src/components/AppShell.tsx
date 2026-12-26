@@ -130,7 +130,7 @@ export function AppShell({ children, staff = false }: { children: React.ReactNod
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild><Button aria-label="Meny" variant="ghost" size="icon" className="restaurant-menu-trigger h-10 w-10 shrink-0"><Menu /></Button></DropdownMenuTrigger>
               <DropdownMenuContent align="end" sideOffset={12} collisionPadding={16} className="theme-loggen restaurant-nav-menu w-72 max-w-[calc(100vw-32px)] rounded-lg p-2">
-                <DropdownMenuItem asChild><Link to="/projekt" className="restaurant-nav-item px-3 py-3 text-base">Verksamheter</Link></DropdownMenuItem>
+                {!appMode.native && <DropdownMenuItem asChild><Link to="/projekt" className="restaurant-nav-item px-3 py-3 text-base">Verksamheter</Link></DropdownMenuItem>}
                 <DropdownMenuItem asChild><Link to="/mina-pass" className="restaurant-nav-item px-3 py-3 text-base">Mina pass</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link to="/konto" className="restaurant-nav-item px-3 py-3 text-base">Mitt konto</Link></DropdownMenuItem>
                 {isAdmin && <DropdownMenuItem asChild><Link to="/admin" className="restaurant-nav-item px-3 py-3 text-base">Admin</Link></DropdownMenuItem>}
@@ -182,7 +182,7 @@ export function AppShell({ children, staff = false }: { children: React.ReactNod
       <main className="mx-auto max-w-5xl px-4 py-6">
         {back && (back.to === "/projekt"
           ? <Link to="/projekt" className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>
-          : <Link to="/projects/$id" params={{ id: back.id }} className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>)}
+          : <Link to={back.to} params={{ id: back.id }} className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>)}
         {!staff && appMode.ready && !appMode.native && <PaymentIssueBanner />}
         {!staff && !isPizza && pathname !== "/konto" && <ContactReminder userId={userId} loginEmail={email} />}
         {children}

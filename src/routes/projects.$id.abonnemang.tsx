@@ -16,6 +16,7 @@ import { appWebManagedText } from "@/lib/app-identity";
 import { useServerFn } from "@tanstack/react-start";
 import { syncReceiptEmailToStripe } from "@/utils/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
+import { restaurantVenueStatus } from "@/lib/restaurant-features";
 
 export const Route = createFileRoute("/projects/$id/abonnemang")({
   head: () => getSiteBrand() === "personalloggen" ? restaurantPageHead("Abonnemang", "Hantera abonnemang, kvitton och avaktivering för verksamheten.") : ({ meta: [
@@ -34,7 +35,12 @@ function Subscription() {
   const { data: project, isLoading } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   if (!mode.ready || isLoading || !project) return <p className="text-sm text-muted-foreground">Laddar…</p>;
   const p = project as any;
-  if (mode.native) return <section className="max-w-md space-y-3"><h2 className="text-xl font-semibold">Projektstatus</h2><p className="text-sm">Status: <span className="font-medium">{p.active ? "Aktivt" : "Inaktivt"}</span></p><p className="text-sm text-muted-foreground">{appWebManagedText(getSiteBrand())}</p></section>;
+  if (mode.native) {
+    const restaurant = getSiteBrand() === "personalloggen";
+    const status = restaurantVenueStatus(project);
+    const label = status === "trial" ? "Provmånad" : status === "active" ? "Aktiv" : status === "paused" ? "Pausad" : "Inte aktiverad";
+    return <section className="max-w-md space-y-3"><h2 className="text-xl font-semibold">{restaurant ? "Verksamhetsstatus" : "Projektstatus"}</h2><p className="text-sm">Status: <span className="font-medium">{restaurant ? label : p.active ? "Aktivt" : "Inaktivt"}</span></p>{restaurant && status === "trial" && project.restaurant_trial_end && <p className="text-sm text-muted-foreground">Provmånaden slutar {new Date(project.restaurant_trial_end).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" })}.</p>}<p className="text-sm text-muted-foreground">{appWebManagedText(getSiteBrand())}</p></section>;
+  }
   return (
     <div className="max-w-md space-y-2">
       <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Abonnemang</h2>

@@ -161,6 +161,7 @@ import { Route as ProjectsIdFortnoxRouteImport } from './routes/projects.$id.for
 import { Route as ProjectsIdFunktionerRouteImport } from './routes/projects.$id.funktioner'
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
 import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
+import { Route as ProjectsIdInstallningarRouteImport } from './routes/projects.$id.installningar'
 import { Route as ProjectsIdIntegrationerRouteImport } from './routes/projects.$id.integrationer'
 import { Route as ProjectsIdKontrollRouteImport } from './routes/projects.$id.kontroll'
 import { Route as ProjectsIdLiveRouteImport } from './routes/projects.$id.live'
@@ -170,6 +171,7 @@ import { Route as ProjectsIdSkyddsrondRouteImport } from './routes/projects.$id.
 import { Route as ProjectsIdSkyddsrondInstallningarRouteImport } from './routes/projects.$id.skyddsrond-installningar'
 import { Route as ProjectsIdSpirisRouteImport } from './routes/projects.$id.spiris'
 import { Route as ProjectsIdTeamRouteImport } from './routes/projects.$id.team'
+import { Route as ProjectsIdTidRouteImport } from './routes/projects.$id.tid'
 import { Route as ProjectsIdTimmarRouteImport } from './routes/projects.$id.timmar'
 import { Route as ProjectsIdUppgifterRouteImport } from './routes/projects.$id.uppgifter'
 import { Route as ApiPublicBokioCallbackRouteImport } from './routes/api/public/bokio/callback'
@@ -985,6 +987,11 @@ const ProjectsIdInspectionRoute = ProjectsIdInspectionRouteImport.update({
   path: '/inspection',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdInstallningarRoute = ProjectsIdInstallningarRouteImport.update({
+  id: '/installningar',
+  path: '/installningar',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdIntegrationerRoute = ProjectsIdIntegrationerRouteImport.update({
   id: '/integrationer',
   path: '/integrationer',
@@ -1029,6 +1036,11 @@ const ProjectsIdSpirisRoute = ProjectsIdSpirisRouteImport.update({
 const ProjectsIdTeamRoute = ProjectsIdTeamRouteImport.update({
   id: '/team',
   path: '/team',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
+const ProjectsIdTidRoute = ProjectsIdTidRouteImport.update({
+  id: '/tid',
+  path: '/tid',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
 const ProjectsIdTimmarRoute = ProjectsIdTimmarRouteImport.update({
@@ -1342,6 +1354,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
+  '/projects/$id/installningar': typeof ProjectsIdInstallningarRoute
   '/projects/$id/integrationer': typeof ProjectsIdIntegrationerRoute
   '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -1351,6 +1364,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/skyddsrond-installningar': typeof ProjectsIdSkyddsrondInstallningarRoute
   '/projects/$id/spiris': typeof ProjectsIdSpirisRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
+  '/projects/$id/tid': typeof ProjectsIdTidRoute
   '/projects/$id/timmar': typeof ProjectsIdTimmarRoute
   '/projects/$id/uppgifter': typeof ProjectsIdUppgifterRoute
   '/personalliggare-for/fordonsservice/': typeof PersonalliggareForFordonsserviceIndexRoute
@@ -1531,6 +1545,7 @@ export interface FileRoutesByTo {
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
+  '/projects/$id/installningar': typeof ProjectsIdInstallningarRoute
   '/projects/$id/integrationer': typeof ProjectsIdIntegrationerRoute
   '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -1540,6 +1555,7 @@ export interface FileRoutesByTo {
   '/projects/$id/skyddsrond-installningar': typeof ProjectsIdSkyddsrondInstallningarRoute
   '/projects/$id/spiris': typeof ProjectsIdSpirisRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
+  '/projects/$id/tid': typeof ProjectsIdTidRoute
   '/projects/$id/timmar': typeof ProjectsIdTimmarRoute
   '/projects/$id/uppgifter': typeof ProjectsIdUppgifterRoute
   '/personalliggare-for/fordonsservice': typeof PersonalliggareForFordonsserviceIndexRoute
@@ -1723,6 +1739,7 @@ export interface FileRoutesById {
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
+  '/projects/$id/installningar': typeof ProjectsIdInstallningarRoute
   '/projects/$id/integrationer': typeof ProjectsIdIntegrationerRoute
   '/projects/$id/kontroll': typeof ProjectsIdKontrollRoute
   '/projects/$id/live': typeof ProjectsIdLiveRoute
@@ -1732,6 +1749,7 @@ export interface FileRoutesById {
   '/projects/$id/skyddsrond-installningar': typeof ProjectsIdSkyddsrondInstallningarRoute
   '/projects/$id/spiris': typeof ProjectsIdSpirisRoute
   '/projects/$id/team': typeof ProjectsIdTeamRoute
+  '/projects/$id/tid': typeof ProjectsIdTidRoute
   '/projects/$id/timmar': typeof ProjectsIdTimmarRoute
   '/projects/$id/uppgifter': typeof ProjectsIdUppgifterRoute
   '/personalliggare-for/fordonsservice/': typeof PersonalliggareForFordonsserviceIndexRoute
@@ -1916,6 +1934,7 @@ export interface FileRouteTypes {
     | '/projects/$id/funktioner'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
+    | '/projects/$id/installningar'
     | '/projects/$id/integrationer'
     | '/projects/$id/kontroll'
     | '/projects/$id/live'
@@ -1925,6 +1944,7 @@ export interface FileRouteTypes {
     | '/projects/$id/skyddsrond-installningar'
     | '/projects/$id/spiris'
     | '/projects/$id/team'
+    | '/projects/$id/tid'
     | '/projects/$id/timmar'
     | '/projects/$id/uppgifter'
     | '/personalliggare-for/fordonsservice/'
@@ -2105,6 +2125,7 @@ export interface FileRouteTypes {
     | '/projects/$id/funktioner'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
+    | '/projects/$id/installningar'
     | '/projects/$id/integrationer'
     | '/projects/$id/kontroll'
     | '/projects/$id/live'
@@ -2114,6 +2135,7 @@ export interface FileRouteTypes {
     | '/projects/$id/skyddsrond-installningar'
     | '/projects/$id/spiris'
     | '/projects/$id/team'
+    | '/projects/$id/tid'
     | '/projects/$id/timmar'
     | '/projects/$id/uppgifter'
     | '/personalliggare-for/fordonsservice'
@@ -2296,6 +2318,7 @@ export interface FileRouteTypes {
     | '/projects/$id/funktioner'
     | '/projects/$id/history'
     | '/projects/$id/inspection'
+    | '/projects/$id/installningar'
     | '/projects/$id/integrationer'
     | '/projects/$id/kontroll'
     | '/projects/$id/live'
@@ -2305,6 +2328,7 @@ export interface FileRouteTypes {
     | '/projects/$id/skyddsrond-installningar'
     | '/projects/$id/spiris'
     | '/projects/$id/team'
+    | '/projects/$id/tid'
     | '/projects/$id/timmar'
     | '/projects/$id/uppgifter'
     | '/personalliggare-for/fordonsservice/'
@@ -3545,6 +3569,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdInspectionRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/installningar': {
+      id: '/projects/$id/installningar'
+      path: '/installningar'
+      fullPath: '/projects/$id/installningar'
+      preLoaderRoute: typeof ProjectsIdInstallningarRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/integrationer': {
       id: '/projects/$id/integrationer'
       path: '/integrationer'
@@ -3606,6 +3637,13 @@ declare module '@tanstack/react-router' {
       path: '/team'
       fullPath: '/projects/$id/team'
       preLoaderRoute: typeof ProjectsIdTeamRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
+    '/projects/$id/tid': {
+      id: '/projects/$id/tid'
+      path: '/tid'
+      fullPath: '/projects/$id/tid'
+      preLoaderRoute: typeof ProjectsIdTidRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
     '/projects/$id/timmar': {
@@ -3880,6 +3918,7 @@ interface ProjectsIdRouteChildren {
   ProjectsIdFunktionerRoute: typeof ProjectsIdFunktionerRoute
   ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
   ProjectsIdInspectionRoute: typeof ProjectsIdInspectionRoute
+  ProjectsIdInstallningarRoute: typeof ProjectsIdInstallningarRoute
   ProjectsIdIntegrationerRoute: typeof ProjectsIdIntegrationerRoute
   ProjectsIdKontrollRoute: typeof ProjectsIdKontrollRoute
   ProjectsIdLiveRoute: typeof ProjectsIdLiveRoute
@@ -3889,6 +3928,7 @@ interface ProjectsIdRouteChildren {
   ProjectsIdSkyddsrondInstallningarRoute: typeof ProjectsIdSkyddsrondInstallningarRoute
   ProjectsIdSpirisRoute: typeof ProjectsIdSpirisRoute
   ProjectsIdTeamRoute: typeof ProjectsIdTeamRoute
+  ProjectsIdTidRoute: typeof ProjectsIdTidRoute
   ProjectsIdTimmarRoute: typeof ProjectsIdTimmarRoute
   ProjectsIdUppgifterRoute: typeof ProjectsIdUppgifterRoute
   ProjectsIdIndexRoute: typeof ProjectsIdIndexRoute
@@ -3907,6 +3947,7 @@ const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdFunktionerRoute: ProjectsIdFunktionerRoute,
   ProjectsIdHistoryRoute: ProjectsIdHistoryRoute,
   ProjectsIdInspectionRoute: ProjectsIdInspectionRoute,
+  ProjectsIdInstallningarRoute: ProjectsIdInstallningarRoute,
   ProjectsIdIntegrationerRoute: ProjectsIdIntegrationerRoute,
   ProjectsIdKontrollRoute: ProjectsIdKontrollRoute,
   ProjectsIdLiveRoute: ProjectsIdLiveRoute,
@@ -3917,6 +3958,7 @@ const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
     ProjectsIdSkyddsrondInstallningarRoute,
   ProjectsIdSpirisRoute: ProjectsIdSpirisRoute,
   ProjectsIdTeamRoute: ProjectsIdTeamRoute,
+  ProjectsIdTidRoute: ProjectsIdTidRoute,
   ProjectsIdTimmarRoute: ProjectsIdTimmarRoute,
   ProjectsIdUppgifterRoute: ProjectsIdUppgifterRoute,
   ProjectsIdIndexRoute: ProjectsIdIndexRoute,
