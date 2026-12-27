@@ -211,11 +211,17 @@ function Team() {
   const brandNow = getSiteBrand();
   const storedBrand = (project as { site_brand?: string } | undefined)?.site_brand;
   const isConstruction = brandNow !== "pizza" && brandNow !== "personalloggen" && storedBrand !== "pizza" && storedBrand !== "personalloggen";
+  const constructionApp = nativeApp && isConstruction;
+  const registryExplanation = <>
+    Vi kontrollerar automatiskt F-skatt, konkurs, likvidation och avregistrering för företag med svenskt org.nr mot SCB:s företagsregister, när företaget läggs till och därefter minst en gång i veckan när projektet öppnas. Registret uppdateras veckovis med uppgifter från Skatteverket och Bolagsverket. Kontrollera även F-skatten i{" "}
+    <a href={SKATTEVERKET_LINKS.companyInfo.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">Skatteverkets tjänst Hämta företagsinformation</a>{" "}
+    innan du betalar en faktura.
+  </>;
   return (
-    <div className="space-y-8">
-      {isConstruction && project && <ProjectQualityCheck projectId={id} />}
+    <div className={constructionApp ? "construction-team space-y-6" : "space-y-8"}>
+      {isConstruction && project && !constructionApp && <ProjectQualityCheck projectId={id} />}
       {/* Companies */}
-      {!isLoggen && <section>
+      {!isLoggen && <section aria-label="Företag">
         <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-base font-semibold flex min-w-0 items-center gap-2">
             <Building2 className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -225,6 +231,7 @@ function Team() {
 
           <ImportTeamDialog
             projectId={id}
+            compact={constructionApp}
             onImported={() => {
               refetchCompanies();
               refetchEmployees();
@@ -232,7 +239,7 @@ function Team() {
           />
           <Dialog open={companyOpen} onOpenChange={setCompanyOpen}>
             <DialogTrigger asChild>
-              <Button size="sm" variant="outline"><Plus className="h-4 w-4 mr-1.5" />Lägg till företag</Button>
+              <Button size="sm" variant={constructionApp ? "default" : "outline"}><Plus className="h-4 w-4 mr-1.5" />Lägg till företag</Button>
             </DialogTrigger>
 
             <FormDialogContent>
@@ -257,13 +264,7 @@ function Team() {
           </Dialog>
           </div>
         </div>
-        {isConstruction && (
-          <p className="mb-3 text-xs text-muted-foreground leading-relaxed">
-            Vi kontrollerar automatiskt F-skatt, konkurs, likvidation och avregistrering för företag med svenskt org.nr mot SCB:s företagsregister, när företaget läggs till och därefter minst en gång i veckan när projektet öppnas. Registret uppdateras veckovis med uppgifter från Skatteverket och Bolagsverket. Kontrollera även F-skatten i{" "}
-            <a href={SKATTEVERKET_LINKS.companyInfo.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-foreground">Skatteverkets tjänst Hämta företagsinformation</a>{" "}
-            innan du betalar en faktura.
-          </p>
-        )}
+        {isConstruction && (constructionApp ? <details className="mb-3 text-xs text-muted-foreground leading-relaxed"><summary className="cursor-pointer py-2 font-medium">Så kontrolleras företag</summary><p className="pb-2">{registryExplanation}</p></details> : <p className="mb-3 text-xs text-muted-foreground leading-relaxed">{registryExplanation}</p>)}
 
 
         {loadingCompanies ? (
@@ -309,7 +310,7 @@ function Team() {
       </section>}
 
       {/* People */}
-      <section>
+      <section aria-label={isLoggen ? "Personal" : "Personer"}>
         <div className="restaurant-page-heading restaurant-team-heading mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-base font-semibold flex min-w-0 items-center gap-2">
             <User className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -330,7 +331,7 @@ function Team() {
             onResult={(r) => { setPrefill((p) => ({ name: r.name, personalNumber: r.personalNumber, key: p.key + 1 })); setPersonOpen(true); }} />
           <Dialog open={personOpen} onOpenChange={(o) => { setPersonOpen(o); if (!o) setPrefill((p) => ({ name: "", personalNumber: "", key: p.key + 1 })); }}>
             <DialogTrigger asChild>
-              <CtaPill size="sm" aria-label={isLoggen ? "Lägg till personal" : "Lägg till person"} disabled={isLoggen ? loadingCompanies || !project : !companies?.length} leftIcon={<Plus className="h-3.5 w-3.5" />}>{isLoggen ? nativeApp ? "Lägg till" : "Lägg till personal" : "Lägg till person"}</CtaPill>
+              {constructionApp ? <Button size="sm" disabled={!companies?.length}><Plus className="h-4 w-4" />Lägg till person</Button> : <CtaPill size="sm" aria-label={isLoggen ? "Lägg till personal" : "Lägg till person"} disabled={isLoggen ? loadingCompanies || !project : !companies?.length} leftIcon={<Plus className="h-3.5 w-3.5" />}>{isLoggen ? nativeApp ? "Lägg till" : "Lägg till personal" : "Lägg till person"}</CtaPill>}
             </DialogTrigger>
             <FormDialogContent style={formViewport} className={isLoggen ? "flex h-[min(88dvh,38rem)] max-h-[calc(100dvh-1rem)] flex-col gap-0 overflow-hidden p-0" : undefined}>
               <DialogHeader className={isLoggen ? "shrink-0 border-b border-border px-4 py-4 pr-12 text-left" : "pr-8"}>
@@ -423,6 +424,8 @@ function Team() {
           </div>
         )}
       </section>
+
+      {constructionApp && project && <ProjectQualityCheck projectId={id} compact />}
 
       {/* Edit company dialog */}
       <Dialog open={!!editCompany} onOpenChange={(o) => !o && setEditCompany(null)}>

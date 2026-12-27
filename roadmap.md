@@ -1,5 +1,11 @@
 # Roadmap
 
+## Byggliggarens app: tydligare Personer & företag
+- [x] Företag, Personer och sist kompakt Kvalitetskontroll; förklaringar hopfällda.
+- [x] Enhetliga knappar med Lägg till företag och Hämta på samma rad; webb och andra appar orörda.
+- [x] 320/393/1280 px: ordning, knappar på samma rad, inget sidledsskroll, förklaringar öppnas/stängs och företag/person/import-formulär öppnas utan sparande. Webb, sparad webbapp och andra varumärken avgränsade; byggkontroll OK.
+- [ ] Publicering och fysisk telefon väntar på Nicholas.
+
 ## Byggliggarens app: färg, namn och kompakta toppar
 - [x] Lugn Nytt projekt-knapp, svart/orange även på undersidor och enhetligare hörn; tvåkolumnsmenyer kvar.
 - [x] Guidens länknamn synkade med blocken, Roller & påminnelser skiljer inställningar från Skyddsrond, läsbar avstavning.

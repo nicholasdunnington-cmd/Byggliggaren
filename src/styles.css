@@ -685,6 +685,10 @@ html:has(header[data-app-icons="byggliggaren"]) {
 [data-construction-app="true"] :is(button, a).shadow { box-shadow: none; }
 .construction-new-project { min-height: 44px; border-radius: 6px; padding-inline: 12px; box-shadow: none; }
 .construction-app-main { padding-top: .5rem; }
+.construction-team > section + section { border-top: 1px solid var(--border); padding-top: 16px; }
+.construction-team > section button { min-height: 44px; border-radius: 6px; box-shadow: none; }
+.construction-team > section[aria-label="Personer"] > div:first-child > div { flex-wrap: wrap; }
+.construction-team > section[aria-label="Personer"] > div:first-child > div > button:last-child { margin-left: auto; }
 .construction-app-context { display: flex; align-items: center; gap: .25rem; min-width: 0; margin-bottom: .5rem; }
 .construction-app-context .app-back { flex-shrink: 0; margin-block: 0; padding-right: .25rem; }
 html.app-native [data-loading-brand="byggliggaren"] img { width: 96px; height: 96px; }

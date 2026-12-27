@@ -9,7 +9,7 @@ import { Users, Building2 } from "lucide-react";
 import { toast } from "sonner";
 import { fetchPreviousTeam, type PreviousTeamCompany } from "@/lib/queries";
 
-export function ImportTeamDialog({ projectId, onImported }: { projectId: string; onImported: () => void }) {
+export function ImportTeamDialog({ projectId, onImported, compact = false }: { projectId: string; onImported: () => void; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Record<string, boolean>>({});
   const [saving, setSaving] = useState(false);
@@ -125,9 +125,9 @@ export function ImportTeamDialog({ projectId, onImported }: { projectId: string;
       }}
     >
       <DialogTrigger asChild>
-        <Button size="sm" variant="outline">
+        <Button size="sm" variant="outline" className={compact ? "order-2" : undefined} aria-label="Hämta från tidigare projekt">
           <Users className="h-4 w-4 mr-1.5" />
-          Hämta från tidigare projekt
+          {compact ? "Hämta" : "Hämta från tidigare projekt"}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">

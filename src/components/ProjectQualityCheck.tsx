@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { ClipboardCheck, ChevronDown, ChevronUp, Check, X, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 
-export function ProjectQualityCheck({ projectId }: { projectId: string }) {
+export function ProjectQualityCheck({ projectId, compact = false }: { projectId: string; compact?: boolean }) {
   const get = useServerFn(getProjectQuality);
   const review = useServerFn(reviewWorkerCompletion);
   const qc = useQueryClient();
@@ -28,11 +28,11 @@ export function ProjectQualityCheck({ projectId }: { projectId: string }) {
     finally { setBusy(false); }
   }
   const count = data ? data.people.length + data.companies.length + (data.projectMissing.length ? 1 : 0) : 0;
-  return <section className="border-y border-border py-5 space-y-3">
+  return <section aria-label="Kvalitetskontroll" className={compact ? "border-t border-border pt-4 space-y-3" : "border-y border-border py-5 space-y-3"}>
     <div className="flex items-start justify-between gap-3">
       <div><h2 className="flex items-center gap-2 font-semibold"><ClipboardCheck className="h-5 w-5 text-primary" />Kvalitetskontroll</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{isPending ? 'Kontrollerar uppgifter…' : isError ? 'Kunde inte hämta kontrollen. Projektadminbehörighet krävs.' : `${count} poster behöver kompletteras eller kontrolleras · ${data?.requests.length ?? 0} kompletteringar väntar på granskning`}</p>
-        <p className="mt-1 text-xs italic text-muted-foreground">Tips: Skatteverket kräver fullständigt namn och personnummer (eller födelsedatum/annan identitetsuppgift) för alla som är verksamma på byggarbetsplatsen. Som projektägare ansvarar du för att uppgifterna är korrekta.</p>
+        <p className="mt-1 text-sm text-muted-foreground">{isPending ? 'Kontrollerar uppgifter…' : isError ? 'Kunde inte hämta kontrollen. Projektadminbehörighet krävs.' : compact ? `${count} ${count === 1 ? 'post' : 'poster'} att kontrollera · ${data?.requests.length ?? 0} att granska` : `${count} poster behöver kompletteras eller kontrolleras · ${data?.requests.length ?? 0} kompletteringar väntar på granskning`}</p>
+        {(!compact || expanded) && <p className="mt-1 text-xs italic text-muted-foreground">Tips: Skatteverket kräver fullständigt namn och personnummer (eller födelsedatum/annan identitetsuppgift) för alla som är verksamma på byggarbetsplatsen. Som projektägare ansvarar du för att uppgifterna är korrekta.</p>}
       </div>
       <Button variant="ghost" size="icon" aria-label="Uppdatera kvalitetskontroll" onClick={() => void refetch()}><RefreshCw className="h-4 w-4" /></Button>
     </div>
