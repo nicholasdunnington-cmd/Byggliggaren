@@ -325,9 +325,9 @@ function ProjectLayout() {
       </Link>}
 
       {/* Appen visar namnet vid tillbakalänken; översikten har sitt verksamhetskort. */}
-      {!(nativeApp && restaurantGuide) && <div className="mb-4 flex items-start justify-between gap-3">
+      {!(nativeApp && (restaurantGuide || (getSiteBrand() === "byggliggaren" && !onOverview))) && <div className="mb-4 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          {projectGroups.length > 1 && !isRestaurant ? (
+          {projectGroups.length > 1 && !isRestaurant && !nativeApp ? (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger className="flex max-w-full items-center gap-1.5 rounded-md text-left hover:opacity-80" aria-label="Byt projekt">
                 <h1 className="text-2xl font-semibold truncate">{project?.name ?? "…"}</h1>

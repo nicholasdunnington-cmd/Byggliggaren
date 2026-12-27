@@ -41,6 +41,7 @@ export function AppShell({ children, staff = false, venueName }: { children: Rea
   const isLoggen = brand === "personalloggen";
   const navigate = useNavigate();
   const pathname = useLocation({ select: (l) => l.pathname });
+  const compactProject = appMode.native && brand === "byggliggaren" && !!venueName && /\/projects\/[^/]+\/.+/.test(pathname);
   const newProjectPage = useLocation({ select: (l) => (l.search as Record<string, unknown>)["ny"] !== undefined });
   // Appen: tillbakalänk under sidhuvudet, ovanför innehållet, så att loggan aldrig knuffas (Nytt projekt har eget kryss).
   const back = !staff && appMode.native && !newProjectPage ? appBackTarget(pathname, brand) : null;
@@ -180,11 +181,11 @@ export function AppShell({ children, staff = false, venueName }: { children: Rea
           {appMode.native && !isPizza && !staff && <Link to="/tipsa" aria-label="Tipsa en vän" className={`app-recommend-trigger ${isLoggen ? "app-recommend-restaurant" : ""} flex size-11 shrink-0 items-center justify-center rounded-full`}><ThumbsUp size={25} strokeWidth={1.8} aria-hidden="true" /></Link>}
         </div>
       </header>
-      <main data-construction-app={appMode.native && brand === "byggliggaren" ? "true" : undefined} className={`mx-auto max-w-5xl px-4 py-6${isLoggen && appMode.native && venueName ? " restaurant-app-main" : ""}`}>
-        {back && <div className={isLoggen && venueName ? "restaurant-app-context" : "contents"}>{(back.to === "/projekt"
+      <main data-construction-app={appMode.native && brand === "byggliggaren" ? "true" : undefined} className={`mx-auto max-w-5xl px-4 py-6${isLoggen && appMode.native && venueName ? " restaurant-app-main" : ""}${compactProject ? " construction-app-main" : ""}`}>
+        {back && <div className={compactProject ? "construction-app-context" : isLoggen && venueName ? "restaurant-app-context" : "contents"}>{(back.to === "/projekt"
           ? <Link to="/projekt" className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>
           : <Link to={back.to} params={{ id: back.id }} className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>)}
-          {isLoggen && venueName && <span className="min-w-0 truncate text-xs text-muted-foreground" title={venueName}>· {venueName}</span>}
+          {(isLoggen || compactProject) && venueName && <span className="min-w-0 truncate text-xs text-muted-foreground" title={venueName}>· {venueName}</span>}
         </div>}
         {!staff && appMode.ready && !appMode.native && <PaymentIssueBanner />}
         {!staff && !isPizza && pathname !== "/konto" && <ContactReminder userId={userId} loginEmail={email} />}

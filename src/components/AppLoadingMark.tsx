@@ -26,6 +26,7 @@ export function AppLoadingMark({ label = "Laddar…", brand }: { label?: string;
   return (
     <div
       role="status"
+      data-loading-brand={site}
       aria-label={label}
       className="flex flex-col items-center justify-center gap-3 bg-transparent"
     >

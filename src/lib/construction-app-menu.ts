@@ -22,7 +22,7 @@ const settings = [
   { to: "/projects/$id/autologout", label: "Stämpelklocka", description: "Utcheckning och platskontroll", icon: "time" },
   { to: "/projects/$id/integrationer", label: "Integrationer", description: "Bokföring och lönesystem", icon: "integration" },
   { to: "/projects/$id/access", label: "Behörigheter", description: "Projektets administratörer", icon: "access" },
-  { to: "/projects/$id/skyddsrond-installningar", label: "Skyddsrond", description: "Roller och påminnelser", icon: "inspection" },
+  { to: "/projects/$id/skyddsrond-installningar", label: "Roller & påminnelser", description: "Inställningar för skyddsrond", icon: "inspection" },
   { to: "/projects/$id/abonnemang", label: "Abonnemang", description: "Projektets status", icon: "status" },
 ] as const;
 

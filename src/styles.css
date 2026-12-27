@@ -676,6 +676,18 @@ header[data-app-icons="byggliggaren"] .construction-header-logo {
   height: 44px; width: auto; max-width: 100%; object-fit: contain; object-position: left center;
 }
 [data-construction-app="true"] .app-back { color: var(--foreground); }
+html:has(header[data-app-icons="byggliggaren"]) {
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --ring: var(--brand-accent);
+}
+[data-construction-app="true"] :is(.rounded-lg, .rounded-xl, .rounded-2xl) { border-radius: 6px; box-shadow: none; }
+[data-construction-app="true"] :is(button, a).shadow { box-shadow: none; }
+.construction-new-project { min-height: 44px; border-radius: 6px; padding-inline: 12px; box-shadow: none; }
+.construction-app-main { padding-top: .5rem; }
+.construction-app-context { display: flex; align-items: center; gap: .25rem; min-width: 0; margin-bottom: .5rem; }
+.construction-app-context .app-back { flex-shrink: 0; margin-block: 0; padding-right: .25rem; }
+html.app-native [data-loading-brand="byggliggaren"] img { width: 96px; height: 96px; }
 .construction-menu-block { min-height: 128px; border-color: var(--border); border-radius: 6px; box-shadow: none; outline-color: var(--brand-accent); }
 .construction-menu-label { font-size: 15px; }
 .construction-menu-icon { color: var(--foreground); }

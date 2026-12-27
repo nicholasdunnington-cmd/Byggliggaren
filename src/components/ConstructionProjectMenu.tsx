@@ -21,7 +21,7 @@ export function ConstructionProjectMenu({ id, section, industry, addonActive = f
           <span className="construction-menu-icon flex h-8 w-8 shrink-0 items-center justify-center"><Icon className="h-6 w-6" aria-hidden="true" /></span>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </div>
-        <span className="construction-menu-label font-semibold leading-snug">{label === "Entreprenaddagbok" ? <>Entreprenad<wbr />dagbok</> : label}</span>
+        <span className="construction-menu-label font-semibold leading-snug">{label === "Entreprenaddagbok" ? <>Entreprenad{"\u00ad"}dagbok</> : label}</span>
       </Link>;
     })}
   </nav>;

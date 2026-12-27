@@ -53,11 +53,11 @@ export function ProjectQuickStart({ projectId, active, startDate, freeMonth = fa
         </Step>
         <Step n={3} title="Sätt upp QR-skylten på bygget">
           <p className="mt-1 text-sm text-muted-foreground">Personalen skannar koden för att checka in och ut.</p>
-          <Button asChild size="sm" variant="outline" className="mt-3"><Link to="/projects/$id/print" params={{ id: projectId }}><Printer className="h-4 w-4" />Skriv ut QR-skylt</Link></Button>
+          <Button asChild size="sm" variant="outline" className="mt-3"><Link to="/projects/$id/print" params={{ id: projectId }}><Printer className="h-4 w-4" />{compact ? "QR-skylt" : "Skriv ut QR-skylt"}</Link></Button>
         </Step>
         <Step n={4} title="Lägg till företag och personal">
           <p className="mt-1 text-sm text-muted-foreground">Lägg in dem i förväg, eller låt personalen registrera sig via QR-koden.</p>
-          <Button asChild variant="outline" size="sm" className="mt-3"><Link to="/projects/$id/team" params={{ id: projectId }}><Users className="h-4 w-4" />Företag och personal</Link></Button>
+          <Button asChild variant="outline" size="sm" className="mt-3"><Link to="/projects/$id/team" params={{ id: projectId }}><Users className="h-4 w-4" />{compact ? "Personer & företag" : "Företag och personal"}</Link></Button>
         </Step>
       </ol>
     </section>

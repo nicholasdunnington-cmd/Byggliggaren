@@ -21,6 +21,7 @@ export function AppSplash() {
   const [standalone, setStandalone] = useState(false);
   const [visible, setVisible] = useState(true);
   const [fading, setFading] = useState(false);
+  const [native, setNative] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -31,6 +32,7 @@ export function AppSplash() {
       return;
     }
     setStandalone(true);
+    setNative(readAppMode().native);
     const fadeTimer = setTimeout(() => setFading(true), 600);
     const hideTimer = setTimeout(() => setVisible(false), 950);
     return () => {
@@ -68,11 +70,11 @@ export function AppSplash() {
       <img
         src={LOGOS[getSiteBrand()] ?? byggLoadingLogo.url}
         alt=""
-        width={96}
-        height={96}
+        width={native && getSiteBrand() === "byggliggaren" ? 128 : 96}
+        height={native && getSiteBrand() === "byggliggaren" ? 128 : 96}
         style={{
-          width: 96,
-          height: 96,
+          width: native && getSiteBrand() === "byggliggaren" ? 128 : 96,
+          height: native && getSiteBrand() === "byggliggaren" ? 128 : 96,
           // Byggliggaren: loggan direkt på appens bakgrund, utan vit ruta eller skugga. Pizza behåller sin ikonruta.
           ...(getSiteBrand() === "pizza"
             ? { borderRadius: 22, boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)" }

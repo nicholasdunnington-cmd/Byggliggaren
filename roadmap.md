@@ -1,5 +1,12 @@
 # Roadmap
 
+## Byggliggarens app: färg, namn och kompakta toppar
+- [x] Lugn Nytt projekt-knapp, svart/orange även på undersidor och enhetligare hörn; tvåkolumnsmenyer kvar.
+- [x] Guidens länknamn synkade med blocken, Roller & påminnelser skiljer inställningar från Skyddsrond, läsbar avstavning.
+- [x] Projektnamn kompakt vid tillbakalänken på undersidor; byte via Alla projekt i appen. Större laddningslogga.
+- [x] 320/393/1280 px: huvud- och undermenyer, kompakt projektkontext, avstavning, guidens namn och projektknappens befintliga formulär provade utan sparande. Startlogga 128 px och normal borttoning provade; webb/sparad webbapp och andra varumärkens avgränsning kontrollerade. 10 tester godkända och byggkontroll OK. Tom närvaro simulerad enbart för guideprovet.
+- [ ] Publicering och fysisk telefon väntar på Nicholas.
+
 ## Byggliggarens enhetliga block (2026-12-27)
 - [x] Större vita block med samma svarta ikoner, två per rad i huvud- och undermenyer; På plats och QR-skylt överst, inga färgöar eller kvarstående orange tryckram.
 - [x] Huvudmeny och samtliga tre undermenyer provade vid 320/393/1280 px: två lika stora enhetliga block per rad, återgång och ingen sidledsskroll. Webb och sparad webbapp behåller flikarna.
