@@ -110,6 +110,28 @@ html.app-native .ek-native-login .ek-login-main { padding-bottom: max(24px, env(
 .ek-app button:disabled { opacity: .55; }
 .ek-app a:focus-visible, .ek-app button:focus-visible, .ek-app input:focus-visible, .ek-app textarea:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 .ek-card { border: 1px solid var(--border); border-radius: 14px; background: var(--card); padding: 16px; }
+/* App-only hierarchy: stronger boundaries, not taller pages or extra copy. */
+.ek-app[data-native="true"] {
+  --muted-foreground: oklch(0.42 0.015 260);
+  --border: oklch(0.81 0.013 85);
+}
+.ek-app[data-native="true"] main section[aria-labelledby]:not(.ek-first-job) > h2,
+.ek-app[data-native="true"] main section[aria-labelledby] > div:first-child > h2,
+.ek-app[data-native="true"] main section[aria-label] > h2 {
+  font-size: 0.875rem; font-weight: 700; color: var(--foreground); line-height: 1.5;
+}
+.ek-app[data-native="true"] main section[aria-labelledby]:not(.ek-card):not(.ek-first-job) {
+  margin-top: 1rem; border-top: 1px solid var(--border); padding-top: 0.5rem;
+}
+.ek-app[data-native="true"] .ek-card { border-radius: 10px; padding: 14px; }
+.ek-app[data-native="true"] .ek-rows { border-color: var(--border); }
+.ek-app[data-native="true"] main > section[aria-label="Status"] { border-left: 3px solid var(--primary); }
+.ek-app[data-native="true"] main > form > .ek-form-block { border-left: 3px solid var(--border); }
+.ek-app[data-native="true"] main > section[aria-label] > h2 { margin-bottom: 0.375rem; }
+.ek-app[data-native="true"] #radera-konto { margin-top: 1rem; padding-block: 0; }
+.ek-account-disclosure { min-height: 44px; padding-block: 12px; cursor: pointer; }
+.ek-account-disclosure:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.ek-app[data-native="true"] #radera-konto details[open] { padding-bottom: 14px; }
 .ek-first-job { max-width: 480px; margin-inline: auto; padding: 24px; text-align: center; }
 .ek-first-job-steps { display: grid; gap: 16px; margin: 24px auto; width: fit-content; max-width: 100%; text-align: left; }
 .ek-first-job-steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 15px; }
@@ -640,6 +662,14 @@ html.app-native .app-form-view[data-site="personalloggen"] {
 .restaurant-payroll-page button { min-height: 2.75rem; }
 /* Appens översikt: verksamhetskortet i startsidans mörkgröna. */
 .restaurant-venue-card { background: var(--landing-hero); color: var(--landing-hero-foreground); }
+.restaurant-new-venue {
+  --restaurant-action: oklch(0.28 0.035 155);
+  --restaurant-action-foreground: oklch(0.985 0.006 90);
+  background: var(--restaurant-action); color: var(--restaurant-action-foreground);
+  border-radius: 8px; min-height: 44px; padding-inline: 12px; gap: 6px;
+  font-size: 0.875rem; box-shadow: none;
+}
+.restaurant-new-venue:hover { background: color-mix(in oklab, var(--restaurant-action) 90%, black); }
 .restaurant-venue-status { background: color-mix(in oklab, var(--landing-hero-foreground) 14%, transparent); color: var(--landing-hero-foreground); }
 .restaurant-venue-status[data-status="paused"], .restaurant-venue-status[data-status="inactive"] { background: var(--brand-accent); color: var(--brand-accent-foreground); }
 /* Restaurangbokens schema: varje avdelning har sin färg, på chefens schema och i Mina pass. */

@@ -66,7 +66,7 @@ function EkAccountMenu({ children, side }: { children: ReactNode; side: "top" | 
 export function EkShell({ children, back, hideAccountNotice, hideBottomNav }: { children: ReactNode; back?: boolean; hideAccountNotice?: boolean; hideBottomNav?: boolean }) {
   const app = useAppMode();
   const bottomNav = app.native && !hideBottomNav;
-  return <div className="ha-theme ek-app flex min-h-screen flex-col bg-background text-foreground">
+  return <div data-native={app.native ? "true" : undefined} className="ha-theme ek-app flex min-h-screen flex-col bg-background text-foreground">
     <header className="ha-header sticky top-0 z-30">
       <div className="mx-auto flex min-h-16 max-w-2xl items-center justify-between gap-3 px-4 py-3">
         <Link to="/jobb" aria-label="Entreprenadkoll – mina jobb" className="flex min-w-0 items-center"><EkLogo /></Link>

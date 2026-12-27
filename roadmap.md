@@ -1,5 +1,11 @@
 # Roadmap
 
+## Apparnas läsbarhet (2026-12-27)
+- [x] Entreprenadkoll: tydligare sektionsrubriker, ramar och stödtext utan extra innehåll; endast riktiga appen.
+- [x] Restaurangboken: dölj Ingår alltid i appens Funktioner och mörkgrön Ny verksamhet utan puls.
+- [x] Mobil 320/393 och dator 1280: Mina jobb, jobbsida med osparat exempel, Företagsuppgifter och Abonnemang provade. Jobbsidan 30 px kortare på mobil; kontoradering öppnas/stängs utan radering. Restaurangknappens färg/44 px/öppning och Funktioner utan Ingår alltid provade; webbvarianter oförändrade. Senaste byggkontroll OK.
+- [ ] Publicering och fysisk telefon återstår.
+
 ## Restaurangboken: kompakta undersidor i appen
 - [x] Gemensam kompakt topp med verksamhetsnamn vid tillbakalänk; kort schema med Kopiera bredvid Pass och veckoväljare.
 - [x] Löneunderlag med OB i eget block under Tid & liggare med befintliga funktioner; webben oförändrad.

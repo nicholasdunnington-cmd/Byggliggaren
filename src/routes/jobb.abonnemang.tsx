@@ -110,6 +110,8 @@ function SubscriptionPage() {
 }
 
 function EkDeleteAccountSection() {
+  const { native } = useAppMode();
+  const Disclosure = native ? "details" : "div";
   const navigate = useNavigate();
   const qc = useQueryClient();
   const fetchStatus = useServerFn(getMyAccountStatus);
@@ -136,7 +138,8 @@ function EkDeleteAccountSection() {
   });
 
   return <section id="radera-konto" className="ek-card mt-8 scroll-mt-24" aria-labelledby="ek-delete-title">
-    <h2 id="ek-delete-title" className="text-lg font-semibold">Ta bort konto</h2>
+    <Disclosure>
+    {native ? <summary className="ek-account-disclosure"><h2 id="ek-delete-title" className="inline text-sm font-semibold">Ta bort konto</h2></summary> : <h2 id="ek-delete-title" className="text-lg font-semibold">Ta bort konto</h2>}
     {email && <p className="mt-1 break-all text-xs text-muted-foreground">Inloggad som {email}</p>}
     {isLoading ? (
       <p className="mt-3 text-sm text-muted-foreground">Kontrollerar kontot…</p>
@@ -156,6 +159,7 @@ function EkDeleteAccountSection() {
       </div>
     )}
 
+    </Disclosure>
     <Dialog open={open} onOpenChange={(next) => { if (!mutation.isPending) { setOpen(next); if (!next) setTyped(""); } }}>
       <DialogContent className="ha-theme max-w-md">
         <DialogHeader>
