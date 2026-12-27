@@ -613,7 +613,7 @@ function ProjectsList() {
         <h1 className="text-2xl font-semibold">{isPizza || isLoggen ? "Verksamheter" : "Projekt"}</h1>
         <Dialog open={open && !nativeApp} onOpenChange={onDialogChange}>
           <DialogTrigger asChild>
-            {nativeApp && !isPizza ? <Button className={isLoggen ? "restaurant-new-venue" : "construction-new-project"} aria-label={isLoggen ? "Ny verksamhet" : "Nytt projekt"}><Plus className="h-4 w-4" aria-hidden="true" />{isLoggen ? "Ny verksamhet" : "Nytt projekt"}</Button> : <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</CtaPill>}
+            {brand === "byggliggaren" || (nativeApp && !isPizza) ? <Button className={isLoggen ? "restaurant-new-venue" : "construction-new-project"} aria-label={isLoggen ? "Ny verksamhet" : "Nytt projekt"}><Plus className="h-4 w-4" aria-hidden="true" />{isLoggen ? "Ny verksamhet" : "Nytt projekt"}</Button> : <CtaPill leftIcon={<Plus className="h-3.5 w-3.5" />} size="sm" className="activate-pulse">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</CtaPill>}
           </DialogTrigger>
           <DialogContent style={formViewport} className={isLoggen ? "max-w-md max-h-[min(88dvh,44rem)] overflow-hidden p-0 flex flex-col" : isPizza ? "max-w-md max-h-[85vh] overflow-hidden p-0 flex flex-col" : "max-w-md max-h-[85dvh] overflow-hidden p-0 flex flex-col"}>
             <DialogHeader className="shrink-0 bg-background/95 backdrop-blur px-4 pt-4 pb-2 border-b border-border">

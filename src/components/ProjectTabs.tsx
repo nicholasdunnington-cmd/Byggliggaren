@@ -22,7 +22,7 @@ const settingsTabs = [
   { to: "/projects/$id/autologout", label: "Stämpelklocka", exact: false },
   { to: "/projects/$id/integrationer", label: "Integrationer", exact: false },
   { to: "/projects/$id/access", label: "Behörigheter", exact: false },
-  { to: "/projects/$id/skyddsrond-installningar", label: "Skyddsrond", exact: false },
+  { to: "/projects/$id/skyddsrond-installningar", label: "Roller & påminnelser", exact: false },
   { to: "/projects/$id/abonnemang", label: "Abonnemang", exact: false },
 ] as const;
 const settingsPaths = ["/uppgifter", "/funktioner", "/autologout", "/integrationer", "/access", "/fortnox", "/bokio", "/spiris", "/abonnemang", "/skyddsrond-installningar"];

@@ -676,11 +676,31 @@ header[data-app-icons="byggliggaren"] .construction-header-logo {
   height: 44px; width: auto; max-width: 100%; object-fit: contain; object-position: left center;
 }
 [data-construction-app="true"] .app-back { color: var(--foreground); }
-html:has(header[data-app-icons="byggliggaren"]) {
+html:has([data-construction-shell="true"]) {
   --primary: var(--foreground);
   --primary-foreground: var(--background);
   --ring: var(--brand-accent);
+  --highlight: var(--surface);
+  --highlight-foreground: var(--foreground);
+  --info-surface: var(--surface);
+  --info-border: var(--border);
+  --info-foreground: var(--muted-foreground);
 }
+[data-construction-shell="true"] :is(.rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl),
+html:has([data-construction-shell="true"]) [role="dialog"] { border-radius: 6px; box-shadow: none; }
+[data-construction-shell="true"] :is(button, a).shadow { box-shadow: none; }
+[data-construction-shell="true"] :is(button, a) > .group.rounded-full,
+html:has([data-construction-shell="true"]) [role="dialog"] :is(button, a) > .group.rounded-full {
+  border-radius: 6px; box-shadow: none; padding-inline: 12px; gap: 8px;
+}
+[data-construction-shell="true"] :is(button, a) > .group.rounded-full > span:first-child,
+html:has([data-construction-shell="true"]) [role="dialog"] :is(button, a) > .group.rounded-full > span:first-child {
+  background: transparent; width: 20px; height: 20px; border-radius: 0;
+}
+[data-construction-shell="true"] :is(.activate-pulse, .activate-pulse > span, .activate-pulse-self),
+html:has([data-construction-shell="true"]) [role="dialog"] :is(.activate-pulse, .activate-pulse > span, .activate-pulse-self) { animation: none; }
+[data-construction-shell="true"] .construction-new-project { background: var(--brand-accent); color: var(--brand-accent-foreground); }
+[data-construction-shell="true"] .construction-new-project:hover { background: color-mix(in oklab, var(--brand-accent) 90%, black); }
 [data-construction-app="true"] :is(.rounded-lg, .rounded-xl, .rounded-2xl) { border-radius: 6px; box-shadow: none; }
 [data-construction-app="true"] :is(button, a).shadow { box-shadow: none; }
 .construction-new-project { min-height: 44px; border-radius: 6px; padding-inline: 12px; box-shadow: none; }

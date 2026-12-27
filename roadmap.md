@@ -1,5 +1,11 @@
 # Roadmap
 
+## Byggliggarens webb: gemensamt designspråk
+- [x] Svart/vitt/orange, lugn Nytt projekt-knapp, rakare knappar och tunna kort utan ändrade menyer.
+- [x] Företag, Personer, kompakt Kvalitetskontroll sist och hopfälld förklaring; enhetliga namn.
+- [x] 1280/393/320 px: befintliga flikar, sektionsordning, utfällning och företags/import-formulär provade utan sparande; orange projektknapp och projektformulär, inställningsnamn, appblock samt restaurang/pizza-avgränsning kontrollerade. 15 tester godkända och byggkontroll OK.
+- [ ] Publicering väntar på Nicholas.
+
 ## Byggliggarens app: tydligare Personer & företag
 - [x] Företag, Personer och sist kompakt Kvalitetskontroll; förklaringar hopfällda.
 - [x] Enhetliga knappar med Lägg till företag och Hämta på samma rad; webb och andra appar orörda.
