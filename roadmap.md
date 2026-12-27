@@ -1,9 +1,15 @@
 # Roadmap
 
+## Byggliggarens appidentitet, förslag 1–9 (2026-12-27)
+- [x] Större logga i oförändrad topplist; vita, skarpare block utan skuggor och upprepande undertexter. Svart-orange identitet med dagliga block markerade.
+- [x] Kom igång hopfälld på aktiva projekt; projektuppgifter nås där utan extra ruta, och via enkel knapp när guiden inte visas. Befintligt redigeringsformulär återanvänds.
+- [ ] Kontroll av mobil/dator, guide och redigering, samt oförändrad webb och andra appar.
+- [ ] Publicering och fysisk telefon återstår.
+
 ## Tipsa en vän i Byggliggaren och Restaurangboken (2026-12-27)
 - [x] Tumme i appens sidhuvud med orange/grön färg och egen tipssida med SMS, mejl, kopiering och butikernas betygslänkar.
 - [x] 2 regeltester godkända; båda apparna provade i 320/393/1280 px med kontaktval, kopiering, betygslänkar, omladdning och tillbaka. Webb, sparad webbapp och Pizzaregistret saknar den nya tummen. Byggkontroll OK.
-- [ ] Belöning för tips väntar på Nicholas svar; inga betalningsregler ändrade.
+- [x] Nicholas har valt enbart tips och betyg, utan belöning; inga betalningsregler ändrade.
 - [ ] Publicering och faktisk SMS/mejlöppning på fysisk telefon återstår.
 
 ## Byggliggarens app: enbart blockmenyer (2026-12-27)

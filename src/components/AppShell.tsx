@@ -120,7 +120,7 @@ export function AppShell({ children, staff = false, venueName }: { children: Rea
             ) : isPizza ? (
               <span className="flex items-center gap-2"><img src={pizzaLogo} alt="Pizzaregistret" className="h-9 w-9 rounded-full" /><span className="font-semibold text-xs sm:text-sm leading-tight text-primary">Personalliggaren för Pizzerior</span></span>
             ) : (
-              <img src={logo} alt="Byggliggaren" className="h-8 w-auto" />
+              <img src={logo} alt="Byggliggaren" className="construction-header-logo h-8 w-auto" />
             )}
           </Link>
           {isLoggen && <NotificationBell userId={userId} brand={brand} themeClass="theme-loggen" triggerClassName="restaurant-menu-trigger" />}
@@ -180,7 +180,7 @@ export function AppShell({ children, staff = false, venueName }: { children: Rea
           {appMode.native && !isPizza && !staff && <Link to="/tipsa" aria-label="Tipsa en vän" className={`app-recommend-trigger ${isLoggen ? "app-recommend-restaurant" : ""} flex size-11 shrink-0 items-center justify-center rounded-full`}><ThumbsUp size={25} strokeWidth={1.8} aria-hidden="true" /></Link>}
         </div>
       </header>
-      <main className={`mx-auto max-w-5xl px-4 py-6${isLoggen && appMode.native && venueName ? " restaurant-app-main" : ""}`}>
+      <main data-construction-app={appMode.native && brand === "byggliggaren" ? "true" : undefined} className={`mx-auto max-w-5xl px-4 py-6${isLoggen && appMode.native && venueName ? " restaurant-app-main" : ""}`}>
         {back && <div className={isLoggen && venueName ? "restaurant-app-context" : "contents"}>{(back.to === "/projekt"
           ? <Link to="/projekt" className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>
           : <Link to={back.to} params={{ id: back.id }} className="app-back no-print -ml-1.5 -mt-3 mb-2 flex h-11 w-fit items-center gap-1 pr-3 text-sm font-medium text-primary"><ChevronLeft className="h-5 w-5" />{back.label}</Link>)}

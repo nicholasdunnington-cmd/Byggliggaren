@@ -463,7 +463,7 @@ function ProjectLayout() {
       )}
 
       {project && project.active && project.cancel_at_period_end && cancelDate && !parentId && (
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-1.5">
+        <div className="construction-project-status mb-4 flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-1.5">
           <p className="text-sm text-muted-foreground truncate">
             <span className="font-medium text-foreground">Uppsagt</span> · Aktivt t.o.m. {cancelDate}
           </p>

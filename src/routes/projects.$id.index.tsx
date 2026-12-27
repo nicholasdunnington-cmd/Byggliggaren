@@ -65,11 +65,9 @@ function Dashboard() {
   if (isConstruction && nativeApp) {
     return <div className="space-y-4">
       <ConstructionProjectMenu id={id} section="overview" industry={rawProject?.industry} addonActive={rawProject?.documents_addon_active === true} />
-      {showQuickStart && project.active && <ProjectQuickStart projectId={id} active={!!project.active} startDate={project.start_date ?? null} freeMonth={hasWorkshopFreeMonth({ site_brand: hostBrand, industry: project.industry ?? null })} onEdit={() => setOpen(true)} onDismiss={dismissQuickStart} onStartDateChanged={() => qc.invalidateQueries({ queryKey: ["project", id] })} />}
-      <details className="rounded-xl border border-border bg-card">
-        <summary className="flex min-h-11 cursor-pointer items-center px-4 py-3 text-sm font-semibold">Projektuppgifter</summary>
-        <ProjectDetailsCard id={id} project={project} open={open} onOpenChange={setOpen} className="min-w-0 px-4 pb-4" />
-      </details>
+      {showQuickStart && project.active && <ProjectQuickStart compact projectId={id} active={!!project.active} startDate={project.start_date ?? null} freeMonth={hasWorkshopFreeMonth({ site_brand: hostBrand, industry: project.industry ?? null })} onEdit={() => setOpen(true)} onDismiss={dismissQuickStart} onStartDateChanged={() => qc.invalidateQueries({ queryKey: ["project", id] })} />}
+      {!(showQuickStart && project.active) && <Button variant="ghost" className="construction-project-details min-h-11 px-0" onClick={() => setOpen(true)}>Projektuppgifter</Button>}
+      <ProjectDetailsCard id={id} project={project} open={open} onOpenChange={setOpen} formOnly />
     </div>;
   }
 

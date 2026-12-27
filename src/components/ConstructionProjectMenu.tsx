@@ -11,15 +11,14 @@ const icons = { people: Users, team: Building2, time: Clock3, work: ShieldCheck,
 export function ConstructionProjectMenu({ id, section, industry, addonActive = false }: { id: string; section: ConstructionMenuSection; industry?: string | null; addonActive?: boolean }) {
   const items = constructionMenuItems(section, industry, addonActive);
   return <nav aria-label={constructionMenuTitles[section]} className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-    {items.map(({ to, label, description, icon }) => {
+    {items.map(({ to, label, icon }) => {
       const Icon = icons[icon];
-      return <Link key={to} to={to} params={{ id }} className="flex min-w-0 flex-col rounded-xl border border-border bg-card p-3 text-foreground shadow-xs transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-4">
+      return <Link key={to} to={to} params={{ id }} data-daily={section === "overview" && (icon === "people" || icon === "qr") ? "true" : undefined} className="construction-menu-block flex min-w-0 flex-col border bg-card p-3 text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-4">
         <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary"><Icon className="h-5 w-5" aria-hidden="true" /></span>
+          <span className="construction-menu-icon flex h-9 w-9 shrink-0 items-center justify-center"><Icon className="h-5 w-5" aria-hidden="true" /></span>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </div>
         <span className="text-sm font-semibold leading-snug">{label}</span>
-        <span className="mt-1 text-xs leading-snug text-muted-foreground">{description}</span>
       </Link>;
     })}
   </nav>;

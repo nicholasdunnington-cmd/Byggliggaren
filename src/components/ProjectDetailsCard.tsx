@@ -22,7 +22,7 @@ import type { ProjectWithLocation } from "@/lib/location.types";
  * Projektets eller verksamhetens uppgifter med redigeringsformulär. Ett enda formulär för alla sajter:
  * Byggliggaren och Pizzaregistret visar det på översikten, Restaurangboken under Inställningar.
  */
-export function ProjectDetailsCard({ id, project, open, onOpenChange, className, billing = true }: {
+export function ProjectDetailsCard({ id, project, open, onOpenChange, className, billing = true, formOnly = false }: {
   id: string;
   project: ProjectWithLocation;
   open: boolean;
@@ -30,6 +30,8 @@ export function ProjectDetailsCard({ id, project, open, onOpenChange, className,
   className?: string;
   /** Kostnad, nästa betalning och abonnemang; Restaurangboken har dem under Inställningar → Abonnemang. */
   billing?: boolean;
+  /** Reuse the edit dialog without repeating the information panel in the native overview. */
+  formOnly?: boolean;
 }) {
   const qc = useQueryClient();
   const [mapAddress, setMapAddress] = useState(project.address ?? "");
@@ -105,6 +107,7 @@ export function ProjectDetailsCard({ id, project, open, onOpenChange, className,
 
   return (
     <div className={className}>
+          {!formOnly && <>
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide mb-4">{isPizza || isLoggen ? "Verksamhetsinformation" : "Projektinformation"}</h2>
           <Row label={isPizza ? "Pizzerians namn" : isLoggen ? "Verksamhetens namn" : "Projektnamn"} value={project.name} />
           <Row label="Adress" value={project.address} />
@@ -124,12 +127,13 @@ export function ProjectDetailsCard({ id, project, open, onOpenChange, className,
             <Link to="/projects/$id/abonnemang" params={{ id }} className="mt-3 inline-block text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">Abonnemang och avaktivering finns under Inställningar → Abonnemang</Link>
           ) : isExtraSite ? null : <ProjectSubscriptionPanel projectId={id} project={project} isPizza={isPizza || isLoggen} />}
 
+          </>}
           <Dialog open={open} onOpenChange={setOpen}>
-            <DialogTrigger asChild>
+            {!formOnly && <DialogTrigger asChild>
               <button className="mt-4 inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
                 <Pencil className="h-3 w-3" /> {isPizza || isLoggen ? "Redigera verksamhet" : "Redigera projekt"}
               </button>
-            </DialogTrigger>
+            </DialogTrigger>}
             <FormDialogContent className="flex h-[min(88dvh,44rem)] max-h-[calc(100dvh-1rem)] max-w-lg flex-col gap-0 overflow-hidden p-0">
               <DialogHeader className="shrink-0 border-b border-border bg-background px-4 pb-3 pt-4 text-left sm:px-6 sm:pt-5">
                 <DialogTitle>{isPizza || isLoggen ? "Redigera verksamhet" : "Redigera projekt"}</DialogTitle>

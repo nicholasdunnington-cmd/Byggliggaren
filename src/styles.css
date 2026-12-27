@@ -671,6 +671,25 @@ html.app-native .app-form-view[data-site="personalloggen"] {
 }
 .restaurant-new-venue:hover { background: color-mix(in oklab, var(--restaurant-action) 90%, black); }
 .app-recommend-trigger { color: var(--brand-accent); }
+/* Byggliggarens riktiga app: lugn verktygsidentitet utan blå mallkort. */
+header[data-app-icons="byggliggaren"] .construction-header-logo {
+  height: 44px; width: auto; max-width: 100%; object-fit: contain; object-position: left center;
+}
+[data-construction-app="true"] .app-back { color: var(--foreground); }
+.construction-menu-block { border-color: var(--border); border-radius: 6px; box-shadow: none; outline-color: var(--brand-accent); }
+.construction-menu-icon { color: var(--foreground); }
+.construction-menu-block:hover { border-color: var(--brand-accent); background: var(--surface); }
+.construction-menu-block[data-daily="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); border-top: 3px solid var(--brand-accent); }
+.construction-menu-block[data-daily="true"] .construction-menu-icon { color: var(--brand-accent); }
+.construction-menu-block[data-daily="true"] svg { color: inherit; }
+.construction-menu-block[data-daily="true"] .construction-menu-icon svg { color: var(--brand-accent); }
+.construction-menu-block[data-daily="true"] > div > svg { color: var(--background); }
+.construction-guide summary { list-style: none; }
+.construction-guide[open] summary svg { transform: rotate(180deg); }
+.construction-quick-start { --primary: var(--foreground); --ring: var(--brand-accent); }
+.construction-quick-start ol { margin-top: 8px; gap: 16px; }
+.construction-quick-start li > span:not(.bg-success\/15) { background: color-mix(in oklab, var(--brand-accent) 15%, var(--card)); color: var(--foreground); }
+[data-construction-app="true"] .construction-project-status { border-radius: 0; border-inline: 0; background: transparent; box-shadow: none; }
 .app-recommend-restaurant { color: var(--restaurant-start); }
 .app-recommend-trigger:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 .app-recommend-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
