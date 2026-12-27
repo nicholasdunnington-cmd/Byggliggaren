@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { ShieldCheck } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -54,7 +53,6 @@ export function IndustryPage(props: IndustryPageProps) {
 
 
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-4">
-            <ShieldCheck className="h-3.5 w-3.5" />
             {badge}
           </div>
 
@@ -84,8 +82,6 @@ export function IndustryPage(props: IndustryPageProps) {
               loading="lazy"
               className="w-full rounded-lg border border-border object-cover"
             />
-            <div className="absolute bottom-2 right-2 max-w-[calc(100%-1rem)] rounded-md bg-background/90 backdrop-blur px-2.5 py-1.5 border border-border shadow-sm">
-            </div>
           </div>
 
 
@@ -146,7 +142,6 @@ export function IndustryPage(props: IndustryPageProps) {
 
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
             <h2 className="text-xl font-semibold flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-primary" />
               {closing.heading}
             </h2>
             <p className="mt-2 text-muted-foreground">{closing.text}</p>

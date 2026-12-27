@@ -533,6 +533,10 @@ button.ek-nav-item { width: 100%; }
   background-color: color-mix(in oklab, var(--cta-color) 90%, black);
 }
 
+:root:has(header[data-marketing-header]):not(:has(.theme-loggen, .theme-pizza)) :is(.activate-pulse > span, .activate-pulse-self) {
+  animation: none;
+}
+
 .activate-pulse > span {
   animation: activate-pulse 2.5s ease-in-out infinite;
 }
@@ -699,6 +703,14 @@ html:has([data-construction-shell="true"]) [role="dialog"] :is(button, a) > .gro
 }
 [data-construction-shell="true"] :is(.activate-pulse, .activate-pulse > span, .activate-pulse-self),
 html:has([data-construction-shell="true"]) [role="dialog"] :is(.activate-pulse, .activate-pulse > span, .activate-pulse-self) { animation: none; }
+/* Lugna tomlägen, stegsiffror och lister i stället för streckade rutor, cirklar och oskärpa. */
+[data-construction-shell="true"] .border-dashed { border-style: solid; }
+[data-construction-shell="true"] :is(.quick-start-step, .project-start-chip) { border-radius: 4px; }
+[data-construction-shell="true"] .quick-start-step { background: transparent; border: 1px solid currentColor; }
+[data-construction-shell="true"] :is(.backdrop-blur, .backdrop-blur-sm),
+html:has([data-construction-shell="true"]) [role="dialog"] :is(.backdrop-blur, .backdrop-blur-sm) {
+  backdrop-filter: none; background-color: var(--background); box-shadow: none;
+}
 [data-construction-shell="true"] .construction-new-project { background: var(--brand-accent); color: var(--brand-accent-foreground); }
 [data-construction-shell="true"] .construction-new-project:hover { background: color-mix(in oklab, var(--brand-accent) 90%, black); }
 [data-construction-app="true"] :is(.rounded-lg, .rounded-xl, .rounded-2xl) { border-radius: 6px; box-shadow: none; }

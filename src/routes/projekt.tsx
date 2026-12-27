@@ -699,7 +699,7 @@ function ProjectList({ projects, all, status }: { projects: (ProjectRow & { site
                     <CheckCircle2 className="h-3 w-3" /> Aktiv{group.length > 0 && ` · ${sitesLabel(group.length)}`}
                   </span>
                 ) : status === "pending" && futureStartDate(p.start_date) ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                  <span className="project-start-chip inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
                     Startar {formatSvDate(futureStartDate(p.start_date)!)} · Förbered inför start
                   </span>
                 ) : (
@@ -730,7 +730,7 @@ function ProjectList({ projects, all, status }: { projects: (ProjectRow & { site
                 search={{ activate: "1" }}
                 size="sm"
                 className={status === "pending" ? "activate-pulse" : undefined}
-                leftIcon={<Zap className="h-3.5 w-3.5" />}
+                leftIcon={getSiteBrand() === "byggliggaren" ? undefined : <Zap className="h-3.5 w-3.5" />}
               >
                 {status === "pending" ? (futureStartDate(p.start_date) ? "Aktivera & förbered" : "Aktivera") : "Aktivera igen"}
               </CtaPill>

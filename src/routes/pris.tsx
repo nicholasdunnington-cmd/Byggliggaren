@@ -11,7 +11,6 @@ import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
 import { CtaPill } from "@/components/CtaPill";
-import { SwedishCityTicker } from "@/components/SwedishCityTicker";
 import heroQrCheckin from "@/assets/hero-qr-checkin.webp";
 import { GoogleReviewCard } from "@/components/GoogleReviewCard";
 import { aggregateRatingJsonLd, reviewsJsonLd } from "@/data/google-reviews";
@@ -224,11 +223,8 @@ function PrisPage() {
                   width={800}
                   height={600}
                   loading="eager"
-                  className="w-full rounded-2xl border border-border object-cover"
+                  className="w-full rounded-lg border border-border object-cover"
                 />
-                <div className="absolute bottom-2 right-2 flex flex-col items-end gap-1 bg-background/90 backdrop-blur-sm border border-border rounded-lg px-3 py-2 shadow-lg z-10">
-                  <SwedishCityTicker />
-                </div>
                 <figcaption className="sr-only">
                   QR-incheckning med Byggliggaren på en byggarbetsplats
                 </figcaption>
@@ -237,8 +233,8 @@ function PrisPage() {
 
             {/* Höger: priskort + recension */}
             <div className="min-w-0 space-y-6 md:mt-0">
-              <div className="rounded-2xl border-2 border-primary/30 bg-primary/5 p-6">
-                <div className="text-sm font-semibold text-primary">Byggliggaren Komplett</div>
+              <div className="rounded-lg border border-border bg-card p-6">
+                <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Byggliggaren Komplett</div>
                 <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 min-w-0">
                   <span className="text-3xl md:text-4xl font-bold tracking-tight">299 kr</span>
                   <span className="text-sm text-muted-foreground">/mån</span>
@@ -257,7 +253,7 @@ function PrisPage() {
                   <Row text="Support via e-post" />
                 </ul>
                 <div className="mt-6">
-                  <CtaPill to="/login" className="activate-pulse">Starta ett projekt</CtaPill>
+                  <CtaPill to="/login">Starta ett projekt</CtaPill>
                 </div>
                 <p className="mt-3 text-xs text-muted-foreground">
                   Månadsvis debitering så länge projektet är aktivt. Avaktivera när du vill.

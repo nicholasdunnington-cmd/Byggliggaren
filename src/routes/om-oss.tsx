@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Mail, Zap, ShieldCheck, Wallet, Languages } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -81,7 +81,7 @@ function OmOssPage() {
               en halv arbetsdag på administration.
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-4">
-              <CtaPill to="/login" className="activate-pulse">Starta ett projekt</CtaPill>
+              <CtaPill to="/login">Starta ett projekt</CtaPill>
               <Link to="/pris" className="text-sm font-medium text-primary hover:underline">
                 Se vad det kostar →
               </Link>
@@ -90,7 +90,7 @@ function OmOssPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl overflow-hidden border border-border bg-surface">
+          <div className="rounded-lg overflow-hidden border border-border bg-surface">
             <img
               src={omOssHero}
               alt="Byggarbetare visar Byggliggaren-appen med QR-incheckning på byggarbetsplats"
@@ -104,17 +104,17 @@ function OmOssPage() {
           </div>
         </div>
 
-        <section className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <Stat icon={<Zap className="h-5 w-5" />} title="Fem minuter">
+        <section className="mt-12 grid gap-x-6 gap-y-5 border-y border-border py-6 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat title="Fem minuter">
             Skapa projekt, skriv ut QR-koden, kör. Inga onboarding-möten.
           </Stat>
-          <Stat icon={<ShieldCheck className="h-5 w-5" />} title="Möter kraven">
+          <Stat title="Möter kraven">
             Strukturerad data och export i Skatteverkets format vid kontroll.
           </Stat>
-          <Stat icon={<Wallet className="h-5 w-5" />} title="299 kr/mån">
+          <Stat title="299 kr/mån">
             Per aktivt projekt, exkl. moms. Ingen bindningstid.
           </Stat>
-          <Stat icon={<Languages className="h-5 w-5" />} title="22 språk">
+          <Stat title="22 språk">
             Polska, litauiska, tyska, engelska, ukrainska med flera.
           </Stat>
         </section>
@@ -176,7 +176,7 @@ function OmOssPage() {
           </p>
         </section>
 
-        <section className="mt-14 rounded-2xl border border-border bg-surface p-6 md:p-8">
+        <section className="mt-14 rounded-lg border border-border bg-surface p-6 md:p-8">
           <h2 className="text-xl md:text-2xl font-semibold tracking-tight">Vilka vi är</h2>
           <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
             Byggliggaren drivs av Valverick AB i Sverige. Vi är ett litet team som bygger, svarar i
@@ -201,11 +201,10 @@ function OmOssPage() {
   );
 }
 
-function Stat({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+function Stat({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-border bg-surface p-4">
-      <div className="text-brand-accent">{icon}</div>
-      <div className="mt-2 font-medium text-foreground">{title}</div>
+    <div>
+      <div className="text-lg font-semibold text-foreground">{title}</div>
       <p className="mt-1 text-base text-muted-foreground leading-relaxed">{children}</p>
     </div>
   );

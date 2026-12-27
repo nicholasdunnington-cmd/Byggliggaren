@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 function Step({ n, done, title, children }: { n: number; done?: boolean; title: string; children: ReactNode }) {
   return (
     <li className="flex gap-3">
-      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${done ? "bg-success/15 text-success" : "bg-primary/10 text-primary"}`} aria-hidden="true">
+      <span className={`quick-start-step flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${done ? "bg-success/15 text-success" : "bg-primary/10 text-primary"}`} aria-hidden="true">
         {done ? <Check className="h-4 w-4" /> : n}
       </span>
       <div className="min-w-0">

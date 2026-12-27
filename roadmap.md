@@ -1139,3 +1139,8 @@ Gäller bara appskalet; vanliga webben och sparad webbapp är oförändrade till
 - [x] Byte av ställe och nytt ställe enbart via Verksamheter; ingen bytesknapp i appen eller rullista på webben
 - [x] Gratis provmånad kan startas i appen utan pris, kort eller köp
 - [ ] Efter publicering: prova på fysisk telefon; Apples granskning avgör slutligt om upplägget godkänns
+
+## Byggliggaren: bort med mallkänslan (2026-12-27)
+- [x] Öppna sidor: ingen puls på startknappar, faktarutor utan ikoner, ingen ortsrad/tom etikett över foton, lugnt priskort
+- [x] Inloggat läge: heldragna tomrutor, kantiga stegsiffror, lister utan oskärpa, pil i stället för blixt på Aktivera
+- [x] Provat i 1280/393/320 px; Pizzaregistret och Restaurangboken oförändrade. Stegsiffrorna i Kom igång inte sedda på skärm (guiden dold på testprojektet)

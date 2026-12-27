@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { HardHat, ShieldCheck } from "lucide-react";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
 import { MarketingFooter } from "@/components/MarketingFooter";
@@ -96,7 +95,6 @@ export function TradePage({ d }: { d: TradePageData }) {
             ]}
           />
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface border border-border text-xs font-medium text-muted-foreground mb-4">
-            <HardHat className="h-3.5 w-3.5" />
             {d.badge}
           </div>
           <h1 className="text-3xl md:text-5xl font-semibold tracking-tight leading-tight">{d.h1}</h1>
@@ -162,7 +160,6 @@ export function TradePage({ d }: { d: TradePageData }) {
 
           <div className="mt-12 p-6 rounded-lg border border-border bg-card">
             <h2 className="text-xl font-semibold flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-primary" />
               {d.closingHeading}
             </h2>
             <p className="mt-2 text-muted-foreground">{d.closingText}</p>

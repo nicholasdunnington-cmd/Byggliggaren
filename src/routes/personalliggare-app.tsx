@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Smartphone, Zap, Globe, ArrowRight, QrCode, BadgePercent } from "lucide-react";
+import { Smartphone, ArrowRight, BadgePercent } from "lucide-react";
 import { SkatteverketSource } from "@/components/SkatteverketSource";
 import { MarketingHeader } from "@/components/MarketingHeader";
 import { MarketingCheck } from "@/components/MarketingCheck";
@@ -100,21 +100,21 @@ function PersonalliggareAppPage() {
           </p>
 
           <div className="mt-6 flex flex-wrap items-center gap-4">
-            <CtaPill to="/login" className="activate-pulse">Starta ett projekt</CtaPill>
+            <CtaPill to="/login">Starta ett projekt</CtaPill>
             <Link to="/funktion" className="text-sm font-medium text-primary hover:underline">
               Läs om funktionerna →
             </Link>
           </div>
           <div className="app-web-only mt-5"><StoreBadges /></div>
 
-          <section className="mt-10 grid sm:grid-cols-3 gap-4">
-            <Card icon={<QrCode className="h-5 w-5" />} title="QR-incheckning i mobilen">
+          <section className="mt-10 grid gap-x-6 gap-y-5 border-y border-border py-6 sm:grid-cols-3">
+            <Card title="QR-incheckning i mobilen">
               Arbetaren skannar QR-koden och är incheckad på tre sekunder — ingen app krävs.
             </Card>
-            <Card icon={<Globe className="h-5 w-5" />} title="Personalliggare online">
+            <Card title="Personalliggare online">
               Kör allt i webbläsaren. Samma inlogg funkar på mobil, surfplatta och dator.
             </Card>
-            <Card icon={<Zap className="h-5 w-5" />} title="App i App Store">
+            <Card title="App i App Store">
               Hämta Byggliggaren i App Store och ha projekten ett tryck bort. Appen ingår i priset.
             </Card>
           </section>
@@ -232,11 +232,11 @@ function PersonalliggareAppPage() {
   );
 }
 
-function Card({ icon, title, children }: { icon: React.ReactNode; title: string; children: React.ReactNode }) {
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="border border-border rounded-lg bg-card p-4">
-      <div className="flex items-center gap-2 text-primary">{icon}<span className="font-semibold text-foreground text-sm">{title}</span></div>
-      <p className="mt-2 text-base text-muted-foreground leading-snug">{children}</p>
+    <div>
+      <div className="font-semibold text-foreground">{title}</div>
+      <p className="mt-1 text-base text-muted-foreground leading-snug">{children}</p>
     </div>
   );
 }
