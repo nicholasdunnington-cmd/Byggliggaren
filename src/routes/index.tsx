@@ -12,6 +12,7 @@ import { aggregateRatingJsonLd, reviewsJsonLd } from "@/data/google-reviews";
 import landingHero from "@/assets/byggliggaren-qr-incheckning-film.webp.asset.json";
 import heroAppWebblasareAsset from "@/assets/hero-app-webblasare.png.asset.json";
 import heroPersonalliggareUtanKrangelAsset from "@/assets/personalliggare-utan-krangel-hero.png.asset.json";
+import { brandImageJsonLd, PUBLIC_BRAND_IMAGES } from "@/lib/public-brand-images";
 
 const heroAppWebblasare = heroAppWebblasareAsset.url;
 const heroPersonalliggareUtanKrangel = heroPersonalliggareUtanKrangelAsset.url;
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/")({
   head: ({ loaderData }) => loaderData?.isEntreprenadkoll ? entreprenadkollHead : loaderData?.brand === "personalloggen" ? loggenHead : loaderData?.brand === "pizza" ? pizzaHead : ({
     meta: [
       { title: "Elektronisk personalliggare för bygg – 299 kr/mån | Byggliggaren" },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
       {
         name: "description",
         content:
@@ -63,6 +65,7 @@ export const Route = createFileRoute("/")({
           "@context": "https://schema.org",
           "@type": "SoftwareApplication",
           name: "Byggliggaren",
+          ...brandImageJsonLd("byggliggaren"),
           alternateName: ["Personalliggare.io", "Personalliggare"],
           url: "https://byggliggaren.com",
           sameAs: ["https://personalliggare.io"],
@@ -102,7 +105,7 @@ export const Route = createFileRoute("/")({
           email: "info@byggliggaren.com",
           identifier: { "@type": "PropertyValue", propertyID: "Organisationsnummer", value: "559573-1869" },
           address: { "@type": "PostalAddress", addressLocality: "Stockholm", addressCountry: "SE" },
-          logo: "https://byggliggaren.com/logo.jpeg",
+          logo: PUBLIC_BRAND_IMAGES.byggliggaren.logo,
           description:
             "Svenskt företag som erbjuder en enkel elektronisk personalliggare för byggbranschen och andra branscher med lagkrav på personalliggare. Tjänsten hjälper kunder att möta Skatteverkets krav.",
           foundingLocation: { "@type": "Country", name: "Sverige" },

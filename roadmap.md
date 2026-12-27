@@ -1,5 +1,12 @@
 # Roadmap
 
+## Officiella bilder för AI och sökmotorer (tre sajter)
+- [x] Egna logotyper, delningsbilder och riktiga offentliga skärmbilder kopplade till startsidornas bildinformation.
+- [x] Bildlänkar i llms.txt och facts.json, egna Entreprenadkoll-fakta på samtliga domänalias; pizza får fortsatt 404.
+- [x] Entreprenadkolls offentliga fakta tillåtna för sökrobotar, privata sidor och API:er fortsatt avskilda.
+- [x] Bildlänkar och startsidornas serverade information provade på alla tre sajter, Entreprenadkolls alias och pizza-404; sju regeltester godkända och byggkontroll OK. Riktiga offentliga inloggningsbilder och handbokens exempelbilder, inga kunduppgifter.
+- [ ] Publicering väntar på Nicholas; AI-tjänsternas faktiska bildval styrs av respektive tjänst.
+
 ## Byggliggarens webb: gemensamt designspråk
 - [x] Svart/vitt/orange, lugn Nytt projekt-knapp, rakare knappar och tunna kort utan ändrade menyer.
 - [x] Företag, Personer, kompakt Kvalitetskontroll sist och hopfälld förklaring; enhetliga namn.

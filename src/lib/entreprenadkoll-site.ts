@@ -1,6 +1,7 @@
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { isEntreprenadkollHost, isEntreprenadkollLegalHost } from "./entreprenadkoll-host";
+import { brandImageJsonLd, PUBLIC_BRAND_IMAGES } from "./public-brand-images";
 
 export const getIsEntreprenadkollLegalSite = createIsomorphicFn()
   .server((site?: string) => isEntreprenadkollLegalHost(getRequestHeader("x-forwarded-host") || getRequestHeader("host"), site))
@@ -43,7 +44,7 @@ const EK_STRUCTURED_DATA = {
       "@id": `${EK_ORIGIN}/#organization`,
       name: "Entreprenadkoll",
       url: `${EK_ORIGIN}/`,
-      logo: `${EK_ORIGIN}/entreprenadkoll-favicon.png`,
+      logo: PUBLIC_BRAND_IMAGES.entreprenadkoll.logo,
       email: "info@entreprenadkoll.se",
       parentOrganization: { "@type": "Organization", name: "Valverick AB" },
     },
@@ -57,7 +58,7 @@ const EK_STRUCTURED_DATA = {
       operatingSystem: "Web",
       inLanguage: "sv-SE",
       description: EK_DESCRIPTION,
-      image: EK_SHARE_IMAGE,
+      ...brandImageJsonLd("entreprenadkoll"),
       publisher: { "@id": `${EK_ORIGIN}/#organization` },
       offers: { "@type": "Offer", price: "329", priceCurrency: "SEK", description: "329 kr per månad exklusive moms per person, 30 dagars gratis provperiod" },
     },

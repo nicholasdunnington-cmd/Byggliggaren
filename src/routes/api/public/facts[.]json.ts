@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { brandImageFacts, publicInfoBrand } from "@/lib/public-brand-images";
 
 const json = (data: unknown) =>
   new Response(JSON.stringify(data, null, 2), {
@@ -7,6 +8,7 @@ const json = (data: unknown) =>
 
 /** Restaurangbokens fakta – serveras bara på restaurangboken.se. */
 const RESTAURANT_FACTS = {
+  ...brandImageFacts("personalloggen"),
   name: "Restaurangboken",
   legalName: "Valverick AB",
   organizationNumber: "559573-1869",
@@ -33,9 +35,20 @@ export const Route = createFileRoute("/api/public/facts.json")({
     handlers: {
       GET: async ({ request }) => {
         const host = request.headers.get("x-forwarded-host") || request.headers.get("host") || "";
-        if (/(restaurangboken|personalloggen)\.se/i.test(host)) return json(RESTAURANT_FACTS);
-        if (/pizz(a|eria)registret\.se/i.test(host)) return new Response("Not found", { status: 404 });
+        const brand = publicInfoBrand(host);
+        if (!brand) return new Response("Not found", { status: 404 });
+        if (brand === "personalloggen") return json(RESTAURANT_FACTS);
+        if (brand === "entreprenadkoll") return json({
+          name: "Entreprenadkoll", legalName: "Valverick AB", organizationNumber: "559573-1869",
+          url: "https://entreprenadkoll.se", language: "sv", country: "SE",
+          description: "Avtal, offerter, ÄTA och fakturaunderlag för små hantverksföretag. Kunden läser och godkänner via en personlig länk.",
+          pricing: { amount: 329, currency: "SEK", vatExcluded: true, model: "per_person_per_month", trialDays: 30, trialRequiresCard: false },
+          features: ["Offerter och kundgodkännande", "Ändringar och tillägg (ÄTA)", "ROT-uppgifter", "Foton från jobbet", "Fakturaunderlag", "Röstinmatning"],
+          guide: "https://entreprenadkoll.se/entreprenadkoll-handbok",
+          ...brandImageFacts("entreprenadkoll"),
+        });
         const facts = {
+          ...brandImageFacts("byggliggaren"),
           name: "Byggliggaren",
           legalName: "Valverick AB",
           organizationNumber: "559573-1869",
@@ -165,13 +178,7 @@ export const Route = createFileRoute("/api/public/facts.json")({
           updatedAt: new Date().toISOString().split("T")[0],
         };
 
-        return new Response(JSON.stringify(facts, null, 2), {
-          headers: {
-            "Content-Type": "application/json; charset=utf-8",
-            "Cache-Control": "public, max-age=3600",
-            "Access-Control-Allow-Origin": "*",
-          },
-        });
+        return json(facts);
       },
     },
   },

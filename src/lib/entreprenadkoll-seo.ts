@@ -5,6 +5,7 @@ export const EK_SITEMAP_PATHS = ["/", "/terms", "/gdpr", "/entreprenadkoll-handb
 
 export const EK_ROBOTS = `User-agent: *
 Allow: /
+Allow: /api/public/facts.json
 Disallow: /jobb
 Disallow: /logga-in
 Disallow: /a/

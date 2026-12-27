@@ -1,6 +1,7 @@
 import { videoHeadScripts } from "@/lib/video-seo";
 import { LOGGEN_FAQ } from "@/data/personalloggen-landing-faq";
 import { restaurantShareMeta } from "@/lib/restaurant-share";
+import { brandImageJsonLd, PUBLIC_BRAND_IMAGES } from "./public-brand-images";
 
 const LOGGEN_URL = "https://restaurangboken.se/";
 const LOGGEN_TITLE = "Schemaläggning & digital personalliggare för restaurang";
@@ -12,6 +13,7 @@ export const loggenHead = {
   meta: [
     { title: LOGGEN_TITLE },
     { name: "description", content: LOGGEN_DESC },
+    { name: "robots", content: "index, follow, max-image-preview:large" },
     { property: "og:title", content: LOGGEN_TITLE },
     { property: "og:description", content: LOGGEN_DESC },
     { property: "og:type", content: "website" },
@@ -28,7 +30,8 @@ export const loggenHead = {
       children: JSON.stringify({
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        name: "restaurangboken.se",
+        name: "Restaurangboken",
+        ...brandImageJsonLd("personalloggen"),
         url: LOGGEN_URL,
         applicationCategory: "BusinessApplication",
         operatingSystem: "Web, iOS, Android",
@@ -40,6 +43,7 @@ export const loggenHead = {
         publisher: {
           "@type": "Organization",
           name: "Valverick AB",
+          logo: PUBLIC_BRAND_IMAGES.personalloggen.logo,
           taxID: "559573-1869",
           url: "https://restaurangboken.se",
           email: "info@restaurangboken.se",

@@ -1,0 +1,22 @@
+# Entreprenadkoll
+
+> Avtal, offerter, ändringar och tillägg (ÄTA) samt fakturaunderlag för små hantverksföretag. Kunden kan läsa och godkänna offerten via en personlig länk. ROT-uppgifter samlas med jobbet.
+
+## Snabbfakta
+
+- Webbplats: https://entreprenadkoll.se
+- Företag: Valverick AB, organisationsnummer 559573-1869
+- Pris: 329 kr/mån exkl. moms per personlig licens
+- Provperiod: 30 dagar utan kort
+- Plattform: webb, iOS och Android
+- Kundkontakt: hantverkaren delar kundlänken från sitt eget SMS- eller mejlprogram
+- Fakturering: tjänsten samlar fakturaunderlag; fakturan skapas i hantverkarens bokföringsprogram
+- ROT: underlag och förbehåll om Skatteverkets beslut, ingen garanti för avdrag
+
+## Offentliga sidor
+
+- [Startsida](https://entreprenadkoll.se/): Produktens funktioner och presentation
+- [Användarhandbok](https://entreprenadkoll.se/entreprenadkoll-handbok): Så fungerar tjänsten, med riktiga skärmbilder och exempeluppgifter
+- [Blogg](https://entreprenadkoll.se/blogg): Information om avtal, ÄTA och fakturaunderlag
+- [Villkor](https://entreprenadkoll.se/terms)
+- [Integritetspolicy](https://entreprenadkoll.se/gdpr)
