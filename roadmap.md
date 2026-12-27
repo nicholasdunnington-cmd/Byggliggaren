@@ -1,5 +1,11 @@
 # Roadmap
 
+## Entreprenadkoll A/B-utskick
+- [x] Två korta mejl med ny ämnesrad A; 120 per vardag och högst 60 per variant.
+- [x] Sparad variant, korrekt ursprungsmejl i uppföljning och admin-RLS-aggregat för skickade/nej tack/registrerade; handskickade mejl behåller rätt mall.
+- [x] 90 regeltester, återställd SQL-kontroll av atomisk 60/60-kvot och helgspärr, samt A/B-förhandsvisning och resultat på dator/mobil; inga mejl skickade.
+- [ ] Publicering och val av sänddag innan körning.
+
 ## Officiella bilder för AI och sökmotorer (tre sajter)
 - [x] Egna logotyper, delningsbilder och riktiga offentliga skärmbilder kopplade till startsidornas bildinformation.
 - [x] Bildlänkar i llms.txt och facts.json, egna Entreprenadkoll-fakta på samtliga domänalias; pizza får fortsatt 404.

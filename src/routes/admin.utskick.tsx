@@ -21,6 +21,7 @@ import {
   EK_OUTREACH_DAILY_MAX, OUTREACH_GROUPS, addDays, applyFirstMailFilter, clampDailyMax, fillDays, groupDailyMax, isOutreachSource, nextSendDate, outreachGroupOf, pendingByDateFor, planDays, senderKeyFor, stockholmDate,
   type OutreachMailType, type OutreachSource, type QueueStatus, type SenderKey,
 } from "@/lib/outreach-schedule";
+import { craftEmail, type CraftVariant } from "@/lib/craft-leads";
 import { getOutreachSenders, planOutreach, sendOutreachTestMail } from "@/lib/outreach.functions";
 
 type OutreachTab = "forsta" | "uppfoljning" | "sok" | "ring";
@@ -43,7 +44,7 @@ export const Route = createFileRoute("/admin/utskick")({
 const db = supabase as any;
 type QueueRow = {
   id: string; source: string; lead_id: string; lead_name: string; to_email: string; send_date: string; scheduled_at: string;
-  status: QueueStatus; error: string | null; sent_at: string | null; mail_type: OutreachMailType;
+  mail_variant: CraftVariant | null; status: QueueStatus; error: string | null; sent_at: string | null; mail_type: OutreachMailType;
 };
 type Senders = Record<SenderKey, string | null>;
 type MailView = { row: QueueRow; loading: boolean; subject?: string; body?: string; phone?: string | null; error?: string };
@@ -69,6 +70,8 @@ function OutreachPage() {
   const [picked, setPicked] = useState<Set<OutreachSource>>(new Set());
   const [date, setDate] = useState(() => nextSendDate());
   const [max, setMax] = useState(String(OUTREACH_DAILY_DEFAULT));
+  const [draft, setDraft] = useState<CraftVariant | null>(null);
+  const [abResults, setAbResults] = useState<{ variant: CraftVariant; sent: number; declined: number; registered: number }[] | null>(null);
   const [queue, setQueue] = useState<QueueRow[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -83,7 +86,7 @@ function OutreachPage() {
     const { data, error } = await db.from(def.table).select(def.select).eq(def.idCol, def.idCol === "cfar_nr" ? Number(row.lead_id) : row.lead_id).maybeSingle();
     if (error) return fail(error.message);
     if (!data) return fail("Leadet finns inte kvar i listan, så mejlet kan inte visas.");
-    const item = toLeadItem(row.source, data);
+    const item = toLeadItem(row.source, row.source === "hantverkare" && row.mail_type === "forsta" ? { ...data, outreach_variant: row.mail_variant } : data);
     const mail = row.mail_type === "uppfoljning" ? followupWithOriginal(item) : originalEmail(item);
     if (!mail.subject || !mail.body) return fail("Det finns inget färdigt mejl för den här listan.");
     setView((v) => (v?.row.id === row.id ? { row, loading: false, subject: mail.subject, body: mail.body, phone: item.phone } : v));
@@ -92,11 +95,13 @@ function OutreachPage() {
   const today = stockholmDate();
   const load = useCallback(async () => {
     const [q] = await Promise.all([
+      // Resultaten aggregeras över hela historiken, inte bara den visade listan.
+
       (async () => {
         // Hämta hela historiken: skickade mejl ska inte försvinna ur listan efter några dagar.
         const all: QueueRow[] = [];
         for (let from = 0; from < 50000; from += 1000) {
-          const { data, error } = await db.from("outreach_queue").select("id,source,lead_id,lead_name,to_email,send_date,scheduled_at,status,error,sent_at,mail_type")
+          const { data, error } = await db.from("outreach_queue").select("id,source,lead_id,lead_name,to_email,send_date,scheduled_at,status,error,sent_at,mail_type,mail_variant")
             .order("scheduled_at", { ascending: true }).order("id", { ascending: true }).range(from, from + 999);
           if (error) return { data: null, error };
           all.push(...(data ?? []));
@@ -111,6 +116,8 @@ function OutreachPage() {
       }),
     ]);
     if (q.error) toast.error(q.error.message); else setQueue(q.data ?? []);
+    const stats = await db.from("craft_outreach_ab_results").select("variant,sent,declined,registered");
+    if (stats.error) { setAbResults(null); toast.error(stats.error.message); } else setAbResults(stats.data ?? []);
   }, []);
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { fetchSenders().then(setSenders).catch(() => setSenders({ byggliggaren: null, restaurangboken: null, entreprenadkoll: null })); }, [fetchSenders]);
@@ -223,7 +230,7 @@ function OutreachPage() {
                         <button type="button" className="min-w-0 rounded-sm text-left hover:underline focus-visible:outline-2 focus-visible:outline-ring" aria-label={`Visa mejlet till ${r.lead_name || r.to_email}`} onClick={() => void openMail(r)}>
                           <span className="block truncate">{r.lead_name || r.to_email}</span>
                           <span className="block truncate text-xs text-muted-foreground">
-                            {isOutreachSource(r.source) ? LEAD_SOURCES[r.source].label : r.source} · {r.to_email}{r.error ? ` · ${r.error}` : ""}
+                            {isOutreachSource(r.source) ? LEAD_SOURCES[r.source].label : r.source} · {r.to_email}{r.mail_variant ? ` · Variant ${r.mail_variant}` : ""}{r.error ? ` · ${r.error}` : ""}
                           </span>
                         </button>
                         <span className="flex shrink-0 items-center gap-1">
@@ -272,6 +279,27 @@ function OutreachPage() {
               ) : <span className="text-muted-foreground">{k === "entreprenadkoll" ? "Inget konto inlagt ännu. Listan kan inte planeras förrän brevlådan på entreprenadkoll.eu är inlagd." : "Mejlas för hand från din egen e-postapp, direkt i respektive lista."}</span>}
             </div>
           ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Entreprenadkoll · A/B-test</CardTitle>
+          <CardDescription>120 förstamejl per helgfri vardag, högst 60 av varje variant. Uppföljning sju vardagar senare; avböjanden, studsar och registrerade konton stoppas.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" size="sm" onClick={() => setDraft("A")}>Visa mejl A · Kundöverenskommelser</Button>
+            <Button variant="outline" size="sm" onClick={() => setDraft("B")}>Visa mejl B · Enklare vardag</Button>
+          </div>
+          <table className="w-full text-left text-sm" aria-label="Entreprenadkolls A/B-resultat">
+            <thead><tr className="border-b border-border"><th className="py-2">Variant</th><th>Skickade</th><th>Nej tack</th><th>Registrerade</th></tr></thead>
+            <tbody>{(["A", "B"] as CraftVariant[]).map((variant) => {
+              const result = abResults?.find((r) => r.variant === variant);
+              return <tr key={variant} className="border-b border-border"><th className="py-2">{variant}</th><td>{abResults ? result?.sent ?? 0 : "–"}</td><td>{abResults ? result?.declined ?? 0 : "–"}</td><td>{abResults ? result?.registered ?? 0 : "–"}</td></tr>;
+            })}</tbody>
+          </table>
+          <p className="text-xs text-muted-foreground">Registrerade och Nej tack visar leadens aktuella status, inte öppnade mejl eller betalande kunder. Äldre utskick ingår inte. Vid för få godkända mottagare kan det bli färre än 60 per variant.</p>
         </CardContent>
       </Card>
 
@@ -325,7 +353,7 @@ function OutreachPage() {
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Högst {OUTREACH_DAILY_MAX} förstamejl per dag. Överskottet går till kommande vardagar, upp till sex veckor framåt, och listorna turas om. Röda dagar samt midsommar-, jul- och nyårsafton hoppas alltid över. Små hantverksbolag går från Entreprenadkolls eget konto med egen kvot: högst {EK_OUTREACH_DAILY_MAX} per dag, bara vardagar, och uppföljning sju vardagar senare.
+                Högst {OUTREACH_DAILY_MAX} förstamejl per dag. Överskottet går till kommande vardagar, upp till sex veckor framåt, och listorna turas om. Röda dagar samt midsommar-, jul- och nyårsafton hoppas alltid över. Små hantverksbolag går från Entreprenadkolls eget konto med egen kvot: {EK_OUTREACH_DAILY_MAX} per vardag (60 A + 60 B), oberoende av antal-fältet ovan, och uppföljning sju vardagar senare.
               </p>
               {preview.length > 1 && <p className="text-sm" data-testid="outreach-preview">Fördelas på {preview.length} dagar: {daysText(preview)}.</p>}
               {picked.size > 0 && willPlan < pickedTotal && (
@@ -341,7 +369,7 @@ function OutreachPage() {
             <CardHeader>
               <CardTitle className="text-base">Automatiskt efter sju dagar</CardTitle>
               <CardDescription>
-                Högst {OUTREACH_FOLLOWUP_DAILY_MAX} uppföljningar per vardag kl. {hours}, med ursprungsmejlet längst ner. Kvoten är helt separat från förstamejlens {OUTREACH_DAILY_MAX}. Nej tack, spärrade och registrerade leads stoppas före sändning. Restaurangmejl som du skickat för hand från listan följs upp för hand där; bara de som gått via utskicket här får automatisk uppföljning.
+                Högst {OUTREACH_FOLLOWUP_DAILY_MAX} uppföljningar per vardag kl. {hours} (Entreprenadkoll har egen kvot på 120, sju vardagar efter förstamejlet), med ursprungsmejlet längst ner. Kvoten är helt separat från förstamejlens {OUTREACH_DAILY_MAX}. Nej tack, spärrade och registrerade leads stoppas före sändning. Restaurangmejl som du skickat för hand från listan följs upp för hand där; bara de som gått via utskicket här får automatisk uppföljning.
               </CardDescription>
             </CardHeader>
             <CardContent><OutreachReplyStatus onChanged={onRepliesChanged} /></CardContent>
@@ -369,6 +397,13 @@ function OutreachPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={!!draft} onOpenChange={(o) => { if (!o) setDraft(null); }}>
+        <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader><DialogTitle>Entreprenadkoll · Mejl {draft}</DialogTitle><DialogDescription>Förhandsvisning – inget mejl skickas.</DialogDescription></DialogHeader>
+          {draft && <div className="space-y-3 text-sm"><p className="font-medium">{craftEmail({ name: "" }, draft).subject}</p><div className="whitespace-pre-wrap break-words">{craftEmail({ name: "" }, draft).body}</div></div>}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!view} onOpenChange={(o) => { if (!o) setView(null); }}>
         <DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-2xl">

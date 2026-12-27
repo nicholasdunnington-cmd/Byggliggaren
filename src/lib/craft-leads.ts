@@ -49,7 +49,7 @@ const TRIAL_LINES = [
 ];
 
 type MailRow = { name: string };
-export function craftEmail(r: MailRow) {
+export function legacyCraftEmail(r: MailRow) {
   return {
     subject: "En enklare vardag med kunderna – testa Entreprenadkoll gratis i 30 dagar",
     body: [
@@ -88,9 +88,31 @@ export function craftFollowupEmail(_r: MailRow, sent: string) {
       "",
       ...TRIAL_LINES,
       "",
-      "Hör gärna av er om ni har frågor – ett kort svar räcker.",
+      "Vill ni prova på nästa jobb? Hör gärna av er om ni har frågor – ett kort svar räcker.",
       "",
       ...SIGN,
     ].join("\n"),
   };
 }
+
+export type CraftVariant = "A" | "B";
+export const CRAFT_VARIANT_DAILY_MAX = 60;
+export const craftVariant = (v: unknown): CraftVariant | null => v === "A" || v === "B" ? v : null;
+/** Samma balansregel som köns atomiska tilldelning; färre bokade platser får nästa mejl. */
+export const nextCraftVariant = (a: number, b: number): CraftVariant => a <= b ? "A" : "B";
+export function craftEmail(_r: MailRow, variant: CraftVariant = "A") {
+  const intro = variant === "A" ? [
+    "Jobb, priser och tillägg bestäms lätt i sms och samtal. När det är dags att fakturera kan det bli oklart vad som faktiskt ingick.", "",
+    "Med Entreprenadkoll får kunden godkänna offert och tillägg via en länk i mobilen – utan konto eller app. Pris, foton och kundens klartecken samlas på jobbet. Tydligare för båda och mindre risk för missförstånd.",
+  ] : [
+    "Blir det en del kvällsjobb med offerter, foton och ROT-uppgifter efter en dag hos kunderna?", "",
+    "Med Entreprenadkoll kan du prata in jobbet på plats, läsa igenom beskrivningen och skicka offerten. Kunden godkänner via en länk i mobilen. Tillägg, timmar, material och ROT-uppgifter samlas på jobbet, redo som fakturaunderlag.",
+  ];
+  return {
+    subject: variant === "A" ? "Slipp bråk om vad ni kom överens om" : "Mindre pappersjobb efter att ni lämnat kunden",
+    body: ["Hej!", "", ...intro, "", "Se hur det fungerar på 60 sekunder:", EK_FILM_URL, "", ...TRIAL_LINES, "", "Fungerar på webben och som app i mobilen.", "", ...SIGN].join("\n"),
+  };
+}
+
+/** Inga EK-mejl lämnar kön om senaste inkorgskontrollen misslyckats eller inte läst alla nya svar. */
+export const craftInboxReady = (scan: { ok: boolean; pending?: boolean } | undefined) => scan?.ok === true && scan.pending !== true;

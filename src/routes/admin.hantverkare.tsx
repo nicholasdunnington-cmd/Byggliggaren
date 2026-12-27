@@ -12,7 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { orgNrLabel, mailHtml, mailtoHref } from "@/lib/scb-restaurants";
 import { LAN_NAMES } from "@/lib/pm-leads";
 import { Link } from "@tanstack/react-router";
-import { CRAFT_DEFAULT_CODES, CRAFT_PAGE_SIZE, CRAFT_SCB_CODES, craftEmail, type CraftScbCode } from "@/lib/craft-leads";
+import { CRAFT_DEFAULT_CODES, CRAFT_PAGE_SIZE, CRAFT_SCB_CODES, craftEmail, craftVariant, legacyCraftEmail, type CraftVariant, type CraftScbCode } from "@/lib/craft-leads";
 import { enrichCraftLeads, importCraftRegister } from "@/lib/craft-leads.functions";
 
 export const Route = createFileRoute("/admin/hantverkare")({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/admin/hantverkare")({
 type Row = {
   id: string; name: string; company_name: string | null; org_nr: string | null; email: string | null; phone: string | null;
   city: string | null; street: string | null; lan: string | null; sni: string | null; employees_class: number | null;
-  status: string; contacted_at: string | null; enriched_at: string | null; cfar_nr: number | null;
+  outreach_variant: CraftVariant | null; status: string; contacted_at: string | null; enriched_at: string | null; cfar_nr: number | null;
 };
 const STATUSES = { ny: "Ny", kontaktad: "Kontaktad", intresserad: "Intresserad", registrerad: "Registrerad", nej_tack: "Nej tack" } as const;
 const sel = "h-9 rounded-md border border-input bg-background px-2 text-sm";
@@ -102,10 +102,11 @@ function CraftPage() {
     if (error) return toast.error(error.message);
     setRows((p) => p?.map((x) => (x.id === r.id ? { ...x, ...patch } : x)) ?? null);
   }
-  const markMailed = (r: Row) => { if (r.status === "ny") void update(r, { status: "kontaktad", contacted_at: new Date().toISOString() }); };
+  const markMailed = (r: Row) => { if (r.status === "ny") void update(r, { status: "kontaktad", contacted_at: new Date().toISOString(), outreach_variant: "A" }); };
 
   async function copyMail(r: Row) {
-    const m = craftEmail(r);
+    const v = craftVariant(r.outreach_variant);
+    const m = r.contacted_at && !v ? legacyCraftEmail(r) : craftEmail(r, v ?? "A");
     try {
       await navigator.clipboard.write([new ClipboardItem({
         "text/plain": new Blob([m.body], { type: "text/plain" }),
@@ -193,7 +194,8 @@ function CraftPage() {
       {!rows ? <p className="text-sm text-muted-foreground">Laddar…</p> : rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">Inga kontakter matchar.</p>
       ) : rows.map((r) => {
-        const m = craftEmail(r);
+        const v = craftVariant(r.outreach_variant);
+    const m = r.contacted_at && !v ? legacyCraftEmail(r) : craftEmail(r, v ?? "A");
         return (
           <Card key={r.id}>
             <CardContent className="p-4 space-y-2">

@@ -10,7 +10,7 @@ import { tradeEmail, tradeLandingUrl, tradeWork } from "./trade-leads";
 import { leadEmailDraft, SIGNUP_URL } from "./restaurant-leads";
 import { tenderEmail, tenderFollowupEmail } from "./tender-awards";
 import { ADDON_MAIL_LINE_SHORT } from "./construction-addon";
-import { CRAFT_LINK_LABELS, craftEmail, craftFollowupEmail } from "./craft-leads";
+import { CRAFT_LINK_LABELS, craftEmail, craftFollowupEmail, craftVariant, legacyCraftEmail } from "./craft-leads";
 import { swedishCalendar } from "./restaurant-ob";
 
 /** Uppföljningen dyker upp så här många dagar efter första mejlet – samma för alla listor. */
@@ -73,7 +73,7 @@ export const LEAD_SOURCES = {
   hantverkare: {
     label: "Små hantverksbolag (Entreprenadkoll)", brand: "Entreprenadkoll", table: "craft_leads", idCol: "id", path: "/admin/hantverkare",
     contactedCol: "contacted_at", followupCol: "followup_sent_at", searchCols: ["name", "company_name", "email", "city", "org_nr"], blockCols: ["email_blocked"],
-    select: "id,name,company_name,org_nr,email,phone,city,sni,status,contacted_at,followup_sent_at,email_blocked",
+    select: "id,name,company_name,org_nr,email,phone,city,sni,status,contacted_at,followup_sent_at,email_blocked,outreach_variant",
   },
   foretag: {
     label: "Företagssök (Mailaktivitet)", brand: "Byggliggaren", table: "company_leads", idCol: "id", path: "/admin/emails",
@@ -164,7 +164,10 @@ export function originalEmail(item: LeadItem): Mail {
     case "redovisning": return accountingEmail(r as any);
     case "entreprenor": return tradeEmail(r as any);
     case "upphandling": return tenderEmail(r as any);
-    case "hantverkare": return craftEmail(r as any);
+    case "hantverkare": {
+      const variant = craftVariant(r.outreach_variant);
+      return !variant && item.contactedAt ? legacyCraftEmail(r as any) : craftEmail(r as any, variant ?? "A");
+    }
     default: return { subject: "", body: "" };
   }
 }

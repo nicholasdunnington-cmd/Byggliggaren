@@ -1,3 +1,4 @@
+import { craftInboxReady } from "./craft-leads";
 import { LEAD_SOURCES, followupHtml, followupWithOriginal, leadMailHtml, originalEmail, toLeadItem } from "./lead-followups";
 import { tagLeadLinks } from "./warm-leads";
 import { buildMimeMessage } from "./mime-message";
@@ -72,7 +73,7 @@ export async function sendOutreachTest(key: SenderKey): Promise<{ ok: boolean; t
   }
 }
 
-type QueueRow = { id: string; source: string; lead_id: string; attempts: number; mail_type: OutreachMailType };
+type QueueRow = { mail_variant: "A" | "B" | null; id: string; source: string; lead_id: string; attempts: number; mail_type: OutreachMailType };
 
 /** Körs av schemat var femte minut 07–16 när något är planerat. Dagskvoterna låses atomiskt i databasen. */
 export async function processOutreachDue(now = new Date()) {
@@ -88,16 +89,19 @@ export async function processOutreachDue(now = new Date()) {
   await queue().update({ status: "misslyckad", error: "Avbröts mitt i sändningen. Kontrollera om mejlet gått iväg innan du försöker igen." })
     .eq("status", "skickar").lt("claimed_at", new Date(now.getTime() - 15 * 60000).toISOString());
 
-  // Läs nya svar först, så att den som just tackat nej inte får ett planerat mejl. Ett fel här stoppar inte utskicken.
+  // Entreprenadkoll skickar inte förrän alla nya svar har kunnat kontrolleras.
+  let ekInboxReady = false;
   try {
     const { scanAllOutreachReplies } = await import("./outreach-replies.server");
-    await scanAllOutreachReplies(30, now);
+    const scans = await scanAllOutreachReplies(30, now);
+    ekInboxReady = craftInboxReady(scans.entreprenadkoll);
   } catch (e) { console.error("outreach: inbox check failed", e); }
 
   const sessions = new Map<SenderKey, SmtpSession>();
   const dead = new Set<SenderKey>();
   try {
     for (const [group, mailType] of OUTREACH_GROUPS.flatMap((g) => (["forsta", "uppfoljning"] as OutreachMailType[]).map((t) => [g, t] as const))) {
+      if (group === "entreprenadkoll" && !ekInboxReady) { result.note = "Entreprenadkoll väntar på fullständig inkorgskontroll"; continue; }
       // Funktionen räknar gruppens egen dagskvot och gör anspråk på raderna i samma transaktion.
       const { data: claimedRows, error } = await db.rpc("claim_outreach_batch", {
         _mail_type: mailType, _now: now.toISOString(), _limit: OUTREACH_RUN_LIMIT, _group: group,
@@ -138,7 +142,7 @@ export async function processOutreachDue(now = new Date()) {
           const clash = sharedAddressConflict(leadIdentityNames(raw), to, (same ?? []).map(leadIdentityNames), raw.city ?? raw.kommun ?? null);
           if (clash) skip = `Adressen delas med ${clash} – oklart vems den är`;
         }
-        const item = skip ? null : toLeadItem(source, raw);
+        const item = skip ? null : toLeadItem(source, source === "hantverkare" && mailType === "forsta" ? { ...raw, outreach_variant: row.mail_variant } : raw);
         const mail = skip || !item ? null : mailType === "forsta" ? originalEmail(item) : followupWithOriginal(item);
         if (!skip && (!mail?.subject || !mail.body)) skip = "Inget färdigt mejl för listan";
         if (skip || !mail || !item) { await finish({ status: "hoppad", error: skip }); result.skipped++; continue; }
@@ -168,7 +172,7 @@ export async function processOutreachDue(now = new Date()) {
 
         const sentAt = new Date();
         await finish({ status: "skickad", sent_at: sentAt.toISOString(), subject: mail.subject, to_email: to, error: null });
-        let markQuery = db.from(def.table).update(mailType === "forsta" ? contactedPatch(source, sentAt) : followupPatch(source, sentAt)).eq(def.idCol, leadId);
+        let markQuery = db.from(def.table).update(mailType === "forsta" ? { ...contactedPatch(source, sentAt), ...(source === "hantverkare" ? { outreach_variant: row.mail_variant } : {}) } : followupPatch(source, sentAt)).eq(def.idCol, leadId);
         if (mailType === "uppfoljning" && def.followupCol) markQuery = markQuery.is(def.followupCol, null);
         const { error: markError } = await markQuery;
         if (markError) console.error("outreach: lead could not be marked", mailType, source, row.lead_id, markError.message);

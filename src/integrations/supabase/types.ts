@@ -1390,6 +1390,7 @@ export type Database = {
           name: string
           notes: string | null
           org_nr: string | null
+          outreach_variant: string | null
           phone: string | null
           phone_blocked: boolean
           post_nr: string | null
@@ -1416,6 +1417,7 @@ export type Database = {
           name: string
           notes?: string | null
           org_nr?: string | null
+          outreach_variant?: string | null
           phone?: string | null
           phone_blocked?: boolean
           post_nr?: string | null
@@ -1441,6 +1443,7 @@ export type Database = {
           name?: string
           notes?: string | null
           org_nr?: string | null
+          outreach_variant?: string | null
           phone?: string | null
           phone_blocked?: boolean
           post_nr?: string | null
@@ -2508,6 +2511,7 @@ export type Database = {
           lead_id: string
           lead_name: string
           mail_type: string
+          mail_variant: string | null
           scheduled_at: string
           send_date: string
           sent_at: string | null
@@ -2527,6 +2531,7 @@ export type Database = {
           lead_id: string
           lead_name?: string
           mail_type?: string
+          mail_variant?: string | null
           scheduled_at: string
           send_date: string
           sent_at?: string | null
@@ -2545,6 +2550,7 @@ export type Database = {
           lead_id?: string
           lead_name?: string
           mail_type?: string
+          mail_variant?: string | null
           scheduled_at?: string
           send_date?: string
           sent_at?: string | null
@@ -5054,7 +5060,16 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      craft_outreach_ab_results: {
+        Row: {
+          declined: number | null
+          registered: number | null
+          sent: number | null
+          variant: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
     }
     Functions: {
       accept_shift_swap: { Args: { _swap_id: string }; Returns: undefined }
@@ -5119,6 +5134,7 @@ export type Database = {
           lead_id: string
           lead_name: string
           mail_type: string
+          mail_variant: string | null
           scheduled_at: string
           send_date: string
           sent_at: string | null

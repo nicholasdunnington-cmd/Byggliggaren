@@ -20,7 +20,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 const imapDate = (d: Date) => `${d.getUTCDate()}-${MONTHS[d.getUTCMonth()]}-${d.getUTCFullYear()}`;
 
 type Stopped = { email: string; matched: string; leads: number };
-export type ReplyScan = { ok: boolean; checked: number; declined: Stopped[]; bounced: Stopped[]; error?: string };
+export type ReplyScan = { ok: boolean; checked: number; declined: Stopped[]; bounced: Stopped[]; pending?: boolean; error?: string };
 export type StopReason = "nej_tack" | "studs";
 const QUEUE_NOTE: Record<StopReason, string> = { nej_tack: "Svarade nej tack", studs: "Mejlet studsade – adressen tar inte emot mejl" };
 
@@ -59,6 +59,7 @@ export async function scanOutreachReplies(key: SenderKey, now = new Date()): Pro
       ? await imap.search(`SINCE ${imapDate(new Date(now.getTime() - FIRST_SCAN_DAYS * 86400000))}`)
       : (await imap.search(`UID ${known + 1}:*`)).filter((u) => u > known);
     const uids = found.slice(0, MAX_PER_RUN);
+    result.pending = found.length > uids.length;
     let last = known ?? Math.max(0, box.uidNext - 1);
     if (uids.length) last = found.length > uids.length ? uids[uids.length - 1]! : Math.max(last, uids[uids.length - 1]!);
 
@@ -114,7 +115,7 @@ export async function scanAllOutreachReplies(minAgeMinutes = 0, now = new Date()
   const out: Partial<Record<SenderKey, ReplyScan>> = {};
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   for (const k of keys) {
-    if (minAgeMinutes > 0) {
+    if (minAgeMinutes > 0 && k !== "entreprenadkoll") {
       const { data } = await (supabaseAdmin as any).from("outreach_inbox_state").select("checked_at").eq("sender", k).maybeSingle();
       if (data && now.getTime() - new Date(data.checked_at).getTime() < minAgeMinutes * 60000) continue;
     }

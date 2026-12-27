@@ -757,6 +757,20 @@
       "when": 1798305122024,
       "tag": "0107_restaurant_one_site_per_subscription",
       "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "7",
+      "when": 1798413691044,
+      "tag": "0108_entreprenadkoll_outreach_ab_120",
+      "breakpoints": true
+    },
+    {
+      "idx": 109,
+      "version": "7",
+      "when": 1798413885615,
+      "tag": "0109_verify_entreprenadkoll_ab_quotas",
+      "breakpoints": true
     }
   ]
 }

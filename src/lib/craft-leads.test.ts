@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { EK_FILM_URL, EK_TRIAL_URL, craftEmail, craftFollowupEmail, isCraftCompanySizeAllowed } from "./craft-leads";
+import { EK_FILM_URL, EK_TRIAL_URL, craftEmail, craftFollowupEmail, isCraftCompanySizeAllowed, nextCraftVariant, craftInboxReady, craftVariant, CRAFT_VARIANT_DAILY_MAX } from "./craft-leads";
 import { addSwedishWorkdays, followupHtml, isLeadFollowupDue, leadMailHtml, toLeadItem } from "./lead-followups";
 import { DECLINED_STATUS, declineMatch } from "./reply-optout";
 import { EK_OUTREACH_DAILY_MAX, OUTREACH_SOURCE_KEYS, firstMailSkipReason, followupSkipReason, groupDailyMax, outreachGroupOf, pendingByDateFor, planDays, senderKeyFor } from "./outreach-schedule";
@@ -9,6 +9,31 @@ import { tagLeadLinks } from "./warm-leads";
 const raw = { id: "a", name: "Exempel Bygg AB", org_nr: "165560000001", email: "info@example.se", status: "ny", contacted_at: null, dismissed_at: null, email_blocked: false };
 
 describe("Entreprenadkolls utskick till små hantverksbolag", () => {
+  it("utskick väntar om nej tack-svar inte kunnat kontrolleras", () => {
+    assert.equal(craftInboxReady(undefined), false); assert.equal(craftInboxReady({ ok: false }), false);
+    assert.equal(craftInboxReady({ ok: true, pending: true }), false); assert.equal(craftInboxReady({ ok: true, pending: false }), true);
+  });
+  it("120 bokningar fördelas 60 A och 60 B, även över flera batcher", () => {
+    let a = 0; let b = 0;
+    for (let i = 0; i < 120; i++) { const v = nextCraftVariant(a, b); if (v === "A") a++; else b++; }
+    assert.equal(a, 60); assert.equal(b, 60); assert.equal(CRAFT_VARIANT_DAILY_MAX, 60);
+    assert.equal(nextCraftVariant(20, 18), "B");
+    assert.equal(groupDailyMax("entreprenadkoll", 100), 120);
+  });
+  it("B behålls i både text och HTML när förstamejlet citeras", () => {
+    const item = toLeadItem("hantverkare", { ...raw, status: "kontaktad", contacted_at: "2027-01-11T08:00:00Z", outreach_variant: "B" });
+    const html = followupHtml(item);
+    assert.ok(html.includes(craftEmail(raw, "B").subject));
+    assert.ok(!html.includes(craftEmail(raw, "A").subject));
+    assert.equal(craftVariant("B"), "B"); assert.equal(craftVariant("annat"), null);
+  });
+  it("A och B har samma provvillkor och film", () => {
+    for (const variant of ["A", "B"] as const) {
+      const mail = craftEmail(raw, variant);
+      assert.ok(mail.body.includes(EK_FILM_URL)); assert.ok(mail.body.includes(EK_TRIAL_URL));
+      assert.match(mail.body, /329 kr\/mån exkl. moms per person/); assert.match(mail.body, /nej tack/);
+    }
+  });
   it("bara bolag i SCB:s klass 1–4 anställda tas med", () => {
     assert.equal(isCraftCompanySizeAllowed("2"), true);
     for (const cls of ["1", "3", null, ""]) assert.equal(isCraftCompanySizeAllowed(cls), false);
@@ -58,12 +83,12 @@ describe("Entreprenadkolls utskick till små hantverksbolag", () => {
     const registered = { ...raw, status: "registrerad", contacted_at: "2027-01-11T08:00:00Z", followup_sent_at: null };
     assert.equal(followupSkipReason("hantverkare", registered, new Date("2027-01-20T07:00:00Z")), "Status ändrad till Registrerad");
   });
-  it("eget konto och egen kvot på 100 per vardag som inte tar plats från andra listor", () => {
+  it("eget konto och egen kvot på 120 per vardag som inte tar plats från andra listor", () => {
     assert.equal(senderKeyFor("hantverkare"), "entreprenadkoll");
     assert.equal(outreachGroupOf("hantverkare"), "entreprenadkoll");
     assert.equal(outreachGroupOf("entreprenor"), "ovriga");
-    assert.equal(EK_OUTREACH_DAILY_MAX, 100);
-    assert.equal(groupDailyMax("entreprenadkoll", 400), 100);
+    assert.equal(EK_OUTREACH_DAILY_MAX, 120);
+    assert.equal(groupDailyMax("entreprenadkoll", 400), 120);
     assert.equal(groupDailyMax("ovriga", 400), 400);
     const pending = [{ source: "entreprenor", send_date: "2027-01-11" }, { source: "hantverkare", send_date: "2027-01-11" }];
     assert.deepEqual(pendingByDateFor(pending, "entreprenadkoll"), { "2027-01-11": 1 });

@@ -35,14 +35,14 @@ export const senderKeyFor = (source: OutreachSource): SenderKey => {
 export const SENDER_LABELS: Record<SenderKey, string> = { byggliggaren: "Byggliggaren", restaurangboken: "Restaurangboken", entreprenadkoll: "Entreprenadkoll" };
 
 /**
- * Entreprenadkolls lista har eget konto och egen dagskvot (100 förstamejl och 100 uppföljningar, bara vardagar),
+ * Entreprenadkolls lista har eget konto och egen dagskvot (120 förstamejl och 120 uppföljningar, bara vardagar),
  * räknad för sig i databasen (claim_outreach_batch, plan_outreach_followup), så att den aldrig tar plats från de andra listorna.
  */
 export type OutreachGroup = "ovriga" | "entreprenadkoll";
 export const OUTREACH_GROUPS: OutreachGroup[] = ["ovriga", "entreprenadkoll"];
-export const EK_OUTREACH_DAILY_MAX = 100;
+export const EK_OUTREACH_DAILY_MAX = 120;
 export const outreachGroupOf = (source: OutreachSource): OutreachGroup => (senderKeyFor(source) === "entreprenadkoll" ? "entreprenadkoll" : "ovriga");
-export const groupDailyMax = (group: OutreachGroup, max: number) => (group === "entreprenadkoll" ? Math.min(max, EK_OUTREACH_DAILY_MAX) : max);
+export const groupDailyMax = (group: OutreachGroup, max: number) => (group === "entreprenadkoll" ? EK_OUTREACH_DAILY_MAX : max);
 /** Antal planerade förstamejl per dag inom en grupp. */
 export function pendingByDateFor(rows: { source: string; send_date: string }[], group: OutreachGroup) {
   const out: Partial<Record<string, number>> = {};

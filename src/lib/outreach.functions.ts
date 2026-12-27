@@ -105,6 +105,14 @@ export const planOutreach = createServerFn({ method: "POST" })
       perList.push(list);
     }
 
+    // Blanda hantverkarna innan A/B-tilldelningen så listordning inte avgör varianten.
+    if (ek) for (const list of perList) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const a = list[i]; const b = list[j];
+        if (a && b) { list[i] = b; list[j] = a; }
+      }
+    }
     placed.push(...fillDays(interleave(perList, room), days));
     }
     if (!anyRoom) return { ok: false as const, error: "Dagstaket är redan planerat för alla dagar som går att välja." };
