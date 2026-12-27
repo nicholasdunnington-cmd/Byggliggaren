@@ -674,6 +674,17 @@ html.app-native .app-form-view[data-site="personalloggen"] {
 .app-recommend-restaurant { color: var(--restaurant-start); }
 .app-recommend-trigger:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 .app-recommend-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+/* Enhetliga huvudikoner endast i de riktiga apparna. */
+header[data-app-icons] { --app-icon-color: var(--brand-accent); }
+header[data-app-icons="personalloggen"] { --app-icon-color: var(--loggen-banner-foreground); }
+header[data-app-icons] :is([aria-label^="Notiser"], [aria-label="Meny"], [aria-label="Mitt konto"], [aria-label="Tipsa en vän"]) {
+  color: var(--app-icon-color);
+  width: 44px; height: 44px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+header[data-app-icons] :is([aria-label^="Notiser"], [aria-label="Meny"], [aria-label="Mitt konto"], [aria-label="Tipsa en vän"]) > svg {
+  width: 25px; height: 25px; stroke-width: 1.8;
+}
 .app-tips { --tips-action: var(--brand-accent); --tips-action-foreground: var(--brand-accent-foreground); }
 .theme-loggen .app-tips { --tips-action: var(--restaurant-start); --tips-action-foreground: var(--restaurant-start-foreground); }
 .app-tips-primary { background: var(--tips-action); color: var(--tips-action-foreground); }
