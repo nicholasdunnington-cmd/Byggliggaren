@@ -3,7 +3,7 @@
 ## Byggliggarens appidentitet, förslag 1–9 (2026-12-27)
 - [x] Större logga i oförändrad topplist; vita, skarpare block utan skuggor och upprepande undertexter. Svart-orange identitet med dagliga block markerade.
 - [x] Kom igång hopfälld på aktiva projekt; projektuppgifter nås där utan extra ruta, och via enkel knapp när guiden inte visas. Befintligt redigeringsformulär återanvänds.
-- [ ] Kontroll av mobil/dator, guide och redigering, samt oförändrad webb och andra appar.
+- [x] 320/393/1280 px: större logga i 69 px topp, mörka dagliga block, guide öppnas/stängs, redigeringsformulär nås utan dubblett och efter dold guide/omladdning. Underblock och återgång provade; webb/sparad webbapp och andra varumärkens avgränsning kontrollerade. Tom närvaro simulerad för guidekontrollen; inga projektuppgifter sparade. 10 tester godkända och byggkontroll OK.
 - [ ] Publicering och fysisk telefon återstår.
 
 ## Tipsa en vän i Byggliggaren och Restaurangboken (2026-12-27)
