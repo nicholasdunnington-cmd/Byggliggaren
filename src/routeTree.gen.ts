@@ -82,6 +82,7 @@ import { Route as StartsidaUtkastRouteImport } from './routes/startsida-utkast'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TestaRouteImport } from './routes/testa'
 import { Route as TidrapporteringRestaurangRouteImport } from './routes/tidrapportering-restaurang'
+import { Route as TipsaRouteImport } from './routes/tipsa'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as UpphandlingStartRouteImport } from './routes/upphandling-start'
 import { Route as VerkstadStartRouteImport } from './routes/verkstad-start'
@@ -584,6 +585,11 @@ const TidrapporteringRestaurangRoute =
     path: '/tidrapportering-restaurang',
     getParentRoute: () => rootRouteImport,
   } as any)
+const TipsaRoute = TipsaRouteImport.update({
+  id: '/tipsa',
+  path: '/tipsa',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UnsubscribeRoute = UnsubscribeRouteImport.update({
   id: '/unsubscribe',
   path: '/unsubscribe',
@@ -1295,6 +1301,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/tidrapportering-restaurang': typeof TidrapporteringRestaurangRoute
+  '/tipsa': typeof TipsaRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
@@ -1490,6 +1497,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/tidrapportering-restaurang': typeof TidrapporteringRestaurangRoute
+  '/tipsa': typeof TipsaRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
@@ -1686,6 +1694,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/testa': typeof TestaRoute
   '/tidrapportering-restaurang': typeof TidrapporteringRestaurangRoute
+  '/tipsa': typeof TipsaRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/upphandling-start': typeof UpphandlingStartRoute
   '/verkstad-start': typeof VerkstadStartRoute
@@ -1884,6 +1893,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/testa'
     | '/tidrapportering-restaurang'
+    | '/tipsa'
     | '/unsubscribe'
     | '/upphandling-start'
     | '/verkstad-start'
@@ -2079,6 +2089,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/testa'
     | '/tidrapportering-restaurang'
+    | '/tipsa'
     | '/unsubscribe'
     | '/upphandling-start'
     | '/verkstad-start'
@@ -2274,6 +2285,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/testa'
     | '/tidrapportering-restaurang'
+    | '/tipsa'
     | '/unsubscribe'
     | '/upphandling-start'
     | '/verkstad-start'
@@ -2471,6 +2483,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TestaRoute: typeof TestaRoute
   TidrapporteringRestaurangRoute: typeof TidrapporteringRestaurangRoute
+  TipsaRoute: typeof TipsaRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   UpphandlingStartRoute: typeof UpphandlingStartRoute
   VerkstadStartRoute: typeof VerkstadStartRoute
@@ -3050,6 +3063,13 @@ declare module '@tanstack/react-router' {
       path: '/tidrapportering-restaurang'
       fullPath: '/tidrapportering-restaurang'
       preLoaderRoute: typeof TidrapporteringRestaurangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tipsa': {
+      id: '/tipsa'
+      path: '/tipsa'
+      fullPath: '/tipsa'
+      preLoaderRoute: typeof TipsaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/unsubscribe': {
@@ -4106,6 +4126,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TestaRoute: TestaRoute,
   TidrapporteringRestaurangRoute: TidrapporteringRestaurangRoute,
+  TipsaRoute: TipsaRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   UpphandlingStartRoute: UpphandlingStartRoute,
   VerkstadStartRoute: VerkstadStartRoute,

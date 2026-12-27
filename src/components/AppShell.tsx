@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { appBackTarget } from "@/lib/app-back";
 import { readAppMode, useAppMode } from "@/lib/app-mode";
-import { LogOut, Shield, Receipt, CalendarDays, Menu, UserRound, ChevronLeft } from "lucide-react";
+import { LogOut, Shield, Receipt, CalendarDays, Menu, UserRound, ChevronLeft, ThumbsUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { useServerFn } from "@tanstack/react-start";
@@ -177,6 +177,7 @@ export function AppShell({ children, staff = false, venueName }: { children: Rea
               <span className="hidden sm:inline">Logga ut</span>
             </button>}
           </div>}
+          {appMode.native && !isPizza && !staff && <Link to="/tipsa" aria-label="Tipsa en vän" className={`app-recommend-trigger ${isLoggen ? "app-recommend-restaurant" : ""} flex size-11 shrink-0 items-center justify-center rounded-full`}><ThumbsUp size={25} strokeWidth={1.8} aria-hidden="true" /></Link>}
         </div>
       </header>
       <main className={`mx-auto max-w-5xl px-4 py-6${isLoggen && appMode.native && venueName ? " restaurant-app-main" : ""}`}>

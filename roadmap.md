@@ -1,5 +1,11 @@
 # Roadmap
 
+## Tipsa en vän i Byggliggaren och Restaurangboken (2026-12-27)
+- [x] Tumme i appens sidhuvud med orange/grön färg och egen tipssida med SMS, mejl, kopiering och butikernas betygslänkar.
+- [x] 2 regeltester godkända; båda apparna provade i 320/393/1280 px med kontaktval, kopiering, betygslänkar, omladdning och tillbaka. Webb, sparad webbapp och Pizzaregistret saknar den nya tummen. Byggkontroll OK.
+- [ ] Belöning för tips väntar på Nicholas svar; inga betalningsregler ändrade.
+- [ ] Publicering och faktisk SMS/mejlöppning på fysisk telefon återstår.
+
 ## Byggliggarens app: enbart blockmenyer (2026-12-27)
 - [x] Översikt och underblock för Tid & liggare, Arbetsmiljö & dagbok och Inställningar; QR-skylt direkt åtkomlig.
 - [x] Alla huvud- och underflikrader dolda i riktiga appen, tillbaka ett steg upp; webb och Pizzaregistret orörda.

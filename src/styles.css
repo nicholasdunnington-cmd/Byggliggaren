@@ -670,6 +670,13 @@ html.app-native .app-form-view[data-site="personalloggen"] {
   font-size: 0.875rem; box-shadow: none;
 }
 .restaurant-new-venue:hover { background: color-mix(in oklab, var(--restaurant-action) 90%, black); }
+.app-recommend-trigger { color: var(--brand-accent); }
+.app-recommend-restaurant { color: var(--restaurant-start); }
+.app-recommend-trigger:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.app-recommend-trigger:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.app-tips { --tips-action: var(--brand-accent); --tips-action-foreground: var(--brand-accent-foreground); }
+.theme-loggen .app-tips { --tips-action: var(--restaurant-start); --tips-action-foreground: var(--restaurant-start-foreground); }
+.app-tips-primary { background: var(--tips-action); color: var(--tips-action-foreground); }
 .restaurant-venue-status { background: color-mix(in oklab, var(--landing-hero-foreground) 14%, transparent); color: var(--landing-hero-foreground); }
 .restaurant-venue-status[data-status="paused"], .restaurant-venue-status[data-status="inactive"] { background: var(--brand-accent); color: var(--brand-accent-foreground); }
 /* Restaurangbokens schema: varje avdelning har sin färg, på chefens schema och i Mina pass. */
