@@ -143,18 +143,17 @@ export function splitInterval(startMs: number, endMs: number, s: ObSettings): Ob
 }
 
 export type Interval = { employee_id: string; start: number; end: number };
-/** Parar in/ut per person; ut mer än 16 h efter in räknas inte. */
-export function pairCheckIns(events: { employee_id: string; type: "in" | "out"; ts: string }[]): Interval[] {
-  const by = new Map<string, typeof events>();
-  for (const e of events) by.set(e.employee_id, [...(by.get(e.employee_id) ?? []), e]);
+/**
+ * Gör arbetspass av redan granskade par (in, ut, in, ut …) från validatedAttendancePairs,
+ * så att löneunderlaget räknar på exakt samma pass som Arbetade timmar.
+ */
+export function intervalsFromPairs(pairs: { employee_id: string; type: string; ts: string }[]): Interval[] {
   const out: Interval[] = [];
-  for (const [emp, list] of by) {
-    let open: number | null = null;
-    for (const e of [...list].sort((a, b) => a.ts.localeCompare(b.ts))) {
-      const t = Date.parse(e.ts);
-      if (e.type === "in") open = t;
-      else if (open !== null) { if (t - open <= 16 * 3600_000) out.push({ employee_id: emp, start: open, end: t }); open = null; }
-    }
+  for (let i = 0; i + 1 < pairs.length; i += 2) {
+    const a = pairs[i], b = pairs[i + 1];
+    if (!a || !b || a.type !== "in" || b.type !== "out" || a.employee_id !== b.employee_id) continue;
+    const start = Date.parse(a.ts), end = Date.parse(b.ts);
+    if (end > start) out.push({ employee_id: a.employee_id, start, end });
   }
   return out;
 }

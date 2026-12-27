@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,8 +8,9 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { deliverFile } from "@/lib/app-share";
 import { Download, Moon, AlertTriangle } from "lucide-react";
+import { loadAttendance } from "@/lib/attendance-data";
 import { Switch } from "@/components/ui/switch";
-import { parseObSettings, pairCheckIns, buildPayroll, findDeviations, payrollCsv, payrollImportCsv, agreementDefaultOb, isAgreementDefault, describeObWindow, type ObSettings, type ObRuleKey, type ObWindow } from "@/lib/restaurant-ob";
+import { parseObSettings, intervalsFromPairs, buildPayroll, findDeviations, payrollCsv, payrollImportCsv, agreementDefaultOb, isAgreementDefault, describeObWindow, type ObSettings, type ObRuleKey, type ObWindow } from "@/lib/restaurant-ob";
 
 const fmt = (n: number) => n.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
 
@@ -17,39 +19,33 @@ async function loadMonth(projectId: string, month: string) {
   const from = `${month}-01`;
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const to = `${month}-${String(last).padStart(2, "0")}`;
-  const start = new Date(Date.UTC(y, m - 1, 1) - 86400_000).toISOString();
-  const end = new Date(Date.UTC(y, m, 1) + 86400_000).toISOString();
-  const checks: any[] = [];
-  for (let page = 0; page < 50; page++) {
-    const { data, error } = await supabase.from("check_ins").select("employee_id, type, ts").eq("project_id", projectId).gte("ts", start).lte("ts", end).order("ts").range(page * 1000, page * 1000 + 999);
-    if (error) throw error;
-    checks.push(...(data ?? []));
-    if ((data ?? []).length < 1000) break;
-  }
   const [{ data: shifts, error: se }, { data: emps, error: ee }, { data: proj, error: pe }] = await Promise.all([
     supabase.from("shifts").select("employee_id, shift_date, start_time, end_time").eq("project_id", projectId).gte("shift_date", from).lte("shift_date", to),
     supabase.from("employees").select("id, name, personal_number, companies!inner(project_id)").eq("companies.project_id", projectId),
     supabase.from("projects").select("ob_settings, scheduling_enabled").eq("id", projectId).single(),
   ]);
   if (se || ee || pe) throw se || ee || pe;
-  return { from, to, checks, shifts: shifts ?? [], emps: emps ?? [], ob: parseObSettings(proj?.ob_settings), scheduling: proj?.scheduling_enabled !== false };
+  return { from, to, shifts: shifts ?? [], emps: emps ?? [], ob: parseObSettings(proj?.ob_settings), scheduling: proj?.scheduling_enabled !== false };
 }
 
 export function RestaurantPayrollPanel({ projectId, standalone = false }: { projectId: string; standalone?: boolean }) {
   const qc = useQueryClient();
   const [month, setMonth] = useState(() => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" }).slice(0, 7));
   const { data, isLoading } = useQuery({ queryKey: ["restaurant-payroll", projectId, month], queryFn: () => loadMonth(projectId, month) });
+  // Samma granskade pass som Arbetade timmar; hämtas en gång och delas mellan månaderna.
+  const { data: attendance, error: attendanceError } = useQuery({ queryKey: ["restaurant-payroll-attendance", projectId], queryFn: () => loadAttendance(supabase, projectId) });
   const [ob, setOb] = useState<ObSettings | null>(null);
   const [saving, setSaving] = useState(false);
   useEffect(() => { if (data) setOb(data.ob); }, [data]);
 
   const result = useMemo(() => {
-    if (!data || !ob) return null;
+    if (!data || !ob || !attendance) return null;
     const people = new Map(data.emps.map((e: any) => [e.id, { name: e.name, personal_number: e.personal_number }]));
-    const all = pairCheckIns(data.checks as any);
+    const all = intervalsFromPairs(attendance.safeEvents);
+    const pending = attendance.issues.filter((i) => i.blocking && !i.reviewed && i.date >= data.from && i.date <= data.to).length;
     const inMonth = all.filter((i) => { const d = new Date(i.start).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" }); return d >= data.from && d <= data.to; });
-    return { people, rows: buildPayroll(inMonth, people, ob), deviations: data.scheduling ? findDeviations(data.shifts, inMonth) : [] };
-  }, [data, ob]);
+    return { people, rows: buildPayroll(inMonth, people, ob), deviations: data.scheduling ? findDeviations(data.shifts, inMonth) : [], pending };
+  }, [data, ob, attendance]);
 
   async function saveOb() {
     if (!ob) return;
@@ -77,7 +73,7 @@ export function RestaurantPayrollPanel({ projectId, standalone = false }: { proj
   const setRule = (key: ObRuleKey, patch: Partial<ObWindow>) => setOb((o) => (o ? { ...o, [key]: { ...o[key], ...patch } } : o));
 
   return (
-    <section className={standalone ? "restaurant-payroll-page space-y-4" : "space-y-5 border-t border-border py-5"}>
+    <section className={standalone ? "restaurant-payroll-page space-y-4" : "space-y-5"}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           {standalone ? <h2 className="text-xl font-semibold">Löneunderlag med OB</h2> : <h3 className="text-base font-semibold">Löneunderlag med OB</h3>}
@@ -126,7 +122,8 @@ export function RestaurantPayrollPanel({ projectId, standalone = false }: { proj
         ) : null}
       </details>
 
-      {isLoading || !result ? <p className="text-sm text-muted-foreground">Laddar…</p> : result.rows.length === 0 ? <p className="text-sm text-muted-foreground">Inga avslutade pass den här månaden.</p> : (
+      {result && result.pending > 0 ? <p role="status" className="flex items-start gap-2 rounded-md border border-border bg-muted px-3 py-2 text-sm"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" /><span>{result.pending === 1 ? "1 stämpling väntar" : `${result.pending} stämplingar väntar`} på granskning och räknas inte med ännu. <Link to="/projects/$id/timmar" params={{ id: projectId }} className="font-medium text-primary underline underline-offset-2">Granska under Arbetade timmar</Link></span></p> : null}
+      {attendanceError ? <p className="text-sm text-destructive">Stämplingarna kunde inte hämtas. Försök igen.</p> : isLoading || !result ? <p className="text-sm text-muted-foreground">Laddar…</p> : result.rows.length === 0 ? <p className="text-sm text-muted-foreground">Inga avslutade pass den här månaden.</p> : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[620px] text-sm">
             <thead className="text-left text-xs uppercase text-muted-foreground"><tr>
@@ -136,7 +133,7 @@ export function RestaurantPayrollPanel({ projectId, standalone = false }: { proj
               <tr key={r.name + r.personal_number}><td className="py-1.5 pr-3">{r.name}</td><td className="py-1.5 pr-3 text-right tabular-nums">{fmt(r.ordinary)} h</td><td className="py-1.5 pr-3 text-right tabular-nums">{fmt(r.weekday)} h</td><td className="py-1.5 pr-3 text-right tabular-nums">{fmt(r.weekend)} h</td><td className="py-1.5 pr-3 text-right tabular-nums">{fmt(r.night)} h</td><td className="py-1.5 pr-3 text-right font-medium tabular-nums">{fmt(r.total)} h</td><td className="py-1.5 text-right tabular-nums">{r.meals}</td></tr>
             ))}</tbody>
           </table>
-          <p className="mt-2 text-xs text-muted-foreground">Natt är nattillägget mellan 01 och 06, som läggs ovanpå OB. Totalt är den stämplade tiden; OB-timmarna avrundas enligt reglerna ovan. Personalmåltider räknas som ett pass på minst 4 timmar och är ett underlag för kostförmån.</p>
+          <p className="mt-2 text-xs text-muted-foreground">Natt är nattillägget mellan 01 och 06, som läggs ovanpå OB. Underlaget räknar på samma granskade pass som Arbetade timmar. Totalt är den stämplade tiden; OB-timmarna avrundas enligt reglerna ovan. Personalmåltider räknas som ett pass på minst 4 timmar och är ett underlag för kostförmån.</p>
         </div>
       )}
 

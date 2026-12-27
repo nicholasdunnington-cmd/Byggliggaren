@@ -16,7 +16,7 @@ describe("Restaurangbokens app – tillbaka ett steg upp", () => {
     }
   });
   it("går från inställningssidor till Inställningar", () => {
-    for (const path of ["uppgifter", "funktioner", "autologout", "access", "abonnemang"]) {
+    for (const path of ["uppgifter", "incheckning", "funktioner", "autologout", "access", "abonnemang"]) {
       expect(appBackTarget(`/projects/abc/${path}`, "personalloggen")).toEqual({ label: "Inställningar", to: "/projects/$id/installningar", id: "abc" });
     }
   });

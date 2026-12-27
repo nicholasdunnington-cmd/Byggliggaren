@@ -78,7 +78,7 @@ function Dashboard() {
           </div>
           <PresenceBoard projectId={id} compactEmpty />
         </section>
-        <Link to="/projects/$id/funktioner" params={{ id }} hash="incheckning" className="block py-2 text-sm font-medium text-primary underline-offset-4 hover:underline">QR-skylt och stämpelklocka →</Link>
+        <Link to="/projects/$id/incheckning" params={{ id }} className="block py-2 text-sm font-medium text-primary underline-offset-4 hover:underline">QR-skylt och stämpelklocka →</Link>
       </div>
     );
   }

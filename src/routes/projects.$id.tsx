@@ -453,8 +453,8 @@ function ProjectLayout() {
       {parentId && project && (
         <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-border bg-surface px-3 py-2">
           <p className="text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">Ingår i abonnemanget för {parentSite?.name ?? "huvudverksamheten"}.</span>{" "}
-            {project.active ? "Stället är aktivt så länge abonnemanget är aktivt – ingen extra kostnad." : "Stället aktiveras automatiskt när huvudverksamheten aktiveras – ingen extra kostnad."}
+            <span className="font-medium text-foreground">Följer abonnemanget för {parentSite?.name ?? "huvudverksamheten"}.</span>{" "}
+            {project.active ? "Stället är aktivt så länge abonnemanget är aktivt." : "Stället aktiveras automatiskt när huvudverksamheten aktiveras."}
           </p>
 {!nativeApp && (<CtaPill to="/projects/$id" params={{ id: parentId }} search={project.active ? {} : { activate: "1" }} size="sm" className="shrink-0">
             {project.active ? "Visa abonnemang" : "Aktivera"}
@@ -805,7 +805,7 @@ function ProjectLayout() {
 
 
       </div>
-      <ProjectTabs id={id} industry={project?.industry} scheduling={project?.scheduling_enabled !== false} selfcheck={(project as { selfcheck_enabled?: boolean } | undefined)?.selfcheck_enabled !== false} addonSettings={!nativeApp || project?.documents_addon_active === true} />
+      <ProjectTabs id={id} industry={project?.industry} payroll={(project as { payroll_enabled?: boolean } | undefined)?.payroll_enabled !== false} scheduling={project?.scheduling_enabled !== false} selfcheck={(project as { selfcheck_enabled?: boolean } | undefined)?.selfcheck_enabled !== false} addonSettings={!nativeApp || project?.documents_addon_active === true} />
       <div className={nativeApp && restaurantGuide ? "restaurant-app-content" : "contents"}><Outlet /></div>
     </AppShell>
   );

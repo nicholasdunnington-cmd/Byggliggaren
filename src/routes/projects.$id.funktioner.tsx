@@ -3,8 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchProject } from "@/lib/queries";
 import { restaurantPageHead } from "@/lib/restaurant-settings";
 import { RestaurantFeaturePicker } from "@/components/personalloggen/RestaurantFeaturePicker";
-import { RestaurantCheckinCards } from "@/components/personalloggen/RestaurantCheckinCards";
-import { CheckinMethodPicker } from "@/components/personalloggen/CheckinMethodPicker";
 import { useAppMode } from "@/lib/app-mode";
 
 export const Route = createFileRoute("/projects/$id/funktioner")({
@@ -29,12 +27,7 @@ function FeaturesPage() {
       </div>
       <RestaurantFeaturePicker projectId={id} project={project as never} showAlways={!native} />
       </div>
-      {native ? (
-        <div id="incheckning" className="scroll-mt-28 space-y-6">
-          <CheckinMethodPicker projectId={id} project={project} />
-          <RestaurantCheckinCards projectId={id} project={project} checkinUrl={`${typeof window !== "undefined" ? window.location.origin : ""}/checkin/${project.qr_token}`} nativeApp showMethodPicker={false} />
-        </div>
-      ) : <p className="text-sm text-muted-foreground">Om personalen checkar in i egen mobil, på gemensam surfplatta eller båda väljer du på Översikt.</p>}
+      {native ? null : <p className="text-sm text-muted-foreground">Om personalen checkar in i egen mobil, på gemensam surfplatta eller båda väljer du på Översikt.</p>}
     </div>
   );
 }

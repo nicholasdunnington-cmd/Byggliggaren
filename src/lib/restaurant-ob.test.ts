@@ -1,6 +1,7 @@
+import { analyzeAttendance, validatedAttendancePairs, attendanceKey } from "./attendance-analysis";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_OB, splitInterval, findDeviations, buildPayroll, pairCheckIns, parseObSettings, payrollImportCsv, swedishCalendar, type ObSettings } from "./restaurant-ob";
+import { DEFAULT_OB, splitInterval, findDeviations, buildPayroll, intervalsFromPairs, parseObSettings, payrollImportCsv, swedishCalendar, type ObSettings } from "./restaurant-ob";
 const at = (s: string) => Date.parse(s);
 const split = (from: string, to: string, s: ObSettings = DEFAULT_OB) => splitInterval(at(from), at(to), s);
 
@@ -80,7 +81,7 @@ describe("verksamheten ändrar själv OB-reglerna", () => {
 });
 
 describe("avvikelser och löneunderlag", () => {
-  const iv = pairCheckIns([{ employee_id: "a", type: "in", ts: "2026-11-10T15:00:00Z" }, { employee_id: "a", type: "out", ts: "2026-11-10T22:45:00Z" }]);
+  const iv = intervalsFromPairs([{ employee_id: "a", type: "in", ts: "2026-11-10T15:00:00Z" }, { employee_id: "a", type: "out", ts: "2026-11-10T22:45:00Z" }]);
   it("flaggar sen utstämpling över 15 min", () => {
     const d = findDeviations([{ employee_id: "a", shift_date: "2026-11-10", start_time: "16:00:00", end_time: "23:00:00" }], iv);
     assert.deepEqual(d.map((x) => [x.kind, x.minutes]), [["late", 45]]);
@@ -95,5 +96,22 @@ describe("avvikelser och löneunderlag", () => {
   it("lönefilen får en egen rad för nattillägg", () => {
     const csv = payrollImportCsv([{ name: "A", personal_number: "1", ordinary: 0, weekday: 0, weekend: 8, night: 1, total: 8, shifts: 1, meals: 1 }], "2026-11");
     assert.ok(csv.split("\r\n").includes('2026-11;"1";"A";OB natt;1,00;tim'));
+  });
+});
+
+describe("löneunderlaget räknar på samma granskade pass som Arbetade timmar", () => {
+  const ev = (id: string, type: string, ts: string) => ({ id, employee_id: "a", type, ts });
+  const hours = (events: ReturnType<typeof ev>[], reviews = new Set<string>()) =>
+    intervalsFromPairs(validatedAttendancePairs(events, analyzeAttendance(events, reviews, Date.parse("2026-12-01T00:00:00Z")))).map((i) => (i.end - i.start) / 3600_000);
+  it("dubbel incheckning räknas från den första", () => {
+    assert.deepEqual(hours([ev("1", "in", "2026-11-10T08:00:00Z"), ev("2", "in", "2026-11-10T09:00:00Z"), ev("3", "out", "2026-11-10T16:00:00Z")]), [8]);
+  });
+  it("långt pass räknas först när det är granskat", () => {
+    const long = [ev("1", "in", "2026-11-10T06:00:00Z"), ev("2", "out", "2026-11-11T00:00:00Z")];
+    assert.deepEqual(hours(long), []);
+    assert.deepEqual(hours(long, new Set([attendanceKey("long_shift", long)])), [18]);
+  });
+  it("pass över midnatt hålls ihop", () => {
+    assert.deepEqual(hours([ev("1", "in", "2026-11-10T20:00:00Z"), ev("2", "out", "2026-11-11T02:30:00Z")]), [6.5]);
   });
 });

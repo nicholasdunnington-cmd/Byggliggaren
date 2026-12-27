@@ -16,9 +16,9 @@ function PayrollPage() {
   const mode = useAppMode();
   const { data: project, isLoading, error } = useQuery({ queryKey: ["project", id], queryFn: () => fetchProject(id) });
   if (!mode.ready) return <p className="text-sm text-muted-foreground">Laddar…</p>;
-  if (!mode.native || getSiteBrand() !== "personalloggen") return <Navigate to="/projects/$id/schema" params={{ id }} replace />;
+  if (getSiteBrand() !== "personalloggen") return <Navigate to="/projects/$id" params={{ id }} replace />;
   if (error) return <p className="text-sm text-muted-foreground">Kunde inte hämta verksamheten.</p>;
   if (isLoading || !project) return <p className="text-sm text-muted-foreground">Laddar…</p>;
   if (project.payroll_enabled === false) return <p className="text-sm text-muted-foreground">Löneunderlag är avstängt för verksamheten. Du kan slå på det under Inställningar → Funktioner.</p>;
-  return <RestaurantPayrollPanel projectId={id} standalone />;
+  return <RestaurantPayrollPanel projectId={id} standalone={mode.native} />;
 }

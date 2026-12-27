@@ -1,5 +1,5 @@
 import { Link, Navigate } from "@tanstack/react-router";
-import { Building2, Settings2, MapPin, ShieldCheck, CircleCheck, Clock3, History, ClipboardCheck, ChevronRight, FileSpreadsheet } from "lucide-react";
+import { Building2, Settings2, MapPin, ShieldCheck, CircleCheck, Clock3, History, ClipboardCheck, ChevronRight, FileSpreadsheet, QrCode } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { fetchProject } from "@/lib/queries";
 import { useAppMode } from "@/lib/app-mode";
@@ -13,7 +13,8 @@ const timeItems = [
 ] as const;
 const settingsItems = [
   { to: "/projects/$id/uppgifter", label: "Verksamhet", description: "Namn, adress och företagsuppgifter", icon: Building2 },
-  { to: "/projects/$id/funktioner", label: "Funktioner", description: "Funktionsval, QR-skylt och stämpelklocka", icon: Settings2 },
+  { to: "/projects/$id/incheckning", label: "Incheckning & QR-skylt", description: "Egen mobil, surfplatta och skylt", icon: QrCode },
+  { to: "/projects/$id/funktioner", label: "Funktioner", description: "Schema, egenkontroll och andra val", icon: Settings2 },
   { to: "/projects/$id/autologout", label: "Utcheckning & plats", description: "Regler och platskontroll", icon: MapPin },
   { to: "/projects/$id/access", label: "Behörigheter", description: "Vem får administrera verksamheten", icon: ShieldCheck },
   { to: "/projects/$id/abonnemang", label: "Verksamhetsstatus", description: "Aktiv, provmånad eller pausad", icon: CircleCheck },

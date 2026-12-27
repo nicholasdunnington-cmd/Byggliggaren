@@ -1,5 +1,12 @@
 # Roadmap
 
+## Restaurangboken: personagenomgång punkt 1–4 (2026-12-27)
+- [x] Rubriken Ny verksamhet i appen; gamla texter om att extra ställen ingår utan kostnad borttagna.
+- [x] Löneunderlag med OB räknar på samma granskade pass som Arbetade timmar, med besked om stämplingar som väntar på granskning.
+- [x] Incheckning & QR-skylt som eget block under Inställningar i appen.
+- [x] Löneunderlag med OB under Tid & liggare även på webben; Schema länkar dit.
+- [ ] Punkt 5 (status i verksamhetslistan, lugnande text vid paus) väntar på besked. Publicering och fysisk telefon återstår.
+
 ## Apparnas läsbarhet (2026-12-27)
 - [x] Entreprenadkoll: tydligare sektionsrubriker, ramar och stödtext utan extra innehåll; endast riktiga appen.
 - [x] Restaurangboken: dölj Ingår alltid i appens Funktioner och mörkgrön Ny verksamhet utan puls.

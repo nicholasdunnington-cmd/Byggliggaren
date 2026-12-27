@@ -33,12 +33,13 @@ const timeTabs = [
   { to: "/projects/$id/history", label: "Stämplingar" },
   { to: "/projects/$id/inspection", label: "Kontrollbesök" },
 ] as const;
-const timePaths = ["/timmar", "/history", "/inspection"];
+const payrollTab = { to: "/projects/$id/loneunderlag", label: "Löneunderlag med OB" } as const;
+const timePaths = ["/timmar", "/history", "/inspection", "/loneunderlag"];
 
 const activeClass = "border-primary text-foreground";
 const inactiveClass = "border-transparent text-muted-foreground hover:text-foreground";
 
-export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false, addonSettings = true }: { id: string; industry?: string | null; scheduling?: boolean; selfcheck?: boolean; /** Appskalet utan tillägget: tilläggets inställningar visas inte. */ addonSettings?: boolean }) {
+export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false, payroll = true, addonSettings = true }: { id: string; industry?: string | null; scheduling?: boolean; selfcheck?: boolean; /** Restaurangboken: löneunderlaget kan stängas av per verksamhet. */ payroll?: boolean; /** Appskalet utan tillägget: tilläggets inställningar visas inte. */ addonSettings?: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const nativeApp = useAppMode().native;
   const partnerActive = pathname.includes("/fortnox") || pathname.includes("/bokio") || pathname.includes("/spiris");
@@ -120,7 +121,7 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
     {inTime && (
       <nav aria-label="Tid och personalliggare" className="no-print -mt-3 mb-6 overflow-x-auto">
         <div className="flex gap-1 min-w-max border-b border-border/60">
-          {timeTabs.map((t) => (
+          {[...timeTabs, ...(payroll ? [payrollTab] : [])].map((t) => (
             <Link key={t.to} to={t.to} params={{ id }} activeProps={{ className: activeClass }} inactiveProps={{ className: inactiveClass }} className="border-b-2 px-3 py-2 text-xs font-medium transition-colors">{t.label}</Link>
           ))}
         </div>

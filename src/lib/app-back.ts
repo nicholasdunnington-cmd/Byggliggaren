@@ -11,7 +11,7 @@ export function appBackTarget(pathname: string, brand?: string | null): AppBack 
     const section = project[2] ?? "";
     if (!section) return { label: "Alla verksamheter", to: "/projekt" };
     if (["timmar", "history", "inspection", "loneunderlag"].includes(section)) return { label: "Tid & liggare", to: "/projects/$id/tid", id };
-    if (["uppgifter", "funktioner", "autologout", "access", "abonnemang", "integrationer", "fortnox", "bokio", "spiris"].some((p) => section === p || section.startsWith(p + "/"))) return { label: "Inställningar", to: "/projects/$id/installningar", id };
+    if (["uppgifter", "incheckning", "funktioner", "autologout", "access", "abonnemang", "integrationer", "fortnox", "bokio", "spiris"].some((p) => section === p || section.startsWith(p + "/"))) return { label: "Inställningar", to: "/projects/$id/installningar", id };
     return { label: "Översikt", to: "/projects/$id", id };
   }
   const sign = /^\/projects\/([^/]+)\/print$/.exec(path);

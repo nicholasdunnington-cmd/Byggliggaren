@@ -596,7 +596,7 @@ function ProjectsList() {
       <div className="mx-auto max-w-lg">
         <div className="flex items-center gap-1">
           <Button type="button" variant="ghost" size="icon" className="-ml-2 h-11 w-11 shrink-0" aria-label="Stäng" onClick={closePage}><X className="h-5 w-5" /></Button>
-          <h1 className="text-2xl font-semibold">Nytt projekt</h1>
+          <h1 className="text-2xl font-semibold">{isPizza || isLoggen ? "Ny verksamhet" : "Nytt projekt"}</h1>
         </div>
         {formBody}
       </div>

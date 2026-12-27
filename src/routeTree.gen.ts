@@ -160,6 +160,7 @@ import { Route as ProjectsIdEgenkontrollRouteImport } from './routes/projects.$i
 import { Route as ProjectsIdFortnoxRouteImport } from './routes/projects.$id.fortnox'
 import { Route as ProjectsIdFunktionerRouteImport } from './routes/projects.$id.funktioner'
 import { Route as ProjectsIdHistoryRouteImport } from './routes/projects.$id.history'
+import { Route as ProjectsIdIncheckningRouteImport } from './routes/projects.$id.incheckning'
 import { Route as ProjectsIdInspectionRouteImport } from './routes/projects.$id.inspection'
 import { Route as ProjectsIdInstallningarRouteImport } from './routes/projects.$id.installningar'
 import { Route as ProjectsIdIntegrationerRouteImport } from './routes/projects.$id.integrationer'
@@ -983,6 +984,11 @@ const ProjectsIdHistoryRoute = ProjectsIdHistoryRouteImport.update({
   path: '/history',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdIncheckningRoute = ProjectsIdIncheckningRouteImport.update({
+  id: '/incheckning',
+  path: '/incheckning',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdInspectionRoute = ProjectsIdInspectionRouteImport.update({
   id: '/inspection',
   path: '/inspection',
@@ -1359,6 +1365,7 @@ export interface FileRoutesByFullPath {
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
+  '/projects/$id/incheckning': typeof ProjectsIdIncheckningRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/installningar': typeof ProjectsIdInstallningarRoute
   '/projects/$id/integrationer': typeof ProjectsIdIntegrationerRoute
@@ -1551,6 +1558,7 @@ export interface FileRoutesByTo {
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
+  '/projects/$id/incheckning': typeof ProjectsIdIncheckningRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/installningar': typeof ProjectsIdInstallningarRoute
   '/projects/$id/integrationer': typeof ProjectsIdIntegrationerRoute
@@ -1746,6 +1754,7 @@ export interface FileRoutesById {
   '/projects/$id/fortnox': typeof ProjectsIdFortnoxRoute
   '/projects/$id/funktioner': typeof ProjectsIdFunktionerRoute
   '/projects/$id/history': typeof ProjectsIdHistoryRoute
+  '/projects/$id/incheckning': typeof ProjectsIdIncheckningRoute
   '/projects/$id/inspection': typeof ProjectsIdInspectionRoute
   '/projects/$id/installningar': typeof ProjectsIdInstallningarRoute
   '/projects/$id/integrationer': typeof ProjectsIdIntegrationerRoute
@@ -1942,6 +1951,7 @@ export interface FileRouteTypes {
     | '/projects/$id/fortnox'
     | '/projects/$id/funktioner'
     | '/projects/$id/history'
+    | '/projects/$id/incheckning'
     | '/projects/$id/inspection'
     | '/projects/$id/installningar'
     | '/projects/$id/integrationer'
@@ -2134,6 +2144,7 @@ export interface FileRouteTypes {
     | '/projects/$id/fortnox'
     | '/projects/$id/funktioner'
     | '/projects/$id/history'
+    | '/projects/$id/incheckning'
     | '/projects/$id/inspection'
     | '/projects/$id/installningar'
     | '/projects/$id/integrationer'
@@ -2328,6 +2339,7 @@ export interface FileRouteTypes {
     | '/projects/$id/fortnox'
     | '/projects/$id/funktioner'
     | '/projects/$id/history'
+    | '/projects/$id/incheckning'
     | '/projects/$id/inspection'
     | '/projects/$id/installningar'
     | '/projects/$id/integrationer'
@@ -3574,6 +3586,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdHistoryRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/incheckning': {
+      id: '/projects/$id/incheckning'
+      path: '/incheckning'
+      fullPath: '/projects/$id/incheckning'
+      preLoaderRoute: typeof ProjectsIdIncheckningRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/inspection': {
       id: '/projects/$id/inspection'
       path: '/inspection'
@@ -3936,6 +3955,7 @@ interface ProjectsIdRouteChildren {
   ProjectsIdFortnoxRoute: typeof ProjectsIdFortnoxRoute
   ProjectsIdFunktionerRoute: typeof ProjectsIdFunktionerRoute
   ProjectsIdHistoryRoute: typeof ProjectsIdHistoryRoute
+  ProjectsIdIncheckningRoute: typeof ProjectsIdIncheckningRoute
   ProjectsIdInspectionRoute: typeof ProjectsIdInspectionRoute
   ProjectsIdInstallningarRoute: typeof ProjectsIdInstallningarRoute
   ProjectsIdIntegrationerRoute: typeof ProjectsIdIntegrationerRoute
@@ -3966,6 +3986,7 @@ const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdFortnoxRoute: ProjectsIdFortnoxRoute,
   ProjectsIdFunktionerRoute: ProjectsIdFunktionerRoute,
   ProjectsIdHistoryRoute: ProjectsIdHistoryRoute,
+  ProjectsIdIncheckningRoute: ProjectsIdIncheckningRoute,
   ProjectsIdInspectionRoute: ProjectsIdInspectionRoute,
   ProjectsIdInstallningarRoute: ProjectsIdInstallningarRoute,
   ProjectsIdIntegrationerRoute: ProjectsIdIntegrationerRoute,

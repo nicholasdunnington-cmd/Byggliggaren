@@ -20,7 +20,6 @@ import { toast } from "sonner";
 import { computeHours, type CheckInEvent, type EmployeeInfo } from "@/lib/hours";
 import { getAttendanceReport } from "@/lib/attendance.functions";
 import { Link } from "@tanstack/react-router";
-import { RestaurantPayrollPanel } from "@/components/personalloggen/RestaurantPayrollPanel";
 import { useAppMode } from "@/lib/app-mode";
 
 export const Route = createFileRoute("/projects/$id/schema")({
@@ -567,7 +566,7 @@ function SchedulePage() {
         </div>
       )}
 
-      {isLoggen && !nativeApp && project?.payroll_enabled !== false && <RestaurantPayrollPanel projectId={id} />}
+      {isLoggen && !nativeApp && project?.payroll_enabled !== false && <Link to="/projects/$id/loneunderlag" params={{ id }} className="block border-t border-border py-4 text-sm font-medium text-primary underline-offset-4 hover:underline">Löneunderlag med OB finns under Tid & liggare →</Link>}
 
       <Dialog open={addOpen} onOpenChange={setAddOpen}>
         <FormDialogContent className="max-w-sm">

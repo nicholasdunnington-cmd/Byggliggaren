@@ -89,7 +89,7 @@ export function RestaurantQuickStart({ projectId, project, nativeApp, onDismiss 
             <>
               <p className="mt-1 text-sm text-muted-foreground">
                 {extraSite
-                  ? "Stället ingår i huvudverksamhetens abonnemang och aktiveras samtidigt – ingen extra kostnad."
+                  ? "Stället följer huvudverksamhetens abonnemang och aktiveras samtidigt."
                   : creationTrial ? "Provmånaden är avslutad. Förläng för 849 kr/mån exkl. moms. Ingen bindningstid." : "Första månaden är gratis, sedan 849 kr/mån exkl. moms. Ingen bindningstid."}
               </p>
               <p className="mt-1 text-sm text-muted-foreground">Aktiveringen öppnar QR-koden och stämpelklockan för personalen.</p>
