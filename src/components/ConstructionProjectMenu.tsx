@@ -10,15 +10,18 @@ const icons = { people: Users, team: Building2, time: Clock3, work: ShieldCheck,
 
 export function ConstructionProjectMenu({ id, section, industry, addonActive = false }: { id: string; section: ConstructionMenuSection; industry?: string | null; addonActive?: boolean }) {
   const items = constructionMenuItems(section, industry, addonActive);
-  return <nav aria-label={constructionMenuTitles[section]} className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-    {items.map(({ to, label, icon }) => {
+  const orderedItems = section === "overview"
+    ? [...items.filter(item => item.icon === "people" || item.icon === "qr"), ...items.filter(item => item.icon !== "people" && item.icon !== "qr")]
+    : items;
+  return <nav aria-label={constructionMenuTitles[section]} className="construction-menu-grid grid grid-cols-2 gap-3">
+    {orderedItems.map(({ to, label, icon }) => {
       const Icon = icons[icon];
-      return <Link key={to} to={to} params={{ id }} data-daily={section === "overview" && (icon === "people" || icon === "qr") ? "true" : undefined} className="construction-menu-block flex min-w-0 flex-col border bg-card p-3 text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:p-4">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="construction-menu-icon flex h-9 w-9 shrink-0 items-center justify-center"><Icon className="h-5 w-5" aria-hidden="true" /></span>
+      return <Link key={to} to={to} params={{ id }} className="construction-menu-block flex min-w-0 flex-col border bg-card p-4 text-foreground transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <span className="construction-menu-icon flex h-8 w-8 shrink-0 items-center justify-center"><Icon className="h-6 w-6" aria-hidden="true" /></span>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </div>
-        <span className="text-sm font-semibold leading-snug">{label}</span>
+        <span className="construction-menu-label font-semibold leading-snug">{label === "Entreprenaddagbok" ? <>Entreprenad<wbr />dagbok</> : label}</span>
       </Link>;
     })}
   </nav>;

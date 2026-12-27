@@ -1,5 +1,10 @@
 # Roadmap
 
+## Byggliggarens enhetliga block (2026-12-27)
+- [x] Större vita block med samma svarta ikoner, två per rad i huvud- och undermenyer; På plats och QR-skylt överst, inga färgöar eller kvarstående orange tryckram.
+- [x] Huvudmeny och samtliga tre undermenyer provade vid 320/393/1280 px: två lika stora enhetliga block per rad, återgång och ingen sidledsskroll. Webb och sparad webbapp behåller flikarna.
+- [ ] Publicering och fysisk telefon återstår.
+
 ## Byggliggarens appidentitet, förslag 1–9 (2026-12-27)
 - [x] Större logga i oförändrad topplist; vita, skarpare block utan skuggor och upprepande undertexter. Svart-orange identitet med dagliga block markerade.
 - [x] Kom igång hopfälld på aktiva projekt; projektuppgifter nås där utan extra ruta, och via enkel knapp när guiden inte visas. Befintligt redigeringsformulär återanvänds.

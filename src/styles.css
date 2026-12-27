@@ -676,14 +676,13 @@ header[data-app-icons="byggliggaren"] .construction-header-logo {
   height: 44px; width: auto; max-width: 100%; object-fit: contain; object-position: left center;
 }
 [data-construction-app="true"] .app-back { color: var(--foreground); }
-.construction-menu-block { border-color: var(--border); border-radius: 6px; box-shadow: none; outline-color: var(--brand-accent); }
+.construction-menu-block { min-height: 128px; border-color: var(--border); border-radius: 6px; box-shadow: none; outline-color: var(--brand-accent); }
+.construction-menu-label { font-size: 15px; }
 .construction-menu-icon { color: var(--foreground); }
-.construction-menu-block:hover { border-color: var(--brand-accent); background: var(--surface); }
-.construction-menu-block[data-daily="true"] { background: var(--foreground); color: var(--background); border-color: var(--foreground); border-top: 3px solid var(--brand-accent); }
-.construction-menu-block[data-daily="true"] .construction-menu-icon { color: var(--brand-accent); }
-.construction-menu-block[data-daily="true"] svg { color: inherit; }
-.construction-menu-block[data-daily="true"] .construction-menu-icon svg { color: var(--brand-accent); }
-.construction-menu-block[data-daily="true"] > div > svg { color: var(--background); }
+@media (hover: hover) and (pointer: fine) {
+  .construction-menu-block:hover { background: var(--surface); }
+}
+.construction-menu-block:active { background: var(--surface); }
 .construction-guide summary { list-style: none; }
 .construction-guide[open] summary svg { transform: rotate(180deg); }
 .construction-quick-start { --primary: var(--foreground); --ring: var(--brand-accent); }
