@@ -1,4 +1,4 @@
-import byggLoadingLogo from "@/assets/byggliggaren-loading-logo-transparent.png.asset.json";
+import byggLoadingLogo from "@/assets/byggliggaren-loading-logo-transparent-3x.png";
 import pizzaLoadingLogo from "@/assets/pizza-loading-logo.png";
 import loggenLoadingLogo from "@/assets/personalloggen-loading-logo.png.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
@@ -7,7 +7,7 @@ import { RestaurantStartupMark } from "@/components/personalloggen/RestaurantBra
 const LOGOS: Record<string, string> = {
   pizza: pizzaLoadingLogo,
   personalloggen: loggenLoadingLogo.url,
-  byggliggaren: byggLoadingLogo.url,
+  byggliggaren: byggLoadingLogo,
 };
 
 export function AppLoadingMark({ label = "Laddar…", brand }: { label?: string; brand?: string }) {
@@ -23,19 +23,24 @@ export function AppLoadingMark({ label = "Laddar…", brand }: { label?: string;
   );
   const site = brand ?? getSiteBrand();
   if (site === "personalloggen") return <div role="status" aria-label={label}><RestaurantStartupMark /><span className="sr-only">{label}</span></div>;
+  const wide = site === "byggliggaren";
   return (
     <div
       role="status"
       data-loading-brand={site}
       aria-label={label}
-      className="flex flex-col items-center justify-center gap-3 bg-transparent"
+      className={`flex flex-col items-center justify-center bg-transparent ${wide ? "gap-[16px]" : "gap-3"}`}
     >
       <img
-        src={LOGOS[site] ?? byggLoadingLogo.url}
+        src={LOGOS[site] ?? byggLoadingLogo}
         alt=""
-        width={72}
-        height={72}
-        className={`h-[72px] w-[72px] object-contain ${site === "pizza" ? "rounded-[16px]" : ""}`}
+        width={wide ? 200 : 72}
+        height={wide ? 76 : 72}
+        className={
+          wide
+            ? "h-auto w-[200px] max-w-[58vw] object-contain"
+            : `h-[72px] w-[72px] object-contain ${site === "pizza" ? "rounded-[16px]" : ""}`
+        }
       />
       {/* Diskret snurrande ring: en färgad kvart-båge (primary) mot en
           neutral bana. Färgerna hämtas från sitens design­token­er så att
