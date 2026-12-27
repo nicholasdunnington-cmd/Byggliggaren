@@ -21,7 +21,7 @@ describe("Restaurangbokens app – tillbaka ett steg upp", () => {
     }
   });
   it("ändrar inte andra varumärkens tillbakalänkar", () => {
-    for (const brand of ["byggliggaren", "pizza"]) {
+    for (const brand of ["pizza"]) {
       expect(appBackTarget("/projects/abc/history", brand)).toEqual({ label: "Alla projekt", to: "/projekt" });
       expect(appBackTarget("/projects/abc/print", brand)).toEqual({ label: "Tillbaka till projektet", to: "/projects/$id", id: "abc" });
     }

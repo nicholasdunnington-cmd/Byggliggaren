@@ -151,6 +151,7 @@ import { Route as PersonalliggareForFordonsservicePlatOchLackverkstadRouteImport
 import { Route as ProjectsIdIndexRouteImport } from './routes/projects.$id.index'
 import { Route as ProjectsIdAbonnemangRouteImport } from './routes/projects.$id.abonnemang'
 import { Route as ProjectsIdAccessRouteImport } from './routes/projects.$id.access'
+import { Route as ProjectsIdArbetsmiljoRouteImport } from './routes/projects.$id.arbetsmiljo'
 import { Route as ProjectsIdAtersamlingRouteImport } from './routes/projects.$id.atersamling'
 import { Route as ProjectsIdAutologoutRouteImport } from './routes/projects.$id.autologout'
 import { Route as ProjectsIdBokioRouteImport } from './routes/projects.$id.bokio'
@@ -939,6 +940,11 @@ const ProjectsIdAccessRoute = ProjectsIdAccessRouteImport.update({
   path: '/access',
   getParentRoute: () => ProjectsIdRoute,
 } as any)
+const ProjectsIdArbetsmiljoRoute = ProjectsIdArbetsmiljoRouteImport.update({
+  id: '/arbetsmiljo',
+  path: '/arbetsmiljo',
+  getParentRoute: () => ProjectsIdRoute,
+} as any)
 const ProjectsIdAtersamlingRoute = ProjectsIdAtersamlingRouteImport.update({
   id: '/atersamling',
   path: '/atersamling',
@@ -1356,6 +1362,7 @@ export interface FileRoutesByFullPath {
   '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   '/projects/$id/abonnemang': typeof ProjectsIdAbonnemangRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
+  '/projects/$id/arbetsmiljo': typeof ProjectsIdArbetsmiljoRoute
   '/projects/$id/atersamling': typeof ProjectsIdAtersamlingRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
@@ -1549,6 +1556,7 @@ export interface FileRoutesByTo {
   '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   '/projects/$id/abonnemang': typeof ProjectsIdAbonnemangRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
+  '/projects/$id/arbetsmiljo': typeof ProjectsIdArbetsmiljoRoute
   '/projects/$id/atersamling': typeof ProjectsIdAtersamlingRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
@@ -1745,6 +1753,7 @@ export interface FileRoutesById {
   '/personalliggare-for/fordonsservice/plat-och-lackverkstad': typeof PersonalliggareForFordonsservicePlatOchLackverkstadRoute
   '/projects/$id/abonnemang': typeof ProjectsIdAbonnemangRoute
   '/projects/$id/access': typeof ProjectsIdAccessRoute
+  '/projects/$id/arbetsmiljo': typeof ProjectsIdArbetsmiljoRoute
   '/projects/$id/atersamling': typeof ProjectsIdAtersamlingRoute
   '/projects/$id/autologout': typeof ProjectsIdAutologoutRoute
   '/projects/$id/bokio': typeof ProjectsIdBokioRoute
@@ -1942,6 +1951,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
     | '/projects/$id/abonnemang'
     | '/projects/$id/access'
+    | '/projects/$id/arbetsmiljo'
     | '/projects/$id/atersamling'
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
@@ -2135,6 +2145,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
     | '/projects/$id/abonnemang'
     | '/projects/$id/access'
+    | '/projects/$id/arbetsmiljo'
     | '/projects/$id/atersamling'
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
@@ -2330,6 +2341,7 @@ export interface FileRouteTypes {
     | '/personalliggare-for/fordonsservice/plat-och-lackverkstad'
     | '/projects/$id/abonnemang'
     | '/projects/$id/access'
+    | '/projects/$id/arbetsmiljo'
     | '/projects/$id/atersamling'
     | '/projects/$id/autologout'
     | '/projects/$id/bokio'
@@ -3523,6 +3535,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsIdAccessRouteImport
       parentRoute: typeof ProjectsIdRoute
     }
+    '/projects/$id/arbetsmiljo': {
+      id: '/projects/$id/arbetsmiljo'
+      path: '/arbetsmiljo'
+      fullPath: '/projects/$id/arbetsmiljo'
+      preLoaderRoute: typeof ProjectsIdArbetsmiljoRouteImport
+      parentRoute: typeof ProjectsIdRoute
+    }
     '/projects/$id/atersamling': {
       id: '/projects/$id/atersamling'
       path: '/atersamling'
@@ -3946,6 +3965,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 interface ProjectsIdRouteChildren {
   ProjectsIdAbonnemangRoute: typeof ProjectsIdAbonnemangRoute
   ProjectsIdAccessRoute: typeof ProjectsIdAccessRoute
+  ProjectsIdArbetsmiljoRoute: typeof ProjectsIdArbetsmiljoRoute
   ProjectsIdAtersamlingRoute: typeof ProjectsIdAtersamlingRoute
   ProjectsIdAutologoutRoute: typeof ProjectsIdAutologoutRoute
   ProjectsIdBokioRoute: typeof ProjectsIdBokioRoute
@@ -3977,6 +3997,7 @@ interface ProjectsIdRouteChildren {
 const ProjectsIdRouteChildren: ProjectsIdRouteChildren = {
   ProjectsIdAbonnemangRoute: ProjectsIdAbonnemangRoute,
   ProjectsIdAccessRoute: ProjectsIdAccessRoute,
+  ProjectsIdArbetsmiljoRoute: ProjectsIdArbetsmiljoRoute,
   ProjectsIdAtersamlingRoute: ProjectsIdAtersamlingRoute,
   ProjectsIdAutologoutRoute: ProjectsIdAutologoutRoute,
   ProjectsIdBokioRoute: ProjectsIdBokioRoute,

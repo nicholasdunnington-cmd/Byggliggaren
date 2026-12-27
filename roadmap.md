@@ -1,5 +1,11 @@
 # Roadmap
 
+## Byggliggarens app: enbart blockmenyer (2026-12-27)
+- [x] Översikt och underblock för Tid & liggare, Arbetsmiljö & dagbok och Inställningar; QR-skylt direkt åtkomlig.
+- [x] Alla huvud- och underflikrader dolda i riktiga appen, tillbaka ett steg upp; webb och Pizzaregistret orörda.
+- [x] 9 regeltester godkända; block och underblock, rätt tillbakalänkar, QR-genväg, direktlänkar/omladdning och projektredigering utan sparande provade i 320/393/1280 px. Webb och sparad webbapp behåller flikarna; restaurangmenyer och pizzaflikar kontrollerade. Verkstad visar inget byggtillägg. Byggkontroll OK.
+- [ ] Publicering och fysisk telefon återstår.
+
 ## Restaurangboken: personagenomgång punkt 1–4 (2026-12-27)
 - [x] Rubriken Ny verksamhet i appen; gamla texter om att extra ställen ingår utan kostnad borttagna.
 - [x] Löneunderlag med OB räknar på samma granskade pass som Arbetade timmar, med besked om stämplingar som väntar på granskning.

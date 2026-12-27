@@ -19,6 +19,7 @@ import { RestaurantQuickStart } from "@/components/personalloggen/RestaurantQuic
 import { RestaurantCheckinCards } from "@/components/personalloggen/RestaurantCheckinCards";
 import { RestaurantOverviewMenu } from "@/components/personalloggen/RestaurantOverviewMenu";
 import { RestaurantAppGuide, RestaurantVenueCard } from "@/components/personalloggen/RestaurantAppOverview";
+import { ConstructionProjectMenu } from "@/components/ConstructionProjectMenu";
 
 export const Route = createFileRoute("/projects/$id/")({
   head: () => getSiteBrand() === "byggliggaren" ? { meta: [{ title: "Projektöversikt – Byggliggaren" }, { name: "description", content: "Projektinformation och QR-kod för incheckning på arbetsplatsen." }, { property: "og:title", content: "Projektöversikt – Byggliggaren" }, { property: "og:description", content: "Projektinformation och QR-kod för incheckning på arbetsplatsen." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] } : restaurantPageHead("Översikt", "Vilka som är på plats just nu och hur personalen checkar in – egen mobil eller gemensam surfplatta."),
@@ -60,6 +61,17 @@ function Dashboard() {
   if (isLoading || !project) return <p className="text-sm text-muted-foreground">Laddar…</p>;
 
   const checkinUrl = `${typeof window !== "undefined" ? window.location.origin : ""}/checkin/${project.qr_token}`;
+
+  if (isConstruction && nativeApp) {
+    return <div className="space-y-4">
+      <ConstructionProjectMenu id={id} section="overview" industry={rawProject?.industry} addonActive={rawProject?.documents_addon_active === true} />
+      {showQuickStart && project.active && <ProjectQuickStart projectId={id} active={!!project.active} startDate={project.start_date ?? null} freeMonth={hasWorkshopFreeMonth({ site_brand: hostBrand, industry: project.industry ?? null })} onEdit={() => setOpen(true)} onDismiss={dismissQuickStart} onStartDateChanged={() => qc.invalidateQueries({ queryKey: ["project", id] })} />}
+      <details className="rounded-xl border border-border bg-card">
+        <summary className="flex min-h-11 cursor-pointer items-center px-4 py-3 text-sm font-semibold">Projektuppgifter</summary>
+        <ProjectDetailsCard id={id} project={project} open={open} onOpenChange={setOpen} className="min-w-0 px-4 pb-4" />
+      </details>
+    </div>;
+  }
 
   // Restaurangbokens app: verksamhetskort, arbetsverktyg och en kompakt kom igång-rad tills första stämplingen finns.
   if (isLoggen && nativeApp) {

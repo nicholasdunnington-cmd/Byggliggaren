@@ -77,8 +77,9 @@ export function ProjectTabs({ id, industry, scheduling = true, selfcheck = false
       ]
     : tabs.filter((t) => t.to !== "/projects/$id/dokument" || ((industry ?? "bygg") === "bygg" && !isPizza));
 
-  // Restaurangbokens app använder blockmenyer hela vägen; webben behåller flikarna.
-  if (isLoggen && nativeApp) return null;
+  // Båda riktiga apparna använder endast blockmenyer, även på undersidorna.
+  // Hela returblocket döljs, så inte heller underflikarna ligger kvar.
+  if (!isPizza && nativeApp) return null;
 
   return (
     <>
