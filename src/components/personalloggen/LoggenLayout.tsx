@@ -66,9 +66,8 @@ export function LoggenFooter() {
         <a href="mailto:info@restaurangboken.se" className="underline text-foreground">info@restaurangboken.se</a>
       </p>
       <p className="app-web-only">
-        Besök gärna även våra systersajter{" "}
-        <a href="https://byggliggaren.com" className="underline text-foreground">Byggliggaren</a> för byggbranschen och{" "}
-        <a href="https://pizzaregistret.se" className="underline text-foreground">Pizzaregistret</a> för pizzerior.
+        Besök gärna även vår systersajt{" "}
+        <a href="https://byggliggaren.com" className="underline text-foreground">Byggliggaren</a> för byggbranschen.
       </p>
       <p className="app-web-only">Valverick AB · 559573-1869 · Stockholm, Sverige</p>
       <p className="flex flex-wrap gap-x-4 gap-y-1">
