@@ -1,6 +1,7 @@
 import { createStart, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
+import { pizzaDomainRedirect } from "./lib/pizza-domain-redirect";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const CANONICAL_HOST = "byggliggaren.com";
@@ -17,10 +18,11 @@ const canonicalHostMiddleware = createMiddleware().server(async ({ next, request
     if (url.pathname.startsWith("/lovable/") || url.pathname.startsWith("/email/unsubscribe")) {
       return next();
     }
-    if (url.hostname.toLowerCase() === "www.pizzaregistret.se") {
+    const pizzaTarget = pizzaDomainRedirect(url, request.method);
+    if (pizzaTarget) {
       return new Response(null, {
         status: 301,
-        headers: { location: `https://pizzaregistret.se${url.pathname}${url.search}`, "cache-control": "public, max-age=3600" },
+        headers: { location: pizzaTarget, "cache-control": "public, max-age=3600" },
       });
     }
     if (REDIRECT_HOSTS.has(url.hostname.toLowerCase())) {

@@ -6,7 +6,6 @@ import { useMemo, useState } from "react";
 import { adminAnalytics } from "@/lib/admin.functions";
 import { getSearchConsoleInsights } from "@/lib/gsc.functions";
 import { SignupSources } from "@/components/admin/SignupSources";
-import { MonthlyFinance } from "@/components/admin/MonthlyFinance";
 import { industryFromPath, industryLabel, industryShort } from "@/lib/industry";
 import { latestVisitorUser } from "@/lib/visitor-identity";
 import { startedFilmSites, latestOverviewVisitors } from "@/lib/visitor-overview";
@@ -18,10 +17,10 @@ import { ChevronDown, ChevronUp, Film } from "lucide-react";
 
 export const Route = createFileRoute("/admin/analytics")({
   head: () => ({ meta: [
-    { title: "Statistik och månadsekonomi | Superadmin" },
-    { name: "description", content: "Besöksstatistik och bokförda månadsintäkter, kostnader och rörelseresultat för Byggliggaren, Restaurangboken och Entreprenadkoll." },
-    { property: "og:title", content: "Statistik och månadsekonomi | Superadmin" },
-    { property: "og:description", content: "Besöksstatistik och bokförd månadsekonomi för de tre sajterna." },
+    { title: "Besöksstatistik | Superadmin" },
+    { name: "description", content: "Besöksstatistik för Byggliggaren, Restaurangboken och Entreprenadkoll." },
+    { property: "og:title", content: "Besöksstatistik | Superadmin" },
+    { property: "og:description", content: "Besöksstatistik för de tre sajterna." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -687,8 +686,6 @@ function AdminAnalytics() {
         </div>
       </div>
 
-
-      <MonthlyFinance />
 
       {analyticsError ? (
         <p role="alert" className="text-sm text-destructive">Besöksstatistiken kunde inte hämtas fullständigt. Försök igen.</p>

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BookkeepingManager } from "@/components/admin/BookkeepingManager";
+import { MonthlyFinance } from "@/components/admin/MonthlyFinance";
 
 export const Route = createFileRoute("/admin/bokforing")({
   head: () => ({
@@ -25,6 +26,7 @@ function AdminBookkeeping() {
           Verifikat, konteringsmallar, balanskontroll och huvudbok.
         </p>
       </div>
+      <MonthlyFinance />
       <BookkeepingManager />
     </div>
   );

@@ -1,5 +1,13 @@
 # Roadmap
 
+## Månadsöversikt och Pizzaregistret
+- [x] Ekonomi per månad flyttad från Besökare till Bokföring, oförändrat bokfört underlag.
+- [x] Pizzaregistret exkluderas redan ur sajtval och besökslistor; inga historiska uppgifter raderas.
+- [x] Pizzadomäner går direkt till Restaurangboken, med bevarade sidlänkar och undantag för driftanrop.
+- [x] 8 regeltester och byggkontroll OK; Besökare/Bokföring samt årsbyte provade inloggat i 1280/393 px. Pizzaregistret saknas i sajtval och besöksvyn.
+- [x] Domänregler testade; verkligt HTTP-domänprov i sandlådan blockeras av serverns tillåtna värdnamn och återstår efter publicering.
+- [ ] Publicering innan domänomdirigeringen gäller på den riktiga sajten.
+
 ## Entreprenadkoll A/B-utskick
 - [x] Två korta mejl med ny ämnesrad A; 120 per vardag och högst 60 per variant.
 - [x] Sparad variant, korrekt ursprungsmejl i uppföljning och admin-RLS-aggregat för skickade/nej tack/registrerade; handskickade mejl behåller rätt mall.
