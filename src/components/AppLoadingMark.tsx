@@ -10,6 +10,32 @@ const LOGOS: Record<string, string> = {
   byggliggaren: byggLoadingLogo,
 };
 
+export function ByggLoadingRing() {
+  return (
+    <svg
+      width={28}
+      height={28}
+      viewBox="0 0 40 40"
+      className="motion-safe:animate-spin text-brand-accent"
+      aria-hidden
+    >
+      <circle cx="20" cy="20" r="16" fill="none" stroke="var(--color-border)" strokeWidth="3.5" />
+      <circle
+        cx="20"
+        cy="20"
+        r="16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        pathLength={100}
+        strokeDasharray="30 100"
+        strokeDashoffset="2"
+      />
+    </svg>
+  );
+}
+
 export function AppLoadingMark({ label = "Laddar…", brand }: { label?: string; brand?: string }) {
   if (brand === "entreprenadkoll") return (
     <div role="status" aria-label={label} className="ek-auth-loading-mark">
@@ -45,34 +71,14 @@ export function AppLoadingMark({ label = "Laddar…", brand }: { label?: string;
       {/* Diskret snurrande ring: en färgad kvart-båge (primary) mot en
           neutral bana. Färgerna hämtas från sitens design­token­er så att
           indikatorn känns ihop med resten av varumärket. */}
-      <svg
-        width={30}
-        height={30}
-        viewBox="0 0 40 40"
-        className="animate-spin text-primary"
-        aria-hidden
-      >
-        <circle
-          cx="20"
-          cy="20"
-          r="16"
-          fill="none"
-          stroke="var(--color-border)"
-          strokeWidth="4"
-        />
-        <circle
-          cx="20"
-          cy="20"
-          r="16"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="4"
-          strokeLinecap="round"
-          pathLength={100}
-          strokeDasharray="28 100"
-          strokeDashoffset="2"
-        />
-      </svg>
+      {wide ? (
+        <ByggLoadingRing />
+      ) : (
+        <svg width={30} height={30} viewBox="0 0 40 40" className="animate-spin text-primary" aria-hidden>
+          <circle cx="20" cy="20" r="16" fill="none" stroke="var(--color-border)" strokeWidth="4" />
+          <circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" pathLength={100} strokeDasharray="28 100" strokeDashoffset="2" />
+        </svg>
+      )}
       <span className="sr-only">{label}</span>
     </div>
   );

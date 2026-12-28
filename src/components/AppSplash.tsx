@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import { readAppMode } from "@/lib/app-mode";
-import byggLoadingLogo from "@/assets/byggliggaren-loading-logo-transparent.png.asset.json";
+import byggLoadingLogo from "@/assets/byggliggaren-loading-logo-transparent-3x.png";
 import pizzaLoadingLogo from "@/assets/pizza-loading-logo.png";
 import loggenLoadingLogo from "@/assets/personalloggen-loading-logo.png.asset.json";
 import { getSiteBrand } from "@/lib/site-brand";
 import { RestaurantStartupMark } from "@/components/personalloggen/RestaurantBrand";
+import { ByggLoadingRing } from "@/components/AppLoadingMark";
 
 const LOGOS: Record<string, string> = {
   pizza: pizzaLoadingLogo,
   personalloggen: loggenLoadingLogo.url,
-  byggliggaren: byggLoadingLogo.url,
+  byggliggaren: byggLoadingLogo,
 };
 
 /**
@@ -49,6 +50,7 @@ export function AppSplash() {
     </div>
   );
 
+  const isBygg = getSiteBrand() === "byggliggaren";
   return (
     <div
       aria-hidden
@@ -61,37 +63,52 @@ export function AppSplash() {
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: "28px",
+        gap: isBygg ? "16px" : "28px",
         opacity: fading ? 0 : 1,
         transition: "opacity 300ms ease-out",
         pointerEvents: fading ? "none" : "auto",
       }}
     >
-      <img
-        src={LOGOS[getSiteBrand()] ?? byggLoadingLogo.url}
-        alt=""
-        width={native && getSiteBrand() === "byggliggaren" ? 128 : 96}
-        height={native && getSiteBrand() === "byggliggaren" ? 128 : 96}
-        style={{
-          width: native && getSiteBrand() === "byggliggaren" ? 128 : 96,
-          height: native && getSiteBrand() === "byggliggaren" ? 128 : 96,
-          // Byggliggaren: loggan direkt på appens bakgrund, utan vit ruta eller skugga. Pizza behåller sin ikonruta.
-          ...(getSiteBrand() === "pizza"
-            ? { borderRadius: 22, boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)" }
-            : {}),
-        }}
-      />
-      <span
-        style={{
-          width: 28,
-          height: 28,
-          borderRadius: "50%",
-          border: "2.5px solid rgba(15, 23, 42, 0.12)",
-          borderTopColor: "#0f172a",
-          animation: "byggliggaren-splash-spin 700ms linear infinite",
-        }}
-      />
-      <style>{`@keyframes byggliggaren-splash-spin { to { transform: rotate(360deg); } }`}</style>
+      {isBygg ? (
+        <img
+          src={byggLoadingLogo}
+          alt=""
+          width={native ? 224 : 200}
+          height={native ? 86 : 76}
+          style={{ width: native ? 224 : 200, maxWidth: "64vw", height: "auto", objectFit: "contain" }}
+        />
+      ) : (
+        <img
+          src={LOGOS[getSiteBrand()] ?? byggLoadingLogo}
+          alt=""
+          width={96}
+          height={96}
+          style={{
+            width: 96,
+            height: 96,
+            ...(getSiteBrand() === "pizza"
+              ? { borderRadius: 22, boxShadow: "0 8px 24px rgba(15, 23, 42, 0.08)" }
+              : {}),
+          }}
+        />
+      )}
+      {isBygg ? (
+        <ByggLoadingRing />
+      ) : (
+        <>
+          <span
+            style={{
+              width: 28,
+              height: 28,
+              borderRadius: "50%",
+              border: "2.5px solid rgba(15, 23, 42, 0.12)",
+              borderTopColor: "#0f172a",
+              animation: "byggliggaren-splash-spin 700ms linear infinite",
+            }}
+          />
+          <style>{`@keyframes byggliggaren-splash-spin { to { transform: rotate(360deg); } }`}</style>
+        </>
+      )}
     </div>
   );
 }
