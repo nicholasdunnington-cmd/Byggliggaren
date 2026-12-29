@@ -110,6 +110,7 @@ import { Route as AdminNyaVerkstaderRouteImport } from './routes/admin.nya-verks
 import { Route as AdminProjektRouteImport } from './routes/admin.projekt'
 import { Route as AdminProjektledareRouteImport } from './routes/admin.projektledare'
 import { Route as AdminRedovisningsbyraerRouteImport } from './routes/admin.redovisningsbyraer'
+import { Route as AdminRestaurangleadsRouteImport } from './routes/admin.restaurangleads'
 import { Route as AdminSeoRouteImport } from './routes/admin.seo'
 import { Route as AdminUppfoljningRouteImport } from './routes/admin.uppfoljning'
 import { Route as AdminUpphandlingarRouteImport } from './routes/admin.upphandlingar'
@@ -727,6 +728,11 @@ const AdminRedovisningsbyraerRoute = AdminRedovisningsbyraerRouteImport.update({
   path: '/redovisningsbyraer',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminRestaurangleadsRoute = AdminRestaurangleadsRouteImport.update({
+  id: '/restaurangleads',
+  path: '/restaurangleads',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSeoRoute = AdminSeoRouteImport.update({
   id: '/seo',
   path: '/seo',
@@ -1328,6 +1334,7 @@ export interface FileRoutesByFullPath {
   '/admin/projekt': typeof AdminProjektRoute
   '/admin/projektledare': typeof AdminProjektledareRoute
   '/admin/redovisningsbyraer': typeof AdminRedovisningsbyraerRoute
+  '/admin/restaurangleads': typeof AdminRestaurangleadsRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/uppfoljning': typeof AdminUppfoljningRoute
   '/admin/upphandlingar': typeof AdminUpphandlingarRoute
@@ -1524,6 +1531,7 @@ export interface FileRoutesByTo {
   '/admin/projekt': typeof AdminProjektRoute
   '/admin/projektledare': typeof AdminProjektledareRoute
   '/admin/redovisningsbyraer': typeof AdminRedovisningsbyraerRoute
+  '/admin/restaurangleads': typeof AdminRestaurangleadsRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/uppfoljning': typeof AdminUppfoljningRoute
   '/admin/upphandlingar': typeof AdminUpphandlingarRoute
@@ -1721,6 +1729,7 @@ export interface FileRoutesById {
   '/admin/projekt': typeof AdminProjektRoute
   '/admin/projektledare': typeof AdminProjektledareRoute
   '/admin/redovisningsbyraer': typeof AdminRedovisningsbyraerRoute
+  '/admin/restaurangleads': typeof AdminRestaurangleadsRoute
   '/admin/seo': typeof AdminSeoRoute
   '/admin/uppfoljning': typeof AdminUppfoljningRoute
   '/admin/upphandlingar': typeof AdminUpphandlingarRoute
@@ -1920,6 +1929,7 @@ export interface FileRouteTypes {
     | '/admin/projekt'
     | '/admin/projektledare'
     | '/admin/redovisningsbyraer'
+    | '/admin/restaurangleads'
     | '/admin/seo'
     | '/admin/uppfoljning'
     | '/admin/upphandlingar'
@@ -2116,6 +2126,7 @@ export interface FileRouteTypes {
     | '/admin/projekt'
     | '/admin/projektledare'
     | '/admin/redovisningsbyraer'
+    | '/admin/restaurangleads'
     | '/admin/seo'
     | '/admin/uppfoljning'
     | '/admin/upphandlingar'
@@ -2312,6 +2323,7 @@ export interface FileRouteTypes {
     | '/admin/projekt'
     | '/admin/projektledare'
     | '/admin/redovisningsbyraer'
+    | '/admin/restaurangleads'
     | '/admin/seo'
     | '/admin/uppfoljning'
     | '/admin/upphandlingar'
@@ -3261,6 +3273,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRedovisningsbyraerRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/restaurangleads': {
+      id: '/admin/restaurangleads'
+      path: '/restaurangleads'
+      fullPath: '/admin/restaurangleads'
+      preLoaderRoute: typeof AdminRestaurangleadsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/seo': {
       id: '/admin/seo'
       path: '/seo'
@@ -3943,6 +3962,7 @@ interface AdminRouteChildren {
   AdminProjektRoute: typeof AdminProjektRoute
   AdminProjektledareRoute: typeof AdminProjektledareRoute
   AdminRedovisningsbyraerRoute: typeof AdminRedovisningsbyraerRoute
+  AdminRestaurangleadsRoute: typeof AdminRestaurangleadsRoute
   AdminSeoRoute: typeof AdminSeoRoute
   AdminUppfoljningRoute: typeof AdminUppfoljningRoute
   AdminUpphandlingarRoute: typeof AdminUpphandlingarRoute
@@ -3972,6 +3992,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminProjektRoute: AdminProjektRoute,
   AdminProjektledareRoute: AdminProjektledareRoute,
   AdminRedovisningsbyraerRoute: AdminRedovisningsbyraerRoute,
+  AdminRestaurangleadsRoute: AdminRestaurangleadsRoute,
   AdminSeoRoute: AdminSeoRoute,
   AdminUppfoljningRoute: AdminUppfoljningRoute,
   AdminUpphandlingarRoute: AdminUpphandlingarRoute,

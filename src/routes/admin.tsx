@@ -6,7 +6,18 @@ import { ReviewPrompt } from "@/components/ReviewPrompt";
 import { getOwnerReviewEligibility } from "@/lib/review-prompt.functions";
 import { useHideOnScroll } from "@/hooks/use-hide-on-scroll";
 import { Button } from "@/components/ui/button";
-import { Menu, LogOut, LayoutDashboard, CreditCard, BarChart3, AlertTriangle, Megaphone, Mail, Send, Calculator, Filter, Search, Bell, ShieldCheck, Store, CalendarClock } from "lucide-react";
+import { Menu, LogOut, LayoutDashboard, CreditCard, BarChart3, Bell, ShieldCheck, Store, CalendarClock } from "lucide-react";
+import { ADMIN_LEADS_PATH, ADMIN_SECTIONS, ADMIN_SITES, adminSectionFor, leadListsForSite, leadSiteForPath, type AdminSection, type AdminSite } from "@/lib/admin-nav";
+
+const SECTION_ICONS: Record<string, React.ReactNode> = {
+  besokare: <BarChart3 className="h-4 w-4" />,
+  kunder: <LayoutDashboard className="h-4 w-4" />,
+  ekonomi: <CreditCard className="h-4 w-4" />,
+  utskick: <CalendarClock className="h-4 w-4" />,
+  leads: <Store className="h-4 w-4" />,
+  notiser: <Bell className="h-4 w-4" />,
+  drift: <ShieldCheck className="h-4 w-4" />,
+};
 
 export const Route = createFileRoute("/admin")({
   // Sessionen finns bara i webbläsaren; kontrollen på servern skickade alltid via inloggningssidan.
@@ -35,6 +46,7 @@ function AdminLayout() {
   const [reviewEligible, setReviewEligible] = useState(false);
   const checkReview = useServerFn(getOwnerReviewEligibility);
   const headerHidden = useHideOnScroll();
+  const section = adminSectionFor(pathname);
   useEffect(() => { setMenuOpen(false); }, [pathname]);
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -70,34 +82,13 @@ function AdminLayout() {
               Vanlig användare
             </Link>
           </div>
-          {menuOpen && <nav id="superadmin-menu" aria-label="Superadmin" className="order-3 grid max-h-[60dvh] overflow-y-auto w-full grid-cols-2 gap-1 border-t border-border pt-2 text-xs sm:flex sm:flex-wrap sm:text-sm">
-            <NavItem to="/admin/analytics" icon={<BarChart3 className="h-4 w-4" />}>Besökare</NavItem>
-            <NavItem to="/admin/projekt" icon={<LayoutDashboard className="h-4 w-4" />}>Projekt</NavItem>
-            <NavItem to="/admin/business" icon={<BarChart3 className="h-4 w-4" />}>Analytics</NavItem>
-            <NavItem to="/admin/entreprenadkoll" icon={<LayoutDashboard className="h-4 w-4" />}>Entreprenadkoll</NavItem>
-            <NavItem to="/admin/betalningar" icon={<CreditCard className="h-4 w-4" />}>Betalningar</NavItem>
-            <NavItem to="/admin/konvertering" icon={<Filter className="h-4 w-4" />}>Konvertering</NavItem>
-            <NavItem to="/admin/seo" icon={<Search className="h-4 w-4" />}>SEO &amp; AI-sök</NavItem>
-            <NavItem to="/admin/varumarken" icon={<ShieldCheck className="h-4 w-4" />}>Varumärkesrisk</NavItem>
-            <NavItem to="/admin/marknadsforing" icon={<Megaphone className="h-4 w-4" />}>Marknadsföring</NavItem>
-            <NavItem to="/admin/utskick" icon={<CalendarClock className="h-4 w-4" />}>Utskick &amp; uppföljning</NavItem>
-            <NavItem to="/admin/leads" icon={<Store className="h-4 w-4" />}>Restaurangleads</NavItem>
-            <NavItem to="/admin/nya-restauranger" icon={<Store className="h-4 w-4" />}>Nya restauranger (SCB)</NavItem>
-            <NavItem to="/admin/nya-verkstader" icon={<Store className="h-4 w-4" />}>Nya verkstäder (SCB)</NavItem>
-            <NavItem to="/admin/projektledare" icon={<Store className="h-4 w-4" />}>KA &amp; projektledare</NavItem>
-            <NavItem to="/admin/entreprenorer" icon={<Store className="h-4 w-4" />}>Tak, fasad &amp; mark</NavItem>
-            <NavItem to="/admin/hantverkare" icon={<Store className="h-4 w-4" />}>Små hantverksbolag</NavItem>
-            <NavItem to="/admin/redovisningsbyraer" icon={<Store className="h-4 w-4" />}>Redovisningsbyråer</NavItem>
-            <NavItem to="/admin/bygglov" icon={<Store className="h-4 w-4" />}>Bygglov</NavItem>
-            <NavItem to="/admin/upphandlingar" icon={<Store className="h-4 w-4" />}>Tilldelade upphandlingar</NavItem>
-            <NavItem to="/admin/bokforing" icon={<Calculator className="h-4 w-4" />}>Bokföring</NavItem>
-            <NavItem to="/admin/notiser" icon={<Bell className="h-4 w-4" />}>Popuper &amp; notiser</NavItem>
-            <NavItem to="/admin/errors" icon={<AlertTriangle className="h-4 w-4" />}>Felloggar</NavItem>
-            <NavItem to="/admin/email-templates" icon={<Mail className="h-4 w-4" />}>Mailmallar</NavItem>
-            <NavItem to="/admin/emails" icon={<Send className="h-4 w-4" />}>Mailaktivitet</NavItem>
-          </nav>}
+          <nav id="superadmin-menu" aria-label="Superadmin" className={`${menuOpen ? "grid" : "hidden"} order-3 w-full grid-cols-2 gap-1 border-t border-border pt-2 text-xs sm:flex sm:flex-wrap sm:text-sm`}>
+            {ADMIN_SECTIONS.map((s) => (
+              <NavItem key={s.id} to={s.pages[0]?.path ?? "/admin"} active={section?.id === s.id} icon={SECTION_ICONS[s.id]}>{s.label}</NavItem>
+            ))}
+          </nav>
           <div className="order-2 ml-auto flex shrink-0 items-center gap-1 text-sm sm:gap-3">
-            <Button variant="outline" size="sm" className="px-2 sm:px-3" aria-expanded={menuOpen} aria-controls="superadmin-menu" onClick={() => setMenuOpen((open) => !open)}>
+            <Button variant="outline" size="sm" className="px-2 sm:hidden" aria-expanded={menuOpen} aria-controls="superadmin-menu" onClick={() => setMenuOpen((open) => !open)}>
               <Menu className="h-4 w-4" />
               Meny
             </Button>
@@ -110,6 +101,7 @@ function AdminLayout() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">
+        {section && section.pages.length > 1 && <SectionNav section={section} pathname={pathname} />}
         <Outlet />
       </main>
       <ReviewPrompt
@@ -123,16 +115,48 @@ function AdminLayout() {
   );
 }
 
-function NavItem({ to, icon, children }: { to: string; icon: React.ReactNode; children: React.ReactNode }) {
+function NavItem({ to, icon, active, children }: { to: string; icon: React.ReactNode; active: boolean; children: React.ReactNode }) {
   return (
     <Link
       to={to}
-      activeOptions={{ exact: true }}
-      activeProps={{ className: "bg-surface text-foreground" }}
-      className="flex min-w-0 items-center gap-1.5 px-2 py-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-surface [&_svg]:shrink-0 sm:inline-flex"
+      aria-current={active ? "page" : undefined}
+      className={`flex min-h-9 min-w-0 items-center gap-1.5 px-2 py-1.5 rounded-md hover:text-foreground hover:bg-surface [&_svg]:shrink-0 sm:inline-flex ${active ? "bg-surface font-medium text-foreground" : "text-muted-foreground"}`}
     >
       {icon}
       {children}
     </Link>
+  );
+}
+
+const subLink = (active: boolean) => `inline-flex min-h-9 items-center whitespace-nowrap rounded-md border px-3 text-sm ${active ? "border-foreground bg-foreground text-background" : "border-border bg-card text-muted-foreground hover:text-foreground"}`;
+
+/** Undersidor inom en menydel; för Leads även sajtfilter så att nio listor blir ett kort val. */
+function SectionNav({ section, pathname }: { section: AdminSection; pathname: string }) {
+  const current = pathname.replace(/\/+$/, "");
+  const isLeads = section.id === "leads";
+  const [site, setSite] = useState<AdminSite | "alla">(() => leadSiteForPath(pathname));
+  const pages = isLeads
+    ? [{ path: ADMIN_LEADS_PATH, label: "Översikt" }, ...leadListsForSite(site).map(({ path, label }) => ({ path, label }))]
+    : section.pages;
+  return (
+    <div className="mb-5 space-y-2">
+      {isLeads && (
+        <div role="group" aria-label="Sajt" className="flex flex-wrap gap-1.5">
+          {[{ id: "alla" as const, label: "Alla" }, ...ADMIN_SITES].map((s) => (
+            <button key={s.id} type="button" aria-pressed={site === s.id} onClick={() => setSite(s.id)}
+              className={`min-h-9 rounded-full px-3 text-xs font-medium ${site === s.id ? "bg-primary text-primary-foreground" : "bg-surface text-muted-foreground hover:text-foreground"}`}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+      )}
+      <nav aria-label={section.label} className="flex flex-wrap gap-1.5">
+        {pages.map((page) => (
+          <Link key={page.path} to={page.path} aria-current={current === page.path ? "page" : undefined} className={subLink(current === page.path)}>
+            {page.label}
+          </Link>
+        ))}
+      </nav>
+    </div>
   );
 }

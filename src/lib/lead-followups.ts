@@ -37,7 +37,7 @@ export const LEAD_SOURCES = {
     match: { is_baseline: true },
   },
   restaurang_maps: {
-    label: "Restaurangleads (Google Maps)", brand: "Restaurangboken", table: "restaurant_leads", idCol: "id", path: "/admin/leads",
+    label: "Restaurangleads (Google Maps)", brand: "Restaurangboken", table: "restaurant_leads", idCol: "id", path: "/admin/restaurangleads",
     contactedCol: "contacted_at", followupCol: "followup_sent_at", searchCols: ["name", "email", "city"], blockCols: [],
     select: "id,name,email,phone,city,status,contacted_at,followup_sent_at",
   },
