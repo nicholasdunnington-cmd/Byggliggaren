@@ -1,4 +1,5 @@
 import { craftInboxReady } from "./craft-leads";
+import { mailSenderPerson, NEW_MAIL_SENDER } from "./mail-sender-person";
 import { LEAD_SOURCES, followupHtml, followupWithOriginal, leadMailHtml, originalEmail, toLeadItem } from "./lead-followups";
 import { tagLeadLinks } from "./warm-leads";
 import { buildMimeMessage } from "./mime-message";
@@ -21,7 +22,7 @@ const env = (name: string) => (process.env[name] ?? "").trim();
 /** Läses per anrop: process.env finns inte på modulnivå i den publicerade appen. */
 // Entreprenadkoll har ett eget konto på sin egen domän och lånar aldrig något av de andra.
 const accountPrefix = (account: SenderKey) => (account === "restaurangboken" ? "OUTREACH_RB" : account === "entreprenadkoll" ? "OUTREACH_EK" : "OUTREACH");
-export function senderConfig(key: SenderKey): Sender | null {
+export function senderConfig(key: SenderKey, firstSentAt?: string | null): Sender | null {
   const read = (account: SenderKey) => {
     const prefix = `${accountPrefix(account)}_SMTP`;
     const user = (process.env[`${prefix}_USER`] ?? "").trim();
@@ -38,7 +39,7 @@ export function senderConfig(key: SenderKey): Sender | null {
     port: Number(env(`${accountPrefix(login.account)}_SMTP_PORT`)) || Number(env("OUTREACH_SMTP_PORT")) || 465,
     imapHost: env(`${accountPrefix(login.account)}_IMAP_HOST`) || env("OUTREACH_IMAP_HOST") || "imap.one.com",
     imapPort: Number(env(`${accountPrefix(login.account)}_IMAP_PORT`)) || Number(env("OUTREACH_IMAP_PORT")) || 993,
-    fromName: `Nicholas, ${SENDER_LABELS[key]}`,
+    fromName: `${firstSentAt ? mailSenderPerson(firstSentAt) : NEW_MAIL_SENDER}, ${SENDER_LABELS[key]}`,
   };
 }
 
@@ -144,6 +145,9 @@ export async function processOutreachDue(now = new Date()) {
         }
         const item = skip ? null : toLeadItem(source, source === "hantverkare" && mailType === "forsta" ? { ...raw, outreach_variant: row.mail_variant } : raw);
         const mail = skip || !item ? null : mailType === "forsta" ? originalEmail(item) : followupWithOriginal(item);
+        if (mailType === "uppfoljning" && item) {
+          sender.fromName = `${mailSenderPerson(item.contactedAt ?? "unknown")}, ${SENDER_LABELS[senderKey]}`;
+        }
         if (!skip && (!mail?.subject || !mail.body)) skip = "Inget färdigt mejl för listan";
         if (skip || !mail || !item) { await finish({ status: "hoppad", error: skip }); result.skipped++; continue; }
 

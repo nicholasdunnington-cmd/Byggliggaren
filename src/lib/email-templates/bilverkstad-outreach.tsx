@@ -38,7 +38,7 @@ const BilverkstadOutreach = ({ ctaUrl = TRACKED_URL }: BilverkstadOutreachProps)
     </Section>
     <Text style={styles.text}>Hur sköter ni liggaren idag?</Text>
     <Text style={styles.smallNote}>
-      / Nicholas
+      / Thomas
       <br />
       Byggliggaren.com
     </Text>
@@ -49,7 +49,7 @@ export const template = {
   component: BilverkstadOutreach,
   subject: "Nöjda med er personalliggare i verkstaden?",
   displayName: "Utskick – Bilverkstäder (Autoexperten)",
-  from: "Nicholas – Byggliggaren <info@byggliggaren.com>",
+  from: "Thomas – Byggliggaren <info@byggliggaren.com>",
   previewData: { ctaUrl: TRACKED_URL },
 } satisfies TemplateEntry;
 

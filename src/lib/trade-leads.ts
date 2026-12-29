@@ -62,7 +62,7 @@ export function tradeEmail(r: MailRow) {
       "",
       ...outreachMediaLines("byggliggaren"),
       "Vänliga hälsningar,",
-      "Nicholas",
+      "Thomas",
       "Byggliggaren",
       "info@byggliggaren.com", SENDER_LEGAL_LINE,
       "",

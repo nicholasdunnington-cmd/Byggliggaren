@@ -37,7 +37,7 @@ export const CRAFT_LINK_LABELS: Record<string, string> = {
 };
 
 const SIGN = [
-  "Vänliga hälsningar,", "Nicholas", "Entreprenadkoll", "info@entreprenadkoll.se", SENDER_LEGAL_LINE, "",
+  "Vänliga hälsningar,", "Thomas", "Entreprenadkoll", "info@entreprenadkoll.se", SENDER_LEGAL_LINE, "",
   "Vill ni inte ha fler mejl från mig? Svara bara \"nej tack\" så stryker jag er direkt.",
 ];
 /** Provperioden gäller hela kontot och kräver inget kort; priset därefter står med så att erbjudandet är komplett. */

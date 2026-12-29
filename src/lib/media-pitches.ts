@@ -19,7 +19,7 @@ export type MediaPitch = {
 
 const SIGNATURE = `${outreachMediaLines("byggliggaren").join("\n")}
 Vänliga hälsningar
-Nicholas
+Thomas
 Byggliggaren – byggliggaren.com`;
 
 const BUILD_PAGE = "https://byggliggaren.com/personalliggare-bygg";
@@ -38,7 +38,7 @@ export const MEDIA_PITCHES: MediaPitch[] = [
 
 Er artikel ”Elektroniska personalliggare” från februari 2017 ligger fortfarande på Googles första sida när man söker på personalliggare i byggbranschen. Den läses alltså än i dag, men en del uppgifter har hunnit bli gamla.
 
-Jag heter Nicholas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. Jag skriver gärna en uppdaterad genomgång åt er, utan kostnad. Den kan till exempel ta upp:
+Jag heter Thomas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. Jag skriver gärna en uppdaterad genomgång åt er, utan kostnad. Den kan till exempel ta upp:
 
 - Beloppsgränsen: fyra prisbasbelopp är 236 800 kr år 2026, mot 177 200 kr i artikeln.
 - Vad byggherren själv ska göra och vad som kan överlåtas genom avtal.
@@ -64,7 +64,7 @@ ${SIGNATURE}`,
 
 Den 1 januari 2026 var det tio år sedan elektronisk personalliggare blev krav på byggarbetsplatser. Jag vill föreslå en debattartikel till Byggvärlden med anledning av det.
 
-Jag heter Nicholas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. Min tes är att reglerna har satt sig på de stora byggena, men att mindre byggherrar och hantverkare fortfarande är osäkra på när kravet gäller och vem som ansvarar:
+Jag heter Thomas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. Min tes är att reglerna har satt sig på de stora byggena, men att mindre byggherrar och hantverkare fortfarande är osäkra på när kravet gäller och vem som ansvarar:
 
 - Gränsen på fyra prisbasbelopp (236 800 kr år 2026) nås redan vid ett stambyte eller en större renovering.
 - Många som beställer arbetet vet inte att de räknas som byggherre.
@@ -89,7 +89,7 @@ ${SIGNATURE}`,
 
 I år är det tio år sedan elektronisk personalliggare infördes i byggbranschen. Jag vill föreslå en debattartikel, eller ett nyhetsuppslag, om hur kravet fungerar på de mindre byggena.
 
-Jag heter Nicholas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. I de mindre projekten ser vi att samma frågor återkommer:
+Jag heter Thomas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. I de mindre projekten ser vi att samma frågor återkommer:
 
 - Vem är byggherre, och vad måste byggherren göra själv?
 - Vad händer med ansvaret när flera underentreprenörer arbetar på samma plats?
@@ -116,7 +116,7 @@ ${SIGNATURE}`,
 
 När en fastighetsägare eller bostadsrättsförening beställer ett stambyte, en fasadrenovering eller en lokalanpassning är det beställaren som är byggherre. Med det följer ett eget ansvar för personalliggaren som många inte känner till. Jag vill föreslå en artikel om det till Fastighetstidningen.
 
-Jag heter Nicholas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. En genomgång för era läsare kan ta upp:
+Jag heter Thomas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. En genomgång för era läsare kan ta upp:
 
 - När kravet gäller: byggkostnaden överstiger fyra prisbasbelopp, 236 800 kr år 2026, arbete och material exklusive moms.
 - Vad byggherren ska göra: anmäla byggarbetsplatsen till Skatteverket innan arbetet startar och se till att det finns utrustning för en elektronisk personalliggare.
@@ -141,7 +141,7 @@ ${SIGNATURE}`,
 
 Jag vill föreslå en praktisk artikel för era läsare om personalliggare vid stambyten, lokalanpassningar och större renoveringar. Vinkeln är vad fastighetsägaren som byggherre behöver reda ut före byggstart och hur förvaltaren kan hjälpa till med förberedelserna.
 
-Jag heter Nicholas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. Jag erbjuder gärna en saklig genomgång med hänvisningar till Skatteverket:
+Jag heter Thomas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. Jag erbjuder gärna en saklig genomgång med hänvisningar till Skatteverket:
 
 - När ett arbete omfattas av kravet på personalliggare och vilka undantag som finns.
 - Byggherrens ansvar för anmälan av byggarbetsplatsen och utrustning för att föra liggaren.
@@ -167,7 +167,7 @@ ${SIGNATURE}`,
 
 En VVS-montör kan arbeta på flera byggarbetsplatser under samma vecka. Jag vill föreslå en praktisk guide om hur personalliggaren hanteras när montörer växlar mellan stambyten, installationer och andra byggprojekt som omfattas av kravet.
 
-Jag heter Nicholas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. En artikel för era läsare kan ta upp:
+Jag heter Thomas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. En artikel för era läsare kan ta upp:
 
 - Hur VVS-företaget tar reda på vilken personalliggare som används på varje arbetsplats.
 - Skillnaden mellan byggherrens skyldigheter och företagets ansvar att dokumentera de verksamma.
@@ -193,7 +193,7 @@ ${SIGNATURE}`,
 
 Jag vill föreslå en praktisk artikel om personalliggare för elektriker som växlar mellan flera byggarbetsplatser. Vinkeln är hur elinstallationsföretaget skapar tydliga rutiner för närvaroregistrering i projekt som omfattas av kravet, från första installation till återbesök.
 
-Jag heter Nicholas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. En genomgång för era läsare kan besvara:
+Jag heter Thomas och driver Byggliggaren, en elektronisk personalliggare för byggarbetsplatser. En genomgång för era läsare kan besvara:
 
 - Vad elinstallationsföretaget behöver kontrollera med byggherren innan arbetet börjar.
 - Vem som ansvarar för att de verksamma registreras på arbetsplatsen.

@@ -6,7 +6,7 @@ export const TRIVEC_PITCH = {
   subject: "Samarbete mellan Restaurangboken och Trivec?",
   body: `Hej Alexander,
 
-Jag heter Nicholas och driver Restaurangboken (https://restaurangboken.se), som samlar elektronisk personalliggare, schemaläggning och digital egenkontroll för livsmedel.
+Jag heter Thomas och driver Restaurangboken (https://restaurangboken.se), som samlar elektronisk personalliggare, schemaläggning och digital egenkontroll för livsmedel.
 
 Jag vill gärna undersöka ett samarbete med Trivec. En koppling mellan våra tjänster skulle kunna minska dubbelregistrering för restaurangerna och knyta ihop kassan med personalplanering och egenkontroll.
 
@@ -19,7 +19,7 @@ Några möjliga fördelar:
 
 ${outreachMediaLines("restaurangboken").join("\n")}
 Vänliga hälsningar
-Nicholas
+Thomas
 Restaurangboken
 https://restaurangboken.se`,
 };

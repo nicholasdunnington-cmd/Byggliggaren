@@ -29,7 +29,7 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
   >
     <Text style={text}>Hej!</Text>
     <Text style={text}>
-      Jag heter Nicholas och driver Byggliggaren. Jag kontaktar er för att
+      Jag heter Thomas och driver Byggliggaren. Jag kontaktar er för att
       många av era kunder har krav på sig att föra personalliggare, och att
       majoriteten av lösningarna på marknaden är betydligt krångligare och
       dyrare än vad behovet motiverar.
@@ -58,7 +58,7 @@ const RedovisningsbyraOutreach = ({ ctaUrl = TRACKED_URL }: RedovisningsbyraOutr
       <Text style={signature}>
         Bästa hälsningar,
         <br />
-        Nicholas
+        Thomas
         <br />
         Byggliggaren.com
       </Text>
@@ -70,7 +70,7 @@ export const template = {
   component: RedovisningsbyraOutreach,
   subject: "Kan vi vara ett enklare alternativ för några av era kunder?",
   displayName: "Utskick – Redovisningsbyrå",
-  from: "Nicholas – Byggliggaren <info@byggliggaren.com>",
+  from: "Thomas – Byggliggaren <info@byggliggaren.com>",
   previewData: { ctaUrl: TRACKED_URL },
 } satisfies TemplateEntry;
 

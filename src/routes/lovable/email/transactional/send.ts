@@ -6,6 +6,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { TEMPLATES } from '@/lib/email-templates/registry'
 import { canNotifyRestaurantShift, canWelcomeRestaurantStaff, RESTAURANT_STAFF_WELCOME_TEMPLATE } from '@/lib/restaurant-settings'
 import { canSendStartReminder, startReminderKey, startReminderKind } from '@/lib/project-start-reminder'
+import { workshopReminderSender } from '@/lib/mail-sender-person.server'
 
 // Configuration baked in at scaffold time
 const SITE_NAME = "Byggliggaren"
@@ -331,7 +332,10 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
         }
 
         // 4. Render React Email template to HTML and plain text
-        const element = React.createElement(template.component, templateData)
+        const reminderPerson = templateName === 'bilverkstad-reminder'
+          ? await workshopReminderSender(supabase, effectiveRecipient) : null
+        const renderData = reminderPerson ? { ...templateData, senderPerson: reminderPerson } : templateData
+        const element = React.createElement(template.component, renderData)
         let html = await render(element)
         const plainText = await render(element, { plainText: true })
 
@@ -373,7 +377,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
         const payload = {
             message_id: messageId,
             to: effectiveRecipient,
-            from: templateName === 'admin-notification' ? adminNotificationFrom(templateData?.siteBrand) : template.from || `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+            from: reminderPerson ? `${reminderPerson} – Byggliggaren <info@byggliggaren.com>` : templateName === 'admin-notification' ? adminNotificationFrom(templateData?.siteBrand) : template.from || `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
             sender_domain: SENDER_DOMAIN,
             subject: resolvedSubject,
             html,

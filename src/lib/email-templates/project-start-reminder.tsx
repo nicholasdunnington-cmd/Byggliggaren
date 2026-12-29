@@ -15,7 +15,7 @@ function ProjectStartReminder({ firstName, projectName = 'Ditt projekt', startDa
     <Text style={text}>Du kan betala och förbereda projektet nu. Den betalda perioden börjar räknas från projektets startdatum – förberedelsetiden före start kostar inget extra.</Text>
     <Button href={ctaUrl} style={{ ...styles.button, fontFamily, fontWeight: 400 }}>Logga in och aktivera projektet</Button>
     <Text style={text}>Behöver du hjälp? Svara på det här mejlet så hjälper vi dig.</Text>
-    <Text style={text}>Vänliga hälsningar<br />Nicholas<br />Byggliggaren</Text>
+    <Text style={text}>Vänliga hälsningar<br />Thomas<br />Byggliggaren</Text>
   </BrandLayout>;
 }
 export const template = {

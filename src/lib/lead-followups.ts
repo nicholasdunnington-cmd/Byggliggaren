@@ -1,4 +1,5 @@
 import { outreachMediaLines, outreachMediaLinkLabel } from "./outreach-media";
+import { withMailSender } from "./mail-sender-person";
 /** Browser-safe: gemensam leadsök och uppföljning över alla leadslistor i superadmin. */
 import { SENDER_LEGAL_LINE, greetingFirstName } from "./sender-identity";
 import { MAIL_FONT_BASE, mailtoHref, niceCase, orgNrLabel, scbExistingEmail, scbExistingFollowupEmail, scbFollowupEmail, scbWelcomeEmail } from "./scb-restaurants";
@@ -149,10 +150,13 @@ const dayFmt = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long",
 const when = (iso: string | null) => (iso ? `den ${dayFmt.format(new Date(iso))}` : "nyligen");
 
 type Mail = { subject: string; body: string };
-const BYGG_SIGN = ["Vänliga hälsningar,", "Nicholas", "Byggliggaren", "info@byggliggaren.com", SENDER_LEGAL_LINE, "", "Vill ni inte ha fler mejl från mig? Svara bara \"nej tack\" så stryker jag er direkt."];
+const BYGG_SIGN = ["Vänliga hälsningar,", "Thomas", "Byggliggaren", "info@byggliggaren.com", SENDER_LEGAL_LINE, "", "Vill ni inte ha fler mejl från mig? Svara bara \"nej tack\" så stryker jag er direkt."];
 
 /** Det första mejlet, återskapat med samma mall som när det skickades. */
 export function originalEmail(item: LeadItem): Mail {
+  return withMailSender(originalEmailDraft(item), item.contactedAt);
+}
+function originalEmailDraft(item: LeadItem): Mail {
   const r = item.raw;
   switch (item.source) {
     case "restaurang": return scbWelcomeEmail(r as any);
@@ -174,6 +178,9 @@ export function originalEmail(item: LeadItem): Mail {
 
 /** Uppföljningsmejlet utan citat. Inga erbjudanden till bygg, konsulter, entreprenörer eller byråer. */
 export function followupEmail(item: LeadItem): Mail {
+  return withMailSender(followupEmailDraft(item), item.contactedAt ?? "unknown");
+}
+function followupEmailDraft(item: LeadItem): Mail {
   const r = item.raw;
   const sent = when(item.contactedAt);
   switch (item.source) {
@@ -190,7 +197,7 @@ export function followupEmail(item: LeadItem): Mail {
         "Här kommer ni igång:", SIGNUP_URL, "",
         "Första månaden är gratis. Hör gärna av er om ni har frågor!", "",
         ...outreachMediaLines("restaurangboken"),
-        "Vänliga hälsningar,", "Nicholas", "Restaurangboken.se", "info@restaurangboken.se", SENDER_LEGAL_LINE, "",
+        "Vänliga hälsningar,", "Thomas", "Restaurangboken.se", "info@restaurangboken.se", SENDER_LEGAL_LINE, "",
         "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\".",
       ].join("\n"),
     };
@@ -228,7 +235,7 @@ export function followupEmail(item: LeadItem): Mail {
         `Jag hörde av mig ${sent} med en fråga till er på ${String(r.name ?? "").trim()}: ser ni ett behov av digital personalliggare hos era kunder inom bygg, restaurang, café eller fordonsservice?`, "",
         "Ett kort svar räcker, även ett nej hjälper mig att förstå behovet.", "",
         ...outreachMediaLines("byggliggaren"), ...outreachMediaLines("restaurangboken"),
-        "Vänliga hälsningar,", "Nicholas", "Byggliggaren och Restaurangboken", "info@byggliggaren.com", SENDER_LEGAL_LINE, "",
+        "Vänliga hälsningar,", "Thomas", "Byggliggaren och Restaurangboken", "info@byggliggaren.com", SENDER_LEGAL_LINE, "",
         "Vill ni inte ha fler mejl från mig? Svara bara \"nej tack\" så stryker jag er direkt.",
       ].join("\n"),
     };

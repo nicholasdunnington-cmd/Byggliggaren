@@ -1,3 +1,4 @@
+import { withMailSender } from "./mail-sender-person";
 import { outreachMediaLines, outreachMediaLinkLabel } from "./outreach-media";
 import { SENDER_LEGAL_LINE } from "./sender-identity";
 /** Browser-safe helpers for the SCB restaurant register (Restaurangboken leads). */
@@ -110,7 +111,7 @@ export function scbStartUrl(token: string | null | undefined) {
   return token && /^[0-9a-f]{32}$/.test(token) ? `${SCB_SIGNUP_URL}/start?t=${token}` : SCB_SIGNUP_URL;
 }
 
-type MailRow = { name: string | null; company_name: string | null; city: string | null; email?: string | null; invite_token?: string | null };
+type MailRow = { contacted_at?: string | null; name: string | null; company_name: string | null; city: string | null; email?: string | null; invite_token?: string | null };
 /** SCB lagrar ofta namn i versaler; gör dem läsbara men lämna blandad stil orörd. */
 export function niceCase(v: string | null | undefined) {
   const s = (v ?? "").trim();
@@ -153,7 +154,7 @@ export function scbWelcomeEmail(r: MailRow) {
       "",
       ...outreachMediaLines("restaurangboken"),
       "Vänliga hälsningar,",
-      "Nicholas",
+      "Thomas",
       "Restaurangboken.se",
       "info@restaurangboken.se", SENDER_LEGAL_LINE,
       "",
@@ -163,6 +164,9 @@ export function scbWelcomeEmail(r: MailRow) {
 }
 
 export function scbFollowupEmail(r: MailRow) {
+  return withMailSender(scbFollowupEmailDraft(r), r.contacted_at ?? "unknown");
+}
+function scbFollowupEmailDraft(r: MailRow) {
   const n = placeName(r);
   return {
     subject: `Snabb fråga om personalliggare och egenkontroll för ${n}`,
@@ -186,7 +190,7 @@ export function scbFollowupEmail(r: MailRow) {
       "",
       ...outreachMediaLines("restaurangboken"),
       "Vänliga hälsningar,",
-      "Nicholas",
+      "Thomas",
       "Restaurangboken.se",
       "info@restaurangboken.se", SENDER_LEGAL_LINE,
       "",
@@ -195,7 +199,7 @@ export function scbFollowupEmail(r: MailRow) {
   };
 }
 
-const RB_SIGN = ["Vänliga hälsningar,", "Nicholas", "Restaurangboken.se", "info@restaurangboken.se", SENDER_LEGAL_LINE];
+const RB_SIGN = ["Vänliga hälsningar,", "Thomas", "Restaurangboken.se", "info@restaurangboken.se", SENDER_LEGAL_LINE];
 const RB_PARTS = [
   "– Personalliggare som möter Skatteverkets krav, med stämpling i mobilen eller på en gemensam surfplatta.",
   "– Schema i personalens mobil, passbyten och underlag för OB-timmar.",
@@ -228,6 +232,9 @@ export function scbExistingEmail(r: MailRow) {
 }
 
 export function scbExistingFollowupEmail(r: MailRow) {
+  return withMailSender(scbExistingFollowupEmailDraft(r), r.contacted_at ?? "unknown");
+}
+function scbExistingFollowupEmailDraft(r: MailRow) {
   const n = placeName(r);
   return {
     subject: `Hann ni kika på Restaurangboken för ${n}?`,
@@ -288,6 +295,9 @@ export function stuckStage(r: FunnelRow, now = new Date()): StuckStage | null {
 }
 
 export function scbHelpEmail(r: MailRow, stage: StuckStage) {
+  return withMailSender(scbHelpEmailDraft(r, stage), r.contacted_at);
+}
+function scbHelpEmailDraft(r: MailRow, stage: StuckStage) {
   const n = placeName(r);
   const q = stage === "sidan" ? "Var det något du undrade över"
     : stage === "inloggning" ? "Strulade det något med inloggningen"
@@ -304,7 +314,7 @@ export function scbHelpEmail(r: MailRow, stage: StuckStage) {
       "",
       ...outreachMediaLines("restaurangboken"),
       "Vänliga hälsningar,",
-      "Nicholas",
+      "Thomas",
       "Restaurangboken.se",
       "info@restaurangboken.se", SENDER_LEGAL_LINE,
     ].join("\n"),

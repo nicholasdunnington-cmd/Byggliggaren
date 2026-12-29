@@ -1,3 +1,4 @@
+import { withMailSender } from "./mail-sender-person";
 import { outreachMediaLines } from "./outreach-media";
 /** Browser-safe helpers for building-permit leads (Admin → Bygglov). */
 import { SENDER_LEGAL_LINE } from "./sender-identity";
@@ -205,7 +206,7 @@ export function followUpDate(contactedAt: Date) {
   return new Date(contactedAt.getTime() + PERMIT_FOLLOW_UP_DAYS * 86400000).toISOString().slice(0, 10);
 }
 
-export type PermitMailRow = { fastighet: string; kommun: string; title: string; owner_name: string | null; invite_token?: string | null };
+export type PermitMailRow = { contacted_at?: string | null; fastighet: string; kommun: string; title: string; owner_name: string | null; invite_token?: string | null };
 export const projectNameOf = (fastighet: string) => niceCase(fastighet);
 
 export function permitEmail(r: PermitMailRow) {
@@ -234,7 +235,7 @@ export function permitEmail(r: PermitMailRow) {
       "",
       ...outreachMediaLines("byggliggaren"),
       "Vänliga hälsningar,",
-      "Nicholas",
+      "Thomas",
       "Byggliggaren",
       "info@byggliggaren.com", SENDER_LEGAL_LINE,
       "",
@@ -244,6 +245,9 @@ export function permitEmail(r: PermitMailRow) {
 }
 
 export function permitFollowUpEmail(r: PermitMailRow) {
+  return withMailSender(permitFollowUpEmailDraft(r), r.contacted_at ?? "unknown");
+}
+function permitFollowUpEmailDraft(r: PermitMailRow) {
   const f = projectNameOf(r.fastighet);
   return {
     subject: `Byggstart för ${f}?`,
@@ -257,7 +261,7 @@ export function permitFollowUpEmail(r: PermitMailRow) {
       "",
       ...outreachMediaLines("byggliggaren"),
       "Vänliga hälsningar,",
-      "Nicholas, Byggliggaren",
+      "Thomas, Byggliggaren",
       SENDER_LEGAL_LINE,
       "",
       "Vill ni inte ha fler tips från mig? Svara bara \"nej tack\".",

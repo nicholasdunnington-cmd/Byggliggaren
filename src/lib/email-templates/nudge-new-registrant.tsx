@@ -39,7 +39,7 @@ const NudgeNewRegistrant = ({ ctaUrl = TRACKED_URL }: NudgeNewRegistrantProps) =
       </Button>
     </Section>
     <Text style={styles.smallNote}>
-      / Nicholas
+      / Thomas
       <br />
       Byggliggaren.com
     </Text>
@@ -50,7 +50,7 @@ export const template = {
   component: NudgeNewRegistrant,
   subject: "Ni registrerade er nyligen – dags att utmana er personalliggare?",
   displayName: "Utskick – Ny registrering utan projekt",
-  from: "Nicholas – Byggliggaren <info@byggliggaren.com>",
+  from: "Thomas – Byggliggaren <info@byggliggaren.com>",
   previewData: { ctaUrl: TRACKED_URL },
 } satisfies TemplateEntry;
 

@@ -267,7 +267,7 @@ Har ni frågor? Svara på det här mejlet så hör jag av mig.
 
 ${outreachMediaLines("byggliggaren").join("\n")}
 Vänliga hälsningar
-Nicholas – Byggliggaren
+Thomas – Byggliggaren
 byggliggaren.com
 
 Detta mejl skickas till er i marknadsföringssyfte. Vill du inte ha fler mejl, svara med "Avregistrera".`;
@@ -291,7 +291,7 @@ Vill ni veta mer? Svara gärna på det här mejlet med en tid som passar för et
 
 ${outreachMediaLines("byggliggaren").join("\n")}
 Vänliga hälsningar
-Nicholas
+Thomas
 Byggliggaren – byggliggaren.com
 
 Vill du inte få fler mejl från oss? Svara med "Avregistrera".`;

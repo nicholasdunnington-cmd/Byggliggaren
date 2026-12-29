@@ -10,9 +10,10 @@ const TRACKED_URL = `${BRAND.siteUrl}/personalliggare-for/fordonsservice/fordons
 
 interface BilverkstadReminderProps {
   ctaUrl?: string;
+  senderPerson?: "Thomas" | "Nicholas";
 }
 
-const BilverkstadReminder = ({ ctaUrl = TRACKED_URL }: BilverkstadReminderProps) => (
+const BilverkstadReminder = ({ ctaUrl = TRACKED_URL, senderPerson = "Nicholas" }: BilverkstadReminderProps) => (
   <BrandLayout preview="En kort uppföljning om personalliggaren i verkstaden" hideHeader>
     <Text style={styles.text}>Hej igen!</Text>
     <Text style={styles.text}>
@@ -39,7 +40,7 @@ const BilverkstadReminder = ({ ctaUrl = TRACKED_URL }: BilverkstadReminderProps)
       Ett kort svar räcker, även om det är ett nej – då hör jag inte av mig igen.
     </Text>
     <Text style={styles.smallNote}>
-      / Nicholas
+      / {senderPerson}
       <br />
       Byggliggaren.com
     </Text>

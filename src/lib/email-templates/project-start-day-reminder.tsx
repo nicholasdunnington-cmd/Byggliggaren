@@ -14,7 +14,7 @@ function ProjectStartDayReminder({ firstName, projectName = 'Ditt projekt', star
     <Text style={text}>Aktivera projektet med några klick, så är incheckningen öppen när personalen kommer till arbetsplatsen.</Text>
     <Button href={ctaUrl} style={{ ...styles.button, fontFamily, fontWeight: 400 }}>Aktivera projektet</Button>
     <Text style={text}>Behöver du hjälp? Svara på det här mejlet så hjälper vi dig.</Text>
-    <Text style={text}>Vänliga hälsningar<br />Nicholas<br />Byggliggaren</Text>
+    <Text style={text}>Vänliga hälsningar<br />Thomas<br />Byggliggaren</Text>
   </BrandLayout>;
 }
 export const template = {

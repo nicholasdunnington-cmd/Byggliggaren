@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 
 import { TEMPLATES } from "@/lib/email-templates/registry";
 import { adminNotificationFrom } from "@/lib/admin-notification-rules";
+import { workshopReminderSender } from "./mail-sender-person.server";
 
 const SITE_NAME = "Byggliggaren";
 const SENDER_DOMAIN = "notify.byggliggaren.com";
@@ -51,7 +52,9 @@ export async function queueTemplateEmail(input: QueueEmailInput): Promise<void> 
       .maybeSingle();
     if (suppressed) return;
 
-    const data = input.templateData ?? {};
+    const reminderPerson = input.templateName === "bilverkstad-reminder"
+      ? await workshopReminderSender(supabase, recipientEmail) : null;
+    const data = { ...input.templateData, ...(reminderPerson ? { senderPerson: reminderPerson } : {}) };
     const element = React.createElement(template.component as any, data);
     const html = await render(element);
     const text = await render(element, { plainText: true });
@@ -95,7 +98,7 @@ export async function queueTemplateEmail(input: QueueEmailInput): Promise<void> 
       payload: {
         message_id: messageId,
         to: recipientEmail,
-        from: input.templateName === "admin-notification" ? adminNotificationFrom((data as { siteBrand?: string }).siteBrand) : template.from || `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+        from: reminderPerson ? `${reminderPerson} – Byggliggaren <info@byggliggaren.com>` : input.templateName === "admin-notification" ? adminNotificationFrom((data as { siteBrand?: string }).siteBrand) : template.from || `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
         sender_domain: SENDER_DOMAIN,
         subject,
         html,

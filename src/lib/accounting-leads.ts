@@ -37,7 +37,7 @@ export function accountingEmail(r: { name: string; sni?: string | null }) {
       "",
       ...outreachMediaLines("byggliggaren"), ...outreachMediaLines("restaurangboken"),
       "Vänliga hälsningar,",
-      "Nicholas",
+      "Thomas",
       "Byggliggaren och Restaurangboken",
       "info@byggliggaren.com", SENDER_LEGAL_LINE,
       "",

@@ -174,7 +174,7 @@ export function leadEmailDraft(lead: { name: string }) {
     "",
     ...outreachMediaLines("restaurangboken"),
     "Vänliga hälsningar,",
-    "Nicholas",
+    "Thomas",
     "Restaurangboken.se",
     SENDER_LEGAL_LINE,
   ].join("\n");

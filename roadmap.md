@@ -1,5 +1,11 @@
 # Roadmap
 
+## Avsändarnamn i mejl
+- [x] Thomas i nya mejl och A/B-varianter, utan byte av konto/adress.
+- [x] Nicholas kvar i äldre uppföljningar och citerade förstamejl; Thomas i nya uppföljningar.
+- [x] 95 regeltester och byggkontroll godkända; inga riktiga mejl skickade.
+- [ ] Publicering innan avsändarbytet gäller skarpa utskick.
+
 ## Månadsöversikt och Pizzaregistret
 - [x] Ekonomi per månad flyttad från Besökare till Bokföring, oförändrat bokfört underlag.
 - [x] Pizzaregistret exkluderas redan ur sajtval och besökslistor; inga historiska uppgifter raderas.

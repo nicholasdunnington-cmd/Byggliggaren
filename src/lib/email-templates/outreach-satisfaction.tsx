@@ -42,7 +42,7 @@ const OutreachSatisfaction = ({ ctaUrl = TRACKED_URL }: OutreachSatisfactionProp
     </Section>
     <Text style={styles.text}>Välkomna!</Text>
     <Text style={styles.smallNote}>
-      / Nicholas
+      / Thomas
       <br />
       Byggliggaren.com
     </Text>
@@ -53,7 +53,7 @@ export const template = {
   component: OutreachSatisfaction,
   subject: "Nöjda med er personalliggare?",
   displayName: "Utskick – Nöjda med er personalliggare?",
-  from: "Nicholas – Byggliggaren <info@byggliggaren.com>",
+  from: "Thomas – Byggliggaren <info@byggliggaren.com>",
   previewData: { ctaUrl: TRACKED_URL },
 } satisfies TemplateEntry;
 

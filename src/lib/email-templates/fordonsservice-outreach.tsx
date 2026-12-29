@@ -75,7 +75,7 @@ const FordonsserviceOutreach = ({ ctaUrl = TRACKED_URL }: FordonsserviceOutreach
     </Section>
     <Text style={styles.text}>Välkomna!</Text>
     <Text style={styles.smallNote}>
-      / Nicholas
+      / Thomas
       <br />
       Byggliggaren.com
     </Text>
@@ -86,7 +86,7 @@ export const template = {
   component: FordonsserviceOutreach,
   subject: "Krav på personalliggare för fordonsservice – så löser ni det enkelt",
   displayName: "Utskick – Personalliggare fordonsservice",
-  from: "Nicholas – Byggliggaren <info@byggliggaren.com>",
+  from: "Thomas – Byggliggaren <info@byggliggaren.com>",
   previewData: { ctaUrl: TRACKED_URL },
 } satisfies TemplateEntry;
 
