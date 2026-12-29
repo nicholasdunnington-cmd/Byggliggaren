@@ -24,6 +24,7 @@ import { installFriendlyToastErrors } from "@/lib/friendly-toast";
 import { registerServiceWorker } from "@/lib/register-sw";
 import { InstallAppPrompt } from "@/components/InstallAppPrompt";
 import { AppSplash } from "@/components/AppSplash";
+import { WebAppStoreNotice } from "@/components/WebAppStoreNotice";
 import { AppBrowserLoginListener } from "@/components/AppBrowserLoginListener";
 import { AppLinkListener } from "@/components/AppLinkListener";
 import { trackLoginConversion, trackSignupConversion, loadGoogleTag } from "@/lib/gtag";
@@ -418,6 +419,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      {!isEntreprenadkoll && <WebAppStoreNotice />}
       <Outlet />
       <AppBrowserLoginListener />
       <AppLinkListener />
