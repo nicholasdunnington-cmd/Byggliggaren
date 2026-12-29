@@ -76,7 +76,7 @@ export function CouponNotice() {
     // Befintliga kunder (inloggade) ska inte se erbjudandet.
     supabase.auth.getSession().then(async ({ data }) => {
       if (cancelled || data.session) return;
-      const cfg = await getPublicNoticeSettings().catch(() => ({ coupon: true }));
+      const cfg = await getPublicNoticeSettings({ data: { site } }).catch(() => ({ coupon: true }));
       if (cancelled || !cfg.coupon) return;
       const current = (await getPublicCouponOffer({ data: { site } }).catch(() => null)) as Offer | null;
       if (cancelled || !current) return;

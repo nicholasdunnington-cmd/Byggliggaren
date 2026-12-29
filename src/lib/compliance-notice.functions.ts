@@ -30,8 +30,9 @@ export const getComplianceNotice = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const { loadNoticeSettings } = await import("@/lib/notice-settings.server");
-    const cfg = (await loadNoticeSettings()).compliance;
+    const { loadNoticeSettings, resolveNoticeSite } = await import("@/lib/notice-settings.server");
+    const { noticeForSite } = await import("@/lib/notice-settings");
+    const cfg = noticeForSite(await loadNoticeSettings(), "compliance", resolveNoticeSite(null));
     if (!cfg.enabled) return { projects: [] as ComplianceGap[] };
 
     const { data: projects } = await supabase

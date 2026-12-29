@@ -19,8 +19,9 @@ export const getStaleCheckinNotice = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const { loadNoticeSettings } = await import("@/lib/notice-settings.server");
-    const cfg = (await loadNoticeSettings()).stale_checkin;
+    const { loadNoticeSettings, resolveNoticeSite } = await import("@/lib/notice-settings.server");
+    const { noticeForSite } = await import("@/lib/notice-settings");
+    const cfg = noticeForSite(await loadNoticeSettings(), "stale_checkin", resolveNoticeSite(null));
     const threshold = cfg.threshold_hours || THRESHOLD_HOURS;
     if (!cfg.enabled) return { thresholdHours: threshold, projects: [] as ProjectNotice[] };
 

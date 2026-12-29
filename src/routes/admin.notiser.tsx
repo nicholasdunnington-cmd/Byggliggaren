@@ -3,37 +3,48 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Eye, EyeOff } from "lucide-react";
+import { ChevronDown, Clock, ShieldAlert, Star, X } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import {
   adminNoticeOverview,
   getNoticeSettingsAdmin,
   saveNoticeSettings,
 } from "@/lib/notices.functions";
 import {
+  ACTIVE_NOTICE_CATALOG,
+  COUPON_NOTICE_SITES,
   DEFAULT_NOTICE_SETTINGS,
   EVENT_LABELS,
-  ACTIVE_NOTICE_CATALOG as NOTICE_CATALOG,
-  NOTICE_CATALOG as FULL_NOTICE_CATALOG,
   NOTICE_LABELS,
   NOTICE_PLATFORMS,
   NOTICE_SITES,
+  noticeForSite,
+  noticeOnForSite,
+  patchNoticeSite,
+  setNoticeSiteEnabled,
   type ManagedNoticeId,
   type NoticeCommon,
   type NoticeMeta,
   type NoticeSettings,
   type NoticeSite,
+  type NoticeSiteOverride,
 } from "@/lib/notice-settings";
 import { decideNotice, EMPTY_HISTORY, stockholmDate } from "@/lib/notice-rules";
 import { Switch } from "@/components/ui/switch";
-import { UeCheckCard } from "@/components/UeCheckNotice";
+
+const SITE_IDS = NOTICE_SITES.map((s) => s.id);
 
 export const Route = createFileRoute("/admin/notiser")({
+  validateSearch: (search: Record<string, unknown>): { sajt?: NoticeSite } => {
+    const v = search["sajt"];
+    return SITE_IDS.includes(v as NoticeSite) ? { sajt: v as NoticeSite } : {};
+  },
   head: () => ({
     meta: [
       { title: "Popuper och notiser – Admin" },
-      { name: "description", content: "Styr popuper och notiser för Byggliggaren, Restaurangboken och Entreprenadkoll, på webb och i app." },
+      { name: "description", content: "Styr popuper och notiser sajt för sajt: Byggliggaren, Restaurangboken och Entreprenadkoll, på webb och i app." },
       { property: "og:title", content: "Popuper och notiser – Admin" },
-      { property: "og:description", content: "Styr popuper per sajt, webb eller app, period och kundsvar." },
+      { property: "og:description", content: "Välj sajt och styr när varje notis visas, på webb eller i app." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -41,15 +52,6 @@ export const Route = createFileRoute("/admin/notiser")({
   }),
   component: NoticesAdmin,
 });
-const CANCEL_LABELS: Record<string, string> = {
-  project_completed: "Projektet är färdigställt",
-  not_needed: "Behöver inte personalliggare just nu",
-  service_issues: "Problem med tjänsten",
-  too_expensive: "För dyrt",
-  missing_feature: "Saknar en viktig funktion",
-  switched_provider: "Byter till en annan leverantör",
-  other: "Annan orsak",
-};
 
 function fmt(iso: string | null) {
   if (!iso) return "–";
@@ -58,28 +60,7 @@ function fmt(iso: string | null) {
   });
 }
 
-function NoticesAdmin() {
-  return (
-    <div className="space-y-6 pb-24">
-      <div>
-        <h1 className="text-xl font-semibold">Popuper och notiser</h1>
-        <p className="text-sm text-muted-foreground">
-          Se vad kunderna möter på varje sajt, på webben och i appen, och styr när popuperna visas och vad som händer när kunden svarar.
-        </p>
-      </div>
-      <p className="rounded-md border border-border bg-card p-3 text-sm text-muted-foreground">Entreprenadkolls jobbpåminnelser i telefonen ställer kunden in själv i appen under Abonnemang. De styrs inte härifrån.</p>
-      <NoticeControl />
-      <PerProject />
-      <CancelReasons />
-    </div>
-  );
-}
-
 const DAY = 86_400_000;
-const SHORT_SITE: Record<NoticeSite, string> = { byggliggaren: "B", personalloggen: "R", entreprenadkoll: "E", pizza: "P" };
-const PLATFORM_LABEL: Record<NoticeCommon["platform"], string> = { both: "Webb + app", web: "Webb", app: "App" };
-const RETIRED_LABELS = FULL_NOTICE_CATALOG.filter((m) => m.retired).map((m) => m.label);
-
 function addDays(iso: string, n: number) {
   const d = new Date(`${iso}T12:00:00Z`);
   return new Date(d.getTime() + n * DAY).toISOString().slice(0, 10);
@@ -89,16 +70,22 @@ function shortDate(iso: string) {
 }
 
 type Stats = Record<string, number>;
+type SiteCfg = NoticeCommon & NoticeSiteOverride;
 
-function NoticeControl() {
+function NoticesAdmin() {
+  const { sajt } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const site: NoticeSite = sajt ?? "byggliggaren";
+  const siteLabel = NOTICE_SITES.find((x) => x.id === site)?.label ?? "";
+
   const load = useServerFn(getNoticeSettingsAdmin);
   const save = useServerFn(saveNoticeSettings);
   const qc = useQueryClient();
   const { data } = useQuery({ queryKey: ["admin", "notice-settings"], queryFn: () => load() });
-  const { data: overview } = useOverview();
   const [s, setS] = useState<NoticeSettings>(DEFAULT_NOTICE_SETTINGS);
   const [saved, setSaved] = useState<string>(JSON.stringify(DEFAULT_NOTICE_SETTINGS));
   const [saving, setSaving] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
   useEffect(() => {
     if (data) {
       setS(data);
@@ -107,6 +94,8 @@ function NoticeControl() {
   }, [data]);
   const dirty = JSON.stringify(s) !== saved;
 
+  // Statistiken läses först när en rad öppnas.
+  const { data: overview } = useOverview(openId !== null);
   const stats = useMemo(() => {
     const m = new Map<string, Stats>();
     for (const e of overview?.events ?? []) {
@@ -117,8 +106,14 @@ function NoticeControl() {
     return m;
   }, [overview]);
 
-  function patch(id: ManagedNoticeId, p: Record<string, unknown>) {
-    setS((prev) => ({ ...prev, [id]: { ...prev[id], ...p } }));
+  const list = ACTIVE_NOTICE_CATALOG.filter((m) => m.allowedSites.includes(site));
+  const hasCoupon = COUPON_NOTICE_SITES.includes(site);
+
+  function setEnabled(id: ManagedNoticeId, on: boolean) {
+    setS((prev) => ({ ...prev, [id]: setNoticeSiteEnabled(prev[id], site, on) }));
+  }
+  function patch(id: ManagedNoticeId, p: NoticeSiteOverride) {
+    setS((prev) => ({ ...prev, [id]: patchNoticeSite(prev[id], site, p) }));
   }
 
   async function onSave() {
@@ -136,59 +131,89 @@ function NoticeControl() {
     }
   }
 
-  const groups = ["Inloggade kunder", "Arbetare vid incheckning", "Alla i mobilen"] as const;
-
   return (
-    <>
-      <SiteBoard s={s} />
-      <Timeline s={s} />
-      {groups.map((g) => (
-        <section key={g} className="space-y-3">
-          <h2 className="text-sm font-semibold">{g}</h2>
-          {NOTICE_CATALOG.filter((m) => m.audience === g).map((m) => (
-            <NoticeCard
+    <div className="space-y-4 pb-24">
+      <div>
+        <h1 className="text-xl font-semibold">Popuper och notiser</h1>
+        <p className="text-sm text-muted-foreground">Välj sajt. Det du ändrar gäller bara den sajten.</p>
+      </div>
+
+      <div role="group" aria-label="Sajt" className="grid grid-cols-3 gap-1 rounded-md border border-border bg-card p-1 sm:inline-grid sm:w-auto">
+        {NOTICE_SITES.map((x) => {
+          const on = x.id === site;
+          const live = ACTIVE_NOTICE_CATALOG.filter((m) => m.allowedSites.includes(x.id) && noticeOnForSite(s[m.id], x.id)).length + (COUPON_NOTICE_SITES.includes(x.id) && noticeOnForSite(s.coupon, x.id) ? 1 : 0);
+          return (
+            <button
+              key={x.id}
+              type="button"
+              aria-pressed={on}
+              onClick={() => { setOpenId(null); void navigate({ to: ".", search: { sajt: x.id }, replace: true }); }}
+              className={`min-w-0 rounded px-3 py-2 text-center text-sm font-medium ${on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              <span className="block truncate">{x.label}</span>
+              <span className={`block text-[11px] font-normal ${on ? "text-primary-foreground/80" : ""}`}>{live} på</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <section aria-label={`Notiser på ${siteLabel}`} className="overflow-hidden rounded-md border border-border bg-card">
+        <ul className="divide-y divide-border">
+          {list.map((m) => (
+            <NoticeRow
               key={m.id}
               meta={m}
-              priority={NOTICE_CATALOG.filter((x) => x.audience === "Inloggade kunder").indexOf(m) + 1}
-              cfg={s[m.id] as NoticeCommon & Record<string, unknown>}
+              site={site}
+              on={noticeOnForSite(s[m.id], site)}
+              cfg={noticeForSite(s, m.id, site) as SiteCfg}
+              open={openId === m.id}
+              onToggleOpen={() => setOpenId(openId === m.id ? null : m.id)}
               stats={stats.get(m.id) ?? {}}
+              onEnabled={(v) => setEnabled(m.id, v)}
               onChange={(p) => patch(m.id, p)}
             />
           ))}
-        </section>
-      ))}
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold">Besökare som inte är inloggade</h2>
-        <div className="flex items-center gap-3 rounded-md border border-border bg-card px-4 py-3 text-sm">
-          <Switch checked={s.coupon.enabled} onCheckedChange={(v) => setS((p) => ({ ...p, coupon: { enabled: v } }))} />
-          <div>
-            <div className="font-medium">{NOTICE_LABELS.coupon}</div>
-            <div className="text-xs text-muted-foreground">Vilken sajt varje kampanj visas på väljs per kupong under Ekonomi → Betalningar.</div>
-          </div>
-        </div>
-        <p className="text-xs text-muted-foreground">Borttagna eftersom de är utgångna och inte längre visas: {RETIRED_LABELS.join(", ")}.</p>
+          {hasCoupon && (
+            <li className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 px-3 py-3 sm:px-4">
+              <Switch
+                checked={noticeOnForSite(s.coupon, site)}
+                onCheckedChange={(v) => setS((p) => ({ ...p, coupon: setNoticeSiteEnabled(p.coupon, site, v) }))}
+                aria-label={`Visa rabattkod till besökare på ${siteLabel}`}
+                className="mt-0.5"
+              />
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">Rabattkod till besökare</div>
+                <p className="text-xs text-muted-foreground">
+                  Visas på webben för besökare som inte är inloggade, efter tre sidor. Kod och period väljs under{" "}
+                  <Link to="/admin/betalningar" className="font-medium text-foreground underline underline-offset-2">Ekonomi → Betalningar</Link>.
+                </p>
+              </div>
+            </li>
+          )}
+        </ul>
       </section>
+
+      <p className="text-xs text-muted-foreground">
+        Högst en popup visas per inloggning. Gäller flera samtidigt visas den som står överst i listan.
+        {site === "entreprenadkoll" && " Jobbpåminnelserna i telefonen ställer kunden in själv i appen under Abonnemang."}
+      </p>
+
+      {site !== "entreprenadkoll" && <PerProject site={site} />}
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur no-print">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-          <span className="text-xs text-muted-foreground">
-            {dirty ? "Du har osparade ändringar. Översikten ovan visar redan hur det blir." : "Allt är sparat. Max en popup visas per inloggning."}
-          </span>
+          <span className="min-w-0 flex-1 text-xs text-muted-foreground">{dirty ? "Du har osparade ändringar." : "Allt är sparat."}</span>
           {dirty && (
-            <button onClick={() => data && setS(data)} className="ml-auto rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground">
+            <button onClick={() => data && setS(data)} className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground">
               Ångra
             </button>
           )}
-          <button
-            onClick={onSave}
-            disabled={saving || !dirty}
-            className={`${dirty ? "" : "ml-auto "}rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50`}
-          >
+          <button onClick={onSave} disabled={saving || !dirty} className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
             {saving ? "Sparar…" : "Spara"}
           </button>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -205,113 +230,20 @@ const TONE: Record<"on" | "soon" | "off", string> = {
   off: "bg-muted text-muted-foreground",
 };
 
-/** "Just nu": vad en kund som uppfyller villkoren kan få se på respektive sajt i dag, i prioritetsordning. */
-function SiteBoard({ s }: { s: NoticeSettings }) {
-  return (
-    <div className="rounded-md border border-border bg-card">
-      <div className="border-b border-border px-4 py-2.5">
-        <div className="text-sm font-medium">Just nu på sajterna</div>
-        <div className="text-xs text-muted-foreground">
-          I prioritetsordning. Gäller flera samtidigt visas bara den översta vid inloggningen, resten väntar till nästa gång.
-        </div>
-      </div>
-      <div className="grid gap-px bg-border sm:grid-cols-3">
-        {NOTICE_SITES.filter((site) => site.id !== "pizza").map((site) => {
-          const list = NOTICE_CATALOG.filter((m) => m.allowedSites.includes(site.id));
-          const live = list.filter((m) => statusOf(m, s[m.id], site.id).tone === "on").length;
-          return (
-            <div key={site.id} className="bg-card px-4 py-3">
-              <div className="flex items-baseline justify-between">
-                <div className="text-sm font-semibold">{site.label}</div>
-                <div className="text-xs text-muted-foreground">{live} aktiva</div>
-              </div>
-              <ol className="mt-2 space-y-1.5">
-                {list.map((m) => {
-                  const st = statusOf(m, s[m.id], site.id);
-                  return (
-                    <li key={m.id} className="flex items-center justify-between gap-2 text-xs">
-                      <span className={st.tone === "off" ? "text-muted-foreground line-through decoration-muted-foreground/40" : ""}>{m.label}{st.tone !== "off" && <span className="ml-1 text-muted-foreground">· {PLATFORM_LABEL[s[m.id].platform]}</span>}</span>
-                      <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${TONE[st.tone]}`}>{st.text}</span>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-/** Kommande fyra veckor: när popuperna är igång och på vilka sajter. */
-function Timeline({ s }: { s: NoticeSettings }) {
-  const today = stockholmDate(new Date());
-  const days = Array.from({ length: 28 }, (_, i) => addDays(today, i));
-  const last = days[days.length - 1]!;
-  const rows = NOTICE_CATALOG.filter((m) => s[m.id].enabled && NOTICE_SITES.some((x) => s[m.id].sites[x.id]));
-  return (
-    <div className="rounded-md border border-border bg-card">
-      <div className="border-b border-border px-4 py-2.5">
-        <div className="text-sm font-medium">Kommande fyra veckor</div>
-        <div className="text-xs text-muted-foreground">B = Byggliggaren, R = Restaurangboken, E = Entreprenadkoll. Utan slutdatum löper popupen tillsvidare.</div>
-      </div>
-      <div className="overflow-x-auto px-4 py-3">
-        <div className="min-w-[640px]">
-          <div className="grid grid-cols-[200px_1fr] gap-2 text-[10px] text-muted-foreground">
-            <div />
-            <div className="grid" style={{ gridTemplateColumns: "repeat(28, minmax(0, 1fr))" }}>
-              {days.map((d, i) => (
-                <div key={d} className={`text-center ${i === 0 ? "font-semibold text-foreground" : ""}`}>
-                  {i === 0 ? "Idag" : i % 7 === 0 ? shortDate(d) : ""}
-                </div>
-              ))}
-            </div>
-          </div>
-          {rows.length === 0 && <p className="py-2 text-xs text-muted-foreground">Inga popuper är påslagna.</p>}
-          {rows.map((m) => {
-            const cfg = s[m.id];
-            const from = cfg.starts_on && cfg.starts_on > today ? cfg.starts_on : today;
-            const to = cfg.ends_on && cfg.ends_on < last ? cfg.ends_on : last;
-            const startIdx = days.indexOf(from);
-            const endIdx = days.indexOf(to);
-            const visible = startIdx >= 0 && endIdx >= startIdx && (!cfg.ends_on || cfg.ends_on >= today);
-            const siteTag = NOTICE_SITES.filter((x) => x.id !== "pizza" && cfg.sites[x.id]).map((x) => SHORT_SITE[x.id]).join(" ");
-            return (
-              <div key={m.id} className="mt-1.5 grid grid-cols-[200px_1fr] items-center gap-2">
-                <div className="truncate text-xs">{m.label}</div>
-                <div className="relative grid h-5 rounded bg-surface" style={{ gridTemplateColumns: "repeat(28, minmax(0, 1fr))" }}>
-                  {visible && (
-                    <div
-                      className={`flex items-center rounded px-1.5 text-[10px] font-semibold ${m.kind === "Nyhet" ? "bg-brand-accent text-brand-accent-foreground" : "bg-primary/80 text-primary-foreground"}`}
-                      style={{ gridColumn: `${startIdx + 1} / ${endIdx + 2}` }}
-                    >
-                      <span className="truncate">{siteTag}{cfg.ends_on && cfg.ends_on <= last ? ` · t.o.m. ${shortDate(cfg.ends_on)}` : ""}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function NumInput({ value, onChange, min = 0, className = "w-16" }: { value: number; onChange: (n: number) => void; min?: number; className?: string }) {
+function NumInput({ value, onChange, min = 0, label }: { value: number; onChange: (n: number) => void; min?: number; label: string }) {
   return (
     <input
       type="number"
       min={min}
+      aria-label={label}
       value={value}
       onChange={(e) => onChange(Math.max(min, Number(e.target.value) || 0))}
-      className={`${className} rounded-md border border-border bg-background px-2 py-1 text-sm tabular-nums`}
+      className="w-16 rounded-md border border-border bg-background px-2 py-1 text-sm tabular-nums"
     />
   );
 }
 
-function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
+function Field({ label, children, hint }: { label: string; children: React.ReactNode; hint?: string | undefined }) {
   return (
     <div className="space-y-1">
       <div className="text-xs font-medium text-muted-foreground">{label}</div>
@@ -321,206 +253,240 @@ function Field({ label, children, hint }: { label: string; children: React.React
   );
 }
 
-function NoticeCard({
-  meta,
-  priority,
-  cfg,
-  stats,
-  onChange,
+function NoticeRow({
+  meta, site, on, cfg, open, onToggleOpen, stats, onEnabled, onChange,
 }: {
   meta: NoticeMeta;
-  priority: number;
-  cfg: NoticeCommon & Record<string, unknown>;
+  site: NoticeSite;
+  on: boolean;
+  cfg: SiteCfg;
+  open: boolean;
+  onToggleOpen: () => void;
   stats: Stats;
-  onChange: (p: Record<string, unknown>) => void;
+  onEnabled: (v: boolean) => void;
+  onChange: (p: NoticeSiteOverride) => void;
 }) {
-  const [preview, setPreview] = useState(false);
   const today = stockholmDate(new Date());
-  const shown = stats.shown ?? 0;
+  const st = statusOf(meta, cfg, site);
   const statItems: [string, number][] = [
-    ["Visad", shown],
+    ["Visad", stats.shown ?? 0],
     ["Klick", stats.cta ?? 0],
-    ["Påminn senare", (stats.later ?? 0) + (stats.dismiss ?? 0)],
+    ["Senare", (stats.later ?? 0) + (stats.dismiss ?? 0)],
     ["Ej intresserad", stats.optout ?? 0],
   ];
+  const panelId = `notis-${meta.id}`;
 
   return (
-    <div className={`rounded-md border bg-card ${cfg.enabled ? "border-border" : "border-dashed border-border opacity-80"}`}>
-      <div className="flex flex-wrap items-start gap-3 px-4 py-3">
-        <Switch checked={cfg.enabled} onCheckedChange={(v) => onChange({ enabled: v })} aria-label={`Visa ${meta.label}`} className="mt-0.5" />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold">{meta.label}</span>
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${meta.kind === "Nyhet" ? "bg-brand-accent/15 text-brand-accent" : meta.kind === "Åtgärd" ? "bg-warning/15 text-warning-foreground" : "bg-muted text-muted-foreground"}`}>{meta.kind}</span>
-            {meta.audience === "Inloggade kunder" && <span className="text-[11px] text-muted-foreground">Prioritet {priority}</span>}
+    <li className={on ? "" : "bg-muted/30"}>
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-3 px-3 py-3 sm:px-4">
+        <Switch checked={on} onCheckedChange={onEnabled} aria-label={`Visa ${meta.label}`} className="mt-0.5" />
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className={`text-sm font-semibold ${on ? "" : "text-muted-foreground"}`}>{meta.label}</span>
+            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${TONE[st.tone]}`}>{st.text}</span>
           </div>
-          <p className="mt-0.5 text-xs text-muted-foreground">{meta.trigger}</p>
-          <p className="text-xs text-muted-foreground">Knappar: {meta.buttons}</p>
-        </div>
-        <div className="flex gap-3 text-right">
-          {statItems.map(([l, n]) => (
-            <div key={l} className="text-[11px] text-muted-foreground">
-              <div className="text-sm font-semibold tabular-nums text-foreground">{n}</div>
-              {l}
+          <p className="mt-0.5 text-xs text-muted-foreground">{meta.audience}. {meta.trigger}</p>
+          {on && (
+            <div role="group" aria-label={`Var ${meta.label} visas`} className="mt-2 inline-flex rounded-md border border-border bg-background p-0.5 text-xs">
+              {NOTICE_PLATFORMS.map((p) => {
+                const active = cfg.platform === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    disabled={!!meta.platformFixed}
+                    aria-pressed={active}
+                    onClick={() => onChange({ platform: p.id })}
+                    className={`rounded px-2.5 py-1 font-medium disabled:cursor-not-allowed ${active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground disabled:opacity-40"}`}
+                  >
+                    {p.label}
+                  </button>
+                );
+              })}
             </div>
-          ))}
+          )}
         </div>
+        <button
+          type="button"
+          onClick={onToggleOpen}
+          aria-expanded={open}
+          aria-controls={panelId}
+          aria-label={`${open ? "Dölj" : "Visa"} inställningar för ${meta.label}`}
+          className="-m-1 flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
+        >
+          <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
+        </button>
       </div>
 
-      <div className="grid gap-4 border-t border-border/60 px-4 py-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Field label="Sajter" hint={meta.allowedSites.length < NOTICE_SITES.length ? `Innehållet gäller bara ${NOTICE_SITES.filter((x) => meta.allowedSites.includes(x.id)).map((x) => x.label).join(" och ")}.` : undefined}>
-          {NOTICE_SITES.filter((site) => site.id !== "pizza").map((site) => {
-            const allowed = meta.allowedSites.includes(site.id);
-            const on = cfg.sites[site.id];
-            return (
-              <button
-                key={site.id}
-                type="button"
-                disabled={!allowed}
-                onClick={() => onChange({ sites: { ...cfg.sites, [site.id]: !on } })}
-                aria-pressed={on}
-                className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:text-foreground"}`}
-              >
-                {site.label}
-              </button>
-            );
-          })}
-        </Field>
+      {open && (
+        <div id={panelId} className="space-y-4 border-t border-border/60 bg-background px-3 py-3 sm:px-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Field label="Period" hint={!cfg.starts_on && !cfg.ends_on ? "Tillsvidare." : undefined}>
+              <input type="date" value={cfg.starts_on ?? ""} onChange={(e) => onChange({ starts_on: e.target.value || null })} className="rounded-md border border-border bg-background px-2 py-1 text-xs" aria-label="Från" />
+              <span className="text-xs text-muted-foreground">till</span>
+              <input type="date" value={cfg.ends_on ?? ""} min={cfg.starts_on ?? undefined} onChange={(e) => onChange({ ends_on: e.target.value || null })} className="rounded-md border border-border bg-background px-2 py-1 text-xs" aria-label="Till" />
+              <div className="flex w-full flex-wrap gap-1">
+                {[7, 14].map((n) => (
+                  <button key={n} type="button" onClick={() => onChange({ starts_on: today, ends_on: addDays(today, n) })} className="rounded border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground">
+                    {n === 7 ? "1 vecka" : "2 veckor"} från idag
+                  </button>
+                ))}
+                {(cfg.starts_on || cfg.ends_on) && (
+                  <button type="button" onClick={() => onChange({ starts_on: null, ends_on: null })} className="rounded border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground">
+                    Tillsvidare
+                  </button>
+                )}
+              </div>
+            </Field>
 
-        <Field label="Visas på" hint={meta.platformFixed ? "Finns bara i den sparade webbappen." : "Webb gäller webbläsaren, App gäller butiksappen."}>
-          {NOTICE_PLATFORMS.map((p) => {
-            const on = cfg.platform === p.id;
-            return (
-              <button
-                key={p.id}
-                type="button"
-                disabled={!!meta.platformFixed}
-                onClick={() => onChange({ platform: p.id })}
-                aria-pressed={on}
-                className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:text-foreground"}`}
-              >
-                {p.label}
-              </button>
-            );
-          })}
-        </Field>
+            {(meta.id === "review" || meta.id === "review_worker") && (
+              <Field label="Tidigast" hint="Det som inträffar först gäller.">
+                <span className="text-xs">efter</span>
+                <NumInput label="Dagar" value={Number(cfg.min_days)} onChange={(n) => onChange({ min_days: n })} />
+                <span className="text-xs">dagar eller</span>
+                <NumInput label={meta.id === "review" ? "Inloggningar" : "Incheckningar"} value={Number(cfg.min_events)} onChange={(n) => onChange({ min_events: n })} />
+                <span className="text-xs">{meta.id === "review" ? "inloggningar" : "incheckningar"}</span>
+              </Field>
+            )}
+            {(meta.id === "compliance" || meta.id === "stale_checkin") && (
+              <Field label="Tidigast">
+                <NumInput label="Dagar efter betalning" value={Number(cfg.min_days_since_payment)} onChange={(n) => onChange({ min_days_since_payment: n })} />
+                <span className="text-xs">dagar efter betalning</span>
+              </Field>
+            )}
+            {meta.id === "stale_checkin" && (
+              <Field label="Varna efter">
+                <NumInput label="Timmar incheckad" value={Number(cfg.threshold_hours)} min={1} onChange={(n) => onChange({ threshold_hours: n })} />
+                <span className="text-xs">timmar incheckad</span>
+              </Field>
+            )}
 
-        <Field label="Period" hint={!cfg.starts_on && !cfg.ends_on ? "Tillsvidare." : undefined}>
-          <input type="date" value={cfg.starts_on ?? ""} onChange={(e) => onChange({ starts_on: e.target.value || null })} className="rounded-md border border-border bg-background px-2 py-1 text-xs" aria-label="Från" />
-          <span className="text-xs text-muted-foreground">till</span>
-          <input type="date" value={cfg.ends_on ?? ""} min={cfg.starts_on ?? undefined} onChange={(e) => onChange({ ends_on: e.target.value || null })} className="rounded-md border border-border bg-background px-2 py-1 text-xs" aria-label="Till" />
-          <div className="flex w-full gap-1">
-            {[7, 14].map((n) => (
-              <button key={n} type="button" onClick={() => onChange({ starts_on: today, ends_on: addDays(today, n) })} className="rounded border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground">
-                {n === 7 ? "1 vecka" : "2 veckor"} från idag
-              </button>
-            ))}
-            {(cfg.starts_on || cfg.ends_on) && (
-              <button type="button" onClick={() => onChange({ starts_on: null, ends_on: null })} className="rounded border border-border px-2 py-0.5 text-[11px] text-muted-foreground hover:text-foreground">
-                Tillsvidare
-              </button>
+            {!meta.simple && meta.hasLater && (
+              <Field label="Senare eller stängd" hint={meta.afterCta === "later" ? "Gäller även efter klick på knappen, om problemet finns kvar." : "Efter klick på knappen visas den inte igen."}>
+                <span className="text-xs">Visa igen efter</span>
+                <NumInput label="Dagar tills den visas igen" value={cfg.later_days} onChange={(n) => onChange({ later_days: n })} />
+                <span className="text-xs">dagar</span>
+              </Field>
+            )}
+            {!meta.simple && meta.hasOptout && (
+              <Field label="Ej intresserad">
+                <div role="group" aria-label="Efter Ej intresserad" className="inline-flex rounded-md border border-border bg-background p-0.5 text-xs">
+                  {([["never", "Aldrig igen"], ["days", "Igen efter"]] as const).map(([v, l]) => {
+                    const active = (cfg.optout_days === 0) === (v === "never");
+                    return (
+                      <button key={v} type="button" aria-pressed={active} onClick={() => onChange({ optout_days: v === "never" ? 0 : Math.max(1, cfg.optout_days || 90) })} className={`rounded px-2.5 py-1 font-medium ${active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                        {l}
+                      </button>
+                    );
+                  })}
+                </div>
+                {cfg.optout_days > 0 && (
+                  <>
+                    <NumInput label="Dagar efter Ej intresserad" value={cfg.optout_days} min={1} onChange={(n) => onChange({ optout_days: n })} />
+                    <span className="text-xs">dagar</span>
+                  </>
+                )}
+              </Field>
+            )}
+            {!meta.simple && (
+              <Field label="Max antal visningar" hint="0 = ingen gräns.">
+                <NumInput label="Max antal visningar per person" value={cfg.max_shows} onChange={(n) => onChange({ max_shows: n })} />
+                <span className="text-xs">gånger per person</span>
+              </Field>
             )}
           </div>
-        </Field>
 
-        {!meta.simple && (<>
-        <Field
-          label={meta.hasLater ? "Påminn mig senare / stängd" : "Efter klick"}
-          hint={meta.hasLater ? (meta.afterCta === "later" ? "Gäller även efter klick på knappen, om problemet finns kvar." : "Efter klick på knappen visas den inte igen.") : "Visas inte igen efter klick."}
-        >
-          {meta.hasLater ? (
-            <>
-              <span className="text-xs">Visa igen efter</span>
-              <NumInput value={cfg.later_days} onChange={(n) => onChange({ later_days: n })} />
-              <span className="text-xs">dagar</span>
-            </>
-          ) : (
-            <span className="text-xs text-muted-foreground">Klart</span>
-          )}
-        </Field>
+          {meta.simple && <p className="text-xs text-muted-foreground">Stängs den med krysset förblir den stängd i den enheten.</p>}
+          {meta.platformFixed && <p className="text-xs text-muted-foreground">Finns bara i den sparade webbappen, därför går platsen inte att ändra.</p>}
 
-        <Field label="Ej intresserad" hint={meta.hasOptout ? undefined : "Popupen har ingen sådan knapp."}>
-          {meta.hasOptout ? (
-            <>
-              <select
-                value={cfg.optout_days === 0 ? "never" : "days"}
-                onChange={(e) => onChange({ optout_days: e.target.value === "never" ? 0 : Math.max(1, cfg.optout_days || 90) })}
-                className="rounded-md border border-border bg-background px-2 py-1 text-xs"
-              >
-                <option value="never">Visa aldrig igen</option>
-                <option value="days">Visa igen efter …</option>
-              </select>
-              {cfg.optout_days > 0 && (
-                <>
-                  <NumInput value={cfg.optout_days} min={1} onChange={(n) => onChange({ optout_days: n })} />
-                  <span className="text-xs">dagar</span>
-                </>
-              )}
-            </>
-          ) : (
-            <span className="text-xs text-muted-foreground">–</span>
-          )}
-        </Field>
-
-        <Field label="Max antal visningar" hint="0 = ingen gräns. Max en gång per inloggning.">
-          <NumInput value={cfg.max_shows} onChange={(n) => onChange({ max_shows: n })} />
-          <span className="text-xs">gånger per person</span>
-        </Field>
-
-        </>)}
-
-        {(meta.id === "review" || meta.id === "review_worker") && (
-          <Field label="Tidigast" hint="Det som inträffar först gäller.">
-            <span className="text-xs">efter</span>
-            <NumInput value={Number(cfg.min_days)} onChange={(n) => onChange({ min_days: n })} />
-            <span className="text-xs">dagar eller</span>
-            <NumInput value={Number(cfg.min_events)} onChange={(n) => onChange({ min_events: n })} />
-            <span className="text-xs">{meta.id === "review" ? "inloggningar" : "incheckningar"}</span>
-          </Field>
-        )}
-        {(meta.id === "compliance" || meta.id === "stale_checkin") && (
-          <Field label="Tidigast">
-            <NumInput value={Number(cfg.min_days_since_payment)} onChange={(n) => onChange({ min_days_since_payment: n })} />
-            <span className="text-xs">dagar efter betalning</span>
-          </Field>
-        )}
-        {meta.id === "stale_checkin" && (
-          <Field label="Varna efter">
-            <NumInput value={Number(cfg.threshold_hours)} min={1} onChange={(n) => onChange({ threshold_hours: n })} />
-            <span className="text-xs">timmar incheckad</span>
-          </Field>
-        )}
-      </div>
-
-      {(!meta.perAccount || meta.id === "ue_check") && (
-        <div className="flex flex-wrap items-center gap-3 border-t border-border/60 px-4 py-2 text-[11px] text-muted-foreground">
-          {!meta.perAccount && <span>{meta.simple ? "Stängs den med krysset förblir den stängd i den enheten." : "Svaren sparas i telefonen, eftersom personen inte är inloggad."}</span>}
-          {meta.id === "ue_check" && (
-            <button type="button" onClick={() => setPreview((v) => !v)} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
-              {preview ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-              {preview ? "Dölj förhandsvisning" : "Förhandsgranska"}
-            </button>
-          )}
-        </div>
-      )}
-      {preview && meta.id === "ue_check" && (
-        <div className="border-t border-border/60 bg-surface px-4 py-4">
-          <div className="max-w-[380px]">
-            <UeCheckCard />
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">
+            <div>
+              <div className="mb-1.5 text-xs font-medium text-muted-foreground">Så ser den ut (exempel)</div>
+              <NoticePreview id={meta.id} site={site} hours={Number(cfg.threshold_hours) || 16} />
+            </div>
+            {meta.perAccount && (
+              <div>
+                <div className="mb-1.5 text-xs font-medium text-muted-foreground">Senaste 12 månaderna, alla sajter</div>
+                <dl className="grid grid-cols-4 gap-2 text-[11px] text-muted-foreground">
+                  {statItems.map(([l, n]) => (
+                    <div key={l}>
+                      <dd className="text-sm font-semibold tabular-nums text-foreground">{n}</dd>
+                      <dt>{l}</dt>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
           </div>
         </div>
       )}
+    </li>
+  );
+}
+
+/** Exempel med påhittade uppgifter; texterna är desamma som kunden möter. Knapparna gör ingenting här. */
+function NoticePreview({ id, site, hours }: { id: ManagedNoticeId; site: NoticeSite; hours: number }) {
+  const bygg = site === "byggliggaren";
+  if (id === "store_notice") {
+    return (
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border border-border bg-background px-3 py-2 text-xs">
+        <div className="min-w-0 leading-relaxed">
+          <p>Byggliggaren finns även som app. Samma konto och projekt.</p>
+          <p className="flex flex-wrap gap-x-4 underline underline-offset-4"><span>Hämta i App Store</span><span>Hämta på Google Play</span></p>
+        </div>
+        <X className="h-4 w-4 text-muted-foreground" aria-hidden />
+      </div>
+    );
+  }
+  if (id === "contact_reminder") {
+    return (
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2 rounded-md border border-border bg-muted px-3 py-2.5 text-sm">
+        {site === "entreprenadkoll" ? (
+          <p className="min-w-0"><strong>Din e-postadress är dold av Apple.</strong> Lägg till firmans e-post under Företagsuppgifter, så syns den på dina offerter.</p>
+        ) : (
+          <>
+            <p className="min-w-0"><span className="font-medium text-primary underline underline-offset-2">Lägg till en e-postadress</span> så att vi kan kontakta dig.</p>
+            <X className="h-4 w-4 text-muted-foreground" aria-hidden />
+          </>
+        )}
+      </div>
+    );
+  }
+  const place = bygg ? "Kv. Exemplet" : "Restaurang Exemplet";
+  const view = id === "compliance"
+    ? { icon: <ShieldAlert className="h-4 w-4" />, title: "Uppgifter saknas", body: <>I <strong>{place}</strong> saknas organisationsnummer och personnummer på 2 {bygg ? "arbetare" : "medarbetare"}. Dessa uppgifter är viktiga vid en eventuell kontroll från Skatteverket – de ska kunna visas direkt {bygg ? "på arbetsplatsen" : "i verksamheten"}.</>, cta: "Komplettera uppgifter", optout: "Skicka inte information likt detta till mig igen" }
+    : id === "stale_checkin"
+      ? { icon: <Clock className="h-4 w-4" />, title: "Personer kvar incheckade", body: <>I <strong>{place}</strong> har 2 personer varit incheckade i över {hours + 2} timmar utan att checka ut. Slå gärna på automatisk utcheckning under Inställningar så sker utcheckningen automatiskt varje kväll.</>, cta: "Slå på automatisk utcheckning", optout: "Skicka inte information likt detta till mig igen" }
+      : id === "review_worker"
+        ? { icon: <Star className="h-4 w-4" />, title: "Nöjd med Byggliggaren?", body: <>Ge oss gärna en recension på Google – det tar 30 sekunder.</>, cta: "Ge oss en recension", optout: "Ej intresserad" }
+        : { icon: <Star className="h-4 w-4" />, title: bygg ? "Nöjd med Byggliggaren?" : "Nöjd med restaurangboken.se?", body: <>Ge oss gärna en recension på Google – det tar 30 sekunder och hjälper oss mycket.</>, cta: "Ge oss en recension", optout: "Ej intresserad" };
+  return (
+    <div className="relative rounded-xl border border-border bg-card p-4" aria-label="Exempel på popupen">
+      <X className="absolute right-3 top-3 h-4 w-4 text-muted-foreground" aria-hidden />
+      <div className="flex items-start gap-3 pr-6">
+        <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-accent/15 text-brand-accent">{view.icon}</span>
+        <div>
+          <div className="text-sm font-semibold">{view.title}</div>
+          <p className="mt-1 text-xs leading-snug text-muted-foreground">{view.body}</p>
+        </div>
+      </div>
+      <div className="mt-3 flex items-center gap-2">
+        <span className="inline-flex flex-1 items-center justify-center rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground">{view.cta}</span>
+        <span className="px-3 py-2 text-xs text-muted-foreground">Senare</span>
+      </div>
+      <span className="mt-2 block text-[11px] text-muted-foreground underline underline-offset-2">{view.optout}</span>
     </div>
   );
 }
 
-function useOverview() {
+function useOverview(enabled = true) {
   const fn = useServerFn(adminNoticeOverview);
-  return useQuery({ queryKey: ["admin", "notice-overview"], queryFn: () => fn(), staleTime: 60_000 });
+  return useQuery({ queryKey: ["admin", "notice-overview"], queryFn: () => fn(), staleTime: 60_000, enabled });
 }
 
-function PerProject() {
-  const { data, isLoading } = useOverview();
+function PerProject({ site }: { site: NoticeSite }) {
+  const [expanded, setExpanded] = useState(false);
+  const { data, isLoading } = useOverview(expanded);
   const [open, setOpen] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
 
@@ -540,6 +506,7 @@ function PerProject() {
       }
     }
     return data.projects
+      .filter((p) => p.site === site)
       .map((p) => {
         const evs = [...(byProject.get(p.id) ?? []), ...(p.owner_id ? byOwner.get(p.owner_id) ?? [] : [])]
           .sort((a, b) => b.ts.localeCompare(a.ts));
@@ -555,50 +522,32 @@ function PerProject() {
       })
       .filter((p) => p.evs.length > 0)
       .filter((p) => !filter || `${p.name} ${p.owner_email ?? ""}`.toLowerCase().includes(filter.toLowerCase()));
-  }, [data, filter]);
-
-  const totals = useMemo(() => {
-    const m = new Map<string, Record<string, number>>();
-    for (const e of data?.events ?? []) {
-      const r = m.get(e.notice_id) ?? {};
-      r[e.event] = (r[e.event] ?? 0) + 1;
-      m.set(e.notice_id, r);
-    }
-    return [...m.entries()];
-  }, [data]);
+  }, [data, filter, site]);
 
   return (
     <div className="rounded-md border border-border bg-card overflow-hidden">
-      <div className="flex flex-col gap-2 border-b border-border px-4 py-2.5 sm:flex-row sm:items-center">
-        <div>
-          <div className="text-sm font-medium">Utskickade notiser per projekt</div>
-          <div className="text-xs text-muted-foreground">Loggas från och med nu. Notiser utan projekt (recension, pris) visas på ägarens projekt.</div>
-        </div>
-        <input
-          placeholder="Sök projekt eller e-post"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          className="rounded-md border border-border bg-background px-2 py-1 text-sm sm:ml-auto"
-        />
-      </div>
-      {totals.length > 0 && (
-        <div className="grid gap-3 border-b border-border px-4 py-3 sm:grid-cols-3">
-          {totals.map(([id, r]) => (
-            <div key={id} className="text-xs">
-              <div className="font-medium text-sm">{NOTICE_LABELS[id] ?? id}</div>
-              {Object.entries(r).map(([ev, n]) => (
-                <div key={ev} className="flex justify-between text-muted-foreground">
-                  <span>{EVENT_LABELS[ev] ?? ev}</span><span className="tabular-nums">{n}</span>
-                </div>
-              ))}
-            </div>
-          ))}
+      <button type="button" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-2.5 text-left">
+        <span className="min-w-0">
+          <span className="block text-sm font-medium">Visade notiser per projekt</span>
+          <span className="block text-xs text-muted-foreground">Vilka kunder som fått vilken notis och vad de svarade.</span>
+        </span>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${expanded ? "rotate-180" : ""}`} />
+      </button>
+      {expanded && (
+        <div className="border-t border-border px-4 py-2.5">
+          <input
+            placeholder="Sök projekt eller e-post"
+            aria-label="Sök projekt eller e-post"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm sm:w-72"
+          />
         </div>
       )}
-      {isLoading ? (
+      {!expanded ? null : isLoading ? (
         <p className="px-4 py-3 text-sm text-muted-foreground">Laddar…</p>
       ) : rows.length === 0 ? (
-        <p className="px-4 py-3 text-sm text-muted-foreground">Inga notiser har visats ännu.</p>
+        <p className="px-4 py-3 text-sm text-muted-foreground">Inga notiser har visats på den här sajten ännu.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -648,70 +597,6 @@ function PerProject() {
             </tbody>
           </table>
         </div>
-      )}
-    </div>
-  );
-}
-
-function CancelReasons() {
-  const { data, isLoading } = useOverview();
-  const list = data?.cancellations ?? [];
-  const counts = useMemo(() => {
-    const m = new Map<string, number>();
-    for (const c of list) m.set(c.reason, (m.get(c.reason) ?? 0) + 1);
-    return [...m.entries()].sort((a, b) => b[1] - a[1]);
-  }, [list]);
-  const total = list.length;
-
-  return (
-    <div className="rounded-md border border-border bg-card overflow-hidden">
-      <div className="border-b border-border px-4 py-2.5">
-        <div className="text-sm font-medium">Varför kunder valt att lämna</div>
-        <div className="text-xs text-muted-foreground">Skäl som angetts vid uppsägning av projekt.</div>
-      </div>
-      {isLoading ? (
-        <p className="px-4 py-3 text-sm text-muted-foreground">Laddar…</p>
-      ) : total === 0 ? (
-        <p className="px-4 py-3 text-sm text-muted-foreground">Inga uppsägningar med angivet skäl.</p>
-      ) : (
-        <>
-          <div className="space-y-2 border-b border-border px-4 py-3">
-            {counts.map(([r, n]) => (
-              <div key={r} className="text-sm">
-                <div className="flex justify-between">
-                  <span>{CANCEL_LABELS[r] ?? r}</span>
-                  <span className="tabular-nums text-muted-foreground text-xs">{n} ({Math.round((n / total) * 100)} %)</span>
-                </div>
-                <div className="mt-1 h-1.5 rounded bg-surface">
-                  <div className="h-1.5 rounded bg-primary" style={{ width: `${(n / total) * 100}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-          <table className="w-full text-sm">
-            <thead className="bg-surface text-xs text-muted-foreground">
-              <tr>
-                <th className="text-left px-4 py-2 font-medium">Projekt</th>
-                <th className="text-left px-2 py-2 font-medium">Datum</th>
-                <th className="text-left px-2 py-2 font-medium">Skäl</th>
-                <th className="text-left px-4 py-2 font-medium">Kommentar</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((c) => (
-                <tr key={c.project_id} className="border-b border-border/50 align-top">
-                  <td className="px-4 py-2">
-                    <div className="truncate max-w-[200px]">{c.project_name}</div>
-                    <div className="text-xs text-muted-foreground truncate max-w-[200px]">{c.owner_email ?? "–"}</div>
-                  </td>
-                  <td className="px-2 py-2 text-xs text-muted-foreground whitespace-nowrap">{fmt(c.at)}</td>
-                  <td className="px-2 py-2 text-xs">{CANCEL_LABELS[c.reason] ?? c.reason}</td>
-                  <td className="px-4 py-2 text-xs text-muted-foreground">{c.note ?? "–"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </>
       )}
     </div>
   );

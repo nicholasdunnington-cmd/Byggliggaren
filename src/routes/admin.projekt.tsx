@@ -1,3 +1,4 @@
+import { CancelReasons } from "@/components/admin/CancelReasons";
 import { EkAccountsOverview } from "@/components/admin/EkAccountsOverview";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -265,6 +266,7 @@ function AdminProjects() {
       <OrphanUsersSection users={orphanUsers ?? []} />
       <InactiveUsersSection />
       <WorkersSection />
+      <CancelReasons />
     </div>
   );
 }

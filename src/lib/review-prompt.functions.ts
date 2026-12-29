@@ -11,7 +11,9 @@ const MIN_DAYS = 25;
 
 async function evaluate(count: number, firstTs: string | null | undefined, which: "review" | "review_worker" = "review", site?: string | null, platform?: string | null) {
   const { loadNoticeSettings, resolveNoticeSite } = await import("@/lib/notice-settings.server");
-  const cfg = (await loadNoticeSettings())[which];
+  const { noticeForSite } = await import("@/lib/notice-settings");
+  // Varje sajt kan ha egna gränser och egen period.
+  const cfg = noticeForSite(await loadNoticeSettings(), which, resolveNoticeSite(site));
   const days = firstTs
     ? Math.floor((Date.now() - new Date(firstTs).getTime()) / 86_400_000)
     : 0;

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { NOTICE_CATALOG, normalizeNoticeSettings, noticeDevice, type ManagedNoticeId, type NoticeSettings } from "./notice-settings";
+import { NOTICE_CATALOG, normalizeNoticeSettings, noticeDevice, noticeForSite, noticeOnForSite, type ManagedNoticeId, type NoticeSettings } from "./notice-settings";
 import { buildNoticeHistory, decideNotice, EMPTY_HISTORY, type NoticeDecision, type NoticePlan } from "./notice-rules";
 
 async function assertAdmin(supabase: any, userId: string) {
@@ -20,13 +20,14 @@ export const getPublicNoticeSettings = createServerFn({ method: "GET" })
     const { loadNoticeSettings, resolveNoticeSite } = await import("./notice-settings.server");
     const s = await loadNoticeSettings();
     const site = resolveNoticeSite(data.site);
-    const install = decideNotice({ afterCta: "later" }, s.install_app, site, EMPTY_HISTORY, new Date());
+    const installCfg = noticeForSite(s, "install_app", site);
+    const install = decideNotice({ afterCta: "later" }, installCfg, site, EMPTY_HISTORY, new Date());
     return {
       // Butikstipset visas före inloggning i den sparade webbappen, därför räknas det ut här.
-      store_notice: decideNotice({ afterCta: "done" }, s.store_notice, site, EMPTY_HISTORY, new Date(), "web").show,
+      store_notice: decideNotice({ afterCta: "done" }, noticeForSite(s, "store_notice", site), site, EMPTY_HISTORY, new Date(), "web").show,
       price_hike: s.price_hike.enabled,
-      coupon: s.coupon.enabled,
-      install_app: { show: install.show, later_days: s.install_app.later_days },
+      coupon: noticeOnForSite(s.coupon, site),
+      install_app: { show: install.show, later_days: installCfg.later_days },
     };
   });
 
@@ -51,7 +52,7 @@ export const getMyNoticePlan = createServerFn({ method: "GET" })
     const now = new Date();
     const notices = {} as Record<ManagedNoticeId, NoticeDecision>;
     for (const meta of NOTICE_CATALOG) {
-      notices[meta.id] = decideNotice(meta, settings[meta.id], site, history.get(meta.id) ?? EMPTY_HISTORY, now, data.device);
+      notices[meta.id] = decideNotice(meta, noticeForSite(settings, meta.id, site), site, history.get(meta.id) ?? EMPTY_HISTORY, now, data.device);
     }
     let ueProjectId: string | null = null;
     if (notices.ue_check.show) {
@@ -132,7 +133,7 @@ export const adminNoticeOverview = createServerFn({ method: "GET" })
         .limit(5000),
       admin
         .from("projects")
-        .select("id,name,owner_id,active,created_at,cancel_at_period_end,cancel_reason,cancel_reason_note,cancel_reason_at")
+        .select("id,name,owner_id,active,site_brand,created_at,cancel_at_period_end,cancel_reason,cancel_reason_note,cancel_reason_at")
         .order("created_at", { ascending: false })
         .limit(2000),
       admin.from("profiles").select("id,email,full_name").limit(5000),
@@ -160,7 +161,8 @@ export const adminNoticeOverview = createServerFn({ method: "GET" })
         project_id: string | null;
         ts: string;
       }[],
-      projects: ((projects ?? []) as any[]).map((p: any): { id: string; name: string; owner_id: string | null; owner_email: string | null; active: boolean } => ({
+      projects: ((projects ?? []) as any[]).map((p: any): { id: string; name: string; owner_id: string | null; owner_email: string | null; active: boolean; site: string } => ({
+        site: (p.site_brand as string | null) ?? "byggliggaren",
         id: p.id as string,
         name: p.name as string,
         owner_id: p.owner_id as string | null,

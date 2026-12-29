@@ -34,6 +34,22 @@ export type NoticeCommon = {
   optout_days: number;
   /** Visas högst så många gånger per person. 0 = obegränsat. */
   max_shows: number;
+  /** Egna värden för en sajt. Det som inte anges här följer värdena ovan. */
+  per_site?: Partial<Record<NoticeSite, NoticeSiteOverride>>;
+};
+
+/** Det som kan skilja mellan sajterna för samma popup. Av/på per sajt ligger i `sites`. */
+export type NoticeSiteOverride = {
+  platform?: NoticePlatform;
+  starts_on?: string | null;
+  ends_on?: string | null;
+  later_days?: number;
+  optout_days?: number;
+  max_shows?: number;
+  min_days?: number;
+  min_events?: number;
+  min_days_since_payment?: number;
+  threshold_hours?: number;
 };
 
 export type NoticeSettings = {
@@ -47,7 +63,7 @@ export type NoticeSettings = {
   install_app: NoticeCommon;
   store_notice: NoticeCommon;
   contact_reminder: NoticeCommon;
-  coupon: { enabled: boolean };
+  coupon: { enabled: boolean; sites: Record<NoticeSite, boolean> };
 };
 
 export type ManagedNoticeId = Exclude<keyof NoticeSettings, "coupon">;
@@ -78,6 +94,9 @@ export type NoticeMeta = {
 };
 
 const ALL: NoticeSite[] = ["byggliggaren", "personalloggen"];
+
+/** Sajter där besökspopupen med rabattkod finns. */
+export const COUPON_NOTICE_SITES: NoticeSite[] = ["byggliggaren", "personalloggen"];
 
 /** I prioritetsordning: visas flera samtidigt vinner den översta (max en popup per inloggning). */
 export const NOTICE_CATALOG: NoticeMeta[] = [
@@ -248,7 +267,7 @@ export const DEFAULT_NOTICE_SETTINGS: NoticeSettings = {
   install_app: common(ALL, 14, { enabled: false }),
   store_notice: common(["byggliggaren"], 0, { platform: "web" }),
   contact_reminder: common(["byggliggaren", "personalloggen", "entreprenadkoll"], 0),
-  coupon: { enabled: true },
+  coupon: { enabled: true, sites: { byggliggaren: true, personalloggen: true, entreprenadkoll: true, pizza: true } },
 };
 
 export const NOTICE_LABELS: Record<string, string> = {
@@ -277,6 +296,33 @@ function date(v: unknown, d: string | null): string | null {
   return typeof v === "string" && DATE_RE.test(v) ? v : d;
 }
 
+const isPlatform = (v: unknown): v is NoticePlatform => v === "web" || v === "app" || v === "both";
+const SITE_NUMBER_KEYS = ["later_days", "optout_days", "max_shows", "min_days", "min_events", "min_days_since_payment", "threshold_hours"] as const;
+
+/** Popupens inställningar så som de gäller på en viss sajt: sajtens egna värden går före de gemensamma. */
+export function noticeForSite<K extends ManagedNoticeId>(settings: NoticeSettings, id: K, site: NoticeSite): NoticeSettings[K] {
+  const cfg = settings[id];
+  return { ...cfg, ...(cfg.per_site?.[site] ?? {}) };
+}
+
+/** Om popupen är påslagen på sajten (period och svar prövas separat). */
+export function noticeOnForSite(cfg: { enabled: boolean; sites: Record<NoticeSite, boolean> }, site: NoticeSite): boolean {
+  return cfg.enabled && !!cfg.sites[site];
+}
+
+/** Slår av eller på en popup för en enda sajt utan att röra de andra sajterna. */
+export function setNoticeSiteEnabled<T extends { enabled: boolean; sites: Record<NoticeSite, boolean> }>(cfg: T, site: NoticeSite, on: boolean): T {
+  if (!on) return { ...cfg, sites: { ...cfg.sites, [site]: false } };
+  // Var popupen helt avstängd får inte de andra sajterna följa med på köpet.
+  const sites = cfg.enabled ? { ...cfg.sites, [site]: true } : { byggliggaren: false, personalloggen: false, entreprenadkoll: false, pizza: false, [site]: true };
+  return { ...cfg, enabled: true, sites };
+}
+
+/** Ändrar ett värde för en enda sajt; övriga sajter behåller sina. */
+export function patchNoticeSite<T extends NoticeCommon>(cfg: T, site: NoticeSite, patch: NoticeSiteOverride): T {
+  return { ...cfg, per_site: { ...cfg.per_site, [site]: { ...cfg.per_site?.[site], ...patch } } };
+}
+
 function normalizeCommon(id: ManagedNoticeId, raw: any): NoticeCommon {
   const d = DEFAULT_NOTICE_SETTINGS[id];
   const meta = noticeMeta(id);
@@ -286,8 +332,25 @@ function normalizeCommon(id: ManagedNoticeId, raw: any): NoticeCommon {
   for (const { id: site } of NOTICE_SITES) {
     s[site] = allowed.includes(site) && bool(r.sites?.[site], d.sites[site]);
   }
-  const platform: NoticePlatform = meta.platformFixed ?? (r.platform === "web" || r.platform === "app" || r.platform === "both" ? r.platform : d.platform);
+  const platform: NoticePlatform = meta.platformFixed ?? (isPlatform(r.platform) ? r.platform : d.platform);
+  const per_site: Partial<Record<NoticeSite, NoticeSiteOverride>> = {};
+  for (const { id: site } of NOTICE_SITES) {
+    const o = r.per_site?.[site];
+    if (!allowed.includes(site) || !o || typeof o !== "object") continue;
+    const out: NoticeSiteOverride = {};
+    if (!meta.platformFixed && isPlatform(o.platform)) out.platform = o.platform;
+    if ("starts_on" in o) out.starts_on = date(o.starts_on, null);
+    if ("ends_on" in o) out.ends_on = date(o.ends_on, null);
+    for (const key of SITE_NUMBER_KEYS) {
+      // Bara fält som popupen faktiskt har får ett eget värde per sajt.
+      if (o[key] === undefined || !(key in d)) continue;
+      const n = num(o[key], -1, key === "max_shows" ? 100 : 3650);
+      if (n >= 0) out[key] = key === "threshold_hours" ? Math.max(1, n) : n;
+    }
+    if (Object.keys(out).length > 0) per_site[site] = out;
+  }
   return {
+    per_site,
     enabled: !meta.retired && bool(r.enabled, d.enabled),
     sites: s,
     platform,
@@ -329,6 +392,14 @@ export function normalizeNoticeSettings(raw: any): NoticeSettings {
     install_app: normalizeCommon("install_app", r.install_app),
     store_notice: normalizeCommon("store_notice", r.store_notice),
     contact_reminder: normalizeCommon("contact_reminder", r.contact_reminder),
-    coupon: { enabled: bool(r.coupon?.enabled, d.coupon.enabled) },
+    coupon: {
+      enabled: bool(r.coupon?.enabled, d.coupon.enabled),
+      sites: {
+        byggliggaren: bool(r.coupon?.sites?.byggliggaren, true),
+        personalloggen: bool(r.coupon?.sites?.personalloggen, true),
+        entreprenadkoll: bool(r.coupon?.sites?.entreprenadkoll, true),
+        pizza: bool(r.coupon?.sites?.pizza, true),
+      },
+    },
   };
 }

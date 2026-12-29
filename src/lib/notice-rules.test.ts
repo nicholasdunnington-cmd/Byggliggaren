@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { buildNoticeHistory, decideNotice, EMPTY_HISTORY } from "./notice-rules";
-import { DEFAULT_NOTICE_SETTINGS, normalizeNoticeSettings, type NoticeCommon } from "./notice-settings";
+import { DEFAULT_NOTICE_SETTINGS, normalizeNoticeSettings, noticeForSite, noticeOnForSite, patchNoticeSite, setNoticeSiteEnabled, type NoticeCommon } from "./notice-settings";
 
 const NOW = new Date("2026-11-25T10:00:00Z");
 const base: NoticeCommon = {
@@ -112,5 +112,51 @@ describe("webb, app och utgångna popuper", () => {
     assert.equal(decideNotice(done, d.store_notice, "personalloggen", EMPTY_HISTORY, NOW, "web").show, false);
     assert.equal(normalizeNoticeSettings({ store_notice: { platform: "app" } }).store_notice.platform, "web");
     assert.equal(normalizeNoticeSettings({ contact_reminder: { enabled: false } }).contact_reminder.enabled, false);
+  });
+});
+
+describe("egna inställningar per sajt", () => {
+  it("ändrar bara den valda sajten", () => {
+    const d = DEFAULT_NOTICE_SETTINGS;
+    const s = { ...d, compliance: patchNoticeSite(d.compliance, "personalloggen", { platform: "app", later_days: 10, min_days_since_payment: 5 }) };
+    const r = noticeForSite(s, "compliance", "personalloggen");
+    assert.equal(r.platform, "app");
+    assert.equal(r.later_days, 10);
+    assert.equal(r.min_days_since_payment, 5);
+    const b = noticeForSite(s, "compliance", "byggliggaren");
+    assert.equal(b.platform, "both");
+    assert.equal(b.later_days, d.compliance.later_days);
+    assert.equal(b.min_days_since_payment, d.compliance.min_days_since_payment);
+    assert.equal(decideNotice(done, r, "personalloggen", EMPTY_HISTORY, NOW, "web").show, false);
+    assert.equal(decideNotice(done, b, "byggliggaren", EMPTY_HISTORY, NOW, "web").show, true);
+  });
+  it("behåller sajtens egna värden när inställningarna sparas och läses igen", () => {
+    const s = normalizeNoticeSettings({ review: { per_site: { byggliggaren: { ends_on: "2027-01-31", min_days: 40, threshold_hours: 3 }, pizza: { later_days: 1 }, entreprenadkoll: { later_days: 1 } } } });
+    assert.deepEqual(s.review.per_site, { byggliggaren: { ends_on: "2027-01-31", min_days: 40 } });
+    assert.equal(noticeForSite(s, "review", "byggliggaren").min_days, 40);
+    assert.equal(noticeForSite(s, "review", "personalloggen").min_days, DEFAULT_NOTICE_SETTINGS.review.min_days);
+  });
+  it("låter inte butikstipset byta plats per sajt", () => {
+    const s = normalizeNoticeSettings({ store_notice: { per_site: { byggliggaren: { platform: "app" } } } });
+    assert.equal(noticeForSite(s, "store_notice", "byggliggaren").platform, "web");
+  });
+  it("slår av och på en sajt utan att röra de andra", () => {
+    const d = DEFAULT_NOTICE_SETTINGS.compliance;
+    const off = setNoticeSiteEnabled(d, "personalloggen", false);
+    assert.equal(noticeOnForSite(off, "personalloggen"), false);
+    assert.equal(noticeOnForSite(off, "byggliggaren"), true);
+    const allOff = { ...d, enabled: false };
+    const on = setNoticeSiteEnabled(allOff, "personalloggen", true);
+    assert.equal(noticeOnForSite(on, "personalloggen"), true);
+    assert.equal(noticeOnForSite(on, "byggliggaren"), false);
+  });
+  it("styr besökspopupen per sajt och låter äldre sparade val gälla alla sajter", () => {
+    const old = normalizeNoticeSettings({ coupon: { enabled: true } });
+    assert.equal(noticeOnForSite(old.coupon, "byggliggaren"), true);
+    assert.equal(noticeOnForSite(old.coupon, "personalloggen"), true);
+    const s = { ...old, coupon: setNoticeSiteEnabled(old.coupon, "personalloggen", false) };
+    assert.equal(noticeOnForSite(normalizeNoticeSettings(s).coupon, "personalloggen"), false);
+    assert.equal(noticeOnForSite(normalizeNoticeSettings(s).coupon, "byggliggaren"), true);
+    assert.equal(noticeOnForSite(normalizeNoticeSettings({ coupon: { enabled: false } }).coupon, "byggliggaren"), false);
   });
 });
