@@ -135,9 +135,13 @@ function SectionNav({ section, pathname }: { section: AdminSection; pathname: st
   const current = pathname.replace(/\/+$/, "");
   const isLeads = section.id === "leads";
   const [site, setSite] = useState<AdminSite | "alla">(() => leadSiteForPath(pathname));
+  // Filtret följer den lista man öppnar, även när man kommer från översikten.
+  useEffect(() => { setSite(leadSiteForPath(pathname)); }, [pathname]);
   const pages = isLeads
     ? [{ path: ADMIN_LEADS_PATH, label: "Översikt" }, ...leadListsForSite(site).map(({ path, label }) => ({ path, label }))]
     : section.pages;
+  // Översikten listar redan alla listor per sajt; där behövs ingen andra rad med samma val.
+  if (isLeads && current === ADMIN_LEADS_PATH) return null;
   return (
     <div className="mb-5 space-y-2">
       {isLeads && (

@@ -56,7 +56,7 @@ import { prepareSafetyPlan } from "@/lib/safety-plan.functions";
 import { SafetyPlanGate } from "@/components/SafetyPlanGate";
 import { getWorkerCompletion } from "@/lib/data-quality.functions";
 import { WorkerCompletionDialog } from "@/components/WorkerCompletionDialog";
-import { useAppMode } from "@/lib/app-mode";
+import { readAppMode, useAppMode } from "@/lib/app-mode";
 import { appWebManagedText } from "@/lib/app-identity";
 import { readAppWorksite, rememberAppWorksite } from "@/lib/app-worksite";
 import { getAppWorksiteOffer, switchAppWorksite } from "@/lib/app-worksite.functions";
@@ -247,7 +247,7 @@ function Checkin() {
 
   const { data: reviewCheck } = useQuery({
     queryKey: ["checkin-review-eligibility", employeeId],
-    queryFn: () => callReview({ data: { token, employeeId, site: getSiteBrand() } }),
+    queryFn: () => callReview({ data: { token, employeeId, site: getSiteBrand(), platform: readAppMode().native ? "app" : "web" } }),
     enabled: !kiosk && !!employeeId && !!project,
 
     staleTime: 60 * 60 * 1000,

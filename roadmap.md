@@ -1,5 +1,16 @@
 # Roadmap
 
+## Superadmin: ny struktur (2026-12-29)
+- [x] Sju menyval; Analytics, Konvertering, Marknadsföring och SEO & AI-sök borta ur menyn (sidorna finns kvar på sina adresser).
+- [x] Leads: översikt med antal okontaktade per lista och sajt; Google Maps-listan flyttad till /admin/restaurangleads.
+- [x] Varumärkesrisk: tre sajtkort med röd/gul/grön och "inom gränserna", hög risk först, senaste kontroll sparas i webbläsaren.
+- [x] Mailmallar: 57 mejl per sajt och tillfälle med förhandsgranskning i rätt sajts utformning, inklusive A/B och uppföljningar.
+- [x] Popuper & notiser: Webb/App/Båda, Entreprenadkoll som sajt, fyra utgångna popuper borttagna, butikstips och e-postpåminnelse styrs härifrån.
+- [x] 28 regeltester godkända; meny, Leads, Mailmallar, notiser (utan att spara) och varumärkeskontroll för Entreprenadkoll provade inloggat i 1280 och 393 px.
+- [ ] Varumärkeskontrollen hittade en röd punkt på entreprenadkoll.se/gdpr ("kontrollerar identitet"): väntar på besked om texten ska ändras.
+- [ ] Recensionspopupens länk går fortfarande till Byggliggarens Google-sida; egen länk per sajt behöver adresserna från Nicholas.
+- [ ] Publicering. Webb/App-valet är regeltestat men inte provat i installerad app.
+
 ## Exkludering vid fel verksamhet
 - [x] Annika Arnströms adress spärrad i outreach_optouts och redovisningslistan, utan att påverka kundmejl.
 - [x] Liknande svar om fel verksamhet fångas av gemensamma regler; vanliga frågor och citerade svar räknas inte som nej.

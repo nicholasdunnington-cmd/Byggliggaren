@@ -1,17 +1,29 @@
 /** Inställningar för popup-notiser. Styrs från Admin → Notiser. Webbläsarsäker (används av både klient och server). */
 
-export type NoticeSite = "byggliggaren" | "personalloggen" | "pizza";
+export type NoticeSite = "byggliggaren" | "personalloggen" | "entreprenadkoll" | "pizza";
 
+/** Sajterna som styrs i superadmin. Pizzaregistret finns kvar som värde i äldre data men visar aldrig några popuper. */
 export const NOTICE_SITES: { id: NoticeSite; label: string }[] = [
   { id: "byggliggaren", label: "Byggliggaren" },
   { id: "personalloggen", label: "Restaurangboken" },
-  { id: "pizza", label: "Pizzaregistret" },
+  { id: "entreprenadkoll", label: "Entreprenadkoll" },
 ];
+
+/** Var popupen visas: i webbläsaren (även sparad hemskärmsapp), i butiksappen eller båda. */
+export type NoticePlatform = "web" | "app" | "both";
+export type NoticeDevice = Exclude<NoticePlatform, "both">;
+export const NOTICE_PLATFORMS: { id: NoticePlatform; label: string }[] = [
+  { id: "both", label: "Båda" },
+  { id: "web", label: "Webb" },
+  { id: "app", label: "App" },
+];
+export const noticeDevice = (v: unknown): NoticeDevice | null => (v === "web" || v === "app" ? v : null);
 
 /** Gemensamma regler för varje popup. */
 export type NoticeCommon = {
   enabled: boolean;
   sites: Record<NoticeSite, boolean>;
+  platform: NoticePlatform;
   /** Första dag (YYYY-MM-DD, svensk tid) popupen får visas. null = direkt. */
   starts_on: string | null;
   /** Sista dag (YYYY-MM-DD, svensk tid). null = tillsvidare. */
@@ -33,6 +45,8 @@ export type NoticeSettings = {
   price_hike: NoticeCommon;
   review_worker: NoticeCommon & { min_days: number; min_events: number };
   install_app: NoticeCommon;
+  store_notice: NoticeCommon;
+  contact_reminder: NoticeCommon;
   coupon: { enabled: boolean };
 };
 
@@ -55,9 +69,15 @@ export type NoticeMeta = {
   hasOptout: boolean;
   /** Svaren sparas på kontot (följer med mellan enheter). Annars bara i enheten. */
   perAccount: boolean;
+  /** Utgången popup: visas aldrig och går inte att slå på, men äldre svar finns kvar i historiken. */
+  retired?: true;
+  /** Diskret rad som bara stängs i enheten: inga regler för påminnelse, avböjande eller max antal. */
+  simple?: true;
+  /** Finns bara på en plats; valet Webb/App/Båda är låst. */
+  platformFixed?: NoticePlatform;
 };
 
-const ALL: NoticeSite[] = ["byggliggaren", "personalloggen", "pizza"];
+const ALL: NoticeSite[] = ["byggliggaren", "personalloggen"];
 
 /** I prioritetsordning: visas flera samtidigt vinner den översta (max en popup per inloggning). */
 export const NOTICE_CATALOG: NoticeMeta[] = [
@@ -73,6 +93,7 @@ export const NOTICE_CATALOG: NoticeMeta[] = [
     hasLater: true,
     hasOptout: true,
     perAccount: true,
+    retired: true,
   },
   {
     id: "welcome",
@@ -86,6 +107,7 @@ export const NOTICE_CATALOG: NoticeMeta[] = [
     hasLater: false,
     hasOptout: false,
     perAccount: true,
+    retired: true,
   },
   {
     id: "compliance",
@@ -138,6 +160,7 @@ export const NOTICE_CATALOG: NoticeMeta[] = [
     hasLater: false,
     hasOptout: false,
     perAccount: true,
+    retired: true,
   },
   {
     id: "review_worker",
@@ -164,32 +187,67 @@ export const NOTICE_CATALOG: NoticeMeta[] = [
     hasLater: true,
     hasOptout: false,
     perAccount: false,
+    retired: true,
+  },
+  {
+    id: "store_notice",
+    label: "Butikstips i gamla webbappen",
+    kind: "Info",
+    audience: "Alla i mobilen",
+    trigger: "Byggliggarens sparade hemskärmsapp, vid inloggning och i projektlistan. Länkar till App Store och Google Play.",
+    buttons: "Hämta i App Store · Hämta på Google Play · Stäng",
+    allowedSites: ["byggliggaren"],
+    afterCta: "done",
+    hasLater: false,
+    hasOptout: false,
+    perAccount: false,
+    simple: true,
+    platformFixed: "web",
+  },
+  {
+    id: "contact_reminder",
+    label: "Påminnelse om e-postadress",
+    kind: "Info",
+    audience: "Inloggade kunder",
+    trigger: "Kontot har en dold Apple-adress och saknar egen kontaktadress.",
+    buttons: "Lägg till en e-postadress · Stäng",
+    allowedSites: ["byggliggaren", "personalloggen", "entreprenadkoll"],
+    afterCta: "done",
+    hasLater: false,
+    hasOptout: false,
+    perAccount: false,
+    simple: true,
   },
 ];
+
+/** Popuperna som går att styra i dag, utan de utgångna. */
+export const ACTIVE_NOTICE_CATALOG: NoticeMeta[] = NOTICE_CATALOG.filter((m) => !m.retired);
 
 export function noticeMeta(id: ManagedNoticeId): NoticeMeta {
   return NOTICE_CATALOG.find((m) => m.id === id)!;
 }
 
 function sites(...on: NoticeSite[]): Record<NoticeSite, boolean> {
-  return { byggliggaren: on.includes("byggliggaren"), personalloggen: on.includes("personalloggen"), pizza: on.includes("pizza") };
+  return { byggliggaren: on.includes("byggliggaren"), personalloggen: on.includes("personalloggen"), entreprenadkoll: on.includes("entreprenadkoll"), pizza: false };
 }
 
 function common(on: NoticeSite[], later_days: number, extra: Partial<NoticeCommon> = {}): NoticeCommon {
-  return { enabled: true, sites: sites(...on), starts_on: null, ends_on: null, later_days, optout_days: 0, max_shows: 0, ...extra };
+  return { enabled: true, sites: sites(...on), platform: "both", starts_on: null, ends_on: null, later_days, optout_days: 0, max_shows: 0, ...extra };
 }
 
 export const DEFAULT_NOTICE_SETTINGS: NoticeSettings = {
   // Lansering av UE-kontrollen: två veckor, högst tre visningar per kund.
-  ue_check: common(["byggliggaren"], 2, { starts_on: "2026-11-20", ends_on: "2026-12-04", max_shows: 3 }),
-  welcome: common(["byggliggaren"], 0),
+  ue_check: common(["byggliggaren"], 2, { enabled: false, starts_on: "2026-11-20", ends_on: "2026-12-04", max_shows: 3 }),
+  welcome: common(["byggliggaren"], 0, { enabled: false }),
   compliance: { ...common(ALL, 3), min_days_since_payment: 14 },
   stale_checkin: { ...common(ALL, 30), min_days_since_payment: 14, threshold_hours: 16 },
   // Recensionslänken går till Byggliggarens Google-sida, därför bara Byggliggaren från start.
   review: { ...common(["byggliggaren"], 21), min_days: 25, min_events: 15 },
-  price_hike: common(["byggliggaren"], 0),
+  price_hike: common(["byggliggaren"], 0, { enabled: false }),
   review_worker: { ...common(["byggliggaren"], 21), min_days: 25, min_events: 15 },
-  install_app: common(ALL, 14),
+  install_app: common(ALL, 14, { enabled: false }),
+  store_notice: common(["byggliggaren"], 0, { platform: "web" }),
+  contact_reminder: common(["byggliggaren", "personalloggen", "entreprenadkoll"], 0),
   coupon: { enabled: true },
 };
 
@@ -221,15 +279,18 @@ function date(v: unknown, d: string | null): string | null {
 
 function normalizeCommon(id: ManagedNoticeId, raw: any): NoticeCommon {
   const d = DEFAULT_NOTICE_SETTINGS[id];
-  const allowed = noticeMeta(id).allowedSites;
+  const meta = noticeMeta(id);
+  const allowed = meta.allowedSites;
   const r = raw ?? {};
-  const s = {} as Record<NoticeSite, boolean>;
+  const s = sites();
   for (const { id: site } of NOTICE_SITES) {
     s[site] = allowed.includes(site) && bool(r.sites?.[site], d.sites[site]);
   }
+  const platform: NoticePlatform = meta.platformFixed ?? (r.platform === "web" || r.platform === "app" || r.platform === "both" ? r.platform : d.platform);
   return {
-    enabled: bool(r.enabled, d.enabled),
+    enabled: !meta.retired && bool(r.enabled, d.enabled),
     sites: s,
+    platform,
     starts_on: date(r.starts_on, d.starts_on),
     ends_on: date(r.ends_on, d.ends_on),
     later_days: num(r.later_days, d.later_days),
@@ -266,6 +327,8 @@ export function normalizeNoticeSettings(raw: any): NoticeSettings {
       min_events: num(r.review_worker?.min_events ?? r.review?.min_events, d.review_worker.min_events),
     },
     install_app: normalizeCommon("install_app", r.install_app),
+    store_notice: normalizeCommon("store_notice", r.store_notice),
+    contact_reminder: normalizeCommon("contact_reminder", r.contact_reminder),
     coupon: { enabled: bool(r.coupon?.enabled, d.coupon.enabled) },
   };
 }

@@ -9,7 +9,7 @@ const UUID_RE = /^[a-f0-9-]{36}$/;
 const MIN_EVENTS = 15;
 const MIN_DAYS = 25;
 
-async function evaluate(count: number, firstTs: string | null | undefined, which: "review" | "review_worker" = "review", site?: string | null) {
+async function evaluate(count: number, firstTs: string | null | undefined, which: "review" | "review_worker" = "review", site?: string | null, platform?: string | null) {
   const { loadNoticeSettings, resolveNoticeSite } = await import("@/lib/notice-settings.server");
   const cfg = (await loadNoticeSettings())[which];
   const days = firstTs
@@ -19,7 +19,8 @@ async function evaluate(count: number, firstTs: string | null | undefined, which
   if (which === "review_worker") {
     // Arbetare är inte inloggade: sajt och period avgörs här, svaren sparas i enheten.
     const { decideNotice, EMPTY_HISTORY } = await import("@/lib/notice-rules");
-    allowed = decideNotice({ afterCta: "done" }, cfg, resolveNoticeSite(site), EMPTY_HISTORY, new Date()).show;
+    const { noticeDevice } = await import("@/lib/notice-settings");
+    allowed = decideNotice({ afterCta: "done" }, cfg, resolveNoticeSite(site), EMPTY_HISTORY, new Date(), noticeDevice(platform)).show;
   }
   return {
     eligible: allowed && (count >= (cfg.min_events ?? MIN_EVENTS) || days >= (cfg.min_days ?? MIN_DAYS)),
@@ -59,10 +60,10 @@ export const getOwnerReviewEligibility = createServerFn({ method: "GET" })
   });
 
 export const getWorkerReviewEligibility = createServerFn({ method: "POST" })
-  .inputValidator((data: { token: string; employeeId: string; site?: string }) => {
+  .inputValidator((data: { token: string; employeeId: string; site?: string; platform?: string }) => {
     if (!TOKEN_RE.test(data.token)) throw new Error("Ogiltig token");
     if (!UUID_RE.test(data.employeeId)) throw new Error("Ogiltigt id");
-    return { token: data.token, employeeId: data.employeeId, site: typeof data.site === "string" ? data.site : null };
+    return { token: data.token, employeeId: data.employeeId, site: typeof data.site === "string" ? data.site : null, platform: typeof data.platform === "string" ? data.platform : null };
   })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -80,5 +81,5 @@ export const getWorkerReviewEligibility = createServerFn({ method: "POST" })
         .limit(1)
         .maybeSingle(),
     ]);
-    return evaluate(count ?? 0, first?.ts ?? null, "review_worker", data.site);
+    return evaluate(count ?? 0, first?.ts ?? null, "review_worker", data.site, data.platform);
   });

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { NOTICE_CATALOG, normalizeNoticeSettings, type ManagedNoticeId, type NoticeSettings } from "./notice-settings";
+import { NOTICE_CATALOG, normalizeNoticeSettings, noticeDevice, type ManagedNoticeId, type NoticeSettings } from "./notice-settings";
 import { buildNoticeHistory, decideNotice, EMPTY_HISTORY, type NoticeDecision, type NoticePlan } from "./notice-rules";
 
 async function assertAdmin(supabase: any, userId: string) {
@@ -22,6 +22,8 @@ export const getPublicNoticeSettings = createServerFn({ method: "GET" })
     const site = resolveNoticeSite(data.site);
     const install = decideNotice({ afterCta: "later" }, s.install_app, site, EMPTY_HISTORY, new Date());
     return {
+      // Butikstipset visas före inloggning i den sparade webbappen, därför räknas det ut här.
+      store_notice: decideNotice({ afterCta: "done" }, s.store_notice, site, EMPTY_HISTORY, new Date(), "web").show,
       price_hike: s.price_hike.enabled,
       coupon: s.coupon.enabled,
       install_app: { show: install.show, later_days: s.install_app.later_days },
@@ -34,7 +36,7 @@ export const getPublicNoticeSettings = createServerFn({ method: "GET" })
  */
 export const getMyNoticePlan = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { site?: string } | undefined) => ({ site: typeof d?.site === "string" ? d.site : null }))
+  .inputValidator((d: { site?: string; platform?: string } | undefined) => ({ site: typeof d?.site === "string" ? d.site : null, device: noticeDevice(d?.platform) }))
   .handler(async ({ data, context }): Promise<NoticePlan> => {
     const { loadNoticeSettings, resolveNoticeSite } = await import("./notice-settings.server");
     const site = resolveNoticeSite(data.site);
@@ -49,7 +51,7 @@ export const getMyNoticePlan = createServerFn({ method: "GET" })
     const now = new Date();
     const notices = {} as Record<ManagedNoticeId, NoticeDecision>;
     for (const meta of NOTICE_CATALOG) {
-      notices[meta.id] = decideNotice(meta, settings[meta.id], site, history.get(meta.id) ?? EMPTY_HISTORY, now);
+      notices[meta.id] = decideNotice(meta, settings[meta.id], site, history.get(meta.id) ?? EMPTY_HISTORY, now, data.device);
     }
     let ueProjectId: string | null = null;
     if (notices.ue_check.show) {

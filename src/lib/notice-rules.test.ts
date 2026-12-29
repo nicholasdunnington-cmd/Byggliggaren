@@ -6,7 +6,8 @@ import { DEFAULT_NOTICE_SETTINGS, normalizeNoticeSettings, type NoticeCommon } f
 const NOW = new Date("2026-11-25T10:00:00Z");
 const base: NoticeCommon = {
   enabled: true,
-  sites: { byggliggaren: true, personalloggen: false, pizza: false },
+  sites: { byggliggaren: true, personalloggen: false, entreprenadkoll: false, pizza: false },
+  platform: "both",
   starts_on: null,
   ends_on: null,
   later_days: 2,
@@ -72,13 +73,44 @@ describe("buildNoticeHistory", () => {
 describe("UE-kontrollens lansering", () => {
   it("runs on Byggliggaren only for two weeks, at most three times", () => {
     const ue = DEFAULT_NOTICE_SETTINGS.ue_check;
-    assert.deepEqual(ue.sites, { byggliggaren: true, personalloggen: false, pizza: false });
+    assert.deepEqual(ue.sites, { byggliggaren: true, personalloggen: false, entreprenadkoll: false, pizza: false });
     assert.equal(ue.starts_on, "2026-11-20");
     assert.equal(ue.ends_on, "2026-12-04");
     assert.equal(ue.max_shows, 3);
   });
   it("cannot be switched on for the restaurant or pizza sites", () => {
     const s = normalizeNoticeSettings({ ue_check: { sites: { byggliggaren: true, personalloggen: true, pizza: true } } });
-    assert.deepEqual(s.ue_check.sites, { byggliggaren: true, personalloggen: false, pizza: false });
+    assert.deepEqual(s.ue_check.sites, { byggliggaren: true, personalloggen: false, entreprenadkoll: false, pizza: false });
+  });
+});
+
+describe("webb, app och utgångna popuper", () => {
+  it("visar en popup bara på vald plats", () => {
+    const appOnly = { ...base, platform: "app" as const };
+    assert.equal(decideNotice(done, appOnly, "byggliggaren", EMPTY_HISTORY, NOW, "app").show, true);
+    assert.equal(decideNotice(done, appOnly, "byggliggaren", EMPTY_HISTORY, NOW, "web").show, false);
+    const webOnly = { ...base, platform: "web" as const };
+    assert.equal(decideNotice(done, webOnly, "byggliggaren", EMPTY_HISTORY, NOW, "app").show, false);
+    assert.equal(decideNotice(done, base, "byggliggaren", EMPTY_HISTORY, NOW, "app").show, true);
+    assert.equal(decideNotice(done, base, "byggliggaren", EMPTY_HISTORY, NOW, "web").show, true);
+  });
+  it("kan aldrig slå på de fyra utgångna popuperna igen", () => {
+    const on = { enabled: true, sites: { byggliggaren: true, personalloggen: true, pizza: true } };
+    const s = normalizeNoticeSettings({ ue_check: on, welcome: on, price_hike: on, install_app: on });
+    for (const id of ["ue_check", "welcome", "price_hike", "install_app"] as const) assert.equal(s[id].enabled, false);
+  });
+  it("visar aldrig något på Pizzaregistret och behåller sparade val utan platsuppgift som Båda", () => {
+    const s = normalizeNoticeSettings({ compliance: { enabled: true, sites: { byggliggaren: true, personalloggen: true, pizza: true } } });
+    assert.equal(s.compliance.sites.pizza, false);
+    assert.equal(s.compliance.sites.personalloggen, true);
+    assert.equal(s.compliance.platform, "both");
+  });
+  it("styr e-postpåminnelsen på alla tre sajter och butikstipset bara i Byggliggarens webbapp", () => {
+    const d = DEFAULT_NOTICE_SETTINGS;
+    for (const site of ["byggliggaren", "personalloggen", "entreprenadkoll"] as const) assert.equal(decideNotice(done, d.contact_reminder, site, EMPTY_HISTORY, NOW, "app").show, true);
+    assert.equal(decideNotice(done, d.store_notice, "byggliggaren", EMPTY_HISTORY, NOW, "web").show, true);
+    assert.equal(decideNotice(done, d.store_notice, "personalloggen", EMPTY_HISTORY, NOW, "web").show, false);
+    assert.equal(normalizeNoticeSettings({ store_notice: { platform: "app" } }).store_notice.platform, "web");
+    assert.equal(normalizeNoticeSettings({ contact_reminder: { enabled: false } }).contact_reminder.enabled, false);
   });
 });

@@ -12,8 +12,10 @@ import {
 import {
   DEFAULT_NOTICE_SETTINGS,
   EVENT_LABELS,
-  NOTICE_CATALOG,
+  ACTIVE_NOTICE_CATALOG as NOTICE_CATALOG,
+  NOTICE_CATALOG as FULL_NOTICE_CATALOG,
   NOTICE_LABELS,
+  NOTICE_PLATFORMS,
   NOTICE_SITES,
   type ManagedNoticeId,
   type NoticeCommon,
@@ -29,9 +31,9 @@ export const Route = createFileRoute("/admin/notiser")({
   head: () => ({
     meta: [
       { title: "Popuper och notiser – Admin" },
-      { name: "description", content: "Styr vilka popuper som visas inloggat på Byggliggaren och Restaurangboken." },
+      { name: "description", content: "Styr popuper och notiser för Byggliggaren, Restaurangboken och Entreprenadkoll, på webb och i app." },
       { property: "og:title", content: "Popuper och notiser – Admin" },
-      { property: "og:description", content: "Styr popuper per sajt, period och kundsvar." },
+      { property: "og:description", content: "Styr popuper per sajt, webb eller app, period och kundsvar." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -62,10 +64,10 @@ function NoticesAdmin() {
       <div>
         <h1 className="text-xl font-semibold">Popuper och notiser</h1>
         <p className="text-sm text-muted-foreground">
-          Se vad kunderna möter på varje sajt, styr när popuperna visas och vad som händer när kunden svarar.
+          Se vad kunderna möter på varje sajt, på webben och i appen, och styr när popuperna visas och vad som händer när kunden svarar.
         </p>
       </div>
-      <p className="rounded-md border border-border bg-card p-3 text-sm text-muted-foreground">Entreprenadkolls påminnelser ställs in i appen under Abonnemang. De styrs inte av dessa popuper.</p>
+      <p className="rounded-md border border-border bg-card p-3 text-sm text-muted-foreground">Entreprenadkolls jobbpåminnelser i telefonen ställer kunden in själv i appen under Abonnemang. De styrs inte härifrån.</p>
       <NoticeControl />
       <PerProject />
       <CancelReasons />
@@ -74,7 +76,9 @@ function NoticesAdmin() {
 }
 
 const DAY = 86_400_000;
-const SHORT_SITE: Record<NoticeSite, string> = { byggliggaren: "B", personalloggen: "R", pizza: "P" };
+const SHORT_SITE: Record<NoticeSite, string> = { byggliggaren: "B", personalloggen: "R", entreprenadkoll: "E", pizza: "P" };
+const PLATFORM_LABEL: Record<NoticeCommon["platform"], string> = { both: "Webb + app", web: "Webb", app: "App" };
+const RETIRED_LABELS = FULL_NOTICE_CATALOG.filter((m) => m.retired).map((m) => m.label);
 
 function addDays(iso: string, n: number) {
   const d = new Date(`${iso}T12:00:00Z`);
@@ -159,9 +163,10 @@ function NoticeControl() {
           <Switch checked={s.coupon.enabled} onCheckedChange={(v) => setS((p) => ({ ...p, coupon: { enabled: v } }))} />
           <div>
             <div className="font-medium">{NOTICE_LABELS.coupon}</div>
-            <div className="text-xs text-muted-foreground">Vilken sajt varje kampanj visas på väljs per kupong under Marknadsföring.</div>
+            <div className="text-xs text-muted-foreground">Vilken sajt varje kampanj visas på väljs per kupong under Ekonomi → Betalningar.</div>
           </div>
         </div>
+        <p className="text-xs text-muted-foreground">Borttagna eftersom de är utgångna och inte längre visas: {RETIRED_LABELS.join(", ")}.</p>
       </section>
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur no-print">
@@ -225,7 +230,7 @@ function SiteBoard({ s }: { s: NoticeSettings }) {
                   const st = statusOf(m, s[m.id], site.id);
                   return (
                     <li key={m.id} className="flex items-center justify-between gap-2 text-xs">
-                      <span className={st.tone === "off" ? "text-muted-foreground line-through decoration-muted-foreground/40" : ""}>{m.label}</span>
+                      <span className={st.tone === "off" ? "text-muted-foreground line-through decoration-muted-foreground/40" : ""}>{m.label}{st.tone !== "off" && <span className="ml-1 text-muted-foreground">· {PLATFORM_LABEL[s[m.id].platform]}</span>}</span>
                       <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${TONE[st.tone]}`}>{st.text}</span>
                     </li>
                   );
@@ -244,12 +249,12 @@ function Timeline({ s }: { s: NoticeSettings }) {
   const today = stockholmDate(new Date());
   const days = Array.from({ length: 28 }, (_, i) => addDays(today, i));
   const last = days[days.length - 1]!;
-  const rows = NOTICE_CATALOG.filter((m) => s[m.id].enabled && NOTICE_SITES.filter((site) => site.id !== "pizza").some((x) => s[m.id].sites[x.id]));
+  const rows = NOTICE_CATALOG.filter((m) => s[m.id].enabled && NOTICE_SITES.some((x) => s[m.id].sites[x.id]));
   return (
     <div className="rounded-md border border-border bg-card">
       <div className="border-b border-border px-4 py-2.5">
         <div className="text-sm font-medium">Kommande fyra veckor</div>
-        <div className="text-xs text-muted-foreground">B = Byggliggaren, R = Restaurangboken. Utan slutdatum löper popupen tillsvidare.</div>
+        <div className="text-xs text-muted-foreground">B = Byggliggaren, R = Restaurangboken, E = Entreprenadkoll. Utan slutdatum löper popupen tillsvidare.</div>
       </div>
       <div className="overflow-x-auto px-4 py-3">
         <div className="min-w-[640px]">
@@ -363,7 +368,7 @@ function NoticeCard({
       </div>
 
       <div className="grid gap-4 border-t border-border/60 px-4 py-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Field label="Sajter" hint={meta.allowedSites.length < 3 ? "Innehållet gäller bara Byggliggaren." : undefined}>
+        <Field label="Sajter" hint={meta.allowedSites.length < NOTICE_SITES.length ? `Innehållet gäller bara ${NOTICE_SITES.filter((x) => meta.allowedSites.includes(x.id)).map((x) => x.label).join(" och ")}.` : undefined}>
           {NOTICE_SITES.filter((site) => site.id !== "pizza").map((site) => {
             const allowed = meta.allowedSites.includes(site.id);
             const on = cfg.sites[site.id];
@@ -377,6 +382,24 @@ function NoticeCard({
                 className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:text-foreground"}`}
               >
                 {site.label}
+              </button>
+            );
+          })}
+        </Field>
+
+        <Field label="Visas på" hint={meta.platformFixed ? "Finns bara i den sparade webbappen." : "Webb gäller webbläsaren, App gäller butiksappen."}>
+          {NOTICE_PLATFORMS.map((p) => {
+            const on = cfg.platform === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                disabled={!!meta.platformFixed}
+                onClick={() => onChange({ platform: p.id })}
+                aria-pressed={on}
+                className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground hover:text-foreground"}`}
+              >
+                {p.label}
               </button>
             );
           })}
@@ -400,6 +423,7 @@ function NoticeCard({
           </div>
         </Field>
 
+        {!meta.simple && (<>
         <Field
           label={meta.hasLater ? "Påminn mig senare / stängd" : "Efter klick"}
           hint={meta.hasLater ? (meta.afterCta === "later" ? "Gäller även efter klick på knappen, om problemet finns kvar." : "Efter klick på knappen visas den inte igen.") : "Visas inte igen efter klick."}
@@ -443,6 +467,8 @@ function NoticeCard({
           <span className="text-xs">gånger per person</span>
         </Field>
 
+        </>)}
+
         {(meta.id === "review" || meta.id === "review_worker") && (
           <Field label="Tidigast" hint="Det som inträffar först gäller.">
             <span className="text-xs">efter</span>
@@ -468,7 +494,7 @@ function NoticeCard({
 
       {(!meta.perAccount || meta.id === "ue_check") && (
         <div className="flex flex-wrap items-center gap-3 border-t border-border/60 px-4 py-2 text-[11px] text-muted-foreground">
-          {!meta.perAccount && <span>Svaren sparas i telefonen, eftersom personen inte är inloggad.</span>}
+          {!meta.perAccount && <span>{meta.simple ? "Stängs den med krysset förblir den stängd i den enheten." : "Svaren sparas i telefonen, eftersom personen inte är inloggad."}</span>}
           {meta.id === "ue_check" && (
             <button type="button" onClick={() => setPreview((v) => !v)} className="inline-flex items-center gap-1 font-medium text-primary hover:underline">
               {preview ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}

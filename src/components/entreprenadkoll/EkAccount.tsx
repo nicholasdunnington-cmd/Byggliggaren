@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { useNoticeAllowed } from "@/lib/use-notice-plan";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { needsContactEmail } from "@/lib/account-contact";
@@ -52,7 +53,10 @@ export function EkAccountNotice() {
 export function EkContactReminder() {
   const { data: account } = useEkAccount();
   const [loginEmail, setLoginEmail] = useState<string | null>(null);
-  useEffect(() => { void supabase.auth.getSession().then(({ data }) => setLoginEmail(data.session?.user.email ?? null)); }, []);
-  if (!account || !needsContactEmail(loginEmail, account.firm_email)) return null;
+  const [userId, setUserId] = useState<string | null>(null);
+  useEffect(() => { void supabase.auth.getSession().then(({ data }) => { setLoginEmail(data.session?.user.email ?? null); setUserId(data.session?.user.id ?? null); }); }, []);
+  // Styrs under Popuper & notiser i superadmin (sajt, webb/app och period).
+  const allowed = useNoticeAllowed(userId, "contact_reminder", "entreprenadkoll");
+  if (!allowed || !account || !needsContactEmail(loginEmail, account.firm_email)) return null;
   return <Link to="/jobb/foretag" className="ek-card mb-4 block text-sm"><strong>Din e-postadress är dold av Apple.</strong> Lägg till firmans e-post under Företagsuppgifter, så syns den på dina offerter.</Link>;
 }

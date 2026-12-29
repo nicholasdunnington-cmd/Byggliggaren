@@ -1,4 +1,4 @@
-import type { ManagedNoticeId, NoticeCommon, NoticeMeta, NoticeSite } from "./notice-settings";
+import type { ManagedNoticeId, NoticeCommon, NoticeDevice, NoticeMeta, NoticeSite } from "./notice-settings";
 
 const DAY = 86_400_000;
 
@@ -38,9 +38,12 @@ export function decideNotice(
   site: NoticeSite,
   history: NoticeHistory,
   now: Date,
+  /** Var personen är just nu. Utelämnad = platsen prövas inte (t.ex. adminöversikten). */
+  device: NoticeDevice | null = null,
 ): NoticeDecision {
   if (!cfg.enabled) return { show: false, reason: "Avstängd" };
   if (!cfg.sites[site]) return { show: false, reason: "Avstängd på den här sajten" };
+  if (device && cfg.platform !== "both" && cfg.platform !== device) return { show: false, reason: device === "app" ? "Visas bara på webben" : "Visas bara i appen" };
   const today = stockholmDate(now);
   if (cfg.starts_on && today < cfg.starts_on) return { show: false, reason: `Startar ${cfg.starts_on}`, until: cfg.starts_on };
   if (cfg.ends_on && today > cfg.ends_on) return { show: false, reason: `Avslutades ${cfg.ends_on}` };
