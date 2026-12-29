@@ -103,10 +103,12 @@ export const nextCraftVariant = (a: number, b: number): CraftVariant => a <= b ?
 export function craftEmail(_r: MailRow, variant: CraftVariant = "A") {
   const intro = variant === "A" ? [
     "Jobb, priser och tillägg bestäms lätt i sms och samtal. När det är dags att fakturera kan det bli oklart vad som faktiskt ingick.", "",
-    "Med Entreprenadkoll får kunden godkänna offert och tillägg via en länk i mobilen – utan konto eller app. Pris, foton och kundens klartecken samlas på jobbet. Tydligare för båda och mindre risk för missförstånd.",
+    "Med Entreprenadkoll får kunden godkänna offert och tillägg via en länk i mobilen – utan konto eller app. Pris, foton och kundens klartecken samlas på jobbet. Tydligare för båda och mindre risk för missförstånd.", "",
+    "När jobbet är klart skapas ett underlag som du för över till din bokföringsbyrå för fakturering.",
   ] : [
     "Blir det en del kvällsjobb med offerter, foton och ROT-uppgifter efter en dag hos kunderna?", "",
-    "Med Entreprenadkoll kan du prata in jobbet på plats, läsa igenom beskrivningen och skicka offerten. Kunden godkänner via en länk i mobilen. Tillägg, timmar, material och ROT-uppgifter samlas på jobbet, redo som fakturaunderlag.",
+    "Med Entreprenadkoll kan du prata in jobbet på plats, läsa igenom beskrivningen och skicka offerten. Kunden godkänner via en länk i mobilen. Tillägg, timmar, material och ROT-uppgifter samlas på jobbet.", "",
+    "När jobbet är klart skapas ett underlag som du för över till din bokföringsbyrå för fakturering.",
   ];
   return {
     subject: variant === "A" ? "Slipp bråk om vad ni kom överens om" : "Mindre pappersjobb efter att ni lämnat kunden",

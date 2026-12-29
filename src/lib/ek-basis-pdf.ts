@@ -62,8 +62,7 @@ export function basisSections(doc: EkBasisDoc): EkPdfSection[] {
     ].join("\n") : "Kunden har inte lämnat några ROT-uppgifter." },
     ...(job.rot_eligible !== false ? [{ title: "Uppgift inför ROT-ansökan", text: rotSubcontractorLine(job.rot_subcontractor_used) }] : []),
     ...(doc.receiptCount > 0 || doc.receiptsMissing ? [{ title: "Kvitton och inköpsunderlag", text: [
-      ...(job.rot_eligible !== false ? [{ title: "Uppgift inför ROT-ansökan", text: rotSubcontractorLine(job.rot_subcontractor_used) }] : []),
-    ...(doc.receiptCount > 0 ? [`${doc.receiptCount} ${doc.receiptCount === 1 ? "foto följer" : "foton följer"} på nästa sida.`] : []),
+      ...(doc.receiptCount > 0 ? [`${doc.receiptCount} ${doc.receiptCount === 1 ? "foto följer" : "foton följer"} på nästa sida.`] : []),
       ...(doc.receiptsMissing ? [`${doc.receiptsMissing} ${doc.receiptsMissing === 1 ? "foto kunde" : "foton kunde"} inte läggas in här och finns kvar i Entreprenadkoll.`] : []),
     ].join("\n") }] : []),
   ];

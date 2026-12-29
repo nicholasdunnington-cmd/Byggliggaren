@@ -9,6 +9,7 @@ import { EkShell, EkStatusChip } from "@/components/entreprenadkoll/EkShell";
 import { EkJobForm, EkPriceFields, priceValues, type EkJobValues, type EkPriceValues } from "@/components/entreprenadkoll/EkJobForm";
 import { EkPdfDialog, EkQuotePreview, EkTermsLink } from "@/components/entreprenadkoll/EkQuotePreview";
 import { buildEkBasisPdf, rotSubcontractorLine, type EkBasisRot } from "@/lib/ek-basis-pdf";
+import { buildEkSummaryPdf, summaryAfterRot, summaryDelivery, summarySendLabel } from "@/lib/ek-customer-summary";
 import { termsSummary, toWithdrawal, withdrawalLastDay, type EkQuote } from "@/lib/ek-quote-pdf";
 import { rememberEkTerms, useEkAccount } from "@/components/entreprenadkoll/EkAccount";
 import { ekDateTime, ekHead, requireEntreprenadkollPage } from "@/lib/entreprenadkoll-pages";
@@ -240,7 +241,7 @@ function ChangeForm({ ownerId, jobId, defaultRate, defaultMarkup, defaultModel, 
   </form>;
 }
 
-type JobRow = { id: string; owner_id: string; firm_name: string; firm_org_nr: string; firm_logo_data: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; brf_name: string; rot_eligible: boolean | null; rot_subcontractor_used: boolean | null; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; other_price?: number | null; other_label?: string | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[]; invoiced_at: string | null; paid_at: string | null };
+type JobRow = { id: string; owner_id: string; customer_phone: string; customer_email: string; firm_name: string; firm_org_nr: string; firm_logo_data: string; customer_name: string; address: string; housing_type: string; property_designation: string; apartment_no: string; brf_org_nr: string; brf_name: string; rot_eligible: boolean | null; rot_subcontractor_used: boolean | null; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; other_price?: number | null; other_label?: string | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null; total_hours: number | null; material_total: number | null; receipt_paths: string[]; invoiced_at: string | null; paid_at: string | null };
 type ChangeRow = { id: string; description: string; price_model: string; fixed_price: number | null; hourly_rate: number | null; other_price?: number | null; other_label?: string | null; material_price: number | null; material_markup_pct: number | null; status: string; approved_at: string | null };
 type RotRow = EkBasisRot;
 
@@ -272,6 +273,8 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
   const [showRot, setShowRot] = useState(false);
   const [pdfOpen, setPdfOpen] = useState(false);
   const [pdfPnr, setPdfPnr] = useState(true);
+  const [summaryOpen, setSummaryOpen] = useState(false);
+  const [summaryVia, setSummaryVia] = useState<EkDelivery>("sms");
   const file = useRef<HTMLInputElement>(null);
   const basis = invoiceBasis(job, changes, parseNumber(hours), parseNumber(material));
   const dirty = (parseNumber(hours) ?? null) !== (job.total_hours ?? null) || (parseNumber(material) != null ? Math.round(parseNumber(material) ?? 0) : null) !== (job.material_total ?? null);
@@ -337,6 +340,15 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
     return buildEkBasisPdf({ job: { ...job, housing_type: job.housing_type === "lagenhet" ? "lagenhet" : "villa" }, changes, basis, hours: parseNumber(hours), rot, showPnr: pdfPnr, receiptCount: job.receipt_paths.length, when: ekDateTime }, jpegs);
   }
 
+  const summaryDoc = { job: { ...job, housing_type: job.housing_type === "lagenhet" ? "lagenhet" as const : "villa" as const }, changes, basis, hours: parseNumber(hours), when: ekDateTime };
+  const summaryChannel = deliveryChannel(job, summaryVia);
+  function sendSummary() {
+    if (basis.total == null) return;
+    const delivery = summaryDelivery(job, { firmName: job.firm_name, customerName: job.customer_name, address: job.address, total: basis.total, toPay: summaryAfterRot(summaryDoc), changeCount: changes.filter(change => isApproved(change.status)).length }, summaryChannel);
+    if (delivery.href) window.location.href = delivery.href;
+    else void copyText(delivery.text, "Meddelandet är kopierat. Klistra in det till kunden.");
+  }
+
   return <section className="mt-6" aria-labelledby="ek-basis">
     <h2 id="ek-basis" className="text-lg font-semibold">Fakturaunderlag</h2>
     <div className="ek-card mt-3 space-y-4">
@@ -394,6 +406,16 @@ function Basis({ job, changes, rot, busy, save }: { job: JobRow; changes: Change
       {rot && <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" className="size-5" checked={pdfPnr} onChange={e => setPdfPnr(e.target.checked)} /> Ta med personnummer för ROT i PDF:en</label>}
       {pdfOpen && <EkPdfDialog open onOpenChange={setPdfOpen} build={buildPdf} title="Fakturaunderlag" description="Godkänt avtal och tillägg, timmar, material, ROT-uppgifter och kvittofoton. Fakturan gör du i ditt bokföringsprogram." filename="fakturaunderlag.pdf" pageLabel="Fakturaunderlag" />}
       <button className="ek-link" onClick={() => { void share(); }}><Share2 size={15} /> Dela som text</button>
+      {basis.total != null && <div className="ek-card space-y-2" role="group" aria-label="Sammanställning till kund">
+        <h3 className="text-sm font-semibold">Sammanställning till kund</h3>
+        <p className="text-xs text-muted-foreground">Frivilligt. Avtal, godkända tillägg och slutsumma – utan kvitton och personnummer.</p>
+        <div className="empty:hidden"><EkDeliveryChoice contact={job} value={summaryChannel} onChange={setSummaryVia} /></div>
+        <div className="grid grid-cols-2 gap-2">
+          <button className="ha-secondary" onClick={() => setSummaryOpen(true)}><FileText size={18} /> Visa PDF</button>
+          <button className="ha-secondary" onClick={sendSummary}>{summarySendLabel(summaryChannel)}</button>
+        </div>
+        {summaryOpen && <EkPdfDialog open onOpenChange={setSummaryOpen} build={() => buildEkSummaryPdf(summaryDoc)} title="Sammanställning till kund" description="Det kunden har godkänt och slutsumman. Fakturan gör du i ditt bokföringsprogram." filename="sammanstallning.pdf" pageLabel="Sammanställning" />}
+      </div>}
       {job.status === "godkant"
         ? <button className="ha-primary w-full" disabled={busy} onClick={() => save({ status: "klart" })}><Check size={18} /> Jobbet är klart för fakturering</button>
         : <div className="ek-card" role="group" aria-label="Fakturering">
