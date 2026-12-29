@@ -1,5 +1,11 @@
 # Roadmap
 
+## Exkludering vid fel verksamhet
+- [x] Annika Arnströms adress spärrad i outreach_optouts och redovisningslistan, utan att påverka kundmejl.
+- [x] Liknande svar om fel verksamhet fångas av gemensamma regler; vanliga frågor och citerade svar räknas inte som nej.
+- [x] 80 regeltester och byggkontroll godkända; inga riktiga mejl skickade.
+- [ ] Publicering för ny automatisk tolkning; inkorgskontrollen läser fortfarande bara INBOX.
+
 ## Avsändarnamn i mejl
 - [x] Thomas i nya mejl och A/B-varianter, utan byte av konto/adress.
 - [x] Nicholas kvar i äldre uppföljningar och citerade förstamejl; Thomas i nya uppföljningar.

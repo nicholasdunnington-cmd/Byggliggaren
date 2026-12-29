@@ -56,6 +56,9 @@ const DECLINE = new RegExp([
   String.raw`\b(vi\s+(avböjer|avstår)|vill\s+(vi\s+)?(avböja|avstå))(?=\s|[,.!?;:]|$)(?!\s+(inte|ej)\b)`,
   String.raw`\b(vi\s+)?(har|använder)\s+redan\b[^.\n?]{0,100}\b(behöver\s+(vi\s+)?inte|vill\s+(vi\s+)?inte\s+byta)\b`,
   String.raw`\b(fel\s+bransch|inga\s+anställda)\b[^.\n?]{0,100}\b(inget\s+behov|behöver\s+(vi\s+)?inte)\b`,
+  String.raw`\bbedriver\s+(vi\s+|jag\s+)?(inte|ej)\s+[^.\n?!]{0,80}\b(verksamhet[a-zåäö]*|bransch[a-zåäö]*)`,
+  String.raw`\b(vi|jag)\s+(är|arbetar)\s+(inte|ej)\s+(verksamma?\s+)?inom\s+[^.\n?!]{0,80}\b(verksamhet[a-zåäö]*|bransch[a-zåäö]*)`,
+  String.raw`(^|[.\n!?]\s*)(ni\s+har\s+kontaktat\s+)?fel\s+(verksamhet|bransch)(?=\s*(för\s+(oss|mig))?\s*[.!;\n]|\s*$)`,
   String.raw`\bunsubscribe\b`, String.raw`\bno,?\s+thanks?\b`, String.raw`\bnot\s+interested\b`, String.raw`\bremove\s+(me|us)\b`,
 ].join("|"), "i");
 

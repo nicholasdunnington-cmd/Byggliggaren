@@ -41,6 +41,14 @@ describe("nej tack-svar", () => {
     "Vi har redan en lösning och behöver inte något nytt.",
     "Fel bransch för oss, vi behöver inte det här.",
     "Vi har inga anställda och behöver inte tjänsten.",
+    "Bedriver inte ngn av de verksamheter du anger? Hur har du fått fram mitt bolag?",
+    "Vi bedriver inte någon av de verksamheter ni nämner.",
+    "Jag bedriver inte den verksamheten.",
+    "Bedriver vi inte någon sådan verksamhet. Ni har fel uppgifter.",
+    "Vi är inte verksamma inom de branscher ni anger.",
+    "Vi arbetar inte inom den branschen.",
+    "Fel verksamhet för oss.",
+    "Ni har kontaktat fel bransch.",
   ]) {
     it(`stoppar ett indirekt avböjande: ${reply}`, () => {
       assert.ok(declineMatch("SV: Personalliggare", reply));
@@ -54,6 +62,10 @@ describe("nej tack-svar", () => {
     "Är detta rätt eller fel bransch för er tjänst?",
     "Vi avstår inte från erbjudandet, ring oss gärna.",
     "Tack! Vi behöver hjälp med schema.",
+    "Hur har du fått fram mitt bolag?",
+    "Vilka verksamheter passar tjänsten för?",
+    "Är det fel verksamhet för oss?",
+    "Bedriver ni inte någon verksamhet i Sverige?",
   ]) {
     it(`stoppar inte intresse eller bakgrundsuppgifter: ${reply}`, () => {
       assert.equal(declineMatch("SV: Personalliggare", reply), null);
@@ -76,6 +88,7 @@ describe("nej tack-svar", () => {
     const old = "Inget i vår verksamhet kräver de tjänster ni erbjuder.";
     assert.equal(declineMatch("SV: Personalliggare", quoted("Kan ni visa hur det fungerar?", old)), null);
     assert.equal(declineMatch("VB: Personalliggare", `Se svar nedan.\n-----Vidarebefordrat meddelande-----\n${old}`), null);
+    assert.equal(declineMatch("Re: Personalliggare", quoted("Kan ni visa hur det fungerar?", "Bedriver inte ngn av de verksamheter du anger?")), null);
   });
   it("frånvaromeddelanden, studsar och egna mejl läses inte", () => {
     const base = { self: "info@byggliggaren.eu", from: "anna@exempel.se", subject: "SV: Personalliggare" };
