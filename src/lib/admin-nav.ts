@@ -27,10 +27,7 @@ export type AdminSection = { id: string; label: string; pages: AdminPage[] };
 export const ADMIN_LEADS_PATH = "/admin/leads";
 export const ADMIN_SECTIONS: AdminSection[] = [
   { id: "besokare", label: "Besökare", pages: [{ path: "/admin/analytics", label: "Besökare" }] },
-  { id: "kunder", label: "Projekt & kunder", pages: [
-    { path: "/admin/projekt", label: "Projekt" },
-    { path: "/admin/entreprenadkoll", label: "Entreprenadkoll" },
-  ] },
+  { id: "kunder", label: "Projekt & kunder", pages: [{ path: "/admin/projekt", label: "Projekt & kunder" }] },
   { id: "ekonomi", label: "Ekonomi", pages: [
     { path: "/admin/betalningar", label: "Betalningar" },
     { path: "/admin/bokforing", label: "Bokföring" },

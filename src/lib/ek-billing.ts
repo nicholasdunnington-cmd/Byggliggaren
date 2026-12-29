@@ -33,6 +33,13 @@ export function ekAccess(account: EkAccount, now: number): EkAccess {
 
 export const ekHasSubscription = (status: string) => PAYING.includes(status);
 
+/** Ett Entreprenadkoll-konto räknas som aktivt i superadmin när det är i provperiod eller har ett betalt live-abonnemang. */
+export function isActiveEkAccount(account: EkAccount & { stripe_env?: string | null }, now: number): boolean {
+  if (account.stripe_env === "sandbox") return false;
+  const access = ekAccess(account, now);
+  return access.state === "trial" || access.state === "subscribed";
+}
+
 /** The rest of the free month carries into the subscription; Stripe needs 48 h lead time, otherwise the first charge is now. */
 export function ekCheckoutTrialEnd(nowSeconds: number, trialEndsAt: string | null | undefined): number | undefined {
   const end = Math.floor(Date.parse(trialEndsAt ?? "") / 1000);

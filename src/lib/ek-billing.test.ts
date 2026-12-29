@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EK_MONTHLY_GROSS_ORE, EK_MONTHLY_NET_ORE, assertEkPrice, ekAccess, ekCheckoutTrialEnd, ekReturnUrl, ekInvoiceSubscription, ekSubscriptionFields, isEkSubscription } from "./ek-billing";
+import { EK_MONTHLY_GROSS_ORE, EK_MONTHLY_NET_ORE, assertEkPrice, ekAccess, ekCheckoutTrialEnd, ekReturnUrl, ekInvoiceSubscription, ekSubscriptionFields, isActiveEkAccount, isEkSubscription } from "./ek-billing";
 
 const now = Date.parse("2027-01-10T12:00:00Z");
 const base = { trial_ends_at: "2027-01-20T12:00:00Z", subscription_status: "none", current_period_end: null, cancel_at_period_end: false };
@@ -47,5 +47,12 @@ describe("Entreprenadkoll licence", () => {
     expect(ekInvoiceSubscription({ subscription_details: { metadata: mark }, subscription: "sub_2" })).toBe("sub_2");
     expect(ekInvoiceSubscription({ parent: { subscription_details: { metadata: { projectId: "p" }, subscription: "sub_3" } } })).toBeNull();
     expect(ekInvoiceSubscription({ subscription: "sub_4" })).toBeNull();
+  });
+  it("räknar provmånad och betalande konton som aktiva, men inte avslutade, demo eller test", () => {
+    expect(isActiveEkAccount(base, now)).toBe(true);
+    expect(isActiveEkAccount({ ...base, trial_ends_at: "2026-12-01T00:00:00Z", subscription_status: "active", stripe_env: "live" }, now)).toBe(true);
+    expect(isActiveEkAccount({ ...base, trial_ends_at: "2026-12-01T00:00:00Z", subscription_status: "active", stripe_env: "sandbox" }, now)).toBe(false);
+    expect(isActiveEkAccount({ ...base, trial_ends_at: "2026-12-01T00:00:00Z", subscription_status: "canceled" }, now)).toBe(false);
+    expect(isActiveEkAccount({ ...base, trial_ends_at: "infinity" }, now)).toBe(false);
   });
 });

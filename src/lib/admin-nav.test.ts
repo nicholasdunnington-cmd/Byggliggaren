@@ -32,4 +32,8 @@ describe("superadminens meny", () => {
     expect(adminSectionFor("/admin/bokforing")?.label).toBe("Ekonomi");
     expect(adminSectionFor("/admin/email-templates/")?.label).toBe("Koll & drift");
   });
+  it("har bara en huvudsida under Projekt & kunder så att sajtvalet inte dubblas", () => {
+    const kunder = ADMIN_SECTIONS.find((s) => s.id === "kunder");
+    expect(kunder?.pages).toEqual([{ path: "/admin/projekt", label: "Projekt & kunder" }]);
+  });
 });

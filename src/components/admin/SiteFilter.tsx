@@ -8,6 +8,13 @@ export function adminSiteValue(value: string | null): AdminSite {
 
 const KEY = "admin-site-filter";
 
+/** Sparar valt sajtfilter i webbläsaren och meddelar öppna vyer. */
+export function saveAdminSite(s: AdminSite) {
+  if (typeof window === "undefined") return;
+  try { window.localStorage.setItem(KEY, s); } catch { /* ignore */ }
+  window.dispatchEvent(new Event("admin-site-change"));
+}
+
 /** Gemensamt sajtfilter i admin (sparas mellan sidorna). */
 export function useAdminSite(): [AdminSite, (s: AdminSite) => void] {
   const [site, setSite] = useState<AdminSite>("all");
@@ -24,8 +31,7 @@ export function useAdminSite(): [AdminSite, (s: AdminSite) => void] {
     site,
     (s) => {
       setSite(s);
-      try { window.localStorage.setItem(KEY, s); } catch { /* ignore */ }
-      window.dispatchEvent(new Event("admin-site-change"));
+      saveAdminSite(s);
     },
   ];
 }

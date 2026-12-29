@@ -5,6 +5,7 @@ import { createStripeClient, type StripeEnv } from "@/lib/stripe.server";
 import { retainVisitorRow, registrationsWithoutActivity } from "@/lib/visitor-identity";
 import { fetchAnalyticsRows } from "@/lib/analytics-pagination";
 import { weekActivationUpdate } from "@/lib/admin-activation";
+import { isActiveEkAccount } from "@/lib/ek-billing";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase
@@ -674,9 +675,10 @@ export const adminOverviewStats = createServerFn({ method: "GET" })
     const { supabase, userId } = context;
     await assertAdmin(supabase, userId);
 
-    const [profilesRes, projectsRes] = await Promise.all([
+    const [profilesRes, projectsRes, ekRes] = await Promise.all([
       supabaseAdmin.from("profiles").select("id,email"),
       supabaseAdmin.from("projects").select("owner_id,active,parent_project_id"),
+      supabaseAdmin.from("ek_accounts").select("user_id,trial_ends_at,subscription_status,current_period_end,cancel_at_period_end,stripe_env"),
     ]);
 
     const excludedIds = new Set(
@@ -691,10 +693,17 @@ export const adminOverviewStats = createServerFn({ method: "GET" })
     const projects = (projectsRes.data ?? []).filter(
       (p) => p.owner_id && !excludedIds.has(p.owner_id as string) && !p.parent_project_id,
     );
-    const activeProjects = projects.filter((p) => p.active).length;
-    const usersWithActiveProjects = new Set(
-      projects.filter((p) => p.active).map((p) => p.owner_id as string),
-    ).size;
+    const now = Date.now();
+    // Ett aktivt Entreprenadkoll-konto (provmånad eller betalande) räknas som ett aktivt projekt.
+    const activeEk = (ekRes.data ?? []).filter(
+      (a) => a.user_id && !excludedIds.has(a.user_id as string) && isActiveEkAccount(a, now),
+    );
+    const activeProjectRows = projects.filter((p) => p.active);
+    const activeProjects = activeProjectRows.length + activeEk.length;
+    const usersWithActiveProjects = new Set([
+      ...activeProjectRows.map((p) => p.owner_id as string),
+      ...activeEk.map((a) => a.user_id as string),
+    ]).size;
 
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
