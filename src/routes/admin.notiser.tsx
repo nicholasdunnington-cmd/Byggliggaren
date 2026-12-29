@@ -5,6 +5,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { ChevronDown, Clock, ShieldAlert, Star, X } from "lucide-react";
 import { Link } from "@tanstack/react-router";
+import { usesBellInApp } from "@/lib/app-bell-notices";
 import {
   adminNoticeOverview,
   getNoticeSettingsAdmin,
@@ -304,6 +305,11 @@ function NoticeRow({
                 );
               })}
             </div>
+          )}
+          {on && usesBellInApp(meta.id, site) && cfg.platform !== "web" && (
+            <p className="mt-1.5 text-[11px] text-muted-foreground">
+              I appen visas den i notisklockan i stället för {meta.id === "contact_reminder" ? "överst på sidan" : "som popup"}.
+            </p>
           )}
         </div>
         <button

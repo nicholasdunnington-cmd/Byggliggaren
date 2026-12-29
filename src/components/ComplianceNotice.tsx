@@ -7,6 +7,8 @@ import { getComplianceNotice, type ComplianceGap } from "@/lib/compliance-notice
 import { logNotice } from "@/lib/notice-log";
 import { claimNoticeSlot } from "@/lib/notice-slot";
 import { useNoticeAllowed } from "@/lib/use-notice-plan";
+import { useAppMode } from "@/lib/app-mode";
+import { isAppBellBrand } from "@/lib/app-bell-notices";
 
 const NOTICE_ID = "compliance";
 
@@ -19,10 +21,12 @@ export function ComplianceNotice({ userId }: { userId: string | null }) {
   const [gaps, setGaps] = useState<ComplianceGap[]>([]);
   const [visible, setVisible] = useState(false);
   const check = useServerFn(getComplianceNotice);
-  const allowed = useNoticeAllowed(userId, "compliance");
+  const appMode = useAppMode();
+  const inBell = appMode.native && isAppBellBrand(getSiteBrand());
+  const allowed = useNoticeAllowed(appMode.ready && !inBell ? userId : null, "compliance");
 
   useEffect(() => {
-    if (!userId || !allowed) return;
+    if (!userId || !appMode.ready || inBell || !allowed) return;
     let cancelled = false;
     check({})
       .then((res) => {
@@ -38,7 +42,7 @@ export function ComplianceNotice({ userId }: { userId: string | null }) {
     return () => {
       cancelled = true;
     };
-  }, [userId, check, allowed]);
+  }, [userId, check, allowed, appMode.ready, inBell]);
 
   if (!visible || gaps.length === 0) return null;
   const primary = gaps[0]!;

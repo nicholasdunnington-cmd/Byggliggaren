@@ -1,6 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useNoticeAllowed } from "@/lib/use-notice-plan";
 import type { NoticeSite } from "@/lib/notice-settings";
+import { useAppMode } from "@/lib/app-mode";
+import { isAppBellBrand } from "@/lib/app-bell-notices";
+import { getSiteBrand } from "@/lib/site-brand";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
@@ -68,8 +71,10 @@ export function ContactSection({ userId, loginEmail }: { userId: string; loginEm
 /** One quiet line above the content, only for a hidden Apple address with no real address saved. Closing it keeps it closed on this device. */
 export function ContactReminder({ userId, loginEmail, site }: { userId: string | null; loginEmail: string | null; site?: NoticeSite }) {
   // Styrs under Popuper & notiser i superadmin (sajt, webb/app och period).
-  const allowed = useNoticeAllowed(userId, "contact_reminder", site);
-  const hidden = allowed && !!userId && needsContactEmail(loginEmail);
+  const appMode = useAppMode();
+  const inBell = appMode.native && isAppBellBrand(site ?? getSiteBrand());
+  const allowed = useNoticeAllowed(appMode.ready && !inBell ? userId : null, "contact_reminder", site);
+  const hidden = appMode.ready && !inBell && allowed && !!userId && needsContactEmail(loginEmail);
   const storageKey = `contact-reminder:${userId ?? ""}`;
   const [closed, setClosed] = useState(true);
   useEffect(() => { if (hidden) setClosed(window.localStorage.getItem(storageKey) === "1"); }, [hidden, storageKey]);

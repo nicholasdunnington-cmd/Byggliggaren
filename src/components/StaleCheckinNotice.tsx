@@ -7,6 +7,8 @@ import { getStaleCheckinNotice } from "@/lib/open-checkins-notice.functions";
 import { logNotice } from "@/lib/notice-log";
 import { claimNoticeSlot } from "@/lib/notice-slot";
 import { useNoticeAllowed } from "@/lib/use-notice-plan";
+import { useAppMode } from "@/lib/app-mode";
+import { isAppBellBrand } from "@/lib/app-bell-notices";
 
 const NOTICE_ID = "stale-checkin";
 
@@ -22,11 +24,13 @@ export function StaleCheckinNotice({ userId }: { userId: string | null }) {
   const [thresholdHours, setThresholdHours] = useState(16);
   const [visible, setVisible] = useState(false);
   const check = useServerFn(getStaleCheckinNotice);
+  const appMode = useAppMode();
+  const inBell = appMode.native && isAppBellBrand(getSiteBrand());
   // Hur ofta den får visas styrs i Admin → Notiser ("Påminn mig senare"/"Ej intresserad").
-  const allowed = useNoticeAllowed(userId, "stale_checkin");
+  const allowed = useNoticeAllowed(appMode.ready && !inBell ? userId : null, "stale_checkin");
 
   useEffect(() => {
-    if (!userId || !allowed) return;
+    if (!userId || !appMode.ready || inBell || !allowed) return;
     let cancelled = false;
     check({})
       .then((res) => {
@@ -43,7 +47,7 @@ export function StaleCheckinNotice({ userId }: { userId: string | null }) {
     return () => {
       cancelled = true;
     };
-  }, [userId, check, allowed]);
+  }, [userId, check, allowed, appMode.ready, inBell]);
 
   if (!visible || notices.length === 0) return null;
   const primary = notices[0]!;

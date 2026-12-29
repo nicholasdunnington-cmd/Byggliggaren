@@ -32,3 +32,4 @@
 - ProjectAddressMap shares one map across web/native; lazy-load MapLibre with its Vite worker and OpenFreeMap attribution, disable map gestures until explicitly enabled, and keep address lookup on explicit clicks rather than autocomplete.
 
 - `StickyMobileCta` stays hidden on Byggliggaren and Restaurangboken until the page's top start button (`data-start-cta`, or a scroll distance where none is marked) has left the screen, so two start buttons never show at once; pizza shows it immediately as before.
+- In the native apps for Byggliggaren and Restaurangboken, `compliance`, `stale_checkin` and `contact_reminder` route to `NotificationBell` via `app-bell-notices.ts` instead of rendering as popups/banners; web keeps popups/banners and Entreprenadkoll has no bell yet.

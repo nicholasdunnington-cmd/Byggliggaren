@@ -124,7 +124,7 @@ export function AppShell({ children, staff = false, venueName }: { children: Rea
               <img src={logo} alt="Byggliggaren" className="construction-header-logo h-8 w-auto" />
             )}
           </Link>
-          {isLoggen && <NotificationBell userId={userId} brand={brand} themeClass="theme-loggen" triggerClassName="restaurant-menu-trigger" />}
+          {isLoggen && <NotificationBell userId={userId} brand={brand} loginEmail={email} staff={staff} themeClass="theme-loggen" triggerClassName="restaurant-menu-trigger" />}
           {isLoggen && staff ? (
             <Button asChild variant="ghost" size="icon" className="restaurant-menu-trigger h-10 w-10 shrink-0"><Link to="/konto" aria-label="Mitt konto"><UserRound /></Link></Button>
           ) : isLoggen ? (
@@ -143,7 +143,7 @@ export function AppShell({ children, staff = false, venueName }: { children: Rea
             </DropdownMenu>
           ) : <div className="ml-auto flex items-center gap-3 text-sm">
             {canRecommend && !isPizza && !isLoggen && appMode.ready && !appMode.native && <RecommendButton />}
-            <NotificationBell userId={userId} brand={brand} themeClass={isPizza ? "theme-pizza" : ""} triggerClassName="-mx-1.5 text-muted-foreground hover:text-foreground" />
+            <NotificationBell userId={userId} brand={brand} loginEmail={email} staff={staff} themeClass={isPizza ? "theme-pizza" : ""} triggerClassName="-mx-1.5 text-muted-foreground hover:text-foreground" />
             {isLoggen && (
               <Link to="/mina-pass" className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
                 <CalendarDays className="h-4 w-4" />
