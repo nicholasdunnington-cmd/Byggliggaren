@@ -6,6 +6,7 @@ import { retainVisitorRow, registrationsWithoutActivity } from "@/lib/visitor-id
 import { fetchAnalyticsRows } from "@/lib/analytics-pagination";
 import { weekActivationUpdate } from "@/lib/admin-activation";
 import { isActiveEkAccount } from "@/lib/ek-billing";
+import { isCountedActiveProject } from "@/lib/admin-review";
 
 async function assertAdmin(supabase: any, userId: string) {
   const { data, error } = await supabase
@@ -27,18 +28,18 @@ export const adminListProjects = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,address,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,stripe_customer_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,terms_version,terms_accepted_at,site_brand,parent_project_id")
+      .select("id,name,address,owner_id,active,is_review,start_date,end_date,created_at,stripe_subscription_id,stripe_customer_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,terms_version,terms_accepted_at,site_brand,parent_project_id")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
     const ownerIds = [...new Set((projects ?? []).map((p) => p.owner_id).filter(Boolean))] as string[];
-    let ownersMap: Record<string, { email: string | null; full_name: string | null }> = {};
+    let ownersMap: Record<string, { email: string | null; full_name: string | null; is_review: boolean }> = {};
     if (ownerIds.length) {
       const { data: owners } = await supabaseAdmin
         .from("profiles")
-        .select("id,email,full_name")
+        .select("id,email,full_name,is_review")
         .in("id", ownerIds);
-      ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email, full_name: o.full_name }]));
+      ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email, full_name: o.full_name, is_review: Boolean(o.is_review) }]));
     }
 
     const [fortnoxResult, bokioResult] = ownerIds.length
@@ -103,18 +104,18 @@ export const adminListAllProjects = createServerFn({ method: "GET" })
 
     const { data: projects, error } = await supabaseAdmin
       .from("projects")
-      .select("id,name,address,city,industry,owner_id,active,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,documents_addon_active,documents_addon_status,site_brand,parent_project_id")
+      .select("id,name,address,city,industry,owner_id,active,is_review,start_date,end_date,created_at,stripe_subscription_id,cancel_at_period_end,current_period_end,cancel_reason,cancel_reason_note,cancel_reason_at,documents_addon_active,documents_addon_status,site_brand,parent_project_id")
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
 
     const ownerIds = [...new Set((projects ?? []).map((p) => p.owner_id).filter(Boolean))] as string[];
-    let ownersMap: Record<string, { email: string | null; full_name: string | null }> = {};
+    let ownersMap: Record<string, { email: string | null; full_name: string | null; is_review: boolean }> = {};
     if (ownerIds.length) {
       const { data: owners } = await supabaseAdmin
         .from("profiles")
-        .select("id,email,full_name")
+        .select("id,email,full_name,is_review")
         .in("id", ownerIds);
-      ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email, full_name: o.full_name }]));
+      ownersMap = Object.fromEntries((owners ?? []).map((o) => [o.id, { email: o.email, full_name: o.full_name, is_review: Boolean(o.is_review) }]));
     }
 
     const [fortnoxResult, bokioResult] = ownerIds.length
@@ -172,6 +173,102 @@ export const adminSetProjectActive = createServerFn({ method: "POST" })
       .update(update)
       .eq("id", data.projectId);
     if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** Markera/avmarkera ett projekt som reviewprojekt och koppla ägarens profil som review-konto. */
+export const adminSetProjectReview = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { projectId: string; isReview: boolean }) => {
+    if (!data.projectId) throw new Error("Missing projectId");
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    const { data: project, error: fetchErr } = await supabaseAdmin
+      .from("projects")
+      .select("owner_id")
+      .eq("id", data.projectId)
+      .single();
+    if (fetchErr || !project) throw new Error(fetchErr?.message ?? "Projektet kunde inte hittas.");
+
+    const { error } = await supabaseAdmin
+      .from("projects")
+      .update({ is_review: data.isReview })
+      .eq("id", data.projectId);
+    if (error) throw new Error(error.message);
+
+    if (project.owner_id) {
+      if (data.isReview) {
+        const { error: profErr } = await supabaseAdmin
+          .from("profiles")
+          .update({ is_review: true })
+          .eq("id", project.owner_id);
+        if (profErr) throw new Error(profErr.message);
+      } else {
+        const { data: otherReview } = await supabaseAdmin
+          .from("projects")
+          .select("id")
+          .eq("owner_id", project.owner_id)
+          .eq("is_review", true)
+          .limit(1);
+        if (!otherReview || otherReview.length === 0) {
+          const { error: profErr } = await supabaseAdmin
+            .from("profiles")
+            .update({ is_review: false })
+            .eq("id", project.owner_id);
+          if (profErr) throw new Error(profErr.message);
+        }
+      }
+    }
+
+    return { ok: true };
+  });
+
+/** Markera/avmarkera en besökare (konto eller anonym) som review-konto och koppla ägarens projekt. */
+export const adminSetVisitorReview = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: { visitorId?: string | null; userId?: string | null; isReview: boolean }) => {
+    if (!data.visitorId && !data.userId) throw new Error("Saknar besökare eller konto");
+    return data;
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    await assertAdmin(supabase, userId);
+
+    if (data.userId) {
+      const { error: profErr } = await supabaseAdmin
+        .from("profiles")
+        .update({ is_review: data.isReview })
+        .eq("id", data.userId);
+      if (profErr) throw new Error(profErr.message);
+
+      const { error: projErr } = await supabaseAdmin
+        .from("projects")
+        .update({ is_review: data.isReview })
+        .eq("owner_id", data.userId);
+      if (projErr) throw new Error(projErr.message);
+
+      if (!data.isReview && data.visitorId) {
+        await supabaseAdmin.from("admin_review_visitors").delete().eq("visitor_id", data.visitorId);
+      }
+    } else if (data.visitorId) {
+      if (data.isReview) {
+        const { error } = await supabaseAdmin
+          .from("admin_review_visitors")
+          .upsert({ visitor_id: data.visitorId }, { onConflict: "visitor_id" });
+        if (error) throw new Error(error.message);
+      } else {
+        const { error } = await supabaseAdmin
+          .from("admin_review_visitors")
+          .delete()
+          .eq("visitor_id", data.visitorId);
+        if (error) throw new Error(error.message);
+      }
+    }
+
     return { ok: true };
   });
 
@@ -524,7 +621,7 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const since = new Date(Date.now() - data.days * 24 * 60 * 60 * 1000).toISOString();
 
-    const [viewsRes, eventsRes, registrationsRes] = await Promise.all([
+    const [viewsRes, eventsRes, registrationsRes, reviewVisitorsRes] = await Promise.all([
       fetchAnalyticsRows<any>((from, to) => (supabaseAdmin as any)
         .from("page_views")
         .select("path,session_id,visitor_id,referrer,user_agent,ts,user_id,platform,country,city,region,as_org,site")
@@ -541,11 +638,12 @@ export const adminAnalytics = createServerFn({ method: "GET" })
         .order("id", { ascending: false })
         .range(from, to)),
       fetchAnalyticsRows((from, to) => supabaseAdmin.from("profiles")
-        .select("id,email,full_name,created_at")
+        .select("id,email,full_name,created_at,is_review")
         .gte("created_at", since)
         .order("created_at", { ascending: false })
         .order("id", { ascending: false })
         .range(from, to)),
+      supabaseAdmin.from("admin_review_visitors").select("visitor_id"),
     ]);
 
     const userIds = new Set<string>();
@@ -559,6 +657,7 @@ export const adminAnalytics = createServerFn({ method: "GET" })
         email: string | null;
         full_name: string | null;
         is_admin: boolean;
+        is_review: boolean;
         has_active_project: boolean;
         has_project: boolean;
         industry: string | null;
@@ -567,14 +666,17 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     if (userIds.size > 0) {
       const ids = [...userIds];
       const [profileRes, rolesRes, projectsRes] = await Promise.all([
-        supabaseAdmin.from("profiles").select("id,email,full_name").in("id", ids),
+        supabaseAdmin.from("profiles").select("id,email,full_name,is_review").in("id", ids),
         supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin").in("user_id", ids),
-        supabaseAdmin.from("projects").select("owner_id,active,industry").in("owner_id", ids),
+        supabaseAdmin.from("projects").select("owner_id,active,industry,is_review").in("owner_id", ids),
       ]);
       const adminIds = new Set((rolesRes.data ?? []).map((r: any) => r.user_id));
       ownerIds = new Set((projectsRes.data ?? []).map((p: any) => p.owner_id));
+      const reviewProjectOwners = new Set(
+        (projectsRes.data ?? []).filter((p: any) => p.is_review).map((p: any) => p.owner_id),
+      );
       const activeOwners = new Set(
-        (projectsRes.data ?? []).filter((p: any) => p.active).map((p: any) => p.owner_id),
+        (projectsRes.data ?? []).filter((p: any) => p.active && !p.is_review).map((p: any) => p.owner_id),
       );
       // Bransch per ägare — projekt utan angiven bransch räknas som bygg (äldre data)
       const industryByOwner = new Map<string, string>();
@@ -591,6 +693,7 @@ export const adminAnalytics = createServerFn({ method: "GET" })
             email: p.email as string | null,
             full_name: p.full_name as string | null,
             is_admin: adminIds.has(p.id as string),
+            is_review: Boolean(p.is_review) || reviewProjectOwners.has(p.id as string),
             has_active_project: activeOwners.has(p.id as string),
             has_project: ownerIds.has(p.id as string),
             industry: industryByOwner.get(p.id as string) ?? null,
@@ -664,7 +767,8 @@ export const adminAnalytics = createServerFn({ method: "GET" })
     const unlinkedRegistrations = registrationsWithoutActivity(
       registrationsRes.data ?? [], [...views, ...events], EXCLUDED_OWNER_EMAILS,
     );
-    return { views, events, profiles, unlinkedRegistrations };
+    const reviewVisitorIds = (reviewVisitorsRes.data ?? []).map((r) => r.visitor_id as string);
+    return { views, events, profiles, unlinkedRegistrations, reviewVisitorIds };
   });
 
 
@@ -676,14 +780,19 @@ export const adminOverviewStats = createServerFn({ method: "GET" })
     await assertAdmin(supabase, userId);
 
     const [profilesRes, projectsRes, ekRes] = await Promise.all([
-      supabaseAdmin.from("profiles").select("id,email"),
-      supabaseAdmin.from("projects").select("owner_id,active,parent_project_id"),
+      supabaseAdmin.from("profiles").select("id,email,is_review"),
+      supabaseAdmin.from("projects").select("owner_id,active,parent_project_id,is_review"),
       supabaseAdmin.from("ek_accounts").select("user_id,trial_ends_at,subscription_status,current_period_end,cancel_at_period_end,stripe_env"),
     ]);
 
     const excludedIds = new Set(
       (profilesRes.data ?? [])
         .filter((p) => p.email && EXCLUDED_OWNER_EMAILS.has(p.email.toLowerCase()))
+        .map((p) => p.id as string),
+    );
+    const reviewUserIds = new Set(
+      (profilesRes.data ?? [])
+        .filter((p) => Boolean(p.is_review))
         .map((p) => p.id as string),
     );
 
@@ -696,9 +805,19 @@ export const adminOverviewStats = createServerFn({ method: "GET" })
     const now = Date.now();
     // Ett aktivt Entreprenadkoll-konto (provmånad eller betalande) räknas som ett aktivt projekt.
     const activeEk = (ekRes.data ?? []).filter(
-      (a) => a.user_id && !excludedIds.has(a.user_id as string) && isActiveEkAccount(a, now),
+      (a) =>
+        a.user_id &&
+        !excludedIds.has(a.user_id as string) &&
+        !reviewUserIds.has(a.user_id as string) &&
+        isActiveEkAccount(a, now),
     );
-    const activeProjectRows = projects.filter((p) => p.active);
+    const activeProjectRows = projects.filter((p) =>
+      isCountedActiveProject({
+        active: p.active,
+        is_review: p.is_review,
+        owner_is_review: p.owner_id ? reviewUserIds.has(p.owner_id as string) : false,
+      }),
+    );
     const activeProjects = activeProjectRows.length + activeEk.length;
     const usersWithActiveProjects = new Set([
       ...activeProjectRows.map((p) => p.owner_id as string),

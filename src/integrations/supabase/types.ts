@@ -136,6 +136,22 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_review_visitors: {
+        Row: {
+          created_at: string
+          visitor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          visitor_id?: string
+        }
+        Relationships: []
+      }
       admin_settings: {
         Row: {
           key: string
@@ -2789,6 +2805,7 @@ export type Database = {
           email: string | null
           full_name: string | null
           id: string
+          is_review: boolean
         }
         ComputedFields: never
         Insert: {
@@ -2798,6 +2815,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id: string
+          is_review?: boolean
         }
         Update: {
           contact_email?: string
@@ -2806,6 +2824,7 @@ export type Database = {
           email?: string | null
           full_name?: string | null
           id?: string
+          is_review?: boolean
         }
         Relationships: []
       }
@@ -3195,6 +3214,7 @@ export type Database = {
           huvudentreprenor: string
           id: string
           industry: string
+          is_review: boolean
           kiosk_key: string
           location_radius_meters: number
           monthly_receipt_email: boolean
@@ -3257,6 +3277,7 @@ export type Database = {
           huvudentreprenor?: string
           id?: string
           industry?: string
+          is_review?: boolean
           kiosk_key?: string
           location_radius_meters?: number
           monthly_receipt_email?: boolean
@@ -3318,6 +3339,7 @@ export type Database = {
           huvudentreprenor?: string
           id?: string
           industry?: string
+          is_review?: boolean
           kiosk_key?: string
           location_radius_meters?: number
           monthly_receipt_email?: boolean

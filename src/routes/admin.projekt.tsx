@@ -4,7 +4,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteFilter, SiteBadge, useAdminSite, matchesSite } from "@/components/admin/SiteFilter";
-import { adminListProjects, adminListAllProjects, adminSetProjectActive, adminSetDocumentsAddon, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats, adminListInactiveUsers, adminPurgeInactiveUsers } from "@/lib/admin.functions";
+import { adminListProjects, adminListAllProjects, adminSetProjectActive, adminSetProjectReview, adminSetDocumentsAddon, adminListUsersWithoutProjects, adminDeleteUser, adminListWorkers, adminOverviewStats, adminListInactiveUsers, adminPurgeInactiveUsers } from "@/lib/admin.functions";
+import { filterProjectsByStatus, isCountedActiveProject, type ProjectStatusFilter } from "@/lib/admin-review";
 import { TERMS_VERSION } from "@/lib/terms";
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, AlertCircle, ChevronRight, MapPin, User, ArrowUpDown, ArrowUp, ArrowDown, Trash2, ShieldAlert, Mail, Loader2 } from "lucide-react";
@@ -138,6 +139,7 @@ type Project = {
   address: string;
   owner_id: string | null;
   active: boolean;
+  is_review?: boolean | null;
   start_date: string | null;
   end_date: string | null;
   created_at: string;
@@ -279,6 +281,7 @@ type AllProject = {
   industry?: string | null;
   owner_id: string | null;
   active: boolean;
+  is_review?: boolean | null;
   start_date: string | null;
   end_date: string | null;
   created_at: string;
@@ -288,7 +291,7 @@ type AllProject = {
   cancel_reason?: string | null;
   cancel_reason_note?: string | null;
   cancel_reason_at?: string | null;
-  owner: { email: string | null; full_name: string | null } | null;
+  owner: { email: string | null; full_name: string | null; is_review?: boolean } | null;
   documents_addon_active?: boolean | null;
   documents_addon_status?: string | null;
   fortnox_connected?: boolean;
@@ -330,10 +333,11 @@ function SitesList({ sites }: { sites: { id: string; name: string; address: stri
 function AllProjectsSection() {
   const listAllFn = useServerFn(adminListAllProjects);
   const setActiveFn = useServerFn(adminSetProjectActive);
+  const setReviewFn = useServerFn(adminSetProjectReview);
   const setDocsFn = useServerFn(adminSetDocumentsAddon);
   const qc = useQueryClient();
   const [filter, setFilter] = useState("");
-  const [onlyInactive, setOnlyInactive] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<ProjectStatusFilter>("all");
 
   const [site] = useAdminSite();
   const { data: rawAll, isLoading } = useQuery({ queryKey: ["admin", "all-projects"], queryFn: () => listAllFn() });
@@ -362,6 +366,18 @@ function AllProjectsSection() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const reviewMutation = useMutation({
+    mutationFn: (vars: { projectId: string; isReview: boolean }) => setReviewFn({ data: vars }),
+    onSuccess: (_d, vars) => {
+      toast.success(vars.isReview ? "Markerat som reviewprojekt" : "Avmarkerat som reviewprojekt");
+      qc.invalidateQueries({ queryKey: ["admin", "all-projects"] });
+      qc.invalidateQueries({ queryKey: ["admin", "projects"] });
+      qc.invalidateQueries({ queryKey: ["admin", "overview-stats"] });
+      qc.invalidateQueries({ queryKey: ["admin", "analytics"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   // Ett abonnemang = en rad; sökningen träffar även namn och adress på extra verksamhetsställen.
   const groups = useMemo(() => groupSites((data ?? []) as AllProject[]), [data]);
   const [openSites, setOpenSites] = useState<Set<string>>(() => new Set());
@@ -374,8 +390,10 @@ function AllProjectsSection() {
     });
   const rows = useMemo(() => {
     const q = filter.trim().toLowerCase();
-    return groups
-      .filter((p) => (onlyInactive ? !p.active : true))
+    return filterProjectsByStatus(
+      groups.map((p) => ({ ...p, owner_is_review: Boolean(p.owner?.is_review) })),
+      statusFilter,
+    )
       .filter((p) =>
         !q
           ? true
@@ -385,9 +403,11 @@ function AllProjectsSection() {
                 .some((v) => String(v).toLowerCase().includes(q)),
             ),
       );
-  }, [groups, filter, onlyInactive]);
+  }, [groups, filter, statusFilter]);
 
-  const activeCount = groups.filter((p) => p.active).length;
+  const activeCount = groups.filter((p) =>
+    isCountedActiveProject({ active: p.active, is_review: p.is_review, owner_is_review: p.owner?.is_review }),
+  ).length;
 
   function activate(p: AllProject, months: number) {
     const label = months === 0 ? "tillsvidare (utan betalning)" : `${months} mån utan betalning`;
@@ -406,10 +426,24 @@ function AllProjectsSection() {
               ({groups.length} st · {activeCount} aktiva)
             </span>
           </h2>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
-            <input type="checkbox" checked={onlyInactive} onChange={(e) => setOnlyInactive(e.target.checked)} />
-            Visa bara inaktiva
-          </label>
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+              <input
+                type="checkbox"
+                checked={statusFilter === "active"}
+                onChange={(e) => setStatusFilter(e.target.checked ? "active" : "all")}
+              />
+              Visa enbart aktiva projekt
+            </label>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
+              <input
+                type="checkbox"
+                checked={statusFilter === "inactive"}
+                onChange={(e) => setStatusFilter(e.target.checked ? "inactive" : "all")}
+              />
+              Visa bara inaktiva
+            </label>
+          </div>
         </div>
         <Input
           value={filter}
@@ -443,6 +477,8 @@ function AllProjectsSection() {
             <tbody className="divide-y divide-border">
               {rows.map((p) => {
                 const busy = mutation.isPending && mutation.variables?.projectId === p.id;
+                const reviewBusy = reviewMutation.isPending && reviewMutation.variables?.projectId === p.id;
+                const isReview = Boolean(p.is_review);
                 const extra = p.sites;
                 const sitesOpen = openSites.has(p.id);
                 return (
@@ -453,10 +489,24 @@ function AllProjectsSection() {
                         {p.name}
                       </Link>{" "}
                       <SiteBadge value={(p as { site_brand?: string }).site_brand} />
+                      {isReview && (
+                        <span className="ml-1 inline-flex items-center rounded-full border border-border px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                          Review
+                        </span>
+                      )}
                       {extra.length > 0 && <SitesToggle count={extra.length + 1} open={sitesOpen} onToggle={() => toggleSites(p.id)} />}
                       <div className="text-xs text-muted-foreground">
                         {[p.address, p.city].filter(Boolean).join(", ") || "–"}
                       </div>
+                      <label className="mt-1 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={isReview}
+                          disabled={reviewBusy}
+                          onChange={(e) => reviewMutation.mutate({ projectId: p.id, isReview: e.target.checked })}
+                        />
+                        Reviewprojekt
+                      </label>
                     </td>
                     <td className="px-3 py-2 text-xs break-all">{p.owner?.email ?? "–"}</td>
                     <td className="px-3 py-2 text-xs text-muted-foreground whitespace-nowrap">{fmtDate(p.created_at)}</td>

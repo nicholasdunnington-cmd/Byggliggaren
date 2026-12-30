@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { SiteFilter, useAdminSite, matchesSite } from "@/components/admin/SiteFilter";
 import { useMemo, useState } from "react";
-import { adminAnalytics } from "@/lib/admin.functions";
+import { adminAnalytics, adminSetVisitorReview } from "@/lib/admin.functions";
+import { filterReviewAnalytics, isVisitorReview } from "@/lib/admin-review";
 import { getSearchConsoleInsights } from "@/lib/gsc.functions";
+import { toast } from "sonner";
 import { SignupSources } from "@/components/admin/SignupSources";
 import { industryFromPath, industryLabel, industryShort } from "@/lib/industry";
 import { latestVisitorUser } from "@/lib/visitor-identity";
@@ -160,6 +162,7 @@ type VisitorRow = {
   region: string | null;
   city: string | null;
   company: string | null;
+  isReview: boolean;
 };
 
 const NON_COMPANY_NETWORKS = [
@@ -206,17 +209,32 @@ function initialsFrom(name: string | null | undefined, email: string | null | un
 function AdminAnalytics() {
   const [days, setDays] = useState(7);
   const [marketingOnly, setMarketingOnly] = useState(false);
+  const [showReview, setShowReview] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [gscQuerySort, setGscQuerySort] = useState<"clicks" | "impressions">("clicks");
   const [gscPageSort, setGscPageSort] = useState<"clicks" | "impressions">("clicks");
 
 
   const fn = useServerFn(adminAnalytics);
+  const setVisitorReviewFn = useServerFn(adminSetVisitorReview);
   const gscFn = useServerFn(getSearchConsoleInsights);
+  const qc = useQueryClient();
   const { data, isLoading, error: analyticsError } = useQuery({
     queryKey: ["admin", "analytics", days],
     queryFn: () => fn({ data: { days } }),
     refetchInterval: 60_000,
+  });
+  const reviewMutation = useMutation({
+    mutationFn: (vars: { visitorId?: string | null; userId?: string | null; isReview: boolean }) =>
+      setVisitorReviewFn({ data: vars }),
+    onSuccess: (_d, vars) => {
+      toast.success(vars.isReview ? "Markerat som review-konto" : "Avmarkerat som review-konto");
+      qc.invalidateQueries({ queryKey: ["admin", "analytics"] });
+      qc.invalidateQueries({ queryKey: ["admin", "all-projects"] });
+      qc.invalidateQueries({ queryKey: ["admin", "projects"] });
+      qc.invalidateQueries({ queryKey: ["admin", "overview-stats"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
   });
   const { data: gsc } = useQuery({
     queryKey: ["admin", "gsc", days],
@@ -233,17 +251,37 @@ function AdminAnalytics() {
       email: string | null;
       full_name: string | null;
       is_admin?: boolean;
+      is_review?: boolean;
       has_active_project?: boolean;
       has_project?: boolean;
       industry?: string | null;
     }
 
   > = (data as any)?.profiles ?? {};
+  const reviewUserIds = useMemo(
+    () => new Set(Object.entries(profiles).filter(([, p]) => Boolean(p.is_review)).map(([id]) => id)),
+    [profiles],
+  );
+  const reviewVisitorIds = useMemo(
+    () => new Set<string>(((data as { reviewVisitorIds?: string[] } | undefined)?.reviewVisitorIds) ?? []),
+    [data],
+  );
+  const reviewFiltered = useMemo(
+    () => filterReviewAnalytics(rawViews, rawEvents, reviewUserIds, reviewVisitorIds, showReview),
+    [rawViews, rawEvents, reviewUserIds, reviewVisitorIds, showReview],
+  );
+  const visibleUnlinkedRegistrations = useMemo(
+    () =>
+      ((data?.unlinkedRegistrations ?? []) as { id: string; email: string | null; full_name: string | null; created_at: string; is_review?: boolean }[]).filter(
+        (r) => showReview || !r.is_review,
+      ),
+    [data?.unlinkedRegistrations, showReview],
+  );
 
   const [site, setSite] = useAdminSite();
   const allViews = useMemo(
-    () => rawViews.filter((v) => v.visitor_id !== "1" && matchesSite(site, (v as { site?: string }).site)),
-    [rawViews, site],
+    () => reviewFiltered.views.filter((v) => v.visitor_id !== "1" && matchesSite(site, (v as { site?: string }).site)),
+    [reviewFiltered.views, site],
   );
   const visitorSites = useMemo(() => {
     const m = new Map<string, Set<string>>();
@@ -256,8 +294,8 @@ function AdminAnalytics() {
     return m;
   }, [allViews]);
   const allEvents = useMemo(
-    () => rawEvents.filter((e) => e.visitor_id !== "1" && matchesSite(site, (e as { site?: string }).site)),
-    [rawEvents, site],
+    () => reviewFiltered.events.filter((e) => e.visitor_id !== "1" && matchesSite(site, (e as { site?: string }).site)),
+    [reviewFiltered.events, site],
   );
 
   const views = useMemo(
@@ -403,6 +441,7 @@ function AdminAnalytics() {
         region,
         city,
         company: companyFromViews(ordered),
+        isReview: isVisitorReview(visitor_id, user_id, reviewUserIds, reviewVisitorIds),
       });
 
     });
@@ -654,6 +693,24 @@ function AdminAnalytics() {
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <SiteFilter value={site} onChange={setSite} />
+          <div className="flex items-center gap-1 text-xs border border-border rounded-md bg-card p-1" role="group" aria-label="Filtrera review-konton">
+            <button
+              type="button"
+              aria-pressed={!showReview}
+              onClick={() => setShowReview(false)}
+              className={`px-2 py-1 rounded ${!showReview ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              Visa inte review-konto
+            </button>
+            <button
+              type="button"
+              aria-pressed={showReview}
+              onClick={() => setShowReview(true)}
+              className={`px-2 py-1 rounded ${showReview ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}
+            >
+              Visa alla
+            </button>
+          </div>
           <label className="flex items-center gap-2 text-xs text-muted-foreground border border-border rounded-md px-2.5 py-1.5 bg-card cursor-pointer">
             <input
               type="checkbox"
@@ -694,7 +751,7 @@ function AdminAnalytics() {
       ) : (
         <>
 
-          {site === "all" && (data?.unlinkedRegistrations.length ?? 0) > 0 && (
+          {site === "all" && visibleUnlinkedRegistrations.length > 0 && (
             <Section title="Registrerade utan kopplad besökshistorik" subtitle="Kontot är registrerat. Inloggning och tidigare besök är ännu inte kopplade till kontot.">
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -707,9 +764,20 @@ function AdminAnalytics() {
                     </tr>
                   </thead>
                   <tbody>
-                    {data?.unlinkedRegistrations.map((registration) => (
+                    {visibleUnlinkedRegistrations.map((registration) => (
                       <tr key={registration.id} className="border-b border-border/50">
-                        <td className="px-4 py-2">{registration.email || registration.full_name || "Registrerad"}</td>
+                        <td className="px-4 py-2">
+                          <div>{registration.email || registration.full_name || "Registrerad"}</div>
+                          <label className="mt-1 inline-flex items-center gap-1.5 text-[11px] text-muted-foreground cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(registration.is_review)}
+                              disabled={reviewMutation.isPending}
+                              onChange={(e) => reviewMutation.mutate({ userId: registration.id, isReview: e.target.checked })}
+                            />
+                            Review-konto
+                          </label>
+                        </td>
                         <td className="px-4 py-2 whitespace-nowrap">{new Date(registration.created_at).toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })}</td>
                         <td className="px-4 py-2 text-muted-foreground">Okänd</td>
                         <td className="px-4 py-2">Registrerad</td>
@@ -763,7 +831,18 @@ function AdminAnalytics() {
                             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border/50 px-3 py-2">
                               <div className="min-w-0">
                                 <div className="break-all text-xs font-medium">{v.user_id ? profiles[v.user_id]?.email || v.displayName || "Inloggad" : `Anonym #${v.seq}`}</div>
-                                <div className="text-[10px] text-muted-foreground">Besökare #{v.seq}</div>
+                                <div className="flex flex-wrap items-center gap-3 text-[10px] text-muted-foreground">
+                                  <span>Besökare #{v.seq}</span>
+                                  <label className="inline-flex items-center gap-1.5 text-[11px] cursor-pointer">
+                                    <input
+                                      type="checkbox"
+                                      checked={v.isReview}
+                                      disabled={reviewMutation.isPending}
+                                      onChange={(e) => reviewMutation.mutate({ visitorId: v.visitor_id, userId: v.user_id, isReview: e.target.checked })}
+                                    />
+                                    Review-konto
+                                  </label>
+                                </div>
                               </div>
                               <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setSelected(null)} aria-label={`Stäng besökare #${v.seq}`}><ChevronUp /></Button>
                             </div>
@@ -802,17 +881,28 @@ function AdminAnalytics() {
                             </div>
                           </>
                         ) : (
-                          <Button variant="ghost" className="h-auto w-full justify-start gap-2 rounded-none px-3 py-2.5 text-left" onClick={() => setSelected(v.visitor_id)} aria-label={`Visa besökare #${v.seq}`}>
-                            {v.initials && <span title={v.userKind === "admin" ? "Superadmin" : v.userKind === "active" ? "Aktivt projekt" : "Registrerad utan aktivt projekt"} className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-primary-foreground ${v.userKind === "admin" ? "bg-blue-600" : v.userKind === "active" ? "bg-green-600" : "bg-red-600"}`}>{v.initials}</span>}
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-xs font-medium" title={v.user_id ? profiles[v.user_id]?.email || v.displayName || undefined : undefined}>{v.user_id ? profiles[v.user_id]?.email || v.displayName || "Inloggad" : `Anonym #${v.seq}`}</span>
-                              {v.user_id && <span className="block text-[10px] text-muted-foreground">#{v.seq}{v.displayName && profiles[v.user_id]?.email && v.displayName !== profiles[v.user_id]?.email ? ` · ${v.displayName}` : ""}</span>}
-                              <span className="mt-0.5 block text-[10px] font-normal tabular-nums text-muted-foreground sm:hidden">{v.clicks} klick · Tid {v.estimatedTime ? "≈ " : ""}{fmtDuration(v.totalSeconds)}</span>
-                              {v.filmSites.length > 0 && <span title={`Startat film: ${v.filmSites.join(", ")}`} className="mt-0.5 flex items-center gap-1 text-[10px] font-normal text-primary"><Film className="h-3 w-3 shrink-0" aria-hidden="true" />Startat film</span>}
-                              {v.isReturning && <span className="block text-[10px] font-normal text-muted-foreground sm:hidden">Återkommande</span>}
-                            </span>
-                            <ChevronDown className="shrink-0 text-muted-foreground" />
-                          </Button>
+                          <div>
+                            <Button variant="ghost" className="h-auto w-full justify-start gap-2 rounded-none px-3 py-2 text-left" onClick={() => setSelected(v.visitor_id)} aria-label={`Visa besökare #${v.seq}`}>
+                              {v.initials && <span title={v.userKind === "admin" ? "Superadmin" : v.userKind === "active" ? "Aktivt projekt" : "Registrerad utan aktivt projekt"} className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-primary-foreground ${v.userKind === "admin" ? "bg-blue-600" : v.userKind === "active" ? "bg-green-600" : "bg-red-600"}`}>{v.initials}</span>}
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-xs font-medium" title={v.user_id ? profiles[v.user_id]?.email || v.displayName || undefined : undefined}>{v.user_id ? profiles[v.user_id]?.email || v.displayName || "Inloggad" : `Anonym #${v.seq}`}</span>
+                                {v.user_id && <span className="block text-[10px] text-muted-foreground">#{v.seq}{v.displayName && profiles[v.user_id]?.email && v.displayName !== profiles[v.user_id]?.email ? ` · ${v.displayName}` : ""}</span>}
+                                <span className="mt-0.5 block text-[10px] font-normal tabular-nums text-muted-foreground sm:hidden">{v.clicks} klick · Tid {v.estimatedTime ? "≈ " : ""}{fmtDuration(v.totalSeconds)}</span>
+                                {v.filmSites.length > 0 && <span title={`Startat film: ${v.filmSites.join(", ")}`} className="mt-0.5 flex items-center gap-1 text-[10px] font-normal text-primary"><Film className="h-3 w-3 shrink-0" aria-hidden="true" />Startat film</span>}
+                                {v.isReturning && <span className="block text-[10px] font-normal text-muted-foreground sm:hidden">Återkommande</span>}
+                              </span>
+                              <ChevronDown className="shrink-0 text-muted-foreground" />
+                            </Button>
+                            <label className="inline-flex items-center gap-1.5 px-3 pb-2 text-[11px] text-muted-foreground cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={v.isReview}
+                                disabled={reviewMutation.isPending}
+                                onChange={(e) => reviewMutation.mutate({ visitorId: v.visitor_id, userId: v.user_id, isReview: e.target.checked })}
+                              />
+                              Review-konto
+                            </label>
+                          </div>
                         )}
                       </td>
                       {selected !== v.visitor_id && <>
