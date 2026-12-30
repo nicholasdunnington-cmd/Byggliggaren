@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  annualReportMissing, defaultAnnualForm, equityChanges, formatKr, k2Totals, ledgerYear, minutesMissing,
+  annualReportMissing, defaultAnnualForm, equityChanges, fiscalYearPeriod, formatKr, k2Totals, ledgerYear, minutesMissing,
   parseAnnualForm, resultClosingLines, suggestedTax, taxClosingLines, vatSettlementLines,
 } from "./k2-report";
 
@@ -106,5 +106,10 @@ describe("uppgifter till årsredovisning och protokoll", () => {
   it("skriver belopp med tecken som PDF-typsnittet klarar", () => {
     expect(formatKr(-1234567.4)).toBe("-1 234 567");
     expect(formatKr(0)).toBe("0");
+  });
+
+  it("anger 2026-02-19 – 2026-12-31 för första räkenskapsåret och hela kalenderår därefter", () => {
+    expect(fiscalYearPeriod("2026")).toEqual({ start: "2026-02-19", end: "2026-12-31", label: "2026-02-19 – 2026-12-31", isFirst: true });
+    expect(fiscalYearPeriod("2027")).toEqual({ start: "2027-01-01", end: "2027-12-31", label: "2027-01-01 – 2027-12-31", isFirst: false });
   });
 });

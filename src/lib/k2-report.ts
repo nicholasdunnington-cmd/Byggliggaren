@@ -6,8 +6,18 @@
 
 export const COMPANY_NAME = "Valverick AB";
 export const COMPANY_ORG_NR = "559573-1869";
+export const FIRST_FISCAL_YEAR = "2026";
+export const FIRST_FISCAL_YEAR_START = "2026-02-19";
 /** Bolagsskatt för räkenskapsår som börjar 2021 eller senare. */
 export const CORPORATE_TAX_RATE = 0.206;
+
+/** Räkenskapsårets start- och slutdatum: första året 2026-02-19 – 2026-12-31, därefter hela kalenderår. */
+export function fiscalYearPeriod(year: string) {
+  const isFirst = year === FIRST_FISCAL_YEAR;
+  const start = isFirst ? FIRST_FISCAL_YEAR_START : `${year}-01-01`;
+  const end = `${year}-12-31`;
+  return { start, end, label: `${start} – ${end}`, isFirst };
+}
 
 export type VoucherType = "lopande" | "moms" | "bokslut";
 export const VOUCHER_TYPES: { value: VoucherType; label: string; short: string }[] = [

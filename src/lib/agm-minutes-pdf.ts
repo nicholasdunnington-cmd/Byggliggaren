@@ -1,5 +1,5 @@
 import { createFormalPdf } from "./formal-pdf";
-import { COMPANY_NAME, formatKr, k2Totals, parseKr, type AnnualFigures, type AnnualForm } from "./k2-report";
+import { COMPANY_NAME, fiscalYearPeriod, formatKr, k2Totals, parseKr, type AnnualFigures, type AnnualForm } from "./k2-report";
 
 const blank = (value: string, width = 24) => value.trim() || "_".repeat(width);
 
@@ -10,6 +10,7 @@ const blank = (value: string, width = 24) => value.trim() || "_".repeat(width);
  */
 export async function createAgmMinutesPdf(form: AnnualForm, figures: AnnualFigures): Promise<Uint8Array> {
   const { year, current } = figures;
+  const period = fiscalYearPeriod(year);
   const totals = k2Totals(current);
   const orgNr = blank(form.orgNr, 12);
   const pdf = await createFormalPdf(`${COMPANY_NAME}  ·  Org.nr ${orgNr}  ·  Protokoll från årsstämma`);
@@ -33,7 +34,7 @@ export async function createAgmMinutesPdf(form: AnnualForm, figures: AnnualFigur
   pdf.gap(10);
   pdf.p(`Datum: ${blank(form.agmDate, 12)}`);
   pdf.p(form.agmDigital ? "Plats: Stämman hölls helt digitalt." : `Ort: ${blank(form.agmPlace, 16)}`);
-  pdf.p(`Räkenskapsår som behandlades: ${year}-01-01 – ${year}-12-31`);
+  pdf.p(`Räkenskapsår som behandlades: ${period.label}`);
 
   item("Stämmans öppnande och val av ordförande",
     `Stämman öppnades. Till ordförande vid stämman valdes ${blank(chair)}.`,

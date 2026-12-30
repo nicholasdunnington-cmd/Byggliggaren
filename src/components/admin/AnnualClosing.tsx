@@ -14,7 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { deliverFile } from "@/lib/app-share";
 import { AnnualArchive } from "./AnnualArchive";
 import {
-  COMPANY_NAME, MANUAL_PREV_FIELDS, annualReportMissing, defaultAnnualForm, formatKr, k2Totals, ledgerYear,
+  COMPANY_NAME, MANUAL_PREV_FIELDS, annualReportMissing, defaultAnnualForm, fiscalYearPeriod, formatKr, k2Totals, ledgerYear,
   manualPrevLeaves, minutesMissing, parseAnnualForm, resultClosingLines, suggestedTax, taxClosingLines,
   type AnnualFigures, type AnnualForm, type LedgerLine, type LedgerVoucher, type PostingLine, type VoucherType,
 } from "@/lib/k2-report";
@@ -85,6 +85,7 @@ export function AnnualClosing({ vouchers, lines, yearOptions, onPrefill }: Props
     diff: ledger.diff,
   }), [year, ledger, prevLedger, form.manualPrev, form.prev]);
   const totals = k2Totals(figures.current);
+  const period = fiscalYearPeriod(year);
   const reportMissing = annualReportMissing(form, figures);
   const protocolMissing = minutesMissing(form);
   const taxBooked = Math.abs(ledger.bookedTax) >= 0.005;
@@ -149,6 +150,7 @@ export function AnnualClosing({ vouchers, lines, yearOptions, onPrefill }: Props
                 <SelectContent>{yearOptions.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
               </Select>
             </Field>
+            <span className="mb-2 text-sm text-muted-foreground">{period.label}</span>
             <Badge variant={Math.abs(ledger.diff) < 0.5 ? "default" : "destructive"} className="mb-2">
               {Math.abs(ledger.diff) < 0.5 ? "Balansräkningen går ihop" : `Balansdifferens ${formatKr(ledger.diff)} kr`}
             </Badge>

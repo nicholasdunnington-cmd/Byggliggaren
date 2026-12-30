@@ -1,7 +1,7 @@
 import { createFormalPdf, type PdfRow } from "./formal-pdf";
 import {
   BS_CURRENT, BS_FIXED, BS_MIDDLE, BS_RESTRICTED, BS_SHORT, COMPANY_NAME, RR_COSTS, RR_DISPOSITIONS, RR_FINANCIAL,
-  RR_INCOME, RR_TAX, annualReportMissing, equityChanges, formatKr, k2Totals, parseKr,
+  RR_INCOME, RR_TAX, annualReportMissing, equityChanges, fiscalYearPeriod, formatKr, k2Totals, parseKr,
   type AnnualFigures, type AnnualForm, type K2Leaves,
 } from "./k2-report";
 
@@ -26,6 +26,7 @@ export function requiredNotes(form: AnnualForm, figures: AnnualFigures) {
 export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFigures): Promise<Uint8Array> {
   const { year, current, previous } = figures;
   const prevYear = String(Number(year) - 1);
+  const period = fiscalYearPeriod(year);
   const cur = k2Totals(current);
   const prev = previous ? k2Totals(previous) : null;
   const draft = annualReportMissing(form, figures).length > 0;
@@ -58,7 +59,7 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   pdf.centered(COMPANY_NAME.toUpperCase(), 22, true);
   pdf.gap(20);
   pdf.centered(`Org.nr ${orgNr}`, 12);
-  pdf.centered(`Räkenskapsåret ${year}-01-01 – ${year}-12-31`, 12);
+  pdf.centered(`Räkenskapsåret ${period.label}`, 12);
   pdf.centered(`Styrelsens säte: ${blank(form.seat, 16)}`, 12);
   if (draft) { pdf.gap(30); pdf.centered("UTKAST – uppgifter saknas eller behöver kontrolleras", 11, true, "muted"); }
   pdf.gap(90);
@@ -68,7 +69,7 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   // ---- Förvaltningsberättelse ----
   pdf.newPage();
   pdf.h1("Förvaltningsberättelse");
-  pdf.p(`Styrelsen för ${COMPANY_NAME}, org.nr ${orgNr}, avger härmed årsredovisning för räkenskapsåret ${year}-01-01 – ${year}-12-31. Belopp anges i kronor om inget annat anges.`);
+  pdf.p(`Styrelsen för ${COMPANY_NAME}, org.nr ${orgNr}, avger härmed årsredovisning för räkenskapsåret ${period.label}. Belopp anges i kronor om inget annat anges.`);
   pdf.h2("Verksamheten");
   pdf.p(`Bolaget har sitt säte i ${blank(form.seat, 16)}.`);
   pdf.p(form.business.trim() || "Bolaget bedriver " + "_".repeat(50));
@@ -147,7 +148,7 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   // ---- Balansräkning ----
   pdf.newPage();
   pdf.h1("Balansräkning");
-  const bsHeader = ["Belopp i kr", "Not", ...pair(`${year}-12-31`, `${prevYear}-12-31`)];
+  const bsHeader = ["Belopp i kr", "Not", ...pair(period.end, `${prevYear}-12-31`)];
   const hasFixed = cur.anlaggning !== 0 || (prev?.anlaggning ?? 0) !== 0;
   pdf.table(columns, [
     { cells: ["TILLGÅNGAR"], bold: true },
