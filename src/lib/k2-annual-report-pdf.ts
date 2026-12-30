@@ -89,9 +89,9 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   ], ["", ...pair(year, prevYear)]);
 
   pdf.h2("Förändringar i eget kapital");
-  const eqW = (pdf.width - 170) / 4;
+  const eqW = (pdf.width - 112) / 4;
   pdf.table(
-    [{ width: 170 }, ...Array.from({ length: 4 }, () => ({ width: eqW, align: "right" as const }))],
+    [{ width: 112 }, ...Array.from({ length: 4 }, () => ({ width: eqW, align: "right" as const }))],
     equityChanges(current, previous).map((r, i, all) => ({
       cells: [r.label, formatKr(r.aktiekapital), formatKr(r.balanserat), formatKr(r.arets), formatKr(r.aktiekapital + r.balanserat + r.arets)],
       ...(i === all.length - 1 ? { bold: true, ruleAbove: true } : {}),
@@ -122,6 +122,7 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   // ---- Resultaträkning ----
   pdf.newPage();
   pdf.h1("Resultaträkning");
+  const financialRows = RR_FINANCIAL.flatMap((d) => leaf(d));
   const rrHeader = ["Belopp i kr", "Not", ...pair(year, prevYear)];
   pdf.table(columns, [
     heading("Rörelseintäkter, lagerförändringar m.m."),
@@ -131,9 +132,11 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
     ...RR_COSTS.flatMap((d) => leaf(d, { always: d.key === "ovrigaExterna", note: d.key === "personal" ? noteRef("anstallda") : "" })),
     total("Summa rörelsekostnader", cur.rorelsekostnader, prev?.rorelsekostnader),
     { ...total("Rörelseresultat", cur.rorelseresultat, prev?.rorelseresultat), gapAbove: 6 },
-    heading("Finansiella poster"),
-    ...RR_FINANCIAL.flatMap((d) => leaf(d)),
-    total("Summa finansiella poster", cur.finansiella, prev?.finansiella),
+    ...(financialRows.length ? [
+      heading("Finansiella poster"),
+      ...financialRows,
+      total("Summa finansiella poster", cur.finansiella, prev?.finansiella),
+    ] : []),
     { ...total("Resultat efter finansiella poster", cur.efterFinansiella, prev?.efterFinansiella), gapAbove: 6 },
     ...leaf(RR_DISPOSITIONS),
     { ...total("Resultat före skatt", cur.foreSkatt, prev?.foreSkatt), gapAbove: 6 },
@@ -210,7 +213,6 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   pdf.h1("Fastställelseintyg");
   pdf.p(`Undertecknad styrelseledamot i ${COMPANY_NAME} intygar att resultaträkningen och balansräkningen i årsredovisningen har fastställts på årsstämma ${blank(form.agmDate, 12)}.`);
   pdf.p("Årsstämman beslutade att disponera bolagets resultat i enlighet med styrelsens förslag till resultatdisposition i förvaltningsberättelsen.");
-  pdf.p("Jag intygar också att innehållet i denna årsredovisning överensstämmer med originalet.");
   pdf.p(`${blank(form.signPlace, 16)} ${blank(form.certDate, 12)}`);
   pdf.signature((form.certSigner || signers[0]?.name || "").trim(), "Styrelseledamot");
 

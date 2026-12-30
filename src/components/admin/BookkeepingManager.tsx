@@ -17,7 +17,7 @@ import {
 import { toast } from "sonner";
 import {
   BookOpen, Coins, ExternalLink, FileDown, FileSpreadsheet, Handshake, Landmark, Loader2, Paperclip, Pencil, PieChart, Plus,
-  Receipt, RefreshCw, Scale, Search, Trash2,
+  Receipt, RefreshCw, Scale, ScrollText, Search, Trash2,
 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -28,6 +28,8 @@ import { RevenueJournals } from "@/components/admin/RevenueJournals";
 import { BokioBilling } from "@/components/admin/BokioBilling";
 import { BankImport, type BankPrefill } from "@/components/admin/BankImport";
 import { buildQuickPosting, defaultQuickVat, recurringPostingChoices, quickAccounts, type QuickVat } from "@/lib/bookkeeping-quick";
+import { AnnualClosing, type ClosingPrefill } from "@/components/admin/AnnualClosing";
+import { VOUCHER_TYPES, vatSettlementLines, voucherTypeLabel, type VoucherType } from "@/lib/k2-report";
 import { Bar, BarChart, CartesianGrid, Legend, Tooltip, XAxis, YAxis, ResponsiveContainer } from "recharts";
 
 
@@ -55,6 +57,7 @@ type Voucher = {
   description: string;
   attachment_path: string | null;
   created_at: string;
+  voucher_type: string;
 };
 
 type Template = { id: string; name: string; description: string | null };
@@ -85,6 +88,9 @@ function todayIso() {
 export function BookkeepingManager() {
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState<"all" | VoucherType>("all");
+  const [voucherType, setVoucherType] = useState<VoucherType>("lopande");
+  const [editType, setEditType] = useState<VoucherType>("lopande");
   const [tab, setTab] = useState("vouchers");
   const [openVoucher, setOpenVoucher] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
@@ -143,7 +149,7 @@ export function BookkeepingManager() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("bookkeeping_vouchers")
-        .select("id, voucher_number, voucher_date, description, attachment_path, created_at")
+        .select("id, voucher_number, voucher_date, description, attachment_path, created_at, voucher_type")
         .order("voucher_number", { ascending: false });
       if (error) throw error;
       return data as Voucher[];
@@ -193,14 +199,15 @@ export function BookkeepingManager() {
 
   const filteredVouchers = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return vouchers;
-    return vouchers.filter(
+    const typed = typeFilter === "all" ? vouchers : vouchers.filter((v) => (v.voucher_type || "lopande") === typeFilter);
+    if (!q) return typed;
+    return typed.filter(
       (v) =>
         v.description.toLowerCase().includes(q) ||
         String(v.voucher_number).includes(q) ||
         v.voucher_date.includes(q),
     );
-  }, [vouchers, search]);
+  }, [vouchers, search, typeFilter]);
 
   const balances = useMemo(() => {
     const m = new Map<string, { debit: number; credit: number }>();
@@ -312,15 +319,18 @@ export function BookkeepingManager() {
     }
 
     const voucherDate = new Map(vouchers.map((v) => [v.id, v.voucher_date]));
-    // net = debet - kredit per konto inom perioden
+    const settlementIds = new Set(vouchers.filter((v) => v.voucher_type === "moms").map((v) => v.id));
+    // net = debet - kredit per konto inom perioden. Momsredovisningsverifikat tömmer bara momskontona
+    // och hålls utanför rutorna; netAll tar med dem så att en redan omförd period inte förs om igen.
     const net = new Map<string, number>();
+    const netAll = new Map<string, number>();
     for (const l of allLines) {
       const d = voucherDate.get(l.voucher_id);
       if (!d || !inPeriod(d)) continue;
-      net.set(
-        l.account_number,
-        (net.get(l.account_number) ?? 0) + Number(l.debit || 0) - Number(l.credit || 0),
-      );
+      const value = Number(l.debit || 0) - Number(l.credit || 0);
+      netAll.set(l.account_number, (netAll.get(l.account_number) ?? 0) + value);
+      if (settlementIds.has(l.voucher_id)) continue;
+      net.set(l.account_number, (net.get(l.account_number) ?? 0) + value);
     }
     const debitOf = (nr: string) => net.get(nr) ?? 0;
     const creditOf = (nr: string) => -(net.get(nr) ?? 0);
@@ -360,7 +370,7 @@ export function BookkeepingManager() {
       { account_number: "2615", name: accountName("2615"), amount: box30, box: "30" },
     ].filter((r) => Math.abs(r.amount) >= 0.005 || r.account_number === "2611");
 
-    return { label, rows, detail, salesRows, box49 };
+    return { label, rows, detail, salesRows, box49, settlement: vatSettlementLines(netAll) };
   }, [allLines, vouchers, accounts, vatPeriodType, vatMonth, vatQuarter, vatYear]);
 
 
@@ -463,7 +473,37 @@ export function BookkeepingManager() {
     setDescription(prefill.description);
     setLines(prefill.lines);
     setReverseCharge(prefill.lines.some((l) => l.account_number === "2615"));
+    setVoucherType("lopande");
     setTab("new");
+  }
+
+  /** Moms- och bokslutsverifikat öppnas ifyllda i det vanliga formuläret och sparas först efter granskning. */
+  function openClosingInForm(prefill: ClosingPrefill) {
+    const missing = prefill.lines.find((l) => !accounts.some((a) => a.account_number === l.account_number));
+    if (missing) return toast.error(`Konto ${missing.account_number} saknas i kontoplanen`);
+    if (!prefill.lines.length) return toast.error("Det finns inget att bokföra");
+    setTemplateId("");
+    setPaidAmount("");
+    setQuickReady(false);
+    setQuickVat("none");
+    setFile(null);
+    setReverseCharge(false);
+    setDate(prefill.date);
+    setDescription(prefill.description);
+    setLines(prefill.lines);
+    setVoucherType(prefill.type);
+    setTab("new");
+  }
+
+  function openVatSettlement() {
+    if (!vat.settlement.length) return toast.info("Periodens moms är redan omförd eller saknar momsbelopp");
+    const lastDay = (y: number, m: number) => `${y}-${String(m).padStart(2, "0")}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`;
+    const date = vatPeriodType === "month"
+      ? lastDay(Number(vatMonth.slice(0, 4)), Number(vatMonth.slice(5, 7)))
+      : vatPeriodType === "quarter"
+        ? lastDay(Number(vatQuarter.slice(0, 4)), Number(vatQuarter.slice(6)) * 3)
+        : `${vatYear}-12-31`;
+    openClosingInForm({ date, description: `Momsredovisning ${vat.label.toLowerCase()}`, type: "moms", lines: vat.settlement });
   }
 
   const selectedTemplateLines = postingChoices.find((t) => t.id === templateId)?.lines ?? [];
@@ -565,6 +605,7 @@ export function BookkeepingManager() {
           description: description.trim(),
           attachment_path: attachmentPath,
           created_by: userId,
+          voucher_type: voucherType,
         })
         .select("id, voucher_number")
         .single();
@@ -587,6 +628,7 @@ export function BookkeepingManager() {
       setQuickVat("none");
       setFile(null);
       setReverseCharge(false);
+      setVoucherType("lopande");
       setLines([
         { account_number: "", debit: "", credit: "" },
         { account_number: "", debit: "", credit: "" },
@@ -616,6 +658,7 @@ export function BookkeepingManager() {
     setEditVoucher(v);
     setEditDate(v.voucher_date);
     setEditDescription(v.description);
+    setEditType(VOUCHER_TYPES.find((t) => t.value === v.voucher_type)?.value ?? "lopande");
     setEditFile(null);
     setEditReverseCharge(vl.some((l) => ["2614", "2615"].includes(l.account_number)));
     setEditLines(
@@ -659,6 +702,7 @@ export function BookkeepingManager() {
           voucher_date: editDate,
           description: editDescription.trim(),
           attachment_path: attachmentPath,
+          voucher_type: editType,
         })
         .eq("id", editVoucher.id);
       if (vErr) throw vErr;
@@ -836,6 +880,7 @@ export function BookkeepingManager() {
           <TabsTrigger value="new" className="gap-1.5"><Plus className="h-4 w-4" />Nytt verifikat</TabsTrigger>
           <TabsTrigger value="report" className="gap-1.5"><PieChart className="h-4 w-4" />Resultat &amp; balans</TabsTrigger>
           <TabsTrigger value="vat" className="gap-1.5"><FileSpreadsheet className="h-4 w-4" />Momsrapport</TabsTrigger>
+          <TabsTrigger value="closing" className="gap-1.5"><ScrollText className="h-4 w-4" />Årsbokslut</TabsTrigger>
           <TabsTrigger value="bank" className="gap-1.5"><Landmark className="h-4 w-4" />Bankavstämning</TabsTrigger>
           <TabsTrigger value="revenue" className="gap-1.5"><Coins className="h-4 w-4" />Intäktsjournaler</TabsTrigger>
           <TabsTrigger value="bokio" className="gap-1.5"><Handshake className="h-4 w-4" />Bokio fakturering</TabsTrigger>
@@ -855,6 +900,10 @@ export function BookkeepingManager() {
           <BokioBilling />
         </TabsContent>
 
+        <TabsContent value="closing">
+          <AnnualClosing vouchers={vouchers} lines={allLines} yearOptions={yearOptions} onPrefill={openClosingInForm} />
+        </TabsContent>
+
         {/* Verifikat */}
         <TabsContent value="vouchers">
           <Card>
@@ -863,14 +912,23 @@ export function BookkeepingManager() {
               <CardDescription>Klicka på ett verifikat för att se konteringen.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="relative max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  className="pl-9"
-                  placeholder="Sök nummer, datum eller text…"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
+              <div className="grid gap-2 sm:grid-cols-[minmax(0,24rem)_220px]">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    className="pl-9"
+                    placeholder="Sök nummer, datum eller text…"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                </div>
+                <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as typeof typeFilter)}>
+                  <SelectTrigger aria-label="Typ av verifikat"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Alla verifikat</SelectItem>
+                    {VOUCHER_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
               </div>
               {loading ? (
                 <div className="py-8 flex justify-center"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
@@ -892,6 +950,7 @@ export function BookkeepingManager() {
                           <span className="font-mono text-sm font-semibold">V{v.voucher_number}</span>
                           <span className="text-sm text-muted-foreground">{v.voucher_date}</span>
                           <span className="text-sm font-medium break-words">{v.description}</span>
+                          {v.voucher_type && v.voucher_type !== "lopande" && <Badge variant="secondary">{voucherTypeLabel(v.voucher_type)}</Badge>}
                           <span className="ml-auto text-sm font-semibold">{money(d)} kr</span>
                           {v.attachment_path && <Paperclip className="h-4 w-4 text-muted-foreground" />}
                         </button>
@@ -975,6 +1034,16 @@ export function BookkeepingManager() {
                     placeholder="T.ex. Lovable månadsavgift"
                   />
                 </div>
+              </div>
+
+              <div className="space-y-1.5 sm:max-w-xs">
+                <Label>Typ av verifikat</Label>
+                <Select value={voucherType} onValueChange={(v) => setVoucherType(v as VoucherType)}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    {VOUCHER_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                  </SelectContent>
+                </Select>
               </div>
 
               <div className="space-y-1.5">
@@ -1409,6 +1478,16 @@ export function BookkeepingManager() {
                   </tbody>
                 </table>
               </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Button variant="outline" size="sm" onClick={openVatSettlement} disabled={!vat.settlement.length}>
+                  <Plus className="h-4 w-4 mr-1.5" />Skapa momsredovisningsverifikat
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  {vat.settlement.length
+                    ? "Periodens momskonton förs om till 2650. Du granskar och sparar verifikatet själv."
+                    : "Periodens moms är omförd till 2650 eller saknar momsbelopp."}
+                </span>
+              </div>
               <p className="text-xs text-muted-foreground">
                 Period: {vat.label}. Belopp avrundas till hela kronor enligt Skatteverkets e-tjänst.
                 Ruta 20 och 21 beräknas som underlag (moms ÷ 0,25) från konto 2613 (EU) och 2614 (utanför EU).
@@ -1727,6 +1806,16 @@ export function BookkeepingManager() {
                 <Label htmlFor="bk-edit-desc">Beskrivning</Label>
                 <Input id="bk-edit-desc" value={editDescription} onChange={(e) => setEditDescription(e.target.value)} />
               </div>
+            </div>
+
+            <div className="space-y-1.5 sm:max-w-xs">
+              <Label>Typ av verifikat</Label>
+              <Select value={editType} onValueChange={(v) => setEditType(v as VoucherType)}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {VOUCHER_TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-2">

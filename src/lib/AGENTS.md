@@ -284,3 +284,7 @@
 - Every registered mail template must be listed in browser-safe `email-catalog.ts` with its site and send occasion (a test fails otherwise; Pizzaregistret templates are listed as excluded), so Mailmallar always shows everything that is sent.
 - Popup placement (`platform`: web, app or both) is decided server-side from the device the client reports; retired popups are forced off in `normalizeNoticeSettings`, and device-local notices (store tip, contact reminder) read the same settings, so no popup lives outside Popuper & notiser. Every reader resolves a popup through `noticeForSite` (per-site values in `per_site` override the shared ones) and the admin page edits one site at a time through `setNoticeSiteEnabled`/`patchNoticeSite`, so changing one site never changes another.
 
+
+# Annual closing
+
+- Annual closing figures come only from the browser-safe `k2-report.ts` (K2 line mapping, VAT settlement and closing postings, tested); both PDFs share `formal-pdf.ts`, and moms/bokslut vouchers are prefilled into the ordinary voucher form, so nothing is posted without review and the VAT report excludes `voucher_type = 'moms'` settlements.

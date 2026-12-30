@@ -68,7 +68,7 @@ export async function createAgmMinutesPdf(form: AnnualForm, figures: AnnualFigur
     `Stämman beslutade att disponera bolagets resultat i enlighet med styrelsens förslag i förvaltningsberättelsen. Till förfogande stående medel, ${formatKr(available)} kr (balanserat resultat ${formatKr(current["balanserat"] ?? 0)} kr och årets resultat ${formatKr(totals.aretsResultat)} kr), disponeras så att ${dividend ? `${formatKr(dividend)} kr delas ut till aktieägarna och ` : ""}${formatKr(available - dividend)} kr överförs i ny räkning.`);
 
   item("Ansvarsfrihet för styrelseledamöterna", form.discharge
-    ? `Stämman beslutade att bevilja styrelsens ledamöter${""} ansvarsfrihet för räkenskapsåret ${year}.`
+    ? `Stämman beslutade att bevilja styrelsens ledamöter ansvarsfrihet för räkenskapsåret ${year}.`
     : `Stämman beslutade att inte bevilja styrelsens ledamöter ansvarsfrihet för räkenskapsåret ${year}.`);
 
   item("Arvoden", form.fees.trim() || "Inget arvode ska utgå till styrelsen.");
