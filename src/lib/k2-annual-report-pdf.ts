@@ -1,7 +1,7 @@
 import { createFormalPdf, type PdfRow } from "./formal-pdf";
 import {
   BS_CURRENT, BS_FIXED, BS_MIDDLE, BS_RESTRICTED, BS_SHORT, COMPANY_NAME, RR_COSTS, RR_DISPOSITIONS, RR_FINANCIAL,
-  RR_INCOME, RR_TAX, annualReportMissing, certIntroSubject, equityChanges, fiscalYearPeriod, formatKr, k2Totals, parseKr, resolveCertSigners,
+  RR_INCOME, RR_TAX, annualEventsText, annualReportMissing, certIntroSubject, equityChanges, fiscalYearPeriod, formatKr, k2Totals, parseKr, resolveCertSigners,
   type AnnualFigures, type AnnualForm, type K2Leaves,
 } from "./k2-report";
 
@@ -74,7 +74,7 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   pdf.p(`Bolaget har sitt säte i ${blank(form.seat, 16)}.`);
   pdf.p(form.business.trim() || "Bolaget bedriver " + "_".repeat(50));
   pdf.h2("Väsentliga händelser under räkenskapsåret");
-  pdf.p(form.events.trim() || "Inga väsentliga händelser har förekommit under räkenskapsåret.");
+  pdf.p(annualEventsText(form));
 
   pdf.h2("Flerårsöversikt");
   const tkr = (n: number) => formatKr(n / 1000);

@@ -288,6 +288,8 @@ export type AnnualForm = {
   seat: string;
   business: string;
   events: string;
+  includeControlBalance: boolean;
+  controlBalanceText: string;
   employees: string;
   employeesPrev: string;
   dividend: string;
@@ -322,6 +324,7 @@ export type AnnualForm = {
 export function defaultAnnualForm(): AnnualForm {
   return {
     orgNr: COMPANY_ORG_NR, seat: "", business: "", events: "Inga väsentliga händelser har förekommit under räkenskapsåret.",
+    includeControlBalance: false, controlBalanceText: "",
     employees: "0", employeesPrev: "", dividend: "0", manualPrev: false, prev: {},
     noteFixedAssets: "", noteLongTermDebt: "", notePledged: "", noteContingent: "", noteAfterYear: "",
     signPlace: "", signDate: "", signers: [{ name: "", role: "Styrelseledamot" }],
@@ -370,6 +373,15 @@ export function certIntroSubject(signers: Signer[]): string {
   return allBoard ? "Undertecknade styrelseledamöter" : "Undertecknade";
 }
 
+/** Valfri upplysning; avmarkerat val utelämnar även tidigare sparad text. */
+export function annualEventsText(form: AnnualForm): string {
+  const fallback = "Inga väsentliga händelser har förekommit under räkenskapsåret.";
+  const events = form.events.trim();
+  const control = form.includeControlBalance ? form.controlBalanceText.trim() : "";
+  if (!control) return events || fallback;
+  return [events === fallback ? "" : events, control].filter(Boolean).join("\n\n");
+}
+
 export const parseKr = (v: string | undefined) => {
   const n = Number(String(v ?? "").replace(/\s/g, "").replace(",", ".").replace("−", "-"));
   return Number.isFinite(n) ? Math.round(n) : 0;
@@ -397,6 +409,7 @@ export function annualReportMissing(form: AnnualForm, figures: AnnualFigures): s
   need(/^\d{6}-\d{4}$/.test(form.orgNr.trim()), "Organisationsnummer");
   need(!!form.seat.trim(), "Styrelsens säte");
   need(!!form.business.trim(), "Beskrivning av verksamheten");
+  need(!form.includeControlBalance || !!form.controlBalanceText.trim(), "Upplysning om kontrollbalansräkning – fyll i text eller avmarkera valet");
   need(form.employees.trim() !== "", "Medelantal anställda");
   need(!!form.signPlace.trim() && !!form.signDate, "Ort och datum för underskrift");
   need(form.signers.some((s) => s.name.trim()), "Minst en undertecknare");

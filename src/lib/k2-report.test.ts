@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  annualReportMissing, certIntroSubject, defaultAnnualForm, equityChanges, fiscalYearPeriod, formatKr, k2Totals, ledgerYear, minutesMissing,
+  annualEventsText, annualReportMissing, certIntroSubject, defaultAnnualForm, equityChanges, fiscalYearPeriod, formatKr, k2Totals, ledgerYear, minutesMissing,
   parseAnnualForm, resolveCertSigners, resultClosingLines, suggestedTax, taxClosingLines, vatSettlementLines,
 } from "./k2-report";
 
@@ -85,6 +85,29 @@ describe("moms- och bokslutsverifikat", () => {
 });
 
 describe("uppgifter till årsredovisning och protokoll", () => {
+  it("utelämnar kontrollbalansräkning som standard och när sparad text avmarkeras", () => {
+    const form = parseAnnualForm({ events: "Bolaget startade sin verksamhet.", controlBalanceText: "En kontrollbalansräkning upprättades." });
+    expect(form.includeControlBalance).toBe(false);
+    expect(annualEventsText(form)).toBe("Bolaget startade sin verksamhet.");
+    expect(form.controlBalanceText).toBe("En kontrollbalansräkning upprättades.");
+    expect(defaultAnnualForm().includeControlBalance).toBe(false);
+  });
+
+  it("tar med egen kontrollbalanstext bara när valet är på, utan motstridigt Inga", () => {
+    const form = parseAnnualForm({ includeControlBalance: true, controlBalanceText: "En kontrollbalansräkning upprättades den 10 november." });
+    expect(annualEventsText(form)).toBe("En kontrollbalansräkning upprättades den 10 november.");
+    expect(annualEventsText({ ...form, events: "Bolaget startade sin verksamhet." })).toBe("Bolaget startade sin verksamhet.\n\nEn kontrollbalansräkning upprättades den 10 november.");
+    expect(annualEventsText({ ...form, includeControlBalance: false })).not.toContain("kontrollbalansräkning");
+  });
+
+  it("begär en upplysning bara om kontrollbalansvalet är aktiverat", () => {
+    const figures = { year: "2026", current: {}, previous: null, diff: 0 };
+    const warning = "Upplysning om kontrollbalansräkning – fyll i text eller avmarkera valet";
+    expect(annualReportMissing(defaultAnnualForm(), figures)).not.toContain(warning);
+    expect(annualReportMissing({ ...defaultAnnualForm(), includeControlBalance: true }, figures)).toContain(warning);
+    expect(annualReportMissing({ ...defaultAnnualForm(), includeControlBalance: true, controlBalanceText: "Egen upplysning." }, figures)).not.toContain(warning);
+  });
+
   it("kräver de uppgifter Bolagsverket anger för stämmoprotokollet", () => {
     expect(minutesMissing(defaultAnnualForm())).toEqual([
       "Datum för stämman", "Ort för stämman (eller helt digital stämma)", "Stämmans ordförande",

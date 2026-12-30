@@ -220,6 +220,19 @@ export function AnnualClosing({ vouchers, lines, yearOptions, onPrefill }: Props
                 <Field label="Väsentliga händelser under räkenskapsåret">
                   <Textarea rows={2} value={form.events} onChange={(e) => set("events", e.target.value)} />
                 </Field>
+                <div className="space-y-2">
+                  <label className="flex items-start gap-2 text-sm">
+                    <Checkbox checked={form.includeControlBalance} onCheckedChange={(c: boolean | "indeterminate") => set("includeControlBalance", c === true)} className="mt-0.5" />
+                    <span>Ta med upplysning om kontrollbalansräkning</span>
+                  </label>
+                  <p className="text-xs text-muted-foreground">Valfritt. Tas bara med i årsredovisningen när du kryssar i valet. Texten behålls om du avmarkerar.</p>
+                  {form.includeControlBalance && (
+                    <Field label="Upplysning om kontrollbalansräkning">
+                      <Textarea aria-label="Upplysning om kontrollbalansräkning" rows={3} value={form.controlBalanceText} onChange={(e) => set("controlBalanceText", e.target.value)} placeholder="Beskriv vad som har hänt, relevanta datum och eventuella åtgärder." />
+                      <p className="text-xs text-muted-foreground">Din text läggs under Väsentliga händelser under räkenskapsåret. Inga datum eller slutsatser fylls i automatiskt.</p>
+                    </Field>
+                  )}
+                </div>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <Field label={`Medelantal anställda ${year}`}><Input inputMode="decimal" value={form.employees} onChange={(e) => set("employees", e.target.value)} /></Field>
                   <Field label={`Medelantal anställda ${Number(year) - 1}`}><Input inputMode="decimal" value={form.employeesPrev} onChange={(e) => set("employeesPrev", e.target.value)} placeholder="Lämna tomt första året" /></Field>
