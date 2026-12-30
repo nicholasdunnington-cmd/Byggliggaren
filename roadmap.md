@@ -1,5 +1,11 @@
 # Roadmap
 
+## Årsserier och årsarkiv
+- [x] Årsvisa nummer med bevarade historiska nummer; 2027 V1/A00001, omstart även kommande år.
+- [x] Privat ZIP-arkiv med verifikat-PDF/CSV, bilagor, återskapade kvitton, årsredovisning och protokoll; bekräftelse, årslås och avbrott av ofullständig arkivering.
+- [x] 21 tester: lokala PostgreSQL-årsserier/årslås och PDF/CSV-paket; verklig förhandskontroll och årsfiltret provade inloggat på dator/mobil.
+- [ ] Första skarpa arkiveringen väntar på avslutat år och färdiga handlingar; uppladdning/slutlås/nedladdning av skarpt arkiv inte körda. Publicering väntar på Nicholas.
+
 ## Superadmin: ny struktur (2026-12-29)
 - [x] Sju menyval; Analytics, Konvertering, Marknadsföring och SEO & AI-sök borta ur menyn (sidorna finns kvar på sina adresser).
 - [x] Leads: översikt med antal okontaktade per lista och sajt; Google Maps-listan flyttad till /admin/restaurangleads.

@@ -818,6 +818,7 @@ export type Database = {
           created_at: string
           created_by: string
           description: string
+          fiscal_year: number
           id: string
           voucher_date: string
           voucher_number: number
@@ -829,6 +830,7 @@ export type Database = {
           created_at?: string
           created_by: string
           description: string
+          fiscal_year?: number
           id?: string
           voucher_date: string
           voucher_number?: number
@@ -839,10 +841,45 @@ export type Database = {
           created_at?: string
           created_by?: string
           description?: string
+          fiscal_year?: number
           id?: string
           voucher_date?: string
           voucher_number?: number
           voucher_type?: string
+        }
+        Relationships: []
+      }
+      bookkeeping_year_archives: {
+        Row: {
+          archive_id: string
+          archived_at: string | null
+          created_at: string
+          created_by: string
+          fiscal_year: number
+          manifest: NonNullable<Json>
+          status: string
+          storage_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          archive_id?: string
+          archived_at?: string | null
+          created_at?: string
+          created_by: string
+          fiscal_year: number
+          manifest?: NonNullable<Json>
+          status?: string
+          storage_path: string
+        }
+        Update: {
+          archive_id?: string
+          archived_at?: string | null
+          created_at?: string
+          created_by?: string
+          fiscal_year?: number
+          manifest?: NonNullable<Json>
+          status?: string
+          storage_path?: string
         }
         Relationships: []
       }
@@ -3464,6 +3501,7 @@ export type Database = {
           amount: number
           created_at: string
           currency: string
+          fiscal_year: number
           id: string
           period_end: string | null
           period_start: string | null
@@ -3481,6 +3519,7 @@ export type Database = {
           amount?: number
           created_at?: string
           currency?: string
+          fiscal_year?: number
           id?: string
           period_end?: string | null
           period_start?: string | null
@@ -3497,6 +3536,7 @@ export type Database = {
           amount?: number
           created_at?: string
           currency?: string
+          fiscal_year?: number
           id?: string
           period_end?: string | null
           period_start?: string | null
@@ -5107,6 +5147,28 @@ export type Database = {
       }
     }
     Views: {
+      bookkeeping_archive_receipts: {
+        Row: {
+          addon_amount: number | null
+          amount: number | null
+          archive_year: number | null
+          created_at: string | null
+          currency: string | null
+          fiscal_year: number | null
+          id: string | null
+          period_end: string | null
+          period_start: string | null
+          project_id: string | null
+          project_name: string | null
+          receipt_number: string | null
+          stripe_hosted_invoice_url: string | null
+          stripe_invoice_id: string | null
+          stripe_pdf_url: string | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       craft_outreach_ab_results: {
         Row: {
           declined: number | null
@@ -5162,6 +5224,34 @@ export type Database = {
           _target_project: string
         }
         Returns: Json
+      }
+      bookkeeping_assert_open_year: { Args: { y: number }; Returns: undefined }
+      bookkeeping_begin_archive: {
+        Args: { report_data: Json; y: number }
+        Returns: {
+          archive_id: string
+          archived_at: string | null
+          created_at: string
+          created_by: string
+          fiscal_year: number
+          manifest: NonNullable<Json>
+          status: string
+          storage_path: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "bookkeeping_year_archives"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      bookkeeping_cancel_archive: {
+        Args: { aid: string; y: number }
+        Returns: undefined
+      }
+      bookkeeping_finish_archive: {
+        Args: { aid: string; file_manifest: Json; y: number }
+        Returns: undefined
       }
       cancel_shift_swap: { Args: { _swap_id: string }; Returns: undefined }
       claim_outreach_batch: {

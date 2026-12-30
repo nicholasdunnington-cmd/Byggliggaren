@@ -785,6 +785,13 @@
       "when": 1798639123875,
       "tag": "0111_bookkeeping_voucher_types_annual_report",
       "breakpoints": true
+    },
+    {
+      "idx": 112,
+      "version": "7",
+      "when": 1798642829483,
+      "tag": "0112_annual_number_series_and_archives",
+      "breakpoints": true
     }
   ]
 }

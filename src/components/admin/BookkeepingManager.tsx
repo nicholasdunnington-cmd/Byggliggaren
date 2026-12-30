@@ -88,6 +88,7 @@ function todayIso() {
 export function BookkeepingManager() {
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
+  const [voucherYear, setVoucherYear] = useState("all");
   const [typeFilter, setTypeFilter] = useState<"all" | VoucherType>("all");
   const [voucherType, setVoucherType] = useState<VoucherType>("lopande");
   const [editType, setEditType] = useState<VoucherType>("lopande");
@@ -150,7 +151,7 @@ export function BookkeepingManager() {
       const { data, error } = await supabase
         .from("bookkeeping_vouchers")
         .select("id, voucher_number, voucher_date, description, attachment_path, created_at, voucher_type")
-        .order("voucher_number", { ascending: false });
+        .order("voucher_date", { ascending: false }).order("voucher_number", { ascending: false });
       if (error) throw error;
       return data as Voucher[];
     },
@@ -199,7 +200,8 @@ export function BookkeepingManager() {
 
   const filteredVouchers = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const typed = typeFilter === "all" ? vouchers : vouchers.filter((v) => (v.voucher_type || "lopande") === typeFilter);
+    const selectedYear = voucherYear === "all" ? vouchers : vouchers.filter((v) => v.voucher_date.startsWith(voucherYear));
+    const typed = typeFilter === "all" ? selectedYear : selectedYear.filter((v) => (v.voucher_type || "lopande") === typeFilter);
     if (!q) return typed;
     return typed.filter(
       (v) =>
@@ -207,7 +209,7 @@ export function BookkeepingManager() {
         String(v.voucher_number).includes(q) ||
         v.voucher_date.includes(q),
     );
-  }, [vouchers, search, typeFilter]);
+  }, [vouchers, search, typeFilter, voucherYear]);
 
   const balances = useMemo(() => {
     const m = new Map<string, { debit: number; credit: number }>();
@@ -241,6 +243,7 @@ export function BookkeepingManager() {
   const yearOptions = useMemo(() => {
     const years = new Set(vouchers.map((v) => v.voucher_date.slice(0, 4)));
     years.add(String(new Date().getFullYear()));
+    years.add(String(new Date().getFullYear() + 1));
     return Array.from(years).sort().reverse();
   }, [vouchers]);
 
@@ -912,7 +915,7 @@ export function BookkeepingManager() {
               <CardDescription>Klicka på ett verifikat för att se konteringen.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="grid gap-2 sm:grid-cols-[minmax(0,24rem)_220px]">
+              <div className="grid gap-2 sm:grid-cols-[minmax(0,24rem)_150px_220px]">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -922,6 +925,10 @@ export function BookkeepingManager() {
                     onChange={(e) => setSearch(e.target.value)}
                   />
                 </div>
+                <Select value={voucherYear} onValueChange={setVoucherYear}>
+                  <SelectTrigger aria-label="Verifikatens år"><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectItem value="all">Alla år</SelectItem>{yearOptions.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent>
+                </Select>
                 <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as typeof typeFilter)}>
                   <SelectTrigger aria-label="Typ av verifikat"><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -1016,7 +1023,7 @@ export function BookkeepingManager() {
             <CardHeader>
               <CardTitle>Registrera verifikat</CardTitle>
               <CardDescription>
-                Numret tilldelas när verifikatet sparas (näst på tur: V{(vouchers[0]?.voucher_number ?? 0) + 1}). Debet och kredit måste vara lika.
+                Numret tilldelas i datumets årsserie när verifikatet sparas. Näst på tur i {date.slice(0, 4)}: V{Math.max(0, ...vouchers.filter((v) => v.voucher_date.startsWith(date.slice(0, 4))).map((v) => v.voucher_number)) + 1}. Debet och kredit måste vara lika.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">

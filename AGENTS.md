@@ -7,6 +7,7 @@
 - AppShell/admin reuse useHideOnScroll; ProjectTabs uses the measured --app-header-offset to avoid covering the returning header. Open admin menus stay visible.
 
 - Admin finance uses paginated admin-RLS voucher lines, voucher dates and BAS 3–7.
+- Accounting uses year-scoped numbering and immutable private archives to protect all writers.
 - Admin weekly activation reuses period-end expiry and checks construction brand server-side; monthly activation is unchanged.
 
 - Project-start reminders use short-lived, one-project scheduler tickets through the existing email send route; eligibility and deduplication are rechecked atomically before enqueue to prevent activation races and arbitrary recipients.

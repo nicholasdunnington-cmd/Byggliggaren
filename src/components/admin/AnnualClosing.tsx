@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { deliverFile } from "@/lib/app-share";
+import { AnnualArchive } from "./AnnualArchive";
 import {
   COMPANY_NAME, MANUAL_PREV_FIELDS, annualReportMissing, defaultAnnualForm, formatKr, k2Totals, ledgerYear,
   manualPrevLeaves, minutesMissing, parseAnnualForm, resultClosingLines, suggestedTax, taxClosingLines,
@@ -56,7 +57,7 @@ function Section({ title, hint, children, open }: { title: string; hint?: string
 /** Årsbokslut: bokslutsverifikat, K2-årsredovisning och årsstämmoprotokoll för valt räkenskapsår. */
 export function AnnualClosing({ vouchers, lines, yearOptions, onPrefill }: Props) {
   const qc = useQueryClient();
-  const [year, setYear] = useState(() => yearOptions[0] ?? String(new Date().getFullYear()));
+  const [year, setYear] = useState(() => yearOptions.find((y) => Number(y) <= new Date().getFullYear()) ?? String(new Date().getFullYear()));
   const [form, setForm] = useState<AnnualForm>(defaultAnnualForm);
   const [saving, setSaving] = useState(false);
   const [busy, setBusy] = useState<"report" | "minutes" | null>(null);
@@ -132,6 +133,7 @@ export function AnnualClosing({ vouchers, lines, yearOptions, onPrefill }: Props
 
   return (
     <div className="space-y-4">
+      <AnnualArchive key={year} year={year} form={form} />
       <Card>
         <CardHeader>
           <CardTitle>Årsbokslut</CardTitle>

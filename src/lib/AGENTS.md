@@ -94,7 +94,7 @@
 
 # Voucher numbers
 
-- Voucher numbers are assigned by the `assign_voucher_number` insert trigger (advisory lock, next after the highest) with a unique constraint, so manual vouchers and revenue journals share one gap-free series; writers never send a number and read the assigned one back from the insert.
+- Voucher numbers are assigned by `assign_voucher_number` within the voucher date’s fiscal year (year-scoped advisory lock and unique year/number); receipt numbers use the issue timestamp in Europe/Stockholm and restart at A00001 from 2027. Existing numbers stay unchanged; writers read assigned numbers back, and saved rows cannot move across annual series.
 
 # Bank statement import
 
