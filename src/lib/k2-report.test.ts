@@ -1,0 +1,110 @@
+import { describe, expect, it } from "vitest";
+import {
+  annualReportMissing, defaultAnnualForm, equityChanges, formatKr, k2Totals, ledgerYear, minutesMissing,
+  parseAnnualForm, resultClosingLines, suggestedTax, taxClosingLines, vatSettlementLines,
+} from "./k2-report";
+
+const vouchers = [
+  { id: "a", voucher_date: "2026-01-10" },
+  { id: "b", voucher_date: "2026-03-05" },
+  { id: "c", voucher_date: "2026-06-20" },
+];
+const line = (voucher_id: string, account_number: string, debit: number, credit: number) => ({ voucher_id, account_number, debit, credit });
+const lines = [
+  line("a", "1931", 25000, 0), line("a", "2081", 0, 25000),
+  line("b", "1931", 12500, 0), line("b", "3001", 0, 10000), line("b", "2611", 0, 2500),
+  line("c", "6540", 4000.4, 0), line("c", "2641", 1000.1, 0), line("c", "1931", 0, 5000.5),
+];
+
+describe("K2-siffror ur huvudboken", () => {
+  it("ger resultat och en balansräkning som går ihop utan bokslutsverifikat", () => {
+    const year = ledgerYear(vouchers, lines, "2026");
+    const totals = k2Totals(year.leaves);
+    expect(year.leaves["nettoomsattning"]).toBe(10000);
+    expect(year.leaves["ovrigaExterna"]).toBe(-4000);
+    expect(totals.aretsResultat).toBe(6000);
+    expect(year.leaves["aktiekapital"]).toBe(25000);
+    expect(totals.tillgangar).toBe(totals.egetKapitalOchSkulder);
+    expect(Math.abs(year.diff)).toBeLessThan(0.005);
+  });
+
+  it("visar samma årets resultat när resultatet förts om till 2099", () => {
+    const closed = [...lines, line("z", "8999", 5999.6, 0), line("z", "2099", 0, 5999.6)];
+    const year = ledgerYear([...vouchers, { id: "z", voucher_date: "2026-12-31", voucher_type: "bokslut" }], closed, "2026");
+    const totals = k2Totals(year.leaves);
+    expect(totals.aretsResultat).toBe(6000);
+    expect(year.leaves["balanserat"]).toBe(0);
+    expect(totals.tillgangar).toBe(totals.egetKapitalOchSkulder);
+    expect(year.bookedResult).toBeCloseTo(5999.6);
+  });
+
+  it("för fjolårets resultat till balanserat resultat nästa år", () => {
+    const next = ledgerYear([...vouchers, { id: "d", voucher_date: "2027-02-01" }], [...lines, line("d", "1931", 100, 0), line("d", "3001", 0, 100)], "2027");
+    expect(k2Totals(next.leaves).aretsResultat).toBe(100);
+    expect(next.leaves["balanserat"]).toBe(6000);
+    const rows = equityChanges(next.leaves, ledgerYear(vouchers, lines, "2026").leaves);
+    expect(rows.map((r) => r.label)).toEqual(["Belopp vid årets ingång", "Disposition enligt årsstämmobeslut", "Årets resultat", "Belopp vid årets utgång"]);
+    expect(rows[1]).toMatchObject({ balanserat: 6000, arets: -6000 });
+  });
+
+  it("flaggar en huvudbok som inte balanserar", () => {
+    const year = ledgerYear(vouchers, [...lines, line("c", "6540", 50, 0)], "2026");
+    expect(year.diff).toBeCloseTo(50);
+    expect(annualReportMissing(defaultAnnualForm(), { year: "2026", current: year.leaves, previous: null, diff: year.diff }))
+      .toContain("Balansräkningen balanserar inte – kontrollera verifikaten");
+  });
+});
+
+describe("moms- och bokslutsverifikat", () => {
+  it("för om periodens moms till 2650", () => {
+    expect(vatSettlementLines(new Map([["2611", -2500], ["2641", 1000.1], ["3001", -10000]]))).toEqual([
+      { account_number: "2611", debit: "2500.00", credit: "" },
+      { account_number: "2641", debit: "", credit: "1000.10" },
+      { account_number: "2650", debit: "", credit: "1499.90" },
+    ]);
+  });
+
+  it("ger inget verifikat när perioden redan är omförd", () => {
+    expect(vatSettlementLines(new Map([["2611", 0], ["2650", -1499.9]]))).toEqual([]);
+  });
+
+  it("föreslår 20,6 % skatt enbart på vinst", () => {
+    expect(suggestedTax(6000)).toBe(1236);
+    expect(suggestedTax(-500)).toBe(0);
+    expect(taxClosingLines(6000)).toEqual([
+      { account_number: "8910", debit: "1236.00", credit: "" },
+      { account_number: "2510", debit: "", credit: "1236.00" },
+    ]);
+  });
+
+  it("bokar vinst och förlust åt rätt håll mot 2099", () => {
+    expect(resultClosingLines(4763.6)[0]).toEqual({ account_number: "8999", debit: "4763.60", credit: "" });
+    expect(resultClosingLines(-300)[0]).toEqual({ account_number: "2099", debit: "300.00", credit: "" });
+    expect(resultClosingLines(0)).toEqual([]);
+  });
+});
+
+describe("uppgifter till årsredovisning och protokoll", () => {
+  it("kräver de uppgifter Bolagsverket anger för stämmoprotokollet", () => {
+    expect(minutesMissing(defaultAnnualForm())).toEqual([
+      "Datum för stämman", "Ort för stämman (eller helt digital stämma)", "Stämmans ordförande",
+      "Röstlängd med minst en aktieägare", "Vald styrelse",
+    ]);
+    const filled = { ...defaultAnnualForm(), agmDate: "2027-05-10", agmDigital: true, chair: "A", board: "A",
+      shareholders: [{ name: "A", proxy: "", shares: "250", votes: "250", shareClass: "Stamaktier" }] };
+    expect(minutesMissing(filled)).toEqual([]);
+  });
+
+  it("behåller standardvärden för fält som saknas i en äldre sparning", () => {
+    const form = parseAnnualForm({ seat: "Stockholm", signers: [], discharge: false });
+    expect(form.seat).toBe("Stockholm");
+    expect(form.signers).toHaveLength(1);
+    expect(form.discharge).toBe(false);
+    expect(form.orgNr).toBe("559573-1869");
+  });
+
+  it("skriver belopp med tecken som PDF-typsnittet klarar", () => {
+    expect(formatKr(-1234567.4)).toBe("-1 234 567");
+    expect(formatKr(0)).toBe("0");
+  });
+});

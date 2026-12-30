@@ -634,6 +634,28 @@ export type Database = {
         }
         Relationships: []
       }
+      bookkeeping_annual_reports: {
+        Row: {
+          data: NonNullable<Json>
+          fiscal_year: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          data?: NonNullable<Json>
+          fiscal_year: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          data?: NonNullable<Json>
+          fiscal_year?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       bookkeeping_bank_rows: {
         Row: {
           account_number: string
@@ -799,6 +821,7 @@ export type Database = {
           id: string
           voucher_date: string
           voucher_number: number
+          voucher_type: string
         }
         ComputedFields: never
         Insert: {
@@ -809,6 +832,7 @@ export type Database = {
           id?: string
           voucher_date: string
           voucher_number?: number
+          voucher_type?: string
         }
         Update: {
           attachment_path?: string | null
@@ -818,6 +842,7 @@ export type Database = {
           id?: string
           voucher_date?: string
           voucher_number?: number
+          voucher_type?: string
         }
         Relationships: []
       }
