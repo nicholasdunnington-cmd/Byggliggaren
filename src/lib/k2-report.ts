@@ -301,7 +301,7 @@ export type AnnualForm = {
   signPlace: string;
   signDate: string;
   signers: Signer[];
-  certSigner: string;
+  certSigners: Signer[];
   certDate: string;
   agmDate: string;
   agmPlace: string;
@@ -324,7 +324,8 @@ export function defaultAnnualForm(): AnnualForm {
     orgNr: COMPANY_ORG_NR, seat: "", business: "", events: "Inga väsentliga händelser har förekommit under räkenskapsåret.",
     employees: "0", employeesPrev: "", dividend: "0", manualPrev: false, prev: {},
     noteFixedAssets: "", noteLongTermDebt: "", notePledged: "", noteContingent: "", noteAfterYear: "",
-    signPlace: "", signDate: "", signers: [{ name: "", role: "Styrelseledamot" }], certSigner: "", certDate: "",
+    signPlace: "", signDate: "", signers: [{ name: "", role: "Styrelseledamot" }],
+    certSigners: [{ name: "", role: "Styrelseledamot" }, { name: "", role: "Styrelseledamot" }], certDate: "",
     agmDate: "", agmPlace: "", agmDigital: false, chair: "", secretary: "", adjusters: "",
     shareholders: [{ name: "", proxy: "", shares: "", votes: "", shareClass: "Stamaktier" }],
     allSharesPresent: true, discharge: true, board: "", deputies: "", auditor: "", fees: "Inget arvode ska utgå till styrelsen.",
@@ -344,7 +345,29 @@ export function parseAnnualForm(saved: unknown): AnnualForm {
     else if (fallback !== null && typeof fallback === "object") { if (value && typeof value === "object" && !Array.isArray(value)) out[key] = value; }
     else if (typeof value === typeof fallback) out[key] = value;
   }
+  if ((!Array.isArray(source["certSigners"]) || !source["certSigners"].length) && typeof source["certSigner"] === "string" && source["certSigner"].trim()) {
+    out["certSigners"] = [{ name: source["certSigner"].trim(), role: "Styrelseledamot" }, { name: "", role: "Styrelseledamot" }];
+  }
   return out as AnnualForm;
+}
+
+/** Undertecknare på fastställelseintyget; faller tillbaka på årsredovisningens undertecknare om fälten lämnats tomma. */
+export function resolveCertSigners(form: AnnualForm): Signer[] {
+  const clean = (list: Signer[]) => list
+    .filter((s) => s.name.trim())
+    .map((s) => ({ name: s.name.trim(), role: s.role.trim() || "Styrelseledamot" }));
+  const cert = clean(form.certSigners);
+  if (cert.length) return cert;
+  const board = clean(form.signers);
+  if (board.length) return board;
+  return form.certSigners.map((s) => ({ name: "", role: s.role.trim() || "Styrelseledamot" }));
+}
+
+/** Inledningstext för fastställelseintyget i singular eller plural efter antal undertecknare. */
+export function certIntroSubject(signers: Signer[]): string {
+  if (signers.length <= 1) return `Undertecknad ${(signers[0]?.role.trim() || "styrelseledamot").toLowerCase()}`;
+  const allBoard = signers.every((s) => (s.role.trim() || "styrelseledamot").toLowerCase() === "styrelseledamot");
+  return allBoard ? "Undertecknade styrelseledamöter" : "Undertecknade";
 }
 
 export const parseKr = (v: string | undefined) => {

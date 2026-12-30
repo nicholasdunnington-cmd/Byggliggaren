@@ -287,8 +287,18 @@ export function AnnualClosing({ vouchers, lines, yearOptions, onPrefill }: Props
                   ))}
                   <Button type="button" variant="outline" size="sm" onClick={() => set("signers", [...form.signers, { name: "", role: "Styrelseledamot" }])}><Plus className="mr-1.5 h-4 w-4" />Lägg till undertecknare</Button>
                 </div>
+                <div className="space-y-2">
+                  <Label>Fastställelseintyget undertecknas av</Label>
+                  {form.certSigners.map((s, i) => (
+                    <div key={i} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2">
+                      <Input aria-label={`Namn fastställelseintyg ${i + 1}`} placeholder="Namn" value={s.name} onChange={(e) => set("certSigners", form.certSigners.map((x, j) => (j === i ? { ...x, name: e.target.value } : x)))} />
+                      <Input aria-label={`Befattning fastställelseintyg ${i + 1}`} placeholder="Befattning" value={s.role} onChange={(e) => set("certSigners", form.certSigners.map((x, j) => (j === i ? { ...x, role: e.target.value } : x)))} />
+                      <Button type="button" variant="ghost" size="icon" aria-label="Ta bort undertecknare på fastställelseintyg" disabled={form.certSigners.length < 2} onClick={() => set("certSigners", form.certSigners.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></Button>
+                    </div>
+                  ))}
+                  <Button type="button" variant="outline" size="sm" onClick={() => set("certSigners", [...form.certSigners, { name: "", role: "Styrelseledamot" }])}><Plus className="mr-1.5 h-4 w-4" />Lägg till undertecknare</Button>
+                </div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label="Fastställelseintyget undertecknas av"><Input value={form.certSigner} onChange={(e) => set("certSigner", e.target.value)} placeholder="Styrelseledamot" /></Field>
                   <Field label="Datum för fastställelseintyget"><Input type="date" value={form.certDate} onChange={(e) => set("certDate", e.target.value)} /></Field>
                 </div>
               </Section>

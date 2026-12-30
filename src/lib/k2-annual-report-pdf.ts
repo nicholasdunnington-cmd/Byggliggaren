@@ -1,7 +1,7 @@
 import { createFormalPdf, type PdfRow } from "./formal-pdf";
 import {
   BS_CURRENT, BS_FIXED, BS_MIDDLE, BS_RESTRICTED, BS_SHORT, COMPANY_NAME, RR_COSTS, RR_DISPOSITIONS, RR_FINANCIAL,
-  RR_INCOME, RR_TAX, annualReportMissing, equityChanges, fiscalYearPeriod, formatKr, k2Totals, parseKr,
+  RR_INCOME, RR_TAX, annualReportMissing, certIntroSubject, equityChanges, fiscalYearPeriod, formatKr, k2Totals, parseKr, resolveCertSigners,
   type AnnualFigures, type AnnualForm, type K2Leaves,
 } from "./k2-report";
 
@@ -212,10 +212,11 @@ export async function createAnnualReportPdf(form: AnnualForm, figures: AnnualFig
   // ---- Fastställelseintyg ----
   pdf.newPage();
   pdf.h1("Fastställelseintyg");
-  pdf.p(`Undertecknad styrelseledamot i ${COMPANY_NAME} intygar att resultaträkningen och balansräkningen i årsredovisningen har fastställts på årsstämma ${blank(form.agmDate, 12)}.`);
+  const certSigners = resolveCertSigners(form);
+  pdf.p(`${certIntroSubject(certSigners)} i ${COMPANY_NAME} intygar att resultaträkningen och balansräkningen i årsredovisningen har fastställts på årsstämma ${blank(form.agmDate, 12)}.`);
   pdf.p("Årsstämman beslutade att disponera bolagets resultat i enlighet med styrelsens förslag till resultatdisposition i förvaltningsberättelsen.");
   pdf.p(`${blank(form.signPlace, 16)} ${blank(form.certDate, 12)}`);
-  pdf.signature((form.certSigner || signers[0]?.name || "").trim(), "Styrelseledamot");
+  for (const signer of certSigners) pdf.signature(signer.name, signer.role);
 
   return pdf.save();
 }

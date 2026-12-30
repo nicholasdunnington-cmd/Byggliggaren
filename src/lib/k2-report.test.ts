@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  annualReportMissing, defaultAnnualForm, equityChanges, fiscalYearPeriod, formatKr, k2Totals, ledgerYear, minutesMissing,
-  parseAnnualForm, resultClosingLines, suggestedTax, taxClosingLines, vatSettlementLines,
+  annualReportMissing, certIntroSubject, defaultAnnualForm, equityChanges, fiscalYearPeriod, formatKr, k2Totals, ledgerYear, minutesMissing,
+  parseAnnualForm, resolveCertSigners, resultClosingLines, suggestedTax, taxClosingLines, vatSettlementLines,
 } from "./k2-report";
 
 const vouchers = [
@@ -111,5 +111,21 @@ describe("uppgifter till årsredovisning och protokoll", () => {
   it("anger 2026-02-19 – 2026-12-31 för första räkenskapsåret och hela kalenderår därefter", () => {
     expect(fiscalYearPeriod("2026")).toEqual({ start: "2026-02-19", end: "2026-12-31", label: "2026-02-19 – 2026-12-31", isFirst: true });
     expect(fiscalYearPeriod("2027")).toEqual({ start: "2027-01-01", end: "2027-12-31", label: "2027-01-01 – 2027-12-31", isFirst: false });
+  });
+
+  it("stöder två undertecknare på fastställelseintyget och behåller tidigare enskild sparning", () => {
+    expect(defaultAnnualForm().certSigners).toHaveLength(2);
+    const migrated = parseAnnualForm({ certSigner: "Anna Andersson" });
+    expect(migrated.certSigners[0]).toEqual({ name: "Anna Andersson", role: "Styrelseledamot" });
+    expect(migrated.certSigners).toHaveLength(2);
+
+    const two = resolveCertSigners({
+      ...defaultAnnualForm(),
+      certSigners: [{ name: "Anna Andersson", role: "Styrelseledamot" }, { name: "Bo Berg", role: "Styrelseledamot" }],
+    });
+    expect(two).toHaveLength(2);
+    expect(certIntroSubject(two)).toBe("Undertecknade styrelseledamöter");
+    expect(certIntroSubject([two[0]!])).toBe("Undertecknad styrelseledamot");
+    expect(certIntroSubject([two[0]!, { name: "Bo Berg", role: "VD" }])).toBe("Undertecknade");
   });
 });
