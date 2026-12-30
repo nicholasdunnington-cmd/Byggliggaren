@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  annualEventsText, annualReportMissing, certIntroSubject, defaultAnnualForm, equityChanges, fiscalYearPeriod, formatKr, k2Totals, ledgerYear, minutesMissing,
+  annualEventsText, annualReportMissing, certIntroSubject, defaultAnnualForm, dischargeDecisionText, equityChanges, fiscalYearPeriod, formatKr, k2Totals, ledgerYear, minutesMissing,
   parseAnnualForm, resolveCertSigners, resultClosingLines, suggestedTax, taxClosingLines, vatSettlementLines,
 } from "./k2-report";
 
@@ -85,6 +85,28 @@ describe("moms- och bokslutsverifikat", () => {
 });
 
 describe("uppgifter till årsredovisning och protokoll", () => {
+  it("förifyller Lovisa som ledamot och justerare samt Nicholas som VD och suppleant", () => {
+    const form = defaultAnnualForm();
+    expect(form.board).toBe("Lovisa Helena Maria Svensson");
+    expect(form.adjusters).toBe(form.board);
+    expect(form.ceo).toBe("Nicholas Richard Thomas Dunnington");
+    expect(form.deputies).toBe(form.ceo);
+    expect(form.signers.map((s) => s.role)).toEqual(["Styrelseledamot", "Verkställande direktör"]);
+  });
+
+  it("använder hela perioden och endast valda roller i ansvarsfriheten", () => {
+    const form = defaultAnnualForm();
+    expect(dischargeDecisionText(form, "2026")).toBe("Stämman beslutade att bevilja styrelseledamoten, styrelsesuppleanten och verkställande direktören ansvarsfrihet för räkenskapsåret 2026-02-19 – 2026-12-31.");
+    expect(dischargeDecisionText({ ...form, discharge: false, dischargeDeputy: false, dischargeCeo: false }, "2027")).toBe("Stämman beslutade att inte bevilja styrelseledamoten ansvarsfrihet för räkenskapsåret 2027-01-01 – 2027-12-31.");
+  });
+
+  it("kompletterar äldre tom justerare men bevarar egna nya val och jävsanteckningar", () => {
+    expect(parseAnnualForm({ adjusters: "", board: "Egen ledamot" }).adjusters).toBe("Lovisa Helena Maria Svensson");
+    const form = parseAnnualForm({ adjusters: "", dischargeCeo: false, ceo: "Egen VD", dischargeAbstentions: "Egen anteckning." });
+    expect(form.adjusters).toBe("");
+    expect(form.ceo).toBe("Egen VD");
+    expect(form.dischargeAbstentions).toBe("Egen anteckning.");
+  });
   it("utelämnar kontrollbalansräkning som standard och när sparad text avmarkeras", () => {
     const form = parseAnnualForm({ events: "Bolaget startade sin verksamhet.", controlBalanceText: "En kontrollbalansräkning upprättades." });
     expect(form.includeControlBalance).toBe(false);
@@ -111,7 +133,7 @@ describe("uppgifter till årsredovisning och protokoll", () => {
   it("kräver de uppgifter Bolagsverket anger för stämmoprotokollet", () => {
     expect(minutesMissing(defaultAnnualForm())).toEqual([
       "Datum för stämman", "Ort för stämman (eller helt digital stämma)", "Stämmans ordförande",
-      "Röstlängd med minst en aktieägare", "Vald styrelse",
+      "Röstlängd med minst en aktieägare",
     ]);
     const filled = { ...defaultAnnualForm(), agmDate: "2027-05-10", agmDigital: true, chair: "A", board: "A",
       shareholders: [{ name: "A", proxy: "", shares: "250", votes: "250", shareClass: "Stamaktier" }] };
@@ -121,7 +143,7 @@ describe("uppgifter till årsredovisning och protokoll", () => {
   it("behåller standardvärden för fält som saknas i en äldre sparning", () => {
     const form = parseAnnualForm({ seat: "Stockholm", signers: [], discharge: false });
     expect(form.seat).toBe("Stockholm");
-    expect(form.signers).toHaveLength(1);
+    expect(form.signers).toHaveLength(2);
     expect(form.discharge).toBe(false);
     expect(form.orgNr).toBe("559573-1869");
   });

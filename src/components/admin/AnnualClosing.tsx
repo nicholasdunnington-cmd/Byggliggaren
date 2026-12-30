@@ -356,8 +356,23 @@ export function AnnualClosing({ vouchers, lines, yearOptions, onPrefill }: Props
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <Checkbox checked={form.discharge} onCheckedChange={(c: boolean | "indeterminate") => set("discharge", c === true)} />
-                  Styrelsen beviljades ansvarsfrihet
+                  Ansvarsfrihet beviljades för valda roller
                 </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <Checkbox checked={form.dischargeDeputy} onCheckedChange={(c: boolean | "indeterminate") => set("dischargeDeputy", c === true)} />
+                  Ta med styrelsesuppleanten i ansvarsfriheten
+                </label>
+                <label className="flex items-center gap-2 text-sm">
+                  <Checkbox checked={form.dischargeCeo} onCheckedChange={(c: boolean | "indeterminate") => set("dischargeCeo", c === true)} />
+                  Ta med verkställande direktören i ansvarsfriheten
+                </label>
+                <Field label="Verkställande direktör under räkenskapsåret">
+                  <Input aria-label="Verkställande direktör under räkenskapsåret" value={form.ceo} onChange={(e) => set("ceo", e.target.value)} />
+                </Field>
+                <Field label="Jävsanteckning vid ansvarsfrihet">
+                  <Textarea aria-label="Jävsanteckning vid ansvarsfrihet" rows={3} value={form.dischargeAbstentions} onChange={(e) => set("dischargeAbstentions", e.target.value)} />
+                </Field>
+                <p className="text-xs text-muted-foreground">Kontrollera att anteckningen motsvarar hur besluten faktiskt fattades. Ingen får rösta om sin egen ansvarsfrihet, inte heller genom ombud. Namnet på VD avser räkenskapsåret, inte ett val av VD på stämman.</p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Field label="Vald styrelse (ledamöter)"><Input value={form.board} onChange={(e) => set("board", e.target.value)} placeholder="Namn, Namn" /></Field>
                   <Field label="Styrelsesuppleant"><Input value={form.deputies} onChange={(e) => set("deputies", e.target.value)} placeholder="Tomt om ingen" /></Field>

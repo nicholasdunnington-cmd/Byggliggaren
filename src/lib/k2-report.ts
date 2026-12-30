@@ -314,6 +314,10 @@ export type AnnualForm = {
   shareholders: Shareholder[];
   allSharesPresent: boolean;
   discharge: boolean;
+  dischargeDeputy: boolean;
+  dischargeCeo: boolean;
+  dischargeAbstentions: string;
+  ceo: string;
   board: string;
   deputies: string;
   auditor: string;
@@ -327,11 +331,13 @@ export function defaultAnnualForm(): AnnualForm {
     includeControlBalance: false, controlBalanceText: "",
     employees: "0", employeesPrev: "", dividend: "0", manualPrev: false, prev: {},
     noteFixedAssets: "", noteLongTermDebt: "", notePledged: "", noteContingent: "", noteAfterYear: "",
-    signPlace: "", signDate: "", signers: [{ name: "", role: "Styrelseledamot" }],
+    signPlace: "", signDate: "", signers: [{ name: "Lovisa Helena Maria Svensson", role: "Styrelseledamot" }, { name: "Nicholas Richard Thomas Dunnington", role: "Verkställande direktör" }],
     certSigners: [{ name: "", role: "Styrelseledamot" }, { name: "", role: "Styrelseledamot" }], certDate: "",
-    agmDate: "", agmPlace: "", agmDigital: false, chair: "", secretary: "", adjusters: "",
+    agmDate: "", agmPlace: "", agmDigital: false, chair: "", secretary: "", adjusters: "Lovisa Helena Maria Svensson",
     shareholders: [{ name: "", proxy: "", shares: "", votes: "", shareClass: "Stamaktier" }],
-    allSharesPresent: true, discharge: true, board: "", deputies: "", auditor: "", fees: "Inget arvode ska utgå till styrelsen.",
+    allSharesPresent: true, discharge: true, board: "Lovisa Helena Maria Svensson", deputies: "Nicholas Richard Thomas Dunnington", auditor: "", fees: "Inget arvode ska utgå till styrelsen.",
+    ceo: "Nicholas Richard Thomas Dunnington", dischargeDeputy: true, dischargeCeo: true,
+    dischargeAbstentions: "Nicholas Richard Thomas Dunnington deltog inte i beslutet om sin ansvarsfrihet och Lovisa Helena Maria Svensson deltog inte i beslutet om sin.",
     otherDecisions: "",
   };
 }
@@ -351,7 +357,19 @@ export function parseAnnualForm(saved: unknown): AnnualForm {
   if ((!Array.isArray(source["certSigners"]) || !source["certSigners"].length) && typeof source["certSigner"] === "string" && source["certSigner"].trim()) {
     out["certSigners"] = [{ name: source["certSigner"].trim(), role: "Styrelseledamot" }, { name: "", role: "Styrelseledamot" }];
   }
+  // Komplettera den tidigare tomma justeraren, men behåll ett uttryckligt val i nya sparningar.
+  if (!("dischargeCeo" in source) && typeof source["adjusters"] === "string" && !source["adjusters"].trim()) {
+    out["adjusters"] = base.adjusters;
+  }
   return out as AnnualForm;
+}
+
+/** Valda roller i beslutet; VD utses inte av stämman utan anges endast för ansvarsfriheten. */
+export function dischargeDecisionText(form: AnnualForm, year: string): string {
+  const roles = ["styrelseledamoten", ...(form.dischargeDeputy ? ["styrelsesuppleanten"] : []), ...(form.dischargeCeo ? ["verkställande direktören"] : [])];
+  const last = roles[roles.length - 1] ?? "styrelseledamoten";
+  const subject = roles.length > 1 ? `${roles.slice(0, -1).join(", ")} och ${last}` : last;
+  return `Stämman beslutade att ${form.discharge ? "" : "inte "}bevilja ${subject} ansvarsfrihet för räkenskapsåret ${fiscalYearPeriod(year).label}.`;
 }
 
 /** Undertecknare på fastställelseintyget; faller tillbaka på årsredovisningens undertecknare om fälten lämnats tomma. */

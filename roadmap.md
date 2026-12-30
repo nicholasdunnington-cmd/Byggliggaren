@@ -1,5 +1,9 @@
 # Roadmap
 
+## Årsstämmans roller och ansvarsfrihet
+- [x] Lovisa som ledamot/justerare och Nicholas som VD/suppleant, redigerbara uppgifter och hela perioden i § 9.
+- [x] 21 regeltester godkända; rollval och redigerbar jävsanteckning provade på dator/mobil, två PDF-nedladdningar och båda protokollsidor visuellt granskade utan layoutfel. Inga skarpa sparningar.
+
 ## Årsserier och årsarkiv
 - [x] Årsvisa nummer med bevarade historiska nummer; 2027 V1/A00001, omstart även kommande år.
 - [x] Privat ZIP-arkiv med verifikat-PDF/CSV, bilagor, återskapade kvitton, årsredovisning och protokoll; bekräftelse, årslås och avbrott av ofullständig arkivering.

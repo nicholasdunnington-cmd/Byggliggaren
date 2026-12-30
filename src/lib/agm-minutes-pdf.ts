@@ -1,5 +1,5 @@
 import { createFormalPdf } from "./formal-pdf";
-import { COMPANY_NAME, fiscalYearPeriod, formatKr, k2Totals, parseKr, type AnnualFigures, type AnnualForm } from "./k2-report";
+import { COMPANY_NAME, dischargeDecisionText, fiscalYearPeriod, formatKr, k2Totals, parseKr, type AnnualFigures, type AnnualForm } from "./k2-report";
 
 const blank = (value: string, width = 24) => value.trim() || "_".repeat(width);
 
@@ -53,7 +53,7 @@ export async function createAgmMinutesPdf(form: AnnualForm, figures: AnnualFigur
 
   item("Val av justerare", adjusters.length
     ? `Till att justera protokollet valdes ${adjusters.join(" och ")}.`
-    : `Någon justerare utsågs inte, eftersom ordföranden${secretary ? " och protokollföraren tillsammans" : ""} företräder samtliga aktier i bolaget.`);
+    : "Uppgift om justerare saknas. Komplettera protokollet före underskrift.");
 
   item("Prövning av om stämman blivit behörigen sammankallad", form.allSharesPresent
     ? "Det konstaterades att samtliga aktier i bolaget var företrädda på stämman och att samtliga aktieägare samtyckte till att stämman hölls. Stämman förklarades behörigen sammankallad."
@@ -61,16 +61,16 @@ export async function createAgmMinutesPdf(form: AnnualForm, figures: AnnualFigur
 
   item("Godkännande av dagordning", "Stämman godkände den föreslagna dagordningen.");
 
-  item("Framläggande av årsredovisningen", `Årsredovisningen för räkenskapsåret ${year} lades fram.`);
+  item("Framläggande av årsredovisningen", `Årsredovisningen för räkenskapsåret ${period.label} lades fram.`);
 
   item("Fastställande av resultaträkning och balansräkning", "Stämman beslutade att fastställa resultaträkningen och balansräkningen så som de tagits in i årsredovisningen.");
 
   item("Dispositioner beträffande bolagets resultat",
     `Stämman beslutade att disponera bolagets resultat i enlighet med styrelsens förslag i förvaltningsberättelsen. Till förfogande stående medel, ${formatKr(available)} kr (balanserat resultat ${formatKr(current["balanserat"] ?? 0)} kr och årets resultat ${formatKr(totals.aretsResultat)} kr), disponeras så att ${dividend ? `${formatKr(dividend)} kr delas ut till aktieägarna och ` : ""}${formatKr(available - dividend)} kr överförs i ny räkning.`);
 
-  item("Ansvarsfrihet för styrelseledamöterna", form.discharge
-    ? `Stämman beslutade att bevilja styrelsens ledamöter ansvarsfrihet för räkenskapsåret ${year}.`
-    : `Stämman beslutade att inte bevilja styrelsens ledamöter ansvarsfrihet för räkenskapsåret ${year}.`);
+  item("Ansvarsfrihet", dischargeDecisionText(form, year),
+    form.dischargeCeo && form.ceo.trim() ? `Verkställande direktör under räkenskapsåret: ${form.ceo.trim()}.` : "",
+    form.dischargeAbstentions.trim());
 
   item("Arvoden", form.fees.trim() || "Inget arvode ska utgå till styrelsen.");
 
